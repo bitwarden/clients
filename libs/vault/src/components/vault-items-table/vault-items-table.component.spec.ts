@@ -32,6 +32,7 @@ import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.servi
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { SearchService } from "@bitwarden/common/vault/abstractions/search.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
+import { AttachmentView } from "@bitwarden/common/vault/models/view/attachment.view";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { Fido2CredentialView } from "@bitwarden/common/vault/models/view/fido2-credential.view";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
@@ -1130,6 +1131,70 @@ describe("VaultItemsTableComponent", () => {
 
         expect(filterControl("type").value()).toEqual([PASSKEY_TYPE_FILTER]);
         expect(filteredSet()).toEqual(["Password and passkey", "Standalone passkey"].sort());
+      });
+    });
+
+    describe("row icon", () => {
+      /** The glyphs of the labelled icons in the named row's name cell, in DOM order. */
+      function rowIcons(name: string): string[] {
+        const row = (
+          Array.from(fixture.nativeElement.querySelectorAll("bit-row")) as HTMLElement[]
+        ).find((el) => el.textContent?.includes(name));
+        if (!row) {
+          throw new Error(`No row named ${name}`);
+        }
+        const nameCell = row.querySelector("bit-cell")!;
+        return Array.from(nameCell.querySelectorAll("bit-icon[aria-label]")).map(
+          (icon) => Array.from(icon.classList).find((c) => c.startsWith("bwi-")) ?? "",
+        );
+      }
+
+      it("shows the passkey icon, labelled, on a login with a passkey", () => {
+        withRows([login("Password and passkey", { password: "hunter2", passkey: true })]);
+
+        const icon = fixture.nativeElement.querySelector("bit-icon.bwi-passkey") as HTMLElement;
+        expect(icon).not.toBeNull();
+        expect(icon.getAttribute("aria-label")).toBe("typePasskey");
+        expect(icon.getAttribute("role")).toBe("img");
+        expect(icon.classList).toContain("tw-text-muted");
+      });
+
+      it("shows the passkey icon on a standalone passkey", () => {
+        withRows([login("Standalone passkey", { passkey: true })]);
+
+        expect(fixture.nativeElement.querySelector("bit-icon.bwi-passkey")).not.toBeNull();
+      });
+
+      it("shows no passkey icon on items without one", () => {
+        withRows([
+          login("Password only", { password: "hunter2", passkey: false }),
+          cipherView({ id: "card", name: "Card", type: CipherType.Card }),
+        ]);
+
+        expect(fixture.nativeElement.querySelector("bit-row")).not.toBeNull();
+        expect(fixture.nativeElement.querySelector("bit-icon.bwi-passkey")).toBeNull();
+      });
+
+      it("orders the icons business, passkey, attachment, favorite", () => {
+        const attachment = new AttachmentView();
+        withRows([
+          login(
+            "Everything",
+            { password: "hunter2", passkey: true },
+            {
+              organizationId: "org-1" as never,
+              favorite: true,
+              attachments: [attachment],
+            },
+          ),
+        ]);
+
+        expect(rowIcons("Everything")).toEqual([
+          "bwi-business",
+          "bwi-passkey",
+          "bwi-paperclip",
+          "bwi-star-f",
+        ]);
       });
     });
   });
