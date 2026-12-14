@@ -7,6 +7,7 @@ import {
   DialogModule,
   DialogRef,
   DialogService,
+  IconModule,
   TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -25,7 +26,7 @@ export type PremiumTrialReminderDialogData = {
 @Component({
   templateUrl: "./premium-trial-reminder-dialog.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonModule, DialogModule, I18nPipe, TypographyModule],
+  imports: [ButtonModule, DialogModule, I18nPipe, IconModule, TypographyModule],
 })
 export class PremiumTrialReminderDialogComponent {
   private readonly dialogRef = inject(DialogRef);

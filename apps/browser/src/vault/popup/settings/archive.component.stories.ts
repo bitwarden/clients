@@ -108,7 +108,7 @@ function buildProviders(premiumTrial: PremiumTrial | null) {
           archivePremiumRestart:
             "To regain access to your archive, restart your Premium subscription. If you edit details for an archived item before restarting, it'll be moved back into your vault.",
           restartPremium: "Restart Premium",
-          premiumTrialEndedArchiveTitle: "Your Premium trial ended",
+          premiumTrialEndedArchiveTitle: "Your Premium trial has ended",
           premiumTrialEndedArchiveDesc:
             "To regain access to your archive, upgrade to Premium. If you edit details for an archived item before upgrading, it'll be moved back into your vault.",
           upgradeToPremium: "Upgrade to Premium",

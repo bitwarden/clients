@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { ButtonModule, DialogModule, DialogService, TypographyModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
@@ -20,7 +21,9 @@ import { I18nPipe } from "@bitwarden/ui-common";
           class="tw-m-0"
           data-testid="premium-trial-free-plan-how-to-upgrade"
         >
-          {{ "premiumTrialFreePlanHowToUpgrade" | i18n }}
+          @for (part of howToUpgradeParts; track $index) {
+            <span [class.tw-font-bold]="part.bold">{{ part.text }}</span>
+          }
         </p>
       </div>
       <ng-container bitDialogFooter>
@@ -40,6 +43,26 @@ import { I18nPipe } from "@bitwarden/ui-common";
   imports: [ButtonModule, DialogModule, I18nPipe, TypographyModule],
 })
 export class PremiumTrialFreePlanDialogComponent {
+  private readonly i18nService = inject(I18nService);
+
+  /** The upgrade instructions, split so that the names of the menu and setting are bold. */
+  protected readonly howToUpgradeParts = this.splitNames(
+    this.i18nService.t(
+      "premiumTrialFreePlanHowToUpgrade",
+      this.i18nService.t("settings"),
+      this.i18nService.t("moreFromBitwarden"),
+    ),
+    [this.i18nService.t("settings"), this.i18nService.t("moreFromBitwarden")],
+  );
+
+  private splitNames(text: string, names: string[]): { text: string; bold: boolean }[] {
+    const escaped = names.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    return text
+      .split(new RegExp(`(${escaped.join("|")})`))
+      .filter((part) => part !== "")
+      .map((part) => ({ text: part, bold: names.includes(part) }));
+  }
+
   static open(dialogService: DialogService) {
     return dialogService.open(PremiumTrialFreePlanDialogComponent);
   }
