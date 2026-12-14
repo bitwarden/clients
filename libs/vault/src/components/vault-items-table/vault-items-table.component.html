@@ -165,6 +165,13 @@
             [ariaLabel]="'organization' | i18n"
           />
         }
+        @if (CipherViewLikeUtils.hasFido2Credentials(row)) {
+          <bit-icon
+            name="bwi-passkey"
+            class="tw-shrink-0 tw-text-muted"
+            [ariaLabel]="'typePasskey' | i18n"
+          />
+        }
         @if (CipherViewLikeUtils.hasAttachments(row)) {
           <bit-icon
             name="bwi-paperclip"
