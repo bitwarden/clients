@@ -877,7 +877,7 @@ export class ServiceContainer {
       this.appIdService,
       this.masterPasswordService,
       this.keyService,
-      this.legacyCompatKeyService,
+      this.sdkService,
       this.encryptService,
       this.apiService,
       this.stateProvider,

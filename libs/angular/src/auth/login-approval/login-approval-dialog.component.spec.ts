@@ -15,6 +15,7 @@ import { mockAccountInfoWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 import { DialogRef, DIALOG_DATA, ToastService } from "@bitwarden/components";
 import { LogService } from "@bitwarden/logging";
+import { AuthRequestFingerprint } from "@bitwarden/sdk-internal";
 
 import { LoginApprovalDialogComponent } from "./login-approval-dialog.component";
 
@@ -35,6 +36,10 @@ describe("LoginApprovalDialogComponent", () => {
   const testNotificationId = "test-notification-id";
   const testEmail = "test@bitwarden.com";
   const testPublicKey = "test-public-key";
+  const testFingerprint = {
+    authRequestId: "test-notification-id",
+    fingerprintText: "test-phrase",
+  } as unknown as AuthRequestFingerprint;
 
   beforeEach(async () => {
     accountService = mock<AccountService>();
@@ -85,7 +90,7 @@ describe("LoginApprovalDialogComponent", () => {
         publicKey: testPublicKey,
         creationDate: new Date().toISOString(),
       } as AuthRequestResponse);
-      authRequestService.getFingerprintPhrase.mockResolvedValue("test-phrase");
+      authRequestService.getFingerprint.mockResolvedValue(testFingerprint);
     });
 
     it("retrieves and sets auth request data", async () => {
@@ -93,7 +98,8 @@ describe("LoginApprovalDialogComponent", () => {
 
       expect(apiService.getAuthRequest).toHaveBeenCalledWith(testNotificationId);
       expect(component.email).toBe(testEmail);
-      expect(component.fingerprintPhrase).toBeDefined();
+      expect(authRequestService.getFingerprint).toHaveBeenCalledWith(testNotificationId);
+      expect(component.fingerprint).toEqual(testFingerprint);
     });
 
     it("updates time text initially", async () => {
@@ -121,14 +127,14 @@ describe("LoginApprovalDialogComponent", () => {
     beforeEach(async () => {
       // Fetch #1 (fingerprint-verified) happens in ngOnInit.
       apiService.getAuthRequest.mockResolvedValueOnce(verifiedAuthRequestResponse);
-      authRequestService.getFingerprintPhrase.mockResolvedValue("test-phrase");
+      authRequestService.getFingerprint.mockResolvedValue(testFingerprint);
       await component.ngOnInit();
 
       // Fetch #2 (validity check inside retrieveAuthRequestAndRespond)
       apiService.getAuthRequest.mockResolvedValueOnce(refetchedAuthRequestResponse);
     });
 
-    it("denyLogin encapsulates using the original fingerprint-verified request, not the re-fetched one", async () => {
+    it("denyLogin answers the original request, not the re-fetched one", async () => {
       authRequestService.approveOrDenyAuthRequest.mockResolvedValue(verifiedAuthRequestResponse);
       i18nService.t.mockReturnValue("denied message");
 
@@ -137,6 +143,7 @@ describe("LoginApprovalDialogComponent", () => {
       expect(authRequestService.approveOrDenyAuthRequest).toHaveBeenCalledWith(
         false,
         verifiedAuthRequestResponse,
+        testFingerprint,
       );
       expect(authRequestService.approveOrDenyAuthRequest).not.toHaveBeenCalledWith(
         false,
@@ -148,7 +155,7 @@ describe("LoginApprovalDialogComponent", () => {
       });
     });
 
-    it("approveLogin encapsulates using the original fingerprint-verified request, not the re-fetched one", async () => {
+    it("approveLogin passes the fingerprint the user confirmed", async () => {
       authRequestService.approveOrDenyAuthRequest.mockResolvedValue(verifiedAuthRequestResponse);
 
       await component.approveLogin();
@@ -156,6 +163,7 @@ describe("LoginApprovalDialogComponent", () => {
       expect(authRequestService.approveOrDenyAuthRequest).toHaveBeenCalledWith(
         true,
         verifiedAuthRequestResponse,
+        testFingerprint,
       );
       expect(authRequestService.approveOrDenyAuthRequest).not.toHaveBeenCalledWith(
         true,
@@ -166,7 +174,7 @@ describe("LoginApprovalDialogComponent", () => {
     it("shows info toast and does not answer when the re-fetched request is already answered", async () => {
       apiService.getAuthRequest.mockReset();
       apiService.getAuthRequest.mockResolvedValueOnce(verifiedAuthRequestResponse);
-      authRequestService.getFingerprintPhrase.mockResolvedValue("test-phrase");
+      authRequestService.getFingerprint.mockResolvedValue(testFingerprint);
       await component.ngOnInit();
       apiService.getAuthRequest.mockResolvedValueOnce({
         ...refetchedAuthRequestResponse,

@@ -15,7 +15,6 @@ import {
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { asUuid, SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
-import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
@@ -25,24 +24,25 @@ import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import {
   Argon2KdfConfig,
-  EncryptedString,
   EncryptService,
   EncString,
   KdfConfig,
   KdfType,
-  LegacyCompatKeyService,
   PBKDF2KdfConfig,
 } from "@bitwarden/legacy-crypto";
 import {
   EmergencyAccessClient,
   EmergencyAccessId,
   EmergencyAccessType as SdkEmergencyAccessType,
+  Fingerprint,
+  FingerprintTrust,
+  PasswordManagerClient,
+  UserId as SdkUserId,
 } from "@bitwarden/sdk-internal";
 
 import { EmergencyAccessType } from "../enums/emergency-access-type";
 import { GranteeEmergencyAccess, GrantorEmergencyAccess } from "../models/emergency-access";
 import { EmergencyAccessAcceptRequest } from "../request/emergency-access-accept.request";
-import { EmergencyAccessConfirmRequest } from "../request/emergency-access-confirm.request";
 import { EmergencyAccessInviteRequest } from "../request/emergency-access-invite.request";
 import { EmergencyAccessPasswordRequest } from "../request/emergency-access-password.request";
 import { EmergencyAccessUpdateRequest } from "../request/emergency-access-update.request";
@@ -54,7 +54,6 @@ export class EmergencyAccessService {
   constructor(
     private emergencyAccessApiService: EmergencyAccessApiService,
     private keyService: KeyService,
-    private legacyCompatKeyService: LegacyCompatKeyService,
     private encryptService: EncryptService,
     private cipherService: CipherService,
     private logService: LogService,
@@ -217,46 +216,33 @@ export class EmergencyAccessService {
   }
 
   /**
-   * Encrypts user key with grantee's public key and sends to bitwarden.
+   * Fetches the grantee's public key and returns its fingerprint, for the grantor to verify
+   * before {@link confirm}.
+   * @param granteeId id of the grantee
+   * @param activeUserId the active user's id
+   */
+  async granteeFingerprint(granteeId: string, activeUserId: UserId): Promise<Fingerprint> {
+    return await this.withSdkClient(
+      (client) => client.crypto_identity().user_fingerprint(asUuid<SdkUserId>(granteeId)),
+      activeUserId,
+    );
+  }
+
+  /**
+   * Shares the user key with the grantee. The SDK fetches the grantee's public key again and
+   * refuses it if it does not match a confirmed fingerprint.
    * Step 3 of the 3 step setup flow.
    * Intended for grantor.
    * @param id emergency access id
-   * @param granteeId id of the grantee
-   * @param publicKey public key of grantee
+   * @param trust the grantee fingerprint the grantor confirmed, or `"untrusted"` when the grantor
+   * auto-confirms
    * @param activeUserId the active user's id
    */
-  async confirm(
-    id: string,
-    granteeId: string,
-    publicKey: Uint8Array,
-    activeUserId: UserId,
-  ): Promise<void> {
-    try {
-      this.logService.debug(
-        "User's fingerprint: " +
-          (await this.legacyCompatKeyService.getFingerprint(granteeId, publicKey)).join("-"),
-      );
-    } catch {
-      // Ignore errors since it's just a debug message
-    }
-
-    if (await this.useSdk()) {
-      // Pass the key the user verified by fingerprint; the SDK shares the user key with it.
-      await this.withSdk(
-        (client) => client.confirm(asUuid<EmergencyAccessId>(id), Utils.fromBufferToB64(publicKey)),
-        activeUserId,
-      );
-      return;
-    }
-
-    const userKey = await firstValueFrom(this.keyService.userKey$(activeUserId));
-    if (!userKey) {
-      throw new Error("No user key found");
-    }
-
-    const request = new EmergencyAccessConfirmRequest();
-    request.key = await this.encryptKey(userKey, publicKey);
-    await this.emergencyAccessApiService.postEmergencyAccessConfirm(id, request);
+  async confirm(id: string, trust: FingerprintTrust, activeUserId: UserId): Promise<void> {
+    await this.withSdk(
+      (client) => client.confirm(asUuid<EmergencyAccessId>(id), trust),
+      activeUserId,
+    );
   }
 
   /**
@@ -444,6 +430,16 @@ export class EmergencyAccessService {
     fn: (client: EmergencyAccessClient) => Promise<T>,
     userId?: UserId,
   ): Promise<T> {
+    return await this.withSdkClient((client) => fn(client.emergency_access()), userId);
+  }
+
+  /**
+   * Runs `fn` with the SDK client of `userId`, or of the active user.
+   */
+  private async withSdkClient<T>(
+    fn: (client: PasswordManagerClient) => Promise<T>,
+    userId?: UserId,
+  ): Promise<T> {
     const clientUserId =
       userId ?? (await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId)));
 
@@ -451,23 +447,10 @@ export class EmergencyAccessService {
       this.sdkService.userClient$(clientUserId).pipe(
         concatMap(async (sdk) => {
           using ref = sdk.take();
-          return await fn(ref.value.emergency_access());
+          return await fn(ref.value);
         }),
       ),
     );
-  }
-
-  private async encryptKey(userKey: UserKey, publicKey: Uint8Array): Promise<EncryptedString> {
-    const publicKeyEncryptedUserKey = await this.encryptService.encapsulateKeyUnsigned(
-      userKey,
-      publicKey,
-    );
-
-    if (publicKeyEncryptedUserKey == null || !publicKeyEncryptedUserKey.encryptedString) {
-      throw new Error("publicKeyEncryptedUserKey not found");
-    }
-
-    return publicKeyEncryptedUserKey.encryptedString;
   }
 }
 

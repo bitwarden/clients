@@ -58,9 +58,10 @@ export class DefaultOrganizationUserService implements OrganizationUserService {
     );
   }
 
-  confirmUser(organization: Organization, userId: string, publicKey: Uint8Array): Observable<void> {
-    return this.buildConfirmRequest(organization, publicKey).pipe(
-      switchMap((request) =>
+  confirmUser(organization: Organization, userId: string, key: string): Observable<void> {
+    return this.getEncryptedDefaultCollectionName$(organization).pipe(
+      map((collectionName) => ({ key, defaultUserCollectionName: collectionName.encryptedString })),
+      switchMap((request: OrganizationUserConfirmRequest) =>
         this.organizationUserApiService.postOrganizationUserConfirm(
           organization.id,
           userId,

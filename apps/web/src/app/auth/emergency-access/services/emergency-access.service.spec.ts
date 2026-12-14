@@ -30,18 +30,18 @@ import { KeyService } from "@bitwarden/key-management";
 import {
   Argon2KdfConfig,
   DEFAULT_KDF_CONFIG,
-  EncryptionType,
   EncryptService,
-  EncString,
   KdfType,
-  LegacyCompatKeyService,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
 import {
   Cipher as SdkCipher,
   CipherView as SdkCipherView,
   DecryptCipherResult,
+  CryptoIdentityClient,
   EmergencyAccessClient,
+  Fingerprint,
+  FingerprintTrust,
   GranteeEmergencyAccess as SdkGranteeEmergencyAccess,
   GrantorEmergencyAccess as SdkGrantorEmergencyAccess,
   Policy as SdkPolicy,
@@ -63,7 +63,6 @@ import { EmergencyAccessService } from "./emergency-access.service";
 describe("EmergencyAccessService", () => {
   let emergencyAccessApiService: MockProxy<EmergencyAccessApiService>;
   let keyService: MockProxy<KeyService>;
-  let legacyCompatKeyService: MockProxy<LegacyCompatKeyService>;
   let encryptService: MockProxy<EncryptService>;
   let cipherService: MockProxy<CipherService>;
   let logService: MockProxy<LogService>;
@@ -77,7 +76,6 @@ describe("EmergencyAccessService", () => {
   beforeAll(() => {
     emergencyAccessApiService = mock<EmergencyAccessApiService>();
     keyService = mock<KeyService>();
-    legacyCompatKeyService = mock<LegacyCompatKeyService>();
     encryptService = mock<EncryptService>();
     cipherService = mock<CipherService>();
     logService = mock<LogService>();
@@ -88,7 +86,6 @@ describe("EmergencyAccessService", () => {
     emergencyAccessService = new EmergencyAccessService(
       emergencyAccessApiService,
       keyService,
-      legacyCompatKeyService,
       encryptService,
       cipherService,
       logService,
@@ -147,38 +144,6 @@ describe("EmergencyAccessService", () => {
         // Assert
         expect(emergencyAccessApiService.postEmergencyAccessAccept).toHaveBeenCalledWith(id, {
           token: token,
-        });
-      });
-    });
-
-    describe("Step 3: confirm", () => {
-      it("should post an emergency access confirmation", async () => {
-        // Arrange
-        const id = "some-id";
-        const granteeId = "grantee-id";
-        const mockUserKey = new SymmetricCryptoKey(new Uint8Array(64)) as UserKey;
-
-        const publicKey = new Uint8Array(64);
-
-        const mockUserPublicKeyEncryptedUserKey = new EncString(
-          EncryptionType.AesCbc256_HmacSha256_B64,
-          "mockUserPublicKeyEncryptedUserKey",
-        );
-
-        keyService.userKey$.mockReturnValue(of(mockUserKey));
-
-        encryptService.encapsulateKeyUnsigned.mockResolvedValueOnce(
-          mockUserPublicKeyEncryptedUserKey,
-        );
-
-        emergencyAccessApiService.postEmergencyAccessConfirm.mockResolvedValueOnce();
-
-        // Act
-        await emergencyAccessService.confirm(id, granteeId, publicKey, mockUserId);
-
-        // Assert
-        expect(emergencyAccessApiService.postEmergencyAccessConfirm).toHaveBeenCalledWith(id, {
-          key: mockUserPublicKeyEncryptedUserKey.encryptedString,
         });
       });
     });
@@ -658,26 +623,45 @@ describe("EmergencyAccessService", () => {
       });
 
       describe("Step 3: confirm", () => {
-        it("should pass the verified public key to the SDK", async () => {
+        it("should fetch the grantee fingerprint through the SDK", async () => {
           // Arrange
-          const granteeId = "grantee-id";
+          const granteeId = newGuid();
           const activeUserId = newGuid() as UserId;
-          const publicKey = new Uint8Array(64);
+          const fingerprint = {
+            entityId: granteeId,
+            entityType: "user",
+            fingerprintText: "a-b-c-d-e",
+          } as Fingerprint;
+          const cryptoIdentity = mockCryptoIdentityClient(activeUserId);
+          cryptoIdentity.user_fingerprint.mockResolvedValue(fingerprint);
+
+          // Act
+          const result = await emergencyAccessService.granteeFingerprint(granteeId, activeUserId);
+
+          // Assert
+          expect(cryptoIdentity.user_fingerprint).toHaveBeenCalledWith(granteeId);
+          expect(result).toEqual(fingerprint);
+        });
+
+        it("should pass the confirmed fingerprint to the SDK", async () => {
+          // Arrange
+          const activeUserId = newGuid() as UserId;
+          const trust: FingerprintTrust = {
+            manuallyTrusted: {
+              fingerprint: {
+                entityId: newGuid(),
+                entityType: "user",
+                fingerprintText: "a-b-c-d-e",
+              } as Fingerprint,
+            },
+          };
           const client = mockEmergencyAccessClient(activeUserId);
 
           // Act
-          await emergencyAccessService.confirm(
-            emergencyAccessId,
-            granteeId,
-            publicKey,
-            activeUserId,
-          );
+          await emergencyAccessService.confirm(emergencyAccessId, trust, activeUserId);
 
           // Assert
-          expect(client.confirm).toHaveBeenCalledWith(
-            emergencyAccessId,
-            Utils.fromBufferToB64(publicKey),
-          );
+          expect(client.confirm).toHaveBeenCalledWith(emergencyAccessId, trust);
           expect(encryptService.encapsulateKeyUnsigned).not.toHaveBeenCalled();
         });
       });
@@ -862,6 +846,13 @@ describe("EmergencyAccessService", () => {
   });
 
   /** Makes the user's SDK client return a mocked `emergency_access()` client. */
+  function mockCryptoIdentityClient(userId: UserId): MockProxy<CryptoIdentityClient> {
+    const client = mock<CryptoIdentityClient>();
+    const sdkClient = sdkService.simulate.userLogin(userId);
+    (sdkClient as any).crypto_identity = jest.fn().mockReturnValue(client);
+    return client;
+  }
+
   function mockEmergencyAccessClient(userId: UserId): MockProxy<EmergencyAccessClient> {
     const client = mock<EmergencyAccessClient>();
     const sdkClient = sdkService.simulate.userLogin(userId);

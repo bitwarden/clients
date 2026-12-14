@@ -2,21 +2,15 @@ import { importProvidersFrom } from "@angular/core";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
-import {
-  OrganizationUserApiService,
-  OrganizationUserService,
-} from "@bitwarden/admin-console/common";
 import { OrganizationUserStatusType } from "@bitwarden/common/admin-console/enums";
 import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
-import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
+import { OrganizationId } from "@bitwarden/common/types/guid";
 import { DIALOG_DATA } from "@bitwarden/components";
-import { KeyService } from "@bitwarden/key-management";
-// eslint-disable-next-line no-restricted-imports
-import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 
 import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
+import { MemberActionsService } from "../../services/member-actions/member-actions.service";
+import { ConfirmKey } from "../../services/member-actions/member-actions.types";
 
 import { BulkConfirmDialogComponent } from "./bulk-confirm-dialog.component";
 import { BulkUserDetails } from "./bulk-status.component";
@@ -52,40 +46,19 @@ const invitedUser: BulkUserDetails = {
   hasMasterPassword: false,
 };
 
-const mockAccountService = {
-  activeAccount$: of({ id: "user-1" as UserId, email: "alice@example.com" }),
-};
+const confirmKey = (id: string, fingerprint: string) =>
+  ({ id, fingerprint, memberFingerprint: {} }) as ConfirmKey;
 
-const mockKeyService = {
-  orgKeys$: () => of({ "org-1": {} }),
-};
-
-const mockLegacyCompatKeyService = {
-  getFingerprint: () => Promise.resolve(["apple", "mango", "orange", "lemon", "grape"]),
-};
-
-const mockEncryptService = {
-  encapsulateKeyUnsigned: () => Promise.resolve({ encryptedString: "2.encrypted-key-data==" }),
-};
-
-const mockOrganizationUserApiService = {
-  postOrganizationUsersPublicKey: () =>
-    Promise.resolve({
-      data: [
-        { id: "user-1", userId: "user-1", key: btoa("fake-public-key-1") },
-        { id: "user-2", userId: "user-2", key: btoa("fake-public-key-2") },
-      ],
-    }),
-};
-
-const mockOrganizationUserService = {
-  bulkConfirmUsers: () =>
+const mockMemberActionsService = {
+  getConfirmKeys: () =>
     of({
-      data: [
-        { id: "user-1", error: "" },
-        { id: "user-2", error: "" },
+      withKey: [
+        confirmKey("user-1", "apple-mango-orange-lemon-grape"),
+        confirmKey("user-2", "pear-plum-cherry-melon-kiwi"),
       ],
+      withoutKey: [],
     }),
+  bulkConfirm: () => of({ successful: [{ id: "user-1" }, { id: "user-2" }], failed: [] }),
 };
 
 export default {
@@ -94,14 +67,7 @@ export default {
   decorators: [
     moduleMetadata({
       imports: [BulkConfirmDialogComponent],
-      providers: [
-        { provide: AccountService, useValue: mockAccountService },
-        { provide: KeyService, useValue: mockKeyService },
-        { provide: LegacyCompatKeyService, useValue: mockLegacyCompatKeyService },
-        { provide: EncryptService, useValue: mockEncryptService },
-        { provide: OrganizationUserApiService, useValue: mockOrganizationUserApiService },
-        { provide: OrganizationUserService, useValue: mockOrganizationUserService },
-      ],
+      providers: [{ provide: MemberActionsService, useValue: mockMemberActionsService }],
     }),
     applicationConfig({
       providers: [importProvidersFrom(PreloadedEnglishI18nModule)],

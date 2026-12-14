@@ -1,10 +1,9 @@
 import { DialogRef, DIALOG_DATA } from "@angular/cdk/dialog";
 import { CommonModule } from "@angular/common";
-import { Component, OnInit, Inject } from "@angular/core";
+import { Component, Inject } from "@angular/core";
 import { FormBuilder, FormsModule, ReactiveFormsModule } from "@angular/forms";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import {
   AsyncActionsModule,
   ButtonModule,
@@ -15,16 +14,13 @@ import {
   LinkModule,
   TypographyModule,
 } from "@bitwarden/components";
-// eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { Fingerprint } from "@bitwarden/sdk-internal";
 
 type EmergencyAccessTrustDialogData = {
   /** display name of the user */
   name: string;
-  /** userid  of the user */
-  userId: string;
-  /** user public key */
-  publicKey: Uint8Array;
+  /** fingerprint of the user's public key */
+  fingerprint: Fingerprint;
 };
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -45,39 +41,16 @@ type EmergencyAccessTrustDialogData = {
     CalloutModule,
   ],
 })
-export class EmergencyAccessTrustComponent implements OnInit {
-  loading = true;
-  fingerprint: string = "";
+export class EmergencyAccessTrustComponent {
   confirmForm = this.formBuilder.group({});
 
   constructor(
     @Inject(DIALOG_DATA) protected params: EmergencyAccessTrustDialogData,
     private formBuilder: FormBuilder,
-    private legacyCompatKeyService: LegacyCompatKeyService,
-    private logService: LogService,
     private dialogRef: DialogRef<boolean, EmergencyAccessTrustComponent>,
   ) {}
 
-  async ngOnInit() {
-    try {
-      const fingerprint = await this.legacyCompatKeyService.getFingerprint(
-        this.params.userId,
-        this.params.publicKey,
-      );
-      if (fingerprint != null) {
-        this.fingerprint = fingerprint.join("-");
-      }
-    } catch (e) {
-      this.logService.error(e);
-    }
-    this.loading = false;
-  }
-
   async submit() {
-    if (this.loading) {
-      return;
-    }
-
     this.dialogRef.close(true);
   }
   /**

@@ -29,12 +29,13 @@ import { SecretVerificationRequest } from "@bitwarden/common/auth/models/request
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { Utils } from "@bitwarden/common/platform/misc/utils";
-import { OrganizationId } from "@bitwarden/common/types/guid";
+import { asUuid, SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { BreadcrumbsModule, DialogService, ItemModule, ToastService } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { Fingerprint, OrganizationId as SdkOrganizationId } from "@bitwarden/sdk-internal";
 
 import { DangerZoneComponent } from "../../../auth/settings/account/danger-zone.component";
 import { ApiKeyComponent } from "../../../auth/settings/security/api-key.component";
@@ -92,7 +93,7 @@ export class AccountComponent implements OnInit, OnDestroy {
   });
 
   protected organizationId!: string;
-  protected publicKeyBuffer!: Uint8Array;
+  protected fingerprint: Fingerprint | undefined;
 
   private readonly _orgIdFromRoute = toSignal(
     this.route.params.pipe(map((p) => p["organizationId"] as OrganizationId)),
@@ -120,6 +121,7 @@ export class AccountComponent implements OnInit, OnDestroy {
     private dialogService: DialogService,
     private formBuilder: FormBuilder,
     private toastService: ToastService,
+    private sdkService: SdkService,
   ) {}
 
   async ngOnInit() {
@@ -138,13 +140,13 @@ export class AccountComponent implements OnInit, OnDestroy {
             of(organization),
             // OrganizationResponse for form population
             from(this.organizationApiService.get(organization!.id)),
-            // Organization Public Key
-            from(this.organizationApiService.getKeys(organization!.id)),
+            // Organization fingerprint
+            from(this.organizationFingerprint(userId, organization!.id)),
           ]);
         }),
         takeUntil(this.destroy$),
       )
-      .subscribe(([organization, orgResponse, orgKeys]) => {
+      .subscribe(([organization, orgResponse, fingerprint]) => {
         // Set domain level organization variables
         this.organizationId = organization!.id;
         this.canEditSubscription = organization!.canEditSubscription;
@@ -161,8 +163,7 @@ export class AccountComponent implements OnInit, OnDestroy {
         // Org Response
         this.org = orgResponse;
 
-        // Public Key Buffer for Org Fingerprint Generation
-        this.publicKeyBuffer = Utils.fromB64ToArray(orgKeys?.publicKey);
+        this.fingerprint = fingerprint;
 
         // Patch existing values
         this.formGroup.patchValue({
@@ -179,6 +180,23 @@ export class AccountComponent implements OnInit, OnDestroy {
 
         this.loading = false;
       });
+  }
+
+  /** Fetches the organization's public key and returns its fingerprint. */
+  private async organizationFingerprint(
+    userId: UserId,
+    organizationId: OrganizationId,
+  ): Promise<Fingerprint> {
+    return await firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        switchMap(async (sdk) => {
+          using ref = sdk.take();
+          return await ref.value
+            .crypto_identity()
+            .organization_fingerprint(asUuid<SdkOrganizationId>(organizationId));
+        }),
+      ),
+    );
   }
 
   ngOnDestroy(): void {

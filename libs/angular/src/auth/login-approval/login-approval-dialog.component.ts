@@ -11,7 +11,6 @@ import { DevicesServiceAbstraction } from "@bitwarden/common/auth/abstractions/d
 import { AuthRequestResponse } from "@bitwarden/common/auth/models/response/auth-request.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
-import { Utils } from "@bitwarden/common/platform/misc/utils";
 import {
   DIALOG_DATA,
   DialogRef,
@@ -23,6 +22,7 @@ import {
   ToastService,
 } from "@bitwarden/components";
 import { LogService } from "@bitwarden/logging";
+import { AuthRequestFingerprint } from "@bitwarden/sdk-internal";
 
 import { JslibModule } from "../../jslib.module";
 
@@ -43,7 +43,7 @@ export class LoginApprovalDialogComponent implements OnInit, OnDestroy {
   authRequestId: string;
   authRequestResponse?: AuthRequestResponse;
   email?: string;
-  fingerprintPhrase?: string;
+  fingerprint?: AuthRequestFingerprint;
   interval?: NodeJS.Timeout;
   loading = true;
   readableDeviceTypeName?: string;
@@ -86,8 +86,6 @@ export class LoginApprovalDialogComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const publicKey = Utils.fromB64ToArray(this.authRequestResponse.publicKey);
-
     this.email = await firstValueFrom(
       this.accountService.activeAccount$.pipe(map((a) => a?.email)),
     );
@@ -97,10 +95,7 @@ export class LoginApprovalDialogComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.fingerprintPhrase = await this.authRequestService.getFingerprintPhrase(
-      this.email,
-      publicKey,
-    );
+    this.fingerprint = await this.authRequestService.getFingerprint(this.authRequestId);
 
     this.readableDeviceTypeName = this.devicesService.getReadableDeviceTypeName(
       this.authRequestResponse.requestDeviceTypeValue,
@@ -133,7 +128,7 @@ export class LoginApprovalDialogComponent implements OnInit, OnDestroy {
   };
 
   private async retrieveAuthRequestAndRespond(approve: boolean) {
-    if (this.authRequestResponse == null) {
+    if (this.authRequestResponse == null || this.fingerprint == null) {
       this.logService.error("LoginApprovalDialogComponent: authRequestResponse not found");
       return;
     }
@@ -154,6 +149,7 @@ export class LoginApprovalDialogComponent implements OnInit, OnDestroy {
       const loginResponse = await this.authRequestService.approveOrDenyAuthRequest(
         approve,
         this.authRequestResponse,
+        this.fingerprint,
       );
       this.showResultToast(loginResponse);
     }

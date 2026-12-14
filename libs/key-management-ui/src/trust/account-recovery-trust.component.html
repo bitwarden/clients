@@ -1,15 +1,10 @@
-<bit-dialog
-  dialogSize="large"
-  [loading]="loading"
-  [title]="'trustOrganization' | i18n"
-  [subtitle]="params.name"
->
+<bit-dialog dialogSize="large" [title]="'trustOrganization' | i18n" [subtitle]="params.name">
   <ng-container bitDialogContent>
     <p bitTypography="body1">
       {{ "orgTrustWarning1" | i18n }}
       <br />
       <br />
-      {{ "fingerprintPhrase" | i18n }} <code>{{ fingerprint }}</code>
+      {{ "fingerprintPhrase" | i18n }} <code>{{ params.fingerprint.fingerprintText }}</code>
     </p>
   </ng-container>
   <ng-container bitDialogFooter>

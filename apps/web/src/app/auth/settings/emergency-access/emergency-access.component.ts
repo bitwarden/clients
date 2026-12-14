@@ -6,7 +6,6 @@ import { lastValueFrom, Observable, firstValueFrom, switchMap, map } from "rxjs"
 
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
-import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { OrganizationManagementPreferencesService } from "@bitwarden/common/admin-console/abstractions/organization-management-preferences/organization-management-preferences.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -23,7 +22,6 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { StateService } from "@bitwarden/common/platform/abstractions/state.service";
-import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { BreadcrumbsModule, DialogService, ToastService } from "@bitwarden/components";
 
 import { HeaderModule } from "../../../layouts/header/header.module";
@@ -93,7 +91,6 @@ export class EmergencyAccessComponent implements OnInit {
     billingAccountProfileStateService: BillingAccountProfileStateService,
     protected organizationManagementPreferencesService: OrganizationManagementPreferencesService,
     private toastService: ToastService,
-    private apiService: ApiService,
     private accountService: AccountService,
     private configService: ConfigService,
   ) {
@@ -172,30 +169,26 @@ export class EmergencyAccessComponent implements OnInit {
       return;
     }
 
-    const publicKeyResponse = await this.apiService.getUserPublicKey(contact.granteeId);
-    const publicKey = Utils.fromB64ToArray(publicKeyResponse.publicKey);
-
     const autoConfirm = await firstValueFrom(
       this.organizationManagementPreferencesService.autoConfirmFingerPrints.state$,
     );
     if (autoConfirm == null || !autoConfirm) {
+      const activeUserId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+      const fingerprint = await this.emergencyAccessService.granteeFingerprint(
+        contact.granteeId,
+        activeUserId,
+      );
       const dialogRef = EmergencyAccessConfirmComponent.open(this.dialogService, {
         data: {
           name: this.userNamePipe.transform(contact),
-          emergencyAccessId: contact.id,
-          userId: contact?.granteeId,
-          publicKey,
+          fingerprint,
         },
       });
       const result = await lastValueFrom(dialogRef.closed);
       if (result === EmergencyAccessConfirmDialogResult.Confirmed) {
-        const activeUserId = await firstValueFrom(
-          this.accountService.activeAccount$.pipe(getUserId),
-        );
         await this.emergencyAccessService.confirm(
           contact.id,
-          contact.granteeId,
-          publicKey,
+          { manuallyTrusted: { fingerprint } },
           activeUserId,
         );
         updateUser();
@@ -211,12 +204,7 @@ export class EmergencyAccessComponent implements OnInit {
     const activeUserId = await firstValueFrom(
       this.accountService.activeAccount$.pipe(map((a) => a?.id)),
     );
-    this.actionPromise = this.emergencyAccessService.confirm(
-      contact.id,
-      contact.granteeId,
-      publicKey,
-      activeUserId,
-    );
+    this.actionPromise = this.emergencyAccessService.confirm(contact.id, "untrusted", activeUserId);
     await this.actionPromise;
     updateUser();
 

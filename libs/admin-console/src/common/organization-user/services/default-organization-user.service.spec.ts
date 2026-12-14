@@ -41,10 +41,8 @@ describe("DefaultOrganizationUserService", () => {
   });
 
   const mockUserId = "user-123";
-  const mockPublicKey = new Uint8Array(64) as CsprngArray;
   const mockRandomBytes = new Uint8Array(64) as CsprngArray;
   const mockOrgKey = new SymmetricCryptoKey(mockRandomBytes) as OrgKey;
-  const mockEncryptedKey = { encryptedString: "encrypted-key" } as EncString;
   const mockEncryptedCollectionName = { encryptedString: "encrypted-collection-name" } as EncString;
   const mockDefaultCollectionName = "My Items";
 
@@ -103,14 +101,15 @@ describe("DefaultOrganizationUserService", () => {
   });
 
   describe("confirmUser", () => {
+    const wrappedKey = "wrapped-org-key";
+
     beforeEach(() => {
       setupCommonMocks();
-      encryptService.encapsulateKeyUnsigned.mockResolvedValue(mockEncryptedKey);
       organizationUserApiService.postOrganizationUserConfirm.mockReturnValue(Promise.resolve());
     });
 
-    it("should confirm a user successfully", (done) => {
-      service.confirmUser(mockOrganization, mockUserId, mockPublicKey).subscribe({
+    it("should confirm a user with the given wrapped key", (done) => {
+      service.confirmUser(mockOrganization, mockUserId, wrappedKey).subscribe({
         next: () => {
           expect(i18nService.t).toHaveBeenCalledWith("myItemsV2");
 
@@ -118,16 +117,13 @@ describe("DefaultOrganizationUserService", () => {
             mockDefaultCollectionName,
             mockOrgKey,
           );
-          expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
-            mockOrgKey,
-            mockPublicKey,
-          );
+          expect(encryptService.encapsulateKeyUnsigned).not.toHaveBeenCalled();
 
           expect(organizationUserApiService.postOrganizationUserConfirm).toHaveBeenCalledWith(
             mockOrganization.id,
             mockUserId,
             {
-              key: mockEncryptedKey.encryptedString,
+              key: wrappedKey,
               defaultUserCollectionName: mockEncryptedCollectionName.encryptedString,
             } as OrganizationUserConfirmRequest,
           );

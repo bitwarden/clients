@@ -37,6 +37,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import {
   CardComponent,
   CheckboxModule,
@@ -55,10 +56,8 @@ import {
   CalloutModule,
   SpinnerComponent,
 } from "@bitwarden/components";
-import { KeyService, BiometricStateService } from "@bitwarden/key-management";
+import { BiometricStateService } from "@bitwarden/key-management";
 import { SessionTimeoutSettingsComponent } from "@bitwarden/key-management-ui";
-// eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { LockService, LockSource } from "@bitwarden/unlock";
 
 import {
@@ -151,8 +150,7 @@ export class AccountSecurityComponent implements OnInit, OnDestroy {
     private lockService: LockService,
     private vaultTimeoutSettingsService: VaultTimeoutSettingsService,
     public messagingService: MessagingService,
-    private keyService: KeyService,
-    private legacyCompatKeyService: LegacyCompatKeyService,
+    private sdkService: SdkService,
     private userVerificationService: UserVerificationService,
     private dialogService: DialogService,
     private biometricStateService: BiometricStateService,
@@ -483,16 +481,14 @@ export class AccountSecurityComponent implements OnInit, OnDestroy {
 
   async openAcctFingerprintDialog() {
     const activeUserId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
-    const publicKey = await firstValueFrom(this.keyService.userPublicKey$(activeUserId));
-    if (publicKey == null) {
-      this.logService.error(
-        "[AccountSecurityComponent] No public key available for the user: " +
-          activeUserId +
-          " fingerprint can't be displayed.",
-      );
-      return;
-    }
-    const fingerprint = await this.legacyCompatKeyService.getFingerprint(activeUserId, publicKey);
+    const fingerprint = await firstValueFrom(
+      this.sdkService.userClient$(activeUserId).pipe(
+        map((sdk) => {
+          using ref = sdk.take();
+          return ref.value.crypto_identity().own_fingerprint();
+        }),
+      ),
+    );
 
     const dialogRef = FingerprintDialogComponent.open(this.dialogService, {
       fingerprint,

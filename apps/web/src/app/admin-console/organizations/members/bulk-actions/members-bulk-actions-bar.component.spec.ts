@@ -17,7 +17,7 @@ import {
   TableSelectionModel,
   ToastService,
 } from "@bitwarden/components";
-import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
+import { OrganizationUserId, OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
 
 import { MaxCheckedCount } from "../../../common/people-table-data-source";
@@ -574,9 +574,15 @@ describe("MembersBulkActionsBarComponent", () => {
   describe("Confirm", () => {
     const confirmKey = (m: OrganizationUserView): ConfirmKey => ({
       id: m.id,
-      userId: m.userId,
-      publicKey: new Uint8Array([1, 2, 3]),
       fingerprint: `phrase-of-${m.id}`,
+      memberFingerprint: {
+        organizationUserId: m.id as unknown as OrganizationUserId,
+        fingerprint: {
+          entityId: m.userId,
+          entityType: "user",
+          fingerprintText: `phrase-of-${m.id}`,
+        },
+      },
     });
     const noKey = (m: OrganizationUserView) => ({ id: m.id, error: "noPublicKeyAvailable" });
 

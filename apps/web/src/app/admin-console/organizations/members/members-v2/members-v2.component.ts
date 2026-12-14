@@ -681,14 +681,17 @@ export class MembersV2Component {
   }
 
   async confirm(user: OrganizationUserView, organization: Organization) {
-    const publicKeyResult = await this.memberActionsService.getPublicKeyForConfirm(user);
+    const fingerprint = await this.memberActionsService.getFingerprintForConfirm(
+      user,
+      organization,
+    );
 
-    if (publicKeyResult == null) {
+    if (fingerprint == null) {
       this.logService.warning("Public key not found");
       return;
     }
 
-    const result = await this.memberActionsService.confirmUser(user, publicKeyResult, organization);
+    const result = await this.memberActionsService.confirmUser(user, fingerprint, organization);
     await this.handleMemberActionResult(result, "hasBeenConfirmed", user, organization);
   }
 

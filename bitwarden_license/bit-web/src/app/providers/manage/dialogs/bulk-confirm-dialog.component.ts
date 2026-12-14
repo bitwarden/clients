@@ -1,21 +1,15 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { firstValueFrom, map, Observable, switchMap } from "rxjs";
 
-import {
-  OrganizationUserBulkPublicKeyResponse,
-  OrganizationUserBulkResponse,
-} from "@bitwarden/admin-console/common";
 import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { ListResponse } from "@bitwarden/common/models/response/list.response";
+import { Utils } from "@bitwarden/common/platform/misc/utils";
 import {
   ProviderUserStatusType,
   ProviderUserBulkConfirmRequest,
   ProviderUserBulkRequest,
-  ProviderUserBulkPublicKeyResponse,
-  ProviderUserBulkResponse,
 } from "@bitwarden/common/provider";
 import { ProviderId } from "@bitwarden/common/types/guid";
 import { ProviderKey } from "@bitwarden/common/types/key";
@@ -31,10 +25,14 @@ import {
   LinkModule,
   TableModule,
 } from "@bitwarden/components";
+import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
+import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { I18nPipe } from "@bitwarden/ui-common";
-import { BaseBulkConfirmComponent } from "@bitwarden/web-vault/app/admin-console/organizations/members/components/bulk/base-bulk-confirm.component";
+import {
+  BaseBulkConfirmComponent,
+  BulkConfirmRow,
+} from "@bitwarden/web-vault/app/admin-console/organizations/members/components/bulk/base-bulk-confirm.component";
 import { BulkUserDetails } from "@bitwarden/web-vault/app/admin-console/organizations/members/components/bulk/bulk-status.component";
 import { AvatarIdPipe } from "@bitwarden/web-vault/app/admin-console/organizations/members/pipes/avatar-id.pipe";
 
@@ -66,9 +64,15 @@ export class BulkConfirmDialogComponent extends BaseBulkConfirmComponent {
   private readonly dialogParams = inject<BulkConfirmDialogParams>(DIALOG_DATA);
   private readonly apiService = inject(ApiService);
   private readonly accountService = inject(AccountService);
+  private readonly keyService = inject(KeyService);
+  private readonly legacyCompatKeyService = inject(LegacyCompatKeyService);
+  private readonly encryptService = inject(EncryptService);
 
   protected readonly providerId = this.dialogParams.providerId;
   protected readonly providerKey$: Observable<ProviderKey>;
+
+  /** The public keys the shown fingerprints were made from, keyed by provider user id. */
+  private readonly publicKeys = new Map<string, Uint8Array>();
 
   constructor() {
     super();
@@ -87,24 +91,49 @@ export class BulkConfirmDialogComponent extends BaseBulkConfirmComponent {
     );
   }
 
-  protected readonly getCryptoKey = async (): Promise<SymmetricCryptoKey> =>
-    await firstValueFrom(this.providerKey$);
-
-  protected readonly getPublicKeys = async (): Promise<
-    ListResponse<OrganizationUserBulkPublicKeyResponse | ProviderUserBulkPublicKeyResponse>
-  > => {
+  /** The SDK holds no provider key, so providers fetch keys and make fingerprints in TS. */
+  protected readonly getFingerprints = async (): Promise<Map<string, string>> => {
     const request = new ProviderUserBulkRequest(this.filteredUsers().map((user) => user.id));
-    return await this.apiService.postProviderUsersPublicKey(this.providerId, request);
+    const response = await this.apiService.postProviderUsersPublicKey(this.providerId, request);
+
+    const fingerprints = new Map<string, string>();
+    for (const entry of response.data) {
+      const publicKey = Utils.fromB64ToArray(entry.key);
+      const fingerprint = await this.legacyCompatKeyService.getFingerprint(entry.userId, publicKey);
+      if (fingerprint == null) {
+        continue;
+      }
+
+      this.publicKeys.set(entry.id, publicKey);
+      fingerprints.set(entry.id, fingerprint.join("-"));
+    }
+    return fingerprints;
   };
 
   protected readonly isAccepted = (user: BulkUserDetails): boolean =>
     user.status === ProviderUserStatusType.Accepted;
 
-  protected readonly postConfirmRequest = async (
-    userIdsWithKeys: { id: string; key: string }[],
-  ): Promise<ListResponse<OrganizationUserBulkResponse | ProviderUserBulkResponse>> => {
+  /** Wraps the provider key to each public key whose fingerprint was shown. */
+  protected readonly confirmUsers = async (): Promise<BulkConfirmRow[]> => {
+    const providerKey = await firstValueFrom(this.providerKey$);
+    const userIdsWithKeys: { id: string; key: string }[] = [];
+
+    for (const user of this.filteredUsers()) {
+      const publicKey = this.publicKeys.get(user.id);
+      if (publicKey == null) {
+        continue;
+      }
+
+      const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(providerKey, publicKey);
+      if (encryptedKey.encryptedString == null) {
+        throw new Error("Key not found.");
+      }
+      userIdsWithKeys.push({ id: user.id, key: encryptedKey.encryptedString });
+    }
+
     const request = new ProviderUserBulkConfirmRequest(userIdsWithKeys);
-    return await this.apiService.postProviderUserBulkConfirm(this.providerId, request);
+    const response = await this.apiService.postProviderUserBulkConfirm(this.providerId, request);
+    return response.data;
   };
 
   static open(dialogService: DialogService, dialogConfig: DialogConfig<BulkConfirmDialogParams>) {

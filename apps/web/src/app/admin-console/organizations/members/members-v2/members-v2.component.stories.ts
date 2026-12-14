@@ -404,7 +404,7 @@ const mockMemberActionsService = {
   revokeUser: () => Promise.resolve({ success: true }),
   restoreUser: () => Promise.resolve({ success: true }),
   deleteUser: () => Promise.resolve({ success: true }),
-  getPublicKeyForConfirm: () => Promise.resolve(null),
+  getFingerprintForConfirm: () => Promise.resolve(undefined),
   /** Stands in for the policy and permission checks: enrolled members can be recovered. */
   allowResetPassword: (user: OrganizationUserView) => user.resetPasswordEnrolled,
 };

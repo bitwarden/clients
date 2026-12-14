@@ -1597,7 +1597,7 @@ const safeProviders: SafeProvider[] = [
       AppIdServiceAbstraction,
       InternalMasterPasswordServiceAbstraction,
       KeyService,
-      LegacyCompatKeyService,
+      SdkService,
       EncryptService,
       ApiServiceAbstraction,
       StateProvider,

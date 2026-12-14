@@ -28,7 +28,12 @@ export class LoginViaAuthRequestCacheService {
   /**
    * Update the cache with the new LoginView.
    */
-  cacheLoginView(id: string, privateKey: Uint8Array, accessCode: string): void {
+  cacheLoginView(
+    id: string,
+    privateKey: Uint8Array,
+    accessCode: string,
+    fingerprint: string,
+  ): void {
     // When the keys get stored they should be converted to a B64 string to ensure
     // data can be properly formed when json-ified. If not done, they are not stored properly and
     // will not be parsable by the cryptography library after coming out of storage.
@@ -36,6 +41,7 @@ export class LoginViaAuthRequestCacheService {
       id: id,
       privateKey: Utils.fromArrayToB64(privateKey),
       accessCode: accessCode,
+      fingerprint: fingerprint,
     } as LoginViaAuthRequestView);
   }
 

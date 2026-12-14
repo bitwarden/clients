@@ -1,18 +1,15 @@
-import { Component, Inject, OnInit } from "@angular/core";
+import { Component, Inject } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
 
 import { OrganizationManagementPreferencesService } from "@bitwarden/common/admin-console/abstractions/organization-management-preferences/organization-management-preferences.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { DIALOG_DATA, DialogConfig, DialogRef, DialogService } from "@bitwarden/components";
-// eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 
 import { SharedModule } from "../../../shared";
 
 export type UserConfirmDialogData = {
   name: string;
-  userId: string;
-  publicKey: Uint8Array;
+  /** The fingerprint phrase to verify, its words joined with "-". */
+  fingerprint: string;
 };
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
@@ -21,13 +18,9 @@ export type UserConfirmDialogData = {
   templateUrl: "user-confirm.component.html",
   imports: [SharedModule],
 })
-export class UserConfirmComponent implements OnInit {
+export class UserConfirmComponent {
   name: string;
-  userId: string;
-  publicKey: Uint8Array;
-
-  loading = true;
-  fingerprint: string | undefined;
+  fingerprint: string;
   formPromise?: Promise<any>;
 
   formGroup = new FormGroup({
@@ -37,37 +30,13 @@ export class UserConfirmComponent implements OnInit {
   constructor(
     @Inject(DIALOG_DATA) protected data: UserConfirmDialogData,
     private dialogRef: DialogRef,
-    private legacyCompatKeyService: LegacyCompatKeyService,
-    private logService: LogService,
     private organizationManagementPreferencesService: OrganizationManagementPreferencesService,
   ) {
     this.name = data.name;
-    this.userId = data.userId;
-    this.publicKey = data.publicKey;
-  }
-
-  async ngOnInit() {
-    try {
-      if (this.publicKey != null) {
-        const fingerprint = await this.legacyCompatKeyService.getFingerprint(
-          this.userId,
-          this.publicKey,
-        );
-        if (fingerprint != null) {
-          this.fingerprint = fingerprint.join("-");
-        }
-      }
-    } catch (e) {
-      this.logService.error(e);
-    }
-    this.loading = false;
+    this.fingerprint = data.fingerprint;
   }
 
   submit = async () => {
-    if (this.loading) {
-      return false;
-    }
-
     if (this.formGroup.value.dontAskAgain) {
       await this.organizationManagementPreferencesService.autoConfirmFingerPrints.set(true);
     }

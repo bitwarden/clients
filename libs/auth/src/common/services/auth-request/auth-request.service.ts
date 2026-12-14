@@ -1,6 +1,6 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Observable, Subject, defer, firstValueFrom, map } from "rxjs";
+import { Observable, Subject, defer, firstValueFrom, map, switchMap } from "rxjs";
 import { Jsonify } from "type-fest";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
@@ -14,7 +14,7 @@ import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { AuthRequestPushNotification } from "@bitwarden/common/models/response/notification.response";
 import { AppIdService } from "@bitwarden/common/platform/abstractions/app-id.service";
-import { Utils } from "@bitwarden/common/platform/misc/utils";
+import { asUuid, SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import {
   AUTH_REQUEST_DISK_LOCAL,
   StateProvider,
@@ -24,7 +24,8 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { EncryptService, EncString, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { EncryptService, EncString } from "@bitwarden/legacy-crypto";
+import { AuthClient, AuthRequestFingerprint, AuthRequestId } from "@bitwarden/sdk-internal";
 import { UnlockService } from "@bitwarden/unlock";
 
 import { AuthRequestServiceAbstraction } from "../../abstractions/auth-request.service.abstraction";
@@ -54,7 +55,7 @@ export class AuthRequestService implements AuthRequestServiceAbstraction {
     private appIdService: AppIdService,
     private masterPasswordService: InternalMasterPasswordServiceAbstraction,
     private keyService: KeyService,
-    private legacyCompatKeyService: LegacyCompatKeyService,
+    private sdkService: SdkService,
     private encryptService: EncryptService,
     private apiService: ApiService,
     private stateProvider: StateProvider,
@@ -128,24 +129,26 @@ export class AuthRequestService implements AuthRequestServiceAbstraction {
   async approveOrDenyAuthRequest(
     approve: boolean,
     authRequest: AuthRequestResponse,
+    fingerprint: AuthRequestFingerprint,
   ): Promise<AuthRequestResponse> {
     const activeUserId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
 
     if (!authRequest.id) {
       throw new Error("Auth request has no id");
     }
-    if (!authRequest.publicKey) {
-      throw new Error("Auth request has no public key");
-    }
     if (activeUserId == null) {
       throw new Error("User ID is required");
     }
-    const pubKey = Utils.fromB64ToArray(authRequest.publicKey);
-    const keyToEncrypt = await firstValueFrom(this.keyService.userKey$(activeUserId));
-    const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(keyToEncrypt, pubKey);
+
+    // Only an approval shares the user key.
+    const encryptedKey = approve
+      ? await this.withAuthClient(activeUserId, (client, email) =>
+          client.approve_auth_request(fingerprint, email),
+        )
+      : undefined;
 
     const response = new PasswordlessAuthRequest(
-      encryptedKey.encryptedString,
+      encryptedKey,
       undefined,
       await this.appIdService.getAppId(),
       approve,
@@ -184,13 +187,37 @@ export class AuthRequestService implements AuthRequestServiceAbstraction {
     }
   }
 
-  async getFingerprintPhrase(email: string, publicKey: Uint8Array): Promise<string> {
-    return (await this.legacyCompatKeyService.getFingerprint(email.toLowerCase(), publicKey)).join(
-      "-",
+  async getFingerprint(authRequestId: string): Promise<AuthRequestFingerprint> {
+    const activeUserId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+
+    return await this.withAuthClient(activeUserId, (client, email) =>
+      client.auth_request_fingerprint(asUuid<AuthRequestId>(authRequestId), email),
     );
   }
 
   emitAdminLoginApproved(): void {
     this.adminLoginApprovedSubject.next();
+  }
+
+  /** Runs `fn` with the auth SDK client and the email of `userId`. */
+  private async withAuthClient<T>(
+    userId: UserId,
+    fn: (client: AuthClient, email: string) => Promise<T>,
+  ): Promise<T> {
+    const email = await firstValueFrom(
+      this.accountService.accounts$.pipe(map((accounts) => accounts[userId]?.email)),
+    );
+    if (email == null) {
+      throw new Error("No email for the user");
+    }
+
+    return await firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        switchMap(async (sdk) => {
+          using ref = sdk.take();
+          return await fn(ref.value.auth(), email);
+        }),
+      ),
+    );
   }
 }

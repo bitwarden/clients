@@ -26,6 +26,11 @@ describe("DefaultUserCryptoDialogService", () => {
     organization_id: "mockOrgId" as any,
     name: "mockOrgName",
     public_key: orgPublicKeyB64,
+    fingerprint: {
+      entityId: "mockOrgId" as any,
+      entityType: "organization" as const,
+      fingerprintText: "org-fingerprint",
+    },
   };
 
   const mockEmergencyAccessMembership = {
@@ -33,6 +38,11 @@ describe("DefaultUserCryptoDialogService", () => {
     grantee_id: "mockGranteeId" as any,
     name: "mockName",
     public_key: eaPublicKeyB64,
+    fingerprint: {
+      entityId: "mockGranteeId" as any,
+      entityType: "user" as const,
+      fingerprintText: "grantee-fingerprint",
+    },
   };
 
   const closedTrue = { closed: new BehaviorSubject(true) } as any;
@@ -67,6 +77,19 @@ describe("DefaultUserCryptoDialogService", () => {
     expect(infoOpenSpy).not.toHaveBeenCalled();
     expect(accountRecoveryOpenSpy).not.toHaveBeenCalled();
     expect(emergencyAccessOpenSpy).not.toHaveBeenCalled();
+  });
+
+  it("shows the fingerprints the SDK derived", async () => {
+    await service.verifyTrust([mockOrganizationMembership], [mockEmergencyAccessMembership]);
+
+    expect(accountRecoveryOpenSpy).toHaveBeenCalledWith(mockDialogService, {
+      name: mockOrganizationMembership.name,
+      fingerprint: mockOrganizationMembership.fingerprint,
+    });
+    expect(emergencyAccessOpenSpy).toHaveBeenCalledWith(mockDialogService, {
+      name: mockEmergencyAccessMembership.name,
+      fingerprint: mockEmergencyAccessMembership.fingerprint,
+    });
   });
 
   it("returns denied when the info dialog is closed", async () => {

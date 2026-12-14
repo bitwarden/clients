@@ -2,6 +2,7 @@
 import { EncryptedString } from "@bitwarden/legacy-crypto";
 
 export class OrganizationUserConfirmRequest {
-  key: EncryptedString | undefined;
+  /** The organization key, encapsulated to the user's public key. */
+  key: string | undefined;
   defaultUserCollectionName: EncryptedString | undefined;
 }

@@ -41,12 +41,18 @@ describe("LoginViaAuthRequestCache", () => {
 
     const parameters = buildAuthenticMockAuthView();
 
-    service.cacheLoginView(parameters.id, parameters.privateKey, parameters.accessCode);
+    service.cacheLoginView(
+      parameters.id,
+      parameters.privateKey,
+      parameters.accessCode,
+      parameters.fingerprint,
+    );
 
     expect(cacheSignal.set).toHaveBeenCalledWith({
       id: parameters.id,
       privateKey: Utils.fromBufferToB64(parameters.privateKey),
       accessCode: parameters.accessCode,
+      fingerprint: parameters.fingerprint,
     });
   });
 
@@ -55,6 +61,7 @@ describe("LoginViaAuthRequestCache", () => {
       id: "testId",
       privateKey: new Uint8Array(),
       accessCode: "testAccessCode",
+      fingerprint: "test-fingerprint",
     };
   };
 
@@ -63,6 +70,7 @@ describe("LoginViaAuthRequestCache", () => {
       id: "testId",
       privateKey: Utils.fromBufferToB64(new Uint8Array()),
       accessCode: "testAccessCode",
+      fingerprint: "test-fingerprint",
     };
   };
 });

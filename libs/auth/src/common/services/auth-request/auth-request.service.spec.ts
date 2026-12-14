@@ -1,4 +1,4 @@
-import { mock } from "jest-mock-extended";
+import { mock, MockProxy } from "jest-mock-extended";
 import { firstValueFrom, of } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
@@ -9,18 +9,15 @@ import { FakeMasterPasswordService } from "@bitwarden/common/key-management/mast
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { AuthRequestPushNotification } from "@bitwarden/common/models/response/notification.response";
 import { AppIdService } from "@bitwarden/common/platform/abstractions/app-id.service";
+import { MockSdkService } from "@bitwarden/common/platform/spec/mock-sdk.service";
 import { StateProvider } from "@bitwarden/common/platform/state";
 import { UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
 import { newGuid } from "@bitwarden/guid";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import {
-  EncryptService,
-  EncString,
-  LegacyCompatKeyService,
-  SymmetricCryptoKey,
-} from "@bitwarden/legacy-crypto";
+import { EncryptService, EncString, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
+import { AuthClient, AuthRequestFingerprint } from "@bitwarden/sdk-internal";
 import { UnlockService } from "@bitwarden/unlock";
 
 import { AuthRequestService } from "./auth-request.service";
@@ -32,7 +29,7 @@ describe("AuthRequestService", () => {
   let masterPasswordService: FakeMasterPasswordService;
   const appIdService = mock<AppIdService>();
   const keyService = mock<KeyService>();
-  const legacyCompatKeyService = mock<LegacyCompatKeyService>();
+  let sdkService: MockSdkService;
   const encryptService = mock<EncryptService>();
   const apiService = mock<ApiService>();
   const authRequestApiService = mock<DefaultAuthRequestApiService>();
@@ -40,18 +37,18 @@ describe("AuthRequestService", () => {
   const unlockService = mock<UnlockService>();
 
   let mockPrivateKey: Uint8Array;
-  let mockPublicKey: Uint8Array;
   const mockUserId = newGuid() as UserId;
 
   beforeEach(() => {
     jest.clearAllMocks();
     masterPasswordService = new FakeMasterPasswordService();
+    sdkService = new MockSdkService();
 
     sut = new AuthRequestService(
       appIdService,
       masterPasswordService,
       keyService,
-      legacyCompatKeyService,
+      sdkService,
       encryptService,
       apiService,
       stateProvider,
@@ -61,7 +58,6 @@ describe("AuthRequestService", () => {
     );
 
     mockPrivateKey = new Uint8Array(64);
-    mockPublicKey = new Uint8Array(64);
   });
 
   describe("authRequestPushNotification$", () => {
@@ -97,40 +93,54 @@ describe("AuthRequestService", () => {
   });
 
   describe("approveOrDenyAuthRequest", () => {
+    const email = "test@email.com";
+    const fingerprint = {
+      authRequestId: "123",
+      fingerprintText: "a-b-c-d-e",
+    } as unknown as AuthRequestFingerprint;
+    let authClient: MockProxy<AuthClient>;
+
     beforeEach(() => {
-      encryptService.encapsulateKeyUnsigned.mockResolvedValue({
-        encryptedString: "ENCRYPTED_STRING",
-      } as EncString);
       appIdService.getAppId.mockResolvedValue("APP_ID");
+      accountService.activeAccount$ = of({ id: mockUserId } as any);
+      accountService.accounts$ = of({ [mockUserId]: { email } } as any);
+      authClient = mockAuthClient();
+      authClient.approve_auth_request.mockResolvedValue("SHARED_KEY" as any);
     });
-    it("should throw if auth request is missing id or key", async () => {
+
+    it("should throw if auth request is missing an id", async () => {
       const authRequestNoId = new AuthRequestResponse({ id: "", key: "KEY" });
-      const authRequestNoPublicKey = new AuthRequestResponse({ id: "123", publicKey: "" });
 
-      accountService.activeAccount$ = of({ id: mockUserId } as any);
-
-      await expect(sut.approveOrDenyAuthRequest(true, authRequestNoId)).rejects.toThrow(
-        "Auth request has no id",
-      );
-      await expect(sut.approveOrDenyAuthRequest(true, authRequestNoPublicKey)).rejects.toThrow(
-        "Auth request has no public key",
-      );
+      await expect(
+        sut.approveOrDenyAuthRequest(true, authRequestNoId, fingerprint),
+      ).rejects.toThrow("Auth request has no id");
     });
 
-    it("should use the user key if the master key and hash do not exist", async () => {
-      accountService.activeAccount$ = of({ id: mockUserId } as any);
-      keyService.userKey$.mockReturnValue(
-        of(new SymmetricCryptoKey(new Uint8Array(64)) as UserKey),
-      );
-
+    it("should share the user key through the SDK against the confirmed fingerprint", async () => {
       await sut.approveOrDenyAuthRequest(
         true,
         new AuthRequestResponse({ id: "123", publicKey: "KEY" }),
+        fingerprint,
       );
 
-      expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
-        new SymmetricCryptoKey(new Uint8Array(64)),
-        expect.anything(),
+      expect(authClient.approve_auth_request).toHaveBeenCalledWith(fingerprint, email);
+      expect(apiService.putAuthRequest).toHaveBeenCalledWith(
+        "123",
+        expect.objectContaining({ key: "SHARED_KEY", requestApproved: true }),
+      );
+    });
+
+    it("should not share the user key when denying", async () => {
+      await sut.approveOrDenyAuthRequest(
+        false,
+        new AuthRequestResponse({ id: "123", publicKey: "KEY" }),
+        fingerprint,
+      );
+
+      expect(authClient.approve_auth_request).not.toHaveBeenCalled();
+      expect(apiService.putAuthRequest).toHaveBeenCalledWith(
+        "123",
+        expect.objectContaining({ key: undefined, requestApproved: false }),
       );
     });
   });
@@ -192,13 +202,23 @@ describe("AuthRequestService", () => {
     });
   });
 
-  describe("getFingerprintPhrase", () => {
-    it("returns the same fingerprint regardless of email casing", () => {
-      const email = "test@email.com";
-      const emailUpperCase = email.toUpperCase();
-      const phrase = sut.getFingerprintPhrase(email, mockPublicKey);
-      const phraseUpperCase = sut.getFingerprintPhrase(emailUpperCase, mockPublicKey);
-      expect(phrase).toEqual(phraseUpperCase);
+  describe("getFingerprint", () => {
+    it("derives the fingerprint through the SDK with the active user's email", async () => {
+      const fingerprint = { fingerprintText: "a-b-c-d-e" } as AuthRequestFingerprint;
+      accountService.activeAccount$ = of({ id: mockUserId } as any);
+      accountService.accounts$ = of({ [mockUserId]: { email: "test@email.com" } } as any);
+      const authClient = mockAuthClient();
+      authClient.auth_request_fingerprint.mockResolvedValue(fingerprint);
+
+      const authRequestId = newGuid();
+
+      const result = await sut.getFingerprint(authRequestId);
+
+      expect(authClient.auth_request_fingerprint).toHaveBeenCalledWith(
+        authRequestId,
+        "test@email.com",
+      );
+      expect(result).toEqual(fingerprint);
     });
   });
 
@@ -263,6 +283,13 @@ describe("AuthRequestService", () => {
     expect(authRequestApiService.getPendingAuthRequests).toHaveBeenCalledTimes(1);
     expect(sutReturnValue).toBeNull();
   });
+
+  function mockAuthClient(): MockProxy<AuthClient> {
+    const client = mock<AuthClient>();
+    const sdkClient = sdkService.simulate.userLogin(mockUserId);
+    (sdkClient as any).auth = jest.fn().mockReturnValue(client);
+    return client;
+  }
 });
 
 function createMockAuthRequest(

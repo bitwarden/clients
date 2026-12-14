@@ -24,17 +24,21 @@ import { ErrorResponse } from "@bitwarden/common/models/response/error.response"
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
-import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { OrgKey } from "@bitwarden/common/types/key";
 import { DialogService } from "@bitwarden/components";
 import { newGuid } from "@bitwarden/guid";
-import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
-import { OrganizationUserBulkResponse, OrganizationUserId } from "@bitwarden/sdk-internal";
+import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import {
+  Fingerprint,
+  MemberFingerprint,
+  OrganizationUserBulkResponse,
+  OrganizationUserId,
+  UnsignedSharedKey,
+} from "@bitwarden/sdk-internal";
 
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
+import { UserConfirmComponent } from "../../../manage/user-confirm.component";
 import { MemberDialogManagerService } from "../member-dialog-manager/member-dialog-manager.service";
 
 import { MemberActionsService } from "./member-actions.service";
@@ -48,18 +52,20 @@ describe("MemberActionsService", () => {
   let memberDialogManager: MockProxy<MemberDialogManagerService>;
   let sdkService: MockProxy<SdkService>;
   let i18nService: MockProxy<I18nService>;
-  let keyService: MockProxy<KeyService>;
-  let legacyCompatKeyService: MockProxy<LegacyCompatKeyService>;
-  let encryptService: MockProxy<EncryptService>;
+  let orgManagementPrefs: MockProxy<OrganizationManagementPreferencesService>;
   let membersClient: {
     send_staged_invites: jest.Mock;
     bulk_enable_secrets_manager: jest.Mock;
     bulk_enable_pam: jest.Mock;
     bulk_reinvite: jest.Mock;
     reinvite: jest.Mock;
+    get_member_fingerprints: jest.Mock;
+    wrap_organization_key: jest.Mock;
+  };
+  let cryptoIdentityClient: {
+    organization_fingerprint: jest.Mock;
   };
   let accountRecoveryMemberClient: {
-    get_organization_public_key_fingerprint: jest.Mock;
     enroll_in_account_recovery: jest.Mock;
     withdraw_from_account_recovery: jest.Mock;
   };
@@ -72,6 +78,11 @@ describe("MemberActionsService", () => {
   let mockOrganization: Organization;
   let mockOrgUser: OrganizationUserView;
 
+  const fingerprintOf = (id: string, fingerprintText: string): MemberFingerprint => ({
+    organizationUserId: id as unknown as OrganizationUserId,
+    fingerprint: { entityId: id, entityType: "user", fingerprintText },
+  });
+
   beforeEach(() => {
     organizationUserApiService = mock<OrganizationUserApiService>();
     organizationUserService = mock<OrganizationUserService>();
@@ -79,9 +90,7 @@ describe("MemberActionsService", () => {
     memberDialogManager = mock<MemberDialogManagerService>();
     i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key) => key);
-    keyService = mock<KeyService>();
-    legacyCompatKeyService = mock<LegacyCompatKeyService>();
-    encryptService = mock<EncryptService>();
+    orgManagementPrefs = mock<OrganizationManagementPreferencesService>();
 
     membersClient = {
       send_staged_invites: jest.fn(),
@@ -89,9 +98,13 @@ describe("MemberActionsService", () => {
       bulk_enable_pam: jest.fn(),
       bulk_reinvite: jest.fn(),
       reinvite: jest.fn(),
+      get_member_fingerprints: jest.fn(),
+      wrap_organization_key: jest.fn(),
+    };
+    cryptoIdentityClient = {
+      organization_fingerprint: jest.fn(),
     };
     accountRecoveryMemberClient = {
-      get_organization_public_key_fingerprint: jest.fn(),
       enroll_in_account_recovery: jest.fn(),
       withdraw_from_account_recovery: jest.fn(),
     };
@@ -100,6 +113,7 @@ describe("MemberActionsService", () => {
       value: {
         organization_users_management: () => membersClient,
         account_recovery_member: () => accountRecoveryMemberClient,
+        crypto_identity: () => cryptoIdentityClient,
       },
       [Symbol.dispose]: disposeClient,
     };
@@ -133,14 +147,9 @@ describe("MemberActionsService", () => {
         },
         { provide: ApiService, useValue: mock<ApiService>() },
         { provide: DialogService, useValue: mock<DialogService>() },
-        { provide: KeyService, useValue: keyService },
-        { provide: LegacyCompatKeyService, useValue: legacyCompatKeyService },
-        { provide: EncryptService, useValue: encryptService },
+        { provide: LegacyCompatKeyService, useValue: mock<LegacyCompatKeyService>() },
         { provide: LogService, useValue: mock<LogService>() },
-        {
-          provide: OrganizationManagementPreferencesService,
-          useValue: mock<OrganizationManagementPreferencesService>(),
-        },
+        { provide: OrganizationManagementPreferencesService, useValue: orgManagementPrefs },
         { provide: UserNamePipe, useValue: mock<UserNamePipe>() },
         { provide: MemberDialogManagerService, useValue: memberDialogManager },
         { provide: I18nService, useValue: i18nService },
@@ -568,32 +577,110 @@ describe("MemberActionsService", () => {
   });
 
   describe("confirmUser", () => {
-    const publicKey = new Uint8Array([1, 2, 3, 4, 5]);
+    const memberFingerprint = (): MemberFingerprint =>
+      fingerprintOf(mockOrgUser.id, "sticky-kettle-mural");
 
-    it("should confirm user", async () => {
+    it("confirms with the key the SDK wrapped to the verified fingerprint", async () => {
+      const verified = memberFingerprint();
+      membersClient.wrap_organization_key.mockResolvedValue([
+        { organizationUserId: mockOrgUser.id, key: "wrapped" as UnsignedSharedKey },
+      ]);
       organizationUserService.confirmUser.mockReturnValue(of(undefined));
 
-      const result = await service.confirmUser(mockOrgUser, publicKey, mockOrganization);
+      const result = await service.confirmUser(mockOrgUser, verified, mockOrganization);
 
       expect(result).toEqual({ success: true });
+      expect(membersClient.wrap_organization_key).toHaveBeenCalledWith(organizationId, [verified]);
       expect(organizationUserService.confirmUser).toHaveBeenCalledWith(
         mockOrganization,
         mockOrgUser.id,
-        publicKey,
+        "wrapped",
       );
       expect(organizationUserApiService.postOrganizationUserConfirm).not.toHaveBeenCalled();
     });
 
+    it("sends nothing when the SDK refuses to wrap", async () => {
+      membersClient.wrap_organization_key.mockRejectedValue(new Error("Fingerprint mismatch"));
+
+      const result = await service.confirmUser(mockOrgUser, memberFingerprint(), mockOrganization);
+
+      expect(result).toEqual({ success: false, error: "Fingerprint mismatch" });
+      expect(organizationUserService.confirmUser).not.toHaveBeenCalled();
+    });
+
     it("should handle confirm errors", async () => {
       const errorMessage = "Confirm failed";
+      membersClient.wrap_organization_key.mockResolvedValue([
+        { organizationUserId: mockOrgUser.id, key: "wrapped" as UnsignedSharedKey },
+      ]);
       organizationUserService.confirmUser.mockImplementation(() => {
         throw new Error(errorMessage);
       });
 
-      const result = await service.confirmUser(mockOrgUser, publicKey, mockOrganization);
+      const result = await service.confirmUser(mockOrgUser, memberFingerprint(), mockOrganization);
 
       expect(result.success).toBe(false);
       expect(result.error).toContain(errorMessage);
+    });
+  });
+
+  describe("getFingerprintForConfirm", () => {
+    let openDialog: jest.SpyInstance;
+
+    beforeEach(() => {
+      openDialog = jest
+        .spyOn(UserConfirmComponent, "open")
+        .mockReturnValue({ closed: of(true) } as any);
+    });
+
+    afterEach(() => {
+      openDialog.mockRestore();
+    });
+
+    it("shows the SDK fingerprint and returns it once approved", async () => {
+      orgManagementPrefs.autoConfirmFingerPrints.state$ = of(false);
+      const fingerprint = fingerprintOf(mockOrgUser.id, "sticky-kettle-mural");
+      membersClient.get_member_fingerprints.mockResolvedValue([fingerprint]);
+
+      const result = await service.getFingerprintForConfirm(mockOrgUser, mockOrganization);
+
+      expect(result).toBe(fingerprint);
+      expect(membersClient.get_member_fingerprints).toHaveBeenCalledWith(organizationId, [
+        mockOrgUser.id,
+      ]);
+      expect(openDialog.mock.calls[0][1].data.fingerprint).toBe("sticky-kettle-mural");
+    });
+
+    it("returns nothing when the admin cancels", async () => {
+      orgManagementPrefs.autoConfirmFingerPrints.state$ = of(false);
+      openDialog.mockReturnValue({ closed: of(undefined) } as any);
+      membersClient.get_member_fingerprints.mockResolvedValue([
+        fingerprintOf(mockOrgUser.id, "a-b-c"),
+      ]);
+
+      const result = await service.getFingerprintForConfirm(mockOrgUser, mockOrganization);
+
+      expect(result).toBeUndefined();
+    });
+
+    it("skips the dialog when fingerprints are auto-confirmed", async () => {
+      orgManagementPrefs.autoConfirmFingerPrints.state$ = of(true);
+      const fingerprint = fingerprintOf(mockOrgUser.id, "a-b-c");
+      membersClient.get_member_fingerprints.mockResolvedValue([fingerprint]);
+
+      const result = await service.getFingerprintForConfirm(mockOrgUser, mockOrganization);
+
+      expect(result).toBe(fingerprint);
+      expect(openDialog).not.toHaveBeenCalled();
+    });
+
+    it("returns nothing when the member has no public key", async () => {
+      orgManagementPrefs.autoConfirmFingerPrints.state$ = of(true);
+      membersClient.get_member_fingerprints.mockResolvedValue([]);
+
+      const result = await service.getFingerprintForConfirm(mockOrgUser, mockOrganization);
+
+      expect(result).toBeUndefined();
     });
   });
 
@@ -981,101 +1068,62 @@ describe("MemberActionsService", () => {
   });
 
   describe("getConfirmKeys", () => {
-    const keyBytes = (seed: number) => new Uint8Array([seed, seed + 1, seed + 2]);
-    const b64 = (bytes: Uint8Array) => Utils.fromBufferToB64(bytes);
-    const orgUser = (id: string, userId: string) => ({ id, userId }) as OrganizationUserView;
+    const withKeyMember = { id: newGuid() };
+    const noKeyMember = { id: newGuid() };
 
-    const withKeyMember = orgUser(newGuid(), newGuid());
-    const noRowMember = orgUser(newGuid(), newGuid());
-    const nullKeyMember = orgUser(newGuid(), newGuid());
-    const badKeyMember = orgUser(newGuid(), newGuid());
-
-    beforeEach(() => {
-      legacyCompatKeyService.getFingerprint.mockImplementation(async (userId) => {
-        if (userId === badKeyMember.userId) {
-          throw new Error("Can't parse key");
-        }
-        return ["alpha", "bravo", userId];
-      });
-    });
-
-    it("pairs each usable key with the fingerprint made from the same bytes", async () => {
-      const bytes = keyBytes(1);
-      organizationUserApiService.postOrganizationUsersPublicKey.mockResolvedValue({
-        data: [{ id: withKeyMember.id, userId: withKeyMember.userId, key: b64(bytes) }],
-      } as any);
+    it("pairs each member with the fingerprint the SDK made", async () => {
+      const fingerprint = fingerprintOf(withKeyMember.id, "alpha-bravo-charlie");
+      membersClient.get_member_fingerprints.mockResolvedValue([fingerprint]);
 
       const result = await firstValueFrom(
         service.getConfirmKeys(mockOrganization, [withKeyMember]),
       );
 
-      expect(organizationUserApiService.postOrganizationUsersPublicKey).toHaveBeenCalledWith(
-        organizationId,
-        [withKeyMember.id],
-        activeUserId,
-      );
+      expect(membersClient.get_member_fingerprints).toHaveBeenCalledWith(organizationId, [
+        withKeyMember.id,
+      ]);
       expect(result.withoutKey).toEqual([]);
       expect(result.withKey).toEqual([
         {
           id: withKeyMember.id,
-          userId: withKeyMember.userId,
-          publicKey: bytes,
-          fingerprint: `alpha-bravo-${withKeyMember.userId}`,
+          fingerprint: "alpha-bravo-charlie",
+          memberFingerprint: fingerprint,
         },
       ]);
-      expect(legacyCompatKeyService.getFingerprint).toHaveBeenCalledWith(
-        withKeyMember.userId,
-        result.withKey[0].publicKey,
-      );
     });
 
-    it("leaves out members with no row, a null key, or a key that can't be parsed", async () => {
-      organizationUserApiService.postOrganizationUsersPublicKey.mockResolvedValue({
-        data: [
-          { id: withKeyMember.id, userId: withKeyMember.userId, key: b64(keyBytes(1)) },
-          { id: nullKeyMember.id, userId: nullKeyMember.userId, key: null },
-          { id: badKeyMember.id, userId: badKeyMember.userId, key: b64(keyBytes(9)) },
-        ],
-      } as any);
+    it("leaves out members the SDK returned no fingerprint for", async () => {
+      membersClient.get_member_fingerprints.mockResolvedValue([
+        fingerprintOf(withKeyMember.id, "a-b-c"),
+      ]);
 
       const result = await firstValueFrom(
-        service.getConfirmKeys(mockOrganization, [
-          withKeyMember,
-          noRowMember,
-          nullKeyMember,
-          badKeyMember,
-        ]),
+        service.getConfirmKeys(mockOrganization, [withKeyMember, noKeyMember]),
       );
 
       expect(result.withKey.map((entry) => entry.id)).toEqual([withKeyMember.id]);
-      expect(result.withoutKey).toEqual([
-        { id: noRowMember.id, error: "noPublicKeyAvailable" },
-        { id: nullKeyMember.id, error: "noPublicKeyAvailable" },
-        { id: badKeyMember.id, error: "noPublicKeyAvailable" },
-      ]);
+      expect(result.withoutKey).toEqual([{ id: noKeyMember.id, error: "noPublicKeyAvailable" }]);
     });
 
-    it("fails every member with the message when the keys can't be fetched", async () => {
-      organizationUserApiService.postOrganizationUsersPublicKey.mockRejectedValue(
-        new ErrorResponse({ message: "Not allowed." }, 400),
-      );
+    it("fails every member with the message when the fingerprints can't be fetched", async () => {
+      membersClient.get_member_fingerprints.mockRejectedValue(sdkRequestFailure("Not allowed."));
 
       const result = await firstValueFrom(
-        service.getConfirmKeys(mockOrganization, [withKeyMember, noRowMember]),
+        service.getConfirmKeys(mockOrganization, [withKeyMember, noKeyMember]),
       );
 
       expect(result.withKey).toEqual([]);
       expect(result.withoutKey).toEqual([
         { id: withKeyMember.id, error: "Not allowed." },
-        { id: noRowMember.id, error: "Not allowed." },
+        { id: noKeyMember.id, error: "Not allowed." },
       ]);
     });
 
     it("tracks processing while it runs", async () => {
       let processingDuringFetch = false;
-      organizationUserApiService.postOrganizationUsersPublicKey.mockImplementation(async () => {
+      membersClient.get_member_fingerprints.mockImplementation(async () => {
         processingDuringFetch = service.isProcessing();
-        return { data: [] } as any;
+        return [];
       });
 
       await firstValueFrom(service.getConfirmKeys(mockOrganization, [withKeyMember]));
@@ -1086,28 +1134,25 @@ describe("MemberActionsService", () => {
   });
 
   describe("bulkConfirm", () => {
-    const orgKey = { orgKey: true } as unknown as OrgKey;
-    const first: ConfirmKey = {
-      id: newGuid(),
-      userId: newGuid(),
-      publicKey: new Uint8Array([1, 2, 3]),
-      fingerprint: "a-b-c",
-    };
-    const second: ConfirmKey = {
-      id: newGuid(),
-      userId: newGuid(),
-      publicKey: new Uint8Array([4, 5, 6]),
-      fingerprint: "d-e-f",
-    };
+    const confirmKeyOf = (id: string, text: string): ConfirmKey => ({
+      id,
+      fingerprint: text,
+      memberFingerprint: fingerprintOf(id, text),
+    });
+    const first = confirmKeyOf(newGuid(), "a-b-c");
+    const second = confirmKeyOf(newGuid(), "d-e-f");
 
     beforeEach(() => {
-      keyService.orgKeys$.mockReturnValue(of({ [organizationId]: orgKey } as any));
-      encryptService.encapsulateKeyUnsigned.mockImplementation(
-        async (_key, publicKey) => ({ encryptedString: `wrapped-${publicKey[0]}` }) as any,
+      membersClient.wrap_organization_key.mockImplementation(
+        async (_orgId, members: MemberFingerprint[]) =>
+          members.map((member) => ({
+            organizationUserId: member.organizationUserId,
+            key: `wrapped-${member.fingerprint.fingerprintText}`,
+          })),
       );
     });
 
-    it("wraps the org key with each member's verified key and sends one request", async () => {
+    it("has the SDK wrap the org key to the verified fingerprints and sends one request", async () => {
       organizationUserService.bulkConfirmUsers.mockReturnValue(
         of({
           data: [
@@ -1119,20 +1164,21 @@ describe("MemberActionsService", () => {
 
       const result = await firstValueFrom(service.bulkConfirm(mockOrganization, [first, second]));
 
-      expect(keyService.orgKeys$).toHaveBeenCalledWith(activeUserId);
-      expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(orgKey, first.publicKey);
-      expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(orgKey, second.publicKey);
+      expect(membersClient.wrap_organization_key).toHaveBeenCalledWith(organizationId, [
+        first.memberFingerprint,
+        second.memberFingerprint,
+      ]);
       expect(organizationUserService.bulkConfirmUsers).toHaveBeenCalledTimes(1);
       expect(organizationUserService.bulkConfirmUsers).toHaveBeenCalledWith(mockOrganization, [
-        { id: first.id, key: "wrapped-1" },
-        { id: second.id, key: "wrapped-4" },
+        { id: first.id, key: "wrapped-a-b-c" },
+        { id: second.id, key: "wrapped-d-e-f" },
       ]);
       expect(result.successful.map((row) => row.id)).toEqual([first.id]);
       expect(result.failed).toEqual([{ id: second.id, error: "Already confirmed" }]);
     });
 
-    it("sends nothing and fails every member when the org key is missing", async () => {
-      keyService.orgKeys$.mockReturnValue(of({} as any));
+    it("sends nothing and fails every member when the SDK refuses to wrap", async () => {
+      membersClient.wrap_organization_key.mockRejectedValue(new Error("Fingerprint mismatch"));
 
       const result = await firstValueFrom(service.bulkConfirm(mockOrganization, [first, second]));
 
@@ -1142,20 +1188,6 @@ describe("MemberActionsService", () => {
         { id: first.id, error: "unexpectedError" },
         { id: second.id, error: "unexpectedError" },
       ]);
-    });
-
-    it("sends nothing and fails every member when any wrap fails", async () => {
-      encryptService.encapsulateKeyUnsigned.mockImplementation(async (_key, publicKey) => {
-        if (publicKey === second.publicKey) {
-          throw new Error("Bad key");
-        }
-        return { encryptedString: "wrapped" } as any;
-      });
-
-      const result = await firstValueFrom(service.bulkConfirm(mockOrganization, [first, second]));
-
-      expect(organizationUserService.bulkConfirmUsers).not.toHaveBeenCalled();
-      expect(result.failed.map((row) => row.id)).toEqual([first.id, second.id]);
     });
 
     it("fails every member with the message when the request is rejected", async () => {
@@ -1172,6 +1204,7 @@ describe("MemberActionsService", () => {
     it("sends nothing when there's no one to confirm", async () => {
       const result = await firstValueFrom(service.bulkConfirm(mockOrganization, []));
 
+      expect(membersClient.wrap_organization_key).not.toHaveBeenCalled();
       expect(organizationUserService.bulkConfirmUsers).not.toHaveBeenCalled();
       expect(result).toEqual(new BulkActionResult());
     });
@@ -1209,33 +1242,31 @@ describe("MemberActionsService", () => {
   });
 
   describe("getAccountRecoveryFingerprint", () => {
-    it("returns the phrase the SDK derived for the organization", async () => {
-      accountRecoveryMemberClient.get_organization_public_key_fingerprint.mockResolvedValue(
-        "sticky-kettle-mural",
-      );
+    const orgFingerprint: Fingerprint = {
+      entityId: organizationId,
+      entityType: "organization",
+      fingerprintText: "sticky-kettle-mural",
+    };
+
+    it("returns the fingerprint the SDK derived for the organization", async () => {
+      cryptoIdentityClient.organization_fingerprint.mockResolvedValue(orgFingerprint);
 
       const result = await service.getAccountRecoveryFingerprint(organizationId);
 
-      expect(result).toBe("sticky-kettle-mural");
-      expect(
-        accountRecoveryMemberClient.get_organization_public_key_fingerprint,
-      ).toHaveBeenCalledWith(organizationId);
+      expect(result).toBe(orgFingerprint);
+      expect(cryptoIdentityClient.organization_fingerprint).toHaveBeenCalledWith(organizationId);
     });
 
     it("releases the SDK client afterwards", async () => {
-      accountRecoveryMemberClient.get_organization_public_key_fingerprint.mockResolvedValue(
-        "a-b-c",
-      );
+      cryptoIdentityClient.organization_fingerprint.mockResolvedValue(orgFingerprint);
 
       await service.getAccountRecoveryFingerprint(organizationId);
 
       expect(disposeClient).toHaveBeenCalled();
     });
 
-    it("propagates a failure rather than returning an empty phrase", async () => {
-      accountRecoveryMemberClient.get_organization_public_key_fingerprint.mockRejectedValue(
-        new Error("no public key"),
-      );
+    it("propagates a failure rather than returning an empty fingerprint", async () => {
+      cryptoIdentityClient.organization_fingerprint.mockRejectedValue(new Error("no public key"));
 
       await expect(service.getAccountRecoveryFingerprint(organizationId)).rejects.toThrow(
         "no public key",
@@ -1244,32 +1275,38 @@ describe("MemberActionsService", () => {
   });
 
   describe("enrollInAccountRecovery", () => {
-    it("passes the confirmed phrase to the SDK as the manually trusted fingerprint", async () => {
+    const fingerprint: Fingerprint = {
+      entityId: organizationId,
+      entityType: "organization",
+      fingerprintText: "sticky-kettle-mural",
+    };
+
+    it("passes the confirmed fingerprint to the SDK as manually trusted", async () => {
       accountRecoveryMemberClient.enroll_in_account_recovery.mockResolvedValue(undefined);
 
       const result = await service.enrollInAccountRecovery(
         organizationId,
         { masterPassword: "pw" },
-        "sticky-kettle-mural",
+        fingerprint,
       );
 
       expect(result).toEqual({ success: true });
       expect(accountRecoveryMemberClient.enroll_in_account_recovery).toHaveBeenCalledWith(
         organizationId,
         { masterPassword: "pw" },
-        { manuallyTrustedFingerprint: { fingerprintPhrase: "sticky-kettle-mural" } },
+        { manuallyTrusted: { fingerprint } },
       );
     });
 
     it("sends a one-time code through unchanged", async () => {
       accountRecoveryMemberClient.enroll_in_account_recovery.mockResolvedValue(undefined);
 
-      await service.enrollInAccountRecovery(organizationId, { otp: "123456" }, "a-b-c");
+      await service.enrollInAccountRecovery(organizationId, { otp: "123456" }, fingerprint);
 
       expect(accountRecoveryMemberClient.enroll_in_account_recovery).toHaveBeenCalledWith(
         organizationId,
         { otp: "123456" },
-        { manuallyTrustedFingerprint: { fingerprintPhrase: "a-b-c" } },
+        { manuallyTrusted: { fingerprint } },
       );
     });
 
@@ -1281,7 +1318,7 @@ describe("MemberActionsService", () => {
       const result = await service.enrollInAccountRecovery(
         organizationId,
         { masterPassword: "pw" },
-        "a-b-c",
+        fingerprint,
       );
 
       expect(result).toEqual({ success: false, error: "Fingerprint mismatch" });
@@ -1290,7 +1327,7 @@ describe("MemberActionsService", () => {
     it("releases the SDK client after enrolling", async () => {
       accountRecoveryMemberClient.enroll_in_account_recovery.mockResolvedValue(undefined);
 
-      await service.enrollInAccountRecovery(organizationId, { masterPassword: "pw" }, "a-b-c");
+      await service.enrollInAccountRecovery(organizationId, { masterPassword: "pw" }, fingerprint);
 
       expect(disposeClient).toHaveBeenCalled();
     });

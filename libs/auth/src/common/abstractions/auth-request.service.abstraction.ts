@@ -5,6 +5,7 @@ import { AuthRequestResponse } from "@bitwarden/common/auth/models/response/auth
 import { AuthRequestPushNotification } from "@bitwarden/common/models/response/notification.response";
 import { UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
+import { AuthRequestFingerprint } from "@bitwarden/sdk-internal";
 
 export abstract class AuthRequestServiceAbstraction {
   /** Emits an auth request id when an auth request has been approved. */
@@ -54,15 +55,17 @@ export abstract class AuthRequestServiceAbstraction {
   /**
    * Approve or deny an auth request.
    * @param approve True to approve, false to deny.
-   * @param authRequest The auth request to approve or deny, must have an id and key.
-   * @param activeUserId the active user id
+   * @param authRequest The auth request to approve or deny, must have an id.
+   * @param fingerprint The fingerprint the user confirmed, from {@link getFingerprint}. An
+   * approval refuses a request whose public key does not match it.
    * @returns The updated auth request, the `requestApproved` field will be true if
    * approval was successful.
-   * @throws If the auth request is missing an id or key.
+   * @throws If the auth request is missing an id, or its key does not match `fingerprint`.
    */
   abstract approveOrDenyAuthRequest(
     approve: boolean,
     authRequest: AuthRequestResponse,
+    fingerprint: AuthRequestFingerprint,
   ): Promise<AuthRequestResponse>;
   /**
    * Sets the `UserKey` from an auth request. Auth request must have a `UserKey`.
@@ -94,12 +97,11 @@ export abstract class AuthRequestServiceAbstraction {
   abstract sendAuthRequestPushNotification(notification: AuthRequestPushNotification): void;
 
   /**
-   * Creates a dash-delimited fingerprint for use in confirming the `AuthRequest` between the requesting and approving device.
-   * @param email The email address of the user.
-   * @param publicKey The public key for the user.
-   * @returns The dash-delimited fingerprint phrase.
+   * Fetches an auth request of the active user and returns the fingerprint of its public key, for
+   * confirming the request between the requesting and approving device.
+   * @param authRequestId The id of the auth request.
    */
-  abstract getFingerprintPhrase(email: string, publicKey: Uint8Array): Promise<string>;
+  abstract getFingerprint(authRequestId: string): Promise<AuthRequestFingerprint>;
 
   /**
    * Passes a value to the adminLoginApprovedSubject via next(), which causes the

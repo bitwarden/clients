@@ -2,7 +2,7 @@ import { CommonModule } from "@angular/common";
 import { Component, OnDestroy, OnInit } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { IsActiveMatchOptions, Router, RouterModule } from "@angular/router";
-import { Observable, firstValueFrom, map } from "rxjs";
+import { Observable, firstValueFrom, map, switchMap } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import {
@@ -15,12 +15,10 @@ import {
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AnonymousHubService } from "@bitwarden/common/auth/abstractions/anonymous-hub.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
-import { AuthRequestType } from "@bitwarden/common/auth/enums/auth-request-type";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { AuthRequestApiServiceAbstraction } from "@bitwarden/common/auth/login-via-auth-request";
 import { AdminAuthRequestStorable } from "@bitwarden/common/auth/models/domain/admin-auth-req-storable";
 import { AuthResult } from "@bitwarden/common/auth/models/domain/auth-result";
-import { AuthRequest } from "@bitwarden/common/auth/models/request/auth.request";
 import { AuthRequestResponse } from "@bitwarden/common/auth/models/response/auth-request.response";
 import { LoginViaAuthRequestView } from "@bitwarden/common/auth/models/view/login-via-auth-request.view";
 import { ClientType, HttpStatusCode } from "@bitwarden/common/enums";
@@ -31,15 +29,14 @@ import { EnvironmentService } from "@bitwarden/common/platform/abstractions/envi
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
+import { SdkService, uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { UserId } from "@bitwarden/common/types/guid";
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
 import { ButtonModule, LinkModule, IconModule, ToastService } from "@bitwarden/components";
-import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
-import { PublicKeyEncryptionAlgorithm, PureCrypto } from "@bitwarden/sdk-internal";
+import { AuthRequestType as SdkAuthRequestType } from "@bitwarden/sdk-internal";
 
 import { LoginViaAuthRequestCacheService } from "../../common/services/auth-request/default-login-via-auth-request-cache.service";
 
@@ -97,13 +94,13 @@ export class LoginViaAuthRequestComponent implements OnInit, OnDestroy {
     private logService: LogService,
     private loginEmailService: LoginEmailServiceAbstraction,
     private loginStrategyService: LoginStrategyServiceAbstraction,
-    private passwordGenerationService: PasswordGenerationServiceAbstraction,
     private platformUtilsService: PlatformUtilsService,
     private router: Router,
     private toastService: ToastService,
     private validationService: ValidationService,
     private loginSuccessHandlerService: LoginSuccessHandlerService,
     private loginViaAuthRequestCacheService: LoginViaAuthRequestCacheService,
+    private sdkService: SdkService,
   ) {
     this.clientType = this.platformUtilsService.getClientType();
 
@@ -215,6 +212,12 @@ export class LoginViaAuthRequestComponent implements OnInit, OnDestroy {
         return;
       }
 
+      // A request cached before its fingerprint was cached has nothing to show; replace it.
+      if (!cachedAuthRequest.fingerprint) {
+        await this.clearExistingStandardAuthRequestAndStartNewRequest();
+        return;
+      }
+
       await this.reloadCachedStandardAuthRequest(cachedAuthRequest);
       await this.handleExistingAuthRequestLogin(cachedAuthRequest.id);
     } else {
@@ -244,27 +247,6 @@ export class LoginViaAuthRequestComponent implements OnInit, OnDestroy {
         return;
       }
 
-      // At this point we know there is no
-      const authRequest = await this.buildAuthRequest(this.email, AuthRequestType.AdminApproval);
-
-      if (!authRequest) {
-        this.logService.error("Auth request failed to build.");
-        return;
-      }
-
-      if (!this.authRequestKeyPair) {
-        this.logService.error("Key pairs failed to initialize from buildAuthRequest.");
-        return;
-      }
-
-      const authRequestResponse =
-        await this.authRequestApiService.postAdminAuthRequest(authRequest);
-
-      const adminAuthReqStorable = new AdminAuthRequestStorable({
-        id: authRequestResponse.id,
-        privateKey: this.authRequestKeyPair.privateKey,
-      });
-
       const userId = (await firstValueFrom(this.accountService.activeAccount$))?.id;
 
       if (!userId) {
@@ -274,11 +256,18 @@ export class LoginViaAuthRequestComponent implements OnInit, OnDestroy {
         return;
       }
 
+      // Admin approval requests are posted on the authenticated endpoint.
+      const authRequestId = await this.postAuthRequest(this.email, "adminApproval", userId);
+
+      const adminAuthReqStorable = new AdminAuthRequestStorable({
+        id: authRequestId,
+        privateKey: this.authRequestKeyPair?.privateKey,
+        fingerprint: this.fingerprintPhrase,
+      });
+
       await this.authRequestService.setAdminAuthRequest(adminAuthReqStorable, userId);
 
-      if (authRequestResponse.id) {
-        await this.anonymousHubService.createHubConnection(authRequestResponse.id);
-      }
+      await this.anonymousHubService.createHubConnection(authRequestId);
     } catch (e) {
       this.logService.error(e);
     }
@@ -351,16 +340,9 @@ export class LoginViaAuthRequestComponent implements OnInit, OnDestroy {
 
       const privateKey = Utils.fromB64ToArray(cachedAuthRequest.privateKey);
 
-      // Re-derive the user's fingerprint phrase
-      // It is important to not use the server's public key here as it could have been compromised via MITM
-      await SdkLoadService.Ready;
-      const derivedPublicKeyArrayBuffer =
-        PureCrypto.derive_public_key_encryption_public_key(privateKey);
-
-      this.fingerprintPhrase = await this.authRequestService.getFingerprintPhrase(
-        this.email,
-        derivedPublicKeyArrayBuffer,
-      );
+      // The fingerprint was cached when the request was created, from the local key pair; the
+      // server's copy of the public key could have been swapped.
+      this.fingerprintPhrase = cachedAuthRequest.fingerprint;
 
       // We don't need the public key for handling the authentication request because
       // the handleExistingAuthRequestLogin function will receive the public key back
@@ -384,33 +366,14 @@ export class LoginViaAuthRequestComponent implements OnInit, OnDestroy {
         return;
       }
 
-      const authRequest = await this.buildAuthRequest(
-        this.email,
-        AuthRequestType.AuthenticateAndUnlock,
-      );
-
-      // I tried several ways to get the IDE/linter to play nice with checking for null values
-      // in less code / more efficiently, but it struggles to identify code paths that
-      // are more complicated than this.
-      if (!authRequest) {
-        this.logService.error("AuthRequest failed to initialize from buildAuthRequest.");
-        return;
-      }
+      const authRequestId = await this.postAuthRequest(this.email, "authenticateAndUnlock");
 
       if (!this.fingerprintPhrase) {
-        this.logService.error("FingerprintPhrase failed to initialize from buildAuthRequest.");
+        this.logService.error("No fingerprint phrase when trying to cache the login view.");
         return;
       }
 
-      if (!this.authRequestKeyPair) {
-        this.logService.error("KeyPair failed to initialize from buildAuthRequest.");
-        return;
-      }
-
-      const authRequestResponse: AuthRequestResponse =
-        await this.authRequestApiService.postAuthRequest(authRequest);
-
-      if (!this.authRequestKeyPair.privateKey) {
+      if (!this.authRequestKeyPair?.privateKey) {
         this.logService.error("No private key when trying to cache the login view.");
         return;
       }
@@ -421,14 +384,13 @@ export class LoginViaAuthRequestComponent implements OnInit, OnDestroy {
       }
 
       this.loginViaAuthRequestCacheService.cacheLoginView(
-        authRequestResponse.id,
+        authRequestId,
         this.authRequestKeyPair.privateKey,
         this.accessCode,
+        this.fingerprintPhrase,
       );
 
-      if (authRequestResponse.id) {
-        await this.anonymousHubService.createHubConnection(authRequestResponse.id);
-      }
+      await this.anonymousHubService.createHubConnection(authRequestId);
     } catch (e) {
       this.logService.error(e);
     }
@@ -438,41 +400,47 @@ export class LoginViaAuthRequestComponent implements OnInit, OnDestroy {
     }, this.showResendNotificationTimeoutSeconds * 1000);
   }
 
-  private async buildAuthRequest(
+  /**
+   * Has the SDK create and post an auth request, and keeps its private key, access code and
+   * fingerprint. Returns the id of the posted request.
+   *
+   * @param userId the signed-in user, for requests the server only accepts when authenticated
+   */
+  private async postAuthRequest(
     email: string,
-    authRequestType: AuthRequestType,
-  ): Promise<AuthRequest> {
-    await SdkLoadService.Ready;
-    const privateKey = PureCrypto.make_public_key_encryption_private_key(
-      PublicKeyEncryptionAlgorithm.RsaOaepSha1,
-    );
-
-    this.authRequestKeyPair = {
-      publicKey: PureCrypto.derive_public_key_encryption_public_key(privateKey),
-      privateKey,
-    };
-
+    requestType: SdkAuthRequestType,
+    userId?: UserId,
+  ): Promise<string> {
     const deviceIdentifier = await this.appIdService.getAppId();
 
-    if (!this.authRequestKeyPair.publicKey) {
-      const errorMessage = "No public key when building an auth request.";
-      this.logService.error(errorMessage);
-      throw new Error(errorMessage);
-    }
+    const request =
+      userId == null
+        ? await firstValueFrom(
+            this.sdkService.client$.pipe(
+              switchMap((client) =>
+                client.auth().new_auth_request(email, deviceIdentifier, requestType),
+              ),
+            ),
+          )
+        : await firstValueFrom(
+            this.sdkService.userClient$(userId).pipe(
+              switchMap(async (sdk) => {
+                using ref = sdk.take();
+                return await ref.value
+                  .auth()
+                  .new_auth_request(email, deviceIdentifier, requestType);
+              }),
+            ),
+          );
 
-    this.fingerprintPhrase = await this.authRequestService.getFingerprintPhrase(
-      email,
-      this.authRequestKeyPair.publicKey,
-    );
+    this.authRequestKeyPair = {
+      privateKey: Utils.fromB64ToArray(request.privateKey),
+      publicKey: undefined,
+    };
+    this.accessCode = request.accessCode;
+    this.fingerprintPhrase = request.fingerprint.fingerprintText;
 
-    this.accessCode = await this.passwordGenerationService.generatePassword({
-      type: "password",
-      length: 25,
-    });
-
-    const b64PublicKey = Utils.fromBufferToB64(this.authRequestKeyPair.publicKey);
-
-    return new AuthRequest(email, deviceIdentifier, b64PublicKey, authRequestType, this.accessCode);
+    return uuidAsString(request.fingerprint.authRequestId);
   }
 
   private async handleExistingAdminAuthRequestLogin(
@@ -521,17 +489,14 @@ export class LoginViaAuthRequestComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Re-derive the user's fingerprint phrase
-    // It is important to not use the server's public key here as it could have been compromised via MITM
-    await SdkLoadService.Ready;
-    const derivedPublicKeyArrayBuffer = PureCrypto.derive_public_key_encryption_public_key(
-      adminAuthRequestStorable.privateKey,
-    );
+    // A request stored before its fingerprint was stored has nothing to show; replace it.
+    if (!adminAuthRequestStorable.fingerprint) {
+      return await this.clearExistingAdminAuthRequestAndStartNewRequest(userId);
+    }
 
-    this.fingerprintPhrase = await this.authRequestService.getFingerprintPhrase(
-      this.email,
-      derivedPublicKeyArrayBuffer,
-    );
+    // The fingerprint was stored when the request was created, from the local key pair; the
+    // server's copy of the public key could have been swapped.
+    this.fingerprintPhrase = adminAuthRequestStorable.fingerprint;
 
     // Request still pending response from admin set keypair and create hub connection
     // so that any approvals will be received via push notification

@@ -20,7 +20,6 @@ import {
 
 import {
   OrganizationUserApiService,
-  OrganizationUserBulkPublicKeyResponse,
   OrganizationUserBulkResponse,
   OrganizationUserInviteRequest,
   OrganizationUserService,
@@ -45,14 +44,15 @@ import {
 } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { OrgKey } from "@bitwarden/common/types/key";
 import { DialogService } from "@bitwarden/components";
-import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import {
   AccountRecoveryEnrollmentVerification,
   AccountRecoveryMemberClient,
+  CryptoIdentityClient,
+  Fingerprint,
+  MemberFingerprint,
   OrganizationId as SdkOrganizationId,
   OrganizationUserBulkResponse as SdkOrganizationUserBulkResponse,
   OrganizationUserId,
@@ -86,8 +86,6 @@ export class MemberActionsService {
   private apiService = inject(ApiService);
   private dialogService = inject(DialogService);
   private legacyCompatKeyService = inject(LegacyCompatKeyService);
-  private keyService = inject(KeyService);
-  private encryptService = inject(EncryptService);
   private logService = inject(LogService);
   private orgManagementPrefs = inject(OrganizationManagementPreferencesService);
   private userNamePipe = inject(UserNamePipe);
@@ -364,49 +362,51 @@ export class MemberActionsService {
     );
   }
 
+  /**
+   * Confirms the member, wrapping the org key to their key. The SDK refuses if that key no longer
+   * matches `memberFingerprint`, the fingerprint from {@link getFingerprintForConfirm}.
+   */
   async confirmUser(
     user: OrganizationUserView,
-    publicKey: Uint8Array,
+    memberFingerprint: MemberFingerprint,
     organization: Organization,
   ): Promise<MemberActionResult> {
     this.startProcessing();
     try {
+      const [memberKey] = await this.wrapOrgKey(organization, [memberFingerprint]);
       await firstValueFrom(
-        this.organizationUserService.confirmUser(organization, user.id, publicKey),
+        this.organizationUserService.confirmUser(organization, user.id, memberKey.key),
       );
       return { success: true };
     } catch (error) {
-      return { success: false, error: this.errorMessage(error) };
+      return { success: false, error: this.sdkErrorMessage(error) };
     } finally {
       this.endProcessing();
     }
   }
 
   /**
-   * The fingerprint phrase of the organization's public key, for the member to verify before they
-   * enroll in account recovery. The words are already joined with `-`.
+   * The fingerprint of the organization's public key, for the member to verify before they enroll
+   * in account recovery.
    *
    * Errors are thrown rather than returned as a {@link MemberActionResult}: there is no phrase
    * to show the member if this fails, and enrollment must not continue without one.
    */
-  async getAccountRecoveryFingerprint(organizationId: OrganizationId): Promise<string> {
+  async getAccountRecoveryFingerprint(organizationId: OrganizationId): Promise<Fingerprint> {
     return await firstValueFrom(
-      this.withAccountRecoveryMemberClient$((client) =>
-        client.get_organization_public_key_fingerprint(asUuid<SdkOrganizationId>(organizationId)),
+      this.withCryptoIdentityClient$((client) =>
+        client.organization_fingerprint(asUuid<SdkOrganizationId>(organizationId)),
       ),
     );
   }
 
   /**
-   * Fetches the members' public keys and works out each one's fingerprint phrase, for the admin to
-   * verify before {@link bulkConfirm}. A member without a usable key (no row, a null key, or a key
-   * the fingerprint can't be made from) is returned in `withoutKey` as "No public key available".
-   * If the keys can't be fetched at all, every member is returned in `withoutKey` with the error.
+   * Fetches the members' fingerprints from the SDK, for the admin to verify before
+   * {@link bulkConfirm}. A member without a public key is returned in `withoutKey` as "No public
+   * key available". If the fingerprints can't be fetched at all, every member is returned in
+   * `withoutKey` with the error.
    */
-  getConfirmKeys(
-    organization: Organization,
-    members: OrganizationUserView[],
-  ): Observable<ConfirmKeys> {
+  getConfirmKeys(organization: Organization, members: { id: string }[]): Observable<ConfirmKeys> {
     return defer(() => this.loadConfirmKeys(organization, members)).pipe(
       catchError((error: unknown) =>
         of<ConfirmKeys>({
@@ -424,15 +424,14 @@ export class MemberActionsService {
   /**
    * Encapsulates the member's user key to the organization's public key and posts the enrollment.
    *
-   * `fingerprintPhrase` is the phrase the member confirmed, from
-   * {@link getAccountRecoveryFingerprint}. The SDK re-derives the phrase from the key it is about
-   * to encapsulate to and refuses if they differ, so a key swapped between the two calls cannot be
-   * enrolled against.
+   * `fingerprint` is the one the member confirmed, from {@link getAccountRecoveryFingerprint}. The
+   * SDK re-derives it from the key it is about to encapsulate to and refuses if they differ, so a
+   * key swapped between the two calls cannot be enrolled against.
    */
   async enrollInAccountRecovery(
     organizationId: OrganizationId,
     verification: AccountRecoveryEnrollmentVerification,
-    fingerprintPhrase: string,
+    fingerprint: Fingerprint,
   ): Promise<MemberActionResult> {
     try {
       await firstValueFrom(
@@ -440,7 +439,7 @@ export class MemberActionsService {
           client.enroll_in_account_recovery(
             asUuid<SdkOrganizationId>(organizationId),
             verification,
-            { manuallyTrustedFingerprint: { fingerprintPhrase } },
+            { manuallyTrusted: { fingerprint } },
           ),
         ),
       );
@@ -472,10 +471,9 @@ export class MemberActionsService {
   }
 
   /**
-   * Confirms the members in one request, wrapping the org key with the exact public key bytes each
-   * member's fingerprint phrase was made from. The request also carries the encrypted default
-   * collection name. If the org key can't be loaded or any wrap fails, nothing is sent and every
-   * member fails.
+   * Confirms the members in one request. The SDK wraps the org key to each member's key and refuses
+   * if any key no longer matches the fingerprint the admin verified. The request also carries the
+   * encrypted default collection name. If any wrap fails, nothing is sent and every member fails.
    */
   bulkConfirm(organization: Organization, withKey: ConfirmKey[]): Observable<BulkActionResult> {
     if (withKey.length === 0) {
@@ -483,7 +481,8 @@ export class MemberActionsService {
     }
 
     const ids = withKey.map((entry) => entry.id);
-    return defer(() => this.wrapOrgKeyForEach(organization, withKey)).pipe(
+    const members = withKey.map((entry) => entry.memberFingerprint);
+    return defer(() => this.wrapOrgKey(organization, members)).pipe(
       catchError((error: unknown) => {
         this.logService.error(`Bulk confirm: couldn't wrap the organization key. ${error}`);
         return throwError(() => this.i18nService.t("unexpectedError"));
@@ -502,79 +501,66 @@ export class MemberActionsService {
 
   private async loadConfirmKeys(
     organization: Organization,
-    members: OrganizationUserView[],
+    members: { id: string }[],
   ): Promise<ConfirmKeys> {
-    const activeUserId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
-    const response = await this.organizationUserApiService.postOrganizationUsersPublicKey(
-      organization.id,
+    const fingerprints = await this.getMemberFingerprints(
+      organization,
       members.map((member) => member.id),
-      activeUserId,
-    );
-    const rows = new Map(response.data.map((row) => [row.id, row]));
-
-    const confirmKeys = await Promise.all(
-      members.map((member) => this.toConfirmKey(rows.get(member.id))),
     );
 
     const result: ConfirmKeys = { withKey: [], withoutKey: [] };
-    members.forEach((member, i) => {
-      const confirmKey = confirmKeys[i];
-      if (confirmKey != null) {
-        result.withKey.push(confirmKey);
-      } else {
+    for (const member of members) {
+      const memberFingerprint = fingerprints.get(member.id);
+      if (memberFingerprint == null) {
         result.withoutKey.push({
           id: member.id,
           error: this.i18nService.t("noPublicKeyAvailable"),
         });
+        continue;
       }
-    });
+
+      result.withKey.push({
+        id: member.id,
+        fingerprint: memberFingerprint.fingerprint.fingerprintText,
+        memberFingerprint,
+      });
+    }
     return result;
   }
 
-  /** The member's key and fingerprint phrase, or `undefined` when there's no usable key. */
-  private async toConfirmKey(
-    row: OrganizationUserBulkPublicKeyResponse | undefined,
-  ): Promise<ConfirmKey | undefined> {
-    if (row?.key == null || row.key === "") {
-      return undefined;
-    }
-    try {
-      const publicKey = Utils.fromB64ToArray(row.key);
-      const fingerprint = await this.legacyCompatKeyService.getFingerprint(row.userId, publicKey);
-      if (fingerprint == null || fingerprint.length === 0) {
-        return undefined;
-      }
-      return { id: row.id, userId: row.userId, publicKey, fingerprint: fingerprint.join("-") };
-    } catch {
-      return undefined;
-    }
-  }
-
-  /** Wraps the org key for each member. Throws if the key is missing or any wrap fails. */
-  private async wrapOrgKeyForEach(
+  /** The SDK-made fingerprints of the members who have a public key, keyed by organization user id. */
+  private async getMemberFingerprints(
     organization: Organization,
-    withKey: ConfirmKey[],
-  ): Promise<{ id: string; key: string }[]> {
-    const orgKey = await firstValueFrom(
-      this.accountService.activeAccount$.pipe(
-        getUserId,
-        switchMap((userId) => this.keyService.orgKeys$(userId)),
-        map((orgKeys): OrgKey | undefined => orgKeys?.[organization.id as OrganizationId]),
+    ids: string[],
+  ): Promise<Map<string, MemberFingerprint>> {
+    const fingerprints = await firstValueFrom(
+      this.withMembersManagementClient$((client) =>
+        client.get_member_fingerprints(
+          asUuid<SdkOrganizationId>(organization.id),
+          ids.map((id) => asUuid<OrganizationUserId>(id)),
+        ),
       ),
     );
-    if (orgKey == null) {
-      throw new Error("Organization key not found.");
-    }
+    return new Map(fingerprints.map((entry) => [uuidAsString(entry.organizationUserId), entry]));
+  }
 
-    return await Promise.all(
-      withKey.map(async ({ id, publicKey }) => {
-        const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(orgKey, publicKey);
-        if (encryptedKey?.encryptedString == null) {
-          throw new Error("Wrapped key is empty.");
-        }
-        return { id, key: encryptedKey.encryptedString };
-      }),
+  /**
+   * Has the SDK wrap the org key to each member's key. Throws if any key no longer matches its
+   * fingerprint.
+   */
+  private async wrapOrgKey(
+    organization: Organization,
+    members: MemberFingerprint[],
+  ): Promise<{ id: string; key: string }[]> {
+    const memberKeys = await firstValueFrom(
+      this.withMembersManagementClient$((client) =>
+        client.wrap_organization_key(asUuid<SdkOrganizationId>(organization.id), members),
+      ),
     );
+    return memberKeys.map((entry) => ({
+      id: uuidAsString(entry.organizationUserId),
+      key: entry.key,
+    }));
   }
 
   /**
@@ -756,6 +742,24 @@ export class MemberActionsService {
     );
   }
 
+  /**
+   * Runs an operation against the active user's crypto identity SDK client, holding the client only
+   * for the duration of the operation. Keep this private.
+   */
+  private withCryptoIdentityClient$<T>(
+    operation: (client: CryptoIdentityClient) => Promise<T>,
+  ): Observable<T> {
+    return this.accountService.activeAccount$.pipe(
+      getUserId,
+      take(1),
+      switchMap((userId) => this.sdkService.userClient$(userId)),
+      concatMap(async (sdk) => {
+        using ref = sdk.take();
+        return await operation(ref.value.crypto_identity());
+      }),
+    );
+  }
+
   /** Handles the progress dialog while the action is executing */
   private trackProcessing<T>(length?: number): MonoTypeOperatorFunction<T> {
     return (source) =>
@@ -810,52 +814,75 @@ export class MemberActionsService {
   }
 
   /**
-   * Shared dialog workflow that returns the public key when the user accepts the selected confirmation
-   * action.
-   *
-   * @param user - The user to confirm (must implement ConfirmableUser interface)
-   * @param userNamePipe - Pipe to transform user names for display
-   * @param orgManagementPrefs - Service providing organization management preferences
-   * @returns Promise containing the pulic key that resolves when the confirm action is accepted
-   * or undefined when cancelled
+   * Fetches the member's fingerprint from the SDK and has the admin verify it, unless they chose to
+   * skip that. Returns `undefined` when the member has no public key, the admin cancels, or the
+   * fetch fails.
    */
-  async getPublicKeyForConfirm(
-    user: OrganizationUserView | ProviderUser,
-  ): Promise<Uint8Array | undefined> {
+  async getFingerprintForConfirm(
+    user: OrganizationUserView,
+    organization: Organization,
+  ): Promise<MemberFingerprint | undefined> {
     try {
       assertNonNullish(user, "Cannot confirm null user.");
 
-      const autoConfirmFingerPrint = await firstValueFrom(
-        this.orgManagementPrefs.autoConfirmFingerPrints.state$,
-      );
+      const fingerprints = await this.getMemberFingerprints(organization, [user.id]);
+      const memberFingerprint = fingerprints.get(user.id);
+      if (memberFingerprint == null) {
+        return;
+      }
+
+      const fingerprint = memberFingerprint.fingerprint.fingerprintText;
+      if (!(await this.approveFingerprint(user, fingerprint))) {
+        return;
+      }
+
+      return memberFingerprint;
+    } catch (e) {
+      this.logService.error(`Handled exception: ${e}`);
+    }
+  }
+
+  /**
+   * Fetches the provider user's public key and has the admin verify its fingerprint, unless they
+   * chose to skip that. The SDK holds no provider key, so providers keep this TS flow.
+   *
+   * @returns the public key, or `undefined` when cancelled or the fetch fails
+   */
+  async getPublicKeyForConfirm(user: ProviderUser): Promise<Uint8Array | undefined> {
+    try {
+      assertNonNullish(user, "Cannot confirm null user.");
 
       const publicKeyResponse = await this.apiService.getUserPublicKey(user.userId);
       const publicKey = Utils.fromB64ToArray(publicKeyResponse.publicKey);
 
-      if (autoConfirmFingerPrint == null || !autoConfirmFingerPrint) {
-        const fingerprint = await this.legacyCompatKeyService.getFingerprint(
-          user.userId,
-          publicKey,
-        );
-        this.logService.info(`User's fingerprint: ${fingerprint.join("-")}`);
-
-        const confirmed = UserConfirmComponent.open(this.dialogService, {
-          data: {
-            name: this.userNamePipe.transform(user),
-            userId: user.userId,
-            publicKey: publicKey,
-          },
-        });
-
-        if (!(await lastValueFrom(confirmed.closed))) {
-          return;
-        }
+      const fingerprint = await this.legacyCompatKeyService.getFingerprint(user.userId, publicKey);
+      if (!(await this.approveFingerprint(user, fingerprint.join("-")))) {
+        return;
       }
 
       return publicKey;
     } catch (e) {
       this.logService.error(`Handled exception: ${e}`);
     }
+  }
+
+  /** Shows the fingerprint for the admin to verify, unless they chose to skip that. */
+  private async approveFingerprint(
+    user: OrganizationUserView | ProviderUser,
+    fingerprint: string,
+  ): Promise<boolean> {
+    const autoConfirmFingerPrint = await firstValueFrom(
+      this.orgManagementPrefs.autoConfirmFingerPrints.state$,
+    );
+    if (autoConfirmFingerPrint) {
+      return true;
+    }
+
+    this.logService.info(`User's fingerprint: ${fingerprint}`);
+    const confirmed = UserConfirmComponent.open(this.dialogService, {
+      data: { name: this.userNamePipe.transform(user), fingerprint },
+    });
+    return (await lastValueFrom(confirmed.closed)) === true;
   }
 }
 

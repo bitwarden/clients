@@ -1120,7 +1120,7 @@ describe("MembersV2Component", () => {
     });
 
     it("doesn't confirm when the member has no public key", async () => {
-      memberActionsService.getPublicKeyForConfirm.mockResolvedValue(null);
+      memberActionsService.getFingerprintForConfirm.mockResolvedValue(undefined);
 
       await component.confirm(user, organization);
 

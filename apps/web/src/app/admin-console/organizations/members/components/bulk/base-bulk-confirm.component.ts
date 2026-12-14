@@ -1,31 +1,17 @@
 import { computed, Directive, inject, OnInit, signal } from "@angular/core";
 
-import {
-  OrganizationUserBulkPublicKeyResponse,
-  OrganizationUserBulkResponse,
-} from "@bitwarden/admin-console/common";
-import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { Utils } from "@bitwarden/common/platform/misc/utils";
-import {
-  ProviderUserBulkPublicKeyResponse,
-  ProviderUserBulkResponse,
-} from "@bitwarden/common/provider";
-import { KeyService } from "@bitwarden/key-management";
-// eslint-disable-next-line no-restricted-imports
-import {
-  EncryptService,
-  LegacyCompatKeyService,
-  SymmetricCryptoKey,
-} from "@bitwarden/legacy-crypto";
 
 import { BulkUserDetails } from "./bulk-status.component";
 
+/** One user's confirm outcome. `error` is empty or absent when the user was confirmed. */
+export type BulkConfirmRow = {
+  id: string;
+  error?: string;
+};
+
 @Directive()
 export abstract class BaseBulkConfirmComponent implements OnInit {
-  protected keyService = inject(KeyService);
-  protected legacyCompatKeyService = inject(LegacyCompatKeyService);
-  protected encryptService = inject(EncryptService);
   protected i18nService = inject(I18nService);
 
   protected readonly users = signal<BulkUserDetails[]>([]);
@@ -36,7 +22,6 @@ export abstract class BaseBulkConfirmComponent implements OnInit {
     this.users().filter((user) => this.isAccepted(user)),
   );
 
-  protected readonly publicKeys = signal(new Map<string, Uint8Array>());
   protected readonly fingerprints = signal(new Map<string, string>());
 
   protected readonly statuses = signal(new Map<string, string>());
@@ -51,23 +36,7 @@ export abstract class BaseBulkConfirmComponent implements OnInit {
       return;
     }
     try {
-      const publicKeysResponse = await this.getPublicKeys();
-
-      const newPublicKeys = new Map<string, Uint8Array>();
-      const newFingerprints = new Map<string, string>();
-      for (const entry of publicKeysResponse.data) {
-        const publicKey = Utils.fromB64ToArray(entry.key);
-        const fingerprint = await this.legacyCompatKeyService.getFingerprint(
-          entry.userId,
-          publicKey,
-        );
-        if (fingerprint != null) {
-          newPublicKeys.set(entry.id, publicKey);
-          newFingerprints.set(entry.id, fingerprint.join("-"));
-        }
-      }
-      this.publicKeys.set(newPublicKeys);
-      this.fingerprints.set(newFingerprints);
+      this.fingerprints.set(await this.getFingerprints());
     } catch (e) {
       this.error.set((e as any)?.message ?? String(e));
     } finally {
@@ -78,31 +47,11 @@ export abstract class BaseBulkConfirmComponent implements OnInit {
   submit = async () => {
     this.loading.set(true);
     try {
-      const key = await this.getCryptoKey();
-      const userIdsWithKeys: { id: string; key: string }[] = [];
-
-      for (const user of this.filteredUsers()) {
-        const publicKey = this.publicKeys().get(user.id);
-        if (publicKey == null) {
-          continue;
-        }
-
-        const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(key, publicKey);
-
-        if (encryptedKey.encryptedString == null) {
-          throw new Error("Key not found.");
-        }
-        userIdsWithKeys.push({
-          id: user.id,
-          key: encryptedKey.encryptedString,
-        });
-      }
-
-      const userBulkResponse = await this.postConfirmRequest(userIdsWithKeys);
+      const rows = await this.confirmUsers();
 
       const newStatuses = new Map<string, string>();
-      userBulkResponse.data.forEach((entry) => {
-        const error = entry.error !== "" ? entry.error : this.i18nService.t("bulkConfirmMessage");
+      rows.forEach((entry) => {
+        const error = entry.error ? entry.error : this.i18nService.t("bulkConfirmMessage");
         newStatuses.set(entry.id, error);
       });
       this.statuses.set(newStatuses);
@@ -115,12 +64,9 @@ export abstract class BaseBulkConfirmComponent implements OnInit {
     }
   };
 
-  protected abstract getCryptoKey(): Promise<SymmetricCryptoKey>;
-  protected abstract getPublicKeys(): Promise<
-    ListResponse<OrganizationUserBulkPublicKeyResponse | ProviderUserBulkPublicKeyResponse>
-  >;
+  /** The fingerprint phrase of each accepted user, keyed by user id, for the admin to verify. */
+  protected abstract getFingerprints(): Promise<Map<string, string>>;
+  /** Confirms the users whose fingerprints {@link getFingerprints} returned. */
+  protected abstract confirmUsers(): Promise<BulkConfirmRow[]>;
   protected abstract isAccepted(user: BulkUserDetails): boolean;
-  protected abstract postConfirmRequest(
-    userIdsWithKeys: { id: string; key: string }[],
-  ): Promise<ListResponse<OrganizationUserBulkResponse | ProviderUserBulkResponse>>;
 }

@@ -11,9 +11,10 @@ import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { ProfileResponse } from "@bitwarden/common/models/response/profile.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { UserPublicKey } from "@bitwarden/common/types/key";
+import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+import { UserId } from "@bitwarden/common/types/guid";
 import { DialogService, ToastService } from "@bitwarden/components";
-import { KeyService } from "@bitwarden/key-management";
+import { Fingerprint } from "@bitwarden/sdk-internal";
 
 import { DynamicAvatarComponent } from "../../../components/dynamic-avatar.component";
 import { AccountFingerprintComponent } from "../../../key-management/account-fingerprint/account-fingerprint.component";
@@ -30,8 +31,7 @@ import { ChangeAvatarDialogComponent } from "./change-avatar-dialog.component";
 export class ProfileComponent implements OnInit {
   protected readonly loading = signal(true);
   protected readonly profile = signal<ProfileResponse | undefined>(undefined);
-  protected readonly fingerprintMaterial = signal<string | undefined>(undefined);
-  protected readonly userPublicKey = signal(undefined as UserPublicKey | undefined);
+  protected readonly fingerprint = signal<Fingerprint | undefined>(undefined);
 
   protected readonly formGroup = new FormGroup({
     name: new FormControl("", { nonNullable: true }),
@@ -66,7 +66,7 @@ export class ProfileComponent implements OnInit {
     private readonly dialogService: DialogService,
     private readonly toastService: ToastService,
     private readonly organizationService: OrganizationService,
-    private readonly keyService: KeyService,
+    private readonly sdkService: SdkService,
     private readonly logService: LogService,
   ) {}
 
@@ -75,24 +75,27 @@ export class ProfileComponent implements OnInit {
     this.profile.set(profile);
 
     const userId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
-    this.fingerprintMaterial.set(userId);
-
-    const publicKey = (await firstValueFrom(
-      this.keyService.userPublicKey$(userId),
-    )) as UserPublicKey;
-    if (publicKey == null) {
-      this.logService.error(
-        "[ProfileComponent] No public key available for the user: " +
-          userId +
-          " fingerprint can't be displayed.",
-      );
-    } else {
-      this.userPublicKey.set(publicKey);
+    try {
+      this.fingerprint.set(await this.ownFingerprint(userId));
+    } catch (e) {
+      this.logService.error("[ProfileComponent] The account fingerprint can't be displayed.", e);
     }
 
     this.formGroup.controls.name.setValue(profile.name);
 
     this.loading.set(false);
+  }
+
+  /** The fingerprint of the user's own public key. */
+  private async ownFingerprint(userId: UserId): Promise<Fingerprint> {
+    return await firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        map((sdk) => {
+          using ref = sdk.take();
+          return ref.value.crypto_identity().own_fingerprint();
+        }),
+      ),
+    );
   }
 
   protected readonly openChangeAvatar = async () => {

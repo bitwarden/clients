@@ -206,7 +206,7 @@ const mockMemberActionsService = {
   deleteUser: () => Promise.resolve({ success: true }),
   bulkReinvite: () => Promise.resolve({ successful: [], failed: [] }),
   allowResetPassword: () => false,
-  getPublicKeyForConfirm: () => Promise.resolve(null),
+  getFingerprintForConfirm: () => Promise.resolve(undefined),
 };
 
 const mockMemberDialogManagerService = {

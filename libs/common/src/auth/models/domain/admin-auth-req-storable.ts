@@ -7,6 +7,8 @@ import { Utils } from "../../../platform/misc/utils";
 export class AdminAuthRequestStorable {
   id: string;
   privateKey: Uint8Array;
+  /** The fingerprint phrase of the request's public key, derived when the request was created. */
+  fingerprint: string;
 
   constructor(init?: Partial<AdminAuthRequestStorable>) {
     if (init) {
@@ -18,6 +20,7 @@ export class AdminAuthRequestStorable {
     return {
       id: this.id,
       privateKey: Utils.fromArrayToByteString(this.privateKey),
+      fingerprint: this.fingerprint,
     };
   }
 
@@ -34,6 +37,7 @@ export class AdminAuthRequestStorable {
     return new AdminAuthRequestStorable({
       id: obj.id,
       privateKey: privateKeyBuffer,
+      fingerprint: obj.fingerprint,
     });
   }
 }

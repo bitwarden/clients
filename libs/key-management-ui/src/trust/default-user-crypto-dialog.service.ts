@@ -1,6 +1,5 @@
 import { firstValueFrom } from "rxjs";
 
-import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { DialogService } from "@bitwarden/components";
 import { V1EmergencyAccessMembership, V1OrganizationMembership } from "@bitwarden/sdk-internal";
 import {
@@ -43,8 +42,7 @@ export class DefaultUserCryptoDialogService implements UserCryptoDialogService {
     for (const organization of organizationV1Memberships) {
       const dialogRef = AccountRecoveryTrustComponent.open(this.dialogService, {
         name: organization.name,
-        orgId: organization.organization_id as string,
-        publicKey: Utils.fromB64ToArray(organization.public_key),
+        fingerprint: organization.fingerprint,
       });
       if (!(await firstValueFrom(dialogRef.closed))) {
         return {
@@ -58,8 +56,7 @@ export class DefaultUserCryptoDialogService implements UserCryptoDialogService {
     for (const details of emergencyAccessV1Memberships) {
       const dialogRef = EmergencyAccessTrustComponent.open(this.dialogService, {
         name: details.name,
-        userId: details.grantee_id as string,
-        publicKey: Utils.fromB64ToArray(details.public_key),
+        fingerprint: details.fingerprint,
       });
       if (!(await firstValueFrom(dialogRef.closed))) {
         return {

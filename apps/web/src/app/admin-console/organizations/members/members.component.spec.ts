@@ -29,6 +29,7 @@ import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { DialogService, ToastService } from "@bitwarden/components";
 import { newGuid } from "@bitwarden/guid";
 import { KeyService } from "@bitwarden/key-management";
+import { MemberFingerprint } from "@bitwarden/sdk-internal";
 import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
 import { OrganizationWarningsService } from "@bitwarden/web-vault/app/billing/organizations/warnings/services";
 
@@ -327,16 +328,18 @@ describe("MembersComponent", () => {
       mockMemberActionsService.confirmUser.mockResolvedValue({ success: true });
       mockMemberService.loadUsers.mockResolvedValue([mockUser]);
 
-      // Mock getPublicKeyForConfirm to return a public key
-      const mockPublicKey = new Uint8Array([1, 2, 3, 4]);
-      mockMemberActionsService.getPublicKeyForConfirm.mockResolvedValue(mockPublicKey);
+      const fingerprint = mock<MemberFingerprint>();
+      mockMemberActionsService.getFingerprintForConfirm.mockResolvedValue(fingerprint);
 
       await component.confirm(mockUser, mockOrg);
 
-      expect(mockMemberActionsService.getPublicKeyForConfirm).toHaveBeenCalledWith(mockUser);
+      expect(mockMemberActionsService.getFingerprintForConfirm).toHaveBeenCalledWith(
+        mockUser,
+        mockOrg,
+      );
       expect(mockMemberActionsService.confirmUser).toHaveBeenCalledWith(
         mockUser,
-        mockPublicKey,
+        fingerprint,
         mockOrg,
       );
       expect(mockMemberService.loadUsers).toHaveBeenCalledWith(mockOrg);
@@ -346,23 +349,21 @@ describe("MembersComponent", () => {
     it("should handle null user", async () => {
       mockOrganizationManagementPreferencesService.autoConfirmFingerPrints.state$ = of(true);
 
-      // Mock getPublicKeyForConfirm to return null
-      mockMemberActionsService.getPublicKeyForConfirm.mockResolvedValue(null);
+      mockMemberActionsService.getFingerprintForConfirm.mockResolvedValue(undefined);
 
       await component.confirm(mockUser, mockOrg);
 
-      expect(mockMemberActionsService.getPublicKeyForConfirm).toHaveBeenCalled();
+      expect(mockMemberActionsService.getFingerprintForConfirm).toHaveBeenCalled();
       expect(mockMemberActionsService.confirmUser).not.toHaveBeenCalled();
       expect(mockLogService.warning).toHaveBeenCalledWith("Public key not found");
     });
 
     it("should handle API errors gracefully", async () => {
-      // Mock getPublicKeyForConfirm to return null
-      mockMemberActionsService.getPublicKeyForConfirm.mockResolvedValue(null);
+      mockMemberActionsService.getFingerprintForConfirm.mockResolvedValue(undefined);
 
       await component.confirm(mockUser, mockOrg);
 
-      expect(mockMemberActionsService.getPublicKeyForConfirm).toHaveBeenCalled();
+      expect(mockMemberActionsService.getFingerprintForConfirm).toHaveBeenCalled();
       expect(mockLogService.warning).toHaveBeenCalledWith("Public key not found");
     });
   });

@@ -26,6 +26,7 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { MessageSender } from "@bitwarden/common/platform/messaging";
 import { StateProvider } from "@bitwarden/common/platform/state";
 import { FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/spec";
@@ -35,8 +36,6 @@ import { DialogRef, DialogService, ToastService } from "@bitwarden/components";
 import { newGuid } from "@bitwarden/guid";
 import { BiometricStateService, KeyService } from "@bitwarden/key-management";
 import { SessionTimeoutSettingsComponent } from "@bitwarden/key-management-ui";
-// eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { LockService } from "@bitwarden/unlock";
 
 import { NativeMessagingPermissionDialogComponent } from "../../../key-management/shared-unlock/popup/native-messaging-permission-dialog.component";
@@ -88,7 +87,7 @@ describe("AccountSecurityComponent", () => {
   const configService = mock<ConfigService>();
   const dialogService = mock<DialogService>();
   const keyService = mock<KeyService>();
-  const legacyCompatKeyService = mock<LegacyCompatKeyService>();
+  const sdkService = mock<SdkService>();
   const lockService = mock<LockService>();
   const policyService = mock<PolicyService>();
   const phishingDetectionSettingsService = mock<PhishingDetectionSettingsServiceAbstraction>();
@@ -126,7 +125,7 @@ describe("AccountSecurityComponent", () => {
         { provide: DialogService, useValue: dialogService },
         { provide: I18nService, useValue: mockI18nService },
         { provide: KeyService, useValue: keyService },
-        { provide: LegacyCompatKeyService, useValue: legacyCompatKeyService },
+        { provide: SdkService, useValue: sdkService },
         { provide: LockService, useValue: lockService },
         { provide: LogService, useValue: mock<LogService>() },
         { provide: LogoutService, useValue: mock<LogoutService>() },

@@ -51,15 +51,12 @@
               </a>
             </div>
           }
-          @if (fingerprintMaterial(); as fingerprintMaterial) {
-            @if (userPublicKey(); as userPublicKey) {
-              <app-account-fingerprint
-                [fingerprintMaterial]="fingerprintMaterial"
-                [publicKeyBuffer]="userPublicKey"
-                fingerprintLabel="{{ 'yourAccountsFingerprint' | i18n }}"
-              >
-              </app-account-fingerprint>
-            }
+          @if (fingerprint(); as fingerprint) {
+            <app-account-fingerprint
+              [fingerprint]="fingerprint"
+              fingerprintLabel="{{ 'yourAccountsFingerprint' | i18n }}"
+            >
+            </app-account-fingerprint>
           }
         </div>
       </div>

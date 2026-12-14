@@ -22,14 +22,10 @@ export abstract class OrganizationUserService {
    * Confirms a user in an organization.
    * @param organization - The organization the user belongs to
    * @param userId - The ID of the user to confirm
-   * @param publicKey - The user's public key
+   * @param key - The organization key, encapsulated to the user's public key
    * @returns An observable that completes when the user is confirmed
    */
-  abstract confirmUser(
-    organization: Organization,
-    userId: string,
-    publicKey: Uint8Array,
-  ): Observable<void>;
+  abstract confirmUser(organization: Organization, userId: string, key: string): Observable<void>;
 
   /**
    * Confirms multiple users in an organization.
