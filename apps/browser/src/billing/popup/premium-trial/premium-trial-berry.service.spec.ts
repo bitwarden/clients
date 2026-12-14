@@ -157,15 +157,22 @@ describe("PremiumTrialBerryService", () => {
       expect(await visible()).toEqual([Chip, ImportItems]);
     });
 
-    it("moves to the Health tab's dot once the chip's and Import items' have gone", async () => {
+    it("moves to the Health tab's dot once the chip's has gone, keeping Import items' beside it", async () => {
       await welcomeShown();
       await coachMarksShown(PremiumTrialTourStop.Health, PremiumTrialTourStop.SendFiles);
 
       await sut.clear(userId, Chip);
-      expect(await visible()).toEqual([ImportItems]);
-      await sut.clear(userId, ImportItems);
 
-      expect(await visible()).toEqual([HealthTab]);
+      expect(await visible()).toEqual([HealthTab, ImportItems]);
+    });
+
+    it("does not hold up the Health tab's dot for Import items' dot, which a user with items never clears", async () => {
+      await welcomeShown();
+      await coachMarksShown(PremiumTrialTourStop.Health);
+
+      await sut.clear(userId, Chip);
+
+      expect(await visible()).toContain(HealthTab);
     });
 
     it("moves to the Send dots once the Health tab's has gone", async () => {
