@@ -73,6 +73,8 @@ import {
   organizationNameForScope,
   OrgIconDirective,
   sharedFolderValues,
+  typeSubsetsOf,
+  typeValues,
   VAULT_ITEM_FILTER,
   type VaultItemFilter,
   type VaultItemFilterOption,
@@ -361,6 +363,7 @@ export class VaultPopupListTableComponent {
    * matcher in {@link filterPredicate}.
    */
   private readonly optionValues = {
+    cipherType: (row: VaultTableRow) => typeValues(row.cipher),
     collection: (row: VaultTableRow) => sharedFolderValues(row.cipher),
     folder: (row: VaultTableRow) => folderValues(row.cipher),
   };
@@ -368,7 +371,10 @@ export class VaultPopupListTableComponent {
   /**
    * {@link optionCount} for each entry of `pinned`, in one pass over the unique ciphers.
    */
-  private optionCounts(key: "collection" | "folder", pinned: readonly unknown[]): number[] {
+  private optionCounts(
+    key: "cipherType" | "collection" | "folder",
+    pinned: readonly unknown[],
+  ): number[] {
     const cleared = { ...(this.tableEl()?.filterValues() as any), [key]: null };
     return countOptions(
       this.uniqueRows(),
@@ -385,6 +391,47 @@ export class VaultPopupListTableComponent {
    */
   protected readonly cipherTypeOptions = toSignal(this.listFiltersService.cipherTypes$, {
     initialValue: [] as ChipFilterOption<CipherType>[],
+  });
+
+  /**
+   * The Type chip's options: one per {@link cipherTypeOptions}, each with its type subsets nested
+   * beneath it (Passkey under Login). Selecting a type selects its subsets with it, which still
+   * reads as every cipher of the type; a subset alone narrows to the ciphers it matches. Each
+   * parent's count covers its whole subtree, as {@link toFilterOptionNodes} does.
+   */
+  protected readonly cipherTypeNodes = computed<FilterOptionNode<VaultTypeFilterValue>[]>(() => {
+    // Built first and counted after, so every node's count comes from one pass over the rows.
+    const built: {
+      node: FilterOptionNode<VaultTypeFilterValue>;
+      pinned: VaultTypeFilterValue[];
+    }[] = [];
+    const nodes = this.cipherTypeOptions().flatMap((option) => {
+      const type = option.value;
+      if (type == null) {
+        return [];
+      }
+      const subsets = typeSubsetsOf(type).map((subset) => {
+        const node: FilterOptionNode<VaultTypeFilterValue> = {
+          value: subset.value,
+          label: this.i18nService.t(subset.labelKey),
+        };
+        built.push({ node, pinned: [subset.value] });
+        return node;
+      });
+      const node: FilterOptionNode<VaultTypeFilterValue> = {
+        value: type,
+        label: option.label ?? "",
+        options: subsets,
+      };
+      built.push({ node, pinned: [type, ...subsets.map((subset) => subset.value)] });
+      return [node];
+    });
+    const counts = this.optionCounts(
+      "cipherType",
+      built.map(({ pinned }) => pinned),
+    );
+    built.forEach(({ node }, index) => (node.count = counts[index]));
+    return nodes;
   });
 
   /**

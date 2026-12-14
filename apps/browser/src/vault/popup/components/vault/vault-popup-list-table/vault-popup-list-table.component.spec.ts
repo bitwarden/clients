@@ -1049,10 +1049,78 @@ describe("VaultPopupListTableComponent", () => {
 
       expect(folderCounts()).toEqual({ "f-1": 3, "f-2": 2 });
 
-      (chipFor("cipherType") as FilterMenuComponent).setValue([CipherType.Login]);
+      (chipFor("cipherType") as FilterMenuComponent).setValue([
+        CipherType.Login,
+        PASSKEY_TYPE_FILTER,
+      ]);
       fixture.detectChanges();
 
       expect(folderCounts()).toEqual({ "f-1": 2, "f-2": 1 });
+    });
+
+    describe("Type chip", () => {
+      beforeEach(() => {
+        cipherTypes$.next([
+          { value: CipherType.Login, label: "Login" },
+          { value: CipherType.Card, label: "Card" },
+        ]);
+        folders$.next([{ value: { id: "f-1", name: "Work" } as FolderView, label: "Work" }]);
+        filteredCiphers$.next([
+          makeCipher({ id: "login" }),
+          makePasskeyCipher({ id: "passkey" }),
+          makePasskeyCipher({ id: "filed-passkey", folderId: "f-1" }),
+          makeCipher({ id: "card", type: CipherType.Card }),
+        ]);
+        fixture.nativeElement.style.height = "600px";
+        fixture.detectChanges();
+      });
+
+      it("is multi-select, with Passkey nested under Login and nothing under other types", () => {
+        const chip = chipFor("cipherType") as FilterMenuComponent;
+
+        expect(chip.multiple()).toBe(true);
+        expect(
+          component["cipherTypeNodes"]().map((node) => ({
+            value: node.value,
+            label: node.label,
+            options: node.options?.map((option) => [option.value, option.label]),
+          })),
+        ).toEqual([
+          {
+            value: CipherType.Login,
+            label: "Login",
+            options: [[PASSKEY_TYPE_FILTER, "typePasskey"]],
+          },
+          { value: CipherType.Card, label: "Card", options: [] },
+        ]);
+        expect((chip["allOptions"]() as FilterOptionRow[]).map((o) => o.value())).toEqual([
+          CipherType.Login,
+          PASSKEY_TYPE_FILTER,
+          CipherType.Card,
+        ]);
+      });
+
+      it("counts Login with all its logins and Passkey with only theirs", () => {
+        const counts = Object.fromEntries(
+          ((chipFor("cipherType") as FilterMenuComponent)["allOptions"]() as FilterOptionRow[]).map(
+            (option) => [option.value(), option.count()],
+          ),
+        );
+
+        expect(counts).toEqual({
+          [CipherType.Login]: 3,
+          [PASSKEY_TYPE_FILTER]: 2,
+          [CipherType.Card]: 1,
+        });
+      });
+
+      it("counts against the other chips", () => {
+        (chipFor("folder") as FilterMenuComponent).setValue(["f-1"]);
+        fixture.detectChanges();
+
+        expect(component["cipherTypeNodes"]().map((node) => node.count)).toEqual([1, 0]);
+        expect(component["cipherTypeNodes"]()[0].options?.[0].count).toBe(1);
+      });
     });
 
     it("flattens nested folder options into one option per node", () => {
