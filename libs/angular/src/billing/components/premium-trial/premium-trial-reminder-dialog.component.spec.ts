@@ -67,6 +67,13 @@ describe("PremiumTrialReminderDialogComponent", () => {
     fixture.detectChanges();
   });
 
+  it("shows an orange warning icon above the title", () => {
+    const icon = fixture.nativeElement.querySelector(".bwi-exclamation-triangle") as HTMLElement;
+
+    expect(icon).not.toBeNull();
+    expect(icon.classList).toContain("tw-text-fg-warning");
+  });
+
   it.each([ClientType.Browser, ClientType.Desktop])(
     "marks the upgrade button as leaving the app on %s, where checkout is external",
     async (type) => {
