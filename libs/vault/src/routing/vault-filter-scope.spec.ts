@@ -150,6 +150,12 @@ describe("rememberableParams", () => {
     ).toEqual({ "vault.type": "1", "vault.folder": "f-1", "vault.favorites": "true" });
   });
 
+  it("keeps every value of a multi-select Type param", () => {
+    expect(rememberableParams({ "vault.type": ["1", "passkey"] })).toEqual({
+      "vault.type": ["1", "passkey"],
+    });
+  });
+
   it("keeps sort, which shares the filter namespace", () => {
     expect(rememberableParams({ "vault.sort": "name", "vault.direction": "asc" })).toEqual({
       "vault.sort": "name",
