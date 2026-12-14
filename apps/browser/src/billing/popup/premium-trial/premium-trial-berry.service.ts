@@ -30,6 +30,7 @@ export const PremiumTrialBerry = Object.freeze({
   HealthTab: "healthTab",
   SendTab: "sendTab",
   CreateSend: "createSend",
+  ImportItems: "importItems",
 } as const);
 export type PremiumTrialBerry = (typeof PremiumTrialBerry)[keyof typeof PremiumTrialBerry];
 
@@ -50,8 +51,8 @@ export const PREMIUM_TRIAL_BERRIES_CLEARED = new UserKeyDefinition<PremiumTrialB
 /**
  * Decides where the reverse Premium trial's teal dots show.
  *
- * A dot marks the way back to something the user was pointed at: the chip once the welcome has
- * been shown, the Health tab once its coach mark has been shown, the Send tab and "Create Send"
+ * A dot marks the way back to something the user was pointed at: the chip and the empty vault's
+ * "Import items" once the welcome has been shown, the Health tab once its coach mark has been shown, the Send tab and "Create Send"
  * once theirs has. It goes when the user selects what it sits on, or tries the feature.
  */
 @Injectable({ providedIn: "root" })
@@ -79,7 +80,7 @@ export class PremiumTrialBerryService {
                 const pointedAt = (feature: PremiumTrialTourStop) =>
                   (tour?.shown.includes(feature) ?? false) && !progress[feature];
                 const due: PremiumTrialBerry[] = [
-                  ...(welcomeShown ? [PremiumTrialBerry.Chip] : []),
+                  ...(welcomeShown ? [PremiumTrialBerry.Chip, PremiumTrialBerry.ImportItems] : []),
                   ...(pointedAt(PremiumTrialTourStop.Health) ? [PremiumTrialBerry.HealthTab] : []),
                   ...(pointedAt(PremiumTrialTourStop.SendFiles)
                     ? [PremiumTrialBerry.SendTab, PremiumTrialBerry.CreateSend]

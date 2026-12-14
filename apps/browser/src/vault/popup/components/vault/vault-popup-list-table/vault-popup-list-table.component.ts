@@ -82,6 +82,8 @@ import {
   VaultScopeType,
 } from "@bitwarden/vault";
 
+import { PremiumTrialBerryAnchorComponent } from "../../../../../billing/popup/premium-trial/premium-trial-berry-anchor.component";
+import { PremiumTrialEmptyVaultService } from "../../../../../billing/popup/premium-trial/premium-trial-empty-vault.service";
 import BrowserPopupUtils from "../../../../../platform/browser/browser-popup-utils";
 import { ImportUpgradeNavigationService } from "../../../../../tools/popup/settings/import/import-upgrade-navigation.service";
 import { VaultPopupAutofillService } from "../../../services/vault-popup-autofill.service";
@@ -165,6 +167,7 @@ function contributedFilter(filter: VaultItemFilter | null): VaultItemFilter | nu
     SvgComponent,
     TypographyModule,
     EmptyVaultComponent,
+    PremiumTrialBerryAnchorComponent,
     ItemCopyActionsComponent,
     ItemMoreOptionsComponent,
     VaultRowSubtitleComponent,
@@ -185,6 +188,7 @@ export class VaultPopupListTableComponent {
   private readonly listFiltersService = inject(VaultPopupListTableFiltersService);
   private readonly accountService = inject(AccountService);
   private readonly vaultNavService = inject(VaultNavService);
+  private readonly premiumTrialEmptyVaultService = inject(PremiumTrialEmptyVaultService);
   private readonly vaultTourService = inject(VaultPopupTourService);
 
   /** Focusing the search inside a restored collapse would hold it open (`bitCollapseOnScroll`). */
@@ -236,6 +240,15 @@ export class VaultPopupListTableComponent {
       getUserId,
       switchMap((userId) => this.vaultNavService.viewModel$(userId)),
     ),
+  );
+
+  /** The empty vault's wording for a user in a reverse Premium trial, null for anyone else. */
+  protected readonly trialEmptyVaultCopy = toSignal(
+    this.accountService.activeAccount$.pipe(
+      getUserId,
+      switchMap((userId) => this.premiumTrialEmptyVaultService.copy$(userId)),
+    ),
+    { initialValue: null },
   );
 
   /** The scoped organization's name, for the empty state's "No items in {org}" copy. */
