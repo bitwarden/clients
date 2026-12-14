@@ -1617,9 +1617,6 @@
   "settings": {
     "message": "Settings"
   },
-  "moreFromBitwarden": {
-    "message": "More from Bitwarden"
-  },
   "accountEmail": {
     "message": "Account email"
   },
@@ -8152,17 +8149,6 @@
     "message": "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off."
   },
   "premiumTrialFreePlanHowToUpgrade": {
-    "message": "To upgrade, go to $SETTINGS$ and select $MORE$.",
-    "description": "Tells a user on the Free plan how to upgrade. SETTINGS is the name of the Settings tab and MORE is the name of the More from Bitwarden setting; both are shown in bold.",
-    "placeholders": {
-      "settings": {
-        "content": "$1",
-        "example": "Settings"
-      },
-      "more": {
-        "content": "$2",
-        "example": "More from Bitwarden"
-      }
-    }
+    "message": "You can upgrade to Premium at any time."
   }
 }
