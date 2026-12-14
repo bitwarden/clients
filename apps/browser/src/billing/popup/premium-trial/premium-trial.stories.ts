@@ -162,7 +162,7 @@ type HubStory = StoryObj<PremiumTrialHubComponent>;
 export const Hub: HubStory = {
   decorators: [
     applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
-    hubProviders(activeTrial(26), priceLoads),
+    hubProviders(activeTrial(25), priceLoads),
   ],
   render: hub,
 };
@@ -180,7 +180,7 @@ export const HubWithoutPrice: HubStory = {
 export const HubWithoutHealth: HubStory = {
   decorators: [
     applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
-    hubProviders(activeTrial(26), priceLoads, false),
+    hubProviders(activeTrial(25), priceLoads, false),
   ],
   render: hub,
 };
