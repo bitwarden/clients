@@ -52,7 +52,7 @@
 
       <bit-unlock-via-prf (unlockSuccess)="onPrfUnlockSuccess($event)"></bit-unlock-via-prf>
 
-      <button type="button" bitButton block (click)="logOut()">
+      <button type="button" bitButton block (click)="logOut()" data-testid="lock-log-out-button">
         {{ "logOut" | i18n }}
       </button>
     </div>
@@ -133,7 +133,14 @@
           (unlockSuccess)="onPrfUnlockSuccess($event)"
         ></bit-unlock-via-prf>
 
-        <button type="button" bitButton bitFormButton block (click)="logOut()">
+        <button
+          type="button"
+          bitButton
+          bitFormButton
+          block
+          (click)="logOut()"
+          data-testid="lock-log-out-button"
+        >
           {{ "logOut" | i18n }}
         </button>
       </div>

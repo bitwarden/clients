@@ -40,7 +40,6 @@ import { OrganizationId, ProviderId, UserId } from "@bitwarden/common/types/guid
 import { UserKey, ProviderKey } from "@bitwarden/common/types/key";
 // eslint-disable-next-line no-restricted-imports
 import {
-  CryptoFunctionService,
   CsprngArray,
   EncryptedString,
   EncryptService,
@@ -49,7 +48,7 @@ import {
   UnsignedPublicKey,
 } from "@bitwarden/legacy-crypto";
 import { Measurement } from "@bitwarden/logging";
-import { WrappedAccountCryptographicState } from "@bitwarden/sdk-internal";
+import { PureCrypto, WrappedAccountCryptographicState } from "@bitwarden/sdk-internal";
 
 import { CipherDecryptionKeys } from "./abstractions/key.service";
 import { BiometricsService } from "./biometrics/biometric.service";
@@ -58,7 +57,6 @@ import { DefaultKeyService } from "./key.service";
 describe("keyService", () => {
   let keyService: DefaultKeyService;
 
-  const cryptoFunctionService = mock<CryptoFunctionService>();
   const encryptService = mock<EncryptService>();
   const platformUtilService = mock<PlatformUtilsService>();
   const logService = mock<LogService>({ startMeasurement: () => mock<Measurement>() });
@@ -85,7 +83,6 @@ describe("keyService", () => {
     sdkService.cryptoReady$.mockReturnValue(of(true));
 
     keyService = new DefaultKeyService(
-      cryptoFunctionService,
       encryptService,
       platformUtilService,
       logService,
@@ -751,9 +748,9 @@ describe("keyService", () => {
       setupKeys({ makeUserKey: false });
 
       keyService.userPrivateKey$ = jest.fn().mockReturnValue(new BehaviorSubject("private key"));
-      cryptoFunctionService.rsaExtractPublicKey.mockResolvedValue(
-        Utils.fromUtf8ToArray("public key") as UnsignedPublicKey,
-      );
+      jest
+        .spyOn(PureCrypto, "derive_public_key_encryption_public_key")
+        .mockReturnValue(Utils.fromUtf8ToArray("public key") as UnsignedPublicKey);
       const key = await firstValueFrom(keyService.userEncryptionKeyPair$(mockUserId));
       expect(key).toEqual({
         privateKey: "private key",
@@ -791,7 +788,9 @@ describe("keyService", () => {
         },
       });
 
-      cryptoFunctionService.rsaExtractPublicKey.mockResolvedValue(mockUserPublicKey);
+      jest
+        .spyOn(PureCrypto, "derive_public_key_encryption_public_key")
+        .mockReturnValue(mockUserPublicKey);
       encryptService.unwrapSymmetricKey.mockResolvedValue(makeSymmetricCryptoKey(64, 3));
       encryptService.encapsulateKeyUnsigned.mockResolvedValue(makeEncString("reencryptedOrg2Key"));
     });
@@ -814,7 +813,9 @@ describe("keyService", () => {
         [org1Id]: org1EncryptedKey,
         [org2Id]: makeEncString("reencryptedOrg2Key"),
       });
-      expect(cryptoFunctionService.rsaExtractPublicKey).toHaveBeenCalledWith(mockUserPrivateKey);
+      expect(PureCrypto.derive_public_key_encryption_public_key).toHaveBeenCalledWith(
+        mockUserPrivateKey,
+      );
       expect(encryptService.unwrapSymmetricKey).toHaveBeenCalledWith(
         org2ProviderEncryptedKey,
         mockProviderKeys[provider1Id],
@@ -873,7 +874,9 @@ describe("keyService", () => {
         [staleOrgId]: { type: "organization", key: makeEncString("staleKey").encryptedString! },
       });
 
-      cryptoFunctionService.rsaExtractPublicKey.mockResolvedValue(makeStaticByteArray(64, 2));
+      jest
+        .spyOn(PureCrypto, "derive_public_key_encryption_public_key")
+        .mockReturnValue(makeStaticByteArray(64, 2));
       encryptService.unwrapSymmetricKey.mockResolvedValue(makeSymmetricCryptoKey(64, 3));
       encryptService.encapsulateKeyUnsigned.mockResolvedValue(reencryptedOrg2Key);
       sdkService.setOrgKeys.mockResolvedValue(undefined);
@@ -976,7 +979,9 @@ describe("keyService", () => {
         of(accountCryptographicState),
       );
       encryptService.unwrapDecapsulationKey.mockResolvedValue(mockUserPrivateKey);
-      cryptoFunctionService.rsaExtractPublicKey.mockResolvedValue(makeStaticByteArray(64, 2));
+      jest
+        .spyOn(PureCrypto, "derive_public_key_encryption_public_key")
+        .mockReturnValue(makeStaticByteArray(64, 2));
       encryptService.unwrapSymmetricKey.mockResolvedValue(makeSymmetricCryptoKey(64, 3));
       encryptService.encapsulateKeyUnsigned.mockResolvedValue(reencryptedOrg2Key);
       jest.spyOn(keyService as any, "providerKeysHelper$").mockReturnValue(of(mockProviderKeys));
@@ -1067,7 +1072,7 @@ describe("keyService", () => {
       );
 
       expect(result).toEqual({});
-      expect(cryptoFunctionService.rsaExtractPublicKey).not.toHaveBeenCalled();
+      expect(PureCrypto.derive_public_key_encryption_public_key).not.toHaveBeenCalled();
     });
   });
 
