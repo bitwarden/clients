@@ -1,8 +1,6 @@
 import { Observable } from "rxjs";
 
-import { DeviceResponse } from "../../../auth/abstractions/devices/responses/device.response";
 import { UserId } from "../../../types/guid";
-import { DeviceKey } from "../../../types/key";
 
 export abstract class DeviceTrustServiceAbstraction {
   /**
@@ -24,17 +22,13 @@ export abstract class DeviceTrustServiceAbstraction {
   abstract supportsDeviceTrustByUserId$(userId: UserId): Observable<boolean>;
 
   /**
-   * @description Retrieves the users choice to trust the device which can only happen after decryption
-   * Note: this value should only be used once and then reset
+   * Retrieves the user's choice to trust the device on the next unlock, or `null` if none is
+   * pending.
    */
   abstract getShouldTrustDevice(userId: UserId): Promise<boolean | null>;
+  /** Records whether to trust the device on the next unlock. */
   abstract setShouldTrustDevice(userId: UserId, value: boolean): Promise<void>;
 
-  abstract trustDeviceIfRequired(userId: UserId): Promise<void>;
-
-  abstract trustDevice(userId: UserId): Promise<DeviceResponse>;
-
-  abstract setDeviceKey(userId: UserId, deviceKey: DeviceKey): Promise<void>;
   /**
    * Notifies the server that the device has a device key, but didn't receive any associated decryption keys.
    * Note: For debugging purposes only.

@@ -15,7 +15,6 @@ import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authenticatio
 import { LogoutService } from "@bitwarden/common/auth/logout";
 import { ForceSetPasswordReason } from "@bitwarden/common/auth/models/domain/force-set-password-reason";
 import { ClientType, DeviceType } from "@bitwarden/common/enums";
-import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/device-trust/abstractions/device-trust.service.abstraction";
 import { EncryptedMigrator } from "@bitwarden/common/key-management/encrypted-migrator/encrypted-migrator.abstraction";
 import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
 import { PinServiceAbstraction } from "@bitwarden/common/key-management/pin/pin.service.abstraction";
@@ -77,7 +76,6 @@ describe("LockComponent", () => {
   const mockI18nService = mock<I18nService>();
   const mockMasterPasswordService = mock<InternalMasterPasswordServiceAbstraction>();
   const mockLogService = mock<LogService>();
-  const mockDeviceTrustService = mock<DeviceTrustServiceAbstraction>();
   const mockSyncService = mock<SyncService>();
   const mockPolicyService = mock<InternalPolicyService>();
   const mockPasswordStrengthService = mock<PasswordStrengthServiceAbstraction>();
@@ -118,7 +116,6 @@ describe("LockComponent", () => {
     mockUnlockService.unlocked$ = EMPTY;
     mockSyncService.fullSync.mockResolvedValue(true);
     mockEncryptedMigrator.runMigrations.mockResolvedValue();
-    mockDeviceTrustService.trustDeviceIfRequired.mockResolvedValue();
     mockUserAsymmetricKeysRegenerationService.regenerateIfNeeded.mockResolvedValue();
     mockAnonLayoutWrapperDataService.setAnonLayoutWrapperData.mockImplementation(() => {});
 
@@ -145,7 +142,6 @@ describe("LockComponent", () => {
         { provide: I18nService, useValue: mockI18nService },
         { provide: InternalMasterPasswordServiceAbstraction, useValue: mockMasterPasswordService },
         { provide: LogService, useValue: mockLogService },
-        { provide: DeviceTrustServiceAbstraction, useValue: mockDeviceTrustService },
         { provide: SyncService, useValue: mockSyncService },
         { provide: InternalPolicyService, useValue: mockPolicyService },
         { provide: PasswordStrengthServiceAbstraction, useValue: mockPasswordStrengthService },
@@ -323,7 +319,7 @@ describe("LockComponent", () => {
         expect(mockLogService.error).toHaveBeenCalledWith(
           "[LockComponent] successfulMasterPasswordUnlock called with invalid data.",
         );
-        expect(mockDeviceTrustService.trustDeviceIfRequired).not.toHaveBeenCalled();
+        expect(mockBiometricStateService.resetUserPromptCancelled).not.toHaveBeenCalled();
         expect(mockMessagingService.send).not.toHaveBeenCalledWith("unlocked");
       },
     );
@@ -440,7 +436,7 @@ describe("LockComponent", () => {
     });
 
     function assertUnlocked(): void {
-      expect(mockDeviceTrustService.trustDeviceIfRequired).toHaveBeenCalledWith(
+      expect(mockBiometricStateService.resetUserPromptCancelled).toHaveBeenCalledWith(
         component.activeAccount!.id,
       );
     }
@@ -501,7 +497,7 @@ describe("LockComponent", () => {
         UnlockMethod.Prf,
       );
       // The continuation is driven by UnlockService.unlocked$, not by this method.
-      expect(mockDeviceTrustService.trustDeviceIfRequired).not.toHaveBeenCalled();
+      expect(mockBiometricStateService.resetUserPromptCancelled).not.toHaveBeenCalled();
     });
 
     it("throws when there is no active account", async () => {
@@ -629,7 +625,7 @@ describe("LockComponent", () => {
       await component.unlockViaBiometrics();
 
       expect(mockUnlockService.unlockWithBiometrics).toHaveBeenCalledWith(userId);
-      expect(mockDeviceTrustService.trustDeviceIfRequired).not.toHaveBeenCalled();
+      expect(mockBiometricStateService.resetUserPromptCancelled).not.toHaveBeenCalled();
     });
 
     it("does not continue the unlock flow when the unlock service throws", async () => {
@@ -637,7 +633,7 @@ describe("LockComponent", () => {
 
       await component.unlockViaBiometrics();
 
-      expect(mockDeviceTrustService.trustDeviceIfRequired).not.toHaveBeenCalled();
+      expect(mockBiometricStateService.resetUserPromptCancelled).not.toHaveBeenCalled();
       expect(mockLogService.info).toHaveBeenCalledWith(
         "[LockComponent] Failed to unlock via biometrics.",
         expect.any(Error),

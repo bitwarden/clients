@@ -905,14 +905,8 @@ export class ServiceContainer {
 
     this.devicesApiService = new DevicesApiServiceImplementation(this.apiService);
     this.deviceTrustService = new DeviceTrustService(
-      this.keyService,
-      this.encryptService,
-      this.appIdService,
-      this.devicesApiService,
-      this.stateProvider,
       deviceKeyStorage,
       this.userDecryptionOptionsService,
-      this.logService,
       this.accountService,
       this.sdkService,
     );

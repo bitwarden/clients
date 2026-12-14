@@ -153,7 +153,6 @@ describe("LoginDecryptionOptionsComponent", () => {
   describe("initializeUserCryptoForJitProvisionedAccount", () => {
     let mockRegistration: any;
     let mockDeviceKey: string;
-    let mockDeviceKeyObj: SymmetricCryptoKey;
     let mockUserKeyBytes: Uint8Array;
     let mockPrivateKey: string;
     let mockSignedPublicKey: string;
@@ -174,7 +173,6 @@ describe("LoginDecryptionOptionsComponent", () => {
       } as any;
       const deviceKeyBytes = new Uint8Array(32).fill(5);
       mockDeviceKey = Buffer.from(deviceKeyBytes).toString("base64");
-      mockDeviceKeyObj = SymmetricCryptoKey.fromString(mockDeviceKey);
       mockUserKeyBytes = new Uint8Array(64);
 
       mockRegistration = {
@@ -243,7 +241,6 @@ describe("LoginDecryptionOptionsComponent", () => {
         trustDevice: true,
       });
 
-      const expectedDeviceKey = mockDeviceKeyObj;
       const expectedUserKey = new SymmetricCryptoKey(new Uint8Array(mockUserKeyBytes));
 
       // Verify keys were set
@@ -261,20 +258,14 @@ describe("LoginDecryptionOptionsComponent", () => {
 
       expect(validationService.showError).not.toHaveBeenCalled();
 
-      // Verify device and user keys were persisted
-      expect(deviceTrustService.setDeviceKey).toHaveBeenCalledWith(
-        mockUserId,
-        expect.any(SymmetricCryptoKey),
-      );
+      // Verify the user key unlocked the account
       expect(unlockService.unlockWithDecryptedUserKey).toHaveBeenCalledWith(
         mockUserId,
         expect.any(SymmetricCryptoKey),
       );
 
-      const [, deviceKeyArg] = deviceTrustService.setDeviceKey.mock.calls[0];
       const [, userKeyArg] = unlockService.unlockWithDecryptedUserKey.mock.calls[0];
 
-      expect((deviceKeyArg as SymmetricCryptoKey).keyB64).toBe(expectedDeviceKey.keyB64);
       expect((userKeyArg as SymmetricCryptoKey).keyB64).toBe(expectedUserKey.keyB64);
 
       // Verify success toast and navigation
@@ -465,14 +456,13 @@ describe("LoginDecryptionOptionsComponent", () => {
           keyConnectorOption: undefined,
         }),
       );
-      deviceTrustService.trustDevice.mockResolvedValue(undefined);
       router.navigate.mockResolvedValue(true);
 
       authStatus$ = new BehaviorSubject<AuthenticationStatus>(AuthenticationStatus.Locked);
       authService.authStatusFor$.mockReturnValue(authStatus$);
     });
 
-    it("trusts the device and navigates to the vault when the account is unlocked externally", async () => {
+    it("navigates to the vault when the account is unlocked externally", async () => {
       // Resolves once the bootstrap chain reaches its final step, so the assertions do not depend
       // on how many microtask turns the chain happens to take.
       const bootstrapped = new Promise<void>((resolve) => {
@@ -486,7 +476,6 @@ describe("LoginDecryptionOptionsComponent", () => {
       authStatus$.next(AuthenticationStatus.Unlocked);
       await bootstrapped;
 
-      expect(deviceTrustService.trustDevice).toHaveBeenCalledWith(mockUserId);
       expect(sharedUnlockSettingsService.setUnlockSharingDisabled).toHaveBeenCalledWith(
         mockUserId,
         false,
@@ -494,7 +483,7 @@ describe("LoginDecryptionOptionsComponent", () => {
       expect(router.navigate).toHaveBeenCalledWith(["/tabs/vault"]);
     });
 
-    it("does not trust the device while the account remains locked", async () => {
+    it("does not navigate while the account remains locked", async () => {
       await component.ngOnInit();
 
       // The status stays Locked for as long as the component observes it.
@@ -503,7 +492,7 @@ describe("LoginDecryptionOptionsComponent", () => {
       // Asserting the subscription exists keeps the negative below meaningful: without it the
       // expectation would also pass if nothing ever subscribed to the auth status.
       expect(authService.authStatusFor$).toHaveBeenCalledWith(mockUserId);
-      expect(deviceTrustService.trustDevice).not.toHaveBeenCalled();
+      expect(router.navigate).not.toHaveBeenCalled();
     });
   });
 

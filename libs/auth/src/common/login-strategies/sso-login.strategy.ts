@@ -225,10 +225,6 @@ export class SsoLoginStrategy extends LoginStrategy<SsoLoginStrategyData> {
       );
 
       if (await this.keyService.hasUserKey(userId)) {
-        // Now that we have a decrypted user key in memory, we can check if we
-        // need to establish trust on the current device
-        await this.deviceTrustService.trustDeviceIfRequired(userId);
-
         // if we successfully decrypted the user key, we can delete the admin auth request out of state
         // TODO: eventually we post and clean up DB as well once consumed on client
         await this.authRequestService.clearAdminAuthRequest(userId);

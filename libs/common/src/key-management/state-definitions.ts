@@ -20,6 +20,7 @@ import {
 import {
   CRYPTO_DISK,
   CRYPTO_MEMORY,
+  DEVICE_TRUST_DISK_LOCAL,
   ENCRYPTED_MIGRATION_DISK,
   KDF_CONFIG_DISK,
   MASTER_PASSWORD_UNLOCK_DISK,
@@ -196,5 +197,15 @@ export const V2_ENCRYPTED_MIGRATIONS_GRACE_PERIOD_START = new UserKeyDefinition<
     deserializer: (obj: string) => (obj != null ? new Date(obj) : null),
     clearOn: [], // Doesn't clear on logout, we don't want users who regularly log in to indefinitely avoid the migration prompt.
     cleanupDelayMs: 0, // Prevents the state from caching and rxjs observable becoming hot observable.
+  },
+);
+
+/** The user's choice to trust the device on the next unlock. `true` trusts, `false` does not. */
+export const SHOULD_TRUST_DEVICE = new UserKeyDefinition<boolean | null>(
+  DEVICE_TRUST_DISK_LOCAL,
+  "shouldTrustDevice",
+  {
+    deserializer: (shouldTrustDevice) => shouldTrustDevice,
+    clearOn: [], // Need to preserve the user setting, so we can't clear it automatically during lock or logout
   },
 );

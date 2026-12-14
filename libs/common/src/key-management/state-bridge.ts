@@ -9,6 +9,7 @@ import {
   MasterPasswordUnlockData as SdkMasterPasswordUnlockData,
   PasswordProtectedKeyEnvelope,
   SymmetricKey,
+  TrustDeviceChoice,
   Utc,
   V2UpgradeToken,
   WasmStateBridge,
@@ -32,6 +33,7 @@ import {
   PIN_LENGTH,
   PIN_PROTECTED_USER_KEY_ENVELOPE_EPHEMERAL,
   PIN_PROTECTED_USER_KEY_ENVELOPE_PERSISTENT,
+  SHOULD_TRUST_DEVICE,
   USER_KEY,
   USER_KEY_ENCRYPTED_PIN,
   USER_KEY_ID,
@@ -292,5 +294,22 @@ export class JsWasmStateBridge implements WasmStateBridge {
 
   async clear_device_key(): Promise<void> {
     await this.deviceKeyStorage.clear(this.userId);
+  }
+
+  // Stored as the boolean `SHOULD_TRUST_DEVICE` state: `Trust` -> true, `DontTrust` -> false.
+  async set_trust_device_choice(choice: TrustDeviceChoice): Promise<void> {
+    await writeAtomic(this.stateProvider, this.userId, SHOULD_TRUST_DEVICE, choice === "Trust");
+  }
+
+  async get_trust_device_choice(): Promise<TrustDeviceChoice | null> {
+    const shouldTrust = await readAtomic(this.stateProvider, this.userId, SHOULD_TRUST_DEVICE);
+    if (shouldTrust == null) {
+      return null;
+    }
+    return shouldTrust ? "Trust" : "DontTrust";
+  }
+
+  async clear_trust_device_choice(): Promise<void> {
+    await deleteAtomic(this.stateProvider, this.userId, SHOULD_TRUST_DEVICE);
   }
 }

@@ -1,4 +1,4 @@
-import { firstValueFrom } from "rxjs";
+import { firstValueFrom, Observable, Subject } from "rxjs";
 
 // eslint-disable-next-line no-restricted-imports
 import { SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
@@ -35,6 +35,10 @@ const SECURE_STORAGE_KEY_SUFFIX = "_deviceKey";
  */
 export class DeviceKeyStorage {
   private readonly secureStorageSupported = this.platformUtilsService.supportsSecureStorage();
+  private readonly deviceKeyStoredSubject = new Subject<UserId>();
+
+  /** Emits the user id whenever a device key is stored for that user. */
+  readonly deviceKeyStored$: Observable<UserId> = this.deviceKeyStoredSubject.asObservable();
 
   constructor(
     private platformUtilsService: PlatformUtilsService,
@@ -55,16 +59,8 @@ export class DeviceKeyStorage {
   }
 
   async set(userId: UserId, deviceKey: DeviceKey): Promise<void> {
-    if (!this.secureStorageSupported) {
-      await this.stateProvider.setUserState(DEVICE_KEY, deviceKey.toJSON() as DeviceKey, userId);
-      return;
-    }
-
-    await this.secureStorageService.save(
-      this.secureStorageKey(userId),
-      deviceKey,
-      this.secureStorageOptions(userId),
-    );
+    await this.write(userId, deviceKey);
+    this.deviceKeyStoredSubject.next(userId);
   }
 
   async clear(userId: UserId): Promise<void> {
@@ -75,6 +71,19 @@ export class DeviceKeyStorage {
 
     await this.secureStorageService.remove(
       this.secureStorageKey(userId),
+      this.secureStorageOptions(userId),
+    );
+  }
+
+  private async write(userId: UserId, deviceKey: DeviceKey): Promise<void> {
+    if (!this.secureStorageSupported) {
+      await this.stateProvider.setUserState(DEVICE_KEY, deviceKey.toJSON() as DeviceKey, userId);
+      return;
+    }
+
+    await this.secureStorageService.save(
+      this.secureStorageKey(userId),
+      deviceKey,
       this.secureStorageOptions(userId),
     );
   }

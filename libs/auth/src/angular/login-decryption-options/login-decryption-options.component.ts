@@ -41,7 +41,6 @@ import { MessagingService } from "@bitwarden/common/platform/abstractions/messag
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
-import { DeviceKey } from "@bitwarden/common/types/key";
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
 import {
@@ -283,8 +282,8 @@ export class LoginDecryptionOptionsComponent implements OnInit {
 
   /**
    * While the user sits on this screen, another of their clients may share its unlock state (the
-   * User Key) with this one via shared unlock. If this happens, we should trust the current device
-   * and auto-navigate.
+   * User Key) with this one via shared unlock. If this happens, the SDK trusts the current device
+   * during the unlock according to the user's trust choice, and we auto-navigate.
    */
   private observeSharedUnlockBootstrap() {
     this.authService
@@ -300,7 +299,6 @@ export class LoginDecryptionOptionsComponent implements OnInit {
 
   private async handleSharedUnlockBootstrap() {
     try {
-      await this.deviceTrustService.trustDevice(this.activeAccountId);
       await this.sharedUnlockSettingsService.setUnlockSharingDisabled(this.activeAccountId, false);
       await this.handleCreateUserSuccessNavigation();
     } catch (err) {
@@ -312,7 +310,7 @@ export class LoginDecryptionOptionsComponent implements OnInit {
    * Records the consequence of the user's trust choice for shared unlock: a TDE device the user
    * declined to trust ("remember this device" unchecked) must not participate in shared unlock.
    * Called when the user proceeds off this screen; trusting itself is handled by the existing
-   * shouldTrustDevice -> trustDeviceIfRequired paths after unlock.
+   * SDK during the next unlock.
    */
   private async persistUnlockSharingChoice() {
     const trustDevice = this.rememberDeviceControl.value;
@@ -368,12 +366,6 @@ export class LoginDecryptionOptionsComponent implements OnInit {
       await this.accountCryptographicStateService.setAccountCryptographicState(
         register_result.account_cryptographic_state,
         userId,
-      );
-
-      // TDE unlock
-      await this.deviceTrustService.setDeviceKey(
-        userId,
-        SymmetricCryptoKey.fromString(register_result.device_key) as DeviceKey,
       );
 
       // User is now unlocked. Unlocking initializes the SDK from state, so it has to run after

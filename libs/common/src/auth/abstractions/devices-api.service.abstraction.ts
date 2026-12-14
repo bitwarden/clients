@@ -8,13 +8,6 @@ export abstract class DevicesApiServiceAbstraction {
 
   abstract getDevices(): Promise<ListResponse<DeviceResponse>>;
 
-  abstract updateTrustedDeviceKeys(
-    deviceIdentifier: string,
-    devicePublicKeyEncryptedUserKey: string,
-    userKeyEncryptedDevicePublicKey: string,
-    deviceKeyEncryptedDevicePrivateKey: string,
-  ): Promise<DeviceResponse>;
-
   /**
    * Deactivates a device
    * @param deviceId - The device ID

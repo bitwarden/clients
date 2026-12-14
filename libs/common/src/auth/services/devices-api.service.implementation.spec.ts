@@ -58,37 +58,6 @@ describe("DevicesApiServiceImplementation", () => {
     });
   });
 
-  describe("updateTrustedDeviceKeys", () => {
-    it("updates device keys and returns device response", async () => {
-      const deviceIdentifier = "device123";
-      const publicKeyEncrypted = "encryptedPublicKey";
-      const userKeyEncrypted = "encryptedUserKey";
-      const deviceKeyEncrypted = "encryptedDeviceKey";
-      const mockResponse = { id: "123", name: "Test Device" };
-      apiService.send.mockResolvedValue(mockResponse);
-
-      const result = await devicesApiService.updateTrustedDeviceKeys(
-        deviceIdentifier,
-        publicKeyEncrypted,
-        userKeyEncrypted,
-        deviceKeyEncrypted,
-      );
-
-      expect(result).toBeInstanceOf(DeviceResponse);
-      expect(apiService.send).toHaveBeenCalledWith(
-        "PUT",
-        `/devices/${deviceIdentifier}/keys`,
-        {
-          encryptedPrivateKey: deviceKeyEncrypted,
-          encryptedPublicKey: userKeyEncrypted,
-          encryptedUserKey: publicKeyEncrypted,
-        },
-        true,
-        true,
-      );
-    });
-  });
-
   describe("error handling", () => {
     it("propagates api errors", async () => {
       const error = new Error("API Error");

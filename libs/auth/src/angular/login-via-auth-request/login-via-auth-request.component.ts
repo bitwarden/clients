@@ -24,7 +24,6 @@ import { AuthRequest } from "@bitwarden/common/auth/models/request/auth.request"
 import { AuthRequestResponse } from "@bitwarden/common/auth/models/response/auth-request.response";
 import { LoginViaAuthRequestView } from "@bitwarden/common/auth/models/view/login-via-auth-request.view";
 import { ClientType, HttpStatusCode } from "@bitwarden/common/enums";
-import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/device-trust/abstractions/device-trust.service.abstraction";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { AppIdService } from "@bitwarden/common/platform/abstractions/app-id.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
@@ -91,7 +90,6 @@ export class LoginViaAuthRequestComponent implements OnInit, OnDestroy {
     private authRequestApiService: AuthRequestApiServiceAbstraction,
     private authRequestService: AuthRequestServiceAbstraction,
     private authService: AuthService,
-    private deviceTrustService: DeviceTrustServiceAbstraction,
     private environmentService: EnvironmentService,
     private i18nService: I18nService,
     private logService: LogService,
@@ -703,17 +701,6 @@ export class LoginViaAuthRequestComponent implements OnInit, OnDestroy {
       variant: "success",
       message: this.i18nService.t("loginApproved"),
     });
-
-    // [Device Trust] Establish trust if required
-    // Now that we have a decrypted user key in memory, we can check if we
-    // need to establish trust on the current device
-    const activeAccount = await firstValueFrom(this.accountService.activeAccount$);
-    if (!activeAccount) {
-      this.logService.error("No active account defined from the account service.");
-      return;
-    }
-
-    await this.deviceTrustService.trustDeviceIfRequired(activeAccount.id);
 
     await this.handleSuccessfulLoginNavigation(userId);
   }

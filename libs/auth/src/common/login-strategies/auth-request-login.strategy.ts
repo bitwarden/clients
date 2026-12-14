@@ -5,7 +5,6 @@ import { AuthResult } from "@bitwarden/common/auth/models/domain/auth-result";
 import { PasswordTokenRequest } from "@bitwarden/common/auth/models/request/identity-token/password-token.request";
 import { TokenTwoFactorRequest } from "@bitwarden/common/auth/models/request/identity-token/token-two-factor.request";
 import { IdentityTokenResponse } from "@bitwarden/common/auth/models/response/identity-token.response";
-import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/device-trust/abstractions/device-trust.service.abstraction";
 import { UserId } from "@bitwarden/common/types/guid";
 import { UnlockService } from "@bitwarden/unlock";
 
@@ -41,7 +40,6 @@ export class AuthRequestLoginStrategy extends LoginStrategy<AuthRequestLoginStra
   constructor(
     data: AuthRequestLoginStrategyData | undefined,
     private unlockService: UnlockService,
-    private deviceTrustService: DeviceTrustServiceAbstraction,
     ...sharedDeps: ConstructorParameters<typeof LoginStrategy>
   ) {
     super(...sharedDeps);
@@ -84,8 +82,6 @@ export class AuthRequestLoginStrategy extends LoginStrategy<AuthRequestLoginStra
       throw new Error("Cannot unlock: the approving device did not supply a decrypted user key.");
     }
     await this.unlockService.unlockWithDecryptedUserKey(userId, decryptedUserKey);
-    // Establish trust if required after setting user key
-    await this.deviceTrustService.trustDeviceIfRequired(userId);
   }
 
   exportCache(): CacheData {

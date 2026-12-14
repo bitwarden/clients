@@ -25,7 +25,6 @@ import { LogoutService } from "@bitwarden/common/auth/logout";
 import { ForceSetPasswordReason } from "@bitwarden/common/auth/models/domain/force-set-password-reason";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { ClientType, DeviceType } from "@bitwarden/common/enums";
-import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/device-trust/abstractions/device-trust.service.abstraction";
 import { EncryptedMigrator } from "@bitwarden/common/key-management/encrypted-migrator/encrypted-migrator.abstraction";
 import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
 import { PinServiceAbstraction } from "@bitwarden/common/key-management/pin/pin.service.abstraction";
@@ -176,7 +175,6 @@ export class LockComponent implements OnInit, OnDestroy {
     private i18nService: I18nService,
     private masterPasswordService: InternalMasterPasswordServiceAbstraction,
     private logService: LogService,
-    private deviceTrustService: DeviceTrustServiceAbstraction,
     private syncService: SyncService,
     private policyService: InternalPolicyService,
     private passwordStrengthService: PasswordStrengthServiceAbstraction,
@@ -605,10 +603,6 @@ export class LockComponent implements OnInit, OnDestroy {
 
     // Add a mark to indicate that the user has unlocked their vault. A good starting point for measuring unlock performance.
     this.logService.mark("Vault unlocked");
-
-    // Now that we have a decrypted user key in memory, we can check if we
-    // need to establish trust on the current device
-    await this.deviceTrustService.trustDeviceIfRequired(this.activeAccount.id);
 
     await this.doContinue(afterUnlockActions);
   }

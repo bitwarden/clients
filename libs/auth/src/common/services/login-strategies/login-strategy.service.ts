@@ -346,7 +346,6 @@ export class LoginStrategyService implements LoginStrategyServiceAbstraction {
             return new AuthRequestLoginStrategy(
               data?.authRequest,
               this.unlockService,
-              this.deviceTrustService,
               ...sharedDeps,
             );
           case AuthenticationType.WebAuthn:

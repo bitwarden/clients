@@ -7,7 +7,6 @@ import { IdentityTokenResponse } from "@bitwarden/common/auth/models/response/id
 import { TwoFactorService } from "@bitwarden/common/auth/two-factor";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { AccountCryptographicStateService } from "@bitwarden/common/key-management/account-cryptography/account-cryptographic-state.service";
-import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/device-trust/abstractions/device-trust.service.abstraction";
 import { FakeMasterPasswordService } from "@bitwarden/common/key-management/master-password/services/fake-master-password.service";
 import {
   VaultTimeoutAction,
@@ -45,7 +44,6 @@ describe("AuthRequestLoginStrategy", () => {
   let logService: MockProxy<LogService>;
   let twoFactorService: MockProxy<TwoFactorService>;
   let userDecryptionOptions: MockProxy<InternalUserDecryptionOptionsServiceAbstraction>;
-  let deviceTrustService: MockProxy<DeviceTrustServiceAbstraction>;
   let billingAccountProfileStateService: MockProxy<BillingAccountProfileStateService>;
   let vaultTimeoutSettingsService: MockProxy<VaultTimeoutSettingsService>;
   let kdfConfigService: MockProxy<KdfConfigService>;
@@ -80,7 +78,6 @@ describe("AuthRequestLoginStrategy", () => {
     logService = mock<LogService>();
     twoFactorService = mock<TwoFactorService>();
     userDecryptionOptions = mock<InternalUserDecryptionOptionsServiceAbstraction>();
-    deviceTrustService = mock<DeviceTrustServiceAbstraction>();
     billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
     vaultTimeoutSettingsService = mock<VaultTimeoutSettingsService>();
     kdfConfigService = mock<KdfConfigService>();
@@ -101,7 +98,6 @@ describe("AuthRequestLoginStrategy", () => {
     authRequestLoginStrategy = new AuthRequestLoginStrategy(
       undefined,
       unlockService,
-      deviceTrustService,
       accountService,
       masterPasswordService,
       keyService,
@@ -160,9 +156,6 @@ describe("AuthRequestLoginStrategy", () => {
       { V1: { private_key: tokenResponse.privateKey } },
       mockUserId,
     );
-
-    // trustDeviceIfRequired should be called
-    expect(deviceTrustService.trustDeviceIfRequired).toHaveBeenCalled();
   });
 
   it("throws without unlocking when the approving device supplied no decrypted user key", async () => {
@@ -178,7 +171,6 @@ describe("AuthRequestLoginStrategy", () => {
     );
 
     expect(unlockService.unlockWithDecryptedUserKey).not.toHaveBeenCalled();
-    expect(deviceTrustService.trustDeviceIfRequired).not.toHaveBeenCalled();
   });
 
   it("sends the auth request information to the server", async () => {

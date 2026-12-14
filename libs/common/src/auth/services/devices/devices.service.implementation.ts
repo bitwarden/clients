@@ -54,26 +54,6 @@ export class DevicesServiceImplementation implements DevicesServiceAbstraction {
   }
 
   /**
-   * @description Updates the keys for the specified device.
-   */
-
-  updateTrustedDeviceKeys$(
-    deviceIdentifier: string,
-    devicePublicKeyEncryptedUserKey: string,
-    userKeyEncryptedDevicePublicKey: string,
-    deviceKeyEncryptedDevicePrivateKey: string,
-  ): Observable<DeviceView> {
-    return defer(() =>
-      this.devicesApiService.updateTrustedDeviceKeys(
-        deviceIdentifier,
-        devicePublicKeyEncryptedUserKey,
-        userKeyEncryptedDevicePublicKey,
-        deviceKeyEncryptedDevicePrivateKey,
-      ),
-    ).pipe(map((deviceResponse: DeviceResponse) => new DeviceView(deviceResponse)));
-  }
-
-  /**
    * @description Deactivates a device
    */
   deactivateDevice$(deviceId: string): Observable<void> {

@@ -400,7 +400,6 @@ describe("SsoLoginStrategy", () => {
         await ssoLoginStrategy.logIn(credentials);
 
         expect(authRequestService.setUserKeyAfterDecryptingSharedUserKey).toHaveBeenCalled();
-        expect(deviceTrustService.trustDeviceIfRequired).toHaveBeenCalled();
       });
 
       it("clears the admin auth request if server returns a 404, meaning it was deleted", async () => {
@@ -411,7 +410,6 @@ describe("SsoLoginStrategy", () => {
 
         expect(authRequestService.clearAdminAuthRequest).toHaveBeenCalled();
         expect(authRequestService.setUserKeyAfterDecryptingSharedUserKey).not.toHaveBeenCalled();
-        expect(deviceTrustService.trustDeviceIfRequired).not.toHaveBeenCalled();
       });
 
       it("attempts to login with a trusted device if admin auth request isn't successful", async () => {

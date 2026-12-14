@@ -6,8 +6,6 @@ import { Utils } from "../../platform/misc/utils";
 import { DeviceResponse } from "../abstractions/devices/responses/device.response";
 import { DevicesApiServiceAbstraction } from "../abstractions/devices-api.service.abstraction";
 
-import { TrustedDeviceKeysRequest } from "./devices/requests/trusted-device-keys.request";
-
 export class DevicesApiServiceImplementation implements DevicesApiServiceAbstraction {
   constructor(private apiService: ApiService) {}
 
@@ -45,29 +43,6 @@ export class DevicesApiServiceImplementation implements DevicesApiServiceAbstrac
   async getDevices(): Promise<ListResponse<DeviceResponse>> {
     const r = await this.apiService.send("GET", "/devices", null, true, true, null);
     return new ListResponse(r, DeviceResponse);
-  }
-
-  async updateTrustedDeviceKeys(
-    deviceIdentifier: string,
-    devicePublicKeyEncryptedUserKey: string,
-    userKeyEncryptedDevicePublicKey: string,
-    deviceKeyEncryptedDevicePrivateKey: string,
-  ): Promise<DeviceResponse> {
-    const request = new TrustedDeviceKeysRequest(
-      devicePublicKeyEncryptedUserKey,
-      userKeyEncryptedDevicePublicKey,
-      deviceKeyEncryptedDevicePrivateKey,
-    );
-
-    const result = await this.apiService.send(
-      "PUT",
-      `/devices/${deviceIdentifier}/keys`,
-      request,
-      true,
-      true,
-    );
-
-    return new DeviceResponse(result);
   }
 
   async deactivateDevice(deviceId: string): Promise<void> {
