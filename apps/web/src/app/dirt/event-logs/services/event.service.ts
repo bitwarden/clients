@@ -10,8 +10,6 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { EventType, EventResponse } from "@bitwarden/common/dirt/event-logs";
 import { DeviceType } from "@bitwarden/common/enums";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { BitwardenIcon } from "@bitwarden/components";
 
@@ -26,7 +24,6 @@ export class EventService {
     private i18nService: I18nService,
     policyService: PolicyService,
     accountService: AccountService,
-    private configService: ConfigService,
   ) {
     accountService.activeAccount$
       .pipe(
@@ -57,7 +54,7 @@ export class EventService {
 
   async getEventInfo(ev: EventResponse, options = new EventOptions()): Promise<EventInfo> {
     const appInfo = this.getAppInfo(ev);
-    const { message, humanReadableMessage } = await this.getEventMessage(ev, options);
+    const { message, humanReadableMessage } = this.getEventMessage(ev, options);
     return {
       message: message,
       humanReadableMessage: humanReadableMessage,
@@ -66,20 +63,9 @@ export class EventService {
     };
   }
 
-  private async getEventMessage(ev: EventResponse, options: EventOptions) {
+  private getEventMessage(ev: EventResponse, options: EventOptions) {
     let msg = "";
     let humanReadableMsg = "";
-
-    const vfo1Enabled = await this.configService.getFeatureFlag(FeatureFlag.VFO1Foundation);
-    if (vfo1Enabled) {
-      const vfo1Result = this.getEventMessageVfo1(ev, options);
-      if (vfo1Result.msg && vfo1Result.humanReadableMsg) {
-        return {
-          message: vfo1Result.msg,
-          humanReadableMessage: vfo1Result.humanReadableMsg,
-        };
-      }
-    }
 
     switch (ev.type) {
       // User
@@ -159,10 +145,25 @@ export class EventService {
           this.getShortId(ev.cipherId),
         );
         break;
-      case EventType.Cipher_Shared:
-        msg = this.i18nService.t("movedItemIdToOrg", this.formatCipherId(ev, options));
-        humanReadableMsg = this.i18nService.t("movedItemIdToOrg", this.getShortId(ev.cipherId));
+      case EventType.Cipher_Shared: {
+        const orgName = this.resolveOrgName(ev, options);
+        if (orgName != null) {
+          msg = this.i18nService.t(
+            "movedItemIdToOrgWithName",
+            this.formatCipherId(ev, options),
+            this.escapeHtml(orgName),
+          );
+          humanReadableMsg = this.i18nService.t(
+            "movedItemIdToOrgWithName",
+            this.getShortId(ev.cipherId),
+            orgName,
+          );
+        } else {
+          msg = this.i18nService.t("movedItemIdToOrg", this.formatCipherId(ev, options));
+          humanReadableMsg = this.i18nService.t("movedItemIdToOrg", this.getShortId(ev.cipherId));
+        }
         break;
+      }
       case EventType.Cipher_ClientViewed:
         msg = this.i18nService.t("viewedItemId", this.formatCipherId(ev, options));
         humanReadableMsg = this.i18nService.t("viewedItemId", this.getShortId(ev.cipherId));
@@ -222,9 +223,9 @@ export class EventService {
         );
         break;
       case EventType.Cipher_UpdatedCollections:
-        msg = this.i18nService.t("editedCollectionsForItem", this.formatCipherId(ev, options));
+        msg = this.i18nService.t("editedSharedFoldersForItem", this.formatCipherId(ev, options));
         humanReadableMsg = this.i18nService.t(
-          "editedCollectionsForItem",
+          "editedSharedFoldersForItem",
           this.getShortId(ev.cipherId),
         );
         break;
@@ -329,23 +330,23 @@ export class EventService {
 
       // Collection
       case EventType.Collection_Created:
-        msg = this.i18nService.t("createdCollectionId", this.formatCollectionId(ev));
+        msg = this.i18nService.t("createdSharedFolderId", this.formatCollectionId(ev));
         humanReadableMsg = this.i18nService.t(
-          "createdCollectionId",
+          "createdSharedFolderId",
           this.getShortId(ev.collectionId),
         );
         break;
       case EventType.Collection_Updated:
-        msg = this.i18nService.t("editedCollectionId", this.formatCollectionId(ev));
+        msg = this.i18nService.t("editedSharedFolderId", this.formatCollectionId(ev));
         humanReadableMsg = this.i18nService.t(
-          "editedCollectionId",
+          "editedSharedFolderId",
           this.getShortId(ev.collectionId),
         );
         break;
       case EventType.Collection_Deleted:
-        msg = this.i18nService.t("deletedCollectionId", this.formatCollectionId(ev));
+        msg = this.i18nService.t("deletedSharedFolderId", this.formatCollectionId(ev));
         humanReadableMsg = this.i18nService.t(
-          "deletedCollectionId",
+          "deletedSharedFolderId",
           this.getShortId(ev.collectionId),
         );
         break;
@@ -453,20 +454,50 @@ export class EventService {
           this.getShortId(ev.organizationUserId),
         );
         break;
-      case EventType.OrganizationUser_Revoked:
-        msg = this.i18nService.t("revokedUserId", this.formatOrgUserId(ev));
-        humanReadableMsg = this.i18nService.t(
-          "revokedUserId",
-          this.getShortId(ev.organizationUserId),
-        );
+      case EventType.OrganizationUser_Revoked: {
+        const orgName = this.resolveOrgName(ev, options);
+        if (orgName != null) {
+          msg = this.i18nService.t(
+            "revokedUserIdWithOrgName",
+            this.formatOrgUserId(ev),
+            this.escapeHtml(orgName),
+          );
+          humanReadableMsg = this.i18nService.t(
+            "revokedUserIdWithOrgName",
+            this.getShortId(ev.organizationUserId),
+            orgName,
+          );
+        } else {
+          msg = this.i18nService.t("revokedUserId", this.formatOrgUserId(ev));
+          humanReadableMsg = this.i18nService.t(
+            "revokedUserId",
+            this.getShortId(ev.organizationUserId),
+          );
+        }
         break;
-      case EventType.OrganizationUser_Restored:
-        msg = this.i18nService.t("restoredUserId", this.formatOrgUserId(ev));
-        humanReadableMsg = this.i18nService.t(
-          "restoredUserId",
-          this.getShortId(ev.organizationUserId),
-        );
+      }
+      case EventType.OrganizationUser_Restored: {
+        const orgName = this.resolveOrgName(ev, options);
+        if (orgName != null) {
+          msg = this.i18nService.t(
+            "restoredUserIdWithOrgName",
+            this.formatOrgUserId(ev),
+            this.escapeHtml(orgName),
+          );
+          humanReadableMsg = this.i18nService.t(
+            "restoredUserIdWithOrgName",
+            this.getShortId(ev.organizationUserId),
+            orgName,
+          );
+        } else {
+          msg = this.i18nService.t("restoredUserId", this.formatOrgUserId(ev));
+          humanReadableMsg = this.i18nService.t(
+            "restoredUserId",
+            this.getShortId(ev.organizationUserId),
+          );
+        }
         break;
+      }
       case EventType.OrganizationUser_Staged:
         msg = this.i18nService.t("stagedUserId", this.formatOrgUserId(ev));
         humanReadableMsg = this.i18nService.t(
@@ -495,13 +526,28 @@ export class EventService {
           this.getShortId(ev.organizationUserId),
         );
         break;
-      case EventType.OrganizationUser_Left:
-        msg = this.i18nService.t("userLeftOrganization", this.formatOrgUserId(ev));
-        humanReadableMsg = this.i18nService.t(
-          "userLeftOrganization",
-          this.getShortId(ev.organizationUserId),
-        );
+      case EventType.OrganizationUser_Left: {
+        const orgName = this.resolveOrgName(ev, options);
+        if (orgName != null) {
+          msg = this.i18nService.t(
+            "userLeftOrganizationWithName",
+            this.formatOrgUserId(ev),
+            this.escapeHtml(orgName),
+          );
+          humanReadableMsg = this.i18nService.t(
+            "userLeftOrganizationWithName",
+            this.getShortId(ev.organizationUserId),
+            orgName,
+          );
+        } else {
+          msg = this.i18nService.t("userLeftOrganization", this.formatOrgUserId(ev));
+          humanReadableMsg = this.i18nService.t(
+            "userLeftOrganization",
+            this.getShortId(ev.organizationUserId),
+          );
+        }
         break;
+      }
       case EventType.OrganizationUser_AutomaticallyConfirmed:
         msg = this.i18nService.t("automaticallyConfirmedUserId", this.formatOrgUserId(ev));
         humanReadableMsg = this.i18nService.t(
@@ -509,26 +555,69 @@ export class EventService {
           this.getShortId(ev.organizationUserId),
         );
         break;
-      case EventType.OrganizationUser_SelfRevoked:
-        msg = humanReadableMsg = this.i18nService.t("userSelfRevokedOrganizationOwnership");
+      case EventType.OrganizationUser_SelfRevoked: {
+        const orgName = this.resolveOrgName(ev, options);
+        if (orgName != null) {
+          msg = this.i18nService.t(
+            "userSelfRevokedOrganizationOwnershipWithName",
+            this.escapeHtml(orgName),
+          );
+          humanReadableMsg = this.i18nService.t(
+            "userSelfRevokedOrganizationOwnershipWithName",
+            orgName,
+          );
+        } else {
+          msg = humanReadableMsg = this.i18nService.t("userSelfRevokedOrganizationOwnership");
+        }
         break;
-      case EventType.OrganizationUser_Revoked_TwoFactorNonCompliance:
-        msg = this.i18nService.t("revokedUserIdTwoFactorNonCompliance", this.formatOrgUserId(ev));
-        humanReadableMsg = this.i18nService.t(
-          "revokedUserIdTwoFactorNonCompliance",
-          this.getShortId(ev.organizationUserId),
-        );
+      }
+      case EventType.OrganizationUser_Revoked_TwoFactorNonCompliance: {
+        const orgName = this.resolveOrgName(ev, options);
+        if (orgName != null) {
+          msg = this.i18nService.t(
+            "revokedUserIdTwoFactorNonComplianceWithOrgName",
+            this.formatOrgUserId(ev),
+            this.escapeHtml(orgName),
+          );
+          humanReadableMsg = this.i18nService.t(
+            "revokedUserIdTwoFactorNonComplianceWithOrgName",
+            this.getShortId(ev.organizationUserId),
+            orgName,
+          );
+        } else {
+          msg = this.i18nService.t("revokedUserIdTwoFactorNonCompliance", this.formatOrgUserId(ev));
+          humanReadableMsg = this.i18nService.t(
+            "revokedUserIdTwoFactorNonCompliance",
+            this.getShortId(ev.organizationUserId),
+          );
+        }
         break;
-      case EventType.OrganizationUser_Revoked_SingleOrganizationNonCompliance:
-        msg = this.i18nService.t(
-          "revokedUserIdSingleOrganizationNonCompliance",
-          this.formatOrgUserId(ev),
-        );
-        humanReadableMsg = this.i18nService.t(
-          "revokedUserIdSingleOrganizationNonCompliance",
-          this.getShortId(ev.organizationUserId),
-        );
+      }
+      case EventType.OrganizationUser_Revoked_SingleOrganizationNonCompliance: {
+        const orgName = this.resolveOrgName(ev, options);
+        if (orgName != null) {
+          msg = this.i18nService.t(
+            "revokedUserIdSingleOrganizationNonComplianceWithOrgName",
+            this.formatOrgUserId(ev),
+            this.escapeHtml(orgName),
+          );
+          humanReadableMsg = this.i18nService.t(
+            "revokedUserIdSingleOrganizationNonComplianceWithOrgName",
+            this.getShortId(ev.organizationUserId),
+            orgName,
+          );
+        } else {
+          msg = this.i18nService.t(
+            "revokedUserIdSingleOrganizationNonCompliance",
+            this.formatOrgUserId(ev),
+          );
+          humanReadableMsg = this.i18nService.t(
+            "revokedUserIdSingleOrganizationNonCompliance",
+            this.getShortId(ev.organizationUserId),
+          );
+        }
         break;
+      }
       case EventType.OrganizationUser_NotificationBannerActionClicked:
         msg = humanReadableMsg = this.i18nService.t("clickedVaultBannerButton");
         break;
@@ -568,15 +657,36 @@ export class EventService {
         );
         break;
       // Org
-      case EventType.Organization_Updated:
-        msg = humanReadableMsg = this.i18nService.t("editedOrgSettings");
+      case EventType.Organization_Updated: {
+        const orgName = this.resolveOrgName(ev, options);
+        if (orgName != null) {
+          msg = this.i18nService.t("editedOrgSettingsWithName", this.escapeHtml(orgName));
+          humanReadableMsg = this.i18nService.t("editedOrgSettingsWithName", orgName);
+        } else {
+          msg = humanReadableMsg = this.i18nService.t("editedOrgSettings");
+        }
         break;
-      case EventType.Organization_PurgedVault:
-        msg = humanReadableMsg = this.i18nService.t("purgedOrganizationVault");
+      }
+      case EventType.Organization_PurgedVault: {
+        const orgName = this.resolveOrgName(ev, options);
+        if (orgName != null) {
+          msg = this.i18nService.t("purgedOrganizationVaultWithName", this.escapeHtml(orgName));
+          humanReadableMsg = this.i18nService.t("purgedOrganizationVaultWithName", orgName);
+        } else {
+          msg = humanReadableMsg = this.i18nService.t("purgedOrganizationVault");
+        }
         break;
-      case EventType.Organization_ClientExportedVault:
-        msg = humanReadableMsg = this.i18nService.t("exportedOrganizationVault");
+      }
+      case EventType.Organization_ClientExportedVault: {
+        const orgName = this.resolveOrgName(ev, options);
+        if (orgName != null) {
+          msg = this.i18nService.t("exportedOrganizationVaultWithName", this.escapeHtml(orgName));
+          humanReadableMsg = this.i18nService.t("exportedOrganizationVaultWithName", orgName);
+        } else {
+          msg = humanReadableMsg = this.i18nService.t("exportedOrganizationVault");
+        }
         break;
+      }
       case EventType.Organization_VaultAccessed:
         msg = humanReadableMsg = this.i18nService.t("vaultAccessedByProvider");
         break;
@@ -596,37 +706,43 @@ export class EventService {
         msg = humanReadableMsg = this.i18nService.t("sponsorshipsSynced");
         break;
       case EventType.Organization_CollectionManagementUpdated:
-        msg = this.i18nService.t("modifiedCollectionManagement", this.formatOrganizationId(ev));
+        msg = this.i18nService.t("modifiedSharedFolderManagement", this.formatOrganizationId(ev));
         humanReadableMsg = this.i18nService.t(
-          "modifiedCollectionManagement",
+          "modifiedSharedFolderManagement",
           this.getShortId(ev.organizationId),
         );
         break;
       case EventType.Organization_CollectionManagement_LimitCollectionCreationEnabled:
-        msg = this.i18nService.t("limitCollectionCreationEnabled", this.formatOrganizationId(ev));
+        msg = this.i18nService.t("limitSharedFolderCreationEnabled", this.formatOrganizationId(ev));
         humanReadableMsg = this.i18nService.t(
-          "limitCollectionCreationEnabled",
+          "limitSharedFolderCreationEnabled",
           this.getShortId(ev.organizationId),
         );
         break;
       case EventType.Organization_CollectionManagement_LimitCollectionCreationDisabled:
-        msg = this.i18nService.t("limitCollectionCreationDisabled", this.formatOrganizationId(ev));
+        msg = this.i18nService.t(
+          "limitSharedFolderCreationDisabled",
+          this.formatOrganizationId(ev),
+        );
         humanReadableMsg = this.i18nService.t(
-          "limitCollectionCreationDisabled",
+          "limitSharedFolderCreationDisabled",
           this.getShortId(ev.organizationId),
         );
         break;
       case EventType.Organization_CollectionManagement_LimitCollectionDeletionEnabled:
-        msg = this.i18nService.t("limitCollectionDeletionEnabled", this.formatOrganizationId(ev));
+        msg = this.i18nService.t("limitSharedFolderDeletionEnabled", this.formatOrganizationId(ev));
         humanReadableMsg = this.i18nService.t(
-          "limitCollectionDeletionEnabled",
+          "limitSharedFolderDeletionEnabled",
           this.getShortId(ev.organizationId),
         );
         break;
       case EventType.Organization_CollectionManagement_LimitCollectionDeletionDisabled:
-        msg = this.i18nService.t("limitCollectionDeletionDisabled", this.formatOrganizationId(ev));
+        msg = this.i18nService.t(
+          "limitSharedFolderDeletionDisabled",
+          this.formatOrganizationId(ev),
+        );
         humanReadableMsg = this.i18nService.t(
-          "limitCollectionDeletionDisabled",
+          "limitSharedFolderDeletionDisabled",
           this.getShortId(ev.organizationId),
         );
         break;
@@ -646,34 +762,56 @@ export class EventService {
         break;
       case EventType.Organization_CollectionManagement_AllowAdminAccessToAllCollectionItemsEnabled:
         msg = this.i18nService.t(
-          "allowAdminAccessToAllCollectionItemsEnabled",
+          "allowAdminAccessToAllSharedFolderItemsEnabled",
           this.formatOrganizationId(ev),
         );
         humanReadableMsg = this.i18nService.t(
-          "allowAdminAccessToAllCollectionItemsEnabled",
+          "allowAdminAccessToAllSharedFolderItemsEnabled",
           this.getShortId(ev.organizationId),
         );
         break;
       case EventType.Organization_CollectionManagement_AllowAdminAccessToAllCollectionItemsDisabled:
         msg = this.i18nService.t(
-          "allowAdminAccessToAllCollectionItemsDisabled",
+          "allowAdminAccessToAllSharedFolderItemsDisabled",
           this.formatOrganizationId(ev),
         );
         humanReadableMsg = this.i18nService.t(
-          "allowAdminAccessToAllCollectionItemsDisabled",
+          "allowAdminAccessToAllSharedFolderItemsDisabled",
           this.getShortId(ev.organizationId),
         );
         break;
-      case EventType.Organization_ItemOrganization_Accepted:
-        msg = humanReadableMsg = this.i18nService.t("userAcceptedTransfer");
+      case EventType.Organization_ItemOrganization_Accepted: {
+        const orgName = this.resolveOrgName(ev, options);
+        if (orgName != null) {
+          msg = this.i18nService.t("userAcceptedTransferWithOrgName", this.escapeHtml(orgName));
+          humanReadableMsg = this.i18nService.t("userAcceptedTransferWithOrgName", orgName);
+        } else {
+          msg = humanReadableMsg = this.i18nService.t("userAcceptedTransfer");
+        }
         break;
-      case EventType.Organization_ItemOrganization_Declined:
-        msg = this.i18nService.t("revokedUserIdDeclinedTransfer", this.formatOrgUserId(ev));
-        humanReadableMsg = this.i18nService.t(
-          "revokedUserIdDeclinedTransfer",
-          this.getShortId(ev.organizationUserId),
-        );
+      }
+      case EventType.Organization_ItemOrganization_Declined: {
+        const orgName = this.resolveOrgName(ev, options);
+        if (orgName != null) {
+          msg = this.i18nService.t(
+            "revokedUserIdDeclinedTransferWithOrgName",
+            this.formatOrgUserId(ev),
+            this.escapeHtml(orgName),
+          );
+          humanReadableMsg = this.i18nService.t(
+            "revokedUserIdDeclinedTransferWithOrgName",
+            this.getShortId(ev.organizationUserId),
+            orgName,
+          );
+        } else {
+          msg = this.i18nService.t("revokedUserIdDeclinedTransfer", this.formatOrgUserId(ev));
+          humanReadableMsg = this.i18nService.t(
+            "revokedUserIdDeclinedTransfer",
+            this.getShortId(ev.organizationUserId),
+          );
+        }
         break;
+      }
       case EventType.Organization_AutoConfirmEnabled_Admin:
         msg = humanReadableMsg = this.i18nService.t("autoConfirmEnabledByAdmin");
         break;
@@ -741,34 +879,94 @@ export class EventService {
         msg = this.i18nService.t("removedUserId", this.formatProviderUserId(ev));
         humanReadableMsg = this.i18nService.t("removedUserId", this.getShortId(ev.providerUserId));
         break;
-      case EventType.ProviderOrganization_Created:
-        msg = this.i18nService.t("createdOrganizationId", this.formatProviderOrganizationId(ev));
-        humanReadableMsg = this.i18nService.t(
-          "createdOrganizationId",
-          this.getShortId(ev.providerOrganizationId),
-        );
+      case EventType.ProviderOrganization_Created: {
+        const orgName = this.resolveOrgName(ev, options);
+        if (orgName != null) {
+          msg = this.i18nService.t(
+            "createdOrganizationIdWithName",
+            this.formatProviderOrganizationId(ev),
+            this.escapeHtml(orgName),
+          );
+          humanReadableMsg = this.i18nService.t(
+            "createdOrganizationIdWithName",
+            this.getShortId(ev.providerOrganizationId),
+            orgName,
+          );
+        } else {
+          msg = this.i18nService.t("createdOrganizationId", this.formatProviderOrganizationId(ev));
+          humanReadableMsg = this.i18nService.t(
+            "createdOrganizationId",
+            this.getShortId(ev.providerOrganizationId),
+          );
+        }
         break;
-      case EventType.ProviderOrganization_Added:
-        msg = this.i18nService.t("addedOrganizationId", this.formatProviderOrganizationId(ev));
-        humanReadableMsg = this.i18nService.t(
-          "addedOrganizationId",
-          this.getShortId(ev.providerOrganizationId),
-        );
+      }
+      case EventType.ProviderOrganization_Added: {
+        const orgName = this.resolveOrgName(ev, options);
+        if (orgName != null) {
+          msg = this.i18nService.t(
+            "addedOrganizationIdWithName",
+            this.formatProviderOrganizationId(ev),
+            this.escapeHtml(orgName),
+          );
+          humanReadableMsg = this.i18nService.t(
+            "addedOrganizationIdWithName",
+            this.getShortId(ev.providerOrganizationId),
+            orgName,
+          );
+        } else {
+          msg = this.i18nService.t("addedOrganizationId", this.formatProviderOrganizationId(ev));
+          humanReadableMsg = this.i18nService.t(
+            "addedOrganizationId",
+            this.getShortId(ev.providerOrganizationId),
+          );
+        }
         break;
-      case EventType.ProviderOrganization_Removed:
-        msg = this.i18nService.t("removedOrganizationId", this.formatProviderOrganizationId(ev));
-        humanReadableMsg = this.i18nService.t(
-          "removedOrganizationId",
-          this.getShortId(ev.providerOrganizationId),
-        );
+      }
+      case EventType.ProviderOrganization_Removed: {
+        const orgName = this.resolveOrgName(ev, options);
+        if (orgName != null) {
+          msg = this.i18nService.t(
+            "removedOrganizationIdWithName",
+            this.formatProviderOrganizationId(ev),
+            this.escapeHtml(orgName),
+          );
+          humanReadableMsg = this.i18nService.t(
+            "removedOrganizationIdWithName",
+            this.getShortId(ev.providerOrganizationId),
+            orgName,
+          );
+        } else {
+          msg = this.i18nService.t("removedOrganizationId", this.formatProviderOrganizationId(ev));
+          humanReadableMsg = this.i18nService.t(
+            "removedOrganizationId",
+            this.getShortId(ev.providerOrganizationId),
+          );
+        }
         break;
-      case EventType.ProviderOrganization_VaultAccessed:
-        msg = this.i18nService.t("accessedClientVault", this.formatProviderOrganizationId(ev));
-        humanReadableMsg = this.i18nService.t(
-          "accessedClientVault",
-          this.getShortId(ev.providerOrganizationId),
-        );
+      }
+      case EventType.ProviderOrganization_VaultAccessed: {
+        const orgName = this.resolveOrgName(ev, options);
+        if (orgName != null) {
+          msg = this.i18nService.t(
+            "accessedClientVaultWithName",
+            this.formatProviderOrganizationId(ev),
+            this.escapeHtml(orgName),
+          );
+          humanReadableMsg = this.i18nService.t(
+            "accessedClientVaultWithName",
+            this.getShortId(ev.providerOrganizationId),
+            orgName,
+          );
+        } else {
+          msg = this.i18nService.t("accessedClientVault", this.formatProviderOrganizationId(ev));
+          humanReadableMsg = this.i18nService.t(
+            "accessedClientVault",
+            this.getShortId(ev.providerOrganizationId),
+          );
+        }
         break;
+      }
       // Org Domain claiming events
       case EventType.OrganizationDomain_Added:
         msg = humanReadableMsg = this.i18nService.t("addedDomain", this.escapeHtml(ev.domainName));
@@ -1238,335 +1436,6 @@ export class EventService {
       message: msg === "" ? null : msg,
       humanReadableMessage: humanReadableMsg === "" ? null : humanReadableMsg,
     };
-  }
-
-  // Produces the updated terminology/personalization for event types that have one; returns
-  // empty strings for anything else (including cases where an organization name was needed but
-  // couldn't be resolved), signaling getEventMessage to fall back to its own messaging.
-  private getEventMessageVfo1(
-    ev: EventResponse,
-    options: EventOptions,
-  ): { msg: string; humanReadableMsg: string } {
-    let msg = "";
-    let humanReadableMsg = "";
-
-    switch (ev.type) {
-      case EventType.Cipher_Shared: {
-        const orgName = this.resolveOrgName(ev, options);
-        if (orgName != null) {
-          msg = this.i18nService.t(
-            "movedItemIdToOrgWithName",
-            this.formatCipherId(ev, options),
-            this.escapeHtml(orgName),
-          );
-          humanReadableMsg = this.i18nService.t(
-            "movedItemIdToOrgWithName",
-            this.getShortId(ev.cipherId),
-            orgName,
-          );
-        }
-        break;
-      }
-      case EventType.Cipher_UpdatedCollections:
-        msg = this.i18nService.t("editedSharedFoldersForItem", this.formatCipherId(ev, options));
-        humanReadableMsg = this.i18nService.t(
-          "editedSharedFoldersForItem",
-          this.getShortId(ev.cipherId),
-        );
-        break;
-      case EventType.Collection_Created:
-        msg = this.i18nService.t("createdSharedFolderId", this.formatCollectionId(ev));
-        humanReadableMsg = this.i18nService.t(
-          "createdSharedFolderId",
-          this.getShortId(ev.collectionId),
-        );
-        break;
-      case EventType.Collection_Updated:
-        msg = this.i18nService.t("editedSharedFolderId", this.formatCollectionId(ev));
-        humanReadableMsg = this.i18nService.t(
-          "editedSharedFolderId",
-          this.getShortId(ev.collectionId),
-        );
-        break;
-      case EventType.Collection_Deleted:
-        msg = this.i18nService.t("deletedSharedFolderId", this.formatCollectionId(ev));
-        humanReadableMsg = this.i18nService.t(
-          "deletedSharedFolderId",
-          this.getShortId(ev.collectionId),
-        );
-        break;
-      case EventType.OrganizationUser_Revoked: {
-        const orgName = this.resolveOrgName(ev, options);
-        if (orgName != null) {
-          msg = this.i18nService.t(
-            "revokedUserIdWithOrgName",
-            this.formatOrgUserId(ev),
-            this.escapeHtml(orgName),
-          );
-          humanReadableMsg = this.i18nService.t(
-            "revokedUserIdWithOrgName",
-            this.getShortId(ev.organizationUserId),
-            orgName,
-          );
-        }
-        break;
-      }
-      case EventType.OrganizationUser_Restored: {
-        const orgName = this.resolveOrgName(ev, options);
-        if (orgName != null) {
-          msg = this.i18nService.t(
-            "restoredUserIdWithOrgName",
-            this.formatOrgUserId(ev),
-            this.escapeHtml(orgName),
-          );
-          humanReadableMsg = this.i18nService.t(
-            "restoredUserIdWithOrgName",
-            this.getShortId(ev.organizationUserId),
-            orgName,
-          );
-        }
-        break;
-      }
-      case EventType.OrganizationUser_Left: {
-        const orgName = this.resolveOrgName(ev, options);
-        if (orgName != null) {
-          msg = this.i18nService.t(
-            "userLeftOrganizationWithName",
-            this.formatOrgUserId(ev),
-            this.escapeHtml(orgName),
-          );
-          humanReadableMsg = this.i18nService.t(
-            "userLeftOrganizationWithName",
-            this.getShortId(ev.organizationUserId),
-            orgName,
-          );
-        }
-        break;
-      }
-      case EventType.OrganizationUser_SelfRevoked: {
-        const orgName = this.resolveOrgName(ev, options);
-        if (orgName != null) {
-          msg = this.i18nService.t(
-            "userSelfRevokedOrganizationOwnershipWithName",
-            this.escapeHtml(orgName),
-          );
-          humanReadableMsg = this.i18nService.t(
-            "userSelfRevokedOrganizationOwnershipWithName",
-            orgName,
-          );
-        }
-        break;
-      }
-      case EventType.OrganizationUser_Revoked_TwoFactorNonCompliance: {
-        const orgName = this.resolveOrgName(ev, options);
-        if (orgName != null) {
-          msg = this.i18nService.t(
-            "revokedUserIdTwoFactorNonComplianceWithOrgName",
-            this.formatOrgUserId(ev),
-            this.escapeHtml(orgName),
-          );
-          humanReadableMsg = this.i18nService.t(
-            "revokedUserIdTwoFactorNonComplianceWithOrgName",
-            this.getShortId(ev.organizationUserId),
-            orgName,
-          );
-        }
-        break;
-      }
-      case EventType.OrganizationUser_Revoked_SingleOrganizationNonCompliance: {
-        const orgName = this.resolveOrgName(ev, options);
-        if (orgName != null) {
-          msg = this.i18nService.t(
-            "revokedUserIdSingleOrganizationNonComplianceWithOrgName",
-            this.formatOrgUserId(ev),
-            this.escapeHtml(orgName),
-          );
-          humanReadableMsg = this.i18nService.t(
-            "revokedUserIdSingleOrganizationNonComplianceWithOrgName",
-            this.getShortId(ev.organizationUserId),
-            orgName,
-          );
-        }
-        break;
-      }
-      case EventType.Organization_Updated: {
-        const orgName = this.resolveOrgName(ev, options);
-        if (orgName != null) {
-          msg = this.i18nService.t("editedOrgSettingsWithName", this.escapeHtml(orgName));
-          humanReadableMsg = this.i18nService.t("editedOrgSettingsWithName", orgName);
-        }
-        break;
-      }
-      case EventType.Organization_PurgedVault: {
-        const orgName = this.resolveOrgName(ev, options);
-        if (orgName != null) {
-          msg = this.i18nService.t("purgedOrganizationVaultWithName", this.escapeHtml(orgName));
-          humanReadableMsg = this.i18nService.t("purgedOrganizationVaultWithName", orgName);
-        }
-        break;
-      }
-      case EventType.Organization_ClientExportedVault: {
-        const orgName = this.resolveOrgName(ev, options);
-        if (orgName != null) {
-          msg = this.i18nService.t("exportedOrganizationVaultWithName", this.escapeHtml(orgName));
-          humanReadableMsg = this.i18nService.t("exportedOrganizationVaultWithName", orgName);
-        }
-        break;
-      }
-      case EventType.Organization_CollectionManagementUpdated:
-        msg = this.i18nService.t("modifiedSharedFolderManagement", this.formatOrganizationId(ev));
-        humanReadableMsg = this.i18nService.t(
-          "modifiedSharedFolderManagement",
-          this.getShortId(ev.organizationId),
-        );
-        break;
-      case EventType.Organization_CollectionManagement_LimitCollectionCreationEnabled:
-        msg = this.i18nService.t("limitSharedFolderCreationEnabled", this.formatOrganizationId(ev));
-        humanReadableMsg = this.i18nService.t(
-          "limitSharedFolderCreationEnabled",
-          this.getShortId(ev.organizationId),
-        );
-        break;
-      case EventType.Organization_CollectionManagement_LimitCollectionCreationDisabled:
-        msg = this.i18nService.t(
-          "limitSharedFolderCreationDisabled",
-          this.formatOrganizationId(ev),
-        );
-        humanReadableMsg = this.i18nService.t(
-          "limitSharedFolderCreationDisabled",
-          this.getShortId(ev.organizationId),
-        );
-        break;
-      case EventType.Organization_CollectionManagement_LimitCollectionDeletionEnabled:
-        msg = this.i18nService.t("limitSharedFolderDeletionEnabled", this.formatOrganizationId(ev));
-        humanReadableMsg = this.i18nService.t(
-          "limitSharedFolderDeletionEnabled",
-          this.getShortId(ev.organizationId),
-        );
-        break;
-      case EventType.Organization_CollectionManagement_LimitCollectionDeletionDisabled:
-        msg = this.i18nService.t(
-          "limitSharedFolderDeletionDisabled",
-          this.formatOrganizationId(ev),
-        );
-        humanReadableMsg = this.i18nService.t(
-          "limitSharedFolderDeletionDisabled",
-          this.getShortId(ev.organizationId),
-        );
-        break;
-      case EventType.Organization_CollectionManagement_AllowAdminAccessToAllCollectionItemsEnabled:
-        msg = this.i18nService.t(
-          "allowAdminAccessToAllSharedFolderItemsEnabled",
-          this.formatOrganizationId(ev),
-        );
-        humanReadableMsg = this.i18nService.t(
-          "allowAdminAccessToAllSharedFolderItemsEnabled",
-          this.getShortId(ev.organizationId),
-        );
-        break;
-      case EventType.Organization_CollectionManagement_AllowAdminAccessToAllCollectionItemsDisabled:
-        msg = this.i18nService.t(
-          "allowAdminAccessToAllSharedFolderItemsDisabled",
-          this.formatOrganizationId(ev),
-        );
-        humanReadableMsg = this.i18nService.t(
-          "allowAdminAccessToAllSharedFolderItemsDisabled",
-          this.getShortId(ev.organizationId),
-        );
-        break;
-      case EventType.Organization_ItemOrganization_Accepted: {
-        const orgName = this.resolveOrgName(ev, options);
-        if (orgName != null) {
-          msg = this.i18nService.t("userAcceptedTransferWithOrgName", this.escapeHtml(orgName));
-          humanReadableMsg = this.i18nService.t("userAcceptedTransferWithOrgName", orgName);
-        }
-        break;
-      }
-      case EventType.Organization_ItemOrganization_Declined: {
-        const orgName = this.resolveOrgName(ev, options);
-        if (orgName != null) {
-          msg = this.i18nService.t(
-            "revokedUserIdDeclinedTransferWithOrgName",
-            this.formatOrgUserId(ev),
-            this.escapeHtml(orgName),
-          );
-          humanReadableMsg = this.i18nService.t(
-            "revokedUserIdDeclinedTransferWithOrgName",
-            this.getShortId(ev.organizationUserId),
-            orgName,
-          );
-        }
-        break;
-      }
-      case EventType.ProviderOrganization_Created: {
-        const orgName = this.resolveOrgName(ev, options);
-        if (orgName != null) {
-          msg = this.i18nService.t(
-            "createdOrganizationIdWithName",
-            this.formatProviderOrganizationId(ev),
-            this.escapeHtml(orgName),
-          );
-          humanReadableMsg = this.i18nService.t(
-            "createdOrganizationIdWithName",
-            this.getShortId(ev.providerOrganizationId),
-            orgName,
-          );
-        }
-        break;
-      }
-      case EventType.ProviderOrganization_Added: {
-        const orgName = this.resolveOrgName(ev, options);
-        if (orgName != null) {
-          msg = this.i18nService.t(
-            "addedOrganizationIdWithName",
-            this.formatProviderOrganizationId(ev),
-            this.escapeHtml(orgName),
-          );
-          humanReadableMsg = this.i18nService.t(
-            "addedOrganizationIdWithName",
-            this.getShortId(ev.providerOrganizationId),
-            orgName,
-          );
-        }
-        break;
-      }
-      case EventType.ProviderOrganization_Removed: {
-        const orgName = this.resolveOrgName(ev, options);
-        if (orgName != null) {
-          msg = this.i18nService.t(
-            "removedOrganizationIdWithName",
-            this.formatProviderOrganizationId(ev),
-            this.escapeHtml(orgName),
-          );
-          humanReadableMsg = this.i18nService.t(
-            "removedOrganizationIdWithName",
-            this.getShortId(ev.providerOrganizationId),
-            orgName,
-          );
-        }
-        break;
-      }
-      case EventType.ProviderOrganization_VaultAccessed: {
-        const orgName = this.resolveOrgName(ev, options);
-        if (orgName != null) {
-          msg = this.i18nService.t(
-            "accessedClientVaultWithName",
-            this.formatProviderOrganizationId(ev),
-            this.escapeHtml(orgName),
-          );
-          humanReadableMsg = this.i18nService.t(
-            "accessedClientVaultWithName",
-            this.getShortId(ev.providerOrganizationId),
-            orgName,
-          );
-        }
-        break;
-      }
-      default:
-        break;
-    }
-
-    return { msg, humanReadableMsg };
   }
 
   private getAppInfo(ev: EventResponse): [BitwardenIcon, string] {

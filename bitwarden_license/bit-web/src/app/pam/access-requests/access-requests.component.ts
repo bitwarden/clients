@@ -34,12 +34,8 @@ export class AccessRequestsComponent implements OnInit {
 
   /** The My requests berry, counting everything the caller holds or can still act on. */
   protected readonly myRequestsCount = toSignal(
-    combineLatest([
-      this.myAccess.pendingRows$,
-      this.myAccess.extensionRows$,
-      this.myAccess.leases$,
-    ]).pipe(
-      map(([pending, extensions, leases]) => pending.length + extensions.length + leases.length),
+    combineLatest([this.myAccess.pendingRows$, this.myAccess.leases$]).pipe(
+      map(([pending, leases]) => pending.length + leases.length),
     ),
     { initialValue: 0 },
   );

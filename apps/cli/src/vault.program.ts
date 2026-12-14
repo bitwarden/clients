@@ -294,6 +294,7 @@ export class VaultProgram extends BaseProgram {
           this.serviceContainer.accountService,
           this.serviceContainer.cliRestrictedItemTypesService,
           this.serviceContainer.configService,
+          this.serviceContainer.sshKeyImporter,
         );
         const response = await command.run(object, encodedJson, cmd);
         this.processResponse(response);
@@ -355,6 +356,7 @@ export class VaultProgram extends BaseProgram {
           this.serviceContainer.policyService,
           this.serviceContainer.billingAccountProfileStateService,
           this.serviceContainer.cipherAuthorizationService,
+          this.serviceContainer.sshKeyImporter,
         );
         const response = await command.run(object, id, encodedJson, cmd);
         this.processResponse(response);

@@ -9,14 +9,9 @@ import { UserDecryptionOptionsServiceAbstraction } from "@bitwarden/auth/common"
 // eslint-disable-next-line no-restricted-imports
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import {
-  CryptoFunctionService,
-  EncryptService,
-  EncString,
-  SymmetricCryptoKey,
-} from "@bitwarden/legacy-crypto";
+import { EncryptService, EncString, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
 import { measured, PerfTrackGroup } from "@bitwarden/logging";
-import { PureCrypto } from "@bitwarden/sdk-internal";
+import { PublicKeyEncryptionAlgorithm, PureCrypto } from "@bitwarden/sdk-internal";
 
 import { AccountService } from "../../../auth/abstractions/account.service";
 import { DeviceResponse } from "../../../auth/abstractions/devices/responses/device.response";
@@ -76,7 +71,6 @@ export class DeviceTrustService implements DeviceTrustServiceAbstraction {
   deviceTrusted$ = this.deviceTrustedSubject.asObservable();
 
   constructor(
-    private cryptoFunctionService: CryptoFunctionService,
     private keyService: KeyService,
     private encryptService: EncryptService,
     private appIdService: AppIdService,
@@ -166,9 +160,12 @@ export class DeviceTrustService implements DeviceTrustServiceAbstraction {
     // Generate deviceKey
     const deviceKey = await this.makeDeviceKey();
 
-    // Generate asymmetric RSA key pair: devicePrivateKey, devicePublicKey
-    const [devicePublicKey, devicePrivateKey] =
-      await this.cryptoFunctionService.rsaGenerateKeyPair(2048);
+    // Generate asymmetric key pair: devicePrivateKey, devicePublicKey
+    await SdkLoadService.Ready;
+    const devicePrivateKey = PureCrypto.make_public_key_encryption_private_key(
+      PublicKeyEncryptionAlgorithm.RsaOaepSha1,
+    );
+    const devicePublicKey = PureCrypto.derive_public_key_encryption_public_key(devicePrivateKey);
 
     const [
       devicePublicKeyEncryptedUserKey,
