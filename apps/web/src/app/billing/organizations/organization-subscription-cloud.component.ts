@@ -185,12 +185,14 @@ export class OrganizationSubscriptionCloudComponent {
   );
 
   /**
-   * Observable for the number of reseller seats remaining for the organization.
-   * @summary Provides a reactive stream indicating the remaining reseller seats for the organization.
-   * @returns A reactive stream that emits the number of reseller seats remaining.
+   * The number of seats remaining for a resold organization (one under a reseller provider).
+   * @summary Provides a reactive value for the remaining seats of a resold organization.
+   * @returns The number of seats remaining, or null when the organization is not resold.
    */
-  readonly resellerSeatsRemaining = toSignal(
-    this.refresh$.pipe(switchMap(() => this.data.resellerSeatsRemaining$(this.organizationId))),
+  readonly resoldOrganizationSeatsRemaining = toSignal(
+    this.refresh$.pipe(
+      switchMap(() => this.data.resoldOrganizationSeatsRemaining$(this.organizationId)),
+    ),
   );
 
   /**

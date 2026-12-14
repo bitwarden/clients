@@ -77,9 +77,12 @@ export class OrganizationSubscriptionDataService {
   };
 
   /**
-   * Returns the number of reseller seats remaining for the given organization.
+   * Returns the number of seats remaining for a resold organization (one under a reseller provider),
+   * or null when the organization is not resold or its members cannot be loaded.
    */
-  readonly resellerSeatsRemaining$ = (organizationId: string): Observable<number | null> => {
+  readonly resoldOrganizationSeatsRemaining$ = (
+    organizationId: string,
+  ): Observable<number | null> => {
     return this.organization$(organizationId).pipe(
       switchMap((org) =>
         org && org.hasReseller

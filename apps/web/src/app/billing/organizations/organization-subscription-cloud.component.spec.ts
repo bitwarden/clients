@@ -223,7 +223,7 @@ describe("OrganizationSubscriptionCloudComponent", () => {
     organization?: Organization;
     subscription?: OrganizationSubscriptionResponse | null;
     hasBillingSyncToken?: boolean;
-    resellerSeatsRemaining?: number | null;
+    resoldOrganizationSeatsRemaining?: number | null;
     detectChanges?: boolean;
   }) => {
     dataService.organization$.mockReturnValue(of(options?.organization ?? buildOrganization()));
@@ -231,8 +231,8 @@ describe("OrganizationSubscriptionCloudComponent", () => {
       of(options?.subscription === undefined ? buildSubscriptionResponse() : options.subscription),
     );
     dataService.hasBillingSyncToken$.mockReturnValue(of(options?.hasBillingSyncToken ?? false));
-    dataService.resellerSeatsRemaining$.mockReturnValue(
-      of(options?.resellerSeatsRemaining ?? null),
+    dataService.resoldOrganizationSeatsRemaining$.mockReturnValue(
+      of(options?.resoldOrganizationSeatsRemaining ?? null),
     );
 
     fixture = TestBed.createComponent(OrganizationSubscriptionCloudComponent);
@@ -334,7 +334,7 @@ describe("OrganizationSubscriptionCloudComponent", () => {
     expect(dataService.organization$).toHaveBeenCalledWith("org-123");
     expect(dataService.organizationSubscription$).toHaveBeenCalledWith("org-123");
     expect(dataService.hasBillingSyncToken$).toHaveBeenCalledWith("org-123");
-    expect(dataService.resellerSeatsRemaining$).toHaveBeenCalledWith("org-123");
+    expect(dataService.resoldOrganizationSeatsRemaining$).toHaveBeenCalledWith("org-123");
   });
 
   it("should populate the organization and subscription signals", async () => {

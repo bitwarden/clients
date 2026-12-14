@@ -245,7 +245,7 @@ describe("OrganizationSubscriptionDataService", () => {
     });
   });
 
-  describe("resellerSeatsRemaining$", () => {
+  describe("resoldOrganizationSeatsRemaining$", () => {
     it("should calculate remaining seats for reseller org", (done) => {
       const mockOrg: Organization = { id: "org-123", hasReseller: true, seats: 50 } as Organization;
       const mockUsers = {
@@ -262,7 +262,7 @@ describe("OrganizationSubscriptionDataService", () => {
       );
       orgUserApiService.getAllUsers.mockResolvedValue(mockUsers as any);
 
-      service.resellerSeatsRemaining$("org-123").subscribe((remaining) => {
+      service.resoldOrganizationSeatsRemaining$("org-123").subscribe((remaining) => {
         expect(remaining).toBe(47); // 50 - 3 active users
         expect(orgUserApiService.getAllUsers).toHaveBeenCalledWith("org-123");
         done();
@@ -275,7 +275,7 @@ describe("OrganizationSubscriptionDataService", () => {
         new BehaviorSubject([mockOrg]).asObservable(),
       );
 
-      service.resellerSeatsRemaining$("org-123").subscribe((remaining) => {
+      service.resoldOrganizationSeatsRemaining$("org-123").subscribe((remaining) => {
         expect(remaining).toBeNull();
         expect(orgUserApiService.getAllUsers).not.toHaveBeenCalled();
         done();
@@ -287,7 +287,7 @@ describe("OrganizationSubscriptionDataService", () => {
         new BehaviorSubject([]).asObservable(),
       );
 
-      service.resellerSeatsRemaining$("org-123").subscribe((remaining) => {
+      service.resoldOrganizationSeatsRemaining$("org-123").subscribe((remaining) => {
         expect(remaining).toBeNull();
         expect(orgUserApiService.getAllUsers).not.toHaveBeenCalled();
         done();
@@ -301,7 +301,7 @@ describe("OrganizationSubscriptionDataService", () => {
       );
       orgUserApiService.getAllUsers.mockRejectedValue(new Error("unavailable"));
 
-      service.resellerSeatsRemaining$("org-123").subscribe((remaining) => {
+      service.resoldOrganizationSeatsRemaining$("org-123").subscribe((remaining) => {
         expect(remaining).toBeNull();
         done();
       });

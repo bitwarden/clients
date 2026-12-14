@@ -293,9 +293,9 @@
     }
 
     @if ((showSubscriptionStatus && orgSub) || (showProviderManagedBilling && org)) {
-      @if (org.hasReseller && resellerSeatsRemaining() != null) {
+      @if (org.hasReseller && resoldOrganizationSeatsRemaining() != null) {
         <p bitTypography="body1">
-          {{ "seatsRemaining" | i18n: resellerSeatsRemaining() ?? 0 : org?.seats ?? 0 }}
+          {{ "seatsRemaining" | i18n: resoldOrganizationSeatsRemaining() ?? 0 : org?.seats ?? 0 }}
         </p>
       }
 
