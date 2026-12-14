@@ -92,7 +92,9 @@ const i18n = () =>
     premiumTrialFreePlanTitle: "You're on a Free plan now",
     premiumTrialFreePlanBody:
       "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off.",
-    premiumTrialFreePlanHowToUpgrade: "To upgrade, go to Settings and select More from Bitwarden.",
+    premiumTrialFreePlanHowToUpgrade: "To upgrade, go to __$1__ and select __$2__.",
+    settings: "Settings",
+    moreFromBitwarden: "More from Bitwarden",
     premiumTrialReminderTitle: "Your Premium trial ends in __$1__ days",
     premiumTrialReminderBody:
       "Upgrade now to keep using the Premium features you love. If you choose not to, you'll be downgraded to the Free plan.",
