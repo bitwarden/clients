@@ -135,7 +135,17 @@ export class VaultSettingsComponent implements OnInit, OnDestroy {
   private async setLastSync() {
     const last = await this.syncService.getLastSync();
     if (last != null) {
-      this.lastSync = last.toLocaleDateString() + " " + last.toLocaleTimeString();
+      // Use a month name (e.g. "Dec 10, 2025") instead of the default numeric
+      // format (e.g. "12/10/25"), which is ambiguous across locales and
+      // inconsistent with the medium date format used elsewhere in the vault.
+      this.lastSync =
+        last.toLocaleDateString(undefined, {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        }) +
+        " " +
+        last.toLocaleTimeString();
     } else {
       this.lastSync = this.i18nService.t("never");
     }
