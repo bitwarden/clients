@@ -57,6 +57,49 @@ describe("EmptyVaultComponent", () => {
     });
   });
 
+  describe("title and description overrides", () => {
+    beforeEach(() => {
+      fixture.componentRef.setInput("vaultEmptyTitle", "Override title");
+      fixture.componentRef.setInput("vaultEmptyDescription", "Override description");
+    });
+
+    it("replaces the My vault title and description when the vault is empty", () => {
+      fixture.componentRef.setInput("scope", { type: VaultScopeType.MyVault } satisfies VaultScope);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain("Override title");
+      expect(fixture.nativeElement.textContent).toContain("Override description");
+      expect(fixture.nativeElement.textContent).not.toContain("noItemsInMyVault");
+    });
+
+    it("keeps the standard description when only a title is given", () => {
+      fixture.componentRef.setInput("vaultEmptyDescription", undefined);
+      fixture.componentRef.setInput("scope", { type: VaultScopeType.MyVault } satisfies VaultScope);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain("Override title");
+      expect(fixture.nativeElement.textContent).toContain("emptyVaultsDescription");
+    });
+
+    it("leaves the trash title and description alone", () => {
+      fixture.componentRef.setInput("scope", { type: VaultScopeType.Trash } satisfies VaultScope);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain("noItemsInTrash");
+      expect(fixture.nativeElement.textContent).not.toContain("Override title");
+    });
+
+    it("leaves the no-search-matches title alone", () => {
+      fixture.componentRef.setInput("hasItems", true);
+      fixture.componentRef.setInput("filterValues", { search: "abc" });
+      fixture.componentRef.setInput("scope", { type: VaultScopeType.MyVault } satisfies VaultScope);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain("noItemsMatchSearchTerm");
+      expect(fixture.nativeElement.textContent).not.toContain("Override title");
+    });
+  });
+
   describe("multiple vaults", () => {
     beforeEach(() => {
       fixture.componentRef.setInput("scope", {
