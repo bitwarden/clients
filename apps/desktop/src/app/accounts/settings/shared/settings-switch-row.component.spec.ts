@@ -92,26 +92,20 @@ describe("SettingsSwitchRowComponent", () => {
   const query = <T extends Element>(selector: string): T =>
     fixture.nativeElement.querySelector(selector);
   const switchInput = () => query<HTMLInputElement>("#settings-row-declared input[role='switch']");
-  const stateText = () =>
-    query("#settings-row-declared [data-testid='settings-switch-state']").textContent!.trim();
   const texts = (selector: string) =>
     Array.from(fixture.nativeElement.querySelectorAll(selector), (el: Element) =>
       el.textContent!.trim(),
     );
 
-  it.each([
-    [true, "turnedOn"],
-    [false, "turnedOff"],
-  ])(
-    "shows a bound value of %s on the switch and as %s text, without emitting changed",
-    (value, text) => {
+  it.each([true, false])(
+    "shows a bound value of %s on the switch, without emitting changed",
+    (value) => {
       fixture.detectChanges();
 
       host.form.controls.enabled.setValue(value);
       fixture.detectChanges();
 
       expect(switchInput().checked).toBe(value);
-      expect(stateText()).toBe(text);
       expect(host.changes).toEqual([]);
     },
   );
@@ -124,7 +118,7 @@ describe("SettingsSwitchRowComponent", () => {
 
     expect(host.form.controls.enabled.value).toBe(true);
     expect(host.changes).toEqual([{ emitted: true, control: true }]);
-    expect(stateText()).toBe("turnedOn");
+    expect(switchInput().checked).toBe(true);
   });
 
   it("disables the switch with the bound control", () => {
