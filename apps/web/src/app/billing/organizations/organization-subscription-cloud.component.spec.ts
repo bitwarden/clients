@@ -224,8 +224,13 @@ describe("OrganizationSubscriptionCloudComponent", () => {
     subscription?: OrganizationSubscriptionResponse | null;
     hasBillingSyncToken?: boolean;
     resoldOrganizationSeatsRemaining?: number | null;
+    govMode?: boolean;
     detectChanges?: boolean;
   }) => {
+    Object.defineProperty(dataService, "govMode$", {
+      value: of(options?.govMode ?? false),
+      configurable: true,
+    });
     dataService.organization$.mockReturnValue(of(options?.organization ?? buildOrganization()));
     dataService.organizationSubscription$.mockReturnValue(
       of(options?.subscription === undefined ? buildSubscriptionResponse() : options.subscription),
@@ -1997,6 +2002,126 @@ describe("OrganizationSubscriptionCloudComponent", () => {
 
       expect(fixture.nativeElement.textContent).toContain("manageSubscriptionFromThe");
       expect(fixture.nativeElement.textContent).toContain("providerPortal");
+    });
+  });
+  describe("FedRAMP (gov mode)", () => {
+    const buildResoldOwner = () =>
+      buildOrganization({
+        canViewSubscription: false,
+        hasProvider: true,
+        hasReseller: true,
+        isOwner: true,
+        selfHost: true,
+        productTierType: ProductTierType.Enterprise,
+      });
+
+    const renderedText = async (): Promise<string> => {
+      await fixture.whenStable();
+      fixture.detectChanges();
+      return (fixture.nativeElement as HTMLElement).textContent ?? "";
+    };
+
+    it("shows the seats line for a resold organization without a subscription", async () => {
+      createComponent({
+        organization: buildResoldOwner(),
+        subscription: null,
+        resoldOrganizationSeatsRemaining: 9,
+        govMode: true,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).toContain("seatsRemaining");
+      expect(text).not.toContain("billingPlan");
+    });
+
+    it("hides the self-hosting section for a resold organization", async () => {
+      createComponent({
+        organization: buildResoldOwner(),
+        subscription: null,
+        resoldOrganizationSeatsRemaining: 9,
+        govMode: true,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).not.toContain("selfHostingTitleProper");
+      expect(text).not.toContain("downloadLicense");
+      expect(text).not.toContain("setUpBillingSync");
+    });
+
+    it("hides the self-hosting section for a self-serve organization", async () => {
+      createComponent({
+        organization: buildOrganization({
+          selfHost: true,
+          canEditSubscription: true,
+          productTierType: ProductTierType.Enterprise,
+        }),
+        govMode: true,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).not.toContain("selfHostingTitleProper");
+      expect(text).not.toContain("downloadLicense");
+    });
+
+    it("shows the self-hosting section for a self-serve organization outside gov mode", async () => {
+      createComponent({
+        organization: buildOrganization({
+          selfHost: true,
+          canEditSubscription: true,
+          productTierType: ProductTierType.Enterprise,
+        }),
+        govMode: false,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).toContain("selfHostingTitleProper");
+      expect(text).toContain("downloadLicense");
+    });
+
+    it("shows no seats line for a resold organization without a subscription outside gov mode", async () => {
+      createComponent({
+        organization: buildResoldOwner(),
+        subscription: null,
+        resoldOrganizationSeatsRemaining: 9,
+        govMode: false,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).not.toContain("seatsRemaining");
+    });
+
+    it("still shows the self-hosting section outside gov mode", async () => {
+      createComponent({
+        organization: buildResoldOwner(),
+        resoldOrganizationSeatsRemaining: 9,
+        govMode: false,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).toContain("seatsRemaining");
+      expect(text).toContain("selfHostingTitleProper");
+      expect(text).toContain("downloadLicense");
+      expect(text).toContain("setUpBillingSync");
+    });
+
+    it("shows only the headings when the seat count is unavailable in gov mode", async () => {
+      createComponent({
+        organization: buildResoldOwner(),
+        subscription: null,
+        resoldOrganizationSeatsRemaining: null,
+        govMode: true,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).toContain("manageSubscription");
+      expect(text).not.toContain("seatsRemaining");
     });
   });
 });

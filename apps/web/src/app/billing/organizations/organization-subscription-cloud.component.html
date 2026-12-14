@@ -7,6 +7,7 @@
 @let showSelfHost = access()?.showSelfHost;
 @let canUseBillingSync = access()?.canUseBillingSync;
 @let showProviderManagedBilling = access()?.showProviderManagedBilling;
+@let inGovMode = govMode();
 
 <app-header [title]="'subscription' | i18n"></app-header>
 
@@ -149,7 +150,7 @@
         ></app-adjust-subscription>
       }
 
-      @if (showSelfHost) {
+      @if (showSelfHost && !inGovMode) {
         <h2 bitTypography="h2" class="tw-mt-7">{{ "selfHostingTitleProper" | i18n }}</h2>
         <p bitTypography="body1">{{ "toHostBitwardenOnYourOwnServer" | i18n }}</p>
         <div class="tw-flex tw-space-x-2">
@@ -292,14 +293,14 @@
       </div>
     }
 
-    @if ((showSubscriptionStatus && orgSub) || (showProviderManagedBilling && org)) {
+    @if ((showSubscriptionStatus && (orgSub || inGovMode)) || (showProviderManagedBilling && org)) {
       @if (org.hasReseller && resoldOrganizationSeatsRemaining() != null) {
         <p bitTypography="body1">
           {{ "seatsRemaining" | i18n: resoldOrganizationSeatsRemaining() ?? 0 : org?.seats ?? 0 }}
         </p>
       }
 
-      @if (showSelfHost) {
+      @if (showSelfHost && !inGovMode) {
         <h2 bitTypography="h2" class="tw-mt-7">{{ "selfHostingTitleProper" | i18n }}</h2>
         <p bitTypography="body1">{{ "toHostBitwardenOnYourOwnServer" | i18n }}</p>
         <div class="tw-flex tw-space-x-2">

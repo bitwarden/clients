@@ -196,6 +196,12 @@ export class OrganizationSubscriptionCloudComponent {
   );
 
   /**
+   * Whether the user is in the FedRAMP (Gov) environment. There the subscription record is not
+   * fetched and the self-hosting section is hidden; resold organizations still see their seats.
+   */
+  readonly govMode = toSignal(this.data.govMode$);
+
+  /**
    * Returns a subscription preview for the given organization.
    * @returns A resource that resolves to the subscription preview for the given organization.
    * @summary Provides a reactive resource for the subscription preview of the organization.
