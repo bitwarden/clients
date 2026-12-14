@@ -95,6 +95,13 @@ const makeRow = (
   overrides: Partial<PopupCipherViewLike> = {},
 ) => ({ cipher: makeCipher(overrides), _section: section, actions: {} }) as any;
 
+/** A login with a passkey, as a `CipherView` holds it. */
+const makePasskeyCipher = (overrides: Partial<PopupCipherViewLike> = {}): PopupCipherViewLike =>
+  makeCipher({
+    login: { username: "user@example.com", uris: [], fido2Credentials: [{}] },
+    ...overrides,
+  } as Partial<PopupCipherViewLike>);
+
 /** A contributed filter key unlike any built-in one, so the table must use the provider's key. */
 const FILTER_KEY = "accessStatus";
 
@@ -857,6 +864,62 @@ describe("VaultPopupListTableComponent", () => {
       const row = makeRow("autofill", { type: CipherType.Identity });
       expect(component["isCard"](row)).toBe(false);
       expect(component["isIdentity"](row)).toBe(true);
+    });
+  });
+
+  describe("passkey row icon", () => {
+    const render = async (ciphers: PopupCipherViewLike[]) => {
+      filteredCiphers$.next(ciphers);
+      fixture.nativeElement.style.height = "600px";
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    const passkeyIcons = (): HTMLElement[] =>
+      Array.from(fixture.nativeElement.querySelectorAll("bit-icon[name='bwi-passkey']"));
+
+    it("shows for a CipherView login with a passkey", async () => {
+      await render([makePasskeyCipher({ id: "a" })]);
+
+      expect(passkeyIcons()).toHaveLength(1);
+      expect(passkeyIcons()[0].getAttribute("title")).toBe("typePasskey");
+    });
+
+    it("shows for a CipherListView login with a passkey", async () => {
+      await render([
+        makeCipher({
+          id: "a",
+          type: { login: { fido2Credentials: [{}], uris: [] } },
+          attachments: 0,
+        } as unknown as Partial<PopupCipherViewLike>),
+      ]);
+
+      expect(passkeyIcons()).toHaveLength(1);
+    });
+
+    it("is absent for a login without a passkey", async () => {
+      await render([makeCipher({ id: "a" })]);
+
+      expect(passkeyIcons()).toHaveLength(0);
+    });
+
+    it("sits between the organization icon and the attachment icon", async () => {
+      await render([
+        makePasskeyCipher({
+          id: "a",
+          organizationId: "org-1",
+          organization: { productTierType: 0 } as Organization,
+          hasAttachments: true,
+        } as Partial<PopupCipherViewLike>),
+      ]);
+
+      const nameRow = (fixture.nativeElement as HTMLElement).querySelector(
+        "[data-testid='item-name']",
+      )!.parentElement!;
+      const order = Array.from(nameRow.querySelectorAll("[apporgicon], bit-icon")).map((icon) =>
+        icon.tagName === "I" ? "organization" : icon.getAttribute("name"),
+      );
+      expect(order).toEqual(["organization", "bwi-passkey", "bwi-paperclip"]);
     });
   });
 
