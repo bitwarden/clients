@@ -132,19 +132,23 @@
       [scope]="listTableService.vaultScope()"
       [organizationName]="scopedOrganizationName()"
       [hasMultipleVaults]="hasMultipleVaults()"
+      [vaultEmptyTitle]="trialEmptyVaultCopy()?.title"
+      [vaultEmptyDescription]="trialEmptyVaultCopy()?.description"
       (clearSearch)="clearSearch()"
       (clearFilters)="clearFilters()"
     >
-      <button
-        slot="empty-add-item"
-        bitButton
-        type="button"
-        buttonType="secondary"
-        startIcon="bwi-external-link"
-        (click)="navigateToImport()"
-      >
-        {{ "importItems" | i18n }}
-      </button>
+      <!-- Carries a teal dot and is the primary action for a user in a reverse Premium trial; otherwise only wraps. -->
+      <app-premium-trial-berry-anchor slot="empty-add-item" berry="importItems">
+        <button
+          bitButton
+          type="button"
+          [buttonType]="trialEmptyVaultCopy() ? 'primary' : 'secondary'"
+          startIcon="bwi-external-link"
+          (click)="navigateToImport()"
+        >
+          {{ "importItems" | i18n }}
+        </button>
+      </app-premium-trial-berry-anchor>
     </vault-empty-vault>
   }
 
