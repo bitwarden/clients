@@ -1,4 +1,4 @@
-import { KeeperAuthError, KeeperAuthErrorCode } from "../../importers/keeper/access";
+import { KeeperAuthError, KeeperAuthErrorCode } from "../../importers/keeper/access/errors";
 
 /** Maps a Keeper login failure to its inline-error i18n key. Pure, so it's testable standalone. */
 export function keeperValidationErrorI18nKey(error: unknown): string {

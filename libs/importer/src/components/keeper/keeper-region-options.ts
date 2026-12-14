@@ -1,4 +1,4 @@
-import { KeeperRegion } from "../../importers/keeper/access";
+import { KeeperRegion } from "../../importers/keeper/access/enums";
 
 /** Display labels for the `KeeperRegion` dropdown in the picker-driven import flow
  *  (`ImportControlsKeeperCredentialsComponent`). */
