@@ -117,7 +117,7 @@ class TestRowIconComponent {
   template: `<ng-content></ng-content>`,
 })
 class TestPremiumTrialBerryAnchorComponent {
-  readonly berry = input<string>();
+  readonly berry = input<string | null>();
 }
 
 describe("VaultPopupListTableComponent", () => {
@@ -600,6 +600,40 @@ describe("VaultPopupListTableComponent", () => {
         expect(text).toContain("Trial description");
         expect(text).not.toContain("noItemsInMyVault");
         expect(importButtonType()).toBe("primary");
+      });
+
+      it("leaves an empty organization vault alone", () => {
+        trialEmptyVaultCopy$.next({ title: "Trial title", description: "Trial description" });
+        nav$.next(PERSONAL_AND_ORG_VAULTS);
+        emptyVault$.next(false);
+        hasSearchText$.next(false);
+        filteredCiphers$.next([]);
+        listTableSvc.setScope({
+          type: VaultScopeType.Organization,
+          organizationId: "org-1" as OrganizationId,
+        });
+        fixture.detectChanges();
+
+        const text = fixture.nativeElement.textContent;
+        expect(text).toContain("noItemsInOrganizationVault");
+        expect(text).not.toContain("Trial title");
+        expect(importButtonType()).toBe("secondary");
+        expect(
+          fixture.debugElement
+            .query(By.directive(TestPremiumTrialBerryAnchorComponent))
+            .componentInstance.berry(),
+        ).toBeNull();
+      });
+
+      it("gives the import button the Import items dot in an empty vault", () => {
+        trialEmptyVaultCopy$.next({ title: "Trial title", description: "Trial description" });
+        showEmptyPersonalVault();
+
+        expect(
+          fixture.debugElement
+            .query(By.directive(TestPremiumTrialBerryAnchorComponent))
+            .componentInstance.berry(),
+        ).toBe("importItems");
       });
 
       it("shows the standard wording and a secondary import button to anyone else", () => {
