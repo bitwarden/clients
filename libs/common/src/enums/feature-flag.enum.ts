@@ -28,6 +28,7 @@ export enum FeatureFlag {
   PM44303_EmergencyAccessSdkApi = "pm-44303-emergency-access-sdk-api",
 
   /* Autofill */
+  FillAssistDefaultOn = "fill-assist-default-on",
   FillAssistRuleFallback = "fill-assist-rule-fallback",
   DefaultPasswordManagerPrompt = "pm-39071-default-password-manager-prompt",
   LitInlineMenuComponents = "lit-inline-menu-components",
@@ -127,6 +128,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.AccountRecoverySdk]: FALSE,
 
   /* Autofill */
+  [FeatureFlag.FillAssistDefaultOn]: FALSE,
   [FeatureFlag.FillAssistRuleFallback]: FALSE,
   [FeatureFlag.DefaultPasswordManagerPrompt]: FALSE,
   [FeatureFlag.LitInlineMenuComponents]: FALSE,
