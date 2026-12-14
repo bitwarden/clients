@@ -138,7 +138,10 @@
       (clearFilters)="clearFilters()"
     >
       <!-- Carries a teal dot and is the primary action for a user in a reverse Premium trial; otherwise only wraps. -->
-      <app-premium-trial-berry-anchor slot="empty-add-item" berry="importItems">
+      <app-premium-trial-berry-anchor
+        slot="empty-add-item"
+        [berry]="trialEmptyVaultCopy() ? 'importItems' : null"
+      >
         <button
           bitButton
           type="button"
