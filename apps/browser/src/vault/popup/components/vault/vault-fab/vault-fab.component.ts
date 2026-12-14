@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, input, viewChild } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { Router, RouterLink } from "@angular/router";
 import { map } from "rxjs";
@@ -12,7 +12,13 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { CIPHER_MENU_ITEMS } from "@bitwarden/common/vault/types/cipher-menu-items";
-import { BitwardenIcon, DialogService, IconModule, MenuModule } from "@bitwarden/components";
+import {
+  BitwardenIcon,
+  DialogService,
+  IconModule,
+  MenuModule,
+  MenuTriggerForDirective,
+} from "@bitwarden/components";
 import {
   AddEditFolderDialogComponent,
   MY_VAULT,
@@ -63,6 +69,8 @@ export class AppVaultFabComponent {
     { initialValue: false },
   );
 
+  private readonly menuTrigger = viewChild(MenuTriggerForDirective);
+
   private readonly router = inject(Router);
   private readonly dialogService = inject(DialogService);
 
@@ -71,6 +79,19 @@ export class AppVaultFabComponent {
 
   constructor() {
     void BrowserApi.getTabFromCurrentWindow()?.then((tab) => (this.tab = tab));
+  }
+
+  /** Does what selecting the button does: opens the new item menu, or the new item page. */
+  openNewItemMenu(): void {
+    if (this.useNewItemTypes()) {
+      this.navigateToNewItemPage();
+      return;
+    }
+
+    const trigger = this.menuTrigger();
+    if (trigger != null && !trigger.isOpen()) {
+      trigger.toggleMenu();
+    }
   }
 
   protected buildQueryParams(type: CipherType): AddEditQueryParams {
