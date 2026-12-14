@@ -70,7 +70,7 @@ export class PremiumTrialBerryService {
   visible$(userId: UserId): Observable<ReadonlySet<PremiumTrialBerry>> {
     return this.due$(userId).pipe(
       map((steps) => new Set(steps.find((step) => step.length > 0) ?? [])),
-      distinctUntilChanged((a, b) => a.size === b.size && [...a].every((berry) => b.has(berry))),
+      distinctUntilChanged(sameBerries),
     );
   }
 
@@ -163,4 +163,11 @@ export class BrowserPremiumTrialChipBerry implements PremiumTrialChipBerry {
   clear(userId: UserId): Promise<void> {
     return this.premiumTrialBerryService.clear(userId, PremiumTrialBerry.Chip);
   }
+}
+
+function sameBerries(
+  a: ReadonlySet<PremiumTrialBerry>,
+  b: ReadonlySet<PremiumTrialBerry>,
+): boolean {
+  return a.size === b.size && [...a].every((berry) => b.has(berry));
 }
