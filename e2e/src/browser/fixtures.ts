@@ -14,6 +14,7 @@ import { IS_DEV_SERVER } from "../server";
 import { skipOnboardingDialogs } from "../web/onboarding";
 
 import { FIREFOX_EXTENSION_ORIGIN, launchFirefox } from "./firefox/launch";
+import { CHROME_DEBUG_PORT } from "./popup-screencast";
 
 /**
  * Browser the extension runs in, one Playwright project each. Each needs its own extension
@@ -119,7 +120,11 @@ async function launchChromium(
       // Inherited by the native messaging host Chromium spawns. Only the fake host reads it.
       BW_E2E_PROXY_CONTROL: PROXY_CONTROL_SOCKET,
     },
-    args: [`--load-extension=${extensionDir}`, `--disable-extensions-except=${extensionDir}`],
+    args: [
+      `--load-extension=${extensionDir}`,
+      `--disable-extensions-except=${extensionDir}`,
+      ...(CHROME_DEBUG_PORT == null ? [] : [`--remote-debugging-port=${CHROME_DEBUG_PORT}`]),
+    ],
   });
 }
 

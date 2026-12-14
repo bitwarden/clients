@@ -11,6 +11,7 @@ export default defineConfig({
   testDir: "./tests/perf",
   retries: 0,
   // Video and trace record the observer page, which shares the popup's renderer and would skew it.
-  use: { ...baseConfig.use, trace: "off", video: "off" },
+  // The tests run for many minutes, so a stuck action fails on its own timeout, not the test's.
+  use: { ...baseConfig.use, trace: "off", video: "off", actionTimeout: 60_000 },
   webServer: webVaultServer,
 });

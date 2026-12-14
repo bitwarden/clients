@@ -9,18 +9,26 @@ import {
   MASTER_PASSWORD_UNLOCK_BUTTON,
   PIN_INPUT,
 } from "../lock-screen";
+import {
+  LOGIN_CONTINUE_BUTTON,
+  LOGIN_EMAIL_INPUT,
+  LOGIN_MASTER_PASSWORD_INPUT,
+  LOGIN_SUBMIT_BUTTON,
+} from "../login";
 import { BROWSER_BUILD_DIR } from "../paths";
 
 import { popupUrl } from "./fixtures";
-import { CPU_THROTTLE, ProbeResult } from "./performance";
+import { CPU_THROTTLE, LcpEntry, ProbeResult } from "./performance";
 
 // Long enough to catch a re-render or a dialog that takes focus away just after the list shows.
-const FOCUS_WATCH_MS = 1_000;
+const WATCH_MS = 2_000;
 const READY_TIMEOUT_MS = 60_000;
 // Slow enough that the observer's own polling barely competes with the popup, which shares its thread.
 const OBSERVER_POLL_MS = 100;
 const FOCUS_ATTEMPTS = 20;
 const FOCUS_RETRY_MS = 250;
+const OPEN_ATTEMPTS = 3;
+const INACTIVE_WINDOW_ERROR = "inactive window";
 
 /** An empty extension page: the side panel the manifest declares. */
 async function observerUrl(context: BrowserContext): Promise<string> {
@@ -56,13 +64,26 @@ export class ToolbarPopup {
     return new ToolbarPopup(observer);
   }
 
-  /** Opens the popup, as a toolbar click would, and starts the probe in it. */
+  /**
+   * Opens the popup, as a toolbar click would, and starts the probe in it. Chrome opens it only in
+   * a focused window; if another app keeps focus, bring the observer to the front and try again.
+   */
   async open() {
-    await this.observer.evaluate(openWithProbe, {
-      focusWatchMs: FOCUS_WATCH_MS,
-      focusAttempts: FOCUS_ATTEMPTS,
-      focusRetryMs: FOCUS_RETRY_MS,
-    });
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await this.observer.evaluate(openWithProbe, {
+          watchMs: WATCH_MS,
+          focusAttempts: FOCUS_ATTEMPTS,
+          focusRetryMs: FOCUS_RETRY_MS,
+        });
+        return;
+      } catch (error) {
+        if (attempt >= OPEN_ATTEMPTS || !String(error).includes(INACTIVE_WINDOW_ERROR)) {
+          throw error;
+        }
+        await this.observer.bringToFront();
+      }
+    }
   }
 
   async unlockWithMasterPassword(password: string) {
@@ -71,27 +92,51 @@ export class ToolbarPopup {
       input: MASTER_PASSWORD_INPUT,
       value: password,
       button: MASTER_PASSWORD_UNLOCK_BUTTON,
+      timed: true,
+    });
+  }
+
+  /** Enters the email and continues, then submits the master password, which is the timed submit. */
+  async logIn(email: string, password: string) {
+    await this.waitForTestId(LOGIN_EMAIL_INPUT);
+    await this.observer.evaluate(submit, {
+      input: LOGIN_EMAIL_INPUT,
+      value: email,
+      button: LOGIN_CONTINUE_BUTTON,
+      timed: false,
+    });
+    await this.waitForTestId(LOGIN_MASTER_PASSWORD_INPUT);
+    await this.observer.evaluate(submit, {
+      input: LOGIN_MASTER_PASSWORD_INPUT,
+      value: password,
+      button: LOGIN_SUBMIT_BUTTON,
+      timed: true,
     });
   }
 
   /** A complete PIN submits itself. */
   async unlockWithPin(pin: string) {
     await this.waitForTestId(PIN_INPUT);
-    await this.observer.evaluate(submit, { input: PIN_INPUT, value: pin, button: null });
+    await this.observer.evaluate(submit, {
+      input: PIN_INPUT,
+      value: pin,
+      button: null,
+      timed: true,
+    });
   }
 
   async waitForLockScreen() {
     await this.waitForTestId(LOCK_SCREEN);
   }
 
-  /** Waits for Vault Render Complete, plus the focus watch after it, then closes the popup. */
+  /** Waits for Vault Render Complete, plus the watch after it, then closes the popup. */
   async read(): Promise<ProbeResult> {
     await this.observer.waitForFunction(
-      (focusWatchMs) => {
+      (watchMs) => {
         const { __bitwardenPopup: popup, __bitwardenPerfProbe: probe } = window as any;
-        return probe?.readyAt != null && popup.performance.now() - probe.readyAt >= focusWatchMs;
+        return probe?.readyAt != null && popup.performance.now() - probe.readyAt >= watchMs;
       },
-      FOCUS_WATCH_MS,
+      WATCH_MS,
       { polling: OBSERVER_POLL_MS, timeout: READY_TIMEOUT_MS },
     );
 
@@ -122,11 +167,11 @@ export class ToolbarPopup {
  * paint that state.
  */
 async function openWithProbe({
-  focusWatchMs,
+  watchMs,
   focusAttempts,
   focusRetryMs,
 }: {
-  focusWatchMs: number;
+  watchMs: number;
   focusAttempts: number;
   focusRetryMs: number;
 }) {
@@ -157,23 +202,81 @@ async function openWithProbe({
     poll();
   });
 
+  // Matched by `main-thread-trace.ts`. A literal: this function runs serialized in the page.
+  popup.console.timeStamp("bw-perf-attach");
+
   const result = {
     openAt: requestedAt - popup.performance.timeOrigin,
+    attachAt: popup.performance.now(),
+    loadAt: null as number | null,
     listAt: null as number | null,
     focusAt: null as number | null,
     readyAt: null as number | null,
+    readyFrameAt: null as number | null,
+    listChanges: [] as number[],
     focusLostAt: null as number | null,
     submitAt: null as number | null,
     longTasks: [] as [number, number][],
+    fcpAt: null as number | null,
+    lcp: [] as LcpEntry[],
+    layoutShifts: [] as [number, number, boolean][],
+    sizes: [] as [number, number, number][],
+    htmlClass: null as string | null,
+    screenAvailHeight: popup.screen.availHeight,
     timeOrigin: popup.performance.timeOrigin,
   };
   Object.assign(window, { __bitwardenPopup: popup, __bitwardenPerfProbe: result });
 
-  new popup.PerformanceObserver((list) => {
-    for (const entry of list.getEntries()) {
-      result.longTasks.push([entry.startTime, entry.duration]);
+  // Tag, test id, id and classes only: an element's text can be vault data.
+  const describe = (element: Element | null): string | null => {
+    if (element == null) {
+      return null;
     }
-  }).observe({ type: "longtask", buffered: true });
+    const testId = element.closest("[data-testid]")?.getAttribute("data-testid");
+    const classes = Array.from(element.classList).slice(0, 4).join(".");
+    return [
+      element.tagName.toLowerCase(),
+      element.id ? `#${element.id}` : "",
+      classes ? `.${classes}` : "",
+      testId ? ` in [data-testid=${testId}]` : "",
+    ].join("");
+  };
+
+  const observe = (type: string, onEntry: (entry: any) => void) =>
+    new popup.PerformanceObserver((list) => list.getEntries().forEach(onEntry)).observe({
+      type,
+      buffered: true,
+    });
+
+  observe("longtask", (entry) => result.longTasks.push([entry.startTime, entry.duration]));
+  observe("paint", (entry) => {
+    if (entry.name === "first-contentful-paint") {
+      result.fcpAt = entry.startTime;
+    }
+  });
+  observe("largest-contentful-paint", (entry) => {
+    const rect = entry.element?.getBoundingClientRect();
+    result.lcp.push({
+      at: entry.startTime,
+      size: entry.size,
+      element: describe(entry.element),
+      rect: rect == null ? null : [rect.x, rect.y, rect.width, rect.height],
+    });
+  });
+  observe("layout-shift", (entry) =>
+    result.layoutShifts.push([entry.startTime, entry.value, entry.hadRecentInput]),
+  );
+
+  const sampleSize = () => {
+    const last = result.sizes[result.sizes.length - 1];
+    const { innerWidth: width, innerHeight: height } = popup;
+    if (last == null || last[1] !== width || last[2] !== height) {
+      result.sizes.push([popup.performance.now(), width, height]);
+    }
+    result.loadAt ??=
+      (popup.performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming)
+        ?.loadEventEnd || null;
+  };
 
   const onVault = () => popup.location.hash.startsWith("#/tabs/vault");
   const rowVisible = () =>
@@ -182,17 +285,33 @@ async function openWithProbe({
     );
   const searchFocused = () =>
     popup.document.activeElement?.matches('input[name="searchText"]') ?? false;
+  const topRow = () => {
+    const row = Array.from(popup.document.querySelectorAll('[data-testid="item-name"]')).find(
+      (candidate) => candidate.getClientRects().length > 0,
+    );
+    return { row, top: row?.getBoundingClientRect().top };
+  };
+  let shownRow = { row: undefined as Element | undefined, top: undefined as number | undefined };
 
-  const watchFocus = () => {
+  const watch = () => {
+    sampleSize();
+    const now = popup.performance.now();
+    result.readyFrameAt ??= now;
     if (!searchFocused() && result.focusLostAt == null) {
-      result.focusLostAt = popup.performance.now();
+      result.focusLostAt = now;
     }
-    if (popup.performance.now() - (result.readyAt ?? 0) < focusWatchMs) {
-      popup.requestAnimationFrame(watchFocus);
+    const current = topRow();
+    if (current.row !== shownRow.row || current.top !== shownRow.top) {
+      result.listChanges.push(now);
+      shownRow = current;
+    }
+    if (now - (result.readyAt ?? 0) < watchMs) {
+      popup.requestAnimationFrame(watch);
     }
   };
 
   const check = () => {
+    sampleSize();
     const now = popup.performance.now();
     const list = onVault() && rowVisible();
     const focused = onVault() && searchFocused();
@@ -202,7 +321,11 @@ async function openWithProbe({
 
     if (list && focused) {
       result.readyAt = now;
-      popup.requestAnimationFrame(watchFocus);
+      result.htmlClass = popup.document.documentElement.className;
+      // Matched by `main-thread-trace.ts`. A literal: this function runs serialized in the page.
+      popup.console.timeStamp("bw-perf-ready");
+      shownRow = topRow();
+      popup.requestAnimationFrame(watch);
       return;
     }
 
@@ -211,12 +334,29 @@ async function openWithProbe({
   popup.requestAnimationFrame(check);
 }
 
-/** Runs in the observer. Types `value` into the popup's `input`, then clicks `button`, if any. */
-function submit({ input, value, button }: { input: string; value: string; button: string | null }) {
+/**
+ * Runs in the observer. Types `value` into the popup's `input`, then clicks `button`, if any.
+ * A `timed` submit is the one the run is measured from.
+ */
+function submit({
+  input,
+  value,
+  button,
+  timed,
+}: {
+  input: string;
+  value: string;
+  button: string | null;
+  timed: boolean;
+}) {
   const { __bitwardenPopup: popup, __bitwardenPerfProbe: probe } = window as any;
   const field = popup.document.querySelector(`[data-testid="${input}"]`) as HTMLInputElement;
 
-  probe.submitAt = popup.performance.now();
+  if (timed) {
+    probe.submitAt = popup.performance.now();
+    // Matched by `main-thread-trace.ts`. A literal: this function runs serialized in the page.
+    popup.console.timeStamp("bw-perf-submit");
+  }
   field.value = value;
   field.dispatchEvent(new popup.Event("input", { bubbles: true }));
   if (button != null) {
