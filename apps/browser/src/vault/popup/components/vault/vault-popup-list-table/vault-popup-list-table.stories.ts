@@ -48,6 +48,7 @@ import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { AttachmentView } from "@bitwarden/common/vault/models/view/attachment.view";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
+import { Fido2CredentialView } from "@bitwarden/common/vault/models/view/fido2-credential.view";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
 import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
@@ -217,6 +218,12 @@ const withAttachment = (cipher: CipherView): CipherView => {
   return cipher;
 };
 
+/** Give a login a passkey so the passkey icon renders and the Passkey type option counts it. */
+const withPasskey = (cipher: CipherView): CipherView => {
+  cipher.login.fido2Credentials = [new Fido2CredentialView()];
+  return cipher;
+};
+
 /** Tag a cipher as organization-owned and attach the popup's org/collection decorations. */
 const inOrganization = (
   cipher: CipherView,
@@ -264,6 +271,10 @@ const ALL_ITEM_CIPHERS: PopupCipherViewLike[] = [
   inOrganization(makeLogin(), ProductTierType.Enterprise, ["Engineering", "Marketing"]),
   // In an organization within a single shared folder: the org icon tooltip reads that folder's name.
   inOrganization(makeLogin(), ProductTierType.Families, ["Engineering"]),
+  // Has a passkey: the passkey icon renders with its `typePasskey` accessible title.
+  withPasskey(makeLogin()),
+  // Org, passkey and attachment together, so the icon order (org, passkey, attachment) shows.
+  inOrganization(withAttachment(withPasskey(makeLogin())), ProductTierType.Teams, ["Engineering"]),
 ];
 
 type StoryArgs = {
@@ -579,6 +590,7 @@ const buildProviders = (args: StoryArgs) => {
           favorites: "Favorites",
           allItems: "All items",
           typeLogin: "Login",
+          typePasskey: "Passkey",
           typeCard: "Card",
           typeIdentity: "Identity",
           fill: "Fill",

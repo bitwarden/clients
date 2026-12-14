@@ -179,6 +179,13 @@
                   [appA11yTitle]="orgIconTooltip(row.cipher)"
                 ></i>
               }
+              @if (CipherViewLikeUtils.hasFido2Credentials(row.cipher)) {
+                <bit-icon
+                  name="bwi-passkey"
+                  class="bwi-sm"
+                  [appA11yTitle]="'typePasskey' | i18n"
+                ></bit-icon>
+              }
               @if (CipherViewLikeUtils.hasAttachments(row.cipher)) {
                 <bit-icon
                   name="bwi-paperclip"
