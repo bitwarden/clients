@@ -85,6 +85,7 @@ import { HibpApiService } from "@bitwarden/common/dirt/services/hibp-api.service
 import { ClientType } from "@bitwarden/common/enums";
 import { DefaultAccountCryptographicStateService } from "@bitwarden/common/key-management/account-cryptography/default-account-cryptographic-state.service";
 import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/device-trust/abstractions/device-trust.service.abstraction";
+import { DeviceKeyStorage } from "@bitwarden/common/key-management/device-trust/device-key-storage";
 import { DeviceTrustService } from "@bitwarden/common/key-management/device-trust/services/device-trust.service.implementation";
 import { DefaultEncryptedMigrator } from "@bitwarden/common/key-management/encrypted-migrator/default-encrypted-migrator";
 import { EncryptedMigrator } from "@bitwarden/common/key-management/encrypted-migrator/encrypted-migrator.abstraction";
@@ -550,6 +551,11 @@ export class ServiceContainer {
       managedSettingsService = new DefaultManagedSettingsService(SdkLoadService.Ready);
     }
 
+    const deviceKeyStorage = new DeviceKeyStorage(
+      this.platformUtilsService,
+      this.secureStorageService,
+      this.stateProvider,
+    );
     this.sdkService = new DefaultSdkService(
       sdkClientFactory,
       this.environmentService,
@@ -565,6 +571,7 @@ export class ServiceContainer {
       managedSettingsService,
       this.appIdService,
       this.logService,
+      deviceKeyStorage,
       customUserAgent,
     );
 
@@ -786,6 +793,7 @@ export class ServiceContainer {
       this.configService,
       managedSettingsService,
       this.appIdService,
+      deviceKeyStorage,
       customUserAgent,
     );
 
@@ -902,9 +910,8 @@ export class ServiceContainer {
       this.appIdService,
       this.devicesApiService,
       this.i18nService,
-      this.platformUtilsService,
       this.stateProvider,
-      this.secureStorageService,
+      deviceKeyStorage,
       this.userDecryptionOptionsService,
       this.logService,
       this.configService,

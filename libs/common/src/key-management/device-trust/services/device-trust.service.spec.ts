@@ -38,12 +38,9 @@ import { Utils } from "../../../platform/misc/utils";
 import { StorageOptions } from "../../../platform/models/domain/storage-options";
 import { UserId } from "../../../types/guid";
 import { DeviceKey, UserKey } from "../../../types/key";
+import { DEVICE_KEY, DeviceKeyStorage } from "../device-key-storage";
 
-import {
-  SHOULD_TRUST_DEVICE,
-  DEVICE_KEY,
-  DeviceTrustService,
-} from "./device-trust.service.implementation";
+import { SHOULD_TRUST_DEVICE, DeviceTrustService } from "./device-trust.service.implementation";
 
 describe("deviceTrustService", () => {
   let deviceTrustService: DeviceTrustService;
@@ -670,9 +667,8 @@ describe("deviceTrustService", () => {
       appIdService,
       devicesApiService,
       i18nService,
-      platformUtilsService,
       stateProvider,
-      secureStorageService,
+      new DeviceKeyStorage(platformUtilsService, secureStorageService, stateProvider),
       userDecryptionOptionsService,
       logService,
       configService,

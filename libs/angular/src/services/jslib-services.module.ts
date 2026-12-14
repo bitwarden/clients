@@ -211,6 +211,7 @@ import { HibpApiService } from "@bitwarden/common/dirt/services/hibp-api.service
 import { AccountCryptographicStateService } from "@bitwarden/common/key-management/account-cryptography/account-cryptographic-state.service";
 import { DefaultAccountCryptographicStateService } from "@bitwarden/common/key-management/account-cryptography/default-account-cryptographic-state.service";
 import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/device-trust/abstractions/device-trust.service.abstraction";
+import { DeviceKeyStorage } from "@bitwarden/common/key-management/device-trust/device-key-storage";
 import { DeviceTrustService } from "@bitwarden/common/key-management/device-trust/services/device-trust.service.implementation";
 import { DefaultEncryptedMigrator } from "@bitwarden/common/key-management/encrypted-migrator/default-encrypted-migrator";
 import { EncryptedMigrator } from "@bitwarden/common/key-management/encrypted-migrator/encrypted-migrator.abstraction";
@@ -1573,6 +1574,11 @@ const safeProviders: SafeProvider[] = [
     deps: [ApiServiceAbstraction, LogService],
   }),
   safeProvider({
+    provide: DeviceKeyStorage,
+    useClass: DeviceKeyStorage,
+    deps: [PlatformUtilsServiceAbstraction, SECURE_STORAGE, StateProvider],
+  }),
+  safeProvider({
     provide: DeviceTrustServiceAbstraction,
     useClass: DeviceTrustService,
     deps: [
@@ -1581,9 +1587,8 @@ const safeProviders: SafeProvider[] = [
       AppIdServiceAbstraction,
       DevicesApiServiceAbstraction,
       I18nServiceAbstraction,
-      PlatformUtilsServiceAbstraction,
       StateProvider,
-      SECURE_STORAGE,
+      DeviceKeyStorage,
       UserDecryptionOptionsServiceAbstraction,
       LogService,
       ConfigService,
@@ -1969,6 +1974,7 @@ const safeProviders: SafeProvider[] = [
       ConfigService,
       ManagedSettingsService,
       AppIdServiceAbstraction,
+      DeviceKeyStorage,
     ],
   }),
   safeProvider({
@@ -1983,6 +1989,7 @@ const safeProviders: SafeProvider[] = [
       managedSettingsService: ManagedSettingsService,
       appIdService: AppIdServiceAbstraction,
       logService: LogService,
+      deviceKeyStorage: DeviceKeyStorage,
       injector: Injector,
     ) =>
       new DefaultSdkService(
@@ -2000,6 +2007,7 @@ const safeProviders: SafeProvider[] = [
         managedSettingsService,
         appIdService,
         logService,
+        deviceKeyStorage,
       ),
     deps: [
       SdkClientFactory,
@@ -2011,6 +2019,7 @@ const safeProviders: SafeProvider[] = [
       ManagedSettingsService,
       AppIdServiceAbstraction,
       LogService,
+      DeviceKeyStorage,
       Injector,
     ],
   }),

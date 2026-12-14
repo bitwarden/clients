@@ -114,6 +114,7 @@ import { ClientType } from "@bitwarden/common/enums";
 import { AccountCryptographicStateService } from "@bitwarden/common/key-management/account-cryptography/account-cryptographic-state.service";
 import { DefaultAccountCryptographicStateService } from "@bitwarden/common/key-management/account-cryptography/default-account-cryptographic-state.service";
 import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/device-trust/abstractions/device-trust.service.abstraction";
+import { DeviceKeyStorage } from "@bitwarden/common/key-management/device-trust/device-key-storage";
 import { DeviceTrustService } from "@bitwarden/common/key-management/device-trust/services/device-trust.service.implementation";
 import { KeyConnectorService as KeyConnectorServiceAbstraction } from "@bitwarden/common/key-management/key-connector/abstractions/key-connector.service";
 import { KeyConnectorService } from "@bitwarden/common/key-management/key-connector/services/key-connector.service";
@@ -823,6 +824,11 @@ export default class MainBackground {
       );
     }
 
+    const deviceKeyStorage = new DeviceKeyStorage(
+      this.platformUtilsService,
+      this.secureStorageService,
+      this.stateProvider,
+    );
     this.sdkService = new DefaultSdkService(
       sdkClientFactory,
       this.environmentService,
@@ -838,6 +844,7 @@ export default class MainBackground {
       this.managedSettingsService,
       this.appIdService,
       this.logService,
+      deviceKeyStorage,
     );
 
     this.biometricStateService = new DefaultBiometricStateService(this.stateProvider);
@@ -1045,6 +1052,7 @@ export default class MainBackground {
       this.configService,
       this.managedSettingsService,
       this.appIdService,
+      deviceKeyStorage,
     );
 
     this.collectionEncryptionService = new DefaultCollectionEncryptionService(
@@ -1134,9 +1142,8 @@ export default class MainBackground {
       this.appIdService,
       this.devicesApiService,
       this.i18nService,
-      this.platformUtilsService,
       this.stateProvider,
-      this.secureStorageService,
+      deviceKeyStorage,
       this.userDecryptionOptionsService,
       this.logService,
       this.configService,

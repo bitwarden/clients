@@ -21,8 +21,9 @@ import { UserId } from "@bitwarden/user-core";
 
 import { compareValues } from "../platform/misc/compare-values";
 import { StateProvider, UserKeyDefinition } from "../state-migrations";
-import { UserKey } from "../types/key";
+import { DeviceKey, UserKey } from "../types/key";
 
+import { DeviceKeyStorage } from "./device-trust/device-key-storage";
 import { MasterPasswordUnlockData } from "./master-password/types/master-password.types";
 import {
   ACCOUNT_CRYPTOGRAPHIC_STATE,
@@ -89,6 +90,7 @@ export class JsWasmStateBridge implements WasmStateBridge {
   constructor(
     private stateProvider: StateProvider,
     private userId: UserId,
+    private deviceKeyStorage: DeviceKeyStorage,
   ) {}
 
   async set_v2_upgrade_token(value: V2UpgradeToken): Promise<void> {
@@ -274,5 +276,21 @@ export class JsWasmStateBridge implements WasmStateBridge {
 
   async clear_v2_encrypted_migrations_grace_period_start(): Promise<void> {
     await deleteAtomic(this.stateProvider, this.userId, V2_ENCRYPTED_MIGRATIONS_GRACE_PERIOD_START);
+  }
+
+  async set_device_key(deviceKey: SymmetricKey): Promise<void> {
+    await this.deviceKeyStorage.set(
+      this.userId,
+      SymmetricCryptoKey.fromSdk(deviceKey) as DeviceKey,
+    );
+  }
+
+  async get_device_key(): Promise<SymmetricKey | null> {
+    const deviceKey = await this.deviceKeyStorage.get(this.userId);
+    return deviceKey == null ? null : deviceKey.toSdk();
+  }
+
+  async clear_device_key(): Promise<void> {
+    await this.deviceKeyStorage.clear(this.userId);
   }
 }

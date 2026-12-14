@@ -20,31 +20,12 @@ import { AppIdService } from "../../../platform/abstractions/app-id.service";
 import { ConfigService } from "../../../platform/abstractions/config/config.service";
 import { I18nService } from "../../../platform/abstractions/i18n.service";
 import { LogService } from "../../../platform/abstractions/log.service";
-import { PlatformUtilsService } from "../../../platform/abstractions/platform-utils.service";
 import { SdkLoadService } from "../../../platform/abstractions/sdk/sdk-load.service";
-import { AbstractStorageService } from "../../../platform/abstractions/storage.service";
-import { StorageLocation } from "../../../platform/enums";
-import { StorageOptions } from "../../../platform/models/domain/storage-options";
 import { DEVICE_TRUST_DISK_LOCAL, StateProvider, UserKeyDefinition } from "../../../platform/state";
 import { UserId } from "../../../types/guid";
 import { UserKey, DeviceKey } from "../../../types/key";
 import { DeviceTrustServiceAbstraction } from "../abstractions/device-trust.service.abstraction";
-
-/** Uses disk storage so that the device key can persist after log out and tab removal. */
-export const DEVICE_KEY = new UserKeyDefinition<DeviceKey | null>(
-  DEVICE_TRUST_DISK_LOCAL,
-  "deviceKey",
-  {
-    deserializer: (deviceKey) =>
-      deviceKey ? (SymmetricCryptoKey.fromJSON(deviceKey) as DeviceKey) : null,
-    clearOn: [], // Device key is needed to log back into device, so we can't clear it automatically during lock or logout
-    cleanupDelayMs: 0,
-    debug: {
-      enableRetrievalLogging: true,
-      enableUpdateLogging: true,
-    },
-  },
-);
+import { DeviceKeyStorage } from "../device-key-storage";
 
 /** Uses disk storage so that the shouldTrustDevice bool can persist across login. */
 export const SHOULD_TRUST_DEVICE = new UserKeyDefinition<boolean | null>(
@@ -60,10 +41,6 @@ const PERF_TRACK_GROUP = PerfTrackGroup.Unlock;
 const PERF_TRACK = "Device Trust";
 
 export class DeviceTrustService implements DeviceTrustServiceAbstraction {
-  private readonly platformSupportsSecureStorage =
-    this.platformUtilsService.supportsSecureStorage();
-  private readonly deviceKeySecureStorageKey: string = "_deviceKey";
-
   supportsDeviceTrust$: Observable<boolean>;
 
   // Observable emission is used to trigger a toast in consuming components
@@ -76,9 +53,8 @@ export class DeviceTrustService implements DeviceTrustServiceAbstraction {
     private appIdService: AppIdService,
     private devicesApiService: DevicesApiServiceAbstraction,
     private i18nService: I18nService,
-    private platformUtilsService: PlatformUtilsService,
     private stateProvider: StateProvider,
-    private secureStorageService: AbstractStorageService,
+    private deviceKeyStorage: DeviceKeyStorage,
     private userDecryptionOptionsService: UserDecryptionOptionsServiceAbstraction,
     private logService: LogService,
     private configService: ConfigService,
@@ -206,19 +182,7 @@ export class DeviceTrustService implements DeviceTrustServiceAbstraction {
     }
 
     try {
-      if (this.platformSupportsSecureStorage) {
-        const deviceKeyB64 = await this.secureStorageService.get<
-          ReturnType<SymmetricCryptoKey["toJSON"]>
-        >(`${userId}${this.deviceKeySecureStorageKey}`, this.getSecureStorageOptions(userId));
-
-        const deviceKey = SymmetricCryptoKey.fromJSON(deviceKeyB64) as DeviceKey;
-
-        return deviceKey;
-      }
-
-      const deviceKey = await firstValueFrom(this.stateProvider.getUserState$(DEVICE_KEY, userId));
-
-      return deviceKey;
+      return await this.deviceKeyStorage.get(userId);
     } catch (e) {
       this.logService.error("Failed to get device key", e);
     }
@@ -230,16 +194,12 @@ export class DeviceTrustService implements DeviceTrustServiceAbstraction {
     }
 
     try {
-      if (this.platformSupportsSecureStorage) {
-        await this.secureStorageService.save<DeviceKey>(
-          `${userId}${this.deviceKeySecureStorageKey}`,
-          deviceKey,
-          this.getSecureStorageOptions(userId),
-        );
+      if (deviceKey == null) {
+        await this.deviceKeyStorage.clear(userId);
         return;
       }
 
-      await this.stateProvider.setUserState(DEVICE_KEY, deviceKey?.toJSON(), userId);
+      await this.deviceKeyStorage.set(userId, deviceKey);
     } catch (e) {
       this.logService.error("Failed to set device key", e);
     }
@@ -308,13 +268,5 @@ export class DeviceTrustService implements DeviceTrustServiceAbstraction {
   async recordDeviceTrustLoss(): Promise<void> {
     const deviceIdentifier = await this.appIdService.getAppId();
     await this.devicesApiService.postDeviceTrustLoss(deviceIdentifier);
-  }
-
-  private getSecureStorageOptions(userId: UserId): StorageOptions {
-    return {
-      storageLocation: StorageLocation.Disk,
-      useSecureStorage: true,
-      userId: userId,
-    };
   }
 }
