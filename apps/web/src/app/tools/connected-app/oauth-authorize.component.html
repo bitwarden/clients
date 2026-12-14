@@ -17,11 +17,25 @@
     }
 
     <div class="tw-flex tw-flex-col tw-items-center tw-gap-4 tw-text-center">
-      <bit-avatar
-        size="2xl"
-        [text]="context.clientName || ('loginWithBitwardenUnknownApp' | i18n)"
-        [id]="context.clientName"
-      ></bit-avatar>
+      @if (partnerLogo; as logo) {
+        <!-- The mark is drawn in currentColor, which an img renders black, so invert it on the black backing. -->
+        <div
+          class="tw-flex tw-size-16 tw-items-center tw-justify-center tw-rounded-xl tw-border tw-border-solid tw-border-secondary-300 tw-bg-black tw-p-3"
+        >
+          <img
+            [src]="logo.src"
+            [alt]="context.clientName || ('loginWithBitwardenUnknownApp' | i18n)"
+            class="tw-size-full tw-object-contain tw-invert"
+            (error)="logoFailed = true"
+          />
+        </div>
+      } @else {
+        <bit-avatar
+          size="2xl"
+          [text]="context.clientName || ('loginWithBitwardenUnknownApp' | i18n)"
+          [id]="context.clientName"
+        ></bit-avatar>
+      }
       <h2 bitTypography="h3" class="tw-mb-0 tw-line-clamp-3 tw-break-words">
         {{
           "loginWithBitwardenWantsAccess"

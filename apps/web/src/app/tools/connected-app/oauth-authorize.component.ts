@@ -14,6 +14,7 @@ import { SharedModule } from "../../shared";
 
 import { AuthorizeContext, OAuthBrokerApiService } from "./services/oauth-broker-api.service";
 import { OAuthBrokerStateService } from "./services/oauth-broker-state.service";
+import { getOAuthPartnerLogo, OAuthPartnerLogo } from "./services/oauth-partner-logos";
 
 /**
  * "Login with Bitwarden" consent screen. Identity redirects a pre-registered partner's
@@ -37,6 +38,7 @@ export class OAuthAuthorizeComponent implements OnInit {
   protected submitting = false;
   protected consentFailed = false;
   protected context?: AuthorizeContext;
+  protected logoFailed = false;
 
   protected readonly account$ = this.accountService.activeAccount$;
 
@@ -77,6 +79,11 @@ export class OAuthAuthorizeComponent implements OnInit {
       // change-detection pass to render the resolved consent state.
       this.changeDetectorRef.detectChanges();
     }
+  }
+
+  /** Bundled logo for the registered partner, or null to show the initials avatar. */
+  protected get partnerLogo(): OAuthPartnerLogo | null {
+    return this.logoFailed ? null : getOAuthPartnerLogo(this.context?.clientId);
   }
 
   /** Maps a raw OIDC scope to a friendly, localized description, falling back to the raw value. */
