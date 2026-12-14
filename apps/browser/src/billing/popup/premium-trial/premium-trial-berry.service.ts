@@ -52,10 +52,11 @@ export const PREMIUM_TRIAL_BERRIES_CLEARED = new UserKeyDefinition<PremiumTrialB
  * Decides where the reverse Premium trial's teal dots show.
  *
  * A dot marks the way back to something the user was pointed at: the chip and the empty vault's
- * "Import items" once the welcome has been shown, the Health tab once its coach mark has been shown, the Send tab and "Create Send"
- * once theirs has. Dots show one step after another, not all at once: the next step's dots wait
- * until the one before has gone. A dot goes when the user selects what it sits on, or tries the
- * feature.
+ * "Import items" once the welcome has been shown, the Health tab once its coach mark has been
+ * shown, the Send tab and "Create Send" once theirs has. Dots show one step after another, not all
+ * at once: the next step's dots wait until the one before has gone. Import items' dot is the
+ * exception: it shows with whichever step is on, since a user with items in their vault never sees
+ * it go. A dot goes when the user selects what it sits on, or tries the feature.
  */
 @Injectable({ providedIn: "root" })
 export class PremiumTrialBerryService {
@@ -69,16 +70,23 @@ export class PremiumTrialBerryService {
    */
   visible$(userId: UserId): Observable<ReadonlySet<PremiumTrialBerry>> {
     return this.due$(userId).pipe(
-      map((steps) => new Set(steps.find((step) => step.length > 0) ?? [])),
+      map(
+        ({ steps, alongside }) =>
+          new Set([...(steps.find((step) => step.length > 0) ?? []), ...alongside]),
+      ),
       distinctUntilChanged(sameBerries),
     );
   }
 
   /**
    * The dots that are due, grouped into the steps they are shown in, in order. A step holds the
-   * dots of one feature, which show together.
+   * dots of one feature, which show together. The dots alongside are due whatever step the user is
+   * on and do not hold up the steps: Import items sits on a screen that a user with items in their
+   * vault never sees, so it cannot be waited for.
    */
-  private due$(userId: UserId): Observable<PremiumTrialBerry[][]> {
+  private due$(
+    userId: UserId,
+  ): Observable<{ steps: PremiumTrialBerry[][]; alongside: PremiumTrialBerry[] }> {
     // The trial is checked first: this is subscribed on every page of the popup for every user,
     // and the user's progress reads their items and Sends, which only a running trial needs.
     return this.billingAccountProfileStateService.premiumTrial$(userId).pipe(
@@ -96,18 +104,21 @@ export class PremiumTrialBerryService {
                 const pointedAt = (feature: PremiumTrialTourStop) =>
                   (tour?.shown.includes(feature) ?? false) && !progress[feature];
                 const steps: PremiumTrialBerry[][] = [
-                  welcomeShown ? [PremiumTrialBerry.Chip, PremiumTrialBerry.ImportItems] : [],
+                  welcomeShown ? [PremiumTrialBerry.Chip] : [],
                   pointedAt(PremiumTrialTourStop.Health) ? [PremiumTrialBerry.HealthTab] : [],
                   pointedAt(PremiumTrialTourStop.SendFiles)
                     ? [PremiumTrialBerry.SendTab, PremiumTrialBerry.CreateSend]
                     : [],
                 ];
-                return steps.map((step) =>
-                  step.filter((berry) => !(cleared ?? []).includes(berry)),
-                );
+                const notCleared = (berries: PremiumTrialBerry[]) =>
+                  berries.filter((berry) => !(cleared ?? []).includes(berry));
+                return {
+                  steps: steps.map(notCleared),
+                  alongside: notCleared(welcomeShown ? [PremiumTrialBerry.ImportItems] : []),
+                };
               }),
             )
-          : of([] as PremiumTrialBerry[][]),
+          : of({ steps: [], alongside: [] }),
       ),
     );
   }
@@ -133,7 +144,7 @@ export class PremiumTrialBerryService {
     if (berry == null) {
       return;
     }
-    const due = (await firstValueFrom(this.due$(userId))).flat();
+    const due = (await firstValueFrom(this.due$(userId))).steps.flat();
     if (due.includes(berry)) {
       await this.clear(userId, berry);
     }
