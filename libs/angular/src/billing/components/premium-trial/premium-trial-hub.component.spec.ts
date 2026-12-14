@@ -119,8 +119,9 @@ describe("PremiumTrialHubComponent", () => {
 
   it.each([
     [30, 1],
-    [26, 5],
-    [1, 30],
+    [25, 5],
+    [2, 28],
+    [1, 29],
     [31, 1],
   ])("shows the day of the trial: %i days remaining is day %i of 30", async (days, day) => {
     trial$.next(trialWith(days));
@@ -138,7 +139,7 @@ describe("PremiumTrialHubComponent", () => {
     await render();
 
     expect(byTestId("premium-trial-hub-day").nativeElement.textContent).toContain(
-      "premiumTrialHubSubtitle:5:14",
+      "premiumTrialHubSubtitle:4:14",
     );
   });
 
