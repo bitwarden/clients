@@ -79,6 +79,13 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
     expect(title.textContent.trim()).toMatch(/^premiumTrialWelcomeTitle/);
   });
 
+  it("sets its title in the 24 Medium heading style", () => {
+    const title = byTestId("premium-trial-welcome-title").nativeElement as HTMLElement;
+
+    expect(title.classList).toContain("!tw-text-2xl");
+    expect(title.classList).toContain("tw-font-medium");
+  });
+
   it("marks its title as the one that names the dialog", () => {
     // The id is the one bit-dialog's title directive gives the heading it names the dialog after.
     expect(byTestId("premium-trial-welcome-title").nativeElement.id).toMatch(/^bit-dialog-title-/);
