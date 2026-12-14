@@ -96,7 +96,9 @@ export class PremiumTrialHubComponent {
     if (lengthDays == null) {
       return this.i18nService.t("premiumTrialNoPaymentRequired");
     }
-    const day = Math.min(lengthDays, Math.max(1, lengthDays - trial.daysRemaining + 1));
+    // The designs count the day as the days used so far: 25 days left is day 5, 2 days left is
+    // day 28, and the first day is day 1.
+    const day = Math.min(lengthDays, Math.max(1, lengthDays - trial.daysRemaining));
     return this.i18nService.t("premiumTrialHubSubtitle", day, lengthDays);
   });
 
