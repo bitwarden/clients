@@ -46,6 +46,9 @@ importers:
       '@bitwarden/commercial-sdk-internal':
         specifier: 0.2.0-main.1337
         version: 0.2.0-main.1337
+      '@bitwarden/desktop-napi':
+        specifier: link:apps/desktop/desktop_native/napi
+        version: link:apps/desktop/desktop_native/napi
       '@bitwarden/sdk-internal':
         specifier: 0.2.0-main.1337
         version: 0.2.0-main.1337
