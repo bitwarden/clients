@@ -7,7 +7,6 @@ import { from } from "rxjs";
 import { BitSvg } from "@bitwarden/assets/svg";
 import { ClientType } from "@bitwarden/common/enums";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { I18nPipe } from "@bitwarden/ui-common";
 
 import {
   ContentVerticalPaddingType,
@@ -31,7 +30,7 @@ export type SecondaryContentLocationType = "main" | "footer";
     // AnonLayout should take up full height of parent container for proper footer placement.
     class: "tw-h-full",
   },
-  imports: [CommonModule, I18nPipe, SvgModule, TypographyModule, RouterModule, LandingLayoutModule],
+  imports: [CommonModule, SvgModule, TypographyModule, RouterModule, LandingLayoutModule],
 })
 export class AnonLayoutComponent {
   private readonly platformUtilsService = inject(PlatformUtilsService);
