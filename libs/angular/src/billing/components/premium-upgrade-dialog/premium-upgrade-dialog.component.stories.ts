@@ -37,11 +37,11 @@ const mockPremiumTier: PersonalSubscriptionPricingTier = {
     annualPricePerAdditionalStorageGB: 4,
     providedStorageGB: 1,
     features: [
-      { key: "builtInVerificationCodes", value: "Built-in verification codes" },
-      { key: "reportsOnRiskyPasswords", value: "Reports on risky passwords" },
-      { key: "secureFileStorageAndSharing", value: "Secure file storage and sharing" },
-      { key: "trustedEmergencyContacts", value: "Trusted emergency contacts" },
-      { key: "prioritySupport247", value: "24/7 priority support" },
+      { key: "builtInAuthenticator", value: "Built-in authenticator" },
+      { key: "secureFileStorage", value: "Secure file storage" },
+      { key: "emergencyAccess", value: "Emergency access" },
+      { key: "breachMonitoring", value: "Breach monitoring" },
+      { key: "andMoreFeatures", value: "And more!" },
     ],
   },
 };
@@ -54,11 +54,11 @@ const mockPremiumTierNoPricingData: PersonalSubscriptionPricingTier = {
   passwordManager: {
     type: "standalone",
     features: [
-      { key: "builtInVerificationCodes", value: "Built-in verification codes" },
-      { key: "reportsOnRiskyPasswords", value: "Reports on risky passwords" },
-      { key: "secureFileStorageAndSharing", value: "Secure file storage and sharing" },
-      { key: "trustedEmergencyContacts", value: "Trusted emergency contacts" },
-      { key: "prioritySupport247", value: "24/7 priority support" },
+      { key: "builtInAuthenticator", value: "Built-in authenticator" },
+      { key: "secureFileStorage", value: "Secure file storage" },
+      { key: "emergencyAccess", value: "Emergency access" },
+      { key: "breachMonitoring", value: "Breach monitoring" },
+      { key: "andMoreFeatures", value: "And more!" },
     ],
   },
 };
