@@ -10,6 +10,7 @@
   @if (accountKeys$ | async; as accountKeys) {
     <section data-testid="account-keys">
       <h2 bitTypography="h2">{{ "keys" | i18n }}</h2>
+      <p bitTypography="body1">{{ "keysDesc" | i18n }}</p>
       @for (keyType of keyTypes; track keyType.title) {
         <h3 bitTypography="h3" class="tw-mt-6">{{ keyType.title | i18n }}</h3>
         <p bitTypography="body2">{{ keyType.description | i18n }}</p>

@@ -11519,6 +11519,9 @@
   "keys": {
     "message": "Keys"
   },
+  "keysDesc": {
+    "message": "Your account holds these keys to protect your vault and share data securely."
+  },
   "signatureKeys": {
     "message": "Signature keys"
   },
