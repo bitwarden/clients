@@ -38,7 +38,7 @@ export const WithAction: Story = {
           buttonType="secondary"
           size="small"
           [disabled]="disabled"
-          [attr.aria-describedby]="card.labelId()"
+          [attr.aria-describedby]="card.describedBy()"
         >
           Sync now
         </button>
@@ -47,7 +47,7 @@ export const WithAction: Story = {
   }),
   play: async ({ canvasElement }) => {
     const button = within(canvasElement).getByRole("button", { name: "Sync now" });
-    await expect(button).toHaveAccessibleDescription("Sync vault");
+    await expect(button).toHaveAccessibleDescription("Sync vault Last sync: 12/14/2026, 9:41 AM");
   },
 };
 
@@ -73,7 +73,7 @@ export const WithLabelEnd: Story = {
           bitButton
           buttonType="secondary"
           size="small"
-          [attr.aria-describedby]="card.labelId()"
+          [attr.aria-describedby]="card.describedBy()"
         >
           Manage in system settings
         </button>

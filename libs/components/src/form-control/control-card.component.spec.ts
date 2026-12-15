@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 
+import { ControlCardComponent } from "./control-card.component";
 import { FormControlModule } from "./form-control.module";
 
 describe("ControlCardComponent", () => {
@@ -55,6 +56,14 @@ describe("ControlCardComponent", () => {
     expect(query("#card-label").textContent).toContain("Sync vault");
     expect(query("bit-hint").textContent).toContain("Last sync: today");
     expect(labels()).toHaveLength(0);
+  });
+
+  it("describes an action by the label and hint", () => {
+    const describedBy = fixture.debugElement
+      .query((el) => el.componentInstance instanceof ControlCardComponent)
+      .componentInstance.describedBy();
+
+    expect(describedBy).toBe(`card-label ${query("bit-hint").id}`);
   });
 
   it("leaves trailing content clickable", () => {
