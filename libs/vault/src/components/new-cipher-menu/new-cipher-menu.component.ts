@@ -20,9 +20,6 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
-import { Vfo1I18nPipe } from "../../pipes/vfo1-i18n.pipe";
-import { Vfo1IconPipe } from "../../pipes/vfo1-icon.pipe";
-import { Vfo1TerminologyService } from "../../services/vfo1-terminology.service";
 import { CoachmarkComponent } from "../coachmark/coachmark.component";
 import { CoachmarkService } from "../coachmark/coachmark.service";
 
@@ -38,9 +35,7 @@ import { CoachmarkService } from "../coachmark/coachmark.service";
     PopoverModule,
     I18nPipe,
     JslibModule,
-    Vfo1I18nPipe,
     TooltipDirective,
-    Vfo1IconPipe,
     IconModule,
     CoachmarkComponent,
   ],
@@ -68,7 +63,6 @@ export class NewCipherMenuComponent {
   cipherAdded = output<CipherType>();
   onAddItemDialog = output();
 
-  private readonly terminology = inject(Vfo1TerminologyService);
   protected readonly coachmark = inject(CoachmarkService);
 
   protected readonly coachmarkActive = computed(
@@ -110,7 +104,7 @@ export class NewCipherMenuComponent {
 
   /**
    * Returns the appropriate button label based on what can be created.
-   * If only collections can be created (no ciphers or folders), show "New Collection".
+   * If only collections can be created (no ciphers or folders), show "New shared folder".
    * Otherwise, show "New".
    */
   protected getButtonLabel(): string {
@@ -120,8 +114,7 @@ export class NewCipherMenuComponent {
 
     // If only collections can be created, be specific
     if (!canCreateCipher && !canCreateFolder && canCreateCollection) {
-      const sharedFolderTerminology = this.terminology.enabled();
-      return sharedFolderTerminology ? "addSharedFolder" : "addCollection";
+      return "addSharedFolder";
     }
 
     return this.buttonType() === "secondary" ? "addItem" : "add";

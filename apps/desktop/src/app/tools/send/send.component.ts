@@ -31,6 +31,8 @@ import {
   SendFormConfig,
   SendTableV2Component,
   removeSendAuthI18nKeys,
+  SendSuccessDrawerComponent,
+  SendSuccessDrawerData,
 } from "@bitwarden/send-ui";
 
 import { DesktopPremiumUpgradePromptService } from "../../../billing/services/desktop-premium-upgrade-prompt.service";
@@ -119,7 +121,7 @@ export class SendComponent {
 
   constructor() {
     this.destroyRef.onDestroy(() => {
-      void this.activeDrawerRef?.close();
+      this.dialogService.closeAll();
     });
   }
 
@@ -147,11 +149,14 @@ export class SendComponent {
     }
 
     const result = await lastValueFrom(this.activeDrawerRef.closed);
-    // If we updated a Send, open the drawer back up with the updated Send now set as the original
-    if (result?.result === SendItemDialogResult.Updated && result?.send) {
+    this.activeDrawerRef = undefined;
+    // If we created a new Send open the success dialog
+    if (result?.result === SendItemDialogResult.Created && result?.send) {
+      const data: SendSuccessDrawerData = { send: result?.send };
+      await this.dialogService.openDrawer(SendSuccessDrawerComponent, { data });
+    } else if (result?.result === SendItemDialogResult.Updated && result?.send) {
+      // If we updated a Send, open the drawer back up with the updated Send now set as the original
       await this.selectSend(result.send.id);
-    } else {
-      this.activeDrawerRef = null;
     }
   }
 
@@ -165,7 +170,6 @@ export class SendComponent {
     this.platformUtilsService.copyToClipboard(link);
     this.toastService.showToast({
       variant: "success",
-      title: null,
       message: this.i18nService.t("valueCopied", this.i18nService.t("sendLink")),
     });
   }
@@ -190,7 +194,6 @@ export class SendComponent {
       await this.sendApiService.removeAuth(send.id);
       this.toastService.showToast({
         variant: "success",
-        title: null,
         message: this.i18nService.t(i18nKeys.removed),
       });
     } catch (e) {
@@ -213,7 +216,6 @@ export class SendComponent {
 
     this.toastService.showToast({
       variant: "success",
-      title: null,
       message: this.i18nService.t("deletedSend"),
     });
   }
