@@ -121,55 +121,56 @@
     <value>Bitwarden - Gestor de Palavras-passe</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>Em casa, no trabalho, em todo o lado, o Bitwarden protege facilmente todas as suas palavras-passe, chaves de acesso e informações sensíveis.</value>
+    <value>Guarde, partilhe e preencha automaticamente palavras-passe e chaves de acesso em segurança, em qualquer lugar.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>Reconhecido como o melhor gestor de palavras-passe pela PCMag, WIRED, The Verge, CNET, G2 e muito mais!
+    <value>O Bitwarden é o gestor de palavras-passe de código aberto em que milhões de pessoas confiam para proteger as suas contas contra hackers e violações de dados. Gere, guarda e preenche automaticamente palavras-passe fortes para todas as suas contas, em qualquer dispositivo.
 
-PROTEJA A SUA VIDA DIGITAL
-Proteja a sua vida digital e proteja-se contra violações de dados, ao gerar e guardar palavras-passe únicas e fortes para cada conta. Guarde tudo num cofre de palavras-passe encriptadas ponto a ponto a que só você pode aceder.
+Reconhecido pela PCMag, WIRED, The Verge, CNET, G2 e muito mais!
 
-ACEDA AOS SEUS DADOS, EM QUALQUER LUGAR, A QUALQUER HORA, EM QUALQUER DISPOSITIVO
-Gerir, armazenar, proteger e partilhar facilmente palavras-passe ilimitadas em dispositivos ilimitados, sem restrições.
+PREENCHA TUDO AUTOMATICAMENTE, DE FORMA INSTANTÂNEA
 
-TODOS DEVEM TER AS FERRAMENTAS PARA SE MANTEREM SEGUROS ONLINE
-Utilize o Bitwarden gratuitamente, sem anúncios ou venda de dados. O Bitwarden acredita que todos devem ter a capacidade de se manterem seguros online. Os planos Premium oferecem acesso a funcionalidades avançadas.
+Nunca mais se esqueça de uma palavra-passe. Preencha automaticamente as credenciais em qualquer lugar e em qualquer dispositivo.
 
-CAPACITE AS SUAS EQUIPAS COM O BITWARDEN
-Os planos Equipas e Empresarial vêm com funcionalidades profissionais de negócios. Alguns exemplos incluem a integração SSO, auto-hospedagem, integração de diretório e provisionamento SCIM, políticas globais, acesso à API, logs de eventos e muito mais.
+GERE FACILMENTE PALAVRAS-PASSE FORTES
 
-Utilize o Bitwarden para proteger a sua equipa de trabalho e partilhar informações sensíveis com os colegas.
+Proteja todas as suas contas com palavras-passe longas, complexas e únicas. Gere nomes de utilizador e pseudónimos de e-mail para reforçar a sua segurança.
 
+UM COFRE SEGURO PARA INFORMAÇÕES SENSÍVEIS
 
-Mais motivos para escolher o Bitwarden:
+Guarde chaves de acesso, cartões de pagamento, notas seguras, identidades e muito mais num cofre encriptado ponto a ponto, sincronizado em todos os seus dispositivos.
 
-Encriptação de classe mundial
-As palavras-passe são protegidas com encriptação avançada ponto a ponto (AES-256 bits, salted hashing e PBKDF2 SHA-256) para que os seus dados permaneçam seguros e privados.
+SINCRONIZE AS CHAVES DE ACESSO EM SEGURANÇA
 
-Auditorias de terceiros
-O Bitwarden realiza regularmente auditorias abrangentes de segurança de terceiros com empresas de segurança notáveis. Estas auditorias anuais incluem avaliações de código-fonte e testes de penetração em IPs, servidores e aplicações Web do Bitwarden.
+Crie e guarde chaves de acesso para iniciar sessão nas suas contas em qualquer dispositivo, independentemente do navegador, dispositivo móvel ou sistema operativo do computador.
 
-2FA avançado
-Proteja o seu início de sessão com um autenticador de terceiros, códigos enviados por e-mail ou credenciais FIDO2 WebAuthn, como uma chave de segurança de hardware ou uma chave de acesso.
+PARTILHE PALAVRAS-PASSE EM SEGURANÇA
 
-Bitwarden Send
-Envie dados diretamente a outros, mantendo a segurança encriptada ponto a ponto e limitando a exposição.
+Partilhe dados de início de sessão com familiares ou amigos através de um cofre partilhado. Em alternativa, utilize uma ligação segura para partilhar diretamente texto encriptado ou, com o Premium, itens do cofre e ficheiros, sempre com controlos de segurança rigorosos.
 
-Gerador incorporado
-Crie palavras-passe longas, complexas e distintas e nomes de utilizador únicos para cada site que visita. Integre-se com fornecedores de pseudónimos de e-mail para privacidade adicional.
+ACEDA A PARTIR DE QUALQUER DISPOSITIVO
 
-Traduções globais
-Existem traduções do Bitwarden para mais de 60 idiomas, traduzidas pela comunidade global através do Crowdin.
+Utilize o Bitwarden no telemóvel, tablet e computador, em todos os principais navegadores. Guarde um número ilimitado de palavras-passe e sincronize os seus dados entre um número ilimitado de dispositivos.
 
-Aplicações multiplataforma
-Proteja e partilhe dados confidenciais dentro do seu cofre Bitwarden a partir de qualquer navegador, dispositivo móvel, ou SO de computador, e muito mais.
+SEGURANÇA QUE PODE VERIFICAR
 
-O Bitwarden protege mais do que apenas palavras-passe
-As soluções de gestão de credenciais encriptadas ponto a ponto do Bitwarden permitem que as organizações protejam tudo, incluindo segredos de programadores e experiências com chaves de acesso. Visite Bitwarden.com para saber mais sobre o Bitwarden - Gestor de Segredos e o Bitwarden Passwordless.dev!
+O código-fonte do Bitwarden é aberto e está disponível para consulta pública, permitindo que qualquer pessoa verifique a segurança do seu funcionamento. As auditorias de segurança realizadas por entidades independentes são publicadas anualmente. Não há nada a esconder.
+
+UTILIZADORES INDIVIDUAIS E FAMÍLIAS
+
+O Bitwarden disponibiliza planos para todos, incluindo um plano gratuito com funcionalidades básicas. Os planos Premium incluem ainda mais funcionalidades para facilitar a sua segurança, enquanto o plano Familiar oferece funcionalidades Premium a seis utilizadores e um cofre partilhado.
+
+EQUIPAS E EMPRESAS
+
+O Bitwarden protege empresas em todo o mundo. Funcionalidades como o início de sessão com SSO, os controlos de acesso baseados em funções, o aprovisionamento SCIM, as políticas empresariais, os relatórios e a gestão centralizada da propriedade ajudam a proteger organizações de qualquer dimensão.
+
+MAIS SOLUÇÕES BITWARDEN
+
+Para programadores e equipas DevOps, o Bitwarden Secrets Manager protege segredos de desenvolvimento, agentes de IA e contas de máquinas, integrando-se com o Bitwarden Password Manager.
 </value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>Em casa, no trabalho, em todo o lado, o Bitwarden protege facilmente todas as suas palavras-passe, chaves de acesso e informações sensíveis.</value>
+    <value>Guarde, partilhe e preencha automaticamente palavras-passe e chaves de acesso em segurança, em qualquer lugar.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>Sincronize e aceda ao seu cofre através de vários dispositivos</value>

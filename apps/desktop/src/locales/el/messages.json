@@ -123,6 +123,18 @@
   "resetSearch": {
     "message": "Επαναφορά αναζήτησης"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Clear by clicking here or pressing Esc.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -316,6 +328,21 @@
   },
   "attachmentsNeedFix": {
     "message": "Αυτό το στοιχείο έχει παλιά συνημμένα αρχεία που χρειάζονται επιδιόρθωση."
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Αποθηκεύστε με ασφάλεια ευαίσθητα έγγραφα"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Ανεβάστε και επισυνάψτε τα σημαντικά σας έγγραφα σε στοιχεία της κρύπτης σας."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Διαβατήρια και άλλα έγγραφα ταυτότητας"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Ψηφιακές αποδείξεις"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Φορολογικά έντυπα"
   },
   "viewItem": {
     "message": "Προβολή στοιχείου"
@@ -955,6 +982,30 @@
   "authenticatorKey": {
     "message": "Κλειδί ελέγχου ταυτότητας"
   },
+  "authenticatorKeyDescription": {
+    "message": "Το Bitwarden αποθηκεύει τα κλειδιά ελέγχου ταυτότητας, ώστε να είναι ασφαλή ακόμη και αν η συσκευή σας χαθεί ή κλαπεί. Με το Premium, αποκτάτε ενσωματωμένη δημιουργία κωδικών TOTP."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Διαγραφή κλειδιού ελέγχου ταυτότητας"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "Το κλειδί ελέγχου ταυτότητας θα διαγραφεί οριστικά από το στοιχείο σύνδεσής σας. Μετά τη διαγραφή του, δεν θα δημιουργούνται πλέον κωδικοί TOTP."
+  },
+  "totpCode": {
+    "message": "Κωδικός TOTP"
+  },
+  "totpCodeInactive": {
+    "message": "Ο κωδικός TOTP είναι ανενεργός μέχρι να προσθέσετε ένα κλειδί ελέγχου ταυτότητας."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Αναβαθμίστε για να ξεκλειδώσετε τους ενσωματωμένους κωδικούς TOTP."
+  },
+  "totpUpgradeTitle": {
+    "message": "Συνδεθείτε πιο γρήγορα με ενσωματωμένους κωδικούς"
+  },
+  "totpUpgradeDescription": {
+    "message": "Το Premium προσθέτει κωδικούς επαλήθευσης TOTP στις συνδέσεις της κρύπτης σας. Δεν χρειάζεται ξεχωριστή εφαρμογή ελέγχου ταυτότητας."
+  },
   "autofillOptions": {
     "message": "Επιλογές αυτόματης συμπλήρωσης"
   },
@@ -988,6 +1039,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Μη υποστηριζόμενη σύζευξη εφαρμογής",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Ο ιστότοπος προστέθηκε"
@@ -2437,9 +2492,6 @@
   "clearAll": {
     "message": "Εκκαθάριση όλων"
   },
-  "done": {
-    "message": "Εγινε"
-  },
   "filter": {
     "message": "Φίλτρο"
   },
@@ -2515,6 +2567,9 @@
   "selectedLowercase": {
     "message": "επιλεγμένα",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "Δεν υπάρχουν διαθέσιμες ενέργειες"
   },
   "bulkActionsBar": {
     "message": "Μαζικές ενέργειες"
@@ -2751,6 +2806,9 @@
   },
   "filePasswordConfirmationMismatch": {
     "message": "Το \"Συνθηματικό αρχείου\" και το \"Επιβεβαίωση συνθηματικού αρχείου\" δεν ταιριάζουν."
+  },
+  "done": {
+    "message": "Εγινε"
   },
   "warning": {
     "message": "ΠΡΟΕΙΔΟΠΟΙΗΣΗ",
@@ -3006,11 +3064,17 @@
   "collectionsDeleted": {
     "message": "Οι συλλογές διαγράφηκαν"
   },
-  "movedItem": {
-    "message": "Το στοιχείο μετακινήθηκε"
+  "itemAddedToFolder": {
+    "message": "Το στοιχείο προστέθηκε στον φάκελο"
   },
-  "movedItems": {
-    "message": "Μετακινήθηκαν στοιχεία"
+  "itemsAddedToFolder": {
+    "message": "Τα στοιχεία προστέθηκαν στον φάκελο"
+  },
+  "itemNowHasNoFolder": {
+    "message": "Το στοιχείο δεν έχει πλέον φάκελο"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "Τα στοιχεία δεν έχουν πλέον φάκελο"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Η αποσύνδεση θα καταργήσει όλη την πρόσβαση στο vault σας και απαιτεί online έλεγχο ταυτότητας μετά το χρονικό όριο λήξης. Είστε βέβαιοι ότι θέλετε να χρησιμοποιήσετε αυτήν τη ρύθμιση;"
@@ -5446,6 +5510,103 @@
   "filePasswordInvalid": {
     "message": "Enter a valid file password."
   },
+  "filePasswordInvalidV2": {
+    "message": "Invalid file password."
+  },
+  "importPasteContent": {
+    "message": "Paste content"
+  },
+  "importFileLabel": {
+    "message": "Import file"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "See detailed $NAME$ instructions on our",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "help site"
+  },
+  "importPasteContentRequired": {
+    "message": "Add the text you want to import."
+  },
+  "importFileRequired": {
+    "message": "Select a $TYPES$ file to upload.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is formatted incorrectly. Copy and paste the file data."
+  },
+  "importFileStructureInvalid": {
+    "message": "File formatted incorrectly. Check your file and try again."
+  },
+  "importFileEmpty": {
+    "message": "Import file is empty"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryption key does not match the key used to export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Importing encrypted files is currently not supported."
+  },
+  "importTooMuchData": {
+    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+  },
+  "noSourcesMatch": {
+    "message": "No sources match “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifactor authentication cancelled."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifactor authentication failed."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "No LastPass data found."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Incorrect username or password."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "The file uploaded is password protected. Enter the password to continue."
   },
@@ -6746,6 +6907,12 @@
     "message": "Αρχειοθέτηση",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+  },
   "unArchive": {
     "message": "Αναίρεση αρχειοθέτησης"
   },
@@ -7873,5 +8040,54 @@
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Επιβεβαίωση της αναβάθμισής σας",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "Επιβεβαιώνουμε την πληρωμή σας. Αν ολοκληρώθηκε, λειτουργίες Premium όπως $FEATURE$ θα είναι σύντομα διαθέσιμες.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Έγινε αναβάθμιση σε Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "κωδικοί επαλήθευσης TOTP",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Στείλτε ευαίσθητα αρχεία χωρίς κίνδυνο"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Στείλτε με ασφάλεια αρχεία όπως φορολογικές δηλώσεις, συμβόλαια και έγγραφα ταυτότητας — και αποφύγετε τα επικίνδυνα συνημμένα email."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "Κρυπτογράφηση από άκρο σε άκρο"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Σύνδεσμοι που λήγουν αυτόματα"
+  },
+  "fileSendUnlockSize": {
+    "message": "Αποστολή αρχείων έως 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "Send αρχείων",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "συνημμένα",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "αρχειοθήκη",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }
