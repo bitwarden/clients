@@ -26,6 +26,7 @@ import { UserId } from "@bitwarden/user-core";
 import { RouterService } from "../../../core/router.service";
 
 import { CompleteTrialInitiationComponent } from "./complete-trial-initiation.component";
+import { TrialInitiationCopyService } from "./trial-initiation-copy.service";
 
 describe("CompleteTrialInitiationComponent", () => {
   let component: CompleteTrialInitiationComponent;
@@ -86,6 +87,7 @@ describe("CompleteTrialInitiationComponent", () => {
           useValue: mock<LoginStrategyServiceAbstraction>(),
         },
         { provide: AccountService, useValue: mockAccountService },
+        TrialInitiationCopyService,
       ],
     }).compileComponents();
 
@@ -562,7 +564,7 @@ describe("CompleteTrialInitiationComponent", () => {
         trialLength: "14",
       });
 
-      expect(component.billingStepDescription).toBe("trialNoChargeUntilEnd");
+      expect(component.paymentStepDescription).toBe("trialNoChargeUntilEnd");
     });
 
     it("describes the immediate charge on step 3 for a direct purchase", () => {
@@ -572,7 +574,7 @@ describe("CompleteTrialInitiationComponent", () => {
         trialLength: "0",
       });
 
-      expect(component.billingStepDescription).toBe("chargedToday");
+      expect(component.paymentStepDescription).toBe("chargedToday");
     });
   });
 
@@ -1007,6 +1009,7 @@ describe("CompleteTrialInitiationComponent organization name field", () => {
           useValue: mock<LoginStrategyServiceAbstraction>(),
         },
         { provide: AccountService, useValue: accountService },
+        TrialInitiationCopyService,
       ],
       // The stepper and password form are out of scope here; their content renders inline.
       schemas: [NO_ERRORS_SCHEMA],

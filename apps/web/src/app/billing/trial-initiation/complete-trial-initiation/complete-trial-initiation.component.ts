@@ -1,5 +1,5 @@
 import { StepperSelectionEvent } from "@angular/cdk/stepper";
-import { Component, ViewChild } from "@angular/core";
+import { Component, inject, ViewChild } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormBuilder, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
@@ -34,7 +34,7 @@ import { RouterService } from "../../../core/router.service";
 import { OrganizationCreatedEvent } from "../trial-billing-step/trial-billing-step.component";
 import { VerticalStepperComponent } from "../vertical-stepper/vertical-stepper.component";
 
-import { getTrialInitiationCopy, TrialInitiationCopy } from "./trial-initiation-copy";
+import { TrialInitiationCopy, TrialInitiationCopyService } from "./trial-initiation-copy.service";
 import { parseTrialInitiationParams, TrialInitiationParams } from "./trial-initiation-params";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
@@ -83,6 +83,8 @@ export class CompleteTrialInitiationComponent {
 
   orgInfoSubLabel = "";
 
+  private readonly trialInitiationCopyService = inject(TrialInitiationCopyService);
+
   /** The plan-dependent copy for the current trial link. */
   copy!: TrialInitiationCopy;
 
@@ -101,9 +103,8 @@ export class CompleteTrialInitiationComponent {
     return this.translate(this.copy.nameFieldLabel);
   }
 
-  /** The i18n key for the description under the payment step: when the user will be charged. */
-  get billingStepDescription(): string {
-    return this.trialLength > 0 ? "trialNoChargeUntilEnd" : "chargedToday";
+  get paymentStepDescription(): string {
+    return this.translate(this.copy.paymentStepDescription);
   }
 
   /** User's email address associated with the trial */
@@ -179,7 +180,7 @@ export class CompleteTrialInitiationComponent {
 
     this.trialLength = params.trialLength;
     this.paymentOptional = params.paymentOptional;
-    this.copy = getTrialInitiationCopy(params);
+    this.copy = this.trialInitiationCopyService.getCopy(params);
     this.applyPrivilegedControls(params);
 
     this.useTrialStepper = this.showsTrialStepper(this.product, params.productTier);

@@ -83,7 +83,7 @@
       </app-vertical-step>
       <app-vertical-step
         [label]="'addPayment' | i18n"
-        [subLabel]="stepper.selectedIndex === 2 ? (billingStepDescription | i18n) : ''"
+        [subLabel]="stepper.selectedIndex === 2 ? paymentStepDescription : ''"
         *ngIf="showBillingStep"
       >
         <app-trial-billing-step

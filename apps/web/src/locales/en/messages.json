@@ -22600,5 +22600,36 @@
   },
   "buyNow": {
     "message": "Buy now"
+  },
+  "setUpFreeSecretsManagerPlanTrial": {
+    "message": "Set up your free $DAYS$-day Bitwarden Secrets Manager $PLAN$ trial",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "14"
+      },
+      "plan": {
+        "content": "$2",
+        "example": "Teams"
+      }
+    }
+  },
+  "setUpSecretsManagerPlan": {
+    "message": "Set up your Bitwarden Secrets Manager $PLAN$ plan",
+    "placeholders": {
+      "plan": {
+        "content": "$1",
+        "example": "Teams"
+      }
+    }
+  },
+  "upgradedToSecretsManagerPlan": {
+    "message": "Upgraded to Secrets Manager $PLAN$",
+    "placeholders": {
+      "plan": {
+        "content": "$1",
+        "example": "Teams"
+      }
+    }
   }
 }
