@@ -1232,4 +1232,34 @@ describe("VaultComponent", () => {
       );
     }));
   });
+
+  describe("FillAssistDefaultOnDialog", () => {
+    function initVault() {
+      const fixture = TestBed.createComponent(VaultComponent);
+      void fixture.componentInstance.ngOnInit();
+      tick();
+    }
+
+    beforeEach(() => {
+      (fillAssistDefaultOnDialogSvc.conditionallyOpen$ as jest.Mock).mockClear();
+      introCarouselState$.next(true);
+      serverSettings$.next(new ServerSettings());
+    });
+
+    it("subscribes to the fill assist flow when no import result is shown", fakeAsync(() => {
+      importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(false);
+
+      initVault();
+
+      expect(fillAssistDefaultOnDialogSvc.conditionallyOpen$).toHaveBeenCalledWith("user-1");
+    }));
+
+    it("skips the fill assist flow when an import result is shown", fakeAsync(() => {
+      importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(true);
+
+      initVault();
+
+      expect(fillAssistDefaultOnDialogSvc.conditionallyOpen$).not.toHaveBeenCalled();
+    }));
+  });
 });

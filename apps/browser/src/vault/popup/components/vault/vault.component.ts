@@ -434,12 +434,12 @@ export class VaultComponent implements OnInit, OnDestroy {
     );
     if (!showedImportResult) {
       await this.openNewExperienceDialog(this.activeUserId, onboardingWelcomeDismissed);
-    }
 
-    this.fillAssistDefaultOnDialogService
-      .conditionallyOpen$(this.activeUserId)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe();
+      this.fillAssistDefaultOnDialogService
+        .conditionallyOpen$(this.activeUserId)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe();
+    }
   }
 
   /**
