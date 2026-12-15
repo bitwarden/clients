@@ -1,3 +1,6 @@
+import { existsSync } from "fs";
+import * as path from "path";
+
 import { dialog, IpcMainEvent, ipcMain, Notification } from "electron";
 import log from "electron-log";
 import { autoUpdater, UpdateDownloadedEvent, VerifyUpdateSupport } from "electron-updater";
@@ -9,13 +12,30 @@ import { LogService } from "@bitwarden/logging";
 import { SafeShell } from "../platform/main/safe-shell.main";
 import { isDev } from "../utils";
 
-import { isMacAppStore, isWindowsPortable, isWindowsStore } from "./platform-utils.main";
+import { isMacAppStore, isWindows, isWindowsPortable, isWindowsStore } from "./platform-utils.main";
 import { WindowMain } from "./window.main";
 
 const UpdaterCheckInitialDelay = 5 * 1000; // 5 seconds
 const UpdaterCheckInterval = 12 * 60 * 60 * 1000; // 12 hours
 
 const MaxTimeBeforeBlockingUpdateNotification = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+/**
+ * The MSI installs this file next to the executable. Must match MSI_INSTALL_MARKER in
+ * scripts/msi-project-created.js.
+ */
+export const MSI_INSTALL_MARKER = "msi-install";
+
+/**
+ * Whether the app was installed from the MSI. The administrator's deployment tooling
+ * updates MSI installs; the updater would run the NSIS installer over them instead.
+ *
+ * Lives here rather than in ./platform-utils.main because it needs `fs`, and
+ * platform-utils.main is bundled into the sandboxed preload where Node builtins fail to load.
+ */
+export function isWindowsMsi() {
+  return isWindows() && existsSync(path.join(path.dirname(process.execPath), MSI_INSTALL_MARKER));
+}
 
 export class UpdaterMain {
   private doingUpdateCheck = false;
@@ -49,7 +69,7 @@ export class UpdaterMain {
     // temporarily disable AppImage auto updates. See PM-41518.
     const linuxCanUpdate = false;
     const windowsCanUpdate =
-      process.platform === "win32" && !isWindowsStore() && !isWindowsPortable();
+      process.platform === "win32" && !isWindowsStore() && !isWindowsPortable() && !isWindowsMsi();
     const macCanUpdate = process.platform === "darwin" && !isMacAppStore();
     this.canUpdate =
       !this.userDisabledUpdates() && (linuxCanUpdate || windowsCanUpdate || macCanUpdate);

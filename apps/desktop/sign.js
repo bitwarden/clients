@@ -7,10 +7,14 @@ exports.default = async function (configuration) {
   // publisher matches the certificate subject. Store packages are published unsigned
   // under the Microsoft-assigned publisher, so Appx signing is opt-in per build rather
   // than always on.
-  const signExts = ["exe", "dll", "node"];
+  const signExts = ["exe", "dll", "node", "msi"];
   if (parseInt(process.env.ELECTRON_BUILDER_SIGN_APPX) === 1) {
     signExts.push("appx");
   }
+  // An MSI holds a single signature, and electron-builder asks for SHA-1 on it unless
+  // win.signtoolOptions.signingHashAlgorithms is set, which would also change how every
+  // other file is signed. Sign MSIs with SHA-256 regardless.
+  const hash = ext === "msi" ? "sha256" : configuration.hash;
   if (parseInt(process.env.ELECTRON_BUILDER_SIGN) === 1 && signExts.includes(ext)) {
     console.log(`[*] Signing file: ${configuration.path}`);
     child_process.execFileSync(
@@ -22,7 +26,7 @@ exports.default = async function (configuration) {
         "-kvu", process.env.SIGNING_VAULT_URL,
         "-kva", process.env.SIGNING_ACCESS_TOKEN,
         "-kvc", process.env.SIGNING_CERT_NAME,
-        "-fd", configuration.hash,
+        "-fd", hash,
         "-du", configuration.site,
         "-tr", "http://timestamp.digicert.com",
         configuration.path,
@@ -33,7 +37,7 @@ exports.default = async function (configuration) {
     );
   } else if (
     process.env.ELECTRON_BUILDER_SIGN_CERT &&
-    ["exe", "dll", "node", "appx"].includes(ext)
+    ["exe", "dll", "node", "appx", "msi"].includes(ext)
   ) {
     console.log(`[*] Signing file: ${configuration.path}`);
     if (process.platform !== "win32") {

@@ -16,6 +16,7 @@
   "afterPack": "scripts/after-pack.js",
   "beforePack": "scripts/before-pack.js",
   "appxManifestCreated": "scripts/appx-manifest-created.js",
+  "msiProjectCreated": "scripts/msi-project-created.js",
   "files": [
     "!node_modules/@bitwarden/desktop-napi/scripts",
     "!node_modules/@bitwarden/desktop-napi/src",
@@ -94,7 +95,7 @@
   },
   "win": {
     "electronUpdaterCompatibility": ">=0.0.1",
-    "target": ["portable", "nsis-web", "appx"],
+    "target": ["portable", "nsis-web", "appx", { "target": "msi", "arch": ["x64"] }],
     "signExts": [".dll", ".node"],
     "signtoolOptions": {
       "sign": "./sign.js",
@@ -193,6 +194,12 @@
     "uninstallDisplayName": "${productName}",
     "deleteAppDataOnUninstall": true,
     "include": "installer.nsh"
+  },
+  "msi": {
+    "oneClick": true,
+    "perMachine": true,
+    "upgradeCode": "2E54C845-C71B-5551-9530-A0609E00637B",
+    "artifactName": "${productName}-${version}-${arch}.${ext}"
   },
   "portable": {
     "artifactName": "${productName}-Portable-${version}.${ext}"
