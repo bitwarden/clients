@@ -4,7 +4,7 @@ import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { makeStaticByteArray } from "@bitwarden/common/spec";
 import { LogService } from "@bitwarden/logging";
-import { PureCrypto, UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
+import { PureCrypto, SymmetricKey, UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 import { CryptoFunctionService } from "../abstractions/crypto-function.service";
 import { EncryptionType } from "../enums/encryption-type.enum";
@@ -56,7 +56,9 @@ describe("EncryptService", () => {
       .mockReturnValue(new Uint8Array(5));
     jest.spyOn(PureCrypto, "unwrap_symmetric_key").mockReturnValue(new Uint8Array(64));
 
-    jest.spyOn(PureCrypto, "decapsulate_key_unsigned").mockReturnValue(new Uint8Array(64));
+    jest
+      .spyOn(PureCrypto, "decapsulate_key_unsigned")
+      .mockReturnValue(Utils.fromBufferToB64(new Uint8Array(64)) as SymmetricKey);
     jest.spyOn(PureCrypto, "encapsulate_key_unsigned").mockReturnValue("encapsulated_key_unsigned");
     (SdkLoadService as any).Ready = jest.fn().mockResolvedValue(true);
 
@@ -381,6 +383,11 @@ describe("EncryptService", () => {
           UnsignedSharedKeyNamespace.AuthRequest,
         );
         expect(actual).toEqual(new EncString("encapsulated_key_unsigned"));
+        expect(PureCrypto.encapsulate_key_unsigned).toHaveBeenCalledWith(
+          testKey.toSdk(),
+          Utils.fromBufferToB64(publicKey),
+          UnsignedSharedKeyNamespace.AuthRequest,
+        );
       });
     });
 

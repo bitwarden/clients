@@ -222,7 +222,11 @@ export class EncryptServiceImplementation implements EncryptService {
     }
     await SdkLoadService.Ready;
     return new EncString(
-      PureCrypto.encapsulate_key_unsigned(sharedKey.toEncoded(), encapsulationKey, namespace),
+      PureCrypto.encapsulate_key_unsigned(
+        sharedKey.toSdk(),
+        Utils.fromBufferToB64(encapsulationKey),
+        namespace,
+      ),
     );
   }
 
@@ -240,11 +244,11 @@ export class EncryptServiceImplementation implements EncryptService {
     }
 
     await SdkLoadService.Ready;
-    const keyBytes = PureCrypto.decapsulate_key_unsigned(
+    const key = PureCrypto.decapsulate_key_unsigned(
       encryptedSharedKey.encryptedString,
       decapsulationKey,
       namespace,
     );
-    return new SymmetricCryptoKey(keyBytes);
+    return SymmetricCryptoKey.fromSdk(key);
   }
 }
