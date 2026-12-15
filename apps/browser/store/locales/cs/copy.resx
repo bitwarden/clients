@@ -118,61 +118,52 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Name" xml:space="preserve">
-    <value>Bitwarden - Správce hesel</value>
+    <value>Správce hesel Bitwarden</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>Bitwarden zabezpečí všechna Vaše hesla, přístupové klíče a citlivé informace doma, v práci nebo na cestách.</value>
+    <value>Kdekoli bezpečně ukládejte, sdílejte a automaticky vyplňujte hesla a přístupové klíče.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>PCMag, WIRED, The Verge, CNET, G2 a další ocenili tohoto správce hesel jako nejlepší!
+    <value>Bitwarden je osvědčený správce hesel s otevřeným zdrojovým kódem, který miliony uživatelů využívají k ochraně svých účtů před hackery a úniky dat. Vytvářejte, ukládejte a automaticky vyplňujte silná hesla pro každý účet na jakémkoli zařízení.
 
-ZABEZPEČTE SVŮJ DIGITÁLNÍ ŽIVOT
-Zabezpečte svůj digitální život a chraňte se před únikem dat tím, že si pro každý účet vytvoříte a uložíte jedinečná, silná hesla. Vše uchováváte v end-to-end šifrovaném trezoru hesel, ke kterému máte přístup jen Vy.
+Oceněno magazíny PCMag, WIRED, The Verge, CNET, G2 a dalšími!
 
-PŘÍSTUP K DATŮM ODKUDKOLI, KDYKOLI A Z JAKÉHOKOLI ZAŘÍZENÍ
-Snadno spravujte, ukládejte, zabezpečujte a sdílejte neomezený počet hesel na neomezeném počtu zařízení bez omezení.
+OKAMŽITÉ AUTOMATICKÉ VYPLŇOVÁNÍ VŠEHO
+Už nikdy nezapomenete heslo. Automatické vyplňování přihlašovacích údajů odkudkoli a na jakémkoli zařízení.
 
-KAŽDÝ BY MĚL MÍT K DISPOZICI NÁSTROJE, KTERÉ MU UMOŽNÍ ZŮSTAT V BEZPEČÍ ONLINE
-Využívejte Bitwarden zdarma bez reklam a prodeje dat. Bitwarden věří, že každý by měl mít možnost zůstat v bezpečí online. Prémiové plány nabízejí přístup k pokročilým funkcím.
+SNADNÉ VYTVÁŘENÍ SILNÝCH HESEL
+Chraňte všechny účty dlouhými, složitými a jedinečnými hesly. Pro větší bezpečnost si generujte uživatelská jména a e-mailové aliasy.
 
-POSILTE SVÉ TÝMY POMOCÍ BITWARDEN
-Plány pro týmy a podniky jsou vybaveny profesionálními podnikovými funkcemi. Mezi příklady patří integrace SSO, vlastní server, integrace adresářů a poskytování SCIM, globální zásady, přístup k API, protokoly událostí a další.
+BEZPEČNÝ TREZOR PRO CITLIVÉ INFORMACE
+Uchovávejte přístupové klíče, platební karty, zabezpečené poznámky, identitu a další údaje v trezoru s end-to-end šifrováním, který se synchronizuje všude.
 
-Použijte Bitwarden k zabezpečení svých zaměstnanců a sdílení citlivých informací s kolegy.
+BEZPEČNÁ SYNCHRONIZACE PŘÍSTUPOVÝCH KLÍČŮ
+Vytvářejte a ukládejte přístupové klíče pro své přihlašovací údaje, které můžete používat na všech svých zařízeních, bez ohledu na prohlížeč, mobilní zařízení nebo operační systém počítače.
 
+BEZPEČNÉ SDÍLENÍ HESEL
+Sdílejte přihlašovací údaje s rodinou nebo přáteli ve sdíleném trezoru nebo použijte zabezpečený odkaz k přímému sdílení šifrovaného textu, položek trezoru a souborů v rámci Premium s robustními bezpečnostními opatřeními.
 
-Další důvody, proč si vybrat Bitwarden:
+PŘÍSTUP Z JAKÉHOKOLI ZAŘÍZENÍ
+Používejte Bitwarden na svém telefonu, tabletu a počítači ve všech hlavních prohlížečích. Ukládejte neomezený počet hesel a synchronizujte je napříč neomezeným počtem zařízení.
 
-Šifrování na světové úrovni
-Hesla jsou chráněna pokročilým end-to-end šifrováním (AES-256 bitů, salted hashing a PBKDF2 SHA-256), takže Vaše data zůstanou v bezpečí a soukromí.
+BEZPEČNOST, KTEROU MŮŽETE OVĚŘIT
+Základní kód Bitwardenu je open source, což znamená, že si jej může prohlédnout kdokoli, aby se ujistil, že funguje bezpečně. Každoročně jsou zveřejňovány bezpečnostní audity provedené třetími stranami. Nemáme co skrývat.
 
-Audity třetích stran
-Společnost Bitwarden pravidelně provádí komplexní bezpečnostní audity třetích stran s významnými bezpečnostními firmami. Tyto každoroční audity zahrnují posouzení zdrojového kódu a penetrační testy napříč IP adresami, servery a webovými aplikacemi společnosti Bitwarden.
+JEDNOTLIVCI A RODINY
+Bitwarden nabízí tarify pro každého, včetně základního bezplatného tarifu. Tarify Premium nabízejí ještě více funkcí, které usnadňují zabezpečení, a tarif Families poskytuje šesti uživatelům prémiové funkce a sdílený trezor.
 
-Pokročilé 2FA
-Zabezpečte své přihlášení pomocí ověření třetí strany, e-mailových kódů nebo ověření FIDO2 WebAuthn, jako je hardwarový bezpečnostní klíč nebo přístupový klíč.
+TÝMY A PODNIKY
+Bitwarden zajišťuje bezpečnost firem po celém světě. Funkce jako přihlášení pomocí SSO, řízení přístupu na základě rolí, provisioning pomocí SCIM, podnikové zásady, reportování a centralizovaná správa zajišťují bezpečnost organizací jakékoli velikosti.
 
-Bitwarden Send
-Přenášejte data přímo ostatním při zachování end-to-end šifrovaného zabezpečení a omezení odhalení.
-
-Vestavěný generátor
-Vytvářejte dlouhá, složitá a odlišná hesla a jedinečná uživatelská jména pro každou navštívenou stránku. Integrace s poskytovateli e-mailových aliasů pro zajištění dalšího soukromí.
-
-Globální překlady
-Pro Bitwarden existují překlady ve více než 60 jazycích, které překládá globální komunita prostřednictvím služby Crowdin.
-
-Aplikace pro více platforem
-Zabezpečte a sdílejte citlivá data v rámci svého trezoru Bitwarden z jakéhokoli prohlížeče, mobilního zařízení nebo desktopového operačního systému a dalších.
-
-Bitwarden zabezpečuje více než jen hesla
-Řešení pro komplexní správu šifrovaných pověření od společnosti Bitwarden umožňují organizacím zabezpečit vše, včetně přístupových a/nebo tajných klíčů pro vývojáře. Navštivte Bitwarden.com a dozvíte se více o Bitwarden Secrets Manager a Bitwarden Passwordless.dev!
+VÍCE OD BITWARDEN
+Pro vývojáře a týmy DevOps zajišťuje Bitwarden Secrets Manager bezpečnost vývojářských tajných údajů, agentů AI a strojových účtů a integruje se se správcem hesel Bitwarden.
 </value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>Bitwarden zabezpečí všechna Vaše hesla, přístupové klíče a citlivé informace doma, v práci nebo na cestách.</value>
+    <value>Kdekoli bezpečně ukládejte, sdílejte a automaticky vyplňujte hesla a přístupové klíče.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
-    <value>Synchronizujte a přistupujte ke svému trezoru z různých zařízení</value>
+    <value>Synchronizujte svůj trezor a přistupujte k němu z více zařízení</value>
   </data>
   <data name="ScreenshotVault" xml:space="preserve">
     <value>Spravujte veškeré své přihlašovací údaje v bezpečném trezoru</value>
@@ -187,6 +178,6 @@ Bitwarden zabezpečuje více než jen hesla
     <value>Vygenerujte si silná, jedinečná a bezpečná hesla</value>
   </data>
   <data name="ScreenshotEdit" xml:space="preserve">
-    <value>Vaše informace jsou bezpečně zašifrovány pomocí šifrování AES-256</value>
+    <value>Vaše údaje jsou bezpečně spravovány pomocí 256bitového šifrování AES</value>
   </data>
 </root>

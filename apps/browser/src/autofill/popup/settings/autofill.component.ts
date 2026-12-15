@@ -1,6 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, DestroyRef, OnInit } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { RouterModule } from "@angular/router";
 import {
@@ -162,6 +162,10 @@ export class AutofillComponent implements OnInit {
   showInlineMenuIdentities: boolean = true;
   showInlineMenuCards: boolean = true;
   showInlineMenuSshKeys: boolean = true;
+  /** `undefined` when the feature is unavailable. */
+  protected readonly filterInlineMenuByFieldValue = toSignal(
+    this.autofillSettingsService.filterInlineMenuByFieldValue$,
+  );
   autofillOnPageLoadDefault: boolean = false;
   autofillOnPageLoadOptions: { name: string; value: boolean }[];
   enableContextMenuItem: boolean = false;
@@ -691,6 +695,10 @@ export class AutofillComponent implements OnInit {
 
   async updateShowInlineMenuSshKeys() {
     await this.autofillSettingsService.setShowInlineMenuSshKeys(this.showInlineMenuSshKeys);
+  }
+
+  async updateFilterInlineMenuByFieldValue(newValue: boolean) {
+    await this.autofillSettingsService.setFilterInlineMenuByFieldValue(newValue);
   }
 
   getMatchHints() {

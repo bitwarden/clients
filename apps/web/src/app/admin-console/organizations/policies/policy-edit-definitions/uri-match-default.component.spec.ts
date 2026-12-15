@@ -37,10 +37,10 @@ describe("UriMatchDefaultPolicy", () => {
     const policy = new UriMatchDefaultPolicy();
 
     expect(policy.name).toBe("uriMatchDetectionPolicy");
-    expect(policy.description).toBe("uriMatchDetectionPolicyDescV2");
+    expect(policy.description).toBe("uriMatchDetectionPolicyDescVfo1");
     expect(policy.type).toBe(PolicyType.UriMatchDefaults);
     expect(policy.component).toBe(UriMatchDefaultPolicyComponent);
-    expect(policy.prerequisiteKey).toBe("requireSsoPolicyReqV2");
+    expect(policy.prerequisiteKey).toBe("requireSsoPolicyReqV2Vfo1");
   });
 });
 

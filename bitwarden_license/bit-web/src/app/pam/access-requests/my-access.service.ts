@@ -44,7 +44,6 @@ import {
   extensionsByLeaseId,
   isRedeemableGrant,
   toLeaseRow,
-  toRequestRow,
 } from "./my-access-row";
 
 /**
@@ -96,7 +95,6 @@ export class MyAccessService {
 
   /**
    * Requests the requester can still act on: pending, or a grant that can still be activated.
-   * Pending extensions are listed in {@link extensionRows$} instead.
    */
   readonly pendingRows$: Observable<MyAccessRequestRow[]> = this.rows$.pipe(
     map((rows) => {
@@ -105,23 +103,6 @@ export class MyAccessService {
         .filter((r) => r.status === "pending" || isRedeemableGrant(r, nowMs))
         .slice(0, MY_ACCESS_PAGE_LIMIT);
     }),
-  );
-
-  /**
-   * Pending extension requests, read from the raw requests since {@link rows$} folds extensions
-   * onto their grant. An applied one becomes its grant's "Extended" badge; a denied one moves to
-   * History.
-   */
-  readonly extensionRows$: Observable<MyAccessRequestRow[]> = combineLatest([
-    this._requests$,
-    this._names$,
-  ]).pipe(
-    map(([requests, names]) =>
-      requests
-        .filter((r) => r.extensionOfLeaseId != null && r.status === "pending")
-        .map((r) => toRequestRow(r, names))
-        .slice(0, MY_ACCESS_PAGE_LIMIT),
-    ),
   );
 
   /**

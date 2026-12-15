@@ -72,7 +72,7 @@
   </ng-container>
 
   <ng-template #byEmailForm let-organization="organization">
-    <p bitTypography="body1">{{ "inviteUserDesc" | vfo1I18n: "inviteUserDescSharedFolders" }}</p>
+    <p bitTypography="body1">{{ "inviteUserDescSharedFolders" | i18n }}</p>
     @if (
       {
         remainingSeats: remainingSeats$ | async,
@@ -117,12 +117,12 @@
       <bit-select formControlName="type" data-testid="role">
         <bit-option
           [value]="organizationUserType.User"
-          [description]="'userDesc' | vfo1I18n: 'userDescSharedFolders'"
+          [description]="'userDescSharedFolders' | i18n"
           [label]="'user' | i18n"
         ></bit-option>
         <bit-option
           [value]="organizationUserType.Admin"
-          [description]="'adminRoleDesc' | vfo1I18n: 'adminRoleDescSharedFolders'"
+          [description]="'adminRoleDescSharedFolders' | i18n"
           [label]="'admin' | i18n"
         ></bit-option>
         <bit-option
@@ -259,9 +259,9 @@
         formControlName="access"
         [showGroupColumn]="organization.useGroups"
         [items]="(collectionAccessItems$ | async) ?? []"
-        [columnHeader]="'collection' | vfo1I18n: 'sharedFolder'"
-        [selectorLabelText]="'collections' | vfo1I18n: 'sharedFolders'"
-        [emptySelectionText]="'noCollectionsAdded' | vfo1I18n: 'noSharedFoldersAdded'"
+        [columnHeader]="'sharedFolder' | i18n"
+        [selectorLabelText]="'sharedFolders' | i18n"
+        [emptySelectionText]="'noSharedFoldersAdded' | i18n"
         multiSelectTestId="collections"
       ></bit-access-selector>
     </bit-disclosure>

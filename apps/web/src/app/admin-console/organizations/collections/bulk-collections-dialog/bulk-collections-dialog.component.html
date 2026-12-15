@@ -6,13 +6,10 @@
   dialogSize="large"
 >
   <span bitDialogTitle>
-    {{ "assignCollectionAccess" | vfo1I18n: "assignSharedFolderAccess" }}
+    {{ "assignSharedFolderAccess" | i18n }}
     <span class="tw-text-sm tw-normal-case tw-text-muted">
       {{ numCollections }}
-      {{
-        (numCollections == 1 ? "collection" : "collections")
-          | vfo1I18n: (numCollections == 1 ? "sharedFolder" : "sharedFolders")
-      }}
+      {{ (numCollections == 1 ? "sharedFolder" : "sharedFolders") | i18n }}
     </span>
   </span>
 

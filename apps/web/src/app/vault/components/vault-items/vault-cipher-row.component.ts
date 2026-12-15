@@ -31,11 +31,7 @@ import {
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { MenuTriggerForDirective } from "@bitwarden/components";
-import {
-  ARCHIVE_NUDGE_OPTIONS,
-  VaultCopyButtonsService,
-  Vfo1TerminologyService,
-} from "@bitwarden/vault";
+import { ARCHIVE_NUDGE_OPTIONS, VaultCopyButtonsService } from "@bitwarden/vault";
 
 import {
   CollectionPermission,
@@ -57,7 +53,6 @@ import { VAULT_ROW_LEASE_BADGE, VaultRowLeaseBadge } from "./vault-row-lease-bad
   host: { class: "tw-group/cipher-row" },
 })
 export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit {
-  private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
   private readonly vaultCopyButtonsService = inject(VaultCopyButtonsService);
   private readonly configService = inject(ConfigService);
   private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
@@ -158,7 +153,7 @@ export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit
 
   private permissionList = getPermissionList();
   // Ordered highest to lowest priority; compared against `CollectionPermission` values (not
-  // label ids) so the priority is unaffected by which terminology (VFO1 or legacy) is displayed.
+  // label ids) so the priority is unaffected by the displayed label.
   private permissionPriority = [
     CollectionPermission.Manage,
     CollectionPermission.Edit,
@@ -311,9 +306,7 @@ export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit
         const permission = this.permissionList.find(
           (p) => p.perm === convertToPermission(collection),
         );
-        const label = this.i18nService.t(
-          permissionLabelId(permission, this.vfo1TerminologyService.enabled()),
-        );
+        const label = this.i18nService.t(permissionLabelId(permission, true));
         return `${collection.name}: ${label}`;
       })
       .join("\n");
@@ -324,9 +317,7 @@ export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit
       const managePermission = this.permissionList.find(
         (p) => p.perm === CollectionPermission.Manage,
       );
-      return this.i18nService.t(
-        permissionLabelId(managePermission, this.vfo1TerminologyService.enabled()),
-      );
+      return this.i18nService.t(permissionLabelId(managePermission, true));
     }
 
     const filteredCollections = this.collections.filter((collection) => {
@@ -343,18 +334,14 @@ export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit
       const permission = this.permissionList.find(
         (p) => p.perm === convertToPermission(filteredCollections[0]),
       );
-      return this.i18nService.t(
-        permissionLabelId(permission, this.vfo1TerminologyService.enabled()),
-      );
+      return this.i18nService.t(permissionLabelId(permission, true));
     }
 
     if (filteredCollections?.length > 1) {
       const perms = filteredCollections.map((collection) => convertToPermission(collection));
       const highestPerm = this.permissionPriority.find((perm) => perms.includes(perm));
       const permission = this.permissionList.find((p) => p.perm === highestPerm);
-      return this.i18nService.t(
-        permissionLabelId(permission, this.vfo1TerminologyService.enabled()),
-      );
+      return this.i18nService.t(permissionLabelId(permission, true));
     }
 
     return this.i18nService.t("noAccess");

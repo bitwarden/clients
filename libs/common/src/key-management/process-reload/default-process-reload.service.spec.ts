@@ -94,4 +94,31 @@ describe("DefaultProcessReloadService", () => {
 
     expect(messagingService.send).not.toHaveBeenCalled();
   });
+
+  it("skips the PIN of a logged out account, and reloads", async () => {
+    // The logged out account stays in the account list until the process reloads.
+    authService.getAuthStatus.mockImplementation(async (userId) =>
+      userId === otherUserId ? AuthenticationStatus.LoggedOut : AuthenticationStatus.Locked,
+    );
+    pinService.getPinLockType.mockResolvedValue(BFU);
+
+    await sut.reloadProcess();
+
+    expect(pinService.getPinLockType).not.toHaveBeenCalledWith(otherUserId);
+    expect(pinService.isPinDecryptionAvailable).not.toHaveBeenCalledWith(otherUserId);
+    expect(messagingService.send).toHaveBeenCalledWith(RELOAD_MESSAGE);
+  });
+
+  it("skips the vault timeout of a logged out active account, and reloads", async () => {
+    // The account that was just logged out can still be the active one.
+    authService.getAuthStatus.mockImplementation(async (userId) =>
+      userId === activeUserId ? AuthenticationStatus.LoggedOut : AuthenticationStatus.Locked,
+    );
+    pinService.getPinLockType.mockResolvedValue(BFU);
+
+    await sut.reloadProcess();
+
+    expect(vaultTimeoutSettingsService.getVaultTimeoutActionByUserId$).not.toHaveBeenCalled();
+    expect(messagingService.send).toHaveBeenCalledWith(RELOAD_MESSAGE);
+  });
 });

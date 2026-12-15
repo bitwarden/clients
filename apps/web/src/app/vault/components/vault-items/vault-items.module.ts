@@ -11,7 +11,7 @@ import {
   IconModule,
 } from "@bitwarden/components";
 import { ShareLinkMenuItemDirective } from "@bitwarden/tools-share";
-import { VaultItemCopyActionsComponent, Vfo1I18nPipe, Vfo1IconPipe } from "@bitwarden/vault";
+import { VaultItemCopyActionsComponent } from "@bitwarden/vault";
 
 import { CollectionNameBadgeComponent } from "../../../admin-console/organizations/collections";
 import { GroupNameBadgeComponent } from "../../../admin-console/organizations/collections/group-badge/group-name-badge.component";
@@ -39,8 +39,6 @@ import { VaultItemsComponent } from "./vault-items.component";
     ScrollLayoutDirective,
     PremiumBadgeComponent,
     IconModule,
-    Vfo1I18nPipe,
-    Vfo1IconPipe,
     ShareLinkMenuItemDirective,
   ],
   declarations: [VaultItemsComponent, VaultCipherRowComponent, VaultCollectionRowComponent],

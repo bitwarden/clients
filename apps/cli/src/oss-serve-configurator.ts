@@ -86,7 +86,6 @@ export class OssServeConfigurator {
       this.serviceContainer.keyService,
       this.serviceContainer.cliRestrictedItemTypesService,
       this.serviceContainer.cipherArchiveService,
-      this.serviceContainer.configService,
     );
     this.createCommand = new CreateCommand(
       this.serviceContainer.cipherService,
@@ -100,6 +99,7 @@ export class OssServeConfigurator {
       this.serviceContainer.accountService,
       this.serviceContainer.cliRestrictedItemTypesService,
       this.serviceContainer.configService,
+      this.serviceContainer.sshKeyImporter,
     );
     this.editCommand = new EditCommand(
       this.serviceContainer.cipherService,
@@ -113,7 +113,7 @@ export class OssServeConfigurator {
       this.serviceContainer.policyService,
       this.serviceContainer.billingAccountProfileStateService,
       this.serviceContainer.cipherAuthorizationService,
-      this.serviceContainer.configService,
+      this.serviceContainer.sshKeyImporter,
     );
     this.generateCommand = new GenerateCommand(
       this.serviceContainer.passwordGenerationService,
