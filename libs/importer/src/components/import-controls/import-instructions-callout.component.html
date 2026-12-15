@@ -1,4 +1,4 @@
-@if (instructionKey() || instructionLink()) {
+@if (instructionKey() || instructionLink() || hasBespokeInstructions()) {
   <bit-callout type="info" class="[&_aside]:!tw-py-1">
     @if (instructionKey(); as key) {
       {{ key | i18n }}
@@ -14,6 +14,31 @@
         endIcon="bwi-external-link"
         >{{ "importHelpSiteLinkText" | i18n }}</a
       >
+    }
+    @switch (format()) {
+      @case ("zohovaultcsv") {
+        {{ "importZohoInstructions" | i18n }}
+        <code>zoho_export.csv</code>.
+      }
+      @case ("gnomejson") {
+        {{ "importGnomeInstructionsIntro" | i18n }}
+        <a
+          bitLink
+          linkType="primary"
+          target="_blank"
+          rel="noreferrer"
+          href="https://github.com/spookylukey/gnome-keyring-import-export"
+          >{{ "importGnomeInstructionsLinkText" | i18n }}</a
+        >
+        {{ "importGnomeInstructionsScriptLabel" | i18n }}
+        <code>pw_helper.py</code>{{ "importGnomeInstructionsRunTerminal" | i18n }}
+        <code>chmod +rx Desktop/pw_helper.py</code>
+        {{ "importGnomeInstructionsAndThen" | i18n }}
+        <code>python Desktop/pw_helper.py export Desktop/my_passwords.json</code
+        >{{ "importGnomeInstructionsUploadResult" | i18n }}
+        <code>my_passwords.json</code>
+        {{ "importGnomeInstructionsFileHere" | i18n }}
+      }
     }
   </bit-callout>
 }

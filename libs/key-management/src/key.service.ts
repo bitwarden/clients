@@ -18,8 +18,10 @@ import { BaseEncryptedOrganizationKey } from "@bitwarden/common/admin-console/mo
 import { ProfileOrganizationResponse } from "@bitwarden/common/admin-console/models/response/profile-organization.response";
 import { AccountCryptographicStateService } from "@bitwarden/common/key-management/account-cryptography/account-cryptographic-state.service";
 import { USER_KEY } from "@bitwarden/common/key-management/state-definitions";
+import { V2UpgradeTokenStateService } from "@bitwarden/common/key-management/upgrade-token/abstractions/v2-upgrade-token-state.service.abstraction";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { asUuid, SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { StateService } from "@bitwarden/common/platform/abstractions/state.service";
 import { convertValues } from "@bitwarden/common/platform/misc/convert-values";
@@ -42,14 +44,17 @@ import {
 } from "@bitwarden/common/types/key";
 // eslint-disable-next-line no-restricted-imports
 import {
-  CryptoFunctionService,
   EncryptedString,
   EncryptService,
   EncString,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
 import { measured, PerfTrackGroup } from "@bitwarden/logging";
-import { UnsignedSharedKey, WrappedAccountCryptographicState } from "@bitwarden/sdk-internal";
+import {
+  PureCrypto,
+  UnsignedSharedKey,
+  WrappedAccountCryptographicState,
+} from "@bitwarden/sdk-internal";
 
 import {
   CipherDecryptionKeys,
@@ -72,7 +77,6 @@ export class DefaultKeyService implements KeyServiceAbstraction {
   private readonly activeUserOrgKeys$: Observable<Record<OrganizationId, OrgKey>>;
 
   constructor(
-    protected cryptoFunctionService: CryptoFunctionService,
     protected encryptService: EncryptService,
     protected platformUtilService: PlatformUtilsService,
     protected logService: LogService,
@@ -81,6 +85,7 @@ export class DefaultKeyService implements KeyServiceAbstraction {
     protected accountCryptographyStateService: AccountCryptographicStateService,
     protected biometricsService: BiometricsService,
     protected sdkService: SdkService,
+    protected v2UpgradeTokenStateService: V2UpgradeTokenStateService,
   ) {
     this.activeUserOrgKeys$ = this.stateProvider.activeUserId$.pipe(
       switchMap((userId) => (userId != null ? this.orgKeys$(userId) : NEVER)),
@@ -290,35 +295,45 @@ export class DefaultKeyService implements KeyServiceAbstraction {
       return false;
     }
 
-    try {
-      const encPrivateKey = await firstValueFrom(this.userEncryptedPrivateKey$(userId));
-
-      if (encPrivateKey == null) {
-        return false;
-      }
-
-      // Can decrypt private key
-      const privateKey = await this.decryptPrivateKey(encPrivateKey, key);
-
-      if (privateKey == null) {
-        // failed to decrypt
-        return false;
-      }
-
-      // Can successfully derive public key
-      const publicKey = await this.derivePublicKey(privateKey);
-
-      if (publicKey == null) {
-        // failed to decrypt
-        return false;
-      }
-      // FIXME: Remove when updating file. Eslint update
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (e) {
+    const encPrivateKey = await firstValueFrom(this.userEncryptedPrivateKey$(userId));
+    if (encPrivateKey == null) {
       return false;
     }
 
-    return true;
+    if (await this.decryptsPrivateKey(encPrivateKey, key)) {
+      return true;
+    }
+
+    // A V1 user key stored before the V2 upgrade, e.g. for the "Never" session timeout, unwraps
+    // the V2 user key from the V2 upgrade token. The SDK unlock performs the same unwrap.
+    const v2UpgradeToken = await firstValueFrom(
+      this.v2UpgradeTokenStateService.v2UpgradeToken$(userId),
+    );
+    if (v2UpgradeToken == null) {
+      return false;
+    }
+
+    try {
+      const v2UserKey = await this.encryptService.unwrapSymmetricKey(
+        new EncString(v2UpgradeToken.wrapped_user_key_2),
+        key,
+      );
+      return await this.decryptsPrivateKey(encPrivateKey, v2UserKey);
+    } catch {
+      return false;
+    }
+  }
+
+  private async decryptsPrivateKey(
+    encPrivateKey: EncryptedString,
+    key: SymmetricCryptoKey,
+  ): Promise<boolean> {
+    try {
+      const privateKey = await this.decryptPrivateKey(encPrivateKey, key);
+      return (await this.derivePublicKey(privateKey)) != null;
+    } catch {
+      return false;
+    }
   }
 
   async clearAllStoredUserKeys(userId: UserId): Promise<void> {
@@ -346,7 +361,8 @@ export class DefaultKeyService implements KeyServiceAbstraction {
       return null;
     }
 
-    return await this.cryptoFunctionService.rsaExtractPublicKey(privateKey);
+    await SdkLoadService.Ready;
+    return PureCrypto.derive_public_key_encryption_public_key(privateKey);
   }
 
   userPrivateKey$(userId: UserId): Observable<UserPrivateKey | null> {

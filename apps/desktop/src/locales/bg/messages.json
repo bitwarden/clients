@@ -123,6 +123,18 @@
   "resetSearch": {
     "message": "Нулиране на търсенето"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Команд",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Изчистете чрез щракване тук или натискане на клавиша Esc.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -316,6 +328,21 @@
   },
   "attachmentsNeedFix": {
     "message": "Този запис съдържа стар, прикачен файл, който трябва да бъде поправен. Натиснете, за да научите повече."
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Запазвайте важните си документи сигурно"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Качвайте и прикачвайте важни документи към записите в трезора си."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Паспорти и други документи за самоличност"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Цифрови фискални бонове"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Данъчни формуляри"
   },
   "viewItem": {
     "message": "Преглед на елемента"
@@ -955,6 +982,30 @@
   "authenticatorKey": {
     "message": "Ключ за удостоверяване"
   },
+  "authenticatorKeyDescription": {
+    "message": "Битуорден съхранява удостоверителните ключове, така че те са на сигурно място дори ако загубите устройството си или то бъде откраднато. С платената версия получавате и вградено генериране на еднократни ключове."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Изтриване на удостоверителния ключ"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "Удостоверителният ключ ще бъде изтрит завинаги от записа за вписване. След като бъде изтрит, вече няма да може да генерирате еднократни кодове."
+  },
+  "totpCode": {
+    "message": "Еднократен код"
+  },
+  "totpCodeInactive": {
+    "message": "Еднократният код е неактивен, докато не добавите удостоверителен ключ."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Надградете, за да отключите вградените еднократни кодове."
+  },
+  "totpUpgradeTitle": {
+    "message": "Вписвайте се по-бързо чрез вградените кодове"
+  },
+  "totpUpgradeDescription": {
+    "message": "Платената версия добавя еднократни кодове към елементите за вписване в трезора. Не е необходимо отделно удостоверително приложение."
+  },
   "autofillOptions": {
     "message": "Опции за автоматично попълване"
   },
@@ -988,6 +1039,10 @@
   "invalidAppPairing": {
     "message": "Неправилно сдвояване на приложението",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Неподдържано сдвояване с приложение",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Уеб сайтът е добавен"
@@ -2437,9 +2492,6 @@
   "clearAll": {
     "message": "Изчистване на всичко"
   },
-  "done": {
-    "message": "Готово"
-  },
   "filter": {
     "message": "Филтриране"
   },
@@ -2515,6 +2567,9 @@
   "selectedLowercase": {
     "message": "избрани",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "Няма налични действия"
   },
   "bulkActionsBar": {
     "message": "Групови действия"
@@ -2751,6 +2806,9 @@
   },
   "filePasswordConfirmationMismatch": {
     "message": "Дънните в полетата „Парола на файла“ и „Потвърждаване на паролата на файла“ не съвпадат."
+  },
+  "done": {
+    "message": "Готово"
   },
   "warning": {
     "message": "ВНИМАНИЕ",
@@ -3006,11 +3064,17 @@
   "collectionsDeleted": {
     "message": "Колекциите са изтрити"
   },
-  "movedItem": {
-    "message": "Елементът е преместен"
+  "itemAddedToFolder": {
+    "message": "Елементът е добавен към папката"
   },
-  "movedItems": {
-    "message": "Елементите са преместени"
+  "itemsAddedToFolder": {
+    "message": "Елементите са добавени към папката"
+  },
+  "itemNowHasNoFolder": {
+    "message": "Елементът вече няма папка"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "Елементите вече нямат папки"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Излизането от трезора изцяло спира достъпа до него след изтичане на времето. Ще ви се наложи отново да се идентифицирате, за да го достъпите. Сигурни ли сте, че искате това действие?"
@@ -5446,6 +5510,103 @@
   "filePasswordInvalid": {
     "message": "Въведете правилна парола за файла."
   },
+  "filePasswordInvalidV2": {
+    "message": "Неправилна парола за файла."
+  },
+  "importPasteContent": {
+    "message": "Поставяне на съдържанието"
+  },
+  "importFileLabel": {
+    "message": "Внасяне на файл"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Изберете изнесения от $VENDOR$ файл или копирайте и поставете съдържанието от файла. То ще бъде анализирано, след което ще видите предварителен преглед преди внасянето.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Вижте подробни инструкции за $NAME$ в нашия",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "помощен уеб сайт"
+  },
+  "importPasteContentRequired": {
+    "message": "Добавете текста, който искате да внесете."
+  },
+  "importFileRequired": {
+    "message": "Изберете файл $TYPES$ за качване.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Този файлов тип не се поддържа. Изберете файл от тип $TYPES$.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Данните са форматирани неправилно. Копирайте и поставете данните от файла."
+  },
+  "importFileStructureInvalid": {
+    "message": "Файлът е форматиран неправилно. Проверете файла и опитайте отново."
+  },
+  "importFileEmpty": {
+    "message": "Файлът за внасяне е празен"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Ключът за шифроване не съвпада с ключа използван при изнасянето."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Внасянето на шифровани файлове в момента не се поддържа."
+  },
+  "importTooMuchData": {
+    "message": "Този файл има съдържа твърде много елементи за внасяне наведнъж. Разделете го на по-малки файлове и опитайте отново."
+  },
+  "noSourcesMatch": {
+    "message": "Няма източници отговарящи на „$VALUE$“",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Въведете правилна парола."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Въведете правилна парола."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Многостъпковото удостоверяване е отменено."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Многостъпковото удостоверяване беше неуспешно."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Няма намерени данни от LastPass."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Неправилно потребителско име или парола."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "Каченият файл е защитен с парола. Въведете паролата, за да продължите."
   },
@@ -6746,6 +6907,12 @@
     "message": "Архивиране",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "Внесете ред в трезора си с Архивирането"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Скрийте елементите, които не искате да виждате при търсене или в предложения за автоматично попълване, без да ги губите завинаги."
+  },
   "unArchive": {
     "message": "Изваждане от архива"
   },
@@ -7873,5 +8040,54 @@
   "secureCheckoutViaStripe": {
     "message": "Сигурно обработване на плащането чрез Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Потвърждаване на надграждането Ви",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "Вашето плащане се потвърждава. Ако е преминало успешно, скоро ще имате достъп до разширени функционалности, като $FEATURE$.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Надградено до Платения план",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "Еднократни кодове за потвърждаване",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Изпращайте чувствителни файлове без риск"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Изпращайте файлове като данъчни облекчения, договори и документи за самоличност — без да рискувате прикачайки ги към е-писмо."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "Шифроване от край до край"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Автоматично изтичащи връзки"
+  },
+  "fileSendUnlockSize": {
+    "message": "Изпращайте файлове до 500 МБ"
+  },
+  "fileSendFeatureName": {
+    "message": "файлови изпращания",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "прикачени файлове",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "архивиране",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

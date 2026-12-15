@@ -138,6 +138,7 @@ const getSizeStyles = (size: ChipSize, hasTrailingIcon: boolean) => {
 };
 
 const commonStyles = [
+  "tw-relative",
   "tw-inline-flex",
   "tw-items-center",
   "tw-rounded-md",

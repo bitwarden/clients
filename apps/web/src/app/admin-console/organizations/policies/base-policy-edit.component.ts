@@ -45,31 +45,22 @@ export abstract class BasePolicyEditDefinition {
    */
   abstract name: string;
   /**
-   * Optional i18n key for the VFO1 "vault terminology" variant of {@link name}, shown in the
-   * policies list when {@link FeatureFlag.VFO1Foundation} is enabled. Falls back to {@link name}
-   * when not set.
-   */
-  nameVfo1?: string;
-  /**
-   * Optional i18n key for the VFO1 "vault terminology" variant of {@link name} used in the
-   * drawer/dialog title. Falls back to {@link nameVfo1} when not set.
-   */
-  drawerNameVfo1?: string;
-  /**
    * i18n string for the policy description.
    * This is shown in the list of policies and in the policy edit drawer.
    */
   abstract description: string;
   /**
-   * Optional i18n key for the VFO1 "vault terminology" variant of {@link description}, shown in
-   * the policies list when {@link FeatureFlag.VFO1Foundation} is enabled. Falls back to
-   * {@link description} when not set.
+   * Optional i18n key for the description in the policy edit drawer/dialog body.
+   * Falls back to {@link description} when not set.
    */
+  drawerDescription?: string;
+  /** Overrides {@link name} when set; left for subclasses outside Admin Console until their flag cleanup lands. */
+  nameVfo1?: string;
+  /** Overrides {@link nameVfo1} in the drawer title when set; left for subclasses outside Admin Console. */
+  drawerNameVfo1?: string;
+  /** Overrides {@link description} when set; left for subclasses outside Admin Console. */
   descriptionVfo1?: string;
-  /**
-   * Optional i18n key for the VFO1 "vault terminology" variant of {@link description} used in the
-   * drawer/dialog body. Falls back to {@link descriptionVfo1} when not set.
-   */
+  /** Overrides {@link drawerDescription} when set; left for subclasses outside Admin Console. */
   drawerDescriptionVfo1?: string;
 
   /**
@@ -108,15 +99,9 @@ export abstract class BasePolicyEditDefinition {
    * above the policy form.
    */
   warningKey?: string;
-  /**
-   * Optional i18n key for the VFO1 "vault terminology" variant of {@link warningKey}. Falls back
-   * to {@link warningKey} when not set.
-   */
+  /** Overrides {@link warningKey} when set; left for subclasses outside Admin Console. */
   warningKeyVfo1?: string;
-  /**
-   * If true, hides the {@link warningKey} callout entirely when the
-   * {@link FeatureFlag.VFO1Foundation} flag is enabled. Legacy behavior (flag off) is unaffected.
-   */
+  /** If true, hides the {@link warningKey} callout; left for subclasses outside Admin Console. */
   hideWarningVfo1?: boolean;
 
   /**
@@ -124,10 +109,7 @@ export abstract class BasePolicyEditDefinition {
    * above the policy form.
    */
   prerequisiteKey?: string;
-  /**
-   * Optional i18n key for the VFO1 "vault terminology" variant of {@link prerequisiteKey}. Falls
-   * back to {@link prerequisiteKey} when not set.
-   */
+  /** Overrides {@link prerequisiteKey} when set; left for subclasses outside Admin Console. */
   prerequisiteKeyVfo1?: string;
   /** URL for an optional "learn more" link inside the prerequisite callout. */
   prerequisiteLinkHref?: string;
@@ -159,41 +141,34 @@ export abstract class BasePolicyEditDefinition {
   }
 }
 
-/**
- * Returns the [legacy, VFO1] i18n key pair for a policy's title in the policies list.
- * Used by {@link PoliciesComponent}.
- */
-export function policyTitleKeys(policy: BasePolicyEditDefinition): [string, string] {
-  return [policy.name, policy.nameVfo1 ?? policy.name];
+/** i18n key for a policy's title in the policies list and the success toast. */
+export function policyTitleKey(policy: BasePolicyEditDefinition): string {
+  return policy.nameVfo1 ?? policy.name;
 }
 
-/**
- * Returns the [legacy, VFO1] i18n key pair for a policy's title in the drawer/dialog.
- * Falls back to {@link policyTitleKeys} when no drawer-specific VFO1 key is set.
- * Used by {@link PolicyEditDrawerComponent} and {@link MultiStepPolicyEditDialogComponent}.
- */
-export function policyDrawerTitleKeys(policy: BasePolicyEditDefinition): [string, string] {
-  return [policy.name, policy.drawerNameVfo1 ?? policy.nameVfo1 ?? policy.name];
+/** i18n key for a policy's title in the drawer/dialog. */
+export function policyDrawerTitleKey(policy: BasePolicyEditDefinition): string {
+  return policy.drawerNameVfo1 ?? policyTitleKey(policy);
 }
 
-/**
- * Returns the [legacy, VFO1] i18n key pair for a policy's description in the policies list.
- * Used by {@link PoliciesComponent}.
- */
-export function policyDescriptionKeys(policy: BasePolicyEditDefinition): [string, string] {
-  return [policy.description, policy.descriptionVfo1 ?? policy.description];
+/** i18n key for a policy's description in the policies list. */
+export function policyDescriptionKey(policy: BasePolicyEditDefinition): string {
+  return policy.descriptionVfo1 ?? policy.description;
 }
 
-/**
- * Returns the [legacy, VFO1] i18n key pair for a policy's description in the drawer/dialog body.
- * Falls back to {@link policyDescriptionKeys} when no drawer-specific VFO1 key is set.
- * Used by {@link PolicyEditDrawerComponent} and {@link MultiStepPolicyEditDialogComponent}.
- */
-export function policyDrawerDescriptionKeys(policy: BasePolicyEditDefinition): [string, string] {
-  return [
-    policy.description,
-    policy.drawerDescriptionVfo1 ?? policy.descriptionVfo1 ?? policy.description,
-  ];
+/** i18n key for a policy's description in the drawer/dialog body. */
+export function policyDrawerDescriptionKey(policy: BasePolicyEditDefinition): string {
+  return policy.drawerDescriptionVfo1 ?? policy.drawerDescription ?? policyDescriptionKey(policy);
+}
+
+/** i18n key for a policy's prerequisite callout, if one is configured. */
+export function policyPrerequisiteKey(policy: BasePolicyEditDefinition): string | undefined {
+  return policy.prerequisiteKeyVfo1 ?? policy.prerequisiteKey;
+}
+
+/** i18n key for a policy's warning callout, if one is configured and not hidden. */
+export function policyWarningKey(policy: BasePolicyEditDefinition): string | undefined {
+  return policy.hideWarningVfo1 ? undefined : (policy.warningKeyVfo1 ?? policy.warningKey);
 }
 
 /**
