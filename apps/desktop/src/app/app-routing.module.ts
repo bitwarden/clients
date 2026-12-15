@@ -21,6 +21,7 @@ import {
   RegistrationStartSecondaryComponent,
   RegistrationStartSecondaryComponentData,
 } from "@bitwarden/angular/auth/registration";
+import { canAccessFeature } from "@bitwarden/angular/platform/guard/feature-flag.guard";
 import {
   DevicesIcon,
   RegistrationUserAddIcon,
@@ -542,12 +543,9 @@ export const routes: Routes = [
       },
       {
         path: "settings",
-        // TODO: PM-46733 - remove canMatch and the legacy settings dialog with pm-47260-desktop-settings-pages
-        canMatch: [
-          () =>
-            inject(ConfigService)
-              .getFeatureFlag$(FeatureFlag.PM47260_DesktopSettingsPages)
-              .pipe(map((flagValue) => flagValue === true)),
+        // TODO: PM-46733 - remove the feature guard and the legacy settings dialog with pm-47260-desktop-settings-pages
+        canActivate: [
+          canAccessFeature(FeatureFlag.PM47260_DesktopSettingsPages, true, undefined, false),
         ],
         component: SettingsLayoutComponent,
         data: { pageTitle: { key: "settings" } } satisfies RouteDataProperties,
