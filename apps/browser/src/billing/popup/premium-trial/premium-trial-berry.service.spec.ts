@@ -8,6 +8,8 @@ import {
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { FakeStateProvider, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
+import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
 import { StateProvider } from "@bitwarden/state";
 
 import {
@@ -50,10 +52,15 @@ describe("PremiumTrialBerryService", () => {
 
   let trial$: BehaviorSubject<PremiumTrial | null>;
   let progress$: BehaviorSubject<PremiumTrialProgress>;
+  let ciphers$: BehaviorSubject<Record<string, Cipher>>;
   let progressSubscriptions: number;
   let stateProvider: FakeStateProvider;
   let sut: PremiumTrialBerryService;
 
+  const item = (dates: { deletedDate?: Date; archivedDate?: Date } = {}) =>
+    ({ deletedDate: null, archivedDate: null, ...dates }) as unknown as Cipher;
+  const vaultHolds = (...items: Cipher[]) =>
+    ciphers$.next(Object.fromEntries(items.map((cipher, index) => [`item-${index}`, cipher])));
   const visible = async () => [...(await firstValueFrom(sut.visible$(userId)))];
   const welcomeShown = () =>
     stateProvider.getUser(userId, PREMIUM_TRIAL_WELCOME_SHOWN).update(() => true);
@@ -63,6 +70,7 @@ describe("PremiumTrialBerryService", () => {
   beforeEach(() => {
     trial$ = new BehaviorSubject<PremiumTrial | null>(activeTrial);
     progress$ = new BehaviorSubject<PremiumTrialProgress>(nothingTried);
+    ciphers$ = new BehaviorSubject<Record<string, Cipher>>({});
     progressSubscriptions = 0;
     stateProvider = new FakeStateProvider(mockAccountServiceWith(userId));
 
@@ -83,6 +91,7 @@ describe("PremiumTrialBerryService", () => {
               }),
           },
         },
+        { provide: CipherService, useValue: { ciphers$: () => ciphers$ } },
         { provide: StateProvider, useValue: stateProvider },
       ],
     });
@@ -130,6 +139,46 @@ describe("PremiumTrialBerryService", () => {
     expect(await visible()).toEqual([]);
   });
 
+  describe("Import items once the vault has items", () => {
+    beforeEach(async () => {
+      await welcomeShown();
+    });
+
+    it("drops the Import items dot and keeps the chip's when the vault has an item", async () => {
+      vaultHolds(item());
+
+      expect(await visible()).toEqual([Chip]);
+    });
+
+    it.each([
+      ["deleted", { deletedDate: new Date("2026-12-01") }],
+      ["archived", { archivedDate: new Date("2026-12-01") }],
+    ])("keeps the Import items dot when the only item is %s", async (_, dates) => {
+      vaultHolds(item(dates));
+
+      expect(await visible()).toEqual([Chip, ImportItems]);
+    });
+
+    it("drops the Import items dot as soon as an item arrives", async () => {
+      const seen: PremiumTrialBerry[][] = [];
+      const subscription = sut.visible$(userId).subscribe((berries) => seen.push([...berries]));
+
+      vaultHolds(item());
+      subscription.unsubscribe();
+
+      expect(seen).toEqual([[Chip, ImportItems], [Chip]]);
+    });
+
+    it("moves on to the Health tab's dot once the chip's has gone, with items in the vault", async () => {
+      await coachMarksShown(PremiumTrialTourStop.Health);
+      vaultHolds(item());
+
+      await sut.clear(userId, Chip);
+
+      expect(await visible()).toEqual([HealthTab]);
+    });
+  });
+
   it("puts a dot on the Health tab once its coach mark has been shown", async () => {
     await coachMarksShown(PremiumTrialTourStop.Health);
 
@@ -157,22 +206,15 @@ describe("PremiumTrialBerryService", () => {
       expect(await visible()).toEqual([Chip, ImportItems]);
     });
 
-    it("moves to the Health tab's dot once the chip's has gone, keeping Import items' beside it", async () => {
+    it("holds the Health tab's dot back until the chip's and Import items' have both gone", async () => {
       await welcomeShown();
       await coachMarksShown(PremiumTrialTourStop.Health, PremiumTrialTourStop.SendFiles);
 
       await sut.clear(userId, Chip);
+      expect(await visible()).toEqual([ImportItems]);
 
-      expect(await visible()).toEqual([HealthTab, ImportItems]);
-    });
-
-    it("does not hold up the Health tab's dot for Import items' dot, which a user with items never clears", async () => {
-      await welcomeShown();
-      await coachMarksShown(PremiumTrialTourStop.Health);
-
-      await sut.clear(userId, Chip);
-
-      expect(await visible()).toContain(HealthTab);
+      await sut.clear(userId, ImportItems);
+      expect(await visible()).toEqual([HealthTab]);
     });
 
     it("moves to the Send dots once the Health tab's has gone", async () => {

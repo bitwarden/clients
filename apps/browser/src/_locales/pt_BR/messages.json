@@ -14,7 +14,7 @@
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
   "extDescV2": {
-    "message": "Securely store, share, and autofill passwords and passkeys anywhere.",
+    "message": "Armazene, compartilhe, e preencha senhas e chaves de acesso em qualquer lugar.",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {
@@ -27,10 +27,10 @@
     "message": "Criar conta"
   },
   "welcomeToBitwarden": {
-    "message": "Welcome to Bitwarden"
+    "message": "Boas-vindas ao Bitwarden"
   },
   "createYourAccountOrLogIn": {
-    "message": "Create your account or log in"
+    "message": "Crie sua conta ou conecte-se"
   },
   "newToBitwarden": {
     "message": "Novo no Bitwarden?"
@@ -437,20 +437,20 @@
     "message": "Agrupe uma pasta adicionando o nome da pasta mãe seguido de uma \"/\". Exemplo: Social/Fóruns"
   },
   "nestFolderUnder": {
-    "message": "Nest folder under"
+    "message": "Aninhar pasta em"
   },
   "nestFolderUnderNone": {
-    "message": "None",
+    "message": "Nenhuma",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
-    "message": "/ is not allowed in folder names. Remove the /."
+    "message": "/ não é permitido nos nomes das pastas. Remova a /."
   },
   "folderNestingCalloutDesc": {
-    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+    "message": "Para aninhar uma pasta, escolha sua mãe do campo \"Aninhar pasta em\". Você não precisa mais adicionar uma barra no nome."
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (Deleted)",
+    "message": "$NAME$ (Apagada)",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -587,7 +587,7 @@
     "message": "Nenhum item em Meu cofre"
   },
   "noItemsInFolder": {
-    "message": "No items in $FOLDER_NAME$",
+    "message": "Nenhum item em $FOLDER_NAME$",
     "description": "Title of the empty state shown on one of the user's own folders when it holds no items.",
     "placeholders": {
       "folder_name": {
@@ -597,7 +597,7 @@
     }
   },
   "emptyFolderDescription": {
-    "message": "Add items to this folder. You’ll be able to quickly access them using vault filters.",
+    "message": "Adicione itens nesta pasta. Você poderá acessá-los rapidamente usando os filtros do cofre.",
     "description": "Description of the empty state shown on one of the user's own folders when it holds no items."
   },
   "emptyMyItems": {
@@ -709,15 +709,15 @@
     "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
   },
   "keyControl": {
-    "message": "Ctrl",
+    "message": "Control",
     "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
   },
   "keyCommand": {
-    "message": "Command",
+    "message": "Comando",
     "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
-    "message": "Clear by clicking here or pressing Esc.",
+    "message": "Apague clicando aqui ou pressionando Esc.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
   },
   "archiveNoun": {
@@ -1206,7 +1206,7 @@
     "message": "Pasta editada"
   },
   "enterAName": {
-    "message": "Insira um nome."
+    "message": "Digite um nome."
   },
   "twoStepLoginConfirmation": {
     "message": "A autenticação de duas etapas torna a sua conta mais segura ao exigir que digite um código de segurança de um aplicativo autenticador ao se conectar. A autenticação de duas etapas pode ser ativada no cofre web do bitwarden.com. Deseja visitar o site agora?"
@@ -1290,10 +1290,10 @@
     "message": "Item enviado para a lixeira"
   },
   "deleteItemError": {
-    "message": "Couldn't delete the item."
+    "message": "Não foi possível apagar o item."
   },
   "restrictedItemChangeRefused": {
-    "message": "This item is restricted. Your change was not saved."
+    "message": "Este item é restrito. Sua alteração não foi salva."
   },
   "overwritePassword": {
     "message": "Substituir senha"
@@ -1524,16 +1524,16 @@
     "message": "Opções adicionais"
   },
   "fillAssistActiveNoticeV2": {
-    "message": "O preenchimento automático está usando o assistente de preenchimento nesta página."
+    "message": "O preenchimento automático está usando a assistência de preenchimento nesta página."
   },
   "activateFillAssistV2": {
-    "message": "Ativar assistente de preenchimento"
+    "message": "Ativar assistência de preenchimento"
   },
   "activateFillAssistDescriptionV2": {
-    "message": "O assistente de preenchimento melhora a precisão do preenchimento automático em sites compatíveis usando regras específicas do site. Nenhum dado é coletado ou salvo quando você usa este recurso."
+    "message": "A assistência de preenchimento melhora a precisão do preenchimento automático em sites suportados, usando regras específicas a sites. Nenhum dado é coletado ou salvo quando usa este recurso."
   },
   "aboutFillAssistLabelV2": {
-    "message": "Sobre o assistente de preenchimento"
+    "message": "Sobre a assistência de preenchimento"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "Permitir que sites excluam campos do preenchimento automático"
@@ -1603,7 +1603,7 @@
     "message": "Selecionar origem"
   },
   "importData": {
-    "message": "Import data"
+    "message": "Importar dados"
   },
   "importSourceSelectTitle": {
     "message": "Selecione sua origem"
@@ -1637,31 +1637,31 @@
     }
   },
   "selectVault": {
-    "message": "Select vault",
+    "message": "Selecionar cofre",
     "description": "Progress label of the import step where the user picks which vault to import into."
   },
   "selectLocation": {
-    "message": "Select location",
+    "message": "Selecionar local",
     "description": "Progress label of the import step where the user picks where to import to. Used instead of 'Select vault' when a My items card is offered."
   },
   "selectAVaultTitle": {
-    "message": "Select a vault"
+    "message": "Selecione um cofre"
   },
   "selectALocationTitle": {
-    "message": "Select a location"
+    "message": "Selecione um local"
   },
   "importDestinationDescription": {
-    "message": "Choose where to import these items."
+    "message": "Escolha para onde importar estes itens."
   },
   "importMyItemsOption": {
-    "message": "My items",
+    "message": "Meus itens",
     "description": "Card title for the user's own collection inside an organization that centralizes ownership."
   },
   "importVisibleOnlyToYou": {
-    "message": "Visible only to you"
+    "message": "Visível apenas para você"
   },
   "importMyItemsOwnedBy": {
-    "message": "Owned by $ORGANIZATION$, but visible only to you",
+    "message": "Propriedade de $ORGANIZATION$, mas visível apenas para você",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -1670,16 +1670,16 @@
     }
   },
   "importOrganizationVault": {
-    "message": "Organization vault"
+    "message": "Cofre da organização"
   },
   "importSharedWithOnePerson": {
-    "message": "Shared with one person"
+    "message": "Compartilhado com uma pessoa"
   },
   "importFamilyVault": {
-    "message": "Family vault"
+    "message": "Cofre familiar"
   },
   "importMoveAllItemsIntoSharedFolderA": {
-    "message": "Move all items into a $ORGANIZATION$ shared folder",
+    "message": "Mover todos os itens para uma pasta compartilhada de $ORGANIZATION$",
     "description": "Checkbox label. Used when the organization name starts with a consonant; the 'An' variant is used for vowels.",
     "placeholders": {
       "organization": {
@@ -1689,7 +1689,7 @@
     }
   },
   "importMoveAllItemsIntoSharedFolderAn": {
-    "message": "Move all items into an $ORGANIZATION$ shared folder",
+    "message": "Mover todos os itens para uma pasta compartilhada de $ORGANIZATION$",
     "description": "Checkbox label. Used when the organization name starts with a vowel; the 'A' variant is used for consonants.",
     "placeholders": {
       "organization": {
@@ -1699,13 +1699,13 @@
     }
   },
   "importSharedFolderHint": {
-    "message": "Move everything to a parent folder, the nested folder structure will be maintained."
+    "message": "Mover tudo para uma pasta principal; a estrutura de pastas aninhadas será mantida."
   },
   "importSharedFolderRequired": {
-    "message": "A shared folder is required."
+    "message": "Uma pasta compartilhada é obrigatória."
   },
   "importIntoOrganization": {
-    "message": "Items will be imported into $ORGANIZATION$.",
+    "message": "Os itens serão importados para $ORGANIZATION$.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -1714,10 +1714,10 @@
     }
   },
   "importMoveAllItemsIntoSharedFolder": {
-    "message": "Move all items into a shared folder"
+    "message": "Mover todos os itens para uma pasta compartilhada"
   },
   "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
+    "message": "Não é possível importar itens para $ORGANIZATION$ sem uma pasta compartilhada, e você não gerencia nenhuma nela. Escolha outro local.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -1726,7 +1726,7 @@
     }
   },
   "importItemsCount": {
-    "message": "Import $COUNT$ items",
+    "message": "Importar $COUNT$ itens",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1735,10 +1735,10 @@
     }
   },
   "importItemsSingular": {
-    "message": "Import 1 item"
+    "message": "Importar 1 item"
   },
   "importToOrganization": {
-    "message": "Import to $ORGANIZATION$",
+    "message": "Importar para $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -1747,10 +1747,10 @@
     }
   },
   "importDataMayBeShared": {
-    "message": "Your data may be shared with members of this organization."
+    "message": "Seus dados podem ser compartilhados com membros desta organização."
   },
   "importItemTypesRestricted": {
-    "message": "$ORGANIZATION$ doesn’t allow you to import $ITEM_TYPES$. If they are in your import, they will be skipped.",
+    "message": "$ORGANIZATION$ não permite que você importe $ITEM_TYPES$. Se estiverem na sua importação, serão ignorados.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -1763,39 +1763,39 @@
     }
   },
   "importRestrictedTypeLogin": {
-    "message": "logins",
+    "message": "credenciais",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeSecureNote": {
-    "message": "secure notes",
+    "message": "anotações seguras",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeCard": {
-    "message": "cards",
+    "message": "cartões",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeIdentity": {
-    "message": "identities",
+    "message": "identidades",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeSshKey": {
-    "message": "SSH keys",
+    "message": "chaves SSH",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeBankAccount": {
-    "message": "bank accounts",
+    "message": "contas bancárias",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeDriversLicense": {
-    "message": "licenses",
+    "message": "carteiras de habilitação",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypePassport": {
-    "message": "passports",
+    "message": "passaportes",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "goToAccessIntelligence": {
-    "message": "Go to Access Intelligence"
+    "message": "Ir à Inteligência de Acesso"
   },
   "importItems": {
     "message": "Importar itens"
@@ -1839,7 +1839,7 @@
     "message": "Confirmar exportação do cofre"
   },
   "exportUnencryptedWarningDesc": {
-    "message": "Esta exportação contém os dados do seu cofre em formato não criptografado. Você não deve armazenar ou enviar o arquivo exportado por canais inseguros (como e-mail). Exclua-o imediatamente após terminar de usá-lo."
+    "message": "Esta exportação contém os dados do seu cofre em formato não criptografado. Você não deve armazenar ou enviar o arquivo exportado por canais inseguros (como e-mail). Apague-o imediatamente após terminar de usá-lo."
   },
   "encExportKeyWarningDesc": {
     "message": "Esta exportação criptografa seus dados usando a chave de criptografia da sua conta. Se você rotacionar a chave de criptografia da sua conta, você deve exportar novamente, já que não será capaz de descriptografar este arquivo de exportação anterior."
@@ -1984,13 +1984,13 @@
     "message": "Selecione um arquivo"
   },
   "selectFileUnsupportedType": {
-    "message": "That file type isn't accepted for this source. Choose a different file"
+    "message": "Esse tipo de arquivo não é aceito para esta origem. Escolha um arquivo diferente"
   },
   "pasteContentRequired": {
-    "message": "Paste the exported content"
+    "message": "Cole o conteúdo exportado"
   },
   "fileTypeNotSupported": {
-    "message": "This file type isn't supported. Select a $TYPES$ file",
+    "message": "Esse tipo de arquivo não é suportado. Selecione um arquivo $TYPES$",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -1999,10 +1999,10 @@
     }
   },
   "pasteContentFormatMismatch": {
-    "message": "The pasted content doesn't match the selected format"
+    "message": "O conteúdo colado não corresponde formato selecionado"
   },
   "errorReadingFile": {
-    "message": "The selected file could not be read"
+    "message": "O arquivo selecionado não pôde ser lido"
   },
   "itemsTransferred": {
     "message": "Itens transferidos"
@@ -2056,13 +2056,13 @@
     "message": "Retomar Premium"
   },
   "premiumSignUpReports": {
-    "message": "Relatórios de higiene de senhas, integridade da conta e violação de dados para manter seu cofre seguro."
+    "message": "Relatórios de higiene de senhas, saúde da conta e vazamentos de dados para manter o seu cofre seguro."
   },
   "premiumSignUpTotp": {
-    "message": "Gerador de código de verificação TOTP (2FA) para logins em seu cofre."
+    "message": "Gerador de códigos de verificação TOTP (2FA) para credenciais no seu cofre."
   },
   "premiumSignUpSupport": {
-    "message": "Suporte ao cliente prioritário."
+    "message": "Prioridade no suporte ao cliente."
   },
   "premiumSignUpFuture": {
     "message": "Todos os futuros recursos Premium. Mais em breve!"
@@ -2320,7 +2320,7 @@
     "message": "Mostrar sugestões de preenchimento automático em campos de formulário"
   },
   "filterInlineMenuByFieldValueLabel": {
-    "message": "Filter suggestions by entered field values"
+    "message": "Filtrar sugestões pelos valores inseridos nos campos"
   },
   "howDoesBitwardenProtectFromPhishing": {
     "message": "Como o Bitwarden protege seus dados contra phishing?"
@@ -2896,7 +2896,7 @@
     "message": "Limpar histórico do gerador"
   },
   "clearGeneratorHistoryDescription": {
-    "message": "Se você continuar, todas as entradas serão permanentemente excluídas do histórico do gerador. Tem certeza de que deseja continuar?"
+    "message": "Se você continuar, todas as entradas serão apagadas permanentemente do histórico do gerador. Tem certeza de que deseja continuar?"
   },
   "back": {
     "message": "Voltar"
@@ -3001,7 +3001,7 @@
     "message": "Limpar tudo"
   },
   "done": {
-    "message": "Concluído"
+    "message": "Pronto"
   },
   "filter": {
     "message": "Filtrar"
@@ -3078,6 +3078,9 @@
   "selectedLowercase": {
     "message": "selecionados",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "Nenhuma ação disponível"
   },
   "bulkActionsBar": {
     "message": "Ações em massa"
@@ -3225,27 +3228,27 @@
     "description": "ex. A good password. Scale: Weak -> Good -> Strong"
   },
   "exposed": {
-    "message": "Exposed",
+    "message": "Exposta",
     "description": "ex. A password that has been exposed in a data breach."
   },
   "passwordExposedInDataBreach": {
-    "message": "Password exposed in data breach.",
+    "message": "A senha foi exposta em um vazamento de dados.",
     "description": "Tooltip for the exposed password risk badge on the view login page."
   },
   "passwordTooShortOrSimple": {
-    "message": "Password is too short or simple.",
+    "message": "A senha é muito curta ou simples.",
     "description": "Tooltip for the weak password risk badge on the view login page."
   },
   "passwordReusedForSeveralLogins": {
-    "message": "Password reused for several logins.",
+    "message": "A senha foi reutilizada pada várias credenciais.",
     "description": "Tooltip for the reused password risk badge on the view login page."
   },
   "passwordAtRisk": {
-    "message": "At risk",
+    "message": "Em risco",
     "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
   "passwordFlaggedByOrganization": {
-    "message": "Your organization asked you to change this password.",
+    "message": "Sua organização pediu que altere esta senha.",
     "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
@@ -3612,7 +3615,7 @@
     "message": "Permissão não fornecida"
   },
   "nativeMessagingPermissionErrorDesc": {
-    "message": "Sem permissão para se comunicar com o aplicativo Bitwarden Desktop, não podemos fornecer biometria na extensão do navegador. Tente novamente."
+    "message": "Sem a permissão para se comunicar com o aplicativo do Bitwarden para computador, não é possível utilizar a biometria na extensão do navegador. Tente novamente."
   },
   "nativeMessagingPermissionSidebarTitle": {
     "message": "Erro na solicitação de permissão"
@@ -3885,14 +3888,14 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoItemsV2": {
-    "message": "You have no Sends",
+    "message": "Você não tem Sends",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsBodyNoItemsV2": {
-    "message": "Share text or files securely with anyone. Your information will be end-to-end encrypted."
+    "message": "Compartilhe texto ou arquivos de forma segura com qualquer pessoa. Suas informações serão criptografadas de ponta a ponta."
   },
   "pendingDeletion": {
-    "message": "Pending deletion"
+    "message": "Apagamento pendente"
   },
   "allSends": {
     "message": "Todos os Sends",
@@ -3919,13 +3922,13 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "removeAuth": {
-    "message": "Remove Password or Email Verification"
+    "message": "Remover senha ou verificação por e-mail"
   },
   "delete": {
     "message": "Apagar"
   },
   "removedAuth": {
-    "message": "Password or email verification removed"
+    "message": "Senha ou verificação por e-mail removida"
   },
   "deletedSend": {
     "message": "Send apagado",
@@ -3939,26 +3942,26 @@
     "message": "Desativado"
   },
   "removeAuthConfirmation": {
-    "message": "Are you sure you want to remove the password or email verification requirement from this Send?"
+    "message": "Tem certeza de que deseja remover o requisito de senha ou verificação por e-mail deste Send?"
   },
   "removePassword": {
     "message": "Remover senha"
   },
   "removeEmailVerification": {
-    "message": "Remove Email Verification"
+    "message": "Remover verificação por e-mail"
   },
   "removedPassword": {
     "message": "Senha removida"
   },
   "removedEmailVerification": {
-    "message": "Email verification removed"
+    "message": "Verificação por e-mail removida"
   },
   "removeSendPasswordConfirmation": {
-    "message": "Are you sure you want to remove the password requirement from this Send?",
+    "message": "Tem certeza de que deseja remover o requisito de senha deste Send?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "removeSendEmailVerificationConfirmation": {
-    "message": "Are you sure you want to remove the email verification requirement from this Send?",
+    "message": "Tem certeza de que deseja remover o requisito de verificação por e-mail deste Send?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deleteSend": {
@@ -4565,27 +4568,27 @@
     }
   },
   "forwarderUnsafeUrl": {
-    "message": "This URL isn't allowed. It must use https and can't point to a local or private network address.",
+    "message": "Esta URL não é permitida. Ela deve usar HTTPS e não pode apontar para um endereço de rede local ou privada.",
     "description": "Displayed when a forwarder's base url fails to use https or targets a local/private network address."
   },
   "forwarderMalformedUrl": {
-    "message": "Enter a valid URL",
+    "message": "Digite uma URL válida",
     "description": "Displayed when a forwarder's base url can't be parsed as a url at all."
   },
   "forwarderUnsafeUrlDialogTitle": {
-    "message": "Unsafe URL detected",
+    "message": "URL insegura detectada",
     "description": "Title of the dialog shown when a forwarder's self-hosted base url fails the safety check."
   },
   "forwarderUnsafeUrlDialogContent": {
-    "message": "This URL may be insecure or point to a private network. Using it may result in exposure of private data. Only continue if you trust this server.",
+    "message": "Esta URL pode ser insegura ou apontar para uma rede privada. Usá-la pode resultar na exposição de dados privados. Só continue se confiar neste servidor.",
     "description": "Body of the dialog shown when a forwarder's self-hosted base url fails the safety check."
   },
   "forwarderTrustUrl": {
-    "message": "Trust URL",
+    "message": "Confiar na URL",
     "description": "Accept button on the forwarder unsafe url confirmation dialog."
   },
   "forwarderUrlTrustedHint": {
-    "message": "This URL has been marked as trusted. You can edit at any time.",
+    "message": "Esta URL foi marcada como confiável. Você pode editá-la a qualquer momento.",
     "description": "Hint shown below the forwarder base url field once the user has trusted an unsafe value."
   },
   "forwarderUnknownError": {
@@ -5251,7 +5254,7 @@
     "description": "Button text to display in overlay when there are no matching items"
   },
   "inlineMenuShowAllItems": {
-    "message": "Show all items",
+    "message": "Mostrar todos os itens",
     "description": "Button text to display in overlay when suggestions are filtered by the entered field value"
   },
   "addNewVaultItem": {
@@ -5317,10 +5320,10 @@
     }
   },
   "importSuccessful": {
-    "message": "Import successful"
+    "message": "Importação bem-sucedida"
   },
   "importConfirmationBody": {
-    "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
+    "message": "Você importou $AMOUNT$ itens ao Bitwarden com sucesso.",
     "placeholders": {
       "amount": {
         "content": "$1",
@@ -5329,13 +5332,13 @@
     }
   },
   "importConfirmationBodySingular": {
-    "message": "You’ve successfully imported 1 item into Bitwarden."
+    "message": "Você importou 1 item ao Bitwarden com sucesso."
   },
   "importConfirmationTipLabel": {
-    "message": "Tip:"
+    "message": "Dica:"
   },
   "importDeleteFileTip": {
-    "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
+    "message": "Não esqueça de apagar $FILENAME$. Ele contém dados sensíveis e podem não ser criptografados.",
     "placeholders": {
       "filename": {
         "content": "$1",
@@ -5344,16 +5347,16 @@
     }
   },
   "importDeleteFileTipGeneric": {
-    "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
+    "message": "Não esqueça de apagar seu arquivo de importação. Ele contém dados sensíveis e pode não ser criptografado."
   },
   "importingTitle": {
-    "message": "Importing"
+    "message": "Importação"
   },
   "importingDescription": {
-    "message": "This process may take a few minutes."
+    "message": "Este processo pode levar alguns minutos."
   },
   "importingItemsTitle": {
-    "message": "Importing $COUNT$ items!",
+    "message": "Importando $COUNT$ itens!",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -5362,29 +5365,29 @@
     }
   },
   "importingItemsTitleSingular": {
-    "message": "Importing 1 item!"
+    "message": "Importando 1 item!"
   },
   "openingExtensionSubtitle": {
-    "message": "Opening the browser extension"
+    "message": "Abrindo a extensão de navegador"
   },
   "openedExtensionTitle": {
-    "message": "Opened the browser extension"
+    "message": "A extensão do navegador foi aberta"
   },
   "somethingWentWrong": {
-    "message": "Something went wrong..."
+    "message": "Algo deu errado..."
   },
   "openingExtensionError": {
-    "message": "We had trouble opening the Bitwarden browser extension. Click the button to open it now."
+    "message": "Tivemos problemas ao abrir a extensão de navegador do Bitwarden. Clique no botão para abri-la agora."
   },
   "openExtension": {
-    "message": "Open extension"
+    "message": "Abrir extensão"
   },
   "openingExtensionToolbarErrorPart1": {
-    "message": "We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon ",
+    "message": "Tivemos problemas ao abrir a extensão Bitwarden. Abra o ícone do Bitwarden ",
     "description": "This will be used as part of a larger sentence, broken up to include the Bitwarden icon. The full sentence will read 'We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon [Bitwarden Icon] from the toolbar.'"
   },
   "openingExtensionToolbarErrorPart2": {
-    "message": " from the toolbar.",
+    "message": " da barra de ferramentas.",
     "description": "This will be used as part of a larger sentence, broken up to include the Bitwarden icon. The full sentence will read 'We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon [Bitwarden Icon] from the toolbar.'"
   },
   "tryAgain": {
@@ -5451,7 +5454,7 @@
     "message": "Os dados não estão formatados corretamente. Verifique o seu arquivo de importação e tente novamente."
   },
   "importUnsupportedKdfSettings": {
-    "message": "This file uses unsupported encryption settings and cannot be imported."
+    "message": "Este arquivo usa configurações de criptografia incompatíveis e não pode ser importado."
   },
   "importNothingError": {
     "message": "Nada foi importado."
@@ -5661,42 +5664,42 @@
     "message": "Central de Ajuda"
   },
   "uploadFile": {
-    "message": "Upload file"
+    "message": "Enviar arquivo"
   },
   "pasteAsPlainText": {
-    "message": "Paste as plain text"
+    "message": "Colar como texto simples"
   },
   "plainText": {
-    "message": "Plain text"
+    "message": "Texto simples"
   },
   "profile": {
-    "message": "Profile"
+    "message": "Perfil"
   },
   "importManuallyInstead": {
-    "message": "Import manually instead"
+    "message": "Importar manualmente"
   },
   "directlyImportInstead": {
-    "message": "Directly import instead"
+    "message": "Importar diretamente"
   },
   "fastest": {
-    "message": "Fastest"
+    "message": "Mais rápido"
   },
   "importDataTitle": {
-    "message": "Import your data"
+    "message": "Importe seus dados"
   },
   "importDataDirectTitle": {
-    "message": "Import your data in minutes"
+    "message": "Importe seus dados em minutos"
   },
   "importDataDirectSubtitlePrefix": {
-    "message": "Import your items directly from",
+    "message": "Importe seus itens diretamente do",
     "description": "First half of a sentence that continues with a vendor name rendered in bold, then concludes with importDataDirectSubtitleSuffix. Fixed order, not independently reorderable: 'Import your items directly from [KeePass] to get all your data.'"
   },
   "importDataDirectSubtitleSuffix": {
-    "message": "to get all your data.",
+    "message": "para receber todos os seus dados.",
     "description": "Second half of the sentence started by importDataDirectSubtitlePrefix, continuing immediately after the bolded vendor name."
   },
   "importDataManualSubtitle": {
-    "message": "Import from $VENDOR$ or copy and paste the export content.",
+    "message": "Importe do $VENDOR$ ou copie e cole o conteúdo exportado.",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5705,13 +5708,13 @@
     }
   },
   "importDataChromiumSubtitle": {
-    "message": "Select the profile you wish to import passwords from."
+    "message": "Selecione o perfil do qual deseja importar as senhas."
   },
   "noBrowserProfilesFound": {
-    "message": "No browser profiles were found"
+    "message": "Nenhum perfil de navegador foi encontrado"
   },
   "importDataLoginTitle": {
-    "message": "Log in to $VENDOR$",
+    "message": "Conecte-se ao $VENDOR$",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5720,13 +5723,13 @@
     }
   },
   "importDataLoginSubtitle": {
-    "message": "Your credentials are encrypted in transit and never stored."
+    "message": "Suas credenciais são criptografadas em trânsito e nunca são armazenadas."
   },
   "importDataSecureByDesignTitle": {
-    "message": "Secure by design"
+    "message": "Seguro por padrão"
   },
   "importDataSecureByDesignBody": {
-    "message": "End-to-end encrypted handoff. Bitwarden never sees your $VENDOR$ login details.",
+    "message": "Transferência com criptografia de ponta a ponta. O Bitwarden nunca vê os seus dados de acesso ao $VENDOR$.",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5735,10 +5738,10 @@
     }
   },
   "importDataLoginInfoTitle": {
-    "message": "We'll ask for your login info"
+    "message": "Solicitaremos seus dados de acesso"
   },
   "importDataLoginInfoBody": {
-    "message": "In the next step, log in to your $VENDOR$ account.",
+    "message": "Na próxima etapa, conecte-se à sua conta do $VENDOR$.",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5747,22 +5750,22 @@
     }
   },
   "importDataEverythingTransfersTitle": {
-    "message": "Everything transfers"
+    "message": "Tudo é transferido"
   },
   "importDataEverythingTransfersBody": {
-    "message": "Logins, cards, identities, secure notes, and TOTPs with their folder structure preserved."
+    "message": "Credenciais, cartões, identidades, anotações seguras e TOTPs com a estrutura de pastas preservada."
   },
   "importDataSecureByDesignTitleV2": {
-    "message": "Fast and secure"
+    "message": "Rápido e seguro"
   },
   "importDataSecureByDesignBodyV2": {
-    "message": "This process is end-to-end encrypted. No export file needed."
+    "message": "Este processo é criptografado de ponta a ponta. Nenhum arquivo de exportação é necessário."
   },
   "importDataLoginInfoTitleV2": {
-    "message": "All you need is your login"
+    "message": "Você só precisa das suas credenciais de acesso"
   },
   "importDataLoginInfoBodyV2": {
-    "message": "In the next step, you'll enter your $VENDOR$ login details.",
+    "message": "Na próxima etapa, você digitará os seus dados de acesso ao $VENDOR$.",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5771,13 +5774,13 @@
     }
   },
   "importDataAutomaticTransferTitle": {
-    "message": "What will transfer"
+    "message": "O que será transferido"
   },
   "importDataAutomaticTransferBody": {
-    "message": "Your logins, other items, and folders will transfer. Passkeys and attachments may be excluded."
+    "message": "Suas credenciais, outros itens e pastas serão transferidos. Chaves de acesso e anexos podem ser excluídos."
   },
   "importAcceptedFormats": {
-    "message": "Accepted: $FORMATS$",
+    "message": "Aceitos: $FORMATS$",
     "placeholders": {
       "formats": {
         "content": "$1",
@@ -5786,7 +5789,7 @@
     }
   },
   "importVendorFileType": {
-    "message": "$VENDOR$ file type",
+    "message": "Tipo de arquivo do $VENDOR$",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5995,7 +5998,7 @@
     "message": "Senha mestra do KeePass"
   },
   "keePassMasterPasswordV2": {
-    "message": "$VENDOR$ password",
+    "message": "Senha do $VENDOR$",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -6004,25 +6007,25 @@
     }
   },
   "kdbxPasswordRequired": {
-    "message": "Password is required."
+    "message": "A senha é obrigatória."
   },
   "filePasswordRequired": {
-    "message": "File password is required"
+    "message": "A senha do arquivo é obrigatória"
   },
   "filePasswordInvalid": {
-    "message": "Enter a valid file password."
+    "message": "Digite uma senha de arquivo válida."
   },
   "filePasswordInvalidV2": {
-    "message": "Invalid file password."
+    "message": "Senha do arquivo inválida."
   },
   "importPasteContent": {
-    "message": "Paste content"
+    "message": "Colar conteúdo"
   },
   "importFileLabel": {
-    "message": "Import file"
+    "message": "Arquivo de importação"
   },
   "importDataManualSubtitleV2": {
-    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "message": "Selecione o arquivo de exportação do $VENDOR$ ou copie e cole o conteúdo do arquivo. Vamos analisá-lo e mostrar uma prévia antes de importar.",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -6031,7 +6034,7 @@
     }
   },
   "importHelpSiteInstructions": {
-    "message": "See detailed $NAME$ instructions on our",
+    "message": "Veja instruções detalhadas de $NAME$ no nosso",
     "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
     "placeholders": {
       "name": {
@@ -6041,13 +6044,13 @@
     }
   },
   "importHelpSiteLinkText": {
-    "message": "help site"
+    "message": "site de ajuda"
   },
   "importPasteContentRequired": {
-    "message": "Add the text you want to import."
+    "message": "Adicione o texto que deseja importar."
   },
   "importFileRequired": {
-    "message": "Select a $TYPES$ file to upload.",
+    "message": "Selecione um arquivo $TYPES$ para enviar.",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -6056,7 +6059,7 @@
     }
   },
   "fileTypeNotSupportedV2": {
-    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "message": "Esse tipo de arquivo não é suportado. Selecione um arquivo $TYPES$.",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -6065,25 +6068,25 @@
     }
   },
   "importDataFormatInvalid": {
-    "message": "Data is formatted incorrectly. Copy and paste the file data."
+    "message": "Os dados estão formatados incorretamente. Copie e cole os dados do arquivo."
   },
   "importFileStructureInvalid": {
-    "message": "File formatted incorrectly. Check your file and try again."
+    "message": "O arquivo está formatado incorretamente. Confira o arquivo e tente novamente."
   },
   "importFileEmpty": {
-    "message": "Import file is empty"
+    "message": "O arquivo de importação está vazio"
   },
   "importEncryptionKeyMismatch": {
-    "message": "Encryption key does not match the key used to export."
+    "message": "A chave de criptografia não corresponde à chave usada para exportar."
   },
   "unsupportedEncryptedImport": {
-    "message": "Importing encrypted files is currently not supported."
+    "message": "A importação de arquivos criptografados não é suportada no momento."
   },
   "importTooMuchData": {
-    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+    "message": "O arquivo tem muitos itens para importar de uma só vez. Divida-o em arquivos menores e tente novamente."
   },
   "noSourcesMatch": {
-    "message": "No sources match “$VALUE$”",
+    "message": "Nenhuma fonte corresponde à \"$VALUE$\"",
     "placeholders": {
       "value": {
         "content": "$1",
@@ -6092,34 +6095,34 @@
     }
   },
   "kdbxPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Digite uma senha válida."
   },
   "lastPassLoginPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Digite uma senha válida."
   },
   "multifactorAuthenticationCancelledV2": {
-    "message": "Multifactor authentication cancelled."
+    "message": "Autenticação de múltiplos fatores cancelada."
   },
   "multifactorAuthenticationFailedV2": {
-    "message": "Multifactor authentication failed."
+    "message": "Falha na autenticação de múltiplos fatores."
   },
   "noLastPassDataFoundV2": {
-    "message": "No LastPass data found."
+    "message": "Nenhum dado do LastPass encontrado."
   },
   "incorrectUsernameOrPasswordV2": {
-    "message": "Incorrect username or password."
+    "message": "Nome de usuário ou senha incorretos."
   },
   "filePasswordProtectedSubtitle": {
-    "message": "The file uploaded is password protected. Enter the password to continue."
+    "message": "O arquivo enviado está protegido por senha. Digite a senha para continuar."
   },
   "selectProfile": {
-    "message": "Select profile"
+    "message": "Selecionar perfil"
   },
   "kdbxPasswordInvalid": {
-    "message": "Enter a valid password"
+    "message": "Digite uma senha válida"
   },
   "importAccountMismatchError": {
-    "message": "This file can only be imported into the account it was exported from."
+    "message": "Este arquivo só pode ser importado na conta da qual foi exportado."
   },
   "addKeyFile": {
     "message": "Adicionar arquivo de chave"
@@ -6128,7 +6131,7 @@
     "message": "Upload de arquivo de chave"
   },
   "keyFileUploadV2": {
-    "message": "Key file"
+    "message": "Arquivo de chave"
   },
   "kdbxFileUpload": {
     "message": "Upload de arquivo KDBX"
@@ -6155,10 +6158,10 @@
     "message": "1 anexo corrompido foi pulado na exportação. Todos os outros dados e anexos do cofre foram exportados com sucesso."
   },
   "exportExcludedGatedItem": {
-    "message": "1 item was not included in this export. It is protected by a privileged access rule, so its credentials are not available on this device."
+    "message": "1 item não foi incluído nesta exportação. Ele está protegido por uma regra de acesso privilegiado, portanto suas credenciais não estão disponíveis neste dispositivo."
   },
   "exportExcludedGatedItems": {
-    "message": "$COUNT$ items were not included in this export. They are protected by privileged access rules, so their credentials are not available on this device.",
+    "message": "$COUNT$ itens não foram incluídos nesta exportação. Eles estão protegidos por regras de acesso privilegiado, portanto suas credenciais não estão disponíveis neste dispositivo.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -6269,91 +6272,91 @@
     "message": "E-mail do LastPass"
   },
   "lastPassLoginEmailRequired": {
-    "message": "Email is required."
+    "message": "O e-mail é obrigatório."
   },
   "lastPassLoginEmailInvalid": {
-    "message": "Enter a valid email address."
+    "message": "Digite um endereço de e-mail válido."
   },
   "lastPassLoginPasswordRequired": {
-    "message": "Password is required."
+    "message": "A senha é obrigatória."
   },
   "lastPassLoginPasswordInvalid": {
-    "message": "Enter a valid password"
+    "message": "Digite uma senha válida"
   },
   "lastPassLoginCodeInvalid": {
-    "message": "Enter a valid verification code."
+    "message": "Digite um código de verificação válido."
   },
   "lastPassLoginPasswordDesc": {
-    "message": "Please enter your LastPass master password."
+    "message": "Digite sua senha principal do LastPass."
   },
   "lastPassLoginCodeDesc": {
-    "message": "Please enter the verification code below."
+    "message": "Digite o código de verificação abaixo."
   },
   "lastPassLoginWaitingForSso": {
-    "message": "Waiting for SSO authentication"
+    "message": "Aguardando autenticação SSO"
   },
   "lastPassLoginWaitingForSsoDesc": {
-    "message": "Once signed in, we’ll continue your import automatically."
+    "message": "Após conectar-se, continuaremos a sua importação automaticamente."
   },
   "importingYourAccount": {
     "message": "Importando sua conta..."
   },
   "keeperLoginServerLabel": {
-    "message": "Server"
+    "message": "Servidor"
   },
   "keeperLoginEmailRequired": {
-    "message": "Email is required."
+    "message": "O e-mail é obrigatório."
   },
   "keeperLoginEmailInvalid": {
-    "message": "Enter a valid email address."
+    "message": "Digite um endereço de e-mail válido."
   },
   "keeperLoginUnsupportedTwoFactor": {
-    "message": "Unsupported two-factor method. Switch methods or import manually."
+    "message": "Método de dois fatores não suportado. Troque o método ou importe manualmente."
   },
   "keeperLoginApprovalMethod": {
-    "message": "Device approval method"
+    "message": "Método de aprovação do dispositivo"
   },
   "keeperLoginCodeInvalid": {
-    "message": "Enter a valid verification code."
+    "message": "Digite um código de verificação válido."
   },
   "keeperLoginCodeResent": {
-    "message": "Resent verification code"
+    "message": "Código de verificação reenviado"
   },
   "keeperLoginPushSentDesc": {
-    "message": "Keeper Push notification sent to approved device."
+    "message": "Notificação Keeper Push enviada para o dispositivo aprovado."
   },
   "keeperLoginApprovalMethodDesc": {
-    "message": "Approve this device by selecting a method below."
+    "message": "Aprove este dispositivo selecionando um método abaixo."
   },
   "keeperLoginEmailCodeDesc": {
-    "message": "Please check your email and enter the verification code below."
+    "message": "Confira seu e-mail e digite o código de verificação abaixo."
   },
   "keeperLoginAuthenticatorDesc": {
-    "message": "Please enter the code from your authenticator app."
+    "message": "Digite o código do seu aplicativo autenticador."
   },
   "keeperLoginSmsDesc": {
-    "message": "Please enter the code sent as a text message."
+    "message": "Digite o código enviado por mensagem de texto."
   },
   "keeperLoginPasswordDesc": {
-    "message": "Please enter your Keeper master password."
+    "message": "Digite sua senha principal do Keeper."
   },
   "keeperLoginDnaSent": {
-    "message": "Keeper DNA sent"
+    "message": "Keeper DNA enviado"
   },
   "keeperLoginDnaSentDesc": {
-    "message": "Approve the Keeper DNA notification on your device."
+    "message": "Aprove a notificação do Keeper DNA no seu dispositivo."
   },
   "keeperLoginCancelRequestDesc": {
-    "message": "Your approval request will be canceled. Are you sure you want to proceed?"
+    "message": "Sua solicitação de aprovação será cancelada. Tem certeza de que deseja continuar?"
   },
   "keeperLoginAdminRequestedDesc": {
-    "message": "We’ve sent an admin approval request to your admin."
+    "message": "Enviamos uma solicitação de aprovação do administrador para o seu administrador."
   },
   "keeperLoginPasswordRequired": {
-    "message": "Password is required."
+    "message": "A senha é obrigatória."
   },
   "keeperLoginPasswordInvalid": {
-    "message": "Enter a valid password."
+    "message": "Digite uma senha válida."
   },
   "lastPassMFARequired": {
     "message": "Autenticação multifatorial do LastPass é necessária"
@@ -6395,7 +6398,7 @@
     "message": "Insira a YubiKey associada com a sua conta do LastPass na porta USB do seu computador, e depois toque no botão dela."
   },
   "onePasswordPartialImport": {
-    "message": "$COUNT$ 1Password items or vaults could not be imported",
+    "message": "$COUNT$ itens ou cofres do 1Password não puderam ser importados",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -6404,91 +6407,91 @@
     }
   },
   "onePasswordCheckCredentials": {
-    "message": "An error has occurred. Check your credentials and try again."
+    "message": "Ocorreu um erro. Verifique suas credenciais e tente novamente."
   },
   "onePasswordOnlyPasswordLoginTryAgain": {
-    "message": "Only login with password is supported. Try again or use a different import method."
+    "message": "Apenas a autenticação com senha é suportada. Tente novamente ou use outro método de importação."
   },
   "onePasswordUnsupportedSignIn": {
-    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
+    "message": "Esta conta do 1Password usa um método de autenticação que não é suportado. Tente novamente ou use um método de importação diferente."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
-    "message": "Enter a valid email address or use a different import method."
+    "message": "Digite um endereço de e-mail válido ou use outro método de importação."
   },
   "onePasswordImportError": {
-    "message": "An error has occurred. Try again or use a different import method."
+    "message": "Ocorreu um erro. Tente novamente ou use outro método de importação."
   },
   "emailIsRequired": {
-    "message": "Email is required."
+    "message": "O e-mail é obrigatório."
   },
   "enterValidEmailAddress": {
-    "message": "Enter a valid email address."
+    "message": "Digite um endereço de e-mail válido."
   },
   "signInAddressIsRequired": {
-    "message": "Sign-in address is required."
+    "message": "O endereço de acesso é obrigatório."
   },
   "enterValidSignInAddress": {
-    "message": "Enter a valid sign-in address."
+    "message": "Digite um endereço de acesso válido."
   },
   "onePasswordSignInAddressHint": {
-    "message": "Find this in your 1Password Emergency Kit."
+    "message": "Encontre isto no seu kit de emergência do 1Password."
   },
   "secretKeyIsRequired": {
-    "message": "Secret key is required."
+    "message": "A chave secreta é obrigatória."
   },
   "enterValidSecretKey": {
-    "message": "Enter a valid secret key."
+    "message": "Digite uma chave secreta válida."
   },
   "passwordIsRequired": {
-    "message": "Password is required."
+    "message": "A senha é obrigatória."
   },
   "enterValidVerificationCode": {
-    "message": "Enter a valid verification code."
+    "message": "Digite um código de verificação válido."
   },
   "signInAddress": {
-    "message": "Sign-in address"
+    "message": "Endereço de acesso"
   },
   "onePasswordEmail": {
-    "message": "1Password email"
+    "message": "E-mail do 1Password"
   },
   "onePasswordEmailHint": {
-    "message": "Enter the email you use to log in to 1Password"
+    "message": "Digite o e-mail que você usa para conectar-se ao 1Password"
   },
   "onePasswordEmailHintPasswordLoginOnly": {
-    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
+    "message": "Digite o e-mail que você usa para conectar-se ao 1Password. Apenas autenticação com senha é suportada."
   },
   "secretKey": {
-    "message": "Secret key"
+    "message": "Chave secreta"
   },
   "secretKeyAndPassword": {
-    "message": "Secret key and password"
+    "message": "Chave secreta e senha"
   },
   "secretKeyAndPasswordDesc": {
-    "message": "Your account is secured with a Secret Key and password. You will need to enter both to continue."
+    "message": "Sua conta é protegida com uma Chave Secreta e senha. Você precisará digitar ambas para continuar."
   },
   "onePasswordSsoLogInTitle": {
-    "message": "Log in with SSO"
+    "message": "Acessar com SSO"
   },
   "onePasswordSsoSwitchToSignInPage": {
-    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+    "message": "Troque para a página de acesso do SSO para concluir a importação ao Bitwarden."
   },
   "onePasswordSsoEncryptionKeyTransfer": {
-    "message": "Encryption key transfer"
+    "message": "Transferência de chave de criptografia"
   },
   "onePasswordSsoVerifyInPendingSignIns": {
-    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+    "message": "Conecte-se ao 1Password e navegue aos acessos pendentes para verificar esta solicitação."
   },
   "onePasswordSsoCodeDidNotWork": {
-    "message": "That code didn't work. Check your other device for a new one."
+    "message": "Esse código não funcionou. Verifique seu outro dispositivo para um novo."
   },
   "onePasswordSsoSignInClosed": {
-    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+    "message": "A página de acesso SSO foi fechada antes que você concluísse o acesso. Tente novamente para continuar a importação."
   },
   "onePasswordSsoDeviceDenied": {
-    "message": "This device was not approved on your other device. Try again or use a different import method."
+    "message": "Este dispositivo não foi aprovado no seu outro. Tente novamente ou use outro método de importação."
   },
   "onePasswordSsoTooManyWrongCodes": {
-    "message": "Too many incorrect verification codes. Try again or use a different import method."
+    "message": "Demasiados códigos de verificação errados. Tente novamente ou use outro método de importação."
   },
   "keeperEmail": {
     "message": "E-mail do Keeper"
@@ -7009,7 +7012,7 @@
     "message": "Copiar endereço"
   },
   "myItemsV2": {
-    "message": "My items"
+    "message": "Meus itens"
   },
   "adminConsole": {
     "message": "Painel de administração"
@@ -7336,6 +7339,30 @@
   "authenticatorKey": {
     "message": "Chave do autenticador"
   },
+  "authenticatorKeyDescription": {
+    "message": "O Bitwarden armazena chaves de autenticador, então elas estão seguras mesmo se o seu dispositivo for perdido ou roubado. Com o Premium, você recebe geração de códigos TOTP embutida."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Apagar chave do autenticador"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "A chave do autenticador será apagada para sempre da sua credencial. Ao apagar, os códigos TOTP não serão mais gerados."
+  },
+  "totpCode": {
+    "message": "Código TOTP"
+  },
+  "totpCodeInactive": {
+    "message": "O código TOTP está inativo até que adicione uma chave de autenticador."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Faça upgrade para desbloquear os códigos TOTP embutidos."
+  },
+  "totpUpgradeTitle": {
+    "message": "Conecte-se mais rápido com códigos embutidos"
+  },
+  "totpUpgradeDescription": {
+    "message": "O Premium adicionar códigos de verificação TOTP às credenciais no seu cofre. Nenhum app autenticador separado é necessário."
+  },
   "autofillOptions": {
     "message": "Opções de preenchimento automático"
   },
@@ -7353,11 +7380,11 @@
     }
   },
   "desktopApp": {
-    "message": "Desktop app",
+    "message": "Aplicativo para computador",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
-    "message": "Desktop app $COUNT$",
+    "message": "Aplicativo para computador $COUNT$",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
@@ -7367,8 +7394,12 @@
     }
   },
   "invalidAppPairing": {
-    "message": "Invalid app pairing",
+    "message": "Pareamento de app inválido",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Site adicionado"
@@ -8086,10 +8117,10 @@
     }
   },
   "youHaveNoFoldersV2": {
-    "message": "You have no folders"
+    "message": "Você não tem pastas"
   },
   "emptyFoldersDescriptionV2": {
-    "message": "Use folders to organize vault items. They're just for you. No one else will see or use them."
+    "message": "Use pastas para organizar itens do cofre. Elas são só para você. Ninguém mais irá vê-las ou usá-las."
   },
   "introCarouselLabel": {
     "message": "Boas-vindas ao Bitwarden"
@@ -8463,7 +8494,7 @@
     "message": "Como gerencio meu cofre?"
   },
   "transferYourItemsToOrganizationTitle": {
-    "message": "Transfer your items to $ORGANIZATION$",
+    "message": "Transfira seus itens para $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -8472,7 +8503,7 @@
     }
   },
   "transferItemsToOrganizationRequiredDescription": {
-    "message": "$ORGANIZATION$ now requires all member items to be owned by the organization. Your personal items will move to a folder called My items that only you can see.",
+    "message": "$ORGANIZATION$ agora requer que todos os itens dos membros sejam propriedade da organização. Seus itens pessoais serão movidos para uma pasta chamada Meus itens que só você pode ver.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -8542,10 +8573,10 @@
     "message": "Desbloqueio compartilhado"
   },
   "syncUnlockWithDesktop1": {
-    "message": "Synchronize unlock with desktop"
+    "message": "Sincronizar desbloqueio com computador"
   },
   "syncUnlockWithDesktopDescription1": {
-    "message": "The Bitwarden browser extension and desktop app lock and unlock together. Biometrics will be used if available."
+    "message": "A extensão de navegador do Bitwarden e o app de computador serão desbloqueados juntos. A biometria será utilizada caso disponível."
   },
   "sharedUnlockUnavailableUntrustedDevice": {
     "message": "O desbloqueio compartilhado não está disponível porque você optou por não lembrar deste dispositivo. Para ativar esta configuração, tente fazer login novamente."
@@ -8740,7 +8771,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "errorImportingMyItemsMultiCollectionV2": {
-    "message": "You cannot import items into My items that are part of multiple collections"
+    "message": "Você não pode importar para Meus itens elementos que fazem parte de várias coleções"
   },
   "cannotSaveItemNoConfirmedOrgs": {
     "message": "Não é possível salvar o item. Você deve ser confirmado na organização para salvar os itens."
@@ -8925,13 +8956,13 @@
     "message": "Esta senha tem riscos adicionais:"
   },
   "excludeFromList": {
-    "message": "Exclude from list"
+    "message": "Excluir da lista"
   },
   "excludeFromListDesc": {
-    "message": "Excluding doesn’t fix the risk to your password. To protect your account, change your password first."
+    "message": "A exclusão não corrige o risco da sua senha. Para proteger sua conta, altere sua senha primeiro."
   },
   "excludeAnyway": {
-    "message": "Exclude anyway"
+    "message": "Excluir mesmo assim"
   },
   "reused": {
     "message": "Reutilizada",
@@ -9054,32 +9085,32 @@
     "message": "Item desconhecido, você pode precisar solicitar permissão para acessar este item."
   },
   "viewSharedItem": {
-    "message": "View shared item"
+    "message": "Ver item compartilhado"
   },
   "copyShareLink": {
-    "message": "Copy share link"
+    "message": "Copiar link de compartilhamento"
   },
   "unableToDetermineItemId": {
-    "message": "Unable to determine item ID"
+    "message": "Não foi possível determinar o ID do item"
   },
   "newExperienceDialogTitle": {
-    "message": "Bitwarden has a new look",
+    "message": "O Bitwarden está com um novo visual",
     "description": "Title of the dialog that introduces the redesigned vault to existing users."
   },
   "newExperienceDialogDesc": {
-    "message": "Better experience, same trusted security. The Bitwarden vault has been redesigned based on your feedback, so things are easier to find and work like you'd expect.",
+    "message": "Experiência melhor, a mesma segurança confiável. O cofre do Bitwarden foi redesenhado com base no seu feedback, tornando tudo mais fácil de encontrar e funcionando como você espera.",
     "description": "Body copy of the dialog that introduces the redesigned vault to existing users."
   },
   "newExperienceDialogImgAlt": {
-    "message": "A preview of the redesigned Bitwarden vault.",
+    "message": "Uma prévia do cofre redesenhado do Bitwarden.",
     "description": "Alt text for the screenshot shown in the dialog that introduces the redesigned vault."
   },
   "exploreTheNewVault": {
-    "message": "Explore the new vault",
+    "message": "Explorar o novo cofre",
     "description": "Button that closes the dialog introducing the redesigned vault."
   },
   "coachmarkStepsIndicator": {
-    "message": "$CURRENT$ of $TOTAL$",
+    "message": "$CURRENT$ de $TOTAL$",
     "placeholders": {
       "current": {
         "content": "$1",
@@ -9092,53 +9123,53 @@
     }
   },
   "coachmarkSwitchVaultsTitle": {
-    "message": "Switch between vaults"
+    "message": "Trocar de cofre"
   },
   "coachmarkVaultSwitcherDescription": {
-    "message": "With the new vault switcher, you can quickly see personal items or items in a vault you share with others."
+    "message": "Com o novo seletor de cofres, você pode ver itens pessoais ou em um cofre que compartilha com outros de forma rápida."
   },
   "coachmarkFiltersTitle": {
-    "message": "Mix and match filters"
+    "message": "Combine filtros"
   },
   "coachmarkFiltersDescription": {
-    "message": "Select multiple filters at once to narrow down to exactly the results you want. They'll stay applied even when you navigate away."
+    "message": "Selecione vários filtros de uma vez para refinar exatamente os resultados desejados. Eles permanecerão aplicados mesmo quando você navegar para outra tela."
   },
   "coachmarkSharedFoldersTitle": {
-    "message": "Collections and folders have new names"
+    "message": "Conjuntos e pastas têm novos nomes"
   },
   "coachmarkSharedFoldersDescription": {
-    "message": "Same features, clearer names. Collections are now called shared folders. Folders are now My folders."
+    "message": "Os mesmos recursos, com nomes mais claros. Conjuntos agora se chamam pastas compartilhadas. Pastas agora são Minhas pastas."
   },
   "customize": {
-    "message": "Customize"
+    "message": "Personalizar"
   },
   "customizeYourView": {
-    "message": "Customize your view"
+    "message": "Personalize sua tela"
   },
   "showColumns": {
-    "message": "Show columns"
+    "message": "Mostrar colunas"
   },
   "resetToDefault": {
-    "message": "Reset to default"
+    "message": "Restaurar padrão"
   },
   "fillLoginPopUpPromptsLabel": {
-    "message": "Fill browser login pop-up prompts",
+    "message": "Preencher pop-ups de autenticação do navegador",
     "description": "Label for the login item setting that lets the browser extension fill the username and password prompt that a browser shows for HTTP authentication"
   },
   "fillLoginPopUpPromptsTitle": {
-    "message": "Filling pop-up prompts",
+    "message": "Preenchendo pop-ups de autenticação",
     "description": "Title of the warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsWarning": {
-    "message": "When this setting is on, the browser may use your credentials again without prompting after the first fill.",
+    "message": "Quando esta configuração está ativada, o navegador pode usar suas credenciais novamente sem solicitar após o primeiro preenchimento.",
     "description": "Warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsHelpArticleSignpost": {
-    "message": "Learn more about filling pop-up prompts (opens in a new tab)",
+    "message": "Saiba mais sobre preencher pop-ups de autenticação (abre em uma nova aba)",
     "description": "Accessible label for the Learn more link in the warning about filling browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsLogInTo": {
-    "message": "Log in to $ORIGIN$",
+    "message": "Conecte-se a $ORIGIN$",
     "description": "Title of the window that asks which login to use for a website's browser login pop-up prompt",
     "placeholders": {
       "origin": {
@@ -9148,7 +9179,7 @@
     }
   },
   "fillLoginPopUpPromptsChooseLogin": {
-    "message": "Choose a login for $ORIGIN$",
+    "message": "Escolha uma credencial para $ORIGIN$",
     "description": "Label for the list of logins offered for a website's browser login pop-up prompt",
     "placeholders": {
       "origin": {
@@ -9158,47 +9189,47 @@
     }
   },
   "fillLoginPopUpPromptsUseBrowserInstead": {
-    "message": "Use browser instead",
+    "message": "Usar navegador",
     "description": "Button that closes the Bitwarden window and shows the browser's own login pop-up prompt instead"
   },
   "vaultItem": {
-    "message": "Vault item"
+    "message": "Item do cofre"
   },
   "pamStartLeaseErrorWindowNotStarted": {
-    "message": "The approved access window has not started yet."
+    "message": "A janela de acesso aprovada ainda não começou."
   },
   "pamStartLeaseErrorWindowEnded": {
-    "message": "The approved access window has already ended."
+    "message": "A janela de acesso aprovada já terminou."
   },
   "pamStartLeaseErrorNotApproved": {
-    "message": "This request has not been approved yet."
+    "message": "Esta solicitação ainda não foi aprovada."
   },
   "pamStartLeaseErrorNoLongerActivatable": {
-    "message": "This request can no longer be activated."
+    "message": "Esta solicitação não pode mais ser ativada."
   },
   "pamStartLeaseErrorAlreadyUsed": {
-    "message": "This request's access has already been used and is no longer active."
+    "message": "O acesso desta solicitação já foi usado e não está mais ativo."
   },
   "pamStartLeaseErrorSingleActiveAccess": {
-    "message": "Only 1 user can have active access to this item at a time. Try again once the current access ends."
+    "message": "Apenas 1 usuário pode ter acesso ativo a este item por vez. Tente novamente quando o acesso atual terminar."
   },
   "pamStartLeaseErrorNetworkNotPermitted": {
-    "message": "Access to this item is not permitted from your current network."
+    "message": "O acesso a este item não é permitido a partir da sua rede atual."
   },
   "pamStartLeaseErrorTimeNotPermitted": {
-    "message": "Access to this item is not permitted at this time."
+    "message": "O acesso a este item não é permitido neste horário."
   },
   "pamStartLeaseErrorNotPermitted": {
-    "message": "Access to this item is not permitted right now."
+    "message": "O acesso a este item não é permitido no momento."
   },
   "requestAccessModalAlreadyApproved": {
-    "message": "You already have an approved request for this item."
+    "message": "Você já tem uma solicitação aprovada para este item."
   },
   "requestAccessModalAlreadyPending": {
-    "message": "You already have a pending request for this item."
+    "message": "Você já tem uma solicitação pendente para este item."
   },
   "pamLeaseExpires": {
-    "message": "Expires $DATE$ at $TIME$",
+    "message": "Expira em $DATE$ às $TIME$",
     "placeholders": {
       "date": {
         "content": "$1",
@@ -9211,7 +9242,7 @@
     }
   },
   "pamLeaseExpiresToday": {
-    "message": "Expires today at $TIME$",
+    "message": "Expira hoje às $TIME$",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -9220,61 +9251,61 @@
     }
   },
   "pamStartLeaseButton": {
-    "message": "Start access"
+    "message": "Iniciar acesso"
   },
   "pamStartLeaseSuccess": {
-    "message": "Access started."
+    "message": "Acesso iniciado."
   },
   "pamStartLeaseError": {
-    "message": "Couldn't start access."
+    "message": "Não foi possível iniciar o acesso."
   },
   "pamEndLeaseButton": {
-    "message": "End access"
+    "message": "Encerrar acesso"
   },
   "pamEndLeaseTitle": {
-    "message": "End access?"
+    "message": "Encerrar acesso?"
   },
   "pamEndLeaseConfirm": {
-    "message": "This immediately revokes your access. This action cannot be undone."
+    "message": "Isso revoga seu acesso imediatamente. Esta ação não pode ser desfeita."
   },
   "pamEndLeaseSuccess": {
-    "message": "Access ended."
+    "message": "Acesso encerrado."
   },
   "pamExtendLeaseButtonV2": {
-    "message": "Extend access"
+    "message": "Estender acesso"
   },
   "pamExtendLeaseDialogTitle": {
-    "message": "Extend access"
+    "message": "Estender acesso"
   },
   "pamExtendLeaseDurationLabel": {
-    "message": "Extension length"
+    "message": "Duração da extensão"
   },
   "pamExtendLeaseReasonLabel": {
-    "message": "Reason"
+    "message": "Motivo"
   },
   "pamExtendLeaseSuccess": {
-    "message": "Access extended."
+    "message": "Acesso estendido."
   },
   "pamExtendLeaseError": {
-    "message": "Couldn't extend access."
+    "message": "Não foi possível estender o acesso."
   },
   "pamExtendLeaseEnded": {
-    "message": "Your access ended before it could be extended. The request is in your history."
+    "message": "Seu acesso terminou antes que pudesse ser estendido. A solicitação está no seu histórico."
   },
   "pamAccessBadgePrivileged": {
-    "message": "Privileged"
+    "message": "Privilegiado"
   },
   "pamAccessBadgePending": {
-    "message": "Pending approval"
+    "message": "Aguardando aprovação"
   },
   "pamAccessBadgeUnavailable": {
-    "message": "Unavailable"
+    "message": "Indisponível"
   },
   "pamAccessBadgeReady": {
-    "message": "Ready to use"
+    "message": "Pronto para uso"
   },
   "pamAccessBadgeTimeLeft": {
-    "message": "$DURATION$ left",
+    "message": "$DURATION$ restantes",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9283,7 +9314,7 @@
     }
   },
   "pamAccessBadgeEndingSoon": {
-    "message": "Ending soon • $DURATION$ left",
+    "message": "Terminando em breve • $DURATION$ restantes",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9292,10 +9323,10 @@
     }
   },
   "pamAccessBadgeEnded": {
-    "message": "Session ended"
+    "message": "Sessão encerrada"
   },
   "pamActiveLeaseBannerTitleV2": {
-    "message": "Access active • $DURATION$ left",
+    "message": "Acesso ativo • $DURATION$ restantes",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9304,7 +9335,7 @@
     }
   },
   "pamActiveLeaseBannerEndingSoonTitleV2": {
-    "message": "Ending soon • $DURATION$ left",
+    "message": "Terminando em breve • $DURATION$ restantes",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9313,13 +9344,13 @@
     }
   },
   "pamPendingRequestBannerHeading": {
-    "message": "Access request pending approval"
+    "message": "Solicitação de acesso aguardando aprovação"
   },
   "pamPendingSubmittedJustNow": {
-    "message": "Submitted just now"
+    "message": "Enviada agora mesmo"
   },
   "pamPendingSubmittedAgo": {
-    "message": "Submitted $WHEN$",
+    "message": "Enviada $WHEN$",
     "placeholders": {
       "when": {
         "content": "$1",
@@ -9328,66 +9359,66 @@
     }
   },
   "pamPrivilegedCredentialsHeading": {
-    "message": "Privileged credentials"
+    "message": "Credenciais privilegiadas"
   },
   "pamLicenseNeededTooltip": {
-    "message": "Privileged Controls license needed",
+    "message": "Licença do Controles Privilegiados necessária",
     "description": "Tooltip on the disabled Request access button of a member without a Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamRequestToUse": {
-    "message": "Request to use"
+    "message": "Solicitar uso"
   },
   "pamUnavailableToRequest": {
-    "message": "Unavailable to request",
+    "message": "Indisponível para solicitar",
     "description": "Subtitle of a vault row for a privileged item that cannot be requested right now, for example because another member holds it."
   },
   "pamExtendAccessMenuItem": {
-    "message": "Extend access",
+    "message": "Estender acesso",
     "description": "Overflow menu action on a vault row that extends the member's active access to a privileged item."
   },
   "pamAccessBadgeLessThanMinuteLeft": {
-    "message": "<1m left",
+    "message": "<1m restante",
     "description": "Badge for a vault item whose access ends in under a minute."
   },
   "controlledAccess": {
-    "message": "Controlled access"
+    "message": "Acesso controlado"
   },
   "pamControlledAccessFilterActive": {
-    "message": "In use"
+    "message": "Em uso"
   },
   "pamControlledAccessFilterEndingSoon": {
-    "message": "Ending soon"
+    "message": "Terminando em breve"
   },
   "pamEndedBannerHeading": {
-    "message": "Your access has ended"
+    "message": "Seu acesso foi encerrado"
   },
   "pamEndedBannerBody": {
-    "message": "The lease for this credential expired. This credential will be rotated now that your access has ended."
+    "message": "A concessão temporária desta credencial expirou. Esta credencial será rotacionada agora que seu acesso foi encerrado."
   },
   "pamUnavailableBannerHeading": {
-    "message": "You can't request access right now"
+    "message": "Você não pode solicitar acesso no momento"
   },
   "pamUnavailableBannerBody": {
-    "message": "This credential's access rule doesn't allow requests from your current network or at this time."
+    "message": "A regra de acesso desta credencial não permite solicitações da sua rede atual ou neste horário."
   },
   "pamSlotTakenHeading": {
-    "message": "Someone else is using this credential",
+    "message": "Alguém está usando esta credencial",
     "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
   },
   "pamSlotTakenRequestBody": {
-    "message": "You can request access, but it won't reserve this credential for you."
+    "message": "Você pode solicitar acesso, mas isso não reservará essa credencial para você."
   },
   "pamSlotTakenStartBody": {
-    "message": "You can start access once they're done."
+    "message": "Você pode iniciar o acesso quando estiverem prontos."
   },
   "pamSlotTakenRequestLaterBody": {
-    "message": "You can request access once they're done."
+    "message": "Você pode solicitar o acesso quando estiverem prontos."
   },
   "pamApprovedRequestBannerHeadingV2": {
-    "message": "Ready to use"
+    "message": "Pronto para uso"
   },
   "pamApprovedAccessUntilToday": {
-    "message": "You can access this credential until $TIME$ today.",
+    "message": "Você pode acessar esta credencial hoje até às $TIME$.",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -9396,7 +9427,7 @@
     }
   },
   "pamApprovedAccessUntil": {
-    "message": "You can access this credential until $TIME$ on $DATE$.",
+    "message": "Você pode acessar esta credencial até $DATE$ às $TIME$.",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -9409,29 +9440,29 @@
     }
   },
   "pamRequestAccessBannerBody": {
-    "message": "Credentials are masked until access is granted."
+    "message": "As credenciais ficam ocultas até que o acesso seja concedido."
   },
   "pamRequestAccessBannerHeading": {
-    "message": "You can request access"
+    "message": "Você pode solicitar acesso"
   },
   "pamUnlicensedBannerHeadingV2": {
-    "message": "You need a Privileged Controls license to use this item",
+    "message": "Você precisa de uma licença do Controles Privilegiados para usar este item",
     "description": "Heading of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamUnlicensedBannerRequestUnavailable": {
-    "message": "Requesting access is not available while unlicensed.",
+    "message": "A solicitação de acesso não está disponível sem licença.",
     "description": "Explains to a member without a Privileged Controls license why no request button is offered on a privileged item."
   },
   "pamUnlicensedBannerBodyV2": {
-    "message": "Ask your admin to activate your license.",
+    "message": "Peça ao seu administrador para ativar a sua licença.",
     "description": "Body of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamLeaseErrorUnlicensed": {
-    "message": "A Privileged Controls license is required. Ask your admin to activate your license.",
+    "message": "É necessária uma licença do Controles Privilegiados. Peça ao seu administrador para ativar a sua licença.",
     "description": "Toast shown when starting or extending privileged access fails because the member has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamRequestAccessBannerMaxDuration": {
-    "message": "Access up to $DURATION$",
+    "message": "Acesso por até $DURATION$",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9440,7 +9471,7 @@
     }
   },
   "pamRequestAccessBannerMaxDurationInstantApproval": {
-    "message": "Access for up to $DURATION$. If you meet the conditions, you’ll get instant approval.",
+    "message": "Acesso por até $DURATION$. Se você cumprir as condições, receberá aprovação instantânea.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9449,13 +9480,13 @@
     }
   },
   "pamRequestAccessButton": {
-    "message": "Request access"
+    "message": "Solicitar acesso"
   },
   "pamRequestSlotTaken": {
-    "message": "Someone else has access to this item right now. You can request access, but you won't be able to start it until they're done."
+    "message": "Outra pessoa tem acesso a este item no momento. Você pode solicitar acesso, mas não poderá iniciá-lo até que ela termine."
   },
   "pamRequestSlotTakenUntil": {
-    "message": "Someone else has access to this item right now. You can request access, but you won't be able to start it until $TIME$.",
+    "message": "Outra pessoa tem acesso a este item no momento. Você pode solicitar acesso, mas não poderá iniciá-lo até $TIME$.",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -9464,55 +9495,55 @@
     }
   },
   "pendingStateCancelRequest": {
-    "message": "Cancel request"
+    "message": "Cancelar solicitação"
   },
   "pamKeepRequest": {
-    "message": "Keep request"
+    "message": "Manter solicitação"
   },
   "pamCancelRequestTitle": {
-    "message": "Cancel access request"
+    "message": "Cancelar solicitação de acesso"
   },
   "pamCancelRequestPendingConfirm": {
-    "message": "This withdraws your request before an approver has decided on it. You can submit a new request at any time."
+    "message": "Isso cancela sua solicitação antes que um aprovador decida sobre ela. Você pode enviar uma nova solicitação a qualquer momento."
   },
   "pamCancelRequestApprovedConfirm": {
-    "message": "This gives up access that has already been approved. You can submit a new request, but it will need to be approved again."
+    "message": "Isso abre mão de um acesso que já foi aprovado. Você pode enviar uma nova solicitação, mas ela precisará ser aprovada novamente."
   },
   "pamCancelRequestCanceledToast": {
-    "message": "Request canceled"
+    "message": "Solicitação cancelada"
   },
   "pendingStateCancelError": {
-    "message": "Couldn't cancel the request."
+    "message": "Não foi possível cancelar a solicitação."
   },
   "requestAccessModalSubmitV2": {
-    "message": "Send request"
+    "message": "Enviar solicitação"
   },
   "requestAccessModalDurationV2": {
-    "message": "How long do you need it?"
+    "message": "Por quanto tempo você precisa?"
   },
   "requestAccessModalDurationHint": {
-    "message": "You'll get a notification once approved. Your time only counts down once you start using this credential."
+    "message": "Você receberá uma notificação assim que for aprovada. Seu tempo só começa a contar quando você iniciar o uso desta credencial."
   },
   "requestAccessModalDetailsHeading": {
-    "message": "Request details"
+    "message": "Detalhes da solicitação"
   },
   "requestAccessModalStartDate": {
-    "message": "Start date"
+    "message": "Data de início"
   },
   "requestAccessModalStart": {
-    "message": "Start time"
+    "message": "Horário de início"
   },
   "requestAccessModalEndDate": {
-    "message": "End date"
+    "message": "Data de término"
   },
   "requestAccessModalEnd": {
-    "message": "End time"
+    "message": "Horário de término"
   },
   "requestAccessModalEndNotAfterStart": {
-    "message": "End must be after the start."
+    "message": "O término deve ser posterior ao início."
   },
   "requestAccessModalStartNow": {
-    "message": "$TIME$ (now)",
+    "message": "$TIME$ (agora)",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -9521,19 +9552,19 @@
     }
   },
   "requestAccessModalCustomOption": {
-    "message": "Custom time…"
+    "message": "Horário personalizado…"
   },
   "requestAccessModalCustomEndOption": {
-    "message": "Custom end date and time…"
+    "message": "Data e horário de término personalizados…"
   },
   "requestAccessModalShowStartPresets": {
-    "message": "Show suggested start times"
+    "message": "Mostrar horários de início sugeridos"
   },
   "requestAccessModalShowEndPresets": {
-    "message": "Back to suggested durations"
+    "message": "Voltar às durações sugeridas"
   },
   "requestAccessModalDurationUntil": {
-    "message": "$DURATION$, until $END$",
+    "message": "$DURATION$, até $END$",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9546,7 +9577,7 @@
     }
   },
   "requestAccessModalWindowSummary": {
-    "message": "Requesting $DURATION$ of access: $START$ – $END$",
+    "message": "Solicitando $DURATION$ de acesso: $START$ – $END$",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9563,10 +9594,10 @@
     }
   },
   "requestAccessModalWindowInPast": {
-    "message": "The requested window has already ended. Pick a later date or time."
+    "message": "A janela solicitada já terminou. Escolha uma data ou horário posterior."
   },
   "requestAccessModalWindowExceedsMax": {
-    "message": "The window can't exceed $DURATION$.",
+    "message": "A janela não pode exceder $DURATION$.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9575,45 +9606,83 @@
     }
   },
   "requestAccessModalReasonRequiredV2": {
-    "message": "Why do you need it?"
+    "message": "Por que você precisa deste acesso?"
   },
   "requestAccessModalReasonOptionalV2": {
-    "message": "Why do you need it?"
+    "message": "Por que você precisa deste acesso?"
   },
   "requestAccessModalReasonPlaceholderV2": {
-    "message": "e.g., Quarterly audit, need to run a few read-only queries"
+    "message": "p. ex., Auditoria trimestral, preciso executar algumas consultas somente leitura"
   },
   "requestAccessModalAutomaticReasonHintV2": {
-    "message": "Visible to your approver and saved to the audit log."
+    "message": "Visível para o aprovador e salvo no registro de auditoria."
   },
   "requestAccessModalHumanReasonHintV2": {
-    "message": "Visible to your approver and saved to the audit log."
+    "message": "Visível para o aprovador e salvo no registro de auditoria."
   },
   "requestAccessModalGenericError": {
-    "message": "Could not request access. Try again."
+    "message": "Não foi possível solicitar acesso. Tente novamente."
   },
   "requestAccessModalAlreadyActive": {
-    "message": "You already have active access to this item."
+    "message": "Você já tem acesso ativo a este item."
   },
   "requestAccessModalApprovedSuccessV2": {
-    "message": "Access approved. Select Start access to begin."
+    "message": "Acesso aprovado. Selecione Iniciar acesso para começar."
   },
   "requestAccessModalRequestCreatedSuccessV2": {
-    "message": "Access requested"
+    "message": "Acesso solicitado"
   },
   "cancelAnytime": {
-    "message": "Cancel anytime",
+    "message": "Cancele a qualquer momento",
     "description": "Reassurance under the Premium upgrade button"
   },
   "secureCheckoutViaStripe": {
-    "message": "Secure checkout via Stripe",
+    "message": "Pagamento seguro via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
   },
   "notNow": {
-    "message": "Not now",
+    "message": "Agora não",
     "description": "Dismisses the Premium upgrade prompt"
   },
   "month": {
-    "message": "month"
+    "message": "mês"
+  },
+  "excludedFromList": {
+    "message": "Excluído da lista",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirmando seu upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "Estamos confirmando o seu pagamento. Se foi aprovado, recursos Premium como $FEATURE$ estarão disponíveis em breve.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgrade para Premium realizado",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "Códigos de verificação TOTP",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "sends de arquivo",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "anexos",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "arquivo",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }
