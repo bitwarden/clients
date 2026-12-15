@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 
+import { FILL_ASSIST_HELP_URL } from "@bitwarden/common/autofill/constants";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { UnionOfValues } from "@bitwarden/common/vault/types/union-of-values";
 import {
@@ -22,8 +23,6 @@ export const FillAssistDefaultOnDialogResult = Object.freeze({
 export type FillAssistDefaultOnDialogResultType = UnionOfValues<
   typeof FillAssistDefaultOnDialogResult
 >;
-
-const FILL_ASSIST_HELP_URL = "https://bitwarden.com/help/fill-assist/";
 
 @Component({
   templateUrl: "./fill-assist-default-on-dialog.component.html",
