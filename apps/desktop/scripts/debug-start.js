@@ -8,10 +8,15 @@
 //   .debug/desktop-profile/secure-storage.json  plaintext secrets, in place of the OS keyring
 //   .debug/chrome-profile/            native messaging manifest for the debug browser
 //   .debug/.bitwarden-ssh-agent.sock  SSH agent socket
+//   .debug/.bitwarden-access.sock     agent access socket (or $BITWARDEN_ACCESS_SOCK)
 //   .debug/s.<name>                   IPC sockets
+//
+// BITWARDEN_ACCESS_BIN points the "Connect an agent" settings at the locally built `bw-access`
+// (desktop_native/dist) when it exists, since an unpackaged run has no `bw-access` next to Electron.
 ////
 
 const { execFileSync } = require("child_process");
+const fs = require("fs");
 const path = require("path");
 
 const concurrently = require("concurrently");
@@ -26,12 +31,29 @@ const DEBUG_DIR = path.resolve(__dirname, "../../..", ".debug");
 process.env.BITWARDEN_APPDATA_DIR = path.join(DEBUG_DIR, "desktop-profile");
 process.env.BITWARDEN_CHROME_PROFILE_DIR = path.join(DEBUG_DIR, "chrome-profile");
 process.env.BITWARDEN_SSH_AUTH_SOCK = path.join(DEBUG_DIR, ".bitwarden-ssh-agent.sock");
+// A Unix socket path must fit in sun_path (104 bytes on macOS), which a deep checkout or worktree
+// can exceed. Set BITWARDEN_ACCESS_SOCK to a shorter path to override.
+process.env.BITWARDEN_ACCESS_SOCK ??= path.join(DEBUG_DIR, ".bitwarden-access.sock");
 process.env.BITWARDEN_IPC_SOCKET_DIR = DEBUG_DIR;
 // Read only by native builds with the `file_secure_storage` feature (see the Main command).
 process.env.BITWARDEN_SECURE_STORAGE_FILE = path.join(
   process.env.BITWARDEN_APPDATA_DIR,
   "secure-storage.json",
 );
+
+// Same file names after-pack.js packages; left unset (so the app reports "not found") if unbuilt.
+const accessBinary = ["", ".exe"]
+  .map((ext) =>
+    path.resolve(
+      __dirname,
+      "../desktop_native/dist",
+      `bw-access.${process.platform}-${process.arch}${ext}`,
+    ),
+  )
+  .find((candidate) => fs.existsSync(candidate));
+if (accessBinary) {
+  process.env.BITWARDEN_ACCESS_BIN = accessBinary;
+}
 
 process.env.NODE_ENV = "development";
 

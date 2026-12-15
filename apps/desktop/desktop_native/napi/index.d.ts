@@ -192,6 +192,93 @@ export declare namespace autofill {
     handle: Array<number>
   }
 }
+export declare namespace agent_access {
+  export class AgentAccessState {
+    /** Starts the listener; every request is answered through `callback`. */
+    static serve(callback: ((err: Error | null, arg: AgentRequest) => Promise<AgentOutcome>)): Promise<AgentAccessState>
+    stop(): void
+    isRunning(): boolean
+  }
+  export interface AgentOutcome {
+    status: OutcomeStatus
+    /** Only for an approved credential request. */
+    credential?: Credential
+  }
+  export interface AgentRequest {
+    kind: AgentRequestKind
+    requester: Requester
+    /** Epoch ms after which nobody waits for the answer. */
+    deadline: number
+  }
+  export type AgentRequestKind =
+    | { type: 'credential', query: CredentialQuery, purpose?: Purpose }
+  export interface Credential {
+    username?: string
+    password?: string
+    totp?: string
+    uri?: string
+    credentialId?: string
+  }
+  /** Exactly one field is set, as on the wire. */
+  export interface CredentialQuery {
+    domain?: string
+    id?: string
+    search?: string
+  }
+  export const enum OutcomeStatus {
+    Approved = 'approved',
+    Denied = 'denied',
+    NotFound = 'notFound',
+    Locked = 'locked',
+    Timeout = 'timeout',
+    Error = 'error'
+  }
+  export interface ProcessHop {
+    pid: number
+    name: string
+    exe?: string
+    signer?: Signer
+  }
+  /** Client-reported. `fields` only narrows what is released; empty means every field. */
+  export interface Purpose {
+    command?: string
+    env: Record<string, string>
+    fields: Array<string>
+  }
+  export interface Requester {
+    app: RequesterApp
+    /** From the socket peer upwards. */
+    chain: Array<ProcessHop>
+    /** The peer is the `bw-access` shipped with this app. */
+    bundledCli: boolean
+    /** Set only when the app's verified signature matches a known agent (macOS). */
+    agent?: KnownAgent
+  }
+  export interface KnownAgent {
+    /** Matches the ids in `models/agent-client-setup.ts` in the desktop client. */
+    id: string
+    name: string
+  }
+  export interface RequesterApp {
+    name: string
+    pid: number
+    exe?: string
+    signer?: Signer
+  }
+  export interface Signer {
+    kind: SignerKind
+    id?: string
+    organization?: string
+    valid: boolean
+  }
+  export const enum SignerKind {
+    DeveloperId = 'developerId',
+    Platform = 'platform',
+    AdHoc = 'adHoc',
+    Other = 'other'
+  }
+}
+
 export declare namespace autofill {
   export class AutofillIpcServer {
     /**
