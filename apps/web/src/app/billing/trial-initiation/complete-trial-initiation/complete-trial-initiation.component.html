@@ -19,16 +19,17 @@
   </div>
   <div *ngIf="useTrialStepper">
     <app-vertical-stepper #stepper linear (selectionChange)="verticalStepChange($event)">
-      <app-vertical-step label="Create Account" [editable]="false" [subLabel]="email">
+      <app-vertical-step [label]="'createYourAccount' | i18n" [editable]="false" [subLabel]="email">
         <auth-input-password
           [flow]="inputPasswordFlow"
           [email]="email"
           [loading]="submitting"
           (onPasswordFormSubmit)="handlePasswordSubmit($event)"
-          [primaryButtonText]="{ key: 'createAccount' }"
+          [primaryButtonText]="{ key: 'continue' }"
+          [inlineButtons]="true"
         ></auth-input-password>
       </app-vertical-step>
-      <app-vertical-step label="Organization Information" [subLabel]="orgInfoSubLabel">
+      <app-vertical-step [label]="orgStepName" [subLabel]="orgInfoSubLabel">
         @if (includesPrivilegedControls && trialLength > 0) {
           <bit-callout
             type="info"
@@ -58,7 +59,17 @@
             </a>
           </bit-callout>
         }
-        <app-org-info [nameOnly]="true" [formGroup]="orgInfoFormGroup"></app-org-info>
+        <form [formGroup]="orgInfoFormGroup">
+          <bit-form-field>
+            <bit-label>{{ nameFieldLabel }}</bit-label>
+            <input
+              bitInput
+              type="text"
+              formControlName="name"
+              id="complete-trial-initiation_input_organization-name"
+            />
+          </bit-form-field>
+        </form>
         <button
           type="button"
           bitButton
@@ -70,7 +81,11 @@
           {{ orgInfoButtonLabel | i18n }}
         </button>
       </app-vertical-step>
-      <app-vertical-step label="Billing" [subLabel]="billingSubLabel" *ngIf="showBillingStep">
+      <app-vertical-step
+        [label]="'addPayment' | i18n"
+        [subLabel]="stepper.selectedIndex === 2 ? (billingStepDescription | i18n) : ''"
+        *ngIf="showBillingStep"
+      >
         <app-trial-billing-step
           *ngIf="stepper.selectedIndex === 2"
           [trial]="trial"

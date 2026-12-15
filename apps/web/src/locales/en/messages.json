@@ -5968,12 +5968,6 @@
   "organizationReadyToGo": {
     "message": "Your new organization is ready to go!"
   },
-  "trialStarted": {
-    "message": "Trial started"
-  },
-  "trialActive": {
-    "message": "Your free trial is now active."
-  },
   "organizationUpgraded": {
     "message": "Organization upgraded"
   },
@@ -15221,15 +15215,6 @@
   "continueSettingUpFreeTrialSecretsManager": {
     "message": "Continue setting up your free trial of Bitwarden Secrets Manager"
   },
-  "enterTeamsOrgInfo": {
-    "message": "Enter your Teams organization information"
-  },
-  "enterFamiliesOrgInfo": {
-    "message": "Enter your Families organization information"
-  },
-  "enterEnterpriseOrgInfo": {
-    "message": "Enter your Enterprise organization information"
-  },
   "viewItemsIn": {
     "message": "View items in $NAME$",
     "description": "Button to view the contents of a folder or collection",
@@ -22600,5 +22585,17 @@
   },
   "secretsManagerAdded": {
     "message": "Secrets Manager added"
+  },
+  "createYourAccount": {
+    "message": "Create your account"
+  },
+  "addPayment": {
+    "message": "Add payment"
+  },
+  "trialNoChargeUntilEnd": {
+    "message": "You won't be charged until after your trial ends. Cancel anytime."
+  },
+  "chargedToday": {
+    "message": "You will be charged today."
   }
 }

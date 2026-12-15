@@ -1,5 +1,6 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
+import { StepperSelectionEvent } from "@angular/cdk/stepper";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormBuilder } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
@@ -429,8 +430,25 @@ describe("CompleteTrialInitiationComponent", () => {
 
       expect(mockToastService.showToast).toHaveBeenCalledTimes(1);
       expect(mockToastService.showToast).toHaveBeenCalledWith(
-        expect.objectContaining({ variant: "success", title: "trialStarted" }),
+        expect.objectContaining({ variant: "success", message: "planTrialStarted" }),
       );
+    });
+
+    it("shows the trial toast for a no-card Secrets Manager Teams trial", async () => {
+      mockActivatedRoute.queryParams.next({
+        product: ProductType.SecretsManager,
+        productTier: ProductTierType.Teams,
+        paymentOptional: "true",
+        trialLength: "14",
+      });
+
+      await component.createOrganizationOnTrial("user-id-123" as UserId);
+
+      expect(mockToastService.showToast).toHaveBeenCalledTimes(1);
+      expect(mockToastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "success", message: "planTrialStarted" }),
+      );
+      expect(component.orgInfoButtonLabel).toBe("startTrial");
     });
 
     it("keeps loading through navigation on success so the button can't be clicked twice", async () => {
@@ -439,7 +457,7 @@ describe("CompleteTrialInitiationComponent", () => {
       expect(component.loading).toBe(true);
     });
 
-    it("shows the organization-created toast for a free Secrets Manager org (not a trial)", async () => {
+    it("shows the Secrets Manager added toast for a free Secrets Manager org (not a trial)", async () => {
       mockActivatedRoute.queryParams.next({
         product: ProductType.SecretsManager,
         productTier: ProductTierType.Free,
@@ -450,7 +468,7 @@ describe("CompleteTrialInitiationComponent", () => {
 
       expect(mockToastService.showToast).toHaveBeenCalledTimes(1);
       expect(mockToastService.showToast).toHaveBeenCalledWith(
-        expect.objectContaining({ variant: "success", title: "organizationCreated" }),
+        expect.objectContaining({ variant: "success", message: "secretsManagerAdded" }),
       );
     });
 
@@ -469,13 +487,13 @@ describe("CompleteTrialInitiationComponent", () => {
   });
 
   describe("orgInfoButtonLabel", () => {
-    it("is 'next' when a billing step follows (not payment-optional, not SM-free)", () => {
+    it("is 'continue' when a billing step follows (not payment-optional, not SM-free)", () => {
       mockActivatedRoute.queryParams.next({
         product: ProductType.PasswordManager,
         productTier: ProductTierType.Enterprise,
       });
 
-      expect(component.orgInfoButtonLabel).toBe("next");
+      expect(component.orgInfoButtonLabel).toBe("continue");
     });
 
     it("is 'startTrial' for a no-card trial (payment-optional with a trial length)", () => {
@@ -500,6 +518,61 @@ describe("CompleteTrialInitiationComponent", () => {
     });
   });
 
+  describe("plan copy", () => {
+    it("names the family vault for Families", () => {
+      mockActivatedRoute.queryParams.next({
+        product: ProductType.PasswordManager,
+        productTier: ProductTierType.Families,
+      });
+
+      expect(component.orgStepName).toBe("nameYourFamilyVault");
+      expect(component.nameFieldLabel).toBe("vaultName");
+    });
+
+    it("labels the name field 'Organization name' for Teams", () => {
+      mockActivatedRoute.queryParams.next({
+        product: ProductType.PasswordManager,
+        productTier: ProductTierType.Teams,
+      });
+
+      expect(component.nameFieldLabel).toBe("organizationName");
+    });
+
+    it("shows the step 2 description when entering step 2 with no name", () => {
+      mockActivatedRoute.queryParams.next({
+        product: ProductType.PasswordManager,
+        productTier: ProductTierType.Enterprise,
+      });
+
+      component.verticalStepChange({
+        selectedIndex: 1,
+        previouslySelectedIndex: 0,
+      } as StepperSelectionEvent);
+
+      expect(component.orgInfoSubLabel).toBe("organizationAndVaultUseThisName");
+    });
+
+    it("describes the trial charge on step 3", () => {
+      mockActivatedRoute.queryParams.next({
+        product: ProductType.PasswordManager,
+        productTier: ProductTierType.Enterprise,
+        trialLength: "14",
+      });
+
+      expect(component.billingStepDescription).toBe("trialNoChargeUntilEnd");
+    });
+
+    it("describes the immediate charge on step 3 for a direct purchase", () => {
+      mockActivatedRoute.queryParams.next({
+        product: ProductType.PasswordManager,
+        productTier: ProductTierType.Enterprise,
+        trialLength: "0",
+      });
+
+      expect(component.billingStepDescription).toBe("chargedToday");
+    });
+  });
+
   describe("createdOrganization (billing step completed)", () => {
     beforeEach(() => {
       mockActivatedRoute.queryParams.next({
@@ -514,12 +587,13 @@ describe("CompleteTrialInitiationComponent", () => {
 
       expect(mockToastService.showToast).toHaveBeenCalledTimes(1);
       expect(mockToastService.showToast).toHaveBeenCalledWith(
-        expect.objectContaining({ variant: "success", title: "trialStarted" }),
+        expect.objectContaining({ variant: "success", message: "planTrialStarted" }),
       );
+      expect(mockToastService.showToast.mock.calls[0][0].title).toBeUndefined();
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/organizations", "org-id", "vault"]);
     });
 
-    it("shows the organization-created toast for a direct purchase (trialLength = 0)", async () => {
+    it("shows the upgraded toast for a direct purchase (trialLength = 0)", async () => {
       mockActivatedRoute.queryParams.next({
         product: ProductType.PasswordManager,
         productTier: ProductTierType.Enterprise,
@@ -530,7 +604,7 @@ describe("CompleteTrialInitiationComponent", () => {
 
       expect(mockToastService.showToast).toHaveBeenCalledTimes(1);
       expect(mockToastService.showToast).toHaveBeenCalledWith(
-        expect.objectContaining({ variant: "success", title: "organizationCreated" }),
+        expect.objectContaining({ variant: "success", message: "upgradedToPlan" }),
       );
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/organizations", "org-id", "vault"]);
     });
@@ -557,7 +631,7 @@ describe("CompleteTrialInitiationComponent", () => {
   });
 
   describe("conditionallyCreateOrganization (free Secrets Manager organization)", () => {
-    it("creates the org, shows a single organization-created toast, and navigates to Secrets Manager", async () => {
+    it("creates the org, shows a single Secrets Manager added toast, and navigates to Secrets Manager", async () => {
       mockActivatedRoute.queryParams.next({
         product: ProductType.SecretsManager,
         productTier: ProductTierType.Free,
@@ -570,7 +644,7 @@ describe("CompleteTrialInitiationComponent", () => {
       expect(mockOrganizationBillingService.startFree).toHaveBeenCalled();
       expect(mockToastService.showToast).toHaveBeenCalledTimes(1);
       expect(mockToastService.showToast).toHaveBeenCalledWith(
-        expect.objectContaining({ variant: "success", title: "organizationCreated" }),
+        expect.objectContaining({ variant: "success", message: "secretsManagerAdded" }),
       );
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/sm", "sm-org-id"]);
     });

@@ -26,7 +26,7 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
-import { ToastService } from "@bitwarden/components";
+import { ToastService, Translation } from "@bitwarden/components";
 import { UserId } from "@bitwarden/user-core";
 import { Trial } from "@bitwarden/web-vault/app/billing/trial-initiation/trial-billing-step/trial-billing-step.service";
 
@@ -34,6 +34,7 @@ import { RouterService } from "../../../core/router.service";
 import { OrganizationCreatedEvent } from "../trial-billing-step/trial-billing-step.component";
 import { VerticalStepperComponent } from "../vertical-stepper/vertical-stepper.component";
 
+import { getTrialInitiationCopy, TrialInitiationCopy } from "./trial-initiation-copy";
 import { parseTrialInitiationParams, TrialInitiationParams } from "./trial-initiation-params";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
@@ -82,15 +83,27 @@ export class CompleteTrialInitiationComponent {
 
   orgInfoSubLabel = "";
 
-  /** The org created during this flow; the single source for orgId, the billing sub-label, and the billing-step input. */
+  /** The plan-dependent copy for the current trial link. */
+  copy!: TrialInitiationCopy;
+
+  /** The org created during this flow; the single source for orgId and the billing-step input. */
   protected organization: OrganizationCreatedEvent | undefined;
 
   get orgId(): string {
     return this.organization?.organizationId ?? "";
   }
 
-  get billingSubLabel(): string {
-    return this.organization?.planDescription ?? "";
+  get orgStepName(): string {
+    return this.translate(this.copy.orgStepName);
+  }
+
+  get nameFieldLabel(): string {
+    return this.translate(this.copy.nameFieldLabel);
+  }
+
+  /** The i18n key for the description under the payment step: when the user will be charged. */
+  get billingStepDescription(): string {
+    return this.trialLength > 0 ? "trialNoChargeUntilEnd" : "chargedToday";
   }
 
   /** User's email address associated with the trial */
@@ -166,6 +179,7 @@ export class CompleteTrialInitiationComponent {
 
     this.trialLength = params.trialLength;
     this.paymentOptional = params.paymentOptional;
+    this.copy = getTrialInitiationCopy(params);
     this.applyPrivilegedControls(params);
 
     this.useTrialStepper = this.showsTrialStepper(this.product, params.productTier);
@@ -194,7 +208,7 @@ export class CompleteTrialInitiationComponent {
   /** Handle manual stepper change */
   verticalStepChange(event: StepperSelectionEvent) {
     if (event.selectedIndex === 1 && this.orgInfoFormGroup.controls.name.value === "") {
-      this.orgInfoSubLabel = this.planInfoLabel;
+      this.orgInfoSubLabel = this.translate(this.copy.orgStepDescription);
     } else if (event.previouslySelectedIndex === 1) {
       this.orgInfoSubLabel = this.orgInfoFormGroup.controls.name.value!;
     }
@@ -220,9 +234,7 @@ export class CompleteTrialInitiationComponent {
   createdOrganization = async (event: OrganizationCreatedEvent): Promise<void> => {
     if (this.orgId === "") {
       this.organization = event;
-      this.trialLength > 0
-        ? this.showCompletionToast("trialStarted", "trialActive")
-        : this.showCompletionToast("organizationCreated", "organizationReadyToGo");
+      this.showCompletionToast();
     }
     try {
       await this.navigateToOrganization();
@@ -249,9 +261,7 @@ export class CompleteTrialInitiationComponent {
       return;
     }
 
-    this.isSecretsManagerFree
-      ? this.showCompletionToast("organizationCreated", "organizationReadyToGo")
-      : this.showCompletionToast("trialStarted", "trialActive");
+    this.showCompletionToast();
     await this.navigateToExistingOrganization();
   }
 
@@ -326,12 +336,15 @@ export class CompleteTrialInitiationComponent {
     return this.router.navigate(commands);
   }
 
-  private showCompletionToast(titleKey: string, messageKey: string): void {
+  private showCompletionToast(): void {
     this.toastService.showToast({
       variant: "success",
-      title: this.i18nService.t(titleKey),
-      message: this.i18nService.t(messageKey),
+      message: this.translate(this.copy.completionToast),
     });
+  }
+
+  private translate(translation: Translation): string {
+    return this.i18nService.t(translation.key, ...(translation.placeholders ?? []));
   }
 
   getPlanType() {
@@ -353,25 +366,12 @@ export class CompleteTrialInitiationComponent {
     return this.product === ProductType.SecretsManager && this.productTier === ProductTierType.Free;
   }
 
-  get planInfoLabel() {
-    switch (this.productTier) {
-      case ProductTierType.Teams:
-        return this.i18nService.t("enterTeamsOrgInfo");
-      case ProductTierType.Enterprise:
-        return this.i18nService.t("enterEnterpriseOrgInfo");
-      case ProductTierType.Families:
-        return this.i18nService.t("enterFamiliesOrgInfo");
-      default:
-        return "";
-    }
-  }
-
   get showBillingStep(): boolean {
     return !this.paymentOptional && !this.isSecretsManagerFree;
   }
 
   /**
-   * Label for the button on the organization-info step: "Next" when a billing step follows,
+   * Label for the button on the organization-info step: "Continue" when a billing step follows,
    * otherwise the terminal action ("Start trial" for a no-card trial, "Submit" for the free SM org).
    */
   get orgInfoButtonLabel(): string {
@@ -381,7 +381,7 @@ export class CompleteTrialInitiationComponent {
     if (this.paymentOptional && this.trialLength > 0) {
       return "startTrial";
     }
-    return "next";
+    return "continue";
   }
 
   /** Create an organization unless the trial is for secrets manager */
@@ -419,7 +419,7 @@ export class CompleteTrialInitiationComponent {
       return;
     }
 
-    this.showCompletionToast("organizationCreated", "organizationReadyToGo");
+    this.showCompletionToast();
     await this.navigateToExistingOrganization();
   }
 
