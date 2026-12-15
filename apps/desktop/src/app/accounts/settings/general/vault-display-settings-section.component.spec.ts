@@ -11,7 +11,10 @@ import { settingsRowId } from "../definitions/setting-definition";
 import { SETTINGS_SECTIONS, SettingsStateService } from "../definitions/settings-state.service";
 
 import { GENERAL_SETTINGS_SECTIONS } from "./general-settings.sections";
-import { VaultDisplaySettingsSectionComponent } from "./vault-display-settings-section.component";
+import {
+  VAULT_DISPLAY_SETTINGS,
+  VaultDisplaySettingsSectionComponent,
+} from "./vault-display-settings-section.component";
 
 describe("VaultDisplaySettingsSectionComponent", () => {
   let component: VaultDisplaySettingsSectionComponent;
@@ -65,10 +68,35 @@ describe("VaultDisplaySettingsSectionComponent", () => {
     }
   });
 
-  it("refreshes the vault after saving favicons", async () => {
+  it("labels each row with its setting's text", async () => {
     await render();
 
-    await component["saveFavicons"](true);
+    const row = fixture.nativeElement.querySelector(
+      `#${settingsRowId(VAULT_DISPLAY_SETTINGS.showFavicons.id)}`,
+    );
+    expect(row.querySelector("bit-label").textContent).toContain(
+      VAULT_DISPLAY_SETTINGS.showFavicons.labelKey,
+    );
+    expect(row.querySelector("bit-hint").textContent).toContain(
+      VAULT_DISPLAY_SETTINGS.showFavicons.descriptionKey,
+    );
+  });
+
+  it("does not save the stored values it loads", async () => {
+    domainSettingsService.showFavicons$ = of(true);
+    vaultCopyButtonsService.showQuickCopyActions$ = of(true);
+
+    await render();
+
+    expect(domainSettingsService.setShowFavicons).not.toHaveBeenCalled();
+    expect(vaultCopyButtonsService.setShowQuickCopyActions).not.toHaveBeenCalled();
+  });
+
+  it("saves favicons and refreshes the vault when the switch changes", async () => {
+    await render();
+
+    component["form"].controls.showFavicons.setValue(true);
+    await fixture.whenStable();
 
     expect(domainSettingsService.setShowFavicons).toHaveBeenCalledWith(true);
     expect(messagingService.send).toHaveBeenCalledWith("refreshCiphers");
@@ -82,10 +110,11 @@ describe("VaultDisplaySettingsSectionComponent", () => {
     expect(component["form"].controls.showQuickCopyActions.value).toBe(true);
   });
 
-  it("saves quick copy actions", async () => {
+  it("saves quick copy actions when the switch changes", async () => {
     await render();
 
-    await component["saveQuickCopyActions"](true);
+    component["form"].controls.showQuickCopyActions.setValue(true);
+    await fixture.whenStable();
 
     expect(vaultCopyButtonsService.setShowQuickCopyActions).toHaveBeenCalledWith(true);
   });

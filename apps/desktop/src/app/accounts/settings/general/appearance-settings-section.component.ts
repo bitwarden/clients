@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
+import { FormBuilder } from "@angular/forms";
 import { combineLatest, firstValueFrom } from "rxjs";
 import { concatMap, filter } from "rxjs/operators";
 
@@ -23,7 +23,7 @@ export const APPEARANCE_SETTINGS = {
   selector: "app-appearance-settings-section",
   templateUrl: "appearance-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SettingsSelectRowComponent],
+  imports: [SettingsSelectRowComponent],
 })
 export class AppearanceSettingsSectionComponent implements OnInit {
   protected readonly settings = APPEARANCE_SETTINGS;

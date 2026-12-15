@@ -15,22 +15,16 @@ import { SettingsSwitchRowComponent } from "./settings-switch-row.component";
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormFieldModule, ReactiveFormsModule, SettingsSwitchRowComponent],
   template: `
-    <form [formGroup]="form">
-      <app-settings-switch-row
-        [setting]="settings.declared"
-        formControlName="enabled"
-        (changed)="onChanged($event)"
-      />
-      <app-settings-switch-row [setting]="settings.overridden" formControlName="overridden" />
-      <app-settings-switch-row
-        [setting]="settings.projected"
-        hideDescription
-        formControlName="projected"
-      >
-        <span slot="label-end">Projected label end</span>
-        <bit-hint>Projected hint</bit-hint>
-      </app-settings-switch-row>
-    </form>
+    <app-settings-switch-row [setting]="settings.declared" [control]="form.controls.enabled" />
+    <app-settings-switch-row [setting]="settings.overridden" [control]="form.controls.overridden" />
+    <app-settings-switch-row
+      [setting]="settings.projected"
+      hideDescription
+      [control]="form.controls.projected"
+    >
+      <span slot="label-end">Projected label end</span>
+      <bit-hint>Projected hint</bit-hint>
+    </app-settings-switch-row>
   `,
 })
 class TestHostComponent {
@@ -44,12 +38,6 @@ class TestHostComponent {
     overridden: false,
     projected: false,
   });
-  /** Each `changed` emission, with the bound control's value at that moment. */
-  readonly changes: { emitted: boolean; control: boolean }[] = [];
-
-  onChanged(value: boolean) {
-    this.changes.push({ emitted: value, control: this.form.controls.enabled.value });
-  }
 }
 
 describe("SettingsSwitchRowComponent", () => {
@@ -97,27 +85,24 @@ describe("SettingsSwitchRowComponent", () => {
       el.textContent!.trim(),
     );
 
-  it.each([true, false])(
-    "shows a bound value of %s on the switch, without emitting changed",
-    (value) => {
-      fixture.detectChanges();
-
-      host.form.controls.enabled.setValue(value);
-      fixture.detectChanges();
-
-      expect(switchInput().checked).toBe(value);
-      expect(host.changes).toEqual([]);
-    },
-  );
-
-  it("updates the bound control, then emits changed once, when the user toggles the switch", () => {
+  it.each([true, false])("shows a bound value of %s on the switch", (value) => {
     fixture.detectChanges();
+
+    host.form.controls.enabled.setValue(value);
+    fixture.detectChanges();
+
+    expect(switchInput().checked).toBe(value);
+  });
+
+  it("updates the bound control once when the user toggles the switch", () => {
+    fixture.detectChanges();
+    const changes: boolean[] = [];
+    host.form.controls.enabled.valueChanges.subscribe((value) => changes.push(value));
 
     switchInput().click();
     fixture.detectChanges();
 
-    expect(host.form.controls.enabled.value).toBe(true);
-    expect(host.changes).toEqual([{ emitted: true, control: true }]);
+    expect(changes).toEqual([true]);
     expect(switchInput().checked).toBe(true);
   });
 

@@ -4,16 +4,8 @@ import {
   booleanAttribute,
   computed,
   input,
-  output,
-  signal,
 } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import {
-  ControlValueAccessor,
-  FormControl,
-  NG_VALUE_ACCESSOR,
-  ReactiveFormsModule,
-} from "@angular/forms";
+import { FormControl, ReactiveFormsModule } from "@angular/forms";
 
 import { FormFieldModule, SwitchComponent } from "@bitwarden/components";
 
@@ -22,64 +14,29 @@ import { SettingDeclaration, settingsRowId } from "../definitions/setting-defini
 import { settingText } from "./setting-text";
 
 /**
- * The card of `setting`, with a switch and the setting's label and description.
- * Bind it with `formControlName`. Content with `slot="label-end"` renders after the label, a
- * projected `bit-hint` after the hint, and other projected content below the card.
+ * The card of `setting`, with a switch bound to `control` and the setting's label and description.
+ * Content with `slot="label-end"` renders after the label, a projected `bit-hint` after the hint,
+ * and other projected content below the card.
  */
 @Component({
   selector: "app-settings-switch-row",
   templateUrl: "settings-switch-row.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormFieldModule, ReactiveFormsModule, SwitchComponent],
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: SettingsSwitchRowComponent, multi: true }],
   host: {
     class: "tw-block",
     "[id]": "rowId()",
-    "(focusout)": "notifyOnTouched()()",
   },
 })
-export class SettingsSwitchRowComponent implements ControlValueAccessor {
+export class SettingsSwitchRowComponent {
   readonly setting = input.required<SettingDeclaration>();
+  readonly control = input.required<FormControl<boolean>>();
   /** Hides the setting's description, e.g. when the row projects its own `bit-hint`. */
   readonly hideDescription = input(false, { transform: booleanAttribute });
-  /** Emits the new value when the user toggles the switch, after the bound control is updated. */
-  readonly changed = output<boolean>();
 
   protected readonly rowId = computed(() => settingsRowId(this.setting().id));
   protected readonly text = settingText(this.setting);
   protected readonly hintText = computed(() =>
     this.hideDescription() ? undefined : this.text.description(),
   );
-
-  protected readonly switchControl = new FormControl(false, { nonNullable: true });
-
-  private readonly notifyOnChange = signal<(value: boolean) => void>(() => {});
-  protected readonly notifyOnTouched = signal<() => void>(() => {});
-
-  constructor() {
-    this.switchControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
-      this.notifyOnChange()(value);
-      this.changed.emit(value);
-    });
-  }
-
-  writeValue(value: boolean): void {
-    this.switchControl.setValue(value, { emitEvent: false });
-  }
-
-  registerOnChange(fn: (value: boolean) => void): void {
-    this.notifyOnChange.set(fn);
-  }
-
-  registerOnTouched(fn: () => void): void {
-    this.notifyOnTouched.set(fn);
-  }
-
-  setDisabledState(disabled: boolean): void {
-    if (disabled) {
-      this.switchControl.disable({ emitEvent: false });
-    } else {
-      this.switchControl.enable({ emitEvent: false });
-    }
-  }
 }
