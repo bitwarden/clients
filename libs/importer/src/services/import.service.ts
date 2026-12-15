@@ -33,7 +33,7 @@ import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/res
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, KeyGenerationService } from "@bitwarden/legacy-crypto";
-import { ImportOptions, ImporterClient } from "@bitwarden/sdk-internal";
+import { ImportOptions, ImporterClient, OnePasswordAccount } from "@bitwarden/sdk-internal";
 
 import {
   ArcCsvImporter,
@@ -112,12 +112,10 @@ import {
 import { CollectionRelationship, FolderRelationship, ImportResult } from "../models/import-result";
 import {
   buildSdkImporterRegistry,
-  OnePasswordAccountHandle,
   OnePasswordImportRequest,
   OnePasswordImportSummary,
   OnePasswordSignInAddress,
   OnePasswordSignInMethods,
-  OnePasswordSplitImporter,
   OnePasswordSsoImportRequest,
   OpenedOnePasswordAccount,
   resolveSdkImportTargets,
@@ -446,9 +444,7 @@ export class ImportService implements ImportServiceAbstraction {
   }
 
   private async openOnePasswordAccount(
-    open: (
-      importers: ImporterClient & OnePasswordSplitImporter,
-    ) => Promise<OnePasswordAccountHandle>,
+    open: (importers: ImporterClient) => Promise<OnePasswordAccount>,
   ): Promise<OpenedOnePasswordAccount> {
     const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
     const handle = await firstValueFrom(
@@ -458,7 +454,7 @@ export class ImportService implements ImportServiceAbstraction {
             throw new Error("SDK not available");
           }
           using ref = sdk.take();
-          return await open(ref.value.importers() as ImporterClient & OnePasswordSplitImporter);
+          return await open(ref.value.importers());
         }),
       ),
     );
@@ -498,7 +494,7 @@ export class ImportService implements ImportServiceAbstraction {
             throw new Error("SDK not available");
           }
           using ref = sdk.take();
-          const importers = ref.value.importers() as ImporterClient & OnePasswordSplitImporter;
+          const importers = ref.value.importers();
           const options = this.onePasswordImportOptions(
             organizationId,
             selectedImportTarget,

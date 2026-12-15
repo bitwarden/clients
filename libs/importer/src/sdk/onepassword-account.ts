@@ -1,39 +1,5 @@
 import { UserId } from "@bitwarden/common/types/guid";
-import {
-  CipherTypeCount,
-  Credentials as OnePasswordCredentials,
-  ImportOptions,
-  ImportSummary,
-  OnePasswordSsoUi,
-  OnePasswordTwoFactorUi,
-  SsoCredentials as OnePasswordSsoCredentials,
-} from "@bitwarden/sdk-internal";
-
-/** A signed-in, downloaded 1Password account waiting for a destination, as the SDK returns it. */
-export interface OnePasswordAccountHandle {
-  item_counts(): CipherTypeCount[];
-  free(): void;
-}
-
-/**
- * The importer methods that open a 1Password account and submit it as two calls. This describes
- * them until the SDK build that adds them is the one pinned.
- */
-export interface OnePasswordSplitImporter {
-  open_onepassword_account(
-    credentials: OnePasswordCredentials,
-    two_factor: OnePasswordTwoFactorUi,
-  ): Promise<OnePasswordAccountHandle>;
-  open_onepassword_account_sso(
-    credentials: OnePasswordSsoCredentials,
-    ui: OnePasswordSsoUi,
-  ): Promise<OnePasswordAccountHandle>;
-  /** Consumes `account`, whether or not the submit succeeds. */
-  submit_onepassword_account(
-    account: OnePasswordAccountHandle,
-    options: ImportOptions,
-  ): Promise<ImportSummary>;
-}
+import { CipherTypeCount, OnePasswordAccount } from "@bitwarden/sdk-internal";
 
 /**
  * A 1Password account that was signed in to and downloaded for the user, held until they pick where
@@ -48,7 +14,7 @@ export class OpenedOnePasswordAccount {
   readonly itemCounts: CipherTypeCount[];
 
   constructor(
-    private readonly handle: OnePasswordAccountHandle,
+    private readonly handle: OnePasswordAccount,
     /** The user it was opened for: only they may submit it. */
     readonly userId: UserId,
   ) {
@@ -66,7 +32,7 @@ export class OpenedOnePasswordAccount {
   }
 
   /** Hands the SDK account over to be submitted, once. */
-  take(): OnePasswordAccountHandle {
+  take(): OnePasswordAccount {
     if (this.spent) {
       throw new Error("The 1Password account was already submitted or released.");
     }
