@@ -8325,6 +8325,247 @@
     "message": "This version runs from a location that agents can't rely on. Install Bitwarden from bitwarden.com, for example as a .deb or .rpm package, to connect agents.",
     "description": "One line under the title shown for AppImage, Snap and Flatpak installs. Points to the Bitwarden version that supports agents. AppImage, Snap, Flatpak, .deb and .rpm are product or file type names."
   },
+  "agentAccessCredentialTitle": {
+    "message": "Allow an app signed by $DEVELOPER$ to run this command?",
+    "description": "Title of the approval dialog when an app or agent asks to run a command with a login. The name is the developer the operating system verified, not the name the app gives itself.",
+    "placeholders": {
+      "developer": {
+        "content": "$1",
+        "example": "Anthropic PBC"
+      }
+    }
+  },
+  "agentAccessCredentialTitleUnverified": {
+    "message": "Allow an unverified app to run this command?"
+  },
+  "agentAccessShareTitle": {
+    "message": "Allow an app signed by $DEVELOPER$ to use this login?",
+    "description": "Title of the approval dialog when an app or agent asks to receive login info. The name is the developer the operating system verified, not the name the app gives itself.",
+    "placeholders": {
+      "developer": {
+        "content": "$1",
+        "example": "Anthropic PBC"
+      }
+    }
+  },
+  "agentAccessShareTitleUnverified": {
+    "message": "Allow an unverified app to use this login?",
+    "description": "Title of the approval dialog when an app or agent asks to receive login info and the operating system could not verify who made it."
+  },
+  "agentAccessAllow": {
+    "message": "Allow"
+  },
+  "agentAccessDeny": {
+    "message": "Don't allow"
+  },
+  "agentAccessAllowAnyway": {
+    "message": "Allow anyway",
+    "description": "Button in the approval dialog when the operating system could not verify the app. It replaces 'Allow' as the primary button, and 'Don't allow' sits beside it."
+  },
+  "agentAccessUnverifiedWarning": {
+    "message": "Bitwarden can't confirm who made this app. Only allow it if you started it and trust it.",
+    "description": "Warning at the top of the approval dialog when the operating system could not verify who made the app asking for a login. Also used when the app is signed ad hoc."
+  },
+  "agentAccessTechnicalDetails": {
+    "message": "Technical details",
+    "description": "Link in the requested by card of the approval dialog that shows or hides the signature, file location and apps involved in the request."
+  },
+  "agentAccessSignature": {
+    "message": "Signature",
+    "description": "Label in the technical details of the approval dialog for how the app is signed."
+  },
+  "agentAccessSignedAdHoc": {
+    "message": "Signed without a developer name",
+    "description": "Technical detail: the app has a signature that names no developer."
+  },
+  "agentAccessNoVerifiedSignature": {
+    "message": "No verified signature",
+    "description": "Technical detail: the operating system could not verify who signed the app, or it isn't signed."
+  },
+  "agentAccessFileLocation": {
+    "message": "File location",
+    "description": "Label in the technical details of the approval dialog for the path of the app's file."
+  },
+  "agentAccessCopyPath": {
+    "message": "Copy path",
+    "description": "Button that copies the path of the app's file."
+  },
+  "agentAccessPrograms": {
+    "message": "Apps involved in this request",
+    "description": "Label in the technical details of the approval dialog for the apps involved in the request, from the outermost to the one that sent it."
+  },
+  "agentAccessRequestedBy": {
+    "message": "Requested by",
+    "description": "Title of the approval dialog card that says which app or agent is asking for a login. Short noun phrase, used as a heading."
+  },
+  "agentAccessChooseLogin": {
+    "message": "Choose a login",
+    "description": "Label of the list of matching logins in the approval dialog."
+  },
+  "agentAccessShortened": {
+    "message": "Shortened. Only the first $COUNT$ characters are shown.",
+    "description": "Tooltip on a login name or username in the approval dialog that was too long to show in full.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "512"
+      }
+    }
+  },
+  "agentAccessWillGet": {
+    "message": "What the app gets",
+    "description": "Title of the approval dialog card that lists the login fields the app will receive as real values. Short noun phrase, used as a heading."
+  },
+  "agentAccessCommandWillGet": {
+    "message": "What the command gets",
+    "description": "Title of the approval dialog card that lists the login fields a command will receive as environment variables. Short noun phrase, used as a heading."
+  },
+  "agentAccessUsernameOnly": {
+    "message": "Your password isn't shared.",
+    "description": "Note under the Username line in the approval dialog when the app gets just the username."
+  },
+  "agentAccessSharedValue": {
+    "message": "shared value",
+    "description": "Read by screen readers before a variable in the command that will hold a login field."
+  },
+  "agentAccessReprompt": {
+    "message": "Next, you'll enter your master password. This request expires at $TIME$.",
+    "description": "Note under the approval dialog when the chosen login asks for the master password after approval.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "2:30 PM"
+      }
+    }
+  },
+  "agentAccessRequestExpired": {
+    "message": "A login request expired. Try again from the app.",
+    "description": "Toast shown when a request waited behind another one until it stopped waiting."
+  },
+  "agentAccessOnce": {
+    "message": "If you select Allow, Bitwarden shares only the items listed, once. This request expires at $TIME$.",
+    "description": "Note under the approval dialog explaining what Allow does and when the request stops waiting.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "2:30 PM"
+      }
+    }
+  },
+  "agentAccessOnceRun": {
+    "message": "If you select Allow, the command runs once. This request expires at $TIME$.",
+    "description": "Note in the approval dialog explaining what Allow does when an app asks to run a command, and when the request stops waiting.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "2:30 PM"
+      }
+    }
+  },
+  "agentAccessChooseLoginHint": {
+    "message": "Choose a login to see what's shared.",
+    "description": "Muted text in the 'What the app gets' card of the approval dialog while the user has not chosen a login yet."
+  },
+  "agentAccessPasswordNote": {
+    "message": "Your actual password. The app can keep it.",
+    "description": "Note beside the password line in the approval dialog when the app receives the real password."
+  },
+  "agentAccessTotpNote": {
+    "message": "Your current code.",
+    "description": "Note beside the verification code line in the approval dialog when the app receives the current code."
+  },
+  "agentAccessListenerFailed": {
+    "message": "Agent access couldn't start and is turned off. Restart Bitwarden, then turn it on again."
+  },
+  "agentAccessVia": {
+    "message": "through $CHAIN$",
+    "description": "Muted line under the app's name in the approval dialog, listing the apps between the app and the request, nearest the app first.",
+    "placeholders": {
+      "chain": {
+        "content": "$1",
+        "example": "node → zsh"
+      }
+    }
+  },
+  "agentAccessSignedBy": {
+    "message": "Signed by $ORGANIZATION$. Your operating system checked the signature.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Anthropic PBC"
+      }
+    }
+  },
+  "agentAccessAutoApproved": {
+    "message": "Shared $ITEM$ with an app you approved earlier.",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "GitHub"
+      }
+    }
+  },
+  "agentAccessNotVerified": {
+    "message": "Developer not verified",
+    "description": "Badge in the approval dialog when the operating system could not confirm who made the app asking for a login."
+  },
+  "agentAccessRemember": {
+    "message": "Don't ask again for this login until your vault locks",
+    "description": "Checkbox in the approval dialog. Only shown for apps whose developer the operating system verified."
+  },
+  "agentAccessSigned": {
+    "message": "Developer verified",
+    "description": "Badge in the approval dialog when the operating system confirmed who made the app asking for a login."
+  },
+  "agentAccessTeam": {
+    "message": "Signed by Apple Team ID $TEAM$. No developer name given.",
+    "placeholders": {
+      "team": {
+        "content": "$1",
+        "example": "Q6L2SF6YDW"
+      }
+    }
+  },
+  "agentAccessTeamName": {
+    "message": "Apple Team ID $TEAM$",
+    "description": "Names a developer by Apple Team ID when its signature has no organization name.",
+    "placeholders": {
+      "team": {
+        "content": "$1",
+        "example": "Q6L2SF6YDW"
+      }
+    }
+  },
+  "agentAccessCommand": {
+    "message": "Command",
+    "description": "Small label above the terminal command an app or agent plans to run with the shared login info, in the approval dialog card that lists what the command gets."
+  },
+  "agentAccessUnlockRequired": {
+    "message": "Unlock your vault to answer a login request."
+  },
+  "agentAccessUnlockTimeout": {
+    "message": "A login request expired. Try again from the app."
+  },
+  "agentAccessRememberScopeCommand": {
+    "message": "Until your vault locks, any app signed by $DEVELOPER$ can run this command with this login without asking.",
+    "description": "Shown when the remember checkbox is checked and a command will run.",
+    "placeholders": {
+      "developer": {
+        "content": "$1",
+        "example": "Example Labs, Inc."
+      }
+    }
+  },
+  "agentAccessRememberScopeShare": {
+    "message": "Until your vault locks, any app signed by $DEVELOPER$ can get this login without asking.",
+    "description": "Shown when the remember checkbox is checked and the app gets the real values.",
+    "placeholders": {
+      "developer": {
+        "content": "$1",
+        "example": "Example Labs, Inc."
+      }
+    }
+  },
   "settingsSearchKeywordsAgentAccessVfo1": {
     "message": "AI, assistant, MCP, script, Claude, Codex, Cursor",
     "description": "Comma-separated search synonyms for the agent access switch. Not shown in the UI; translate as words a user might type to find this setting."

@@ -1,0 +1,306 @@
+import { inject, Injectable, OnDestroy } from "@angular/core";
+import { combineLatest, concatMap, firstValueFrom, mergeMap, Subject, takeUntil } from "rxjs";
+
+import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { CommandDefinition, MessageListener } from "@bitwarden/common/platform/messaging";
+import { UserId } from "@bitwarden/common/types/guid";
+import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
+import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
+import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
+import { DialogService, ToastService } from "@bitwarden/components";
+import { CopyCipherFieldService, PasswordRepromptService } from "@bitwarden/vault";
+
+import { DesktopSettingsService } from "../../platform/services/desktop-settings.service";
+import {
+  AgentRequestCandidate,
+  AgentRequestMode,
+  ApproveAgentRequestComponent,
+} from "../components/approve-agent-request.component";
+import { AgentAccessPromptType } from "../models/agent-access-setting";
+import {
+  AgentCredential,
+  AgentCredentialField,
+  AgentCredentialQuery,
+  AgentOutcome,
+  AgentOutcomeStatus,
+  AgentPurpose,
+  AgentRequest,
+  AgentRequester,
+  verifiedSigner,
+} from "../models/agent-request";
+import { AGENT_ACCESS_IPC_CHANNELS } from "../models/ipc-channels";
+
+import { AgentRequestGate } from "./agent-request-gate.service";
+
+const MAX_CANDIDATES = 10;
+
+type Release = { cipher: CipherView; fields: AgentCredentialField[] };
+
+/** Answers local agent requests for logins through the shared gate. */
+@Injectable({ providedIn: "root" })
+export class AgentAccessService implements OnDestroy {
+  private readonly accountService = inject(AccountService);
+  private readonly cipherService = inject(CipherService);
+  private readonly copyCipherFieldService = inject(CopyCipherFieldService);
+  private readonly dialogService = inject(DialogService);
+  private readonly gate = inject(AgentRequestGate);
+  private readonly i18nService = inject(I18nService);
+  private readonly logService = inject(LogService);
+  private readonly messageListener = inject(MessageListener);
+  private readonly passwordRepromptService = inject(PasswordRepromptService);
+  private readonly settings = inject(DesktopSettingsService);
+  private readonly toastService = inject(ToastService);
+  private readonly totpService = inject(TotpService);
+  private readonly destroy$ = new Subject<void>();
+
+  async init() {
+    this.messageListener
+      .messages$(new CommandDefinition<AgentRequest>(AGENT_ACCESS_IPC_CHANNELS.REQUEST))
+      .pipe(
+        mergeMap((request) =>
+          this.gate.run<AgentOutcome>({
+            label: `agent ${request.kind.type} request`,
+            requestId: request.requestId,
+            enabled: this.settings.agentAccessEnabled$,
+            deadline: request.deadline,
+            unlock: {
+              requiredMessage: "agentAccessUnlockRequired",
+              timeoutMessage: "agentAccessUnlockTimeout",
+            },
+            refused: { status: AgentOutcomeStatus.Denied },
+            locked: { status: AgentOutcomeStatus.Locked },
+            expired: { status: AgentOutcomeStatus.Timeout },
+            expiredMessage: "agentAccessRequestExpired",
+            handle: (userId, signal) => this.handle(request, userId, signal),
+            respond: (outcome) => ipc.autofill.agentAccess.respond(request.requestId, outcome),
+          }),
+        ),
+        takeUntil(this.destroy$),
+      )
+      .subscribe();
+
+    combineLatest([this.settings.agentAccessEnabled$, this.accountService.activeAccount$])
+      .pipe(
+        // Errors are handled per emission so one failed IPC call cannot end the subscription.
+        concatMap(async ([enabled, account]) => {
+          try {
+            const running = await ipc.autofill.agentAccess.isLoaded();
+            if (enabled && account != null && !running) {
+              if (!(await ipc.autofill.agentAccess.init())) {
+                await this.listenerFailed();
+              }
+            } else if (!(enabled && account != null)) {
+              // Close an open prompt and refuse the queued ones, or they would outlive the listener.
+              this.gate.cancelAll();
+              if (running) {
+                await ipc.autofill.agentAccess.stop();
+              }
+            }
+          } catch (e: unknown) {
+            this.logService.error("Agent access listener lifecycle failed", e);
+          }
+        }),
+        takeUntil(this.destroy$),
+      )
+      .subscribe();
+
+    await ipc.autofill.agentAccess.ready();
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  /** The listener could not start, so turn the switch back off instead of showing a dead setup. */
+  private async listenerFailed() {
+    this.toastService.showToast({
+      variant: "error",
+      title: this.i18nService.t("errorOccurred"),
+      message: this.i18nService.t("agentAccessListenerFailed"),
+    });
+    await this.settings.setAgentAccessEnabled(false);
+  }
+
+  private async handle(
+    request: AgentRequest,
+    userId: UserId,
+    signal: AbortSignal,
+  ): Promise<AgentOutcome> {
+    const { kind, requester, deadline } = request;
+
+    const ciphers = await this.find(kind.query, userId);
+    if (ciphers.length === 0) {
+      return { status: AgentOutcomeStatus.NotFound };
+    }
+    // The dialog shows the fields; values are read on approval, so a TOTP code is current.
+    const available = await Promise.all(ciphers.map((cipher) => this.release(cipher)));
+    const releases = narrow(available, kind.purpose?.fields);
+    if (releases.length === 0) {
+      return { status: AgentOutcomeStatus.NotFound };
+    }
+
+    // Only the bundled CLI is known to honor `env`; anyone else gets the credential back.
+    const purpose = requester.bundledCli
+      ? kind.purpose
+      : kind.purpose && { ...kind.purpose, env: {} };
+    const mode: AgentRequestMode = Object.keys(purpose?.env ?? {}).length > 0 ? "run" : "share";
+    const promptType = await firstValueFrom(this.settings.agentAccessPromptBehavior$);
+    const remembering = promptType === AgentAccessPromptType.RememberUntilLock;
+    const scopeOf = (release: Release) =>
+      remembering ? rememberScope(requester, mode, purpose, release.fields) : undefined;
+    const [only] = releases;
+    const scope = scopeOf(only);
+    // Remembering needs exactly one match and no master password prompt, or it could never apply.
+    const rememberable =
+      scope != null && releases.length === 1 && only.cipher.reprompt === CipherRepromptType.None;
+    if (rememberable && this.gate.remembered.has(`${scope}:${only.cipher.id}`)) {
+      // Remembered approvals are silent, so say that one was used.
+      this.toastService.showToast({
+        variant: "info",
+        message: this.i18nService.t("agentAccessAutoApproved", only.cipher.name),
+      });
+      return { status: AgentOutcomeStatus.Approved, credential: await this.credential(only, mode) };
+    }
+
+    const result = await this.gate.confirm(
+      () =>
+        ApproveAgentRequestComponent.open(this.dialogService, {
+          requester,
+          candidates: releases.map(toCandidate),
+          mode,
+          purpose,
+          rememberable,
+          deadline,
+        }),
+      deadline,
+      signal,
+    );
+    const chosen = releases.find((r) => r.cipher.id === result?.cipherId);
+    if (!result?.approved || chosen == null) {
+      return { status: toStatus(result?.approved, deadline) };
+    }
+    if (!(await this.passwordRepromptService.passwordRepromptCheck(chosen.cipher))) {
+      return { status: AgentOutcomeStatus.Denied };
+    }
+    // The reprompt has no deadline; past it, no one would receive the credential.
+    if (Date.now() >= deadline) {
+      return { status: AgentOutcomeStatus.Timeout };
+    }
+    const chosenScope = scopeOf(chosen);
+    if (
+      chosenScope != null &&
+      result.remember &&
+      chosen.cipher.reprompt === CipherRepromptType.None
+    ) {
+      this.gate.remembered.add(`${chosenScope}:${chosen.cipher.id}`);
+    }
+    return { status: AgentOutcomeStatus.Approved, credential: await this.credential(chosen, mode) };
+  }
+
+  private async find(query: AgentCredentialQuery, userId: UserId): Promise<CipherView[]> {
+    const usable = (c: CipherView) => c.type === CipherType.Login && !c.isDeleted && !c.isArchived;
+
+    let ciphers: CipherView[];
+    if (query.domain != null) {
+      const url = query.domain.includes("://") ? query.domain : `https://${query.domain}`;
+      ciphers = await this.cipherService.getAllDecryptedForUrl(url, userId);
+    } else {
+      const all = await this.cipherService.getAllDecrypted(userId);
+      const search = query.search?.toLowerCase();
+      ciphers = all.filter((c) =>
+        query.id != null ? c.id === query.id : !!search && c.name?.toLowerCase().includes(search),
+      );
+    }
+    return ciphers.filter(usable).slice(0, MAX_CANDIDATES);
+  }
+
+  /** Honors `viewPassword` and TOTP licensing, as the vault does. */
+  private async release(cipher: CipherView): Promise<Release> {
+    const { login, viewPassword } = cipher;
+    const totp = viewPassword && (await this.copyCipherFieldService.totpAllowed(cipher));
+    const fields: AgentCredentialField[] = [];
+    if (login.username) {
+      fields.push("username");
+    }
+    if (viewPassword && login.password) {
+      fields.push("password");
+    }
+    if (totp) {
+      fields.push("totp");
+    }
+    return { cipher, fields };
+  }
+
+  private async credential(
+    { cipher, fields }: Release,
+    mode: AgentRequestMode,
+  ): Promise<AgentCredential> {
+    const { login } = cipher;
+    return {
+      credentialId: cipher.id,
+      username: fields.includes("username") ? login.username : undefined,
+      password: fields.includes("password") ? login.password : undefined,
+      totp: fields.includes("totp") ? await this.totpCode(login.totp) : undefined,
+      // Run mode's dialog does not show the website, so it is not released.
+      uri: mode === "run" ? undefined : (login.uris?.[0]?.uri ?? undefined),
+    };
+  }
+
+  private async totpCode(secret: string | undefined): Promise<string | undefined> {
+    if (!secret) {
+      return undefined;
+    }
+    try {
+      return (await firstValueFrom(this.totpService.getCode$(secret)))?.code;
+    } catch (e) {
+      this.logService.error("Failed to generate a TOTP code for an agent request", e);
+      return undefined;
+    }
+  }
+}
+
+/** A dialog closed without an answer was dismissed, unless the deadline closed it. */
+function toStatus(approved: boolean | undefined, deadline: number): AgentOutcomeStatus {
+  if (approved === undefined && Date.now() >= deadline) {
+    return AgentOutcomeStatus.Timeout;
+  }
+  return approved ? AgentOutcomeStatus.Approved : AgentOutcomeStatus.Denied;
+}
+
+function toCandidate({ cipher, fields }: Release): AgentRequestCandidate {
+  return { id: cipher.id, cipher, name: cipher.name, username: cipher.login.username, fields };
+}
+
+/**
+ * Only the requested fields are released, and only the exact set approved is remembered. Run mode
+ * is also per command. Only a Developer ID signer is remembered: an executable path, a name or a
+ * platform signature (Apple-signed interpreters and shells) is shared by any script they run.
+ * None when it can't be remembered.
+ */
+function rememberScope(
+  { app }: AgentRequester,
+  mode: AgentRequestMode,
+  purpose: AgentPurpose | undefined,
+  fields: AgentCredentialField[],
+): string | undefined {
+  const signer = verifiedSigner(app.signer);
+  if (signer?.kind !== "developerId" || signer.id == null) {
+    return undefined;
+  }
+  const what = mode === "run" ? JSON.stringify([purpose?.command, purpose?.env]) : "";
+  return `agent:${mode}:${signer.kind}:${signer.id}:${[...fields].sort().join(",")}:${what}`;
+}
+
+/** Keeps only the fields the client asked for, and drops items that have none of them. */
+function narrow(releases: Release[], wanted: string[] | undefined): Release[] {
+  if (wanted == null || wanted.length === 0) {
+    return releases;
+  }
+  return releases
+    .map(({ cipher, fields }) => ({ cipher, fields: fields.filter((f) => wanted.includes(f)) }))
+    .filter(({ fields }) => fields.length > 0);
+}

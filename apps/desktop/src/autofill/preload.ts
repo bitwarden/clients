@@ -2,6 +2,7 @@ import { ipcRenderer } from "electron";
 
 import { DesktopAutofillPreload } from "./desktop-autofill.preload";
 import { AgentClientSetup } from "./models/agent-client-setup";
+import { AgentOutcome } from "./models/agent-request";
 import { AutotypeConfig } from "./models/autotype-config";
 import { AutotypeMatchError } from "./models/autotype-errors";
 import { AutotypeVaultData } from "./models/autotype-vault-data";
@@ -30,6 +31,12 @@ const sshAgent = {
 };
 
 const agentAccess = {
+  init: (): Promise<boolean> => ipcRenderer.invoke(AGENT_ACCESS_IPC_CHANNELS.INIT),
+  isLoaded: (): Promise<boolean> => ipcRenderer.invoke(AGENT_ACCESS_IPC_CHANNELS.IS_LOADED),
+  stop: (): Promise<void> => ipcRenderer.invoke(AGENT_ACCESS_IPC_CHANNELS.STOP),
+  ready: (): Promise<void> => ipcRenderer.invoke(AGENT_ACCESS_IPC_CHANNELS.READY),
+  respond: (requestId: number, outcome: AgentOutcome): Promise<void> =>
+    ipcRenderer.invoke(AGENT_ACCESS_IPC_CHANNELS.RESPONSE, { requestId, outcome }),
   clientSetup: (): Promise<AgentClientSetup> =>
     ipcRenderer.invoke(AGENT_ACCESS_IPC_CHANNELS.CLIENT_SETUP),
 };

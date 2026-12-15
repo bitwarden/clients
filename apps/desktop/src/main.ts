@@ -397,7 +397,12 @@ export class Main {
     this.filePickerMain = new FilePickerMain(this.i18nService);
     this.filePickerMain.init();
 
-    this.agentAccessService = new MainAgentAccessService();
+    this.agentAccessService = new MainAgentAccessService(
+      this.logService,
+      this.messagingService,
+      this.windowMain,
+      () => this.trayMain.restoreFromTray(),
+    );
     this.sshAgentService = new MainSshAgentService(this.logService, this.messagingService);
 
     new EphemeralValueStorageService();

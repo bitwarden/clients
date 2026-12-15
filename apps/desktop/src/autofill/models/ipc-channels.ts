@@ -8,6 +8,12 @@ export const AUTOTYPE_MVP_IPC_CHANNELS = {
 } as const;
 
 export const AGENT_ACCESS_IPC_CHANNELS = {
+  INIT: "agentaccess.init",
+  IS_LOADED: "agentaccess.isloaded",
+  STOP: "agentaccess.stop",
+  READY: "agentaccess.ready",
+  REQUEST: "agentaccess.request",
+  RESPONSE: "agentaccess.response",
   CLIENT_SETUP: "agentaccess.clientsetup",
 } as const;
 

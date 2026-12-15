@@ -3,6 +3,13 @@
 import { stat } from "fs/promises";
 
 import { ipcMain } from "electron";
+import { mock } from "jest-mock-extended";
+
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
+import { agent_access } from "@bitwarden/desktop-napi";
+
+import { WindowMain } from "../../main/window.main";
 
 import { MainAgentAccessService } from "./main-agent-access.service";
 
@@ -24,15 +31,155 @@ jest.mock("../../main/platform-utils.main", () => ({
   isWindows: jest.fn(() => false),
 }));
 
+jest.mock("@bitwarden/desktop-napi", () => ({
+  agent_access: {
+    AgentAccessState: { serve: jest.fn() },
+    OutcomeStatus: {
+      Approved: "approved",
+      Denied: "denied",
+      NotFound: "notFound",
+      Locked: "locked",
+      Timeout: "timeout",
+      Error: "error",
+    },
+  },
+}));
+
 describe("MainAgentAccessService", () => {
   let handlers: Map<string, Function>;
+  let messaging: ReturnType<typeof mock<MessagingService>>;
+  let log: ReturnType<typeof mock<LogService>>;
+  const { agent_access: napi } = jest.requireMock("@bitwarden/desktop-napi");
+  const listener = () => ({ isRunning: jest.fn(() => true), stop: jest.fn() });
+  let service: MainAgentAccessService;
+
+  const request = (kind: agent_access.AgentRequestKind): agent_access.AgentRequest => ({
+    kind,
+    requester: { app: { name: "claude", pid: 3 }, chain: [], bundledCli: false },
+    deadline: Date.now() + 60_000,
+  });
 
   beforeEach(() => {
+    jest.useFakeTimers();
     handlers = new Map();
     (ipcMain.handle as jest.Mock).mockImplementation((channel: string, handler: Function) =>
       handlers.set(channel, handler),
     );
-    new MainAgentAccessService();
+    const windowMain = { win: { isDestroyed: () => false } } as unknown as WindowMain;
+
+    messaging = mock<MessagingService>();
+    log = mock<LogService>();
+    napi.AgentAccessState.serve.mockReset();
+    service = new MainAgentAccessService(log, messaging, windowMain, jest.fn());
+    handlers.get("agentaccess.ready")!();
+  });
+
+  afterEach(() => jest.useRealTimers());
+
+  it("on stop, denies pending agent access requests", async () => {
+    const credential = service.answer(request({ type: "credential", query: { domain: "x" } }));
+
+    handlers.get("agentaccess.stop")!();
+
+    await expect(credential).resolves.toEqual({ status: "denied" });
+  });
+
+  describe("outcome mapping", () => {
+    const ask = () => {
+      const pending = service.answer(request({ type: "credential", query: { domain: "x" } }));
+      const { requestId } = messaging.send.mock.calls.at(-1)![1] as { requestId: number };
+      return { pending, requestId };
+    };
+
+    it.each([
+      ["notFound", "notFound"],
+      ["locked", "locked"],
+      ["timeout", "timeout"],
+      ["denied", "denied"],
+      ["bogus", "denied"],
+    ])("maps renderer outcome %s to native %s", async (sent, expected) => {
+      const { pending, requestId } = ask();
+
+      await handlers.get("agentaccess.response")!({}, { requestId, outcome: { status: sent } });
+
+      await expect(pending).resolves.toEqual({ status: expected });
+    });
+
+    it("returns the credential only on approval", async () => {
+      const credential = { username: "u", password: "p" };
+      const { pending, requestId } = ask();
+
+      await handlers.get("agentaccess.response")!(
+        {},
+        { requestId, outcome: { status: "approved", credential } },
+      );
+
+      await expect(pending).resolves.toEqual({ status: "approved", credential });
+    });
+
+    it("answers timeout when the renderer never responds", async () => {
+      const pending = service.answer({
+        ...request({ type: "credential", query: {} }),
+        deadline: Date.now() + 1000,
+      });
+
+      await jest.advanceTimersByTimeAsync(2000);
+
+      await expect(pending).resolves.toEqual({ status: "timeout" });
+    });
+  });
+
+  describe("listener lifecycle", () => {
+    const init = () => handlers.get("agentaccess.init")!();
+    const isLoaded = () => handlers.get("agentaccess.isloaded")!();
+
+    it("is not loaded before init", () => {
+      expect(isLoaded()).toBe(false);
+    });
+
+    it("starts the listener once and reports it running", async () => {
+      napi.AgentAccessState.serve.mockResolvedValue(listener());
+
+      await expect(init()).resolves.toBe(true);
+      await expect(init()).resolves.toBe(true);
+
+      expect(napi.AgentAccessState.serve).toHaveBeenCalledTimes(1);
+      expect(isLoaded()).toBe(true);
+    });
+
+    it("logs and reports failure when the listener cannot start", async () => {
+      napi.AgentAccessState.serve.mockRejectedValue(new Error("path must be shorter than SUN_LEN"));
+
+      await expect(init()).resolves.toBe(false);
+
+      expect(log.error).toHaveBeenCalled();
+      expect(isLoaded()).toBe(false);
+    });
+
+    it("stops the listener on stop and starts a new one on the next init", async () => {
+      const first = listener();
+      napi.AgentAccessState.serve.mockResolvedValueOnce(first).mockResolvedValueOnce(listener());
+      await init();
+
+      handlers.get("agentaccess.stop")!();
+
+      expect(first.stop).toHaveBeenCalled();
+      expect(isLoaded()).toBe(false);
+      await init();
+      expect(napi.AgentAccessState.serve).toHaveBeenCalledTimes(2);
+    });
+
+    it("hands each request from the listener to the renderer", async () => {
+      napi.AgentAccessState.serve.mockResolvedValue(listener());
+      await init();
+      const onRequest = napi.AgentAccessState.serve.mock.calls[0][0];
+
+      const pending = onRequest(null, request({ type: "credential", query: { domain: "x" } }));
+      const { requestId } = messaging.send.mock.calls.at(-1)![1] as { requestId: number };
+      await handlers.get("agentaccess.response")!({}, { requestId, outcome: { status: "locked" } });
+
+      await expect(pending).resolves.toEqual({ status: "locked" });
+    });
   });
 
   describe("client setup", () => {
