@@ -16,10 +16,10 @@ export interface SettingsPage {
   readonly sections: readonly SettingsSection[];
 }
 
-/** A group of pages in the nav, e.g. the settings of this device. */
+/** A group of pages, e.g. the settings of this device. */
 export interface SettingsPageGroup {
   readonly id: string;
-  /** i18n key of the group name shown in the nav. */
+  /** i18n key of the group name. */
   readonly labelKey: string;
   /** The group's pages, in nav order. The path of each page's route is its id. */
   readonly pages: readonly SettingsPage[];

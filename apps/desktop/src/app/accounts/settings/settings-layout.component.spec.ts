@@ -1,4 +1,3 @@
-import { Location } from "@angular/common";
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { Route, Router, provideRouter } from "@angular/router";
@@ -30,9 +29,6 @@ class MockHeaderComponent {}
 @Component({ template: "", changeDetection: ChangeDetectionStrategy.OnPush })
 class StubPageComponent {}
 
-@Component({ template: "", changeDetection: ChangeDetectionStrategy.OnPush })
-class StubVaultViewComponent {}
-
 /** The real settings routes, with each page swapped for a stub. */
 const STUB_SETTINGS_ROUTES: Route[] = SETTINGS_ROUTES.map((route) =>
   route.component == null ? route : { ...route, component: StubPageComponent },
@@ -48,7 +44,6 @@ describe("SettingsLayoutComponent", () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
-          { path: "vault", component: StubVaultViewComponent },
           { path: "settings", component: SettingsLayoutComponent, children: STUB_SETTINGS_ROUTES },
         ]),
         { provide: I18nService, useValue: i18nService },
@@ -72,8 +67,14 @@ describe("SettingsLayoutComponent", () => {
   };
   const query = <T extends HTMLElement>(selector: string): T =>
     harness.routeNativeElement!.querySelector(selector) as T;
-  const navLink = (id: string) => query<HTMLAnchorElement>(`#settings_button_nav-${id}`);
-  const heading = () => query<HTMLElement>("#settings-heading");
+  const pageContent = () => query<HTMLElement>("#settings-page");
+  const crumbs = () =>
+    Array.from(
+      harness.routeNativeElement!.querySelectorAll<HTMLElement>(
+        "bit-breadcrumbs a, bit-breadcrumbs [aria-current='page']",
+      ),
+    );
+  const currentCrumb = () => query<HTMLElement>("bit-breadcrumbs [aria-current='page']");
   const settle = async () => {
     await harness.fixture.whenStable();
     harness.detectChanges();
@@ -81,61 +82,37 @@ describe("SettingsLayoutComponent", () => {
   };
 
   describe("navigation", () => {
-    it("opens the first page by default, with its heading and scope line", async () => {
+    it("opens the first page by default", async () => {
       await open();
 
       expect(TestBed.inject(Router).url).toBe("/settings/general");
-      expect(heading().textContent?.trim()).toBe("general");
-      expect(heading().nextElementSibling?.textContent?.trim()).toBe("settingsScopeDeviceDesc");
+      expect(currentCrumb().textContent?.trim()).toBe("general");
     });
 
-    it("marks the active page with aria-current", async () => {
+    it("shows the page as a breadcrumb after a Settings crumb that links to /settings", async () => {
       await open();
 
-      expect(navLink("general").getAttribute("aria-current")).toBe("page");
+      expect(crumbs().map((crumb) => crumb.textContent?.trim())).toEqual(["settings", "general"]);
+      expect(crumbs()[0].getAttribute("href")).toBe("/settings");
+      expect(query("#settings-heading")).toBeNull();
     });
 
-    it("moves focus to the page heading when the active page is selected", async () => {
+    it("names the page region and describes it with the scope line", async () => {
+      await open();
+
+      expect(pageContent().getAttribute("aria-label")).toBe("general");
+      expect(query("#settings-page-description").textContent?.trim()).toBe(
+        "settingsScopeDeviceDesc",
+      );
+      expect(pageContent().getAttribute("aria-describedby")).toBe("settings-page-description");
+    });
+
+    it("leaves focus alone when settings opens", async () => {
       await open();
       document.body.appendChild(harness.fixture.nativeElement);
-      expect(document.activeElement).not.toBe(heading());
-
-      navLink("general").click();
       await settle();
 
-      expect(document.activeElement).toBe(heading());
-    });
-
-    it("names each nav group", async () => {
-      await open();
-
-      expect(query("[aria-labelledby='settings-nav-app']")).not.toBeNull();
-      expect(query("#settings-nav-app").textContent?.trim()).toBe("settingsNavDevice");
-    });
-  });
-
-  describe("close", () => {
-    const close = () => query<HTMLButtonElement>("#settings_button_close").click();
-
-    it("goes back when the user came from another page in the app", async () => {
-      await open("/vault");
-      await open("/settings/general");
-      const back = jest.spyOn(TestBed.inject(Location), "back").mockImplementation();
-
-      close();
-
-      expect(back).toHaveBeenCalled();
-    });
-
-    it("falls back to the vault when settings was the first navigation", async () => {
-      await open();
-      const back = jest.spyOn(TestBed.inject(Location), "back");
-
-      close();
-      await settle();
-
-      expect(TestBed.inject(Router).url).toBe("/vault");
-      expect(back).not.toHaveBeenCalled();
+      expect(document.activeElement).not.toBe(pageContent());
     });
   });
 });

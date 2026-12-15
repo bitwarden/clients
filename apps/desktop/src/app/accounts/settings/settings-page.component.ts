@@ -1,8 +1,8 @@
 import { NgComponentOutlet } from "@angular/common";
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 
-import { TypographyModule } from "@bitwarden/components";
+import { SectionComponent, TypographyModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { SettingsSection } from "./definitions/setting-definition";
@@ -16,19 +16,19 @@ import { SETTINGS_PAGE_ROUTE_DATA_KEY, SettingsPageId, getSettingsPage } from ".
 @Component({
   templateUrl: "settings-page.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [I18nPipe, NgComponentOutlet, TypographyModule],
+  imports: [I18nPipe, NgComponentOutlet, SectionComponent, TypographyModule],
 })
 export class SettingsPageComponent {
   private readonly settingsState = inject(SettingsStateService);
 
-  protected readonly sections = getSettingsPage(
+  private readonly sections = getSettingsPage(
     inject(ActivatedRoute).snapshot.data[SETTINGS_PAGE_ROUTE_DATA_KEY] as SettingsPageId,
   ).sections;
 
-  protected isShown(section: SettingsSection): boolean {
+  protected readonly shownSections = computed(() => {
     const isVisible = this.settingsState.isVisible();
-    return section.settings.some((s) => isVisible(s.id));
-  }
+    return this.sections.filter((section) => section.settings.some((s) => isVisible(s.id)));
+  });
 
   protected headingId(section: SettingsSection): string {
     return `settings-section-heading-${section.id}`;

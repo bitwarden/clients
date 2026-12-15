@@ -3,6 +3,7 @@ import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { RouterOutlet, provideRouter } from "@angular/router";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 import { BehaviorSubject, of } from "rxjs";
+import { expect, within } from "storybook/test";
 
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { ClientType, DeviceType } from "@bitwarden/common/enums";
@@ -61,7 +62,6 @@ function settingsProviders(state: SettingsStoryState) {
         data: { pageTitle: { key: "settings" } },
         children: SETTINGS_ROUTES,
       },
-      { path: "vault", children: [] },
     ]),
     {
       provide: ConfigService,
@@ -120,14 +120,24 @@ export default {
     docs: {
       description: {
         component:
-          "The desktop Settings view: the layout with the page nav, and each page's sections. " +
+          "The desktop Settings view: the layout with breadcrumbs, and each page's sections. " +
           "Services are mocked; switches and selects save into in-memory state.",
       },
     },
   },
 } as Meta;
 
-export const General: Story = settingsStory();
+/** The header's breadcrumbs name the page, so it is the only page heading. */
+export const General: Story = {
+  ...settingsStory(),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const heading = await canvas.findByRole("heading", { level: 1 });
+    await expect(heading).toHaveTextContent("General");
+    await expect(canvas.getByRole("link", { name: "Settings" })).toBeInTheDocument();
+    await expect(canvas.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  },
+};
 
 /** On Windows, run in background has a different description. */
 export const GeneralWindows: Story = settingsStory({ device: DeviceType.WindowsDesktop });
