@@ -313,10 +313,8 @@
                     [attr.id]="'members-v2_menu-item_confirm-' + row.id"
                     (click)="isProcessing() ? null : confirm(row, organization)"
                   >
-                    <span class="tw-text-success">
-                      <bit-icon slot="start" fixedWidth name="bwi-check" />
-                      {{ "confirm" | i18n }}
-                    </span>
+                    <bit-icon slot="start" fixedWidth name="bwi-check-circle" />
+                    {{ "confirm" | i18n }}
                   </button>
                 }
                 @case (memberRowAction.ResendInvite) {
