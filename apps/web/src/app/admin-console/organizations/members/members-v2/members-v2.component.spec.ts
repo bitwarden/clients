@@ -4,7 +4,6 @@ import { ActivatedRoute, Params, Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
-import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/policy/policy-api.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
@@ -139,8 +138,6 @@ describe("MembersV2Component", () => {
         } as Policy,
       ]),
     );
-    const userNamePipe = mock<UserNamePipe>();
-    userNamePipe.transform.mockReturnValue("Alice");
 
     const organizationService = mock<OrganizationService>();
     organizationService.organizations$.mockReturnValue(
@@ -172,7 +169,6 @@ describe("MembersV2Component", () => {
         { provide: PolicyApiServiceAbstraction, useValue: mock<PolicyApiServiceAbstraction>() },
         { provide: ToastService, useValue: toastService },
         { provide: LogService, useValue: mock<LogService>() },
-        { provide: UserNamePipe, useValue: userNamePipe },
         { provide: ConfigService, useValue: configService },
         { provide: NeedsConfirmationCountService, useValue: needsConfirmationCountService },
         { provide: OrganizationTableStateService, useValue: tableState },
@@ -853,18 +849,8 @@ describe("MembersV2Component", () => {
       });
     });
 
-    it("opens the event log for a member who isn't confirmed", async () => {
+    it("doesn't open the event log for a member who isn't confirmed", async () => {
       await setup({}, [invited], { viewEvents: "invited" });
-
-      expect(memberDialogManager.openEventsDialog).toHaveBeenCalledWith(
-        invited,
-        component.organization(),
-      );
-      expect(router.navigate).toHaveBeenCalledTimes(1);
-    });
-
-    it("doesn't open the event log for an unknown member", async () => {
-      await setup({}, [confirmed], { viewEvents: "unknown" });
 
       expect(memberDialogManager.openEventsDialog).not.toHaveBeenCalled();
       expect(router.navigate).toHaveBeenCalledTimes(1);
@@ -1055,7 +1041,7 @@ describe("MembersV2Component", () => {
       expect(memberActionsService.revokeUser).toHaveBeenCalledWith(organization, user.id);
       expect(toastService.showToast).toHaveBeenCalledWith({
         variant: "success",
-        message: "revokedUserId Alice",
+        message: "memberRevoked",
       });
       expect(memberService.loadMembers).toHaveBeenCalledTimes(1);
     });
@@ -1203,7 +1189,6 @@ describe("MembersV2Component", () => {
         [
           MemberRowAction.Invite,
           MemberRowAction.Edit,
-          MemberRowAction.EventLogs,
           MemberRowAction.Revoke,
           MemberRowAction.Remove,
         ],
@@ -1213,7 +1198,6 @@ describe("MembersV2Component", () => {
         [
           MemberRowAction.ResendInvite,
           MemberRowAction.Edit,
-          MemberRowAction.EventLogs,
           MemberRowAction.Revoke,
           MemberRowAction.Remove,
         ],
@@ -1223,19 +1207,13 @@ describe("MembersV2Component", () => {
         [
           MemberRowAction.Confirm,
           MemberRowAction.Edit,
-          MemberRowAction.EventLogs,
           MemberRowAction.Revoke,
           MemberRowAction.Remove,
         ],
       ],
       [
         OrganizationUserStatusType.Revoked,
-        [
-          MemberRowAction.Restore,
-          MemberRowAction.Edit,
-          MemberRowAction.EventLogs,
-          MemberRowAction.Remove,
-        ],
+        [MemberRowAction.Restore, MemberRowAction.Edit, MemberRowAction.Remove],
       ],
     ])("shows status %s its own actions first", async (status, expected) => {
       expect(await menuFor(view(status))).toEqual(expected);
@@ -1266,7 +1244,7 @@ describe("MembersV2Component", () => {
           view(OrganizationUserStatusType.Revoked, { type: OrganizationUserType.Owner }),
           admin,
         ),
-      ).toEqual([MemberRowAction.Edit, MemberRowAction.EventLogs]);
+      ).toEqual([MemberRowAction.Edit]);
     });
 
     it.each([OrganizationUserType.Admin, OrganizationUserType.Owner])(
@@ -1296,6 +1274,17 @@ describe("MembersV2Component", () => {
       const items = await menuFor(view(OrganizationUserStatusType.Confirmed), {
         useEvents: false,
       });
+
+      expect(items).not.toContain(MemberRowAction.EventLogs);
+    });
+
+    it.each([
+      OrganizationUserStatusType.Staged,
+      OrganizationUserStatusType.Invited,
+      OrganizationUserStatusType.Accepted,
+      OrganizationUserStatusType.Revoked,
+    ])("hides View event logs for a member with status %s", async (status) => {
+      const items = await menuFor(view(status));
 
       expect(items).not.toContain(MemberRowAction.EventLogs);
     });

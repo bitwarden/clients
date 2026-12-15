@@ -1,7 +1,6 @@
 import { concat, defer, distinctUntilChanged, Observable, of, switchMap, timer } from "rxjs";
 import { Jsonify } from "type-fest";
 
-import { isLeaseLive } from "@bitwarden/bit-pam";
 import {
   PAM_LEASED_CIPHERS_MEMORY,
   StateProvider,
@@ -9,6 +8,8 @@ import {
 } from "@bitwarden/common/platform/state";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherData } from "@bitwarden/common/vault/models/data/cipher.data";
+
+import { isLeaseLive } from "../helpers/lease-liveness";
 
 export type LeasedCipherEntry = {
   leaseId: string;
@@ -24,7 +25,10 @@ export type LeasedCipherState = {
   leases: Record<string, LeasedCipherEntry>;
 };
 
-/** RAM-only: "memory" is `chrome.storage.session` on MV3, shared by the worker and the popup. */
+/**
+ * RAM-only. On MV3 "memory" is `chrome.storage.session`, shared by the worker and the popup; on the
+ * web it is the page's own memory.
+ */
 export const LEASED_CIPHERS = new UserKeyDefinition<LeasedCipherState>(
   PAM_LEASED_CIPHERS_MEMORY,
   "leasedCiphers",

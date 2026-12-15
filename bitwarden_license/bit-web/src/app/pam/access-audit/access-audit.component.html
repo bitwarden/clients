@@ -300,6 +300,10 @@
           <span [bitTooltip]="row.targetSystemName">{{ row.accessConnectorName }}</span>
         } @else if (row.targetSystemName) {
           {{ row.targetSystemName }}
+        } @else if (row.cipherId) {
+          <span class="tw-text-muted" [bitTooltip]="'pamAuditRestrictedItemTooltip' | i18n">{{
+            "pamAuditRestricted" | i18n
+          }}</span>
         } @else {
           <span class="tw-text-muted">—</span>
         }

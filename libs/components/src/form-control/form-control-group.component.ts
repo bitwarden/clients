@@ -126,7 +126,23 @@ export class FormControlGroupComponent<T = unknown>
   });
 
   // ── Child coordination ────────────────────────────────────────────────────
+  private readonly checkedRestorers = new Set<() => void>();
+
+  /**
+   * Registers a callback that sets a child's native `checked` back to the group's value.
+   * Returns a function that unregisters it.
+   */
+  registerCheckedRestorer(restore: () => void): () => void {
+    this.checkedRestorers.add(restore);
+    return () => this.checkedRestorers.delete(restore);
+  }
+
   onItemChange(value: unknown): void {
+    // The browser has already toggled the clicked input, and for radios unchecked the previous
+    // one. Undo that so the children's [checked] bindings stay the only writers. Otherwise a value
+    // reverted before the next render matches what they last rendered and the toggle sticks.
+    this.checkedRestorers.forEach((restore) => restore());
+
     if (this.mode() === "single") {
       this.selectedValues.set([value]);
       this.notifyOnChange()?.(value);
