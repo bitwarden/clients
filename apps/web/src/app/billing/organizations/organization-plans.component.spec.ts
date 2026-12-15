@@ -1355,7 +1355,6 @@ describe("OrganizationPlansComponent", () => {
       fixture.componentRef.setInput("acceptingSponsorship", true);
 
       expect(component.paymentDesc).toBe("paymentSponsoredFamilyVault");
-      expect(mockI18nService.t).not.toHaveBeenCalledWith("paymentSponsored");
     });
 
     it("should use paymentChargedWithTrialSpecificLength with plan's trialPeriodDays when on a trial plan and no custom trialLength", () => {

@@ -109,7 +109,6 @@ describe("ChangePlanDialogComponent (additional service accounts)", () => {
     beforeEach(() => {
       i18nService = (component as any).i18nService as jest.Mocked<I18nService>;
       i18nService.t.mockImplementation((key: string) => key);
-      (component as any).dialogParams.productTierType = ProductTierType.Teams;
     });
 
     it("uses the upgrade-your-plan title", () => {
