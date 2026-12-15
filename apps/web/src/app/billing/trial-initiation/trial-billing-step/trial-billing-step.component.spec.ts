@@ -360,6 +360,31 @@ describe("TrialBillingStepComponent", () => {
     }));
   });
 
+  describe("submit button label", () => {
+    const submitLabel = (): string =>
+      fixture.nativeElement.querySelector("button[type='submit']").textContent.trim();
+
+    it("is 'Buy now' for a direct purchase", fakeAsync(() => {
+      mockTrialBillingStepService.previewPurchase.mockResolvedValue(mockCart);
+
+      fixture.componentRef.setInput("trial", mockDirectPurchase);
+      fixture.detectChanges();
+      flushMicrotasks();
+      fixture.detectChanges();
+
+      expect(submitLabel()).toBe("buyNow");
+    }));
+
+    it("is 'Start trial' for a trial", fakeAsync(() => {
+      fixture.componentRef.setInput("trial", { ...mockDirectPurchase, length: 14 });
+      fixture.detectChanges();
+      flushMicrotasks();
+      fixture.detectChanges();
+
+      expect(submitLabel()).toBe("startTrial");
+    }));
+  });
+
   describe("plan pricing", () => {
     it("asks for privileged-controls-inclusive pricing when the trial selected it", fakeAsync(() => {
       fixture.componentRef.setInput("trial", {

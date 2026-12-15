@@ -22597,5 +22597,8 @@
   },
   "chargedToday": {
     "message": "You will be charged today."
+  },
+  "buyNow": {
+    "message": "Buy now"
   }
 }
