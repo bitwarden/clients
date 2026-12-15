@@ -82,6 +82,7 @@ export class BitIconButtonComponent implements ButtonLikeAbstraction, FocusableE
   readonly iconClass = computed(() => [this.icon(), "!tw-m-0"]);
 
   protected readonly showLoadingStyle = this.baseButton.showLoadingStyle;
+  protected readonly disabledAttr = this.baseButton.disabledAttr;
 
   protected readonly classList = computed(() => {
     const classes: string[] = [];
@@ -101,6 +102,8 @@ export class BitIconButtonComponent implements ButtonLikeAbstraction, FocusableE
   protected readonly spinnerSize = computed<SpinnerSize>(() =>
     this.size() === "small" ? "sm" : "md",
   );
+
+  protected readonly berryOffset = computed(() => berryOffsets[this.size()]);
 
   getFocusTarget() {
     return this.elementRef.nativeElement;
@@ -142,6 +145,14 @@ const getIconButtonSizeStyles = (size: IconButtonSize): string[] => {
     large: ["tw-text-[2rem]", "tw-size-11"],
   };
   return iconButtonSizes[size] || iconButtonSizes.default;
+};
+
+// Insets the berry so it overlaps the icon's corner, not the button's.
+const berryOffsets: Record<IconButtonSize, string> = {
+  xsmall: "tw-top-0.5 tw-end-0.5",
+  small: "tw-top-1.5 tw-end-1.5",
+  default: "tw-top-1 tw-end-1",
+  large: "tw-top-1 tw-end-1",
 };
 
 const getRadiusStyle = (size: IconButtonSize): string => {

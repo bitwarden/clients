@@ -128,11 +128,11 @@
     "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
   },
   "keyControl": {
-    "message": "Ctrl",
+    "message": "Strg",
     "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
   },
   "keyCommand": {
-    "message": "Command",
+    "message": "Befehl",
     "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
@@ -328,6 +328,21 @@
   },
   "attachmentsNeedFix": {
     "message": "Dieser Eintrag hat alte Datei-Anhänge, die repariert werden müssen."
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Upload and attach your important documents to items in your vault."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passports and other IDs"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digital receipts"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Tax forms"
   },
   "viewItem": {
     "message": "Eintrag anzeigen"
@@ -967,6 +982,30 @@
   "authenticatorKey": {
     "message": "Authenticator-Schlüssel"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "Auto-Ausfüllen-Optionen"
   },
@@ -1000,6 +1039,10 @@
   "invalidAppPairing": {
     "message": "Ungültige App-Kopplung",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Website hinzugefügt"
@@ -2449,9 +2492,6 @@
   "clearAll": {
     "message": "Alles löschen"
   },
-  "done": {
-    "message": "Fertig"
-  },
   "filter": {
     "message": "Filter"
   },
@@ -2527,6 +2567,9 @@
   "selectedLowercase": {
     "message": "ausgewählt",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "Massenaktionen"
@@ -2763,6 +2806,9 @@
   },
   "filePasswordConfirmationMismatch": {
     "message": "„Dateipasswort“ und „Dateipasswort bestätigen“ stimmen nicht überein."
+  },
+  "done": {
+    "message": "Fertig"
   },
   "warning": {
     "message": "WARNUNG",
@@ -3018,11 +3064,17 @@
   "collectionsDeleted": {
     "message": "Sammlungen gelöscht"
   },
-  "movedItem": {
-    "message": "Eintrag verschoben"
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "movedItems": {
-    "message": "Einträge verschoben"
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
+  },
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Nach dem Ausloggen verlierest du jeglichen Zugriff auf deinen Tresor und es ist nach Ablauf der Timeout-Zeit eine Online-Authentifizierung erforderlich. Bist du sicher, dass du diese Einstellung nutzen möchtest?"
@@ -5459,16 +5511,16 @@
     "message": "Gib ein gültiges Dateipasswort ein."
   },
   "filePasswordInvalidV2": {
-    "message": "Invalid file password."
+    "message": "Ungültiges Datei-Passwort."
   },
   "importPasteContent": {
-    "message": "Paste content"
+    "message": "Inhalt einfügen"
   },
   "importFileLabel": {
-    "message": "Import file"
+    "message": "Datei importieren"
   },
   "importDataManualSubtitleV2": {
-    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "message": "Wähle die Exportdatei von $VENDOR$ aus oder kopiere den Inhalt der Datei und füge ihn ein. Wir werden ihn analysieren und dir vor dem Import eine Vorschau anzeigen.",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5477,7 +5529,7 @@
     }
   },
   "importHelpSiteInstructions": {
-    "message": "See detailed $NAME$ instructions on our",
+    "message": "Ausführliche Anleitungen zu $NAME$ findest du auf unserer",
     "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
     "placeholders": {
       "name": {
@@ -5487,13 +5539,13 @@
     }
   },
   "importHelpSiteLinkText": {
-    "message": "help site"
+    "message": "Hilfeseite"
   },
   "importPasteContentRequired": {
-    "message": "Add the text you want to import."
+    "message": "Füge den Text ein, den du importieren möchtest."
   },
   "importFileRequired": {
-    "message": "Select a $TYPES$ file to upload.",
+    "message": "Wähle eine $TYPES$-Datei zum Hochladen aus.",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -5502,7 +5554,7 @@
     }
   },
   "fileTypeNotSupportedV2": {
-    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "message": "Dieser Dateityp wird nicht unterstützt. Wähle eine $TYPES$-Datei aus.",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -5511,25 +5563,25 @@
     }
   },
   "importDataFormatInvalid": {
-    "message": "Data is formatted incorrectly. Copy and paste the file data."
+    "message": "Die Datei ist falsch formatiert. Kopiere die Daten aus der Datei und füge sie ein."
   },
   "importFileStructureInvalid": {
-    "message": "File formatted incorrectly. Check your file and try again."
+    "message": "Die Datei ist falsch formatiert. Überprüfe deine Datei und versuche es erneut."
   },
   "importFileEmpty": {
-    "message": "Import file is empty"
+    "message": "Die Importdatei ist leer"
   },
   "importEncryptionKeyMismatch": {
-    "message": "Encryption key does not match the key used to export."
+    "message": "Der Verschlüsselungsschlüssel stimmt nicht mit dem beim Export verwendeten Schlüssel überein."
   },
   "unsupportedEncryptedImport": {
-    "message": "Importing encrypted files is currently not supported."
+    "message": "Der Import verschlüsselter Dateien wird derzeit nicht unterstützt."
   },
   "importTooMuchData": {
-    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+    "message": "Diese Datei enthält zu viele Einträge, um sie auf einmal zu importieren. Teile sie in kleinere Dateien auf und versuche es erneut."
   },
   "noSourcesMatch": {
-    "message": "No sources match “$VALUE$”",
+    "message": "Keine Quellen stimmen mit \"$VALUE$\" überein",
     "placeholders": {
       "value": {
         "content": "$1",
@@ -5538,22 +5590,22 @@
     }
   },
   "kdbxPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Gib ein gültiges Passwort ein."
   },
   "lastPassLoginPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Gib ein gültiges Passwort ein."
   },
   "multifactorAuthenticationCancelledV2": {
-    "message": "Multifactor authentication cancelled."
+    "message": "Multifaktor-Authentifizierung abgebrochen."
   },
   "multifactorAuthenticationFailedV2": {
-    "message": "Multifactor authentication failed."
+    "message": "Multifaktor-Authentifizierung fehlgeschlagen."
   },
   "noLastPassDataFoundV2": {
-    "message": "No LastPass data found."
+    "message": "Keine LastPass-Daten gefunden."
   },
   "incorrectUsernameOrPasswordV2": {
-    "message": "Incorrect username or password."
+    "message": "Falscher Benutzername oder Passwort."
   },
   "filePasswordProtectedSubtitle": {
     "message": "Die hochgeladene Datei ist passwortgeschützt. Gib das Passwort ein, um fortzufahren."
@@ -6451,20 +6503,20 @@
     "message": "Verschachtel einen Ordner, indem du den Namen des übergeordneten Ordners hinzufügst, gefolgt von einem „/“. Beispiel: Sozial/Foren"
   },
   "nestFolderUnder": {
-    "message": "Nest folder under"
+    "message": "Ordner verschachteln unter"
   },
   "nestFolderUnderNone": {
-    "message": "None",
+    "message": "Keinem",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
-    "message": "/ is not allowed in folder names. Remove the /."
+    "message": "/ ist in Ordnernamen nicht erlaubt. Entferne den /."
   },
   "folderNestingCalloutDesc": {
-    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+    "message": "Um einen Ordner zu verschachteln, wähle dessen übergeordneten Ordner im \"Ordner verschachteln unter\" Feld aus. Du musst dem Namen keinen Schrägstrich mehr hinzufügen."
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (Deleted)",
+    "message": "$NAME$ (Gelöscht)",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -6856,10 +6908,10 @@
     "description": "Verb"
   },
   "archiveUpgradeTitle": {
-    "message": "Declutter your vault with Archive"
+    "message": "Schaffe Ordnung in deinem Tresor mit dem Archiv"
   },
   "archiveUpgradeDescription": {
-    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+    "message": "Verberge Einträge, die du nicht in den Suchergebnissen oder den Auto-Ausfüllen-Vorschlägen sehen möchtest, ohne sie dabei endgültig zu verlieren."
   },
   "unArchive": {
     "message": "Wiederherstellen"
@@ -7988,5 +8040,54 @@
   "secureCheckoutViaStripe": {
     "message": "Sichere Bezahlung über Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

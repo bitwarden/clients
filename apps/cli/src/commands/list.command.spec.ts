@@ -55,7 +55,6 @@ describe("ListCommand items", () => {
       null,
       { filterRestrictedCiphers: jest.fn().mockImplementation(async (c) => c) } as any,
       { userCanArchive$: jest.fn().mockReturnValue(of(false)) } as any,
-      null,
     );
   });
 

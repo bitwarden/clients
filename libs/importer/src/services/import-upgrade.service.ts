@@ -51,13 +51,14 @@ const SERVER_IMPORT_LIMIT_MESSAGE = "You cannot import this much data at once.";
  *
  *  TODO: remove once pm-35053-import-upgrade is retired */
 export class ImportUpgradeService extends ImportService implements ImportUpgradeServiceAbstraction {
-  private readonly bitwardenImporterDeps: {
+  private readonly importerDeps: {
     keyService: KeyService;
     encryptService: EncryptService;
     i18nService: I18nService;
     cipherService: CipherService;
     keyGenerationService: KeyGenerationService;
     accountService: AccountService;
+    configService: ConfigService;
     logService: LogService;
   };
 
@@ -91,13 +92,14 @@ export class ImportUpgradeService extends ImportService implements ImportUpgrade
       sdkService,
       logService,
     );
-    this.bitwardenImporterDeps = {
+    this.importerDeps = {
       keyService,
       encryptService,
       i18nService,
       cipherService,
       keyGenerationService,
       accountService,
+      configService,
       logService,
     };
   }
@@ -122,7 +124,7 @@ export class ImportUpgradeService extends ImportService implements ImportUpgrade
       return null;
     }
 
-    const deps = this.bitwardenImporterDeps;
+    const deps = this.importerDeps;
     const importer = new UpgradeBitwardenPasswordProtectedImporter(
       deps.keyService,
       deps.encryptService,
@@ -131,6 +133,7 @@ export class ImportUpgradeService extends ImportService implements ImportUpgrade
       deps.keyGenerationService,
       deps.accountService,
       promptForPassword_callback,
+      deps.configService,
       deps.logService,
     );
     importer.organizationId = organizationId;
@@ -166,7 +169,7 @@ export class ImportUpgradeService extends ImportService implements ImportUpgrade
     } catch (error) {
       if (error instanceof SyntaxError) {
         throw new ImportResultError(
-          this.bitwardenImporterDeps.i18nService.t("importFormatError"),
+          this.importerDeps.i18nService.t("importFormatError"),
           ImportResultErrorKey.InvalidFormat,
         );
       }
@@ -184,7 +187,10 @@ export class ImportUpgradeService extends ImportService implements ImportUpgrade
   }
 
   toOrganizationShape(importResult: ImportResult, organizationId: OrganizationId): void {
-    new KeeperDirectImporter(this.logService).moveToOrganization(importResult, organizationId);
+    new KeeperDirectImporter(this.importerDeps.configService, this.logService).moveToOrganization(
+      importResult,
+      organizationId,
+    );
   }
 
   /** The checks `importImportResult` runs before it imports, for a result parsed elsewhere. */
@@ -211,7 +217,7 @@ export class ImportUpgradeService extends ImportService implements ImportUpgrade
 
   private nothingImportedError(): ImportResultError {
     return new ImportResultError(
-      this.bitwardenImporterDeps.i18nService.t("importNothingError"),
+      this.importerDeps.i18nService.t("importNothingError"),
       ImportResultErrorKey.NothingImported,
     );
   }
@@ -256,7 +262,7 @@ export class ImportUpgradeService extends ImportService implements ImportUpgrade
     } catch (error) {
       if (error instanceof Error && error.message === SERVER_IMPORT_LIMIT_MESSAGE) {
         throw new ImportResultError(
-          this.bitwardenImporterDeps.i18nService.t("importTooMuchData"),
+          this.importerDeps.i18nService.t("importTooMuchData"),
           ImportResultErrorKey.TooMuchData,
         );
       }
