@@ -8,6 +8,7 @@ describe("algorithmById", () => {
   it.each([
     { id: Fido2AlgorithmIdentifier.ES256, category: Fido2AlgorithmCategory.Category1 },
     { id: Fido2AlgorithmIdentifier.ES384, category: Fido2AlgorithmCategory.Category2 },
+    { id: Fido2AlgorithmIdentifier.ES512, category: Fido2AlgorithmCategory.Category2 },
   ])("should put algorithm $id in category $category", ({ id, category }) => {
     expect(algorithmById(id)?.category).toBe(category);
   });
@@ -22,6 +23,22 @@ describe("preferredAlgorithm", () => {
     {
       ids: [Fido2AlgorithmIdentifier.ES384, Fido2AlgorithmIdentifier.ES256],
       expected: Fido2AlgorithmIdentifier.ES384,
+    },
+    {
+      ids: [
+        Fido2AlgorithmIdentifier.ES384,
+        Fido2AlgorithmIdentifier.ES512,
+        Fido2AlgorithmIdentifier.ES256,
+      ],
+      expected: Fido2AlgorithmIdentifier.ES384,
+    },
+    {
+      ids: [
+        Fido2AlgorithmIdentifier.ES512,
+        Fido2AlgorithmIdentifier.ES384,
+        Fido2AlgorithmIdentifier.ES256,
+      ],
+      expected: Fido2AlgorithmIdentifier.ES512,
     },
     {
       ids: [UnsupportedAlgorithm, Fido2AlgorithmIdentifier.ES256],
