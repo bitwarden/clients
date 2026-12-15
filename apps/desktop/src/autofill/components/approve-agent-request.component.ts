@@ -312,8 +312,6 @@ export const MAX_NAME_LENGTH = 64;
 /** Item names and usernames wrap in full; this is only a safety cap against absurd input. */
 const MAX_ITEM_LENGTH = 512;
 const MAX_PATH_LENGTH = 512;
-/** Generous, so the whole command is on screen. Anything longer ends in a visible ellipsis. */
-const MAX_COMMAND_LENGTH = 4000;
 /** Longer developer names would push the question out of the two lines a dialog title keeps. */
 const MAX_TITLE_DEVELOPER_LENGTH = 28;
 
@@ -341,16 +339,14 @@ function truncate(text: string, max: number): string {
 }
 
 /**
- * A command is shown as sent. Stripping characters would change what runs, so control and bidi
- * characters appear as visible escapes instead.
+ * A command is shown in full, as sent, never cut: the user must see everything they approve.
+ * Stripping characters would change what runs, so control and bidi characters appear as visible
+ * escapes instead.
  */
-function visible(text: string, max: number): string {
-  return truncate(
-    text.replace(
-      INVISIBLE,
-      (c) => `⟨U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}⟩`,
-    ),
-    max,
+function visible(text: string): string {
+  return text.replace(
+    INVISIBLE,
+    (c) => `⟨U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}⟩`,
   );
 }
 
@@ -366,10 +362,8 @@ export function commandParts(command: string | undefined, variables: string[]): 
   if (!command) {
     return [];
   }
-  const text = visible(command, MAX_COMMAND_LENGTH);
-  const escaped = variables.map((v) =>
-    visible(v, MAX_NAME_LENGTH).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
-  );
+  const text = visible(command);
+  const escaped = variables.map((v) => visible(v).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const names = escaped.join("|");
   // $NAME, ${NAME}, $env:NAME (PowerShell) and %NAME% (cmd), but not $NAME_2 for NAME.
   const pattern =
