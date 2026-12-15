@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
+import { FormControl, FormGroup, Validators } from "@angular/forms";
 import { By } from "@angular/platform-browser";
 import { NgSelectComponent } from "@ng-select/ng-select";
 import { mock } from "jest-mock-extended";
@@ -18,11 +18,9 @@ import { SettingsSelectRowComponent } from "./settings-select-row.component";
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SettingsSelectRowComponent],
+  imports: [SettingsSelectRowComponent],
   template: `
-    <form [formGroup]="form">
-      <app-settings-select-row formControlName="fruit" [setting]="setting" [items]="items" />
-    </form>
+    <app-settings-select-row [setting]="setting" [control]="form.controls.fruit" [items]="items" />
   `,
 })
 class TestHostComponent {
@@ -69,15 +67,11 @@ describe("SettingsSelectRowComponent", () => {
   const selectedLabel = () =>
     fixture.nativeElement.querySelector("[data-testid='bit-select-value']")?.textContent.trim();
 
-  it("shows the bound value without reporting it back as a change", async () => {
-    const changes: (string | null)[] = [];
-    host.form.controls.fruit.valueChanges.subscribe((value) => changes.push(value));
-
+  it("shows the bound value", async () => {
     host.form.controls.fruit.setValue("pear");
     await settle();
 
     expect(selectedLabel()).toBe("Pear");
-    expect(changes).toEqual(["pear"]);
   });
 
   it("updates the bound control when the user selects an item", async () => {
@@ -116,5 +110,14 @@ describe("SettingsSelectRowComponent", () => {
     expect(
       fixture.nativeElement.querySelector("bit-select").getAttribute("disabled"),
     ).not.toBeNull();
+  });
+
+  it("shows the bound control's validation error", async () => {
+    host.form.controls.fruit.addValidators(Validators.required);
+    host.form.controls.fruit.setValue(null);
+    host.form.controls.fruit.markAsTouched();
+    await settle();
+
+    expect(fixture.nativeElement.querySelector("#settings-row-fruit bit-error")).not.toBeNull();
   });
 });

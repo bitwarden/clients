@@ -29,6 +29,7 @@ describe("SshAgentSettingsSectionComponent", () => {
     desktopSettingsService.sshAgentEnabled$ = of(false);
     desktopSettingsService.sshAgentPromptBehavior$ = of(SshAgentPromptType.Always);
     desktopSettingsService.setSshAgentPromptBehavior.mockResolvedValue(undefined);
+    desktopSettingsService.setSshAgentEnabled.mockResolvedValue(undefined);
 
     await TestBed.configureTestingModule({
       imports: [SshAgentSettingsSectionComponent],
@@ -79,12 +80,13 @@ describe("SshAgentSettingsSectionComponent", () => {
       enabled$.next(true);
 
       expect(component["form"].value.enableSshAgent).toBe(true);
+      expect(desktopSettingsService.setSshAgentEnabled).not.toHaveBeenCalled();
     });
 
-    it("saves the ssh agent switch", async () => {
+    it("saves the ssh agent switch when it changes", async () => {
       await component.ngOnInit();
 
-      await component["saveSshAgent"](true);
+      component["form"].controls.enableSshAgent.setValue(true);
 
       expect(desktopSettingsService.setSshAgentEnabled).toHaveBeenCalledWith(true);
     });

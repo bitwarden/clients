@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from "@angular/core";
-import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { FormBuilder } from "@angular/forms";
 import { combineLatest, firstValueFrom } from "rxjs";
+import { concatMap } from "rxjs/operators";
 
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 
@@ -24,11 +26,12 @@ export const STARTUP_SETTINGS = {
   selector: "app-startup-settings-section",
   templateUrl: "startup-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SettingsSwitchRowComponent],
+  imports: [SettingsSwitchRowComponent],
 })
 export class StartupSettingsSectionComponent implements OnInit {
   protected readonly settings = STARTUP_SETTINGS;
 
+  private readonly destroyRef = inject(DestroyRef);
   private readonly desktopSettingsService = inject(DesktopSettingsService);
   private readonly formBuilder = inject(FormBuilder);
   private readonly messagingService = inject(MessagingService);
@@ -47,13 +50,27 @@ export class StartupSettingsSectionComponent implements OnInit {
       }),
     );
     this.form.setValue(values, { emitEvent: false });
+
+    this.form.controls.runInBackground.valueChanges
+      .pipe(
+        concatMap((enabled) => this.saveRunInBackground(enabled)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+
+    this.form.controls.openAtLogin.valueChanges
+      .pipe(
+        concatMap((enabled) => this.saveOpenAtLogin(enabled)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
   }
 
-  protected async saveRunInBackground(enabled: boolean) {
+  private async saveRunInBackground(enabled: boolean) {
     await this.desktopSettingsService.setRunInBackground(enabled);
   }
 
-  protected async saveOpenAtLogin(enabled: boolean) {
+  private async saveOpenAtLogin(enabled: boolean) {
     await this.desktopSettingsService.setOpenAtLogin(enabled);
     // TODO: Ideally DesktopSettingsService.openAtLogin$ could be subscribed to directly rather than sending a message
     this.messagingService.send(enabled ? "addOpenAtLogin" : "removeOpenAtLogin");

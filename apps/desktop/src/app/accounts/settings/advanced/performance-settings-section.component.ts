@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from "@angular/core";
-import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { FormBuilder } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
+import { concatMap } from "rxjs/operators";
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { SettingDeclaration } from "../definitions/setting-definition";
@@ -20,12 +22,13 @@ export const PERFORMANCE_SETTINGS = {
   selector: "app-performance-settings-section",
   templateUrl: "performance-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SettingsSwitchRowComponent],
+  imports: [SettingsSwitchRowComponent],
 })
 export class PerformanceSettingsSectionComponent implements OnInit {
   protected readonly settings = PERFORMANCE_SETTINGS;
 
   private readonly desktopSettingsService = inject(DesktopSettingsService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly formBuilder = inject(FormBuilder);
 
   protected readonly form = this.formBuilder.nonNullable.group({
@@ -35,9 +38,12 @@ export class PerformanceSettingsSectionComponent implements OnInit {
   async ngOnInit() {
     const enabled = await firstValueFrom(this.desktopSettingsService.hardwareAcceleration$);
     this.form.setValue({ hardwareAcceleration: enabled }, { emitEvent: false });
-  }
 
-  protected async saveHardwareAcceleration(enabled: boolean) {
-    await this.desktopSettingsService.setHardwareAcceleration(enabled);
+    this.form.controls.hardwareAcceleration.valueChanges
+      .pipe(
+        concatMap((value) => this.desktopSettingsService.setHardwareAcceleration(value)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
   }
 }

@@ -1,12 +1,12 @@
-<div class="tw-flex tw-flex-col tw-gap-2" [formGroup]="form">
+<div class="tw-flex tw-flex-col tw-gap-2">
   <app-settings-select-row
     [setting]="settings.theme"
-    formControlName="theme"
+    [control]="form.controls.theme"
     [items]="themeOptions"
   />
   <app-settings-select-row
     [setting]="settings.language"
-    formControlName="language"
+    [control]="form.controls.language"
     [items]="localeOptions"
   />
 </div>

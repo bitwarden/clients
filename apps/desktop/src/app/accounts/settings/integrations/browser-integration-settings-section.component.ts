@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from "@angular/core";
-import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { FormBuilder } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
+import { concatMap } from "rxjs/operators";
 
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { StateService } from "@bitwarden/common/platform/abstractions/state.service";
@@ -23,12 +25,13 @@ export const BROWSER_SETTINGS = {
   selector: "app-browser-integration-settings-section",
   templateUrl: "browser-integration-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SettingsSwitchRowComponent],
+  imports: [SettingsSwitchRowComponent],
 })
 export class BrowserIntegrationSettingsSectionComponent implements OnInit {
   protected readonly settings = BROWSER_SETTINGS;
 
   private readonly desktopAutofillSettingsService = inject(DesktopAutofillSettingsService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly formBuilder = inject(FormBuilder);
   private readonly logService = inject(LogService);
   private readonly nativeMessagingManifestService = inject(NativeMessagingManifestService);
@@ -43,9 +46,16 @@ export class BrowserIntegrationSettingsSectionComponent implements OnInit {
       this.desktopAutofillSettingsService.enableDuckDuckGoBrowserIntegration$,
     );
     this.form.setValue({ duckDuckGoBrowserIntegration: enabled }, { emitEvent: false });
+
+    this.form.controls.duckDuckGoBrowserIntegration.valueChanges
+      .pipe(
+        concatMap((value) => this.saveDdgBrowserIntegration(value)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
   }
 
-  protected async saveDdgBrowserIntegration(enabled: boolean) {
+  private async saveDdgBrowserIntegration(enabled: boolean) {
     await this.desktopAutofillSettingsService.setEnableDuckDuckGoBrowserIntegration(enabled);
 
     // Adding to cover users on a previous version of DDG

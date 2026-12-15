@@ -8,7 +8,7 @@ import {
   signal,
 } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
-import { FormBuilder, FormControl, ReactiveFormsModule } from "@angular/forms";
+import { FormBuilder, FormControl } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 import { concatMap } from "rxjs/operators";
 
@@ -74,7 +74,7 @@ export const UNLOCK_SETTINGS = {
   selector: "app-unlock-settings-section",
   templateUrl: "unlock-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CalloutModule, I18nPipe, ReactiveFormsModule, SettingsSwitchRowComponent],
+  imports: [CalloutModule, I18nPipe, SettingsSwitchRowComponent],
 })
 export class UnlockSettingsSectionComponent implements OnInit {
   protected readonly settings = UNLOCK_SETTINGS;
@@ -185,19 +185,15 @@ export class UnlockSettingsSectionComponent implements OnInit {
     this.saveOnChange(controls.requireMasterPasswordOnAppRestart, (value) =>
       this.updateRequireMasterPasswordOnAppRestartHandler(value),
     );
+    this.saveOnChange(controls.autoPromptBiometrics, (value) =>
+      this.biometricStateService.setPromptAutomatically(value, this.currentUserId()),
+    );
 
     this.supportsBiometric.set(await this.biometricsService.canEnableBiometricUnlock());
     const timerId = setInterval(async () => {
       this.supportsBiometric.set(await this.biometricsService.canEnableBiometricUnlock());
     }, 1000);
     this.destroyRef.onDestroy(() => clearInterval(timerId));
-  }
-
-  protected async updateAutoPromptBiometrics() {
-    await this.biometricStateService.setPromptAutomatically(
-      this.form.controls.autoPromptBiometrics.value,
-      this.currentUserId(),
-    );
   }
 
   /** Runs `save` for each change of `control`, one change at a time. */
@@ -300,7 +296,7 @@ export class UnlockSettingsSectionComponent implements OnInit {
 
     if (this.isWindowsOrLinux) {
       // Recommended settings for Windows Hello and Linux system authentication
-      this.form.controls.autoPromptBiometrics.setValue(false);
+      this.setWithoutSaving(this.form.controls.autoPromptBiometrics, false);
       await this.biometricStateService.setPromptAutomatically(false, activeUserId);
 
       // If the user doesn't have a MP or PIN then they have to use biometrics on app restart.

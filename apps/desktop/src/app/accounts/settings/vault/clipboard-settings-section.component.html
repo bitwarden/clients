@@ -1,12 +1,11 @@
-<div class="tw-flex tw-flex-col tw-gap-2" [formGroup]="form">
+<div class="tw-flex tw-flex-col tw-gap-2">
   <app-settings-select-row
     [setting]="settings.clearClipboard"
-    formControlName="clearClipboard"
+    [control]="form.controls.clearClipboard"
     [items]="clearClipboardOptions"
   />
   <app-settings-switch-row
     [setting]="settings.minimizeOnCopyToClipboard"
-    formControlName="minimizeOnCopyToClipboard"
-    (changed)="saveMinOnCopyToClipboard($event)"
+    [control]="form.controls.minimizeOnCopyToClipboard"
   />
 </div>

@@ -97,10 +97,8 @@ describe("UnlockSettingsSectionComponent", () => {
     accountService.activeAccountSubject.next(account);
   };
 
-  const row = (formControlName: string) =>
-    fixture.debugElement.query(
-      By.css(`app-settings-switch-row[formControlName='${formControlName}']`),
-    );
+  const row = (settingId: string) =>
+    fixture.debugElement.query(By.css(`#settings-row-${settingId}`));
 
   const form = () => (component as any).form;
 
@@ -191,7 +189,7 @@ describe("UnlockSettingsSectionComponent", () => {
 
         await render();
 
-        expect(row("pin") != null).toBe(shown);
+        expect(row("unlockWithPin") != null).toBe(shown);
       },
     );
   });

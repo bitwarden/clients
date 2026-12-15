@@ -1,6 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from "@angular/core";
-import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
-import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { FormBuilder } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 import { concatMap } from "rxjs/operators";
 
@@ -31,7 +38,7 @@ export const SSH_AGENT_SETTINGS = {
   selector: "app-ssh-agent-settings-section",
   templateUrl: "ssh-agent-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SettingsSelectRowComponent, SettingsSwitchRowComponent],
+  imports: [SettingsSelectRowComponent, SettingsSwitchRowComponent],
 })
 export class SshAgentSettingsSectionComponent implements OnInit {
   protected readonly settings = SSH_AGENT_SETTINGS;
@@ -57,9 +64,8 @@ export class SshAgentSettingsSectionComponent implements OnInit {
     enableSshAgent: false,
     sshAgentPromptBehavior: SshAgentPromptType.Always,
   });
-  protected readonly formValue = toSignal(this.form.valueChanges, {
-    initialValue: this.form.value,
-  });
+  /** The stored setting, which can also change outside this page. */
+  protected readonly sshAgentEnabled = signal(false);
 
   async ngOnInit() {
     this.form.controls.sshAgentPromptBehavior.setValue(
@@ -73,13 +79,17 @@ export class SshAgentSettingsSectionComponent implements OnInit {
       )
       .subscribe();
 
-    // Follows the stored setting, which can also change outside this page.
     this.desktopSettingsService.sshAgentEnabled$
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((enabled) => this.form.controls.enableSshAgent.setValue(enabled));
-  }
-
-  protected async saveSshAgent(enabled: boolean) {
-    await this.desktopSettingsService.setSshAgentEnabled(enabled);
+      .subscribe((enabled) => {
+        this.sshAgentEnabled.set(enabled);
+        this.form.controls.enableSshAgent.setValue(enabled, { emitEvent: false });
+      });
+    this.form.controls.enableSshAgent.valueChanges
+      .pipe(
+        concatMap((enabled) => this.desktopSettingsService.setSshAgentEnabled(enabled)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
   }
 }

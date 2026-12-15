@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from "@angular/core";
-import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { FormBuilder } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
-import { timeout } from "rxjs/operators";
+import { concatMap, timeout } from "rxjs/operators";
 
 import { DialogService } from "@bitwarden/components";
 
@@ -23,12 +24,13 @@ export const PRIVACY_SETTINGS = {
   selector: "app-privacy-settings-section",
   templateUrl: "privacy-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SettingsSwitchRowComponent],
+  imports: [SettingsSwitchRowComponent],
 })
 export class PrivacySettingsSectionComponent implements OnInit {
   protected readonly settings = PRIVACY_SETTINGS;
 
   private readonly desktopSettingsService = inject(DesktopSettingsService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly dialogService = inject(DialogService);
   private readonly formBuilder = inject(FormBuilder);
 
@@ -39,9 +41,16 @@ export class PrivacySettingsSectionComponent implements OnInit {
       this.desktopSettingsService.preventScreenshots$,
     );
     this.form.setValue({ allowScreenshots: !preventScreenshots }, { emitEvent: false });
+
+    this.form.controls.allowScreenshots.valueChanges
+      .pipe(
+        concatMap((allowed) => this.saveAllowScreenshots(allowed)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
   }
 
-  protected async saveAllowScreenshots(allowed: boolean) {
+  private async saveAllowScreenshots(allowed: boolean) {
     await this.desktopSettingsService.setPreventScreenshots(!allowed);
 
     if (!allowed) {

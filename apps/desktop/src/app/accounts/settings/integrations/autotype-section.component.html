@@ -1,16 +1,15 @@
-<div class="tw-flex tw-flex-col tw-gap-2" [formGroup]="form">
+<div class="tw-flex tw-flex-col tw-gap-2">
   @if (isVisible()(settings.autotype.id)) {
     <app-settings-switch-row
       [setting]="settings.autotype"
       hideDescription
-      formControlName="autotype"
-      (changed)="saveEnableAutotype($event)"
+      [control]="form.controls.autotype"
     >
       <span slot="label-end" class="tw-ms-1 tw-inline-flex tw-items-center tw-gap-2">
         <code>{{ autotypeShortcut() }}</code>
         <app-premium-badge />
       </span>
-      @if (formValue().autotype) {
+      @if (showHint().autotype) {
         <bit-hint>
           <b>{{ "important" | i18n }}</b>
           {{ "enableAutotypeShortcutDescription" | i18n }}
@@ -32,14 +31,13 @@
     <app-settings-switch-row
       [setting]="settings.autotypeGa"
       hideDescription
-      formControlName="autotypeGa"
-      (changed)="saveEnableAutotypeGa($event)"
+      [control]="form.controls.autotypeGa"
     >
       <span slot="label-end" class="tw-ms-1 tw-inline-flex tw-items-center tw-gap-2">
         <code>{{ autotypeGaShortcut() }}</code>
         <app-premium-badge />
       </span>
-      @if (formValue().autotypeGa) {
+      @if (showHint().autotypeGa) {
         <bit-hint>
           <b>{{ "important" | i18n }}</b>
           {{ "enableAutotypeShortcutDescription" | i18n }}

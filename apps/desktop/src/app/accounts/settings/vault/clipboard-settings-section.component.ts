@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
+import { FormBuilder } from "@angular/forms";
 import { combineLatest, firstValueFrom } from "rxjs";
 import { concatMap, filter } from "rxjs/operators";
 
@@ -35,7 +35,7 @@ export const CLIPBOARD_SETTINGS = {
   selector: "app-clipboard-settings-section",
   templateUrl: "clipboard-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, SettingsSelectRowComponent, SettingsSwitchRowComponent],
+  imports: [SettingsSelectRowComponent, SettingsSwitchRowComponent],
 })
 export class ClipboardSettingsSectionComponent implements OnInit {
   protected readonly settings = CLIPBOARD_SETTINGS;
@@ -78,9 +78,16 @@ export class ClipboardSettingsSectionComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
+
+    this.form.controls.minimizeOnCopyToClipboard.valueChanges
+      .pipe(
+        concatMap((enabled) => this.saveMinOnCopyToClipboard(enabled)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
   }
 
-  protected async saveMinOnCopyToClipboard(enabled: boolean) {
+  private async saveMinOnCopyToClipboard(enabled: boolean) {
     const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
     await this.desktopSettingsService.setMinimizeOnCopy(enabled, userId);
   }

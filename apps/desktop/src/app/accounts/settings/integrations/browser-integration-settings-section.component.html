@@ -1,7 +1,6 @@
-<div class="tw-flex tw-flex-col tw-gap-2" [formGroup]="form">
+<div class="tw-flex tw-flex-col tw-gap-2">
   <app-settings-switch-row
     [setting]="settings.duckDuckGoBrowserIntegration"
-    formControlName="duckDuckGoBrowserIntegration"
-    (changed)="saveDdgBrowserIntegration($event)"
+    [control]="form.controls.duckDuckGoBrowserIntegration"
   />
 </div>

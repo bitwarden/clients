@@ -63,7 +63,7 @@ describe("PrivacySettingsSectionComponent", () => {
     expect(component["form"].controls.allowScreenshots.value).toBe(true);
   });
 
-  describe("saveAllowScreenshots", () => {
+  describe("allow screenshots switch", () => {
     function mockDialogResult(result: boolean | undefined) {
       const dialogRef: Partial<DialogRef<boolean>> = { closed: of(result), close: jest.fn() };
       dialogService.openSimpleDialogRef.mockReturnValue(dialogRef as DialogRef<boolean>);
@@ -73,7 +73,7 @@ describe("PrivacySettingsSectionComponent", () => {
       mockDialogResult(false);
 
       component["form"].controls.allowScreenshots.setValue(false);
-      await component["saveAllowScreenshots"](false);
+      await fixture.whenStable();
 
       expect(desktopSettingsService.setPreventScreenshots).toHaveBeenNthCalledWith(1, true);
       expect(desktopSettingsService.setPreventScreenshots).toHaveBeenLastCalledWith(false);
@@ -84,7 +84,7 @@ describe("PrivacySettingsSectionComponent", () => {
       mockDialogResult(true);
 
       component["form"].controls.allowScreenshots.setValue(false);
-      await component["saveAllowScreenshots"](false);
+      await fixture.whenStable();
 
       expect(desktopSettingsService.setPreventScreenshots).toHaveBeenCalledTimes(1);
       expect(desktopSettingsService.setPreventScreenshots).toHaveBeenCalledWith(true);
@@ -92,7 +92,8 @@ describe("PrivacySettingsSectionComponent", () => {
     });
 
     it("saves without asking when screenshots are allowed", async () => {
-      await component["saveAllowScreenshots"](true);
+      component["form"].controls.allowScreenshots.setValue(true);
+      await fixture.whenStable();
 
       expect(desktopSettingsService.setPreventScreenshots).toHaveBeenCalledWith(false);
       expect(dialogService.openSimpleDialogRef).not.toHaveBeenCalled();

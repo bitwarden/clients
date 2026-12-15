@@ -26,6 +26,7 @@ describe("PerformanceSettingsSectionComponent", () => {
 
     i18nService.t.mockImplementation((key: string) => key);
     desktopSettingsService.hardwareAcceleration$ = of(true);
+    desktopSettingsService.setHardwareAcceleration.mockResolvedValue(undefined);
 
     await TestBed.configureTestingModule({
       imports: [PerformanceSettingsSectionComponent],
@@ -55,8 +56,9 @@ describe("PerformanceSettingsSectionComponent", () => {
     }
   });
 
-  it("saves hardware acceleration", async () => {
-    await component["saveHardwareAcceleration"](false);
+  it("saves hardware acceleration when the switch changes", async () => {
+    component["form"].controls.hardwareAcceleration.setValue(false);
+    await fixture.whenStable();
 
     expect(desktopSettingsService.setHardwareAcceleration).toHaveBeenCalledWith(false);
   });

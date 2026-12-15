@@ -80,10 +80,21 @@ describe("StartupSettingsSectionComponent", () => {
     }
   });
 
-  it("saves run in background", async () => {
+  it("does not save the stored values it loads", async () => {
+    desktopSettingsService.runInBackground$ = of(true);
+    desktopSettingsService.openAtLogin$ = of(true);
+
     await render();
 
-    await component["saveRunInBackground"](true);
+    expect(desktopSettingsService.setRunInBackground).not.toHaveBeenCalled();
+    expect(desktopSettingsService.setOpenAtLogin).not.toHaveBeenCalled();
+  });
+
+  it("saves run in background when the switch changes", async () => {
+    await render();
+
+    component["form"].controls.runInBackground.setValue(true);
+    await fixture.whenStable();
 
     expect(desktopSettingsService.setRunInBackground).toHaveBeenCalledWith(true);
   });
@@ -91,10 +102,12 @@ describe("StartupSettingsSectionComponent", () => {
   it.each([
     [true, "addOpenAtLogin"],
     [false, "removeOpenAtLogin"],
-  ])("tells the main process when open at login is %s", async (open, message) => {
+  ])("tells the main process when open at login changes to %s", async (open, message) => {
+    desktopSettingsService.openAtLogin$ = of(!open);
     await render();
 
-    await component["saveOpenAtLogin"](open);
+    component["form"].controls.openAtLogin.setValue(open);
+    await fixture.whenStable();
 
     expect(desktopSettingsService.setOpenAtLogin).toHaveBeenCalledWith(open);
     expect(messagingService.send).toHaveBeenCalledWith(message);

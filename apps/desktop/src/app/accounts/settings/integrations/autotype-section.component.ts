@@ -1,8 +1,16 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
-import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
+import { FormBuilder } from "@angular/forms";
 import { combineLatest, firstValueFrom } from "rxjs";
-import { map, switchMap } from "rxjs/operators";
+import { concatMap, map, switchMap } from "rxjs/operators";
 
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import {
@@ -54,7 +62,6 @@ export const AUTOTYPE_SETTINGS = {
     I18nPipe,
     LinkModule,
     PremiumBadgeComponent,
-    ReactiveFormsModule,
     SettingsSwitchRowComponent,
   ],
 })
@@ -75,10 +82,16 @@ export class AutotypeSectionComponent implements OnInit {
     autotype: this.formBuilder.nonNullable.control<boolean>({ value: false, disabled: true }),
     autotypeGa: this.formBuilder.nonNullable.control<boolean>({ value: false, disabled: true }),
   });
-  /** Excludes disabled controls, so the shortcut hint stays hidden without premium. */
-  protected readonly formValue = toSignal(this.form.valueChanges, {
-    initialValue: this.form.value,
-  });
+  private readonly hasPremium = signal(false);
+  private readonly values = toSignal(
+    this.form.valueChanges.pipe(map(() => this.form.getRawValue())),
+    { initialValue: this.form.getRawValue() },
+  );
+  /** Each switch's shortcut hint is shown while the switch is on, with premium. */
+  protected readonly showHint = computed(() => ({
+    autotype: this.hasPremium() && this.values().autotype,
+    autotypeGa: this.hasPremium() && this.values().autotypeGa,
+  }));
 
   protected readonly autotypeShortcut = toSignal(
     this.desktopAutotypeMvpService.autotypeKeyboardShortcut$.pipe(
@@ -102,6 +115,19 @@ export class AutotypeSectionComponent implements OnInit {
     );
     this.form.setValue(values);
 
+    this.form.controls.autotype.valueChanges
+      .pipe(
+        concatMap((enabled) => this.saveEnableAutotype(enabled)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+    this.form.controls.autotypeGa.valueChanges
+      .pipe(
+        concatMap((enabled) => this.saveEnableAutotypeGa(enabled)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+
     this.accountService.activeAccount$
       .pipe(
         getUserId,
@@ -112,13 +138,15 @@ export class AutotypeSectionComponent implements OnInit {
       )
       .subscribe((hasPremium) => {
         if (hasPremium) {
-          this.form.controls.autotype.enable(); // MVP, delete with PM-41067
-          this.form.controls.autotypeGa.enable();
+          // Without emitting, so enabling doesn't save the loaded values again.
+          this.form.controls.autotype.enable({ emitEvent: false }); // MVP, delete with PM-41067
+          this.form.controls.autotypeGa.enable({ emitEvent: false });
+          this.hasPremium.set(true);
         }
       });
   }
 
-  protected async saveEnableAutotype(enabled: boolean) {
+  private async saveEnableAutotype(enabled: boolean) {
     await this.desktopAutotypeMvpService.setAutotypeEnabledState(enabled);
   }
 
@@ -139,7 +167,7 @@ export class AutotypeSectionComponent implements OnInit {
     await this.desktopAutotypeMvpService.setAutotypeKeyboardShortcutState(newShortcutArray);
   }
 
-  protected async saveEnableAutotypeGa(enabled: boolean) {
+  private async saveEnableAutotypeGa(enabled: boolean) {
     await this.desktopAutotypeService.setAutotypeEnabledState(enabled);
   }
 
