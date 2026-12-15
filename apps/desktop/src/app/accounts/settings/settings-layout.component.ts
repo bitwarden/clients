@@ -16,7 +16,7 @@ import { SETTINGS_PAGES } from "./settings-pages";
 
 /** The Settings view: holds the settings state shared by its pages, and shows the current page. */
 @Component({
-  templateUrl: "settings-layout.component.html",
+  template: `<router-outlet (activate)="onActivate($event)" />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     safeProvider(SettingsStateService),
