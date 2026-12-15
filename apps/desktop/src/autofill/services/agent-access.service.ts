@@ -23,6 +23,10 @@ import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.servi
 import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
 import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
+import {
+  CipherViewLike,
+  CipherViewLikeUtils,
+} from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { DialogService, ToastService } from "@bitwarden/components";
 import { CopyCipherFieldService, PasswordRepromptService } from "@bitwarden/vault";
 
@@ -164,17 +168,43 @@ export class AgentAccessService implements OnDestroy {
   }
 
   /**
-   * The block only stops requests that would open a prompt. Session operations never do, and an
-   * agent that is blocked still needs `status` (which also feeds the tool list) and `lock`.
+   * The block only stops requests that would open a prompt or pull the user to an unlock. `status`
+   * (which also feeds the tool list) and `lock` do neither, so a blocked agent still gets them.
    */
   private blockedFromPrompting(request: AgentRequest): boolean {
-    if (
-      request.kind.type === "operation" &&
-      this.operations.tierOf(request.kind.op) === "session"
-    ) {
+    if (this.neverPrompts(request)) {
       return false;
     }
     return this.denialLimiter.isBlocked(request.requester);
+  }
+
+  private neverPrompts({ kind }: AgentRequest): boolean {
+    return (
+      kind.type === "operation" &&
+      this.operations.tierOf(kind.op) === "session" &&
+      this.operations.unlockMessagesOf(kind.op) == null
+    );
+  }
+
+  /** Whether the unlock wait of this request is what the gate answers `locked` for. */
+  private waitsForUnlock({ kind }: AgentRequest): boolean {
+    return (
+      kind.type === "operation" &&
+      this.operations.tierOf(kind.op) === "session" &&
+      this.operations.unlockMessagesOf(kind.op) != null
+    );
+  }
+
+  private recordAnswer(request: AgentRequest, status: AgentOutcomeStatus) {
+    if (this.denialLimiter.record(request.requester, status)) {
+      this.toastService.showToast({
+        variant: "warning",
+        message: this.i18nService.t(
+          "agentAccessRateLimited",
+          request.requester.agent?.name ?? request.requester.app.name,
+        ),
+      });
+    }
   }
 
   private async tierRefusal(request: AgentRequest): Promise<AgentOutcome | undefined> {
@@ -222,11 +252,14 @@ export class AgentAccessService implements OnDestroy {
     // the user denied others or switched the tier off. Only an answer from the dialog counts toward
     // a block, and it is counted before the next queued request starts, or that one would still
     // open a dialog. Refusals for being disabled, for an error or from the gate are not the user's,
-    // and neither is a dialog the gate closed on a lock or account switch.
+    // and neither is a dialog the gate closed on a lock or account switch. A sync or unlock that
+    // gave up waiting for the unlock is the exception, counted below as an unanswered prompt.
+    let handled = false;
     const guarded = async (
       signal: AbortSignal,
       run: () => Promise<AgentOutcome>,
     ): Promise<AgentOutcome> => {
+      handled = true;
       if (this.blockedFromPrompting(request)) {
         return { status: AgentOutcomeStatus.Denied };
       }
@@ -238,15 +271,7 @@ export class AgentAccessService implements OnDestroy {
       if (signal.aborted) {
         return outcome;
       }
-      if (this.denialLimiter.record(request.requester, outcome.status)) {
-        this.toastService.showToast({
-          variant: "warning",
-          message: this.i18nService.t(
-            "agentAccessRateLimited",
-            request.requester.agent?.name ?? request.requester.app.name,
-          ),
-        });
-      }
+      this.recordAnswer(request, outcome.status);
       return outcome;
     };
     const tierOn = async () => (await this.tierRefusal(request)) == null;
@@ -265,6 +290,13 @@ export class AgentAccessService implements OnDestroy {
       expired: { status: AgentOutcomeStatus.Timeout },
       expiredMessage: "agentAccessRequestExpired",
       respond: async (outcome: AgentOutcome) => {
+        if (
+          !handled &&
+          outcome.status === AgentOutcomeStatus.Locked &&
+          this.waitsForUnlock(request)
+        ) {
+          this.recordAnswer(request, AgentOutcomeStatus.Timeout);
+        }
         try {
           await ipc.autofill.agentAccess.respond(request.requestId, outcome);
         } finally {
@@ -419,18 +451,34 @@ export class AgentAccessService implements OnDestroy {
   private async find(query: AgentCredentialQuery, userId: UserId): Promise<CipherView[]> {
     const usable = (c: CipherView) => c.type === CipherType.Login && !c.isDeleted && !c.isArchived;
 
-    let ciphers: CipherView[];
     if (query.domain != null) {
       const url = query.domain.includes("://") ? query.domain : `https://${query.domain}`;
-      ciphers = await this.cipherService.getAllDecryptedForUrl(url, userId);
-    } else {
-      const all = await this.cipherService.getAllDecrypted(userId);
-      const search = query.search?.toLowerCase();
-      ciphers = all.filter((c) =>
-        query.id != null ? c.id === query.id : !!search && c.name?.toLowerCase().includes(search),
-      );
+      const ciphers = await this.cipherService.getAllDecryptedForUrl(url, userId);
+      return ciphers.filter(usable).slice(0, MAX_CANDIDATES);
     }
-    return ciphers.filter(usable).slice(0, MAX_CANDIDATES);
+    const search = query.search?.toLowerCase();
+    const views: CipherViewLike[] = await firstValueFrom(
+      this.cipherService.cipherListViews$(userId),
+    );
+    const ids = views
+      .filter((v) =>
+        query.id != null ? v.id === query.id : !!search && v.name?.toLowerCase().includes(search),
+      )
+      .filter(
+        (v) =>
+          CipherViewLikeUtils.getType(v) === CipherType.Login &&
+          !CipherViewLikeUtils.isDeleted(v) &&
+          !CipherViewLikeUtils.isArchived(v),
+      )
+      .slice(0, MAX_CANDIDATES)
+      .map((v) => v.id)
+      .filter((id): id is string => id != null);
+    if (ids.length === 0) {
+      return [];
+    }
+    const decrypted = await this.cipherService.getAllDecryptedForIds(userId, ids);
+    const byId = new Map(decrypted.map((c) => [c.id, c]));
+    return ids.map((id) => byId.get(id)).filter((c): c is CipherView => c != null && usable(c));
   }
 
   /** Honors `viewPassword` and TOTP licensing, as the vault does. */
@@ -491,9 +539,11 @@ function toCandidate({ cipher, fields }: Release): AgentRequestCandidate {
 }
 
 /**
- * Only the requested fields are released, and only the exact set approved is remembered. Run mode
- * is also per command. Only a Developer ID signer is remembered: an executable path, a name or a
- * platform signature (Apple-signed interpreters and shells) is shared by any script they run.
+ * Only a run is remembered, and only for the exact fields, command and environment approved. A
+ * share hands the credential to the requester itself, and a Developer ID team also signs generic
+ * hosts such as terminals and editors, so remembering it would release the credential to anything
+ * running under that app. Only a Developer ID signer is remembered: an executable path, a name or
+ * a platform signature (Apple-signed interpreters and shells) is shared by any script they run.
  * None when it can't be remembered.
  */
 function rememberScope(
@@ -503,10 +553,10 @@ function rememberScope(
   fields: AgentCredentialField[],
 ): string | undefined {
   const signer = verifiedSigner(app.signer);
-  if (signer?.kind !== "developerId" || signer.id == null) {
+  if (mode !== "run" || signer?.kind !== "developerId" || signer.id == null) {
     return undefined;
   }
-  const what = mode === "run" ? JSON.stringify([purpose?.command, purpose?.env]) : "";
+  const what = JSON.stringify([purpose?.command, purpose?.env]);
   return `agent:${mode}:${signer.kind}:${signer.id}:${[...fields].sort().join(",")}:${what}`;
 }
 

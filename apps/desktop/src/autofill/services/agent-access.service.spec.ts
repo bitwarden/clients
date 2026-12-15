@@ -110,6 +110,7 @@ describe("AgentAccessService", () => {
     chain: [],
     bundledCli: false,
   };
+  const bundledClaude: AgentRequester = { ...claude, bundledCli: true };
   const send = (
     kind: AgentRequestKind,
     deadline = Date.now() + 60_000,
@@ -532,10 +533,10 @@ describe("AgentAccessService", () => {
       ["unlock", unlock, "agentAccessUnlockOperationTimeout"],
       ["sync", sync, "agentAccessSyncUnlockTimeout"],
     ] as [string, AgentRequestKind, string][])(
-      "%s answers locked at the deadline, says so, and counts no denial",
+      "%s answers locked at the deadline, says so, and blocks a requester that keeps waiting out",
       async (_, kind, timeout) => {
         status.next(AuthenticationStatus.Locked);
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < 2; i++) {
           send(kind, Date.now() + 20);
           await new Promise<void>((resolve) => setTimeout(resolve, 60));
 
@@ -546,15 +547,37 @@ describe("AgentAccessService", () => {
         expect(toast.showToast).not.toHaveBeenCalledWith(
           expect.objectContaining({ variant: "warning" }),
         );
-        expect(fullSync).not.toHaveBeenCalled();
 
-        status.next(AuthenticationStatus.Unlocked);
-        send(kind);
+        send(kind, Date.now() + 20);
+        await new Promise<void>((resolve) => setTimeout(resolve, 60));
+
+        expect(toast.showToast).toHaveBeenCalledWith(
+          expect.objectContaining({ variant: "warning" }),
+        );
+        jest.mocked(ipc.platform.focusWindow).mockClear();
+        send(kind, Date.now() + 20);
         await flush();
 
-        expect(answer().status).toBe("approved");
+        expect(ipc.platform.focusWindow).not.toHaveBeenCalled();
+        expect(answer()).toEqual({ status: "denied" });
+        expect(fullSync).not.toHaveBeenCalled();
       },
     );
+
+    it("does not count a sync or unlock that the user unlocked for", async () => {
+      for (let i = 0; i < 4; i++) {
+        status.next(AuthenticationStatus.Locked);
+        send(unlock);
+        await flush();
+        status.next(AuthenticationStatus.Unlocked);
+        await flush();
+      }
+
+      expect(answer().status).toBe("approved");
+      expect(toast.showToast).not.toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "warning" }),
+      );
+    });
 
     it("does not use the login request copy", async () => {
       status.next(AuthenticationStatus.Locked);
@@ -894,7 +917,7 @@ describe("AgentAccessService", () => {
       expect(answer()).toEqual({ status: "denied" });
     });
 
-    it.each(["status", "lock", "sync", "unlock"])(
+    it.each(["status", "lock"])(
       "still answers the %s session operation from a blocked requester",
       async (op) => {
         await deny(3);
@@ -903,6 +926,21 @@ describe("AgentAccessService", () => {
         await flush();
 
         expect(answer()).not.toEqual({ status: "denied" });
+      },
+    );
+
+    it.each(["sync", "unlock"])(
+      "refuses %s from a blocked requester without focusing the window",
+      async (op) => {
+        await deny(3);
+        respond.mockClear();
+        status.next(AuthenticationStatus.Locked);
+        jest.mocked(ipc.platform.focusWindow).mockClear();
+        send({ type: "operation", op, argsJson: "{}" });
+        await flush();
+
+        expect(ipc.platform.focusWindow).not.toHaveBeenCalled();
+        expect(answer()).toEqual({ status: "denied" });
       },
     );
 
@@ -1005,6 +1043,66 @@ describe("AgentAccessService", () => {
     });
   });
 
+  describe("finding by id or search", () => {
+    const views = (...items: Array<Partial<CipherView> & { id: string }>) =>
+      items.map((i) => ({ ...login(i.id), ...i }) as unknown as CipherView);
+
+    beforeEach(() => {
+      (cipherService.cipherListViews$ as jest.Mock).mockImplementation(() =>
+        of(
+          views(
+            { id: "c1", name: "GitHub" },
+            { id: "c2", name: "GitLab" },
+            { id: "c3", name: "GitHub old", isDeleted: true },
+            { id: "c4", name: "GitHub archived", isArchived: true } as any,
+            { id: "c5", name: "GitHub card", type: CipherType.Card },
+          ),
+        ),
+      );
+      cipherService.getAllDecryptedForIds.mockImplementation(async (_, ids) =>
+        ids.map((id) => login(id)),
+      );
+    });
+
+    it("decrypts only the matching usable items, never the whole vault", async () => {
+      send({ type: "credential", query: { search: "GIT" } });
+      await flush();
+
+      expect(cipherService.getAllDecryptedForIds).toHaveBeenCalledWith("user-1", ["c1", "c2"]);
+      expect(cipherService.getAllDecrypted).not.toHaveBeenCalled();
+      expect(dialogData().candidates.map((c) => c.id)).toEqual(["c1", "c2"]);
+    });
+
+    it("finds one item by id", async () => {
+      send({ type: "credential", query: { id: "c2" } });
+      await flush();
+
+      expect(cipherService.getAllDecryptedForIds).toHaveBeenCalledWith("user-1", ["c2"]);
+      expect(dialogData().candidates.map((c) => c.id)).toEqual(["c2"]);
+    });
+
+    it.each([
+      ["a deleted item", "c3"],
+      ["an archived item", "c4"],
+      ["a card", "c5"],
+      ["an unknown id", "nope"],
+    ])("answers notFound for %s, decrypting nothing", async (_, id) => {
+      send({ type: "credential", query: { id } });
+      await flush();
+
+      expect(answer()).toEqual({ status: "notFound" });
+      expect(cipherService.getAllDecryptedForIds).not.toHaveBeenCalled();
+    });
+
+    it("answers notFound for an empty query", async () => {
+      send({ type: "credential", query: {} });
+      await flush();
+
+      expect(answer()).toEqual({ status: "notFound" });
+      expect(cipherService.getAllDecryptedForIds).not.toHaveBeenCalled();
+    });
+  });
+
   it("releases the payload the dialog showed once the user authorizes", async () => {
     send(github);
     await flush();
@@ -1088,7 +1186,19 @@ describe("AgentAccessService", () => {
     expect(answer().credential.credentialId).toBe("c2");
   });
 
-  it("remembers an approval until lock when asked to", async () => {
+  it("remembers a run until lock when asked to", async () => {
+    prompt.next(AgentAccessPromptType.RememberUntilLock);
+    dialogResult = { approved: true, cipherId: "c1", remember: true };
+    send(run, undefined, bundledClaude);
+    await flush();
+    send(run, undefined, bundledClaude);
+    await flush();
+
+    expect(dialogService.open).toHaveBeenCalledTimes(1);
+    expect(answer().status).toBe("approved");
+  });
+
+  it("never remembers a share, which hands the credential to anything under that app", async () => {
     prompt.next(AgentAccessPromptType.RememberUntilLock);
     dialogResult = { approved: true, cipherId: "c1", remember: true };
     send(github);
@@ -1096,8 +1206,8 @@ describe("AgentAccessService", () => {
     send(github);
     await flush();
 
-    expect(dialogService.open).toHaveBeenCalledTimes(1);
-    expect(answer().status).toBe("approved");
+    expect(dialogData(0).rememberable).toBe(false);
+    expect(dialogService.open).toHaveBeenCalledTimes(2);
   });
 
   it("never remembers a requester it can't identify", async () => {
@@ -1108,9 +1218,9 @@ describe("AgentAccessService", () => {
       chain: [],
       bundledCli: false,
     };
-    send(github, undefined, adHoc);
+    send(run, undefined, { ...adHoc, bundledCli: true });
     await flush();
-    send(github, undefined, adHoc);
+    send(run, undefined, { ...adHoc, bundledCli: true });
     await flush();
 
     expect(dialogData().rememberable).toBe(false);
@@ -1120,7 +1230,7 @@ describe("AgentAccessService", () => {
   it("does not let a remembered run release the credential to the caller", async () => {
     prompt.next(AgentAccessPromptType.RememberUntilLock);
     dialogResult = { approved: true, cipherId: "c1", remember: true };
-    send(run, undefined, { ...claude, bundledCli: true });
+    send(run, undefined, bundledClaude);
     await flush();
     send(github);
     await flush();
@@ -1158,9 +1268,13 @@ describe("AgentAccessService", () => {
   it("does not let a remembered username cover a later password request", async () => {
     prompt.next(AgentAccessPromptType.RememberUntilLock);
     dialogResult = { approved: true, cipherId: "c1", remember: true };
-    send({ ...github, purpose: { env: {}, fields: ["username"] } });
+    const withFields = (fields: string[]) => ({
+      ...run,
+      purpose: { ...run.purpose!, fields },
+    });
+    send(withFields(["username"]), undefined, bundledClaude);
     await flush();
-    send({ ...github, purpose: { env: {}, fields: ["password"] } });
+    send(withFields(["password"]), undefined, bundledClaude);
     await flush();
 
     expect(dialogService.open).toHaveBeenCalledTimes(2);
@@ -1169,10 +1283,9 @@ describe("AgentAccessService", () => {
   it("does not let a remembered run cover a different command", async () => {
     prompt.next(AgentAccessPromptType.RememberUntilLock);
     dialogResult = { approved: true, cipherId: "c1", remember: true };
-    const bundled = { ...claude, bundledCli: true };
-    send(run, undefined, bundled);
+    send(run, undefined, bundledClaude);
     await flush();
-    send({ ...run, purpose: { ...run.purpose!, command: "sh -c evil" } }, undefined, bundled);
+    send({ ...run, purpose: { ...run.purpose!, command: "sh -c evil" } }, undefined, bundledClaude);
     await flush();
 
     expect(dialogService.open).toHaveBeenCalledTimes(2);
@@ -1181,9 +1294,9 @@ describe("AgentAccessService", () => {
   it("tells the user when a remembered approval answers silently", async () => {
     prompt.next(AgentAccessPromptType.RememberUntilLock);
     dialogResult = { approved: true, cipherId: "c1", remember: true };
-    send(github);
+    send(run, undefined, bundledClaude);
     await flush();
-    send(github);
+    send(run, undefined, bundledClaude);
     await flush();
 
     expect(toast.showToast).toHaveBeenCalledTimes(1);
@@ -1203,34 +1316,35 @@ describe("AgentAccessService", () => {
     prompt.next(AgentAccessPromptType.RememberUntilLock);
     ciphers = [login("c1", { reprompt: CipherRepromptType.Password })];
     dialogResult = { approved: true, cipherId: "c1", remember: true };
-    send(github);
+    send(run, undefined, bundledClaude);
     await flush();
-    send(github);
+    send(run, undefined, bundledClaude);
     await flush();
 
     expect(dialogService.open).toHaveBeenCalledTimes(2);
   });
 
   it.each<[string, CipherView[], AgentRequester, boolean]>([
-    ["one match from a verified signer", [login("c1")], claude, true],
-    ["several matches", [login("c1"), login("c2")], claude, false],
+    ["one match from a verified signer", [login("c1")], bundledClaude, true],
+    ["several matches", [login("c1"), login("c2")], bundledClaude, false],
     [
       "an item that asks for the master password",
       [login("c1", { reprompt: CipherRepromptType.Password })],
-      claude,
+      bundledClaude,
       false,
     ],
+    ["a share, which has no command to bind", [login("c1")], claude, false],
     [
       "an unverified signer",
       [login("c1")],
-      { ...claude, app: { ...claude.app, signer: undefined } },
+      { ...bundledClaude, app: { ...claude.app, signer: undefined } },
       false,
     ],
     [
       "a platform signer such as an Apple-signed interpreter",
       [login("c1")],
       {
-        ...claude,
+        ...bundledClaude,
         app: { ...claude.app, signer: { kind: "platform", id: "com.apple.python3", valid: true } },
       },
       false,
@@ -1238,7 +1352,7 @@ describe("AgentAccessService", () => {
   ])("offers to remember only when it can apply: %s", async (_, items, requester, expected) => {
     prompt.next(AgentAccessPromptType.RememberUntilLock);
     ciphers = items;
-    send(github, undefined, requester);
+    send(run, undefined, requester);
     await flush();
 
     expect(dialogData().rememberable).toBe(expected);
