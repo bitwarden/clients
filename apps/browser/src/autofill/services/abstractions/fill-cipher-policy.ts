@@ -59,11 +59,18 @@ export abstract class FillCipherPolicy {
   ): Promise<CipherView | undefined>;
   /** The next cipher in the keyboard shortcut rotation. Always a user fill. */
   abstract nextCipherForUrl(url: string, userId: UserId): Promise<CipherView | undefined>;
+  /**
+   * The cipher before the last one used in the keyboard shortcut rotation, for a shortcut that
+   * cycles backward. Always a user fill.
+   */
+  abstract previousCipherForUrl(url: string, userId: UserId): Promise<CipherView | undefined>;
   /** The next card in the card keyboard shortcut rotation. Always a user fill. */
   abstract nextCardCipher(userId: UserId): Promise<CipherView | undefined>;
   /** The next identity in the identity keyboard shortcut rotation. Always a user fill. */
   abstract nextIdentityCipher(userId: UserId): Promise<CipherView | undefined>;
   abstract advanceRotation(url: string): void;
+  /** Moves the rotation back one cipher: the reverse of {@link advanceRotation}. */
+  abstract reverseRotation(url: string): void;
   /**
    * False when Autofill must not copy this form into a new or updated cipher. Call it before a
    * save prompt, before a save, and before a draft that takes values from the page.
