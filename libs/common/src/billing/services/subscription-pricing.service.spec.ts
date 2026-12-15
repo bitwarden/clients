@@ -1,5 +1,5 @@
 import { mock, MockProxy } from "jest-mock-extended";
-import { of } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 import { LogService } from "@bitwarden/logging";
 
@@ -452,6 +452,38 @@ describe("DefaultSubscriptionPricingService", () => {
 
         done();
       });
+    });
+
+    it("re-emits the new feature copy when the flag turns on, without refetching plans", async () => {
+      const flag$ = new BehaviorSubject(false);
+      configService.getFeatureFlag$.mockImplementation((flag) =>
+        flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? flag$ : of(false),
+      );
+      billingApiService.getPlans.mockClear();
+      billingApiService.getPremiumPlan.mockClear();
+      const flaggedService = new DefaultSubscriptionPricingService(
+        billingApiService,
+        configService,
+        i18nService,
+        logService,
+        environmentService,
+      );
+      const premiumKeys: string[][] = [];
+      const subscription = flaggedService
+        .getPersonalSubscriptionPricingTiers$()
+        .subscribe(([premium]) =>
+          premiumKeys.push(premium.passwordManager.features.map((f) => f.key)),
+        );
+
+      await new Promise(process.nextTick);
+      flag$.next(true);
+      await new Promise(process.nextTick);
+      subscription.unsubscribe();
+
+      expect(premiumKeys[0][0]).toBe("builtInAuthenticator");
+      expect(premiumKeys[premiumKeys.length - 1][0]).toBe("builtInVerificationCodes");
+      expect(billingApiService.getPremiumPlan).toHaveBeenCalledTimes(1);
+      expect(billingApiService.getPlans).toHaveBeenCalledTimes(1);
     });
 
     it("should return the feature-based upgrade paths feature copy when that flag is on", (done) => {
