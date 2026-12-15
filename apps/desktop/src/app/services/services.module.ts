@@ -84,6 +84,7 @@ import {
   DefaultSharedUnlockSettingsService,
 } from "@bitwarden/common/key-management/shared-unlock";
 import { DefaultSharedUnlockPeerService } from "@bitwarden/common/key-management/shared-unlock/default-shared-unlock-peer.service";
+import { V2UpgradeTokenStateService } from "@bitwarden/common/key-management/upgrade-token/abstractions/v2-upgrade-token-state.service.abstraction";
 import {
   VaultTimeoutSettingsService,
   VaultTimeoutStringType,
@@ -235,6 +236,7 @@ import { DesktopShareItemPresenter } from "../tools/share-item/desktop-share-ite
 
 import { DesktopFileDownloadService } from "./desktop-file-download.service";
 import { InitService } from "./init.service";
+import { NativeFilePickerService } from "./native-file-picker.service";
 import { NativeMessagingManifestService } from "./native-messaging-manifest.service";
 import { DesktopSetInitialPasswordService } from "./set-initial-password/desktop-set-initial-password.service";
 
@@ -418,6 +420,11 @@ const safeProviders: SafeProvider[] = [
     deps: [],
   }),
   safeProvider({
+    provide: NativeFilePickerService,
+    useClass: NativeFilePickerService,
+    deps: [],
+  }),
+  safeProvider({
     provide: SYSTEM_THEME_OBSERVABLE,
     useFactory: () => fromIpcSystemTheme(),
     deps: [],
@@ -461,6 +468,7 @@ const safeProviders: SafeProvider[] = [
       AccountCryptographicStateService,
       BiometricsService,
       SdkService,
+      V2UpgradeTokenStateService,
     ],
   }),
   safeProvider({

@@ -8,6 +8,9 @@ import {
   AccessRequestCancelService,
 } from "@bitwarden/bit-pam-components";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { MessageSender } from "@bitwarden/common/platform/messaging";
+import { mockAccountServiceWith } from "@bitwarden/common/spec";
+import { UserId } from "@bitwarden/common/types/guid";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 
 import { DefaultVaultRowAccessActionsService } from "./vault-row-access-actions.service";
@@ -48,10 +51,14 @@ describe("DefaultVaultRowAccessActionsService", () => {
     cancelService = mock<AccessRequestCancelService>();
     configService = mock<ConfigService>();
     // No push in these tests: the row menu is exercised through local mutations only.
-    accessRefresh = new DefaultAccessRefreshService({
-      accessChanged$: () => NEVER,
-      approverInboxChanged$: () => NEVER,
-    });
+    accessRefresh = new DefaultAccessRefreshService(
+      {
+        accessChanged$: () => NEVER,
+        approverInboxChanged$: () => NEVER,
+      },
+      mockAccountServiceWith("user-id" as UserId),
+      mock<MessageSender>(),
+    );
     configService.getFeatureFlag$.mockReturnValue(of(true));
     ticks$ = new Subject<number>();
     service = new DefaultVaultRowAccessActionsService(
