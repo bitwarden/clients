@@ -24,13 +24,7 @@
       <vault-manage-nav />
     </bit-nav-section>
 
-    @if (settingsPagesEnabled()) {
-      <bit-nav-group icon="bwi-cog" [text]="'settings' | i18n" route="settings">
-        @for (page of settingsPages; track page.id) {
-          <bit-nav-item [text]="page.labelKey | i18n" [route]="'settings/' + page.id" />
-        }
-      </bit-nav-group>
-    }
+    <app-settings-nav />
   </app-side-nav>
 
   <router-outlet></router-outlet>
