@@ -935,27 +935,6 @@ describe("HealthComponent", () => {
         expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
       });
 
-      it("does not show the nudge to a user with premium", async () => {
-        hasPremium$.next(true);
-
-        await initWithReport();
-
-        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
-        expect(healthAccessService.setUpgradeNudgeShown).not.toHaveBeenCalled();
-      });
-
-      it("does not show the nudge before the premium check settles", async () => {
-        // `locked` starts true, so reading it here would nudge a Premium user whose
-        // check has not resolved yet.
-        billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(
-          new Subject<boolean>(),
-        );
-
-        await initWithReport();
-
-        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
-      });
-
       it("does not show the nudge again once it has been shown", async () => {
         upgradeNudgeShown$.next(true);
 

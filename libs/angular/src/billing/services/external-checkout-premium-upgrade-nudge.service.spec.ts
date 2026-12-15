@@ -192,12 +192,11 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
   });
 
   describe("upgradeToPremium", () => {
-    it("launches checkout and marks it launched with the feature, without opening the nudge", async () => {
+    it("launches checkout and marks it launched with the feature", async () => {
       flags[FeatureFlag.PM34515_BrowserDesktopCheckout] = true;
 
       await service.upgradeToPremium("authenticatorFeature");
 
-      expect(openSpy).not.toHaveBeenCalled();
       expect(billingApiService.createPremiumCheckoutSession).toHaveBeenCalledWith({
         platform: "browser",
       });

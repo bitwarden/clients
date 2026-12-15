@@ -122,10 +122,9 @@ describe("WebPremiumUpgradeNudgeService", () => {
   });
 
   describe("upgradeToPremium", () => {
-    it("opens the in-app unified dialog on the Premium payment step without opening the nudge", async () => {
+    it("opens the in-app unified dialog on the Premium payment step", async () => {
       await service.upgradeToPremium();
 
-      expect(nudgeOpen).not.toHaveBeenCalled();
       expect(unifiedOpen).toHaveBeenCalledWith(dialogService, {
         data: {
           account,

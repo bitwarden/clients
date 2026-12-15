@@ -169,22 +169,20 @@ export class HealthComponent {
       )
       .subscribe();
 
-    // Shows the upgrade nudge once, over a free user's first completed report. Premium is read
-    // from the service rather than `locked`, whose initial value is locked before the check settles.
+    // Shows the upgrade nudge once, over a free user's first completed report. The nudge service
+    // skips Premium users itself.
     toObservable(this.userId)
       .pipe(
         filterOutNullish(),
         switchMap((userId) =>
           combineLatest([
             this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
-            this.billingAccountProfileStateService.hasPremiumFromAnySource$(userId),
             this.healthAccessService.upgradeNudgeShown$(userId),
             this.vaultHealthReportService.getVaultHealthReport$(userId),
           ]).pipe(
             filter(
-              ([upgradePathsEnabled, hasPremium, nudgeShown, scanState]) =>
+              ([upgradePathsEnabled, nudgeShown, scanState]) =>
                 upgradePathsEnabled &&
-                !hasPremium &&
                 !nudgeShown &&
                 scanState.status === VaultHealthReportStatus.Success,
             ),
