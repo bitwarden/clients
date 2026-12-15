@@ -74,6 +74,12 @@ projecting a `bit-filter-option` alongside `options`.
 <Canvas of={stories.NestedOptions} />
 <Canvas of={stories.DataDrivenNestedOptions} />
 
+Add `alwaysExpanded` to `bit-filter-menu` for a short tree whose children should always be in view:
+every nested option shows, with no expander, and its parent can't be collapsed. It applies to
+projected and data-driven options alike; a `collapsible` section still collapses.
+
+<Canvas of={stories.AlwaysExpanded} />
+
 ## Value
 
 A chip is a named form control. It owns its selection — **no `ngModel`** — and exposes it under its

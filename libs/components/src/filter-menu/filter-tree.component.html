@@ -31,7 +31,7 @@
     [attr.aria-level]="node.level"
     [attr.aria-setsize]="node.setsize"
     [attr.aria-posinset]="node.posinset"
-    [attr.aria-expanded]="state.expandable ? node.expanded : null"
+    [attr.aria-expanded]="node.expandable ? node.expanded : null"
     [attr.aria-checked]="state.checked"
     [attr.aria-disabled]="state.disabled ? true : null"
     (click)="state.disabled ? null : owner.activateNode(node)"
@@ -39,7 +39,7 @@
     (blur)="onRowBlur($event)"
   >
     @if (node.row.kind !== "section") {
-      @if (state.expandable) {
+      @if (node.expandable) {
         <span
           data-filter-expander
           class="-tw-me-1 tw-flex tw-size-6 tw-flex-none tw-items-center tw-justify-center tw-text-fg-body-subtle"
@@ -102,7 +102,7 @@
     }
     @if (node.row.kind === "section") {
       <bit-berry [value]="state.sectionSelectedCount"></bit-berry>
-      @if (state.expandable) {
+      @if (node.expandable) {
         <span
           data-filter-expander
           class="tw-ms-1 tw-flex tw-flex-none tw-items-center tw-text-fg-body-subtle"

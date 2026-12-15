@@ -246,6 +246,11 @@ export type FilterTreeNode = {
   row: FilterRow;
   /** Index of this row's parent in the flattened list; `null` at the top level. */
   parent: number | null;
+  /**
+   * Whether the user can open and close the row: it draws an expander, carries `aria-expanded`,
+   * and answers the keys that open and close a row. `false` for a parent the chip holds open.
+   */
+  expandable: boolean;
   /** Whether the row's children are shown — its own state, or forced open while searching. */
   expanded: boolean;
   level: number;

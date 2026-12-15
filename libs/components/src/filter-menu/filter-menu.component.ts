@@ -229,6 +229,13 @@ export class FilterMenuComponent
    */
   readonly virtualized = input(false, { transform: booleanAttribute });
 
+  /**
+   * Shows every nested option, with no expander to collapse its parent. For a short tree whose
+   * children should always be in view. Sections are unaffected: a `collapsible` section still
+   * collapses.
+   */
+  readonly alwaysExpanded = input(false, { transform: booleanAttribute });
+
   protected readonly baseChip = inject(BaseChipDirective, { host: true });
 
   protected readonly triggerPaddingClass = computed(() =>
@@ -618,9 +625,21 @@ export class FilterMenuComponent
     return runHasRow(index - 1, -1) && runHasRow(index + 1, 1);
   }
 
-  /** A row's own state, or forced open while searching so matches aren't buried. */
+  /** Whether the user can open and close a row. {@link alwaysExpanded} holds options open. */
+  private rowExpandable(row: FilterRow): boolean {
+    return row.expandable() && !(row.kind === "option" && this.alwaysExpanded());
+  }
+
+  /**
+   * A row's own state; forced open while searching, so matches aren't buried, and for an
+   * option the user can't close.
+   */
   protected rowExpanded(row: FilterRow): boolean {
-    return this._searchTerm().trim() !== "" || row.open();
+    return (
+      this._searchTerm().trim() !== "" ||
+      (row.kind === "option" && this.alwaysExpanded()) ||
+      row.open()
+    );
   }
 
   /** How many of a section's options are selected, nesting included — the header berry. */
@@ -634,7 +653,9 @@ export class FilterMenuComponent
 
   /** Whether anything in this run of options, at any depth, can expand. */
   private groupExpands(options: readonly FilterOptionRow[]): boolean {
-    return options.some((option) => option.expandable() || this.groupExpands(option.children()));
+    return options.some(
+      (option) => this.rowExpandable(option) || this.groupExpands(option.children()),
+    );
   }
 
   /** The multi-select rows, flattened in document order, each carrying its own level. */
@@ -654,6 +675,7 @@ export class FilterMenuComponent
         nodes.push({
           row,
           parent,
+          expandable: this.rowExpandable(row),
           expanded,
           level,
           indent,
@@ -683,14 +705,9 @@ export class FilterMenuComponent
     );
     const rows = entries.filter((entry) => entry.kind !== "divider") as FilterRow[];
     // Top-level rows align with each other: anything expandable on that line means every
-    // row on it reserves the column.
-    push(
-      rows,
-      1,
-      1,
-      null,
-      rows.some((row) => row.expandable()),
-    );
+    // row on it reserves the column. Only an option draws an expander there, so with options
+    // held open nothing needs the column.
+    push(rows, 1, 1, null, !this.alwaysExpanded() && rows.some((row) => row.expandable()));
     markGroups(nodes, entries);
     return nodes;
   });

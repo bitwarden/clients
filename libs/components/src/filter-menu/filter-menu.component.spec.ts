@@ -1370,3 +1370,168 @@ describe("FilterMenuComponent empty sections", () => {
     expect(text()).toContain("Pear");
   });
 });
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FilterMenuComponent, FilterOptionComponent, FilterSectionComponent, NgTemplateOutlet],
+  template: `
+    <bit-filter-menu #chip key="type" placeholderText="Type" multiple alwaysExpanded>
+      <bit-filter-option [value]="'login'"
+        >Login
+        <bit-filter-option [value]="'passkey'">Passkey</bit-filter-option>
+      </bit-filter-option>
+      <bit-filter-option [value]="'card'">Card</bit-filter-option>
+      <bit-filter-section label="More" collapsible>
+        <bit-filter-option [value]="'note'">Note</bit-filter-option>
+      </bit-filter-section>
+    </bit-filter-menu>
+    @if (showRows()) {
+      <ng-container *ngTemplateOutlet="chip.optionsTemplate()!"></ng-container>
+    }
+  `,
+})
+class AlwaysExpandedHostComponent {
+  readonly showRows = signal(false);
+}
+
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FilterMenuComponent, NgTemplateOutlet],
+  template: `
+    <bit-filter-menu
+      #chip
+      key="type"
+      placeholderText="Type"
+      multiple
+      alwaysExpanded
+      [options]="options"
+    ></bit-filter-menu>
+    @if (showRows()) {
+      <ng-container *ngTemplateOutlet="chip.optionsTemplate()!"></ng-container>
+    }
+  `,
+})
+class AlwaysExpandedDataHostComponent {
+  readonly showRows = signal(false);
+  protected readonly options: FilterOptionNode<string>[] = [
+    { value: "login", label: "Login", options: [{ value: "passkey", label: "Passkey" }] },
+    { value: "card", label: "Card" },
+  ];
+}
+
+describe.each([
+  ["projected options", AlwaysExpandedHostComponent],
+  ["data-driven options", AlwaysExpandedDataHostComponent],
+])("FilterMenuComponent alwaysExpanded, %s", (_, hostType) => {
+  let fixture: ComponentFixture<{ showRows: WritableSignal<boolean> }>;
+  let chip: FilterMenuComponent;
+
+  const rows = () =>
+    fixture.debugElement
+      .queryAll(By.css('[role="treeitem"]'))
+      .map((row) => row.nativeElement as HTMLElement);
+
+  const label = (row: Element | null) =>
+    row?.querySelector("[data-filter-row-label]")?.textContent?.trim();
+
+  const optionLabels = () =>
+    rows()
+      .filter((el) => !el.hasAttribute("data-filter-section-row"))
+      .map(label);
+
+  const row = (text: string) => rows().find((el) => label(el) === text)!;
+
+  const focus = (text: string) => {
+    row(text).focus();
+    fixture.detectChanges();
+  };
+
+  const press = (key: string) => {
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+    );
+    fixture.detectChanges();
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [hostType],
+      providers: [{ provide: I18nService, useValue: mockI18nService }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent<{ showRows: WritableSignal<boolean> }>(hostType);
+    fixture.detectChanges();
+    fixture.componentInstance.showRows.set(true);
+    fixture.detectChanges();
+    chip = fixture.debugElement.query(By.directive(FilterMenuComponent)).componentInstance;
+  });
+
+  it("shows nested options without their parent being expanded", () => {
+    expect(optionLabels().slice(0, 3)).toEqual(["Login", "Passkey", "Card"]);
+  });
+
+  it("gives an option row no aria-expanded, since it can't be collapsed", () => {
+    expect(row("Login").hasAttribute("aria-expanded")).toBe(false);
+    expect(row("Passkey").getAttribute("aria-level")).toBe("2");
+  });
+
+  it("does not collapse a parent with ArrowLeft, or open anything with *", () => {
+    focus("Login");
+
+    press("ArrowLeft");
+    expect(optionLabels().slice(0, 3)).toEqual(["Login", "Passkey", "Card"]);
+
+    press("*");
+    expect(optionLabels().slice(0, 3)).toEqual(["Login", "Passkey", "Card"]);
+    expect(label(document.activeElement)).toBe("Login");
+  });
+
+  it("still moves between a parent and its child with ArrowRight and ArrowLeft", () => {
+    focus("Login");
+
+    press("ArrowRight");
+    expect(label(document.activeElement)).toBe("Passkey");
+
+    press("ArrowLeft");
+    expect(label(document.activeElement)).toBe("Login");
+    expect(optionLabels().slice(0, 3)).toEqual(["Login", "Passkey", "Card"]);
+  });
+
+  it("selects a parent's children with it, and marks it mixed when only a child is selected", () => {
+    focus("Login");
+    press("Enter");
+    expect(chip.value()).toEqual(["login", "passkey"]);
+
+    chip.setValue(["passkey"]);
+    fixture.detectChanges();
+    expect(row("Login").getAttribute("aria-checked")).toBe("mixed");
+  });
+});
+
+describe("FilterMenuComponent alwaysExpanded with a collapsible section", () => {
+  let fixture: ComponentFixture<AlwaysExpandedHostComponent>;
+
+  const section = () =>
+    fixture.debugElement.query(By.css("[data-filter-section-row]")).nativeElement as HTMLElement;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AlwaysExpandedHostComponent],
+      providers: [{ provide: I18nService, useValue: mockI18nService }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(AlwaysExpandedHostComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.showRows.set(true);
+    fixture.detectChanges();
+  });
+
+  it("leaves the section collapsible", () => {
+    expect(section().getAttribute("aria-expanded")).toBe("true");
+
+    section().click();
+    fixture.detectChanges();
+
+    expect(section().getAttribute("aria-expanded")).toBe("false");
+  });
+});

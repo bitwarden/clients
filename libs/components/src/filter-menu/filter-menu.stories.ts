@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, viewChildren } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, input, viewChildren } from "@angular/core";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 import { expect, findByLabelText, getAllByRole, userEvent, waitFor, within } from "storybook/test";
 
@@ -105,6 +105,24 @@ class FilterMenuDividerDemoComponent {}
 })
 class FilterMenuNestedDemoComponent {}
 
+const nestedCollectionTree: FilterOptionNode<string>[] = [
+  {
+    value: "eng",
+    label: "Engineering",
+    count: 15,
+    options: [
+      { value: "monitoring", label: "Monitoring", count: 20 },
+      {
+        value: "infra",
+        label: "Infrastructure",
+        count: 6,
+        options: [{ value: "cicd", label: "CI/CD", count: 2 }],
+      },
+    ],
+  },
+  { value: "ops", label: "Operations", count: 3 },
+];
+
 /**
  * The same tree as {@link FilterMenuNestedDemoComponent}, built from data via `[options]` on the
  * menu instead of literal markup — the depth-unknown-ahead-of-time path a collection/folder tree
@@ -122,23 +140,46 @@ class FilterMenuNestedDemoComponent {}
   `,
 })
 class FilterMenuDataDrivenNestedDemoComponent {
-  protected readonly tree: FilterOptionNode<string>[] = [
-    {
-      value: "eng",
-      label: "Engineering",
-      count: 15,
-      options: [
-        { value: "monitoring", label: "Monitoring", count: 20 },
-        {
-          value: "infra",
-          label: "Infrastructure",
-          count: 6,
-          options: [{ value: "cicd", label: "CI/CD", count: 2 }],
-        },
-      ],
-    },
-    { value: "ops", label: "Operations", count: 3 },
-  ];
+  protected readonly tree = nestedCollectionTree;
+}
+
+/**
+ * The tree from {@link FilterMenuNestedDemoComponent} on an `alwaysExpanded` chip, projected or
+ * built from data.
+ */
+@Component({
+  selector: "filter-menu-always-expanded-demo",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FilterMenuModule],
+  template: `
+    <div class="tw-flex tw-flex-wrap tw-items-start tw-gap-2 tw-p-4">
+      @if (dataDriven()) {
+        <bit-filter-menu
+          key="collection"
+          placeholderText="Collections"
+          multiple
+          alwaysExpanded
+          [options]="tree"
+        ></bit-filter-menu>
+      } @else {
+        <bit-filter-menu key="collection" placeholderText="Collections" multiple alwaysExpanded>
+          <bit-filter-option [value]="'eng'" [count]="15">
+            Engineering
+            <bit-filter-option [value]="'monitoring'" [count]="20">Monitoring</bit-filter-option>
+            <bit-filter-option [value]="'infra'" [count]="6">
+              Infrastructure
+              <bit-filter-option [value]="'cicd'" [count]="2">CI/CD</bit-filter-option>
+            </bit-filter-option>
+          </bit-filter-option>
+          <bit-filter-option [value]="'ops'" [count]="3">Operations</bit-filter-option>
+        </bit-filter-menu>
+      }
+    </div>
+  `,
+})
+class FilterMenuAlwaysExpandedDemoComponent {
+  readonly dataDriven = input(false);
+  protected readonly tree = nestedCollectionTree;
 }
 
 /** A shared-folder path fifteen levels deep, with a sibling leaf at each level. */
@@ -464,6 +505,7 @@ export default {
         FilterMenuDividerDemoComponent,
         FilterMenuNestedDemoComponent,
         FilterMenuDataDrivenNestedDemoComponent,
+        FilterMenuAlwaysExpandedDemoComponent,
         FilterMenuDeeplyNestedDemoComponent,
         FilterMenuNestedTilesDemoComponent,
         FilterMenuEmptyDemoComponent,
@@ -530,6 +572,37 @@ export const DataDrivenNestedOptions: Story = {
   render: () => ({
     template: `<filter-menu-data-driven-nested-demo></filter-menu-data-driven-nested-demo>`,
   }),
+};
+
+/** Opens the story's only chip, so the snapshot captures its rows. */
+const openMenuPlay: Story["play"] = async (context) => {
+  const [trigger] = getAllByRole(context.canvasElement, "button");
+  await userEvent.click(trigger);
+  // The popover renders into the CDK overlay, outside the story canvas.
+  await waitFor(() => expect(document.body.querySelector('[role="tree"]')).not.toBeNull());
+  // Opening focuses the first row, whose focus ring and label tooltip would cover the chip.
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
+};
+
+/**
+ * `alwaysExpanded` shows every nested option, with no expander to collapse a parent. Children
+ * keep their indent, so the nesting still reads.
+ */
+export const AlwaysExpanded: Story = {
+  render: () => ({
+    template: `<filter-menu-always-expanded-demo></filter-menu-always-expanded-demo>`,
+  }),
+  play: openMenuPlay,
+};
+
+/** {@link AlwaysExpanded} with the tree built from data via `[options]`. */
+export const AlwaysExpandedDataDriven: Story = {
+  render: () => ({
+    template: `<filter-menu-always-expanded-demo [dataDriven]="true"></filter-menu-always-expanded-demo>`,
+  }),
+  play: openMenuPlay,
 };
 
 /**

@@ -100,7 +100,6 @@ const INDENT_AS_CHARACTERS = 4;
 
 /** What a row shows that comes from signals — its own, and the chip's selection and counts. */
 type FilterTreeRowState = {
-  expandable: boolean;
   disabled: boolean;
   label: string;
   /** `null` for a section header, which isn't selectable. */
@@ -401,7 +400,6 @@ export class FilterTreeComponent {
 
   private readRowState(row: FilterRow): FilterTreeRowState {
     const state: FilterTreeRowState = {
-      expandable: row.expandable(),
       disabled: row.disabled(),
       label: row.label(),
       checked: this.owner.rowChecked(row),
@@ -580,14 +578,14 @@ export class FilterTreeComponent {
         this.focusIndex(nodes.length - 1);
         break;
       case "ArrowRight":
-        if (node.row.expandable() && !node.expanded) {
+        if (node.expandable && !node.expanded) {
           node.row.toggleExpanded();
         } else if (nodes[index + 1]?.parent === index) {
           this.focusIndex(index + 1);
         }
         break;
       case "ArrowLeft":
-        if (node.row.expandable() && node.expanded) {
+        if (node.expandable && node.expanded) {
           node.row.toggleExpanded();
         } else if (node.parent != null) {
           this.focusIndex(node.parent);
@@ -601,7 +599,7 @@ export class FilterTreeComponent {
         break;
       case "*":
         for (const sibling of nodes) {
-          if (sibling.parent === node.parent && sibling.row.expandable() && !sibling.expanded) {
+          if (sibling.parent === node.parent && sibling.expandable && !sibling.expanded) {
             sibling.row.toggleExpanded();
           }
         }
