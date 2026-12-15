@@ -24,5 +24,8 @@ export const PROXY_CONTROL_SOCKET = resolve(
 );
 export const FAKE_NATIVE_HOST = resolve(E2E_DIR, "src/shared/fake-native-host.mjs");
 
-export const BROWSER_BUILD_DIR = resolve(REPO_ROOT, "apps/browser/build");
+/** `E2E_BROWSER_BUILD_DIR` loads another build, e.g. to compare two builds in one session. */
+export const BROWSER_BUILD_DIR = resolve(
+  process.env.E2E_BROWSER_BUILD_DIR ?? resolve(REPO_ROOT, "apps/browser/build"),
+);
 export const DESKTOP_BUILD_DIR = resolve(REPO_ROOT, "apps/desktop/build");

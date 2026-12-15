@@ -9,7 +9,8 @@
     "test:browser": "playwright test -c playwright.browser.config.ts --project=chromium",
     "test:browser:firefox": "playwright test -c playwright.browser.config.ts --project=firefox",
     "test:desktop": "playwright test -c playwright.desktop.config.ts",
-    "test:shared": "playwright test -c playwright.shared.config.ts"
+    "test:shared": "playwright test -c playwright.shared.config.ts",
+    "test:perf": "playwright test -c playwright.perf.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",

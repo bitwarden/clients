@@ -14,6 +14,7 @@ import { IS_DEV_SERVER } from "../server";
 import { skipOnboardingDialogs } from "../web/onboarding";
 
 import { FIREFOX_EXTENSION_ORIGIN, launchFirefox } from "./firefox/launch";
+import { CHROME_DEBUG_PORT } from "./popup-screencast";
 
 /**
  * Browser the extension runs in, one Playwright project each. Each needs its own extension
@@ -98,7 +99,7 @@ function grantedBuild(): string {
 
 async function launchChromium(
   baseURL: string | undefined,
-  recordVideoDir: string,
+  recordVideoDir: string | undefined,
   nativeMessaging: NativeMessaging,
 ): Promise<BrowserContext> {
   rmSync(CHROME_PROFILE_DIR, { recursive: true, force: true });
@@ -112,14 +113,18 @@ async function launchChromium(
     ignoreHTTPSErrors: IS_DEV_SERVER,
     // Lets suites that also drive the web vault use relative URLs in this context.
     baseURL,
-    recordVideo: { dir: recordVideoDir },
+    recordVideo: recordVideoDir == null ? undefined : { dir: recordVideoDir },
     env: {
       ...process.env,
       BITWARDEN_IPC_SOCKET_DIR: IPC_SOCKET_DIR,
       // Inherited by the native messaging host Chromium spawns. Only the fake host reads it.
       BW_E2E_PROXY_CONTROL: PROXY_CONTROL_SOCKET,
     },
-    args: [`--load-extension=${extensionDir}`, `--disable-extensions-except=${extensionDir}`],
+    args: [
+      `--load-extension=${extensionDir}`,
+      `--disable-extensions-except=${extensionDir}`,
+      ...(CHROME_DEBUG_PORT == null ? [] : [`--remote-debugging-port=${CHROME_DEBUG_PORT}`]),
+    ],
   });
 }
 
@@ -329,7 +334,9 @@ export const test = base.extend<{
 }>({
   extensionBrowser: [ExtensionBrowser.Chromium, { option: true }],
   nativeMessaging: [NativeMessaging.Optional, { option: true }],
-  context: async ({ baseURL, extensionBrowser, nativeMessaging }, use, testInfo) => {
+  context: async ({ baseURL, extensionBrowser, nativeMessaging, video }, use, testInfo) => {
+    const videoMode = typeof video === "string" ? video : video.mode;
+    const recordVideoDir = videoMode === "off" ? undefined : videoDir(testInfo);
     // Playwright traces this context itself: it comes from its instrumented `chromium` or `firefox`.
     let context: BrowserContext;
     if (extensionBrowser === ExtensionBrowser.Firefox) {
@@ -338,7 +345,7 @@ export const test = base.extend<{
       }
       context = await launchFirefox(baseURL, videoDir(testInfo));
     } else {
-      context = await launchChromium(baseURL, videoDir(testInfo), nativeMessaging);
+      context = await launchChromium(baseURL, recordVideoDir, nativeMessaging);
       await enableDeveloperMode(context);
     }
     contextBrowsers.set(context, extensionBrowser);

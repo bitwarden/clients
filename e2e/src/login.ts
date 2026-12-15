@@ -8,6 +8,10 @@ import { SETUP_EXTENSION_URL, skipExtensionSetup, skipOnboardingDialogs } from "
 const ENV_MENU_TRIGGER = 'environment-selector button[aria-haspopup="menu"]';
 const SELF_HOSTED_MENU_ITEM = /self-hosted/i;
 const BASE_URL_INPUT = "#self_hosted_env_settings_form_input_base_url";
+export const LOGIN_EMAIL_INPUT = "login-email-input";
+export const LOGIN_CONTINUE_BUTTON = "login-continue-button";
+export const LOGIN_MASTER_PASSWORD_INPUT = "login-master-password-input";
+export const LOGIN_SUBMIT_BUTTON = "login-submit-button";
 
 // Web lands on the vault, or on the extension pitch until it is dismissed once.
 const WEB_POST_LOGIN_URL = new RegExp(`#\\/vault|${SETUP_EXTENSION_URL.source}`);
@@ -31,7 +35,7 @@ export class LoginPage {
 
   async logIn(targetAccount: Account = account()) {
     // Wait for the page before probing for the selector, which renders alongside it.
-    const email = this.page.getByTestId("login-email-input");
+    const email = this.page.getByTestId(LOGIN_EMAIL_INPUT);
     await expect(email).toBeVisible();
 
     // On desktop and browser, the self-hosted server is not the default; switch to it if needed.
@@ -40,13 +44,13 @@ export class LoginPage {
     }
 
     await email.fill(targetAccount.email);
-    await this.page.getByTestId("login-continue-button").click();
+    await this.page.getByTestId(LOGIN_CONTINUE_BUTTON).click();
 
-    const password = this.page.getByTestId("login-master-password-input");
+    const password = this.page.getByTestId(LOGIN_MASTER_PASSWORD_INPUT);
     await expect(password).toBeVisible();
     await password.fill(targetAccount.password);
 
-    await this.page.getByTestId("login-submit-button").click();
+    await this.page.getByTestId(LOGIN_SUBMIT_BUTTON).click();
   }
 
   /** Starts a passkey login; an authenticator must be ready to answer the assertion. */

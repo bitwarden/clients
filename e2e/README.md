@@ -112,6 +112,56 @@ Add a scene or query by subclassing `SceneTemplate` in `src/seeder/scenes/` or
 `QueryTemplate` in `src/seeder/queries/`, named after the server's class and typed after its
 `Request` and result.
 
+## Performance
+
+`tests/perf` times extension Open and Unlock (master password and PIN) to Vault Render Complete:
+a vault row on screen and the search field focused. It measures the real toolbar popup, which
+Playwright cannot attach to: an empty extension page opens it with `chrome.action.openPopup()`
+and reads it through `chrome.extension.getViews()`. Open time starts at the open request, so it
+includes Chrome creating the popup window. Keep the browser window in front: Chrome only opens
+the popup in a focused window. It runs apart from the browser suite, once per account:
+
+```
+E2E_ACCOUNT=perf-5k npm run test:e2e:perf
+```
+
+Seed each account with a server preset, then add it to `.debug/credentials.txt` under the
+section `E2E_ACCOUNT` names:
+
+```
+bits unstable dev seed individual.perf-5k
+```
+
+Each Open scenario reports Web Vitals next to Ready: FCP, LCP with its element, and CLS, plus how
+often the popup changed size after Chrome showed it. `readyFrame` is the frame after Ready, so a long
+task that holds Ready's paint counts. `listChanges` counts the frames within two seconds of Ready
+where the top vault row became another element or moved, which CLS misses when rows are replaced. A warm Open also counts the messages and storage
+writes the service worker saw. Unlock reports no LCP: it never resets in a single-page app, so it
+stays on the lock screen's heading.
+
+`open-site-*` scenarios open the popup over local copies of login pages in `.debug/e2e/perf/sites/`
+(not in the repo), served on a free port. Save a page, strip its scripts and remote files so runs
+repeat, and name it `<site>.html`. They report when the popup asked for page details and when the
+last frame answered. The scenario is skipped when the folder is empty.
+
+`E2E_CHROME_DEBUG_PORT=<port>` opens a second DevTools connection after the timed runs, for runs that
+are never timed:
+
+- a filmstrip of one more run of each scenario, every frame the real popup painted, with the frames
+  at FCP, LCP and Ready and a box around the LCP element, in `.debug/e2e/perf/filmstrip/`;
+- a trace of 3 more opens and unlocks, reporting how long the popup's main thread was busy until
+  Ready, which the long-task observer misses for the SDK's synchronous key derivation. The last
+  trace of each scenario, with a CPU profile, is saved in `.debug/e2e/perf/traces/` for the DevTools
+  Performance panel.
+
+`E2E_BROWSER_BUILD_DIR` loads another build, and `E2E_PERF_BUILD_LABEL` names it in the results, so
+two builds can run in turn in one session.
+
+`E2E_PERF_RUNS` sets the runs per scenario (12 by default). `E2E_PERF_CPU_THROTTLE=4` slows the
+popup's CPU 4×, by throttling the main thread it shares with that extension page; Chromium cannot
+throttle the service worker, so it runs at full speed. Results land in
+`.debug/e2e/perf/<account>-<scenario>-<date>.json`, with every run's raw timings.
+
 ## SSH agent
 
 `tests/desktop/ssh-agent.e2e.ts` drives the desktop SSH agent with OpenSSH's own `ssh`,
