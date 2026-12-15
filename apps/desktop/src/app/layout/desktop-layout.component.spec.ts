@@ -9,6 +9,7 @@ import { CollectionService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DeviceType } from "@bitwarden/common/enums";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
@@ -34,6 +35,7 @@ import {
 } from "@bitwarden/vault";
 
 import { AccountSwitcherV2Component } from "../../auth/components/account-switcher/account-switcher-v2.component";
+import { SETTINGS_PAGES } from "../accounts/settings/settings-pages";
 import { SendFiltersNavComponent } from "../tools/send/send-filters-nav.component";
 
 import { DesktopLayoutComponent } from "./desktop-layout.component";
@@ -76,6 +78,7 @@ describe("DesktopLayoutComponent", () => {
   const userId = "user-id" as UserId;
   const fakeGlobalStateProvider = new FakeGlobalStateProvider();
 
+  const settingsPagesFlag$ = new BehaviorSubject<boolean>(false);
   const viewModel$ = new BehaviorSubject<VaultsNavViewModel>({
     vaults: [
       {
@@ -131,11 +134,14 @@ describe("DesktopLayoutComponent", () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    settingsPagesFlag$.next(false);
     canArchive$.next(true);
     archivedCiphers$.next([]);
 
     const configService = mock<ConfigService>();
-    configService.getFeatureFlag$.mockReturnValue(of(false));
+    configService.getFeatureFlag$.mockImplementation((flag: FeatureFlag) =>
+      flag === FeatureFlag.PM47260_DesktopSettingsPages ? settingsPagesFlag$ : of(false),
+    );
 
     i18nService.t.mockImplementation((key: string) => key);
     platformUtilsService.getDevice.mockReturnValue(DeviceType.MacOsDesktop);
@@ -244,6 +250,45 @@ describe("DesktopLayoutComponent", () => {
       "archiveNoun",
       "trash",
     ]);
+  });
+
+  describe("settings pages flag", () => {
+    const settingsGroup = () => fixture.debugElement.query(By.css("bit-nav-group[icon='bwi-cog']"));
+
+    it("does not render the Settings group when the flag is off", () => {
+      expect(settingsGroup()).toBeNull();
+    });
+
+    describe("when on", () => {
+      beforeEach(() => {
+        settingsPagesFlag$.next(true);
+        fixture.detectChanges();
+      });
+
+      it("adds Settings after Manage", () => {
+        expect(navText().slice(-4)).toEqual(["myFolders", "archiveNoun", "trash", "settings"]);
+      });
+
+      it("ties the group to the settings route", () => {
+        expect(settingsGroup().componentInstance.route()).toBe("settings");
+      });
+
+      it("lists one child item per settings page, linking to its route", () => {
+        settingsGroup().componentInstance.open.set(true);
+        fixture.detectChanges();
+
+        const children = Array.from(
+          settingsGroup().nativeElement.querySelectorAll("[role='group'] bit-nav-item a"),
+        ) as HTMLAnchorElement[];
+
+        expect(children.map((a) => a.textContent?.trim())).toEqual(
+          SETTINGS_PAGES.map((page) => page.labelKey),
+        );
+        expect(children.map((a) => a.getAttribute("href"))).toEqual(
+          SETTINGS_PAGES.map((page) => `/settings/${page.id}`),
+        );
+      });
+    });
   });
 
   it("keeps Send in Tools", () => {

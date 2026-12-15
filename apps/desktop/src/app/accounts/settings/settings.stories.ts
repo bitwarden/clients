@@ -131,7 +131,6 @@ function settingsProviders(state: SettingsStoryState) {
         data: { pageTitle: { key: "settings" } },
         children: SETTINGS_ROUTES,
       },
-      { path: "vault", children: [] },
     ]),
     importProvidersFrom(DialogModule),
     {
@@ -323,8 +322,8 @@ export default {
     docs: {
       description: {
         component:
-          "The desktop Settings view: the layout with search and nav, and each page's sections. " +
-          "Services are mocked; switches and selects save into in-memory state.",
+          "The desktop Settings view: the layout with breadcrumbs and search, and each " +
+          "page's sections. Services are mocked; switches and selects save into in-memory state.",
       },
     },
   },
@@ -344,7 +343,17 @@ export const SecurityWithoutUnlockMethods: Story = settingsStory({
 
 export const Vault: Story = settingsStory({ page: "vault" });
 
-export const General: Story = settingsStory({ page: "general" });
+/** The header's breadcrumbs name the page, so it is the only page heading. */
+export const General: Story = {
+  ...settingsStory({ page: "general" }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const heading = await canvas.findByRole("heading", { level: 1 });
+    await expect(heading).toHaveTextContent("General");
+    await expect(canvas.getByRole("link", { name: "Settings" })).toBeInTheDocument();
+    await expect(canvas.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  },
+};
 
 /** macOS with the SSH agent on and Bitwarden registered as the passkey provider. */
 export const Integrations: Story = settingsStory({
