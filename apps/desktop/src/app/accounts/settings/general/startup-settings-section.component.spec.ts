@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
+import { DeviceType } from "@bitwarden/common/enums";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
@@ -9,13 +10,16 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { settingsRowId } from "../definitions/setting-definition";
 import {
-  SETTINGS_SEARCH_SECTIONS,
+  SETTINGS_SEARCH_ENTRIES,
   SettingsStateService,
 } from "../definitions/settings-state.service";
 import { collectSettingsSearch } from "../search/settings-search.registry";
 
 import { GENERAL_SETTINGS_SECTIONS } from "./general-settings.sections";
-import { StartupSettingsSectionComponent } from "./startup-settings-section.component";
+import {
+  STARTUP_SETTINGS,
+  StartupSettingsSectionComponent,
+} from "./startup-settings-section.component";
 
 describe("StartupSettingsSectionComponent", () => {
   const section = GENERAL_SETTINGS_SECTIONS.find(
@@ -46,7 +50,7 @@ describe("StartupSettingsSectionComponent", () => {
       providers: [
         SettingsStateService,
         {
-          provide: SETTINGS_SEARCH_SECTIONS,
+          provide: SETTINGS_SEARCH_ENTRIES,
           useValue: collectSettingsSearch([{ id: "general", sections: [section] }]),
         },
         { provide: DesktopSettingsService, useValue: desktopSettingsService },
@@ -111,5 +115,50 @@ describe("StartupSettingsSectionComponent", () => {
 
     expect(desktopSettingsService.setOpenAtLogin).toHaveBeenCalledWith(open);
     expect(messagingService.send).toHaveBeenCalledWith(message);
+  });
+});
+
+describe("STARTUP_SETTINGS", () => {
+  let originalIpc: unknown;
+  let platformUtilsService: MockProxy<PlatformUtilsService>;
+
+  beforeEach(() => {
+    originalIpc = (global as any).ipc;
+    (global as any).ipc = { platform: { isDev: false, isWindowsStore: false } };
+
+    platformUtilsService = mock<PlatformUtilsService>();
+    platformUtilsService.getDevice.mockReturnValue(DeviceType.WindowsDesktop);
+
+    TestBed.configureTestingModule({
+      providers: [{ provide: PlatformUtilsService, useValue: platformUtilsService }],
+    });
+  });
+
+  afterEach(() => {
+    (global as any).ipc = originalIpc;
+  });
+
+  it.each([
+    [DeviceType.MacOsDesktop, "runInBackgroundDescMac"],
+    [DeviceType.WindowsDesktop, "runInBackgroundDesc"],
+    [DeviceType.LinuxDesktop, "runInBackgroundDesc"],
+  ])("describes run in background for device type %s", (device, descriptionKey) => {
+    platformUtilsService.getDevice.mockReturnValue(device);
+
+    expect(
+      TestBed.runInInjectionContext(() =>
+        STARTUP_SETTINGS.runInBackground.setup(),
+      ).descriptionKey(),
+    ).toBe(descriptionKey);
+  });
+
+  it("shows open at login in a regular build", () => {
+    expect(STARTUP_SETTINGS.openAtLogin.setup().visible()).toBe(true);
+  });
+
+  it.each(["isDev", "isWindowsStore"])("hides open at login when %s", (flag) => {
+    (global as any).ipc.platform[flag] = true;
+
+    expect(STARTUP_SETTINGS.openAtLogin.setup().visible()).toBe(false);
   });
 });

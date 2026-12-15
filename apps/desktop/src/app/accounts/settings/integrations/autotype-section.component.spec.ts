@@ -18,7 +18,7 @@ import { DesktopAutotypeMvpService } from "../../../../autofill/services/desktop
 import { DesktopAutotypeService } from "../../../../autofill/services/desktop-autotype.service";
 import { settingsRowId } from "../definitions/setting-definition";
 import {
-  SETTINGS_SEARCH_SECTIONS,
+  SETTINGS_SEARCH_ENTRIES,
   SettingsStateService,
 } from "../definitions/settings-state.service";
 import { collectSettingsSearch } from "../search/settings-search.registry";
@@ -85,7 +85,7 @@ describe("AutotypeSectionComponent", () => {
       providers: [
         SettingsStateService,
         {
-          provide: SETTINGS_SEARCH_SECTIONS,
+          provide: SETTINGS_SEARCH_ENTRIES,
           useValue: collectSettingsSearch([{ id: "integrations", sections: [section] }]),
         },
         { provide: AccountService, useValue: mockAccountServiceWith(Utils.newGuid() as UserId) },

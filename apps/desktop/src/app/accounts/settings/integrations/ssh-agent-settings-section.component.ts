@@ -6,7 +6,7 @@ import {
   inject,
   signal,
 } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { FormBuilder } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 import { concatMap } from "rxjs/operators";
@@ -30,6 +30,9 @@ export const SSH_AGENT_SETTINGS = {
     id: "sshAgentPromptBehavior",
     labelKey: "sshAgentPromptBehaviorVfo1",
     descriptionKey: "sshAgentPromptBehaviorDesc",
+    setup: () => ({
+      visible: toSignal(inject(DesktopSettingsService).sshAgentEnabled$, { initialValue: false }),
+    }),
   },
 } satisfies Record<string, SettingDeclaration>;
 

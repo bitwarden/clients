@@ -40,13 +40,12 @@ describe("Integrations settings", () => {
     });
   });
 
-  /** Runs a section's `setup` in the TestBed injector. */
+  /** Runs the setup of each of a section's settings in the TestBed injector, by setting id. */
   function setUp(sectionId: string): Readonly<Record<string, SettingBinding>> {
-    const section = INTEGRATIONS_SETTINGS_SECTIONS.find((s) => s.id === sectionId);
-    if (section?.setup == null) {
-      throw new Error(`No setup for section ${sectionId}`);
-    }
-    return TestBed.runInInjectionContext(() => section.setup!());
+    const section = INTEGRATIONS_SETTINGS_SECTIONS.find((s) => s.id === sectionId)!;
+    return TestBed.runInInjectionContext(() =>
+      Object.fromEntries(section.settings.map((s) => [s.id, s.setup?.() ?? {}])),
+    );
   }
 
   /** Lets pending promises settle, so signals fed by them update. */

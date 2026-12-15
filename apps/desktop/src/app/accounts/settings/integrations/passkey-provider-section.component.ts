@@ -7,9 +7,9 @@ import {
   inject,
   signal,
 } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { EMPTY, from, fromEvent } from "rxjs";
-import { catchError, switchMap } from "rxjs/operators";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
+import { EMPTY, from, fromEvent, of } from "rxjs";
+import { catchError, map, switchMap } from "rxjs/operators";
 
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { BadgeComponent, ButtonModule } from "@bitwarden/components";
@@ -20,6 +20,7 @@ import {
   PasskeyProviderState,
 } from "../../../../autofill/services/desktop-autofill.service";
 import { SettingDeclaration } from "../definitions/setting-definition";
+import { SettingsSearchRefresh } from "../search/settings-search-refresh";
 import { SettingsRowComponent } from "../shared/settings-row.component";
 
 export const PASSKEY_SETTINGS = {
@@ -28,6 +29,23 @@ export const PASSKEY_SETTINGS = {
     labelKey: "passkeyProvider",
     descriptionKey: "passkeyProviderDesc",
     keywords: ["manageInSystemSettings"],
+    setup: () => {
+      const desktopAutofillService = inject(DesktopAutofillService);
+      return {
+        // Registration has no observable, so it is re-read whenever the user starts a search.
+        visible: toSignal(
+          inject(SettingsSearchRefresh).refreshes$.pipe(
+            switchMap(() =>
+              from(desktopAutofillService.getPasskeyProviderState()).pipe(
+                map((state) => state.registered),
+                catchError(() => of(false)),
+              ),
+            ),
+          ),
+          { initialValue: false },
+        ),
+      };
+    },
   },
 } satisfies Record<string, SettingDeclaration>;
 

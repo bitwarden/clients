@@ -8,7 +8,7 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { DesktopAutofillService } from "../../../../autofill/services/desktop-autofill.service";
 import { settingsRowId } from "../definitions/setting-definition";
 import {
-  SETTINGS_SEARCH_SECTIONS,
+  SETTINGS_SEARCH_ENTRIES,
   SettingsStateService,
 } from "../definitions/settings-state.service";
 
@@ -35,7 +35,7 @@ describe("PasskeyProviderSectionComponent", () => {
       imports: [PasskeyProviderSectionComponent],
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
+        { provide: SETTINGS_SEARCH_ENTRIES, useValue: [] },
         { provide: DesktopAutofillService, useValue: desktopAutofillService },
         { provide: I18nService, useValue: i18nService },
         { provide: LogService, useValue: logService },

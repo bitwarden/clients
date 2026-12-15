@@ -1,32 +1,29 @@
 import { InjectionToken, WritableSignal, inject, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 
-import { SettingsSearchEntry, SettingsSearchSection } from "../search/settings-search.registry";
+import { SettingsSearchEntry } from "../search/settings-search.registry";
 
 import { SettingBinding } from "./setting-definition";
-import { SETTINGS_SEARCH_SECTIONS, SettingsStateService } from "./settings-state.service";
+import { SETTINGS_SEARCH_ENTRIES, SettingsStateService } from "./settings-state.service";
 
 const SHOW_SSH_PROMPT = new InjectionToken<WritableSignal<boolean>>("SHOW_SSH_PROMPT");
 
-function entry(id: string, labelKey = `${id}Label`): SettingsSearchEntry {
-  return { id, page: "integrations", labelKey };
-}
-
-function section(
-  entries: SettingsSearchEntry[],
-  setup: () => Record<string, SettingBinding> = () => ({}),
-): SettingsSearchSection {
-  return { entries, setup };
+function entry(
+  id: string,
+  setup?: () => SettingBinding,
+  labelKey = `${id}Label`,
+): SettingsSearchEntry {
+  return { id, page: "integrations", labelKey, setup };
 }
 
 describe("SettingsStateService", () => {
   let showSshPrompt: WritableSignal<boolean>;
 
-  const create = (sections: SettingsSearchSection[]) => {
+  const create = (entries: SettingsSearchEntry[]) => {
     TestBed.configureTestingModule({
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SEARCH_SECTIONS, useValue: sections },
+        { provide: SETTINGS_SEARCH_ENTRIES, useValue: entries },
         { provide: SHOW_SSH_PROMPT, useValue: showSshPrompt },
       ],
     });
@@ -37,10 +34,11 @@ describe("SettingsStateService", () => {
     showSshPrompt = signal(false);
   });
 
-  it("lists the entries of every section in order", () => {
+  it("lists the entries in order", () => {
     const service = create([
-      section([entry("enableSshAgent"), entry("sshAgentPromptBehavior")]),
-      section([entry("passkeyProvider")]),
+      entry("enableSshAgent"),
+      entry("sshAgentPromptBehavior"),
+      entry("passkeyProvider"),
     ]);
 
     expect(service.entries().map((e) => e.id)).toEqual([
@@ -51,17 +49,15 @@ describe("SettingsStateService", () => {
   });
 
   it("shows entries without a binding", () => {
-    const service = create([section([entry("enableSshAgent")])]);
+    const service = create([entry("enableSshAgent")]);
 
     expect(service.isVisible()("enableSshAgent")).toBe(true);
     expect(service.isVisible()("unknown")).toBe(false);
   });
 
-  it("runs section setups in an injection context and follows their visibility", () => {
+  it("runs setting setups in an injection context and follows their visibility", () => {
     const service = create([
-      section([entry("sshAgentPromptBehavior")], () => ({
-        sshAgentPromptBehavior: { visible: inject(SHOW_SSH_PROMPT) },
-      })),
+      entry("sshAgentPromptBehavior", () => ({ visible: inject(SHOW_SSH_PROMPT) })),
     ]);
     expect(service.isVisible()("sshAgentPromptBehavior")).toBe(false);
 
@@ -72,9 +68,8 @@ describe("SettingsStateService", () => {
 
   it("leaves settings whose rows are hidden out of the searchable entries", () => {
     const service = create([
-      section([entry("enableSshAgent"), entry("sshAgentPromptBehavior")], () => ({
-        sshAgentPromptBehavior: { visible: inject(SHOW_SSH_PROMPT) },
-      })),
+      entry("enableSshAgent"),
+      entry("sshAgentPromptBehavior", () => ({ visible: inject(SHOW_SSH_PROMPT) })),
     ]);
     expect(service.entries().map((e) => e.id)).toEqual(["enableSshAgent"]);
 
@@ -89,12 +84,8 @@ describe("SettingsStateService", () => {
   it("applies label and description keys from the bindings to the entries and the text lookup", () => {
     const labelKey = signal("pinLabel");
     const service = create([
-      section([entry("requireMasterPasswordOnAppRestart", "defaultLabel")], () => ({
-        requireMasterPasswordOnAppRestart: { labelKey },
-      })),
-      section([entry("runInBackground")], () => ({
-        runInBackground: { descriptionKey: signal("macDescription") },
-      })),
+      entry("requireMasterPasswordOnAppRestart", () => ({ labelKey }), "defaultLabel"),
+      entry("runInBackground", () => ({ descriptionKey: signal("macDescription") })),
     ]);
     const find = (id: string) => service.entries().find((e) => e.id === id)!;
     expect(find("requireMasterPasswordOnAppRestart").labelKey).toBe("pinLabel");

@@ -19,7 +19,7 @@ import { DesktopHeaderComponent } from "../../layout/header/desktop-header.compo
 
 import { settingsRowId } from "./definitions/setting-definition";
 import {
-  SETTINGS_SEARCH_SECTIONS,
+  SETTINGS_SEARCH_ENTRIES,
   SettingsStateService,
 } from "./definitions/settings-state.service";
 import {
@@ -49,7 +49,7 @@ import {
     safeProvider(SettingsSearchRefresh),
     safeProvider(SettingsStateService),
     safeProvider({
-      provide: SETTINGS_SEARCH_SECTIONS,
+      provide: SETTINGS_SEARCH_ENTRIES,
       useValue: collectSettingsSearch(SETTINGS_PAGES),
     }),
   ],

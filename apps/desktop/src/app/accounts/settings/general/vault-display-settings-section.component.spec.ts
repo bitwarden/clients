@@ -9,7 +9,7 @@ import { VaultCopyButtonsService } from "@bitwarden/vault";
 
 import { settingsRowId } from "../definitions/setting-definition";
 import {
-  SETTINGS_SEARCH_SECTIONS,
+  SETTINGS_SEARCH_ENTRIES,
   SettingsStateService,
 } from "../definitions/settings-state.service";
 
@@ -41,7 +41,7 @@ describe("VaultDisplaySettingsSectionComponent", () => {
       imports: [VaultDisplaySettingsSectionComponent],
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
+        { provide: SETTINGS_SEARCH_ENTRIES, useValue: [] },
         { provide: DomainSettingsService, useValue: domainSettingsService },
         { provide: I18nService, useValue: i18nService },
         { provide: MessagingService, useValue: messagingService },

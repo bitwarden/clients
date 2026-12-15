@@ -7,7 +7,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { settingsRowId } from "../definitions/setting-definition";
 import {
-  SETTINGS_SEARCH_SECTIONS,
+  SETTINGS_SEARCH_ENTRIES,
   SettingsStateService,
 } from "../definitions/settings-state.service";
 
@@ -32,7 +32,7 @@ describe("PerformanceSettingsSectionComponent", () => {
       imports: [PerformanceSettingsSectionComponent],
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
+        { provide: SETTINGS_SEARCH_ENTRIES, useValue: [] },
         { provide: DesktopSettingsService, useValue: desktopSettingsService },
         { provide: I18nService, useValue: i18nService },
       ],

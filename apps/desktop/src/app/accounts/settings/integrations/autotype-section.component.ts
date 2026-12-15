@@ -20,6 +20,8 @@ import {
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DialogService, FormFieldModule, LinkModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -31,18 +33,32 @@ import { SettingDeclaration } from "../definitions/setting-definition";
 import { SettingsStateService } from "../definitions/settings-state.service";
 import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
 
+import { AutotypeVisibility, autotypeVisibility$ } from "./integration-settings";
+
+/** Whether the autotype setting `kind` is shown. Call it in an injection context. */
+function autotypeShown(kind: keyof AutotypeVisibility) {
+  return toSignal(
+    autotypeVisibility$(inject(ConfigService), inject(PlatformUtilsService).getDevice()).pipe(
+      map((visibility) => visibility[kind]),
+    ),
+    { initialValue: false },
+  );
+}
+
 export const AUTOTYPE_SETTINGS = {
   autotype: {
     id: "autotype",
     labelKey: "enableAutotypeShortcutPreviewVfo1",
     descriptionKey: "enableAutotypeShortcutDescription",
     keywords: ["settingsSearchKeywordsAutotypeVfo1"],
+    setup: () => ({ visible: autotypeShown("mvp") }),
   },
   autotypeGa: {
     id: "autotypeGa",
     labelKey: "enableAutotypeGaShortcut",
     descriptionKey: "enableAutotypeShortcutDescription",
     keywords: ["settingsSearchKeywordsAutotypeVfo1"],
+    setup: () => ({ visible: autotypeShown("ga") }),
   },
 } satisfies Record<string, SettingDeclaration>;
 

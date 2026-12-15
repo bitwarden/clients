@@ -7,9 +7,7 @@ import { collectSettingsSearch } from "./settings-search.registry";
 
 const messages: Record<string, unknown> = enMessages;
 
-const SETTINGS_SEARCH_ENTRIES = collectSettingsSearch(SETTINGS_PAGES).flatMap(
-  (section) => section.entries,
-);
+const SETTINGS_SEARCH_ENTRIES = collectSettingsSearch(SETTINGS_PAGES);
 
 describe("settings search registry", () => {
   it("lists every setting once", () => {
@@ -25,7 +23,7 @@ describe("settings search registry", () => {
       settings: [{ id: "testRow", labelKey: "testLabel", keywords: ["testKeyword"] }],
     };
 
-    const [{ entries }] = collectSettingsSearch([{ id: "general", sections: [section] }]);
+    const entries = collectSettingsSearch([{ id: "general", sections: [section] }]);
 
     expect(entries).toEqual([
       {

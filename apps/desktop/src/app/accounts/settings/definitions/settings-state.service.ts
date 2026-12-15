@@ -2,33 +2,29 @@ import { Injectable, Injector, computed, inject, runInInjectionContext } from "@
 
 import { SafeInjectionToken } from "@bitwarden/ui-common";
 
-import {
-  SettingsSearchEntry,
-  SettingsSearchSection,
-  SettingsSearchVisibility,
-} from "../search/settings-search.registry";
+import { SettingsSearchEntry, SettingsSearchVisibility } from "../search/settings-search.registry";
 
 /**
- * The sections `SettingsStateService` reads. The settings layout provides every page's sections;
+ * The settings `SettingsStateService` reads. The settings layout provides every page's settings;
  * this file can't import them, since the pages import the components that use the service.
  */
-export const SETTINGS_SEARCH_SECTIONS = new SafeInjectionToken<readonly SettingsSearchSection[]>(
-  "SETTINGS_SEARCH_SECTIONS",
+export const SETTINGS_SEARCH_ENTRIES = new SafeInjectionToken<readonly SettingsSearchEntry[]>(
+  "SETTINGS_SEARCH_ENTRIES",
 );
 
 /**
- * Supplies each setting's text and whether its row is shown, from the sections' bindings, to
+ * Supplies each setting's text and whether its row is shown, from the settings' bindings, to
  * settings search and to the rows. Works from stored settings rather than the pages, so search
  * finds settings on pages that are not open.
  */
 @Injectable()
 export class SettingsStateService {
   private readonly injector = inject(Injector);
-  private readonly sections: readonly SettingsSearchSection[] = inject(SETTINGS_SEARCH_SECTIONS);
-  private readonly bound = this.sections.flatMap((section) => {
-    const bindings = runInInjectionContext(this.injector, section.setup);
-    return section.entries.map((entry) => ({ entry, binding: bindings[entry.id] ?? {} }));
-  });
+  private readonly settings: readonly SettingsSearchEntry[] = inject(SETTINGS_SEARCH_ENTRIES);
+  private readonly bound = this.settings.map((entry) => ({
+    entry,
+    binding: entry.setup ? runInInjectionContext(this.injector, entry.setup) : {},
+  }));
 
   /** Every setting, with the label and description keys its binding supplies. */
   private readonly resolved = computed((): SettingsSearchEntry[] =>

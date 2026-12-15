@@ -1,14 +1,24 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormBuilder } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 import { concatMap, timeout } from "rxjs/operators";
 
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { DialogService } from "@bitwarden/components";
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { SettingDeclaration } from "../definitions/setting-definition";
 import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
+
+import { showAllowScreenshots } from "./advanced-settings";
 
 export const PRIVACY_SETTINGS = {
   allowScreenshots: {
@@ -16,6 +26,9 @@ export const PRIVACY_SETTINGS = {
     labelKey: "allowScreenshots",
     descriptionKey: "allowScreenshotsDescVfo1",
     keywords: ["settingsSearchKeywordsScreenshotsVfo1"],
+    setup: () => ({
+      visible: signal(showAllowScreenshots(inject(PlatformUtilsService).getDevice())),
+    }),
   },
 } satisfies Record<string, SettingDeclaration>;
 

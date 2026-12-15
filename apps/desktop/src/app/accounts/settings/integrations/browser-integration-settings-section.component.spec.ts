@@ -10,7 +10,7 @@ import { DesktopAutofillSettingsService } from "../../../../autofill/services/de
 import { NativeMessagingManifestService } from "../../../services/native-messaging-manifest.service";
 import { settingsRowId } from "../definitions/setting-definition";
 import {
-  SETTINGS_SEARCH_SECTIONS,
+  SETTINGS_SEARCH_ENTRIES,
   SettingsStateService,
 } from "../definitions/settings-state.service";
 
@@ -41,7 +41,7 @@ describe("BrowserIntegrationSettingsSectionComponent", () => {
       imports: [BrowserIntegrationSettingsSectionComponent],
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
+        { provide: SETTINGS_SEARCH_ENTRIES, useValue: [] },
         { provide: DesktopAutofillSettingsService, useValue: desktopAutofillSettingsService },
         { provide: I18nService, useValue: i18nService },
         { provide: LogService, useValue: logService },

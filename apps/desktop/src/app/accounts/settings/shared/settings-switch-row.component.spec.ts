@@ -8,7 +8,7 @@ import { FormFieldModule } from "@bitwarden/components";
 
 import { SettingDeclaration } from "../definitions/setting-definition";
 import {
-  SETTINGS_SEARCH_SECTIONS,
+  SETTINGS_SEARCH_ENTRIES,
   SettingsStateService,
 } from "../definitions/settings-state.service";
 
@@ -56,15 +56,15 @@ describe("SettingsSwitchRowComponent", () => {
       providers: [
         SettingsStateService,
         {
-          provide: SETTINGS_SEARCH_SECTIONS,
+          provide: SETTINGS_SEARCH_ENTRIES,
           useValue: [
             {
-              entries: [{ id: "overridden", page: "general", labelKey: "overriddenLabel" }],
+              id: "overridden",
+              page: "general",
+              labelKey: "overriddenLabel",
               setup: () => ({
-                overridden: {
-                  labelKey: signal("stateLabel"),
-                  descriptionKey: signal("stateDesc"),
-                },
+                labelKey: signal("stateLabel"),
+                descriptionKey: signal("stateDesc"),
               }),
             },
           ],

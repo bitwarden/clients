@@ -36,16 +36,22 @@ import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.compon
 
 import {
   UnlockSettingsState,
+  biometricUnlockLabelKey,
   pinAllowedByPolicy$,
+  requireMasterPasswordOnAppRestartLabelKey,
   showAutoPromptBiometrics,
   showRequireMasterPasswordOnAppRestart,
   showUnlockWithBiometrics,
   showUnlockWithPin,
+  unlockSettingShown,
 } from "./unlock-settings";
 
-/** Biometric and restart labels depend on the device and PIN policy; the section's setup supplies them. */
 export const UNLOCK_SETTINGS = {
-  unlockWithPin: { id: "unlockWithPin", labelKey: "unlockWithPin" },
+  unlockWithPin: {
+    id: "unlockWithPin",
+    labelKey: "unlockWithPin",
+    setup: () => ({ visible: unlockSettingShown(showUnlockWithPin) }),
+  },
   unlockWithBiometrics: {
     id: "unlockWithBiometrics",
     labelKey: "unlockWithBiometrics",
@@ -55,17 +61,35 @@ export const UNLOCK_SETTINGS = {
       "unlockWithPolkit",
       "settingsSearchKeywordsBiometricsVfo1",
     ],
+    setup: () => {
+      const labelKey = biometricUnlockLabelKey(inject(PlatformUtilsService).getDevice());
+      return {
+        visible: unlockSettingShown(showUnlockWithBiometrics),
+        labelKey: labelKey == null ? undefined : signal(labelKey),
+      };
+    },
   },
   requireMasterPasswordOnAppRestart: {
     id: "requireMasterPasswordOnAppRestart",
     labelKey: "requireMasterPasswordOnAppRestart",
     descriptionKey: "requireMasterPasswordOnAppRestartDescVfo1",
     keywords: ["requireMasterPasswordOrPinOnAppRestart"],
+    setup: () => {
+      const pinAllowed = toSignal(
+        pinAllowedByPolicy$(inject(AccountService), inject(PolicyService)),
+        { initialValue: true },
+      );
+      return {
+        visible: unlockSettingShown(showRequireMasterPasswordOnAppRestart),
+        labelKey: computed(() => requireMasterPasswordOnAppRestartLabelKey(pinAllowed())),
+      };
+    },
   },
   autoPromptBiometrics: {
     id: "autoPromptBiometrics",
     labelKey: "autoPromptTouchId",
     keywords: ["settingsSearchKeywordsBiometricsVfo1"],
+    setup: () => ({ visible: unlockSettingShown(showAutoPromptBiometrics) }),
   },
 } satisfies Record<string, SettingDeclaration>;
 

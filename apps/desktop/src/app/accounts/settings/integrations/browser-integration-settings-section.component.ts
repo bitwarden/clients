@@ -1,10 +1,18 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormBuilder } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 import { concatMap } from "rxjs/operators";
 
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { StateService } from "@bitwarden/common/platform/abstractions/state.service";
 
 import { DesktopAutofillSettingsService } from "../../../../autofill/services/desktop-autofill-settings.service";
@@ -12,11 +20,16 @@ import { NativeMessagingManifestService } from "../../../services/native-messagi
 import { SettingDeclaration } from "../definitions/setting-definition";
 import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
 
+import { showDuckDuckGoIntegration } from "./integration-settings";
+
 export const BROWSER_SETTINGS = {
   duckDuckGoBrowserIntegration: {
     id: "duckDuckGoBrowserIntegration",
     labelKey: "enableDuckDuckGoBrowserIntegration",
     descriptionKey: "enableDuckDuckGoBrowserIntegrationDesc",
+    setup: () => ({
+      visible: signal(showDuckDuckGoIntegration(inject(PlatformUtilsService).getDevice())),
+    }),
   },
 } satisfies Record<string, SettingDeclaration>;
 

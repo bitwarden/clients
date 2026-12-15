@@ -1,4 +1,4 @@
-import { Signal, signal } from "@angular/core";
+import { Injector, Signal, runInInjectionContext, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
@@ -25,7 +25,7 @@ import { AutoUnlockService } from "@bitwarden/unlock";
 import { DesktopBiometricsService } from "../../../../key-management/biometrics/desktop.biometrics.service";
 import { SettingBinding, settingsRowId } from "../definitions/setting-definition";
 import {
-  SETTINGS_SEARCH_SECTIONS,
+  SETTINGS_SEARCH_ENTRIES,
   SettingsStateService,
 } from "../definitions/settings-state.service";
 import { SettingsSearchRefresh } from "../search/settings-search-refresh";
@@ -78,7 +78,7 @@ describe("Security settings", () => {
     TestBed.configureTestingModule({
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
+        { provide: SETTINGS_SEARCH_ENTRIES, useValue: [] },
         SettingsSearchRefresh,
         { provide: AccountService, useValue: mockAccountServiceWith(userId) },
         { provide: DesktopBiometricsService, useValue: biometricsService },
@@ -92,8 +92,10 @@ describe("Security settings", () => {
     });
   });
 
-  const searchSetup = (): Readonly<Record<string, SettingBinding>> =>
-    TestBed.runInInjectionContext(() => section.setup!());
+  /** Runs the setup of each of the section's settings, by setting id. */
+  const setUpSettings = (): Readonly<Record<string, SettingBinding>> =>
+    Object.fromEntries(section.settings.map((s) => [s.id, s.setup?.() ?? {}]));
+  const searchSetup = () => TestBed.runInInjectionContext(setUpSettings);
 
   /** Returns a getter for a binding's current value. */
   const latest =
@@ -242,7 +244,12 @@ describe("Security settings", () => {
     /** Renders the section on `device` and returns the ids of the settings search may show. */
     const renderAndReadSearch = async (device: DeviceType) => {
       platformUtilsService.getDevice.mockReturnValue(device);
-      const bindings = searchSetup();
+      // Each device gets its own Settings view, which reads the unlock state once.
+      const view = Injector.create({
+        providers: [{ provide: SettingsSearchRefresh, useValue: new SettingsSearchRefresh() }],
+        parent: TestBed.inject(Injector),
+      });
+      const bindings = runInInjectionContext(view, setUpSettings);
       const visible = section.settings.map((entry) => ({
         id: entry.id,
         visible: latest(bindings[entry.id]?.visible ?? signal(true)),

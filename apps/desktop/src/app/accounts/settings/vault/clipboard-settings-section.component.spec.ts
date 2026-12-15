@@ -13,7 +13,7 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { settingsRowId } from "../definitions/setting-definition";
 import {
-  SETTINGS_SEARCH_SECTIONS,
+  SETTINGS_SEARCH_ENTRIES,
   SettingsStateService,
 } from "../definitions/settings-state.service";
 
@@ -41,7 +41,7 @@ describe("ClipboardSettingsSectionComponent", () => {
       imports: [ClipboardSettingsSectionComponent],
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
+        { provide: SETTINGS_SEARCH_ENTRIES, useValue: [] },
         { provide: AccountService, useValue: mockAccountServiceWith(userId) },
         {
           provide: AutofillSettingsServiceAbstraction,

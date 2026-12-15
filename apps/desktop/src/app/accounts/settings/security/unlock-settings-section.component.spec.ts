@@ -29,7 +29,7 @@ import { AutoUnlockService } from "@bitwarden/unlock";
 import { SetPinComponent } from "../../../../auth/components/set-pin.component";
 import { DesktopBiometricsService } from "../../../../key-management/biometrics/desktop.biometrics.service";
 import {
-  SETTINGS_SEARCH_SECTIONS,
+  SETTINGS_SEARCH_ENTRIES,
   SettingsStateService,
 } from "../definitions/settings-state.service";
 
@@ -110,7 +110,7 @@ describe("UnlockSettingsSectionComponent", () => {
     await TestBed.configureTestingModule({
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
+        { provide: SETTINGS_SEARCH_ENTRIES, useValue: [] },
         { provide: AccountService, useValue: accountService },
         { provide: AutoUnlockService, useValue: autoUnlockService },
         { provide: BiometricStateService, useValue: biometricStateService },
