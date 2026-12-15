@@ -22536,5 +22536,75 @@
         "example": "12"
       }
     }
+  },
+  "setUpFreePlanTrial": {
+    "message": "Set up your free $DAYS$-day Bitwarden $PLAN$ trial",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "14"
+      },
+      "plan": {
+        "content": "$2",
+        "example": "Teams"
+      }
+    }
+  },
+  "setUpPlan": {
+    "message": "Set up your Bitwarden $PLAN$ plan",
+    "placeholders": {
+      "plan": {
+        "content": "$1",
+        "example": "Teams"
+      }
+    }
+  },
+  "setUpFreeSecretsManagerOrganization": {
+    "message": "Set up your free Bitwarden Secrets Manager organization"
+  },
+  "nameYourPlanOrganization": {
+    "message": "Name your $PLAN$ organization",
+    "placeholders": {
+      "plan": {
+        "content": "$1",
+        "example": "Teams"
+      }
+    }
+  },
+  "nameYourFamilyVault": {
+    "message": "Name your family vault"
+  },
+  "nameYourOrganization": {
+    "message": "Name your organization"
+  },
+  "organizationAndVaultUseThisName": {
+    "message": "Your organization and its vault will use this name."
+  },
+  "organizationUsesThisName": {
+    "message": "Your organization will use this name."
+  },
+  "familyVaultNameDescription": {
+    "message": "What you'll call your shared space for passwords and other items."
+  },
+  "planTrialStarted": {
+    "message": "Your $DAYS$-day trial has started",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "14"
+      }
+    }
+  },
+  "upgradedToPlan": {
+    "message": "Upgraded to $PLAN$",
+    "placeholders": {
+      "plan": {
+        "content": "$1",
+        "example": "Teams"
+      }
+    }
+  },
+  "secretsManagerAdded": {
+    "message": "Secrets Manager added"
   }
 }
