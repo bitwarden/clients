@@ -262,6 +262,7 @@ import {
   isNotificationsSupported,
 } from "../../platform/system-notifications/browser-system-notification.service";
 import { fromChromeRuntimeMessaging } from "../../platform/utils/from-chrome-runtime-messaging";
+import { VaultTimeoutNoticeService } from "../../tools/services/vault-timeout-notice.service";
 import { BrowserAutofillNudgeService } from "../../vault/popup/services/browser-autofill-nudge.service";
 import { Fido2UserVerificationService } from "../../vault/services/fido2-user-verification.service";
 import { ForegroundCipherService } from "../../vault/services/foreground-cipher.service";
@@ -359,6 +360,11 @@ const safeProviders: SafeProvider[] = [
     provide: ActionsService,
     useClass: BrowserActionsService,
     deps: [LogService, PlatformUtilsService],
+  }),
+  safeProvider({
+    provide: VaultTimeoutNoticeService,
+    useClass: VaultTimeoutNoticeService,
+    deps: [StateProvider],
   }),
   safeProvider({
     provide: KeyService,

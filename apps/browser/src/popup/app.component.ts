@@ -60,6 +60,7 @@ import BrowserPopupUtils from "../platform/browser/browser-popup-utils";
 import { PopupCompactModeService } from "../platform/popup/layout/popup-compact-mode.service";
 import { PopupSizeService } from "../platform/popup/layout/popup-size.service";
 import { initPopupClosedListener } from "../platform/services/popup-view-cache-background.service";
+import { VaultTimeoutNoticeService } from "../tools/services/vault-timeout-notice.service";
 
 import { routerTransition } from "./app-routing.animations";
 
@@ -82,6 +83,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private compactModeService = inject(PopupCompactModeService);
   private sdkService = inject(SdkService);
   private readonly premiumCheckoutReturnService = inject(PremiumCheckoutReturnService);
+  private readonly vaultTimeoutNoticeService = inject(VaultTimeoutNoticeService);
 
   private lastActivity: Date;
   private activeUserId: UserId;
@@ -141,6 +143,9 @@ export class AppComponent implements OnInit, OnDestroy {
     });
 
     await this.handleCheckoutReturn();
+    if (BrowserPopupUtils.inPopup(window)) {
+      await this.showVaultTimeoutNotice();
+    }
     window.addEventListener("focus", this.onWindowFocus);
     if (BrowserPopupUtils.inExtensionTab(window)) {
       document.addEventListener("visibilitychange", this.onTabVisibilityChange);
@@ -329,6 +334,28 @@ export class AppComponent implements OnInit, OnDestroy {
       void this.recordActivity();
     }
   };
+
+  private async showVaultTimeoutNotice(): Promise<void> {
+    try {
+      const userId = await firstValueFrom(getOptionalUserId(this.accountService.activeAccount$));
+      const status =
+        userId == null ? null : await firstValueFrom(this.authService.activeAccountStatus$);
+
+      const action = await this.vaultTimeoutNoticeService.take({ userId, status });
+      if (action == null) {
+        return;
+      }
+
+      this.toastService.showToast({
+        variant: "error",
+        message: this.i18nService.t(
+          action === "lock" ? "importSessionTimedOutLock" : "importSessionTimedOutLogout",
+        ),
+      });
+    } catch {
+      // The notice is a courtesy; it must not stop the popup from starting.
+    }
+  }
 
   private async handleCheckoutReturn(): Promise<void> {
     try {
