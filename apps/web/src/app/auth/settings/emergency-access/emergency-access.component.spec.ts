@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
+import { provideRouter } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
@@ -76,6 +77,7 @@ describe("EmergencyAccessComponent", () => {
     await TestBed.configureTestingModule({
       imports: [EmergencyAccessComponent],
       providers: [
+        provideRouter([]),
         { provide: EmergencyAccessService, useValue: emergencyAccessService },
         { provide: OrganizationService, useValue: organizationService },
         { provide: BillingAccountProfileStateService, useValue: billingAccountProfileStateService },
