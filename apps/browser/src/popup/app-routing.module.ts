@@ -72,6 +72,7 @@ import { Fido2Component } from "../autofill/popup/fido2/fido2.component";
 import { HttpAuthenticationComponent } from "../autofill/popup/http-authentication/http-authentication.component";
 import { AutofillComponent } from "../autofill/popup/settings/autofill.component";
 import { BlockedDomainsComponent } from "../autofill/popup/settings/blocked-domains.component";
+import { CustomFillAssistComponent } from "../autofill/popup/settings/custom-fill-assist.component";
 import { ExcludedDomainsComponent } from "../autofill/popup/settings/excluded-domains.component";
 import { NotificationsSettingsComponent } from "../autofill/popup/settings/notifications.component";
 import { PremiumV2Component } from "../billing/popup/settings/premium-v2.component";
@@ -415,6 +416,12 @@ const routes: Routes = [
     path: "blocked-domains",
     component: BlockedDomainsComponent,
     canActivate: [authGuard],
+    data: { elevation: 2 } satisfies RouteDataProperties,
+  },
+  {
+    path: "custom-fill-assist",
+    component: CustomFillAssistComponent,
+    canActivate: [authGuard, canAccessFeature(FeatureFlag.FillAssistCustomRules)],
     data: { elevation: 2 } satisfies RouteDataProperties,
   },
   {

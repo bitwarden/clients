@@ -214,6 +214,115 @@ describe("DefaultDomainSettingsService", () => {
       expect(result).toBeNull();
     });
 
+    describe("layers user targeting rules over rules-feed rules", () => {
+      const mockUserForms: FormContent[] = [
+        {
+          category: FormPurposeCategories.AccountLogin,
+          fields: { username: ["input#user-rule"] },
+        },
+      ];
+
+      it("uses the user rule when both sources have an entry for the host", async () => {
+        await setupRules(mockRules);
+        await domainSettingsService.setUserTargetingRules(
+          { validatedSchemaVersion: "v1", hosts: { "example.com": { forms: mockUserForms } } },
+          mockUserId,
+        );
+
+        const result = await domainSettingsService.getTargetingRulesForUrl(
+          "https://example.com/login",
+        );
+
+        expect(result).toEqual(mockUserForms);
+      });
+
+      it("uses the rules-feed rule when the user rules have no entry for the host", async () => {
+        await setupRules(mockRules);
+        await domainSettingsService.setUserTargetingRules(
+          { validatedSchemaVersion: "v1", hosts: { "other.example": { forms: mockUserForms } } },
+          mockUserId,
+        );
+
+        const result = await domainSettingsService.getTargetingRulesForUrl(
+          "https://example.com/login",
+        );
+
+        expect(result).toEqual(mockForms);
+      });
+
+      it("ignores user rules validated against an unsupported schema version", async () => {
+        await setupRules(mockRules);
+        await domainSettingsService.setUserTargetingRules(
+          { validatedSchemaVersion: "v0", hosts: { "example.com": { forms: mockUserForms } } },
+          mockUserId,
+        );
+
+        const result = await domainSettingsService.getTargetingRulesForUrl(
+          "https://example.com/login",
+        );
+
+        expect(result).toEqual(mockForms);
+      });
+
+      it("applies user rules when there is no rules-feed URL", async () => {
+        serverConfigMock$.next({ environment: {} });
+        await domainSettingsService.setEnableFillAssist(true);
+        await domainSettingsService.setUserTargetingRules(
+          { validatedSchemaVersion: "v1", hosts: { "example.com": { forms: mockUserForms } } },
+          mockUserId,
+        );
+
+        const result = await domainSettingsService.getTargetingRulesForUrl(
+          "https://example.com/login",
+        );
+
+        expect(result).toEqual(mockUserForms);
+      });
+
+      it("does not apply another account's user rules", async () => {
+        const otherUserId = Utils.newGuid() as UserId;
+        await setupRules(mockRules);
+        await domainSettingsService.setUserTargetingRules(
+          { validatedSchemaVersion: "v1", hosts: { "example.com": { forms: mockUserForms } } },
+          otherUserId,
+        );
+
+        const result = await domainSettingsService.getTargetingRulesForUrl(
+          "https://example.com/login",
+        );
+
+        expect(result).toEqual(mockForms);
+      });
+
+      it("keeps user rules separate from rules-feed rules in state", async () => {
+        const userRules = {
+          validatedSchemaVersion: "v1",
+          hosts: { "example.com": { forms: mockUserForms } },
+        };
+        await setupRules(mockRules);
+        await domainSettingsService.setUserTargetingRules(userRules, mockUserId);
+
+        expect(await firstValueFrom(domainSettingsService.targetingRules$)).toEqual(mockRules);
+        expect(await firstValueFrom(domainSettingsService.userTargetingRules$)).toEqual(userRules);
+      });
+
+      it("removes user rules when set to null", async () => {
+        await setupRules(mockRules);
+        await domainSettingsService.setUserTargetingRules(
+          { validatedSchemaVersion: "v1", hosts: { "example.com": { forms: mockUserForms } } },
+          mockUserId,
+        );
+        await domainSettingsService.setUserTargetingRules(null, mockUserId);
+
+        const result = await domainSettingsService.getTargetingRulesForUrl(
+          "https://example.com/login",
+        );
+
+        expect(result).toEqual(mockForms);
+        expect(await firstValueFrom(domainSettingsService.userTargetingRules$)).toBeNull();
+      });
+    });
+
     describe("handles null hosts (blocklisted)", () => {
       it("always returns empty array when host is null", async () => {
         await setupRules({

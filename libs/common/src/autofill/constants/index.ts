@@ -203,6 +203,13 @@ export const LEGACY_DEFAULT_FILL_ASSIST_RULES_URLS = Object.freeze(
 );
 
 /**
+ * The Forms Map major version this client implements. Used both to select the
+ * curated resource from the rules-feed manifest and to validate user-supplied
+ * rules.
+ */
+export const SUPPORTED_FORMS_MAP_VERSION = "v1";
+
+/**
  * Field keys for targeting rules. These MUST match the `fieldKey` enum in
  * the Forms Map schema.
  */

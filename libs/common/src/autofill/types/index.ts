@@ -17,6 +17,19 @@ export type FormsMapResource = {
 };
 
 /**
+ * User-supplied targeting rules, stored independently of other rule sources.
+ */
+export type UserTargetingRules = {
+  /**
+   * The Forms Map major version (e.g. `v1`) the client validated these rules
+   * against when they were saved. Rules whose version differs from the
+   * client's supported version are not applied.
+   */
+  validatedSchemaVersion: string;
+  hosts: TargetingRulesByDomain;
+};
+
+/**
  * Descriptors of web domains, their pages, and page content.
  * Rules do not prescribe or imply behaviour of consuming contexts.
  */

@@ -73,6 +73,7 @@ describe("VaultPopupAutofillService", () => {
   let blockedInteractionsUrisSubject: BehaviorSubject<any>;
   let resolvedEnableFillAssistSubject: BehaviorSubject<boolean>;
   let targetingRulesSubject: BehaviorSubject<any>;
+  let userTargetingRulesSubject: BehaviorSubject<any>;
 
   beforeEach(() => {
     // `showFillAssistActiveBanner$` is gated behind this dev flag; default it on so the tests
@@ -99,10 +100,12 @@ describe("VaultPopupAutofillService", () => {
     blockedInteractionsUrisSubject = new BehaviorSubject({});
     resolvedEnableFillAssistSubject = new BehaviorSubject(true);
     targetingRulesSubject = new BehaviorSubject(null);
+    userTargetingRulesSubject = new BehaviorSubject(null);
 
     mockDomainSettingsService.blockedInteractionsUris$ = blockedInteractionsUrisSubject;
     mockDomainSettingsService.resolvedEnableFillAssist$ = resolvedEnableFillAssistSubject;
     mockDomainSettingsService.targetingRules$ = targetingRulesSubject;
+    mockDomainSettingsService.userTargetingRules$ = userTargetingRulesSubject;
 
     testBed = TestBed.configureTestingModule({
       providers: [
@@ -190,6 +193,24 @@ describe("VaultPopupAutofillService", () => {
       targetingRulesSubject.next({ "example.com": null } as any);
 
       expect(await firstValueFrom(service.showFillAssistActiveBanner$)).toBe(true);
+    });
+
+    it("emits `true` when only user targeting rules apply to the current tab", async () => {
+      userTargetingRulesSubject.next({
+        validatedSchemaVersion: "v1",
+        hosts: applicableTargetingRules,
+      });
+
+      expect(await firstValueFrom(service.showFillAssistActiveBanner$)).toBe(true);
+    });
+
+    it("emits `false` when user targeting rules were validated against an unsupported schema version", async () => {
+      userTargetingRulesSubject.next({
+        validatedSchemaVersion: "v0",
+        hosts: applicableTargetingRules,
+      });
+
+      expect(await firstValueFrom(service.showFillAssistActiveBanner$)).toBe(false);
     });
 
     it("emits `false` when no targeting rules apply to the current tab", async () => {

@@ -39,8 +39,11 @@ import {
 } from "../../platform/state";
 import { UserId } from "../../types/guid";
 import { DEFAULT_FILL_ASSIST_RULES_URL, LEGACY_DEFAULT_FILL_ASSIST_RULES_URLS } from "../constants";
-import { FormContent, TargetingRulesByDomain } from "../types";
-import { matchTargetingRulesForUrl } from "../utils/targeting-rules";
+import { FormContent, TargetingRulesByDomain, UserTargetingRules } from "../types";
+import {
+  getApplicableUserTargetingRules,
+  matchLayeredTargetingRulesForUrl,
+} from "../utils/targeting-rules";
 
 /**
  * Cache key for fill assist targeting rules. Compound so that two accounts on
@@ -89,6 +92,17 @@ const SERVER_TARGETING_RULES = KeyDefinition.record<TargetingRulesByDomain, stri
   "fillAssistTargetingRulesByServer",
   {
     deserializer: (value: TargetingRulesByDomain) => value ?? null,
+  },
+);
+
+// User-supplied targeting rules; isolated from other rule sources so that
+// precedence between sources is resolved at read time
+const USER_TARGETING_RULES = new UserKeyDefinition<UserTargetingRules | null>(
+  DOMAIN_SETTINGS_DISK,
+  "userTargetingRules",
+  {
+    deserializer: (value) => value ?? null,
+    clearOn: [],
   },
 );
 
@@ -204,8 +218,22 @@ export abstract class DomainSettingsService {
   setTargetingRules: (rules: TargetingRulesByDomain, effectiveUrl?: string) => Promise<void>;
 
   /**
-   * Look up targeting rules for a given URL. Checks pathname-specific
-   * rules first, then falls back to hostname-level forms.
+   * User-supplied targeting rules for the active account. Stored independently
+   * of the rules-feed rules in {@link targetingRules$}.
+   */
+  userTargetingRules$: Observable<UserTargetingRules | null>;
+
+  /**
+   * Replace the user-supplied targeting rules for the given account. Pass
+   * `null` to remove them.
+   */
+  setUserTargetingRules: (rules: UserTargetingRules | null, userId: UserId) => Promise<void>;
+
+  /**
+   * Look up targeting rules for a given URL. User-supplied rules take
+   * precedence over rules-feed rules per host entry; entries for the same host
+   * are not merged across sources. Within a host entry, checks
+   * pathname-specific rules first, then falls back to hostname-level forms.
    *
    * @returns `FormContent[]` with entries for targeted fill,
    *          `[]` (empty) if the URL is blocklisted (suppress autofill),
@@ -241,6 +269,8 @@ export class DefaultDomainSettingsService implements DomainSettingsService {
   readonly resolvedEnableFillAssist$: Observable<boolean>;
 
   readonly targetingRules$: Observable<TargetingRulesByDomain | null>;
+
+  readonly userTargetingRules$: Observable<UserTargetingRules | null>;
 
   constructor(
     private stateProvider: StateProvider,
@@ -374,6 +404,10 @@ export class DefaultDomainSettingsService implements DomainSettingsService {
       shareReplay({ bufferSize: 1, refCount: true }),
     );
 
+    this.userTargetingRules$ = this.stateProvider
+      .getActive(USER_TARGETING_RULES)
+      .state$.pipe(map((rules) => rules ?? null));
+
     this.defaultUriMatchStrategyPolicy$ = this.accountService.activeAccount$.pipe(
       getUserId,
       switchMap((userId) =>
@@ -457,6 +491,10 @@ export class DefaultDomainSettingsService implements DomainSettingsService {
       });
   }
 
+  async setUserTargetingRules(rules: UserTargetingRules | null, userId: UserId): Promise<void> {
+    await this.stateProvider.getUser(userId, USER_TARGETING_RULES).update(() => rules);
+  }
+
   async getTargetingRulesForUrl(url: URL["href"]): Promise<FormContent[] | null> {
     const fillAssistEnabled = await firstValueFrom(this.resolvedEnableFillAssist$);
     if (!fillAssistEnabled) {
@@ -473,8 +511,17 @@ export class DefaultDomainSettingsService implements DomainSettingsService {
       return null;
     }
 
+    // Read by the already-resolved account id rather than the active-user
+    // state, so an account switch mid-lookup cannot pair one account's auth
+    // status with another account's rules.
+    const userTargetingRules = await firstValueFrom(
+      this.stateProvider.getUser(activeAccount.id, USER_TARGETING_RULES).state$,
+    );
     const rules = await firstValueFrom(this.targetingRules$);
 
-    return matchTargetingRulesForUrl(rules, url);
+    return matchLayeredTargetingRulesForUrl(
+      [getApplicableUserTargetingRules(userTargetingRules), rules],
+      url,
+    );
   }
 }

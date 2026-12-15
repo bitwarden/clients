@@ -14,6 +14,7 @@ import {
 } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
+import { SUPPORTED_FORMS_MAP_VERSION } from "@bitwarden/common/autofill/constants";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { TargetingRulesByDomain } from "@bitwarden/common/autofill/types";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -29,9 +30,6 @@ import {
 
 /** Client-owned manifest filename, resolved against the resource base URL */
 const MANIFEST_FILENAME = "manifest.json";
-
-/** Manifest key for the forms map version this client targets */
-const TARGET_FORMS_VERSION = "v1";
 
 /** Message command that triggers an immediate manifest check from the background context */
 export const FORCE_TARGETING_RULES_UPDATE_COMMAND = "bgForceTargetingRulesUpdate";
@@ -268,7 +266,7 @@ export class TargetingRulesDataService {
     const manifest = await manifestResponse.json();
 
     // Locate the forms map entry for our target version
-    const formsEntry = manifest?.maps?.forms?.[TARGET_FORMS_VERSION];
+    const formsEntry = manifest?.maps?.forms?.[SUPPORTED_FORMS_MAP_VERSION];
     if (
       !formsEntry?.filename ||
       typeof formsEntry.filename !== "string" ||
@@ -276,7 +274,9 @@ export class TargetingRulesDataService {
       formsEntry.filename.includes("/") ||
       formsEntry.filename.includes("\\")
     ) {
-      throw new Error(`Manifest contains no valid forms map entry for ${TARGET_FORMS_VERSION}`);
+      throw new Error(
+        `Manifest contains no valid forms map entry for ${SUPPORTED_FORMS_MAP_VERSION}`,
+      );
     }
 
     const remoteCid = formsEntry.cid;

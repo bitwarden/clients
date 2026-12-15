@@ -1,0 +1,65 @@
+<popup-page>
+  <popup-header slot="header" pageTitle="{{ 'customizeFillAssist' | i18n }}" showBackButton>
+    <ng-container slot="end">
+      <app-pop-out></app-pop-out>
+    </ng-container>
+  </popup-header>
+
+  <div>
+    <bit-section>
+      <p class="tw-m-0">{{ "customizeFillAssistDesc" | i18n }}</p>
+    </bit-section>
+    @if (!loading()) {
+      <bit-section>
+        <bit-card>
+          <bit-form-field disableMargin>
+            <bit-label>{{ "customFillAssistRulesLabel" | i18n }}</bit-label>
+            <textarea
+              bitInput
+              id="custom-fill-assist_textarea_rules"
+              class="tw-overflow-auto tw-resize-none tw-font-mono tw-text-xs"
+              rows="14"
+              wrap="off"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              [formControl]="rulesControl"
+            ></textarea>
+          </bit-form-field>
+          <button
+            bitLink
+            id="custom-fill-assist_button_clear"
+            class="tw-pt-2"
+            type="button"
+            linkType="primary"
+            [disabled]="empty()"
+            (click)="clear()"
+          >
+            {{ "clear" | i18n }}
+          </button>
+        </bit-card>
+      </bit-section>
+    }
+  </div>
+  <popup-footer slot="footer">
+    <button
+      bitButton
+      id="custom-fill-assist_button_save"
+      buttonType="primary"
+      type="submit"
+      [disabled]="pristine() || saving()"
+      (click)="save()"
+    >
+      {{ "save" | i18n }}
+    </button>
+    <button
+      bitButton
+      id="custom-fill-assist_button_cancel"
+      type="button"
+      buttonType="secondary"
+      (click)="cancel()"
+    >
+      {{ "cancel" | i18n }}
+    </button>
+  </popup-footer>
+</popup-page>

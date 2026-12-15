@@ -30,6 +30,7 @@ export enum FeatureFlag {
   /* Autofill */
   FillAssistDefaultOn = "fill-assist-default-on",
   FillAssistRuleFallback = "fill-assist-rule-fallback",
+  FillAssistCustomRules = "fill-assist-custom-rules",
   DefaultPasswordManagerPrompt = "pm-39071-default-password-manager-prompt",
   LitInlineMenuComponents = "lit-inline-menu-components",
   EnableInlineMenuFiltering = "enable-inline-menu-filtering",
@@ -134,6 +135,7 @@ export const DefaultFeatureFlagValue = {
   /* Autofill */
   [FeatureFlag.FillAssistDefaultOn]: FALSE,
   [FeatureFlag.FillAssistRuleFallback]: FALSE,
+  [FeatureFlag.FillAssistCustomRules]: true,
   [FeatureFlag.DefaultPasswordManagerPrompt]: FALSE,
   [FeatureFlag.LitInlineMenuComponents]: FALSE,
   [FeatureFlag.EnableInlineMenuFiltering]: FALSE,

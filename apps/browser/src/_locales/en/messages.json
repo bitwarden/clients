@@ -3821,6 +3821,24 @@
   "blockedDomainsSavedSuccess": {
     "message": "Blocked domain changes saved"
   },
+  "customizeFillAssist": {
+    "message": "Customize fill assist"
+  },
+  "customizeFillAssistDesc": {
+    "message": "Provide your own fill assist rules as a Forms Map JSON document. Your rules replace Bitwarden-provided rules for the same website. You must refresh the page for changes to take effect."
+  },
+  "customFillAssistRulesLabel": {
+    "message": "Fill assist rules (JSON)"
+  },
+  "customFillAssistRulesSaved": {
+    "message": "Fill assist rules saved"
+  },
+  "customFillAssistRulesCleared": {
+    "message": "Fill assist rules removed"
+  },
+  "customFillAssistRulesInvalid": {
+    "message": "These fill assist rules are not valid. Check the JSON and Forms Map structure, then try again."
+  },
   "excludedDomainsSavedSuccess": {
     "message": "Excluded domain changes saved"
   },

@@ -21,7 +21,10 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getOptionalUserId } from "@bitwarden/common/auth/services/account.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { isUrlInList } from "@bitwarden/common/autofill/utils";
-import { matchTargetingRulesForUrl } from "@bitwarden/common/autofill/utils/targeting-rules";
+import {
+  getApplicableUserTargetingRules,
+  matchLayeredTargetingRulesForUrl,
+} from "@bitwarden/common/autofill/utils/targeting-rules";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
@@ -192,16 +195,17 @@ export class VaultPopupAutofillService {
    *
    * The vault popup only renders when the vault is unlocked, so the auth/unlock gating that
    * {@link DomainSettingsService.getTargetingRulesForUrl} performs is already guaranteed here.
-   * That lets us match the resolved rules synchronously via {@link matchTargetingRulesForUrl}
+   * That lets us match the resolved rules synchronously via {@link matchLayeredTargetingRulesForUrl}
    * rather than re-resolving (and re-awaiting) that state per emission.
    */
   showFillAssistActiveBanner$: Observable<boolean> = combineLatest([
     this.currentAutofillTab$,
     this.domainSettingsService.resolvedEnableFillAssist$,
+    this.domainSettingsService.userTargetingRules$,
     this.domainSettingsService.targetingRules$,
     this.currentTabIsOnBlocklist$,
   ]).pipe(
-    map(([currentTab, fillAssistEnabled, targetingRules, tabIsOnBlocklist]) => {
+    map(([currentTab, fillAssistEnabled, userTargetingRules, targetingRules, tabIsOnBlocklist]) => {
       // Developer-only banner
       if (!devFlagEnabled("fillAssistDevTools")) {
         return false;
@@ -221,7 +225,10 @@ export class VaultPopupAutofillService {
         return false;
       }
 
-      const matchedTargetingRules = matchTargetingRulesForUrl(targetingRules, currentTab.url);
+      const matchedTargetingRules = matchLayeredTargetingRulesForUrl(
+        [getApplicableUserTargetingRules(userTargetingRules), targetingRules],
+        currentTab.url,
+      );
 
       // Any non-`null` result means rules apply, including an empty array (a targeting-rule
       // blocklist that intentionally suppresses autofill). Only `null` (no rules) is inactive.
