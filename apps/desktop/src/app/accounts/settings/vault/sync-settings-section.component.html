@@ -1,4 +1,5 @@
 <app-settings-row
+  #row
   [setting]="settings.syncVault"
   [description]="'lastSyncLabel' | i18n: lastSyncText()"
 >
@@ -8,7 +9,8 @@
     bitButton
     buttonType="secondary"
     size="small"
-    class="tw-shrink-0 tw-self-center tw-whitespace-nowrap"
+    class="tw-shrink-0 tw-whitespace-nowrap"
+    [attr.aria-describedby]="row.describedBy()"
     [loading]="syncing()"
     (click)="syncNow()"
   >

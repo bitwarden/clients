@@ -7,6 +7,7 @@
   >
     <span
       slot="label-end"
+      class="tw-ms-1"
       bitBadge
       size="small"
       [variant]="passkeyProviderState()?.enabled ? 'success' : 'subtle'"
@@ -22,7 +23,7 @@
       bitButton
       buttonType="secondary"
       size="small"
-      class="tw--mt-1 tw-shrink-0 tw-whitespace-nowrap"
+      class="tw-shrink-0 tw-whitespace-nowrap"
       [attr.aria-describedby]="row.descriptionId() + ' passkey-provider-link-hint'"
       (click)="managePasskeyProvider()"
     >

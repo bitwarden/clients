@@ -4,26 +4,27 @@ import {
   booleanAttribute,
   computed,
   input,
+  viewChild,
 } from "@angular/core";
 
-import { TypographyModule } from "@bitwarden/components";
+import { ControlCardComponent, FormFieldModule } from "@bitwarden/components";
 
 import { SettingDeclaration, settingsRowId } from "../definitions/setting-definition";
 
 import { settingText } from "./setting-text";
 
 /**
- * The card of `setting`, with its label and description on the left and the projected control on
- * the right. Content with `slot="label-end"` renders after the label. Reference `labelId()` and
- * `descriptionId()` to label or describe the control.
+ * The `bit-control-card` of `setting`, with its label and description and the projected control
+ * at the end. Content with `slot="label-end"` renders after the label. Reference `labelId()`,
+ * `descriptionId()` or `describedBy()` to label or describe the control.
  */
 @Component({
   selector: "app-settings-row",
   templateUrl: "settings-row.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TypographyModule],
+  imports: [ControlCardComponent, FormFieldModule],
   host: {
-    class: "tw-block tw-rounded-xl tw-border tw-border-solid tw-border-border-base tw-p-4",
+    class: "tw-block",
     "[id]": "rowId()",
   },
 })
@@ -39,6 +40,10 @@ export class SettingsRowComponent {
   protected readonly rowId = computed(() => settingsRowId(this.setting().id));
   readonly labelId = computed(() => `${this.rowId()}-label`);
   readonly descriptionId = computed(() => `${this.rowId()}-description`);
+
+  private readonly card = viewChild.required(ControlCardComponent);
+  /** The label and description ids, for an action's `aria-describedby`. */
+  readonly describedBy = computed(() => this.card().describedBy());
 
   protected readonly text = settingText(this.setting);
   protected readonly descriptionText = computed(

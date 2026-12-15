@@ -65,6 +65,16 @@ describe("SyncSettingsSectionComponent", () => {
     }
   });
 
+  it("describes the sync button by the row's label and last sync", () => {
+    const button: HTMLElement = fixture.nativeElement.querySelector("#settings_button_sync-now");
+    const descriptions = button
+      .getAttribute("aria-describedby")!
+      .split(" ")
+      .map((id) => fixture.nativeElement.querySelector(`#${id}`).textContent.trim());
+
+    expect(descriptions).toEqual(["syncVaultHeading", "lastSyncLabel never"]);
+  });
+
   describe("last sync", () => {
     const lastSyncText = (): string =>
       fixture.nativeElement.querySelector("#settings-row-syncVault-description").textContent.trim();
