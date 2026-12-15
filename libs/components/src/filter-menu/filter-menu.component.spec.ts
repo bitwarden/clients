@@ -1470,8 +1470,9 @@ describe.each([
     expect(optionLabels().slice(0, 3)).toEqual(["Login", "Passkey", "Card"]);
   });
 
-  it("gives an option row no aria-expanded, since it can't be collapsed", () => {
-    expect(row("Login").hasAttribute("aria-expanded")).toBe(false);
+  it("marks a parent option expanded, though it can't be collapsed", () => {
+    expect(row("Login").getAttribute("aria-expanded")).toBe("true");
+    expect(row("Passkey").hasAttribute("aria-expanded")).toBe(false);
     expect(row("Passkey").getAttribute("aria-level")).toBe("2");
   });
 

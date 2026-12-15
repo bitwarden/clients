@@ -31,7 +31,7 @@
     [attr.aria-level]="node.level"
     [attr.aria-setsize]="node.setsize"
     [attr.aria-posinset]="node.posinset"
-    [attr.aria-expanded]="node.expandable ? node.expanded : null"
+    [attr.aria-expanded]="node.row.expandable() ? node.expanded : null"
     [attr.aria-checked]="state.checked"
     [attr.aria-disabled]="state.disabled ? true : null"
     (click)="state.disabled ? null : owner.activateNode(node)"
