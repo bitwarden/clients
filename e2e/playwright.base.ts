@@ -8,6 +8,8 @@ const TEST_MATCH = "**/*.e2e.ts";
 
 const CI = !!process.env.CI;
 
+const SKIP_REPORTER = "./src/skip-reporter.ts";
+
 /**
  * Settings every client suite shares. A client suite adds its own `testDir`, and
  * whatever it needs to get a build of that client running.
@@ -22,7 +24,9 @@ export const baseConfig: PlaywrightTestConfig = {
   retries: CI ? 1 : 0,
   timeout: 120_000,
   expect: { timeout: 15_000 },
-  reporter: CI ? [["github"], ["html", { open: "never" }]] : [["list"]],
+  reporter: CI
+    ? [["github"], ["html", { open: "never" }], [SKIP_REPORTER]]
+    : [["list"], [SKIP_REPORTER]],
   use: {
     trace: "retain-on-failure",
     screenshot: "only-on-failure",

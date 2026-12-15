@@ -34,7 +34,6 @@ const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 /** Why this run cannot seed, if it cannot. */
 function seedingUnavailable(): string | undefined {
-  // CI drives a deployed vault with no SeederApi in reach.
   if (!hasSeederAccount()) {
     return "No SeederApi account configured, see e2e/README.md.";
   }
