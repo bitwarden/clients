@@ -19,7 +19,6 @@ export interface TrialInitiationCopy {
 type PaidTier = typeof ProductTierType.Enterprise | typeof ProductTierType.Teams;
 type NamedTier = PaidTier | typeof ProductTierType.Families;
 
-/** The translated plan name for each tier the copy names. */
 const planNameKey: Record<NamedTier, string> = {
   [ProductTierType.Enterprise]: "planNameEnterprise",
   [ProductTierType.Teams]: "planNameTeams",
@@ -61,7 +60,7 @@ export class TrialInitiationCopyService {
   }
 
   private organizationPlanCopy(tier: PaidTier, trialLength: number): TrialInitiationCopy {
-    const plan = this.planName(tier);
+    const plan = this.translatedPlanName(tier);
     return {
       header: this.planHeader(plan, trialLength),
       orgStepName: { key: "nameYourPlanOrganization", placeholders: [plan] },
@@ -73,7 +72,7 @@ export class TrialInitiationCopyService {
   }
 
   private familiesCopy(trialLength: number): TrialInitiationCopy {
-    const plan = this.planName(ProductTierType.Families);
+    const plan = this.translatedPlanName(ProductTierType.Families);
     return {
       header: this.planHeader(plan, trialLength),
       orgStepName: { key: "nameYourFamilyVault" },
@@ -85,7 +84,7 @@ export class TrialInitiationCopyService {
   }
 
   private secretsManagerPlanCopy(tier: PaidTier, trialLength: number): TrialInitiationCopy {
-    const plan = this.planName(tier);
+    const plan = this.translatedPlanName(tier);
     return {
       header:
         trialLength > 0
@@ -171,7 +170,11 @@ export class TrialInitiationCopyService {
     return { key: trialLength > 0 ? "trialNoChargeUntilEnd" : "chargedToday" };
   }
 
-  private planName(tier: NamedTier): string {
+  /**
+   * Translates the plan name now so it can fill the `$PLAN$` placeholder; placeholder values are
+   * inserted as-is when the surrounding copy is translated later.
+   */
+  private translatedPlanName(tier: NamedTier): string {
     return this.i18nService.t(planNameKey[tier]);
   }
 }
