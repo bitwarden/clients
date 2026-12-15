@@ -309,7 +309,7 @@ describe("CompleteTrialInitiationComponent", () => {
         productTier: ProductTierType.Enterprise,
       });
       component.verticalStepper = { next: jest.fn() } as any;
-      (component as any).organization = { organizationId: "org-id", planDescription: "" };
+      (component as any).organization = { organizationId: "org-id" };
       const createOnTrialSpy = jest
         .spyOn(component, "createOrganizationOnTrial")
         .mockResolvedValue(undefined);
@@ -586,7 +586,7 @@ describe("CompleteTrialInitiationComponent", () => {
     });
 
     it("navigates to the vault and shows a single trial-started toast", async () => {
-      await component.createdOrganization({ organizationId: "org-id", planDescription: "Annual" });
+      await component.createdOrganization({ organizationId: "org-id" });
 
       expect(mockToastService.showToast).toHaveBeenCalledTimes(1);
       expect(mockToastService.showToast).toHaveBeenCalledWith(
@@ -603,7 +603,7 @@ describe("CompleteTrialInitiationComponent", () => {
         trialLength: "0",
       });
 
-      await component.createdOrganization({ organizationId: "org-id", planDescription: "Annual" });
+      await component.createdOrganization({ organizationId: "org-id" });
 
       expect(mockToastService.showToast).toHaveBeenCalledTimes(1);
       expect(mockToastService.showToast).toHaveBeenCalledWith(
@@ -617,7 +617,7 @@ describe("CompleteTrialInitiationComponent", () => {
       const error = new Error("Rejected");
       mockRouter.navigate.mockRejectedValue(error);
 
-      await component.createdOrganization({ organizationId: "org-id", planDescription: "Annual" });
+      await component.createdOrganization({ organizationId: "org-id" });
 
       expect(validationService.showError).toHaveBeenCalledWith(error);
     });
@@ -625,8 +625,8 @@ describe("CompleteTrialInitiationComponent", () => {
     it("re-navigates to the existing org on retry without toasting again", async () => {
       mockRouter.navigate.mockRejectedValueOnce(new Error("Rejected")).mockResolvedValue(true);
 
-      await component.createdOrganization({ organizationId: "org-id", planDescription: "Annual" });
-      await component.createdOrganization({ organizationId: "org-id", planDescription: "Annual" });
+      await component.createdOrganization({ organizationId: "org-id" });
+      await component.createdOrganization({ organizationId: "org-id" });
 
       expect(mockToastService.showToast).toHaveBeenCalledTimes(1);
       expect(mockRouter.navigate).toHaveBeenCalledTimes(2);

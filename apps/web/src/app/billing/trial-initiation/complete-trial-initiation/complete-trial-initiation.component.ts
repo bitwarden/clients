@@ -251,10 +251,7 @@ export class CompleteTrialInitiationComponent {
     try {
       const response = await this.purchaseTrialWithoutPayment(activeUserId);
 
-      this.organization = {
-        organizationId: response.id,
-        planDescription: response.name.toString(),
-      };
+      this.organization = { organizationId: response.id };
     } catch (e: unknown) {
       this.validationService.showError(e);
       this.loading = false;
@@ -412,7 +409,7 @@ export class CompleteTrialInitiationComponent {
         activeUserId,
       );
 
-      this.organization = { organizationId: response.id, planDescription: "" };
+      this.organization = { organizationId: response.id };
     } catch (e: unknown) {
       this.validationService.showError(e);
       this.loading = false;

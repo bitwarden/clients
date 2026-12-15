@@ -1,7 +1,7 @@
 import { Component, computed, input, OnInit, output, viewChild } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { FormControl, FormGroup } from "@angular/forms";
-import { debounceTime, firstValueFrom, map, Observable, startWith, switchMap } from "rxjs";
+import { debounceTime, map, Observable, startWith, switchMap } from "rxjs";
 
 import { OrganizationResponse } from "@bitwarden/common/admin-console/models/response/organization.response";
 import { DiscountTierType } from "@bitwarden/common/billing/enums/discount-tier-type.enum";
@@ -26,7 +26,6 @@ import { SharedModule } from "@bitwarden/web-vault/app/shared";
 
 export interface OrganizationCreatedEvent {
   organizationId: string;
-  planDescription: string;
 }
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
@@ -123,15 +122,6 @@ export class TrialBillingStepComponent implements OnInit {
     );
   }
 
-  private describeCadence(cadence: Cadence, price: number): string {
-    switch (cadence) {
-      case Cadences.Annually:
-        return `${this.i18nService.t("annual")} ($${price}/${this.i18nService.t("yr")})`;
-      case Cadences.Monthly:
-        return `${this.i18nService.t("monthly")} ($${price}/${this.i18nService.t("monthAbbr")})`;
-    }
-  }
-
   /** Submit is allowed unless a rendered preview cart is still loading, erroring, or empty. */
   protected canSubmit(): boolean {
     const cart = this.previewCart();
@@ -159,8 +149,6 @@ export class TrialBillingStepComponent implements OnInit {
 
     const cadence = this.formGroup.value.cadence!;
 
-    const prices = await firstValueFrom(this.prices$);
-
     let organization: OrganizationResponse;
     try {
       organization = await this.trialBillingStepService.startTrial(
@@ -183,10 +171,7 @@ export class TrialBillingStepComponent implements OnInit {
       throw e;
     }
 
-    this.organizationCreated.emit({
-      organizationId: organization.id,
-      planDescription: this.describeCadence(cadence, prices[cadence]!),
-    });
+    this.organizationCreated.emit({ organizationId: organization.id });
   };
 
   protected stepBack = () => this.steppedBack.emit();
