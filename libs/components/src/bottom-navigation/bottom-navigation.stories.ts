@@ -19,6 +19,8 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { BerryComponent, BerryVariant } from "../berry";
+import { ButtonModule } from "../button";
+import { PopoverModule } from "../popover";
 import { I18nMockService } from "../utils";
 
 import { BottomNavItemComponent } from "./bottom-nav-item.component";
@@ -60,6 +62,8 @@ export default {
         BottomNavigationComponent,
         BottomNavItemComponent,
         BerryComponent,
+        ButtonModule,
+        PopoverModule,
         StoryContainerComponent,
         StoryPageComponent,
       ],
@@ -73,6 +77,7 @@ export default {
               send: "Send",
               health: "Health",
               settings: "Settings",
+              close: "Close",
               labelWithNotification: (label: string | undefined) => `${label}: New Notification`,
             });
           },
@@ -170,5 +175,64 @@ export const WithBerry: Story = {
   },
   args: {
     berry: "danger",
+  },
+};
+
+const popoverTemplate = /*html*/ `
+  <story-container>
+    <div class="tw-flex-1 tw-overflow-y-auto">
+      <router-outlet></router-outlet>
+    </div>
+    <bit-bottom-navigation>
+      <bit-bottom-nav-item route="/tabs/vault" [icon]="VaultInactive" [iconActive]="VaultActive">
+        {{ "vault" | i18n }}
+      </bit-bottom-nav-item>
+      <bit-bottom-nav-item
+        route="/tabs/generator"
+        [icon]="GeneratorInactive"
+        [iconActive]="GeneratorActive"
+      >
+        {{ "generator" | i18n }}
+      </bit-bottom-nav-item>
+      <bit-bottom-nav-item route="/tabs/send" [icon]="SendInactive" [iconActive]="SendActive">
+        {{ "send" | i18n }}
+      </bit-bottom-nav-item>
+      <bit-bottom-nav-item
+        route="/tabs/health"
+        [icon]="HealthInactive"
+        [iconActive]="HealthActive"
+        [bitPopoverAnchorFor]="tabPopover"
+        [popoverOpen]="true"
+        [spotlight]="spotlight"
+        position="above-center"
+      >
+        <bit-berry type="status" variant="danger"></bit-berry>
+        {{ "health" | i18n }}
+      </bit-bottom-nav-item>
+      <bit-bottom-nav-item
+        route="/tabs/settings"
+        [icon]="SettingsInactive"
+        [iconActive]="SettingsActive"
+      >
+        {{ "settings" | i18n }}
+      </bit-bottom-nav-item>
+    </bit-bottom-navigation>
+  </story-container>
+
+  <bit-popover [title]="'Check your vault health'" #tabPopover>
+    See which of your passwords are weak, reused, or exposed in a data breach.
+    <bit-popover-footer>
+      <button type="button" bitButton buttonType="primary">Got it</button>
+    </bit-popover-footer>
+  </bit-popover>`;
+
+/** A popover anchored to a tab, as a product tour or upsell would show it. */
+export const WithPopover: StoryObj<{ spotlight: boolean }> = {
+  render: (args) => ({
+    props: { ...icons, ...args },
+    template: popoverTemplate,
+  }),
+  args: {
+    spotlight: false,
   },
 };
