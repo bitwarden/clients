@@ -59,13 +59,16 @@ describe("SettingsSwitchRowComponent", () => {
               id: "test",
               headingKey: "testHeader",
               component: class {},
-              settings: [{ id: "overridden", labelKey: "overriddenLabel" }],
-              setup: () => ({
-                overridden: {
-                  labelKey: signal("stateLabel"),
-                  descriptionKey: signal("stateDesc"),
+              settings: [
+                {
+                  id: "overridden",
+                  labelKey: "overriddenLabel",
+                  setup: () => ({
+                    labelKey: signal("stateLabel"),
+                    descriptionKey: signal("stateDesc"),
+                  }),
                 },
-              }),
+              ],
             },
           ],
         },

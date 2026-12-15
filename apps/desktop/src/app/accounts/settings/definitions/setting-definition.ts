@@ -21,6 +21,12 @@ export interface SettingDeclaration {
   readonly labelKey: string;
   /** i18n key of the row's description. */
   readonly descriptionKey?: string;
+  /**
+   * Returns the setting's binding. Runs once in the Settings view's injection context, so
+   * `toSignal` subscriptions end when Settings closes. Must not have side effects, and must catch
+   * errors before `toSignal`, since a signal re-throws them when read.
+   */
+  readonly setup?: () => SettingBinding;
 }
 
 /** A card on a settings page. */
@@ -34,12 +40,6 @@ export interface SettingsSection {
   /** Renders the section's card, giving each setting's row the id `settingsRowId(id)`. */
   readonly component: Type<unknown>;
   readonly settings: readonly SettingDeclaration[];
-  /**
-   * Returns the bindings of the section's settings by id. Runs once in the Settings view's
-   * injection context, so `toSignal` subscriptions end when Settings closes. Must not have side
-   * effects, and must catch errors before `toSignal`, since a signal re-throws them when read.
-   */
-  readonly setup?: () => Readonly<Record<string, SettingBinding>>;
 }
 
 /** DOM id of a setting's row. */

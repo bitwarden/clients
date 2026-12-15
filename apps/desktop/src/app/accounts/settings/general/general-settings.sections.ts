@@ -1,14 +1,9 @@
-import { inject, signal } from "@angular/core";
-
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-
 import { SettingsSection } from "../definitions/setting-definition";
 
 import {
   APPEARANCE_SETTINGS,
   AppearanceSettingsSectionComponent,
 } from "./appearance-settings-section.component";
-import { runInBackgroundDescriptionKey, showOpenAtLogin } from "./startup-settings";
 import {
   STARTUP_SETTINGS,
   StartupSettingsSectionComponent,
@@ -36,13 +31,5 @@ export const GENERAL_SETTINGS_SECTIONS: readonly SettingsSection[] = [
     headingKey: "startupHeader",
     component: StartupSettingsSectionComponent,
     settings: Object.values(STARTUP_SETTINGS),
-    setup: () => ({
-      [STARTUP_SETTINGS.runInBackground.id]: {
-        descriptionKey: signal(
-          runInBackgroundDescriptionKey(inject(PlatformUtilsService).getDevice()),
-        ),
-      },
-      [STARTUP_SETTINGS.openAtLogin.id]: { visible: signal(showOpenAtLogin()) },
-    }),
   },
 ];

@@ -1,22 +1,17 @@
 import { InjectionToken, WritableSignal, inject, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 
-import { SettingBinding, SettingsSection } from "./setting-definition";
+import { SettingDeclaration, SettingsSection } from "./setting-definition";
 import { SETTINGS_SECTIONS, SettingsStateService } from "./settings-state.service";
 
 const SHOW_OPEN_AT_LOGIN = new InjectionToken<WritableSignal<boolean>>("SHOW_OPEN_AT_LOGIN");
 
-function section(
-  ids: string[],
-  setup?: () => Record<string, SettingBinding>,
-  labelKey = (id: string) => `${id}Label`,
-): SettingsSection {
+function section(settings: SettingDeclaration[]): SettingsSection {
   return {
-    id: ids.join("-"),
+    id: settings.map((setting) => setting.id).join("-"),
     headingKey: "heading",
     component: class {},
-    settings: ids.map((id) => ({ id, labelKey: labelKey(id) })),
-    setup,
+    settings,
   };
 }
 
@@ -39,17 +34,24 @@ describe("SettingsStateService", () => {
   });
 
   it("shows settings without a binding", () => {
-    const service = create([section(["runInBackground"])]);
+    const service = create([
+      section([{ id: "runInBackground", labelKey: "runInBackgroundLabel" }]),
+    ]);
 
     expect(service.isVisible()("runInBackground")).toBe(true);
     expect(service.isVisible()("unknown")).toBe(false);
   });
 
-  it("runs section setups in an injection context and follows their visibility", () => {
+  it("runs setting setups in an injection context and follows their visibility", () => {
     const service = create([
-      section(["runInBackground", "openAtLogin"], () => ({
-        openAtLogin: { visible: inject(SHOW_OPEN_AT_LOGIN) },
-      })),
+      section([
+        { id: "runInBackground", labelKey: "runInBackgroundLabel" },
+        {
+          id: "openAtLogin",
+          labelKey: "openAtLoginLabel",
+          setup: () => ({ visible: inject(SHOW_OPEN_AT_LOGIN) }),
+        },
+      ]),
     ]);
     expect(service.isVisible()("runInBackground")).toBe(true);
     expect(service.isVisible()("openAtLogin")).toBe(false);
@@ -62,14 +64,14 @@ describe("SettingsStateService", () => {
   it("applies label and description keys from the bindings", () => {
     const labelKey = signal("boundLabel");
     const service = create([
-      section(
-        ["theme"],
-        () => ({ theme: { labelKey } }),
-        () => "defaultLabel",
-      ),
-      section(["runInBackground"], () => ({
-        runInBackground: { descriptionKey: signal("macDescription") },
-      })),
+      section([{ id: "theme", labelKey: "defaultLabel", setup: () => ({ labelKey }) }]),
+      section([
+        {
+          id: "runInBackground",
+          labelKey: "runInBackgroundLabel",
+          setup: () => ({ descriptionKey: signal("macDescription") }),
+        },
+      ]),
     ]);
     expect(service.text()("theme")?.labelKey).toBe("boundLabel");
     expect(service.text()("runInBackground")).toMatchObject({
