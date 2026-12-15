@@ -28,6 +28,7 @@ export enum FeatureFlag {
   PM44303_EmergencyAccessSdkApi = "pm-44303-emergency-access-sdk-api",
 
   /* Autofill */
+  FillAssistDefaultOn = "fill-assist-default-on",
   FillAssistRuleFallback = "fill-assist-rule-fallback",
   DefaultPasswordManagerPrompt = "pm-39071-default-password-manager-prompt",
   LitInlineMenuComponents = "lit-inline-menu-components",
@@ -59,10 +60,14 @@ export enum FeatureFlag {
   EnableAccountEncryptionV2KeyConnectorRegistration = "enable-account-encryption-v2-key-connector-registration",
   ForceUpgradeV2Encryption = "force-upgrade-v2-encryption",
   P384Passkeys = "p384-passkeys",
+  P521Passkeys = "p521-passkeys",
 
   /* Tools */
   ImportUpgrade = "pm-35053-import-upgrade",
   PM34203TemporaryItemSharing = "pm-34203-temporary-item-sharing",
+
+  /* Provider and Business Unit Portals */
+  ProviderPortalEvents = "pm-44611-provider-portal-events",
 
   /* DIRT */
   EventManagementForBlumira = "event-management-for-blumira",
@@ -127,6 +132,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.AccountRecoverySdk]: FALSE,
 
   /* Autofill */
+  [FeatureFlag.FillAssistDefaultOn]: FALSE,
   [FeatureFlag.FillAssistRuleFallback]: FALSE,
   [FeatureFlag.DefaultPasswordManagerPrompt]: FALSE,
   [FeatureFlag.LitInlineMenuComponents]: FALSE,
@@ -142,6 +148,9 @@ export const DefaultFeatureFlagValue = {
   /* Tools */
   [FeatureFlag.ImportUpgrade]: FALSE,
   [FeatureFlag.PM34203TemporaryItemSharing]: FALSE,
+
+  /* Provider and Business Unit Portals */
+  [FeatureFlag.ProviderPortalEvents]: FALSE,
 
   /* DIRT */
   [FeatureFlag.EventManagementForBlumira]: FALSE,
@@ -190,6 +199,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.ForceUpgradeV2Encryption]: FALSE,
   [FeatureFlag.EnableAccountEncryptionV2KeyConnectorRegistration]: FALSE,
   [FeatureFlag.P384Passkeys]: FALSE,
+  [FeatureFlag.P521Passkeys]: FALSE,
 
   /* Platform */
   [FeatureFlag.FedRampGovRegion]: FALSE,

@@ -618,6 +618,7 @@ export class ServiceContainer {
       this.accountCryptographicStateService,
       this.biometricsService,
       this.sdkService,
+      this.v2UpgradeTokenStateService,
     );
 
     this.autoUnlockService = new DefaultAutoUnlockService(
