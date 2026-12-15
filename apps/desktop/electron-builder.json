@@ -95,7 +95,12 @@
   },
   "win": {
     "electronUpdaterCompatibility": ">=0.0.1",
-    "target": ["portable", "nsis-web", "appx", { "target": "msi", "arch": ["x64"] }],
+    "target": [
+      { "target": "portable", "arch": ["x64", "arm64"] },
+      { "target": "nsis-web", "arch": ["x64", "arm64"] },
+      { "target": "appx", "arch": ["x64", "arm64"] },
+      { "target": "msi", "arch": ["x64"] }
+    ],
     "signExts": [".dll", ".node"],
     "signtoolOptions": {
       "sign": "./sign.js",
