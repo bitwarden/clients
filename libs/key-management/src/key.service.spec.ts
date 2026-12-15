@@ -13,6 +13,7 @@ import { EncryptedOrganizationKeyData } from "@bitwarden/common/admin-console/mo
 import { ProfileOrganizationResponse } from "@bitwarden/common/admin-console/models/response/profile-organization.response";
 import { AccountCryptographicStateService } from "@bitwarden/common/key-management/account-cryptography/account-cryptographic-state.service";
 import { USER_KEY } from "@bitwarden/common/key-management/state-definitions";
+import { V2UpgradeTokenStateService } from "@bitwarden/common/key-management/upgrade-token/abstractions/v2-upgrade-token-state.service.abstraction";
 import { VaultTimeoutStringType } from "@bitwarden/common/key-management/vault-timeout";
 import { VAULT_TIMEOUT } from "@bitwarden/common/key-management/vault-timeout/services/vault-timeout-settings.state";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -48,7 +49,12 @@ import {
   UnsignedPublicKey,
 } from "@bitwarden/legacy-crypto";
 import { Measurement } from "@bitwarden/logging";
-import { PureCrypto, WrappedAccountCryptographicState } from "@bitwarden/sdk-internal";
+import {
+  EncString as SdkEncString,
+  PureCrypto,
+  V2UpgradeToken,
+  WrappedAccountCryptographicState,
+} from "@bitwarden/sdk-internal";
 
 import { CipherDecryptionKeys } from "./abstractions/key.service";
 import { BiometricsService } from "./biometrics/biometric.service";
@@ -64,6 +70,7 @@ describe("keyService", () => {
   const accountCryptographicStateService = mock<AccountCryptographicStateService>();
   const biometricsService = mock<BiometricsService>();
   const sdkService = mock<SdkService>();
+  const v2UpgradeTokenStateService = mock<V2UpgradeTokenStateService>();
   let stateProvider: FakeStateProvider;
 
   const mockUserId = Utils.newGuid() as UserId;
@@ -91,6 +98,7 @@ describe("keyService", () => {
       accountCryptographicStateService,
       biometricsService,
       sdkService,
+      v2UpgradeTokenStateService,
     );
   });
 
@@ -755,6 +763,109 @@ describe("keyService", () => {
       expect(key).toEqual({
         privateKey: "private key",
         publicKey: Utils.fromUtf8ToArray("public key") as UnsignedPublicKey,
+      });
+    });
+  });
+
+  describe("validateUserKey", () => {
+    const userKey = makeSymmetricCryptoKey<UserKey>(64, 1);
+    const v2UserKey = makeSymmetricCryptoKey<UserKey>(64, 2);
+    const encryptedPrivateKey = makeEncString("encryptedPrivateKey").encryptedString!;
+    const userPrivateKey = makeStaticByteArray(10, 1);
+    const v2UpgradeToken: V2UpgradeToken = {
+      wrapped_user_key_1: "wrappedV1UserKey" as SdkEncString,
+      wrapped_user_key_2: "wrappedV2UserKey" as SdkEncString,
+    };
+
+    beforeEach(() => {
+      accountCryptographicStateService.accountCryptographicState$.mockReturnValue(
+        of({ V1: { private_key: encryptedPrivateKey } }),
+      );
+      jest
+        .spyOn(PureCrypto, "derive_public_key_encryption_public_key")
+        .mockReturnValue(Utils.fromUtf8ToArray("public key") as UnsignedPublicKey);
+      v2UpgradeTokenStateService.v2UpgradeToken$.mockReturnValue(of(null));
+    });
+
+    it("returns false when the key is null", async () => {
+      const result = await keyService.validateUserKey(null as unknown as UserKey, mockUserId);
+
+      expect(result).toBe(false);
+    });
+
+    it("returns false when the encrypted private key is not set", async () => {
+      accountCryptographicStateService.accountCryptographicState$.mockReturnValue(of(null));
+
+      const result = await keyService.validateUserKey(userKey, mockUserId);
+
+      expect(result).toBe(false);
+      expect(encryptService.unwrapDecapsulationKey).not.toHaveBeenCalled();
+    });
+
+    it("returns true when the key decrypts the private key", async () => {
+      encryptService.unwrapDecapsulationKey.mockResolvedValue(userPrivateKey);
+
+      const result = await keyService.validateUserKey(userKey, mockUserId);
+
+      expect(result).toBe(true);
+      expect(encryptService.unwrapDecapsulationKey).toHaveBeenCalledWith(
+        new EncString(encryptedPrivateKey),
+        userKey,
+      );
+      expect(v2UpgradeTokenStateService.v2UpgradeToken$).not.toHaveBeenCalled();
+    });
+
+    it("returns false when the key does not decrypt the private key and no V2 upgrade token is set", async () => {
+      encryptService.unwrapDecapsulationKey.mockRejectedValue(new Error("Decryption failed"));
+
+      const result = await keyService.validateUserKey(userKey, mockUserId);
+
+      expect(result).toBe(false);
+      expect(v2UpgradeTokenStateService.v2UpgradeToken$).toHaveBeenCalledWith(mockUserId);
+      expect(encryptService.unwrapSymmetricKey).not.toHaveBeenCalled();
+    });
+
+    describe("given a V2 upgrade token", () => {
+      beforeEach(() => {
+        v2UpgradeTokenStateService.v2UpgradeToken$.mockReturnValue(of(v2UpgradeToken));
+        encryptService.unwrapDecapsulationKey.mockImplementation(async (_, key) => {
+          if (key === v2UserKey) {
+            return userPrivateKey;
+          }
+          throw new Error("Decryption failed");
+        });
+      });
+
+      it("returns true when the key unwraps the V2 user key that decrypts the private key", async () => {
+        encryptService.unwrapSymmetricKey.mockResolvedValue(v2UserKey);
+
+        const result = await keyService.validateUserKey(userKey, mockUserId);
+
+        expect(result).toBe(true);
+        expect(encryptService.unwrapSymmetricKey).toHaveBeenCalledWith(
+          new EncString(v2UpgradeToken.wrapped_user_key_2),
+          userKey,
+        );
+        expect(encryptService.unwrapDecapsulationKey).toHaveBeenCalledWith(
+          new EncString(encryptedPrivateKey),
+          v2UserKey,
+        );
+      });
+
+      it("returns false when the key does not unwrap the V2 user key", async () => {
+        encryptService.unwrapSymmetricKey.mockRejectedValue(new Error("Unwrapping failed"));
+
+        const result = await keyService.validateUserKey(userKey, mockUserId);
+
+        expect(result).toBe(false);
+      });
+
+      it("returns false when the unwrapped V2 user key does not decrypt the private key", async () => {
+        encryptService.unwrapSymmetricKey.mockResolvedValue(makeSymmetricCryptoKey<UserKey>(64, 3));
+
+        const result = await keyService.validateUserKey(userKey, mockUserId);
+
+        expect(result).toBe(false);
       });
     });
   });
