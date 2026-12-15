@@ -12,6 +12,7 @@
       <h2 bitTypography="h2">{{ "keys" | i18n }}</h2>
       @for (keyType of keyTypes; track keyType.title) {
         <h3 bitTypography="h3" class="tw-mt-6">{{ keyType.title | i18n }}</h3>
+        <p bitTypography="body2">{{ keyType.description | i18n }}</p>
         <bit-table>
           <ng-container header>
             <tr>
@@ -30,7 +31,6 @@
             }
           </ng-template>
         </bit-table>
-        <p bitTypography="helper" class="tw-mt-2">{{ keyType.description | i18n }}</p>
       }
     </section>
   }
