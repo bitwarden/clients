@@ -14,7 +14,10 @@ import { newGuid } from "@bitwarden/guid";
 
 import { ChangeKdfModule } from "../../../key-management/change-kdf/change-kdf.module";
 import { KeyRotationComponent } from "../../../key-management/key-rotation/key-rotation.component";
-import { SecurityKeysComponentService } from "../../../key-management/services/security-keys-component.service";
+import {
+  AccountKeys,
+  SecurityKeysComponentService,
+} from "../../../key-management/services/security-keys-component.service";
 
 import { SecurityKeysComponent } from "./security-keys.component";
 
@@ -37,16 +40,23 @@ describe("SecurityKeysComponent", () => {
 
   let showChangeKdf: BehaviorSubject<boolean>;
   let showKeyRotation: BehaviorSubject<boolean>;
+  let accountKeys: BehaviorSubject<AccountKeys>;
 
   const mockUserId = newGuid() as UserId;
 
   beforeEach(async () => {
     showChangeKdf = new BehaviorSubject<boolean>(false);
     showKeyRotation = new BehaviorSubject<boolean>(false);
+    accountKeys = new BehaviorSubject<AccountKeys>({
+      signature: ["userSigningKey"],
+      publicKeyEncryption: ["userPrivateKey"],
+      symmetric: ["userEncryptionKey"],
+    });
 
     const securityKeysComponentService = {
       showChangeKdf$: showChangeKdf.asObservable(),
       showKeyRotation$: showKeyRotation.asObservable(),
+      accountKeys$: accountKeys.asObservable(),
     } as unknown as SecurityKeysComponentService;
 
     await TestBed.configureTestingModule({
@@ -121,6 +131,38 @@ describe("SecurityKeysComponent", () => {
       await renderComponent();
 
       expect(keyRotationElement()).toBeNull();
+    });
+  });
+
+  describe("keys", () => {
+    function accountKeysText(): string {
+      return fixture.debugElement.query(By.css("[data-testid='account-keys']")).nativeElement
+        .textContent;
+    }
+
+    it("lists each key under its key type", async () => {
+      await renderComponent();
+
+      const text = accountKeysText();
+      expect(text).toContain("signatureKeys");
+      expect(text).toContain("userSigningKey");
+      expect(text).toContain("publicKeyEncryptionKeys");
+      expect(text).toContain("userPrivateKey");
+      expect(text).toContain("symmetricKeys");
+      expect(text).toContain("userEncryptionKey");
+    });
+
+    it("shows an empty row for a key type without keys", async () => {
+      accountKeys.next({
+        signature: [],
+        publicKeyEncryption: ["userPrivateKey"],
+        symmetric: ["userEncryptionKey"],
+      });
+
+      await renderComponent();
+
+      expect(accountKeysText()).toContain("noKeysOfType");
+      expect(accountKeysText()).not.toContain("userSigningKey");
     });
   });
 });

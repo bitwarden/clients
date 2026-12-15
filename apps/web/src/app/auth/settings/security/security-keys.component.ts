@@ -7,10 +7,32 @@ import { DialogService } from "@bitwarden/components";
 
 import { ChangeKdfModule } from "../../../key-management/change-kdf/change-kdf.module";
 import { KeyRotationComponent } from "../../../key-management/key-rotation/key-rotation.component";
-import { SecurityKeysComponentService } from "../../../key-management/services/security-keys-component.service";
+import {
+  AccountKeys,
+  SecurityKeysComponentService,
+} from "../../../key-management/services/security-keys-component.service";
 import { SharedModule } from "../../../shared";
 
 import { ApiKeyComponent } from "./api-key.component";
+
+/**
+ * A table on the keys page: its title, its rows and the description below it.
+ */
+interface KeyTypeTable {
+  title: string;
+  description: string;
+  keys: keyof AccountKeys;
+}
+
+const KEY_TYPES: KeyTypeTable[] = [
+  { title: "signatureKeys", description: "signatureKeysDesc", keys: "signature" },
+  {
+    title: "publicKeyEncryptionKeys",
+    description: "publicKeyEncryptionKeysDesc",
+    keys: "publicKeyEncryption",
+  },
+  { title: "symmetricKeys", description: "symmetricKeysDesc", keys: "symmetric" },
+];
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -27,6 +49,8 @@ export class SecurityKeysComponent {
 
   protected readonly showChangeKdf$ = this.securityKeysComponentService.showChangeKdf$;
   protected readonly showKeyRotation$ = this.securityKeysComponentService.showKeyRotation$;
+  protected readonly accountKeys$ = this.securityKeysComponentService.accountKeys$;
+  protected readonly keyTypes = KEY_TYPES;
 
   async viewUserApiKey() {
     const entityId = await firstValueFrom(
