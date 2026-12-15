@@ -2,7 +2,9 @@
 // @ts-strict-ignore
 import {
   Component,
+  computed,
   EventEmitter,
+  inject,
   Inject,
   Input,
   OnDestroy,
@@ -12,6 +14,7 @@ import {
   signal,
   ViewChild,
 } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { FormBuilder, Validators } from "@angular/forms";
 import { Router } from "@angular/router";
 import { combineLatest, firstValueFrom, map, Subject, switchMap, takeUntil } from "rxjs";
@@ -33,7 +36,9 @@ import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { PlanInterval, PlanType, ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationSubscriptionResponse } from "@bitwarden/common/billing/models/response/organization-subscription.response";
 import { PlanResponse } from "@bitwarden/common/billing/models/response/plan.response";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
@@ -132,6 +137,14 @@ interface OnSuccessArgs {
   ],
 })
 export class ChangePlanDialogComponent implements OnInit, OnDestroy {
+  private readonly featureBasedUpgradePaths = toSignal(
+    inject(ConfigService).getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+    { initialValue: false },
+  );
+  protected readonly premiumAccountsKey = computed(() =>
+    this.featureBasedUpgradePaths() ? "premiumAccountsV2" : "premiumAccounts",
+  );
+
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @ViewChild(EnterPaymentMethodComponent) enterPaymentMethodComponent: EnterPaymentMethodComponent;
