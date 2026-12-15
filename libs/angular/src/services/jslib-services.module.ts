@@ -1019,7 +1019,7 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: SendDecryptionService,
     useClass: SendDecryptionService,
-    deps: [SdkService, LegacyCompatKeyService],
+    deps: [SdkService, KeyGenerationService],
   }),
   safeProvider({
     provide: InternalSendService,

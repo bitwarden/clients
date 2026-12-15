@@ -1302,7 +1302,7 @@ export default class MainBackground {
 
     this.sendDecryptionService = new SendDecryptionService(
       this.sdkService,
-      this.legacyCompatKeyService,
+      this.keyGenerationService,
     );
     this.sendStateProvider = new SendStateProvider(this.stateProvider);
     this.sendService = new SendService(
