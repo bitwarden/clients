@@ -32,7 +32,9 @@ describe("AppearanceSettingsSectionComponent", () => {
     i18nService.collator = new Intl.Collator("en");
     i18nService.t.mockImplementation((key: string) => key);
     i18nService.userSetLocale$ = of("en");
+    i18nService.setLocale.mockResolvedValue(undefined);
     themeStateService.selectedTheme$ = of(ThemeType.System);
+    themeStateService.setSelectedTheme.mockResolvedValue(undefined);
 
     await TestBed.configureTestingModule({
       imports: [AppearanceSettingsSectionComponent],
@@ -43,22 +45,29 @@ describe("AppearanceSettingsSectionComponent", () => {
         { provide: ThemeStateService, useValue: themeStateService },
       ],
     }).compileComponents();
+  });
 
+  /** Creates the component after the stored settings are mocked, and waits for it to read them. */
+  async function render() {
     fixture = TestBed.createComponent(AppearanceSettingsSectionComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-  });
+  }
 
-  it("renders a row for every setting its section declares", () => {
+  it("renders a row for every setting its section declares", async () => {
+    await render();
+
     expect(section.settings.length).toBeGreaterThan(0);
     for (const setting of section.settings) {
       expect(fixture.nativeElement.querySelector(`#${settingsRowId(setting.id)}`)).not.toBeNull();
     }
   });
 
-  it("lists the default locale first, then the sorted locales with their names", () => {
+  it("lists the default locale first, then the sorted locales with their names", async () => {
+    await render();
+
     expect(component["localeOptions"].map((o) => [o.label, o.value])).toEqual([
       ["default", null],
       ["en", "en"],
@@ -66,19 +75,41 @@ describe("AppearanceSettingsSectionComponent", () => {
     ]);
   });
 
-  describe("theme valueChanges", () => {
-    it("saves the new theme value when changed", () => {
-      component["form"].controls.theme.setValue(ThemeType.Dark);
+  it("loads the stored values without saving them", async () => {
+    themeStateService.selectedTheme$ = of(ThemeType.Dark);
+    i18nService.userSetLocale$ = of("fr");
 
-      expect(themeStateService.setSelectedTheme).toHaveBeenLastCalledWith(ThemeType.Dark);
-    });
+    await render();
+
+    expect(component["form"].value).toEqual({ theme: ThemeType.Dark, language: "fr" });
+    expect(themeStateService.setSelectedTheme).not.toHaveBeenCalled();
+    expect(i18nService.setLocale).not.toHaveBeenCalled();
   });
 
-  describe("language valueChanges", () => {
-    it("saves the new locale value when changed", () => {
-      component["form"].controls.language.setValue("fr");
+  it("saves the theme when it changes", async () => {
+    await render();
 
-      expect(i18nService.setLocale).toHaveBeenLastCalledWith("fr");
-    });
+    component["form"].controls.theme.setValue(ThemeType.Dark);
+    await fixture.whenStable();
+
+    expect(themeStateService.setSelectedTheme).toHaveBeenCalledWith(ThemeType.Dark);
+  });
+
+  it("does not save a cleared theme", async () => {
+    await render();
+
+    component["form"].controls.theme.setValue(null);
+    await fixture.whenStable();
+
+    expect(themeStateService.setSelectedTheme).not.toHaveBeenCalled();
+  });
+
+  it("saves the locale when it changes", async () => {
+    await render();
+
+    component["form"].controls.language.setValue("fr");
+    await fixture.whenStable();
+
+    expect(i18nService.setLocale).toHaveBeenCalledWith("fr");
   });
 });

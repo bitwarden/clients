@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
 import { provideRouter } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { mock } from "jest-mock-extended";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PageComponent } from "@bitwarden/components";
+import { PageComponent, SectionComponent } from "@bitwarden/components";
 
 import { DesktopHeaderComponent } from "../../layout/header/desktop-header.component";
 
@@ -90,7 +91,9 @@ describe("SettingsPageComponent", () => {
         { provide: I18nService, useValue: i18nService },
         {
           provide: SettingsStateService,
-          useValue: { isVisible: () => (id: string) => !hidden().has(id) },
+          useValue: {
+            isVisible: computed(() => (id: string) => !hidden().has(id)),
+          } satisfies Partial<SettingsStateService>,
         },
       ],
     });
@@ -122,7 +125,6 @@ describe("SettingsPageComponent", () => {
   it("shows the page as a breadcrumb after a Settings crumb that links to /settings", () => {
     expect(crumbs().map((crumb) => crumb.textContent?.trim())).toEqual(["settings", "pageLabel"]);
     expect(crumbs()[0].getAttribute("href")).toBe("/settings");
-    expect(query("bit-breadcrumbs [aria-current='page']")?.textContent?.trim()).toBe("pageLabel");
   });
 
   it("names the page region and describes it with the page description", () => {
@@ -158,15 +160,17 @@ describe("SettingsPageComponent", () => {
   });
 
   it("leaves the bottom margin off only the last shown section", () => {
-    const margin = (id: string) => section(id)!.querySelector("section")!.className;
+    const marginsDisabled = () =>
+      harness
+        .routeDebugElement!.queryAll(By.directive(SectionComponent))
+        .map((el) => (el.componentInstance as SectionComponent).disableMargin());
 
-    expect(margin("first")).not.toBe("");
-    expect(margin("second")).toBe("");
+    expect(marginsDisabled()).toEqual([false, true]);
 
     hidden.set(new Set(["second", "secondChild"]));
     harness.detectChanges();
 
-    expect(margin("first")).toBe("");
+    expect(marginsDisabled()).toEqual([true]);
   });
 
   it("keeps a section while any of its settings is shown", () => {

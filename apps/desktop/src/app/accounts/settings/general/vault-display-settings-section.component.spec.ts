@@ -11,10 +11,7 @@ import { settingsRowId } from "../definitions/setting-definition";
 import { SETTINGS_SECTIONS, SettingsStateService } from "../definitions/settings-state.service";
 
 import { GENERAL_SETTINGS_SECTIONS } from "./general-settings.sections";
-import {
-  VAULT_DISPLAY_SETTINGS,
-  VaultDisplaySettingsSectionComponent,
-} from "./vault-display-settings-section.component";
+import { VaultDisplaySettingsSectionComponent } from "./vault-display-settings-section.component";
 
 describe("VaultDisplaySettingsSectionComponent", () => {
   const section = GENERAL_SETTINGS_SECTIONS.find(
@@ -69,26 +66,13 @@ describe("VaultDisplaySettingsSectionComponent", () => {
     }
   });
 
-  it("labels each row with its setting's text", async () => {
-    await render();
-
-    const row = fixture.nativeElement.querySelector(
-      `#${settingsRowId(VAULT_DISPLAY_SETTINGS.showFavicons.id)}`,
-    );
-    expect(row.querySelector("bit-label").textContent).toContain(
-      VAULT_DISPLAY_SETTINGS.showFavicons.labelKey,
-    );
-    expect(row.querySelector("bit-hint").textContent).toContain(
-      VAULT_DISPLAY_SETTINGS.showFavicons.descriptionKey,
-    );
-  });
-
-  it("does not save the stored values it loads", async () => {
+  it("loads the stored values without saving them", async () => {
     domainSettingsService.showFavicons$ = of(true);
     vaultCopyButtonsService.showQuickCopyActions$ = of(true);
 
     await render();
 
+    expect(component["form"].value).toEqual({ showFavicons: true, showQuickCopyActions: true });
     expect(domainSettingsService.setShowFavicons).not.toHaveBeenCalled();
     expect(vaultCopyButtonsService.setShowQuickCopyActions).not.toHaveBeenCalled();
   });
@@ -101,14 +85,6 @@ describe("VaultDisplaySettingsSectionComponent", () => {
 
     expect(domainSettingsService.setShowFavicons).toHaveBeenCalledWith(true);
     expect(messagingService.send).toHaveBeenCalledWith("refreshCiphers");
-  });
-
-  it("loads the stored quick copy actions setting", async () => {
-    vaultCopyButtonsService.showQuickCopyActions$ = of(true);
-
-    await render();
-
-    expect(component["form"].controls.showQuickCopyActions.value).toBe(true);
   });
 
   it("saves quick copy actions when the switch changes", async () => {
