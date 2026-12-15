@@ -9,6 +9,6 @@ export const SETTINGS_ROUTES: Routes = [
   ...SETTINGS_PAGES.map((page) => ({
     path: page.id,
     component: SettingsPageComponent,
-    data: { [SETTINGS_PAGE_ROUTE_DATA_KEY]: page.id },
+    data: { [SETTINGS_PAGE_ROUTE_DATA_KEY]: page },
   })),
 ];

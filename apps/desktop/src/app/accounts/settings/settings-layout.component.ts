@@ -1,30 +1,20 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   Injector,
   afterNextRender,
-  computed,
   inject,
   signal,
-  viewChild,
 } from "@angular/core";
-import { ActivatedRoute, RouterOutlet } from "@angular/router";
+import { RouterOutlet } from "@angular/router";
 
-import { BreadcrumbsModule, PageComponent } from "@bitwarden/components";
-import { I18nPipe, safeProvider } from "@bitwarden/ui-common";
-
-import { DesktopHeaderComponent } from "../../layout/header/desktop-header.component";
+import { safeProvider } from "@bitwarden/ui-common";
 
 import { SETTINGS_SECTIONS, SettingsStateService } from "./definitions/settings-state.service";
-import {
-  SETTINGS_PAGES,
-  SETTINGS_PAGE_ROUTE_DATA_KEY,
-  SettingsPageId,
-  getSettingsPage,
-} from "./settings-pages";
+import { SettingsPageComponent } from "./settings-page.component";
+import { SETTINGS_PAGES } from "./settings-pages";
 
-/** The Settings view: breadcrumbs in the header, and the settings page below. */
+/** The Settings view: holds the settings state shared by its pages, and shows the current page. */
 @Component({
   templateUrl: "settings-layout.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,26 +25,17 @@ import {
       useValue: SETTINGS_PAGES.flatMap((page) => page.sections),
     }),
   ],
-  imports: [BreadcrumbsModule, DesktopHeaderComponent, I18nPipe, PageComponent, RouterOutlet],
+  imports: [RouterOutlet],
 })
 export class SettingsLayoutComponent {
   private readonly injector = inject(Injector);
-  private readonly route = inject(ActivatedRoute);
+  private readonly hasShownPage = signal(false);
 
-  protected readonly pages = SETTINGS_PAGES;
-  protected readonly page = signal<SettingsPageId | undefined>(undefined);
-  protected readonly pageInfo = computed(() => {
-    const id = this.page();
-    return id ? getSettingsPage(id) : undefined;
-  });
-  private readonly pageContent = viewChild.required<ElementRef<HTMLElement>>("pageContent");
-
-  protected onActivate() {
-    const previousPage = this.page();
-    this.page.set(this.route.firstChild?.snapshot.data[SETTINGS_PAGE_ROUTE_DATA_KEY]);
-    // No previous page means Settings just opened, so focus stays where it was.
-    if (previousPage !== undefined) {
-      afterNextRender(() => this.pageContent().nativeElement.focus(), { injector: this.injector });
+  protected onActivate(page: SettingsPageComponent) {
+    // Focus moves to the new page on a page switch, but stays where it was when Settings opens.
+    if (this.hasShownPage()) {
+      afterNextRender(() => page.focus(), { injector: this.injector });
     }
+    this.hasShownPage.set(true);
   }
 }

@@ -40,13 +40,5 @@ export const SETTINGS_PAGES: readonly SettingsPage[] = SETTINGS_PAGE_GROUPS.flat
   (group) => group.pages,
 );
 
-export function getSettingsPage(id: SettingsPageId): SettingsPage {
-  const page = SETTINGS_PAGES.find((p) => p.id === id);
-  if (page == null) {
-    throw new Error(`Unknown settings page: ${id}`);
-  }
-  return page;
-}
-
-/** Route data key holding the `SettingsPageId` of a settings child route. */
+/** Route data key holding the `SettingsPage` of a settings child route. */
 export const SETTINGS_PAGE_ROUTE_DATA_KEY = "settingsPage";
