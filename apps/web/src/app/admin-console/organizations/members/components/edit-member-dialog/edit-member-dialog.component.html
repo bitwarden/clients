@@ -58,12 +58,12 @@
             <bit-select formControlName="type" data-testid="role">
               <bit-option
                 [value]="organizationUserType.User"
-                [description]="'userDesc' | vfo1I18n: 'userDescSharedFolders'"
+                [description]="'userDescSharedFolders' | i18n"
                 [label]="'user' | i18n"
               ></bit-option>
               <bit-option
                 [value]="organizationUserType.Admin"
-                [description]="'adminRoleDesc' | vfo1I18n: 'adminRoleDescSharedFolders'"
+                [description]="'adminRoleDescSharedFolders' | i18n"
                 [label]="'admin' | i18n"
               ></bit-option>
               <bit-option
@@ -248,7 +248,7 @@
               {{
                 (restrictEditingSelf$ | async)
                   ? ("restrictedGroupAccess" | i18n)
-                  : ("groupAccessUserDesc" | vfo1I18n: "groupAccessUserDescSharedFolders")
+                  : ("groupAccessUserDescSharedFolders" | i18n)
               }}
             </div>
             <bit-access-selector
@@ -261,10 +261,10 @@
             ></bit-access-selector>
           </bit-tab>
         }
-        <bit-tab [label]="'collections' | vfo1I18n: 'sharedFolders'">
+        <bit-tab [label]="'sharedFolders' | i18n">
           @if (restrictEditingSelf$ | async) {
             <div class="tw-mb-6">
-              {{ "cannotAddYourselfToCollections" | vfo1I18n: "cannotAddYourselfToSharedFolders" }}
+              {{ "cannotAddYourselfToSharedFolders" | i18n }}
             </div>
           }
           @if (
@@ -279,10 +279,7 @@
               }
               @if (!(canAssignAccessToAnyCollection$ | async)) {
                 <span>
-                  {{
-                    "restrictedCollectionAssignmentDesc"
-                      | vfo1I18n: "restrictedSharedFolderAssignmentDesc"
-                  }}
+                  {{ "restrictedSharedFolderAssignmentDesc" | i18n }}
                 </span>
               }
             </div>
@@ -292,9 +289,9 @@
             formControlName="access"
             [showGroupColumn]="organization.useGroups"
             [items]="collectionAccessItems()"
-            [columnHeader]="'collection' | vfo1I18n: 'sharedFolder'"
-            [selectorLabelText]="'selectCollections' | vfo1I18n: 'selectSharedFolders'"
-            [emptySelectionText]="'noCollectionsAdded' | vfo1I18n: 'noSharedFoldersAdded'"
+            [columnHeader]="'sharedFolder' | i18n"
+            [selectorLabelText]="'selectSharedFolders' | i18n"
+            [emptySelectionText]="'noSharedFoldersAdded' | i18n"
             [hideMultiSelect]="readonly || (restrictEditingSelf$ | async)"
           ></bit-access-selector>
         </bit-tab>

@@ -8,6 +8,12 @@ import {
 } from "./server-config.data";
 
 describe("ServerConfigData", () => {
+  describe("constructor", () => {
+    it("defaults featureStates to an empty object when the response has none", () => {
+      expect(new ServerConfigData({}).featureStates).toEqual({});
+    });
+  });
+
   describe("fromJSON", () => {
     it("should create a ServerConfigData from a JSON object", () => {
       const json = {
