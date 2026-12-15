@@ -633,6 +633,30 @@
   "authenticatorKey": {
     "message": "Kľúč overovacej aplikácie"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "Možnosti automatického vypĺňania"
   },
@@ -666,6 +690,10 @@
   "invalidAppPairing": {
     "message": "Neplatné spárovanie aplikácie",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Webová stránka pridaná"
@@ -1507,6 +1535,21 @@
   "attachments": {
     "message": "Prílohy"
   },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Upload and attach your important documents to items in your vault."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passports and other IDs"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digital receipts"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Tax forms"
+  },
   "select": {
     "message": "Vybrať"
   },
@@ -2180,11 +2223,17 @@
   "deletedItems": {
     "message": "Položky odstránené"
   },
-  "movedItem": {
-    "message": "Položka bola presunutá"
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "movedItems": {
-    "message": "Položky presunuté"
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
+  },
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "overwritePasswordConfirmation": {
     "message": "Naozaj chcete prepísať aktuálne heslo?"
@@ -2739,9 +2788,6 @@
   },
   "noPermissionToViewAllCollectionItems": {
     "message": "Nemáte povolenie pre zobrazenie všetkých položiek v tejto zbierke."
-  },
-  "youDoNotHavePermissions": {
-    "message": "K tejto zbierke nemáte oprávnenia"
   },
   "youDoNotHavePermissionsSharedFolder": {
     "message": "K tomuto zdieľanému priečinku nemáte oprávnenia",
@@ -4524,6 +4570,12 @@
   "twoStepLoginDesc": {
     "message": "Zabezpečte svoj účet požadovaním ďalšieho kroku pri prihlasovaní."
   },
+  "twoFactorUpgradeTitle": {
+    "message": "Log in with your favorite 2FA provider"
+  },
+  "twoFactorUpgradeDescription": {
+    "message": "Connect a YubiKey or Duo code to protect your vault. No one gets in without the key."
+  },
   "twoStepLoginTeamsDesc": {
     "message": "Povoľte dvojstupňové prihlásenie pre vašu organizáciu."
   },
@@ -4545,9 +4597,6 @@
   },
   "restrictedItemTypePolicy": {
     "message": "Odstrániť typ položky pre kartu"
-  },
-  "restrictedItemTypePolicyDescV2": {
-    "message": "Nepovoliť členom vytvárať a ukladať údaje kreditných kariet do svojich trezorov. Keď toto pravidlo zapnete, existujúce kreditné karty budu automaticky skryté."
   },
   "restrictedItemTypePolicyDescVfo1": {
     "message": "Nepovoliť členom vytvárať a ukladať údaje kreditných kariet. Keď toto pravidlo zapnete, existujúce kreditné karty budu automaticky skryté.",
@@ -4840,10 +4889,6 @@
   },
   "reportsDesc": {
     "message": "Identifikujte a opravte bezpečnostné nedostatky kliknutím na reporty nižšie.",
-    "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
-  },
-  "orgsReportsDesc": {
-    "message": "Identifikujte a opravte bezpečnostné nedostatky vo vašej organizácii kliknutím na reporty nižšie.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
   "orgsReportsDescV2": {
@@ -5694,12 +5739,6 @@
   "accountEmailMustBeVerified": {
     "message": "Emailová adresa vášho účtu musí byť overená."
   },
-  "newOrganizationDesc": {
-    "message": "Organizácie vám umožňujú zdieľať časti trezora s ostatnými a tiež spravovať používateľov určitej skupiny ako napríklad rodiny, malého tímu alebo veľkej spoločnosti."
-  },
-  "generalInformation": {
-    "message": "Všeobecné informácie"
-  },
   "organizationName": {
     "message": "Názov organizácie"
   },
@@ -6012,9 +6051,6 @@
   "addGroupsToUseThisFilter": {
     "message": "Add groups to use this filter."
   },
-  "addCollectionsToUseThisFilter": {
-    "message": "Add collections to use this filter."
-  },
   "addSharedFoldersToUseThisFilter": {
     "message": "Add shared folders to use this filter."
   },
@@ -6105,9 +6141,6 @@
   "ssoExternalIdDesc": {
     "message": "Externé ID SSO je nešifrovaný odkaz medzi Bitwardenom a nakonfigurovaným poskytovateľom SSO."
   },
-  "nestCollectionUnder": {
-    "message": "Zaradiť zbierku pod"
-  },
   "nestSharedFolderUnder": {
     "message": "Vložiť zdieľaný priečinok pod",
     "description": "VFO1 terminology feature flag variant of nestCollectionUnder"
@@ -6124,15 +6157,9 @@
   "editCollection": {
     "message": "Upraviť zbierku"
   },
-  "viewCollection": {
-    "message": "Zobraziť zbierku"
-  },
   "viewSharedFolder": {
     "message": "Zobraziť zdieľaný priečinok",
     "description": "VFO1 terminology feature flag variant of viewCollection"
-  },
-  "collectionInfo": {
-    "message": "Informácie o zbierke"
   },
   "deleteCollectionConfirmation": {
     "message": "Naozaj chcete odstrániť túto zbierku?"
@@ -6158,9 +6185,6 @@
   },
   "invite": {
     "message": "Pozvať"
-  },
-  "inviteUserDesc": {
-    "message": "Pozvite používateľov do vašej organizácie zadaním emailovej adresy ich Bitwarden účtu nižšie. Ak ešte nemajú Bitwarden účet, obdržia požiadavku na jeho vytvorenie."
   },
   "inviteUserDescription": {
     "message": "Pozvite nových používateľov do vašej organizácie zadaním ich emailovej adresy nižšie."
@@ -6254,14 +6278,8 @@
   "adminDesc": {
     "message": "Administrátori môžu pristupovať k a spravovať všetky položky a používateľov organizácie."
   },
-  "adminRoleDesc": {
-    "message": "Spravujte všetky zbierky, členov, vykazovanie a nastavenia zabezpečenia"
-  },
   "user": {
     "message": "Používateľ"
-  },
-  "userDesc": {
-    "message": "Obyčajný používateľ s prístupom k zbierkam organizácie."
   },
   "all": {
     "message": "Všetky"
@@ -7210,15 +7228,6 @@
       }
     }
   },
-  "editedCollectionsForItem": {
-    "message": "Zbierky pre položku $ID$ boli upravené.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Google"
-      }
-    }
-  },
   "editedSharedFoldersForItem": {
     "message": "Upravil zdieľané zložky pre položku $ID$.",
     "placeholders": {
@@ -7514,9 +7523,6 @@
   },
   "groupAccess": {
     "message": "Skupinový prístup"
-  },
-  "groupAccessUserDesc": {
-    "message": "Povoľte členom prístup k zbierkam ich pridaním do jednej alebo viac skupín."
   },
   "invitedUsers": {
     "message": "Používatelia pozvaní"
@@ -8536,6 +8542,9 @@
     "message": "vybrané",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
+  "noActionsAvailable": {
+    "message": "No actions available"
+  },
   "recommended": {
     "message": "Odporúčané"
   },
@@ -9015,18 +9024,12 @@
   "singleOrgPolicyDescListVfo1": {
     "message": "Členovia sa nemôžu pridať do trezora inej organizácie."
   },
-  "singleOrgPolicyDescV2": {
-    "message": "Členovia organizácie sa nemôžu pripojiť do inej organizácie. Existujúci členovia ktorí patria do iných organizácii budu mať po zapnutí tohto pravidla odopretý prístup. Toto pravidlo sa nebude uplatňovať na majiteľov a správcov."
-  },
   "singleOrgPolicyDescV2Vfo1": {
     "message": "Členovia sa nemôžu pripojiť do trezora inej organizácie. Existujúci členovia ktorí patria do iných organizácii budu mať po zapnutí tohto pravidla odopretý prístup. Toto pravidlo sa nebude uplatňovať na majiteľov a správcov.",
     "description": "VFO1 terminology variant of 'singleOrgPolicyDescV2'"
   },
   "singleOrgBlockCreateMessage": {
     "message": "Vaša súčasná organizácia má pravidlo, ktoré vám nedovoľuje pripojiť sa k viac než jednej organizácii. Kontaktujte, prosím, administrátorov vašej organizácie alebo sa prihláste prostredníctvom iného Bitwarden účtu."
-  },
-  "singleOrgPolicyMemberWarning": {
-    "message": "Členovia, ktorí nedodržiavajú pravidlo, budú zaradení do zrušeného stavu, kým neopustia všetky ostatné organizácie. Správcovia majú výnimku a môžu obnoviť členov po splnení požiadaviek pravidiel organizácie."
   },
   "requireSso": {
     "message": "Požadovať overovanie prostredníctvom jednotného prihlasovania (SSO)"
@@ -9038,9 +9041,6 @@
   "requireSsoPolicyDescListV2Vfo1": {
     "message": "Požadovať aby sa členovia prihlásili prostredníctvom SSO.",
     "description": "'SSO' is an abbreviation of 'single sign-on'."
-  },
-  "requireSsoPolicyTitle": {
-    "message": "Vyžadovať jednotné prihlásenie (SSO)"
   },
   "requireSsoPolicyDescV2": {
     "message": "Požadovať aby členovia použili SSO na prihlásenie. Toto pravidlo nebude uplatnené na vlastníkov a správcov."
@@ -9054,9 +9054,6 @@
   "requireSsoPolicyReqV2Vfo1": {
     "message": "Musíte zapnúť pravidlo členstva jedinej organizácie pred tým než budete môcť zapnúť toto pravidlo.",
     "description": "VFO1 terminology variant of 'requireSsoPolicyReqV2'"
-  },
-  "requireSingleOrganizationPolicy": {
-    "message": "Musíte zapnúť pravidlo jedinej organizácie pred tým než budete môcť zapnúť toto pravidlo."
   },
   "requireSingleOrganizationPolicyVfo1": {
     "message": "Musíte zapnúť pravidlo členstva jedinej organizácie pred tým než budete môcť zapnúť toto pravidlo.",
@@ -9479,15 +9476,9 @@
       }
     }
   },
-  "centralizeDataOwnership": {
-    "message": "Centralizujte vlastníctvo organizácie"
-  },
   "centralizeDataOwnershipVfo1": {
     "message": "Centralizované vlastníctvo organizácie",
     "description": "VFO1 terminology variant of 'centralizeDataOwnership'"
-  },
-  "centralizeDataOwnershipDesc": {
-    "message": "Všetky položky členov budu vlastnené a spravované organizáciou. Správcovia a vlastníci majú výnimku. "
   },
   "centralizeDataOwnershipDescListVfo1": {
     "message": "Všetky položky členov budú vlastnené a spravované organizáciou."
@@ -9524,15 +9515,9 @@
     "message": "Všetky položky členov budú vlastnené a spravované organizáciou. Toto pravidlo sa nebude uplatňovať na majiteľov a správcov. ",
     "description": "Replaces centralizeDataOwnershipDescV2 to avoid duplicating the 'Learn more about' text already present in the adjacent centralizeDataOwnershipContentAnchor link"
   },
-  "centralizeDataOwnershipBenefit3V2": {
-    "message": "Poskytnite všetkým členom ich vlastný priestor \"Moje položky\" kde si môžu spravovať svoje heslá."
-  },
   "centralizeDataOwnershipBenefit3Vfo1": {
     "message": "Poskytnite všetkým členom ich vlastný priestor Moje položky, kde si môžu spravovať svoje heslá.",
     "description": "VFO1 terminology variant of 'centralizeDataOwnershipBenefit3V2'"
-  },
-  "promptUsersToMoveItemsV2": {
-    "message": "Požiadať používateľov aby presunuli položky do organizácie"
   },
   "promptUsersToMoveItemsVfo1": {
     "message": "Požiadať používateľov aby presunuli Moje položky do organizácie",
@@ -9578,10 +9563,6 @@
   "automaticUserConfirmation": {
     "message": "Automatické potvrdenie používateľa"
   },
-  "autoConfirmDescription": {
-    "message": "Noví používatelia pozvaní do organizácie budú automaticky potvrdení ak je zariadene správcu odomknuté.",
-    "description": "This is the description of the policy as it appears in the 'Policies' page"
-  },
   "autoConfirmDescriptionVfo1": {
     "message": "Noví používatelia pozvaní do trezora organizácie budú automaticky potvrdení ak je zariadene správcu odomknuté.",
     "description": "VFO1 terminology variant of 'autoConfirmDescription', shown in the policies list"
@@ -9603,10 +9584,6 @@
   "autoConfirmExtensionOpened": {
     "message": "Rozšírenie Bitwarden pre prehliadače úspešne otvorene. Teraz môžete v nastaveniach zapnúť automatické potvrdzovanie používateľov."
   },
-  "autoConfirmPolicyEditDescription": {
-    "message": "Noví používatelia pozvaní do organizácie budú automaticky potvrdení ak je zariadene správcu odomknuté. Pred zapnutím tohto pravidla skontrolujte a odsúhlaste následujúce: ",
-    "description": "This is the description of the policy as it appears inside the policy edit dialog"
-  },
   "autoConfirmPolicyEditDescriptionVfo1": {
     "message": "Noví používatelia pozvaní do trezora organizácie budú automaticky potvrdení ak je zariadene správcu odomknuté. Pred zapnutím tohto pravidla skontrolujte a odsúhlaste následujúce: ",
     "description": "VFO1 terminology variant of 'autoConfirmPolicyEditDescription'"
@@ -9621,22 +9598,13 @@
     "message": "Dozvedieť sa viac o rizikách",
     "description": "The is the link copy for the first check box option in the edit policy dialog"
   },
-  "autoConfirmSingleOrgRequired": {
-    "message": "Vyžaduje sa pravidlo jednej organizácie. "
-  },
   "autoConfirmSingleOrgRequiredVfo1": {
     "message": "Vyžaduje sa pravidlo trezora jednej organizácie. ",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequired'"
   },
-  "autoConfirmSingleOrgRequiredDesc": {
-    "message": "Pre zapnutie tejto automatizácie musia všetci členovia patriť len do tejto organizácie."
-  },
   "autoConfirmSingleOrgRequiredDescVfo1": {
     "message": "Pre zapnutie tejto automatizácie musia všetci členovia patriť len do tohto trezora organizácie.",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequiredDesc'"
-  },
-  "autoConfirmSingleOrgExemption": {
-    "message": "Pravidlo jednej organizácie sa rozšíri na všetky roly. "
   },
   "autoConfirmSingleOrgExemptionVfo1": {
     "message": "Pravidlo jedného trezora organizácie sa rozšíri na všetky roly. ",
@@ -10347,9 +10315,6 @@
   "accountRecoverySingleOrgRequirementDesc": {
     "message": "The single organization Enterprise policy must be turned on before activating this policy."
   },
-  "accountRecoveryPolicySingleOrgReqV2": {
-    "message": "Musíte zapnúť pravidlo jedinej organizácie pred tým než budete môcť zapnúť toto pravidlo."
-  },
   "accountRecoveryPolicySingleOrgReqV2Vfo1": {
     "message": "Musíte zapnúť pravidlo členstva jedinej organizácie pred tým než budete môcť zapnúť toto pravidlo.",
     "description": "VFO1 terminology variant of 'accountRecoveryPolicySingleOrgReqV2'"
@@ -10862,9 +10827,6 @@
   "disableExport": {
     "message": "Odstrániť export"
   },
-  "disablePersonalVaultExportDescriptionV2": {
-    "message": "Nedovoľte členom aby exportovali svoje dáta z ich vlastného trezora. Toto pravidlo nebude uplatňované pre vlastníkov a správcov."
-  },
   "disablePersonalVaultExportDescriptionVfo1": {
     "message": "Nedovoľte členom aby exportovali svoje dáta z trezora. Toto pravidlo nebude uplatňované pre vlastníkov a správcov.",
     "description": "VFO1 terminology variant of 'disablePersonalVaultExportDescriptionV2'"
@@ -10881,9 +10843,6 @@
   },
   "enableAutofillOnPageLoad": {
     "message": "Povoliť automatické vypĺňanie pri načítaní stránky"
-  },
-  "activateAutofillPolicyDescription": {
-    "message": "Aktivujte nastavenie automatického vypĺňania pri načítaní stránky v rozšírení pre prehliadač pre všetkých súčasných a nových členov."
   },
   "activateAutofillPolicyDescriptionListVfo1": {
     "message": "Aktivujte nastavenie automatického vypĺňania pri načítaní stránky v rozšírení pre prehliadač pre všetkých členov."
@@ -11107,9 +11066,6 @@
   "redeem": {
     "message": "Uplatniť"
   },
-  "sponsoredFamiliesSelectOffer": {
-    "message": "Select the organization you would like sponsored"
-  },
   "selectAFamilyVault": {
     "message": "Vybrať rodinný trezor"
   },
@@ -11121,9 +11077,6 @@
   },
   "sponsoredFamiliesLeaveCopy": {
     "message": "If you remove an offer or are removed from the sponsoring organization, your Families sponsorship will expire at the next renewal date."
-  },
-  "acceptBitwardenFamiliesHelp": {
-    "message": "Accept offer for an existing organization or create a new Families organization."
   },
   "acceptSponsoredFamiliesPlanHelp": {
     "message": "$ORGANIZATION$ vám sponzoruje predplatné pre rodiny! Bezplatné predplatné môžete pripojiť k existujúcemu rodinnému trezoru alebo vytvoriť novy.",
@@ -11153,9 +11106,6 @@
         "example": "You must have at least one existing Families organization."
       }
     }
-  },
-  "sponsoredFamiliesOffer": {
-    "message": "Accept Free Bitwarden Families"
   },
   "acceptSponsoredFamiliesPlan": {
     "message": "Prijať sponzorované predplatné pre rodiny"
@@ -11337,9 +11287,6 @@
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "The sponsorship offer has expired. You may delete the organization you created to avoid a charge at the end of your 7 day trial. Otherwise you may close this prompt to keep the organization and assume billing responsibility."
-  },
-  "newFamiliesOrganization": {
-    "message": "New Families organization"
   },
   "createVault": {
     "message": "Vytvoriť trezor"
@@ -11581,6 +11528,9 @@
   },
   "masterPassword": {
     "message": "Hlavné heslo"
+  },
+  "passkeys": {
+    "message": "Passkeys"
   },
   "security": {
     "message": "Zabezpečenie"
@@ -12777,20 +12727,11 @@
   "groupInfo": {
     "message": "Info o Skupine"
   },
-  "editGroupMembersDesc": {
-    "message": "Povoliť členom prístup k zbierkam prideleným skupine."
-  },
   "editGroupMembersDescSharedFolders": {
     "message": "Povoliť členom prístup k zdieľaným zložkám prideleným skupine."
   },
-  "editGroupCollectionsDesc": {
-    "message": "Povoľte prístup k zbierkam ich pridaním do tejto skupiny."
-  },
   "editGroupSharedFoldersDesc": {
     "message": "Povoľte prístup k zdieľaným zložkám ich pridaním do tejto skupiny."
-  },
-  "restrictedCollectionAssignmentDesc": {
-    "message": "Prideliť môžete iba zbierky ktoré spravujete."
   },
   "restrictedSharedFolderAssignmentDesc": {
     "message": "Prideliť môžete iba zdieľané zložky ktoré spravujete."
@@ -12828,9 +12769,6 @@
   "noSharedFolder": {
     "message": "Žiadny zdieľaný priečinok",
     "description": "VFO1 terminology feature flag variant of noCollection"
-  },
-  "noCollectionsAdded": {
-    "message": "Nebolí pridané žiadne zbierky"
   },
   "noSharedFoldersAdded": {
     "message": "Neboli pridané žiadne zdieľané zložky"
@@ -13948,9 +13886,6 @@
   "recoverAccountRemovesFromOtherOrganizations": {
     "message": "Recovering this account removes the user from their other organizations, except those they solely own."
   },
-  "accountRecoveryPolicyDescV2": {
-    "message": "Obnovte kontá pri zabudnutí alebo strate hlavného hesla, dvojstupňového prihlásenia alebo dôveryhodného zariadenia."
-  },
   "accountRecoveryPolicyWarningV2": {
     "message": "Členovia s existujúcimi kontami s hlavným heslom sa budu musieť registrovať aby mohol administrátor obnoviť ich konto."
   },
@@ -14219,32 +14154,17 @@
   "sharedFolderManagement": {
     "message": "Nastavenia zdieľaných zložiek"
   },
-  "collectionManagementDescription": {
-    "message": "Nastaviť správanie zbierky pre organizáciu"
-  },
   "sharedFolderManagementDescription": {
     "message": "Nastavte ako budú zdieľané zložky fungovať v rámci trezora organizácie."
-  },
-  "learnMoreAboutCollectionManagement": {
-    "message": "Dozvedieť sa viac o zbierkach"
   },
   "learnMoreAboutSharedFolderManagement": {
     "message": "Dozvedieť sa viac o zdieľaných zložkách"
   },
-  "allowAdminAccessToAllCollectionItemsDescription": {
-    "message": "Povoliť majiteľom a správcom spravovať všetky zbierky prostredníctvom správcovskej konzoly"
-  },
   "allowAdminAccessToAllSharedFoldersDescription": {
     "message": "Povoliť majiteľom a správcom spravovať všetky zdieľané zložky prostredníctvom správcovskej konzoly"
   },
-  "restrictCollectionCreationDescription": {
-    "message": "Obmedziť vytváranie zbierky len pre vlastníkov a administrátorov"
-  },
   "restrictSharedFolderCreationDescription": {
     "message": "Obmedziť vytváranie zdieľanej zložky len pre vlastníkov a administrátorov"
-  },
-  "restrictCollectionDeletionDescription": {
-    "message": "Obmedziť vymazávanie zbierky len pre vlastníkov a administrátorov"
   },
   "restrictSharedFolderDeletionDescription": {
     "message": "Obmedziť vymazávanie zdieľanej zložky len pre vlastníkov a administrátorov"
@@ -14256,9 +14176,6 @@
   "restrictItemDeletionDescriptionEnd": {
     "message": " permission",
     "description": "This will be used as part of a larger sentence, broken up to allow styling of the middle portion. Full sentence: 'Restrict item deletion to members with the [Manage collection] permission'"
-  },
-  "updatedCollectionManagement": {
-    "message": "Aktualizované nastavenia zbierky"
   },
   "updatedSharedFolderManagement": {
     "message": "Aktualizované nastavenia spravy zdieľaných zložiek"
@@ -14294,9 +14211,6 @@
   "loggedInExclamation": {
     "message": "Prihlásený!"
   },
-  "assignCollectionAccess": {
-    "message": "Udeliť prístup k zbierke"
-  },
   "assignSharedFolderAccess": {
     "message": "Prideliť prístup",
     "description": "VFO1 terminology feature flag variant of assignCollectionAccess"
@@ -14307,15 +14221,9 @@
   "editedCollection": {
     "message": "Zbierky upravené"
   },
-  "collectionEdited": {
-    "message": "Zbierka bola upravená"
-  },
   "sharedFolderEdited": {
     "message": "Zdieľaný priečinok bol upravený",
     "description": "VFO1 terminology feature flag variant of collectionEdited"
-  },
-  "collectionsEdited": {
-    "message": "Zbierky boli upravené"
   },
   "sharedFoldersEdited": {
     "message": "Zdieľané priečinky boli upravené",
@@ -14349,26 +14257,8 @@
   "passkeyNotCopiedAlert": {
     "message": "The passkey will not be copied to the cloned item. Do you want to continue cloning this item?"
   },
-  "modifiedCollectionManagement": {
-    "message": "Modified collection management setting $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "modifiedSharedFolderManagement": {
     "message": "Upravil nastavenie $ID$ spravy zdieľaných zložiek.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionCreationEnabled": {
-    "message": "Zapnuté nastavenie obmedzenia vytvárania zbierky $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14385,15 +14275,6 @@
       }
     }
   },
-  "limitCollectionCreationDisabled": {
-    "message": "Vypnuté nastavenie obmedzenia vytvárania zbierky $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderCreationDisabled": {
     "message": "Vypol nastavenie obmedzenia vytvárania zdielanej zložky $ID$.",
     "placeholders": {
@@ -14403,26 +14284,8 @@
       }
     }
   },
-  "limitCollectionDeletionEnabled": {
-    "message": "Zapnuté nastavenie obmedzenia vymazávania zbierky $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderDeletionEnabled": {
     "message": "Zapol nastavenie obmedzenia vymazávania zdielanej zložky $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionDeletionDisabled": {
-    "message": "Vypnuté nastavenie obmedzenia vymazávania zbierky $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14457,26 +14320,8 @@
       }
     }
   },
-  "allowAdminAccessToAllCollectionItemsEnabled": {
-    "message": "Zapnuté povolenie vlastníkov a správcov spravovať všetky položky a zbierky $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "allowAdminAccessToAllSharedFolderItemsEnabled": {
     "message": "Zapol povolenie vlastníkov a správcov spravovať všetky položky a zbierky $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "allowAdminAccessToAllCollectionItemsDisabled": {
-    "message": "Vypnuté povolenie vlastníkov a správcov spravovať všetky položky a zbierky $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14544,43 +14389,25 @@
   "collectionAccessRestricted": {
     "message": "Collection access is restricted"
   },
-  "readOnlyCollectionAccess": {
-    "message": "Nemáte prístup k spravovaniu tejto zbierky."
-  },
   "readOnlySharedFolderAccess": {
     "message": "Nemáte prístup k spravovaniu tohto zdieľaného priečinka.",
     "description": "VFO1 terminology feature flag variant of readOnlyCollectionAccess"
-  },
-  "grantManageCollectionWarningTitle": {
-    "message": "Chýbajúce oprávnenia pre správu zbierky"
   },
   "grantManagePermissionsWarningTitle": {
     "message": "Chýbajúce oprávnenia pre správu",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarningTitle. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
   },
-  "grantManageCollectionWarning": {
-    "message": "Pre povolenie kompletnej správy zbierky vrátane jej vymazania, udeľte oprávnenia na správu zbierky."
-  },
   "grantManagePermissionsWarning": {
     "message": "Udeľte oprávnenia na správu, ktoré umožňujú úplnú správu zdieľaných priečinkov vrátane ich odstraňovania.",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarning. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
-  },
-  "grantCollectionAccess": {
-    "message": "Povoľte skupinám, alebo jednotlivcom prístup k tejto zbierke."
   },
   "grantSharedFolderAccess": {
     "message": "Povoľte skupinám, alebo jednotlivcom prístup k tomuto zdieľanému priečinku.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccess"
   },
-  "grantCollectionAccessMembersOnly": {
-    "message": "Povoľte členom prístup k tejto zbierke."
-  },
   "grantSharedFolderAccessMembersOnly": {
     "message": "Povoľte členom prístup k tomuto zdieľanému priečinku.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccessMembersOnly"
-  },
-  "adminCollectionAccess": {
-    "message": "Správcovia môžu pristupovať k a spravovať zbierky."
   },
   "adminSharedFolderAccess": {
     "message": "Správcovia môžu pristupovať k a spravovať zdieľané priečinky.",
@@ -14779,9 +14606,6 @@
   },
   "restrictedGroupAccess": {
     "message": "Seba nemôžete pridať do skupín."
-  },
-  "cannotAddYourselfToCollections": {
-    "message": "Seba nemôžete pridať do zbierok."
   },
   "assign": {
     "message": "Prideliť"
@@ -15665,9 +15489,6 @@
   "memberAccessReportDesc": {
     "message": "Uistite sa, že členovia majú prístup k správnym prístupovým údajom a ich kontá sú bezpečné. Prostredníctvom tohto reportu získajte CSV o prístupe a konfigurácii členov."
   },
-  "memberAccessReportPageDesc": {
-    "message": "Audit prístupu členov organizácie v skupinách, kolekciách a položkách kolekcie. Export CSV poskytuje podrobný rozpis podľa jednotlivých členov vrátane informácií o oprávneniach kolekcií a konfiguráciách účtov."
-  },
   "memberAccessReportPageDescV3": {
     "message": "Audit prístupu členov organizácie v skupinách, zdieľaných priečinkoch a položkách. Export CSV poskytuje podrobný rozpis podľa jednotlivých členov vrátane informácií o oprávneniach a konfiguráciách účtov."
   },
@@ -16165,20 +15986,6 @@
       },
       "description": "Title for the delete organization user dialog"
     }
-  },
-  "deleteOrganizationUserWarningDesc": {
-    "message": "Položky vlastnené $NAME$ budú nenávratne odstránené. Položky v zbierke nie sú ovplyvnené.",
-    "description": "Warning description for the delete organization user dialog",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "John Doe"
-      }
-    }
-  },
-  "deleteManyOrganizationUsersWarningDesc": {
-    "message": "Položky vlastnené nasledujúcimi členmi budú nenávratne odstránené. Položky v zbierke nie sú ovplyvnené.",
-    "description": "Warning description for the bulk delete organization users dialog"
   },
   "organizationUserDeleted": {
     "message": "Odstránený $NAME$",
@@ -16727,9 +16534,6 @@
   "vulnerablePassword": {
     "message": "Zraniteľné heslo."
   },
-  "removeUnlockWithPinPolicyTitle": {
-    "message": "Odstrániť odomknutie PIN kódom"
-  },
   "removeUnlockWithPinPolicyTitleVfo1": {
     "message": "Odstrániť odomknutie PIN kódom"
   },
@@ -16747,9 +16551,6 @@
   },
   "viewEvents": {
     "message": "Zobraziť udalosti"
-  },
-  "cannotCreateCollection": {
-    "message": "Bezplatné organizácie môžu mat maximálne dve zbierky. Ak chcete pridať viac zbierok povýšte na platené predplatné."
   },
   "cannotCreateSharedFolder": {
     "message": "Bezplatné organizácie môžu mať maximálne 2 zdieľané priečinky. Ak chcete pridať ďalšie zdieľané priečinky, povýšte na platené predplatné.",
@@ -16771,6 +16572,21 @@
   },
   "archiveUpgradeDescription": {
     "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
   },
   "unArchive": {
     "message": "Zrušiť archiváciu"
@@ -17309,15 +17125,6 @@
       }
     }
   },
-  "limitedCollectionsV2": {
-    "message": "Up to $COUNT$ collections",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFoldersV2": {
     "message": "Až $COUNT$ zdieľaných priečinkov",
     "placeholders": {
@@ -17465,9 +17272,6 @@
   "blockClaimedDomainAccountCreationDescVfo1": {
     "message": "Zablokovať vytváranie účtov na privlastnenej doméne.",
     "description": "VFO1 terminology variant of 'blockClaimedDomainAccountCreationDesc', shown in the policies list"
-  },
-  "blockClaimedDomainAccountCreationDescV2": {
-    "message": "Zakázať členom aby si na vašej privlastnenej doméne vytvárali účty Bitwarden mimo vašej organizácie."
   },
   "blockClaimedDomainAccountCreationDescV2Vfo1": {
     "message": "Zakázať členom aby si na vašej privlastnenej doméne vytvárali účty Bitwarden mimo trezora vašej organizácie.",
@@ -18590,9 +18394,6 @@
   },
   "organizationUserNotificationPolicyDesc": {
     "message": "Vytvorte a spustite upravený banner, ktorý všetci členovia organizácie uvidia na svojej stránke trezora a po prihlásení."
-  },
-  "singleOrgPrerequisite": {
-    "message": "Pravidlá spoločnosti o jednej organizácii musia byť povolené pred aktivovaním tohto pravidla."
   },
   "singleOrgPrerequisiteVfo1": {
     "message": "Pravidlá spoločnosti o jednej organizácii musia byť povolené pred aktivovaním tohto pravidla."
@@ -20085,6 +19886,9 @@
   "pamAccessRuleSaveErrorGeneric": {
     "message": "Niečo sa nepodarilo. Vaše pravidlo nebolo uložené, ale informácie zostali zachované."
   },
+  "pamAccessRuleUnsupportedConditions": {
+    "message": "This rule has a condition this version of Bitwarden can't edit, so it can't be saved here."
+  },
   "pamAccessRuleNameRequired": {
     "message": "Zadajte názov."
   },
@@ -20317,24 +20121,6 @@
       "orgname": {
         "content": "$1",
         "example": "Unknown organization"
-      }
-    }
-  },
-  "orgNameCollections": {
-    "message": "$ORGNAME$ collections",
-    "placeholders": {
-      "orgname": {
-        "content": "$1",
-        "example": "Acme Corp"
-      }
-    }
-  },
-  "orgNameSharedFolders": {
-    "message": "$ORGNAME$ shared folders",
-    "placeholders": {
-      "orgname": {
-        "content": "$1",
-        "example": "Acme Corp"
       }
     }
   },
@@ -22269,20 +22055,6 @@
       }
     }
   },
-  "invitesDidNotSendSummary": {
-    "message": "$FAILED$ didn't send | $SENT$ sent",
-    "description": "Summary in the dialog listing members whose invites failed",
-    "placeholders": {
-      "failed": {
-        "content": "$1",
-        "example": "2"
-      },
-      "sent": {
-        "content": "$2",
-        "example": "10"
-      }
-    }
-  },
   "memberRestoredToast": {
     "message": "1 member restored"
   },
@@ -22304,20 +22076,6 @@
       "count": {
         "content": "$1",
         "example": "12"
-      }
-    }
-  },
-  "membersNotRestoredSummary": {
-    "message": "$FAILED$ weren't restored | $RESTORED$ restored",
-    "description": "Summary in the dialog listing members whose access failed to restore",
-    "placeholders": {
-      "failed": {
-        "content": "$1",
-        "example": "2"
-      },
-      "restored": {
-        "content": "$2",
-        "example": "10"
       }
     }
   },
@@ -22383,17 +22141,404 @@
       }
     }
   },
-  "membersNotConfirmedSummary": {
-    "message": "$FAILED$ weren't confirmed | $CONFIRMED$ confirmed",
-    "description": "Summary in the dialog listing members who failed to be confirmed",
+  "revokeAccessForMemberTitle": {
+    "message": "Revoke access for 1 member"
+  },
+  "revokeAccessForMembersTitle": {
+    "message": "Revoke access for $COUNT$ members",
     "placeholders": {
-      "failed": {
+      "count": {
         "content": "$1",
-        "example": "2"
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberCountTitle": {
+    "message": "Remove 1 member"
+  },
+  "removeMembersCountTitle": {
+    "message": "Remove $COUNT$ members",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "deleteMemberAccountCountTitle": {
+    "message": "Delete 1 member account"
+  },
+  "deleteMemberAccountsCountTitle": {
+    "message": "Delete $COUNT$ member accounts",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberConfirmBody": {
+    "message": "Once you revoke this member, they'll no longer have access to $ORGANIZATION$. You can restore their access anytime.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "revokeMembersConfirmBody": {
+    "message": "Once you revoke these members, they'll no longer have access to $ORGANIZATION$. You can restore their access anytime.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMemberConfirmBody": {
+    "message": "Once you remove this member, their data will not be deleted, but they'll no longer have access to $ORGANIZATION$. To be added back to your organization, they must be invited again.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMembersConfirmBody": {
+    "message": "Once you remove these members, their data will not be deleted, but they'll no longer have access to $ORGANIZATION$. To be added back to your organization, they must be invited again.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "deleteMemberAccountConfirmBody": {
+    "message": "You are deleting this member's Bitwarden account including all items in their personal vault. This cannot be undone."
+  },
+  "deleteMemberAccountsConfirmBody": {
+    "message": "You are deleting the Bitwarden accounts of $COUNT$ members including all items in their personal vaults. This cannot be undone.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberNoMasterPasswordWarning": {
+    "message": "1 member doesn't have a master password. Once revoked, they'll be locked out of their Bitwarden account unless a master password is set first."
+  },
+  "revokeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ members don't have master passwords. Once revoked, they'll be locked out of their Bitwarden account unless master passwords are set for them first.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberNoMasterPasswordWarning": {
+    "message": "1 member doesn't have a master password. After removal, they'll be locked out of their Bitwarden account unless a master password is set first."
+  },
+  "removeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ members don't have master passwords. After removal, they'll be locked out of their Bitwarden account unless master passwords are set for them first.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "excludedCantRevokeSelf": {
+    "message": "You are excluded because you can't revoke yourself."
+  },
+  "excludedCantRemoveSelf": {
+    "message": "You are excluded because you can't remove yourself."
+  },
+  "excludedCantDeleteSelf": {
+    "message": "You are excluded because you can't delete yourself."
+  },
+  "memberRevokedToast": {
+    "message": "1 member revoked"
+  },
+  "membersRevokedToast": {
+    "message": "$COUNT$ members revoked",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRevokedTitle": {
+    "message": "1 member wasn't revoked"
+  },
+  "membersNotRevokedTitle": {
+    "message": "$COUNT$ members weren't revoked",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRemovedFromOrgToast": {
+    "message": "1 member removed from org"
+  },
+  "membersRemovedFromOrgToast": {
+    "message": "$COUNT$ members removed from org",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRemovedTitle": {
+    "message": "1 member wasn't removed"
+  },
+  "membersNotRemovedTitle": {
+    "message": "$COUNT$ members weren't removed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccountDeletedToast": {
+    "message": "1 member account deleted"
+  },
+  "memberAccountsDeletedToast": {
+    "message": "$COUNT$ member accounts deleted",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotDeletedTitle": {
+    "message": "1 member wasn't deleted"
+  },
+  "membersNotDeletedTitle": {
+    "message": "$COUNT$ members weren't deleted",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "addMemberToProductTitle": {
+    "message": "Add 1 member to $PRODUCT$",
+    "description": "Title of the dialog that lists the member being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductTitle": {
+    "message": "Add $COUNT$ members to $PRODUCT$",
+    "description": "Title of the dialog that lists the members being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
       },
-      "confirmed": {
+      "product": {
         "content": "$2",
-        "example": "10"
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMemberToProductDesc": {
+    "message": "Give 1 member access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductDesc": {
+    "message": "Give $COUNT$ members access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembers": {
+    "message": "Add members",
+    "description": "Button that adds the listed members to a product"
+  },
+  "memberAddedToProductToast": {
+    "message": "1 member added to $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersAddedToProductToast": {
+    "message": "$COUNT$ members added to $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "memberNotAddedToProductTitle": {
+    "message": "1 member wasn't added to $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersNotAddedToProductTitle": {
+    "message": "$COUNT$ members weren't added to $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "reason": {
+    "message": "Reason",
+    "description": "Column header for why a bulk action failed for a member"
+  },
+  "inviteDidNotSendCount": {
+    "message": "1 invite didn't send",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send"
+  },
+  "invitesDidNotSendCount": {
+    "message": "$COUNT$ invites didn't send",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteSentCount": {
+    "message": "1 invite sent",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent"
+  },
+  "invitesSentCount": {
+    "message": "$COUNT$ invites sent",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedCount": {
+    "message": "1 member wasn't confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed"
+  },
+  "membersNotConfirmedCount": {
+    "message": "$COUNT$ members weren't confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberConfirmedCount": {
+    "message": "1 member confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed"
+  },
+  "membersConfirmedCount": {
+    "message": "$COUNT$ members confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRestoredCount": {
+    "message": "1 member wasn't restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore"
+  },
+  "membersNotRestoredCount": {
+    "message": "$COUNT$ members weren't restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRestoredCount": {
+    "message": "1 member restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored"
+  },
+  "membersRestoredCount": {
+    "message": "$COUNT$ members restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotAddedCount": {
+    "message": "1 member wasn't added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product"
+  },
+  "membersNotAddedCount": {
+    "message": "$COUNT$ members weren't added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAddedCount": {
+    "message": "1 member added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product"
+  },
+  "membersAddedCount": {
+    "message": "$COUNT$ members added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
       }
     }
   }

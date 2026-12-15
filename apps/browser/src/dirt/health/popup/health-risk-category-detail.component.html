@@ -93,10 +93,10 @@
       </cdk-virtual-scroll-viewport>
 
       @if (exclusionsEnabled()) {
-        <health-excluded-items-list
+        <dirt-health-excluded-items-list
           [items]="excludedItems()"
           (onRestoreItem)="onRestoreItem($event)"
-        ></health-excluded-items-list>
+        ></dirt-health-excluded-items-list>
       }
     </bit-section>
   } @else {
@@ -113,10 +113,10 @@
       </bit-status-lockup>
     </div>
     @if (exclusionsEnabled()) {
-      <health-excluded-items-list
+      <dirt-health-excluded-items-list
         [items]="excludedItems()"
         (onRestoreItem)="onRestoreItem($event)"
-      ></health-excluded-items-list>
+      ></dirt-health-excluded-items-list>
     }
   }
 </popup-page>

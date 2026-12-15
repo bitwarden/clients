@@ -438,7 +438,7 @@ describe("GroupsV2Component", () => {
       createComponent();
       await detectAndFlush();
 
-      expect(component.hasNoGroups()).toBe(true);
+      expect(component["rows"]()).toEqual([]);
       expect(component.hasNoCollections()).toBe(false);
     });
   });
@@ -654,28 +654,47 @@ describe("GroupsV2Component", () => {
     });
   });
 
-  describe("hasNoGroups", () => {
-    it("is false while loading", () => {
-      mockGroupService.getAllDetails.mockReturnValue(new Promise(() => {})); // never resolves
-      createComponent();
-
-      expect((component as any).hasNoGroups()).toBe(false);
-    });
-
-    it("is true once loaded with zero groups", async () => {
+  describe("noMatches", () => {
+    it("is false when the organization has no groups, so the empty state reads as none created", async () => {
       mockGroupService.getAllDetails.mockResolvedValue([]);
       createComponent();
       await detectAndFlush();
 
-      expect((component as any).hasNoGroups()).toBe(true);
+      expect(component["noMatches"]()).toBe(false);
     });
 
-    it("is false once loaded with at least one group", async () => {
+    it("is true when the organization has groups, so an empty table means filters hide them", async () => {
       mockGroupService.getAllDetails.mockResolvedValue([makeGroup()]);
       createComponent();
       await detectAndFlush();
 
-      expect((component as any).hasNoGroups()).toBe(false);
+      expect(component["noMatches"]()).toBe(true);
+    });
+
+    it("becomes false once the last group is deleted", async () => {
+      mockGroupService.getAllDetails.mockResolvedValue([makeGroup()]);
+      createComponent();
+      await detectAndFlush();
+
+      component["removeGroup"](component["rows"]()[0]);
+
+      expect(component["noMatches"]()).toBe(false);
+    });
+  });
+
+  describe("clearAllFilters", () => {
+    it("resets every table filter control to its cleared value", () => {
+      createComponent();
+      const search = { setValue: jest.fn(), clearedValue: () => "" };
+      const collections = { setValue: jest.fn(), clearedValue: () => [] as string[] };
+      jest
+        .spyOn(component as any, "tableRef")
+        .mockReturnValue({ filterControls: () => [search, collections] });
+
+      component["clearAllFilters"]();
+
+      expect(search.setValue).toHaveBeenCalledWith("");
+      expect(collections.setValue).toHaveBeenCalledWith([]);
     });
   });
 });
