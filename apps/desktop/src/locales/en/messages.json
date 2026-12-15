@@ -2838,9 +2838,6 @@
     "message": "Startup and background",
     "description": "Section heading on the device settings page for options that control launching the app at login and running in the background."
   },
-  "settingsNavDevice": {
-    "message": "Desktop app settings"
-  },
   "settingsScopeDeviceDesc": {
     "message": "These settings apply to all Bitwarden accounts you use in the desktop app."
   },

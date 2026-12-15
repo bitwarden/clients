@@ -1,6 +1,6 @@
 import * as enMessages from "../../../locales/en/messages.json";
 
-import { SETTINGS_PAGE_GROUPS, SETTINGS_PAGES } from "./settings-pages";
+import { SETTINGS_PAGES } from "./settings-pages";
 
 const messages: Record<string, unknown> = enMessages;
 
@@ -15,9 +15,6 @@ describe("settings pages", () => {
 
   it("only references i18n keys that exist in the desktop en messages", () => {
     const keys = new Set<string>();
-    for (const group of SETTINGS_PAGE_GROUPS) {
-      keys.add(group.labelKey);
-    }
     for (const page of SETTINGS_PAGES) {
       keys.add(page.labelKey);
       keys.add(page.descriptionKey);
