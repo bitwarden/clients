@@ -14,7 +14,7 @@
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
   "extDescV2": {
-    "message": "Securely store, share, and autofill passwords and passkeys anywhere.",
+    "message": "随时随地安全地存储、共享以及自动填充密码和通行密钥。",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {
@@ -365,7 +365,7 @@
     "message": "关于"
   },
   "moreFromBitwarden": {
-    "message": "更多来自 Bitwarden 的产品"
+    "message": "Bitwarden 的更多产品"
   },
   "continueToBitwardenDotCom": {
     "message": "前往 bitwarden.com 吗？"
@@ -713,7 +713,7 @@
     "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
   },
   "keyCommand": {
-    "message": "Command",
+    "message": "命令",
     "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
@@ -1134,7 +1134,7 @@
     "message": "已注销"
   },
   "loggedOutDesc": {
-    "message": "您已注销您的账户。"
+    "message": "您已被注销您的账户。"
   },
   "loginExpired": {
     "message": "您的登录会话已过期。"
@@ -2320,7 +2320,7 @@
     "message": "在表单字段上显示自动填充建议"
   },
   "filterInlineMenuByFieldValueLabel": {
-    "message": "Filter suggestions by entered field values"
+    "message": "根据输入的字段值筛选建议"
   },
   "howDoesBitwardenProtectFromPhishing": {
     "message": "Bitwarden 如何保护您的数据免遭网络钓鱼？"
@@ -3079,6 +3079,9 @@
     "message": "已选择",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
+  "noActionsAvailable": {
+    "message": "没有可用的操作"
+  },
   "bulkActionsBar": {
     "message": "批量操作"
   },
@@ -3299,7 +3302,7 @@
     "message": "设置用于解锁 Bitwarden 的 PIN 码。您的 PIN 设置将在您完全注销应用程序时被重置。"
   },
   "setPinCode": {
-    "message": "您可以使用此 PIN 码解锁 Bitwarden。您的 PIN 码将在您完全注销此应用程序时被重置。"
+    "message": "您可以使用此 PIN 码解锁 Bitwarden。您的 PIN 设置将在您完全注销应用程序时被重置。"
   },
   "pinRequired": {
     "message": "必须填写 PIN 码。"
@@ -5251,7 +5254,7 @@
     "description": "Button text to display in overlay when there are no matching items"
   },
   "inlineMenuShowAllItems": {
-    "message": "Show all items",
+    "message": "显示所有项目",
     "description": "Button text to display in overlay when suggestions are filtered by the entered field value"
   },
   "addNewVaultItem": {
@@ -6013,16 +6016,16 @@
     "message": "请输入有效的文件密码。"
   },
   "filePasswordInvalidV2": {
-    "message": "Invalid file password."
+    "message": "无效的文件密码。"
   },
   "importPasteContent": {
-    "message": "Paste content"
+    "message": "粘贴内容"
   },
   "importFileLabel": {
-    "message": "Import file"
+    "message": "导入文件"
   },
   "importDataManualSubtitleV2": {
-    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "message": "选择从 $VENDOR$ 导出的文件，或复制并粘贴文件内容。我们将对其解析并在导入前为您展示预览。",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -6031,7 +6034,7 @@
     }
   },
   "importHelpSiteInstructions": {
-    "message": "See detailed $NAME$ instructions on our",
+    "message": "有关 $NAME$ 的详细说明，请参阅我们的",
     "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
     "placeholders": {
       "name": {
@@ -6041,13 +6044,13 @@
     }
   },
   "importHelpSiteLinkText": {
-    "message": "help site"
+    "message": "帮助网站"
   },
   "importPasteContentRequired": {
-    "message": "Add the text you want to import."
+    "message": "添加您想要导入的文本。"
   },
   "importFileRequired": {
-    "message": "Select a $TYPES$ file to upload.",
+    "message": "选择要上传的 $TYPES$ 文件。",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -6056,7 +6059,7 @@
     }
   },
   "fileTypeNotSupportedV2": {
-    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "message": "不支持此文件类型。请选择 $TYPES$ 文件。",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -6065,25 +6068,25 @@
     }
   },
   "importDataFormatInvalid": {
-    "message": "Data is formatted incorrectly. Copy and paste the file data."
+    "message": "数据格式不正确。请复制并粘贴文件数据。"
   },
   "importFileStructureInvalid": {
-    "message": "File formatted incorrectly. Check your file and try again."
+    "message": "文件格式不正确。请检查您的文件然后重试。"
   },
   "importFileEmpty": {
-    "message": "Import file is empty"
+    "message": "导入文件为空"
   },
   "importEncryptionKeyMismatch": {
-    "message": "Encryption key does not match the key used to export."
+    "message": "加密密钥与用于导出的密钥不匹配。"
   },
   "unsupportedEncryptedImport": {
-    "message": "Importing encrypted files is currently not supported."
+    "message": "当前不支持导入加密文件。"
   },
   "importTooMuchData": {
-    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+    "message": "此文件包含的项目过多，无法一次性导入。请将其拆分为较小的文件，然后重试。"
   },
   "noSourcesMatch": {
-    "message": "No sources match “$VALUE$”",
+    "message": "没有匹配「$VALUE$」的源",
     "placeholders": {
       "value": {
         "content": "$1",
@@ -6092,22 +6095,22 @@
     }
   },
   "kdbxPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "请输入有效的密码。"
   },
   "lastPassLoginPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "请输入有效的密码。"
   },
   "multifactorAuthenticationCancelledV2": {
-    "message": "Multifactor authentication cancelled."
+    "message": "多重身份验证已取消。"
   },
   "multifactorAuthenticationFailedV2": {
-    "message": "Multifactor authentication failed."
+    "message": "多重身份验证失败。"
   },
   "noLastPassDataFoundV2": {
-    "message": "No LastPass data found."
+    "message": "未找到 LastPass 数据。"
   },
   "incorrectUsernameOrPasswordV2": {
-    "message": "Incorrect username or password."
+    "message": "用户名或密码不正确。"
   },
   "filePasswordProtectedSubtitle": {
     "message": "上传的文件受密码保护。请输入密码以继续。"
@@ -7336,6 +7339,30 @@
   "authenticatorKey": {
     "message": "验证器密钥"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden 存储验证器密钥，即使您的设备丢失或被盗，这些密钥依然安全。使用高级版，您即可获得内置的 TOTP 代码生成功能。"
+  },
+  "deleteAuthenticatorKey": {
+    "message": "删除验证器密钥"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "验证器密钥将从您的登录项目中永久删除。删除后，将不再生成 TOTP 代码。"
+  },
+  "totpCode": {
+    "message": "TOTP 代码"
+  },
+  "totpCodeInactive": {
+    "message": "在您添加验证器密钥之前，TOTP 代码处于未激活状态。"
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "升级以解锁内置的 TOTP 代码功能。"
+  },
+  "totpUpgradeTitle": {
+    "message": "使用内置代码快速登录"
+  },
+  "totpUpgradeDescription": {
+    "message": "高级版为密码库中的登录添加 TOTP 验证码。而无需单独的验证器 App。"
+  },
   "autofillOptions": {
     "message": "自动填充选项"
   },
@@ -7369,6 +7396,10 @@
   "invalidAppPairing": {
     "message": "App 配对无效",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "网址已添加"
@@ -8227,7 +8258,7 @@
     "message": "快速创建密码"
   },
   "generatorNudgeBodyOne": {
-    "message": "一键创建强大且唯一的密码",
+    "message": "一键轻松创建强大且唯一的密码",
     "description": "Two part message",
     "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
@@ -9122,19 +9153,19 @@
     "message": "重置为默认设置"
   },
   "fillLoginPopUpPromptsLabel": {
-    "message": "Fill browser login pop-up prompts",
+    "message": "填充浏览器登录弹出提示",
     "description": "Label for the login item setting that lets the browser extension fill the username and password prompt that a browser shows for HTTP authentication"
   },
   "fillLoginPopUpPromptsTitle": {
-    "message": "Filling pop-up prompts",
+    "message": "填充弹出提示",
     "description": "Title of the warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsWarning": {
-    "message": "When this setting is on, the browser may use your credentials again without prompting after the first fill.",
+    "message": "开启此设置后，浏览器在首次填充后可能会再次使用您的凭据，而不会提示。",
     "description": "Warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsHelpArticleSignpost": {
-    "message": "Learn more about filling pop-up prompts (opens in a new tab)",
+    "message": "进一步了解填充弹出提示（在新标签页中打开）",
     "description": "Accessible label for the Learn more link in the warning about filling browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsLogInTo": {
@@ -9158,7 +9189,7 @@
     }
   },
   "fillLoginPopUpPromptsUseBrowserInstead": {
-    "message": "Use browser instead",
+    "message": "改为使用浏览器",
     "description": "Button that closes the Bitwarden window and shows the browser's own login pop-up prompt instead"
   },
   "vaultItem": {
@@ -9371,17 +9402,17 @@
     "message": "此凭据的访问规则不允许来自您当前网络的请求，或不允许当前时间的请求。"
   },
   "pamSlotTakenHeading": {
-    "message": "Someone else is using this credential",
+    "message": "其他人正在使用此凭据",
     "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
   },
   "pamSlotTakenRequestBody": {
-    "message": "You can request access, but it won't reserve this credential for you."
+    "message": "您可以请求访问权限，但这并不会为您保留此凭据。"
   },
   "pamSlotTakenStartBody": {
-    "message": "You can start access once they're done."
+    "message": "他们完成后，您可以发起访问。"
   },
   "pamSlotTakenRequestLaterBody": {
-    "message": "You can request access once they're done."
+    "message": "他们完成后，您可以请求访问权限。"
   },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "已就绪"
@@ -9440,7 +9471,7 @@
     }
   },
   "pamRequestAccessBannerMaxDurationInstantApproval": {
-    "message": "Access for up to $DURATION$. If you meet the conditions, you’ll get instant approval.",
+    "message": "访问权限最多 $DURATION$。若符合条件，您将获得即时批准。",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9614,6 +9645,44 @@
     "description": "Dismisses the Premium upgrade prompt"
   },
   "month": {
-    "message": "month"
+    "message": "月"
+  },
+  "excludedFromList": {
+    "message": "从列表中排除",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "confirmingYourUpgrade": {
+    "message": "正在确认您的升级",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "我们正在确认您的付款。如果付款成功，$FEATURE$ 等高级版功能很快即可使用。",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "已升级为高级版",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP 验证码",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "文件 Send",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "附件",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "归档",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

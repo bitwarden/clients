@@ -633,6 +633,30 @@
   "authenticatorKey": {
     "message": "Khóa xác thực"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "Tùy chọn tự động điền"
   },
@@ -666,6 +690,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Đã thêm trang web"
@@ -1507,6 +1535,21 @@
   "attachments": {
     "message": "Đính kèm"
   },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Upload and attach your important documents to items in your vault."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passports and other IDs"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digital receipts"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Tax forms"
+  },
   "select": {
     "message": "Chọn"
   },
@@ -2180,11 +2223,17 @@
   "deletedItems": {
     "message": "Đã xóa mục"
   },
-  "movedItem": {
-    "message": "Mục đã được di chuyển"
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "movedItems": {
-    "message": "Đã di chuyển mục"
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
+  },
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "overwritePasswordConfirmation": {
     "message": "Bạn có chắc muốn ghi đè mật khẩu hiện tại không?"
@@ -2739,9 +2788,6 @@
   },
   "noPermissionToViewAllCollectionItems": {
     "message": "Bạn không có quyền xem tất cả mục trong bộ sưu tập này."
-  },
-  "youDoNotHavePermissions": {
-    "message": "Bạn không có quyền truy cập vào bộ sưu tập này"
   },
   "youDoNotHavePermissionsSharedFolder": {
     "message": "Bạn không có quyền đối với thư mục chia sẻ này",
@@ -4524,6 +4570,12 @@
   "twoStepLoginDesc": {
     "message": "Bảo mật tài khoản bằng các phương pháp sau khi đăng nhập."
   },
+  "twoFactorUpgradeTitle": {
+    "message": "Log in with your favorite 2FA provider"
+  },
+  "twoFactorUpgradeDescription": {
+    "message": "Connect a YubiKey or Duo code to protect your vault. No one gets in without the key."
+  },
   "twoStepLoginTeamsDesc": {
     "message": "Bật tính năng đăng nhập hai bước cho tổ chức của bạn."
   },
@@ -4545,9 +4597,6 @@
   },
   "restrictedItemTypePolicy": {
     "message": "Xóa loại mục thẻ"
-  },
-  "restrictedItemTypePolicyDescV2": {
-    "message": "Không cho phép thành viên tạo và lưu trữ các mục thẻ tín dụng trong kho lưu trữ của họ. Khi chính sách này được bật, các thẻ hiện có sẽ tự động bị ẩn."
   },
   "restrictedItemTypePolicyDescVfo1": {
     "message": "Không cho phép thành viên tạo và lưu trữ các mục thẻ tín dụng. Khi chính sách này được bật, các thẻ hiện có sẽ tự động bị ẩn.",
@@ -4840,10 +4889,6 @@
   },
   "reportsDesc": {
     "message": "Xác định và khắc phục các lỗ hổng bảo mật trong tài khoản trực tuyến của bạn bằng cách nhấp vào các báo cáo bên dưới.",
-    "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
-  },
-  "orgsReportsDesc": {
-    "message": "Xác định và khắc phục các lỗ hổng bảo mật trong tài khoản của tổ chức bằng cách nhấp vào các báo cáo bên dưới.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
   "orgsReportsDescV2": {
@@ -5694,12 +5739,6 @@
   "accountEmailMustBeVerified": {
     "message": "Địa chỉ email của tài khoản của bạn phải được xác minh."
   },
-  "newOrganizationDesc": {
-    "message": "Các tổ chức cho phép bạn chia sẻ một phần kho lưu trữ của mình với người khác cũng như quản lý người dùng liên quan cho một thực thể cụ thể như gia đình, nhóm nhỏ hoặc công ty lớn."
-  },
-  "generalInformation": {
-    "message": "Thông tin chung"
-  },
   "organizationName": {
     "message": "Tên tổ chức"
   },
@@ -6012,9 +6051,6 @@
   "addGroupsToUseThisFilter": {
     "message": "Add groups to use this filter."
   },
-  "addCollectionsToUseThisFilter": {
-    "message": "Add collections to use this filter."
-  },
   "addSharedFoldersToUseThisFilter": {
     "message": "Add shared folders to use this filter."
   },
@@ -6105,9 +6141,6 @@
   "ssoExternalIdDesc": {
     "message": "SSO External ID là một tham chiếu không được mã hóa giữa Bitwarden và nhà cung cấp SSO đã được cấu hình của bạn."
   },
-  "nestCollectionUnder": {
-    "message": "Lồng bộ sưu tập vào dưới"
-  },
   "nestSharedFolderUnder": {
     "message": "Đặt thư mục chia sẻ dưới",
     "description": "VFO1 terminology feature flag variant of nestCollectionUnder"
@@ -6124,15 +6157,9 @@
   "editCollection": {
     "message": "Chỉnh sửa bộ sư tập"
   },
-  "viewCollection": {
-    "message": "Xem bộ sưu tập"
-  },
   "viewSharedFolder": {
     "message": "Xem thư mục chia sẻ",
     "description": "VFO1 terminology feature flag variant of viewCollection"
-  },
-  "collectionInfo": {
-    "message": "Thông tin bộ sưu tập"
   },
   "deleteCollectionConfirmation": {
     "message": "Bạn có chắc chắn muốn xóa bộ sưu tập này không?"
@@ -6158,9 +6185,6 @@
   },
   "invite": {
     "message": "Mời"
-  },
-  "inviteUserDesc": {
-    "message": "Mời một người dùng mới tham gia tổ chức của bạn bằng cách nhập địa chỉ email tài khoản Bitwarden của họ vào ô bên dưới. Nếu họ chưa có tài khoản Bitwarden, họ sẽ được yêu cầu tạo tài khoản mới."
   },
   "inviteUserDescription": {
     "message": "Mời người dùng mới tham gia tổ chức của bạn bằng cách nhập địa chỉ email của họ bên dưới."
@@ -6254,14 +6278,8 @@
   "adminDesc": {
     "message": "Quản lý quyền truy cập của tổ chức, tất cả bộ sưu tập, thành viên, báo cáo và cài đặt bảo mật"
   },
-  "adminRoleDesc": {
-    "message": "Quản lý tất cả bộ sưu tập, thành viên, báo cáo và cài đặt bảo mật"
-  },
   "user": {
     "message": "Người dùng"
-  },
-  "userDesc": {
-    "message": "Truy cập và thêm các mục vào các bộ sưu tập được chỉ định"
   },
   "all": {
     "message": "Tất cả"
@@ -7210,15 +7228,6 @@
       }
     }
   },
-  "editedCollectionsForItem": {
-    "message": "Đã chỉnh sửa bộ sưu tập cho mục $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Google"
-      }
-    }
-  },
   "editedSharedFoldersForItem": {
     "message": "Đã chỉnh sửa các thư mục chia sẻ cho mục $ID$.",
     "placeholders": {
@@ -7514,9 +7523,6 @@
   },
   "groupAccess": {
     "message": "Quyền truy cập của nhóm"
-  },
-  "groupAccessUserDesc": {
-    "message": "Cho phép thành viên truy cập vào các bộ sưu tập bằng cách thêm họ vào 1 hoặc nhiều nhóm."
   },
   "invitedUsers": {
     "message": "Người dùng đã mời"
@@ -8536,6 +8542,9 @@
     "message": "đã chọn",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
+  "noActionsAvailable": {
+    "message": "No actions available"
+  },
   "recommended": {
     "message": "Được đề xuất"
   },
@@ -9015,18 +9024,12 @@
   "singleOrgPolicyDescListVfo1": {
     "message": "Members cannot join other organization vaults."
   },
-  "singleOrgPolicyDescV2": {
-    "message": "Các thành viên của tổ chức này không thể tham gia các tổ chức khác. Những thành viên hiện tại thuộc các tổ chức khác sẽ bị thu hồi quyền truy cập khi chính sách này được bật. Chính sách này sẽ không bắt buộc đối với chủ sở hữu và quản trị viên."
-  },
   "singleOrgPolicyDescV2Vfo1": {
     "message": "Thành viên không thể tham gia các kho lưu trữ tổ chức khác. Thành viên hiện tại thuộc các tổ chức khác sẽ bị thu hồi quyền truy cập khi chính sách này được bật. Chính sách này sẽ không bắt buộc đối với chủ sở hữu và quản trị viên.",
     "description": "VFO1 terminology variant of 'singleOrgPolicyDescV2'"
   },
   "singleOrgBlockCreateMessage": {
     "message": "Tổ chức hiện tại của bạn có chính sách không cho phép bạn tham gia nhiều hơn một tổ chức. Vui lòng liên hệ với quản trị viên tổ chức của bạn hoặc đăng ký bằng một tài khoản Bitwarden khác."
-  },
-  "singleOrgPolicyMemberWarning": {
-    "message": "Các thành viên không tuân thủ sẽ bị đưa vào trạng thái thu hồi cho đến khi họ rời khỏi tất cả các tổ chức khác. Quản trị viên được miễn trừ và có thể khôi phục thành viên khi đã tuân thủ."
   },
   "requireSso": {
     "message": "Yêu cầu xác thực đăng nhập một lần"
@@ -9038,9 +9041,6 @@
   "requireSsoPolicyDescListV2Vfo1": {
     "message": "Require members to log in using SSO.",
     "description": "'SSO' is an abbreviation of 'single sign-on'."
-  },
-  "requireSsoPolicyTitle": {
-    "message": "Yêu cầu đăng nhập một lần (SSO)"
   },
   "requireSsoPolicyDescV2": {
     "message": "Yêu cầu thành viên đăng nhập bằng SSO. Chính sách này sẽ không bắt buộc đối với chủ sở hữu và quản trị viên."
@@ -9054,9 +9054,6 @@
   "requireSsoPolicyReqV2Vfo1": {
     "message": "Bạn phải bật chính sách tư cách thành viên một tổ chức trước khi bật chính sách này.",
     "description": "VFO1 terminology variant of 'requireSsoPolicyReqV2'"
-  },
-  "requireSingleOrganizationPolicy": {
-    "message": "You must enable the single organization policy before enabling this one."
   },
   "requireSingleOrganizationPolicyVfo1": {
     "message": "You must enable the single organization membership policy before enabling this one.",
@@ -9479,15 +9476,9 @@
       }
     }
   },
-  "centralizeDataOwnership": {
-    "message": "Tập trung quyền sở hữu của tổ chức"
-  },
   "centralizeDataOwnershipVfo1": {
     "message": "Tập trung quyền sở hữu của tổ chức",
     "description": "VFO1 terminology variant of 'centralizeDataOwnership'"
-  },
-  "centralizeDataOwnershipDesc": {
-    "message": "Tất cả các mục của thành viên sẽ thuộc sở hữu và được quản lý bởi tổ chức. Quản trị viên và chủ sở hữu được miễn trừ. "
   },
   "centralizeDataOwnershipDescListVfo1": {
     "message": "All member items will be owned and managed by the organization."
@@ -9524,15 +9515,9 @@
     "message": "Tất cả các mục của thành viên sẽ thuộc sở hữu và được quản lý bởi tổ chức. Chính sách này sẽ không bắt buộc đối với chủ sở hữu và quản trị viên. ",
     "description": "Replaces centralizeDataOwnershipDescV2 to avoid duplicating the 'Learn more about' text already present in the adjacent centralizeDataOwnershipContentAnchor link"
   },
-  "centralizeDataOwnershipBenefit3V2": {
-    "message": "Cung cấp cho tất cả người dùng một không gian “Mục của tôi” dành riêng để quản lý thông tin đăng nhập của chính họ."
-  },
   "centralizeDataOwnershipBenefit3Vfo1": {
     "message": "Cung cấp cho tất cả người dùng một không gian Mục của tôi dành riêng để quản lý thông tin đăng nhập của chính họ.",
     "description": "VFO1 terminology variant of 'centralizeDataOwnershipBenefit3V2'"
-  },
-  "promptUsersToMoveItemsV2": {
-    "message": "Nhắc người dùng chuyển các mục kho lưu trữ của họ sang tổ chức"
   },
   "promptUsersToMoveItemsVfo1": {
     "message": "Nhắc người dùng chuyển các mục trong Kho lưu trữ của tôi sang tổ chức",
@@ -9578,10 +9563,6 @@
   "automaticUserConfirmation": {
     "message": "Tự động xác nhận người dùng"
   },
-  "autoConfirmDescription": {
-    "message": "Người dùng mới được mời vào tổ chức sẽ tự động được xác nhận khi thiết bị của quản trị viên đang mở khóa.",
-    "description": "This is the description of the policy as it appears in the 'Policies' page"
-  },
   "autoConfirmDescriptionVfo1": {
     "message": "Người dùng mới được mời vào kho lưu trữ tổ chức sẽ tự động được xác nhận khi thiết bị của quản trị viên được mở khóa.",
     "description": "VFO1 terminology variant of 'autoConfirmDescription', shown in the policies list"
@@ -9603,10 +9584,6 @@
   "autoConfirmExtensionOpened": {
     "message": "Đã mở tiện ích mở rộng Bitwarden trong trình duyệt. Giờ bạn có thể bật tùy chọn xác nhận người dùng tự động."
   },
-  "autoConfirmPolicyEditDescription": {
-    "message": "Người dùng mới được mời vào tổ chức sẽ tự động được xác nhận khi thiết bị của quản trị viên đang mở khóa. Trước khi bật chính sách này, hãy đọc kỹ và đồng ý với các điều sau: ",
-    "description": "This is the description of the policy as it appears inside the policy edit dialog"
-  },
   "autoConfirmPolicyEditDescriptionVfo1": {
     "message": "Người dùng mới được mời vào kho lưu trữ tổ chức sẽ tự động được xác nhận khi thiết bị của quản trị viên được mở khóa. Trước khi bật chính sách này, hãy xem lại và đồng ý với nội dung sau: ",
     "description": "VFO1 terminology variant of 'autoConfirmPolicyEditDescription'"
@@ -9621,22 +9598,13 @@
     "message": "Tìm hiểu về các rủi ro",
     "description": "The is the link copy for the first check box option in the edit policy dialog"
   },
-  "autoConfirmSingleOrgRequired": {
-    "message": "Chính sách một tổ chức là bắt buộc. "
-  },
   "autoConfirmSingleOrgRequiredVfo1": {
     "message": "Bắt buộc có chính sách kho lưu trữ một tổ chức. ",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequired'"
   },
-  "autoConfirmSingleOrgRequiredDesc": {
-    "message": "Tất cả thành viên chỉ phải thuộc tổ chức này để kích hoạt tự động hóa này."
-  },
   "autoConfirmSingleOrgRequiredDescVfo1": {
     "message": "Tất cả thành viên chỉ được thuộc kho lưu trữ tổ chức này để kích hoạt tự động hóa.",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequiredDesc'"
-  },
-  "autoConfirmSingleOrgExemption": {
-    "message": "Chính sách một tổ chức sẽ áp dụng cho tất cả các vai trò. "
   },
   "autoConfirmSingleOrgExemptionVfo1": {
     "message": "Chính sách kho lưu trữ một tổ chức sẽ áp dụng cho tất cả các vai trò. ",
@@ -10347,9 +10315,6 @@
   "accountRecoverySingleOrgRequirementDesc": {
     "message": "Chính sách Doanh nghiệp của tổ chức duy nhất phải được bật trước khi kích hoạt chính sách này."
   },
-  "accountRecoveryPolicySingleOrgReqV2": {
-    "message": "Bạn phải bật chính sách một tổ chức duy nhất trước khi bật chính sách này."
-  },
   "accountRecoveryPolicySingleOrgReqV2Vfo1": {
     "message": "Bạn phải bật chính sách tư cách thành viên một tổ chức trước khi bật chính sách này.",
     "description": "VFO1 terminology variant of 'accountRecoveryPolicySingleOrgReqV2'"
@@ -10862,9 +10827,6 @@
   "disableExport": {
     "message": "Xóa xuất"
   },
-  "disablePersonalVaultExportDescriptionV2": {
-    "message": "Không cho phép thành viên xuất dữ liệu từ kho lưu trữ cá nhân của họ. Chính sách này sẽ không bắt buộc đối với chủ sở hữu và quản trị viên."
-  },
   "disablePersonalVaultExportDescriptionVfo1": {
     "message": "Không cho phép thành viên xuất dữ liệu kho lưu trữ của họ. Chính sách này sẽ không bắt buộc đối với chủ sở hữu và quản trị viên.",
     "description": "VFO1 terminology variant of 'disablePersonalVaultExportDescriptionV2'"
@@ -10881,9 +10843,6 @@
   },
   "enableAutofillOnPageLoad": {
     "message": "Bật tự động điền khi tải trang"
-  },
-  "activateAutofillPolicyDescription": {
-    "message": "Kích hoạt cài đặt tự động điền khi tải trang trên tiện ích mở rộng trình duyệt cho tất cả thành viên hiện tại và thành viên mới."
   },
   "activateAutofillPolicyDescriptionListVfo1": {
     "message": "Enable autofill on page load setting in the browser extension for all members."
@@ -11107,9 +11066,6 @@
   "redeem": {
     "message": "Đổi"
   },
-  "sponsoredFamiliesSelectOffer": {
-    "message": "Chọn tổ chức bạn muốn được tài trợ"
-  },
   "selectAFamilyVault": {
     "message": "Select a family vault"
   },
@@ -11121,9 +11077,6 @@
   },
   "sponsoredFamiliesLeaveCopy": {
     "message": "Nếu bạn hủy ưu đãi hoặc bị xóa khỏi tổ chức tài trợ, gói Gia đình được tài trợ của bạn sẽ hết hạn vào ngày gia hạn tiếp theo."
-  },
-  "acceptBitwardenFamiliesHelp": {
-    "message": "Chấp nhận ưu đãi cho một tổ chức hiện có hoặc tạo tổ chức Gia đình mới."
   },
   "acceptSponsoredFamiliesPlanHelp": {
     "message": "$ORGANIZATION$ has sponsored a free Bitwarden Families plan for you! You can apply your complimentary plan to an existing family vault or create a new one.",
@@ -11153,9 +11106,6 @@
         "example": "You must have at least one existing Families organization."
       }
     }
-  },
-  "sponsoredFamiliesOffer": {
-    "message": "Chấp nhận Gói Bitwarden Gia đình miễn phí"
   },
   "acceptSponsoredFamiliesPlan": {
     "message": "Accept Sponsored Families Plan"
@@ -11337,9 +11287,6 @@
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "Ưu đãi tài trợ đã hết hạn. Bạn có thể xóa tổ chức mà bạn đã tạo để tránh bị tính phí khi kết thúc 7 ngày dùng thử. Nếu không, bạn có thể đóng thông báo này để giữ tổ chức và chịu trách nhiệm thanh toán."
-  },
-  "newFamiliesOrganization": {
-    "message": "Tổ chức Gia đình mới"
   },
   "createVault": {
     "message": "Create vault"
@@ -11581,6 +11528,9 @@
   },
   "masterPassword": {
     "message": "Mật khẩu chính"
+  },
+  "passkeys": {
+    "message": "Passkeys"
   },
   "security": {
     "message": "Bảo mật"
@@ -12777,20 +12727,11 @@
   "groupInfo": {
     "message": "Thông tin nhóm"
   },
-  "editGroupMembersDesc": {
-    "message": "Cấp quyền cho thành viên truy cập vào các bộ sưu tập được gán cho nhóm."
-  },
   "editGroupMembersDescSharedFolders": {
     "message": "Cấp cho các thành viên quyền truy cập vào các thư mục chia sẻ được phân công của nhóm."
   },
-  "editGroupCollectionsDesc": {
-    "message": "Cấp quyền truy cập vào bộ sưu tập bằng cách thêm chúng vào nhóm này."
-  },
   "editGroupSharedFoldersDesc": {
     "message": "Cấp quyền truy cập vào các thư mục chia sẻ bằng cách thêm chúng vào nhóm này."
-  },
-  "restrictedCollectionAssignmentDesc": {
-    "message": "Bạn chỉ có thể gán các bộ sưu tập mà bạn quản lý."
   },
   "restrictedSharedFolderAssignmentDesc": {
     "message": "Bạn chỉ có thể phân công các thư mục chia sẻ mà bạn quản lý."
@@ -12828,9 +12769,6 @@
   "noSharedFolder": {
     "message": "Không có thư mục chia sẻ nào",
     "description": "VFO1 terminology feature flag variant of noCollection"
-  },
-  "noCollectionsAdded": {
-    "message": "Chưa thêm bộ sưu tập nào"
   },
   "noSharedFoldersAdded": {
     "message": "Chưa có thư mục chia sẻ nào được thêm"
@@ -13948,9 +13886,6 @@
   "recoverAccountRemovesFromOtherOrganizations": {
     "message": "Recovering this account removes the user from their other organizations, except those they solely own."
   },
-  "accountRecoveryPolicyDescV2": {
-    "message": "Khôi phục tài khoản khi mật khẩu chính, đăng nhập hai bước hoặc các thiết bị đáng tin cậy bị quên hoặc bị mất."
-  },
   "accountRecoveryPolicyWarningV2": {
     "message": "Các tài khoản hiện có với mật khẩu chính sẽ yêu cầu thành viên tự tham gia trước khi quản trị viên có thể khôi phục tài khoản của họ."
   },
@@ -14219,32 +14154,17 @@
   "sharedFolderManagement": {
     "message": "Cài đặt thư mục chia sẻ"
   },
-  "collectionManagementDescription": {
-    "message": "Cấu hình hành vi bộ sưu tập cho tổ chức"
-  },
   "sharedFolderManagementDescription": {
     "message": "Định cấu hình cách hoạt động của các thư mục chia sẻ trong kho lưu trữ của tổ chức."
-  },
-  "learnMoreAboutCollectionManagement": {
-    "message": "Tìm hiểu thêm về các bộ sưu tập"
   },
   "learnMoreAboutSharedFolderManagement": {
     "message": "Tìm hiểu thêm về các thư mục chia sẻ"
   },
-  "allowAdminAccessToAllCollectionItemsDescription": {
-    "message": "Cho phép chủ sở hữu và quản trị viên quản lý tất cả các bộ sưu tập và mục từ Bảng điều khiển quản trị"
-  },
   "allowAdminAccessToAllSharedFoldersDescription": {
     "message": "Cho phép chủ sở hữu và quản trị viên quản lý tất cả các thư mục chia sẻ và các mục từ Bảng điều khiển quản trị"
   },
-  "restrictCollectionCreationDescription": {
-    "message": "Hạn chế tạo bộ sưu tập cho chủ sở hữu và quản trị viên"
-  },
   "restrictSharedFolderCreationDescription": {
     "message": "Giới hạn quyền tạo thư mục chia sẻ chỉ cho chủ sở hữu và quản trị viên"
-  },
-  "restrictCollectionDeletionDescription": {
-    "message": "Hạn chế xóa bộ sưu tập cho chủ sở hữu và quản trị viên"
   },
   "restrictSharedFolderDeletionDescription": {
     "message": "Giới hạn quyền xóa thư mục chia sẻ chỉ cho chủ sở hữu và quản trị viên"
@@ -14256,9 +14176,6 @@
   "restrictItemDeletionDescriptionEnd": {
     "message": " quyền",
     "description": "This will be used as part of a larger sentence, broken up to allow styling of the middle portion. Full sentence: 'Restrict item deletion to members with the [Manage collection] permission'"
-  },
-  "updatedCollectionManagement": {
-    "message": "Đã cập nhật cài đặt quản lý bộ sưu tập"
   },
   "updatedSharedFolderManagement": {
     "message": "Đã cập nhật cài đặt quản lý thư mục chia sẻ"
@@ -14294,9 +14211,6 @@
   "loggedInExclamation": {
     "message": "Đã đăng nhập!"
   },
-  "assignCollectionAccess": {
-    "message": "Gán quyền truy cập bộ sưu tập"
-  },
   "assignSharedFolderAccess": {
     "message": "Cấp quyền truy cập",
     "description": "VFO1 terminology feature flag variant of assignCollectionAccess"
@@ -14307,15 +14221,9 @@
   "editedCollection": {
     "message": "Đã chỉnh sửa bộ sưu tập"
   },
-  "collectionEdited": {
-    "message": "Bộ sưu tập đã được chỉnh sửa"
-  },
   "sharedFolderEdited": {
     "message": "Đã chỉnh sửa thư mục chia sẻ",
     "description": "VFO1 terminology feature flag variant of collectionEdited"
-  },
-  "collectionsEdited": {
-    "message": "Các miền đã được chỉnh sửa"
   },
   "sharedFoldersEdited": {
     "message": "Đã chỉnh sửa các thư mục chia sẻ",
@@ -14349,26 +14257,8 @@
   "passkeyNotCopiedAlert": {
     "message": "Bản sao sẽ không bao gồm mã khoá. Bạn có muốn tiếp tục tạo bản sao mục này?"
   },
-  "modifiedCollectionManagement": {
-    "message": "Đã sửa đổi cài đặt quản lý bộ sưu tập $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "modifiedSharedFolderManagement": {
     "message": "Đã thay đổi cài đặt quản lý thư mục chia sẻ $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionCreationEnabled": {
-    "message": "Đã bật cài đặt Hạn chế tạo bộ sưu tập $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14385,15 +14275,6 @@
       }
     }
   },
-  "limitCollectionCreationDisabled": {
-    "message": "Đã tắt cài đặt Hạn chế tạo bộ sưu tập $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderCreationDisabled": {
     "message": "Đã tắt cài đặt Hạn chế tạo thư mục chia sẻ $ID$.",
     "placeholders": {
@@ -14403,26 +14284,8 @@
       }
     }
   },
-  "limitCollectionDeletionEnabled": {
-    "message": "Đã bật cài đặt Hạn chế xóa bộ sưu tập $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderDeletionEnabled": {
     "message": "Đã bật cài đặt Hạn chế xóa thư mục chia sẻ $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionDeletionDisabled": {
-    "message": "Đã tắt cài đặt Hạn chế xóa bộ sưu tập $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14457,26 +14320,8 @@
       }
     }
   },
-  "allowAdminAccessToAllCollectionItemsEnabled": {
-    "message": "Đã bật cài đặt Cho phép chủ sở hữu và quản trị viên quản lý tất cả các bộ sưu tập và mục $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "allowAdminAccessToAllSharedFolderItemsEnabled": {
     "message": "Đã bật cài đặt Cho phép chủ sở hữu và quản trị viên quản lý tất cả các thư mục chia sẻ và mục $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "allowAdminAccessToAllCollectionItemsDisabled": {
-    "message": "Đã tắt cài đặt Cho phép chủ sở hữu và quản trị viên quản lý tất cả các bộ sưu tập và mục $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14544,43 +14389,25 @@
   "collectionAccessRestricted": {
     "message": "Quyền truy cập bộ sưu tập bị hạn chế"
   },
-  "readOnlyCollectionAccess": {
-    "message": "Bạn không có quyền quản lý bộ sưu tập này."
-  },
   "readOnlySharedFolderAccess": {
     "message": "Bạn không có quyền truy cập để quản lý thư mục chia sẻ này.",
     "description": "VFO1 terminology feature flag variant of readOnlyCollectionAccess"
-  },
-  "grantManageCollectionWarningTitle": {
-    "message": "Thiếu quyền Quản lý bộ sưu tập"
   },
   "grantManagePermissionsWarningTitle": {
     "message": "Thiếu quyền Quản lý",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarningTitle. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
   },
-  "grantManageCollectionWarning": {
-    "message": "Cấp quyền Quản lý bộ sưu tập để cho phép quản lý đầy đủ bộ sưu tập, bao gồm cả việc xóa bộ sưu tập."
-  },
   "grantManagePermissionsWarning": {
     "message": "Cấp quyền Quản lý để cho phép quản lý toàn bộ thư mục chia sẻ bao gồm cả việc xóa thư mục chia sẻ.",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarning. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
-  },
-  "grantCollectionAccess": {
-    "message": "Cấp quyền truy cập bộ sưu tập này cho nhóm hoặc thành viên."
   },
   "grantSharedFolderAccess": {
     "message": "Cấp cho các nhóm hoặc thành viên quyền truy cập vào thư mục chia sẻ này.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccess"
   },
-  "grantCollectionAccessMembersOnly": {
-    "message": "Cấp quyền truy cập bộ sưu tập này cho thành viên."
-  },
   "grantSharedFolderAccessMembersOnly": {
     "message": "Cấp cho các thành viên quyền truy cập vào thư mục chia sẻ này.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccessMembersOnly"
-  },
-  "adminCollectionAccess": {
-    "message": "Quản trị viên có thể truy cập và quản lý các bộ sưu tập."
   },
   "adminSharedFolderAccess": {
     "message": "Quản trị viên có thể truy cập và quản lý các thư mục chia sẻ.",
@@ -14779,9 +14606,6 @@
   },
   "restrictedGroupAccess": {
     "message": "Bạn không thể tự thêm mình vào nhóm."
-  },
-  "cannotAddYourselfToCollections": {
-    "message": "Bạn không thể tự thêm mình vào bộ sưu tập."
   },
   "assign": {
     "message": "Gán"
@@ -15665,9 +15489,6 @@
   "memberAccessReportDesc": {
     "message": "Đảm bảo các thành viên có quyền truy cập vào đúng thông tin xác thực và tài khoản của họ được bảo mật. Sử dụng báo cáo này để lấy tệp CSV về quyền truy cập của thành viên và cấu hình tài khoản."
   },
-  "memberAccessReportPageDesc": {
-    "message": "Kiểm tra quyền truy cập của thành viên tổ chức trên các nhóm, bộ sưu tập và mục trong bộ sưu tập. Tệp CSV xuất ra cung cấp bảng phân tích chi tiết cho từng thành viên, bao gồm thông tin về quyền của bộ sưu tập và cấu hình tài khoản."
-  },
   "memberAccessReportPageDescV3": {
     "message": "Kiểm tra quyền truy cập của thành viên trên các nhóm, thư mục chia sẻ và mục. Tệp CSV xuất ra cung cấp bảng phân tích chi tiết cho từng thành viên, bao gồm thông tin về quyền và cấu hình tài khoản."
   },
@@ -16165,20 +15986,6 @@
       },
       "description": "Title for the delete organization user dialog"
     }
-  },
-  "deleteOrganizationUserWarningDesc": {
-    "message": "Thao tác này sẽ xóa vĩnh viễn tất cả các mục thuộc sở hữu của $NAME$. Các mục trong bộ sưu tập sẽ không bị ảnh hưởng.",
-    "description": "Warning description for the delete organization user dialog",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "John Doe"
-      }
-    }
-  },
-  "deleteManyOrganizationUsersWarningDesc": {
-    "message": "Thao tác này sẽ xóa vĩnh viễn tất cả các mục thuộc sở hữu của những thành viên sau. Các mục trong bộ sưu tập sẽ không bị ảnh hưởng.",
-    "description": "Warning description for the bulk delete organization users dialog"
   },
   "organizationUserDeleted": {
     "message": "Đã xóa $NAME$",
@@ -16727,9 +16534,6 @@
   "vulnerablePassword": {
     "message": "Mật khẩu dễ bị tấn công."
   },
-  "removeUnlockWithPinPolicyTitle": {
-    "message": "Xóa Mở khóa bằng mã PIN"
-  },
   "removeUnlockWithPinPolicyTitleVfo1": {
     "message": "Remove unlock with PIN"
   },
@@ -16747,9 +16551,6 @@
   },
   "viewEvents": {
     "message": "Xem các Sự kiện"
-  },
-  "cannotCreateCollection": {
-    "message": "Các tổ chức miễn phí có thể có tối đa 2 bộ sưu tập. Nâng cấp lên gói trả phí để thêm nhiều bộ sưu tập hơn."
   },
   "cannotCreateSharedFolder": {
     "message": "Các tổ chức dùng gói miễn phí có thể có tối đa 2 thư mục chia sẻ. Hãy nâng cấp lên gói trả phí để thêm nhiều thư mục chia sẻ hơn.",
@@ -16771,6 +16572,21 @@
   },
   "archiveUpgradeDescription": {
     "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
   },
   "unArchive": {
     "message": "Hủy lưu trữ"
@@ -17309,15 +17125,6 @@
       }
     }
   },
-  "limitedCollectionsV2": {
-    "message": "Tối đa $COUNT$ bộ sưu tập",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFoldersV2": {
     "message": "Tối đa $COUNT$ thư mục chia sẻ",
     "placeholders": {
@@ -17465,9 +17272,6 @@
   "blockClaimedDomainAccountCreationDescVfo1": {
     "message": "Ngăn tạo tài khoản từ các tên miền đã xác nhận.",
     "description": "VFO1 terminology variant of 'blockClaimedDomainAccountCreationDesc', shown in the policies list"
-  },
-  "blockClaimedDomainAccountCreationDescV2": {
-    "message": "Chặn các thành viên sử dụng miền đã được xác nhận chủ sở hữu của bạn để tạo tài khoản Bitwarden bên ngoài tổ chức của bạn."
   },
   "blockClaimedDomainAccountCreationDescV2Vfo1": {
     "message": "Chặn thành viên sử dụng tên miền đã xác nhận của bạn để tạo tài khoản Bitwarden bên ngoài kho lưu trữ tổ chức của bạn.",
@@ -18590,9 +18394,6 @@
   },
   "organizationUserNotificationPolicyDesc": {
     "message": "Tạo và khởi chạy một thanh thông báo tùy chỉnh mà tất cả các thành viên tổ chức đều nhìn thấy trên trang kho lưu trữ của họ sau khi đăng nhập."
-  },
-  "singleOrgPrerequisite": {
-    "message": "Chính sách một tổ chức duy nhất phải được bật trước khi kích hoạt chính sách này."
   },
   "singleOrgPrerequisiteVfo1": {
     "message": "The single organization membership policy must be turned on before activating this policy."
@@ -20085,6 +19886,9 @@
   "pamAccessRuleSaveErrorGeneric": {
     "message": "Something went wrong. Your rule wasn't saved, but your information is still here."
   },
+  "pamAccessRuleUnsupportedConditions": {
+    "message": "This rule has a condition this version of Bitwarden can't edit, so it can't be saved here."
+  },
   "pamAccessRuleNameRequired": {
     "message": "Enter a name."
   },
@@ -20317,24 +20121,6 @@
       "orgname": {
         "content": "$1",
         "example": "Unknown organization"
-      }
-    }
-  },
-  "orgNameCollections": {
-    "message": "$ORGNAME$ collections",
-    "placeholders": {
-      "orgname": {
-        "content": "$1",
-        "example": "Acme Corp"
-      }
-    }
-  },
-  "orgNameSharedFolders": {
-    "message": "$ORGNAME$ shared folders",
-    "placeholders": {
-      "orgname": {
-        "content": "$1",
-        "example": "Acme Corp"
       }
     }
   },
@@ -22269,20 +22055,6 @@
       }
     }
   },
-  "invitesDidNotSendSummary": {
-    "message": "$FAILED$ didn't send | $SENT$ sent",
-    "description": "Summary in the dialog listing members whose invites failed",
-    "placeholders": {
-      "failed": {
-        "content": "$1",
-        "example": "2"
-      },
-      "sent": {
-        "content": "$2",
-        "example": "10"
-      }
-    }
-  },
   "memberRestoredToast": {
     "message": "1 member restored"
   },
@@ -22304,20 +22076,6 @@
       "count": {
         "content": "$1",
         "example": "12"
-      }
-    }
-  },
-  "membersNotRestoredSummary": {
-    "message": "$FAILED$ weren't restored | $RESTORED$ restored",
-    "description": "Summary in the dialog listing members whose access failed to restore",
-    "placeholders": {
-      "failed": {
-        "content": "$1",
-        "example": "2"
-      },
-      "restored": {
-        "content": "$2",
-        "example": "10"
       }
     }
   },
@@ -22383,17 +22141,404 @@
       }
     }
   },
-  "membersNotConfirmedSummary": {
-    "message": "$FAILED$ weren't confirmed | $CONFIRMED$ confirmed",
-    "description": "Summary in the dialog listing members who failed to be confirmed",
+  "revokeAccessForMemberTitle": {
+    "message": "Revoke access for 1 member"
+  },
+  "revokeAccessForMembersTitle": {
+    "message": "Revoke access for $COUNT$ members",
     "placeholders": {
-      "failed": {
+      "count": {
         "content": "$1",
-        "example": "2"
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberCountTitle": {
+    "message": "Remove 1 member"
+  },
+  "removeMembersCountTitle": {
+    "message": "Remove $COUNT$ members",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "deleteMemberAccountCountTitle": {
+    "message": "Delete 1 member account"
+  },
+  "deleteMemberAccountsCountTitle": {
+    "message": "Delete $COUNT$ member accounts",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberConfirmBody": {
+    "message": "Once you revoke this member, they'll no longer have access to $ORGANIZATION$. You can restore their access anytime.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "revokeMembersConfirmBody": {
+    "message": "Once you revoke these members, they'll no longer have access to $ORGANIZATION$. You can restore their access anytime.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMemberConfirmBody": {
+    "message": "Once you remove this member, their data will not be deleted, but they'll no longer have access to $ORGANIZATION$. To be added back to your organization, they must be invited again.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMembersConfirmBody": {
+    "message": "Once you remove these members, their data will not be deleted, but they'll no longer have access to $ORGANIZATION$. To be added back to your organization, they must be invited again.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "deleteMemberAccountConfirmBody": {
+    "message": "You are deleting this member's Bitwarden account including all items in their personal vault. This cannot be undone."
+  },
+  "deleteMemberAccountsConfirmBody": {
+    "message": "You are deleting the Bitwarden accounts of $COUNT$ members including all items in their personal vaults. This cannot be undone.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberNoMasterPasswordWarning": {
+    "message": "1 member doesn't have a master password. Once revoked, they'll be locked out of their Bitwarden account unless a master password is set first."
+  },
+  "revokeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ members don't have master passwords. Once revoked, they'll be locked out of their Bitwarden account unless master passwords are set for them first.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberNoMasterPasswordWarning": {
+    "message": "1 member doesn't have a master password. After removal, they'll be locked out of their Bitwarden account unless a master password is set first."
+  },
+  "removeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ members don't have master passwords. After removal, they'll be locked out of their Bitwarden account unless master passwords are set for them first.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "excludedCantRevokeSelf": {
+    "message": "You are excluded because you can't revoke yourself."
+  },
+  "excludedCantRemoveSelf": {
+    "message": "You are excluded because you can't remove yourself."
+  },
+  "excludedCantDeleteSelf": {
+    "message": "You are excluded because you can't delete yourself."
+  },
+  "memberRevokedToast": {
+    "message": "1 member revoked"
+  },
+  "membersRevokedToast": {
+    "message": "$COUNT$ members revoked",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRevokedTitle": {
+    "message": "1 member wasn't revoked"
+  },
+  "membersNotRevokedTitle": {
+    "message": "$COUNT$ members weren't revoked",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRemovedFromOrgToast": {
+    "message": "1 member removed from org"
+  },
+  "membersRemovedFromOrgToast": {
+    "message": "$COUNT$ members removed from org",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRemovedTitle": {
+    "message": "1 member wasn't removed"
+  },
+  "membersNotRemovedTitle": {
+    "message": "$COUNT$ members weren't removed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccountDeletedToast": {
+    "message": "1 member account deleted"
+  },
+  "memberAccountsDeletedToast": {
+    "message": "$COUNT$ member accounts deleted",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotDeletedTitle": {
+    "message": "1 member wasn't deleted"
+  },
+  "membersNotDeletedTitle": {
+    "message": "$COUNT$ members weren't deleted",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "addMemberToProductTitle": {
+    "message": "Add 1 member to $PRODUCT$",
+    "description": "Title of the dialog that lists the member being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductTitle": {
+    "message": "Add $COUNT$ members to $PRODUCT$",
+    "description": "Title of the dialog that lists the members being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
       },
-      "confirmed": {
+      "product": {
         "content": "$2",
-        "example": "10"
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMemberToProductDesc": {
+    "message": "Give 1 member access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductDesc": {
+    "message": "Give $COUNT$ members access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembers": {
+    "message": "Add members",
+    "description": "Button that adds the listed members to a product"
+  },
+  "memberAddedToProductToast": {
+    "message": "1 member added to $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersAddedToProductToast": {
+    "message": "$COUNT$ members added to $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "memberNotAddedToProductTitle": {
+    "message": "1 member wasn't added to $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersNotAddedToProductTitle": {
+    "message": "$COUNT$ members weren't added to $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "reason": {
+    "message": "Reason",
+    "description": "Column header for why a bulk action failed for a member"
+  },
+  "inviteDidNotSendCount": {
+    "message": "1 invite didn't send",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send"
+  },
+  "invitesDidNotSendCount": {
+    "message": "$COUNT$ invites didn't send",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteSentCount": {
+    "message": "1 invite sent",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent"
+  },
+  "invitesSentCount": {
+    "message": "$COUNT$ invites sent",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedCount": {
+    "message": "1 member wasn't confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed"
+  },
+  "membersNotConfirmedCount": {
+    "message": "$COUNT$ members weren't confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberConfirmedCount": {
+    "message": "1 member confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed"
+  },
+  "membersConfirmedCount": {
+    "message": "$COUNT$ members confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRestoredCount": {
+    "message": "1 member wasn't restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore"
+  },
+  "membersNotRestoredCount": {
+    "message": "$COUNT$ members weren't restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRestoredCount": {
+    "message": "1 member restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored"
+  },
+  "membersRestoredCount": {
+    "message": "$COUNT$ members restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotAddedCount": {
+    "message": "1 member wasn't added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product"
+  },
+  "membersNotAddedCount": {
+    "message": "$COUNT$ members weren't added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAddedCount": {
+    "message": "1 member added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product"
+  },
+  "membersAddedCount": {
+    "message": "$COUNT$ members added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
       }
     }
   }
