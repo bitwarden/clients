@@ -7998,6 +7998,12 @@
   "keys": {
     "message": "Keys"
   },
+  "encryptionKeySettingsAlgorithmPopoverTitle": {
+    "message": "About encryption algorithms"
+  },
+  "learnMoreAboutEncryptionAlgorithms": {
+    "message": "Learn more about encryption algorithms"
+  },
   "masterPasswordSecurity": {
     "message": "Master password security"
   },

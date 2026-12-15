@@ -6,7 +6,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { TableModule, TypographyModule } from "@bitwarden/components";
-import { KeyInfo, KeyInfoAlgorithm } from "@bitwarden/sdk-internal";
+import { KeyInfoResponse, KeyInfoAlgorithm } from "@bitwarden/sdk-internal";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { ChangeKdfModule } from "../change-kdf/change-kdf.module";
@@ -116,7 +116,7 @@ export class SecurityKeysSettingsComponent {
 }
 
 /** Builds the rows for one key, which may be absent. */
-function keyRows(name: string, key: KeyInfo | undefined): KeyRow[] {
+function keyRows(name: string, key: KeyInfoResponse | undefined): KeyRow[] {
   if (key == null) {
     return [];
   }

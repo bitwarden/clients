@@ -10,7 +10,7 @@ import { MockSdkService } from "@bitwarden/common/platform/spec/mock-sdk.service
 import { mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 import { newGuid } from "@bitwarden/guid";
-import { UserKeysInfo } from "@bitwarden/sdk-internal";
+import { UserKeysInfoResponse } from "@bitwarden/sdk-internal";
 
 import { ChangeKdfModule } from "../change-kdf/change-kdf.module";
 import { KeyRotationComponent } from "../key-rotation/key-rotation.component";
@@ -40,7 +40,7 @@ describe("SecurityKeysSettingsComponent", () => {
   let sdkService: MockSdkService;
 
   const userId = newGuid() as UserId;
-  const v2UserKeysInfo: UserKeysInfo = {
+  const v2UserKeysInfo: UserKeysInfoResponse = {
     userKey: { algorithm: "XAes256Gcm", keyId: "aa11" },
     privateKey: { algorithm: "RsaOaepSha1", keyId: undefined },
     signingKey: { algorithm: "MlDsa44", keyId: "bb22" },
@@ -136,7 +136,7 @@ describe("SecurityKeysSettingsComponent", () => {
         .textContent;
     }
 
-    function returnUserKeysInfo(info: UserKeysInfo) {
+    function returnUserKeysInfo(info: UserKeysInfoResponse) {
       sdkService.simulate.userLogin(userId).crypto.mockDeep().user_keys_info.mockReturnValue(info);
     }
 
