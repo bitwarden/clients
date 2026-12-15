@@ -1,5 +1,8 @@
 import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { of } from "rxjs";
 
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { I18nMockService } from "@bitwarden/components";
 import { UpgradeFlowService } from "@bitwarden/web-vault/app/billing/individual/upgrade/services/upgrade-flow.service";
@@ -17,6 +20,13 @@ export default {
             return new I18nMockService({
               upgradeYourPlan: "Upgrade your plan",
             });
+          },
+        },
+        {
+          provide: ConfigService,
+          useValue: {
+            getFeatureFlag$: (flag: FeatureFlag) =>
+              of(flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths),
           },
         },
         {

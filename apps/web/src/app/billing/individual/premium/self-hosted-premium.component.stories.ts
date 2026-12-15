@@ -5,6 +5,7 @@ import { of } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { DialogService, ToastService } from "@bitwarden/components";
@@ -30,7 +31,9 @@ const mockEnvironmentService = {
 const mockDialogService: Partial<DialogService> = {};
 const mockToastService = { showToast: () => {} };
 const mockRouter = { navigate: () => Promise.resolve(true) };
-const mockConfigService = { getFeatureFlag$: () => of(false) } as unknown as ConfigService;
+const mockConfigService = {
+  getFeatureFlag$: (flag: FeatureFlag) => of(flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+} as unknown as ConfigService;
 
 export default {
   title: "Billing/Individual/Self-Hosted Premium",

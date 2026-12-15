@@ -3,13 +3,14 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { mock } from "jest-mock-extended";
-import { of } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import {
   PersonalSubscriptionPricingTier,
   PersonalSubscriptionPricingTierIds,
 } from "@bitwarden/common/billing/types/subscription-pricing-tier";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { IconTileComponent } from "@bitwarden/components";
 import { PricingCardComponent } from "@bitwarden/pricing";
@@ -23,6 +24,8 @@ describe("UpgradeAccountComponent", () => {
   let fixture: ComponentFixture<UpgradeAccountComponent>;
   const mockI18nService = mock<I18nService>();
   const mockSubscriptionPricingService = mock<SubscriptionPricingServiceAbstraction>();
+  const mockConfigService = mock<ConfigService>();
+  const featureBasedUpgradePaths$ = new BehaviorSubject(true);
 
   // Mock pricing tiers data
   const mockPricingTiers: PersonalSubscriptionPricingTier[] = [
@@ -54,11 +57,14 @@ describe("UpgradeAccountComponent", () => {
     mockSubscriptionPricingService.getPersonalSubscriptionPricingTiers$.mockReturnValue(
       of(mockPricingTiers),
     );
+    featureBasedUpgradePaths$.next(true);
+    mockConfigService.getFeatureFlag$.mockReturnValue(featureBasedUpgradePaths$);
 
     await TestBed.configureTestingModule({
       imports: [NoopAnimationsModule, UpgradeAccountComponent, PricingCardComponent, CdkTrapFocus],
       providers: [
         { provide: I18nService, useValue: mockI18nService },
+        { provide: ConfigService, useValue: mockConfigService },
         {
           provide: SubscriptionPricingServiceAbstraction,
           useValue: mockSubscriptionPricingService,
@@ -196,6 +202,48 @@ describe("UpgradeAccountComponent", () => {
     });
   });
 
+  describe("subtitle", () => {
+    function subtitle(): string {
+      return fixture.nativeElement.querySelector("p[bitTypography=body1]").textContent.trim();
+    }
+
+    it("shows the description ending in a period with the feature-based upgrade paths flag on", () => {
+      expect(subtitle()).toBe("individualUpgradeDescriptionMessageV2");
+    });
+
+    it("shows the original description with the flag off", () => {
+      featureBasedUpgradePaths$.next(false);
+      fixture.detectChanges();
+
+      expect(subtitle()).toBe("individualUpgradeDescriptionMessage");
+    });
+  });
+
+  describe("with the feature-based upgrade paths flag off", () => {
+    beforeEach(() => {
+      featureBasedUpgradePaths$.next(false);
+      fixture.detectChanges();
+    });
+
+    it("shows no plan icon tiles", () => {
+      expect(fixture.debugElement.queryAll(By.directive(IconTileComponent))).toEqual([]);
+    });
+
+    it("projects each plan name as a bare title", () => {
+      const titles = fixture.debugElement
+        .queryAll(By.css("billing-pricing-card [slot=title]"))
+        .map((title) => ({
+          tag: title.nativeElement.tagName,
+          text: title.nativeElement.textContent.trim(),
+        }));
+
+      expect(titles).toEqual([
+        { tag: "H3", text: "premium" },
+        { tag: "H3", text: "planNameFamilies" },
+      ]);
+    });
+  });
+
   describe("isFamiliesPlan", () => {
     it("should return true for families plan", () => {
       const result = sut["isFamiliesPlan"](PersonalSubscriptionPricingTierIds.Families);
@@ -231,6 +279,7 @@ describe("UpgradeAccountComponent", () => {
         ],
         providers: [
           { provide: I18nService, useValue: mockI18nService },
+          { provide: ConfigService, useValue: mockConfigService },
           {
             provide: SubscriptionPricingServiceAbstraction,
             useValue: mockSubscriptionPricingService,

@@ -131,8 +131,15 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
     shareReplay({ bufferSize: 1, refCount: false }),
   );
 
-  private premium$: Observable<PersonalSubscriptionPricingTier> = this.premiumPlanResponse$.pipe(
-    map((premiumPlan) => ({
+  private featureBasedUpgradePaths$ = this.configService.getFeatureFlag$(
+    FeatureFlag.PM42214_FeatureBasedUpgradePaths,
+  );
+
+  private premium$: Observable<PersonalSubscriptionPricingTier> = combineLatest([
+    this.premiumPlanResponse$,
+    this.featureBasedUpgradePaths$,
+  ]).pipe(
+    map(([premiumPlan, featureBasedUpgradePaths]) => ({
       id: PersonalSubscriptionPricingTierIds.Premium,
       name: this.i18nService.t("premium"),
       description: this.i18nService.t("advancedOnlineSecurity"),
@@ -142,44 +149,61 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
         annualPrice: premiumPlan.seat?.price,
         annualPricePerAdditionalStorageGB: premiumPlan.storage?.price,
         providedStorageGB: premiumPlan.storage?.provided,
-        features: [
-          this.featureTranslations.builtInVerificationCodes(),
-          this.featureTranslations.reportsOnRiskyPasswords(),
-          this.featureTranslations.secureFileStorageAndSharing(),
-          this.featureTranslations.trustedEmergencyContacts(),
-          this.featureTranslations.prioritySupport247(),
-        ],
+        features: featureBasedUpgradePaths
+          ? [
+              this.featureTranslations.builtInVerificationCodes(),
+              this.featureTranslations.reportsOnRiskyPasswords(),
+              this.featureTranslations.secureFileStorageAndSharing(),
+              this.featureTranslations.trustedEmergencyContacts(),
+              this.featureTranslations.prioritySupport247(),
+            ]
+          : [
+              this.featureTranslations.builtInAuthenticator(),
+              this.featureTranslations.secureFileStorage(),
+              this.featureTranslations.emergencyAccess(),
+              this.featureTranslations.breachMonitoring(),
+              this.featureTranslations.andMoreFeatures(),
+            ],
       },
     })),
   );
 
-  private families$: Observable<PersonalSubscriptionPricingTier> =
-    this.organizationPlansResponse$.pipe(
-      map((plans) => {
-        const familiesPlan = plans.data.find((plan) => plan.type === PlanType.FamiliesAnnually);
+  private families$: Observable<PersonalSubscriptionPricingTier> = combineLatest([
+    this.organizationPlansResponse$,
+    this.featureBasedUpgradePaths$,
+  ]).pipe(
+    map(([plans, featureBasedUpgradePaths]) => {
+      const familiesPlan = plans.data.find((plan) => plan.type === PlanType.FamiliesAnnually);
 
-        return {
-          id: PersonalSubscriptionPricingTierIds.Families,
-          name: this.i18nService.t("planNameFamilies"),
-          description: this.i18nService.t("planDescFamiliesV2"),
-          availableCadences: [SubscriptionCadenceIds.Annually],
-          passwordManager: {
-            type: "packaged",
-            users: familiesPlan?.PasswordManager?.baseSeats,
-            annualPrice: familiesPlan?.PasswordManager?.basePrice,
-            annualPricePerAdditionalStorageGB:
-              familiesPlan?.PasswordManager?.additionalStoragePricePerGb,
-            providedStorageGB: familiesPlan?.PasswordManager?.baseStorageGb,
-            features: [
-              this.featureTranslations.premiumAccountsV2(),
-              this.featureTranslations.familiesUnlimitedSharingWithMembers(),
-              this.featureTranslations.unlimitedSharedFolders(),
-              this.featureTranslations.familiesSharedStorage(),
-            ],
-          },
-        };
-      }),
-    );
+      return {
+        id: PersonalSubscriptionPricingTierIds.Families,
+        name: this.i18nService.t("planNameFamilies"),
+        description: this.i18nService.t("planDescFamiliesV2"),
+        availableCadences: [SubscriptionCadenceIds.Annually],
+        passwordManager: {
+          type: "packaged",
+          users: familiesPlan?.PasswordManager?.baseSeats,
+          annualPrice: familiesPlan?.PasswordManager?.basePrice,
+          annualPricePerAdditionalStorageGB:
+            familiesPlan?.PasswordManager?.additionalStoragePricePerGb,
+          providedStorageGB: familiesPlan?.PasswordManager?.baseStorageGb,
+          features: featureBasedUpgradePaths
+            ? [
+                this.featureTranslations.premiumAccountsV2(),
+                this.featureTranslations.familiesUnlimitedSharingWithMembers(),
+                this.featureTranslations.unlimitedSharedFolders(),
+                this.featureTranslations.familiesSharedStorage(),
+              ]
+            : [
+                this.featureTranslations.premiumAccounts(),
+                this.featureTranslations.familiesUnlimitedSharing(),
+                this.featureTranslations.familiesUnlimitedSharedFolders(),
+                this.featureTranslations.familiesSharedStorage(),
+              ],
+        },
+      };
+    }),
+  );
 
   private free$: Observable<BusinessSubscriptionPricingTier> = this.organizationPlansResponse$.pipe(
     map((plans): BusinessSubscriptionPricingTier => {
@@ -311,6 +335,38 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
     );
 
   private featureTranslations = {
+    builtInAuthenticator: () => ({
+      key: "builtInAuthenticator",
+      value: this.i18nService.t("builtInAuthenticator"),
+    }),
+    emergencyAccess: () => ({
+      key: "emergencyAccess",
+      value: this.i18nService.t("emergencyAccess"),
+    }),
+    breachMonitoring: () => ({
+      key: "breachMonitoring",
+      value: this.i18nService.t("breachMonitoring"),
+    }),
+    andMoreFeatures: () => ({
+      key: "andMoreFeatures",
+      value: this.i18nService.t("andMoreFeatures"),
+    }),
+    premiumAccounts: () => ({
+      key: "premiumAccounts",
+      value: this.i18nService.t("premiumAccounts"),
+    }),
+    secureFileStorage: () => ({
+      key: "secureFileStorage",
+      value: this.i18nService.t("secureFileStorage"),
+    }),
+    familiesUnlimitedSharing: () => ({
+      key: "familiesUnlimitedSharing",
+      value: this.i18nService.t("familiesUnlimitedSharing"),
+    }),
+    familiesUnlimitedSharedFolders: () => ({
+      key: "familiesUnlimitedSharedFolders",
+      value: this.i18nService.t("familiesUnlimitedSharedFolders"),
+    }),
     builtInVerificationCodes: () => ({
       key: "builtInVerificationCodes",
       value: this.i18nService.t("builtInVerificationCodes"),
