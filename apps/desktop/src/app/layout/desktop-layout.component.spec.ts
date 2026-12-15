@@ -9,7 +9,6 @@ import { CollectionService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DeviceType } from "@bitwarden/common/enums";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
@@ -35,6 +34,7 @@ import {
 } from "@bitwarden/vault";
 
 import { AccountSwitcherV2Component } from "../../auth/components/account-switcher/account-switcher-v2.component";
+import { SettingsNavComponent } from "../accounts/settings/settings-nav.component";
 import { SendFiltersNavComponent } from "../tools/send/send-filters-nav.component";
 
 import { DesktopLayoutComponent } from "./desktop-layout.component";
@@ -47,6 +47,13 @@ import { DesktopSideNavComponent } from "./desktop-side-nav.component";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class MockSendFiltersNavComponent {}
+
+@Component({
+  selector: "app-settings-nav",
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class MockSettingsNavComponent {}
 
 // Mock ResizeObserver
 global.ResizeObserver = class ResizeObserver {
@@ -77,7 +84,6 @@ describe("DesktopLayoutComponent", () => {
   const userId = "user-id" as UserId;
   const fakeGlobalStateProvider = new FakeGlobalStateProvider();
 
-  const settingsPagesFlag$ = new BehaviorSubject<boolean>(false);
   const viewModel$ = new BehaviorSubject<VaultsNavViewModel>({
     vaults: [
       {
@@ -133,14 +139,11 @@ describe("DesktopLayoutComponent", () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
-    settingsPagesFlag$.next(false);
     canArchive$.next(true);
     archivedCiphers$.next([]);
 
     const configService = mock<ConfigService>();
-    configService.getFeatureFlag$.mockImplementation((flag: FeatureFlag) =>
-      flag === FeatureFlag.PM47260_DesktopSettingsPages ? settingsPagesFlag$ : of(false),
-    );
+    configService.getFeatureFlag$.mockReturnValue(of(false));
 
     i18nService.t.mockImplementation((key: string) => key);
     platformUtilsService.getDevice.mockReturnValue(DeviceType.MacOsDesktop);
@@ -193,8 +196,8 @@ describe("DesktopLayoutComponent", () => {
       ],
     })
       .overrideComponent(DesktopLayoutComponent, {
-        remove: { imports: [SendFiltersNavComponent] },
-        add: { imports: [MockSendFiltersNavComponent] },
+        remove: { imports: [SendFiltersNavComponent, SettingsNavComponent] },
+        add: { imports: [MockSendFiltersNavComponent, MockSettingsNavComponent] },
       })
       .overrideComponent(DesktopSideNavComponent, {
         remove: { imports: [AccountSwitcherV2Component, VaultTourCalloutComponent] },
@@ -251,11 +254,12 @@ describe("DesktopLayoutComponent", () => {
     ]);
   });
 
-  it("adds the settings nav after Manage when the settings pages flag is on", () => {
-    settingsPagesFlag$.next(true);
-    fixture.detectChanges();
+  it("places the settings nav after Manage", () => {
+    const settingsNav = fixture.nativeElement.querySelector("app-settings-nav");
+    const manageSection = settingsNav.previousElementSibling as HTMLElement;
 
-    expect(navText().slice(-4)).toEqual(["myFolders", "archiveNoun", "trash", "settings"]);
+    expect(manageSection.tagName.toLowerCase()).toBe("bit-nav-section");
+    expect(manageSection.querySelector("vault-manage-nav")).toBeTruthy();
   });
 
   it("keeps Send in Tools", () => {
