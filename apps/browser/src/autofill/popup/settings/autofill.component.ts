@@ -459,7 +459,7 @@ export class AutofillComponent implements OnInit, AfterViewInit {
       return;
     }
     checkbox.scrollIntoView({ behavior: "smooth", block: "center" });
-    checkbox.focus();
+    checkbox.focus({ preventScroll: true });
   }
 
   get browserClientVendorExtended() {

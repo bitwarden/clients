@@ -11,7 +11,6 @@ import {
   DialogService,
   IconModule,
   LinkModule,
-  TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
@@ -27,7 +26,7 @@ export type FillAssistDefaultOnDialogResultType = UnionOfValues<
 @Component({
   templateUrl: "./fill-assist-default-on-dialog.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonModule, DialogModule, IconModule, LinkModule, TypographyModule, I18nPipe],
+  imports: [ButtonModule, DialogModule, IconModule, LinkModule, I18nPipe],
 })
 export class FillAssistDefaultOnDialogComponent {
   private readonly dialogRef = inject(DialogRef<FillAssistDefaultOnDialogResultType>);
