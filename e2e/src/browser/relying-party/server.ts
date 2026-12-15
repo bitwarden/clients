@@ -16,6 +16,7 @@ import { RELYING_PARTY_HTML } from "./page";
 export const CoseAlgorithm = Object.freeze({
   ES256: -7,
   ES384: -35,
+  ES512: -36,
 } as const);
 export type CoseAlgorithm = (typeof CoseAlgorithm)[keyof typeof CoseAlgorithm];
 
