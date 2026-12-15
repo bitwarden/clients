@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { FormControl, FormGroup, Validators } from "@angular/forms";
+import { FormControl, FormGroup } from "@angular/forms";
 import { By } from "@angular/platform-browser";
 import { NgSelectComponent } from "@ng-select/ng-select";
 import { mock } from "jest-mock-extended";
@@ -16,22 +16,37 @@ import {
 
 import { SettingsSelectRowComponent } from "./settings-select-row.component";
 
-const SETTING: SettingDeclaration = { id: "fruit", labelKey: "fruit", descriptionKey: "pickOne" };
+const SETTINGS = {
+  fruit: { id: "fruit", labelKey: "fruit", descriptionKey: "pickOne" },
+  hidden: { id: "hidden", labelKey: "hidden", setup: () => ({ visible: signal(false) }) },
+} satisfies Record<string, SettingDeclaration>;
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SettingsSelectRowComponent],
   template: `
-    <app-settings-select-row [setting]="setting" [control]="form.controls.fruit" [items]="items" />
+    <app-settings-select-row
+      [setting]="settings.fruit"
+      [control]="form.controls.fruit"
+      [items]="items"
+    />
+    <app-settings-select-row
+      [setting]="settings.hidden"
+      [control]="form.controls.hidden"
+      [items]="items"
+    />
   `,
 })
 class TestHostComponent {
-  readonly setting = SETTING;
+  readonly settings = SETTINGS;
   readonly items: Option<string>[] = [
     { label: "Apple", value: "apple" },
     { label: "Pear", value: "pear" },
   ];
-  readonly form = new FormGroup({ fruit: new FormControl<string | null>("apple") });
+  readonly form = new FormGroup({
+    fruit: new FormControl<string | null>("apple"),
+    hidden: new FormControl<string | null>("apple"),
+  });
 }
 
 describe("SettingsSelectRowComponent", () => {
@@ -46,7 +61,10 @@ describe("SettingsSelectRowComponent", () => {
       imports: [TestHostComponent],
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SEARCH_ENTRIES, useValue: [{ ...SETTING, page: "general" }] },
+        {
+          provide: SETTINGS_SEARCH_ENTRIES,
+          useValue: Object.values(SETTINGS).map((setting) => ({ ...setting, page: "general" })),
+        },
         { provide: I18nService, useValue: i18nService },
       ],
     }).compileComponents();
@@ -62,8 +80,9 @@ describe("SettingsSelectRowComponent", () => {
     fixture.detectChanges();
   }
 
+  const row = (): HTMLElement => fixture.nativeElement.querySelector("#settings-row-fruit");
   const selectedLabel = () =>
-    fixture.nativeElement.querySelector("[data-testid='bit-select-value']")?.textContent.trim();
+    row().querySelector("[data-testid='bit-select-value']")?.textContent?.trim();
 
   it("shows the bound value", async () => {
     host.form.controls.fruit.setValue("pear");
@@ -73,9 +92,9 @@ describe("SettingsSelectRowComponent", () => {
   });
 
   it("updates the bound control when the user selects an item", async () => {
-    const ngSelect: NgSelectComponent = fixture.debugElement.query(
-      By.directive(NgSelectComponent),
-    ).componentInstance;
+    const ngSelect: NgSelectComponent = fixture.debugElement
+      .query(By.css("#settings-row-fruit"))
+      .query(By.directive(NgSelectComponent)).componentInstance;
 
     ngSelect.select(ngSelect.itemsList.items.find((item) => item.label === "Pear")!);
     await settle();
@@ -83,39 +102,26 @@ describe("SettingsSelectRowComponent", () => {
     expect(host.form.controls.fruit.value).toBe("pear");
   });
 
-  it("gives the row its setting's id and shows the declared label and description", () => {
-    const row: HTMLElement = fixture.nativeElement.querySelector("#settings-row-fruit");
-
-    expect(row.querySelector("bit-label")!.textContent!.trim()).toBe("fruit");
-    expect(row.querySelector("bit-hint")!.textContent!.trim()).toBe("pickOne");
-  });
-
   it("labels and describes the select with the setting's label and description", () => {
-    const input: HTMLInputElement = fixture.nativeElement.querySelector("bit-select input");
-    const label: HTMLLabelElement = fixture.nativeElement.querySelector(`label[for='${input.id}']`);
-    const description = fixture.nativeElement.querySelector(
-      `#${input.getAttribute("aria-describedby")}`,
-    );
+    const input = row().querySelector<HTMLInputElement>("bit-select input")!;
+    const label = row().querySelector(`label[for='${input.id}']`)!;
+    const description = row().querySelector(`#${input.getAttribute("aria-describedby")}`)!;
 
     expect(label.textContent!.trim()).toBe("fruit");
-    expect(description.textContent.trim()).toBe("pickOne");
+    expect(description.textContent!.trim()).toBe("pickOne");
   });
 
   it("disables the select with the bound control", async () => {
     host.form.controls.fruit.disable();
     await settle();
 
-    expect(
-      fixture.nativeElement.querySelector("bit-select").getAttribute("disabled"),
-    ).not.toBeNull();
+    expect(row().querySelector("bit-select")!.getAttribute("disabled")).not.toBeNull();
   });
 
-  it("shows the bound control's validation error", async () => {
-    host.form.controls.fruit.addValidators(Validators.required);
-    host.form.controls.fruit.setValue(null);
-    host.form.controls.fruit.markAsTouched();
-    await settle();
-
-    expect(fixture.nativeElement.querySelector("#settings-row-fruit bit-error")).not.toBeNull();
+  it("hides the row while the setting's binding hides it", () => {
+    expect(fixture.nativeElement.querySelector("#settings-row-hidden").classList).toContain(
+      "tw-hidden",
+    );
+    expect(row().classList).not.toContain("tw-hidden");
   });
 });

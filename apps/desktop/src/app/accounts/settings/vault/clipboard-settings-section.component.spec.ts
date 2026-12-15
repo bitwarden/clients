@@ -35,6 +35,7 @@ describe("ClipboardSettingsSectionComponent", () => {
 
     i18nService.t.mockImplementation((key: string) => key);
     autofillSettingsServiceAbstraction.clearClipboardDelay$ = of(ClearClipboardDelay.Never);
+    autofillSettingsServiceAbstraction.setClearClipboardDelay.mockResolvedValue(undefined);
     desktopSettingsService.minimizeOnCopy$ = of(false);
 
     await TestBed.configureTestingModule({
@@ -71,8 +72,9 @@ describe("ClipboardSettingsSectionComponent", () => {
   });
 
   describe("clearClipboard valueChanges", () => {
-    it("saves the new clear clipboard value when changed", () => {
+    it("saves the new clear clipboard value when changed", async () => {
       component["form"].controls.clearClipboard.setValue(ClearClipboardDelay.ThirtySeconds);
+      await fixture.whenStable();
 
       expect(autofillSettingsServiceAbstraction.setClearClipboardDelay).toHaveBeenLastCalledWith(
         ClearClipboardDelay.ThirtySeconds,
@@ -86,8 +88,9 @@ describe("ClipboardSettingsSectionComponent", () => {
     });
   });
 
-  it("saves minimize on copy for the active user", async () => {
-    await component["saveMinOnCopyToClipboard"](true);
+  it("saves minimize on copy for the active user when the switch changes", async () => {
+    component["form"].controls.minimizeOnCopyToClipboard.setValue(true);
+    await fixture.whenStable();
 
     expect(desktopSettingsService.setMinimizeOnCopy).toHaveBeenCalledWith(true, userId);
   });

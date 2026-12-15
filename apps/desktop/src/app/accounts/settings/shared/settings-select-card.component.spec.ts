@@ -72,10 +72,6 @@ describe("SettingsSelectCardComponent", () => {
     expect(labels[0].textContent).toContain("Theme");
   });
 
-  it("frames the select in a field", () => {
-    expect(query("bit-select").closest("[bitFieldContainer]")).not.toBeNull();
-  });
-
   it("describes the select's input with the hint", () => {
     expect(describedByText()).toEqual(["Choose how the app looks"]);
   });

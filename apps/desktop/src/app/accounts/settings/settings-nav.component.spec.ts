@@ -16,15 +16,16 @@ import { SETTINGS_PAGES } from "./settings-pages";
 
 describe("SettingsNavComponent", () => {
   let fixture: ComponentFixture<SettingsNavComponent>;
-  let configService: ReturnType<typeof mock<ConfigService>>;
   const settingsPagesFlag$ = new BehaviorSubject<boolean>(false);
 
   const settingsGroup = () => fixture.debugElement.query(By.css("bit-nav-group"));
 
   beforeEach(async () => {
     settingsPagesFlag$.next(false);
-    configService = mock<ConfigService>();
-    configService.getFeatureFlag$.mockReturnValue(settingsPagesFlag$);
+    const configService = mock<ConfigService>();
+    configService.getFeatureFlag$
+      .calledWith(FeatureFlag.PM47260_DesktopSettingsPages)
+      .mockReturnValue(settingsPagesFlag$);
 
     const i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key: string) => key);
@@ -47,12 +48,6 @@ describe("SettingsNavComponent", () => {
     fixture.detectChanges();
   });
 
-  it("reads the settings pages flag", () => {
-    expect(configService.getFeatureFlag$).toHaveBeenCalledWith(
-      FeatureFlag.PM47260_DesktopSettingsPages,
-    );
-  });
-
   it("renders nothing when the flag is off", () => {
     expect(settingsGroup()).toBeNull();
   });
@@ -63,8 +58,10 @@ describe("SettingsNavComponent", () => {
       fixture.detectChanges();
     });
 
-    it("ties the group to the settings route", () => {
-      expect(settingsGroup().componentInstance.route()).toBe("settings");
+    it("links the group to the settings route", () => {
+      const groupLink: HTMLAnchorElement = settingsGroup().nativeElement.querySelector("a");
+
+      expect(groupLink.getAttribute("href")).toBe("/settings");
     });
 
     it("lists one child item per settings page, linking to its route", () => {

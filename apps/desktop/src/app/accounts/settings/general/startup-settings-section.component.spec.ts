@@ -21,6 +21,17 @@ import {
   StartupSettingsSectionComponent,
 } from "./startup-settings-section.component";
 
+let originalIpc: unknown;
+
+beforeEach(() => {
+  originalIpc = (global as any).ipc;
+  (global as any).ipc = { platform: { isDev: false, isWindowsStore: false } };
+});
+
+afterEach(() => {
+  (global as any).ipc = originalIpc;
+});
+
 describe("StartupSettingsSectionComponent", () => {
   const section = GENERAL_SETTINGS_SECTIONS.find(
     (s) => s.component === StartupSettingsSectionComponent,
@@ -28,15 +39,11 @@ describe("StartupSettingsSectionComponent", () => {
 
   let component: StartupSettingsSectionComponent;
   let fixture: ComponentFixture<StartupSettingsSectionComponent>;
-  let originalIpc: unknown;
 
   let desktopSettingsService: MockProxy<DesktopSettingsService>;
   let messagingService: MockProxy<MessagingService>;
 
   beforeEach(async () => {
-    originalIpc = (global as any).ipc;
-    (global as any).ipc = { platform: { isDev: false, isWindowsStore: false } };
-
     desktopSettingsService = mock<DesktopSettingsService>();
     messagingService = mock<MessagingService>();
     const i18nService = mock<I18nService>();
@@ -61,48 +68,31 @@ describe("StartupSettingsSectionComponent", () => {
     }).compileComponents();
   });
 
-  afterEach(() => {
-    (global as any).ipc = originalIpc;
-  });
-
-  /** Creates the component after the platform is mocked, and waits for it to read the settings. */
-  async function render(): Promise<HTMLElement> {
+  /** Creates the component after the stored settings are mocked, and waits for it to read them. */
+  async function render() {
     fixture = TestBed.createComponent(StartupSettingsSectionComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    return fixture.nativeElement;
   }
 
   it("renders a row for every setting its section declares", async () => {
-    const page = await render();
+    await render();
 
     expect(section.settings.length).toBeGreaterThan(0);
     for (const setting of section.settings) {
-      expect(page.querySelector(`#${settingsRowId(setting.id)}`)).not.toBeNull();
+      expect(fixture.nativeElement.querySelector(`#${settingsRowId(setting.id)}`)).not.toBeNull();
     }
   });
 
-  it.each(["isDev", "isWindowsStore"])("hides the open at login row when %s", async (flag) => {
-    (global as any).ipc.platform[flag] = true;
-
-    const page = await render();
-
-    expect(page.querySelector(`#${settingsRowId("openAtLogin")}`)!.classList).toContain(
-      "tw-hidden",
-    );
-    expect(page.querySelector(`#${settingsRowId("runInBackground")}`)!.classList).not.toContain(
-      "tw-hidden",
-    );
-  });
-
-  it("does not save the stored values it loads", async () => {
+  it("loads the stored values without saving them", async () => {
     desktopSettingsService.runInBackground$ = of(true);
     desktopSettingsService.openAtLogin$ = of(true);
 
     await render();
 
+    expect(component["form"].value).toEqual({ runInBackground: true, openAtLogin: true });
     expect(desktopSettingsService.setRunInBackground).not.toHaveBeenCalled();
     expect(desktopSettingsService.setOpenAtLogin).not.toHaveBeenCalled();
   });
@@ -132,23 +122,14 @@ describe("StartupSettingsSectionComponent", () => {
 });
 
 describe("STARTUP_SETTINGS", () => {
-  let originalIpc: unknown;
   let platformUtilsService: MockProxy<PlatformUtilsService>;
 
   beforeEach(() => {
-    originalIpc = (global as any).ipc;
-    (global as any).ipc = { platform: { isDev: false, isWindowsStore: false } };
-
     platformUtilsService = mock<PlatformUtilsService>();
-    platformUtilsService.getDevice.mockReturnValue(DeviceType.WindowsDesktop);
 
     TestBed.configureTestingModule({
       providers: [{ provide: PlatformUtilsService, useValue: platformUtilsService }],
     });
-  });
-
-  afterEach(() => {
-    (global as any).ipc = originalIpc;
   });
 
   it.each([
