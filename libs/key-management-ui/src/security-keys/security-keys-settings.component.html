@@ -7,32 +7,7 @@
     <app-user-key-rotation></app-user-key-rotation>
   }
 
-  @if (accountKeys$ | async; as accountKeys) {
-    <section data-testid="account-keys">
-      <h2 bitTypography="h2">{{ "keys" | i18n }}</h2>
-      <p bitTypography="body1">{{ "keysDesc" | i18n }}</p>
-      @for (keyType of keyTypes; track keyType.title) {
-        <h3 bitTypography="h3" class="tw-mt-6">{{ keyType.title | i18n }}</h3>
-        <p bitTypography="body2">{{ keyType.description | i18n }}</p>
-        <bit-table>
-          <ng-container header>
-            <tr>
-              <th bitCell>{{ "name" | i18n }}</th>
-            </tr>
-          </ng-container>
-          <ng-template body>
-            @for (keyName of accountKeys[keyType.keys]; track keyName) {
-              <tr bitRow>
-                <td bitCell>{{ keyName | i18n }}</td>
-              </tr>
-            } @empty {
-              <tr bitRow>
-                <td bitCell class="tw-text-muted">{{ "noKeysOfType" | i18n }}</td>
-              </tr>
-            }
-          </ng-template>
-        </bit-table>
-      }
-    </section>
+  @if (userKeys$ | async; as userKeys) {
+    <key-management-key-tables [keys]="userKeys" description="keysDesc" />
   }
 </div>

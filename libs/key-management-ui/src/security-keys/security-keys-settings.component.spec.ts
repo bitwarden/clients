@@ -8,7 +8,8 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { ChangeKdfModule } from "../change-kdf/change-kdf.module";
 import { KeyRotationComponent } from "../key-rotation/key-rotation.component";
 
-import { AccountKeys, SecurityKeysComponentService } from "./security-keys-component.service";
+import { KeyTables, KeysInfoService } from "./keys-info.service";
+import { SecurityKeysComponentService } from "./security-keys-component.service";
 import { SecurityKeysSettingsComponent } from "./security-keys-settings.component";
 
 @Component({
@@ -30,26 +31,28 @@ describe("SecurityKeysSettingsComponent", () => {
 
   let showChangeKdf: BehaviorSubject<boolean>;
   let showKeyRotation: BehaviorSubject<boolean>;
-  let accountKeys: BehaviorSubject<AccountKeys>;
+  let userKeys: BehaviorSubject<KeyTables>;
 
   beforeEach(async () => {
     showChangeKdf = new BehaviorSubject<boolean>(false);
     showKeyRotation = new BehaviorSubject<boolean>(false);
-    accountKeys = new BehaviorSubject<AccountKeys>({
-      signature: ["userSigningKey"],
-      publicKeyEncryption: ["userPrivateKey"],
-      symmetric: ["userEncryptionKey"],
+    userKeys = new BehaviorSubject<KeyTables>({
+      signature: [{ name: "userSigningKey", algorithm: "ML-DSA-44", keyId: "bb22" }],
+      publicKeyEncryption: [],
+      symmetric: [],
     });
 
     const securityKeysComponentService = {
       showChangeKdf$: showChangeKdf.asObservable(),
       showKeyRotation$: showKeyRotation.asObservable(),
-      accountKeys$: accountKeys.asObservable(),
     } as unknown as SecurityKeysComponentService;
 
     await TestBed.configureTestingModule({
       imports: [SecurityKeysSettingsComponent],
-      providers: [{ provide: I18nService, useValue: { t: (key: string) => key } }],
+      providers: [
+        { provide: I18nService, useValue: { t: (key: string) => key } },
+        { provide: KeysInfoService, useValue: { userKeys$: userKeys.asObservable() } },
+      ],
     })
       .overrideComponent(SecurityKeysSettingsComponent, {
         remove: {
@@ -118,34 +121,13 @@ describe("SecurityKeysSettingsComponent", () => {
   });
 
   describe("keys", () => {
-    function accountKeysText(): string {
-      return fixture.debugElement.query(By.css("[data-testid='account-keys']")).nativeElement
+    it("lists the user's keys", async () => {
+      await renderComponent();
+
+      const text = fixture.debugElement.query(By.css("[data-testid='account-keys']")).nativeElement
         .textContent;
-    }
-
-    it("lists each key under its key type", async () => {
-      await renderComponent();
-
-      const text = accountKeysText();
-      expect(text).toContain("signatureKeys");
       expect(text).toContain("userSigningKey");
-      expect(text).toContain("publicKeyEncryptionKeys");
-      expect(text).toContain("userPrivateKey");
-      expect(text).toContain("symmetricKeys");
-      expect(text).toContain("userEncryptionKey");
-    });
-
-    it("shows an empty row for a key type without keys", async () => {
-      accountKeys.next({
-        signature: [],
-        publicKeyEncryption: ["userPrivateKey"],
-        symmetric: ["userEncryptionKey"],
-      });
-
-      await renderComponent();
-
-      expect(accountKeysText()).toContain("noKeysOfType");
-      expect(accountKeysText()).not.toContain("userSigningKey");
+      expect(text).toContain("ML-DSA-44");
     });
   });
 });

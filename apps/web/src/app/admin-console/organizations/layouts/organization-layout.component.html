@@ -126,6 +126,7 @@
         route="settings/account"
         *ngIf="organization.isOwner"
       ></bit-nav-item>
+      <bit-nav-item [text]="'keys' | i18n" route="settings/keys" *ngIf="showKeys"></bit-nav-item>
       <bit-nav-item
         [text]="'policies' | i18n"
         route="settings/policies"

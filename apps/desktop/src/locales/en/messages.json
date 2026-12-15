@@ -8001,6 +8001,9 @@
   "masterPasswordSecurity": {
     "message": "Master password security"
   },
+  "keyId": {
+    "message": "Key ID"
+  },
   "noKeysOfType": {
     "message": "Your account has no keys of this type."
   },

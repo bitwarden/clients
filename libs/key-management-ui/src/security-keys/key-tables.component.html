@@ -1,0 +1,30 @@
+<section data-testid="account-keys">
+  <h2 bitTypography="h2">{{ "keys" | i18n }}</h2>
+  <p bitTypography="body1">{{ description() | i18n }}</p>
+  @for (keyType of keyTypes; track keyType.title) {
+    <h3 bitTypography="h3" class="tw-mt-6">{{ keyType.title | i18n }}</h3>
+    <p bitTypography="body2">{{ keyType.description | i18n }}</p>
+    <bit-table>
+      <ng-container header>
+        <tr>
+          <th bitCell>{{ "name" | i18n }}</th>
+          <th bitCell>{{ "algorithm" | i18n }}</th>
+          <th bitCell>{{ "keyId" | i18n }}</th>
+        </tr>
+      </ng-container>
+      <ng-template body>
+        @for (key of keys()[keyType.keys]; track key.name) {
+          <tr bitRow>
+            <td bitCell>{{ key.name | i18n }}</td>
+            <td bitCell>{{ key.algorithm }}</td>
+            <td bitCell class="tw-font-mono">{{ key.keyId ?? "—" }}</td>
+          </tr>
+        } @empty {
+          <tr bitRow>
+            <td bitCell colspan="3" class="tw-text-muted">{{ "noKeysOfType" | i18n }}</td>
+          </tr>
+        }
+      </ng-template>
+    </bit-table>
+  }
+</section>

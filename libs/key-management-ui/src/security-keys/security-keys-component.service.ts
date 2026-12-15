@@ -5,7 +5,6 @@ import { UserDecryptionOptionsServiceAbstraction } from "@bitwarden/auth/common"
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { AccountCryptographicStateService } from "@bitwarden/common/key-management/account-cryptography/account-cryptographic-state.service";
 import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/device-trust/abstractions/device-trust.service.abstraction";
 import { KeyConnectorService } from "@bitwarden/common/key-management/key-connector/abstractions/key-connector.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -13,20 +12,6 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptionType } from "@bitwarden/legacy-crypto";
-
-/**
- * The i18n key of a key's name.
- */
-export type AccountKeyName = "userSigningKey" | "userPrivateKey" | "userEncryptionKey";
-
-/**
- * The keys an account holds, grouped by key type.
- */
-export interface AccountKeys {
-  signature: AccountKeyName[];
-  publicKeyEncryption: AccountKeyName[];
-  symmetric: AccountKeyName[];
-}
 
 /**
  * Key management logic for the account security keys page.
@@ -39,7 +24,6 @@ export class SecurityKeysComponentService {
   private readonly deviceTrustService = inject(DeviceTrustServiceAbstraction);
   private readonly keyService = inject(KeyService);
   private readonly configService = inject(ConfigService);
-  private readonly accountCryptographicStateService = inject(AccountCryptographicStateService);
 
   private readonly activeUserId$ = this.accountService.activeAccount$.pipe(getUserId);
 
@@ -83,24 +67,6 @@ export class SecurityKeysComponentService {
         return canRotate && rotatesWithoutPasswordChange;
       },
     ),
-  );
-
-  /**
-   * The keys of the active account. Only a V2 account has a signing key.
-   */
-  readonly accountKeys$: Observable<AccountKeys> = this.activeUserId$.pipe(
-    switchMap((userId) =>
-      combineLatest([
-        this.accountCryptographicStateService.accountCryptographicState$(userId),
-        this.keyService.userEncryptedPrivateKey$(userId),
-        this.keyService.userKey$(userId),
-      ]),
-    ),
-    map(([state, encryptedPrivateKey, userKey]) => ({
-      signature: state != null && "V2" in state ? ["userSigningKey"] : [],
-      publicKeyEncryption: encryptedPrivateKey != null ? ["userPrivateKey"] : [],
-      symmetric: userKey != null ? ["userEncryptionKey"] : [],
-    })),
   );
 
   /**

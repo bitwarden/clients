@@ -1,0 +1,5 @@
+<div class="tw-mt-6">
+  @if (organizationKeys$ | async; as organizationKeys) {
+    <key-management-key-tables [keys]="organizationKeys" description="organizationKeysDesc" />
+  }
+</div>
