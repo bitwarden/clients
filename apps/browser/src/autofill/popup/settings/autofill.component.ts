@@ -1,8 +1,8 @@
 import { CommonModule } from "@angular/common";
-import { Component, DestroyRef, OnInit } from "@angular/core";
+import { AfterViewInit, Component, DestroyRef, ElementRef, OnInit, viewChild } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from "@angular/forms";
-import { RouterModule } from "@angular/router";
+import { ActivatedRoute, RouterModule } from "@angular/router";
 import {
   concatMap,
   filter,
@@ -99,7 +99,7 @@ import { FillAssistPopoverComponent } from "./fill-assist-popover/fill-assist-po
     ReactiveFormsModule,
   ],
 })
-export class AutofillComponent implements OnInit {
+export class AutofillComponent implements OnInit, AfterViewInit {
   /*
    * Default values set here are used in component state operations
    * until corresponding stored settings have loaded on init.
@@ -153,6 +153,9 @@ export class AutofillComponent implements OnInit {
     defaultUriMatch: new FormControl(),
   });
 
+  protected readonly fillAssistCheckbox =
+    viewChild<ElementRef<HTMLInputElement>>("fillAssistCheckbox");
+
   protected isDefaultUriMatchDisabledByPolicy = false;
 
   advancedOptionWarningMap: Partial<Record<UriMatchStrategySetting, string>>;
@@ -194,6 +197,7 @@ export class AutofillComponent implements OnInit {
     private accountService: AccountService,
     private autofillBrowserSettingsService: AutofillBrowserSettingsService,
     private restrictedItemTypesService: RestrictedItemTypesService,
+    private route: ActivatedRoute,
   ) {
     this.autofillOnPageLoadOptions = [
       { name: this.i18nService.t("autoFillOnPageLoadYes"), value: true },
@@ -444,6 +448,18 @@ export class AutofillComponent implements OnInit {
       // Mark as dismissed in storage (so it won't show on future visits)
       await this.autofillSettingsService.setClipboardSettingUpdatedNotificationDismissed(true);
     }
+  }
+
+  ngAfterViewInit() {
+    if (this.route.snapshot.queryParamMap.get("focus") !== "fill-assist") {
+      return;
+    }
+    const checkbox = this.fillAssistCheckbox()?.nativeElement;
+    if (!checkbox) {
+      return;
+    }
+    checkbox.scrollIntoView({ behavior: "smooth", block: "center" });
+    checkbox.focus();
   }
 
   get browserClientVendorExtended() {

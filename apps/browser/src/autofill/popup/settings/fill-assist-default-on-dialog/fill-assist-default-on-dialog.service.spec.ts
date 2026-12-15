@@ -161,7 +161,9 @@ describe("FillAssistDefaultOnDialogService", () => {
       shouldShow$.next();
       await pending;
 
-      expect(router.navigate).toHaveBeenCalledWith(["/autofill"]);
+      expect(router.navigate).toHaveBeenCalledWith(["/autofill"], {
+        queryParams: { focus: "fill-assist" },
+      });
     });
 
     it("does not navigate when the dialog is dismissed", async () => {

@@ -73,7 +73,7 @@ export class FillAssistDefaultOnDialogService {
     const dialogRef = FillAssistDefaultOnDialogComponent.open(this.dialogService);
     const result = await firstValueFrom(dialogRef.closed);
     if (result === FillAssistDefaultOnDialogResult.GoToSettings) {
-      await this.router.navigate(["/autofill"]);
+      await this.router.navigate(["/autofill"], { queryParams: { focus: "fill-assist" } });
     }
   }
 }
