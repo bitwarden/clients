@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, input, signal } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  booleanAttribute,
+  computed,
+  input,
+  signal,
+} from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import {
   ControlValueAccessor,
@@ -9,23 +16,25 @@ import {
 
 import { FormFieldModule, Option, SelectModule } from "@bitwarden/components";
 
-import { SettingDeclaration } from "../definitions/setting-definition";
+import { SettingDeclaration, settingsRowId } from "../definitions/setting-definition";
 
 import { settingText } from "./setting-text";
-import { SettingsRowComponent } from "./settings-row.component";
+import { SettingsSelectCardComponent } from "./settings-select-card.component";
 
 /**
- * The row of `setting`, with its label and description on the left and a select on the right.
+ * The card of `setting`, with its label and description and a select that they label and describe.
  * Bind it with `formControlName`.
  */
 @Component({
   selector: "app-settings-select-row",
   templateUrl: "settings-select-row.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormFieldModule, ReactiveFormsModule, SelectModule, SettingsRowComponent],
+  imports: [FormFieldModule, ReactiveFormsModule, SelectModule, SettingsSelectCardComponent],
   providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: SettingsSelectRowComponent, multi: true }],
   host: {
     class: "tw-block",
+    "[class]": "indent() ? '[&_bit-control-card]:tw-ps-8' : ''",
+    "[id]": "rowId()",
     "(focusout)": "notifyOnTouched()()",
   },
 })
@@ -35,6 +44,7 @@ export class SettingsSelectRowComponent<T> implements ControlValueAccessor {
   /** Indents the text, for a row that refines the row above it. */
   readonly indent = input(false, { transform: booleanAttribute });
 
+  protected readonly rowId = computed(() => settingsRowId(this.setting().id));
   protected readonly text = settingText(this.setting);
 
   protected readonly selectControl = new FormControl<T | null>(null);

@@ -91,10 +91,19 @@ describe("SettingsSelectRowComponent", () => {
   it("gives the row its setting's id and shows the declared label and description", () => {
     const row: HTMLElement = fixture.nativeElement.querySelector("#settings-row-fruit");
 
-    expect(row.querySelector("#settings-row-fruit-description")!.textContent!.trim()).toBe(
-      "pickOne",
-    );
     expect(row.querySelector("bit-label")!.textContent!.trim()).toBe("fruit");
+    expect(row.querySelector("bit-hint")!.textContent!.trim()).toBe("pickOne");
+  });
+
+  it("labels and describes the select with the setting's label and description", () => {
+    const input: HTMLInputElement = fixture.nativeElement.querySelector("bit-select input");
+    const label: HTMLLabelElement = fixture.nativeElement.querySelector(`label[for='${input.id}']`);
+    const description = fixture.nativeElement.querySelector(
+      `#${input.getAttribute("aria-describedby")}`,
+    );
+
+    expect(label.textContent!.trim()).toBe("fruit");
+    expect(description.textContent.trim()).toBe("pickOne");
   });
 
   it("disables the select with the bound control", async () => {
