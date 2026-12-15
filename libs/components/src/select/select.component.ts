@@ -17,7 +17,14 @@ import {
   untracked,
   viewChild,
 } from "@angular/core";
-import { ControlValueAccessor, NgControl, ReactiveFormsModule, FormsModule } from "@angular/forms";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import {
+  ControlValueAccessor,
+  FormControl,
+  NgControl,
+  ReactiveFormsModule,
+  FormsModule,
+} from "@angular/forms";
 import { NgSelectComponent, NgSelectModule } from "@ng-select/ng-select";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -112,6 +119,12 @@ export class SelectComponent<T> implements ControlValueAccessor {
   );
   protected readonly searchInputId = computed(() => `${this.formFieldControl.id()}-search`);
 
+  /**
+   * Written through on every external change. An `[ngModel]` binding would skip a value reverted
+   * before the next render, because it matches what the binding last rendered.
+   */
+  protected readonly optionControl = new FormControl<Option<T> | null | undefined>(undefined);
+
   /**Implemented as part of NG_VALUE_ACCESSOR */
   private readonly notifyOnChange = signal<((value?: T | null) => void) | undefined>(undefined);
   /**Implemented as part of NG_VALUE_ACCESSOR */
@@ -121,6 +134,27 @@ export class SelectComponent<T> implements ControlValueAccessor {
     if (this.ngControl != null) {
       this.ngControl.valueAccessor = this;
     }
+    this.optionControl.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((option) => this.onChange(option ?? null));
+    // Options can arrive after the value, so follow them. Skip an unchanged option so ng-select
+    // isn't rewritten after every selection.
+    effect(() => {
+      const option = this.selectedOption();
+      untracked(() => {
+        if (this.optionControl.value !== option) {
+          this.optionControl.setValue(option, { emitEvent: false });
+        }
+      });
+    });
+    effect(() => {
+      const disabled = this.disabled();
+      untracked(() =>
+        disabled
+          ? this.optionControl.disable({ emitEvent: false })
+          : this.optionControl.enable({ emitEvent: false }),
+      );
+    });
     effect(() => this.formFieldControl.labelForId.set(this.searchInputId()));
     effect(() => {
       this.select()
@@ -162,6 +196,7 @@ export class SelectComponent<T> implements ControlValueAccessor {
   /**Implemented as part of NG_VALUE_ACCESSOR */
   writeValue(obj: T): void {
     this.selectedValue.set(obj);
+    this.optionControl.setValue(this.selectedOption(), { emitEvent: false });
   }
 
   /**Implemented as part of NG_VALUE_ACCESSOR */
