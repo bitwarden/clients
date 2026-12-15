@@ -12,6 +12,7 @@ import { BehaviorSubject, of, Subject } from "rxjs";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization-api.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
+import { OrganizationKeysRequest } from "@bitwarden/common/admin-console/models/request/organization-keys.request";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { InitiationPath, PlanType, ProductTierType } from "@bitwarden/common/billing/enums";
@@ -449,8 +450,8 @@ describe("OrganizationPlansComponent", () => {
       generateOrganizationEncryptionData: jest.fn().mockResolvedValue({
         key: "mock-key",
         collectionCt: "mock-collection",
-        orgKeys: ["public-key", { encryptedString: "private-key" }],
-        orgKey: {} as any,
+        publicKey: "public-key",
+        encryptedPrivateKey: "private-key",
         activeUserId: "user-id" as any,
       }),
       previewProratedInvoice: jest.fn().mockResolvedValue({
@@ -1725,7 +1726,11 @@ describe("OrganizationPlansComponent", () => {
         expect(
           mockPremiumOrgUpgradeService.generateOrganizationEncryptionData,
         ).toHaveBeenCalledWith("user-id");
-        expect(mockOrganizationApiService.create).toHaveBeenCalled();
+        expect(mockOrganizationApiService.create).toHaveBeenCalledWith(
+          expect.objectContaining({
+            keys: new OrganizationKeysRequest("public-key", "private-key"),
+          }),
+        );
 
         // Should NOT call upgradeToOrganization
         expect(mockPremiumOrgUpgradeService.upgradeToOrganization).not.toHaveBeenCalled();
