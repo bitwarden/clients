@@ -11,21 +11,19 @@
     </div>
     <!-- Collapsed, the chip row is replaced by this single trigger + applied-count berry. -->
     @if (showFilterTrigger()) {
-      <div class="tw-relative tw-flex-none">
-        <button
-          type="button"
-          bitIconButton="bwi-sliders"
-          #filterButton
-          [label]="'filters' | i18n"
-          (click)="openFilterDialog()"
-        ></button>
+      <!-- Static, because the icon button's tooltip only reads aria-describedby once. -->
+      <button
+        type="button"
+        bitIconButton="bwi-sliders"
+        #filterButton
+        aria-describedby="bit-table-toolbar_applied-count"
+        [label]="'filters' | i18n"
+        (click)="openFilterDialog()"
+      >
         @if (appliedCount()) {
-          <bit-berry
-            class="tw-pointer-events-none tw-absolute tw-end-0 tw-top-0"
-            [value]="appliedCount()"
-          ></bit-berry>
+          <bit-berry id="bit-table-toolbar_applied-count" [value]="appliedCount()"></bit-berry>
         }
-      </div>
+      </button>
     }
     <bit-button-group
       class="empty:tw-hidden"

@@ -20,6 +20,7 @@ import { AccountCryptographicStateService } from "@bitwarden/common/key-manageme
 import { USER_KEY } from "@bitwarden/common/key-management/state-definitions";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { asUuid, SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { StateService } from "@bitwarden/common/platform/abstractions/state.service";
 import { convertValues } from "@bitwarden/common/platform/misc/convert-values";
@@ -42,14 +43,17 @@ import {
 } from "@bitwarden/common/types/key";
 // eslint-disable-next-line no-restricted-imports
 import {
-  CryptoFunctionService,
   EncryptedString,
   EncryptService,
   EncString,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
 import { measured, PerfTrackGroup } from "@bitwarden/logging";
-import { UnsignedSharedKey, WrappedAccountCryptographicState } from "@bitwarden/sdk-internal";
+import {
+  PureCrypto,
+  UnsignedSharedKey,
+  WrappedAccountCryptographicState,
+} from "@bitwarden/sdk-internal";
 
 import {
   CipherDecryptionKeys,
@@ -72,7 +76,6 @@ export class DefaultKeyService implements KeyServiceAbstraction {
   private readonly activeUserOrgKeys$: Observable<Record<OrganizationId, OrgKey>>;
 
   constructor(
-    protected cryptoFunctionService: CryptoFunctionService,
     protected encryptService: EncryptService,
     protected platformUtilService: PlatformUtilsService,
     protected logService: LogService,
@@ -346,7 +349,8 @@ export class DefaultKeyService implements KeyServiceAbstraction {
       return null;
     }
 
-    return await this.cryptoFunctionService.rsaExtractPublicKey(privateKey);
+    await SdkLoadService.Ready;
+    return PureCrypto.derive_public_key_encryption_public_key(privateKey);
   }
 
   userPrivateKey$(userId: UserId): Observable<UserPrivateKey | null> {

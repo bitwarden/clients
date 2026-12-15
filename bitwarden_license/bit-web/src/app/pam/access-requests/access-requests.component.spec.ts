@@ -21,7 +21,6 @@ describe("AccessRequestsComponent", () => {
   let canApprove$: BehaviorSubject<boolean>;
   let pendingCount$: BehaviorSubject<number>;
   let pendingRows$: BehaviorSubject<unknown[]>;
-  let extensionRows$: BehaviorSubject<unknown[]>;
   let leases$: BehaviorSubject<unknown[]>;
   let configService: ReturnType<typeof mock<ConfigService>>;
 
@@ -29,7 +28,6 @@ describe("AccessRequestsComponent", () => {
     canApprove$ = new BehaviorSubject<boolean>(true);
     pendingCount$ = new BehaviorSubject<number>(2);
     pendingRows$ = new BehaviorSubject<unknown[]>([{}]);
-    extensionRows$ = new BehaviorSubject<unknown[]>([]);
     leases$ = new BehaviorSubject<unknown[]>([]);
     configService = mock<ConfigService>();
     configService.getFeatureFlag$.mockReturnValue(of(true));
@@ -42,7 +40,6 @@ describe("AccessRequestsComponent", () => {
           provide: MyAccessService,
           useValue: {
             pendingRows$,
-            extensionRows$,
             leases$,
             loadError$: of(null),
             load: jest.fn(),

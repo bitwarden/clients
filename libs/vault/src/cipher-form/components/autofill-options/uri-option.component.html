@@ -22,7 +22,7 @@
           data-testid="toggle-match-detection-button"
         ></button>
       }
-      @if (canRemove && !isAppUri) {
+      @if (showRemoveButton && !isAppUri) {
         <button
           type="button"
           bitIconButton="bwi-minus-circle"
@@ -34,7 +34,7 @@
         ></button>
       }
       <!-- Desktop apps show the remove button beside the dropdown, not inside it -->
-      @if (canRemove && isAppUri) {
+      @if (showRemoveButton && isAppUri) {
         <button
           type="button"
           bitIconButton="bwi-minus-circle"
