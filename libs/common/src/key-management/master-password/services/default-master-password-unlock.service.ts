@@ -4,7 +4,6 @@ import { LogService } from "@bitwarden/logging";
 import { isCryptoError } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
-import { UserKey } from "../../../types/key";
 import { MasterPasswordUnlockService } from "../abstractions/master-password-unlock.service";
 import { InternalMasterPasswordServiceAbstraction } from "../abstractions/master-password.service.abstraction";
 
@@ -13,25 +12,6 @@ export class DefaultMasterPasswordUnlockService implements MasterPasswordUnlockS
     private readonly masterPasswordService: InternalMasterPasswordServiceAbstraction,
     private readonly logService: LogService,
   ) {}
-
-  async unlockWithMasterPassword(masterPassword: string, userId: UserId): Promise<UserKey> {
-    this.validateInput(masterPassword, userId);
-
-    const masterPasswordUnlockData = await firstValueFrom(
-      this.masterPasswordService.masterPasswordUnlockData$(userId),
-    );
-
-    if (masterPasswordUnlockData == null) {
-      throw new Error("Master password unlock data was not found for the user " + userId);
-    }
-
-    const userKey = await this.masterPasswordService.unwrapUserKeyFromMasterPasswordUnlockData(
-      masterPassword,
-      masterPasswordUnlockData,
-    );
-
-    return userKey;
-  }
 
   async proofOfDecryption(masterPassword: string, userId: UserId): Promise<boolean> {
     this.validateInput(masterPassword, userId);

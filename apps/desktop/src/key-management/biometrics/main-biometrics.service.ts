@@ -99,10 +99,6 @@ export class MainBiometricsService extends DesktopBiometricsService {
     return await this.osBiometricsService.getBiometricsFirstUnlockStatusForUser(userId);
   }
 
-  async authenticateBiometric(): Promise<boolean> {
-    return await this.osBiometricsService.authenticateBiometric();
-  }
-
   async setupBiometrics(): Promise<void> {
     return await this.osBiometricsService.runSetup();
   }

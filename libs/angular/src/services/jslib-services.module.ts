@@ -230,10 +230,6 @@ import { MasterPasswordService } from "@bitwarden/common/key-management/master-p
 import { PinServiceAbstraction } from "@bitwarden/common/key-management/pin/pin.service.abstraction";
 import { PinService } from "@bitwarden/common/key-management/pin/pin.service.implementation";
 import { ProcessReloadServiceAbstraction } from "@bitwarden/common/key-management/process-reload";
-import {
-  DefaultSendPasswordService,
-  SendPasswordService,
-} from "@bitwarden/common/key-management/sends";
 import { SessionTimeoutTypeService } from "@bitwarden/common/key-management/session-timeout";
 import { V2UpgradeTokenStateService } from "@bitwarden/common/key-management/upgrade-token/abstractions/v2-upgrade-token-state.service.abstraction";
 import { DefaultV2UpgradeTokenStateService } from "@bitwarden/common/key-management/upgrade-token/services/default-v2-upgrade-token-state.service";
@@ -2038,11 +2034,6 @@ const safeProviders: SafeProvider[] = [
     ],
   }),
   safeProvider({
-    provide: SendPasswordService,
-    useClass: DefaultSendPasswordService,
-    deps: [CryptoFunctionServiceAbstraction],
-  }),
-  safeProvider({
     provide: LoginDecryptionOptionsService,
     useClass: DefaultLoginDecryptionOptionsService,
     deps: [],
@@ -2078,7 +2069,7 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: SendTokenService,
     useClass: DefaultSendTokenService,
-    deps: [GlobalStateProvider, SdkService, SendPasswordService],
+    deps: [GlobalStateProvider, SdkService],
   }),
   safeProvider({
     provide: EndUserNotificationService,

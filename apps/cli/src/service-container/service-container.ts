@@ -95,14 +95,10 @@ import { DefaultMasterPasswordUnlockService } from "@bitwarden/common/key-manage
 import { MasterPasswordService } from "@bitwarden/common/key-management/master-password/services/master-password.service";
 import { PinServiceAbstraction } from "@bitwarden/common/key-management/pin/pin.service.abstraction";
 import { PinService } from "@bitwarden/common/key-management/pin/pin.service.implementation";
-import { SendPasswordService } from "@bitwarden/common/key-management/sends/abstractions/send-password.service";
-import { DefaultSendPasswordService } from "@bitwarden/common/key-management/sends/services/default-send-password.service";
 import { V2UpgradeTokenStateService } from "@bitwarden/common/key-management/upgrade-token/abstractions/v2-upgrade-token-state.service.abstraction";
 import { DefaultV2UpgradeTokenStateService } from "@bitwarden/common/key-management/upgrade-token/services/default-v2-upgrade-token-state.service";
 import {
-  DefaultVaultTimeoutService,
   DefaultVaultTimeoutSettingsService,
-  VaultTimeoutService,
   VaultTimeoutSettingsService,
   VaultTimeoutStringType,
 } from "@bitwarden/common/key-management/vault-timeout";
@@ -313,7 +309,6 @@ export class ServiceContainer {
   folderService: InternalFolderService;
   organizationUserApiService: OrganizationUserApiService;
   collectionService: DefaultCollectionService;
-  vaultTimeoutService: VaultTimeoutService;
   masterPasswordService: InternalMasterPasswordServiceAbstraction;
   vaultTimeoutSettingsService: VaultTimeoutSettingsService;
   syncService: SyncService;
@@ -362,7 +357,6 @@ export class ServiceContainer {
   sendApiService: SendApiService;
   sendDecryptionService: SendDecryptionService;
   sendTokenService: SendTokenService;
-  sendPasswordService: SendPasswordService;
   devicesApiService: DevicesApiServiceAbstraction;
   deviceTrustService: DeviceTrustServiceAbstraction;
   authRequestService: AuthRequestService;
@@ -764,8 +758,6 @@ export class ServiceContainer {
       this.sendDecryptionService,
     );
 
-    this.sendPasswordService = new DefaultSendPasswordService(this.cryptoFunctionService);
-
     this.searchService = new SearchService(this.logService, this.i18nService);
 
     this.providerService = new ProviderService(this.stateProvider);
@@ -821,11 +813,7 @@ export class ServiceContainer {
       this.autoUnlockService,
     );
 
-    this.sendTokenService = new DefaultSendTokenService(
-      this.globalStateProvider,
-      this.sdkService,
-      this.sendPasswordService,
-    );
+    this.sendTokenService = new DefaultSendTokenService(this.globalStateProvider, this.sdkService);
 
     this.ssoJitProvisionFinishService = new DefaultSsoJitProvisionFinishService(
       this.registerSdkService,
@@ -1066,17 +1054,6 @@ export class ServiceContainer {
       this.logService,
       this.keyService,
       this.sdkService,
-    );
-
-    this.vaultTimeoutService = new DefaultVaultTimeoutService(
-      this.accountService,
-      this.platformUtilsService,
-      this.authService,
-      this.vaultTimeoutSettingsService,
-      this.taskSchedulerService,
-      this.logService,
-      this.lockService,
-      undefined,
     );
 
     this.avatarService = new AvatarService(this.apiService, this.stateProvider);

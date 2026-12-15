@@ -45,7 +45,6 @@ import {
   EncryptService,
   EncString,
   SymmetricCryptoKey,
-  UnsignedPublicKey,
 } from "@bitwarden/legacy-crypto";
 import { Measurement } from "@bitwarden/logging";
 import { PureCrypto, WrappedAccountCryptographicState } from "@bitwarden/sdk-internal";
@@ -711,50 +710,6 @@ describe("keyService", () => {
           null,
           { userKey: unlockedUserKey, orgKeys: {} },
         ]);
-      });
-    });
-  });
-
-  describe("userEncryptionKeyPair$", () => {
-    type SetupKeysParams = {
-      makeUserKey: boolean;
-    };
-
-    function setupKeys({ makeUserKey }: SetupKeysParams): UserKey | null {
-      const userKeyState = stateProvider.singleUser.getFake(mockUserId, USER_KEY);
-      userKeyState.nextState(null);
-      const fakeUserKey = makeUserKey ? makeSymmetricCryptoKey<UserKey>(64, 1) : null;
-      userKeyState.nextState(fakeUserKey);
-      return fakeUserKey;
-    }
-
-    it("returns null when private key is null", async () => {
-      setupKeys({ makeUserKey: false });
-
-      keyService.userPrivateKey$ = jest.fn().mockReturnValue(new BehaviorSubject(null));
-      const key = await firstValueFrom(keyService.userEncryptionKeyPair$(mockUserId));
-      expect(key).toEqual(null);
-    });
-
-    it("returns null when private key is undefined", async () => {
-      setupKeys({ makeUserKey: true });
-
-      keyService.userPrivateKey$ = jest.fn().mockReturnValue(new BehaviorSubject(undefined));
-      const key = await firstValueFrom(keyService.userEncryptionKeyPair$(mockUserId));
-      expect(key).toEqual(null);
-    });
-
-    it("returns keys when private key is defined", async () => {
-      setupKeys({ makeUserKey: false });
-
-      keyService.userPrivateKey$ = jest.fn().mockReturnValue(new BehaviorSubject("private key"));
-      jest
-        .spyOn(PureCrypto, "derive_public_key_encryption_public_key")
-        .mockReturnValue(Utils.fromUtf8ToArray("public key") as UnsignedPublicKey);
-      const key = await firstValueFrom(keyService.userEncryptionKeyPair$(mockUserId));
-      expect(key).toEqual({
-        privateKey: "private key",
-        publicKey: Utils.fromUtf8ToArray("public key") as UnsignedPublicKey,
       });
     });
   });

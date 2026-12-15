@@ -7,13 +7,7 @@ import {
   ProfileProviderResponse,
 } from "@bitwarden/common/provider";
 import { OrganizationId, ProviderId, UserId } from "@bitwarden/common/types/guid";
-import {
-  UserKey,
-  OrgKey,
-  ProviderKey,
-  UserPrivateKey,
-  UserPublicKey,
-} from "@bitwarden/common/types/key";
+import { UserKey, OrgKey, ProviderKey, UserPrivateKey } from "@bitwarden/common/types/key";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptedString, EncString } from "@bitwarden/legacy-crypto";
 import { UnsignedSharedKey } from "@bitwarden/sdk-internal";
@@ -97,15 +91,6 @@ export abstract class KeyService {
   ): Promise<void>;
 
   /**
-   * Returns the organization's symmetric key
-   * @deprecated Use the observable userOrgKeys$ and `map` to the desired {@link OrgKey} instead
-   * @throws Error when not active user
-   * @param orgId The desired organization
-   * @returns The organization's symmetric key
-   */
-  abstract getOrgKey(orgId: string): Promise<OrgKey | null>;
-
-  /**
    * Stores the provider keys for a given user.
    * @param providers The provider orgs for which to save the keys from.
    * @param userId The user id of the user for which to store the keys for.
@@ -140,28 +125,6 @@ export abstract class KeyService {
    * will be removed when auth has been migrated to the SDK.
    */
   abstract userEncryptedPrivateKey$(userId: UserId): Observable<EncryptedString | null>;
-
-  /**
-   * Gets an observable stream of the given users decrypted private key and public key, guaranteed to be consistent.
-   * Will emit null if the user doesn't have a userkey to decrypt the encrypted private key, or null if the user doesn't have a private key
-   * at all.
-   *
-   * @param userId The user id of the user to get the data for.
-   */
-  abstract userEncryptionKeyPair$(
-    userId: UserId,
-  ): Observable<{ privateKey: UserPrivateKey; publicKey: UserPublicKey } | null>;
-
-  /**
-   * Gets an observable stream of the given users decrypted private key and public key, guaranteed to be consistent.
-   * Will emit null if the user doesn't have a userkey to decrypt the encrypted private key, or null if the user doesn't have a private key
-   * at all.
-   *
-   * @param userId The user id of the user to get the data for.
-   */
-  abstract userEncryptionKeyPair$(
-    userId: UserId,
-  ): Observable<{ privateKey: UserPrivateKey; publicKey: UserPublicKey } | null>;
 
   /**
    * Clears all of the user's keys from storage

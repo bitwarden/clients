@@ -1,5 +1,4 @@
 import {
-  NEVER,
   Observable,
   catchError,
   combineLatest,
@@ -9,7 +8,6 @@ import {
   forkJoin,
   map,
   of,
-  shareReplay,
   switchMap,
 } from "rxjs";
 
@@ -39,7 +37,6 @@ import {
   MasterKey,
   ProviderKey,
   UserPrivateKey,
-  UserPublicKey,
 } from "@bitwarden/common/types/key";
 // eslint-disable-next-line no-restricted-imports
 import {
@@ -66,15 +63,6 @@ const PERF_TRACK_GROUP = PerfTrackGroup.KeyManagement;
 const PERF_TRACK = "DefaultKeyService";
 
 export class DefaultKeyService implements KeyServiceAbstraction {
-  /**
-   * Retrieves a stream of the active users organization keys,
-   * will NOT emit any value if there is no active user.
-   *
-   * @deprecated Use {@link orgKeys$} with a required {@link UserId} instead.
-   * TODO to be removed with https://bitwarden.atlassian.net/browse/PM-23623
-   */
-  private readonly activeUserOrgKeys$: Observable<Record<OrganizationId, OrgKey>>;
-
   constructor(
     protected encryptService: EncryptService,
     protected platformUtilService: PlatformUtilsService,
@@ -84,14 +72,7 @@ export class DefaultKeyService implements KeyServiceAbstraction {
     protected accountCryptographyStateService: AccountCryptographicStateService,
     protected biometricsService: BiometricsService,
     protected sdkService: SdkService,
-  ) {
-    this.activeUserOrgKeys$ = this.stateProvider.activeUserId$.pipe(
-      switchMap((userId) => (userId != null ? this.orgKeys$(userId) : NEVER)),
-      filter((orgKeys) => orgKeys != null),
-      distinctUntilChanged(),
-      shareReplay({ bufferSize: 1, refCount: false }),
-    ) as Observable<Record<OrganizationId, OrgKey>>;
-  }
+  ) {}
 
   everHadUserKey$(userId: UserId): Observable<boolean> {
     return this.stateProvider
@@ -229,12 +210,6 @@ export class DefaultKeyService implements KeyServiceAbstraction {
     return result;
   }
 
-  async getOrgKey(orgId: OrganizationId): Promise<OrgKey | null> {
-    return await firstValueFrom(
-      this.activeUserOrgKeys$.pipe(map((orgKeys) => orgKeys[orgId] ?? null)),
-    );
-  }
-
   private async clearOrgKeys(userId: UserId): Promise<void> {
     if (userId == null) {
       // nothing to do
@@ -355,21 +330,6 @@ export class DefaultKeyService implements KeyServiceAbstraction {
 
   userPrivateKey$(userId: UserId): Observable<UserPrivateKey | null> {
     return this.userPrivateKeyHelper$(userId).pipe(map((keys) => keys?.userPrivateKey ?? null));
-  }
-
-  userEncryptionKeyPair$(
-    userId: UserId,
-  ): Observable<{ privateKey: UserPrivateKey; publicKey: UserPublicKey } | null> {
-    return this.userPrivateKey$(userId).pipe(
-      switchMap(async (privateKey) => {
-        if (privateKey == null) {
-          return null;
-        }
-
-        const publicKey = (await this.derivePublicKey(privateKey))! as UserPublicKey;
-        return { privateKey, publicKey };
-      }),
-    );
   }
 
   userEncryptedPrivateKey$(userId: UserId): Observable<EncryptedString | null> {
