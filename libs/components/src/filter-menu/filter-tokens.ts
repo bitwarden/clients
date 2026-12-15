@@ -252,7 +252,7 @@ export type FilterTreeNode = {
    * `aria-expanded` so assistive tech reads it as a parent.
    */
   expandable: boolean;
-  /** Whether the row's children are shown — its own state, or forced open while searching. */
+  /** Whether the row's children are shown — its own state, or forced open while searching or `alwaysExpanded`. */
   expanded: boolean;
   level: number;
   /**
