@@ -27,7 +27,11 @@ const routes: Routes = [
       },
       {
         path: "audit",
-        canActivate: [organizationPermissionsGuard((org) => org.usePam && org.canAccessEventLogs)],
+        canActivate: [
+          organizationPermissionsGuard(
+            (org) => org.usePam && org.canAccessEventLogs && !org.isProviderUser,
+          ),
+        ],
         component: AccessAuditComponent,
         // Route-provided, as on the access requests shell; resolves names from local vault state.
         providers: [AccessNameResolverService],

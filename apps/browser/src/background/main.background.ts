@@ -910,6 +910,7 @@ export default class MainBackground {
       this.accountCryptographicStateService,
       browserBiometricsService,
       this.sdkService,
+      this.v2UpgradeTokenStateService,
     );
 
     this.autoUnlockService = new DefaultAutoUnlockService(
