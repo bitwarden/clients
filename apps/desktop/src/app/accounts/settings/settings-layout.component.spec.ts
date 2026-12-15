@@ -1,42 +1,26 @@
-import { ChangeDetectionStrategy, Component, Type, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Type, output, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { Route, Router, provideRouter } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
-import { mock } from "jest-mock-extended";
 
-import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PageComponent } from "@bitwarden/components";
-
-import { DesktopHeaderComponent } from "../../layout/header/desktop-header.component";
-
-import { SettingsStateService } from "./definitions/settings-state.service";
 import { SETTINGS_ROW_WAIT_MS } from "./search/reveal-settings-row";
-import { SettingsSearchRefresh } from "./search/settings-search-refresh";
-import { SettingsSearchComponent } from "./search/settings-search.component";
+import { SettingsSearchSelection } from "./search/settings-search.component";
 import { SettingsSearchEntry } from "./search/settings-search.registry";
 import { SettingsLayoutComponent } from "./settings-layout.component";
-import { SETTINGS_PAGE_ROUTE_DATA_KEY } from "./settings-pages";
+import { SETTINGS_PAGE_ROUTE_DATA_KEY, SettingsPage } from "./settings-pages";
 import { SETTINGS_ROUTES } from "./settings.routes";
 
-@Component({
-  selector: "bit-page",
-  template: "<ng-content />",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-class MockPageComponent {}
-
-@Component({
-  selector: "app-header",
-  template: "<ng-content />",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-class MockHeaderComponent {}
+@Component({ template: "", changeDetection: ChangeDetectionStrategy.OnPush })
+class StubPageComponent {
+  readonly focus = jest.fn();
+  readonly searchSelected = output<SettingsSearchSelection>();
+}
 
 @Component({
   template: `<div id="settings-row-sessionTimeout"><button type="button">Timeout</button></div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-class StubSecurityPageComponent {}
+class StubSecurityPageComponent extends StubPageComponent {}
 
 /** Shows its row only once `vaultRowShown` is set, like a page still loading its settings. */
 const vaultRowShown = signal(true);
@@ -47,27 +31,20 @@ const vaultRowShown = signal(true);
   }`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-class StubVaultPageComponent {
+class StubVaultPageComponent extends StubPageComponent {
   protected readonly shown = vaultRowShown;
 }
 
-@Component({ template: "", changeDetection: ChangeDetectionStrategy.OnPush })
-class StubPageComponent {}
-
-const STUB_PAGES: Record<string, Type<unknown>> = {
+const STUB_PAGES: Record<string, Type<StubPageComponent>> = {
   security: StubSecurityPageComponent,
   vault: StubVaultPageComponent,
 };
 
 /** The real settings routes, with each page swapped for a stub. */
-const STUB_SETTINGS_ROUTES: Route[] = SETTINGS_ROUTES.map((route) =>
-  route.component == null
-    ? route
-    : {
-        ...route,
-        component: STUB_PAGES[route.data?.[SETTINGS_PAGE_ROUTE_DATA_KEY]] ?? StubPageComponent,
-      },
-);
+const STUB_SETTINGS_ROUTES: Route[] = SETTINGS_ROUTES.map((route) => {
+  const page = route.data?.[SETTINGS_PAGE_ROUTE_DATA_KEY] as SettingsPage | undefined;
+  return page == null ? route : { ...route, component: STUB_PAGES[page.id] ?? StubPageComponent };
+});
 
 const ENTRIES: SettingsSearchEntry[] = [
   { id: "sessionTimeout", page: "security", labelKey: "sessionTimeoutHeader" },
@@ -80,36 +57,16 @@ function entry(id: string): SettingsSearchEntry {
 }
 
 describe("SettingsLayoutComponent", () => {
-  const settingsState = { entries: signal(ENTRIES) };
-  const searchRefresh = { refresh: jest.fn() };
-
   let harness: RouterTestingHarness;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
     vaultRowShown.set(true);
-    const i18nService = mock<I18nService>();
-    i18nService.t.mockImplementation((key: string) => key);
-
     TestBed.configureTestingModule({
       providers: [
         provideRouter([
           { path: "settings", component: SettingsLayoutComponent, children: STUB_SETTINGS_ROUTES },
         ]),
-        { provide: I18nService, useValue: i18nService },
       ],
-    });
-    TestBed.overrideComponent(SettingsLayoutComponent, {
-      set: {
-        providers: [
-          { provide: SettingsStateService, useValue: settingsState },
-          { provide: SettingsSearchRefresh, useValue: searchRefresh },
-        ],
-      },
-    });
-    TestBed.overrideComponent(SettingsLayoutComponent, {
-      remove: { imports: [PageComponent, DesktopHeaderComponent] },
-      add: { imports: [MockPageComponent, MockHeaderComponent] },
     });
 
     harness = await RouterTestingHarness.create();
@@ -123,23 +80,14 @@ describe("SettingsLayoutComponent", () => {
   const open = async (url = "/settings") => {
     await harness.navigateByUrl(url);
     harness.detectChanges();
-  };
-  const query = <T extends HTMLElement>(selector: string): T =>
-    harness.routeNativeElement!.querySelector(selector) as T;
-  const pageContent = () => query<HTMLElement>("#settings-page");
-  const crumbs = () =>
-    Array.from(
-      harness.routeNativeElement!.querySelectorAll<HTMLElement>(
-        "bit-breadcrumbs a, bit-breadcrumbs [aria-current='page']",
-      ),
-    );
-  const currentCrumb = () => query<HTMLElement>("bit-breadcrumbs [aria-current='page']");
-  const settle = async () => {
     await harness.fixture.whenStable();
-    harness.detectChanges();
-    TestBed.tick();
   };
+  const shownPage = () =>
+    harness.fixture.debugElement.query((el) => el.componentInstance instanceof StubPageComponent)
+      .componentInstance as StubPageComponent;
   const attach = () => document.body.appendChild(harness.fixture.nativeElement);
+  const rowButton = (id: string): HTMLElement | null =>
+    harness.fixture.nativeElement.querySelector(`#settings-row-${id} button`);
   /** Renders until `element()` has focus or 2s pass; reveal waits on navigation and rows. */
   const waitForFocus = async (element: () => Element | null) => {
     const deadline = Date.now() + 2000;
@@ -148,75 +96,39 @@ describe("SettingsLayoutComponent", () => {
       harness.detectChanges();
     }
   };
-  const rowButton = (id: string) => query(`#settings-row-${id} button`);
 
   describe("navigation", () => {
     it("opens the first page by default", async () => {
       await open();
 
       expect(TestBed.inject(Router).url).toBe("/settings/security");
-      expect(currentCrumb().textContent?.trim()).toBe("security");
-    });
-
-    it("shows the page as a breadcrumb after a Settings crumb that links to /settings", async () => {
-      await open();
-
-      expect(crumbs().map((crumb) => crumb.textContent?.trim())).toEqual(["settings", "security"]);
-      expect(crumbs()[0].getAttribute("href")).toBe("/settings");
-      expect(query("#settings-heading")).toBeNull();
     });
 
     it("leaves focus alone when settings opens", async () => {
       await open();
-      attach();
-      await settle();
 
-      expect(document.activeElement).not.toBe(pageContent());
+      expect(shownPage().focus).not.toHaveBeenCalled();
     });
 
-    it("moves focus to the new page when another page is opened", async () => {
+    it("moves focus to the new page on a page switch", async () => {
       await open();
-      attach();
-
       await open("/settings/vault");
-      await settle();
 
-      expect(currentCrumb().textContent?.trim()).toBe("vault");
-      expect(pageContent().getAttribute("aria-label")).toBe("vault");
-      expect(query("#settings-page-description").textContent?.trim()).toBe(
-        "settingsScopeAccountDesc",
-      );
-      expect(pageContent().getAttribute("aria-describedby")).toBe("settings-page-description");
-      expect(document.activeElement).toBe(pageContent());
+      expect(shownPage().focus).toHaveBeenCalled();
     });
   });
 
   describe("search", () => {
-    const search = () =>
-      harness.fixture.debugElement.query(
-        (el) => el.componentInstance instanceof SettingsSearchComponent,
-      ).componentInstance as SettingsSearchComponent;
-
-    it("refreshes the search state when the search box gets focus", async () => {
-      await open();
-      expect(searchRefresh.refresh).not.toHaveBeenCalled();
-
-      query<HTMLInputElement>("#settings-search_input_query").dispatchEvent(
-        new FocusEvent("focusin", { bubbles: true }),
-      );
-
-      expect(searchRefresh.refresh).toHaveBeenCalledTimes(1);
-    });
-
     it("opens the page of the chosen result and focuses its row", async () => {
       await open();
       attach();
 
-      search().selected.emit({ entry: entry("clearClipboard"), viaKeyboard: true });
+      shownPage().searchSelected.emit({ entry: entry("clearClipboard"), viaKeyboard: true });
       await waitForFocus(() => rowButton("clearClipboard"));
 
       expect(TestBed.inject(Router).url).toBe("/settings/vault");
       expect(document.activeElement).toBe(rowButton("clearClipboard"));
+      expect(shownPage().focus).not.toHaveBeenCalled();
     });
 
     it("waits for a row the page shows after loading, then focuses it", async () => {
@@ -224,10 +136,10 @@ describe("SettingsLayoutComponent", () => {
       await open();
       attach();
 
-      search().selected.emit({ entry: entry("clearClipboard"), viaKeyboard: false });
-      await settle();
+      shownPage().searchSelected.emit({ entry: entry("clearClipboard"), viaKeyboard: false });
+      await harness.fixture.whenStable();
+      harness.detectChanges();
       expect(rowButton("clearClipboard")).toBeNull();
-      expect(document.activeElement).not.toBe(pageContent());
 
       vaultRowShown.set(true);
       await waitForFocus(() => rowButton("clearClipboard"));
@@ -239,7 +151,7 @@ describe("SettingsLayoutComponent", () => {
       await open();
       attach();
 
-      search().selected.emit({ entry: entry("sessionTimeout"), viaKeyboard: false });
+      shownPage().searchSelected.emit({ entry: entry("sessionTimeout"), viaKeyboard: false });
       await waitForFocus(() => rowButton("sessionTimeout"));
 
       expect(document.activeElement).toBe(rowButton("sessionTimeout"));
@@ -250,12 +162,12 @@ describe("SettingsLayoutComponent", () => {
       attach();
 
       jest.useFakeTimers();
-      search().selected.emit({ entry: entry("hardwareAcceleration"), viaKeyboard: false });
+      shownPage().searchSelected.emit({ entry: entry("hardwareAcceleration"), viaKeyboard: false });
       await jest.advanceTimersByTimeAsync(SETTINGS_ROW_WAIT_MS);
       harness.detectChanges();
 
       expect(TestBed.inject(Router).url).toBe("/settings/advanced");
-      expect(document.activeElement).toBe(pageContent());
+      expect(shownPage().focus).toHaveBeenCalled();
     });
   });
 });

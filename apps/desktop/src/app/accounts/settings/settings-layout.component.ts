@@ -2,20 +2,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
   Injector,
   afterNextRender,
-  computed,
   inject,
   signal,
-  viewChild,
 } from "@angular/core";
 import { ActivatedRoute, Router, RouterOutlet } from "@angular/router";
 
-import { BreadcrumbsModule, PageComponent } from "@bitwarden/components";
-import { I18nPipe, safeProvider } from "@bitwarden/ui-common";
-
-import { DesktopHeaderComponent } from "../../layout/header/desktop-header.component";
+import { safeProvider } from "@bitwarden/ui-common";
 
 import { settingsRowId } from "./definitions/setting-definition";
 import {
@@ -29,21 +23,17 @@ import {
   waitForElement,
 } from "./search/reveal-settings-row";
 import { SettingsSearchRefresh } from "./search/settings-search-refresh";
-import {
-  SettingsSearchComponent,
-  SettingsSearchSelection,
-} from "./search/settings-search.component";
+import { SettingsSearchSelection } from "./search/settings-search.component";
 import { collectSettingsSearch } from "./search/settings-search.registry";
-import {
-  SETTINGS_PAGES,
-  SETTINGS_PAGE_ROUTE_DATA_KEY,
-  SettingsPageId,
-  getSettingsPage,
-} from "./settings-pages";
+import { SettingsPageComponent } from "./settings-page.component";
+import { SETTINGS_PAGES, SETTINGS_PAGE_ROUTE_DATA_KEY, SettingsPage } from "./settings-pages";
 
-/** The Settings view: breadcrumbs and search in the header, and the settings page below. */
+/**
+ * The Settings view: holds the settings state shared by its pages, shows the current page, and
+ * opens the search results the pages report.
+ */
 @Component({
-  templateUrl: "settings-layout.component.html",
+  template: `<router-outlet (activate)="onActivate($event)" />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     safeProvider(SettingsSearchRefresh),
@@ -53,29 +43,13 @@ import {
       useValue: collectSettingsSearch(SETTINGS_PAGES),
     }),
   ],
-  imports: [
-    BreadcrumbsModule,
-    DesktopHeaderComponent,
-    I18nPipe,
-    PageComponent,
-    RouterOutlet,
-    SettingsSearchComponent,
-  ],
+  imports: [RouterOutlet],
 })
 export class SettingsLayoutComponent {
   private readonly injector = inject(Injector);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  protected readonly settingsState = inject(SettingsStateService);
-  protected readonly searchRefresh = inject(SettingsSearchRefresh);
-
-  protected readonly pages = SETTINGS_PAGES;
-  protected readonly page = signal<SettingsPageId | undefined>(undefined);
-  protected readonly pageInfo = computed(() => {
-    const id = this.page();
-    return id ? getSettingsPage(id) : undefined;
-  });
-  private readonly pageContent = viewChild.required<ElementRef<HTMLElement>>("pageContent");
+  private readonly page = signal<SettingsPageComponent | undefined>(undefined);
 
   /** Search moves focus to the chosen row itself, so its page switch must not focus the page. */
   private readonly searchNavigation = signal(false);
@@ -85,18 +59,21 @@ export class SettingsLayoutComponent {
     inject(DestroyRef).onDestroy(clearSettingsRowHighlight);
   }
 
-  protected onActivate() {
+  protected onActivate(page: SettingsPageComponent) {
     const previousPage = this.page();
-    this.page.set(this.route.firstChild?.snapshot.data[SETTINGS_PAGE_ROUTE_DATA_KEY]);
-    // No previous page means Settings just opened, so focus stays where it was.
+    this.page.set(page);
+    page.searchSelected.subscribe((selection) => void this.openSearchResult(selection));
+    // Focus moves to the new page on a page switch, but stays where it was when Settings opens.
     if (previousPage !== undefined && !this.searchNavigation()) {
-      this.focusPageAfterRender();
+      afterNextRender(() => page.focus(), { injector: this.injector });
     }
   }
 
   /** Opens the result's page and reveals its row, once the page has loaded the row. */
-  protected async onSearchSelected({ entry, viaKeyboard }: SettingsSearchSelection) {
-    if (entry.page !== this.page()) {
+  private async openSearchResult({ entry, viaKeyboard }: SettingsSearchSelection) {
+    const shownPage = this.route.firstChild?.snapshot.data[SETTINGS_PAGE_ROUTE_DATA_KEY] as
+      SettingsPage | undefined;
+    if (entry.page !== shownPage?.id) {
       this.searchNavigation.set(true);
       try {
         await this.router.navigate([entry.page], { relativeTo: this.route, replaceUrl: true });
@@ -106,17 +83,9 @@ export class SettingsLayoutComponent {
     }
     const row = await waitForElement(settingsRowId(entry.id), SETTINGS_ROW_WAIT_MS);
     if (row == null) {
-      this.focusPage();
+      this.page()?.focus();
     } else {
       revealSettingsRow(row, viaKeyboard);
     }
-  }
-
-  private focusPageAfterRender() {
-    afterNextRender(() => this.focusPage(), { injector: this.injector });
-  }
-
-  private focusPage() {
-    this.pageContent().nativeElement.focus();
   }
 }

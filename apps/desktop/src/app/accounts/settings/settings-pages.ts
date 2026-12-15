@@ -9,9 +9,9 @@ export type SettingsPageId = "security" | "vault" | "general" | "integrations" |
 
 export interface SettingsPage {
   readonly id: SettingsPageId;
-  /** i18n key of the page name, used for the nav item and the page heading. */
+  /** i18n key of the page name, used for the nav item and the breadcrumb. */
   readonly labelKey: string;
-  /** i18n key of the line shown under the page heading. */
+  /** i18n key of the line shown at the top of the page. */
   readonly descriptionKey: string;
   /** The page's cards, in order. */
   readonly sections: readonly SettingsSection[];
@@ -59,5 +59,5 @@ export function getSettingsPage(id: SettingsPageId): SettingsPage {
   return page;
 }
 
-/** Route data key holding the `SettingsPageId` of a settings child route. */
+/** Route data key holding the `SettingsPage` of a settings child route. */
 export const SETTINGS_PAGE_ROUTE_DATA_KEY = "settingsPage";
