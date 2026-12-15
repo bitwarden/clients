@@ -13,32 +13,15 @@ export interface SettingsPage {
   readonly sections: readonly SettingsSection[];
 }
 
-/** A group of pages, e.g. the settings of this device. */
-export interface SettingsPageGroup {
-  readonly id: string;
-  /** The group's pages, in nav order. The path of each page's route is its id. */
-  readonly pages: readonly SettingsPage[];
-}
-
-/** Every settings page, grouped, in nav order. */
-export const SETTINGS_PAGE_GROUPS: readonly SettingsPageGroup[] = [
+/** Every settings page, in nav order. The path of each page's route is its id. */
+export const SETTINGS_PAGES: readonly SettingsPage[] = [
   {
-    id: "app",
-    pages: [
-      {
-        id: "general",
-        labelKey: "general",
-        descriptionKey: "settingsScopeDeviceDesc",
-        sections: GENERAL_SETTINGS_SECTIONS,
-      },
-    ],
+    id: "general",
+    labelKey: "general",
+    descriptionKey: "settingsScopeDeviceDesc",
+    sections: GENERAL_SETTINGS_SECTIONS,
   },
 ];
-
-/** Every settings page, in nav order. */
-export const SETTINGS_PAGES: readonly SettingsPage[] = SETTINGS_PAGE_GROUPS.flatMap(
-  (group) => group.pages,
-);
 
 /** Route data key holding the `SettingsPage` of a settings child route. */
 export const SETTINGS_PAGE_ROUTE_DATA_KEY = "settingsPage";
