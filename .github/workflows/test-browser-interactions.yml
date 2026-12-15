@@ -52,7 +52,7 @@ jobs:
       uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
       id: app-token
       with:
-        app-id: ${{ steps.get-kv-secrets.outputs.BW-GHAPP-ID }}
+        client-id: ${{ steps.get-kv-secrets.outputs.BW-GHAPP-ID }}
         private-key: ${{ steps.get-kv-secrets.outputs.BW-GHAPP-KEY }}
         owner: bitwarden
         repositories: browser-interactions-testing

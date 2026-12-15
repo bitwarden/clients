@@ -1,4 +1,3 @@
-import { signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { BehaviorSubject } from "rxjs";
@@ -7,8 +6,6 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 
-import { Vfo1TerminologyService } from "../../services/vfo1-terminology.service";
-
 import { AddItemGridComponent, AddItemGridResult } from "./add-item-grid.component";
 
 describe("AddItemGridComponent", () => {
@@ -16,11 +13,9 @@ describe("AddItemGridComponent", () => {
   let fixture: ComponentFixture<AddItemGridComponent>;
 
   const restricted$ = new BehaviorSubject<any[]>([]);
-  const vfo1Enabled = signal(false);
 
   beforeEach(async () => {
     restricted$.next([]);
-    vfo1Enabled.set(false);
 
     await TestBed.configureTestingModule({
       imports: [AddItemGridComponent, NoopAnimationsModule],
@@ -29,10 +24,6 @@ describe("AddItemGridComponent", () => {
         {
           provide: RestrictedItemTypesService,
           useValue: { restricted$ },
-        },
-        {
-          provide: Vfo1TerminologyService,
-          useValue: { iconClass: (icon: string) => icon, enabled: vfo1Enabled },
         },
       ],
     }).compileComponents();
@@ -101,7 +92,9 @@ describe("AddItemGridComponent", () => {
     expect(items.map((i) => i.labelKey)).not.toEqual(
       expect.arrayContaining(["typeLogin", "typeCard", "typeSshKey"]),
     );
-    expect(items.map((i) => i.labelKey)).toEqual(expect.arrayContaining(["folder", "collection"]));
+    expect(items.map((i) => i.labelKey)).toEqual(
+      expect.arrayContaining(["folder", "sharedFolder"]),
+    );
   });
 
   it("shows folder when canCreateFolder=true", () => {
@@ -126,20 +119,7 @@ describe("AddItemGridComponent", () => {
     expect(items.map((i) => i.labelKey)).not.toContain("folder");
   });
 
-  it("shows collection when canCreateCollection=true", () => {
-    createComponent({
-      canCreateFolder: false,
-      canCreateCollection: true,
-      canCreateSshKey: false,
-    });
-
-    const items = component["items"]();
-    expect(items.map((i) => i.labelKey)).toContain("collection");
-  });
-
-  it("labels the collection tile as a shared folder when the VFO1 terminology flag is on", () => {
-    vfo1Enabled.set(true);
-
+  it("shows the shared folder tile when canCreateCollection=true", () => {
     createComponent({
       canCreateFolder: false,
       canCreateCollection: true,
@@ -148,7 +128,6 @@ describe("AddItemGridComponent", () => {
 
     const items = component["items"]();
     expect(items.map((i) => i.labelKey)).toContain("sharedFolder");
-    expect(items.map((i) => i.labelKey)).not.toContain("collection");
   });
 
   it("hides collection when canCreateCollection=false", () => {
@@ -159,7 +138,7 @@ describe("AddItemGridComponent", () => {
     });
 
     const items = component["items"]();
-    expect(items.map((i) => i.labelKey)).not.toContain("collection");
+    expect(items.map((i) => i.labelKey)).not.toContain("sharedFolder");
   });
 
   it("excludes restricted cipher types", () => {
@@ -221,7 +200,7 @@ describe("AddItemGridComponent", () => {
     const itemSelected = jest.fn();
     component.itemSelected.subscribe(itemSelected);
 
-    const collectionItem = component["items"]().find((i) => i.labelKey === "collection");
+    const collectionItem = component["items"]().find((i) => i.labelKey === "sharedFolder");
     collectionItem!.action();
 
     expect(itemSelected).toHaveBeenCalledWith({ result: AddItemGridResult.Collection });

@@ -12,6 +12,10 @@ import { openEntityEventsDialog } from "@bitwarden/web-vault/app/dirt/event-logs
 
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
 import {
+  BulkAddToProductDialogComponent,
+  BulkAddToProductParams,
+} from "../../bulk-actions/dialogs/bulk-add-to-product-dialog.component";
+import {
   MemberActionConfirmDialogComponent,
   MemberActionConfirmParams,
 } from "../../bulk-actions/dialogs/member-action-confirm-dialog.component";
@@ -137,6 +141,16 @@ export class MemberDialogManagerService {
     const dialogRef = BulkConfirmFingerprintDialogComponent.open(this.dialogService, {
       data: { rows },
     });
+
+    return (await firstValueFrom(dialogRef.closed)) === true;
+  }
+
+  /**
+   * Lists the members about to be added to the product. Resolves `true` when the admin chooses Add
+   * members, and `false` when they cancel or dismiss it.
+   */
+  async openBulkAddToProductDialog(params: BulkAddToProductParams): Promise<boolean> {
+    const dialogRef = BulkAddToProductDialogComponent.open(this.dialogService, { data: params });
 
     return (await firstValueFrom(dialogRef.closed)) === true;
   }
@@ -387,13 +401,17 @@ export class MemberDialogManagerService {
   /**
    * Lists the members a bulk action failed for, each with the server's reason, under the action's
    * title and summary. Resolves once the admin closes it.
+   *
+   * @param retryLabel - Offers a button with this label to retry the failed members.
+   * @returns Whether the admin chose to retry.
    */
   async openBulkActionFailureDialog(
     failedMembers: OrganizationUserView[],
     failed: BulkActionResult["failed"],
     title: string,
     summary: BulkStatusSummary,
-  ): Promise<void> {
+    retryLabel?: string,
+  ): Promise<boolean> {
     const dialogRef = BulkStatusComponent.open(this.dialogService, {
       data: {
         users: failedMembers,
@@ -402,10 +420,11 @@ export class MemberDialogManagerService {
         successfulMessage: "",
         title,
         summary,
+        retryLabel,
       },
     });
 
-    await firstValueFrom(dialogRef.closed);
+    return (await firstValueFrom(dialogRef.closed)) === true;
   }
 
   openBulkReinviteFailureDialog(

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@angular/core";
-import { fromEvent, map, merge, Observable, of, Subscription, switchMap } from "rxjs";
+import { defer, fromEvent, map, merge, Observable, of, Subscription, switchMap } from "rxjs";
 
 import { ThemeTypes, Theme } from "@bitwarden/common/platform/enums";
 import { ThemeStateService } from "@bitwarden/common/platform/theming/theme-state.service";
@@ -18,7 +18,7 @@ export class AngularThemingService implements AbstractThemingService {
   static createSystemThemeFromWindow(window: Window): Observable<Theme> {
     return merge(
       // This observable should always emit at least once, so go and get the current system theme designation
-      of(AngularThemingService.getSystemThemeFromWindow(window)),
+      defer(() => of(AngularThemingService.getSystemThemeFromWindow(window))),
       // Start listening to changes
       fromEvent<MediaQueryListEvent>(
         window.matchMedia("(prefers-color-scheme: dark)"),

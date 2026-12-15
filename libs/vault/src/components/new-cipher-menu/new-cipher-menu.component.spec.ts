@@ -8,7 +8,6 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { PopoverAnchorForDirective } from "@bitwarden/components";
 
-import { Vfo1TerminologyService } from "../../services/vfo1-terminology.service";
 import { CoachmarkStepId } from "../coachmark/coachmark-step";
 import { CoachmarkService } from "../coachmark/coachmark.service";
 
@@ -46,7 +45,6 @@ describe("NewCipherMenuComponent", () => {
           useValue: { getFeatureFlag$: () => of(true) },
         },
         { provide: I18nService, useValue: { t: (key: string) => key } },
-        { provide: Vfo1TerminologyService, useValue: { enabled: () => false } },
         { provide: CoachmarkService, useValue: coachmarkService },
       ],
     }).compileComponents();

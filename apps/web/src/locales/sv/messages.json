@@ -633,6 +633,30 @@
   "authenticatorKey": {
     "message": "Autentiseringsnyckel"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "Alternativ för autofyll"
   },
@@ -666,6 +690,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Webbplats tillagd"
@@ -1507,6 +1535,21 @@
   "attachments": {
     "message": "Bilagor"
   },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Upload and attach your important documents to items in your vault."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passports and other IDs"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digital receipts"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Tax forms"
+  },
   "select": {
     "message": "Välj"
   },
@@ -2180,11 +2223,17 @@
   "deletedItems": {
     "message": "Objekt skickades till papperskorgen"
   },
-  "movedItem": {
-    "message": "Objektet flyttades"
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "movedItems": {
-    "message": "Objekt flyttades"
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
+  },
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "overwritePasswordConfirmation": {
     "message": "Är du säker på att du vill skriva över det nuvarande lösenordet?"
@@ -2739,9 +2788,6 @@
   },
   "noPermissionToViewAllCollectionItems": {
     "message": "Du har inte behörighet att se alla objekt i denna samling."
-  },
-  "youDoNotHavePermissions": {
-    "message": "Du har inte behörighet till denna samling"
   },
   "youDoNotHavePermissionsSharedFolder": {
     "message": "Du saknar behörighet till den här delade mappen",
@@ -4524,6 +4570,12 @@
   "twoStepLoginDesc": {
     "message": "Säkra ditt konto genom att kräva ett ytterligare steg vid inloggning."
   },
+  "twoFactorUpgradeTitle": {
+    "message": "Log in with your favorite 2FA provider"
+  },
+  "twoFactorUpgradeDescription": {
+    "message": "Connect a YubiKey or Duo code to protect your vault. No one gets in without the key."
+  },
   "twoStepLoginTeamsDesc": {
     "message": "Aktivera tvåstegsverifiering för din organisation."
   },
@@ -4545,9 +4597,6 @@
   },
   "restrictedItemTypePolicy": {
     "message": "Ta bort kortets artikeltyp"
-  },
-  "restrictedItemTypePolicyDescV2": {
-    "message": "Tillåt inte medlemmar att skapa och lagra kreditkortsobjekt i sina valv. När denna princip är aktiverad döljs befintliga kort automatiskt."
   },
   "restrictedItemTypePolicyDescVfo1": {
     "message": "Tillåt inte medlemmar att skapa och lagra kreditkortsobjekt. När principen aktiveras döljs befintliga kort automatiskt.",
@@ -4840,10 +4889,6 @@
   },
   "reportsDesc": {
     "message": "Identifiera och åtgärda säkerhetsluckor på dina online-konton genom att klicka på rapporterna nedan.",
-    "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
-  },
-  "orgsReportsDesc": {
-    "message": "Identifiera och åtgärda säkerhetsluckor i din organisations konton genom att klicka på rapporterna nedan.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
   "orgsReportsDescV2": {
@@ -5694,12 +5739,6 @@
   "accountEmailMustBeVerified": {
     "message": "Ditt kontos e-postadress måste verifieras."
   },
-  "newOrganizationDesc": {
-    "message": "Organisationer tillåter dig att dela objekt i ditt valv med andra samt hantera relaterade användare för en specifik entitet, t.ex en familj, ett litet team, eller ett stort företag."
-  },
-  "generalInformation": {
-    "message": "Allmän information"
-  },
   "organizationName": {
     "message": "Organisationsnamn"
   },
@@ -6012,9 +6051,6 @@
   "addGroupsToUseThisFilter": {
     "message": "Add groups to use this filter."
   },
-  "addCollectionsToUseThisFilter": {
-    "message": "Add collections to use this filter."
-  },
   "addSharedFoldersToUseThisFilter": {
     "message": "Add shared folders to use this filter."
   },
@@ -6105,9 +6141,6 @@
   "ssoExternalIdDesc": {
     "message": "SSO Externt ID är en okrypterad referens mellan Bitwarden och din konfigurerade SSO-leverantör."
   },
-  "nestCollectionUnder": {
-    "message": "Kapsla samling under"
-  },
   "nestSharedFolderUnder": {
     "message": "Placera delad mapp under",
     "description": "VFO1 terminology feature flag variant of nestCollectionUnder"
@@ -6124,15 +6157,9 @@
   "editCollection": {
     "message": "Redigera samling"
   },
-  "viewCollection": {
-    "message": "Visa samling"
-  },
   "viewSharedFolder": {
     "message": "Visa delad mapp",
     "description": "VFO1 terminology feature flag variant of viewCollection"
-  },
-  "collectionInfo": {
-    "message": "Samlingsinfo"
   },
   "deleteCollectionConfirmation": {
     "message": "Är du säker på att du vill radera denna samling?"
@@ -6158,9 +6185,6 @@
   },
   "invite": {
     "message": "Bjud in"
-  },
-  "inviteUserDesc": {
-    "message": "Bjud in en ny användare till din organisation genom att ange e-postadressen som tillhör deras Bitwarden-konto nedan. Om de inte redan har ett Bitwarden-konto kommer de uppmanas att skapa ett."
   },
   "inviteUserDescription": {
     "message": "Bjud in nya användare till organisationen genom att ange deras e-postadress nedan."
@@ -6254,14 +6278,8 @@
   "adminDesc": {
     "message": "Hantera organisationens åtkomst, alla samlingar, medlemmar, rapportering och säkerhetsinställningar"
   },
-  "adminRoleDesc": {
-    "message": "Hantera alla samlingar, medlemmar, rapporter och säkerhetsinställningar"
-  },
   "user": {
     "message": "Användare"
-  },
-  "userDesc": {
-    "message": "Få tillgång till och lägga till objekt i tilldelade samlingar"
   },
   "all": {
     "message": "Alla"
@@ -7210,15 +7228,6 @@
       }
     }
   },
-  "editedCollectionsForItem": {
-    "message": "Redigerade samlingar för objektet $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Google"
-      }
-    }
-  },
   "editedSharedFoldersForItem": {
     "message": "Redigerade delade mappar för objektet $ID$.",
     "placeholders": {
@@ -7514,9 +7523,6 @@
   },
   "groupAccess": {
     "message": "Gruppåtkomst"
-  },
-  "groupAccessUserDesc": {
-    "message": "Redigera vilka grupper den här användaren tillhör."
   },
   "invitedUsers": {
     "message": "Bjöd in användare"
@@ -8536,6 +8542,9 @@
     "message": "valda",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
+  "noActionsAvailable": {
+    "message": "No actions available"
+  },
   "recommended": {
     "message": "Rekommenderas"
   },
@@ -9015,18 +9024,12 @@
   "singleOrgPolicyDescListVfo1": {
     "message": "Medlemmar kan inte gå med i andra organisationsvalv."
   },
-  "singleOrgPolicyDescV2": {
-    "message": "Medlemmar i denna organisation kan inte gå med i andra organisationer. Befintliga medlemmar som tillhör andra organisationer får sin åtkomst återkallad när principen aktiveras. Principen tillämpas inte för ägare och administratörer."
-  },
   "singleOrgPolicyDescV2Vfo1": {
     "message": "Medlemmar kan inte gå med i andra organisationsvalv. Befintliga medlemmar som tillhör andra organisationer får sin åtkomst återkallad när principen aktiveras. Principen tillämpas inte för ägare och administratörer.",
     "description": "VFO1 terminology variant of 'singleOrgPolicyDescV2'"
   },
   "singleOrgBlockCreateMessage": {
     "message": "Din nuvarande organisation har en policy som hindrar dig från att gå med i fler än en organisation. Vänligen kontakta din organisations administratörer eller registrera ett annat Bitwarden-konto."
-  },
-  "singleOrgPolicyMemberWarning": {
-    "message": "Medlemmar som inte uppfyller kraven kommer att få statusen återkallad tills de lämnar alla andra organisationer. Administratörer är undantagna och kan återställa medlemmar när efterlevnaden är uppfylld."
   },
   "requireSso": {
     "message": "Kräv autentisering med Single Sign-On"
@@ -9038,9 +9041,6 @@
   "requireSsoPolicyDescListV2Vfo1": {
     "message": "Kräv att medlemmar loggar in med SSO.",
     "description": "'SSO' is an abbreviation of 'single sign-on'."
-  },
-  "requireSsoPolicyTitle": {
-    "message": "Kräv enkel inloggning (SSO)"
   },
   "requireSsoPolicyDescV2": {
     "message": "Kräv att medlemmar loggar in med SSO. Principen tillämpas inte för ägare och administratörer."
@@ -9054,9 +9054,6 @@
   "requireSsoPolicyReqV2Vfo1": {
     "message": "Du måste aktivera principen för medlemskap i en enda organisation innan du aktiverar denna.",
     "description": "VFO1 terminology variant of 'requireSsoPolicyReqV2'"
-  },
-  "requireSingleOrganizationPolicy": {
-    "message": "Du måste aktivera principen för en enda organisation innan du aktiverar denna."
   },
   "requireSingleOrganizationPolicyVfo1": {
     "message": "Du måste aktivera principen för medlemskap i en enda organisation innan du aktiverar denna.",
@@ -9479,15 +9476,9 @@
       }
     }
   },
-  "centralizeDataOwnership": {
-    "message": "Centralisera organisationens ägarskap"
-  },
   "centralizeDataOwnershipVfo1": {
     "message": "Centraliserat ägarskap för organisationsdata",
     "description": "VFO1 terminology variant of 'centralizeDataOwnership'"
-  },
-  "centralizeDataOwnershipDesc": {
-    "message": "Alla medlemsobjekt kommer att ägas och hanteras av organisationen. Administratörer och ägare är undantagna. "
   },
   "centralizeDataOwnershipDescListVfo1": {
     "message": "Organisationen äger och hanterar alla medlemsobjekt."
@@ -9524,15 +9515,9 @@
     "message": "Organisationen äger och hanterar alla medlemsobjekt. Principen tillämpas inte för ägare och administratörer. ",
     "description": "Replaces centralizeDataOwnershipDescV2 to avoid duplicating the 'Learn more about' text already present in the adjacent centralizeDataOwnershipContentAnchor link"
   },
-  "centralizeDataOwnershipBenefit3V2": {
-    "message": "Ge alla användare en särskild yta för ”Mina objekt” där de kan hantera sina egna inloggningar."
-  },
   "centralizeDataOwnershipBenefit3Vfo1": {
     "message": "Ge alla användare en särskild yta för Mina objekt där de kan hantera sina egna inloggningar.",
     "description": "VFO1 terminology variant of 'centralizeDataOwnershipBenefit3V2'"
-  },
-  "promptUsersToMoveItemsV2": {
-    "message": "Uppmana användare att flytta sina valvobjekt till organisationen"
   },
   "promptUsersToMoveItemsVfo1": {
     "message": "Uppmana användare att flytta objekten i Mitt valv till organisationen",
@@ -9578,10 +9563,6 @@
   "automaticUserConfirmation": {
     "message": "Automatisk bekräftelse av användare"
   },
-  "autoConfirmDescription": {
-    "message": "Nya användare som bjuds in till organisationen kommer automatiskt att bekräftas när en administratörs enhet är upplåst.",
-    "description": "This is the description of the policy as it appears in the 'Policies' page"
-  },
   "autoConfirmDescriptionVfo1": {
     "message": "Nya användare som bjuds in till organisationsvalvet bekräftas automatiskt när en administratörs enhet är upplåst.",
     "description": "VFO1 terminology variant of 'autoConfirmDescription', shown in the policies list"
@@ -9603,10 +9584,6 @@
   "autoConfirmExtensionOpened": {
     "message": "Lyckades öppna Bitwarden-webbläsartillägg. Du kan nu aktivera inställningen för automatisk bekräftelse av användaren."
   },
-  "autoConfirmPolicyEditDescription": {
-    "message": "Nya användare som bjuds in till organisationen kommer automatiskt att bekräftas när en administratörs enhet är upplåst. Innan du aktiverar denna policy, granska och godkänn följande: ",
-    "description": "This is the description of the policy as it appears inside the policy edit dialog"
-  },
   "autoConfirmPolicyEditDescriptionVfo1": {
     "message": "Nya användare som bjuds in till organisationsvalvet bekräftas automatiskt när en administratörs enhet är upplåst. Granska och godkänn följande innan du aktiverar denna princip: ",
     "description": "VFO1 terminology variant of 'autoConfirmPolicyEditDescription'"
@@ -9621,22 +9598,13 @@
     "message": "Läs mer om riskerna",
     "description": "The is the link copy for the first check box option in the edit policy dialog"
   },
-  "autoConfirmSingleOrgRequired": {
-    "message": "En organisationspolicy krävs. "
-  },
   "autoConfirmSingleOrgRequiredVfo1": {
     "message": "Principen om valv för en enda organisation krävs. ",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequired'"
   },
-  "autoConfirmSingleOrgRequiredDesc": {
-    "message": "Alla medlemmar får bara tillhöra denna organisation för att aktivera denna automatisering."
-  },
   "autoConfirmSingleOrgRequiredDescVfo1": {
     "message": "Alla medlemmar får endast tillhöra detta organisationsvalv för att aktivera automatiseringen.",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequiredDesc'"
-  },
-  "autoConfirmSingleOrgExemption": {
-    "message": "En gemensam organisation policy kommer att utvidgas till alla roller. "
   },
   "autoConfirmSingleOrgExemptionVfo1": {
     "message": "Principen om valv för en enda organisation utökas till alla roller. ",
@@ -10347,9 +10315,6 @@
   "accountRecoverySingleOrgRequirementDesc": {
     "message": "Företagspolicyn för en enda organisation måste vara aktiverad innan den här policyn aktiveras."
   },
-  "accountRecoveryPolicySingleOrgReqV2": {
-    "message": "Du måste aktivera principen för en enda organisation innan du aktiverar denna."
-  },
   "accountRecoveryPolicySingleOrgReqV2Vfo1": {
     "message": "Du måste aktivera principen för medlemskap i en enda organisation innan du aktiverar denna.",
     "description": "VFO1 terminology variant of 'accountRecoveryPolicySingleOrgReqV2'"
@@ -10862,9 +10827,6 @@
   "disableExport": {
     "message": "Ta bort export"
   },
-  "disablePersonalVaultExportDescriptionV2": {
-    "message": "Tillåt inte medlemmar att exportera data från sina personliga valv. Principen tillämpas inte för ägare och administratörer."
-  },
   "disablePersonalVaultExportDescriptionVfo1": {
     "message": "Tillåt inte medlemmar att exportera data från sina valv. Principen tillämpas inte för ägare och administratörer.",
     "description": "VFO1 terminology variant of 'disablePersonalVaultExportDescriptionV2'"
@@ -10881,9 +10843,6 @@
   },
   "enableAutofillOnPageLoad": {
     "message": "Aktivera autofyllning när sidan läses in"
-  },
-  "activateAutofillPolicyDescription": {
-    "message": "Aktivera autofyll på sidladdningsinställningar på webbläsartillägget för alla befintliga och nya medlemmar."
   },
   "activateAutofillPolicyDescriptionListVfo1": {
     "message": "Aktivera inställningen för autofyllning när sidan läses in i webbläsartillägget för alla medlemmar."
@@ -11107,9 +11066,6 @@
   "redeem": {
     "message": "Lös in"
   },
-  "sponsoredFamiliesSelectOffer": {
-    "message": "Välj den organisation som du vill sponsra"
-  },
   "selectAFamilyVault": {
     "message": "Välj ett familjevalv"
   },
@@ -11121,9 +11077,6 @@
   },
   "sponsoredFamiliesLeaveCopy": {
     "message": "Om du tar bort ett erbjudande eller tas bort från den sponsrande organisationen upphör din Families-sponsring att gälla vid nästa förnyelsedatum."
-  },
-  "acceptBitwardenFamiliesHelp": {
-    "message": "Acceptera erbjudandet för en befintlig organisation eller skapa en ny Families-organisation."
   },
   "acceptSponsoredFamiliesPlanHelp": {
     "message": "$ORGANIZATION$ har sponsrat ett kostnadsfritt Bitwarden Families-abonnemang åt dig! Du kan använda abonnemanget för ett befintligt familjevalv eller skapa ett nytt.",
@@ -11153,9 +11106,6 @@
         "example": "You must have at least one existing Families organization."
       }
     }
-  },
-  "sponsoredFamiliesOffer": {
-    "message": "Acceptera gratis Bitwarden Familjer"
   },
   "acceptSponsoredFamiliesPlan": {
     "message": "Acceptera sponsrat Families-abonnemang"
@@ -11337,9 +11287,6 @@
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "Sponsringserbjudandet har löpt ut. Du kan ta bort den organisation du skapade för att undvika en kostnad i slutet av din 7-dagars provperiod. Annars kan du stänga den här prompten för att behålla organisationen och ta på dig faktureringsansvaret."
-  },
-  "newFamiliesOrganization": {
-    "message": "Organisationen New Families"
   },
   "createVault": {
     "message": "Skapa valv"
@@ -11581,6 +11528,9 @@
   },
   "masterPassword": {
     "message": "Huvudlösenord"
+  },
+  "passkeys": {
+    "message": "Passkeys"
   },
   "security": {
     "message": "Säkerhet"
@@ -12777,20 +12727,11 @@
   "groupInfo": {
     "message": "Gruppinformation"
   },
-  "editGroupMembersDesc": {
-    "message": "Ge medlemmarna tillgång till gruppens tilldelade samlingar."
-  },
   "editGroupMembersDescSharedFolders": {
     "message": "Ge medlemmar åtkomst till gruppens tilldelade delade mappar."
   },
-  "editGroupCollectionsDesc": {
-    "message": "Ge tillgång till samlingar genom att lägga till dem i den här gruppen."
-  },
   "editGroupSharedFoldersDesc": {
     "message": "Ge åtkomst till delade mappar genom att lägga till dem i den här gruppen."
-  },
-  "restrictedCollectionAssignmentDesc": {
-    "message": "Du kan endast tilldela samlingar som du hanterar."
   },
   "restrictedSharedFolderAssignmentDesc": {
     "message": "Du kan bara tilldela delade mappar som du hanterar."
@@ -12828,9 +12769,6 @@
   "noSharedFolder": {
     "message": "Ingen delad mapp",
     "description": "VFO1 terminology feature flag variant of noCollection"
-  },
-  "noCollectionsAdded": {
-    "message": "Ingen samlingar lades till"
   },
   "noSharedFoldersAdded": {
     "message": "Inga delade mappar har lagts till"
@@ -13948,9 +13886,6 @@
   "recoverAccountRemovesFromOtherOrganizations": {
     "message": "Recovering this account removes the user from their other organizations, except those they solely own."
   },
-  "accountRecoveryPolicyDescV2": {
-    "message": "Återställ konton när huvudlösenord, tvåstegsinloggning eller betrodda enheter har glömts eller förlorats."
-  },
   "accountRecoveryPolicyWarningV2": {
     "message": "För befintliga konton med huvudlösenord måste medlemmarna registrera sig själva innan administratörer kan återställa deras konton."
   },
@@ -14219,32 +14154,17 @@
   "sharedFolderManagement": {
     "message": "Inställningar för delade mappar"
   },
-  "collectionManagementDescription": {
-    "message": "Konfigurera beteendet för samling för organisationen"
-  },
   "sharedFolderManagementDescription": {
     "message": "Ställ in hur delade mappar fungerar i organisationsvalvet."
-  },
-  "learnMoreAboutCollectionManagement": {
-    "message": "Läs mer om samlingar"
   },
   "learnMoreAboutSharedFolderManagement": {
     "message": "Läs mer om delade mappar"
   },
-  "allowAdminAccessToAllCollectionItemsDescription": {
-    "message": "Tillåt ägare och administratörer att hantera alla samlingar och objekt från administratörskonsollen"
-  },
   "allowAdminAccessToAllSharedFoldersDescription": {
     "message": "Tillåt ägare och administratörer att hantera alla delade mappar och objekt från administratörskonsolen"
   },
-  "restrictCollectionCreationDescription": {
-    "message": "Begränsa skapande av samling till ägare och administratörer"
-  },
   "restrictSharedFolderCreationDescription": {
     "message": "Begränsa skapandet av delade mappar till ägare och administratörer"
-  },
-  "restrictCollectionDeletionDescription": {
-    "message": "Begränsa borttagning av samling till ägare och administratörer"
   },
   "restrictSharedFolderDeletionDescription": {
     "message": "Begränsa borttagningen av delade mappar till ägare och administratörer"
@@ -14256,9 +14176,6 @@
   "restrictItemDeletionDescriptionEnd": {
     "message": " behörighet",
     "description": "This will be used as part of a larger sentence, broken up to allow styling of the middle portion. Full sentence: 'Restrict item deletion to members with the [Manage collection] permission'"
-  },
-  "updatedCollectionManagement": {
-    "message": "Uppdaterad inställning för samlingshantering"
   },
   "updatedSharedFolderManagement": {
     "message": "Inställningen för hantering av delade mappar uppdaterades"
@@ -14294,9 +14211,6 @@
   "loggedInExclamation": {
     "message": "Inloggad!"
   },
-  "assignCollectionAccess": {
-    "message": "Tilldela samlingsåtkomst"
-  },
   "assignSharedFolderAccess": {
     "message": "Tilldela åtkomst",
     "description": "VFO1 terminology feature flag variant of assignCollectionAccess"
@@ -14307,15 +14221,9 @@
   "editedCollection": {
     "message": "Redigerade samling"
   },
-  "collectionEdited": {
-    "message": "Samlingen redigerades"
-  },
   "sharedFolderEdited": {
     "message": "Delad mapp redigerades",
     "description": "VFO1 terminology feature flag variant of collectionEdited"
-  },
-  "collectionsEdited": {
-    "message": "Samlingarna redigerades"
   },
   "sharedFoldersEdited": {
     "message": "Delade mappar redigerades",
@@ -14349,26 +14257,8 @@
   "passkeyNotCopiedAlert": {
     "message": "Inloggningsnyckeln kommer inte att kopieras till det klonade föremålet. Vill du fortsätta klona det här objektet?"
   },
-  "modifiedCollectionManagement": {
-    "message": "Modifierad inställning för samlingshantering $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "modifiedSharedFolderManagement": {
     "message": "Ändrade inställningen för hantering av delade mappar $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionCreationEnabled": {
-    "message": "Aktiverade inställningen Begränsa skapande av samlingar för $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14385,15 +14275,6 @@
       }
     }
   },
-  "limitCollectionCreationDisabled": {
-    "message": "Inaktiverade inställningen Begränsa skapande av samlingar för $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderCreationDisabled": {
     "message": "Inaktiverade inställningen Begränsa skapandet av delade mappar $ID$.",
     "placeholders": {
@@ -14403,26 +14284,8 @@
       }
     }
   },
-  "limitCollectionDeletionEnabled": {
-    "message": "Aktiverade inställningen Begränsa borttagning av samlingar för $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderDeletionEnabled": {
     "message": "Aktiverade inställningen Begränsa borttagningen av delade mappar $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionDeletionDisabled": {
-    "message": "Inaktiverade inställningen Begränsa borttagning av samlingar för $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14457,26 +14320,8 @@
       }
     }
   },
-  "allowAdminAccessToAllCollectionItemsEnabled": {
-    "message": "Aktiverade inställningen Tillåt ägare och administratörer att hantera alla samlingar och objekt $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "allowAdminAccessToAllSharedFolderItemsEnabled": {
     "message": "Aktiverade inställningen Tillåt ägare och administratörer att hantera alla delade mappar och objekt $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "allowAdminAccessToAllCollectionItemsDisabled": {
-    "message": "Inaktiverade inställningen Tillåt ägare och administratörer att hantera alla samlingar och objekt $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14544,43 +14389,25 @@
   "collectionAccessRestricted": {
     "message": "Tillgången till samlingen är begränsad"
   },
-  "readOnlyCollectionAccess": {
-    "message": "Du har inte tillgång till att hantera den här samlingen."
-  },
   "readOnlySharedFolderAccess": {
     "message": "Du saknar behörighet att hantera den här delade mappen.",
     "description": "VFO1 terminology feature flag variant of readOnlyCollectionAccess"
-  },
-  "grantManageCollectionWarningTitle": {
-    "message": "Saknar behörigheter för hantering av samlingar"
   },
   "grantManagePermissionsWarningTitle": {
     "message": "Saknar behörigheten Hantera",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarningTitle. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
   },
-  "grantManageCollectionWarning": {
-    "message": "Ge behörigheten Manage collection för att möjliggöra fullständig hantering av samlingen, inklusive borttagning av samlingen."
-  },
   "grantManagePermissionsWarning": {
     "message": "Ge behörigheten Hantera för att tillåta fullständig hantering av delade mappar, inklusive borttagning av delade mappar.",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarning. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
-  },
-  "grantCollectionAccess": {
-    "message": "Ge grupper eller medlemmar tillgång till denna samling."
   },
   "grantSharedFolderAccess": {
     "message": "Ge grupper eller medlemmar åtkomst till den här delade mappen.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccess"
   },
-  "grantCollectionAccessMembersOnly": {
-    "message": "Ge medlemmar tillgång till denna samling."
-  },
   "grantSharedFolderAccessMembersOnly": {
     "message": "Ge medlemmar åtkomst till den här delade mappen.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccessMembersOnly"
-  },
-  "adminCollectionAccess": {
-    "message": "Administratörer kan komma åt och hantera samlingar."
   },
   "adminSharedFolderAccess": {
     "message": "Administratörer kan komma åt och hantera delade mappar.",
@@ -14779,9 +14606,6 @@
   },
   "restrictedGroupAccess": {
     "message": "Du kan inte lägga till dig själv i grupper."
-  },
-  "cannotAddYourselfToCollections": {
-    "message": "Du kan inte lägga till dig själv i samlingar."
   },
   "assign": {
     "message": "Tilldela"
@@ -15665,9 +15489,6 @@
   "memberAccessReportDesc": {
     "message": "Se till att medlemmarna har tillgång till rätt inloggningsuppgifter och att deras konton är säkra. Använd den här rapporten för att få en CSV-fil med medlemsåtkomst och kontokonfigurationer."
   },
-  "memberAccessReportPageDesc": {
-    "message": "Granska organisationsmedlemmars åtkomst i grupper, samlingar och samlingsobjekt. CSV-exporten ger en detaljerad uppdelning per medlem, inklusive information om samlingsbehörigheter och kontokonfigurationer."
-  },
   "memberAccessReportPageDescV3": {
     "message": "Granska medlemmarnas åtkomst i grupper, delade mappar och objekt. CSV-exporten ger en detaljerad uppdelning per medlem, inklusive information om behörigheter och kontokonfigurationer."
   },
@@ -16165,20 +15986,6 @@
       },
       "description": "Title for the delete organization user dialog"
     }
-  },
-  "deleteOrganizationUserWarningDesc": {
-    "message": "Detta kommer att permanent radera alla objekt som ägs av $NAME$. Samlingsobjekt påverkas inte.",
-    "description": "Warning description for the delete organization user dialog",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "John Doe"
-      }
-    }
-  },
-  "deleteManyOrganizationUsersWarningDesc": {
-    "message": "Detta kommer att permanent radera alla objekt som ägs av följande medlemmar. Samlingsobjekt påverkas inte.",
-    "description": "Warning description for the bulk delete organization users dialog"
   },
   "organizationUserDeleted": {
     "message": "Raderad $NAME$",
@@ -16727,9 +16534,6 @@
   "vulnerablePassword": {
     "message": "Sårbart lösenord."
   },
-  "removeUnlockWithPinPolicyTitle": {
-    "message": "Ta bort upplåsning med PIN-kod"
-  },
   "removeUnlockWithPinPolicyTitleVfo1": {
     "message": "Ta bort upplåsning med PIN-kod"
   },
@@ -16747,9 +16551,6 @@
   },
   "viewEvents": {
     "message": "Visa händelser"
-  },
-  "cannotCreateCollection": {
-    "message": "Gratisorganisationer kan ha upp till 2 samlingar. Uppgradera till en betald plan för att lägga till fler samlingar."
   },
   "cannotCreateSharedFolder": {
     "message": "Gratisorganisationer kan ha högst två delade mappar. Uppgradera till en betalplan om du vill lägga till fler delade mappar.",
@@ -16771,6 +16572,21 @@
   },
   "archiveUpgradeDescription": {
     "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
   },
   "unArchive": {
     "message": "Avarkivera"
@@ -17309,15 +17125,6 @@
       }
     }
   },
-  "limitedCollectionsV2": {
-    "message": "Upp till $COUNT$ samlingar",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFoldersV2": {
     "message": "Upp till $COUNT$ delade mappar",
     "placeholders": {
@@ -17465,9 +17272,6 @@
   "blockClaimedDomainAccountCreationDescVfo1": {
     "message": "Förhindra att konton skapas från verifierade domäner.",
     "description": "VFO1 terminology variant of 'blockClaimedDomainAccountCreationDesc', shown in the policies list"
-  },
-  "blockClaimedDomainAccountCreationDescV2": {
-    "message": "Blockera medlemmar från att använda din verifierade domän för att skapa Bitwarden-konton utanför organisationen."
   },
   "blockClaimedDomainAccountCreationDescV2Vfo1": {
     "message": "Blockera medlemmar från att använda din verifierade domän för att skapa Bitwarden-konton utanför organisationsvalvet.",
@@ -18590,9 +18394,6 @@
   },
   "organizationUserNotificationPolicyDesc": {
     "message": "Skapa och publicera en anpassad banderoll som alla organisationsmedlemmar ser på sin valvsida efter inloggning."
-  },
-  "singleOrgPrerequisite": {
-    "message": "Principen för en enda organisation måste vara aktiverad innan denna princip kan aktiveras."
   },
   "singleOrgPrerequisiteVfo1": {
     "message": "Principen för medlemskap i en enda organisation måste vara aktiverad innan denna princip aktiveras."
@@ -20085,6 +19886,9 @@
   "pamAccessRuleSaveErrorGeneric": {
     "message": "Något gick fel. Regeln sparades inte, men dina uppgifter finns kvar här."
   },
+  "pamAccessRuleUnsupportedConditions": {
+    "message": "This rule has a condition this version of Bitwarden can't edit, so it can't be saved here."
+  },
   "pamAccessRuleNameRequired": {
     "message": "Ange ett namn."
   },
@@ -20317,24 +20121,6 @@
       "orgname": {
         "content": "$1",
         "example": "Unknown organization"
-      }
-    }
-  },
-  "orgNameCollections": {
-    "message": "$ORGNAME$ collections",
-    "placeholders": {
-      "orgname": {
-        "content": "$1",
-        "example": "Acme Corp"
-      }
-    }
-  },
-  "orgNameSharedFolders": {
-    "message": "$ORGNAME$ shared folders",
-    "placeholders": {
-      "orgname": {
-        "content": "$1",
-        "example": "Acme Corp"
       }
     }
   },
@@ -22269,20 +22055,6 @@
       }
     }
   },
-  "invitesDidNotSendSummary": {
-    "message": "$FAILED$ didn't send | $SENT$ sent",
-    "description": "Summary in the dialog listing members whose invites failed",
-    "placeholders": {
-      "failed": {
-        "content": "$1",
-        "example": "2"
-      },
-      "sent": {
-        "content": "$2",
-        "example": "10"
-      }
-    }
-  },
   "memberRestoredToast": {
     "message": "1 member restored"
   },
@@ -22304,20 +22076,6 @@
       "count": {
         "content": "$1",
         "example": "12"
-      }
-    }
-  },
-  "membersNotRestoredSummary": {
-    "message": "$FAILED$ weren't restored | $RESTORED$ restored",
-    "description": "Summary in the dialog listing members whose access failed to restore",
-    "placeholders": {
-      "failed": {
-        "content": "$1",
-        "example": "2"
-      },
-      "restored": {
-        "content": "$2",
-        "example": "10"
       }
     }
   },
@@ -22383,17 +22141,404 @@
       }
     }
   },
-  "membersNotConfirmedSummary": {
-    "message": "$FAILED$ weren't confirmed | $CONFIRMED$ confirmed",
-    "description": "Summary in the dialog listing members who failed to be confirmed",
+  "revokeAccessForMemberTitle": {
+    "message": "Revoke access for 1 member"
+  },
+  "revokeAccessForMembersTitle": {
+    "message": "Revoke access for $COUNT$ members",
     "placeholders": {
-      "failed": {
+      "count": {
         "content": "$1",
-        "example": "2"
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberCountTitle": {
+    "message": "Remove 1 member"
+  },
+  "removeMembersCountTitle": {
+    "message": "Remove $COUNT$ members",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "deleteMemberAccountCountTitle": {
+    "message": "Delete 1 member account"
+  },
+  "deleteMemberAccountsCountTitle": {
+    "message": "Delete $COUNT$ member accounts",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberConfirmBody": {
+    "message": "Once you revoke this member, they'll no longer have access to $ORGANIZATION$. You can restore their access anytime.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "revokeMembersConfirmBody": {
+    "message": "Once you revoke these members, they'll no longer have access to $ORGANIZATION$. You can restore their access anytime.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMemberConfirmBody": {
+    "message": "Once you remove this member, their data will not be deleted, but they'll no longer have access to $ORGANIZATION$. To be added back to your organization, they must be invited again.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMembersConfirmBody": {
+    "message": "Once you remove these members, their data will not be deleted, but they'll no longer have access to $ORGANIZATION$. To be added back to your organization, they must be invited again.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "deleteMemberAccountConfirmBody": {
+    "message": "You are deleting this member's Bitwarden account including all items in their personal vault. This cannot be undone."
+  },
+  "deleteMemberAccountsConfirmBody": {
+    "message": "You are deleting the Bitwarden accounts of $COUNT$ members including all items in their personal vaults. This cannot be undone.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberNoMasterPasswordWarning": {
+    "message": "1 member doesn't have a master password. Once revoked, they'll be locked out of their Bitwarden account unless a master password is set first."
+  },
+  "revokeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ members don't have master passwords. Once revoked, they'll be locked out of their Bitwarden account unless master passwords are set for them first.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberNoMasterPasswordWarning": {
+    "message": "1 member doesn't have a master password. After removal, they'll be locked out of their Bitwarden account unless a master password is set first."
+  },
+  "removeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ members don't have master passwords. After removal, they'll be locked out of their Bitwarden account unless master passwords are set for them first.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "excludedCantRevokeSelf": {
+    "message": "You are excluded because you can't revoke yourself."
+  },
+  "excludedCantRemoveSelf": {
+    "message": "You are excluded because you can't remove yourself."
+  },
+  "excludedCantDeleteSelf": {
+    "message": "You are excluded because you can't delete yourself."
+  },
+  "memberRevokedToast": {
+    "message": "1 member revoked"
+  },
+  "membersRevokedToast": {
+    "message": "$COUNT$ members revoked",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRevokedTitle": {
+    "message": "1 member wasn't revoked"
+  },
+  "membersNotRevokedTitle": {
+    "message": "$COUNT$ members weren't revoked",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRemovedFromOrgToast": {
+    "message": "1 member removed from org"
+  },
+  "membersRemovedFromOrgToast": {
+    "message": "$COUNT$ members removed from org",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRemovedTitle": {
+    "message": "1 member wasn't removed"
+  },
+  "membersNotRemovedTitle": {
+    "message": "$COUNT$ members weren't removed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccountDeletedToast": {
+    "message": "1 member account deleted"
+  },
+  "memberAccountsDeletedToast": {
+    "message": "$COUNT$ member accounts deleted",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotDeletedTitle": {
+    "message": "1 member wasn't deleted"
+  },
+  "membersNotDeletedTitle": {
+    "message": "$COUNT$ members weren't deleted",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "addMemberToProductTitle": {
+    "message": "Add 1 member to $PRODUCT$",
+    "description": "Title of the dialog that lists the member being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductTitle": {
+    "message": "Add $COUNT$ members to $PRODUCT$",
+    "description": "Title of the dialog that lists the members being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
       },
-      "confirmed": {
+      "product": {
         "content": "$2",
-        "example": "10"
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMemberToProductDesc": {
+    "message": "Give 1 member access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductDesc": {
+    "message": "Give $COUNT$ members access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembers": {
+    "message": "Add members",
+    "description": "Button that adds the listed members to a product"
+  },
+  "memberAddedToProductToast": {
+    "message": "1 member added to $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersAddedToProductToast": {
+    "message": "$COUNT$ members added to $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "memberNotAddedToProductTitle": {
+    "message": "1 member wasn't added to $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersNotAddedToProductTitle": {
+    "message": "$COUNT$ members weren't added to $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "reason": {
+    "message": "Reason",
+    "description": "Column header for why a bulk action failed for a member"
+  },
+  "inviteDidNotSendCount": {
+    "message": "1 invite didn't send",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send"
+  },
+  "invitesDidNotSendCount": {
+    "message": "$COUNT$ invites didn't send",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteSentCount": {
+    "message": "1 invite sent",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent"
+  },
+  "invitesSentCount": {
+    "message": "$COUNT$ invites sent",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedCount": {
+    "message": "1 member wasn't confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed"
+  },
+  "membersNotConfirmedCount": {
+    "message": "$COUNT$ members weren't confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberConfirmedCount": {
+    "message": "1 member confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed"
+  },
+  "membersConfirmedCount": {
+    "message": "$COUNT$ members confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRestoredCount": {
+    "message": "1 member wasn't restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore"
+  },
+  "membersNotRestoredCount": {
+    "message": "$COUNT$ members weren't restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRestoredCount": {
+    "message": "1 member restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored"
+  },
+  "membersRestoredCount": {
+    "message": "$COUNT$ members restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotAddedCount": {
+    "message": "1 member wasn't added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product"
+  },
+  "membersNotAddedCount": {
+    "message": "$COUNT$ members weren't added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAddedCount": {
+    "message": "1 member added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product"
+  },
+  "membersAddedCount": {
+    "message": "$COUNT$ members added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
       }
     }
   }
