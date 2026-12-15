@@ -1,6 +1,6 @@
 import * as enMessages from "../../../../locales/en/messages.json";
 import { SettingsSection } from "../definitions/setting-definition";
-import { SETTINGS_PAGE_GROUPS, SETTINGS_PAGES } from "../settings-pages";
+import { SETTINGS_PAGES } from "../settings-pages";
 
 import { searchSettings } from "./search-settings";
 import { collectSettingsSearch } from "./settings-search.registry";
@@ -76,9 +76,6 @@ describe("settings search registry", () => {
     for (const page of SETTINGS_PAGES) {
       keys.add(page.labelKey);
       keys.add(page.descriptionKey);
-    }
-    for (const group of SETTINGS_PAGE_GROUPS) {
-      keys.add(group.labelKey);
     }
 
     const missing = [...keys].filter((k) => !(k in messages));

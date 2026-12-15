@@ -63,10 +63,9 @@
           class="tw-flex tw-items-center tw-gap-1 tw-text-xs tw-text-fg-body-subtle"
           data-testid="settings-search-breadcrumb"
         >
-          @let crumb = breadcrumb(result.entry.page);
-          {{ crumb.groupLabelKey | i18n }}
+          {{ "settings" | i18n }}
           <bit-icon name="bwi-angle-right" />
-          {{ crumb.pageLabelKey | i18n }}
+          {{ pageLabelKey(result.entry.page) | i18n }}
         </span>
       </li>
     }

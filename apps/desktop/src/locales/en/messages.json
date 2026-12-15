@@ -2891,13 +2891,6 @@
       }
     }
   },
-  "settingsNavAccount": {
-    "message": "Account settings",
-    "description": "Label of the navigation item that opens the settings that apply to the current account."
-  },
-  "settingsNavDevice": {
-    "message": "Desktop app settings"
-  },
   "settingsScopeAccountDesc": {
     "message": "These settings apply to your account on this device only."
   },

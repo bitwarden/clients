@@ -17,7 +17,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { BitFieldContainerDirective, IconButtonModule, IconModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
-import { SettingsPageId, getSettingsPage, getSettingsPageGroup } from "../settings-pages";
+import { SettingsPageId, getSettingsPage } from "../settings-pages";
 
 import { normalizeSettingsSearchText, searchSettings } from "./search-settings";
 import { SettingsSearchEntry } from "./settings-search.registry";
@@ -96,11 +96,8 @@ export class SettingsSearchComponent {
     return this.i18nService.t("settingsSearchResultCountVfo1", count);
   });
 
-  protected breadcrumb(pageId: SettingsPageId): { groupLabelKey: string; pageLabelKey: string } {
-    return {
-      groupLabelKey: getSettingsPageGroup(pageId).labelKey,
-      pageLabelKey: getSettingsPage(pageId).labelKey,
-    };
+  protected pageLabelKey(pageId: SettingsPageId): string {
+    return getSettingsPage(pageId).labelKey;
   }
 
   protected optionId(entryId: string): string {

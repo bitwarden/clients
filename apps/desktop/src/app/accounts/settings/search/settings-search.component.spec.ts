@@ -8,7 +8,7 @@ import { SettingsSearchEntry } from "./settings-search.registry";
 
 const TRANSLATIONS: Record<string, string> = {
   general: "General",
-  settingsNavDevice: "Desktop app settings",
+  settings: "Settings",
   themeLabel: "Theme",
   languageLabel: "Language",
   pinLabel: "Unlock with PIN",
@@ -116,7 +116,7 @@ describe("SettingsSearchComponent", () => {
     expect(status()).toBe("");
   });
 
-  it("lists matching settings with a scope and page breadcrumb", () => {
+  it("lists matching settings with a Settings and page breadcrumb", () => {
     type("the");
 
     expect(input().getAttribute("aria-expanded")).toBe("true");
@@ -124,9 +124,7 @@ describe("SettingsSearchComponent", () => {
     expect(options()).toHaveLength(1);
     expect(options()[0].textContent).toContain("Theme");
     const breadcrumb = options()[0].querySelector("[data-testid='settings-search-breadcrumb']");
-    expect(breadcrumb?.textContent?.replace(/\s+/g, " ").trim()).toBe(
-      "Desktop app settings General",
-    );
+    expect(breadcrumb?.textContent?.replace(/\s+/g, " ").trim()).toBe("Settings General");
     expect(status()).toBe("settingsSearchOneResultVfo1");
   });
 
