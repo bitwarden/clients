@@ -879,6 +879,20 @@ export class EventService {
         msg = this.i18nService.t("removedUserId", this.formatProviderUserId(ev));
         humanReadableMsg = this.i18nService.t("removedUserId", this.getShortId(ev.providerUserId));
         break;
+      case EventType.ProviderUser_Reinvited:
+        msg = this.i18nService.t("resentInviteToUserId", this.formatProviderUserId(ev));
+        humanReadableMsg = this.i18nService.t(
+          "resentInviteToUserId",
+          this.getShortId(ev.providerUserId),
+        );
+        break;
+      case EventType.ProviderUser_Accepted:
+        msg = this.i18nService.t("acceptedInvitationUserId", this.formatProviderUserId(ev));
+        humanReadableMsg = this.i18nService.t(
+          "acceptedInvitationUserId",
+          this.getShortId(ev.providerUserId),
+        );
+        break;
       case EventType.ProviderOrganization_Created: {
         const orgName = this.resolveOrgName(ev, options);
         if (orgName != null) {
@@ -927,19 +941,19 @@ export class EventService {
         const orgName = this.resolveOrgName(ev, options);
         if (orgName != null) {
           msg = this.i18nService.t(
-            "removedOrganizationIdWithName",
+            "unlinkedOrganizationIdWithName",
             this.formatProviderOrganizationId(ev),
             this.escapeHtml(orgName),
           );
           humanReadableMsg = this.i18nService.t(
-            "removedOrganizationIdWithName",
+            "unlinkedOrganizationIdWithName",
             this.getShortId(ev.providerOrganizationId),
             orgName,
           );
         } else {
-          msg = this.i18nService.t("removedOrganizationId", this.formatProviderOrganizationId(ev));
+          msg = this.i18nService.t("unlinkedOrganizationId", this.formatProviderOrganizationId(ev));
           humanReadableMsg = this.i18nService.t(
-            "removedOrganizationId",
+            "unlinkedOrganizationId",
             this.getShortId(ev.providerOrganizationId),
           );
         }
@@ -962,6 +976,56 @@ export class EventService {
           msg = this.i18nService.t("accessedClientVault", this.formatProviderOrganizationId(ev));
           humanReadableMsg = this.i18nService.t(
             "accessedClientVault",
+            this.getShortId(ev.providerOrganizationId),
+          );
+        }
+        break;
+      }
+      case EventType.ProviderOrganization_NameChanged: {
+        const orgName = this.resolveOrgName(ev, options);
+        if (orgName != null) {
+          msg = this.i18nService.t(
+            "editedOrganizationIdNameWithName",
+            this.formatProviderOrganizationId(ev),
+            this.escapeHtml(orgName),
+          );
+          humanReadableMsg = this.i18nService.t(
+            "editedOrganizationIdNameWithName",
+            this.getShortId(ev.providerOrganizationId),
+            orgName,
+          );
+        } else {
+          msg = this.i18nService.t(
+            "editedOrganizationIdName",
+            this.formatProviderOrganizationId(ev),
+          );
+          humanReadableMsg = this.i18nService.t(
+            "editedOrganizationIdName",
+            this.getShortId(ev.providerOrganizationId),
+          );
+        }
+        break;
+      }
+      case EventType.ProviderOrganization_SeatsChanged: {
+        const orgName = this.resolveOrgName(ev, options);
+        if (orgName != null) {
+          msg = this.i18nService.t(
+            "changedSeatsForOrganizationIdWithName",
+            this.formatProviderOrganizationId(ev),
+            this.escapeHtml(orgName),
+          );
+          humanReadableMsg = this.i18nService.t(
+            "changedSeatsForOrganizationIdWithName",
+            this.getShortId(ev.providerOrganizationId),
+            orgName,
+          );
+        } else {
+          msg = this.i18nService.t(
+            "changedSeatsForOrganizationId",
+            this.formatProviderOrganizationId(ev),
+          );
+          humanReadableMsg = this.i18nService.t(
+            "changedSeatsForOrganizationId",
             this.getShortId(ev.providerOrganizationId),
           );
         }
@@ -1556,7 +1620,7 @@ export class EventService {
       "href",
       "#/providers/" +
         ev.providerId +
-        "/manage/people?search=" +
+        "/manage/members?search=" +
         shortId +
         "&viewEvents=" +
         ev.providerUserId,

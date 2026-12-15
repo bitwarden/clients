@@ -63,10 +63,6 @@ const EMERGENCY_CONTACT_NUDGE_OPTIONS: PremiumUpgradeNudgeOptions = {
 export class EmergencyAccessComponent implements OnInit {
   loaded = false;
 
-  protected readonly showBreadcrumbs = toSignal(
-    this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
   protected readonly featureBasedUpgradePaths = toSignal(
     this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
     { initialValue: false },
