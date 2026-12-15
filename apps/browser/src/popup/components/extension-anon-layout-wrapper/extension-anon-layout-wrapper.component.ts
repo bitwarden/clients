@@ -42,7 +42,6 @@ interface ExtensionAnonLayoutWrapperState {
   pageTitle: string | null;
   pageSubtitle: string | null;
   pageIcon: BitSvg | null;
-  showReadonlyHostname: boolean | null;
   maxWidth: LandingContentMaxWidthType | null;
   hideFooter: boolean | null;
   hideCardWrapper: boolean | null;
@@ -60,7 +59,6 @@ const RESET_STATE: ExtensionAnonLayoutWrapperState = {
   pageTitle: null,
   pageSubtitle: null,
   pageIcon: null,
-  showReadonlyHostname: null,
   maxWidth: null,
   hideFooter: null,
   hideCardWrapper: null,
@@ -151,8 +149,6 @@ export class ExtensionAnonLayoutWrapperComponent implements OnInit {
     // When undefined, fall back to ANON_LAYOUT_DEFAULTS / EXTENSION_ANON_LAYOUT_DEFAULTS — single
     // source of truth for route-init defaults, the reset emission, and the component-level
     // input defaults.
-    next.showReadonlyHostname =
-      firstChildRouteData["showReadonlyHostname"] ?? ANON_LAYOUT_DEFAULTS.showReadonlyHostname;
     next.maxWidth = firstChildRouteData["maxWidth"] ?? ANON_LAYOUT_DEFAULTS.maxWidth;
     next.hideCardWrapper =
       firstChildRouteData["hideCardWrapper"] ?? ANON_LAYOUT_DEFAULTS.hideCardWrapper;
@@ -216,10 +212,6 @@ export class ExtensionAnonLayoutWrapperComponent implements OnInit {
 
     if (data.hideFooter !== undefined) {
       next.hideFooter = data.hideFooter !== null ? data.hideFooter : null;
-    }
-
-    if (data.showReadonlyHostname !== undefined) {
-      next.showReadonlyHostname = data.showReadonlyHostname;
     }
 
     if (data.hideCardWrapper !== undefined) {
