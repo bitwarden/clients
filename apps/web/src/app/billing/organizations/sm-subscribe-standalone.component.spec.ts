@@ -93,4 +93,21 @@ describe("SecretsManagerSubscribeStandaloneComponent", () => {
     expect(component.formGroup.enabled).toBe(true);
     expect(saveButton().getAttribute("aria-disabled")).not.toBe("true");
   });
+
+  it("keeps the seat controls disabled by default while the checkbox is clear", () => {
+    render();
+
+    expect(component.formGroup.controls.userSeats.disabled).toBe(true);
+    expect(component.formGroup.controls.additionalServiceAccounts.disabled).toBe(true);
+  });
+
+  it("keeps the seat controls disabled after re-enabling while the checkbox is clear", () => {
+    render(true);
+    fixture.componentRef.setInput("disabled", false);
+    fixture.detectChanges();
+
+    expect(component.formGroup.controls.enabled.enabled).toBe(true);
+    expect(component.formGroup.controls.userSeats.disabled).toBe(true);
+    expect(component.formGroup.controls.additionalServiceAccounts.disabled).toBe(true);
+  });
 });

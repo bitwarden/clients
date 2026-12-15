@@ -97,13 +97,16 @@ export class SecretsManagerSubscribeStandaloneComponent {
 
   /**
    * Disables without emitting, so sm-subscribe's handler cannot re-enable the seat controls.
-   * Enabling emits, so that handler disables the seat controls again while the checkbox is clear.
+   * `enable()` turns the checkbox on before the seat controls, so its emission reaches that handler
+   * too early. Re-emitting the checkbox afterwards lets the handler disable the seat controls again
+   * while the checkbox is clear.
    */
   private applyDisabled(disabled: boolean) {
     if (disabled) {
       this.formGroup.disable({ emitEvent: false });
     } else {
       this.formGroup.enable();
+      this.formGroup.controls.enabled.updateValueAndValidity();
     }
   }
 }
