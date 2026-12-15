@@ -4,11 +4,11 @@
   @for (keyType of keyTypes; track keyType.title) {
     <h3 bitTypography="h3" class="tw-mt-6">{{ keyType.title | i18n }}</h3>
     <p bitTypography="body2">{{ keyType.description | i18n }}</p>
-    <bit-table>
+    <bit-table layout="fixed">
       <ng-container header>
         <tr>
-          <th bitCell>{{ "name" | i18n }}</th>
-          <th bitCell>{{ "algorithm" | i18n }}</th>
+          <th bitCell class="tw-w-3/10">{{ "name" | i18n }}</th>
+          <th bitCell class="tw-w-1/4">{{ "algorithm" | i18n }}</th>
           <th bitCell>{{ "keyId" | i18n }}</th>
         </tr>
       </ng-container>
@@ -17,7 +17,7 @@
           <tr bitRow>
             <td bitCell>{{ key.name | i18n }}</td>
             <td bitCell>{{ key.algorithm }}</td>
-            <td bitCell class="tw-font-mono">{{ key.keyId ?? "—" }}</td>
+            <td bitCell class="tw-font-mono tw-break-all">{{ key.keyId ?? "—" }}</td>
           </tr>
         } @empty {
           <tr bitRow>
