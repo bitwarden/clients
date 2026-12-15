@@ -767,7 +767,7 @@ export class CipherService implements CipherServiceAbstraction {
     return this.getCipherForUrl(url, userId, "next", false);
   }
 
-  async getPreviousCipherForUrl(url: string, userId: UserId): Promise<CipherView> {
+  async getPreviousCipherForUrl(url: string, userId: UserId): Promise<CipherView | null> {
     return this.getCipherForUrl(url, userId, "previous", false);
   }
 

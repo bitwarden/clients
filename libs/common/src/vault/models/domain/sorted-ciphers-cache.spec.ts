@@ -83,6 +83,19 @@ describe("SortedCiphersCache", () => {
     expect(cache.isCached(url)).toBe(false);
   });
 
+  it("keeps the rotation alive while the user steps backward", () => {
+    jest.advanceTimersByTime(2000);
+    cache.getPrevious(url);
+    jest.advanceTimersByTime(2000);
+
+    // 4 s after the rotation was cached, but only 2 s after the last step.
+    expect(cache.isCached(url)).toBe(true);
+
+    jest.advanceTimersByTime(1000);
+
+    expect(cache.isCached(url)).toBe(false);
+  });
+
   it("restarts the reverse rotation from the last cipher once rebuilt after expiry", () => {
     walk(
       2,

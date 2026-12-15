@@ -61,7 +61,8 @@ export abstract class FillCipherPolicy {
   abstract nextCipherForUrl(url: string, userId: UserId): Promise<CipherView | undefined>;
   /**
    * The cipher before the last one used in the keyboard shortcut rotation, for a shortcut that
-   * cycles backward. Always a user fill.
+   * cycles backward. When the rotation has not moved yet, this is its last cipher. Always a user
+   * fill.
    */
   abstract previousCipherForUrl(url: string, userId: UserId): Promise<CipherView | undefined>;
   /** The next card in the card keyboard shortcut rotation. Always a user fill. */

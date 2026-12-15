@@ -2054,7 +2054,7 @@ describe("Cipher Service", () => {
     const fillPrevious = async () => {
       const cipher = await cipherService.getPreviousCipherForUrl(url, userId);
       cipherService.updateLastUsedIndexToPreviousForUrl(url);
-      return cipher.id;
+      return cipher?.id;
     };
 
     it("goes back through the logins the forward rotation filled", async () => {

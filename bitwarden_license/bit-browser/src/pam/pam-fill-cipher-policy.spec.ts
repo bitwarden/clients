@@ -241,6 +241,18 @@ describe("PamFillCipherPolicy", () => {
       expect((await policy.previousCipherForUrl(url, userId))?.id).toBe("stored");
     });
 
+    it("restarts the rotation when a revealed view ends", async () => {
+      reveal(view("revealed"), view("second"));
+      await policy.previousCipherForUrl(url, userId);
+      policy.reverseRotation(url);
+
+      reveal(view("second"));
+      const previous = await policy.previousCipherForUrl(url, userId);
+
+      // Rebuilt from "stored" and "second": the stale rotation would have offered "revealed".
+      expect(previous?.id).toBe("second");
+    });
+
     it("returns undefined when nothing matches the URL", async () => {
       cipherService.getAllDecryptedForUrl.mockResolvedValue([]);
       reveal(view("other-site"));
