@@ -17,7 +17,6 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { SettingDeclaration } from "../definitions/setting-definition";
-import { SettingsStateService } from "../definitions/settings-state.service";
 import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
 
 export const STARTUP_SETTINGS = {
@@ -57,7 +56,6 @@ export class StartupSettingsSectionComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly messagingService = inject(MessagingService);
 
-  protected readonly isVisible = inject(SettingsStateService).isVisible;
   protected readonly form = this.formBuilder.nonNullable.group({
     runInBackground: false,
     openAtLogin: false,

@@ -77,6 +77,19 @@ describe("StartupSettingsSectionComponent", () => {
     }
   });
 
+  it.each(["isDev", "isWindowsStore"])("hides the open at login row when %s", async (flag) => {
+    (global as any).ipc.platform[flag] = true;
+
+    const page = await render();
+
+    expect(page.querySelector(`#${settingsRowId("openAtLogin")}`)!.classList).toContain(
+      "tw-hidden",
+    );
+    expect(page.querySelector(`#${settingsRowId("runInBackground")}`)!.classList).not.toContain(
+      "tw-hidden",
+    );
+  });
+
   it("does not save the stored values it loads", async () => {
     desktopSettingsService.runInBackground$ = of(true);
     desktopSettingsService.openAtLogin$ = of(true);

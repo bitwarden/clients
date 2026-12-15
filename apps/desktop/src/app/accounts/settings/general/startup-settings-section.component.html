@@ -3,10 +3,5 @@
     [setting]="settings.runInBackground"
     [control]="form.controls.runInBackground"
   />
-  @if (isVisible()(settings.openAtLogin.id)) {
-    <app-settings-switch-row
-      [setting]="settings.openAtLogin"
-      [control]="form.controls.openAtLogin"
-    />
-  }
+  <app-settings-switch-row [setting]="settings.openAtLogin" [control]="form.controls.openAtLogin" />
 </div>

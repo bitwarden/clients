@@ -25,6 +25,7 @@ import { SettingsSwitchRowComponent } from "./settings-switch-row.component";
       <span slot="label-end">Projected label end</span>
       <bit-hint>Projected hint</bit-hint>
     </app-settings-switch-row>
+    <app-settings-switch-row [setting]="settings.hidden" [control]="form.controls.hidden" />
   `,
 })
 class TestHostComponent {
@@ -32,11 +33,13 @@ class TestHostComponent {
     declared: { id: "declared", labelKey: "declaredLabel", descriptionKey: "declaredDesc" },
     overridden: { id: "overridden", labelKey: "overriddenLabel", descriptionKey: "overriddenDesc" },
     projected: { id: "projected", labelKey: "projectedLabel", descriptionKey: "projectedDesc" },
+    hidden: { id: "hidden", labelKey: "hiddenLabel" },
   } satisfies Record<string, SettingDeclaration>;
   readonly form = new FormBuilder().nonNullable.group({
     enabled: false,
     overridden: false,
     projected: false,
+    hidden: false,
   });
 }
 
@@ -60,6 +63,17 @@ describe("SettingsSwitchRowComponent", () => {
               headingKey: "testHeader",
               component: class {},
               settings: [
+                { id: "declared", labelKey: "declaredLabel", descriptionKey: "declaredDesc" },
+                {
+                  id: "projected",
+                  labelKey: "projectedLabel",
+                  descriptionKey: "projectedDesc",
+                },
+                {
+                  id: "hidden",
+                  labelKey: "hiddenLabel",
+                  setup: () => ({ visible: signal(false) }),
+                },
                 {
                   id: "overridden",
                   labelKey: "overriddenLabel",
@@ -138,5 +152,12 @@ describe("SettingsSwitchRowComponent", () => {
     expect(query("#settings-row-projected bit-label").textContent).toContain("projectedLabel");
     expect(query("#settings-row-projected bit-label").textContent).toContain("Projected label end");
     expect(texts("#settings-row-projected bit-hint")).toEqual(["Projected hint"]);
+  });
+
+  it("hides the row while the setting's binding hides it", () => {
+    fixture.detectChanges();
+
+    expect(query("#settings-row-hidden").classList).toContain("tw-hidden");
+    expect(query("#settings-row-declared").classList).not.toContain("tw-hidden");
   });
 });

@@ -13,6 +13,10 @@ import { AppearanceSettingsSectionComponent } from "./appearance-settings-sectio
 import { GENERAL_SETTINGS_SECTIONS } from "./general-settings.sections";
 
 describe("AppearanceSettingsSectionComponent", () => {
+  const section = GENERAL_SETTINGS_SECTIONS.find(
+    (s) => s.component === AppearanceSettingsSectionComponent,
+  )!;
+
   let component: AppearanceSettingsSectionComponent;
   let fixture: ComponentFixture<AppearanceSettingsSectionComponent>;
 
@@ -34,7 +38,7 @@ describe("AppearanceSettingsSectionComponent", () => {
       imports: [AppearanceSettingsSectionComponent],
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SECTIONS, useValue: [] },
+        { provide: SETTINGS_SECTIONS, useValue: [section] },
         { provide: I18nService, useValue: i18nService },
         { provide: ThemeStateService, useValue: themeStateService },
       ],
@@ -48,10 +52,6 @@ describe("AppearanceSettingsSectionComponent", () => {
   });
 
   it("renders a row for every setting its section declares", () => {
-    const section = GENERAL_SETTINGS_SECTIONS.find(
-      (s) => s.component === AppearanceSettingsSectionComponent,
-    )!;
-
     expect(section.settings.length).toBeGreaterThan(0);
     for (const setting of section.settings) {
       expect(fixture.nativeElement.querySelector(`#${settingsRowId(setting.id)}`)).not.toBeNull();
