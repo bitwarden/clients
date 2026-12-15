@@ -364,8 +364,8 @@ bind `NoopRevealedCipherService`, and `provide-pam.ts` overrides it with `PamRev
 `pam-routing.module.ts` (admin console) guards every route with
 `canAccessFeature(FeatureFlag.Pam)`; `access-rules` additionally requires
 `organizationPermissionsGuard((org) => org.canManageAccessRules)`, `audit`
-`organizationPermissionsGuard((org) => org.usePam && org.canAccessEventLogs)`, and `rotation`
-both `canAccessFeature(FeatureFlag.PamAccessConnector)` and
+`organizationPermissionsGuard((org) => org.usePam && org.canAccessEventLogs && !org.isProviderUser)`,
+and `rotation` both `canAccessFeature(FeatureFlag.PamAccessConnector)` and
 `organizationPermissionsGuard((org) => org.canManageRotation)`.
 
 Routed edit pages take `canDeactivate: [unsavedChangesDialogGuard]` (`unsaved-changes.guard.ts`)

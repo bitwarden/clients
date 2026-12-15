@@ -20,6 +20,7 @@ import { CollectionAdminService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { buildTestOrganization } from "@bitwarden/common/spec";
@@ -52,6 +53,7 @@ interface Harness {
   fixture: ComponentFixture<InviteMembersDialogComponent>;
   component: InviteMembersDialogComponent;
   memberActionsService: MockProxy<MemberActionsService>;
+  toastService: MockProxy<ToastService>;
 }
 
 interface HarnessOptions {
@@ -59,6 +61,7 @@ interface HarnessOptions {
   occupiedSeatCount?: number;
   subscriptionChangesBlocked?: boolean;
   useInviteLinks?: boolean;
+  membersV2Enabled?: boolean;
 }
 
 async function createComponent(options: HarnessOptions = {}): Promise<Harness> {
@@ -81,7 +84,15 @@ async function createComponent(options: HarnessOptions = {}): Promise<Harness> {
   collectionAdminService.collectionAdminViews$.mockReturnValue(of([]));
 
   const i18nService = mock<I18nService>();
-  i18nService.t.mockImplementation((key) => key);
+  i18nService.t.mockImplementation((key, ...args) => [key, ...args].join(" "));
+
+  const toastService = mock<ToastService>();
+
+  const configService = mock<ConfigService>();
+  configService.getFeatureFlag$.mockReturnValue(of(false));
+  configService.getFeatureFlag.mockImplementation(
+    async (flag) => (options.membersV2Enabled ?? false) && flag === FeatureFlag.MembersTableV2,
+  );
 
   const memberActionsService = mock<MemberActionsService>();
   memberActionsService.invite.mockResolvedValue({ success: true });
@@ -104,12 +115,9 @@ async function createComponent(options: HarnessOptions = {}): Promise<Harness> {
       { provide: GroupApiService, useValue: mock<GroupApiService>() },
       { provide: AccountService, useValue: accountService },
       { provide: OrganizationService, useValue: organizationService },
-      { provide: ToastService, useValue: mock<ToastService>() },
+      { provide: ToastService, useValue: toastService },
       { provide: MemberActionsService, useValue: memberActionsService },
-      {
-        provide: ConfigService,
-        useValue: { getFeatureFlag$: () => of(false) },
-      },
+      { provide: ConfigService, useValue: configService },
     ],
   })
     .overrideComponent(InviteMembersDialogComponent, {
@@ -120,7 +128,7 @@ async function createComponent(options: HarnessOptions = {}): Promise<Harness> {
 
   const fixture = TestBed.createComponent(InviteMembersDialogComponent);
 
-  return { fixture, component: fixture.componentInstance, memberActionsService };
+  return { fixture, component: fixture.componentInstance, memberActionsService, toastService };
 }
 
 /** Reaches past `protected` the way the template does, to drive the emails control. */
@@ -275,7 +283,7 @@ describe("InviteMembersDialogComponent", () => {
       setEmails(component, "a@bitwarden.com, b@bitwarden.com, c@bitwarden.com");
 
       expect(emailsErrors(component)?.tooManyEmails?.message).toBe(
-        "tooManyEmailsForRemainingSeatsWhileBlocked",
+        "tooManyEmailsForRemainingSeatsWhileBlocked 2",
       );
     });
   });
@@ -344,6 +352,44 @@ describe("InviteMembersDialogComponent", () => {
 
       expect(blockedCallout(fixture)).toBeNull();
       expect(formDisabled(component)).toBe(false);
+    });
+  });
+
+  describe("success toast", () => {
+    it("counts the invites sent on Members v2", async () => {
+      const { component, toastService } = await createComponent({ membersV2Enabled: true });
+
+      setEmails(component, "user@bitwarden.com, user1@bitwarden.com");
+      await component.submit();
+
+      expect(toastService.showToast).toHaveBeenCalledWith({
+        variant: "success",
+        message: "invitesSentToast 2",
+      });
+    });
+
+    it("uses the singular copy for one invite on Members v2", async () => {
+      const { component, toastService } = await createComponent({ membersV2Enabled: true });
+
+      setEmails(component, "user@bitwarden.com");
+      await component.submit();
+
+      expect(toastService.showToast).toHaveBeenCalledWith({
+        variant: "success",
+        message: "inviteSentToast",
+      });
+    });
+
+    it("keeps the v1 copy when the flag is off", async () => {
+      const { component, toastService } = await createComponent();
+
+      setEmails(component, "user@bitwarden.com");
+      await component.submit();
+
+      expect(toastService.showToast).toHaveBeenCalledWith({
+        variant: "success",
+        message: "invitedUsers",
+      });
     });
   });
 });

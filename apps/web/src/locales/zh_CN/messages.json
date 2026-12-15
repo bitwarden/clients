@@ -633,6 +633,30 @@
   "authenticatorKey": {
     "message": "验证器密钥"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden 存储验证器密钥，即使您的设备丢失或被盗，这些密钥依然安全。使用高级版，您即可获得内置的 TOTP 代码生成功能。"
+  },
+  "deleteAuthenticatorKey": {
+    "message": "删除验证器密钥"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "验证器密钥将从您的登录项目中永久删除。删除后，将不再生成 TOTP 代码。"
+  },
+  "totpCode": {
+    "message": "TOTP 代码"
+  },
+  "totpCodeInactive": {
+    "message": "在您添加验证器密钥之前，TOTP 代码处于未激活状态。"
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "升级以解锁内置的 TOTP 代码功能。"
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "自动填充选项"
   },
@@ -666,6 +690,10 @@
   "invalidAppPairing": {
     "message": "App 配对无效",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "网站已添加"
@@ -1114,7 +1142,7 @@
     "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
   },
   "keyCommand": {
-    "message": "Command",
+    "message": "命令",
     "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
@@ -1506,6 +1534,21 @@
   },
   "attachments": {
     "message": "附件"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "安全地存储敏感文档"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "上传并附加重要文档到您的密码库中的项目上。"
+  },
+  "attachmentsUnlockIds": {
+    "message": "护照和其他 ID"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "电子收据"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "税务文件"
   },
   "select": {
     "message": "选择"
@@ -2045,7 +2088,7 @@
     "message": "粘贴导出的内容。"
   },
   "fileTypeNotSupported": {
-    "message": "不支持此文件类型。请选择 $TYPES$ 类型的文件。",
+    "message": "不支持此文件类型。请选择 $TYPES$ 文件。",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -2180,11 +2223,17 @@
   "deletedItems": {
     "message": "项目已发送到回收站"
   },
-  "movedItem": {
-    "message": "项目已移动"
+  "itemAddedToFolder": {
+    "message": "项目已添加到文件夹"
   },
-  "movedItems": {
-    "message": "项目已移动"
+  "itemsAddedToFolder": {
+    "message": "项目已添加到文件夹"
+  },
+  "itemNowHasNoFolder": {
+    "message": "项目目前没有文件夹"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "项目目前没有文件夹"
   },
   "overwritePasswordConfirmation": {
     "message": "确定要覆盖当前密码吗？"
@@ -2247,7 +2296,7 @@
     "message": "已注销"
   },
   "loggedOutDesc": {
-    "message": "您已注销您的账户。"
+    "message": "您已被注销您的账户。"
   },
   "loginExpired": {
     "message": "您的登录会话已过期。"
@@ -2740,9 +2789,6 @@
   "noPermissionToViewAllCollectionItems": {
     "message": "您没有查看此集合中的所有项目的权限。"
   },
-  "youDoNotHavePermissions": {
-    "message": "您没有此集合的权限"
-  },
   "youDoNotHavePermissionsSharedFolder": {
     "message": "您没有此共享文件夹的权限",
     "description": "VFO1 terminology feature flag variant of youDoNotHavePermissions"
@@ -3116,7 +3162,7 @@
     "message": "导入文件"
   },
   "importDataManualSubtitleV2": {
-    "message": "选择来自 $VENDOR$ 的导出文件，或复制并粘贴文件内容。我们将对其解析并在导入前为您展示预览。",
+    "message": "选择从 $VENDOR$ 导出的文件，或复制并粘贴文件内容。我们将对其解析并在导入前为您展示预览。",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -3141,7 +3187,7 @@
     "message": "添加您想要导入的文本。"
   },
   "importFileRequired": {
-    "message": "Select a $TYPES$ file to upload.",
+    "message": "选择要上传的 $TYPES$ 文件。",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -3150,7 +3196,7 @@
     }
   },
   "fileTypeNotSupportedV2": {
-    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "message": "不支持此文件类型。请选择 $TYPES$ 文件。",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -3159,25 +3205,25 @@
     }
   },
   "importDataFormatInvalid": {
-    "message": "Data is formatted incorrectly. Copy and paste the file data."
+    "message": "数据格式不正确。请复制并粘贴文件数据。"
   },
   "importFileStructureInvalid": {
-    "message": "File formatted incorrectly. Check your file and try again."
+    "message": "文件格式不正确。请检查您的文件然后重试。"
   },
   "importFileEmpty": {
-    "message": "Import file is empty"
+    "message": "导入文件为空"
   },
   "importEncryptionKeyMismatch": {
-    "message": "Encryption key does not match the key used to export."
+    "message": "加密密钥与用于导出的密钥不匹配。"
   },
   "unsupportedEncryptedImport": {
-    "message": "Importing encrypted files is currently not supported."
+    "message": "当前不支持导入加密文件。"
   },
   "importTooMuchData": {
-    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+    "message": "此文件包含的项目过多，无法一次性导入。请将其拆分为较小的文件，然后重试。"
   },
   "noSourcesMatch": {
-    "message": "No sources match “$VALUE$”",
+    "message": "没有匹配「$VALUE$」的源",
     "placeholders": {
       "value": {
         "content": "$1",
@@ -3192,16 +3238,16 @@
     "message": "请输入有效的密码。"
   },
   "multifactorAuthenticationCancelledV2": {
-    "message": "Multifactor authentication cancelled."
+    "message": "多重身份验证已取消。"
   },
   "multifactorAuthenticationFailedV2": {
-    "message": "Multifactor authentication failed."
+    "message": "多重身份验证失败。"
   },
   "noLastPassDataFoundV2": {
-    "message": "No LastPass data found."
+    "message": "未找到 LastPass 数据。"
   },
   "incorrectUsernameOrPasswordV2": {
-    "message": "Incorrect username or password."
+    "message": "用户名或密码不正确。"
   },
   "filePasswordProtectedSubtitle": {
     "message": "上传的文件受密码保护。请输入密码以继续。"
@@ -4524,6 +4570,12 @@
   "twoStepLoginDesc": {
     "message": "在登录时要求执行额外的步骤来保护您的账户。"
   },
+  "twoFactorUpgradeTitle": {
+    "message": "使用您喜欢的 2FA 提供程序登录"
+  },
+  "twoFactorUpgradeDescription": {
+    "message": "关联 YubiKey 或 Duo 代码以保护您的密码库。没有密钥，任何人都无法访问您的密码库。"
+  },
   "twoStepLoginTeamsDesc": {
     "message": "为您的组织启用两步登录。"
   },
@@ -4541,13 +4593,10 @@
     "message": "如果您已设置 SSO 或计划设置 SSO，两步登录可能已经通过您的身份提供程序强制实施了。"
   },
   "twoStepLoginRecoveryWarning": {
-    "message": "启用两步登录可能会将您永久锁定在 Bitwarden 账户之外。当您无法使用常规的两步登录提供程序（例如您丢失了设备）时，可以使用恢复代码访问您的账户。如果您失去对您账户的访问，Bitwarden 支持也无法帮助您。我们建议您写下或打印恢复代码，并将其妥善保管。"
+    "message": "设置两步登录可能会将您永久锁定在您的 Bitwarden 账户之外。当您无法使用常规的两步登录提供程序时（例如设备丢失），可以使用恢复代码访问您的账户。如果您失去对您账户的访问权限，Bitwarden 支持也无法帮助您。我们建议您写下或打印恢复代码，然后将其保存在安全的地方。"
   },
   "restrictedItemTypePolicy": {
     "message": "禁用支付卡项目类型"
-  },
-  "restrictedItemTypePolicyDescV2": {
-    "message": "不允许成员在他们的密码库中创建和存储信用卡项目。开启此策略后，现有的支付卡将被自动隐藏。"
   },
   "restrictedItemTypePolicyDescVfo1": {
     "message": "不允许成员创建和存储信用卡项目。开启此策略后，现有的支付卡将被自动隐藏。",
@@ -4563,7 +4612,7 @@
     "message": "由 1 个或多个组织设置的策略阻止您将支付卡导入您的密码库。"
   },
   "yourSingleUseRecoveryCode": {
-    "message": "当您无法访问两步登录提供程序时，您的一次性恢复代码可用于关闭两步登录。Bitwarden 建议您写下恢复代码，并将其妥善保管。"
+    "message": "当您无法访问两步登录提供程序时，您的一次性恢复代码可用于停用两步登录。Bitwarden 建议您写下恢复代码，然后将其保存在安全的地方。"
   },
   "viewRecoveryCode": {
     "message": "查看恢复代码"
@@ -4840,10 +4889,6 @@
   },
   "reportsDesc": {
     "message": "点击下面的报告，识别并消除您的在线账户中的安全漏洞。",
-    "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
-  },
-  "orgsReportsDesc": {
-    "message": "点击下面的报告，识别并消除您的组织账户中的安全漏洞。",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
   "orgsReportsDescV2": {
@@ -5162,7 +5207,7 @@
     "message": "您已升级为高级版。"
   },
   "upgradedToPremium": {
-    "message": "Upgraded to Premium"
+    "message": "已升级为高级版"
   },
   "premiumUpgradeUnlockFeatures": {
     "message": "将您的账户升级为高级版成员资格，并解锁一些强大的附加功能。"
@@ -5694,12 +5739,6 @@
   "accountEmailMustBeVerified": {
     "message": "必须验证您的账户电子邮箱地址。"
   },
-  "newOrganizationDesc": {
-    "message": "组织允许您与他人共享您的密码库的部分内容，以及管理特定实体（例如家庭、小型团队或大型公司）的相关用户。"
-  },
-  "generalInformation": {
-    "message": "常规信息"
-  },
   "organizationName": {
     "message": "组织名称"
   },
@@ -6012,9 +6051,6 @@
   "addGroupsToUseThisFilter": {
     "message": "添加群组以使用此筛选。"
   },
-  "addCollectionsToUseThisFilter": {
-    "message": "添加集合以使用此筛选。"
-  },
   "addSharedFoldersToUseThisFilter": {
     "message": "添加共享文件夹以使用此筛选。"
   },
@@ -6105,9 +6141,6 @@
   "ssoExternalIdDesc": {
     "message": "SSO 外部 ID 是 Bitwarden 与您配置的 SSO 提供程序之间的未经加密的参考。"
   },
-  "nestCollectionUnder": {
-    "message": "嵌套至集合"
-  },
   "nestSharedFolderUnder": {
     "message": "嵌套至共享文件夹",
     "description": "VFO1 terminology feature flag variant of nestCollectionUnder"
@@ -6124,15 +6157,9 @@
   "editCollection": {
     "message": "编辑集合"
   },
-  "viewCollection": {
-    "message": "查看集合"
-  },
   "viewSharedFolder": {
     "message": "查看共享文件夹",
     "description": "VFO1 terminology feature flag variant of viewCollection"
-  },
-  "collectionInfo": {
-    "message": "集合信息"
   },
   "deleteCollectionConfirmation": {
     "message": "确定要删除此集合吗？"
@@ -6158,9 +6185,6 @@
   },
   "invite": {
     "message": "邀请"
-  },
-  "inviteUserDesc": {
-    "message": "在下面输入他们的 Bitwarden 账户电子邮箱地址，以邀请新用户加入您的组织。如果他们还没有 Bitwarden 账户，将提示他们创建一个新账户。"
   },
   "inviteUserDescription": {
     "message": "在下面输入他们的电子邮箱地址，以邀请新用户加入您的组织。"
@@ -6254,14 +6278,8 @@
   "adminDesc": {
     "message": "管理组织的访问权限、所有集合、成员、报告，以及安全设置"
   },
-  "adminRoleDesc": {
-    "message": "管理所有集合、成员、报告，以及安全设置"
-  },
   "user": {
     "message": "用户"
-  },
-  "userDesc": {
-    "message": "访问并将项目添加到已分配的集合"
   },
   "all": {
     "message": "全部"
@@ -7073,7 +7091,7 @@
     "message": "一个或多个电子邮箱属于已被撤销的成员。恢复其访问权限以便重新邀请。"
   },
   "revocationReasonNotLogged": {
-    "message": "未记录任何理由"
+    "message": "未记录任何原因"
   },
   "revocationReasonManual": {
     "message": "被管理员撤销"
@@ -7092,7 +7110,7 @@
     "description": "Status filter option for revoked members whose access an admin revoked."
   },
   "revocationReasonNotRecorded": {
-    "message": "未记录任何理由",
+    "message": "未记录任何原因",
     "description": "Status filter option for revoked members with no revocation reason on record."
   },
   "revokedUserIdTwoFactorNonCompliance": {
@@ -7203,15 +7221,6 @@
   },
   "deletedAttachmentForItem": {
     "message": "删除了项目 $ID$ 的附件。",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Google"
-      }
-    }
-  },
-  "editedCollectionsForItem": {
-    "message": "编辑了项目 $ID$ 的集合。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7514,9 +7523,6 @@
   },
   "groupAccess": {
     "message": "群组权限"
-  },
-  "groupAccessUserDesc": {
-    "message": "通过将集合添加到 1 个或多个群组，授予成员对集合的访问权限。"
   },
   "invitedUsers": {
     "message": "用户已邀请"
@@ -8416,7 +8422,7 @@
     "message": "要完成接受此邀请，请使用您的主密码登录。"
   },
   "checkYourEmailToFinishJoiningOrg": {
-    "message": "Check your email to finish joining $ORGANIZATION_NAME$.",
+    "message": "检查您的电子邮箱以完成加入 $ORGANIZATION_NAME$ 的流程。",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8425,10 +8431,10 @@
     }
   },
   "couldntCompleteLogin": {
-    "message": "Couldn't complete login"
+    "message": "无法完成登录"
   },
   "ssoOrgInviteRequiredContactAdmin": {
-    "message": "You need to be invited to $ORGANIZATION_NAME$ in order to join and view its Bitwarden vault. Contact your admin for help.",
+    "message": "您需要获得邀请才能加入 $ORGANIZATION_NAME$ 并查看其 Bitwarden 密码库。请联系您的管理员寻求帮助。",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8535,6 +8541,9 @@
   "selectedLowercase": {
     "message": "已选择",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "没有可用的操作"
   },
   "recommended": {
     "message": "推荐"
@@ -9015,18 +9024,12 @@
   "singleOrgPolicyDescListVfo1": {
     "message": "成员不能加入其他组织密码库。"
   },
-  "singleOrgPolicyDescV2": {
-    "message": "本组织成员不能加入其他组织。启用此策略后，属于其他组织的现有成员将被撤销其访问权限。所有者和管理员不受此策略的约束。"
-  },
   "singleOrgPolicyDescV2Vfo1": {
     "message": "成员不能加入其他组织密码库。启用此策略后，属于其他组织的现有成员将被撤销其访问权限。所有者和管理员不受此策略的约束。",
     "description": "VFO1 terminology variant of 'singleOrgPolicyDescV2'"
   },
   "singleOrgBlockCreateMessage": {
     "message": "您当前的组织策略禁止您加入多个组织。请联系您的组织管理员，或从其他 Bitwarden 账户注册。"
-  },
-  "singleOrgPolicyMemberWarning": {
-    "message": "不符合要求的成员将被置于「已撤销」状态，直到他们退出所有其他组织，管理员不受此约束。达到要求后，管理员可以恢复他们的成员资格。"
   },
   "requireSso": {
     "message": "要求单点登录 (SSO) 身份验证"
@@ -9038,9 +9041,6 @@
   "requireSsoPolicyDescListV2Vfo1": {
     "message": "要求成员使用 SSO 登录。",
     "description": "'SSO' is an abbreviation of 'single sign-on'."
-  },
-  "requireSsoPolicyTitle": {
-    "message": "要求单点登录 (SSO)"
   },
   "requireSsoPolicyDescV2": {
     "message": "要求成员使用 SSO 登录。所有者和管理员不受此策略的约束。"
@@ -9054,9 +9054,6 @@
   "requireSsoPolicyReqV2Vfo1": {
     "message": "必须先启用「单一组织成员资格」策略，然后才能启用此策略。",
     "description": "VFO1 terminology variant of 'requireSsoPolicyReqV2'"
-  },
-  "requireSingleOrganizationPolicy": {
-    "message": "必须先启用「单一组织」策略，然后才能启用此策略。"
   },
   "requireSingleOrganizationPolicyVfo1": {
     "message": "必须先启用「单一组织成员资格」策略，然后才能启用此策略。",
@@ -9347,10 +9344,10 @@
     "message": "添加紧急联系人"
   },
   "emergencyContactUpgradeTitle": {
-    "message": "Add a trusted contact as a backup"
+    "message": "添加可信任的联系人作为备份"
   },
   "emergencyContactUpgradeDescription": {
-    "message": "Designate a trusted person to access your vault in an emergency where you are locked out."
+    "message": "指定受信任的人以在您被锁定的紧急情况下访问您的密码库。"
   },
   "designatedEmergencyContacts": {
     "message": "被指定为紧急联系人"
@@ -9374,7 +9371,7 @@
     "message": "紧急访问已批准"
   },
   "viewDesc": {
-    "message": "可以查看您的密码库中的所有项目。"
+    "message": "可以查看您拥有的密码库中的所有项目。"
   },
   "takeover": {
     "message": "接管"
@@ -9479,15 +9476,9 @@
       }
     }
   },
-  "centralizeDataOwnership": {
-    "message": "集中化组织所有权"
-  },
   "centralizeDataOwnershipVfo1": {
     "message": "集中化组织所有权",
     "description": "VFO1 terminology variant of 'centralizeDataOwnership'"
-  },
-  "centralizeDataOwnershipDesc": {
-    "message": "所有成员项目都将由组织拥有和管理。管理员和所有者不受此策略的约束。"
   },
   "centralizeDataOwnershipDescListVfo1": {
     "message": "所有成员项目都将由组织拥有和管理。"
@@ -9524,15 +9515,9 @@
     "message": "所有成员项目都将由组织拥有和管理。所有者和管理员不受此策略的约束。",
     "description": "Replaces centralizeDataOwnershipDescV2 to avoid duplicating the 'Learn more about' text already present in the adjacent centralizeDataOwnershipContentAnchor link"
   },
-  "centralizeDataOwnershipBenefit3V2": {
-    "message": "为所有用户提供一个专用的「我的项目」空间，用于管理他们自己的登录。"
-  },
   "centralizeDataOwnershipBenefit3Vfo1": {
     "message": "为所有用户提供一个专用的「我的项目」空间，用于管理他们自己的登录。",
     "description": "VFO1 terminology variant of 'centralizeDataOwnershipBenefit3V2'"
-  },
-  "promptUsersToMoveItemsV2": {
-    "message": "提示用户将他们的密码库项目移动到组织"
   },
   "promptUsersToMoveItemsVfo1": {
     "message": "提示用户将他们的「我的密码库」项目移动到组织",
@@ -9578,10 +9563,6 @@
   "automaticUserConfirmation": {
     "message": "自动用户确认"
   },
-  "autoConfirmDescription": {
-    "message": "当管理员的设备解锁时，邀请加入组织的新用户将被自动确认。",
-    "description": "This is the description of the policy as it appears in the 'Policies' page"
-  },
   "autoConfirmDescriptionVfo1": {
     "message": "当管理员的设备解锁时，邀请加入组织密码库的新用户将被自动确认。",
     "description": "VFO1 terminology variant of 'autoConfirmDescription', shown in the policies list"
@@ -9603,10 +9584,6 @@
   "autoConfirmExtensionOpened": {
     "message": "成功打开 Bitwarden 浏览器扩展。您现在可以激活自动用户确认设置了。"
   },
-  "autoConfirmPolicyEditDescription": {
-    "message": "当管理员的设备解锁时，邀请加入组织的新用户将被自动确认。开启此策略前，请审阅并同意以下内容：",
-    "description": "This is the description of the policy as it appears inside the policy edit dialog"
-  },
   "autoConfirmPolicyEditDescriptionVfo1": {
     "message": "当管理员的设备解锁时，邀请加入组织密码库的新用户将被自动确认。开启此策略前，请审阅并同意以下内容：",
     "description": "VFO1 terminology variant of 'autoConfirmPolicyEditDescription'"
@@ -9621,22 +9598,13 @@
     "message": "了解此风险",
     "description": "The is the link copy for the first check box option in the edit policy dialog"
   },
-  "autoConfirmSingleOrgRequired": {
-    "message": "要求单一组织策略。"
-  },
   "autoConfirmSingleOrgRequiredVfo1": {
     "message": "要求单一组织密码库策略。",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequired'"
   },
-  "autoConfirmSingleOrgRequiredDesc": {
-    "message": "所有成员必须仅属于此组织才能激活此自动化功能。"
-  },
   "autoConfirmSingleOrgRequiredDescVfo1": {
     "message": "所有成员必须仅属于此组织密码库才能激活此自动化功能。",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequiredDesc'"
-  },
-  "autoConfirmSingleOrgExemption": {
-    "message": "单一组织策略将扩展到所有角色。"
   },
   "autoConfirmSingleOrgExemptionVfo1": {
     "message": "单一组织密码库策略将扩展到所有角色。",
@@ -10108,7 +10076,7 @@
     "message": "Bitwarden Secrets Manager"
   },
   "moreProductsFromBitwarden": {
-    "message": "更多来自 Bitwarden 的产品"
+    "message": "Bitwarden 的更多产品"
   },
   "requestAccessToSecretsManager": {
     "message": "请求访问 Secrets Manager"
@@ -10346,9 +10314,6 @@
   },
   "accountRecoverySingleOrgRequirementDesc": {
     "message": "必须先开启「单一组织」企业策略，然后才能激活此策略。"
-  },
-  "accountRecoveryPolicySingleOrgReqV2": {
-    "message": "必须先启用「单一组织」策略，然后才能启用此策略。"
   },
   "accountRecoveryPolicySingleOrgReqV2Vfo1": {
     "message": "必须先启用「单一组织成员资格」策略，然后才能启用此策略。",
@@ -10862,9 +10827,6 @@
   "disableExport": {
     "message": "禁用导出"
   },
-  "disablePersonalVaultExportDescriptionV2": {
-    "message": "不允许成员从他们的个人密码库导出数据。所有者和管理员不受此策略的约束。"
-  },
   "disablePersonalVaultExportDescriptionVfo1": {
     "message": "不允许成员导出他们的密码库数据。所有者和管理员不受此策略的约束。",
     "description": "VFO1 terminology variant of 'disablePersonalVaultExportDescriptionV2'"
@@ -10881,9 +10843,6 @@
   },
   "enableAutofillOnPageLoad": {
     "message": "启用页面加载时自动填充"
-  },
-  "activateAutofillPolicyDescription": {
-    "message": "为所有现有成员和新成员激活浏览器扩展上的页面加载时自动填充设置。"
   },
   "activateAutofillPolicyDescriptionListVfo1": {
     "message": "为所有成员启用浏览器扩展中的页面加载时自动填充设置。"
@@ -11107,9 +11066,6 @@
   "redeem": {
     "message": "兑换"
   },
-  "sponsoredFamiliesSelectOffer": {
-    "message": "选择您希望被赞助的组织"
-  },
   "selectAFamilyVault": {
     "message": "选择一个家庭密码库"
   },
@@ -11121,9 +11077,6 @@
   },
   "sponsoredFamiliesLeaveCopy": {
     "message": "如果您移除邀请或您被移出赞助组织，您的家庭版赞助将在下一次续费日期到期。"
-  },
-  "acceptBitwardenFamiliesHelp": {
-    "message": "接受现有组织的邀请或创建一个新的家庭版组织。"
   },
   "acceptSponsoredFamiliesPlanHelp": {
     "message": "$ORGANIZATION$ 已为您赞助了一个免费的 Bitwarden 家庭版方案！您可以将您获赠的方案应用于现有的家庭密码库，也可以创建一个新的家庭密码库。",
@@ -11153,9 +11106,6 @@
         "example": "You must have at least one existing Families organization."
       }
     }
-  },
-  "sponsoredFamiliesOffer": {
-    "message": "接受免费的 Bitwarden 家庭版"
   },
   "acceptSponsoredFamiliesPlan": {
     "message": "接受赞助的家庭版方案"
@@ -11337,9 +11287,6 @@
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "赞助邀请已过期，您可以删除您创建的组织，以避免 7 天试用期结束时收取费用。您也可以关闭这个提示，以保留此组织并承担计费责任。"
-  },
-  "newFamiliesOrganization": {
-    "message": "新增家庭版组织"
   },
   "createVault": {
     "message": "创建密码库"
@@ -11581,6 +11528,9 @@
   },
   "masterPassword": {
     "message": "主密码"
+  },
+  "passkeys": {
+    "message": "通行密钥"
   },
   "security": {
     "message": "安全"
@@ -12777,20 +12727,11 @@
   "groupInfo": {
     "message": "群组信息"
   },
-  "editGroupMembersDesc": {
-    "message": "授予成员对该群组已分配的集合的访问权限。"
-  },
   "editGroupMembersDescSharedFolders": {
     "message": "授予成员对该群组已分配的共享文件夹的访问权限。"
   },
-  "editGroupCollectionsDesc": {
-    "message": "通过将集合添加到此群组来授予对集合的访问权限。"
-  },
   "editGroupSharedFoldersDesc": {
     "message": "通过将共享文件夹添加到此群组来授予对共享文件夹的访问权限。"
-  },
-  "restrictedCollectionAssignmentDesc": {
-    "message": "您只能分配您管理的集合。"
   },
   "restrictedSharedFolderAssignmentDesc": {
     "message": "您只能分配您管理的共享文件夹。"
@@ -12828,9 +12769,6 @@
   "noSharedFolder": {
     "message": "没有共享文件夹",
     "description": "VFO1 terminology feature flag variant of noCollection"
-  },
-  "noCollectionsAdded": {
-    "message": "未添加任何集合"
   },
   "noSharedFoldersAdded": {
     "message": "未添加任何共享文件夹"
@@ -13092,7 +13030,7 @@
     "message": "更多设置"
   },
   "moreFromBitwarden": {
-    "message": "更多来自 Bitwarden 的产品"
+    "message": "Bitwarden 的更多产品"
   },
   "switchProducts": {
     "message": "切换产品"
@@ -13612,7 +13550,7 @@
     "message": "用户退出了网络钓鱼警告页面"
   },
   "phishingBlockerBypassed": {
-    "message": "用户忽略了网络钓鱼警告"
+    "message": "用户绕过了网络钓鱼警告"
   },
   "sdk": {
     "message": "SDK",
@@ -13948,9 +13886,6 @@
   "recoverAccountRemovesFromOtherOrganizations": {
     "message": "恢复此账户会将用户从其所属的其他组织中移除，但用户作为唯一所有者的组织除外。"
   },
-  "accountRecoveryPolicyDescV2": {
-    "message": "当主密码、两步登录或受信任设备被遗忘或丢失时恢复账户。"
-  },
   "accountRecoveryPolicyWarningV2": {
     "message": "对于具有主密码的现有账户，需要成员自行注册后，管理员才可以恢复他们的账户。"
   },
@@ -14219,32 +14154,17 @@
   "sharedFolderManagement": {
     "message": "共享文件夹设置"
   },
-  "collectionManagementDescription": {
-    "message": "配置组织的集合行为"
-  },
   "sharedFolderManagementDescription": {
     "message": "配置共享文件夹在组织密码库中的行为。"
-  },
-  "learnMoreAboutCollectionManagement": {
-    "message": "进一步了解集合"
   },
   "learnMoreAboutSharedFolderManagement": {
     "message": "进一步了解共享文件夹"
   },
-  "allowAdminAccessToAllCollectionItemsDescription": {
-    "message": "允许所有者和管理员从 Admin Console 管理所有集合和项目"
-  },
   "allowAdminAccessToAllSharedFoldersDescription": {
     "message": "允许所有者和管理员从 Admin Console 管理所有共享文件夹和项目"
   },
-  "restrictCollectionCreationDescription": {
-    "message": "限制为仅所有者和管理员可以创建集合"
-  },
   "restrictSharedFolderCreationDescription": {
     "message": "限制为仅所有者和管理员可以创建共享文件夹"
-  },
-  "restrictCollectionDeletionDescription": {
-    "message": "限制为仅所有者和管理员可以删除集合"
   },
   "restrictSharedFolderDeletionDescription": {
     "message": "限制为仅所有者和管理员可以删除共享文件夹"
@@ -14256,9 +14176,6 @@
   "restrictItemDeletionDescriptionEnd": {
     "message": "权限",
     "description": "This will be used as part of a larger sentence, broken up to allow styling of the middle portion. Full sentence: 'Restrict item deletion to members with the [Manage collection] permission'"
-  },
-  "updatedCollectionManagement": {
-    "message": "更新了集合管理设置"
   },
   "updatedSharedFolderManagement": {
     "message": "更新了共享文件夹管理设置"
@@ -14294,9 +14211,6 @@
   "loggedInExclamation": {
     "message": "已登录！"
   },
-  "assignCollectionAccess": {
-    "message": "分配集合访问权限"
-  },
   "assignSharedFolderAccess": {
     "message": "分配访问权限",
     "description": "VFO1 terminology feature flag variant of assignCollectionAccess"
@@ -14307,15 +14221,9 @@
   "editedCollection": {
     "message": "编辑了集合"
   },
-  "collectionEdited": {
-    "message": "集合已编辑"
-  },
   "sharedFolderEdited": {
     "message": "共享文件夹已编辑",
     "description": "VFO1 terminology feature flag variant of collectionEdited"
-  },
-  "collectionsEdited": {
-    "message": "集合已编辑"
   },
   "sharedFoldersEdited": {
     "message": "共享文件夹已编辑",
@@ -14349,26 +14257,8 @@
   "passkeyNotCopiedAlert": {
     "message": "通行密钥将不会被复制到克隆的项目。要继续克隆这个项目吗？"
   },
-  "modifiedCollectionManagement": {
-    "message": "修改了集合管理设置 $ID$。",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "modifiedSharedFolderManagement": {
     "message": "修改了共享文件夹管理设置 $ID$。",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionCreationEnabled": {
-    "message": "开启了限制集合创建设置 $ID$。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14385,15 +14275,6 @@
       }
     }
   },
-  "limitCollectionCreationDisabled": {
-    "message": "关闭了限制集合创建设置 $ID$。",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderCreationDisabled": {
     "message": "关闭了限制共享文件夹创建设置 $ID$。",
     "placeholders": {
@@ -14403,26 +14284,8 @@
       }
     }
   },
-  "limitCollectionDeletionEnabled": {
-    "message": "开启了限制集合删除设置 $ID$。",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderDeletionEnabled": {
     "message": "开启了限制共享文件夹删除设置 $ID$。",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionDeletionDisabled": {
-    "message": "关闭了限制集合删除设置 $ID$。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14457,26 +14320,8 @@
       }
     }
   },
-  "allowAdminAccessToAllCollectionItemsEnabled": {
-    "message": "开启了允许所有者和管理员管理所有集合和项目设置 $ID$。",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "allowAdminAccessToAllSharedFolderItemsEnabled": {
     "message": "开启了允许所有者和管理员管理所有共享文件夹和项目设置 $ID$。",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "allowAdminAccessToAllCollectionItemsDisabled": {
-    "message": "关闭了允许所有者和管理员管理所有集合和项目设置 $ID$。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14544,43 +14389,25 @@
   "collectionAccessRestricted": {
     "message": "集合访问权限受限"
   },
-  "readOnlyCollectionAccess": {
-    "message": "您没有管理此集合的权限。"
-  },
   "readOnlySharedFolderAccess": {
     "message": "您没有管理此共享文件夹的权限。",
     "description": "VFO1 terminology feature flag variant of readOnlyCollectionAccess"
-  },
-  "grantManageCollectionWarningTitle": {
-    "message": "缺少「管理集合」权限"
   },
   "grantManagePermissionsWarningTitle": {
     "message": "缺少「管理」权限",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarningTitle. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
   },
-  "grantManageCollectionWarning": {
-    "message": "授予「管理集合」权限以允许完整的集合管理，包括删除集合。"
-  },
   "grantManagePermissionsWarning": {
     "message": "授予「管理」权限以允许完整的共享文件夹管理，包括删除共享文件夹。",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarning. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
-  },
-  "grantCollectionAccess": {
-    "message": "授予群组或成员对此集合的访问权限。"
   },
   "grantSharedFolderAccess": {
     "message": "授予群组或成员对此共享文件夹的访问权限。",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccess"
   },
-  "grantCollectionAccessMembersOnly": {
-    "message": "授予成员对此集合的访问权限。"
-  },
   "grantSharedFolderAccessMembersOnly": {
     "message": "授予成员对此共享文件夹的访问权限。",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccessMembersOnly"
-  },
-  "adminCollectionAccess": {
-    "message": "管理员可以访问和管理集合。"
   },
   "adminSharedFolderAccess": {
     "message": "管理员可以访问和管理共享文件夹。",
@@ -14779,9 +14606,6 @@
   },
   "restrictedGroupAccess": {
     "message": "您不能将自己添加到群组。"
-  },
-  "cannotAddYourselfToCollections": {
-    "message": "您不能将自己添加到集合。"
   },
   "assign": {
     "message": "分配"
@@ -15665,9 +15489,6 @@
   "memberAccessReportDesc": {
     "message": "确保成员拥有对合适的凭据的访问权限，以及他们的账户是安全的。使用此报告获取包含成员访问权限和账户配置的 CSV 文件 。"
   },
-  "memberAccessReportPageDesc": {
-    "message": "审计组织成员在群组、集合和集合项目中的访问权限。CSV 导出文件提供了每位成员的详细信息，包括集合权限和账户配置信息。"
-  },
   "memberAccessReportPageDescV3": {
     "message": "审计成员在群组、共享文件夹和项目中的访问权限。CSV 导出文件提供了每位成员的详细信息，包括权限和账户配置信息。"
   },
@@ -15968,7 +15789,7 @@
     "message": "适用于大型组织的高级功能"
   },
   "teamsPlanUpgradeMessage": {
-    "message": "为成长中的团队提供弹性保护"
+    "message": "适用于成长中的团队的弹性保护"
   },
   "teamsInviteMessage": {
     "message": "邀请不限数量的成员"
@@ -16165,20 +15986,6 @@
       },
       "description": "Title for the delete organization user dialog"
     }
-  },
-  "deleteOrganizationUserWarningDesc": {
-    "message": "这将永久删除 $NAME$ 拥有的所有项目。集合中的项目不受影响。",
-    "description": "Warning description for the delete organization user dialog",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "John Doe"
-      }
-    }
-  },
-  "deleteManyOrganizationUsersWarningDesc": {
-    "message": "这将永久删除以下成员拥有的所有项目。集合中的项目不受影响。",
-    "description": "Warning description for the bulk delete organization users dialog"
   },
   "organizationUserDeleted": {
     "message": "删除了 $NAME$",
@@ -16727,9 +16534,6 @@
   "vulnerablePassword": {
     "message": "易受攻击的密码。"
   },
-  "removeUnlockWithPinPolicyTitle": {
-    "message": "禁用 PIN 码解锁"
-  },
   "removeUnlockWithPinPolicyTitleVfo1": {
     "message": "禁用 PIN 码解锁"
   },
@@ -16748,9 +16552,6 @@
   "viewEvents": {
     "message": "查看事件"
   },
-  "cannotCreateCollection": {
-    "message": "免费版组织最多拥有 2 个集合。请升级到付费版方案以添加更多集合。"
-  },
   "cannotCreateSharedFolder": {
     "message": "免费版组织最多拥有 2 个共享文件夹。请升级到付费版方案以添加更多共享文件夹。",
     "description": "VFO1 terminology feature flag variant of cannotCreateCollection"
@@ -16767,10 +16568,25 @@
     "description": "Verb"
   },
   "archiveUpgradeTitle": {
-    "message": "Declutter your vault with Archive"
+    "message": "使用归档整理您的密码库"
   },
   "archiveUpgradeDescription": {
-    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+    "message": "将您不希望在搜索结果或自动填充建议中看到的项目隐藏起来，而不会永久丢失它们。"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
   },
   "unArchive": {
     "message": "取消归档"
@@ -16871,7 +16687,7 @@
     "message": "快速创建密码"
   },
   "generatorNudgeBodyOne": {
-    "message": "一键创建强大且唯一的密码",
+    "message": "一键轻松创建强大且唯一的密码",
     "description": "Two part message",
     "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
@@ -17309,15 +17125,6 @@
       }
     }
   },
-  "limitedCollectionsV2": {
-    "message": "最多 $COUNT$ 个集合",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFoldersV2": {
     "message": "最多 $COUNT$ 个共享文件夹",
     "placeholders": {
@@ -17465,9 +17272,6 @@
   "blockClaimedDomainAccountCreationDescVfo1": {
     "message": "禁止从已声明的域名创建账户。",
     "description": "VFO1 terminology variant of 'blockClaimedDomainAccountCreationDesc', shown in the policies list"
-  },
-  "blockClaimedDomainAccountCreationDescV2": {
-    "message": "阻止成员使用已声明的域名在组织外部创建 Bitwarden 账户。"
   },
   "blockClaimedDomainAccountCreationDescV2Vfo1": {
     "message": "阻止成员使用已声明的域名在组织密码库外部创建 Bitwarden 账户。",
@@ -18591,9 +18395,6 @@
   "organizationUserNotificationPolicyDesc": {
     "message": "创建并发布自定义通知横幅，所有组织成员在登录后都会在其密码库页面看到该通知横幅。"
   },
-  "singleOrgPrerequisite": {
-    "message": "必须先开启「单一组织」策略，然后才能激活此策略。"
-  },
   "singleOrgPrerequisiteVfo1": {
     "message": "必须先开启「单一组织成员资格」策略，然后才能激活此策略。"
   },
@@ -18963,7 +18764,7 @@
     }
   },
   "pamInboxReasonMissing": {
-    "message": "未提供任何理由"
+    "message": "未提供任何原因"
   },
   "pamAccessRequestedLabel": {
     "message": "已请求访问权限"
@@ -19109,7 +18910,7 @@
     "message": "访问被请求者结束"
   },
   "pamAuditKindAccessRevokedByApprover": {
-    "message": "Access revoked by approver"
+    "message": "访问权限被批准者撤销"
   },
   "pamAuditLoadError": {
     "message": "无法加载审计轨迹"
@@ -19245,7 +19046,7 @@
     "message": "凭据访问被拒绝"
   },
   "pamAuditKindCredentialUngated": {
-    "message": "Controlled access bypassed"
+    "message": "受控的访问权限被绕过"
   },
   "pamAuditKindVaultExported": {
     "message": "密码库已导出"
@@ -19411,17 +19212,17 @@
     "message": "此凭据的访问规则不允许来自您当前网络的请求，或不允许当前时间的请求。"
   },
   "pamSlotTakenHeading": {
-    "message": "Someone else is using this credential",
+    "message": "其他人正在使用此凭据",
     "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
   },
   "pamSlotTakenRequestBody": {
-    "message": "You can request access, but it won't reserve this credential for you."
+    "message": "您可以请求访问权限，但这并不会为您保留此凭据。"
   },
   "pamSlotTakenStartBody": {
-    "message": "You can start access once they're done."
+    "message": "他们完成后，您可以发起访问。"
   },
   "pamSlotTakenRequestLaterBody": {
-    "message": "You can request access once they're done."
+    "message": "他们完成后，您可以请求访问权限。"
   },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "已就绪"
@@ -19868,7 +19669,7 @@
     "description": "This is in multiple parts to allow for bold text in the middle of the sentence. The item name follows part one and the requester's name follows part two."
   },
   "pamWithdrawApprovalReasonLabel": {
-    "message": "理由"
+    "message": "原因"
   },
   "pamWithdrawApprovalReasonPlaceholder": {
     "message": "在请求者的决策日志中向其展示。"
@@ -20084,6 +19885,9 @@
   },
   "pamAccessRuleSaveErrorGeneric": {
     "message": "出错了。您的规则未能保存，但您的信息仍保留在此。"
+  },
+  "pamAccessRuleUnsupportedConditions": {
+    "message": "此规则包含一个此版本的 Bitwarden 无法编辑的条件，因此无法在此处保存。"
   },
   "pamAccessRuleNameRequired": {
     "message": "输入名称。"
@@ -20317,24 +20121,6 @@
       "orgname": {
         "content": "$1",
         "example": "Unknown organization"
-      }
-    }
-  },
-  "orgNameCollections": {
-    "message": "$ORGNAME$ collections",
-    "placeholders": {
-      "orgname": {
-        "content": "$1",
-        "example": "Acme Corp"
-      }
-    }
-  },
-  "orgNameSharedFolders": {
-    "message": "$ORGNAME$ shared folders",
-    "placeholders": {
-      "orgname": {
-        "content": "$1",
-        "example": "Acme Corp"
       }
     }
   },
@@ -21402,7 +21188,7 @@
     }
   },
   "pamRotationDetailDueSchedule": {
-    "message": "到期的计划任务"
+    "message": "计划的到期时间"
   },
   "pamRotationHistoryColumnRotationTrigger": {
     "message": "轮换触发器"
@@ -22202,7 +21988,7 @@
     }
   },
   "pamEventRejectedAccessRequestSubmission": {
-    "message": "Request for privileged access to item $ITEM$ was rejected by its access rule.",
+    "message": "对项目 $ITEM$ 的特权访问请求被其访问规则拒绝。",
     "placeholders": {
       "item": {
         "content": "$1",
@@ -22246,10 +22032,10 @@
     "description": "Bulk action that sends a new invite email to every selected invited member"
   },
   "inviteSentToast": {
-    "message": "1 invite sent"
+    "message": "1 个邀请已发送"
   },
   "invitesSentToast": {
-    "message": "$COUNT$ invites sent",
+    "message": "$COUNT$ 个邀请已发送",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22258,10 +22044,10 @@
     }
   },
   "inviteDidNotSendTitle": {
-    "message": "1 invite didn't send"
+    "message": "1 个邀请未发送"
   },
   "invitesDidNotSendTitle": {
-    "message": "$COUNT$ invites didn't send",
+    "message": "$COUNT$ 个邀请未发送",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22269,25 +22055,11 @@
       }
     }
   },
-  "invitesDidNotSendSummary": {
-    "message": "$FAILED$ didn't send | $SENT$ sent",
-    "description": "Summary in the dialog listing members whose invites failed",
-    "placeholders": {
-      "failed": {
-        "content": "$1",
-        "example": "2"
-      },
-      "sent": {
-        "content": "$2",
-        "example": "10"
-      }
-    }
-  },
   "memberRestoredToast": {
-    "message": "1 member restored"
+    "message": "1 位成员被恢复"
   },
   "membersRestoredToast": {
-    "message": "$COUNT$ members restored",
+    "message": "$COUNT$ 位成员被恢复",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22296,10 +22068,10 @@
     }
   },
   "memberAccessNotRestoredTitle": {
-    "message": "1 member's access wasn't restored"
+    "message": "1 位成员的访问权限未被恢复"
   },
   "membersAccessNotRestoredTitle": {
-    "message": "$COUNT$ members' access wasn't restored",
+    "message": "$COUNT$ 位成员的访问权限未被恢复",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22307,38 +22079,24 @@
       }
     }
   },
-  "membersNotRestoredSummary": {
-    "message": "$FAILED$ weren't restored | $RESTORED$ restored",
-    "description": "Summary in the dialog listing members whose access failed to restore",
-    "placeholders": {
-      "failed": {
-        "content": "$1",
-        "example": "2"
-      },
-      "restored": {
-        "content": "$2",
-        "example": "10"
-      }
-    }
-  },
   "addToSecretsManager": {
-    "message": "Add to Secrets Manager",
+    "message": "添加到 Secrets Manager",
     "description": "Bulk action that gives the selected members access to Secrets Manager"
   },
   "addToPrivilegedControls": {
-    "message": "Add to Privileged Controls",
+    "message": "添加到 Privileged Controls",
     "description": "Bulk action that gives the selected members access to Privileged Controls"
   },
   "removeFromOrg": {
-    "message": "Remove from org",
+    "message": "从组织中移除",
     "description": "Bulk action that removes the selected members from the organization"
   },
   "confirmMemberTitle": {
-    "message": "Confirm 1 member",
+    "message": "确认 1 位成员",
     "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
   },
   "confirmMembersTitle": {
-    "message": "Confirm $COUNT$ members",
+    "message": "确认 $COUNT$ 位成员",
     "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
     "placeholders": {
       "count": {
@@ -22348,22 +22106,22 @@
     }
   },
   "fingerprintEnsureIntegrityVerifyEach": {
-    "message": "To ensure the integrity of your encryption keys, verify each user's unique fingerprint phrase before continuing.",
+    "message": "为确保加密密钥的完整性，继续之前请先验证每位用户的唯一指纹短语。",
     "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
   },
   "confirmMembers": {
-    "message": "Confirm members",
+    "message": "确认成员",
     "description": "Button that confirms every member listed in the fingerprint phrase dialog"
   },
   "noPublicKeyAvailable": {
-    "message": "No public key available",
+    "message": "没有可用的公钥",
     "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
   },
   "memberConfirmedToast": {
-    "message": "1 member confirmed"
+    "message": "1 位成员被确认"
   },
   "membersConfirmedToast": {
-    "message": "$COUNT$ members confirmed",
+    "message": "$COUNT$ 位成员被确认",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22372,10 +22130,10 @@
     }
   },
   "memberNotConfirmedTitle": {
-    "message": "1 member wasn't confirmed"
+    "message": "1 位成员未被确认"
   },
   "membersNotConfirmedTitle": {
-    "message": "$COUNT$ members weren't confirmed",
+    "message": "$COUNT$ 位成员未被确认",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22383,17 +22141,404 @@
       }
     }
   },
-  "membersNotConfirmedSummary": {
-    "message": "$FAILED$ weren't confirmed | $CONFIRMED$ confirmed",
-    "description": "Summary in the dialog listing members who failed to be confirmed",
+  "revokeAccessForMemberTitle": {
+    "message": "撤销 1 位成员的访问权限"
+  },
+  "revokeAccessForMembersTitle": {
+    "message": "撤销 $COUNT$ 位成员的访问权限",
     "placeholders": {
-      "failed": {
+      "count": {
         "content": "$1",
-        "example": "2"
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberCountTitle": {
+    "message": "移除 1 位成员"
+  },
+  "removeMembersCountTitle": {
+    "message": "移除 $COUNT$ 位成员",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "deleteMemberAccountCountTitle": {
+    "message": "删除 1 位成员账户"
+  },
+  "deleteMemberAccountsCountTitle": {
+    "message": "删除 $COUNT$ 位成员账户",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberConfirmBody": {
+    "message": "撤销此成员后，他们将不再拥有 $ORGANIZATION$ 的访问权限。您可以随时恢复其访问权限。",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "revokeMembersConfirmBody": {
+    "message": "撤销这些成员后，他们将不再拥有 $ORGANIZATION$ 的访问权限。您可以随时恢复其访问权限。",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMemberConfirmBody": {
+    "message": "移除此成员后，其数据不会被删除，但他们将不再拥有 $ORGANIZATION$ 的访问权限。要将其重新添加回您的组织，必须再次邀请他们。",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMembersConfirmBody": {
+    "message": "移除这些成员后，其数据不会被删除，但他们将不再拥有 $ORGANIZATION$ 的访问权限。要将其重新添加回您的组织，必须再次邀请他们。",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "deleteMemberAccountConfirmBody": {
+    "message": "您正在删除此成员的 Bitwarden 账户，包括其个人密码库中的所有项目。此操作无法撤消。"
+  },
+  "deleteMemberAccountsConfirmBody": {
+    "message": "您正在删除 $COUNT$ 位成员的 Bitwarden 账户，包括其个人密码库中的所有项目。此操作无法撤消。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberNoMasterPasswordWarning": {
+    "message": "有 1 位成员没有主密码。撤销后，他们将被锁定在其 Bitwarden 账户之外，除非先设置主密码。"
+  },
+  "revokeMembersNoMasterPasswordWarning": {
+    "message": "有 $COUNT$ 位成员没有主密码。撤销后，他们将被锁定在其 Bitwarden 账户之外，除非先设置主密码。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberNoMasterPasswordWarning": {
+    "message": "有 1 位成员没有主密码。移除后，他们将被锁定在其 Bitwarden 账户之外，除非先设置主密码。"
+  },
+  "removeMembersNoMasterPasswordWarning": {
+    "message": "有 $COUNT$ 位成员没有主密码。移除后，他们将被锁定在其 Bitwarden 账户之外，除非先设置主密码。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "excludedCantRevokeSelf": {
+    "message": "您被排除在外，因为您不能撤销您自己。"
+  },
+  "excludedCantRemoveSelf": {
+    "message": "您被排除在外，因为您不能移除您自己。"
+  },
+  "excludedCantDeleteSelf": {
+    "message": "您被排除在外，因为您不能删除您自己。"
+  },
+  "memberRevokedToast": {
+    "message": "1 位成员被撤销"
+  },
+  "membersRevokedToast": {
+    "message": "$COUNT$ 位成员被撤销",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRevokedTitle": {
+    "message": "1 位成员未被撤销"
+  },
+  "membersNotRevokedTitle": {
+    "message": "$COUNT$ 位成员未被撤销",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRemovedFromOrgToast": {
+    "message": "1 位成员从组织中被移除"
+  },
+  "membersRemovedFromOrgToast": {
+    "message": "$COUNT$ 位成员从组织中被移除",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRemovedTitle": {
+    "message": "1 位成员未被移除"
+  },
+  "membersNotRemovedTitle": {
+    "message": "$COUNT$ 位成员未被移除",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccountDeletedToast": {
+    "message": "1 位成员账户被删除"
+  },
+  "memberAccountsDeletedToast": {
+    "message": "$COUNT$ 位成员账户被删除",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotDeletedTitle": {
+    "message": "1 位成员未被删除"
+  },
+  "membersNotDeletedTitle": {
+    "message": "$COUNT$ 位成员未被删除",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "addMemberToProductTitle": {
+    "message": "Add 1 member to $PRODUCT$",
+    "description": "Title of the dialog that lists the member being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductTitle": {
+    "message": "Add $COUNT$ members to $PRODUCT$",
+    "description": "Title of the dialog that lists the members being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
       },
-      "confirmed": {
+      "product": {
         "content": "$2",
-        "example": "10"
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMemberToProductDesc": {
+    "message": "Give 1 member access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductDesc": {
+    "message": "Give $COUNT$ members access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembers": {
+    "message": "Add members",
+    "description": "Button that adds the listed members to a product"
+  },
+  "memberAddedToProductToast": {
+    "message": "1 member added to $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersAddedToProductToast": {
+    "message": "$COUNT$ members added to $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "memberNotAddedToProductTitle": {
+    "message": "1 member wasn't added to $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersNotAddedToProductTitle": {
+    "message": "$COUNT$ members weren't added to $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "reason": {
+    "message": "原因",
+    "description": "Column header for why a bulk action failed for a member"
+  },
+  "inviteDidNotSendCount": {
+    "message": "1 invite didn't send",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send"
+  },
+  "invitesDidNotSendCount": {
+    "message": "$COUNT$ invites didn't send",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteSentCount": {
+    "message": "1 invite sent",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent"
+  },
+  "invitesSentCount": {
+    "message": "$COUNT$ invites sent",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedCount": {
+    "message": "1 member wasn't confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed"
+  },
+  "membersNotConfirmedCount": {
+    "message": "$COUNT$ members weren't confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberConfirmedCount": {
+    "message": "1 member confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed"
+  },
+  "membersConfirmedCount": {
+    "message": "$COUNT$ members confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRestoredCount": {
+    "message": "1 member wasn't restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore"
+  },
+  "membersNotRestoredCount": {
+    "message": "$COUNT$ members weren't restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRestoredCount": {
+    "message": "1 member restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored"
+  },
+  "membersRestoredCount": {
+    "message": "$COUNT$ members restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotAddedCount": {
+    "message": "1 member wasn't added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product"
+  },
+  "membersNotAddedCount": {
+    "message": "$COUNT$ members weren't added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAddedCount": {
+    "message": "1 member added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product"
+  },
+  "membersAddedCount": {
+    "message": "$COUNT$ members added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
       }
     }
   }

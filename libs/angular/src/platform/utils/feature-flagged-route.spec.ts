@@ -12,7 +12,7 @@ class DefaultComponent {}
 class FlaggedComponent {}
 
 const guard = () => true;
-const flag = FeatureFlag.VFO1Foundation;
+const flag = "test-flag" as FeatureFlag;
 
 /** `componentRouteSwap` returns the flagged route first so it's matched first. */
 function split(routes: Route[]) {
