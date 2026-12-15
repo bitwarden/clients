@@ -132,12 +132,12 @@ describe("ImportShellContentWebComponent", () => {
   });
 
   describe("breadcrumbs", () => {
-    it("shows Settings then Import for the personal import, linking to the user's settings", async () => {
+    it("shows Vault then Import for the personal import, linking to the vault", async () => {
       await create();
 
-      expect(crumbLabels()).toEqual(["settings", "importNoun"]);
-      expect(crumbs()[0].route()).toEqual(["/settings"]);
-      expect(crumbs()[0].icon()).toBe("bwi-cog");
+      expect(crumbLabels()).toEqual(["vault", "importNoun"]);
+      expect(crumbs()[0].route()).toEqual(["/vault"]);
+      expect(crumbs()[0].icon()).toBe("bwi-vault");
     });
 
     it("links Settings to the organization's settings for an organization's import", async () => {

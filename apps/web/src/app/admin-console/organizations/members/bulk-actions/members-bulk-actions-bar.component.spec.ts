@@ -90,7 +90,7 @@ describe("MembersBulkActionsBarComponent", () => {
     memberActionsService = mock<MemberActionsService>();
     Object.assign(memberActionsService, { isProcessing: signal(false) });
     memberDialogManager = mock<MemberDialogManagerService>();
-    memberDialogManager.openBulkActionFailureDialog.mockResolvedValue();
+    memberDialogManager.openBulkActionFailureDialog.mockResolvedValue(false);
     memberDialogManager.openBulkConfirmFingerprintDialog.mockResolvedValue(true);
     billingConstraint = mock<BillingConstraintService>();
     billingConstraint.seatLimitReached.mockResolvedValue(false);
@@ -396,6 +396,7 @@ describe("MembersBulkActionsBarComponent", () => {
         [{ id: failed.id, error: "Seat limit" }],
         "inviteDidNotSendTitle",
         { failed: "inviteDidNotSendCount", succeeded: "inviteSentCount" },
+        undefined,
       );
       expect(toastService.showToast).not.toHaveBeenCalled();
       expect(selectionModel.count()).toBe(0);
@@ -416,6 +417,7 @@ describe("MembersBulkActionsBarComponent", () => {
         [{ id: missing.id, error: "bulkFilteredMessage" }],
         "inviteDidNotSendTitle",
         { failed: "inviteDidNotSendCount", succeeded: "inviteSentCount" },
+        undefined,
       );
     });
   });
@@ -450,6 +452,78 @@ describe("MembersBulkActionsBarComponent", () => {
       await run("resendInvite");
 
       expect(billingConstraint.seatLimitReached).not.toHaveBeenCalled();
+    });
+
+    it("offers to resend to the failed members in the failure dialog", async () => {
+      const sent = member(OrganizationUserStatusType.Invited);
+      const failed = member(OrganizationUserStatusType.Invited);
+      await setup([sent, failed]);
+      selectionModel.select(sent, failed);
+      memberActionsService.bulkReinvite.mockReturnValue(
+        of(result([sent.id], [{ id: failed.id, error: "Mail failed" }])),
+      );
+
+      await run("resendInvite");
+
+      expect(memberDialogManager.openBulkActionFailureDialog).toHaveBeenCalledWith(
+        [failed],
+        [{ id: failed.id, error: "Mail failed" }],
+        "inviteDidNotSendTitle",
+        { failed: "inviteDidNotSendCount", succeeded: "inviteSentCount" },
+        "bulkResendInvitations",
+      );
+      expect(memberActionsService.bulkReinvite).toHaveBeenCalledTimes(1);
+      expect(selectionModel.count()).toBe(0);
+      expect(completed).toHaveBeenCalledTimes(1);
+    });
+
+    it("resends to only the failed members when the admin tries again, and toasts that outcome", async () => {
+      const sent = member(OrganizationUserStatusType.Invited);
+      const failed = member(OrganizationUserStatusType.Invited);
+      await setup([sent, failed]);
+      selectionModel.select(sent, failed);
+      memberActionsService.bulkReinvite
+        .mockReturnValueOnce(of(result([sent.id], [{ id: failed.id, error: "Mail failed" }])))
+        .mockReturnValueOnce(of(result([failed.id])));
+      memberDialogManager.openBulkActionFailureDialog.mockResolvedValueOnce(true);
+
+      await run("resendInvite");
+
+      expect(memberActionsService.bulkReinvite).toHaveBeenNthCalledWith(
+        2,
+        expect.anything(),
+        [failed],
+        { offerRetry: false },
+      );
+      expect(memberDialogManager.openBulkActionFailureDialog).toHaveBeenCalledTimes(1);
+      expect(toastService.showToast).toHaveBeenCalledWith({
+        variant: "success",
+        message: "inviteSentToast",
+      });
+      expect(selectionModel.count()).toBe(0);
+      expect(completed).toHaveBeenCalledTimes(1);
+    });
+
+    it("lists the members that fail again, offering another retry", async () => {
+      const failed = member(OrganizationUserStatusType.Invited);
+      await setup([failed]);
+      selectionModel.select(failed);
+      memberActionsService.bulkReinvite
+        .mockReturnValueOnce(of(result([], [{ id: failed.id, error: "Mail failed" }])))
+        .mockReturnValueOnce(of(result([], [{ id: failed.id, error: "Still failing" }])));
+      memberDialogManager.openBulkActionFailureDialog.mockResolvedValueOnce(true);
+
+      await run("resendInvite");
+
+      expect(memberDialogManager.openBulkActionFailureDialog).toHaveBeenLastCalledWith(
+        [failed],
+        [{ id: failed.id, error: "Still failing" }],
+        "inviteDidNotSendTitle",
+        { failed: "inviteDidNotSendCount", succeeded: "invitesSentCount(0)" },
+        "bulkResendInvitations",
+      );
+      expect(memberActionsService.bulkReinvite).toHaveBeenCalledTimes(2);
+      expect(toastService.showToast).not.toHaveBeenCalled();
     });
   });
 
@@ -493,6 +567,7 @@ describe("MembersBulkActionsBarComponent", () => {
         failed,
         "membersAccessNotRestoredTitle(2)",
         { failed: "membersNotRestoredCount(2)", succeeded: "membersRestoredCount(0)" },
+        undefined,
       );
     });
   });
@@ -613,6 +688,7 @@ describe("MembersBulkActionsBarComponent", () => {
         [noKey(keyless)],
         "memberNotConfirmedTitle",
         { failed: "memberNotConfirmedCount", succeeded: "memberConfirmedCount" },
+        undefined,
       );
       expect(toastService.showToast).not.toHaveBeenCalled();
     });
@@ -637,6 +713,7 @@ describe("MembersBulkActionsBarComponent", () => {
         members.map(noKey),
         "membersNotConfirmedTitle(2)",
         { failed: "membersNotConfirmedCount(2)", succeeded: "membersConfirmedCount(0)" },
+        undefined,
       );
     });
 
@@ -660,6 +737,7 @@ describe("MembersBulkActionsBarComponent", () => {
         failed,
         "membersNotConfirmedTitle(2)",
         { failed: "membersNotConfirmedCount(2)", succeeded: "membersConfirmedCount(0)" },
+        undefined,
       );
     });
 
@@ -821,6 +899,7 @@ describe("MembersBulkActionsBarComponent", () => {
         ],
         `membersNotAddedToProductTitle(2,${product})`,
         { failed: "membersNotAddedCount(2)", succeeded: "memberAddedCount" },
+        undefined,
       );
       expect(toastService.showToast).not.toHaveBeenCalled();
     });
@@ -842,6 +921,7 @@ describe("MembersBulkActionsBarComponent", () => {
         failed,
         `membersNotAddedToProductTitle(2,${product})`,
         { failed: "membersNotAddedCount(2)", succeeded: "membersAddedCount(0)" },
+        undefined,
       );
     });
 
@@ -968,6 +1048,7 @@ describe("MembersBulkActionsBarComponent", () => {
         [{ id: failed.id, error: "Server reason" }],
         c.failureTitle,
         c.failureSummary,
+        undefined,
       );
       expect(toastService.showToast).not.toHaveBeenCalled();
       expect(selectionModel.count()).toBe(0);
