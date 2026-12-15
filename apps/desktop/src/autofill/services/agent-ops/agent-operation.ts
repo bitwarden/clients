@@ -6,8 +6,7 @@ import { AgentOperationSummary } from "../../models/agent-operation-summary";
 import { AgentRequester } from "../../models/agent-request";
 
 /**
- * Which setting an operation needs. Session operations are always available; the organization
- * tier joins the others when its setting lands.
+ * Which setting an operation needs. Session operations are always available.
  */
 export type AgentOperationTier = "session" | AgentCapabilityTier;
 
