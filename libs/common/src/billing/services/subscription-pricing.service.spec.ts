@@ -302,8 +302,8 @@ describe("DefaultSubscriptionPricingService", () => {
           return "6 Premium accounts";
         case "familiesUnlimitedSharingWithMembers":
           return "Unlimited sharing with family members";
-        case "unlimitedSharedFolders":
-          return "Unlimited shared folders";
+        case "familiesUnlimitedCollections":
+          return "Unlimited family collections";
         case "familiesSharedStorage":
           return "Shared storage for families";
         case "limitedUsersV2":
@@ -512,7 +512,7 @@ describe("DefaultSubscriptionPricingService", () => {
             key: "familiesUnlimitedSharingWithMembers",
             value: "Unlimited sharing with family members",
           },
-          { key: "unlimitedSharedFolders", value: "Unlimited shared folders" },
+          { key: "familiesUnlimitedCollections", value: "Unlimited family collections" },
           { key: "familiesSharedStorage", value: "Shared storage for families" },
         ]);
 

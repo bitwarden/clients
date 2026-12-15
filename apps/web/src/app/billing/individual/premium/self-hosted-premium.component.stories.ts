@@ -66,8 +66,7 @@ type Story = StoryObj<SelfHostedPremiumComponent>;
 export const Default: Story = {};
 
 /**
- * With the VFO1 terminology flag on — the Families card's "Unlimited family collections"
- * feature renders as "Unlimited shared folders".
+ * With the VFO1 terminology flag on — the Families card keeps "Unlimited family collections".
  */
 export const Vfo1Enabled: Story = {
   decorators: [

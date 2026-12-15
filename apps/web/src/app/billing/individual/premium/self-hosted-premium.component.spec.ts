@@ -77,7 +77,7 @@ describe("SelfHostedPremiumComponent", () => {
       ]);
     });
 
-    it("lists the new Families features with collections wording when VFO1 is off", () => {
+    it("lists the new Families features", () => {
       expect(component["familiesFeatures"]()).toEqual([
         "premiumAccountsV2",
         "familiesUnlimitedSharingWithMembers",
@@ -86,10 +86,10 @@ describe("SelfHostedPremiumComponent", () => {
       ]);
     });
 
-    it("lists unlimited shared folders when VFO1 is on", () => {
+    it("keeps the family collections wording when VFO1 is on", () => {
       vfo1Enabled.set(true);
 
-      expect(component["familiesFeatures"]()[2]).toBe("unlimitedSharedFolders");
+      expect(component["familiesFeatures"]()[2]).toBe("familiesUnlimitedCollections");
     });
 
     it("shows 'upgradedToPremium' after a license upload", async () => {

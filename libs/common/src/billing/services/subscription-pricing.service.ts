@@ -191,7 +191,7 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
             ? [
                 this.featureTranslations.premiumAccountsV2(),
                 this.featureTranslations.familiesUnlimitedSharingWithMembers(),
-                this.featureTranslations.unlimitedSharedFolders(),
+                this.featureTranslations.familiesUnlimitedCollections(),
                 this.featureTranslations.familiesSharedStorage(),
               ]
             : [
@@ -395,9 +395,9 @@ export class DefaultSubscriptionPricingService implements SubscriptionPricingSer
       key: "familiesUnlimitedSharingWithMembers",
       value: this.i18nService.t("familiesUnlimitedSharingWithMembers"),
     }),
-    unlimitedSharedFolders: () => ({
-      key: "unlimitedSharedFolders",
-      value: this.i18nService.t("unlimitedSharedFolders"),
+    familiesUnlimitedCollections: () => ({
+      key: "familiesUnlimitedCollections",
+      value: this.i18nService.t("familiesUnlimitedCollections"),
     }),
     familiesSharedStorage: () => ({
       key: "familiesSharedStorage",

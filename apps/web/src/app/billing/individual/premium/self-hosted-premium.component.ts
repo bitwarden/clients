@@ -100,11 +100,7 @@ export class SelfHostedPremiumComponent {
       ? [
           this.i18nService.t("premiumAccountsV2"),
           this.i18nService.t("familiesUnlimitedSharingWithMembers"),
-          this.i18nService.t(
-            this.vfo1TerminologyService.enabled()
-              ? "unlimitedSharedFolders"
-              : "familiesUnlimitedCollections",
-          ),
+          this.i18nService.t("familiesUnlimitedCollections"),
           this.i18nService.t("familiesSharedStorage"),
         ]
       : [
