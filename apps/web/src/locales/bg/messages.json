@@ -633,6 +633,30 @@
   "authenticatorKey": {
     "message": "Ключ за удостоверяване"
   },
+  "authenticatorKeyDescription": {
+    "message": "Битуорден съхранява удостоверителните ключове, така че те са на сигурно място дори ако загубите устройството си или то бъде откраднато. С платената версия получавате и вградено генериране на еднократни ключове."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Изтриване на удостоверителния ключ"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "Удостоверителният ключ ще бъде изтрит завинаги от записа за вписване. След като бъде изтрит, вече няма да може да генерирате еднократни кодове."
+  },
+  "totpCode": {
+    "message": "Еднократен код"
+  },
+  "totpCodeInactive": {
+    "message": "Еднократният код е неактивен, докато не добавите удостоверителен ключ."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Надградете, за да отключите вградените еднократни кодове."
+  },
+  "totpUpgradeTitle": {
+    "message": "Вписвайте се по-бързо чрез вградените кодове"
+  },
+  "totpUpgradeDescription": {
+    "message": "Платената версия добавя еднократни кодове към елементите за вписване в трезора. Не е необходимо отделно удостоверително приложение."
+  },
   "autofillOptions": {
     "message": "Настройки за автоматичното попълване"
   },
@@ -666,6 +690,10 @@
   "invalidAppPairing": {
     "message": "Неправилно сдвояване на приложението",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Неподдържано сдвояване с приложение",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Уеб сайтът е добавен"
@@ -1507,6 +1535,21 @@
   "attachments": {
     "message": "Прикачени файлове"
   },
+  "attachmentsUpgradeTitle": {
+    "message": "Запазвайте важните си документи сигурно"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Качвайте и прикачвайте важни документи към записите в трезора си."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Паспорти и други документи за самоличност"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Цифрови фискални бонове"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Данъчни формуляри"
+  },
   "select": {
     "message": "Избор"
   },
@@ -2180,11 +2223,17 @@
   "deletedItems": {
     "message": "Елементите са изтрити"
   },
-  "movedItem": {
-    "message": "Елементът е преместен"
+  "itemAddedToFolder": {
+    "message": "Елементът е добавен към папката"
   },
-  "movedItems": {
-    "message": "Елементите са преместени"
+  "itemsAddedToFolder": {
+    "message": "Елементите са добавени към папката"
+  },
+  "itemNowHasNoFolder": {
+    "message": "Елементът вече няма папка"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "Елементите вече нямат папки"
   },
   "overwritePasswordConfirmation": {
     "message": "Сигурни ли сте, че искате да обновите текущата парола?"
@@ -2739,9 +2788,6 @@
   },
   "noPermissionToViewAllCollectionItems": {
     "message": "Нямате права да преглеждате всички елементи в тази колекция."
-  },
-  "youDoNotHavePermissions": {
-    "message": "Нямате права за тази колекция"
   },
   "youDoNotHavePermissionsSharedFolder": {
     "message": "Нямате права за тази споделена папка",
@@ -4524,6 +4570,12 @@
   "twoStepLoginDesc": {
     "message": "Допълнителна защита на абонамента чрез изискването на допълнително действие при вписване."
   },
+  "twoFactorUpgradeTitle": {
+    "message": "Впишете се чрез предпочитания си доставчик на двустепенно удостоверяване"
+  },
+  "twoFactorUpgradeDescription": {
+    "message": "Свържете код от YubiKey или Duo, за да защитите трезора си. Никой не може да влезе без ключа."
+  },
   "twoStepLoginTeamsDesc": {
     "message": "Включете двустепенното удостоверяване за организацията си."
   },
@@ -4545,9 +4597,6 @@
   },
   "restrictedItemTypePolicy": {
     "message": "Премахване на елемента за карти"
-  },
-  "restrictedItemTypePolicyDescV2": {
-    "message": "Да не се разрешава на членовете да съхраняват данни за разплащателни карти в трезорите си. Когато тази политика е включена, запазените карти ще бъдат автоматично скрити."
   },
   "restrictedItemTypePolicyDescVfo1": {
     "message": "Да не се разрешава на членовете да съхраняват данни за разплащателни карти. Когато тази политика е включена, запазените карти ще бъдат автоматично скрити.",
@@ -4840,10 +4889,6 @@
   },
   "reportsDesc": {
     "message": "Открийте и отстранете проблемите със защитата на профилите си като щракнете върху докладите по-долу.",
-    "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
-  },
-  "orgsReportsDesc": {
-    "message": "Открийте и отстранете проблемите със защитата на профилите в организацията си като щракнете върху докладите по-долу.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
   "orgsReportsDescV2": {
@@ -5694,12 +5739,6 @@
   "accountEmailMustBeVerified": {
     "message": "Трябва да покажете, че имате достъп до адреса на електронната си поща."
   },
-  "newOrganizationDesc": {
-    "message": "Организациите позволяват да споделяте части от трезора си с други потребители, както и да управлявате потребители по звена — семейство, екип, отдел."
-  },
-  "generalInformation": {
-    "message": "Обща информация"
-  },
   "organizationName": {
     "message": "Име на организация"
   },
@@ -6012,9 +6051,6 @@
   "addGroupsToUseThisFilter": {
     "message": "Добавете групи, за да ползвате този филтър."
   },
-  "addCollectionsToUseThisFilter": {
-    "message": "Добавете колекции, за да ползвате този филтър."
-  },
   "addSharedFoldersToUseThisFilter": {
     "message": "Добавете споделени папки, за да ползвате този филтър."
   },
@@ -6105,9 +6141,6 @@
   "ssoExternalIdDesc": {
     "message": "Външният ИД за еднократно удостоверяване е нешифрована връзка между Битуорден и настроеният доставчик на еднократно удостоверяване."
   },
-  "nestCollectionUnder": {
-    "message": "Влагане на колекцията под"
-  },
   "nestSharedFolderUnder": {
     "message": "Нова споделена папка под",
     "description": "VFO1 terminology feature flag variant of nestCollectionUnder"
@@ -6124,15 +6157,9 @@
   "editCollection": {
     "message": "Редактиране на колекция"
   },
-  "viewCollection": {
-    "message": "Преглед на колекцията"
-  },
   "viewSharedFolder": {
     "message": "Преглед на споделената папка",
     "description": "VFO1 terminology feature flag variant of viewCollection"
-  },
-  "collectionInfo": {
-    "message": "Информация за колекцията"
   },
   "deleteCollectionConfirmation": {
     "message": "Сигурни ли сте, че искате да изтриете тази колекция?"
@@ -6158,9 +6185,6 @@
   },
   "invite": {
     "message": "Покана"
-  },
-  "inviteUserDesc": {
-    "message": "Може да поканите потребител да стане член на организацията като попълните адреса му за електронна поща, с който е регистриран в Битуорден, по-долу. В случай, че потребителят не е регистриран, той автоматично ще получи покана и да се регистрира."
   },
   "inviteUserDescription": {
     "message": "Поканете нови потребители в организацията си като въведете е-пощите им по-долу."
@@ -6254,14 +6278,8 @@
   "adminDesc": {
     "message": "Администраторите имат достъп до всички записи, колекции и потребители в организацията и могат да ги управляват."
   },
-  "adminRoleDesc": {
-    "message": "Управлявайте всички колекции, членове, доклади и настройки по сигурността"
-  },
   "user": {
     "message": "Потребител"
-  },
-  "userDesc": {
-    "message": "Редови потребител с достъп до определени колекции в организацията."
   },
   "all": {
     "message": "Всички"
@@ -7210,15 +7228,6 @@
       }
     }
   },
-  "editedCollectionsForItem": {
-    "message": "Колекциите за запис № $ID$ са редактирани.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Google"
-      }
-    }
-  },
   "editedSharedFoldersForItem": {
     "message": "Редактирани са споделените папки за елемент $ID$.",
     "placeholders": {
@@ -7514,9 +7523,6 @@
   },
   "groupAccess": {
     "message": "Права на група"
-  },
-  "groupAccessUserDesc": {
-    "message": "Редактирате на групите на потребителя."
   },
   "invitedUsers": {
     "message": "Поканени потребители."
@@ -8536,6 +8542,9 @@
     "message": "selected",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
+  "noActionsAvailable": {
+    "message": "Няма налични действия"
+  },
   "recommended": {
     "message": "Препоръчано"
   },
@@ -9015,18 +9024,12 @@
   "singleOrgPolicyDescListVfo1": {
     "message": "Членовете не могат да се присъединяват към трезори на други организации."
   },
-  "singleOrgPolicyDescV2": {
-    "message": "Членовете на тази организация не могат да се присъединяват към други организации. Ако има текущи членове, които принадлежат и към други организации, техният достъп ще бъде преустановен, когато тази политика бъде включена. Тази политика няма да се прилага за собственици и администратори."
-  },
   "singleOrgPolicyDescV2Vfo1": {
     "message": "Членовете не могат да се присъединяват към трезори на други организации. Ако има текущи членове, които принадлежат и към други организации, техният достъп ще бъде преустановен, когато тази политика бъде включена. Тази политика няма да се прилага за собственици и администратори.",
     "description": "VFO1 terminology variant of 'singleOrgPolicyDescV2'"
   },
   "singleOrgBlockCreateMessage": {
     "message": "Вашата настояща организация има политика, която не позволява да участвате в повече от една организация. Моля свържете се с администратора на организацията или се впишете с друг Bitwarden потребител."
-  },
-  "singleOrgPolicyMemberWarning": {
-    "message": "На членовете, които не отговарят на това условие, ще бъдат отнети правомощията, докато не напуснат всички останали организации. Администраторите не подлежат на това ограничение, така че те ще могат да възстановяват правомощията на членовете, след като отговорят на условието."
   },
   "requireSso": {
     "message": "Еднократна идентификация"
@@ -9038,9 +9041,6 @@
   "requireSsoPolicyDescListV2Vfo1": {
     "message": "Изискване към членовете да се вписват чрез еднократно удостоверяване.",
     "description": "'SSO' is an abbreviation of 'single sign-on'."
-  },
-  "requireSsoPolicyTitle": {
-    "message": "Изискване на еднократно удостоверяване (SSO)"
   },
   "requireSsoPolicyDescV2": {
     "message": "Изискване от членовете да се вписват чрез еднократно удостоверяване. Тази политика няма да бъде прилагана към собствениците и администраторите."
@@ -9054,9 +9054,6 @@
   "requireSsoPolicyReqV2Vfo1": {
     "message": "Трябва да включите политиката за членство в единствена организация, преди да можете да включите тази.",
     "description": "VFO1 terminology variant of 'requireSsoPolicyReqV2'"
-  },
-  "requireSingleOrganizationPolicy": {
-    "message": "Трябва да включите политиката за единствена организация, преди да можете да включите тази."
   },
   "requireSingleOrganizationPolicyVfo1": {
     "message": "Трябва да включите политиката за членство в единствена организация, преди да можете да включите тази.",
@@ -9479,15 +9476,9 @@
       }
     }
   },
-  "centralizeDataOwnership": {
-    "message": "Централизиране на собствеността на организацията"
-  },
   "centralizeDataOwnershipVfo1": {
     "message": "Централизирана собственост на организацията",
     "description": "VFO1 terminology variant of 'centralizeDataOwnership'"
-  },
-  "centralizeDataOwnershipDesc": {
-    "message": "Всички данни на членовете ще се притежават и управляват от организацията. Това не включва администраторите и собствениците. "
   },
   "centralizeDataOwnershipDescListVfo1": {
     "message": "Всички данни на членовете ще бъдат притежание на и ще се управляват от организацията."
@@ -9524,15 +9515,9 @@
     "message": "Всички записи на членовете ще бъдат притежавани и управлявани от организацията. Тази политика няма да бъде прилагана към собствениците и администраторите. ",
     "description": "Replaces centralizeDataOwnershipDescV2 to avoid duplicating the 'Learn more about' text already present in the adjacent centralizeDataOwnershipContentAnchor link"
   },
-  "centralizeDataOwnershipBenefit3V2": {
-    "message": "Можете да дадете на всеки потребител негово собствено място, наречено „Моите елементи“, където всеки да съхранява свои лични данни за вписване."
-  },
   "centralizeDataOwnershipBenefit3Vfo1": {
     "message": "Можете да дадете на всеки потребител негово собствено място, наречено „Моите елементи“, където всеки да съхранява свои лични данни за вписване.",
     "description": "VFO1 terminology variant of 'centralizeDataOwnershipBenefit3V2'"
-  },
-  "promptUsersToMoveItemsV2": {
-    "message": "Подканяне на потребителите да прехвърлят данните от трезорите си към организацията"
   },
   "promptUsersToMoveItemsVfo1": {
     "message": "Подканяне на потребителите да прехвърлят данните от своите раздели „Моят трезор“ към организацията",
@@ -9578,10 +9563,6 @@
   "automaticUserConfirmation": {
     "message": "Автоматично потвърждение на потребителите"
   },
-  "autoConfirmDescription": {
-    "message": "Новите потребители, поканени в организацията, ще бъдат потвърждавани автоматично, когато се отключи устройство на администратор.",
-    "description": "This is the description of the policy as it appears in the 'Policies' page"
-  },
   "autoConfirmDescriptionVfo1": {
     "message": "Новите потребители, поканени в трезора на организацията, ще бъдат потвърждавани автоматично, когато се отключи устройство на администратор.",
     "description": "VFO1 terminology variant of 'autoConfirmDescription', shown in the policies list"
@@ -9603,10 +9584,6 @@
   "autoConfirmExtensionOpened": {
     "message": "Добавката за браузър на Битуорден е отворена. Сега можете да включите настройката за автоматично потвърждаване на потребителите."
   },
-  "autoConfirmPolicyEditDescription": {
-    "message": "Новите потребители, поканени в организацията, ще бъдат потвърждавани автоматично, когато се отключи устройство на администратор. Преди да включите тази настройка, трябва да прегледате и да се съгласите със следното: ",
-    "description": "This is the description of the policy as it appears inside the policy edit dialog"
-  },
   "autoConfirmPolicyEditDescriptionVfo1": {
     "message": "Новите потребители, поканени в трезора на организацията, ще бъдат потвърждавани автоматично, когато се отключи устройство на администратор. Преди да включите тази настройка, трябва да прегледате и да се съгласите със следното: ",
     "description": "VFO1 terminology variant of 'autoConfirmPolicyEditDescription'"
@@ -9621,22 +9598,13 @@
     "message": "Научете повече за рисковете",
     "description": "The is the link copy for the first check box option in the edit policy dialog"
   },
-  "autoConfirmSingleOrgRequired": {
-    "message": "Изисква се да е включена политиката за единствена организация. "
-  },
   "autoConfirmSingleOrgRequiredVfo1": {
     "message": "Изисква се да е включена политиката за единствен трезор на организация. ",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequired'"
   },
-  "autoConfirmSingleOrgRequiredDesc": {
-    "message": "За да може да се включи тази автоматизация, всички членове трябва да принадлежат само на тази организация."
-  },
   "autoConfirmSingleOrgRequiredDescVfo1": {
     "message": "За да може да се включи тази автоматизация, всички членове трябва да принадлежат само на този трезор на организация.",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequiredDesc'"
-  },
-  "autoConfirmSingleOrgExemption": {
-    "message": "Политиката за единствена организация ще се прилага за всички роли. "
   },
   "autoConfirmSingleOrgExemptionVfo1": {
     "message": "Политиката за единствен трезор на организация ще се прилага за всички роли. ",
@@ -10347,9 +10315,6 @@
   "accountRecoverySingleOrgRequirementDesc": {
     "message": "The single organization Enterprise policy must be turned on before activating this policy."
   },
-  "accountRecoveryPolicySingleOrgReqV2": {
-    "message": "Трябва да включите политиката за единствена организация, преди да можете да включите тази."
-  },
   "accountRecoveryPolicySingleOrgReqV2Vfo1": {
     "message": "Трябва да включите политиката за членство в единствена организация, преди да можете да включите тази.",
     "description": "VFO1 terminology variant of 'accountRecoveryPolicySingleOrgReqV2'"
@@ -10862,9 +10827,6 @@
   "disableExport": {
     "message": "Премахване на изнесеното"
   },
-  "disablePersonalVaultExportDescriptionV2": {
-    "message": "Да не се разрешава на членовете да изнасят данните от собствените си трезори. Тази политика няма да бъде прилагана към собствениците и администраторите."
-  },
   "disablePersonalVaultExportDescriptionVfo1": {
     "message": "Да не се разрешава на членовете да изнасят данните от трезорите си. Тази политика няма да бъде прилагана към собствениците и администраторите.",
     "description": "VFO1 terminology variant of 'disablePersonalVaultExportDescriptionV2'"
@@ -10881,9 +10843,6 @@
   },
   "enableAutofillOnPageLoad": {
     "message": "Включване на автоматичното попълване при зареждане на страница"
-  },
-  "activateAutofillPolicyDescription": {
-    "message": "Включване на автоматичното попълване при зареждане на страница в браузърното разширение на всички текущи и бъдещи членове."
   },
   "activateAutofillPolicyDescriptionListVfo1": {
     "message": "Включете автоматичното попълване при зареждане на страница в браузърното разширение за всички членове."
@@ -11107,9 +11066,6 @@
   "redeem": {
     "message": "Redeem"
   },
-  "sponsoredFamiliesSelectOffer": {
-    "message": "Select the organization you would like sponsored"
-  },
   "selectAFamilyVault": {
     "message": "Изберете семеен трезор"
   },
@@ -11121,9 +11077,6 @@
   },
   "sponsoredFamiliesLeaveCopy": {
     "message": "If you remove an offer or are removed from the sponsoring organization, your Families sponsorship will expire at the next renewal date."
-  },
-  "acceptBitwardenFamiliesHelp": {
-    "message": "Accept offer for an existing organization or create a new Families organization."
   },
   "acceptSponsoredFamiliesPlanHelp": {
     "message": "$ORGANIZATION$ спонсорира безплатен Семеен план за Битуорден за Вас! Може да приложите този план към вече съществуващ семеен трезор или да създадете нов.",
@@ -11153,9 +11106,6 @@
         "example": "You must have at least one existing Families organization."
       }
     }
-  },
-  "sponsoredFamiliesOffer": {
-    "message": "Accept Free Bitwarden Families"
   },
   "acceptSponsoredFamiliesPlan": {
     "message": "Приемане на спонсорирания Семеен план"
@@ -11337,9 +11287,6 @@
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "The sponsorship offer has expired. You may delete the organization you created to avoid a charge at the end of your 7 day trial. Otherwise you may close this prompt to keep the organization and assume billing responsibility."
-  },
-  "newFamiliesOrganization": {
-    "message": "New Families organization"
   },
   "createVault": {
     "message": "Създаване на трезор"
@@ -11581,6 +11528,9 @@
   },
   "masterPassword": {
     "message": "Главна парола"
+  },
+  "passkeys": {
+    "message": "Секретни ключове"
   },
   "security": {
     "message": "Сигурност"
@@ -12777,20 +12727,11 @@
   "groupInfo": {
     "message": "Информация за групата"
   },
-  "editGroupMembersDesc": {
-    "message": "Дайте достъп на членовете до колекциите, свързани с групата."
-  },
   "editGroupMembersDescSharedFolders": {
     "message": "Дайте достъп на членовете до споделените папки, свързани с групата."
   },
-  "editGroupCollectionsDesc": {
-    "message": "Дайте достъп до колекциите, като ги добавите към тази група."
-  },
   "editGroupSharedFoldersDesc": {
     "message": "Дайте достъп до споделените папки, като ги добавите към тази група."
-  },
-  "restrictedCollectionAssignmentDesc": {
-    "message": "Можете да свързвате само колекции, които имате право да управлявате."
   },
   "restrictedSharedFolderAssignmentDesc": {
     "message": "Можете да свързвате само споделени папки, които имате право да управлявате."
@@ -12828,9 +12769,6 @@
   "noSharedFolder": {
     "message": "Няма споделена папка",
     "description": "VFO1 terminology feature flag variant of noCollection"
-  },
-  "noCollectionsAdded": {
-    "message": "Няма добавени колекции"
   },
   "noSharedFoldersAdded": {
     "message": "Няма добавени споделени папки"
@@ -13948,9 +13886,6 @@
   "recoverAccountRemovesFromOtherOrganizations": {
     "message": "Възстановяването на акаунта премахва потребителя от другите му организации, освен от онези, на които е единствен собственик."
   },
-  "accountRecoveryPolicyDescV2": {
-    "message": "Възстановявайте акаунти, когато главната парола, двустепенното удостоверяване или доверените устройства са забравени или изгубени."
-  },
   "accountRecoveryPolicyWarningV2": {
     "message": "Съществуващите акаунти с главни пароли ще изискват от членовете да се присъединят отново самостоятелно, преди администраторите да могат да възстановят акаунтите им."
   },
@@ -14219,32 +14154,17 @@
   "sharedFolderManagement": {
     "message": "Настройки на споделените папки"
   },
-  "collectionManagementDescription": {
-    "message": "Настройване на поведението на колекциите за организацията"
-  },
   "sharedFolderManagementDescription": {
     "message": "Настройте какво да бъде поведението на споделените папки в трезора на организацията."
-  },
-  "learnMoreAboutCollectionManagement": {
-    "message": "Научете повече относно колекциите"
   },
   "learnMoreAboutSharedFolderManagement": {
     "message": "Научете повече относно споделените папки"
   },
-  "allowAdminAccessToAllCollectionItemsDescription": {
-    "message": "Разрешаване на собствениците и администраторите да управляват всички колекции и елементи от административната конзола"
-  },
   "allowAdminAccessToAllSharedFoldersDescription": {
     "message": "Разрешаване на собствениците и администраторите да управляват всички споделени папки и елементи от административната конзола"
   },
-  "restrictCollectionCreationDescription": {
-    "message": "Ограничаване на създаването на колекции, така че да може да се извършва само от собствениците и администраторите"
-  },
   "restrictSharedFolderCreationDescription": {
     "message": "Ограничаване на създаването на споделени папки, така че да може да се извършва само от собствениците и администраторите"
-  },
-  "restrictCollectionDeletionDescription": {
-    "message": "Ограничаване на изтриването на колекции, така че да може да се извършва само от собствениците и администраторите"
   },
   "restrictSharedFolderDeletionDescription": {
     "message": "Ограничаване на изтриването на споделени папки, така че да може да се извършва само от собствениците и администраторите"
@@ -14256,9 +14176,6 @@
   "restrictItemDeletionDescriptionEnd": {
     "message": "",
     "description": "This will be used as part of a larger sentence, broken up to allow styling of the middle portion. Full sentence: 'Restrict item deletion to members with the [Manage collection] permission'"
-  },
-  "updatedCollectionManagement": {
-    "message": "Настройката за управление на колекции е променена"
   },
   "updatedSharedFolderManagement": {
     "message": "Настройката за управление на споделени папки е променена"
@@ -14294,9 +14211,6 @@
   "loggedInExclamation": {
     "message": "Вписахте се!"
   },
-  "assignCollectionAccess": {
-    "message": "Задаване на достъп за колекциите"
-  },
   "assignSharedFolderAccess": {
     "message": "Даване на достъп",
     "description": "VFO1 terminology feature flag variant of assignCollectionAccess"
@@ -14307,15 +14221,9 @@
   "editedCollection": {
     "message": "Редактирана колекция"
   },
-  "collectionEdited": {
-    "message": "Колекцията е редактирана"
-  },
   "sharedFolderEdited": {
     "message": "Споделената папка е редактирана",
     "description": "VFO1 terminology feature flag variant of collectionEdited"
-  },
-  "collectionsEdited": {
-    "message": "Колекциите са редактирани"
   },
   "sharedFoldersEdited": {
     "message": "Споделените папки са редактирани",
@@ -14349,26 +14257,8 @@
   "passkeyNotCopiedAlert": {
     "message": "Секретният ключ няма да бъде копиран в клонирания елемент. Искате ли да продължите с клонирането на елемента?"
   },
-  "modifiedCollectionManagement": {
-    "message": "Настройката за управление на колекции е променена: $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "modifiedSharedFolderManagement": {
     "message": "Настройката за управление на споделени папки е променена: $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionCreationEnabled": {
-    "message": "Настройката за ограничаване на създаването на колекции е включена: $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14385,15 +14275,6 @@
       }
     }
   },
-  "limitCollectionCreationDisabled": {
-    "message": "Настройката за ограничаване на създаването на колекции е изключена: $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderCreationDisabled": {
     "message": "Настройката за ограничаване на създаването на споделени папки е изключена: $ID$.",
     "placeholders": {
@@ -14403,26 +14284,8 @@
       }
     }
   },
-  "limitCollectionDeletionEnabled": {
-    "message": "Настройката за ограничаване на изтриване на колекции е включена: $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderDeletionEnabled": {
     "message": "Настройката за ограничаване на изтриването на споделени папки е включена: $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionDeletionDisabled": {
-    "message": "Настройката за ограничаване на изтриване на колекции е изключена: $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14457,26 +14320,8 @@
       }
     }
   },
-  "allowAdminAccessToAllCollectionItemsEnabled": {
-    "message": "Настройката за разрешаване на собствениците и администраторите да управляват всички колекции и елементи е включена: $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "allowAdminAccessToAllSharedFolderItemsEnabled": {
     "message": "Настройката за разрешаване на собствениците и администраторите да управляват всички споделени папки и елементи е включена: $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "allowAdminAccessToAllCollectionItemsDisabled": {
-    "message": "Настройката за разрешаване на собствениците и администраторите да управляват всички колекции и елементи е изключена: $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14544,43 +14389,25 @@
   "collectionAccessRestricted": {
     "message": "Достъпът до колекцията е ограничен"
   },
-  "readOnlyCollectionAccess": {
-    "message": "Нямате достъп за управление на тази колекция."
-  },
   "readOnlySharedFolderAccess": {
     "message": "Нямате достъп за управление на тази споделена папка.",
     "description": "VFO1 terminology feature flag variant of readOnlyCollectionAccess"
-  },
-  "grantManageCollectionWarningTitle": {
-    "message": "Липсват правомощия за управление на колекции"
   },
   "grantManagePermissionsWarningTitle": {
     "message": "Липсват правомощия за управление",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarningTitle. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
   },
-  "grantManageCollectionWarning": {
-    "message": "Дайте правомощия за управление на колекциите, за да позволите пълното управление на колекции, включително изтриването им."
-  },
   "grantManagePermissionsWarning": {
     "message": "Дайте правомощия за управление, за да позволите пълното управление на споделени папки, включително изтриването им.",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarning. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
-  },
-  "grantCollectionAccess": {
-    "message": "Дайте права на групи и членове до тази колекция."
   },
   "grantSharedFolderAccess": {
     "message": "Дайте достъп на групи и членове до тази споделена папка.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccess"
   },
-  "grantCollectionAccessMembersOnly": {
-    "message": "Дайте права на членовете до тази колекция."
-  },
   "grantSharedFolderAccessMembersOnly": {
     "message": "Дайте достъп на членовете до тази споделена папка.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccessMembersOnly"
-  },
-  "adminCollectionAccess": {
-    "message": "Администраторите имат достъп до и могат да управляват колекциите."
   },
   "adminSharedFolderAccess": {
     "message": "Администраторите имат достъп до и могат да управляват споделените папки.",
@@ -14779,9 +14606,6 @@
   },
   "restrictedGroupAccess": {
     "message": "Не може да добавяте себе си към групи."
-  },
-  "cannotAddYourselfToCollections": {
-    "message": "Не може да добавяте себе си към колекции."
   },
   "assign": {
     "message": "Свързване"
@@ -15665,9 +15489,6 @@
   "memberAccessReportDesc": {
     "message": "Уверете се, че членовете имат достъп до правилните идентификационни данни, както и че регистрациите им са защитени. Използвайте този доклад, за да получите файл CSV с достъпа на членовете и настройките на регистрациите им."
   },
-  "memberAccessReportPageDesc": {
-    "message": "Направете проверка на достъпа на членовете до групи, колекции и елементи в колекциите. Изнасянето на на данните като файл CSV предоставя подробна разбивка по членове, включително информация относно правата за колекции и настройките на регистрациите."
-  },
   "memberAccessReportPageDescV3": {
     "message": "Направете проверка на достъпа на членовете до групи, споделени папки и елементи. Изнасянето на на данните като файл CSV предоставя подробна разбивка по членове, включително информация относно правата и настройките на акаунтите."
   },
@@ -16165,20 +15986,6 @@
       },
       "description": "Title for the delete organization user dialog"
     }
-  },
-  "deleteOrganizationUserWarningDesc": {
-    "message": "Това действие ще изтрие завинаги всички елементи, притежавани от $NAME$. Елементите в колекции няма да бъдат засегнати.",
-    "description": "Warning description for the delete organization user dialog",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "John Doe"
-      }
-    }
-  },
-  "deleteManyOrganizationUsersWarningDesc": {
-    "message": "Това действие ще изтрие завинаги всички елементи, притежавани от следните членове. Елементите в колекции няма да бъдат засегнати.",
-    "description": "Warning description for the bulk delete organization users dialog"
   },
   "organizationUserDeleted": {
     "message": "Изтрито: $NAME$",
@@ -16727,9 +16534,6 @@
   "vulnerablePassword": {
     "message": "Уязвима парола."
   },
-  "removeUnlockWithPinPolicyTitle": {
-    "message": "Премахване на отключването чрез ПИН"
-  },
   "removeUnlockWithPinPolicyTitleVfo1": {
     "message": "Премахнете отключването чрез ПИН"
   },
@@ -16747,9 +16551,6 @@
   },
   "viewEvents": {
     "message": "Преглед на събитията"
-  },
-  "cannotCreateCollection": {
-    "message": "Безплатните организации могат да имат не повече от 2 колекции. Надградете до платен план, ако искате да имате повече колекции."
   },
   "cannotCreateSharedFolder": {
     "message": "Безплатните организации могат да имат не повече от 2споделени папки. Надградете до платен план, ако искате да имате повече споделени папки.",
@@ -16771,6 +16572,21 @@
   },
   "archiveUpgradeDescription": {
     "message": "Скрийте елементите, които не искате да виждате при търсене или в предложения за автоматично попълване, без да ги губите завинаги."
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Изпращайте чувствителни файлове без риск"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Изпращайте файлове като данъчни облекчения, договори и документи за самоличност — без да рискувате прикачайки ги към е-писмо."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "Шифроване от край до край"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Автоматично изтичащи връзки"
+  },
+  "fileSendUnlockSize": {
+    "message": "Изпращайте файлове до 500 МБ"
   },
   "unArchive": {
     "message": "Изваждане от архива"
@@ -17309,15 +17125,6 @@
       }
     }
   },
-  "limitedCollectionsV2": {
-    "message": "До $COUNT$ колекции",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFoldersV2": {
     "message": "Не повече от $COUNT$ споделени папки",
     "placeholders": {
@@ -17465,9 +17272,6 @@
   "blockClaimedDomainAccountCreationDescVfo1": {
     "message": "Забраняване на създаването на акаунти от присвоени домейни.",
     "description": "VFO1 terminology variant of 'blockClaimedDomainAccountCreationDesc', shown in the policies list"
-  },
-  "blockClaimedDomainAccountCreationDescV2": {
-    "message": "Да не се позволява на членовете да използват Вашия присвоен домейн, за да създават акаунти за Битуорден извън Вашата организация."
   },
   "blockClaimedDomainAccountCreationDescV2Vfo1": {
     "message": "Да не се позволява на членовете да използват Вашия присвоен домейн, за да създават акаунти за Битуорден извън трезора на Вашата организация.",
@@ -18590,9 +18394,6 @@
   },
   "organizationUserNotificationPolicyDesc": {
     "message": "Създайте и добавете персонализирано изображение, което всички членове на организацията да виждат в трезорите си след вписване."
-  },
-  "singleOrgPrerequisite": {
-    "message": "Политиката за единствена организация трябва да бъде включена преди активирането на тази политика."
   },
   "singleOrgPrerequisiteVfo1": {
     "message": "Политиката за членство в единствена организация трябва да бъде включена преди активирането на тази политика."
@@ -20085,6 +19886,9 @@
   "pamAccessRuleSaveErrorGeneric": {
     "message": "Нещо се обърка. Правилото не беше запазено, но информацията Ви все още е тук."
   },
+  "pamAccessRuleUnsupportedConditions": {
+    "message": "Това правило има условие, което тази версия на Битуорден не може да редактира, така че не може да бъде запазено тук."
+  },
   "pamAccessRuleNameRequired": {
     "message": "Въведете име."
   },
@@ -20317,24 +20121,6 @@
       "orgname": {
         "content": "$1",
         "example": "Unknown organization"
-      }
-    }
-  },
-  "orgNameCollections": {
-    "message": "$ORGNAME$ колекции",
-    "placeholders": {
-      "orgname": {
-        "content": "$1",
-        "example": "Acme Corp"
-      }
-    }
-  },
-  "orgNameSharedFolders": {
-    "message": "$ORGNAME$ споделени папки",
-    "placeholders": {
-      "orgname": {
-        "content": "$1",
-        "example": "Acme Corp"
       }
     }
   },
@@ -22269,20 +22055,6 @@
       }
     }
   },
-  "invitesDidNotSendSummary": {
-    "message": "Неизпратени: $FAILED$ | Изпратени: $SENT$",
-    "description": "Summary in the dialog listing members whose invites failed",
-    "placeholders": {
-      "failed": {
-        "content": "$1",
-        "example": "2"
-      },
-      "sent": {
-        "content": "$2",
-        "example": "10"
-      }
-    }
-  },
   "memberRestoredToast": {
     "message": "Възстановен е 1 член"
   },
@@ -22304,20 +22076,6 @@
       "count": {
         "content": "$1",
         "example": "12"
-      }
-    }
-  },
-  "membersNotRestoredSummary": {
-    "message": "Невъзстановени: $FAILED$ | Възстановени: $RESTORED$",
-    "description": "Summary in the dialog listing members whose access failed to restore",
-    "placeholders": {
-      "failed": {
-        "content": "$1",
-        "example": "2"
-      },
-      "restored": {
-        "content": "$2",
-        "example": "10"
       }
     }
   },
@@ -22383,17 +22141,404 @@
       }
     }
   },
-  "membersNotConfirmedSummary": {
-    "message": "Непотвърдени: $FAILED$ | Потвърдени: $CONFIRMED$",
-    "description": "Summary in the dialog listing members who failed to be confirmed",
+  "revokeAccessForMemberTitle": {
+    "message": "Отнемане на достъпа за 1 член"
+  },
+  "revokeAccessForMembersTitle": {
+    "message": "Отнемане на достъпа за $COUNT$ членове",
     "placeholders": {
-      "failed": {
+      "count": {
         "content": "$1",
-        "example": "2"
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberCountTitle": {
+    "message": "Премахване на 1 член"
+  },
+  "removeMembersCountTitle": {
+    "message": "Премахване на $COUNT$ членове",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "deleteMemberAccountCountTitle": {
+    "message": "Изтриване на 1 членски акаунт"
+  },
+  "deleteMemberAccountsCountTitle": {
+    "message": "Изтриване на $COUNT$ членски акаунта",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberConfirmBody": {
+    "message": "След като отнемете достъпа на този член, той вече няма да има достъп до $ORGANIZATION$. Можете да възстановите достъпа на члена по всяко време.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "revokeMembersConfirmBody": {
+    "message": "След като отнемете достъпа на тези членове, те вече няма да имат достъп до $ORGANIZATION$. Можете да възстановите достъпа им по всяко време.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMemberConfirmBody": {
+    "message": "След като премахнете този член, данните му няма да бъдат изтрити, но той вече няма да има достъп до $ORGANIZATION$. Ако искате той да се върне в организацията, трябва да го поканите отново.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMembersConfirmBody": {
+    "message": "След като премахнете тези членове, данните им няма да бъдат изтрити, но те вече няма да имат достъп до $ORGANIZATION$. Ако искате те да се върнат в организацията, трябва да ги поканите отново.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "deleteMemberAccountConfirmBody": {
+    "message": "Изтривате акаунта в Битуорден на този член, включително всичките му данни в личния му трезор. Това е необратимо."
+  },
+  "deleteMemberAccountsConfirmBody": {
+    "message": "Изтривате акаунтите в Битуорден на тези $COUNT$ членове, включително всичките им данни в личните им трезори. Това е необратимо.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberNoMasterPasswordWarning": {
+    "message": "1 член няма главна парола. След като достъпът му бъде отнет, той няма да може да влиза в акаунта си в Битуорден освен ако не е задал главна парола предварително."
+  },
+  "revokeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ членове нямат главни пароли. След като достъпът им бъде отнет, те няма да могат да влизат в акаунтате си в Битуорден освен ако не са задали главна парола предварително.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberNoMasterPasswordWarning": {
+    "message": "1 член няма главна парола. След като бъде премахнат, той няма да може да влиза в акаунта си в Битуорден освен ако не е задал главна парола предварително."
+  },
+  "removeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ членове нямат главни пароли. След като бъдат премахнати, те няма да могат да влизат в акаунтате си в Битуорден освен ако не са задали главна парола предварително.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "excludedCantRevokeSelf": {
+    "message": "Вашият акаунт е изключен, тъй като не можете да отнемете собствения си достъп."
+  },
+  "excludedCantRemoveSelf": {
+    "message": "Вашият акаунт е изключен, тъй като не можете да премахнете себе си."
+  },
+  "excludedCantDeleteSelf": {
+    "message": "Вашият акаунт е изключен, тъй като не можете да изтриете себе си."
+  },
+  "memberRevokedToast": {
+    "message": "Достъпът на 1 член е отнет"
+  },
+  "membersRevokedToast": {
+    "message": "Достъпът на $COUNT$ членове е отнет",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRevokedTitle": {
+    "message": "Достъпът на 1 член не беше отнет"
+  },
+  "membersNotRevokedTitle": {
+    "message": "Достъпът на $COUNT$ членове не беше отнет",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRemovedFromOrgToast": {
+    "message": "1 член е премахнат от организацията"
+  },
+  "membersRemovedFromOrgToast": {
+    "message": "$COUNT$ членове са премахнати от организацията",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRemovedTitle": {
+    "message": "1 член не беше премахнат"
+  },
+  "membersNotRemovedTitle": {
+    "message": "$COUNT$ членове не бяха премахнати",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccountDeletedToast": {
+    "message": "Акаунтът на 1 член е изтрит"
+  },
+  "memberAccountsDeletedToast": {
+    "message": "Акаунтите на $COUNT$ членове са изтрити",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotDeletedTitle": {
+    "message": "1 член не беше изтрити"
+  },
+  "membersNotDeletedTitle": {
+    "message": "$COUNT$ членове не бяха изтрити",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "addMemberToProductTitle": {
+    "message": "Добавяне на 1 член към $PRODUCT$",
+    "description": "Title of the dialog that lists the member being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductTitle": {
+    "message": "Добавяне на $COUNT$ членове към $PRODUCT$",
+    "description": "Title of the dialog that lists the members being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
       },
-      "confirmed": {
+      "product": {
         "content": "$2",
-        "example": "10"
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMemberToProductDesc": {
+    "message": "Даване на достъп на 1 член до $PRODUCT$. Ролята, която този член има в Управителя на пароли ще се прилага и към $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductDesc": {
+    "message": "Даване на достъп на $COUNT$ членове до $PRODUCT$. Ролята, която те имат в Управителя на пароли ще се прилага и към $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembers": {
+    "message": "Добавяне на членове",
+    "description": "Button that adds the listed members to a product"
+  },
+  "memberAddedToProductToast": {
+    "message": "1 член е добавен към $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersAddedToProductToast": {
+    "message": "$COUNT$ членове са добавени към $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "memberNotAddedToProductTitle": {
+    "message": "1 член не беше добавен към $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersNotAddedToProductTitle": {
+    "message": "$COUNT$ членове не бяха добавени към $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "reason": {
+    "message": "Причина",
+    "description": "Column header for why a bulk action failed for a member"
+  },
+  "inviteDidNotSendCount": {
+    "message": "1 покана не беше изпратена",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send"
+  },
+  "invitesDidNotSendCount": {
+    "message": "$COUNT$ покани не бяха изпратени",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteSentCount": {
+    "message": "Изпратена е 1 покана",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent"
+  },
+  "invitesSentCount": {
+    "message": "Изпратени са $COUNT$ покани",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedCount": {
+    "message": "1 член не беше потвърден",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed"
+  },
+  "membersNotConfirmedCount": {
+    "message": "$COUNT$ членове не бяха потвърдени",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberConfirmedCount": {
+    "message": "Потвърден е 1 член",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed"
+  },
+  "membersConfirmedCount": {
+    "message": "Потвърдени са $COUNT$ членове",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRestoredCount": {
+    "message": "1 член не беше възстановен",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore"
+  },
+  "membersNotRestoredCount": {
+    "message": "$COUNT$ членове не бяха възстановени",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRestoredCount": {
+    "message": "Възстановен е 1 член",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored"
+  },
+  "membersRestoredCount": {
+    "message": "Възстановени са $COUNT$ членове",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotAddedCount": {
+    "message": "1 член не беше добавен",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product"
+  },
+  "membersNotAddedCount": {
+    "message": "$COUNT$ членове не бяха добавени",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAddedCount": {
+    "message": "Добавен е 1 член",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product"
+  },
+  "membersAddedCount": {
+    "message": "Добавени са $COUNT$ членове",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
       }
     }
   }

@@ -33,17 +33,18 @@ import {
   liveLeases$,
 } from "./leased-cipher.state";
 
-/** How long a reveal waits for the background to write the user's leases. */
+/** How long a reveal waits for `PamLeaseRefreshService` to write the user's leases. */
 const REFRESH_WAIT_MS = 10_000;
 
 /** A revealed view and the end of its lease, in ms. */
 type Entry = { view: CipherView; endsAt: number };
 
 /**
- * Serves the leased copies that the background's `PamLeaseRefreshService` keeps in session memory
- * state. Each process decrypts them into its own memory. The worker and the popup each run one.
+ * Serves the leased copies that `PamLeaseRefreshService` keeps in memory state. Each process
+ * decrypts them into its own memory: the extension's worker and popup each run one, and the web
+ * vault runs one beside its refresh service.
  */
-export class BrowserRevealedCipherService implements RevealedCipherService {
+export class PamRevealedCipherService implements RevealedCipherService {
   /** Null until the first decryption ends, so a new process does not read an empty map. */
   private readonly entries$ = new BehaviorSubject<ReadonlyMap<
     UserId,
@@ -127,7 +128,7 @@ export class BrowserRevealedCipherService implements RevealedCipherService {
     );
   }
 
-  /** Asks the background to re-read the leases, then waits for its write or gives up. */
+  /** Asks `PamLeaseRefreshService` to re-read the leases, then waits for its write or gives up. */
   private async requestRefresh(userId: UserId, cipherId: CipherId): Promise<void> {
     const sentAt = Date.now();
     const written = firstValueFrom(
