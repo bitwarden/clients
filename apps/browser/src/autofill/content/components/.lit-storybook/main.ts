@@ -1,11 +1,18 @@
 import { createRequire } from "module";
-import { dirname, join } from "path";
+import { dirname, join, resolve } from "path";
+import { fileURLToPath } from "url";
 
-import type { StorybookConfig } from "@storybook/web-components-vite";
+import type { StorybookConfigWebpack } from "@storybook/builder-webpack5";
 import remarkGfm from "remark-gfm";
-import tsconfigPaths from "vite-tsconfig-paths";
+import type { StorybookConfig as StorybookCoreConfig } from "storybook/internal/types";
+import TsconfigPathsPlugin from "tsconfig-paths-webpack-plugin";
+
+type StorybookConfig = Omit<StorybookCoreConfig, keyof StorybookConfigWebpack> &
+  StorybookConfigWebpack;
 
 const require = createRequire(import.meta.url);
+const configDirectory = dirname(fileURLToPath(import.meta.url));
+const browserTsconfigPath = resolve(configDirectory, "../../../../../tsconfig.json");
 
 const getAbsolutePath = (value: string): string =>
   dirname(require.resolve(join(value, "package.json")));
@@ -28,7 +35,7 @@ const config: StorybookConfig = {
     },
   ],
   framework: {
-    name: getAbsolutePath("@storybook/web-components-vite"),
+    name: join(configDirectory, "framework"),
     options: {},
   },
   core: {
@@ -38,11 +45,27 @@ const config: StorybookConfig = {
     ...existingConfig,
     FLAGS: JSON.stringify({}),
   }),
-  viteFinal: async (config) => {
-    return {
-      ...config,
-      plugins: [...(config.plugins ?? []), tsconfigPaths()],
-    };
+  webpackFinal: async (config) => {
+    config.module = config.module ?? {};
+    config.module.rules = [
+      ...(config.module.rules ?? []),
+      {
+        test: /\.tsx?$/,
+        exclude: /node_modules/,
+        loader: require.resolve("ts-loader"),
+        options: {
+          configFile: browserTsconfigPath,
+          transpileOnly: true,
+        },
+      },
+    ];
+    config.resolve = config.resolve ?? {};
+    config.resolve.extensions = [...(config.resolve.extensions ?? []), ".ts", ".tsx"];
+    config.resolve.plugins = [
+      ...(config.resolve.plugins ?? []),
+      new TsconfigPathsPlugin({ configFile: browserTsconfigPath }),
+    ];
+    return config;
   },
 };
 

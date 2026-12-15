@@ -83,8 +83,9 @@
     "@storybook/addon-links": "10.6.0",
     "@storybook/addon-themes": "10.6.0",
     "@storybook/angular": "10.6.0",
+    "@storybook/builder-webpack5": "10.6.0",
     "@storybook/test-runner": "0.26.0",
-    "@storybook/web-components-vite": "10.6.0",
+    "@storybook/web-components": "10.6.0",
     "@tailwindcss/container-queries": "0.1.1",
     "@types/chrome": "0.1.28",
     "@types/firefox-webext-browser": "143.0.0",
@@ -233,7 +234,6 @@
     "tldts": "7.6.0",
     "ts-node": "10.9.2",
     "utf-8-validate": "6.1.0",
-    "vite-tsconfig-paths": "6.1.1",
     "zone.js": "0.15.1",
     "zxcvbn": "4.4.2"
   },
