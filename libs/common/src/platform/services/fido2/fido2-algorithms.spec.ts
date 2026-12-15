@@ -16,6 +16,7 @@ describe("algorithmById", () => {
     { id: Fido2AlgorithmIdentifier.ES512, category: Fido2AlgorithmCategory.Category2 },
     { id: Fido2AlgorithmIdentifier.MLDSA44, category: Fido2AlgorithmCategory.Category2 },
     { id: Fido2AlgorithmIdentifier.MLDSA65, category: Fido2AlgorithmCategory.Category2 },
+    { id: Fido2AlgorithmIdentifier.MLDSA87, category: Fido2AlgorithmCategory.Category2 },
   ])("should put algorithm $id in category $category", ({ id, category }) => {
     expect(algorithmById(id)?.category).toBe(category);
   });
@@ -56,6 +57,23 @@ describe("preferredAlgorithm", () => {
       expected: Fido2AlgorithmIdentifier.MLDSA65,
     },
     {
+      ids: [
+        Fido2AlgorithmIdentifier.ES256,
+        Fido2AlgorithmIdentifier.MLDSA87,
+        Fido2AlgorithmIdentifier.MLDSA65,
+        Fido2AlgorithmIdentifier.MLDSA44,
+      ],
+      expected: Fido2AlgorithmIdentifier.MLDSA87,
+    },
+    {
+      ids: [
+        Fido2AlgorithmIdentifier.ES256,
+        Fido2AlgorithmIdentifier.MLDSA44,
+        Fido2AlgorithmIdentifier.MLDSA65,
+      ],
+      expected: Fido2AlgorithmIdentifier.MLDSA44,
+    },
+    {
       ids: [UnsupportedAlgorithm, Fido2AlgorithmIdentifier.ES256],
       expected: Fido2AlgorithmIdentifier.ES256,
     },
@@ -74,6 +92,7 @@ describe("algorithmByKey", () => {
     { keyAlgorithm: "ECDSA", keyCurve: "P-384", expected: Fido2AlgorithmIdentifier.ES384 },
     { keyAlgorithm: "ML-DSA-44", keyCurve: "", expected: Fido2AlgorithmIdentifier.MLDSA44 },
     { keyAlgorithm: "ML-DSA-65", keyCurve: "", expected: Fido2AlgorithmIdentifier.MLDSA65 },
+    { keyAlgorithm: "ML-DSA-87", keyCurve: "", expected: Fido2AlgorithmIdentifier.MLDSA87 },
     { keyAlgorithm: "ECDSA", keyCurve: "", expected: undefined },
   ])(
     "should map $keyAlgorithm with curve '$keyCurve' to $expected",

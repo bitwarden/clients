@@ -96,6 +96,7 @@ export class Fido2AuthenticatorService<
         [Fido2AlgorithmIdentifier.ES512]: p521Passkeys,
         [Fido2AlgorithmIdentifier.MLDSA44]: mlDsaPasskeys,
         [Fido2AlgorithmIdentifier.MLDSA65]: mlDsaPasskeys,
+        [Fido2AlgorithmIdentifier.MLDSA87]: mlDsaPasskeys,
       };
       const offered = params.credTypesAndPubKeyAlgs
         .map((p) => p.alg)

@@ -75,6 +75,11 @@ const cases = [
     expected: CoseAlgorithm.MLDSA65,
   },
   {
+    title: "category 2 (ML-DSA-87)",
+    offered: [CoseAlgorithm.MLDSA87],
+    expected: CoseAlgorithm.MLDSA87,
+  },
+  {
     title: "category 2 over category 1, whatever the RP's order",
     offered: [CoseAlgorithm.ES256, CoseAlgorithm.ES384],
     expected: CoseAlgorithm.ES384,

@@ -713,6 +713,28 @@ describe("FidoAuthenticatorService", () => {
           expect(valid).toBe(true);
         },
       );
+    });
+
+    describe("ML-DSA algorithms", () => {
+      const cipherId = "75280e7e-a72e-4d6c-bf1e-d37238352f9b";
+      let savedCipher: CipherView;
+
+      beforeEach(() => {
+        const cipher = createCipherView({ id: cipherId, type: CipherType.Login });
+        userInterfaceSession.confirmNewCredential.mockResolvedValue({
+          cipherId,
+          userVerified: false,
+        });
+        cipherService.ciphers$.mockImplementation(() =>
+          of({ [cipher.id as CipherId]: {} as CipherData }),
+        );
+        serveCiphers([cipher]);
+        cipherService.decrypt.mockResolvedValue(cipher);
+        cipherService.updateWithServer.mockImplementation(async (cipherView) => {
+          savedCipher = cipherView;
+          return cipherView;
+        });
+      });
 
       it.each([
         {
@@ -726,6 +748,12 @@ describe("FidoAuthenticatorService", () => {
           keyAlgorithm: "ML-DSA-65",
           // {1: 7, 3: -49, -1: 1952-byte pub}
           header: [0xa3, 0x01, 0x07, 0x03, 0x38, 0x30, 0x20, 0x59, 0x07, 0xa0],
+        },
+        {
+          alg: Fido2AlgorithmIdentifier.MLDSA87,
+          keyAlgorithm: "ML-DSA-87",
+          // {1: 7, 3: -50, -1: 2592-byte pub}
+          header: [0xa3, 0x01, 0x07, 0x03, 0x38, 0x31, 0x20, 0x59, 0x0a, 0x20],
         },
       ])(
         "should create an $keyAlgorithm credential and sign assertions with it",
@@ -783,18 +811,19 @@ describe("FidoAuthenticatorService", () => {
           );
         });
 
-        it.each([Fido2AlgorithmIdentifier.MLDSA44, Fido2AlgorithmIdentifier.MLDSA65])(
-          "should not create credentials with algorithm %s",
-          async (alg) => {
-            const params = await createParams({
-              credTypesAndPubKeyAlgs: [{ alg, type: "public-key" }],
-            });
+        it.each([
+          Fido2AlgorithmIdentifier.MLDSA44,
+          Fido2AlgorithmIdentifier.MLDSA65,
+          Fido2AlgorithmIdentifier.MLDSA87,
+        ])("should not create credentials with algorithm %s", async (alg) => {
+          const params = await createParams({
+            credTypesAndPubKeyAlgs: [{ alg, type: "public-key" }],
+          });
 
-            const result = async () => await authenticator.makeCredential(params, windowReference);
+          const result = async () => await authenticator.makeCredential(params, windowReference);
 
-            await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.NotSupported);
-          },
-        );
+          await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.NotSupported);
+        });
 
         it("should fall back to the next requested algorithm", async () => {
           const params = await createParams({
@@ -809,13 +838,15 @@ describe("FidoAuthenticatorService", () => {
           expect(result.publicKeyAlgorithm).toBe(Fido2AlgorithmIdentifier.ES256);
         });
 
-        it("should sign with an existing ML-DSA-44 credential", async () => {
+        it.each([
+          { name: "ML-DSA-44", alg: Fido2AlgorithmIdentifier.MLDSA44 },
+          { name: "ML-DSA-65", alg: Fido2AlgorithmIdentifier.MLDSA65 },
+          { name: "ML-DSA-87", alg: Fido2AlgorithmIdentifier.MLDSA87 },
+        ])("should sign with an existing $name credential", async ({ alg }) => {
           configService.getFeatureFlag.mockResolvedValue(true);
           const created = await authenticator.makeCredential(
             await createParams({
-              credTypesAndPubKeyAlgs: [
-                { alg: Fido2AlgorithmIdentifier.MLDSA44, type: "public-key" },
-              ],
+              credTypesAndPubKeyAlgs: [{ alg, type: "public-key" }],
             }),
             windowReference,
           );

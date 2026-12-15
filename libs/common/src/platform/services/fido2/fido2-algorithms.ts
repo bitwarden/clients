@@ -181,6 +181,7 @@ function mlDsa(params: MlDsaParams): Fido2Algorithm {
  *
  * ML-DSA-44: a3 01 07 03 38 2f 20 59 05 20 <pub>  {1: 7, 3: -48, -1: pub}
  * ML-DSA-65: a3 01 07 03 38 30 20 59 07 a0 <pub>  {1: 7, 3: -49, -1: pub}
+ * ML-DSA-87: a3 01 07 03 38 31 20 59 0a 20 <pub>  {1: 7, 3: -50, -1: pub}
  */
 function encodeAkpCoseKey(params: MlDsaParams, publicKey: Uint8Array) {
   if (publicKey.length !== params.publicKeyLength) {
@@ -244,6 +245,12 @@ const Algorithms: Fido2Algorithm[] = [
     keyAlgorithm: "ML-DSA-65",
     parameterSet: MlDsaParameterSet.MlDsa65,
     publicKeyLength: 1952,
+  }),
+  mlDsa({
+    id: Fido2AlgorithmIdentifier.MLDSA87,
+    keyAlgorithm: "ML-DSA-87",
+    parameterSet: MlDsaParameterSet.MlDsa87,
+    publicKeyLength: 2592,
   }),
 ];
 
