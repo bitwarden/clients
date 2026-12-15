@@ -357,9 +357,19 @@ export class InviteMembersDialogComponent {
 
     this.toastService.showToast({
       variant: "success",
-      message: this.i18nService.t("invitedUsers"),
+      message: await this.inviteSuccessMessage(emails.length),
     });
     this.close(MemberDialogResult.Saved);
+  }
+
+  /** The Members v2 page counts the invites sent; the v1 page keeps its copy until it's removed. */
+  private async inviteSuccessMessage(count: number): Promise<string> {
+    if (!(await this.configService.getFeatureFlag(FeatureFlag.MembersTableV2))) {
+      return this.i18nService.t("invitedUsers");
+    }
+    return count === 1
+      ? this.i18nService.t("inviteSentToast")
+      : this.i18nService.t("invitesSentToast", count.toString());
   }
 
   readonly submit = async () => {
