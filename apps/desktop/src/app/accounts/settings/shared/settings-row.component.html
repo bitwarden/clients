@@ -1,10 +1,10 @@
-<bit-control-card [class.tw-ps-8]="indent()">
-  <bit-label [attr.aria-hidden]="decorative() || null"
+<bit-control-card>
+  <bit-label
     ><span [id]="labelId()">{{ text.label() }}</span
     ><ng-content select="[slot=label-end]"
   /></bit-label>
   @if (descriptionText(); as description) {
-    <bit-hint [attr.aria-hidden]="decorative() || null"
+    <bit-hint
       ><span [id]="descriptionId()">{{ description }}</span></bit-hint
     >
   }

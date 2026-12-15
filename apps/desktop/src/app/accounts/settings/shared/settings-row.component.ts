@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  booleanAttribute,
-  computed,
-  input,
-  viewChild,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, input, viewChild } from "@angular/core";
 
 import { ControlCardComponent, FormFieldModule } from "@bitwarden/components";
 
@@ -32,10 +25,6 @@ export class SettingsRowComponent {
   readonly setting = input.required<SettingDeclaration>();
   /** Replaces the declared description, for text that depends on state. */
   readonly description = input<string>();
-  /** Indents the text, for a row that refines the row above it. */
-  readonly indent = input(false, { transform: booleanAttribute });
-  /** Hides the text from assistive technology, for a control that carries the same text. */
-  readonly decorative = input(false, { transform: booleanAttribute });
 
   protected readonly rowId = computed(() => settingsRowId(this.setting().id));
   readonly labelId = computed(() => `${this.rowId()}-label`);
