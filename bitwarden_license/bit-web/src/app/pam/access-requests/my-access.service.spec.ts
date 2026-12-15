@@ -10,6 +10,9 @@ import {
   DefaultAccessRefreshService,
 } from "@bitwarden/bit-pam";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { MessageSender } from "@bitwarden/common/platform/messaging";
+import { mockAccountServiceWith } from "@bitwarden/common/spec";
+import { UserId } from "@bitwarden/common/types/guid";
 import type {
   AccessLeaseId,
   AccessLeaseView,
@@ -84,10 +87,14 @@ describe("MyAccessService", () => {
     leasesApi = mock<AccessLeaseSdkService>();
     nameResolver = mock<AccessNameResolverService>();
     // The real one, so a push and a local announcement both reach the service as in the app.
-    accessRefresh = new DefaultAccessRefreshService({
-      accessChanged$: () => push$.asObservable(),
-      approverInboxChanged$: () => new Subject<void>(),
-    } as AccessEventService);
+    accessRefresh = new DefaultAccessRefreshService(
+      {
+        accessChanged$: () => push$.asObservable(),
+        approverInboxChanged$: () => new Subject<void>(),
+      } as AccessEventService,
+      mockAccountServiceWith("user-id" as UserId),
+      mock<MessageSender>(),
+    );
     jest.spyOn(accessRefresh, "notifyAccessChanged");
 
     requestsApi.listMyAccessRequests.mockResolvedValue([]);
