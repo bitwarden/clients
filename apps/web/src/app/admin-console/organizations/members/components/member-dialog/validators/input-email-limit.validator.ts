@@ -38,6 +38,21 @@ export function isSeatCountCappedWhileBlocked(
 }
 
 /**
+ * Returns true when the organization's seat count caps how many members can be invited: always on a
+ * fixed-seat plan, and on a dynamic-seat plan while it can't add seats (see
+ * `isSeatCountCappedWhileBlocked`).
+ */
+export function isSeatLimitedForInvites(
+  organization: Organization,
+  subscriptionChangesBlocked: boolean,
+): boolean {
+  return (
+    !isDynamicSeatPlan(organization.productTierType) ||
+    isSeatCountCappedWhileBlocked(organization, subscriptionChangesBlocked)
+  );
+}
+
+/**
  * Returns the maximum number of unique emails an admin may submit in a single invite operation.
  *
  * @remarks Business rules:
@@ -59,10 +74,7 @@ export function getEmailBatchLimit(
   occupiedSeatCount: number,
   subscriptionChangesBlocked: boolean = false,
 ): number {
-  if (
-    isDynamicSeatPlan(organization.productTierType) &&
-    !isSeatCountCappedWhileBlocked(organization, subscriptionChangesBlocked)
-  ) {
+  if (!isSeatLimitedForInvites(organization, subscriptionChangesBlocked)) {
     return emailBatchLimit;
   }
 

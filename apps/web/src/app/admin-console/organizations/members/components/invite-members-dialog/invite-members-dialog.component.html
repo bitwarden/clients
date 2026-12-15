@@ -89,36 +89,23 @@
       {
         remainingSeats: remainingSeats$ | async,
         batchLimit: emailBatchLimit$ | async,
-        isDynamicSeatPlan: isDynamicSeatPlan$ | async,
-        seatCountCappedWhileBlocked: seatCountCappedWhileBlocked$ | async,
+        seatLimited: seatLimitedForInvites$ | async,
       };
       as inviteInfo
     ) {
       <bit-form-field>
         <bit-label>{{ "email" | i18n }}</bit-label>
         <input id="emails" type="text" appAutoFocus bitInput formControlName="emails" />
-        @if (inviteInfo.isDynamicSeatPlan && !inviteInfo.seatCountCappedWhileBlocked) {
+        @if (!inviteInfo.seatLimited) {
           <bit-hint>{{ "inviteMultipleEmailsNoSeatLimit" | i18n: inviteInfo.batchLimit }}</bit-hint>
-        }
-        @if (
-          (!inviteInfo.isDynamicSeatPlan || inviteInfo.seatCountCappedWhileBlocked) &&
-          inviteInfo.remainingSeats > 1
-        ) {
+        } @else if (inviteInfo.remainingSeats > 1) {
           <bit-hint>{{
             "inviteMultipleEmailsWithSeatLimit"
               | i18n: inviteInfo.batchLimit : inviteInfo.remainingSeats
           }}</bit-hint>
-        }
-        @if (
-          (!inviteInfo.isDynamicSeatPlan || inviteInfo.seatCountCappedWhileBlocked) &&
-          inviteInfo.remainingSeats === 1
-        ) {
+        } @else if (inviteInfo.remainingSeats === 1) {
           <bit-hint>{{ "inviteSingleEmailDesc" | i18n }}</bit-hint>
-        }
-        @if (
-          (!inviteInfo.isDynamicSeatPlan || inviteInfo.seatCountCappedWhileBlocked) &&
-          inviteInfo.remainingSeats <= 0
-        ) {
+        } @else {
           <bit-hint>{{ "inviteZeroEmailDesc" | i18n }}</bit-hint>
         }
       </bit-form-field>

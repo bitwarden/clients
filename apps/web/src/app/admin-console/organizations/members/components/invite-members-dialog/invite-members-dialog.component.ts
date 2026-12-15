@@ -67,9 +67,9 @@ import { commaSeparatedEmails } from "../member-dialog/validators/comma-separate
 import {
   getEmailBatchLimit,
   inputEmailLimitValidator,
-  isDynamicSeatPlan,
   isSeatConstrainedEmailBatch,
   isSeatCountCappedWhileBlocked,
+  isSeatLimitedForInvites,
 } from "../member-dialog/validators/input-email-limit.validator";
 import { parseCommaSeparatedEmails } from "../member-dialog/validators/parse-comma-separated-emails";
 import { revokedEmailsValidator } from "../member-dialog/validators/revoked-emails.validator";
@@ -249,8 +249,10 @@ export class InviteMembersDialogComponent {
     ),
   );
 
-  protected readonly isDynamicSeatPlan$: Observable<boolean> = this.organization$.pipe(
-    map((organization) => isDynamicSeatPlan(organization.productTierType)),
+  protected readonly seatLimitedForInvites$: Observable<boolean> = this.organization$.pipe(
+    map((organization) =>
+      isSeatLimitedForInvites(organization, this.params.subscriptionChangesBlocked),
+    ),
   );
 
   protected readonly seatCountCappedWhileBlocked$: Observable<boolean> = this.organization$.pipe(
