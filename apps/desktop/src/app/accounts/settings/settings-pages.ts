@@ -1,5 +1,3 @@
-import { BitwardenIcon } from "@bitwarden/components";
-
 import { SettingsSection } from "./definitions/setting-definition";
 import { GENERAL_SETTINGS_SECTIONS } from "./general/general-settings.sections";
 
@@ -7,11 +5,10 @@ export type SettingsPageId = "general";
 
 export interface SettingsPage {
   readonly id: SettingsPageId;
-  /** i18n key of the page name, used for the nav item and the page heading. */
+  /** i18n key of the page name, used for the nav item and the breadcrumb. */
   readonly labelKey: string;
-  /** i18n key of the line shown under the page heading. */
+  /** i18n key of the line shown at the top of the page. */
   readonly descriptionKey: string;
-  readonly icon: BitwardenIcon;
   /** The page's cards, in order. */
   readonly sections: readonly SettingsSection[];
 }
@@ -19,8 +16,6 @@ export interface SettingsPage {
 /** A group of pages, e.g. the settings of this device. */
 export interface SettingsPageGroup {
   readonly id: string;
-  /** i18n key of the group name. */
-  readonly labelKey: string;
   /** The group's pages, in nav order. The path of each page's route is its id. */
   readonly pages: readonly SettingsPage[];
 }
@@ -29,13 +24,11 @@ export interface SettingsPageGroup {
 export const SETTINGS_PAGE_GROUPS: readonly SettingsPageGroup[] = [
   {
     id: "app",
-    labelKey: "settingsNavDevice",
     pages: [
       {
         id: "general",
         labelKey: "general",
         descriptionKey: "settingsScopeDeviceDesc",
-        icon: "bwi-cog",
         sections: GENERAL_SETTINGS_SECTIONS,
       },
     ],
