@@ -1,8 +1,10 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import { StepperSelectionEvent } from "@angular/cdk/stepper";
+import { CommonModule } from "@angular/common";
+import { NO_ERRORS_SCHEMA } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { FormBuilder } from "@angular/forms";
+import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
@@ -17,7 +19,8 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
-import { ToastService } from "@bitwarden/components";
+import { FormFieldModule, ToastService } from "@bitwarden/components";
+import { I18nPipe } from "@bitwarden/ui-common";
 import { UserId } from "@bitwarden/user-core";
 
 import { RouterService } from "../../../core/router.service";
@@ -962,5 +965,73 @@ describe("CompleteTrialInitiationComponent", () => {
       });
       expect(component.showBillingStep).toBe(true);
     });
+  });
+});
+
+describe("CompleteTrialInitiationComponent organization name field", () => {
+  let fixture: ComponentFixture<CompleteTrialInitiationComponent>;
+
+  beforeEach(async () => {
+    const configService = mock<ConfigService>();
+    configService.getFeatureFlag$.mockReturnValue(of(false));
+    const accountService = mock<AccountService>();
+    accountService.activeAccount$ = of({ id: "user-id-123" } as any);
+
+    await TestBed.configureTestingModule({
+      declarations: [CompleteTrialInitiationComponent],
+      imports: [CommonModule, ReactiveFormsModule, FormFieldModule, I18nPipe],
+      providers: [
+        FormBuilder,
+        { provide: Router, useValue: mock<Router>() },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParams: new BehaviorSubject({
+              product: ProductType.PasswordManager,
+              productTier: ProductTierType.Teams,
+            }),
+          },
+        },
+        { provide: ConfigService, useValue: configService },
+        { provide: I18nService, useValue: { t: (key: string) => key } },
+        { provide: RouterService, useValue: mock<RouterService>() },
+        {
+          provide: OrganizationBillingServiceAbstraction,
+          useValue: mock<OrganizationBillingServiceAbstraction>(),
+        },
+        { provide: ToastService, useValue: mock<ToastService>() },
+        { provide: RegistrationFinishService, useValue: mock<RegistrationFinishService>() },
+        { provide: ValidationService, useValue: mock<ValidationService>() },
+        {
+          provide: LoginStrategyServiceAbstraction,
+          useValue: mock<LoginStrategyServiceAbstraction>(),
+        },
+        { provide: AccountService, useValue: accountService },
+      ],
+      // The stepper and password form are out of scope here; their content renders inline.
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(CompleteTrialInitiationComponent);
+    fixture.detectChanges();
+  });
+
+  it("feeds a typed name into the organization form group", () => {
+    const input: HTMLInputElement = fixture.nativeElement.querySelector(
+      "#complete-trial-initiation_input_organization-name",
+    );
+
+    input.value = "Acme";
+    input.dispatchEvent(new Event("input"));
+
+    expect(fixture.componentInstance.orgInfoFormGroup.controls.name.value).toBe("Acme");
+  });
+
+  it("labels the field with the plan's name field label", () => {
+    const input: HTMLInputElement = fixture.nativeElement.querySelector(
+      "#complete-trial-initiation_input_organization-name",
+    );
+
+    expect(input.closest("bit-form-field").textContent).toContain("organizationName");
   });
 });
