@@ -4,7 +4,6 @@ import { CollectionService } from "@bitwarden/admin-console/common";
 import { AuditService } from "@bitwarden/common/abstractions/audit.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
@@ -15,6 +14,7 @@ import {
   CipherViewLike,
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
+import { isGuid } from "@bitwarden/guid";
 
 import { FingerprintPhraseService } from "../../../app/accounts/settings-account/security-and-danger";
 import { AgentOperationRow } from "../../models/agent-operation-summary";
@@ -25,6 +25,8 @@ import {
   AgentOperationArgumentError,
   AgentOperationNotFoundError,
   AgentOperationRefusedError,
+  requireUser,
+  READ_UNLOCK_MESSAGES as unlockMessages,
 } from "./agent-operation";
 import { projectCipherDetail, projectCipherSummary, projectFolder } from "./agent-projections";
 import { AgentSecretLeakError, assertNoSecrets, cipherSecrets } from "./agent-secret-scan";
@@ -116,7 +118,7 @@ function optionalText(args: Record<string, unknown>, key: string): string | unde
 
 function optionalGuid(args: Record<string, unknown>, key: string): string | undefined {
   const value = optionalText(args, key);
-  if (value != null && !Utils.isGuid(value)) {
+  if (value != null && !isGuid(value)) {
     throw new AgentOperationArgumentError(`${key} must be an id`);
   }
   return value;
@@ -192,10 +194,10 @@ export function validateGet(args: Record<string, unknown>): GetArgs {
   if (id == null) {
     throw new AgentOperationArgumentError("id is required");
   }
-  if (["folder", "collection", "organization"].includes(object) && !Utils.isGuid(id)) {
+  if (["folder", "collection", "organization"].includes(object) && !isGuid(id)) {
     throw new AgentOperationArgumentError(`${object} needs an id`);
   }
-  if (["item", "username", "uri", "exposed"].includes(object) && !Utils.isGuid(id)) {
+  if (["item", "username", "uri", "exposed"].includes(object) && !isGuid(id)) {
     throw new AgentOperationArgumentError(ITEM_ID_REQUIRED);
   }
   if (object === "fingerprint" && id !== "me") {
@@ -284,18 +286,6 @@ export function vaultReadOperations(deps: VaultReadOperationDeps): AgentOperatio
     deps;
   const t = (key: string, ...args: string[]) => i18nService.t(key, ...args);
 
-  const unlockMessages = {
-    required: "agentAccessReadUnlockRequired",
-    timeout: "agentAccessReadUnlockTimeout",
-  };
-
-  const requireUser = (userId: UserId | undefined): UserId => {
-    if (userId == null) {
-      throw new AgentOperationRefusedError("no active account");
-    }
-    return userId;
-  };
-
   const nameOf = async (
     kind: "folder" | "collection" | "organization",
     id: string,
@@ -334,7 +324,8 @@ export function vaultReadOperations(deps: VaultReadOperationDeps): AgentOperatio
       return [];
     }
     const decrypted = await cipherService.getAllDecryptedForIds(userId, ids);
-    return ids.flatMap((id) => decrypted.filter((cipher) => cipher.id === id));
+    const byId = new Map(decrypted.map((cipher) => [cipher.id, cipher]));
+    return ids.map((id) => byId.get(id)).filter((cipher): cipher is CipherView => cipher != null);
   };
 
   const scanned = <T>(result: T, looked: CipherView[]): T => {

@@ -69,6 +69,33 @@ export class AgentOperationArgumentError extends Error {}
 /** Thrown when a well-formed request is refused for a reason that is not its arguments. */
 export class AgentOperationRefusedError extends Error {}
 
+export const READ_UNLOCK_MESSAGES = {
+  required: "agentAccessReadUnlockRequired",
+  timeout: "agentAccessReadUnlockTimeout",
+};
+
+export const WRITE_UNLOCK_MESSAGES = {
+  required: "agentAccessWriteUnlockRequired",
+  timeout: "agentAccessWriteUnlockTimeout",
+};
+
+export function requireUser(userId: UserId | undefined): UserId {
+  if (userId == null) {
+    throw new AgentOperationRefusedError("no active account");
+  }
+  return userId;
+}
+
+/** Approves a write, then re-checks that the tier is still on and that there is time to write. */
+export async function approveOnce(
+  context: AgentOperationContext,
+  approval: AgentOperationApproval,
+): Promise<void> {
+  await context.approve(approval);
+  await context.assertTierOn();
+  context.assertTimeToWrite();
+}
+
 /** Thrown by `approve` when the user denied the request or the dialog was closed under them. */
 export class AgentOperationDeniedError extends Error {}
 

@@ -9,7 +9,6 @@ import { SendDecryptionService } from "@bitwarden/common/tools/send/services/sen
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
 import { AuthType } from "@bitwarden/common/tools/send/types/auth-type";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
-import { UserId } from "@bitwarden/common/types/guid";
 import { SendPolicyService } from "@bitwarden/send-ui";
 
 import { AgentOperationRow } from "../../models/agent-operation-summary";
@@ -17,11 +16,13 @@ import { AgentOperationRow } from "../../models/agent-operation-summary";
 import { allowOnly, plainText, requiredGuid } from "./agent-arguments";
 import {
   AgentOperation,
-  AgentOperationApproval,
   AgentOperationArgumentError,
-  AgentOperationContext,
   AgentOperationNotFoundError,
   AgentOperationRefusedError,
+  requireUser,
+  approveOnce,
+  READ_UNLOCK_MESSAGES as readUnlockMessages,
+  WRITE_UNLOCK_MESSAGES as writeUnlockMessages,
 } from "./agent-operation";
 import { projectSend } from "./agent-projections";
 import { AgentSecretLeakError, assertNoSecrets, sendSecrets } from "./agent-secret-scan";
@@ -192,22 +193,6 @@ export function sendOperations(deps: SendOperationDeps): AgentOperation[] {
   } = deps;
   const t = (key: string, ...args: string[]) => i18nService.t(key, ...args);
 
-  const readUnlockMessages = {
-    required: "agentAccessReadUnlockRequired",
-    timeout: "agentAccessReadUnlockTimeout",
-  };
-  const writeUnlockMessages = {
-    required: "agentAccessWriteUnlockRequired",
-    timeout: "agentAccessWriteUnlockTimeout",
-  };
-
-  const requireUser = (userId: UserId | undefined): UserId => {
-    if (userId == null) {
-      throw new AgentOperationRefusedError("no active account");
-    }
-    return userId;
-  };
-
   /** Item Sends are shares of vault items, not Sends an agent can see or change. */
   const isAgentSend = (send: SendView) =>
     send.type === SendType.Text || send.type === SendType.File;
@@ -259,12 +244,6 @@ export function sendOperations(deps: SendOperationDeps): AgentOperation[] {
       }
       throw error;
     }
-  };
-
-  const approveOnce = async (context: AgentOperationContext, approval: AgentOperationApproval) => {
-    await context.approve(approval);
-    await context.assertTierOn();
-    context.assertTimeToWrite();
   };
 
   const shown = (value: string | null | undefined) => sanitizeAgentText(value);

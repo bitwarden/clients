@@ -1,5 +1,5 @@
-import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { FieldType } from "@bitwarden/common/vault/enums";
+import { isGuid } from "@bitwarden/guid";
 
 import { allowOnly, asObject, plainText } from "./agent-arguments";
 import { AgentOperationArgumentError } from "./agent-operation";
@@ -215,7 +215,7 @@ function parseChanges(args: Record<string, unknown>, editing: boolean): ItemChan
     const folderId = args["folderId"];
     if (folderId === null && editing) {
       changes.folderId = null;
-    } else if (typeof folderId === "string" && Utils.isGuid(folderId)) {
+    } else if (typeof folderId === "string" && isGuid(folderId)) {
       changes.folderId = folderId;
     } else {
       throw new AgentOperationArgumentError("folderId must be a folder id");
@@ -300,7 +300,7 @@ export function validateCreateItem(args: Record<string, unknown>): CreateItemArg
 export function validateEditItem(args: Record<string, unknown>): EditItemArgs {
   allowOnly(args, ["id", ...COMMON_KEYS], "edit_item");
   const id = args["id"];
-  if (typeof id !== "string" || !Utils.isGuid(id)) {
+  if (typeof id !== "string" || !isGuid(id)) {
     throw new AgentOperationArgumentError("id must be an item id");
   }
   const changes = parseChanges(args, true);

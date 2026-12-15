@@ -1,4 +1,4 @@
-import { Utils } from "@bitwarden/common/platform/misc/utils";
+import { isGuid } from "@bitwarden/guid";
 
 import { AgentOperationArgumentError } from "./agent-operation";
 import { sanitizeAgentText } from "./agent-text";
@@ -19,7 +19,7 @@ export function asObject(value: unknown, name: string): Record<string, unknown> 
 
 export function requiredGuid(args: Record<string, unknown>, key: string): string {
   const value = args[key];
-  if (typeof value !== "string" || !Utils.isGuid(value)) {
+  if (typeof value !== "string" || !isGuid(value)) {
     throw new AgentOperationArgumentError(`${key} must be an id`);
   }
   return value;
@@ -35,7 +35,7 @@ export function guidList(
     !Array.isArray(value) ||
     value.length < min ||
     value.length > max ||
-    !value.every((entry) => typeof entry === "string" && Utils.isGuid(entry))
+    !value.every((entry) => typeof entry === "string" && isGuid(entry))
   ) {
     throw new AgentOperationArgumentError(`${key} must be a list of ${min} to ${max} ids`);
   }

@@ -12,6 +12,9 @@ import {
   AgentOperation,
   AgentOperationNotFoundError,
   AgentOperationRefusedError,
+  approveOnce,
+  requireUser,
+  WRITE_UNLOCK_MESSAGES as unlockMessages,
 } from "./agent-operation";
 import { projectFolder } from "./agent-projections";
 import { sanitizeAgentText } from "./agent-text";
@@ -50,18 +53,6 @@ export function folderWriteOperations({
 }: FolderOperationDeps): AgentOperation[] {
   const t = (key: string) => i18nService.t(key);
 
-  const unlockMessages = {
-    required: "agentAccessWriteUnlockRequired",
-    timeout: "agentAccessWriteUnlockTimeout",
-  };
-
-  const requireUser = (userId: UserId | undefined): UserId => {
-    if (userId == null) {
-      throw new AgentOperationRefusedError("no active account");
-    }
-    return userId;
-  };
-
   const findFolder = async (id: string, userId: UserId): Promise<FolderView> => {
     const folders = await firstValueFrom(folderService.folderViews$(userId));
     const folder = folders.find((candidate) => candidate.id === id);
@@ -92,7 +83,7 @@ export function folderWriteOperations({
     validate: validateCreateFolder,
     execute: async ({ name }, context) => {
       const userId = requireUser(context.userId);
-      await context.approve({
+      await approveOnce(context, {
         summary: {
           severity: "info",
           title: t("agentAccessCreateFolderTitle"),
@@ -106,8 +97,6 @@ export function folderWriteOperations({
           ],
         },
       });
-      await context.assertTierOn();
-      context.assertTimeToWrite();
       const view = new FolderView();
       view.name = name;
       return save(view, userId);
@@ -124,7 +113,7 @@ export function folderWriteOperations({
       const userId = requireUser(context.userId);
       const current = await findFolder(id, userId);
       const approvedRevision = current.revisionDate?.getTime();
-      await context.approve({
+      await approveOnce(context, {
         summary: {
           severity: "info",
           title: t("agentAccessEditFolderTitle"),
@@ -143,8 +132,6 @@ export function folderWriteOperations({
           ],
         },
       });
-      await context.assertTierOn();
-      context.assertTimeToWrite();
       // The dialog can stay open for a minute, so the folder may have been renamed or removed
       // meanwhile; the user approved a change to the folder as it was shown.
       const latest = await findFolder(id, userId);

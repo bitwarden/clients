@@ -30,11 +30,12 @@ import { AgentOperationRow } from "../../models/agent-operation-summary";
 import { allowOnly, guidList, requiredGuid } from "./agent-arguments";
 import {
   AgentOperation,
-  AgentOperationApproval,
   AgentOperationArgumentError,
-  AgentOperationContext,
   AgentOperationNotFoundError,
   AgentOperationRefusedError,
+  requireUser,
+  approveOnce,
+  WRITE_UNLOCK_MESSAGES as unlockMessages,
 } from "./agent-operation";
 import { projectCipherSummary } from "./agent-projections";
 import { AgentSecretLeakError, assertNoSecrets, cipherSecrets } from "./agent-secret-scan";
@@ -150,18 +151,6 @@ export function itemWriteOperations(deps: ItemOperationDeps): AgentOperation[] {
     i18nService,
   } = deps;
   const t = (key: string, ...args: string[]) => i18nService.t(key, ...args);
-
-  const unlockMessages = {
-    required: "agentAccessWriteUnlockRequired",
-    timeout: "agentAccessWriteUnlockTimeout",
-  };
-
-  const requireUser = (userId: UserId | undefined): UserId => {
-    if (userId == null) {
-      throw new AgentOperationRefusedError("no active account");
-    }
-    return userId;
-  };
 
   const shown = (value: string | null | undefined) => sanitizeAgentText(value);
 
@@ -517,12 +506,6 @@ export function itemWriteOperations(deps: ItemOperationDeps): AgentOperation[] {
         "an organization policy requires items to belong to the organization",
       );
     }
-  };
-
-  const approveOnce = async (context: AgentOperationContext, approval: AgentOperationApproval) => {
-    await context.approve(approval);
-    await context.assertTierOn();
-    context.assertTimeToWrite();
   };
 
   const createItem: AgentOperation<CreateItemArgs> = {
