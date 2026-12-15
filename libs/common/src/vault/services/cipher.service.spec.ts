@@ -13,7 +13,11 @@ import {
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
 import { Measurement } from "@bitwarden/logging";
-import { CipherListView } from "@bitwarden/sdk-internal";
+import {
+  CipherListView,
+  uri_regex_matches,
+  uri_regex_matches_batch,
+} from "@bitwarden/sdk-internal";
 
 import { FakeAccountService, mockAccountServiceWith } from "../../../spec/fake-account-service";
 import { FakeStateProvider } from "../../../spec/fake-state-provider";
@@ -21,10 +25,11 @@ import { makeStaticByteArray, makeSymmetricCryptoKey } from "../../../spec/utils
 import { ApiService } from "../../abstractions/api.service";
 import { AutofillSettingsService } from "../../autofill/services/autofill-settings.service";
 import { DomainSettingsService } from "../../autofill/services/domain-settings.service";
-import { UriMatchStrategy } from "../../models/domain/domain-service";
+import { UriMatchStrategy, UriMatchStrategySetting } from "../../models/domain/domain-service";
 import { ConfigService } from "../../platform/abstractions/config/config.service";
 import { I18nService } from "../../platform/abstractions/i18n.service";
 import { LogService } from "../../platform/abstractions/log.service";
+import { SdkLoadService } from "../../platform/abstractions/sdk/sdk-load.service";
 import { FileUploadType } from "../../platform/enums";
 import { Utils } from "../../platform/misc/utils";
 import { ContainerService } from "../../platform/services/container.service";
@@ -45,9 +50,17 @@ import { AttachmentView } from "../models/view/attachment.view";
 import { CipherView } from "../models/view/cipher.view";
 import { LoginUriView } from "../models/view/login-uri.view";
 import { LoginView } from "../models/view/login.view";
+import { SdkBoundedRegexMatcher } from "../utils/bounded-regex-matcher";
 
 import { CipherService } from "./cipher.service";
 import { ENCRYPTED_CIPHERS, LOCAL_DATA_KEY } from "./key-state/ciphers.state";
+
+jest.mock("@bitwarden/sdk-internal", () => ({
+  ...jest.requireActual("@bitwarden/sdk-internal"),
+  isUriMatcherError: (error: unknown) => (error as Error)?.name === "UriMatcherError",
+  uri_regex_matches: jest.fn(),
+  uri_regex_matches_batch: jest.fn(),
+}));
 
 const ENCRYPTED_TEXT = "This data has been encrypted";
 function encryptText(clearText: string | Uint8Array) {
@@ -158,6 +171,179 @@ describe("Cipher Service", () => {
 
   afterEach(() => {
     jest.resetAllMocks();
+  });
+
+  describe("filterCiphersForUrl", () => {
+    const url = "https://www.example.com/login";
+    const matches = uri_regex_matches as jest.MockedFunction<typeof uri_regex_matches>;
+    const matchesBatch = uri_regex_matches_batch as jest.MockedFunction<
+      typeof uri_regex_matches_batch
+    >;
+
+    const loginCipher = (uri: string, match: UriMatchStrategySetting) => {
+      const cipher = new CipherView();
+      cipher.type = CipherType.Login;
+      cipher.login = new LoginView();
+      const loginUri = new LoginUriView();
+      loginUri.uri = uri;
+      loginUri.match = match;
+      cipher.login.uris = [loginUri];
+      return cipher;
+    };
+
+    beforeEach(() => {
+      domainSettingsService.getUrlEquivalentDomains.mockReturnValue(of(new Set<string>()));
+      jest.replaceProperty(SdkLoadService, "Ready", Promise.resolve());
+    });
+
+    it("does not load the SDK when no cipher has a regular expression URI", async () => {
+      const create = jest.spyOn(SdkBoundedRegexMatcher, "create");
+      const ciphers = [loginCipher("example.com", UriMatchStrategy.Domain)];
+
+      const result = await cipherService.filterCiphersForUrl(
+        ciphers,
+        url,
+        undefined,
+        UriMatchStrategy.Domain,
+      );
+
+      expect(result).toEqual(ciphers);
+      expect(create).not.toHaveBeenCalled();
+      create.mockRestore();
+    });
+
+    it("evaluates every regular expression URI in one SDK call", async () => {
+      const matching = loginCipher(
+        "^https://www\\.example\\.com/",
+        UriMatchStrategy.RegularExpression,
+      );
+      const notMatching = loginCipher("^https://other\\.com/", UriMatchStrategy.RegularExpression);
+      matchesBatch.mockReturnValue(["Match", "NoMatch"]);
+
+      const result = await cipherService.filterCiphersForUrl(
+        [matching, notMatching],
+        url,
+        undefined,
+        UriMatchStrategy.Domain,
+      );
+
+      expect(result).toEqual([matching]);
+      expect(matchesBatch).toHaveBeenCalledTimes(1);
+      expect(matchesBatch).toHaveBeenCalledWith(
+        ["^https://www\\.example\\.com/", "^https://other\\.com/"],
+        url,
+      );
+      expect(matches).not.toHaveBeenCalled();
+    });
+
+    it("does not match regular expression URIs when the SDK is unavailable", async () => {
+      jest.replaceProperty(SdkLoadService, "Ready", Promise.reject(new Error("sdk failed")));
+      const regexCipher = loginCipher(".*", UriMatchStrategy.RegularExpression);
+      const domainCipher = loginCipher("example.com", UriMatchStrategy.Domain);
+
+      const result = await cipherService.filterCiphersForUrl(
+        [regexCipher, domainCipher],
+        url,
+        undefined,
+        UriMatchStrategy.Domain,
+      );
+
+      expect(result).toEqual([domainCipher]);
+      expect(logService.error).toHaveBeenCalledWith(
+        "SDK unavailable; regular expression URIs will not match.",
+      );
+    });
+
+    it("still matches non-regex URIs when the SDK throws unexpectedly", async () => {
+      matchesBatch.mockImplementation(() => {
+        throw new Error("unexpected");
+      });
+      const regexCipher = loginCipher(".*", UriMatchStrategy.RegularExpression);
+      const domainCipher = loginCipher("example.com", UriMatchStrategy.Domain);
+      const both = loginCipher("example.com", UriMatchStrategy.Domain);
+      const regexUri = new LoginUriView();
+      regexUri.uri = ".*";
+      regexUri.match = UriMatchStrategy.RegularExpression;
+      both.login.uris.push(regexUri);
+
+      const result = await cipherService.filterCiphersForUrl(
+        [regexCipher, domainCipher, both],
+        url,
+        undefined,
+        UriMatchStrategy.Domain,
+      );
+
+      expect(result).toEqual([domainCipher, both]);
+    });
+  });
+
+  describe("filterCiphersMatchingUrl", () => {
+    const url = "https://www.example.com/login";
+    const matchesBatch = uri_regex_matches_batch as jest.MockedFunction<
+      typeof uri_regex_matches_batch
+    >;
+
+    const loginCipher = (uri: string, match?: UriMatchStrategySetting) => {
+      const cipher = new CipherView();
+      cipher.type = CipherType.Login;
+      cipher.login = new LoginView();
+      const loginUri = new LoginUriView();
+      loginUri.uri = uri;
+      loginUri.match = match;
+      cipher.login.uris = [loginUri];
+      return cipher;
+    };
+
+    beforeEach(() => {
+      domainSettingsService.getUrlEquivalentDomains.mockReturnValue(of(new Set<string>()));
+      domainSettingsService.resolvedDefaultUriMatchStrategy$ = of(UriMatchStrategy.Domain);
+      jest.replaceProperty(SdkLoadService, "Ready", Promise.resolve());
+    });
+
+    it("keeps deleted ciphers whose URI matches", async () => {
+      const deleted = loginCipher("example.com", UriMatchStrategy.Domain);
+      deleted.deletedDate = new Date();
+
+      const result = await cipherService.filterCiphersMatchingUrl([deleted], url);
+
+      expect(result).toEqual([deleted]);
+    });
+
+    it("evaluates regular expression URIs in one SDK call", async () => {
+      const matching = loginCipher(
+        "^https://www\\.example\\.com/",
+        UriMatchStrategy.RegularExpression,
+      );
+      const notMatching = loginCipher("^https://other\\.com/", UriMatchStrategy.RegularExpression);
+      matchesBatch.mockReturnValue(["Match", "NoMatch"]);
+
+      const result = await cipherService.filterCiphersMatchingUrl([matching, notMatching], url);
+
+      expect(result).toEqual([matching]);
+      expect(matchesBatch).toHaveBeenCalledTimes(1);
+    });
+
+    it("falls back to the user's default match strategy", async () => {
+      domainSettingsService.resolvedDefaultUriMatchStrategy$ = of(UriMatchStrategy.Exact);
+      const cipher = loginCipher("https://www.example.com");
+
+      const result = await cipherService.filterCiphersMatchingUrl([cipher], url);
+
+      expect(result).toEqual([]);
+    });
+
+    it("prefers a given default match strategy over the user's", async () => {
+      domainSettingsService.resolvedDefaultUriMatchStrategy$ = of(UriMatchStrategy.Exact);
+      const cipher = loginCipher("https://www.example.com");
+
+      const result = await cipherService.filterCiphersMatchingUrl(
+        [cipher],
+        url,
+        UriMatchStrategy.Domain,
+      );
+
+      expect(result).toEqual([cipher]);
+    });
   });
 
   describe("saveAttachmentRawWithServer()", () => {

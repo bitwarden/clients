@@ -448,19 +448,11 @@ export class ViewComponent {
   }
 
   private async _domainMatched(currentTab: chrome.tabs.Tab): Promise<boolean> {
-    const equivalentDomains = await firstValueFrom(
-      this.domainSettingsService.getUrlEquivalentDomains(currentTab?.url),
-    );
-    const defaultMatch = await firstValueFrom(
-      this.domainSettingsService.resolvedDefaultUriMatchStrategy$,
-    );
-
-    return CipherViewLikeUtils.matchesUri(
-      this.cipher,
+    const matches = await this.cipherService.filterCiphersMatchingUrl(
+      [this.cipher],
       currentTab?.url,
-      equivalentDomains,
-      defaultMatch,
     );
+    return matches.length > 0;
   }
 
   /**

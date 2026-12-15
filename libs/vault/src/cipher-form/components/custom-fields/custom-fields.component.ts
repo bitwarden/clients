@@ -18,16 +18,19 @@ import {
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormArray, FormBuilder, FormsModule, ReactiveFormsModule } from "@angular/forms";
-import { Subject, zip } from "rxjs";
+import { catchError, EMPTY, map, Subject, take, zip } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { EventCollectionService, EventType } from "@bitwarden/common/dirt/event-logs";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { CipherType, FieldType, LinkedIdType } from "@bitwarden/common/vault/enums";
 import { CardView } from "@bitwarden/common/vault/models/view/card.view";
 import { FieldView } from "@bitwarden/common/vault/models/view/field.view";
 import { IdentityView } from "@bitwarden/common/vault/models/view/identity.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
+import { SdkBoundedRegexMatcher } from "@bitwarden/common/vault/utils/bounded-regex-matcher";
+import { fieldNameRegexPattern } from "@bitwarden/common/vault/utils/field-name-regex";
 import {
   DialogRef,
   CardComponent,
@@ -36,12 +39,14 @@ import {
   FormFieldModule,
   IconButtonModule,
   LinkModule,
+  PopoverModule,
   SectionHeaderComponent,
   SelectModule,
   TypographyModule,
 } from "@bitwarden/components";
 
 import { CipherFormContainer } from "../../cipher-form-container";
+import { savedRegexWarningKey } from "../regex-validation-messages";
 
 import {
   AddEditCustomFieldDialogComponent,
@@ -86,6 +91,7 @@ export type CustomField = {
     SelectModule,
     DragDropModule,
     LinkModule,
+    PopoverModule,
   ],
 })
 export class CustomFieldsComponent implements OnInit, AfterViewInit {
@@ -128,6 +134,10 @@ export class CustomFieldsComponent implements OnInit, AfterViewInit {
   destroyed$: DestroyRef;
   FieldType = FieldType;
 
+  private regexMatcher?: SdkBoundedRegexMatcher;
+  /** Saved-regex warnings by field name, so change detection doesn't re-validate every pass. */
+  private readonly regexWarnings = new Map<string, string | null>();
+
   constructor(
     private dialogService: DialogService,
     private cipherFormContainer: CipherFormContainer,
@@ -137,6 +147,16 @@ export class CustomFieldsComponent implements OnInit, AfterViewInit {
     private eventCollectionService: EventCollectionService,
   ) {
     this.destroyed$ = inject(DestroyRef);
+
+    inject(SdkService)
+      .client$.pipe(
+        take(1),
+        map(() => new SdkBoundedRegexMatcher()),
+        // Without the SDK, no warnings show and `regex=` names don't match at autofill time.
+        catchError(() => EMPTY),
+        takeUntilDestroyed(),
+      )
+      .subscribe((matcher) => (this.regexMatcher = matcher));
     this.cipherFormContainer.registerChildForm("customFields", this.customFieldsForm);
 
     this.customFieldsForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
@@ -250,6 +270,23 @@ export class CustomFieldsComponent implements OnInit, AfterViewInit {
         },
       },
     );
+  }
+
+  /** Returns why a field name's `regex=` pattern won't be used for autofill, if it won't. */
+  protected savedRegexWarning(name: string | null): string | null {
+    const pattern = name ? fieldNameRegexPattern(name) : undefined;
+    if (pattern === undefined || !this.regexMatcher) {
+      return null;
+    }
+
+    if (!this.regexWarnings.has(name)) {
+      const error = this.regexMatcher.validate(pattern);
+      this.regexWarnings.set(
+        name,
+        error == null ? null : this.i18nService.t(savedRegexWarningKey(error)),
+      );
+    }
+    return this.regexWarnings.get(name);
   }
 
   /** Returns true when the user has permission to view passwords for the individual cipher */

@@ -17,7 +17,7 @@ import {
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
-import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
+import { UriMatchStrategy } from "@bitwarden/common/models/domain/domain-service";
 import {
   Fido2AuthenticatorError,
   Fido2AuthenticatorErrorCode,
@@ -162,7 +162,6 @@ export class DesktopFido2UserInterfaceService implements Fido2UserInterfaceServi
     private desktopSettingsService: DesktopSettingsService,
     private userVerificationService: DesktopFido2UserVerificationService,
     private passwordRepromptService: PasswordRepromptService,
-    private domainSettingsService: DomainSettingsService,
     private messageListener: MessageListener,
   ) {}
   private currentSession: any;
@@ -195,7 +194,6 @@ export class DesktopFido2UserInterfaceService implements Fido2UserInterfaceServi
       nativeWindowObject,
       this.userVerificationService,
       this.passwordRepromptService,
-      this.domainSettingsService,
       this.messageListener,
     );
 
@@ -216,7 +214,6 @@ export class DesktopFido2UserInterfaceSession implements Fido2UserInterfaceSessi
     private windowObject: NativeWindowObject,
     private userVerificationService: DesktopFido2UserVerificationService,
     private passwordRepromptService: PasswordRepromptService,
-    private domainSettingsService: DomainSettingsService,
     private messageListener: MessageListener,
   ) {}
 
@@ -605,16 +602,16 @@ export class DesktopFido2UserInterfaceSession implements Fido2UserInterfaceSessi
       return [];
     }
 
-    const equivalentDomains = await firstValueFrom(
-      this.domainSettingsService.getUrlEquivalentDomains(rpId),
-    );
     const ciphers = await this.cipherService.getAllDecrypted(activeUserId);
+    const urlMatches = new Set(
+      await this.cipherService.filterCiphersMatchingUrl(ciphers, rpId, UriMatchStrategy.Domain),
+    );
 
     return ciphers.filter(
       (cipher) =>
         cipher != null &&
         cipher.type === CipherType.Login &&
-        (cipher.login?.matchesUri(rpId, equivalentDomains) ||
+        (urlMatches.has(cipher) ||
           cipher.login?.fido2Credentials?.some((cred) => cred.rpId === rpId)) &&
         Fido2Utils.cipherHasNoOtherPasskeys(cipher, userHandle) &&
         !cipher.deletedDate,

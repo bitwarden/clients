@@ -4,10 +4,11 @@ import { DebugElement } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import {
   CardLinkedId,
   CipherType,
@@ -23,6 +24,7 @@ import {
   DialogService,
   BitIconButtonComponent,
 } from "@bitwarden/components";
+import { PasswordManagerClient, validate_uri_regex } from "@bitwarden/sdk-internal";
 
 import { CipherFormConfig } from "../../abstractions/cipher-form-config.service";
 import { CipherFormContainer } from "../../cipher-form-container";
@@ -37,6 +39,15 @@ const mockFieldViews = [
 ] as FieldView[];
 
 let originalCipherView: CipherView | null = new CipherView();
+
+jest.mock("@bitwarden/sdk-internal", () => ({
+  ...jest.requireActual("@bitwarden/sdk-internal"),
+  isUriMatcherError: (error: unknown) => (error as Error)?.name === "UriMatcherError",
+  validate_uri_regex: jest.fn(),
+}));
+
+const uriMatcherError = (variant: string) =>
+  Object.assign(new Error("Pattern is not usable"), { name: "UriMatcherError", variant });
 
 describe("CustomFieldsComponent", () => {
   let component: CustomFieldsComponent;
@@ -79,6 +90,7 @@ describe("CustomFieldsComponent", () => {
           provide: LiveAnnouncer,
           useValue: { announce },
         },
+        { provide: SdkService, useValue: { client$: of({} as PasswordManagerClient) } },
       ],
     })
       .overrideProvider(DialogService, {
@@ -516,6 +528,42 @@ describe("CustomFieldsComponent", () => {
     );
 
     expect(toggleItems).toHaveLength(3);
+  });
+
+  describe("saved regex warning", () => {
+    const validateRegex = validate_uri_regex as jest.MockedFunction<typeof validate_uri_regex>;
+
+    const warningButtons = () =>
+      fixture.debugElement.queryAll(By.css('button[data-testid="saved-regex-warning-button"]'));
+
+    const fieldNamed = (name: string) =>
+      Object.assign(new FieldView(), { type: FieldType.Text, name, value: "value" });
+
+    beforeEach(() => {
+      validateRegex.mockReset();
+    });
+
+    it("warns about a field whose `regex=` pattern can't be used", () => {
+      validateRegex.mockImplementation(() => {
+        throw uriMatcherError("UnsupportedBackreference");
+      });
+      originalCipherView.fields = [fieldNamed("regex=(a)\\1"), fieldNamed("username")];
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(warningButtons()).toHaveLength(1);
+      expect(validateRegex).toHaveBeenCalledTimes(1);
+    });
+
+    it("shows no warning for a usable pattern", () => {
+      originalCipherView.fields = [fieldNamed("regex=^user")];
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(warningButtons()).toHaveLength(0);
+    });
   });
 
   describe("edit button", () => {
