@@ -7,7 +7,9 @@
   (mainContentClicked)="selectArchive()"
 >
   @if (featureBasedUpgradePaths() && showArchivePremiumBadge() && !hasArchivedCiphers()) {
-    <app-premium-badge slot="end" />
+    <span slot="end" (click)="$event.stopPropagation(); selectArchive()">
+      <app-premium-badge />
+    </span>
   } @else if (!featureBasedUpgradePaths() && showArchivePremiumBadge()) {
     <button
       type="button"
