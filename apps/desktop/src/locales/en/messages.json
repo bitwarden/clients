@@ -2937,10 +2937,6 @@
     "message": "This can't be undone easily. Check the details before you allow it.",
     "description": "Warning in the approval dialog for a request that deletes or removes something."
   },
-  "agentAccessOperationBecomes": {
-    "message": "becomes",
-    "description": "Read aloud between the old and the new value of a change in the approval dialog."
-  },
   "agentAccessUnverifiedValue": {
     "message": "Unverified",
     "description": "Small badge next to a value the requesting app wrote itself. Bitwarden did not check it. Keep it short."
