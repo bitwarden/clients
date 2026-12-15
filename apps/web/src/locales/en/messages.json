@@ -11552,15 +11552,6 @@
   "keyId": {
     "message": "Key ID"
   },
-  "organizationKeysDesc": {
-    "message": "Your organization holds these keys to protect its vault and share data securely."
-  },
-  "organizationEncryptionKey": {
-    "message": "Organization encryption key"
-  },
-  "organizationPrivateKey": {
-    "message": "Organization private key"
-  },
   "noKeysOfType": {
     "message": "Your account has no keys of this type."
   },

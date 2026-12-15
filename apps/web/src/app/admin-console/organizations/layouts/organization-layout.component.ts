@@ -89,9 +89,6 @@ export class OrganizationLayoutComponent {
 
   protected readonly logo = AdminConsoleLogo;
 
-  /** The keys page is shown only in development builds. */
-  protected readonly showKeys = this.platformUtilsService.isDev();
-
   protected readonly orgFilter = (org: Organization) => canAccessOrgAdmin(org);
 
   private readonly userId$ = this.accountService.activeAccount$.pipe(getUserId);

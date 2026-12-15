@@ -3,12 +3,18 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { BehaviorSubject } from "rxjs";
 
+import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+import { MockSdkService } from "@bitwarden/common/platform/spec/mock-sdk.service";
+import { mockAccountServiceWith } from "@bitwarden/common/spec";
+import { UserId } from "@bitwarden/common/types/guid";
+import { newGuid } from "@bitwarden/guid";
+import { UserKeysInfo } from "@bitwarden/sdk-internal";
 
 import { ChangeKdfModule } from "../change-kdf/change-kdf.module";
 import { KeyRotationComponent } from "../key-rotation/key-rotation.component";
 
-import { KeyTables, KeysInfoService } from "./keys-info.service";
 import { SecurityKeysComponentService } from "./security-keys-component.service";
 import { SecurityKeysSettingsComponent } from "./security-keys-settings.component";
 
@@ -31,16 +37,19 @@ describe("SecurityKeysSettingsComponent", () => {
 
   let showChangeKdf: BehaviorSubject<boolean>;
   let showKeyRotation: BehaviorSubject<boolean>;
-  let userKeys: BehaviorSubject<KeyTables>;
+  let sdkService: MockSdkService;
+
+  const userId = newGuid() as UserId;
+  const v2UserKeysInfo: UserKeysInfo = {
+    userKey: { algorithm: "XAes256Gcm", keyId: "aa11" },
+    privateKey: { algorithm: "RsaOaepSha1", keyId: undefined },
+    signingKey: { algorithm: "MlDsa44", keyId: "bb22" },
+  };
 
   beforeEach(async () => {
     showChangeKdf = new BehaviorSubject<boolean>(false);
     showKeyRotation = new BehaviorSubject<boolean>(false);
-    userKeys = new BehaviorSubject<KeyTables>({
-      signature: [{ name: "userSigningKey", algorithm: "ML-DSA-44", keyId: "bb22" }],
-      publicKeyEncryption: [],
-      symmetric: [],
-    });
+    sdkService = new MockSdkService();
 
     const securityKeysComponentService = {
       showChangeKdf$: showChangeKdf.asObservable(),
@@ -51,7 +60,8 @@ describe("SecurityKeysSettingsComponent", () => {
       imports: [SecurityKeysSettingsComponent],
       providers: [
         { provide: I18nService, useValue: { t: (key: string) => key } },
-        { provide: KeysInfoService, useValue: { userKeys$: userKeys.asObservable() } },
+        { provide: AccountService, useValue: mockAccountServiceWith(userId) },
+        { provide: SdkService, useValue: sdkService },
       ],
     })
       .overrideComponent(SecurityKeysSettingsComponent, {
@@ -121,13 +131,59 @@ describe("SecurityKeysSettingsComponent", () => {
   });
 
   describe("keys", () => {
-    it("lists the user's keys", async () => {
+    function keysText(): string {
+      return fixture.debugElement.query(By.css("[data-testid='account-keys']")).nativeElement
+        .textContent;
+    }
+
+    function returnUserKeysInfo(info: UserKeysInfo) {
+      sdkService.simulate.userLogin(userId).crypto.mockDeep().user_keys_info.mockReturnValue(info);
+    }
+
+    it("lists each key's name, algorithm and key ID under its key type", async () => {
+      returnUserKeysInfo(v2UserKeysInfo);
+
       await renderComponent();
 
-      const text = fixture.debugElement.query(By.css("[data-testid='account-keys']")).nativeElement
-        .textContent;
+      const text = keysText();
+      expect(text).toContain("keysDesc");
       expect(text).toContain("userSigningKey");
       expect(text).toContain("ML-DSA-44");
+      expect(text).toContain("bb22");
+      expect(text).toContain("userPrivateKey");
+      expect(text).toContain("RSA-OAEP-SHA1");
+      expect(text).toContain("—");
+      expect(text).toContain("userEncryptionKey");
+      expect(text).toContain("XAES-256-GCM");
+      expect(text).toContain("aa11");
+    });
+
+    it("shows an empty row for a V1 account's signature keys", async () => {
+      returnUserKeysInfo({
+        ...v2UserKeysInfo,
+        userKey: { algorithm: "Aes256CbcHmac", keyId: "aa11" },
+        signingKey: undefined,
+      });
+
+      await renderComponent();
+
+      expect(keysText()).toContain("noKeysOfType");
+      expect(keysText()).toContain("AES-256-CBC-HMAC-SHA256");
+      expect(keysText()).not.toContain("userSigningKey");
+    });
+
+    it("lists no keys when the SDK cannot describe them", async () => {
+      sdkService.simulate
+        .userLogin(userId)
+        .crypto.mockDeep()
+        .user_keys_info.mockImplementation(() => {
+          throw new Error("The key is not available");
+        });
+
+      await renderComponent();
+
+      expect(keysText()).not.toContain("userEncryptionKey");
+      expect(keysText()).toContain("noKeysOfType");
     });
   });
 });

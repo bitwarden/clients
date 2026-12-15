@@ -6,14 +6,12 @@ import { canAccessSettingsTab } from "@bitwarden/common/admin-console/abstractio
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import {
   canActivateImportType,
   IMPORT_DESTINATION_ROUTE_PATH,
   IMPORT_ORGANIZATION_ID_ROUTE_PARAM,
 } from "@bitwarden/importer-ui";
 
-import { OrganizationKeysComponent } from "../../../key-management/organization-keys/organization-keys.component";
 import { organizationPermissionsGuard } from "../../organizations/guards/org-permissions.guard";
 import { organizationRedirectGuard } from "../../organizations/guards/org-redirect.guard";
 import { PoliciesComponent, PoliciesDeactivateGuard } from "../../organizations/policies";
@@ -55,15 +53,6 @@ export const organizationSettingsRoutes: Routes = [
         canActivate: [organizationPermissionsGuard((o) => o.use2fa && o.isOwner)],
         data: {
           titleId: "twoStepLogin",
-        },
-      },
-      {
-        path: "keys",
-        component: OrganizationKeysComponent,
-        // The keys page is shown only in development builds.
-        canActivate: [() => inject(PlatformUtilsService).isDev()],
-        data: {
-          titleId: "keys",
         },
       },
       {
