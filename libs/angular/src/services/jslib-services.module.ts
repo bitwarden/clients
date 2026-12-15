@@ -933,6 +933,7 @@ const safeProviders: SafeProvider[] = [
       AccountCryptographicStateService,
       BiometricsService,
       SdkService,
+      V2UpgradeTokenStateService,
     ],
   }),
   safeProvider({
@@ -1019,7 +1020,7 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: SendDecryptionService,
     useClass: SendDecryptionService,
-    deps: [SdkService, LegacyCompatKeyService],
+    deps: [SdkService, KeyGenerationService],
   }),
   safeProvider({
     provide: InternalSendService,

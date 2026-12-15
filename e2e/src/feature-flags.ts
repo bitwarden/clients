@@ -9,6 +9,8 @@ export const FeatureFlag = Object.freeze({
   ContentScriptIpc: "content-script-ipc-channel-framework",
   // Lets the authenticator create ES384 passkeys.
   P384Passkeys: "p384-passkeys",
+  // Lets the authenticator create ES512 passkeys.
+  P521Passkeys: "p521-passkeys",
   // The members table with template ids on its row menus.
   MembersTableV2: "pm-37463-members-table-v2",
   // Upgrades V1 users to user encryption V2, and members' account recovery keys after it.

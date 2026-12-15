@@ -910,6 +910,7 @@ export default class MainBackground {
       this.accountCryptographicStateService,
       browserBiometricsService,
       this.sdkService,
+      this.v2UpgradeTokenStateService,
     );
 
     this.autoUnlockService = new DefaultAutoUnlockService(
@@ -1301,7 +1302,7 @@ export default class MainBackground {
 
     this.sendDecryptionService = new SendDecryptionService(
       this.sdkService,
-      this.legacyCompatKeyService,
+      this.keyGenerationService,
     );
     this.sendStateProvider = new SendStateProvider(this.stateProvider);
     this.sendService = new SendService(
