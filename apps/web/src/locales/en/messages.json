@@ -15209,12 +15209,6 @@
   "manageBillingFromProviderPortalMessage": {
     "message": "Manage billing from the Provider Portal"
   },
-  "continueSettingUp": {
-    "message": "Continue setting up Bitwarden"
-  },
-  "continueSettingUpFreeTrial": {
-    "message": "Continue setting up your free trial of Bitwarden"
-  },
   "continueSettingUpPasswordManager": {
     "message": "Continue setting up Bitwarden Password Manager"
   },

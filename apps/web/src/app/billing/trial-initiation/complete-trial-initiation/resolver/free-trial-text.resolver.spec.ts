@@ -1,6 +1,6 @@
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from "@angular/router";
 
-import { ProductType } from "@bitwarden/common/billing/enums";
+import { ProductTierType, ProductType } from "@bitwarden/common/billing/enums";
 
 import { freeTrialTextResolver } from "./free-trial-text.resolver";
 
@@ -15,54 +15,50 @@ describe("freeTrialTextResolver", () => {
     route.queryParams = {};
   });
 
-  it("shows password manager free trial text", () => {
-    route.queryParams.product = `${ProductType.PasswordManager}`;
+  it("shows the plan trial header", () => {
+    route.queryParams = {
+      product: `${ProductType.PasswordManager}`,
+      productTier: `${ProductTierType.Teams}`,
+      trialLength: "14",
+    };
 
     expect(freeTrialTextResolver(route, routerStateSnapshot)).toEqual({
-      key: "continueSettingUpFreeTrialPasswordManager",
+      key: "setUpFreePlanTrial",
+      placeholders: [14, "Teams"],
     });
   });
 
-  it("shows password manager text", () => {
-    route.queryParams.product = `${ProductType.PasswordManager}`;
-    route.queryParams.trialLength = "0";
+  it("shows the Enterprise trial header for a Privileged Controls link", () => {
+    route.queryParams = {
+      product: `${ProductType.PasswordManager},${ProductType.PrivilegedControls}`,
+      productTier: `${ProductTierType.Enterprise}`,
+    };
+
+    expect(freeTrialTextResolver(route, routerStateSnapshot)).toEqual({
+      key: "setUpFreePlanTrial",
+      placeholders: [14, "Enterprise"],
+    });
+  });
+
+  it("shows the Secrets Manager free header", () => {
+    route.queryParams = {
+      product: `${ProductType.SecretsManager}`,
+      productTier: `${ProductTierType.Free}`,
+    };
+
+    expect(freeTrialTextResolver(route, routerStateSnapshot)).toEqual({
+      key: "setUpFreeSecretsManagerOrganization",
+    });
+  });
+
+  it("falls back to today's header when no tier is given", () => {
+    route.queryParams = {
+      product: `${ProductType.PasswordManager}`,
+      trialLength: "0",
+    };
 
     expect(freeTrialTextResolver(route, routerStateSnapshot)).toEqual({
       key: "continueSettingUpPasswordManager",
-    });
-  });
-
-  it("shows secret manager free trial text", () => {
-    route.queryParams.product = `${ProductType.SecretsManager}`;
-
-    expect(freeTrialTextResolver(route, routerStateSnapshot)).toEqual({
-      key: "continueSettingUpFreeTrialSecretsManager",
-    });
-  });
-
-  it("shows secret manager text", () => {
-    route.queryParams.product = `${ProductType.SecretsManager}`;
-    route.queryParams.trialLength = "0";
-
-    expect(freeTrialTextResolver(route, routerStateSnapshot)).toEqual({
-      key: "continueSettingUpSecretsManager",
-    });
-  });
-
-  it("shows default free trial text", () => {
-    route.queryParams.product = `${ProductType.PasswordManager},${ProductType.SecretsManager}`;
-
-    expect(freeTrialTextResolver(route, routerStateSnapshot)).toEqual({
-      key: "continueSettingUpFreeTrial",
-    });
-  });
-
-  it("shows default text", () => {
-    route.queryParams.product = `${ProductType.PasswordManager},${ProductType.SecretsManager}`;
-    route.queryParams.trialLength = "0";
-
-    expect(freeTrialTextResolver(route, routerStateSnapshot)).toEqual({
-      key: "continueSettingUp",
     });
   });
 });
