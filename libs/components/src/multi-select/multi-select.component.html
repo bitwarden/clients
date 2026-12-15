@@ -1,7 +1,6 @@
 <ng-select
   [items]="baseItems()"
-  [ngModel]="selectedItems()"
-  (ngModelChange)="onChange($event)"
+  [formControl]="itemsControl"
   (blur)="onBlur()"
   bindLabel="listName"
   groupBy="parentGrouping"
@@ -13,7 +12,6 @@
   [multiple]="true"
   [closeOnSelect]="false"
   (close)="onDropdownClosed()"
-  [disabled]="disabled()"
   [clearSearchOnAdd]="true"
   [labelForId]="searchInputId()"
   [keyDownFn]="keyDown"
