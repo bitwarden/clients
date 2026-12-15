@@ -329,6 +329,21 @@
   "attachmentsNeedFix": {
     "message": "Este item tem anexos de ficheiros antigos que precisam de ser corrigidos."
   },
+  "attachmentsUpgradeTitle": {
+    "message": "Guarde documentos confidenciais em segurança"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Carregue e anexe os seus documentos importantes aos itens do seu cofre."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passaportes e outros documentos de identificação"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Recibos digitais"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Formulários fiscais"
+  },
   "viewItem": {
     "message": "Ver item"
   },
@@ -967,6 +982,30 @@
   "authenticatorKey": {
     "message": "Chave de autenticação"
   },
+  "authenticatorKeyDescription": {
+    "message": "O Bitwarden guarda as chaves de autenticação em segurança, mesmo que perca o seu dispositivo ou este seja roubado. Com o Premium, pode gerar códigos TOTP diretamente no Bitwarden."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Eliminar chave de autenticação"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "A chave de autenticação será eliminada permanentemente da sua credencial. Após a eliminação, deixará de ser possível gerar códigos TOTP."
+  },
+  "totpCode": {
+    "message": "Código TOTP"
+  },
+  "totpCodeInactive": {
+    "message": "O código TOTP está inativo até adicionar uma chave de autenticação."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Faça upgrade para desbloquear a geração integrada de códigos TOTP."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "Opções de preenchimento automático"
   },
@@ -1000,6 +1039,10 @@
   "invalidAppPairing": {
     "message": "Emparelhamento com a app inválido",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Site adicionado"
@@ -2449,9 +2492,6 @@
   "clearAll": {
     "message": "Limpar tudo"
   },
-  "done": {
-    "message": "Concluído"
-  },
   "filter": {
     "message": "Filtrar"
   },
@@ -2527,6 +2567,9 @@
   "selectedLowercase": {
     "message": "selecionado(s)",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "Nenhuma ação disponível"
   },
   "bulkActionsBar": {
     "message": "Ações em massa"
@@ -2763,6 +2806,9 @@
   },
   "filePasswordConfirmationMismatch": {
     "message": "A palavra-passe do ficheiro e a confirmação da palavra-passe do ficheiro não coincidem."
+  },
+  "done": {
+    "message": "Concluído"
   },
   "warning": {
     "message": "AVISO",
@@ -3018,11 +3064,17 @@
   "collectionsDeleted": {
     "message": "Coleções eliminadas"
   },
-  "movedItem": {
-    "message": "Item movido"
+  "itemAddedToFolder": {
+    "message": "Item adicionado à pasta"
   },
-  "movedItems": {
-    "message": "Itens movidos"
+  "itemsAddedToFolder": {
+    "message": "Itens adicionados à pasta"
+  },
+  "itemNowHasNoFolder": {
+    "message": "O item já não tem pasta"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "Os itens já não têm pasta"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Ao terminar sessão removerá todo o acesso ao seu cofre e requer autenticação online após o período de tempo limite. Tem a certeza de que pretende utilizar esta definição?"
@@ -7988,5 +8040,54 @@
   "secureCheckoutViaStripe": {
     "message": "Pagamento seguro através do Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "confirmingYourUpgrade": {
+    "message": "A confirmar a sua atualização",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "Estamos a confirmar o seu pagamento. Se tiver sido efetuado com sucesso, as funcionalidades Premium, como $FEATURE$, estarão disponíveis em breve.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Atualizado para o Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "Códigos de verificação TOTP",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "Sends de ficheiros",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "anexos",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "arquivo",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

@@ -19,6 +19,7 @@ import { AccountService } from "../../auth/abstractions/account.service";
 import { AuthService } from "../../auth/abstractions/auth.service";
 import { AuthenticationStatus } from "../../auth/enums/authentication-status";
 import { getUserId } from "../../auth/services/account.service";
+import { FeatureFlag } from "../../enums/feature-flag.enum";
 import {
   NeverDomains,
   EquivalentDomains,
@@ -182,11 +183,11 @@ export abstract class DomainSettingsService {
   effectiveFillAssistRulesUrl$: Observable<string | undefined>;
 
   /**
-   * Resolved state for enabling fill assist, combining the user setting and
-   * the org policy with user-explicit-wins semantics: if the user has
+   * Resolved state for enabling fill assist, combining the user setting, the
+   * org policy, and the FillAssistDefaultOn feature flag. If the user has
    * explicitly set the toggle (true or false), their choice wins. If the user
    * has never touched the toggle ("pristine"), the org policy default applies
-   * when active.
+   * when active. Otherwise the feature flag's value is the resolved default.
    */
   resolvedEnableFillAssist$: Observable<boolean>;
 
@@ -337,13 +338,15 @@ export class DefaultDomainSettingsService implements DomainSettingsService {
     this.resolvedEnableFillAssist$ = combineLatest([
       this.enableFillAssistState.state$,
       this.fillAssistPolicy$,
+      this.configService.getFeatureFlag$(FeatureFlag.FillAssistDefaultOn),
     ]).pipe(
-      map(([rawUserSetting, policy]) => {
+      map(([rawUserSetting, policy, defaultOn]) => {
         if (rawUserSetting == null) {
-          // Pristine — policy default applies
-          return policy != null;
+          if (policy != null) {
+            return true;
+          }
+          return defaultOn;
         }
-        // User has explicitly set — respect their choice
         return rawUserSetting;
       }),
       distinctUntilChanged(),

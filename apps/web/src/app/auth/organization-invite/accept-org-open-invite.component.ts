@@ -32,8 +32,6 @@ import {
   OrganizationInviteService,
 } from "@bitwarden/common/auth/organization-invite";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import {
@@ -88,7 +86,6 @@ export class AcceptOrgOpenInviteComponent implements OnInit {
   private readonly i18nService = inject(I18nService);
   private readonly toastService = inject(ToastService);
   private readonly logService = inject(LogService);
-  private readonly configService = inject(ConfigService);
   private readonly formBuilder = inject(FormBuilder);
   private readonly userVerificationApiService = inject(UserVerificationApiServiceAbstraction);
 
@@ -295,7 +292,7 @@ export class AcceptOrgOpenInviteComponent implements OnInit {
         this.logService.error(
           "AcceptOrgOpenInviteComponent: recovery-key-mismatch — invite-bound org key differs from account-recovery public key.",
         );
-        await this.renderMappedError("unexpected");
+        this.renderMappedError("unexpected");
         return;
       case "unexpected":
         // Non-classified SDK / server / boundary failure. The SDK error text is
@@ -305,7 +302,7 @@ export class AcceptOrgOpenInviteComponent implements OnInit {
           "AcceptOrgOpenInviteComponent: unexpected accept-endpoint failure.",
           result.errorMessage,
         );
-        await this.renderMappedError("unexpected");
+        this.renderMappedError("unexpected");
         return;
       case "link-not-found":
       case "plan-not-supported":
@@ -319,7 +316,7 @@ export class AcceptOrgOpenInviteComponent implements OnInit {
       case "provider-users-disallowed":
       case "free-admin-limit-reached":
       case "reset-password-key-required":
-        await this.renderMappedError(result.kind);
+        this.renderMappedError(result.kind);
         return;
     }
   }
@@ -393,7 +390,7 @@ export class AcceptOrgOpenInviteComponent implements OnInit {
       this.logService.error(
         "AcceptOrgOpenInviteComponent: OTP verified with no invite awaiting email verification to retry.",
       );
-      await this.renderMappedError("unexpected");
+      this.renderMappedError("unexpected");
       return;
     }
 
@@ -441,9 +438,8 @@ export class AcceptOrgOpenInviteComponent implements OnInit {
    * Renders the shared error surface for an accept-endpoint kind via the
    * {@link getOpenOrgInviteAcceptErrorUi} mapper.
    */
-  private async renderMappedError(kind: OpenOrgInviteAcceptRenderableErrorKind): Promise<void> {
-    const vfo1Enabled = await this.configService.getFeatureFlag(FeatureFlag.VFO1Foundation);
-    const errorUi = getOpenOrgInviteAcceptErrorUi(kind, vfo1Enabled);
+  private renderMappedError(kind: OpenOrgInviteAcceptRenderableErrorKind): void {
+    const errorUi = getOpenOrgInviteAcceptErrorUi(kind);
     this.renderErrorUi(errorUi, this.i18nService.t(errorUi.bodyMessageI18nKey));
   }
 
@@ -454,8 +450,7 @@ export class AcceptOrgOpenInviteComponent implements OnInit {
    * so the active account is populated).
    */
   private async renderEmailDomainNotAllowed(): Promise<void> {
-    const vfo1Enabled = await this.configService.getFeatureFlag(FeatureFlag.VFO1Foundation);
-    const errorUi = getOpenOrgInviteAcceptErrorUi("email-domain-not-allowed", vfo1Enabled);
+    const errorUi = getOpenOrgInviteAcceptErrorUi("email-domain-not-allowed");
     const activeAccount = await firstValueFrom(this.accountService.activeAccount$);
     const email = activeAccount?.email ?? "";
     // Fallback to the full email if it lacks an `@` — server-side accept would not have

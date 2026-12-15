@@ -582,7 +582,7 @@ export class MembersV2Component {
   }
 
   /**
-   * Loads, opens the event log for the member named by `?viewEvents=`, then drops the
+   * Loads, opens the event log for a confirmed member named by `?viewEvents=`, then drops the
    * plain deep link keys without a history entry so a reload or Back doesn't reopen the dialog.
    */
   private async loadFromDeepLink(organization: Organization) {
@@ -594,7 +594,7 @@ export class MembersV2Component {
     }
 
     const member = this.members().find((m) => m.id === viewEvents);
-    if (member != null) {
+    if (member?.status === OrganizationUserStatusType.Confirmed) {
       this.openEventsDialog(member, organization);
     }
 
@@ -708,7 +708,10 @@ export class MembersV2Component {
       [member.canReinvite, MemberRowAction.ResendInvite],
       [member.canRestoreAccess(organization), MemberRowAction.Restore],
       [this.canManageMember(), MemberRowAction.Edit],
-      [organization.useEvents, MemberRowAction.EventLogs],
+      [
+        organization.useEvents && member.status === OrganizationUserStatusType.Confirmed,
+        MemberRowAction.EventLogs,
+      ],
       [this.allowResetPassword(member, organization), MemberRowAction.RecoverAccount],
       [notSelf && member.canRevokeAccess(organization), MemberRowAction.Revoke],
       [notSelf && member.canRemoveFromOrg(organization), MemberRowAction.Remove],
