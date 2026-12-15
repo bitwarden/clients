@@ -253,7 +253,7 @@
   },
   "engines": {
     "node": ">=24.17.0",
-    "pnpm": "11.5.2"
+    "pnpm": "12.21.0"
   },
-  "packageManager": "pnpm@11.5.2"
+  "packageManager": "pnpm@12.21.0"
 }
