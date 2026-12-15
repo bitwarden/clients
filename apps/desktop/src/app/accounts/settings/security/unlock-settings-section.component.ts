@@ -32,6 +32,7 @@ import { AutoUnlockService } from "@bitwarden/unlock";
 import { SetPinComponent } from "../../../../auth/components/set-pin.component";
 import { DesktopBiometricsService } from "../../../../key-management/biometrics/desktop.biometrics.service";
 import { SettingDeclaration } from "../definitions/setting-definition";
+import { SettingsSearchRefresh } from "../search/settings-search-refresh";
 import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
 
 import {
@@ -122,6 +123,7 @@ export class UnlockSettingsSectionComponent implements OnInit {
 
   private readonly device = this.platformUtilsService.getDevice();
   private readonly isMac = this.device === DeviceType.MacOsDesktop;
+  private readonly searchRefresh = inject(SettingsSearchRefresh);
   private readonly isWindowsOrLinux =
     this.device === DeviceType.WindowsDesktop || this.device === DeviceType.LinuxDesktop;
 
@@ -215,14 +217,29 @@ export class UnlockSettingsSectionComponent implements OnInit {
 
     this.supportsBiometric.set(await this.biometricsService.canEnableBiometricUnlock());
     const timerId = setInterval(async () => {
-      this.supportsBiometric.set(await this.biometricsService.canEnableBiometricUnlock());
+      const supported = await this.biometricsService.canEnableBiometricUnlock();
+      if (supported !== this.supportsBiometric()) {
+        this.supportsBiometric.set(supported);
+        this.searchRefresh.refresh();
+      }
     }, 1000);
     this.destroyRef.onDestroy(() => clearInterval(timerId));
   }
 
-  /** Runs `save` for each change of `control`, one change at a time. */
+  /**
+   * Runs `save` for each change of `control`, one change at a time. Then refreshes the settings'
+   * bindings, which hide a row while the stored state they last read hides it.
+   */
   private saveOnChange(control: FormControl<boolean>, save: (value: boolean) => Promise<void>) {
-    control.valueChanges.pipe(concatMap(save), takeUntilDestroyed(this.destroyRef)).subscribe();
+    control.valueChanges
+      .pipe(
+        concatMap(async (value) => {
+          await save(value);
+          this.searchRefresh.refresh();
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
   }
 
   private setWithoutSaving(control: FormControl<boolean>, value: boolean) {

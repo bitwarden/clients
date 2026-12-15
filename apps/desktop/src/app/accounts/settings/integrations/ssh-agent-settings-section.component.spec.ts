@@ -11,6 +11,7 @@ import {
   SETTINGS_SEARCH_ENTRIES,
   SettingsStateService,
 } from "../definitions/settings-state.service";
+import { collectSettingsSearch } from "../search/settings-search.registry";
 
 import { INTEGRATIONS_SETTINGS_SECTIONS } from "./integrations-settings.sections";
 import { SshAgentSettingsSectionComponent } from "./ssh-agent-settings-section.component";
@@ -20,13 +21,16 @@ describe("SshAgentSettingsSectionComponent", () => {
   let fixture: ComponentFixture<SshAgentSettingsSectionComponent>;
 
   let desktopSettingsService: MockProxy<DesktopSettingsService>;
+  /** The stored setting. The settings' bindings read it when the section first renders. */
+  let sshAgentEnabled$: BehaviorSubject<boolean>;
 
   beforeEach(async () => {
     desktopSettingsService = mock<DesktopSettingsService>();
     const i18nService = mock<I18nService>();
 
     i18nService.t.mockImplementation((key: string) => key);
-    desktopSettingsService.sshAgentEnabled$ = of(false);
+    sshAgentEnabled$ = new BehaviorSubject(false);
+    desktopSettingsService.sshAgentEnabled$ = sshAgentEnabled$;
     desktopSettingsService.sshAgentPromptBehavior$ = of(SshAgentPromptType.Always);
     desktopSettingsService.setSshAgentPromptBehavior.mockResolvedValue(undefined);
     desktopSettingsService.setSshAgentEnabled.mockResolvedValue(undefined);
@@ -35,7 +39,17 @@ describe("SshAgentSettingsSectionComponent", () => {
       imports: [SshAgentSettingsSectionComponent],
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SEARCH_ENTRIES, useValue: [] },
+        {
+          provide: SETTINGS_SEARCH_ENTRIES,
+          useValue: collectSettingsSearch([
+            {
+              id: "integrations",
+              sections: INTEGRATIONS_SETTINGS_SECTIONS.filter(
+                (s) => s.component === SshAgentSettingsSectionComponent,
+              ),
+            },
+          ]),
+        },
         { provide: DesktopSettingsService, useValue: desktopSettingsService },
         { provide: I18nService, useValue: i18nService },
       ],
@@ -93,19 +107,17 @@ describe("SshAgentSettingsSectionComponent", () => {
   });
 
   it("shows the prompt behavior row only while the ssh agent is enabled", async () => {
-    const enabled$ = new BehaviorSubject(false);
-    desktopSettingsService.sshAgentEnabled$ = enabled$;
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    const promptBehaviorRow = () =>
+    const promptBehaviorRow = (): HTMLElement =>
       fixture.nativeElement.querySelector(`#${settingsRowId("sshAgentPromptBehavior")}`);
-    expect(promptBehaviorRow()).toBeNull();
+    expect(promptBehaviorRow().classList).toContain("tw-hidden");
 
-    enabled$.next(true);
+    sshAgentEnabled$.next(true);
     fixture.detectChanges();
 
-    expect(promptBehaviorRow()).not.toBeNull();
+    expect(promptBehaviorRow().classList).not.toContain("tw-hidden");
   });
 
   it("renders a row for every setting its section declares", async () => {

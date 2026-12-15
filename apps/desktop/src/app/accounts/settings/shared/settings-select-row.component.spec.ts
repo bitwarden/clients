@@ -16,6 +16,8 @@ import {
 
 import { SettingsSelectRowComponent } from "./settings-select-row.component";
 
+const SETTING: SettingDeclaration = { id: "fruit", labelKey: "fruit", descriptionKey: "pickOne" };
+
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [SettingsSelectRowComponent],
@@ -24,11 +26,7 @@ import { SettingsSelectRowComponent } from "./settings-select-row.component";
   `,
 })
 class TestHostComponent {
-  readonly setting: SettingDeclaration = {
-    id: "fruit",
-    labelKey: "fruit",
-    descriptionKey: "pickOne",
-  };
+  readonly setting = SETTING;
   readonly items: Option<string>[] = [
     { label: "Apple", value: "apple" },
     { label: "Pear", value: "pear" },
@@ -48,7 +46,7 @@ describe("SettingsSelectRowComponent", () => {
       imports: [TestHostComponent],
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SEARCH_ENTRIES, useValue: [] },
+        { provide: SETTINGS_SEARCH_ENTRIES, useValue: [{ ...SETTING, page: "general" }] },
         { provide: I18nService, useValue: i18nService },
       ],
     }).compileComponents();

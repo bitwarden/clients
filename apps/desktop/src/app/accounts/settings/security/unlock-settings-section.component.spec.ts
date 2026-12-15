@@ -32,6 +32,7 @@ import {
   SETTINGS_SEARCH_ENTRIES,
   SettingsStateService,
 } from "../definitions/settings-state.service";
+import { SettingsSearchRefresh } from "../search/settings-search-refresh";
 
 import { UnlockSettingsSectionComponent } from "./unlock-settings-section.component";
 
@@ -111,6 +112,7 @@ describe("UnlockSettingsSectionComponent", () => {
       providers: [
         SettingsStateService,
         { provide: SETTINGS_SEARCH_ENTRIES, useValue: [] },
+        SettingsSearchRefresh,
         { provide: AccountService, useValue: accountService },
         { provide: AutoUnlockService, useValue: autoUnlockService },
         { provide: BiometricStateService, useValue: biometricStateService },
@@ -151,6 +153,16 @@ describe("UnlockSettingsSectionComponent", () => {
       await flush();
 
       expect(pinServiceAbstraction.unsetPin).toHaveBeenCalledWith(mockUserId);
+    });
+
+    it("refreshes the settings' bindings once the change is saved", async () => {
+      const refresh = jest.spyOn(TestBed.inject(SettingsSearchRefresh), "refresh");
+
+      form().controls.pin.setValue(false);
+      await flush();
+
+      expect(pinServiceAbstraction.unsetPin).toHaveBeenCalled();
+      expect(refresh).toHaveBeenCalled();
     });
 
     it("turns biometric unlock off", async () => {

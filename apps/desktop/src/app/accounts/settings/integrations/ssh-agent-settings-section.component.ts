@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  OnInit,
-  inject,
-  signal,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { FormBuilder } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
@@ -67,8 +60,6 @@ export class SshAgentSettingsSectionComponent implements OnInit {
     enableSshAgent: false,
     sshAgentPromptBehavior: SshAgentPromptType.Always,
   });
-  /** The stored setting, which can also change outside this page. */
-  protected readonly sshAgentEnabled = signal(false);
 
   async ngOnInit() {
     this.form.controls.sshAgentPromptBehavior.setValue(
@@ -84,10 +75,10 @@ export class SshAgentSettingsSectionComponent implements OnInit {
 
     this.desktopSettingsService.sshAgentEnabled$
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((enabled) => {
-        this.sshAgentEnabled.set(enabled);
-        this.form.controls.enableSshAgent.setValue(enabled, { emitEvent: false });
-      });
+      // Follows the stored setting, which can also change outside this page.
+      .subscribe((enabled) =>
+        this.form.controls.enableSshAgent.setValue(enabled, { emitEvent: false }),
+      );
     this.form.controls.enableSshAgent.valueChanges
       .pipe(
         concatMap((enabled) => this.desktopSettingsService.setSshAgentEnabled(enabled)),

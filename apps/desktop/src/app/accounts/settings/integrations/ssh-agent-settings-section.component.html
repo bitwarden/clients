@@ -4,12 +4,10 @@
     [control]="form.controls.enableSshAgent"
   />
 
-  @if (sshAgentEnabled()) {
-    <app-settings-select-row
-      [setting]="settings.sshAgentPromptBehavior"
-      indent
-      [control]="form.controls.sshAgentPromptBehavior"
-      [items]="sshAgentPromptBehaviorOptions"
-    />
-  }
+  <app-settings-select-row
+    [setting]="settings.sshAgentPromptBehavior"
+    indent
+    [control]="form.controls.sshAgentPromptBehavior"
+    [items]="sshAgentPromptBehaviorOptions"
+  />
 </div>

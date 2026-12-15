@@ -30,7 +30,6 @@ import { DesktopAutotypeMvpService } from "../../../../autofill/services/desktop
 import { DesktopAutotypeService } from "../../../../autofill/services/desktop-autotype.service";
 import { DesktopPremiumUpgradePromptService } from "../../../../billing/services/desktop-premium-upgrade-prompt.service";
 import { SettingDeclaration } from "../definitions/setting-definition";
-import { SettingsStateService } from "../definitions/settings-state.service";
 import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
 
 import { AutotypeVisibility, autotypeVisibility$ } from "./integration-settings";
@@ -91,8 +90,6 @@ export class AutotypeSectionComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialogService = inject(DialogService);
   private readonly formBuilder = inject(FormBuilder);
-
-  protected readonly isVisible = inject(SettingsStateService).isVisible;
 
   protected readonly form = this.formBuilder.nonNullable.group({
     autotype: this.formBuilder.nonNullable.control<boolean>({ value: false, disabled: true }),

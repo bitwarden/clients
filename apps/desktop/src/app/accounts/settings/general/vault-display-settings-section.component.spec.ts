@@ -12,6 +12,7 @@ import {
   SETTINGS_SEARCH_ENTRIES,
   SettingsStateService,
 } from "../definitions/settings-state.service";
+import { collectSettingsSearch } from "../search/settings-search.registry";
 
 import { GENERAL_SETTINGS_SECTIONS } from "./general-settings.sections";
 import {
@@ -20,6 +21,10 @@ import {
 } from "./vault-display-settings-section.component";
 
 describe("VaultDisplaySettingsSectionComponent", () => {
+  const section = GENERAL_SETTINGS_SECTIONS.find(
+    (s) => s.component === VaultDisplaySettingsSectionComponent,
+  )!;
+
   let component: VaultDisplaySettingsSectionComponent;
   let fixture: ComponentFixture<VaultDisplaySettingsSectionComponent>;
 
@@ -41,7 +46,10 @@ describe("VaultDisplaySettingsSectionComponent", () => {
       imports: [VaultDisplaySettingsSectionComponent],
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SEARCH_ENTRIES, useValue: [] },
+        {
+          provide: SETTINGS_SEARCH_ENTRIES,
+          useValue: collectSettingsSearch([{ id: "general", sections: [section] }]),
+        },
         { provide: DomainSettingsService, useValue: domainSettingsService },
         { provide: I18nService, useValue: i18nService },
         { provide: MessagingService, useValue: messagingService },
@@ -61,9 +69,6 @@ describe("VaultDisplaySettingsSectionComponent", () => {
 
   it("renders a row for every setting its section declares", async () => {
     await render();
-    const section = GENERAL_SETTINGS_SECTIONS.find(
-      (s) => s.component === VaultDisplaySettingsSectionComponent,
-    )!;
 
     expect(section.settings.length).toBeGreaterThan(0);
     for (const setting of section.settings) {
