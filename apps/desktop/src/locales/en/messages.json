@@ -7960,5 +7960,120 @@
   "archiveFeatureName": {
     "message": "archive",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "accountEncryptionKeyRotated": {
+    "message": "Account encryption key rotated"
+  },
+  "algorithm": {
+    "message": "Algorithm"
+  },
+  "encKeySettingsChanged": {
+    "message": "Encryption key settings saved"
+  },
+  "encryptionKeySettingsAlgorithmPopoverArgon2Id": {
+    "message": "Argon2id offers stronger protection against modern attacks. Best for advanced users with powerful devices."
+  },
+  "encryptionKeySettingsAlgorithmPopoverPBKDF2": {
+    "message": "PBKDF2-SHA256 is a well-tested encryption method that balances security and performance. Good for all users."
+  },
+  "encryptionKeySettingsHowShouldWeEncryptYourData": {
+    "message": "Choose how Bitwarden should encrypt your vault data. All options are secure, but stronger methods offer better protection - especially against brute-force attacks. Bitwarden recommends the default setting for most users."
+  },
+  "encryptionKeySettingsIncreaseImproveSecurity": {
+    "message": "Increasing the values above the default will improve security, but your vault may take longer to unlock as a result."
+  },
+  "kdfIterationRecommends": {
+    "message": "We recommend 600,000 or more"
+  },
+  "kdfIterations": {
+    "message": "KDF iterations"
+  },
+  "kdfMemory": {
+    "message": "KDF memory (MB)",
+    "description": "Memory refers to computer memory (RAM). MB is short for megabytes."
+  },
+  "kdfParallelism": {
+    "message": "KDF parallelism"
+  },
+  "keys": {
+    "message": "Keys"
+  },
+  "masterPasswordSecurity": {
+    "message": "Master password security"
+  },
+  "noKeysOfType": {
+    "message": "Your account has no keys of this type."
+  },
+  "publicKeyEncryptionKeys": {
+    "message": "Public key encryption keys"
+  },
+  "publicKeyEncryptionKeysDesc": {
+    "message": "This key type is used for receiving shared secrets."
+  },
+  "rotateAccountEncryptionCallout": {
+    "message": "You'll be logged out and prompted to re-authenticate. To avoid data corruption, do not close your browser until the process is complete."
+  },
+  "rotateAccountEncryptionDialogDescription": {
+    "message": "Generate a new key and re-encrypt all vault data. This is recommended if you believe your account may have been compromised."
+  },
+  "rotateAccountEncryptionKey": {
+    "message": "Rotate account encryption key"
+  },
+  "rotateAccountEncryptionKeyDescription": {
+    "message": "Rotating your account's encryption key generates a new encryption key that is used to re-encrypt all vault data. You should consider rotating your encryption key if your account has been compromised."
+  },
+  "rotateKey": {
+    "message": "Rotate key"
+  },
+  "signatureKeys": {
+    "message": "Signature keys"
+  },
+  "signatureKeysDesc": {
+    "message": "This key type is used for verifying your identity, and your other keys to organizations and other users."
+  },
+  "symmetricKeys": {
+    "message": "Symmetric keys"
+  },
+  "symmetricKeysDesc": {
+    "message": "This key type is used for encrypting your vault data."
+  },
+  "updateEncryptionSettings": {
+    "message": "Update encryption settings"
+  },
+  "updateYourEncryptionSettings": {
+    "message": "Update your encryption settings"
+  },
+  "userEncryptionKey": {
+    "message": "User encryption key"
+  },
+  "userPrivateKey": {
+    "message": "User private key"
+  },
+  "userSigningKey": {
+    "message": "User signing key"
+  },
+  "userkeyRotationDisclaimerAccountRecoveryOrgsText": {
+    "message": "Fingerprint phrase for the organization $ORG_NAME$ for which you have enabled account recovery.",
+    "placeholders": {
+      "org_name": {
+        "content": "$1",
+        "example": "My org"
+      }
+    }
+  },
+  "userkeyRotationDisclaimerDescription": {
+    "message": "Rotating your encryption keys will require you to trust keys of any organizations that can recover your account, and any contacts that you have enabled emergency access for. To continue, make sure you can verify the following:"
+  },
+  "userkeyRotationDisclaimerEmergencyAccessText": {
+    "message": "Fingerprint phrase for $NUM_USERS$ contacts for which you have enabled emergency access.",
+    "placeholders": {
+      "num_users": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "userkeyRotationDisclaimerTitle": {
+    "message": "Untrusted encryption keys"
   }
 }

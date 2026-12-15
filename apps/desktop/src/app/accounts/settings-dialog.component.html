@@ -339,6 +339,12 @@
           <bit-hint>{{ "languageDesc" | i18n }}</bit-hint>
         </bit-form-field>
       </bit-tab>
+
+      @if (showKeysTab) {
+        <bit-tab [label]="'keys' | i18n">
+          <key-management-security-keys-settings></key-management-security-keys-settings>
+        </bit-tab>
+      }
     </bit-tab-group>
   </ng-container>
 </form>

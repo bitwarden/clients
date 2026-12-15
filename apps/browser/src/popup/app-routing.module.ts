@@ -83,6 +83,8 @@ import {
 } from "../dirt/health/popup/services/health-access.service";
 import { PhishingWarningComponent } from "../dirt/phishing-detection/popup/phishing-warning.component";
 import { ProtectedByComponent } from "../dirt/phishing-detection/popup/protected-by-component";
+import { devGuard } from "../key-management/popup/keys/dev-guard";
+import { KeysPageComponent } from "../key-management/popup/keys/keys-page.component";
 import BrowserPopupUtils from "../platform/browser/browser-popup-utils";
 import { popupRouterCacheGuard } from "../platform/popup/view-cache/popup-router-cache.service";
 import { RouteCacheOptions } from "../platform/services/popup-view-cache-background.service";
@@ -761,6 +763,12 @@ const routes: Routes = [
     path: "about",
     component: AboutPageV2Component,
     canActivate: [authGuard],
+    data: { elevation: 1 } satisfies RouteDataProperties,
+  },
+  {
+    path: "keys",
+    component: KeysPageComponent,
+    canActivate: [authGuard, devGuard],
     data: { elevation: 1 } satisfies RouteDataProperties,
   },
   {

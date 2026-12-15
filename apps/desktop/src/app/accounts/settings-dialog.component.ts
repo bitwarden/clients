@@ -59,7 +59,10 @@ import {
   TypographyModule,
 } from "@bitwarden/components";
 import { KeyService, BiometricStateService, BiometricsStatus } from "@bitwarden/key-management";
-import { SessionTimeoutSettingsComponent } from "@bitwarden/key-management-ui";
+import {
+  SecurityKeysSettingsComponent,
+  SessionTimeoutSettingsComponent,
+} from "@bitwarden/key-management-ui";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { AutoUnlockService } from "@bitwarden/unlock";
 import {
@@ -112,6 +115,7 @@ import { NativeMessagingManifestService } from "../services/native-messaging-man
     TabsModule,
     TypographyModule,
     SessionTimeoutSettingsComponent,
+    SecurityKeysSettingsComponent,
     PermitCipherDetailsPopoverComponent,
     PremiumBadgeComponent,
     ShowQuickCopyActionsDetailsPopoverComponent,
@@ -123,6 +127,9 @@ export class SettingsDialogComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly i18nService = inject(I18nService);
   private readonly platformUtilsService = inject(PlatformUtilsService);
+
+  /** The keys tab is shown only in development builds. */
+  protected readonly showKeysTab = this.platformUtilsService.isDev();
   private readonly vaultTimeoutSettingsService = inject(VaultTimeoutSettingsService);
   private readonly stateService = inject(StateService);
   private readonly autofillSettingsService = inject(AutofillSettingsServiceAbstraction);

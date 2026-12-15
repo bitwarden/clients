@@ -18,9 +18,8 @@ import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
 // eslint-disable-next-line no-restricted-imports
 import { Argon2KdfConfig, KdfType, PBKDF2KdfConfig } from "@bitwarden/legacy-crypto";
 
-import { SharedModule } from "../../shared";
-
 import { ChangeKdfConfirmationComponent } from "./change-kdf-confirmation.component";
+import { ChangeKdfModule } from "./change-kdf.module";
 
 describe("ChangeKdfConfirmationComponent", () => {
   let component: ChangeKdfConfirmationComponent;
@@ -78,8 +77,7 @@ describe("ChangeKdfConfirmationComponent", () => {
     });
 
     TestBed.configureTestingModule({
-      declarations: [ChangeKdfConfirmationComponent],
-      imports: [SharedModule],
+      imports: [ChangeKdfModule],
       providers: [
         { provide: I18nService, useValue: mockI18nService },
         { provide: AccountService, useValue: accountService },

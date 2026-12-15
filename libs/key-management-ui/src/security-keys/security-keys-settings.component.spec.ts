@@ -1,25 +1,15 @@
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
-import { mock } from "jest-mock-extended";
 import { BehaviorSubject } from "rxjs";
 
-import { ApiService } from "@bitwarden/common/abstractions/api.service";
-import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { mockAccountServiceWith } from "@bitwarden/common/spec";
-import { UserId } from "@bitwarden/common/types/guid";
-import { DialogService } from "@bitwarden/components";
-import { newGuid } from "@bitwarden/guid";
 
-import { ChangeKdfModule } from "../../../key-management/change-kdf/change-kdf.module";
-import { KeyRotationComponent } from "../../../key-management/key-rotation/key-rotation.component";
-import {
-  AccountKeys,
-  SecurityKeysComponentService,
-} from "../../../key-management/services/security-keys-component.service";
+import { ChangeKdfModule } from "../change-kdf/change-kdf.module";
+import { KeyRotationComponent } from "../key-rotation/key-rotation.component";
 
-import { SecurityKeysComponent } from "./security-keys.component";
+import { AccountKeys, SecurityKeysComponentService } from "./security-keys-component.service";
+import { SecurityKeysSettingsComponent } from "./security-keys-settings.component";
 
 @Component({
   selector: "app-user-key-rotation",
@@ -35,14 +25,12 @@ class MockKeyRotationComponent {}
 })
 class MockChangeKdfComponent {}
 
-describe("SecurityKeysComponent", () => {
-  let fixture: ComponentFixture<SecurityKeysComponent>;
+describe("SecurityKeysSettingsComponent", () => {
+  let fixture: ComponentFixture<SecurityKeysSettingsComponent>;
 
   let showChangeKdf: BehaviorSubject<boolean>;
   let showKeyRotation: BehaviorSubject<boolean>;
   let accountKeys: BehaviorSubject<AccountKeys>;
-
-  const mockUserId = newGuid() as UserId;
 
   beforeEach(async () => {
     showChangeKdf = new BehaviorSubject<boolean>(false);
@@ -60,15 +48,10 @@ describe("SecurityKeysComponent", () => {
     } as unknown as SecurityKeysComponentService;
 
     await TestBed.configureTestingModule({
-      imports: [SecurityKeysComponent],
-      providers: [
-        { provide: AccountService, useValue: mockAccountServiceWith(mockUserId) },
-        { provide: ApiService, useValue: mock<ApiService>() },
-        { provide: DialogService, useValue: mock<DialogService>() },
-        { provide: I18nService, useValue: { t: (key: string) => key } },
-      ],
+      imports: [SecurityKeysSettingsComponent],
+      providers: [{ provide: I18nService, useValue: { t: (key: string) => key } }],
     })
-      .overrideComponent(SecurityKeysComponent, {
+      .overrideComponent(SecurityKeysSettingsComponent, {
         remove: {
           imports: [ChangeKdfModule, KeyRotationComponent],
           providers: [SecurityKeysComponentService],
@@ -84,7 +67,7 @@ describe("SecurityKeysComponent", () => {
   });
 
   async function renderComponent() {
-    fixture = TestBed.createComponent(SecurityKeysComponent);
+    fixture = TestBed.createComponent(SecurityKeysSettingsComponent);
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();

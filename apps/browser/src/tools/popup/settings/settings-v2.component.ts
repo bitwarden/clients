@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { RouterModule } from "@angular/router";
 import {
   combineLatest,
@@ -19,6 +19,7 @@ import { Account, AccountService } from "@bitwarden/common/auth/abstractions/acc
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/services/autofill-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import {
   DialogService,
@@ -96,6 +97,9 @@ export class SettingsV2Component {
       ),
     ),
   );
+
+  /** The keys page is shown only in development builds. */
+  protected readonly showKeysLink = inject(PlatformUtilsService).isDev();
 
   readonly showAdminSettingsLink$: Observable<boolean> = this.accountService.activeAccount$.pipe(
     getUserId,
