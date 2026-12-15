@@ -78,6 +78,10 @@ export interface AnonLayoutWrapperData {
    */
   hideBackgroundIllustration?: boolean;
   /**
+   * Hides the footer. Defaults to false.
+   */
+  hideFooter?: boolean;
+  /**
    * Where to render content from the route's `outlet: "secondary"` router outlet. Defaults to "main".
    *
    * "main" places the secondary content beneath the main card.
@@ -94,6 +98,7 @@ interface AnonLayoutWrapperState {
   maxWidth?: LandingContentMaxWidthType | null;
   hideCardWrapper?: boolean | null;
   hideBackgroundIllustration?: boolean | null;
+  hideFooter?: boolean | null;
   hidePageIcon?: boolean;
   contentVerticalPadding?: ContentVerticalPaddingType;
   footerVerticalPadding?: FooterVerticalPaddingType;
@@ -169,6 +174,7 @@ export class AnonLayoutWrapperComponent implements OnInit {
     next.hideBackgroundIllustration =
       firstChildRouteData["hideBackgroundIllustration"] ??
       ANON_LAYOUT_DEFAULTS.hideBackgroundIllustration;
+    next.hideFooter = firstChildRouteData["hideFooter"] ?? ANON_LAYOUT_DEFAULTS.hideFooter;
     next.hidePageIcon = firstChildRouteData["hidePageIcon"] ?? ANON_LAYOUT_DEFAULTS.hidePageIcon;
     next.contentVerticalPadding =
       firstChildRouteData["contentVerticalPadding"] ?? ANON_LAYOUT_DEFAULTS.contentVerticalPadding;
@@ -231,6 +237,11 @@ export class AnonLayoutWrapperComponent implements OnInit {
     if (data.hideBackgroundIllustration !== undefined) {
       next.hideBackgroundIllustration = data.hideBackgroundIllustration;
     }
+
+    if (data.hideFooter !== undefined) {
+      next.hideFooter = data.hideFooter;
+    }
+
     if (data.maxWidth !== undefined) {
       next.maxWidth = data.maxWidth;
     }
