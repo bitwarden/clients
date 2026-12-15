@@ -33,7 +33,6 @@ export interface ExtensionAnonLayoutWrapperData extends AnonLayoutWrapperData {
   showAcctSwitcher?: boolean;
   showBackButton?: boolean;
   showLogo?: boolean;
-  hideFooter?: boolean;
 }
 
 interface ExtensionAnonLayoutWrapperState {
@@ -170,8 +169,7 @@ export class ExtensionAnonLayoutWrapperComponent implements OnInit {
     next.showBackButton =
       firstChildRouteData["showBackButton"] ?? EXTENSION_ANON_LAYOUT_DEFAULTS.showBackButton;
     next.showLogo = firstChildRouteData["showLogo"] ?? EXTENSION_ANON_LAYOUT_DEFAULTS.showLogo;
-    next.hideFooter =
-      firstChildRouteData["hideFooter"] ?? EXTENSION_ANON_LAYOUT_DEFAULTS.hideFooter;
+    next.hideFooter = firstChildRouteData["hideFooter"] ?? ANON_LAYOUT_DEFAULTS.hideFooter;
     next.secondaryContentLocation =
       firstChildRouteData["secondaryContentLocation"] ??
       ANON_LAYOUT_DEFAULTS.secondaryContentLocation;
