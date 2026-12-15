@@ -515,18 +515,13 @@ const routes: Routes = [
       },
       {
         path: AuthRoute.FinishSignUp,
+        component: RegistrationFinishComponent,
         canActivate: [unauthGuardFn()],
         data: {
           pageIcon: LockIcon,
           elevation: 1,
           showBackButton: true,
         } satisfies RouteDataProperties & ExtensionAnonLayoutWrapperData,
-        children: [
-          {
-            path: "",
-            component: RegistrationFinishComponent,
-          },
-        ],
       },
       {
         path: AuthRoute.SetInitialPassword,
@@ -562,6 +557,7 @@ const routes: Routes = [
       },
       {
         path: AuthRoute.LoginWithPasskey,
+        component: LoginViaWebAuthnComponent,
         canActivate: [unauthGuardFn(unauthRouteOverrides), platformPopoutGuard(["linux"])],
         data: {
           pageTitle: {
@@ -575,10 +571,10 @@ const routes: Routes = [
           heroTextAlignment: "left",
           secondaryContentLocation: "footer",
         } satisfies RouteDataProperties & ExtensionAnonLayoutWrapperData,
-        children: [{ path: "", component: LoginViaWebAuthnComponent }],
       },
       {
         path: AuthRoute.Sso,
+        component: SsoComponent,
         canActivate: [unauthGuardFn(unauthRouteOverrides)],
         data: {
           pageIcon: VaultIcon,
@@ -590,10 +586,10 @@ const routes: Routes = [
           },
           elevation: 1,
         } satisfies RouteDataProperties & ExtensionAnonLayoutWrapperData,
-        children: [{ path: "", component: SsoComponent }],
       },
       {
         path: AuthRoute.LoginWithDevice,
+        component: LoginViaAuthRequestComponent,
         canActivate: [redirectToVaultIfUnlockedGuard()],
         data: {
           pageIcon: DevicesIcon,
@@ -606,10 +602,10 @@ const routes: Routes = [
           showBackButton: true,
           elevation: 1,
         } satisfies RouteDataProperties & ExtensionAnonLayoutWrapperData,
-        children: [{ path: "", component: LoginViaAuthRequestComponent }],
       },
       {
         path: AuthRoute.PasswordHint,
+        component: PasswordHintComponent,
         canActivate: [unauthGuardFn(unauthRouteOverrides)],
         data: {
           pageTitle: {
@@ -622,7 +618,6 @@ const routes: Routes = [
           showBackButton: true,
           elevation: 1,
         } satisfies RouteDataProperties & ExtensionAnonLayoutWrapperData,
-        children: [{ path: "", component: PasswordHintComponent }],
       },
       {
         path: AuthRoute.AdminApprovalRequested,
@@ -652,6 +647,7 @@ const routes: Routes = [
       },
       {
         path: "lock",
+        component: LockComponent,
         canActivate: [lockGuard()],
         data: {
           pageIcon: LockIcon,
@@ -674,12 +670,6 @@ const routes: Routes = [
            */
           doNotSaveUrl: true,
         } satisfies ExtensionAnonLayoutWrapperData & RouteDataProperties,
-        children: [
-          {
-            path: "",
-            component: LockComponent,
-          },
-        ],
       },
       {
         path: AuthRoute.TwoFactor,

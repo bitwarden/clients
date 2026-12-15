@@ -172,6 +172,7 @@ const routes: Routes = [
     children: [
       {
         path: AuthRoute.LoginWithPasskey,
+        component: LoginViaWebAuthnComponent,
         canActivate: [unauthGuardFn()],
         data: {
           pageIcon: SecurityKeyIcon,
@@ -183,7 +184,6 @@ const routes: Routes = [
             key: "readingPasskeyLoadingInfo",
           },
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
-        children: [{ path: "", component: LoginViaWebAuthnComponent }],
       },
       {
         path: AuthRoute.SignUp,
@@ -212,17 +212,12 @@ const routes: Routes = [
       },
       {
         path: AuthRoute.FinishSignUp,
+        component: RegistrationFinishComponent,
         canActivate: [unauthGuardFn()],
         data: {
           pageIcon: LockIcon,
           titleId: "setAStrongPassword",
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
-        children: [
-          {
-            path: "",
-            component: RegistrationFinishComponent,
-          },
-        ],
       },
       {
         // Open organization invite link landing. The component handles both
@@ -274,6 +269,7 @@ const routes: Routes = [
       },
       {
         path: AuthRoute.LoginWithDevice,
+        component: LoginViaAuthRequestComponent,
         data: {
           pageIcon: DevicesIcon,
           pageTitle: {
@@ -284,7 +280,6 @@ const routes: Routes = [
           },
           titleId: "loginInitiated",
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
-        children: [{ path: "", component: LoginViaAuthRequestComponent }],
       },
       {
         path: AuthRoute.AdminApprovalRequested,
@@ -302,6 +297,7 @@ const routes: Routes = [
       },
       {
         path: AuthRoute.PasswordHint,
+        component: PasswordHintComponent,
         canActivate: [unauthGuardFn()],
         data: {
           pageTitle: {
@@ -313,7 +309,6 @@ const routes: Routes = [
           pageIcon: UserLockIcon,
           state: "hint",
         },
-        children: [{ path: "", component: PasswordHintComponent }],
       },
       {
         path: AuthRoute.LoginInitiated,
@@ -373,6 +368,7 @@ const routes: Routes = [
       },
       {
         path: AuthRoute.Sso,
+        component: SsoComponent,
         canActivate: [unauthGuardFn()],
         data: {
           pageTitle: {
@@ -384,22 +380,11 @@ const routes: Routes = [
           },
           pageIcon: SsoKeyIcon,
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
-        children: [
-          {
-            path: "",
-            component: SsoComponent,
-          },
-        ],
       },
       {
         path: AuthRoute.TwoFactor,
+        component: TwoFactorAuthComponent,
         canActivate: [unauthGuardFn(), TwoFactorAuthGuard],
-        children: [
-          {
-            path: "",
-            component: TwoFactorAuthComponent,
-          },
-        ],
         data: {
           pageTitle: {
             key: "verifyYourIdentity",
@@ -410,13 +395,8 @@ const routes: Routes = [
       },
       {
         path: "lock",
+        component: LockComponent,
         canActivate: [lockGuard()],
-        children: [
-          {
-            path: "",
-            component: LockComponent,
-          },
-        ],
         data: {
           pageTitle: {
             key: "yourVaultIsLockedV2",
@@ -426,13 +406,8 @@ const routes: Routes = [
       },
       {
         path: AuthRoute.AuthenticationTimeout,
+        component: AuthenticationTimeoutComponent,
         canActivate: [unauthGuardFn()],
-        children: [
-          {
-            path: "",
-            component: AuthenticationTimeoutComponent,
-          },
-        ],
         data: {
           pageIcon: ExpiredIcon,
           pageTitle: {
@@ -443,13 +418,8 @@ const routes: Routes = [
       },
       {
         path: AuthWebRoute.RecoverTwoFactor,
+        component: RecoverTwoFactorComponent,
         canActivate: [unauthGuardFn()],
-        children: [
-          {
-            path: "",
-            component: RecoverTwoFactorComponent,
-          },
-        ],
         data: {
           pageTitle: {
             key: "recoverAccountTwoStep",
@@ -500,6 +470,7 @@ const routes: Routes = [
       },
       {
         path: AuthWebRoute.RecoverDeleteAccount,
+        component: RecoverDeleteComponent,
         canActivate: [unauthGuardFn()],
         data: {
           pageTitle: {
@@ -508,12 +479,6 @@ const routes: Routes = [
           titleId: "deleteAccount",
           pageIcon: AccountWarning,
         } satisfies RouteDataProperties & AnonLayoutWrapperData,
-        children: [
-          {
-            path: "",
-            component: RecoverDeleteComponent,
-          },
-        ],
       },
       {
         path: AuthWebRoute.VerifyRecoverDeleteAccount,
