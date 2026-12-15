@@ -13,6 +13,7 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { OrganizationKeysResponse } from "@bitwarden/common/admin-console/models/response/organization-keys.response";
 import { OrganizationResponse } from "@bitwarden/common/admin-console/models/response/organization.response";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { OrganizationKeysService } from "@bitwarden/common/key-management/keys/services/abstractions/organization-keys.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
@@ -87,11 +88,14 @@ const mockKeyService = {
   orgKeys$: () => of({}),
 };
 
-// `AccountComponent` uses `makeKeyPair`; the nested `AccountFingerprintComponent` uses
-// `getFingerprint`. Both moved off `KeyService` onto `LegacyCompatKeyService`.
+// The nested `AccountFingerprintComponent` uses `getFingerprint`.
 const mockLegacyCompatKeyService = {
-  makeKeyPair: () => Promise.resolve(["publicKey", { encryptedString: "encryptedPrivateKey" }]),
   getFingerprint: () => Promise.resolve(["acme", "fingerprint", "words", "here"]),
+};
+
+const mockOrganizationKeysService = {
+  makeKeyPairForBackfill: () =>
+    Promise.resolve({ publicKey: "publicKey", encryptedPrivateKey: "encryptedPrivateKey" }),
 };
 
 const mockRouter = { navigate: () => Promise.resolve(true) };
@@ -138,6 +142,7 @@ export default {
         { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
         { provide: KeyService, useValue: mockKeyService },
         { provide: LegacyCompatKeyService, useValue: mockLegacyCompatKeyService },
+        { provide: OrganizationKeysService, useValue: mockOrganizationKeysService },
         { provide: AccountService, useValue: mockAccountService },
         { provide: OrganizationService, useValue: mockOrganizationService },
         { provide: OrganizationApiServiceAbstraction, useValue: mockOrganizationApiService },
