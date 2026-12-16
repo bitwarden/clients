@@ -43,7 +43,8 @@ Repo specifics:
 - Figma: `parameters: { design: { type: "figma", url: "<Figma URL>" } }` on the `Meta` when the
   component has a design.
 - Feature flags: `enabledFlags(FeatureFlag.X)` in the story's `globals`, from
-  `@bitwarden/storybook`. Don't mock `ConfigService`.
+  `@bitwarden/storybook`. Don't mock `ConfigService` just for flags. The global mock only has
+  `getFeatureFlag$`/`getFeatureFlag`, so provide your own if the component reads anything else.
 - Dialogs: provide `DIALOG_DATA` and `DialogRef`. `bit-simple-dialog` also needs
   `provideNoopAnimations()`, or its `@fadeIn` trigger throws.
 - `formatArgsForCodeSnippet(args)` from `@bitwarden/storybook` inside a `render` template keeps
