@@ -30,8 +30,9 @@ export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
   private readonly fileAttachments = PremiumTrialExploreFeatures.fileAttachments(["/tabs/vault"]);
   private readonly archive = PremiumTrialExploreFeatures.archive(["/archive"]);
 
+  private readonly verificationCodes = PremiumTrialExploreFeatures.verificationCodes();
+
   private readonly learnMore = [
-    PremiumTrialExploreFeatures.verificationCodes(),
     PremiumTrialExploreFeatures.emergencyAccess(),
     PremiumTrialExploreFeatures.prioritySupport(),
   ];
@@ -55,6 +56,7 @@ export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
         map((progress) => [
           { ...this.fileAttachments, completed: progress.fileAttachments },
           { ...this.archive, completed: progress.archive },
+          { ...this.verificationCodes, completed: progress.verificationCodes },
           ...this.learnMore,
         ]),
       );

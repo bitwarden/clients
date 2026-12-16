@@ -23,6 +23,7 @@ describe("BrowserPremiumTrialHubFeatures", () => {
     sendFiles: false,
     fileAttachments: false,
     archive: false,
+    verificationCodes: false,
   };
 
   beforeEach(() => {
@@ -99,17 +100,17 @@ describe("BrowserPremiumTrialHubFeatures", () => {
     ).toBe(true);
   });
 
-  it("marks file attachments and archive completed from the user's progress", async () => {
+  it("marks file attachments, archive and verification codes completed from the user's progress", async () => {
     expect((await exploreMore()).map((f) => f.completed)).toEqual([
       false,
       false,
-      undefined,
+      false,
       undefined,
       undefined,
     ]);
 
-    progress$.next({ ...nothingTried, archive: true });
+    progress$.next({ ...nothingTried, archive: true, verificationCodes: true });
 
-    expect((await exploreMore()).slice(0, 2).map((f) => f.completed)).toEqual([false, true]);
+    expect((await exploreMore()).slice(0, 3).map((f) => f.completed)).toEqual([false, true, true]);
   });
 });
