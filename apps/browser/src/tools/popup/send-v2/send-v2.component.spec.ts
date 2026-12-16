@@ -5,6 +5,7 @@ import { RouterTestingModule } from "@angular/router/testing";
 import { MockProxy, mock } from "jest-mock-extended";
 import { of, BehaviorSubject } from "rxjs";
 
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
@@ -89,6 +90,8 @@ describe("SendV2Component", () => {
         CurrentAccountComponent,
       ],
       providers: [
+        // The trial chip in the header asks this whether it has anything to show.
+        { provide: PremiumTrialEndPromptService, useValue: { chipVisible$: () => of(false) } },
         {
           provide: AccountService,
           useValue: {
