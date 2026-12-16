@@ -59,7 +59,8 @@ const ANSWERABLE_AUTH_SCHEMES: ReadonlySet<string> = new Set(["basic", "digest"]
 
 /**
  * Non-navigation request types answered from the vault, and then only when the
- * requesting page is the same origin as the challenger.
+ * request comes from the tab's top-level document and that document is the same
+ * origin as the challenger.
  *
  * A subresource request is issued without the user acting, so answering one
  * releases a credential for something the user did not ask for. Restricting the
@@ -161,8 +162,9 @@ export function getInitiatorOrigin(
 
 /**
  * A page can reference any URL as a subresource, and those requests are
- * issued without user action. Only a page the user navigated to or same-origin
- * `ANSWERABLE_SUBRESOURCE_TYPES` are answered.
+ * issued without user action. Only a page the user navigated to, or an
+ * `ANSWERABLE_SUBRESOURCE_TYPES` request issued by that page itself, are
+ * answered.
  */
 function isTopLevelNavigationOrSameOriginSubresource(
   details: chrome.webRequest.OnAuthRequiredDetails,
@@ -173,6 +175,14 @@ function isTopLevelNavigationOrSameOriginSubresource(
   }
 
   if (!ANSWERABLE_SUBRESOURCE_TYPES.has(details.type)) {
+    return false;
+  }
+
+  // A subresource is answered only when it comes from the tab's top-level
+  // document, which `frameId` 0 identifies. The origin comparison below holds for
+  // any same-origin document, including one an unrelated page embedded, because
+  // the initiator of that document's own request is the document itself.
+  if (details.frameId !== 0) {
     return false;
   }
 

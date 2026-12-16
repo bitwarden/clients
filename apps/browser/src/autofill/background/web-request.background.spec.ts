@@ -1446,6 +1446,26 @@ describe("shouldAnswerAuthChallenge", () => {
       },
     );
 
+    it.each(answerableSubresourceTypes)(
+      "declines a same-origin %s issued from a subframe",
+      (type) => {
+        const details = buildAuthRequiredDetails({
+          type: type as chrome.webRequest.OnAuthRequiredDetails["type"],
+          initiator: "https://example.com",
+          frameId: 3,
+          parentFrameId: 0,
+        });
+
+        expect(shouldAnswerAuthChallenge(details)).toBe(false);
+      },
+    );
+
+    it("does not apply the top-level frame requirement to a navigation", () => {
+      const details = buildAuthRequiredDetails({ type: "main_frame", frameId: 3 });
+
+      expect(shouldAnswerAuthChallenge(details)).toBe(true);
+    });
+
     it.each(declinedSubresourceTypes)("declines a same-origin %s", (type) => {
       const details = buildAuthRequiredDetails({
         type: type as chrome.webRequest.OnAuthRequiredDetails["type"],
