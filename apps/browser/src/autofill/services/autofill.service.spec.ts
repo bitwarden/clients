@@ -1738,6 +1738,37 @@ describe("AutofillService", () => {
       );
     });
 
+    it("fills a password field with the password and TOTP code when the Login cipher asks for it", async () => {
+      const passwordField = buildTargetedField({
+        opid: "targeted_field_0_password",
+        type: "password",
+        fieldQualifier: AutofillTargetingRuleTypes.password,
+      });
+      const options = createGenerateFillScriptOptionsMock({ canAccessTotp: true });
+      options.cipher.type = CipherType.Login;
+      options.cipher.login = mock<LoginView>({ password: "1234", totp: "totp-secret", uris: [] });
+      options.cipher.fields = [
+        mock<FieldView>({
+          name: AutoFillConstants.PasswordWithTotpFieldName,
+          type: FieldType.Text,
+          value: "prepend",
+        }),
+      ];
+      totpService.getCode$.mockReturnValue(of({ code: "987654", period: 30 }));
+      jest.spyOn(AutofillService, "fillByOpid");
+
+      await autofillService["generateTargetedFillScript"](
+        buildTargetedPageDetails([passwordField]),
+        options,
+      );
+
+      expect(AutofillService.fillByOpid).toHaveBeenCalledWith(
+        expect.anything(),
+        passwordField,
+        "9876541234",
+      );
+    });
+
     it("fills an email-only account-login form's email field with the Login cipher username", async () => {
       const emailField = buildTargetedField({
         opid: "targeted_field_0_email",
@@ -3313,6 +3344,34 @@ describe("AutofillService", () => {
             fillScript,
             gmailPasswordField,
             options.cipher.login.username,
+          );
+        });
+
+        it("fills the password combined with the TOTP code when the cipher asks for it", async () => {
+          pageDetails.fields = [gmailPasswordField];
+          options.canAccessTotp = true;
+          options.cipher.login.password = "1234";
+          options.cipher.login.totp = "totp-secret";
+          options.cipher.fields = [
+            mock<FieldView>({
+              name: AutoFillConstants.PasswordWithTotpFieldName,
+              type: FieldType.Boolean,
+              value: "true",
+            }),
+          ];
+          totpService.getCode$.mockReturnValue(of({ code: "987654", period: 30 }));
+
+          await autofillService["generateLoginFillScript"](
+            fillScript,
+            pageDetails,
+            filledFields,
+            options,
+          );
+
+          expect(AutofillService.fillByOpid).toHaveBeenCalledWith(
+            fillScript,
+            gmailPasswordField,
+            "1234987654",
           );
         });
       });
@@ -6306,6 +6365,111 @@ describe("AutofillService", () => {
       expect(fillScript.script).toStrictEqual([
         ["fill_by_opid", "username-field", "some-long-value"],
       ]);
+    });
+  });
+
+  describe("getLoginPasswordToFill", () => {
+    let cipher: CipherView;
+
+    const passwordWithTotpField = (type: FieldType, value: string | null) =>
+      mock<FieldView>({ name: AutoFillConstants.PasswordWithTotpFieldName, type, value });
+
+    beforeEach(() => {
+      cipher = mock<CipherView>();
+      cipher.login = mock<LoginView>({ password: "1234", totp: "totp-secret" });
+      cipher.fields = [passwordWithTotpField(FieldType.Boolean, "true")];
+      totpService.getCode$.mockReturnValue(of({ code: "987654", period: 30 }));
+    });
+
+    it("appends the TOTP code when the Boolean custom field is turned on", async () => {
+      const value = await autofillService["getLoginPasswordToFill"](cipher, true);
+
+      expect(totpService.getCode$).toHaveBeenCalledWith("totp-secret");
+      expect(value).toBe("1234987654");
+    });
+
+    it("appends the TOTP code when the Text custom field is set to append", async () => {
+      cipher.fields = [passwordWithTotpField(FieldType.Text, " Append ")];
+
+      const value = await autofillService["getLoginPasswordToFill"](cipher, true);
+
+      expect(value).toBe("1234987654");
+    });
+
+    it("puts the TOTP code before the password when the Text custom field is set to prepend", async () => {
+      cipher.fields = [passwordWithTotpField(FieldType.Text, "prepend")];
+
+      const value = await autofillService["getLoginPasswordToFill"](cipher, true);
+
+      expect(value).toBe("9876541234");
+    });
+
+    it("matches the custom field name without regard to case", async () => {
+      cipher.fields = [
+        mock<FieldView>({
+          name: "Autofill-Password-With-TOTP",
+          type: FieldType.Boolean,
+          value: "true",
+        }),
+      ];
+
+      const value = await autofillService["getLoginPasswordToFill"](cipher, true);
+
+      expect(value).toBe("1234987654");
+    });
+
+    it.each([
+      ["the Boolean custom field is turned off", FieldType.Boolean, "false"],
+      ["the Text custom field has another value", FieldType.Text, "yes"],
+      ["the custom field has no value", FieldType.Text, null],
+    ])("returns the stored password when %s", async (_, type, fieldValue) => {
+      cipher.fields = [passwordWithTotpField(type, fieldValue)];
+
+      const value = await autofillService["getLoginPasswordToFill"](cipher, true);
+
+      expect(totpService.getCode$).not.toHaveBeenCalled();
+      expect(value).toBe("1234");
+    });
+
+    it("returns the stored password when the cipher has no such custom field", async () => {
+      cipher.fields = [mock<FieldView>({ name: "pin", type: FieldType.Text, value: "true" })];
+
+      const value = await autofillService["getLoginPasswordToFill"](cipher, true);
+
+      expect(value).toBe("1234");
+    });
+
+    it("returns the stored password when the user cannot access TOTP", async () => {
+      const value = await autofillService["getLoginPasswordToFill"](cipher, false);
+
+      expect(totpService.getCode$).not.toHaveBeenCalled();
+      expect(value).toBe("1234");
+    });
+
+    it("returns the stored password when the cipher has no TOTP key", async () => {
+      cipher.login.totp = null;
+
+      const value = await autofillService["getLoginPasswordToFill"](cipher, true);
+
+      expect(totpService.getCode$).not.toHaveBeenCalled();
+      expect(value).toBe("1234");
+    });
+
+    it("returns the stored password when no TOTP code can be generated", async () => {
+      totpService.getCode$.mockReturnValue(of({ code: null, period: 30 }));
+
+      const value = await autofillService["getLoginPasswordToFill"](cipher, true);
+
+      expect(value).toBe("1234");
+    });
+
+    it("returns null when the cipher has no password", async () => {
+      cipher.login.password = null;
+
+      const value = await autofillService["getLoginPasswordToFill"](cipher, true);
+
+      expect(totpService.getCode$).not.toHaveBeenCalled();
+      expect(value).toBeNull();
     });
   });
 

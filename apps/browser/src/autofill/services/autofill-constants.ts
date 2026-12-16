@@ -63,6 +63,14 @@ export const identityQualifiers: AutofillTargetingRuleType[] = [
 ];
 
 export class AutoFillConstants {
+  /**
+   * Name of the custom field that makes a Login cipher fill its password combined with the
+   * current TOTP code, for sites that expect "PIN + one-time code" in one password field.
+   * A Boolean field turned on (or a Text field set to "append") puts the code after the
+   * password; a Text field set to "prepend" puts the code before it.
+   */
+  static readonly PasswordWithTotpFieldName = "autofill-password-with-totp";
+
   static readonly EmailFieldNames: string[] = [
     // English
     "email",

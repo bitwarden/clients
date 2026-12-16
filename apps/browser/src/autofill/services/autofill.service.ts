@@ -833,6 +833,8 @@ export default class AutofillService implements AutofillServiceInterface {
           field.fieldQualifier === loginIdentifierQualifier
             ? (cipher.login?.username ?? null)
             : null;
+      } else if (isLoginCipher && field.fieldQualifier === AutofillTargetingRuleTypes.password) {
+        value = await this.getLoginPasswordToFill(cipher, options.canAccessTotp);
       } else {
         value = this.getValueForTargetedFieldType(field.fieldQualifier, cipher);
       }
@@ -888,6 +890,42 @@ export default class AutofillService implements AutofillServiceInterface {
         presentIdentifierQualifiers.has(qualifier),
       ) ?? null
     );
+  }
+
+  /**
+   * Returns the password a Login cipher fills into password fields. When the cipher has the
+   * `AutoFillConstants.PasswordWithTotpFieldName` custom field turned on and TOTP is available,
+   * the current TOTP code is combined with the password (for "PIN + one-time code" logins).
+   * Otherwise the stored password is returned unchanged.
+   */
+  private async getLoginPasswordToFill(
+    cipher: CipherView,
+    canAccessTotp: boolean,
+  ): Promise<string | null> {
+    const password = cipher.login?.password ?? null;
+    const totpKey = cipher.login?.totp;
+    if (password == null || !canAccessTotp || !totpKey) {
+      return password;
+    }
+
+    const option = cipher.fields
+      ?.find(
+        (f) =>
+          f.type !== FieldType.Linked &&
+          f.name?.trim().toLowerCase() === AutoFillConstants.PasswordWithTotpFieldName,
+      )
+      ?.value?.trim()
+      .toLowerCase();
+    if (option !== "true" && option !== "append" && option !== "prepend") {
+      return password;
+    }
+
+    const totpValue = (await firstValueFrom(this.totpService.getCode$(totpKey))).code;
+    if (!totpValue) {
+      return password;
+    }
+
+    return option === "prepend" ? totpValue + password : password + totpValue;
   }
 
   /**
@@ -1306,6 +1344,9 @@ export default class AutofillService implements AutofillServiceInterface {
       }
     });
 
+    const passwordToFill = passwords.length
+      ? await this.getLoginPasswordToFill(options.cipher, options.canAccessTotp)
+      : null;
     passwords.forEach((p) => {
       if (p.opid == null) {
         return;
@@ -1318,8 +1359,8 @@ export default class AutofillService implements AutofillServiceInterface {
 
       filledFields[pOpid] = p;
       loginFieldFilled = true;
-      if (login.password != null) {
-        AutofillService.fillByOpid(fillScript, p, login.password);
+      if (passwordToFill != null) {
+        AutofillService.fillByOpid(fillScript, p, passwordToFill);
       }
       if (p.form != null) {
         formElementsSet.add(p.form);
