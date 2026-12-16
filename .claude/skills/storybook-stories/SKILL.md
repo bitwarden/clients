@@ -44,8 +44,8 @@ Repo specifics:
   component has a design.
 - Feature flags: `enabledFlags(FeatureFlag.X)` in the story's `globals`, from
   `@bitwarden/storybook`. Don't mock `ConfigService`.
-- Dialogs: provide `DIALOG_DATA` and `DialogRef`, and `provideNoopAnimations()` or `bit-dialog`
-  throws.
+- Dialogs: provide `DIALOG_DATA` and `DialogRef`. `bit-simple-dialog` also needs
+  `provideNoopAnimations()`, or its `@fadeIn` trigger throws.
 - `formatArgsForCodeSnippet(args)` from `@bitwarden/storybook` inside a `render` template keeps
   the docs snippet in sync with `args`.
 - `.storybook/main.ts` lists story globs per lib and app; add the pair if the location is
@@ -55,17 +55,19 @@ Repo specifics:
 Rules:
 
 - Story data is invented. Nothing that resembles real vault data.
-- Never read the real clock. Build dates from `STORY_NOW` in `@bitwarden/storybook`; if the
-  component reads the clock itself, add `beforeEach: startClockAtStoryNow` to the `Meta`. That
-  moves the clock but doesn't cover `args` or decorators, which are evaluated at module load before
-  `beforeEach` runs, so build those from `STORY_NOW` too. A component that ticks its own clock
-  gets offsets from `liveFromNow` inside a provider factory, so they're read at render time.
+- Never show the real clock. Build dates from `STORY_NOW` in `@bitwarden/storybook`; if the
+  component reads `Date.now()` itself, add `beforeEach: startClockAtStoryNow` to the `Meta`. That
+  moves `Date.now()` but not `new Date()`, and doesn't cover `args` or decorators, which are
+  evaluated at module load before `beforeEach` runs, so build those from `STORY_NOW` too. A
+  component that ticks its own clock gets offsets from `liveFromNow` inside a provider factory, so
+  they're read at render time. Relative output ("2h left") from `Date.now() + offset` is stable and
+  needs neither.
 - A stubbed `ActivatedRoute` or `provideRouter([])` breaks relative `routerLink`s and
   `bit-breadcrumbs`. Route for real: `provideRouter(routes, withHashLocation())`, a
   `<router-outlet>` template, and a decorator that sets `window.location.hash` per story (see
-  `grep -rl withHashLocation --include=*.stories.ts`).
+  `grep -rl withHashLocation --include='*.stories.ts' .`). Check the markup: exactly one crumb
+  carries `aria-current="page"`, and none when the trail ends at the page title.
 
 Verify in Storybook at `http://localhost:6006/iframe.html?id=<kebab-title>--<kebab-story>`,
 starting `npm run storybook` if it isn't running. A type error anywhere in the bundle fails every
-story, so the file the overlay names may not be yours. Then `npm run test:types`,
-`npm run lint:fix` and `npm run prettier`.
+story, so the file the overlay names may not be yours.

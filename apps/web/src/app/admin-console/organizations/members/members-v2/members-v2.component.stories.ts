@@ -446,7 +446,7 @@ function makeOrganizationMembersService(
 }
 
 // Mirrors `members.routes.ts` (minus its guards and flag) so the page reads `organizationId`
-// from a real route param, per the storybook-stories skill.
+// from a real route param.
 const routes: Routes = [
   {
     path: "organizations/:organizationId/members",

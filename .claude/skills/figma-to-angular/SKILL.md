@@ -174,8 +174,7 @@ needed. Common refinements:
 ## Key principles
 
 - **Never hardcode user-visible strings.** Every string goes through `I18nPipe`. This includes
-  aria-labels and other accessibility text — they need localization too. Add keys to the locale file
-  and provide mocks in stories.
+  aria-labels and other accessibility text — they need localization too. Add keys to the locale file.
 - **Reuse existing components aggressively.** If the design has a button, use `bitButton`. If it
   has a label, use `bit-label`. Don't reimplement what exists.
 - **Explore before you build.** The codebase exploration step prevents most rework. Patterns vary

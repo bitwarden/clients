@@ -1,10 +1,15 @@
 ---
 paths:
   - "apps/web/**/*.component.ts"
+  - "apps/web/**/*.component.html"
   - "apps/browser/**/*.component.ts"
+  - "apps/browser/**/*.component.html"
   - "apps/desktop/**/*.component.ts"
+  - "apps/desktop/**/*.component.html"
   - "bitwarden_license/**/*.component.ts"
+  - "bitwarden_license/**/*.component.html"
   - "libs/**/*.component.ts"
+  - "libs/**/*.component.html"
   - "**/*.stories.ts"
 ---
 
