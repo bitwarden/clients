@@ -38,8 +38,8 @@ Repo specifics:
 
 - i18n: provided for you. `.storybook/preview.tsx` gives every story real `en` strings, the app's
   own catalog for app stories and all three merged for libs, and a missing key throws. Don't
-  provide `I18nService` or import `PreloadedEnglishI18nModule`; a story's own provider only
-  overrides this when it needs different text.
+  provide `I18nService` or import `PreloadedEnglishI18nModule` unless the story needs different
+  text.
 - Figma: `parameters: { design: { type: "figma", url: "<Figma URL>" } }` on the `Meta` when the
   component has a design.
 - Feature flags: `enabledFlags(FeatureFlag.X)` in the story's `globals`, from
@@ -55,13 +55,12 @@ Repo specifics:
 Rules:
 
 - Story data is invented. Nothing that resembles real vault data.
-- Never show the real clock. Build dates from `STORY_NOW` in `@bitwarden/storybook`; if the
-  component reads `Date.now()` itself, add `beforeEach: startClockAtStoryNow` to the `Meta`. That
-  moves `Date.now()` but not `new Date()`, and doesn't cover `args` or decorators, which are
-  evaluated at module load before `beforeEach` runs, so build those from `STORY_NOW` too. A
-  component that ticks its own clock gets offsets from `liveFromNow` inside a provider factory, so
-  they're read at render time. Relative output ("2h left") from `Date.now() + offset` is stable and
-  needs neither.
+- Never show the real clock. Build dates from `STORY_NOW` in `@bitwarden/storybook`, including
+  in `args` and decorators, which are evaluated at module load before any `beforeEach` runs.
+- A component that reads `Date.now()` itself gets `beforeEach: startClockAtStoryNow` on the `Meta`.
+  It moves `Date.now()` but not `new Date()`. One that ticks its own clock gets offsets from
+  `liveFromNow` inside a provider factory, so they're read at render time. Relative output
+  ("2h left") from `Date.now() + offset` is stable and needs neither.
 - A stubbed `ActivatedRoute` or `provideRouter([])` breaks relative `routerLink`s and
   `bit-breadcrumbs`. Route for real: `provideRouter(routes, withHashLocation())`, a
   `<router-outlet>` template, and a decorator that sets `window.location.hash` per story (see
