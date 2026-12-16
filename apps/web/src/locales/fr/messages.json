@@ -652,10 +652,10 @@
     "message": "Mettez à niveau pour débloquer les codes TOTP intégrés."
   },
   "totpUpgradeTitle": {
-    "message": "Log in faster with built-in codes"
+    "message": "Connectez-vous plus rapidement avec les codes intégrés"
   },
   "totpUpgradeDescription": {
-    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+    "message": "Premium ajoute des codes de vérification TOTP aux connexions dans votre coffre. Aucune application d'authentification distincte n'est nécessaire."
   },
   "autofillOptions": {
     "message": "Options de saisie automatique"
@@ -692,7 +692,7 @@
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "unsupportedAppPairing": {
-    "message": "Unsupported app pairing",
+    "message": "Appairage d'application non-supporté",
     "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
@@ -972,9 +972,6 @@
   },
   "folderName": {
     "message": "Nom de dossier"
-  },
-  "folderHintText": {
-    "message": "Créez un sous-dossier en ajoutant le nom du dossier parent suivi d'un \"/\". Par exemple : Social/Forums"
   },
   "nestFolderUnder": {
     "message": "Imbriquer le dossier sous"
@@ -1738,9 +1735,6 @@
   "share": {
     "message": "Partager"
   },
-  "moveToOrganization": {
-    "message": "Déplacer vers l'organisation"
-  },
   "valueCopied": {
     "message": "$VALUE$ copié",
     "description": "Value has been copied to the clipboard.",
@@ -2180,9 +2174,6 @@
   },
   "deleteSelection": {
     "message": "Supprimer la sélection"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "Les éléments et les collections sélectionnés seront supprimés définitivement."
   },
   "deleteFolder": {
     "message": "Supprimer le dossier"
@@ -2846,9 +2837,6 @@
   "newOrganization": {
     "message": "Nouvelle organisation"
   },
-  "newVault": {
-    "message": "Nouveau coffre"
-  },
   "addPlan": {
     "message": "Ajouter un plan"
   },
@@ -3012,35 +3000,8 @@
       }
     }
   },
-  "deleteSelectedCollectionsDesc": {
-    "message": "$COUNT$ collection(s) sera(seront) supprimée(s) définitivement.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "150"
-      }
-    }
-  },
   "deleteSelectedConfirmation": {
     "message": "Êtes-vous sûr(e) de vouloir continuer ?"
-  },
-  "deleteCollection": {
-    "message": "Supprimer la collection"
-  },
-  "deleteCollectionsCount": {
-    "message": "Supprimer $COUNT$ collections",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Cette collection sera supprimée définitivement."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Ces collections seront supprimées définitivement."
   },
   "moveSelectedItemsDesc": {
     "message": "Choisissez un dossier dans lequel vous souhaitez ajouter le(s) $COUNT$ élément(s) sélectionné(s).",
@@ -4891,6 +4852,24 @@
     "message": "Identifiez et comblez les failles de sécurité de vos comptes en ligne en cliquant sur les rapports ci-dessous.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
+  "reportsUpgradeTitle": {
+    "message": "Trouver et corriger les risques de sécurité avec les rapports"
+  },
+  "reportsUpgradeDescription": {
+    "message": "Les rapports de santé analysent chaque élément de votre coffre et signalent ce qu'il faut corriger."
+  },
+  "reportsUnlockWeakReusedExposed": {
+    "message": "Mots de passe faibles, réutilisés et exposés"
+  },
+  "reportsUnlockUnsecureWebsites": {
+    "message": "Sites web non sécurisés"
+  },
+  "reportsUnlockInactive2fa": {
+    "message": "Authentification à deux facteurs inactive"
+  },
+  "reportsRunReport": {
+    "message": "Exécuter le rapport"
+  },
   "orgsReportsDescV2": {
     "message": "Identifiez et comblez les failles de sécurité de votre coffre d'organisation en cliquant sur les rapports ci-dessous.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
@@ -6248,15 +6227,6 @@
   "owner": {
     "message": "Propriétaire"
   },
-  "ownerAriaLabel": {
-    "message": "Propriétaire $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
-      }
-    }
-  },
   "vaultAriaLabel": {
     "message": "Coffre $NAME$",
     "placeholders": {
@@ -6717,15 +6687,6 @@
       }
     }
   },
-  "viewCollectionWithName": {
-    "message": "Afficher la collection - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
-  },
   "editItemWithName": {
     "message": "Éditer l'élément - $NAME$",
     "placeholders": {
@@ -6952,15 +6913,6 @@
       }
     },
     "description": "VFO1 terminology feature flag variant of editedCollectionId"
-  },
-  "deletedCollections": {
-    "message": "Collections supprimées"
-  },
-  "collectionDeleted": {
-    "message": "Collection supprimée"
-  },
-  "collectionsDeleted": {
-    "message": "Collections supprimées"
   },
   "deletedCollectionId": {
     "message": "Collection $ID$ supprimée.",
@@ -7350,8 +7302,8 @@
       }
     }
   },
-  "removedOrganizationId": {
-    "message": "Organisation $ID$ supprimée.",
+  "unlinkedOrganizationId": {
+    "message": "Organisation $ID$ dissocié.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7359,8 +7311,8 @@
       }
     }
   },
-  "removedOrganizationIdWithName": {
-    "message": "Coffre $ID$ de $ORGNAME$ retiré.",
+  "unlinkedOrganizationIdWithName": {
+    "message": "Coffre $ID$ de $ORGNAME$ dissocié.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7387,6 +7339,59 @@
       "id": {
         "content": "$1",
         "example": "Google"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "acceptedInvitationUserId": {
+    "message": "L'utilisateur $ID$ a accepté l'invitation.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdName": {
+    "message": "Nom de l'organisation $ID$ modifié.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdNameWithName": {
+    "message": "Nom de l'organisation $ORGNAME$ ($ID$) modifiée.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "changedSeatsForOrganizationId": {
+    "message": "Licenses modifiées pour l'organisation $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "changedSeatsForOrganizationIdWithName": {
+    "message": "Licenses modifiées pour l'organisation $ORGNAME$ ($ID$).",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
       },
       "orgname": {
         "content": "$2",
@@ -7801,17 +7806,11 @@
   "openOrgInviteAcceptResetPasswordKeyRequired": {
     "message": "Une erreur est survenue, veuillez recharger la page pour réessayer."
   },
-  "openOrgInviteAcceptSingleOrgOtherOrg": {
-    "message": "Une organisation dont vous êtes déjà membre permet seulement à ses membres d'appartenir à une seule organisation."
-  },
   "openOrgInviteAcceptSingleOrgErrorOtherOrg": {
     "message": "L'organisation dont vous êtes déjà membre permet à ses membres d'accéder à un seul coffre partagé."
   },
   "openOrgInviteAcceptSingleOrgErrorTargetOrg": {
     "message": "L'organisation que vous essayez de rejoindre ne permet à ses membres d'accéder qu'à un seul coffre partagé."
-  },
-  "openOrgInviteAcceptSingleOrgTargetOrg": {
-    "message": "L'organisation que vous essayez de rejoindre permet seulement à ses membres d'appartenir à une seule organisation."
   },
   "openOrgInviteAcceptTwoFactorRequired": {
     "message": "Vous devez configurer une connexion à deux facteurs pour rejoindre cette organisation."
@@ -13777,10 +13776,6 @@
     "message": "Les membres n'auront pas besoin d'un mot de passe principale lors de la connexion avec SSO. Le mot de passe principal est remplacé par une clé de chiffrement stockée sur le périphérique, ce qui rend ce périphérique fiable. Le premier appareil avec lequel un membre créera son compte et se connectera sera fiable. Les nouveaux appareils devront être approuvés par un périphérique de confiance existant ou par un administrateur. La",
     "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
-  "memberDecryptionOptionTdeDescLink1": {
-    "message": "politique",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
   "memberDecryptionOptionTdeDescVfo1Link1": {
     "message": "coffre unique de l'organisation",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Part of the sentence: 'The [single organization vault], [SSO required], and [Account recovery administration] policies will turn on automatically.'"
@@ -13804,26 +13799,6 @@
   "memberDecryptionOptionTdeDescVfo1Part4": {
     "message": "les politiques s'activeront automatiquement.",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Closing text after the final policy link."
-  },
-  "memberDecryptionOptionTdeDescPart2": {
-    "message": "d'organisation unique,",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink2": {
-    "message": "la politique",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart3": {
-    "message": "SSO requise et",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink3": {
-    "message": "la politique",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart4": {
-    "message": "d'administration de récupération de compte seront activées si cette option est utilisée.",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
   "orgPermissionsUpdatedMustSetPassword": {
     "message": "Les autorisations de votre organisation ont été mises à jour, vous obligeant à définir un mot de passe principal.",
@@ -14631,20 +14606,11 @@
   "assignToTheseCollections": {
     "message": "Assigner à ces collections"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Seuls les membres de l'organisation ayant accès à ces collections pourront voir l'élément."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Seuls les membres du coffre ayant accès à ces dossiers partagés pourront voir l'élément."
   },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Seuls les membres de l'organisation ayant accès à ces collections pourront voir les éléments."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Seuls les membres du coffre ayant accès à ces dossiers partagés pourront voir les éléments."
-  },
-  "selectCollectionsToAssign": {
-    "message": "Sélectionnez les collections à assigner"
   },
   "noCollectionsAssigned": {
     "message": "Aucune collection n'a été assignée"
@@ -14655,26 +14621,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Dossiers partagés ajoutés avec succès"
   },
-  "itemMovedToCollection": {
-    "message": "Élément déplacé vers la collection"
-  },
   "itemAddedToSharedFolder": {
     "message": "Élément ajouté au dossier partagé"
-  },
-  "itemMovedToCollections": {
-    "message": "Élément déplacé vers les collections"
   },
   "itemAddedToSharedFolders": {
     "message": "Élément ajouté aux dossiers partagés"
   },
-  "itemsMovedToCollection": {
-    "message": "Éléments déplacés vers la collection"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Éléments ajoutés au dossier partagé"
-  },
-  "itemsMovedToCollections": {
-    "message": "Éléments déplacés vers les collections"
   },
   "itemsAddedToSharedFolders": {
     "message": "Éléments ajoutés aux dossiers partagés"
@@ -15185,30 +15139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Collection $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Mon dossier $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Dossier $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
       }
     }
   },
@@ -15260,20 +15196,11 @@
   "noAccess": {
     "message": "Aucun accès"
   },
-  "collectionAdminConsoleManaged": {
-    "message": "Cette collection n'est accessible qu'à partir de la Console Admin"
-  },
-  "organizationOptionsMenu": {
-    "message": "Afficher/masquer le Menu de l'Organisation"
-  },
   "vaultOptions": {
     "message": "Options du coffre"
   },
   "vaultItemSelect": {
     "message": "Sélectionner un élément du coffre"
-  },
-  "collectionItemSelect": {
-    "message": "Sélectionner un élément de la collection"
   },
   "manageBillingFromProviderPortalMessage": {
     "message": "Gérer la facturation depuis le Portail Fournisseur"
@@ -15604,20 +15531,8 @@
   "selectFolder": {
     "message": "Sélectionner un dossier"
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 élément sera transféré définitivement à l'organisation sélectionnée. Vous ne serez plus le propriétaire de cet élément."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 élément sera transféré de façon permanente vers le coffre sélectionné. Vous ne posséderez plus cet élément."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "Les éléments $PERSONAL_ITEMS_COUNT$ seront transférés de façon permanente à l'organisation sélectionnée. Vous ne serez plus le propriétaire de ces éléments.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ éléments seront transférés de façon permanente vers le coffre sélectionné. Vous ne posséderez plus ces éléments.",
@@ -16574,19 +16489,19 @@
     "message": "Déplacez les éléments que vous ne voulez pas voir dans les résultats de recherche ou les suggestions de saisie automatique sans les perdre pour toujours."
   },
   "fileSendUpgradeTitle": {
-    "message": "Send sensitive files without the risk"
+    "message": "Envoyer des fichiers sensibles sans les risques"
   },
   "fileSendUpgradeDescription": {
-    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+    "message": "Envoyez des fichiers comme des déclarations de revenus, des contrats et des IDs en toute sécurité — et évitez les pièces jointes de courriels risquées."
   },
   "fileSendUnlockEncrypted": {
-    "message": "End-to-end encrypted"
+    "message": "Chiffré de bout en bout"
   },
   "fileSendUnlockExpiringLinks": {
-    "message": "Auto-expiring links"
+    "message": "Liens d'expiration automatique"
   },
   "fileSendUnlockSize": {
-    "message": "Send files up to 500 MB"
+    "message": "Envoyer des fichiers jusqu'à 500 Mo"
   },
   "unArchive": {
     "message": "Désarchiver"
@@ -16651,13 +16566,6 @@
   },
   "archiveItemsPluralDescription": {
     "message": "Une fois archivé, cet élément sera exclu des résultats de recherche et des suggestions de saisie automatique."
-  },
-  "archiveBulkItems": {
-    "message": "Archiver les éléments",
-    "description": "Verb"
-  },
-  "archiveBulkItemsConfirmDesc": {
-    "message": "Les éléments archivés sont exclus des résultats de recherche généraux et des suggestions de remplissage automatique. Êtes-vous sûr de vouloir archiver ces éléments ?"
   },
   "businessUnit": {
     "message": "Unité d'affaires"
@@ -17899,9 +17807,6 @@
   },
   "coachmarkShareWithCollectionsTitle": {
     "message": "Partagez des éléments avec d'autres personnes en toute sécurité"
-  },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "En déplaçant un élément dans une collection, vous pouvez le partager en toute sécurité avec d'autres personnes de votre organisation."
   },
   "coachmarkMonitorSecurityTitle": {
     "message": "Surveiller la sécurité de votre mot de passe"
@@ -19887,7 +19792,7 @@
     "message": "Une erreur s'est produite. Votre règle n'a pas été enregistrée, mais vos informations sont toujours là."
   },
   "pamAccessRuleUnsupportedConditions": {
-    "message": "This rule has a condition this version of Bitwarden can't edit, so it can't be saved here."
+    "message": "Cette règle a une condition que cette version de Bitwarden ne peut pas modifier, donc elle ne peut pas être enregistrée ici."
   },
   "pamAccessRuleNameRequired": {
     "message": "Saisissez un nom."
@@ -21657,6 +21562,16 @@
   "pamAuditAccessConnector": {
     "message": "Connecteur d'accès"
   },
+  "pamAuditRestricted": {
+    "message": "Restreint",
+    "description": "Shown in an audit log cell when the event names an item or shared folder that is not in the viewer's vault, so its name cannot be read."
+  },
+  "pamAuditRestrictedItemTooltip": {
+    "message": "Vous n'avez pas accès à cet élément."
+  },
+  "pamAuditRestrictedSharedFolderTooltip": {
+    "message": "Vous n'avez pas accès à ce dossier partagé."
+  },
   "pamAccessConnectorTargetSystemCountSingular": {
     "message": "$COUNT$ système cible",
     "description": "Count of target systems assigned to an access connector, in the access connectors table.",
@@ -22023,6 +21938,14 @@
       }
     }
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Élément partagé supprimé",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "L'élément de ce Send a été supprimé, le lien de partage ne fonctionne donc plus. Ce Send sera supprimé automatiquement dans quelques minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Annulez à tout moment",
     "description": "Reassurance under the Premium upgrade button"
@@ -22249,6 +22172,21 @@
       }
     }
   },
+  "revokeThisMembersAccessTitle": {
+    "message": "Révoquer l'accès de ce membre"
+  },
+  "revokeThisMemberNoMasterPasswordWarning": {
+    "message": "Ce membre n'a pas de mot de passe principal. Une fois révoqué, il sera bloqué hors de son compte Bitwarden à moins qu'un mot de passe principal ne soit défini avant."
+  },
+  "removeThisMemberNoMasterPasswordWarning": {
+    "message": "Ce membre n'a pas de mot de passe principal. Une fois révoqué, il sera bloqué hors de son compte Bitwarden à moins qu'un mot de passe principal ne soit défini avant."
+  },
+  "deleteMemberAccountTitle": {
+    "message": "Supprimer le compte du membre"
+  },
+  "viewEventLogs": {
+    "message": "Afficher le journal des évènements"
+  },
   "excludedCantRevokeSelf": {
     "message": "You are excluded because you can't revoke yourself."
   },
@@ -22317,6 +22255,38 @@
         "example": "12"
       }
     }
+  },
+  "inviteSent": {
+    "message": "Invitation envoyée",
+    "description": "Toast after an invite is sent to one member from their row on the Members page"
+  },
+  "memberConfirmed": {
+    "message": "Membre confirmé",
+    "description": "Toast after one member is confirmed from their row on the Members page"
+  },
+  "memberRevoked": {
+    "message": "Membre révoqué",
+    "description": "Toast after one member's access is revoked on the Members page"
+  },
+  "memberRestored": {
+    "message": "Membre restauré",
+    "description": "Toast after one member's access is restored on the Members page"
+  },
+  "memberRemovedFromOrg": {
+    "message": "Membre retiré de l'organisation",
+    "description": "Toast after one member is removed from the organization on the Members page"
+  },
+  "memberAccountDeleted": {
+    "message": "Compte du membre supprimé",
+    "description": "Toast after one member's account is deleted on the Members page"
+  },
+  "memberEdited": {
+    "message": "Membre modifié",
+    "description": "Toast after a member's details are saved on the Members page"
+  },
+  "memberAccountRecovered": {
+    "message": "Compte membre récupéré",
+    "description": "Toast after an admin recovers a member's account on the Members page"
   },
   "memberNotDeletedTitle": {
     "message": "1 member wasn't deleted"
