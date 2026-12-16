@@ -315,6 +315,48 @@ describe("SendDetailsComponent", () => {
         ).toBe("noAuth");
       });
 
+      it("keeps the typed password when a free user picks Specific people", () => {
+        const created = createFor(false);
+        const form = created.componentInstance.sendDetailsForm;
+        form.controls.authType.setValue(AuthType.Password);
+        form.controls.password.setValue("typed-password");
+
+        form.controls.authType.setValue(AuthType.Email);
+
+        expect(mockPremiumUpgradePromptService.promptForPremium).toHaveBeenCalledTimes(1);
+        expect(form.controls.authType.value).toBe(AuthType.Password);
+        expect(form.controls.password.value).toBe("typed-password");
+      });
+
+      describe("when the owner's Premium has lapsed on a Send that uses Specific people", () => {
+        const originalSendView = mockSendFormService.originalSendView;
+        const updatedSendView = mockSendFormService.updatedSendView;
+
+        afterEach(() => {
+          (mockSendFormService as any).originalSendView = originalSendView;
+          (mockSendFormService as any).updatedSendView = updatedSendView;
+        });
+
+        it("keeps Specific people when the form loads the saved Send", () => {
+          const send = new SendView();
+          send.authType = AuthType.Email;
+          send.emails = ["person@example.com"];
+          send.deletionDate = new Date("2030-01-01T12:00:00Z");
+          (mockSendFormService as any).originalSendView = signal(send);
+          (mockSendFormService as any).updatedSendView = signal(send);
+          mockBillingStateService.hasPremiumFromAnySource$.mockReturnValue(of(false));
+
+          // Not editing, so the form refills from the saved Send.
+          const created = TestBed.createComponent(SendDetailsComponent);
+          created.detectChanges();
+
+          expect(created.componentInstance.sendDetailsForm.controls.authType.value).toBe(
+            AuthType.Email,
+          );
+          expect(mockPremiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+        });
+      });
+
       it("lets a Premium user pick Specific people", () => {
         const created = createFor(true);
         const authType = created.componentInstance.sendDetailsForm.controls.authType;

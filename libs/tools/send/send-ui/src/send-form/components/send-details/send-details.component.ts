@@ -291,6 +291,10 @@ export class SendDetailsComponent implements OnInit {
         takeUntilDestroyed(),
       )
       .subscribe((type) => {
+        // The Premium check below undoes this choice, so leave the typed password and emails alone.
+        if (this.refusesSpecificPeople(type)) {
+          return;
+        }
         const emailsControl = this.sendDetailsForm.get("emails");
         const passwordControl = this.sendDetailsForm.get("password");
 
@@ -335,18 +339,17 @@ export class SendDetailsComponent implements OnInit {
       });
 
     // "Specific people" is a Premium feature. When a free user picks it, open the upgrade dialog
-    // (the same one as the File Send type) and put the dropdown back to what it was.
+    // (the same one as the File Send type) and put the dropdown back to what it was. Never back to
+    // Specific people itself: that would fire this check again, endlessly.
     let previousAuthType = this.sendFormService.updatedSendView()?.authType ?? AuthType.None;
     this.sendDetailsForm
       .get("authType")
       .valueChanges.pipe(takeUntilDestroyed())
       .subscribe((type) => {
-        if (
-          this.specificPeopleUpgradeEnabled &&
-          type === AuthType.Email &&
-          this.hasPremium() === false
-        ) {
-          this.sendDetailsForm.get("authType").setValue(previousAuthType);
+        if (this.refusesSpecificPeople(type)) {
+          this.sendDetailsForm
+            .get("authType")
+            .setValue(previousAuthType === AuthType.Email ? AuthType.None : previousAuthType);
           void this.premiumUpgradePromptService?.promptForPremium();
           return;
         }
@@ -422,6 +425,20 @@ export class SendDetailsComponent implements OnInit {
     if (!this.sendFormService.sendFormConfig.areSendsAllowed) {
       this.sendDetailsForm.disable();
     }
+  }
+
+  /**
+   * Whether choosing `type` is a free user picking "Specific people", which is refused with the
+   * upgrade dialog. A Send that already uses Specific people, for example after the owner's Premium
+   * lapsed, keeps it: refilling the form with its saved values isn't a new choice.
+   */
+  private refusesSpecificPeople(type: AuthType): boolean {
+    return (
+      this.specificPeopleUpgradeEnabled &&
+      type === AuthType.Email &&
+      this.hasPremium() === false &&
+      this.sendFormService.originalSendView()?.authType !== AuthType.Email
+    );
   }
 
   private initializeFormFromOriginal(originalSendView: SendView) {
