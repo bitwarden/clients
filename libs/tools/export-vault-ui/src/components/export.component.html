@@ -29,15 +29,15 @@
         />
       </bit-select>
     </bit-form-field>
-    @if (restrictedItemTypesMessage$ | async; as message) {
-      <bit-callout type="info" class="tw-mt-4 tw-block" data-testid="export-restricted-item-types">
-        {{ message }}
-      </bit-callout>
-    }
     <tools-export-scope-description
       [organizationId]="organizationId"
       [orgExportDescription]="orgExportDescription"
     ></tools-export-scope-description>
+    @if (restrictedItemTypesMessage$ | async; as message) {
+      <bit-callout type="info" data-testid="export-restricted-item-types">
+        {{ message }}
+      </bit-callout>
+    }
   </ng-container>
 
   <bit-form-field>
