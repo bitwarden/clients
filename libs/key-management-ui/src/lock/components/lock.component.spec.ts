@@ -917,12 +917,19 @@ describe("LockComponent", () => {
       prf: { enabled: false },
     };
 
+    let hasFocusSpy: jest.SpyInstance;
+
     beforeEach(() => {
       (component as any).loading = false;
       component.activeAccount = mockActiveAccount;
       component.activeUnlockOption = null;
       component.unlockOptions = null;
       mockLockComponentService.getAvailableUnlockOptions$.mockReturnValue(of(mockUnlockOptions));
+      hasFocusSpy = jest.spyOn(document, "hasFocus").mockReturnValue(true);
+    });
+
+    afterEach(() => {
+      hasFocusSpy.mockRestore();
     });
 
     it("skips polling when loading is true", fakeAsync(() => {
@@ -941,6 +948,23 @@ describe("LockComponent", () => {
       tick(0);
 
       expect(mockLockComponentService.getAvailableUnlockOptions$).not.toHaveBeenCalled();
+    }));
+
+    it("skips polling while the window is not focused, then resumes on focus", fakeAsync(() => {
+      hasFocusSpy.mockReturnValue(false);
+
+      component["listenForUnlockOptionsChanges"]();
+      tick(0);
+      tick(1000);
+      tick(1000);
+
+      expect(mockLockComponentService.getAvailableUnlockOptions$).not.toHaveBeenCalled();
+
+      hasFocusSpy.mockReturnValue(true);
+      tick(1000);
+
+      expect(mockLockComponentService.getAvailableUnlockOptions$).toHaveBeenCalledWith(userId);
+      expect(component.unlockOptions).toEqual(mockUnlockOptions);
     }));
 
     it("fetches unlock options when loading is false and activeAccount exists", fakeAsync(() => {
