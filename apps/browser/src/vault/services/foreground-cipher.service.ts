@@ -1,4 +1,4 @@
-import { filter, map, startWith, Subject, switchMap } from "rxjs";
+import { filter, map, merge, startWith, Subject, switchMap } from "rxjs";
 
 import { MessageListener } from "@bitwarden/common/platform/messaging";
 import { UserId } from "@bitwarden/common/types/guid";
@@ -31,8 +31,16 @@ export class ForegroundCipherService extends CipherService {
   // never asks before the background caught up with a change.
   override cipherListViewsIncludingRestricted$ = perUserCache$(
     (userId: UserId) =>
-      this.messageListener.allMessages$.pipe(
-        filter((message) => message.command === CIPHER_LIST_VIEWS_CHANGED),
+      merge(
+        this.messageListener.allMessages$.pipe(
+          filter((message) => message.command === CIPHER_LIST_VIEWS_CHANGED),
+        ),
+        // Fetches again after a clear. A write that clears and then fails changes nothing in the
+        // background, so no announcement would follow.
+        this.clearListViews$.pipe(
+          filter((clearedUserId) => clearedUserId == null || clearedUserId === userId),
+        ),
+      ).pipe(
         startWith(null),
         switchMap(() =>
           BrowserApi.sendMessageWithResponse<{ result: CipherListView[] }>(GET_CIPHER_LIST_VIEWS, {
@@ -46,7 +54,7 @@ export class ForegroundCipherService extends CipherService {
     this.clearListViews$,
   );
 
-  /** Drops the popup's copy of the list views too, e.g. on lock. */
+  /** Drops the popup's copy of the list views too, and fetches them again. */
   override async clearCache(userId?: UserId): Promise<void> {
     await super.clearCache(userId);
     this.clearListViews$.next(userId ?? null);
