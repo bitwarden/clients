@@ -2,6 +2,7 @@ import { signal } from "@angular/core";
 import { fakeAsync, TestBed, tick } from "@angular/core/testing";
 import { BehaviorSubject, of } from "rxjs";
 
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { AutomaticUserConfirmationService } from "@bitwarden/auto-confirm";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
@@ -48,6 +49,8 @@ describe("WebVaultPromptService", () => {
   const upsertAutoConfirm = jest.fn().mockResolvedValue(undefined);
   const organizations$ = jest.fn().mockReturnValue(of([]));
   const displayUpgradePromptConditionally = jest.fn().mockResolvedValue(false);
+  const promptIfDue = jest.fn().mockResolvedValue(false);
+  const trialEndPending$ = jest.fn().mockReturnValue(of(false));
   const enforceOrganizationDataOwnership = jest.fn().mockResolvedValue(undefined);
   const conditionallyShowWelcomeDialog = jest.fn().mockResolvedValue(false);
   const logError = jest.fn();
@@ -78,6 +81,7 @@ describe("WebVaultPromptService", () => {
       providers: [
         WebVaultPromptService,
         { provide: UnifiedUpgradePromptService, useValue: { displayUpgradePromptConditionally } },
+        { provide: PremiumTrialEndPromptService, useValue: { promptIfDue, trialEndPending$ } },
         { provide: VaultItemsTransferService, useValue: { enforceOrganizationDataOwnership } },
         { provide: PolicyService, useValue: { policies$ } },
         { provide: AccountService, useValue: { activeAccount$ } },
@@ -144,6 +148,41 @@ describe("WebVaultPromptService", () => {
       expect(conditionallyShowWelcomeDialog).not.toHaveBeenCalled();
       expect(conditionallyOpenNewExperience).not.toHaveBeenCalled();
       expect(conditionallyPromptUserForExtension).not.toHaveBeenCalled();
+    });
+
+    it("shows a due trial prompt in place of the upgrade and extension prompts", async () => {
+      promptIfDue.mockResolvedValueOnce(true);
+
+      await service.conditionallyPromptUser();
+
+      expect(promptIfDue).toHaveBeenCalledWith(mockUserId);
+      expect(displayUpgradePromptConditionally).not.toHaveBeenCalled();
+      expect(conditionallyPromptUserForExtension).not.toHaveBeenCalled();
+    });
+
+    it("does not show a trial prompt after the welcome dialog", async () => {
+      conditionallyShowWelcomeDialog.mockResolvedValueOnce(true);
+
+      await service.conditionallyPromptUser();
+
+      expect(promptIfDue).not.toHaveBeenCalled();
+    });
+
+    it("skips the upgrade prompt while an ended trial is still waiting for a choice", async () => {
+      trialEndPending$.mockReturnValueOnce(of(true));
+
+      await service.conditionallyPromptUser();
+
+      expect(displayUpgradePromptConditionally).not.toHaveBeenCalled();
+      expect(conditionallyPromptUserForExtension).toHaveBeenCalledWith(mockUserId);
+    });
+
+    it("still shows a due trial prompt when suppressOnboardingInterstitials is enabled", async () => {
+      serverSettings$.next(new ServerSettings({ suppressOnboardingInterstitials: true }));
+
+      await service.conditionallyPromptUser();
+
+      expect(promptIfDue).toHaveBeenCalledWith(mockUserId);
     });
 
     it("skips onboarding prompts but not policy flows while a tour is running", async () => {

@@ -6,6 +6,7 @@ import { RouterTestingHarness } from "@angular/router/testing";
 import { mock } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -162,6 +163,11 @@ describe("PAM mount / shared nav link resolution", () => {
         { provide: ConfigService, useValue: configService },
         { provide: VaultNavService, useValue: vaultNavService },
         { provide: PolicyService, useValue: policyService },
+        // Opens a dialog when a reverse Premium trial ends; not under test here.
+        {
+          provide: PremiumTrialEndPromptService,
+          useValue: { chipVisible$: () => of(false) },
+        },
         { provide: GlobalStateProvider, useValue: new FakeGlobalStateProvider() },
         { provide: SyncService, useValue: mock<SyncService>() },
         { provide: AccountService, useValue: { activeAccount$: of({ id: userId }) } },
