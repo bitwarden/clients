@@ -9645,6 +9645,9 @@
   "premiumTrialVerificationCodes": {
     "message": "Verification codes"
   },
+  "premiumTrialEmergencyAccess": {
+    "message": "Emergency access"
+  },
   "premiumTrialFileAttachments": {
     "message": "File attachments"
   },

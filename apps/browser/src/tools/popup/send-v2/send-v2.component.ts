@@ -4,6 +4,7 @@ import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { combineLatest, distinctUntilChanged, map, shareReplay } from "rxjs";
 
+import { PremiumTrialChipComponent } from "@bitwarden/angular/billing/components/premium-trial";
 import { NoResults, NoSendsIcon } from "@bitwarden/assets/svg";
 import { BrowserPremiumUpgradePromptService } from "@bitwarden/browser/billing/popup/services/browser-premium-upgrade-prompt.service";
 import { VaultLoadingSkeletonComponent } from "@bitwarden/browser/vault/popup/components/vault-loading-skeleton/vault-loading-skeleton.component";
@@ -68,6 +69,7 @@ export type SendState = (typeof SendState)[keyof typeof SendState];
     PopupPageComponent,
     PopupHeaderComponent,
     PopOutComponent,
+    PremiumTrialChipComponent,
     CurrentAccountComponent,
     StatusLockupComponent,
     CommonModule,

@@ -19,6 +19,7 @@ import { ThemeTypes } from "@bitwarden/common/platform/enums";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { DialogService } from "@bitwarden/components";
 
@@ -212,6 +213,8 @@ describe("HealthComponent", () => {
     hasPremium$ = new BehaviorSubject<boolean>(true);
     billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
     billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(hasPremium$);
+    // Read by the trial chip in the header. No trial, so the chip renders nothing.
+    billingAccountProfileStateService.premiumTrial$.mockReturnValue(of(null));
 
     dialogService = mock<DialogService>();
 
@@ -240,6 +243,8 @@ describe("HealthComponent", () => {
     await TestBed.configureTestingModule({
       imports: [HealthComponent],
       providers: [
+        // The trial chip in the header gets this from the app's root injector.
+        { provide: PremiumUpgradePromptService, useValue: { promptForPremium: jest.fn() } },
         { provide: AccountService, useValue: { activeAccount$ } },
         { provide: HealthAccessService, useValue: healthAccessService },
         { provide: CipherService, useValue: cipherService },
