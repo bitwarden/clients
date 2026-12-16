@@ -79,6 +79,7 @@ import {
 } from "@bitwarden/vault";
 
 import AutofillService from "../../../../autofill/services/autofill.service";
+import { PremiumTrialWelcomeService } from "../../../../billing/popup/premium-trial/premium-trial-welcome.service";
 import { PopupRouterCacheService } from "../../../../platform/popup/view-cache/popup-router-cache.service";
 import { IntroCarouselService } from "../../services/intro-carousel.service";
 import { VaultPopupAutofillService } from "../../services/vault-popup-autofill.service";
@@ -628,6 +629,11 @@ const buildProviders = (args: StoryArgs) => {
     {
       provide: BillingAccountProfileStateService,
       useValue: { hasPremiumFromAnySource$: () => of(false) },
+    },
+    // Welcomes a new reverse Premium trial user once; the stories have no trial.
+    {
+      provide: PremiumTrialWelcomeService,
+      useValue: { conditionallyOpen: async (): Promise<undefined> => undefined },
     },
     {
       provide: OrganizationService,
