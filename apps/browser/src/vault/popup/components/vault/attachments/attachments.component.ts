@@ -6,12 +6,16 @@ import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { ActivatedRoute } from "@angular/router";
 import { first, firstValueFrom } from "rxjs";
 
+import {
+  injectPremiumTrialActive,
+  PremiumTrialFeatureTileComponent,
+} from "@bitwarden/angular/billing/components/premium-trial";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { CipherId } from "@bitwarden/common/types/guid";
 import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
-import { ButtonModule } from "@bitwarden/components";
+import { ButtonModule, TypographyModule } from "@bitwarden/components";
 import { CipherAttachmentsComponent } from "@bitwarden/vault";
 
 import { PopOutComponent } from "../../../../../platform/popup/components/pop-out.component";
@@ -34,6 +38,8 @@ import { PopupRouterCacheService } from "../../../../../platform/popup/view-cach
     PopupHeaderComponent,
     PopupFooterComponent,
     PopOutComponent,
+    PremiumTrialFeatureTileComponent,
+    TypographyModule,
   ],
 })
 export class AttachmentsComponent {
@@ -42,6 +48,9 @@ export class AttachmentsComponent {
 
   /** Id of the cipher */
   cipherId: CipherId;
+
+  /** During a reverse Premium trial the header says attachments are included in it. */
+  protected readonly premiumTrialActive = injectPremiumTrialActive();
 
   private readonly accountService = inject(AccountService);
   private readonly revealedCipherService = inject(RevealedCipherService);
