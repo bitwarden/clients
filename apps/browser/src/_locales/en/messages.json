@@ -1532,9 +1532,6 @@
   "fillAssistDefaultOnDialogBody": {
     "message": "Fill assist is now on. It uses rules built for popular sites' login pages to help Bitwarden autofill more reliably. You can turn it off anytime in Settings."
   },
-  "openFillAssistHelpArticle": {
-    "message": "Opens the fill assist help article in a new tab"
-  },
   "goToSettings": {
     "message": "Go to Settings"
   },

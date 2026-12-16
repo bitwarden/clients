@@ -5,13 +5,7 @@
   <div bitDialogContent>
     <p class="tw-mb-0">
       {{ "fillAssistDefaultOnDialogBody" | i18n }}
-      <a
-        bitLink
-        href="#"
-        (click)="openLearnMore($event)"
-        endIcon="bwi-external-link"
-        [attr.aria-label]="'openFillAssistHelpArticle' | i18n"
-      >
+      <a bitLink href="#" (click)="openLearnMore($event)" endIcon="bwi-external-link">
         {{ "learnMore" | i18n }}
       </a>
     </p>
