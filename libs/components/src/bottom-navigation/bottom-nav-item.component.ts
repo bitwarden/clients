@@ -45,6 +45,9 @@ export class BottomNavItemComponent {
 
   protected readonly buttonTitle = computed(() => {
     const labelText = this.label() ?? this.labelText()?.nativeElement.textContent?.trim() ?? "";
-    return this.hasBerry() ? this.i18nService.t("labelWithNotification", labelText) : labelText;
+    // A premium berry points out a feature; it is not a notification, and is not announced as one.
+    const berry = this.berry();
+    const notification = berry != null && berry.variant() !== "premium";
+    return notification ? this.i18nService.t("labelWithNotification", labelText) : labelText;
   });
 }

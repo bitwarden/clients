@@ -9,6 +9,8 @@ import {
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { OrganizationUserType } from "@bitwarden/common/admin-console/enums";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
@@ -31,10 +33,17 @@ describe("AccountRecoveryDialogComponent", () => {
   };
 
   let organizationUserApiService: MockProxy<OrganizationUserApiService>;
+  let configService: MockProxy<ConfigService>;
+  let i18nService: MockProxy<I18nService>;
+  let toastService: MockProxy<ToastService>;
   let component: AccountRecoveryDialogComponent;
 
   beforeEach(() => {
     organizationUserApiService = mock<OrganizationUserApiService>();
+    configService = mock<ConfigService>();
+    i18nService = mock<I18nService>();
+    i18nService.t.mockImplementation((key: string) => key);
+    toastService = mock<ToastService>();
 
     TestBed.configureTestingModule({
       imports: [AccountRecoveryDialogComponent],
@@ -42,13 +51,14 @@ describe("AccountRecoveryDialogComponent", () => {
         { provide: DIALOG_DATA, useValue: dialogData },
         { provide: AccountService, useValue: mock<AccountService>() },
         { provide: DialogRef, useValue: mock<DialogRef>() },
-        { provide: I18nService, useValue: mock<I18nService>() },
+        { provide: I18nService, useValue: i18nService },
         { provide: PolicyService, useValue: mock<PolicyService>() },
         {
           provide: OrganizationUserResetPasswordService,
           useValue: mock<OrganizationUserResetPasswordService>(),
         },
-        { provide: ToastService, useValue: mock<ToastService>() },
+        { provide: ToastService, useValue: toastService },
+        { provide: ConfigService, useValue: configService },
         { provide: OrganizationUserApiService, useValue: organizationUserApiService },
       ],
     }).overrideComponent(AccountRecoveryDialogComponent, {
@@ -130,5 +140,34 @@ describe("AccountRecoveryDialogComponent", () => {
     await Promise.resolve();
 
     expect(callout()).toBe(false);
+  });
+
+  describe("success toast", () => {
+    const recover = async () => {
+      component["form"].controls.resetMasterPassword.setValue(false);
+      await component.handlePrimaryButtonClick();
+    };
+
+    it("uses the Members v2 copy when the flag is on", async () => {
+      configService.getFeatureFlag.mockImplementation(
+        async (flag) => flag === FeatureFlag.MembersTableV2,
+      );
+
+      await recover();
+
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "success", message: "memberAccountRecovered" }),
+      );
+    });
+
+    it("keeps the v1 copy when the flag is off", async () => {
+      configService.getFeatureFlag.mockResolvedValue(false);
+
+      await recover();
+
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "success", message: "recoverAccountSuccess" }),
+      );
+    });
   });
 });
