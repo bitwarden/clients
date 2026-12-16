@@ -2,6 +2,7 @@ import { ipcMain } from "electron";
 import { mock, MockProxy } from "jest-mock-extended";
 
 import { LogLevelType } from "@bitwarden/common/platform/enums/log-level-type.enum";
+import { logging } from "@bitwarden/desktop-napi";
 import { LogRecorder } from "@bitwarden/logging";
 
 import { ElectronLogMainService } from "./electron-log.main.service";
@@ -16,6 +17,8 @@ jest.mock("@bitwarden/desktop-napi", () => {
   return {
     logging: {
       initNapiLog: jest.fn(),
+      // The values of the generated `logging.LogLevel` enum
+      LogLevel: { Trace: 0, Debug: 1, Info: 2, Warn: 3, Error: 4 },
     },
   };
 });
@@ -60,6 +63,72 @@ describe("ElectronLogMainService", () => {
 
     expect(recorder.record).not.toHaveBeenCalled();
   });
+});
+
+describe("ElectronLogMainService: logs from Rust", () => {
+  const originalEnvironment = globalThis.BIT_ENVIRONMENT;
+  let recorder: MockProxy<LogRecorder>;
+
+  // Builds the service in a dev or production build, and returns it with the callback it gave
+  // the napi module for Rust's log lines
+  function serviceIn(environment: "development" | "production") {
+    globalThis.BIT_ENVIRONMENT = environment;
+    const logService = new ElectronLogMainService(null, null, recorder);
+    const write = jest.spyOn(logService, "write");
+    const [napiLog] = (logging.initNapiLog as jest.Mock).mock.calls.at(-1);
+    return {
+      write,
+      rustLogs: (level: number, message: string) => napiLog(null, level, message),
+    };
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    recorder = mock<LogRecorder>();
+  });
+
+  afterEach(() => {
+    globalThis.BIT_ENVIRONMENT = originalEnvironment;
+    jest.restoreAllMocks();
+  });
+
+  it.each(["development", "production"] as const)(
+    "writes Rust debug lines as debug in a %s build",
+    (environment) => {
+      const { write, rustLogs } = serviceIn(environment);
+
+      rustLogs(logging.LogLevel.Debug, "a debug line");
+
+      expect(write).toHaveBeenCalledWith(LogLevelType.Debug, "[NAPI] a debug line");
+    },
+  );
+
+  it.each(["development", "production"] as const)(
+    "writes Rust trace lines as debug, not info, in a %s build",
+    (environment) => {
+      const { write, rustLogs } = serviceIn(environment);
+
+      rustLogs(logging.LogLevel.Trace, "a trace line");
+
+      expect(write).toHaveBeenCalledWith(LogLevelType.Debug, "[NAPI] a trace line");
+      expect(write).not.toHaveBeenCalledWith(LogLevelType.Info, expect.anything());
+    },
+  );
+
+  it.each(["development", "production"] as const)(
+    "writes Rust info, warning and error lines at their own level in a %s build",
+    (environment) => {
+      const { write, rustLogs } = serviceIn(environment);
+
+      rustLogs(logging.LogLevel.Info, "an info line");
+      rustLogs(logging.LogLevel.Warn, "a warning");
+      rustLogs(logging.LogLevel.Error, "an error");
+
+      expect(write).toHaveBeenCalledWith(LogLevelType.Info, "[NAPI] an info line");
+      expect(write).toHaveBeenCalledWith(LogLevelType.Warning, "[NAPI] a warning");
+      expect(write).toHaveBeenCalledWith(LogLevelType.Error, "[NAPI] an error");
+    },
+  );
 });
 
 describe("ElectronLogRendererService", () => {
