@@ -52,7 +52,7 @@ export class MockSdkService implements SdkService {
     throw new Error("Not supported in mock service. Use simulate.userLogout instead.");
   }
 
-  logout(): void {
+  logout(): Promise<void> {
     throw new Error("Not supported in mock service. Use simulate.userLogout instead.");
   }
 

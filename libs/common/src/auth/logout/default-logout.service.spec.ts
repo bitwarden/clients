@@ -37,15 +37,22 @@ describe("DefaultLogoutService", () => {
       expect(messagingService.send).toHaveBeenCalledWith("logout", { userId, logoutReason });
     });
 
-    it("disposes the SDK client before sending the logout message", async () => {
+    it("waits for the SDK logout before sending the logout message", async () => {
       const userId = "1" as UserId;
+      let loggedOut = false;
+      let loggedOutBeforeSend = false;
+      sdkService.logout.mockImplementation(async () => {
+        await Promise.resolve();
+        loggedOut = true;
+      });
+      messagingService.send.mockImplementation(() => {
+        loggedOutBeforeSend = loggedOut;
+      });
 
       await logoutService.logout(userId, "userInitiated");
 
       expect(sdkService.logout).toHaveBeenCalledWith(userId);
-      expect(sdkService.logout.mock.invocationCallOrder[0]).toBeLessThan(
-        messagingService.send.mock.invocationCallOrder[0],
-      );
+      expect(loggedOutBeforeSend).toBe(true);
     });
 
     it("logs an info message with the user id and reason", async () => {

@@ -1,6 +1,5 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { firstValueFrom } from "rxjs";
 import { Jsonify } from "type-fest";
 
 // eslint-disable-next-line no-restricted-imports
@@ -13,13 +12,10 @@ import {
 } from "@bitwarden/sdk-internal";
 
 import { asUuid, uuidAsString } from "../../../../platform/abstractions/sdk/sdk.service";
-import { Utils } from "../../../../platform/misc/utils";
 import Domain from "../../../../platform/models/domain/domain-base";
-import { UserId } from "../../../../types/guid";
 import { AuthType } from "../../types/auth-type";
 import { SendType } from "../../types/send-type";
 import { SendData } from "../data/send.data";
-import { SendView } from "../view/send.view";
 
 import { SendFile } from "./send-file";
 import { SendItem } from "./send-item";
@@ -115,48 +111,6 @@ export class Send extends Domain {
       default:
         break;
     }
-  }
-
-  async decrypt(userId: UserId): Promise<SendView> {
-    if (!userId) {
-      throw new Error("User ID must not be null or undefined");
-    }
-
-    if (this.type === SendType.Item) {
-      throw new Error("Item type Sends require the SDK to decrypt");
-    }
-
-    const model = new SendView(this);
-    const keyService = Utils.getContainerService().getKeyService();
-    const encryptService = Utils.getContainerService().getEncryptService();
-    const legacyCompatKeyService = Utils.getContainerService().getLegacyCompatKeyService();
-    const sendKeyEncryptionKey = await firstValueFrom(keyService.userKey$(userId));
-    // model.key is a seed used to derive a key, not a SymmetricCryptoKey
-    model.key = await encryptService.decryptBytes(this.key, sendKeyEncryptionKey);
-    model.cryptoKey = await legacyCompatKeyService.makeSendKey(model.key);
-    model.name =
-      this.name != null ? await encryptService.decryptString(this.name, model.cryptoKey) : null;
-    model.notes =
-      this.notes != null ? await encryptService.decryptString(this.notes, model.cryptoKey) : null;
-
-    if (this.emails != null) {
-      model.emails = this.emails ? this.emails.split(",").map((e) => e.trim()) : [];
-    } else {
-      model.emails = [];
-    }
-
-    switch (this.type) {
-      case SendType.File:
-        model.file = await this.file.decrypt(model.cryptoKey);
-        break;
-      case SendType.Text:
-        model.text = await this.text.decrypt(model.cryptoKey);
-        break;
-      default:
-        break;
-    }
-
-    return model;
   }
 
   static fromJSON(obj: Jsonify<Send>) {

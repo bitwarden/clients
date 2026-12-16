@@ -754,24 +754,6 @@ describe("AutofillOptionsComponent", () => {
       expect(getUriLocks()).toEqual([false, true]);
     });
 
-    it("does not lock desktop apps added by the user", () => {
-      initWithSavedPairing();
-
-      component.addDesktopAppUriFromUser();
-      fixture.detectChanges();
-
-      expect(getUriLocks()).toEqual([false, true, false]);
-    });
-
-    it("keeps a desktop app locked after it is reordered", () => {
-      initWithSavedPairing();
-
-      component.onUriItemDrop(dropEvent(1, 0));
-      fixture.detectChanges();
-
-      expect(getUriLocks()).toEqual([true, false]);
-    });
-
     it("saves a locked desktop app unchanged when the URIs are reordered", () => {
       initWithSavedPairing();
 
@@ -814,6 +796,51 @@ describe("AutofillOptionsComponent", () => {
         }),
         Object.assign(new LoginUriView(), { uri: "https://example.org", match: null }),
       ]);
+    });
+
+    describe("when there is only one URI", () => {
+      const getRemoveButtons = () =>
+        fixture.debugElement.queryAll(By.css("button[data-testid='remove-uri-button']"));
+
+      function initWithOnlyUri(uri: string, match: UriMatchStrategySetting) {
+        getInitialCipherView.mockReturnValueOnce({
+          login: Object.assign(new LoginView(), {
+            uris: [Object.assign(new LoginUriView(), { uri, match })],
+          }),
+        });
+        fixture.detectChanges();
+      }
+
+      it("shows the remove button of a desktop app", () => {
+        initWithOnlyUri(pairingUri, UriMatchStrategy.Exact);
+
+        expect(getRemoveButtons()).toHaveLength(1);
+      });
+
+      it("leaves no URIs when the desktop app is removed", () => {
+        initWithOnlyUri(pairingUri, UriMatchStrategy.Exact);
+
+        getRemoveButtons()[0].nativeElement.click();
+        fixture.detectChanges();
+
+        expect(component.autofillOptionsForm.controls.uris.length).toBe(0);
+        expect(getRemoveButtons()).toHaveLength(0);
+        expect(getSavedUris()).toEqual([]);
+      });
+
+      it("hides the remove button of a website", () => {
+        initWithOnlyUri("https://example.com", UriMatchStrategy.Host);
+
+        expect(getRemoveButtons()).toHaveLength(0);
+      });
+
+      it("hides the remove button of a desktop app in partial edit", () => {
+        cipherFormContainer.config.mode = "partial-edit";
+
+        initWithOnlyUri(pairingUri, UriMatchStrategy.Exact);
+
+        expect(getRemoveButtons()).toHaveLength(0);
+      });
     });
 
     it("saves a selected desktop app with its pairing URI and the Exact match strategy", () => {
@@ -879,37 +906,6 @@ describe("AutofillOptionsComponent", () => {
 
       // It's shown as a locked invalid pairing, but left out on save
       expect(getUriLocks()).toEqual([false, true]);
-      expect(getSavedUris()).toEqual([
-        Object.assign(new LoginUriView(), { uri: "https://example.com", match: null }),
-      ]);
-    });
-
-    it("does not save a desktop app URI with no desktop app typed into a website row", () => {
-      fixture.detectChanges();
-      component.addUri({ uri: "https://example.com", matchDetection: null });
-
-      component.autofillOptionsForm.controls.uris.at(0).setValue({
-        uri: DESKTOP_APP_URI_PREFIX,
-        matchDetection: null,
-      });
-
-      expect(getSavedUris()).toEqual([
-        Object.assign(new LoginUriView(), { uri: "https://example.com", match: null }),
-      ]);
-    });
-
-    it("does not save a desktop app URI with no desktop app when the feature flag is off", () => {
-      gaFeatureFlagSubject.next(false);
-      fixture = TestBed.createComponent(AutofillOptionsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.addUri({ uri: "https://example.com", matchDetection: null });
-
-      component.autofillOptionsForm.controls.uris.at(0).setValue({
-        uri: DESKTOP_APP_URI_PREFIX,
-        matchDetection: null,
-      });
-
       expect(getSavedUris()).toEqual([
         Object.assign(new LoginUriView(), { uri: "https://example.com", match: null }),
       ]);

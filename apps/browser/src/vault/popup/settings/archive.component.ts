@@ -6,7 +6,6 @@ import { combineLatest, firstValueFrom, map, Observable, startWith, switchMap } 
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
-import { NoResults } from "@bitwarden/assets/svg";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -34,8 +33,6 @@ import {
   MenuModule,
   SectionComponent,
   SectionHeaderComponent,
-  StatusLockupComponent,
-  SvgComponent,
   ToastService,
   TypographyModule,
   CardComponent,
@@ -49,7 +46,6 @@ import {
   EmptyVaultComponent,
   OrgIconDirective,
   PasswordRepromptService,
-  Vfo1I18nPipe,
   VaultScope,
   VaultScopeType,
 } from "@bitwarden/vault";
@@ -71,8 +67,6 @@ import { ROUTES_AFTER_EDIT_DELETION } from "../services/vault-popup-after-deleti
     PopupHeaderComponent,
     PopOutComponent,
     EmptyVaultComponent,
-    StatusLockupComponent,
-    SvgComponent,
     ItemModule,
     MenuModule,
     IconButtonModule,
@@ -84,7 +78,6 @@ import { ROUTES_AFTER_EDIT_DELETION } from "../services/vault-popup-after-deleti
     CardComponent,
     ButtonComponent,
     IconModule,
-    Vfo1I18nPipe,
   ],
 })
 export class ArchiveComponent implements OnInit {
@@ -105,16 +98,7 @@ export class ArchiveComponent implements OnInit {
 
   private userId$: Observable<UserId> = this.accountService.activeAccount$.pipe(getUserId);
 
-  /** Legacy (flag-off) empty-archive icon — see {@link vfo1Enabled}. */
-  protected readonly noItemsIcon = NoResults;
-
   protected readonly archiveScope: VaultScope = { type: VaultScopeType.Archive };
-
-  /** When enabled, the empty-archive state renders via the shared `EmptyVaultComponent`. */
-  protected readonly vfo1Enabled = toSignal(
-    inject(ConfigService).getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
 
   private readonly orgMap = toSignal(
     this.userId$.pipe(

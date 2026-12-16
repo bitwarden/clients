@@ -42,7 +42,6 @@ describe("ArchiveComponent", () => {
   let userHasPremium$: jest.Mock;
   let archivedCiphers$: jest.Mock;
   let userCanArchive$: jest.Mock;
-  let vfo1Enabled$: BehaviorSubject<boolean>;
   let featureBasedUpgradePaths$: BehaviorSubject<boolean>;
   let premiumUpgradeNudgeService: MockProxy<PremiumUpgradeNudgeService>;
 
@@ -54,7 +53,6 @@ describe("ArchiveComponent", () => {
     userHasPremium$ = jest.fn().mockReturnValue(of(false));
     archivedCiphers$ = jest.fn().mockReturnValue(of([{ id: "cipher-1" }]));
     userCanArchive$ = jest.fn().mockReturnValue(of(true));
-    vfo1Enabled$ = new BehaviorSubject<boolean>(false);
     featureBasedUpgradePaths$ = new BehaviorSubject<boolean>(false);
     premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
 
@@ -112,16 +110,13 @@ describe("ArchiveComponent", () => {
         {
           provide: ConfigService,
           useValue: {
-            getFeatureFlag$: jest.fn().mockImplementation((flag: FeatureFlag) => {
-              switch (flag) {
-                case FeatureFlag.VFO1Foundation:
-                  return vfo1Enabled$.asObservable();
-                case FeatureFlag.PM42214_FeatureBasedUpgradePaths:
-                  return featureBasedUpgradePaths$.asObservable();
-                default:
-                  return of(false);
-              }
-            }),
+            getFeatureFlag$: jest
+              .fn()
+              .mockImplementation((flag: FeatureFlag) =>
+                flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths
+                  ? featureBasedUpgradePaths$.asObservable()
+                  : of(false),
+              ),
           },
         },
       ],
@@ -138,27 +133,14 @@ describe("ArchiveComponent", () => {
   });
 
   describe("empty state", () => {
-    it("renders vault-empty-vault, scoped to archive, when vfo1 is enabled and there are no archived items", () => {
+    it("renders vault-empty-vault, scoped to archive, when there are no archived items", () => {
       archivedCiphers$.mockReturnValue(of([]));
-      vfo1Enabled$.next(true);
       fixture.detectChanges();
 
-      // EmptyVaultComponent renders its own bit-status-lockup internally, so `vault-empty-vault`
-      // itself — not the absence of bit-status-lockup — is what distinguishes this from the legacy
-      // (flag-off) branch below.
       const emptyVault = fixture.debugElement.query(By.css("vault-empty-vault"));
       expect(emptyVault).not.toBeNull();
       expect(emptyVault.componentInstance.scope()?.type).toBe("archive");
       expect(emptyVault.componentInstance.hasItems()).toBe(false);
-    });
-
-    it("renders the legacy bit-status-lockup when vfo1 is disabled and there are no archived items", () => {
-      archivedCiphers$.mockReturnValue(of([]));
-      vfo1Enabled$.next(false);
-      fixture.detectChanges();
-
-      expect(fixture.debugElement.query(By.css("bit-status-lockup"))).not.toBeNull();
-      expect(fixture.debugElement.query(By.css("vault-empty-vault"))).toBeNull();
     });
   });
 

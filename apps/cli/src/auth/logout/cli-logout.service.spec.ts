@@ -70,12 +70,22 @@ describe("CliLogoutService", () => {
       );
     });
 
-    it("disposes the SDK client before it clears the user's keys and state", async () => {
+    it("waits for the SDK logout before it clears the user's keys and state", async () => {
+      let loggedOut = false;
+      let loggedOutBeforeClear = false;
+      sdkService.logout.mockImplementation(async () => {
+        await Promise.resolve();
+        loggedOut = true;
+      });
+      keyService.clearKeys.mockImplementation(async () => {
+        loggedOutBeforeClear = loggedOut;
+      });
+
       await sut.logout(userId, "userInitiated");
 
       expect(sdkService.logout).toHaveBeenCalledWith(userId);
+      expect(loggedOutBeforeClear).toBe(true);
       const sdkLogoutOrder = sdkService.logout.mock.invocationCallOrder[0];
-      expect(sdkLogoutOrder).toBeLessThan(keyService.clearKeys.mock.invocationCallOrder[0]);
       expect(sdkLogoutOrder).toBeLessThan(
         stateEventRunnerService.handleEvent.mock.invocationCallOrder[0],
       );
