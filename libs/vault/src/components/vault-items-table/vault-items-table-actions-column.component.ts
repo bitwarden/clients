@@ -1,9 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { firstValueFrom } from "rxjs";
 
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { CipherId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
@@ -25,6 +29,7 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { ARCHIVE_NUDGE_OPTIONS } from "../../premium-upgrade-nudge-options";
 import { VaultItemCopyActionsComponent } from "../item-copy-actions/item-copy-actions.component";
 
 import {
@@ -41,7 +46,7 @@ import type { VaultItemsTableColumn } from "./vault-items-table.component";
  * 1. **Built-in quick actions** — Launch and Copy, revealed on row hover/focus.
  * 2. **The client-specific overflow menu** — always visible, built from {@link rowActions}. An
  *    action the client reports as `premiumGated` for a row renders the Upgrade badge instead of
- *    a plain button, and the badge handles the upgrade prompt on click.
+ *    a plain button, and the menu item opens the upgrade prompt instead of running the action.
  *
  * Every control lives in `<bit-cell>`'s `end` slot. The cell's middle element is `flex-grow`,
  * so the end slot is pushed hard right — which anchors the overflow trigger to the same
@@ -71,7 +76,9 @@ import type { VaultItemsTableColumn } from "./vault-items-table.component";
 export class VaultItemsTableActionsColumnComponent<C extends CipherViewLike> {
   private readonly accountService = inject(AccountService);
   private readonly cipherService = inject(CipherService);
+  private readonly configService = inject(ConfigService);
   private readonly platformUtilsService = inject(PlatformUtilsService);
+  private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
 
   /** The host table's definition, for typed `*bitCellDef` references. */
   readonly table = input.required<TableDef<C, VaultItemsTableColumn>>();
@@ -83,6 +90,11 @@ export class VaultItemsTableActionsColumnComponent<C extends CipherViewLike> {
   readonly copyPresentation = input<VaultItemsTableCopyPresentation>(DEFAULT_COPY_PRESENTATION);
 
   protected readonly CipherViewLikeUtils = CipherViewLikeUtils;
+
+  protected readonly featureBasedUpgradePaths = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+    { initialValue: false },
+  );
 
   /**
    * Grid track for this column, sized to the widest set the current configuration can reveal.
@@ -125,6 +137,10 @@ export class VaultItemsTableActionsColumnComponent<C extends CipherViewLike> {
 
   protected handleAction(action: VaultItemsTableRowAction<C>, item: C): void {
     void action.run(item);
+  }
+
+  protected async onArchiveUpgrade(): Promise<void> {
+    await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(ARCHIVE_NUDGE_OPTIONS);
   }
 
   /**

@@ -55,6 +55,9 @@ import {
   ScrollCollapseSourceDirective,
   ScrollLayoutDirective,
   SvgComponent,
+  BottomNavItemComponent,
+  BottomNavigationComponent,
+  BerryComponent,
   IconTileComponent,
   TypographyModule,
 } from "@bitwarden/components";
@@ -967,6 +970,9 @@ export default {
       imports: [
         ScrollLayoutDirective,
         PopupTabNavigationComponent,
+        BottomNavItemComponent,
+        BottomNavigationComponent,
+        BerryComponent,
         PopupHeaderComponent,
         PopupPageComponent,
         PopupFooterComponent,
@@ -998,6 +1004,7 @@ export default {
         ChipActionComponent,
         VaultLoadingSkeletonComponent,
         SvgComponent,
+        I18nPipe,
       ],
       providers: [
         popupLayoutI18nProvider,
@@ -1059,61 +1066,66 @@ type Story = StoryObj<PopupPageComponent>;
 
 type PopupTabNavigationStory = StoryObj<PopupTabNavigationComponent>;
 
-const navButtons = (showBerry = false) => [
-  {
-    label: "vault",
-    page: "/tabs/vault",
-    icon: VaultInactive,
-    iconActive: VaultActive,
-  },
-  {
-    label: "generator",
-    page: "/tabs/generator",
-    icon: GeneratorInactive,
-    iconActive: GeneratorActive,
-  },
-  {
-    label: "send",
-    page: "/tabs/send",
-    icon: SendInactive,
-    iconActive: SendActive,
-  },
-  {
-    label: "settings",
-    page: "/tabs/settings",
-    icon: SettingsInactive,
-    iconActive: SettingsActive,
-    showBerry: showBerry,
-  },
-];
+const navItems = /*html*/ `
+  <bit-bottom-navigation>
+  <bit-bottom-nav-item route="/tabs/vault" [icon]="VaultInactive" [iconActive]="VaultActive">
+    {{ "vault" | i18n }}
+  </bit-bottom-nav-item>
+  <bit-bottom-nav-item route="/tabs/generator" [icon]="GeneratorInactive" [iconActive]="GeneratorActive">
+    {{ "generator" | i18n }}
+  </bit-bottom-nav-item>
+  <bit-bottom-nav-item route="/tabs/send" [icon]="SendInactive" [iconActive]="SendActive">
+    {{ "send" | i18n }}
+  </bit-bottom-nav-item>
+  <bit-bottom-nav-item
+    route="/tabs/settings"
+    [icon]="SettingsInactive"
+    [iconActive]="SettingsActive"
+  >
+    @if (berry) {
+      <bit-berry type="status" [variant]="berry"></bit-berry>
+    }
+    {{ "settings" | i18n }}
+  </bit-bottom-nav-item>
+  </bit-bottom-navigation>`;
+
+const navIcons = {
+  VaultInactive,
+  VaultActive,
+  GeneratorInactive,
+  GeneratorActive,
+  SendInactive,
+  SendActive,
+  SettingsInactive,
+  SettingsActive,
+};
 
 export const DefaultPopupTabNavigation: PopupTabNavigationStory = {
   render: (args) => ({
-    props: args,
+    props: { ...navIcons, ...args },
     template: /*html*/ `
       <extension-container>
-        <popup-tab-navigation [navButtons]="navButtons">
+        <popup-tab-navigation>
+          ${navItems}
           <router-outlet></router-outlet>
         </popup-tab-navigation>
       </extension-container>`,
   }),
-  args: {
-    navButtons: navButtons(),
-  },
 };
 
 export const PopupTabNavigationWithBerry: PopupTabNavigationStory = {
   render: (args) => ({
-    props: args,
+    props: { ...navIcons, ...args },
     template: /*html*/ `
       <extension-container>
-        <popup-tab-navigation [navButtons]="navButtons">
+        <popup-tab-navigation>
+          ${navItems}
           <router-outlet></router-outlet>
         </popup-tab-navigation>
       </extension-container>`,
   }),
   args: {
-    navButtons: navButtons(true),
+    berry: "danger",
   },
 };
 
@@ -1134,15 +1146,16 @@ export const PopupPage: Story = {
  * The table uses `fill`, so its toolbar/header stay pinned while the rows scroll.
  */
 export const FilterableTableList: StoryObj = {
-  args: { presentation: "list", navButtons: navButtons() },
+  args: { presentation: "list" },
   argTypes: {
     presentation: { control: "inline-radio", options: ["table", "list"] },
   },
   render: (args) => ({
-    props: args,
+    props: { ...navIcons, ...args },
     template: /* HTML */ `
       <extension-container>
-        <popup-tab-navigation [navButtons]="navButtons">
+        <popup-tab-navigation>
+          ${navItems}
           <mock-vault-table-page [presentation]="presentation"></mock-vault-table-page>
         </popup-tab-navigation>
       </extension-container>
@@ -1172,16 +1185,17 @@ export const PopupPageWithFooter: Story = {
  */
 export const WithFloatingAction: StoryObj = {
   render: (args) => ({
-    props: args,
+    props: { ...navIcons, ...args },
     template: /* HTML */ `
       <extension-container>
-        <popup-tab-navigation [navButtons]="navButtons">
+        <popup-tab-navigation>
+          ${navItems}
           <mock-vault-page-floating-action [loading]="loading"></mock-vault-page-floating-action>
         </popup-tab-navigation>
       </extension-container>
     `,
   }),
-  args: { loading: false, navButtons: navButtons() },
+  args: { loading: false },
 };
 
 /**

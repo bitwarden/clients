@@ -1,4 +1,5 @@
 export { OrganizationMembersService } from "./organization-members-service/organization-members.service";
+export { AccountRecoveryEnrollmentService } from "./account-recovery-enrollment/account-recovery-enrollment.service";
 export { MemberActionsService } from "./member-actions/member-actions.service";
 export { MemberDialogManagerService } from "./member-dialog-manager/member-dialog-manager.service";
 export { MemberExportService } from "./member-export";

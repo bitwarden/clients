@@ -1,11 +1,14 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import {
+  catchError,
   combineLatest,
   filter,
   firstValueFrom,
+  from,
   map,
   Observable,
+  of,
   Subject,
   switchMap,
   tap,
@@ -169,21 +172,30 @@ export class CipherService implements CipherServiceAbstraction {
           "listViewDecrypt",
         );
       }),
-      switchMap(async (ciphers) => {
-        return await this.decryptCiphersWithSdk(ciphers, userId);
-      }),
-      tap(([decrypted, failures]) => {
-        void Promise.all([this.setFailedDecryptedCiphers(failures, userId)]);
+      // A decrypt that fails as a whole emits `null` ("not available", as after a cache clear)
+      // instead of erroring the stream. An error ends long-lived subscribers such as the browser's
+      // ListViewsAnnouncerService. E.g. the vault locks mid-decrypt and the SDK user client goes away.
+      switchMap((ciphers) =>
+        from(this.decryptCiphersWithSdk(ciphers, userId)).pipe(
+          tap(([decrypted, failures]) => {
+            void Promise.all([this.setFailedDecryptedCiphers(failures, userId)]);
 
-        decryptMeasurement.finish([["Items", decrypted.length]]);
-      }),
-      map(([decrypted]) => decrypted),
+            decryptMeasurement.finish([["Items", decrypted.length]]);
+          }),
+          map(([decrypted]): CipherListView[] | null => decrypted),
+          catchError((error: unknown) => {
+            decryptMeasurement.finish([["Failed", true]]);
+            this.logService.error("Failed to decrypt cipher list views", error);
+            return of(null);
+          }),
+        ),
+      ),
     );
 
     // Emits on `localData` changes too, so the popup and `FillCipherPolicy.changed$` see the
     // last-used ordering without a new decrypt.
     return combineLatest([decrypted$, this.localData$(userId)]).pipe(
-      map(([views, localData]) => this.attachLocalData(views, localData)),
+      map(([views, localData]) => (views == null ? null : this.attachLocalData(views, localData))),
     );
   }, this.clearCipherViewsForUser$);
 
@@ -531,6 +543,43 @@ export class CipherService implements CipherServiceAbstraction {
     );
 
     return this.excludeRestricted(ids.map((id) => views.get(id)).filter((view) => view != null));
+  }
+
+  /** @inheritdoc */
+  async decryptByIds(userId: UserId, ids: string[]): Promise<CipherView[]> {
+    if (ids.length === 0) {
+      return [];
+    }
+
+    const requested = new Set(ids);
+    const ciphers = (await this.getAll(userId)).filter((cipher) => requested.has(cipher.id));
+
+    const decryptable = await this.excludeCiphersMissingOrgKey(ciphers, userId);
+    // Observables reacting to key changes may attempt to decrypt with a stale SDK reference.
+    if (decryptable.length === 0) {
+      return [];
+    }
+
+    const [successes, failures] = await this.cipherEncryptionService.decryptManyFullWithFailures(
+      decryptable,
+      userId,
+    );
+    if (failures.length > 0) {
+      this.logService.warning(`Failed to decrypt ${failures.length} requested ciphers.`);
+    }
+
+    // The SDK does not populate the client-only `localData`; take it from the encrypted ciphers.
+    const localData: Record<CipherId, LocalData> = {};
+    for (const cipher of decryptable) {
+      if (cipher.localData != null) {
+        localData[cipher.id as CipherId] = cipher.localData;
+      }
+    }
+    const views = new Map(
+      hydrateCiphersWithLocalData(successes, localData).map((view) => [view.id, view]),
+    );
+
+    return ids.map((id) => views.get(id)).filter((view) => view != null);
   }
 
   /** @inheritdoc */
@@ -961,6 +1010,12 @@ export class CipherService implements CipherServiceAbstraction {
 
     if (result == null) {
       throw new Error("Failed to share cipher: no result returned from SDK");
+    }
+
+    // The share left the cipher reachable only through privileged collections, so the result is
+    // restricted and cannot be encrypted. The SDK already stored it, so return the stored copy.
+    if (CipherViewLikeUtils.isRestricted(result)) {
+      return (await this.get(cipher.id, userId)) ?? undefined;
     }
 
     const encryptResult = await this.cipherEncryptionService.encrypt(result, userId);

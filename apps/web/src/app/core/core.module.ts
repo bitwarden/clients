@@ -248,7 +248,6 @@ const safeProviders: SafeProvider[] = [
       I18nServiceAbstraction,
       GlobalStateProvider,
       SdkService,
-      ConfigService,
       DeepLinkRedirectService,
     ],
   }),
@@ -391,6 +390,8 @@ const safeProviders: SafeProvider[] = [
       AccountCryptographicStateService,
       SsoJitProvisionFinishService,
       UnlockService,
+      ConfigService,
+      SdkService,
     ],
   }),
   safeProvider({
@@ -417,8 +418,6 @@ const safeProviders: SafeProvider[] = [
       PlatformUtilsService,
       SsoLoginServiceAbstraction,
       Router,
-      ToastService,
-      I18nServiceAbstraction,
     ],
   }),
   safeProvider({

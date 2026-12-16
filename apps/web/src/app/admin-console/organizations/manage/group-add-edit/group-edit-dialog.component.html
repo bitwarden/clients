@@ -39,7 +39,7 @@
 
         <bit-tab label="{{ 'members' | i18n }}">
           <p>
-            {{ "editGroupMembersDesc" | vfo1I18n: "editGroupMembersDescSharedFolders" }}
+            {{ "editGroupMembersDescSharedFolders" | i18n }}
             @if (cannotAddSelfToGroup$ | async) {
               <span>{{ "restrictedGroupAccessDesc" | i18n }}</span>
             }
@@ -55,15 +55,12 @@
           ></bit-access-selector>
         </bit-tab>
 
-        <bit-tab label="{{ 'collections' | vfo1I18n: 'sharedFolders' }}">
+        <bit-tab label="{{ 'sharedFolders' | i18n }}">
           <p>
-            {{ "editGroupCollectionsDesc" | vfo1I18n: "editGroupSharedFoldersDesc" }}
+            {{ "editGroupSharedFoldersDesc" | i18n }}
             @if (!(canAssignAccessToAnyCollection$ | async)) {
               <span>
-                {{
-                  "restrictedCollectionAssignmentDesc"
-                    | vfo1I18n: "restrictedSharedFolderAssignmentDesc"
-                }}
+                {{ "restrictedSharedFolderAssignmentDesc" | i18n }}
               </span>
             }
           </p>
@@ -71,9 +68,9 @@
             formControlName="collections"
             [items]="(collections$ | async) ?? []"
             [permissionMode]="PermissionMode.Edit"
-            [columnHeader]="'collection' | vfo1I18n: 'sharedFolder'"
-            [selectorLabelText]="'selectCollections' | vfo1I18n: 'selectSharedFolders'"
-            [emptySelectionText]="'noCollectionsAdded' | vfo1I18n: 'noSharedFoldersAdded'"
+            [columnHeader]="'sharedFolder' | i18n"
+            [selectorLabelText]="'selectSharedFolders' | i18n"
+            [emptySelectionText]="'noSharedFoldersAdded' | i18n"
           ></bit-access-selector>
         </bit-tab>
       </bit-tab-group>

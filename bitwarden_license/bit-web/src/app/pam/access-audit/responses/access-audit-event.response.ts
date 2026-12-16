@@ -17,6 +17,7 @@ export const AccessAuditEventKind = Object.freeze({
   LeaseExtended: "leaseExtended",
   LeaseRevoked: "leaseRevoked",
   LeaseExpired: "leaseExpired",
+  LeaseEndedByRequestor: "leaseEndedByRequestor",
   CredentialAccessed: "credentialAccessed",
   CredentialAccessDenied: "credentialAccessDenied",
   CredentialUngated: "credentialUngated",

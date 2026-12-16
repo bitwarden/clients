@@ -11,7 +11,7 @@
 
 <ng-template #step0Content>
   <p class="tw-mb-6">
-    {{ "autoConfirmPolicyEditDescription" | vfo1I18n: "autoConfirmPolicyEditDescriptionVfo1" }}
+    {{ "autoConfirmPolicyEditDescriptionVfo1" | i18n }}
   </p>
 
   <ul class="tw-mb-6 tw-pl-6">
@@ -33,14 +33,14 @@
     <li>
       @if (singleOrgEnabled$ | async) {
         <span class="tw-font-medium">
-          {{ "autoConfirmSingleOrgExemption" | vfo1I18n: "autoConfirmSingleOrgExemptionVfo1" }}
+          {{ "autoConfirmSingleOrgExemptionVfo1" | i18n }}
         </span>
       } @else {
         <span class="tw-font-medium">
-          {{ "autoConfirmSingleOrgRequired" | vfo1I18n: "autoConfirmSingleOrgRequiredVfo1" }}
+          {{ "autoConfirmSingleOrgRequiredVfo1" | i18n }}
         </span>
       }
-      {{ "autoConfirmSingleOrgRequiredDesc" | vfo1I18n: "autoConfirmSingleOrgRequiredDescVfo1" }}
+      {{ "autoConfirmSingleOrgRequiredDescVfo1" | i18n }}
     </li>
 
     <li>

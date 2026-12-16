@@ -609,7 +609,7 @@ export class ImportDestinationComponent {
       let toastKey: string | undefined;
       switch (error.errorKey) {
         case ImportResultErrorKey.AccountMismatch:
-          toastKey = "importEncryptionKeyMismatch";
+          toastKey = "importAccountMismatchError";
           break;
         case ImportResultErrorKey.TooMuchData:
           toastKey = "importTooMuchData";
