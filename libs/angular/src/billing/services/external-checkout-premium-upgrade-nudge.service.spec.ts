@@ -296,6 +296,17 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
 
       expect(closed$.observed).toBe(false);
     });
+
+    it("is not called or observed when the checkout return flow holds the nudge back", async () => {
+      premiumCheckoutReturnService.resolvePendingReturn.mockResolvedValue(true);
+
+      await expect(service.hasPremiumOrShowUpgradeNudge(options, onDismissed)).resolves.toBe(false);
+      await closeNudge();
+
+      expect(openSpy).not.toHaveBeenCalled();
+      expect(closed$.observed).toBe(false);
+      expect(onDismissed).not.toHaveBeenCalled();
+    });
   });
 
   describe("upgrade handler", () => {
