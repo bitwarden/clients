@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { AfterViewInit, Component, DestroyRef, ElementRef, OnInit, viewChild } from "@angular/core";
+import { Component, DestroyRef, NgZone, OnInit } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { ActivatedRoute, RouterModule } from "@angular/router";
@@ -99,7 +99,7 @@ import { FillAssistPopoverComponent } from "./fill-assist-popover/fill-assist-po
     ReactiveFormsModule,
   ],
 })
-export class AutofillComponent implements OnInit, AfterViewInit {
+export class AutofillComponent implements OnInit {
   /*
    * Default values set here are used in component state operations
    * until corresponding stored settings have loaded on init.
@@ -153,9 +153,6 @@ export class AutofillComponent implements OnInit, AfterViewInit {
     defaultUriMatch: new FormControl(),
   });
 
-  protected readonly fillAssistCheckbox =
-    viewChild<ElementRef<HTMLInputElement>>("fillAssistCheckbox");
-
   protected isDefaultUriMatchDisabledByPolicy = false;
 
   advancedOptionWarningMap: Partial<Record<UriMatchStrategySetting, string>>;
@@ -198,6 +195,7 @@ export class AutofillComponent implements OnInit, AfterViewInit {
     private autofillBrowserSettingsService: AutofillBrowserSettingsService,
     private restrictedItemTypesService: RestrictedItemTypesService,
     private route: ActivatedRoute,
+    private ngZone: NgZone,
   ) {
     this.autofillOnPageLoadOptions = [
       { name: this.i18nService.t("autoFillOnPageLoadYes"), value: true },
@@ -230,6 +228,36 @@ export class AutofillComponent implements OnInit, AfterViewInit {
     this.disablePasswordManagerURI = DisablePasswordManagerUris[this.browserClientVendor];
     this.browserShortcutsURI = BrowserShortcutsUris[this.browserClientVendor];
     this.browserClientIsUnknown = this.browserClientVendor === BrowserClientVendors.Unknown;
+
+    if (this.route.snapshot.queryParamMap.get("focus") === "fill-assist") {
+      void this.scrollAndFocusAfterStable();
+    }
+  }
+
+  // Waits for the zone to stabilize so the settings-page controls are rendered
+  // before reading them. Matches the pattern used by AutofocusFallbackDirective
+  // and RouterFocusManagerService. Instant scroll is used instead of smooth
+  // because smooth's animation window overlaps with the settings page's async
+  // render, letting the target move after the animation locks in its position.
+  // Elements are looked up by id because viewChild did not resolve reliably
+  // in this component in either the constructor or ngAfterViewInit. The root
+  // cause was not isolated. Same pattern as the clearClipboardField scroll
+  // elsewhere in this file.
+  private async scrollAndFocusAfterStable() {
+    if (!this.ngZone.isStable) {
+      await firstValueFrom(this.ngZone.onStable);
+    }
+    document
+      .getElementById("additional-options")
+      ?.scrollIntoView({ behavior: "instant", block: "start" });
+    // focusVisible is not yet in TypeScript's FocusOptions but is supported in
+    // all modern browsers. Matches the pattern in BulkActionButtonComponent.
+    // Forces the focus ring regardless of input modality, so the ring shows up
+    // whether the user clicked or used the keyboard to open Settings.
+    document.getElementById("fill-assist")?.focus({
+      preventScroll: true,
+      focusVisible: true,
+    } as FocusOptions & { focusVisible?: boolean });
   }
 
   async ngOnInit() {
@@ -448,18 +476,6 @@ export class AutofillComponent implements OnInit, AfterViewInit {
       // Mark as dismissed in storage (so it won't show on future visits)
       await this.autofillSettingsService.setClipboardSettingUpdatedNotificationDismissed(true);
     }
-  }
-
-  ngAfterViewInit() {
-    if (this.route.snapshot.queryParamMap.get("focus") !== "fill-assist") {
-      return;
-    }
-    const checkbox = this.fillAssistCheckbox()?.nativeElement;
-    if (!checkbox) {
-      return;
-    }
-    checkbox.scrollIntoView({ behavior: "smooth", block: "center" });
-    checkbox.focus({ preventScroll: true });
   }
 
   get browserClientVendorExtended() {
