@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { toSignal } from "@angular/core/rxjs-interop";
 import { switchMap, take } from "rxjs";
 
+import { injectPremiumTrialEnded } from "@bitwarden/angular/billing/components/premium-trial";
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -99,6 +100,9 @@ export class VaultListTableComponent<C extends CipherViewLike> {
   readonly onAddFolder = output<void>();
   readonly onAddItemDialog = output<void>();
   readonly onImport = output<void>();
+
+  /** The user never had a subscription if what ended was their reverse Premium trial. */
+  protected readonly premiumTrialEnded = injectPremiumTrialEnded();
 
   protected readonly showPremiumCallout = computed(
     () => this.scope()?.type === VaultScopeType.Archive && this.subscriptionEndedMessaging(),
