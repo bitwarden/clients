@@ -105,5 +105,6 @@
     "test:bit": "jest --config ../../bitwarden_license/bit-desktop/jest.config.js",
     "test:bit:watch": "jest --config ../../bitwarden_license/bit-desktop/jest.config.js --watch",
     "test:bit:watch:all": "jest --config ../../bitwarden_license/bit-desktop/jest.config.js --watchAll"
-  }
+  },
+  "packageManager": "pnpm@12.21.0+sha512.66fd8278ee28935ce951792d34367ff3af5c432a2756445823029533835b8da529bbe0be5130afd56ed0713fb8789e47bad82d93bd5ae2fe54b15562d6276ef0"
 }
