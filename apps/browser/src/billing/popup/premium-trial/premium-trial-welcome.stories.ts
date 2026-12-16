@@ -13,7 +13,7 @@ const meta: Meta<PremiumTrialWelcomeDialogComponent> = {
     docs: {
       description: {
         component:
-          "Welcomes a new user who was given a reverse Premium trial, once for each account on a device. The vault is the design's animation, played once; it is decorative and hidden from screen readers. Storybook does not serve the video, so the story shows its still end state. The design places it above the title on a gradient backdrop; here it sits under the title on a flat tint.",
+          "Welcomes a new user who was given a reverse Premium trial, once for each account on a device. The vault is the design's animation, played once; it is decorative and hidden from screen readers. Storybook does not serve the video, so the story shows its still end state. It sits above the title in bit-dialog's image header, on a gradient backdrop, with the close button over it.",
       },
     },
   },
