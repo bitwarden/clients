@@ -20,7 +20,7 @@
           }
         </bit-select>
       </bit-form-field>
-      @if (restrictedItemTypesMessage$ | async; as message) {
+      @for (message of restrictedItemTypesMessages$ | async; track message) {
         <bit-callout type="info" data-testid="import-restricted-item-types">
           {{ message }}
         </bit-callout>
