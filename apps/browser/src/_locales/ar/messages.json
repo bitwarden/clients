@@ -433,9 +433,6 @@
   "folderName": {
     "message": "أسم المجلد"
   },
-  "folderHintText": {
-    "message": "قم بدمج المجلد بإضافة اسم المجلد الرئيسي متبوعا بـ \"/\". مثال: إجتماعي/منتديات"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "لم تتم إضافة أي مجلدات"
-  },
-  "createFoldersToOrganize": {
-    "message": "أنشئ مجلدات لتنظيم عناصر خزنتك"
   },
   "deleteFolderPermanently": {
     "message": "هل أنت متأكد من حذف هذا المجلد نهائياً؟"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "يتيح لك Bitwarden for Business مشاركة عناصر خزنتك مع الآخرين بواسطة إنشاء منظمة. تعرف على المزيد على موقع bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "الانتقال إلى المنظمة"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ تم نقله لـ $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "احفظ بيانات دخول هذا الموقع لملئها تلقائيا"
   },
-  "yourVaultIsEmpty": {
-    "message": "الخزنة الخاصة بك فارغة"
-  },
   "noItemsMatchSearch": {
     "message": "لا توجد عناصر تطابق بحثك"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "مجموعة $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "مجلدي $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "مجلد $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "المالك $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "خيارات التصفية"
-  },
-  "filterVault": {
-    "message": "تصفية الخزنة"
-  },
-  "filterApplied": {
-    "message": "تم تطبيق خيار تصفية واحد"
-  },
-  "filterAppliedPlural": {
-    "message": "تم تطبيق $COUNT$ من خيارات التصفية",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "البيانات الشخصية"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "تعيين"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "فقط أعضاء المنظمة الذين لديهم صلاحية الوصول إلى هذه المجموعات سيتمكنون من رؤية العنصر."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "فقط أعضاء الخزنة الذين لديهم وصول إلى هذه المجلدات المشتركة سيتمكنون من رؤية العنصر."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "فقط أعضاء المنظمة الذين لديهم صلاحية الوصول إلى هذه المجموعات سيتمكنون من رؤية العنصر."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "فقط أعضاء الخزنة الذين لديهم وصول إلى هذه المجلدات المشتركة سيتمكنون من رؤية العناصر."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "حدد المجموعات المراد تخصيصها"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "سيتم نقل عنصر 1 بشكل دائم إلى المنظمة المحددة. لن تكون مالكا لهذا العنصر بعد الآن."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "سيتم نقل عنصر واحد نهائيًا إلى الخزنة المحددة. لن تمتلك هذا العنصر بعد الآن."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "سيتم نقل عناصر $PERSONAL_ITEMS_COUNT$ بشكل دائم إلى المنظمة المحددة. لن تكون مالكا لهذه العناصر بعد الآن.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "سيتم نقل $PERSONAL_ITEMS_COUNT$ عنصرًا نهائيًا إلى الخزنة المحددة. لن تمتلك هذه العناصر بعد الآن.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "تمت إضافة المجلدات المشتركة بنجاح"
   },
-  "itemMovedToCollection": {
-    "message": "تم نقل العنصر إلى المجموعة"
-  },
   "itemAddedToSharedFolder": {
     "message": "تمت إضافة العنصر إلى المجلد المشترك"
-  },
-  "itemMovedToCollections": {
-    "message": "تم نقل العنصر إلى المجموعات"
   },
   "itemAddedToSharedFolders": {
     "message": "تمت إضافة العنصر إلى المجلدات المشتركة"
   },
-  "itemsMovedToCollection": {
-    "message": "تم نقل العناصر إلى المجموعة"
-  },
   "itemsAddedToSharedFolder": {
     "message": "تمت إضافة العناصر إلى المجلد المشترك"
-  },
-  "itemsMovedToCollections": {
-    "message": "تم نقل العناصر إلى المجموعات"
   },
   "itemsAddedToSharedFolders": {
     "message": "تمت إضافة العناصر إلى المجلدات المشتركة"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "لا توجد عناصر في سلة المهملات"
-  },
-  "noItemsInTrashDesc": {
-    "message": "العناصر التي تحذفها ستظهر هنا وستحذف نهائيا بعد 30 يوما"
   },
   "noItemsInTrashDescription": {
     "message": "ستظهر العناصر التي تحذفها هنا وستُحذف نهائيًا بعد 30 يومًا."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "خيارات الخزنة"
-  },
-  "emptyVaultDescription": {
-    "message": "تحمي الخزنة أكثر من مجرد كلمات مرورك. خزن تسجيلات الدخول والهويات والبطاقات والملاحظات بأمان هنا."
   },
   "emptyVaultsDescription": {
     "message": "أضف عمليات تسجيل الدخول والهويات والبطاقات والعناصر الأخرى للبدء."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

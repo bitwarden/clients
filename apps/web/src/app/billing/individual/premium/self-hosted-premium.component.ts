@@ -1,11 +1,13 @@
 import { CommonModule } from "@angular/common";
 import { Component, computed, DestroyRef, inject } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router } from "@angular/router";
 import { firstValueFrom, lastValueFrom, map, Observable, of, switchMap } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import {
@@ -69,24 +71,49 @@ export class SelfHostedPremiumComponent {
     map((hasPremium) => !hasPremium),
   );
 
-  protected premiumFeatures = [
-    this.i18nService.t("builtInAuthenticator"),
-    this.i18nService.t("secureFileStorage"),
-    this.i18nService.t("emergencyAccess"),
-    this.i18nService.t("breachMonitoring"),
-    this.i18nService.t("andMoreFeatures"),
-  ];
+  private readonly configService = inject(ConfigService);
+  protected readonly featureBasedUpgradePaths = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+    { initialValue: false },
+  );
 
-  protected readonly familiesFeatures = computed(() => [
-    this.i18nService.t("premiumAccounts"),
-    this.i18nService.t("familiesUnlimitedSharing"),
-    this.i18nService.t(
-      this.vfo1TerminologyService.enabled()
-        ? "familiesUnlimitedSharedFolders"
-        : "familiesUnlimitedCollections",
-    ),
-    this.i18nService.t("familiesSharedStorage"),
-  ]);
+  protected readonly premiumFeatures = computed(() =>
+    this.featureBasedUpgradePaths()
+      ? [
+          this.i18nService.t("builtInVerificationCodes"),
+          this.i18nService.t("reportsOnRiskyPasswords"),
+          this.i18nService.t("secureFileStorageAndSharing"),
+          this.i18nService.t("trustedEmergencyContacts"),
+          this.i18nService.t("prioritySupport247"),
+        ]
+      : [
+          this.i18nService.t("builtInAuthenticator"),
+          this.i18nService.t("secureFileStorage"),
+          this.i18nService.t("emergencyAccess"),
+          this.i18nService.t("breachMonitoring"),
+          this.i18nService.t("andMoreFeatures"),
+        ],
+  );
+
+  protected readonly familiesFeatures = computed(() =>
+    this.featureBasedUpgradePaths()
+      ? [
+          this.i18nService.t("premiumAccountsV2"),
+          this.i18nService.t("familiesUnlimitedSharingWithMembers"),
+          this.i18nService.t("familiesUnlimitedCollections"),
+          this.i18nService.t("familiesSharedStorage"),
+        ]
+      : [
+          this.i18nService.t("premiumAccounts"),
+          this.i18nService.t("familiesUnlimitedSharing"),
+          this.i18nService.t(
+            this.vfo1TerminologyService.enabled()
+              ? "familiesUnlimitedSharedFolders"
+              : "familiesUnlimitedCollections",
+          ),
+          this.i18nService.t("familiesSharedStorage"),
+        ],
+  );
 
   private destroyRef = inject(DestroyRef);
 
@@ -122,7 +149,9 @@ export class SelfHostedPremiumComponent {
       this.toastService.showToast({
         variant: "success",
         title: "",
-        message: this.i18nService.t("premiumUpdated"),
+        message: this.i18nService.t(
+          this.featureBasedUpgradePaths() ? "upgradedToPremium" : "premiumUpdated",
+        ),
       });
       await this.navigateToSubscription();
     }

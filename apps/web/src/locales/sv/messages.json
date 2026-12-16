@@ -973,9 +973,6 @@
   "folderName": {
     "message": "Mappnamn"
   },
-  "folderHintText": {
-    "message": "Skapa en undermapp genom att lägga till den överordnade mappens namn följt av \"/\". Exempel: Social/Forum"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -1738,9 +1735,6 @@
   "share": {
     "message": "Dela"
   },
-  "moveToOrganization": {
-    "message": "Flytta till organisation"
-  },
   "valueCopied": {
     "message": "$VALUE$ kopierades",
     "description": "Value has been copied to the clipboard.",
@@ -2180,9 +2174,6 @@
   },
   "deleteSelection": {
     "message": "Ta bort markering"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "De valda objekten och samlingarna tas bort permanent."
   },
   "deleteFolder": {
     "message": "Radera mapp"
@@ -2846,9 +2837,6 @@
   "newOrganization": {
     "message": "Ny organisation"
   },
-  "newVault": {
-    "message": "Nytt valv"
-  },
   "addPlan": {
     "message": "Lägg till abonnemang"
   },
@@ -3012,35 +3000,8 @@
       }
     }
   },
-  "deleteSelectedCollectionsDesc": {
-    "message": "$COUNT$ samlingar kommer att tas bort permanent.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "150"
-      }
-    }
-  },
   "deleteSelectedConfirmation": {
     "message": "Är du säker på att du vill fortsätta?"
-  },
-  "deleteCollection": {
-    "message": "Ta bort samling"
-  },
-  "deleteCollectionsCount": {
-    "message": "Ta bort $COUNT$ samlingar",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Denna samling tas bort permanent."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Dessa samlingar tas bort permanent."
   },
   "moveSelectedItemsDesc": {
     "message": "Välj en mapp som du vill lägga till de $COUNT$ valda objekten i.",
@@ -4891,6 +4852,24 @@
     "message": "Identifiera och åtgärda säkerhetsluckor på dina online-konton genom att klicka på rapporterna nedan.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
+  "reportsUpgradeTitle": {
+    "message": "Find and fix security risks with reports"
+  },
+  "reportsUpgradeDescription": {
+    "message": "Health reports scan every item in your vault and flag what to fix."
+  },
+  "reportsUnlockWeakReusedExposed": {
+    "message": "Weak, reused, and exposed passwords"
+  },
+  "reportsUnlockUnsecureWebsites": {
+    "message": "Unsecure websites"
+  },
+  "reportsUnlockInactive2fa": {
+    "message": "Inactive two-step login"
+  },
+  "reportsRunReport": {
+    "message": "Run report"
+  },
   "orgsReportsDescV2": {
     "message": "Identifiera och täpp till säkerhetsluckor i organisationens valv genom att klicka på rapporterna nedan.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
@@ -6248,15 +6227,6 @@
   "owner": {
     "message": "Ägare"
   },
-  "ownerAriaLabel": {
-    "message": "Ägare $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
-      }
-    }
-  },
   "vaultAriaLabel": {
     "message": "Valv $NAME$",
     "placeholders": {
@@ -6717,15 +6687,6 @@
       }
     }
   },
-  "viewCollectionWithName": {
-    "message": "Visa samling - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
-  },
   "editItemWithName": {
     "message": "Redigera objekt - $NAME$",
     "placeholders": {
@@ -6952,15 +6913,6 @@
       }
     },
     "description": "VFO1 terminology feature flag variant of editedCollectionId"
-  },
-  "deletedCollections": {
-    "message": "Borttagna samlingar"
-  },
-  "collectionDeleted": {
-    "message": "Samlingen togs bort"
-  },
-  "collectionsDeleted": {
-    "message": "Samlingarna togs bort"
   },
   "deletedCollectionId": {
     "message": "Raderade samlingen $ID$.",
@@ -7350,8 +7302,8 @@
       }
     }
   },
-  "removedOrganizationId": {
-    "message": "Tog bort organisation $ID$.",
+  "unlinkedOrganizationId": {
+    "message": "Unlinked organization $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7359,8 +7311,8 @@
       }
     }
   },
-  "removedOrganizationIdWithName": {
-    "message": "Tog bort $ID$ från valvet för $ORGNAME$.",
+  "unlinkedOrganizationIdWithName": {
+    "message": "Unlinked $ORGNAME$ vault $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7387,6 +7339,59 @@
       "id": {
         "content": "$1",
         "example": "Google"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "acceptedInvitationUserId": {
+    "message": "User $ID$ accepted invitation.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdName": {
+    "message": "Edited organization $ID$ name.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdNameWithName": {
+    "message": "Edited organization $ORGNAME$ ($ID$) name.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "changedSeatsForOrganizationId": {
+    "message": "Changed seats for organization $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "changedSeatsForOrganizationIdWithName": {
+    "message": "Changed seats for organization $ORGNAME$ ($ID$).",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
       },
       "orgname": {
         "content": "$2",
@@ -7801,17 +7806,11 @@
   "openOrgInviteAcceptResetPasswordKeyRequired": {
     "message": "Något gick fel. Läs in sidan igen och försök igen."
   },
-  "openOrgInviteAcceptSingleOrgOtherOrg": {
-    "message": "En organisation där du redan är medlem tillåter endast att medlemmarna tillhör en organisation."
-  },
   "openOrgInviteAcceptSingleOrgErrorOtherOrg": {
     "message": "Organisationen där du redan är medlem tillåter endast att medlemmarna kan komma åt ett delat valv."
   },
   "openOrgInviteAcceptSingleOrgErrorTargetOrg": {
     "message": "Organisationen du försöker gå med i tillåter endast att medlemmarna kan komma åt ett delat valv."
-  },
-  "openOrgInviteAcceptSingleOrgTargetOrg": {
-    "message": "Organisationen du försöker gå med i tillåter endast att medlemmarna tillhör en organisation."
   },
   "openOrgInviteAcceptTwoFactorRequired": {
     "message": "Du måste ställa in tvåstegsinloggning för att gå med i den här organisationen."
@@ -13777,10 +13776,6 @@
     "message": "Medlemmar behöver inte ett huvudlösenord när de loggar in med SSO. Huvudlösenordet ersätts med en krypteringsnyckel som lagras på enheten, vilket gör den enheten betrodd. Den första enheten som en medlem skapar sitt konto på och loggar in på kommer att vara betrodd. Nya enheter måste godkännas av en befintlig betrodd enhet eller av en administratör. Den",
     "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
-  "memberDecryptionOptionTdeDescLink1": {
-    "message": "enskild organisation",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
   "memberDecryptionOptionTdeDescVfo1Link1": {
     "message": "valv för en enda organisation",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Part of the sentence: 'The [single organization vault], [SSO required], and [Account recovery administration] policies will turn on automatically.'"
@@ -13804,26 +13799,6 @@
   "memberDecryptionOptionTdeDescVfo1Part4": {
     "message": "principerna aktiveras automatiskt.",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Closing text after the final policy link."
-  },
-  "memberDecryptionOptionTdeDescPart2": {
-    "message": "politik,",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink2": {
-    "message": "SSO krävs",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart3": {
-    "message": "politik, och",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink3": {
-    "message": "administration av kontoåterställning",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart4": {
-    "message": "kommer att aktiveras när detta alternativ används.",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
   "orgPermissionsUpdatedMustSetPassword": {
     "message": "Dina organisationsbehörigheter har uppdaterats och du måste ange ett huvudlösenord.",
@@ -14631,20 +14606,11 @@
   "assignToTheseCollections": {
     "message": "Tilldela till dessa samlingar"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Endast organisationsmedlemmar med tillgång till dessa samlingar kan se objektet."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Endast medlemmar i valvet som har åtkomst till dessa delade mappar kan se objektet."
   },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Endast organisationsmedlemmar med tillgång till dessa samlingar kan se objekten."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Endast medlemmar i valvet som har åtkomst till dessa delade mappar kan se objekten."
-  },
-  "selectCollectionsToAssign": {
-    "message": "Välj samlingar att tilldela"
   },
   "noCollectionsAssigned": {
     "message": "Inga samlingar har tilldelats"
@@ -14655,26 +14621,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Delade mappar lades till"
   },
-  "itemMovedToCollection": {
-    "message": "Objektet flyttades till samlingen"
-  },
   "itemAddedToSharedFolder": {
     "message": "Objektet lades till i den delade mappen"
-  },
-  "itemMovedToCollections": {
-    "message": "Objektet flyttades till samlingar"
   },
   "itemAddedToSharedFolders": {
     "message": "Objektet lades till i de delade mapparna"
   },
-  "itemsMovedToCollection": {
-    "message": "Objekten flyttades till samlingen"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Objekten lades till i den delade mappen"
-  },
-  "itemsMovedToCollections": {
-    "message": "Objekten flyttades till samlingar"
   },
   "itemsAddedToSharedFolders": {
     "message": "Objekten lades till i de delade mapparna"
@@ -15185,30 +15139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Samling $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Min mapp $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Mapp $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
       }
     }
   },
@@ -15260,20 +15196,11 @@
   "noAccess": {
     "message": "Ingen åtkomst"
   },
-  "collectionAdminConsoleManaged": {
-    "message": "Denna samling är endast tillgänglig från adminkonsolen"
-  },
-  "organizationOptionsMenu": {
-    "message": "Toggle Organisation Meny"
-  },
   "vaultOptions": {
     "message": "Valvalternativ"
   },
   "vaultItemSelect": {
     "message": "Välj valvobjekt"
-  },
-  "collectionItemSelect": {
-    "message": "Välj kollektionsobjekt"
   },
   "manageBillingFromProviderPortalMessage": {
     "message": "Hantera fakturering från Provider Portal"
@@ -15604,20 +15531,8 @@
   "selectFolder": {
     "message": "Välj mapp"
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 objekt kommer att permanent överföras till den valda organisationen. Du kommer inte längre att äga detta objekt."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 objekt överförs permanent till det valda valvet. Du kommer inte längre att äga objektet."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ objekt kommer att överföras permanent till den valda organisationen. Du kommer inte längre att äga dessa objekt.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ objekt överförs permanent till det valda valvet. Du kommer inte längre att äga dessa objekt.",
@@ -16651,13 +16566,6 @@
   },
   "archiveItemsPluralDescription": {
     "message": "När objekten har arkiverats utesluts de från sökresultat och förslag för autofyllning."
-  },
-  "archiveBulkItems": {
-    "message": "Arkivera objekt",
-    "description": "Verb"
-  },
-  "archiveBulkItemsConfirmDesc": {
-    "message": "Arkiverade objekt undantas från allmänna sökresultat och autofyllförslag. Är du säker på att du vill arkivera dessa objekt?"
   },
   "businessUnit": {
     "message": "Affärsenhet"
@@ -17899,9 +17807,6 @@
   },
   "coachmarkShareWithCollectionsTitle": {
     "message": "Dela objekt säkert med andra"
-  },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Genom att flytta ett objekt till en samling kan du dela det säkert med andra personer i organisationen."
   },
   "coachmarkMonitorSecurityTitle": {
     "message": "Övervaka lösenordssäkerheten"
@@ -21657,6 +21562,16 @@
   "pamAuditAccessConnector": {
     "message": "Åtkomstanslutning"
   },
+  "pamAuditRestricted": {
+    "message": "Restricted",
+    "description": "Shown in an audit log cell when the event names an item or shared folder that is not in the viewer's vault, so its name cannot be read."
+  },
+  "pamAuditRestrictedItemTooltip": {
+    "message": "You don't have access to this item."
+  },
+  "pamAuditRestrictedSharedFolderTooltip": {
+    "message": "You don't have access to this shared folder."
+  },
   "pamAccessConnectorTargetSystemCountSingular": {
     "message": "$COUNT$ målsystem",
     "description": "Count of target systems assigned to an access connector, in the access connectors table.",
@@ -22023,6 +21938,14 @@
       }
     }
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -22249,6 +22172,21 @@
       }
     }
   },
+  "revokeThisMembersAccessTitle": {
+    "message": "Revoke this member's access"
+  },
+  "revokeThisMemberNoMasterPasswordWarning": {
+    "message": "This member doesn't have a master password. Once revoked, they'll be locked out of their Bitwarden account unless a master password is set first."
+  },
+  "removeThisMemberNoMasterPasswordWarning": {
+    "message": "This member doesn't have a master password. After removal, they'll be locked out of their Bitwarden account unless a master password is set first."
+  },
+  "deleteMemberAccountTitle": {
+    "message": "Delete member account"
+  },
+  "viewEventLogs": {
+    "message": "View event logs"
+  },
   "excludedCantRevokeSelf": {
     "message": "You are excluded because you can't revoke yourself."
   },
@@ -22317,6 +22255,38 @@
         "example": "12"
       }
     }
+  },
+  "inviteSent": {
+    "message": "Invite sent",
+    "description": "Toast after an invite is sent to one member from their row on the Members page"
+  },
+  "memberConfirmed": {
+    "message": "Member confirmed",
+    "description": "Toast after one member is confirmed from their row on the Members page"
+  },
+  "memberRevoked": {
+    "message": "Member revoked",
+    "description": "Toast after one member's access is revoked on the Members page"
+  },
+  "memberRestored": {
+    "message": "Member restored",
+    "description": "Toast after one member's access is restored on the Members page"
+  },
+  "memberRemovedFromOrg": {
+    "message": "Member removed from org",
+    "description": "Toast after one member is removed from the organization on the Members page"
+  },
+  "memberAccountDeleted": {
+    "message": "Member account deleted",
+    "description": "Toast after one member's account is deleted on the Members page"
+  },
+  "memberEdited": {
+    "message": "Member edited",
+    "description": "Toast after a member's details are saved on the Members page"
+  },
+  "memberAccountRecovered": {
+    "message": "Member account recovered",
+    "description": "Toast after an admin recovers a member's account on the Members page"
   },
   "memberNotDeletedTitle": {
     "message": "1 member wasn't deleted"
