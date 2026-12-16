@@ -26,6 +26,8 @@ import { DialogService, ToastService } from "@bitwarden/components";
 
 import { PremiumUpgradeNudgeComponent } from "../components/premium-upgrade-nudge/premium-upgrade-nudge.component";
 
+import { PremiumCheckoutReturnService } from "./premium-checkout-return.service";
+
 @Injectable()
 export class ExternalCheckoutPremiumUpgradeNudgeService implements PremiumUpgradeNudgeService {
   private readonly accountService = inject(AccountService);
@@ -36,17 +38,18 @@ export class ExternalCheckoutPremiumUpgradeNudgeService implements PremiumUpgrad
   private readonly configService = inject(ConfigService);
   private readonly billingApiService = inject(BillingApiServiceAbstraction);
   private readonly premiumCheckoutPendingService = inject(PremiumCheckoutPendingService);
+  private readonly premiumCheckoutReturnService = inject(PremiumCheckoutReturnService);
   private readonly toastService = inject(ToastService);
   private readonly i18nService = inject(I18nService);
   private readonly logService = inject(LogService);
 
   async hasPremiumOrShowUpgradeNudge(options: PremiumUpgradeNudgeOptions): Promise<boolean> {
     const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
-    const hasPremium = await firstValueFrom(
-      this.billingAccountProfileStateService.hasPremiumFromAnySource$(userId),
-    );
-    if (hasPremium) {
+    if (await this.hasPremium(userId)) {
       return true;
+    }
+    if (await this.premiumCheckoutReturnService.resolvePendingReturn(userId)) {
+      return this.hasPremium(userId);
     }
 
     PremiumUpgradeNudgeComponent.open(this.dialogService, {
@@ -100,6 +103,10 @@ export class ExternalCheckoutPremiumUpgradeNudgeService implements PremiumUpgrad
       });
       this.logService.error("Failed to start premium upgrade", error);
     }
+  }
+
+  private hasPremium(userId: UserId): Promise<boolean> {
+    return firstValueFrom(this.billingAccountProfileStateService.hasPremiumFromAnySource$(userId));
   }
 
   private resolveCheckoutPlatform(): PremiumCheckoutSessionPlatform | null {
