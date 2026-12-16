@@ -193,4 +193,43 @@ describe("WebPremiumUpgradeNudgeService", () => {
       expect(logService.error).toHaveBeenCalledWith("Post-upgrade sync failed", error);
     });
   });
+
+  describe("openPremiumCheckout", () => {
+    it("opens the in-app unified dialog on the Premium payment step without the nudge", async () => {
+      await service.openPremiumCheckout();
+
+      expect(unifiedOpen).toHaveBeenCalledWith(dialogService, {
+        data: {
+          account,
+          initialStep: UnifiedUpgradeDialogStep.Payment,
+          selectedPlan: PersonalSubscriptionPricingTierIds.Premium,
+        },
+      });
+      expect(nudgeOpen).not.toHaveBeenCalled();
+    });
+
+    it("routes to the subscription page for a self-hosted deployment", async () => {
+      platformUtilsService.isSelfHost.mockReturnValue(true);
+
+      await service.openPremiumCheckout();
+
+      expect(router.navigate).toHaveBeenCalledWith(["settings/subscription/premium"]);
+      expect(unifiedOpen).not.toHaveBeenCalled();
+    });
+
+    it("runs a full sync after an upgrade to Premium", async () => {
+      await service.openPremiumCheckout();
+
+      unifiedClosed.next({ status: UnifiedUpgradeDialogStatus.UpgradedToPremium });
+
+      expect(syncService.fullSync).toHaveBeenCalledWith(true);
+    });
+
+    it("rejects when there is no active account", async () => {
+      accountService.activeAccount$ = of(null);
+
+      await expect(service.openPremiumCheckout()).rejects.toThrow("Null or undefined account");
+      expect(unifiedOpen).not.toHaveBeenCalled();
+    });
+  });
 });

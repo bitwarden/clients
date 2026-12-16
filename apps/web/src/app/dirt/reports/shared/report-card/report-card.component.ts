@@ -1,6 +1,6 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, input, Input } from "@angular/core";
+import { Component, input, Input, output } from "@angular/core";
 
 import { BitSvg } from "@bitwarden/assets/svg";
 
@@ -31,6 +31,7 @@ export class ReportCardComponent {
   @Input() variant: ReportVariant;
 
   readonly layout = input<"personal" | "organization">("organization");
+  readonly upgrade = output<void>();
 
   protected get disabled() {
     return this.variant != ReportVariant.Enabled;

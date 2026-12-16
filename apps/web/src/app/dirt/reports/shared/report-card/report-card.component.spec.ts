@@ -81,26 +81,70 @@ describe("ReportCardComponent", () => {
   });
 
   describe("with the upgrade paths layout", () => {
-    it("links a premium report through an Upgrade now button named with the report title", async () => {
-      await render(ReportVariant.RequiresPremium, true);
+    const card = (): HTMLElement => fixture.nativeElement.querySelector("bit-base-card");
+    const button = (): HTMLElement => fixture.nativeElement.querySelector("[bitButton]");
+    const cardLink = (): HTMLAnchorElement => card().querySelector(":scope > a:not([bitButton])");
 
-      expect(links()).toEqual([
-        { href: "/reports/weak-passwords-report", text: "Upgrade now Weak passwords" },
-      ]);
-      expect(fixture.nativeElement.querySelector("button")).toBeNull();
-      expect(fixture.nativeElement.querySelector("a").classList).toContain("tw-bg-bg-brand");
-      expect(fixture.nativeElement.querySelector("bit-base-card").classList).toContain(
-        "has-[:focus-visible]:tw-scale-105",
-      );
+    it("offers checkout through an Upgrade now button named with the report title on a premium report", async () => {
+      await render(ReportVariant.RequiresPremium, true);
+      const upgrade = jest.fn();
+      fixture.componentInstance.upgrade.subscribe(upgrade);
+
+      expect(button().tagName).toBe("BUTTON");
+      expect(button().hasAttribute("href")).toBe(false);
+      expect(button().textContent.replace(/\s+/g, " ").trim()).toBe("Upgrade now Weak passwords");
+      expect(button().classList).toContain("tw-bg-bg-brand");
+      expect(button().classList).toContain("tw-w-full");
+      expect(card().classList).toContain("has-[:focus-visible]:tw-scale-105");
+
+      button().click();
+
+      expect(upgrade).toHaveBeenCalledTimes(1);
     });
 
     it("links an available report through a Run report button", async () => {
       await render(ReportVariant.Enabled, true);
 
       expect(links()).toEqual([
+        { href: "/reports/weak-passwords-report", text: "" },
         { href: "/reports/weak-passwords-report", text: "Run report Weak passwords" },
       ]);
+      expect(button().classList).toContain("tw-bg-bg-brand");
+      expect(button().classList).toContain("tw-w-full");
     });
+
+    it.each([ReportVariant.RequiresPremium, ReportVariant.Enabled])(
+      "stretches a link to the report over the whole card above its image and below its button (variant %s)",
+      async (variant) => {
+        await render(variant, true);
+        const image = card().firstElementChild;
+
+        expect(cardLink().getAttribute("href")).toBe("/reports/weak-passwords-report");
+        expect(cardLink().classList).toContain("tw-absolute");
+        expect(cardLink().classList).toContain("tw-inset-0");
+        expect(card().classList).toContain("tw-relative");
+        expect(
+          image.compareDocumentPosition(cardLink()) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+        expect(
+          cardLink().compareDocumentPosition(button()) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+      },
+    );
+
+    it.each([ReportVariant.RequiresPremium, ReportVariant.Enabled])(
+      "leaves the card link out of the tab order so the card has one tab stop (variant %s)",
+      async (variant) => {
+        await render(variant, true);
+        const tabbable = [...card().querySelectorAll("a[href], button")].filter(
+          (el) => el.getAttribute("tabindex") !== "-1",
+        );
+
+        expect(tabbable).toEqual([button()]);
+        expect(cardLink().getAttribute("tabindex")).toBe("-1");
+        expect(cardLink().getAttribute("aria-hidden")).toBe("true");
+      },
+    );
 
     it("shows a premium report's image on the gray background with the Premium badge", async () => {
       await render(ReportVariant.RequiresPremium, true);

@@ -11,6 +11,7 @@
         [variant]="report.variant"
         [icon]="report.icon"
         [layout]="layout()"
+        (upgrade)="upgrade.emit()"
       ></app-report-card>
     </div>
   }
