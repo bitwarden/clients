@@ -166,6 +166,16 @@ describe("FillAssistDefaultOnDialogService", () => {
       });
     });
 
+    it("does not navigate when the dialog is closed via escape or backdrop", async () => {
+      stubDialogClosed(undefined);
+
+      const pending = firstValueFrom(service.conditionallyOpen$(userId));
+      shouldShow$.next();
+      await pending;
+
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
     it("does not navigate when the dialog is dismissed", async () => {
       stubDialogClosed(FillAssistDefaultOnDialogResult.Dismissed);
 
