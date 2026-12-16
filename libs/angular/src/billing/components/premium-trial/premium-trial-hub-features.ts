@@ -23,6 +23,8 @@ export type PremiumTrialExploreFeature = {
   testId: string;
   /** Where selecting the feature takes the user, for a feature that can be tried in this client. */
   route?: string[];
+  /** The user has tried the feature. Only for a feature whose use this client can see. */
+  completed?: boolean;
   /** A help article about the feature, for one that cannot be tried from the hub. */
   learnMoreUrl?: string;
 };
