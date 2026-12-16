@@ -539,6 +539,35 @@ describe("Cipher Service", () => {
         stateProvider.singleUser.getFake(mockUserId, LOCAL_DATA_KEY).nextState({});
       });
 
+      it("keeps emitting list views after a decrypt fails as a whole", async () => {
+        // E.g. the vault locks mid-decrypt and `userClient$` completes without a client.
+        jest
+          .spyOn(cipherService as any, "decryptCiphersWithSdk")
+          .mockRejectedValueOnce(new Error("UserNotLoggedInError"))
+          .mockResolvedValue([[normalListView], []]);
+
+        // Long-lived subscriber, like the background's ListViewsAnnouncerService.
+        const emitted: unknown[] = [];
+        const subscription = cipherService
+          .cipherListViewsIncludingRestricted$(mockUserId)
+          .subscribe({
+            next: (views) => emitted.push(views),
+            error: () => emitted.push("errored"),
+          });
+        await new Promise((resolve) => setTimeout(resolve));
+
+        // Unlock or the next sync writes the ciphers again.
+        stateProvider.singleUser
+          .getFake(mockUserId, ENCRYPTED_CIPHERS)
+          .nextState({ [cipherData.id]: cipherData } as Record<CipherId, CipherData>);
+        await new Promise((resolve) => setTimeout(resolve));
+
+        // `null` reads as "not available", like after a cache clear; the CLI falls back on it.
+        expect(emitted).toEqual([null, [normalListView]]);
+        expect(logService.error).toHaveBeenCalled();
+        subscription.unsubscribe();
+      });
+
       it("keeps list views decrypted after a cache clear that finishes late", async () => {
         const emitted: unknown[] = [];
         const subscription = cipherService
