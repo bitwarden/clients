@@ -47,9 +47,15 @@ The AnonLayout**Wrapper**Component embeds the AnonLayoutComponent along with the
 ```html
 <!-- File: anon-layout-wrapper.component.html -->
 
-<auth-anon-layout [title]="pageTitle" [subtitle]="pageSubtitle" [icon]="pageIcon">
+<auth-anon-layout
+  [title]="pageTitle"
+  [subtitle]="pageSubtitle"
+  [icon]="pageIcon"
+  [showReadonlyHostname]="showReadonlyHostname"
+>
   <router-outlet></router-outlet>
   <router-outlet slot="secondary" name="secondary"></router-outlet>
+  <router-outlet slot="environment-selector" name="environment-selector"></router-outlet>
 </auth-anon-layout>
 ```
 
@@ -105,6 +111,8 @@ in the `AnonLayoutWrapperData` interface:
 - For the `pageTitle` and `pageSubtitle` - pass in a translation key from `messages.json`.
 - For the `pageIcon` - import an icon (of type `Icon`) into the router file and use the icon
   directly.
+- `showReadonlyHostname` - set to `true` if you want to show the hostname in the footer (ex:
+  "Accessing bitwarden.com")
 
 All of these properties are optional.
 
@@ -118,8 +126,44 @@ import { LockIcon } from "@bitwarden/assets/svg";
     pageTitle: "logIn",
     pageSubtitle: "loginWithMasterPassword",
     pageIcon: LockIcon,
+    showReadonlyHostname: true,
   } satisfies AnonLayoutWrapperData,
 }
+```
+
+### Environment Selector
+
+For some routes, you may want to display the environment selector in the footer of the
+AnonLayoutComponent. To do so, add the relevant environment selector (Web or Libs version, depending
+on your client) as a component with `outlet: "environment-selector"`.
+
+```javascript
+// File: oss-routing.module.ts
+import { AnonLayoutWrapperComponent, AnonLayoutWrapperData } from "@bitwarden/auth/angular";
+
+import { EnvironmentSelectorComponent } from "./components/environment-selector/environment-selector.component";
+
+{
+  path: "",
+  component: AnonLayoutWrapperComponent,
+  children: [
+    {
+      path: "sample-route",
+      children: [
+        {
+          path: "",
+          component: MyPrimaryComponent,
+        },
+        {
+          path: "",
+          component: EnvironmentSelectorComponent, // use Web or Libs component depending on your client
+          outlet: "environment-selector",
+        },
+      ],
+      // ...
+    },
+  ],
+},
 ```
 
 ---

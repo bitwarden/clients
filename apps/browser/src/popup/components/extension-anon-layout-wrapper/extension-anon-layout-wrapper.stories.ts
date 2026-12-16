@@ -183,13 +183,25 @@ class DefaultPrimaryOutletExampleComponent {}
 })
 class DefaultSecondaryOutletExampleComponent {}
 
+@Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "bit-default-env-selector-outlet-example-component",
+  template: "<p>Env Selector Outlet Example: <br> your env selector component goes here</p>",
+  standalone: false,
+})
+class DefaultEnvSelectorOutletExampleComponent {}
+
 export const DefaultContentExample: Story = {
   render: (args) => ({
     props: args,
     template: "<router-outlet></router-outlet>",
   }),
   decorators: decorators({
-    components: [DefaultPrimaryOutletExampleComponent, DefaultSecondaryOutletExampleComponent],
+    components: [
+      DefaultPrimaryOutletExampleComponent,
+      DefaultSecondaryOutletExampleComponent,
+      DefaultEnvSelectorOutletExampleComponent,
+    ],
     routes: [
       {
         path: "**",
@@ -214,6 +226,11 @@ export const DefaultContentExample: Story = {
                 path: "",
                 component: DefaultSecondaryOutletExampleComponent,
                 outlet: "secondary",
+              },
+              {
+                path: "",
+                component: DefaultEnvSelectorOutletExampleComponent,
+                outlet: "environment-selector",
               },
             ],
           },
@@ -346,6 +363,11 @@ export const HasLoggedInAccountExample: Story = {
                 path: "",
                 component: DefaultSecondaryOutletExampleComponent,
                 outlet: "secondary",
+              },
+              {
+                path: "",
+                component: DefaultEnvSelectorOutletExampleComponent,
+                outlet: "environment-selector",
               },
             ],
           },

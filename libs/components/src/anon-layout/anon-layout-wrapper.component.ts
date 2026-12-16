@@ -62,6 +62,10 @@ export interface AnonLayoutWrapperData {
    */
   heroTextAlignment?: HeroTextAlignmentType;
   /**
+   * Optional flag to either show the optional environment selector (false) or just a readonly hostname (true).
+   */
+  showReadonlyHostname?: boolean;
+  /**
    * Optional flag to set the max-width of the page. Defaults to 'md' if not provided.
    */
   maxWidth?: LandingContentMaxWidthType;
@@ -86,6 +90,7 @@ interface AnonLayoutWrapperState {
   pageTitle?: string | null;
   pageSubtitle?: string | null;
   pageIcon: BitSvg | null;
+  showReadonlyHostname?: boolean | null;
   maxWidth?: LandingContentMaxWidthType | null;
   hideCardWrapper?: boolean | null;
   hideBackgroundIllustration?: boolean | null;
@@ -156,6 +161,8 @@ export class AnonLayoutWrapperComponent implements OnInit {
 
     // When undefined, fall back to ANON_LAYOUT_DEFAULTS — single source of truth for
     // route-init defaults, the reset emission, and the component-level input defaults.
+    next.showReadonlyHostname =
+      firstChildRouteData["showReadonlyHostname"] ?? ANON_LAYOUT_DEFAULTS.showReadonlyHostname;
     next.maxWidth = firstChildRouteData["maxWidth"] ?? ANON_LAYOUT_DEFAULTS.maxWidth;
     next.hideCardWrapper =
       firstChildRouteData["hideCardWrapper"] ?? ANON_LAYOUT_DEFAULTS.hideCardWrapper;
@@ -211,6 +218,10 @@ export class AnonLayoutWrapperComponent implements OnInit {
 
     if (data.pageIcon !== undefined) {
       next.pageIcon = data.pageIcon !== null ? data.pageIcon : null;
+    }
+
+    if (data.showReadonlyHostname !== undefined) {
+      next.showReadonlyHostname = data.showReadonlyHostname;
     }
 
     if (data.hideCardWrapper !== undefined) {
