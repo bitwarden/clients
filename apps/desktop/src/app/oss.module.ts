@@ -3,6 +3,7 @@ import { NgModule } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 
+import { PremiumTrialHubFeatures } from "@bitwarden/angular/billing/components/premium-trial";
 import { ExternalCheckoutPremiumUpgradeNudgeService } from "@bitwarden/angular/billing/services/external-checkout-premium-upgrade-nudge.service";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
@@ -10,6 +11,7 @@ import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstraction
 import { IconModule, SpinnerComponent } from "@bitwarden/components";
 
 import { SshAgentService } from "../autofill/services/ssh-agent.service";
+import { DesktopPremiumTrialHubFeatures } from "../billing/services/desktop-premium-trial-hub-features";
 import { DesktopPremiumUpgradePromptService } from "../billing/services/desktop-premium-upgrade-prompt.service";
 
 import { AvatarComponent } from "./components/avatar.component";
@@ -40,6 +42,11 @@ import { ServicesModule } from "./services/services.module";
     {
       provide: PremiumUpgradePromptService,
       useClass: DesktopPremiumUpgradePromptService,
+    },
+    // The trial chip opens the hub outside any page, so the hub's features are provided app-wide.
+    {
+      provide: PremiumTrialHubFeatures,
+      useClass: DesktopPremiumTrialHubFeatures,
     },
     {
       provide: PremiumUpgradeNudgeService,
