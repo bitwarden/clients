@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Naziv fascikle"
   },
-  "folderHintText": {
-    "message": "Ugnijezdi mapu dodavanjem naziva nadređene mape, a zatim znaka “/”. Primjer: Društvo/Forum"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Nema dodanih fascikli"
-  },
-  "createFoldersToOrganize": {
-    "message": "Kreirajte fascikle za organizaciju stavki svog sefa"
   },
   "deleteFolderPermanently": {
     "message": "Jeste li sigurni da želite trajno izbrisati ovu fasciklu?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden for Business vam omogućava da dijelite stavke svog sefa s drugima koristeći organizaciju. Saznajte više na web stranici bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Premjesti u organizaciju"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ premješteno u $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Sačuvajte stavku prijave za ovu stranicu za automatsko popunjavanje"
   },
-  "yourVaultIsEmpty": {
-    "message": "Vaš sef je prazan"
-  },
   "noItemsMatchSearch": {
     "message": "Nijedna stavka ne odgovara vašoj pretrazi"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Kolekcija $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Moja fascikla $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Fascikla $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Vlasnik $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Filteri"
-  },
-  "filterVault": {
-    "message": "Filtriraj sef"
-  },
-  "filterApplied": {
-    "message": "Jedan filter primijenjen"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ filtera primijenjeno",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Lični podaci"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Dodijeli"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Samo članovi organizacije s pristupom ovim kolekcijama će moći vidjeti stavku."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Samo članovi sefa s pristupom ovim dijeljenim fasciklama će moći vidjeti stavku."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Samo članovi organizacije s pristupom ovim kolekcijama će moći vidjeti stavke."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Samo članovi sefa s pristupom ovim dijeljenim fasciklama će moći vidjeti stavke."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Odaberite kolekcije za dodjelu"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 stavka će biti trajno prenesena u odabranu organizaciju. Vi više nećete biti vlasnik ove stavke."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 stavka će biti trajno prenesena u odabrani sef. Vi više nećete biti vlasnik ove stavke."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ stavki će biti trajno preneseno u odabranu organizaciju. Vi više nećete biti vlasnik ovih stavki.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ stavki će biti trajno preneseno u odabrani sef. Vi više nećete biti vlasnik ovih stavki.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Dijeljene fascikle uspješno dodane"
   },
-  "itemMovedToCollection": {
-    "message": "Stavka premještena u kolekciju"
-  },
   "itemAddedToSharedFolder": {
     "message": "Stavka dodana u dijeljenu fasciklu"
-  },
-  "itemMovedToCollections": {
-    "message": "Stavka premještena u kolekcije"
   },
   "itemAddedToSharedFolders": {
     "message": "Stavka dodana u dijeljene fascikle"
   },
-  "itemsMovedToCollection": {
-    "message": "Stavke premještene u kolekciju"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Stavke dodane u dijeljenu fasciklu"
-  },
-  "itemsMovedToCollections": {
-    "message": "Stavke premještene u kolekcije"
   },
   "itemsAddedToSharedFolders": {
     "message": "Stavke dodane u dijeljene fascikle"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Nema stavki u smeću"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Stavke koje izbrišete će se pojaviti ovdje i biti trajno izbrisane nakon 30 dana"
   },
   "noItemsInTrashDescription": {
     "message": "Stavke koje izbrišete će se pojaviti ovdje i biti trajno izbrisane nakon 30 dana."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Opcije sefa"
-  },
-  "emptyVaultDescription": {
-    "message": "Sef štiti više od samo vaših lozinki. Sigurno pohranite prijave, lične karte, kartice i bilješke ovdje."
   },
   "emptyVaultsDescription": {
     "message": "Dodajte prijave, lične karte, kartice i druge stavke za početak."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",
