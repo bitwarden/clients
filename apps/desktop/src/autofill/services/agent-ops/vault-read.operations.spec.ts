@@ -143,7 +143,7 @@ describe("vault read operations", () => {
       of([new CollectionView({ id: collectionId, organizationId: orgId, name: "Finance" })]),
     );
     organizationService.organizations$.mockReturnValue(of([{ id: orgId, name: "Acme" } as never]));
-    auditService.passwordLeaked.mockResolvedValue(3);
+    auditService.passwordLeakedStrict.mockResolvedValue(3);
     fingerprintPhraseService.phrase.mockResolvedValue(["alpha", "bravo", "charlie"]);
   });
 
@@ -339,7 +339,7 @@ describe("vault read operations", () => {
   });
 
   describe("list folders, collections and organizations", () => {
-    it("lists folders by id and name without a dialog", async () => {
+    it("lists folders by id and name after asking", async () => {
       const result = await run("list", { type: "folders" });
 
       expect(result).toEqual({
@@ -348,18 +348,44 @@ describe("vault read operations", () => {
           { id: folderId, name: "Work", revisionDate: expect.any(String) },
         ],
       });
-      expect(approvals).toEqual([]);
+      expect(approvals).toHaveLength(1);
+      expect(approvals[0].summary.title).toBe("agentAccessListFoldersTitle");
     });
 
-    it("lists collections and organizations without a dialog", async () => {
+    it("lists collections and organizations after asking", async () => {
       expect(await run("list", { type: "collections" })).toEqual({
         collections: [{ id: collectionId, name: "Finance", organizationId: orgId }],
       });
       expect(await run("list", { type: "organizations" })).toEqual({
         organizations: [{ id: orgId, name: "Acme" }],
       });
-      expect(approvals).toEqual([]);
+      expect(approvals.map((approval) => approval.summary.title)).toEqual([
+        "agentAccessListCollectionsTitle",
+        "agentAccessListOrganizationsTitle",
+      ]);
     });
+
+    it.each(["folders", "collections", "organizations"])(
+      "says what is shared and what is not when listing %s",
+      async (type) => {
+        await run("list", { type });
+
+        const kinds = approvals[0].summary.rows.map((row) => row.kind);
+        expect(kinds).toEqual(["consequence", "withheld"]);
+      },
+    );
+
+    it.each(["folders", "collections", "organizations"])(
+      "reads no %s when the user denies",
+      async (type) => {
+        approveError = new AgentOperationDeniedError("denied");
+
+        await expect(run("list", { type })).rejects.toBeInstanceOf(AgentOperationDeniedError);
+        expect(folderService.folderViews$).not.toHaveBeenCalled();
+        expect(collectionService.decryptedCollections$).not.toHaveBeenCalled();
+        expect(organizationService.organizations$).not.toHaveBeenCalled();
+      },
+    );
 
     it("cleans names that carry hidden characters", async () => {
       const folder = new FolderView();
@@ -370,14 +396,6 @@ describe("vault read operations", () => {
       const result = (await run("list", { type: "folders" })) as { folders: { name: string }[] };
 
       expect(result.folders[0].name).toBe("Payroll");
-    });
-
-    it("answers disabled when the tier went off before reading", async () => {
-      tierOff = true;
-
-      await expect(run("list", { type: "folders" })).rejects.toBeInstanceOf(
-        AgentOperationTierOffError,
-      );
     });
   });
 
@@ -831,7 +849,7 @@ describe("vault read operations", () => {
       const result = await run("get", { object: "exposed", id: login().id });
 
       expect(result).toEqual({ checked: true, exposedCount: 3 });
-      expect(auditService.passwordLeaked).toHaveBeenCalledWith(S.password);
+      expect(auditService.passwordLeakedStrict).toHaveBeenCalledWith(S.password);
       assertSurfacesLeakNothing(surfaces(result));
     });
 
@@ -849,14 +867,14 @@ describe("vault read operations", () => {
 
       await expect(run("get", { object: "exposed", id: login().id })).rejects.toBe(approveError);
 
-      expect(auditService.passwordLeaked).not.toHaveBeenCalled();
+      expect(auditService.passwordLeakedStrict).not.toHaveBeenCalled();
     });
 
     it("checks nothing for an item without a password", async () => {
       login().login.password = "";
 
       expect(await run("get", { object: "exposed", id: login().id })).toEqual({ checked: false });
-      expect(auditService.passwordLeaked).not.toHaveBeenCalled();
+      expect(auditService.passwordLeakedStrict).not.toHaveBeenCalled();
     });
 
     it("checks nothing for an item that is not a login", async () => {
@@ -873,18 +891,18 @@ describe("vault read operations", () => {
       );
 
       expect(approvals).toEqual([]);
-      expect(auditService.passwordLeaked).not.toHaveBeenCalled();
+      expect(auditService.passwordLeakedStrict).not.toHaveBeenCalled();
     });
 
     it("lets a network failure end the request as an error", async () => {
-      auditService.passwordLeaked.mockRejectedValue(new Error("offline"));
+      auditService.passwordLeakedStrict.mockRejectedValue(new Error("offline"));
 
       await expect(run("get", { object: "exposed", id: login().id })).rejects.toThrow("offline");
     });
   });
 
   describe("get a folder, collection, organization or the fingerprint", () => {
-    it("gets each by id without a dialog", async () => {
+    it("gets each by id after asking, and names it in the dialog", async () => {
       expect(await run("get", { object: "folder", id: folderId })).toEqual({
         folder: { id: folderId, name: "Work", revisionDate: expect.any(String) },
       });
@@ -894,7 +912,26 @@ describe("vault read operations", () => {
       expect(await run("get", { object: "organization", id: orgId })).toEqual({
         organization: { id: orgId, name: "Acme" },
       });
-      expect(approvals).toEqual([]);
+      expect(approvals.map((approval) => approval.summary.title)).toEqual([
+        "agentAccessGetFolderTitle",
+        "agentAccessGetCollectionTitle",
+        "agentAccessGetOrganizationTitle",
+      ]);
+      expect(approvals.map((approval) => approval.summary.rows[0].value)).toEqual([
+        "Work",
+        "Finance",
+        "Acme",
+      ]);
+    });
+
+    it.each([
+      ["folder", folderId],
+      ["collection", collectionId],
+      ["organization", orgId],
+    ])("returns no %s when the user denies", async (object, id) => {
+      approveError = new AgentOperationDeniedError("denied");
+
+      await expect(run("get", { object, id })).rejects.toBeInstanceOf(AgentOperationDeniedError);
     });
 
     it.each(["folder", "collection", "organization"])(
@@ -906,11 +943,21 @@ describe("vault read operations", () => {
       },
     );
 
-    it("returns the fingerprint phrase of the account without a dialog", async () => {
+    it("returns the fingerprint phrase of the account after asking", async () => {
       expect(await run("get", { object: "fingerprint", id: "me" })).toEqual({
         fingerprint: "alpha-bravo-charlie",
       });
-      expect(approvals).toEqual([]);
+      expect(approvals).toHaveLength(1);
+      expect(approvals[0].summary.title).toBe("agentAccessGetFingerprintTitle");
+    });
+
+    it("computes no fingerprint phrase when the user denies", async () => {
+      approveError = new AgentOperationDeniedError("denied");
+
+      await expect(run("get", { object: "fingerprint", id: "me" })).rejects.toBeInstanceOf(
+        AgentOperationDeniedError,
+      );
+      expect(fingerprintPhraseService.phrase).not.toHaveBeenCalled();
     });
 
     it("answers not found when the account has no public key", async () => {
@@ -919,17 +966,6 @@ describe("vault read operations", () => {
       await expect(run("get", { object: "fingerprint", id: "me" })).rejects.toBeInstanceOf(
         AgentOperationNotFoundError,
       );
-    });
-
-    it("answers disabled when the tier went off", async () => {
-      tierOff = true;
-
-      for (const args of [
-        { object: "folder", id: folderId },
-        { object: "fingerprint", id: "me" },
-      ]) {
-        await expect(run("get", args)).rejects.toBeInstanceOf(AgentOperationTierOffError);
-      }
     });
   });
 });

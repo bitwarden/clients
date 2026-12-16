@@ -32,17 +32,22 @@ client ──socket──▶ listener ──▶ Router ──▶ Answerer (napi)
 One JSON line in, one out, then the connection closes.
 
 ```jsonc
-{"v":1,"type":"credential-request","requestId":"8f2c","query":{"domain":"github.com"},"purpose":{"command":"gh pr create --fill"}}
-{"v":1,"type":"credential-response","requestId":"8f2c","status":"approved","credential":{"username":"…","password":"…","totp":"…","uri":"…","credentialId":"…"}}
+{"v":1,"type":"credential-request","requestId":"8f2c","query":{"domain":"github.com"},"purpose":{"command":"gh pr create --fill","env":{"GH_TOKEN":"password"}}}
+{"v":1,"type":"credential-response","requestId":"8f2c","status":"approved","credential":{"username":"…","password":"…","totp":"…","credentialId":"…"}}
 ```
 
 - `query` is `{"domain"}`, `{"id"}` or `{"search"}`.
-- `status` is `approved | denied | notFound | locked | timeout | error | disabled`. `disabled`
-  means the user turned off what the request needs in the app's settings.
-- `purpose` (`command`, `env`, `fields`) is client-reported. `command` and `env` are display-only,
-  and `env` is shown only when the peer is the bundled `bw-access`. `fields` (`username`,
-  `password`, `totp`) narrows what the app releases and is listed in the dialog; leave it out to
-  ask for every field. `notes` is never sent.
+- `status` is `approved | denied | notFound | locked | timeout | error | disabled | refused`.
+  `disabled` means the user turned off what the request needs in the app's settings. `refused`
+  means the requester may not have the login, whatever the user says, and carries an `error`
+  that says why.
+- `purpose` (`command`, `env`, `fields`) is client-reported and required: a credential request
+  with no `purpose.env` is answered with the one-line error `protocol::RUN_ONLY`, before the app
+  is asked. There is no way to ask for a login's values to be returned for the requester to use;
+  `env` names the variables a command will get, and the app answers `refused` unless the peer is
+  the bundled `bw-access`. `command` and `env` are display-only. `fields` (`username`, `password`,
+  `totp`) narrows what the app releases and is listed in the dialog; leave it out to ask for
+  every field. `notes` is never sent.
 
 ### Operations
 
@@ -91,15 +96,14 @@ transport is generic: it checks the envelope and the app does the rest.
 4 error.
 
 ```console
-$ bw-access get --domain github.com --field password
 $ bw-access run --domain github.com --env GH_TOKEN=password -- gh pr create --fill
 $ claude mcp add --transport stdio --scope user bitwarden -- '/path/to/bw-access' mcp
 $ codex mcp add bitwarden -- '/path/to/bw-access' mcp
-$ printf '%s\n' '{"v":1,"type":"credential-request","requestId":"1","query":{"domain":"github.com"}}' \
-    | nc -U ~/.bitwarden-access.sock
 ```
 
-`run` redacts the released secrets from the command's output.
+`run` is the only way to use a login's password or verification code: `bw-access` puts them in
+the command's environment and redacts them from its output, and prints nothing else. A request
+sent straight to the socket gets `refused`, or an error when it names no `env`.
 
 `mcp` is a stdio MCP server (newline-delimited JSON-RPC, protocol 2024-11-05 to 2025-11-25). A
 static table in `bw_access/src/mcp.rs` lists its tools with their schemas and read-only,
@@ -129,8 +133,11 @@ checks this table. Status is one of:
 - `refused`: never shipped.
 - `deferred`: a documented follow-up.
 
-Tiers are settings under **What agents can do**: read is on by default; write, delete and Sends
-are off, and a tool in an off tier answers `disabled`.
+Tiers are settings under **What agents can do**. Write, delete and Sends are off by default, and a
+tool in an off tier answers `disabled`. Read is off by default too, but a read tool is never
+refused: while the switch is off each read asks the user in the approval dialog, and while it is
+on any requester can read without a dialog. An item that asks for the master password still
+prompts.
 
 | Tool | Tier | Status | Difference from upstream |
 | --- | --- | --- | --- |

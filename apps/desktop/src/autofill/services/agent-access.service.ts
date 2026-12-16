@@ -33,10 +33,13 @@ import { CopyCipherFieldService, PasswordRepromptService } from "@bitwarden/vaul
 import { DesktopSettingsService } from "../../platform/services/desktop-settings.service";
 import {
   AgentRequestCandidate,
-  AgentRequestMode,
   ApproveAgentRequestComponent,
 } from "../components/approve-agent-request.component";
-import { AgentAccessPromptType, AgentCapabilities } from "../models/agent-access-setting";
+import {
+  AgentAccessPromptType,
+  AgentCapabilities,
+  AgentCapabilityTier,
+} from "../models/agent-access-setting";
 import {
   AgentCredential,
   AgentCredentialField,
@@ -160,6 +163,9 @@ export class AgentAccessService implements OnDestroy {
   }
 
   private async refusalBeforeGate(request: AgentRequest): Promise<AgentOutcome | undefined> {
+    if (request.kind.type === "credential" && runPurpose(request.requester, request.kind) == null) {
+      return { status: AgentOutcomeStatus.Refused };
+    }
     // Not counted again, or a requester that keeps asking would never be let back in.
     if (this.blockedFromPrompting(request)) {
       return { status: AgentOutcomeStatus.Denied };
@@ -207,7 +213,10 @@ export class AgentAccessService implements OnDestroy {
     }
   }
 
-  private async tierRefusal(request: AgentRequest): Promise<AgentOutcome | undefined> {
+  private async tierRefusal(
+    request: AgentRequest,
+    userId?: UserId,
+  ): Promise<AgentOutcome | undefined> {
     if (request.kind.type !== "operation") {
       return undefined;
     }
@@ -223,8 +232,12 @@ export class AgentAccessService implements OnDestroy {
     const account = await firstValueFrom(this.accountService.activeAccount$, {
       defaultValue: null,
     });
-    if (account == null) {
+    if (account == null || (userId != null && account.id !== userId)) {
       return { status: AgentOutcomeStatus.Locked };
+    }
+    // A read is never refused for its switch: off means each read asks, on means none does.
+    if (tier === AgentCapabilityTier.Read) {
+      return undefined;
     }
     const capabilities = await firstValueFrom(
       this.settings.agentAccessCapabilities$.pipe(
@@ -256,6 +269,7 @@ export class AgentAccessService implements OnDestroy {
     // gave up waiting for the unlock is the exception, counted below as an unanswered prompt.
     let handled = false;
     const guarded = async (
+      userId: UserId | undefined,
       signal: AbortSignal,
       run: () => Promise<AgentOutcome>,
     ): Promise<AgentOutcome> => {
@@ -263,7 +277,7 @@ export class AgentAccessService implements OnDestroy {
       if (this.blockedFromPrompting(request)) {
         return { status: AgentOutcomeStatus.Denied };
       }
-      const refusal = await this.tierRefusal(request);
+      const refusal = await this.tierRefusal(request, userId);
       if (refusal != null) {
         return refusal;
       }
@@ -274,7 +288,8 @@ export class AgentAccessService implements OnDestroy {
       this.recordAnswer(request, outcome.status);
       return outcome;
     };
-    const tierOn = async () => (await this.tierRefusal(request)) == null;
+    const tierOn = (userId: UserId | undefined) => async () =>
+      (await this.tierRefusal(request, userId)) == null;
     const afterReply: Array<() => Promise<void>> = [];
     const queueAfterReply = (action: () => Promise<void>): void => {
       afterReply.push(action);
@@ -315,8 +330,8 @@ export class AgentAccessService implements OnDestroy {
       return {
         ...common,
         handle: (userId, signal) =>
-          guarded(signal, () =>
-            this.operations.run(operation, userId, signal, tierOn, queueAfterReply),
+          guarded(userId, signal, () =>
+            this.operations.run(operation, userId, signal, tierOn(userId), queueAfterReply),
           ),
       };
     }
@@ -333,7 +348,9 @@ export class AgentAccessService implements OnDestroy {
         timeoutMessage: unlockMessages.timeout,
       },
       handle: (userId, signal) =>
-        guarded(signal, () => this.handle(request, userId, signal, tierOn, queueAfterReply)),
+        guarded(userId, signal, () =>
+          this.handle(request, userId, signal, tierOn(userId), queueAfterReply),
+        ),
     };
   }
 
@@ -378,6 +395,10 @@ export class AgentAccessService implements OnDestroy {
     signal: AbortSignal,
   ): Promise<AgentOutcome> {
     const { kind, requester, deadline } = request;
+    const purpose = runPurpose(requester, kind);
+    if (purpose == null) {
+      return { status: AgentOutcomeStatus.Refused };
+    }
 
     const ciphers = await this.find(kind.query, userId);
     if (ciphers.length === 0) {
@@ -385,20 +406,15 @@ export class AgentAccessService implements OnDestroy {
     }
     // The dialog shows the fields; values are read on approval, so a TOTP code is current.
     const available = await Promise.all(ciphers.map((cipher) => this.release(cipher)));
-    const releases = narrow(available, kind.purpose?.fields);
+    const releases = narrow(available, purpose.fields);
     if (releases.length === 0) {
       return { status: AgentOutcomeStatus.NotFound };
     }
 
-    // Only the bundled CLI is known to honor `env`; anyone else gets the credential back.
-    const purpose = requester.bundledCli
-      ? kind.purpose
-      : kind.purpose && { ...kind.purpose, env: {} };
-    const mode: AgentRequestMode = Object.keys(purpose?.env ?? {}).length > 0 ? "run" : "share";
     const promptType = await firstValueFrom(this.settings.agentAccessPromptBehavior$);
     const remembering = promptType === AgentAccessPromptType.RememberUntilLock;
     const scopeOf = (release: Release) =>
-      remembering ? rememberScope(requester, mode, purpose, release.fields) : undefined;
+      remembering ? rememberScope(requester, purpose, release.fields) : undefined;
     const [only] = releases;
     const scope = scopeOf(only);
     // Remembering needs exactly one match and no master password prompt, or it could never apply.
@@ -410,7 +426,7 @@ export class AgentAccessService implements OnDestroy {
         variant: "info",
         message: this.i18nService.t("agentAccessAutoApproved", only.cipher.name),
       });
-      return { status: AgentOutcomeStatus.Approved, credential: await this.credential(only, mode) };
+      return { status: AgentOutcomeStatus.Approved, credential: await this.credential(only) };
     }
 
     const result = await this.gate.confirm(
@@ -418,7 +434,6 @@ export class AgentAccessService implements OnDestroy {
         ApproveAgentRequestComponent.open(this.dialogService, {
           requester,
           candidates: releases.map(toCandidate),
-          mode,
           purpose,
           rememberable,
           deadline,
@@ -437,15 +452,26 @@ export class AgentAccessService implements OnDestroy {
     if (Date.now() >= deadline) {
       return { status: AgentOutcomeStatus.Timeout };
     }
+    // The reprompt can outlast a lock or an account switch.
+    if (signal.aborted || !(await this.isActiveUser(userId))) {
+      return { status: AgentOutcomeStatus.Locked };
+    }
     const chosenScope = scopeOf(chosen);
     if (
       chosenScope != null &&
-      result.remember &&
+      result.rememberMs != null &&
       chosen.cipher.reprompt === CipherRepromptType.None
     ) {
-      this.gate.remembered.add(`${chosenScope}:${chosen.cipher.id}`);
+      this.gate.remembered.add(`${chosenScope}:${chosen.cipher.id}`, result.rememberMs);
     }
-    return { status: AgentOutcomeStatus.Approved, credential: await this.credential(chosen, mode) };
+    return { status: AgentOutcomeStatus.Approved, credential: await this.credential(chosen) };
+  }
+
+  private async isActiveUser(userId: UserId): Promise<boolean> {
+    const account = await firstValueFrom(this.accountService.activeAccount$, {
+      defaultValue: null,
+    });
+    return account?.id === userId;
   }
 
   private async find(query: AgentCredentialQuery, userId: UserId): Promise<CipherView[]> {
@@ -498,18 +524,13 @@ export class AgentAccessService implements OnDestroy {
     return { cipher, fields };
   }
 
-  private async credential(
-    { cipher, fields }: Release,
-    mode: AgentRequestMode,
-  ): Promise<AgentCredential> {
+  private async credential({ cipher, fields }: Release): Promise<AgentCredential> {
     const { login } = cipher;
     return {
       credentialId: cipher.id,
       username: fields.includes("username") ? login.username : undefined,
       password: fields.includes("password") ? login.password : undefined,
       totp: fields.includes("totp") ? await this.totpCode(login.totp) : undefined,
-      // Run mode's dialog does not show the website, so it is not released.
-      uri: mode === "run" ? undefined : (login.uris?.[0]?.uri ?? undefined),
     };
   }
 
@@ -539,25 +560,33 @@ function toCandidate({ cipher, fields }: Release): AgentRequestCandidate {
 }
 
 /**
- * Only a run is remembered, and only for the exact fields, command and environment approved. A
- * share hands the credential to the requester itself, and a Developer ID team also signs generic
- * hosts such as terminals and editors, so remembering it would release the credential to anything
- * running under that app. Only a Developer ID signer is remembered: an executable path, a name or
- * a platform signature (Apple-signed interpreters and shells) is shared by any script they run.
- * None when it can't be remembered.
+ * A login goes only to a command run by the bundled CLI, which sets the variables `env` names and
+ * scrubs the command's output. Any other requester, or a request that names no variable, would
+ * receive the values itself, so it gets none.
+ */
+function runPurpose(
+  { bundledCli }: AgentRequester,
+  { purpose }: AgentCredentialRequestKind,
+): AgentPurpose | undefined {
+  return bundledCli && purpose != null && Object.keys(purpose.env).length > 0 ? purpose : undefined;
+}
+
+/**
+ * Remembered for the exact fields, command and environment approved. Only a Developer ID signer
+ * is remembered: an executable path, a name or a platform signature (Apple-signed interpreters
+ * and shells) is shared by any script they run. None when it can't be remembered.
  */
 function rememberScope(
   { app }: AgentRequester,
-  mode: AgentRequestMode,
-  purpose: AgentPurpose | undefined,
+  purpose: AgentPurpose,
   fields: AgentCredentialField[],
 ): string | undefined {
   const signer = verifiedSigner(app.signer);
-  if (mode !== "run" || signer?.kind !== "developerId" || signer.id == null) {
+  if (signer?.kind !== "developerId" || signer.id == null) {
     return undefined;
   }
-  const what = JSON.stringify([purpose?.command, purpose?.env]);
-  return `agent:${mode}:${signer.kind}:${signer.id}:${[...fields].sort().join(",")}:${what}`;
+  const what = JSON.stringify([purpose.command, purpose.env]);
+  return `agent:run:${signer.kind}:${signer.id}:${[...fields].sort().join(",")}:${what}`;
 }
 
 /** Keeps only the fields the client asked for, and drops items that have none of them. */

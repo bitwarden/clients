@@ -1,7 +1,7 @@
 //! Streaming scrubber: replaces secrets in a byte stream, including ones split across chunks.
 //!
-//! Best-effort: besides the literal value it matches the reversed, base64, hex and
-//! percent-encoded forms, so a command that merely re-encodes a secret is still caught. Anything
+//! Best-effort: besides the literal value it matches the reversed, spaced, base64, hex
+//! and percent-encoded forms, so a command that merely re-encodes a secret is still caught. Anything
 //! else a command can compute (a hash, a cipher, a slice) is not.
 
 const PLACEHOLDER: &[u8] = b"[redacted]";
@@ -101,6 +101,17 @@ fn hex_form(secret: &[u8], upper: bool) -> Vec<u8> {
         .collect()
 }
 
+fn spaced_form(secret: &str, separator: char) -> Vec<u8> {
+    let mut out = String::new();
+    for (i, ch) in secret.chars().enumerate() {
+        if i > 0 {
+            out.push(separator);
+        }
+        out.push(ch);
+    }
+    out.into_bytes()
+}
+
 fn variants(secret: String) -> Vec<Vec<u8>> {
     let reversed: String = secret.chars().rev().collect();
     let mut forms = vec![secret.clone().into_bytes()];
@@ -109,6 +120,8 @@ fn variants(secret: String) -> Vec<Vec<u8>> {
         secret.bytes().rev().collect(),
         hex_form(secret.as_bytes(), false),
         hex_form(secret.as_bytes(), true),
+        spaced_form(&secret, ' '),
+        spaced_form(&reversed, ' '),
     ];
     for text in [&secret, &reversed] {
         derived.extend(base64_forms(text.as_bytes(), BASE64_STD));
@@ -325,6 +338,27 @@ mod tests {
             scrub(&[secret], &["correct-horse-\r\nbattery-stapl"]),
             "[redacted]"
         );
+    }
+
+    #[test]
+    fn test_redacts_a_spaced_secret() {
+        assert_eq!(scrub(&["hunter2!"], &["h u n t e r 2 !"]), "[redacted]");
+        assert_eq!(scrub(&["hunter2!"], &["! 2 r e t n u h"]), "[redacted]");
+    }
+
+    #[test]
+    fn test_does_not_redact_other_transformations() {
+        let secret = "hunter2!";
+        for output in [
+            "hunter",
+            "unter2!",
+            "h-u-n-t-e-r-2-!",
+            "HUNTER2!",
+            "a8f5f167f44f4964e6c998dee827110c",
+            "xvhagre2!",
+        ] {
+            assert_eq!(scrub(&[secret], &[output]), output);
+        }
     }
 
     #[test]

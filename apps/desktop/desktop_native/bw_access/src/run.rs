@@ -6,6 +6,7 @@ use std::{
     pin::Pin,
     process::{ExitStatus, Stdio},
     task::{Context, Poll},
+    time::Duration,
 };
 
 use agent_access::protocol::{CredentialData, Purpose};
@@ -21,6 +22,11 @@ use crate::{
 };
 
 pub const CAPTURE_LIMIT: usize = 1 << 20;
+
+/// Wall-clock limit for a captured command, so a call cannot hang the agent.
+pub const CAPTURE_TIMEOUT: Duration = Duration::from_secs(300);
+
+pub const TIMEOUT_EXIT_CODE: i32 = 124;
 
 type Env = Vec<(String, String)>;
 
@@ -42,10 +48,9 @@ pub fn purpose(command: &[String], env: &BTreeMap<String, Field>) -> Purpose {
 }
 
 /// The login fields a request needs, so the desktop app releases and shows only those.
-pub fn fields(wanted: impl IntoIterator<Item = Field>) -> Vec<String> {
+fn fields(wanted: impl IntoIterator<Item = Field>) -> Vec<String> {
     let mut names: Vec<String> = wanted
         .into_iter()
-        .filter(|field| *field != Field::Json)
         .map(|field| field.name().to_owned())
         .collect();
     names.sort();
@@ -72,17 +77,40 @@ pub fn inject(
 
 /// Returns the exit code to pass on: the command's, or 128 + signal on unix.
 pub async fn stream(command: &[String], env: Env, secrets: &[String]) -> Result<i32> {
-    let child = spawn(command, env, Stdio::inherit())?;
+    let child = spawn(command, env, Stdio::inherit(), false)?;
     // Ctrl-C reaches the command too; outlive it so its last output is still scrubbed.
     tokio::spawn(async { while tokio::signal::ctrl_c().await.is_ok() {} });
     scrub(child, secrets, tokio::io::stdout(), tokio::io::stderr()).await
 }
 
-/// No stdin; each stream is cut at [`CAPTURE_LIMIT`].
+/// No stdin; each stream is cut at [`CAPTURE_LIMIT`]. The command runs in its own process group
+/// on unix, killed when the call ends, times out or is dropped, so a backgrounded grandchild
+/// cannot keep the call open.
 pub async fn capture(command: &[String], env: Env, secrets: &[String]) -> Result<Captured> {
-    let child = spawn(command, env, Stdio::null())?;
+    capture_within(command, env, secrets, CAPTURE_TIMEOUT).await
+}
+
+async fn capture_within(
+    command: &[String],
+    env: Env,
+    secrets: &[String],
+    limit: Duration,
+) -> Result<Captured> {
+    let child = spawn(command, env, Stdio::null(), true)?;
+    let _group = KillGroup(child.id());
     let (mut stdout, mut stderr) = (Capped::default(), Capped::default());
-    let exit_code = scrub(child, secrets, &mut stdout, &mut stderr).await?;
+    let finished =
+        tokio::time::timeout(limit, scrub(child, secrets, &mut stdout, &mut stderr)).await;
+    let exit_code = match finished {
+        Ok(code) => code?,
+        Err(_) => {
+            stderr.note(&format!(
+                "[timed out after {} seconds and killed]",
+                limit.as_secs()
+            ));
+            TIMEOUT_EXIT_CODE
+        }
+    };
     Ok(Captured {
         exit_code,
         stdout: stdout.text(),
@@ -90,18 +118,41 @@ pub async fn capture(command: &[String], env: Env, secrets: &[String]) -> Result
     })
 }
 
-fn spawn(command: &[String], env: Env, stdin: Stdio) -> Result<Child> {
+fn spawn(command: &[String], env: Env, stdin: Stdio, own_group: bool) -> Result<Child> {
     let (program, args) = command.split_first().context("no command to run")?;
-    tokio::process::Command::new(program)
+    let mut process = tokio::process::Command::new(program);
+    process
         .args(args)
         .envs(env)
         .stdin(stdin)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         // `mcp` drops the calls still running when its stdin closes.
-        .kill_on_drop(true)
+        .kill_on_drop(true);
+    #[cfg(unix)]
+    if own_group {
+        process.process_group(0);
+    }
+    #[cfg(not(unix))]
+    let _ = own_group;
+    process
         .spawn()
         .with_context(|| format!("could not start '{program}'"))
+}
+
+/// Kills the command's process group on drop. A no-op off unix.
+struct KillGroup(Option<u32>);
+
+impl Drop for KillGroup {
+    fn drop(&mut self) {
+        #[cfg(unix)]
+        if let Some(pid) = self.0.and_then(|pid| i32::try_from(pid).ok()) {
+            // SAFETY: killpg takes plain integers; the group was created for this child.
+            unsafe {
+                libc::killpg(pid, libc::SIGKILL);
+            }
+        }
+    }
 }
 
 async fn scrub(
@@ -156,6 +207,11 @@ struct Capped {
 }
 
 impl Capped {
+    fn note(&mut self, note: &str) {
+        self.kept.extend_from_slice(b"\n");
+        self.kept.extend_from_slice(note.as_bytes());
+    }
+
     fn text(self) -> String {
         let mut text = String::from_utf8_lossy(&self.kept).into_owned();
         if self.truncated {
@@ -204,6 +260,22 @@ mod tests {
         assert_eq!(captured.exit_code, 3);
         assert_eq!(captured.stdout, "[redacted]\n");
         assert_eq!(captured.stderr, "x[redacted]\n");
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn test_capture_kills_a_backgrounded_grandchild_at_the_timeout() {
+        let command = ["sh", "-c", "sleep 30 & echo started"].map(String::from);
+
+        let started = std::time::Instant::now();
+        let captured = capture_within(&command, vec![], &[], Duration::from_millis(500))
+            .await
+            .unwrap();
+
+        assert!(started.elapsed() < Duration::from_secs(10));
+        assert_eq!(captured.exit_code, TIMEOUT_EXIT_CODE);
+        assert_eq!(captured.stdout, "started\n");
+        assert!(captured.stderr.contains("timed out"));
     }
 
     #[tokio::test]

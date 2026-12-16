@@ -7,7 +7,6 @@ use anyhow::{anyhow, bail, ensure, Context as _, Result};
 
 pub const USAGE: &str = "\
 Usage:
-  bw-access get <query> [--field json|username|password|totp]
   bw-access run <query> --env VAR=field [--env ...] -- <command> [args...]
   bw-access mcp
 
@@ -16,7 +15,8 @@ there.
 
   <query>  --domain <domain> | --id <item id> | --search <name>
   run      sets each VAR to a field (username, password, totp) and redacts secrets from the
-           command's output
+           command's output. This is the only way to use a login's password or code: it is
+           never printed
   mcp      serves run as an MCP tool over stdio, e.g.
            claude mcp add bitwarden -- /path/to/bw-access mcp
 
@@ -25,10 +25,6 @@ Exit codes: 0 approved, 2 denied, 3 not found, 4 error";
 #[derive(Debug, PartialEq)]
 pub enum Command {
     Help,
-    Get {
-        query: CredentialQuery,
-        field: Field,
-    },
     Run {
         query: CredentialQuery,
         env: BTreeMap<String, Field>,
@@ -39,7 +35,6 @@ pub enum Command {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Field {
-    Json,
     Username,
     Password,
     Totp,
@@ -48,7 +43,6 @@ pub enum Field {
 impl Field {
     pub fn parse(name: &str) -> Result<Self> {
         Ok(match name {
-            "json" => Self::Json,
             "username" => Self::Username,
             "password" => Self::Password,
             "totp" => Self::Totp,
@@ -58,7 +52,6 @@ impl Field {
 
     pub fn name(self) -> &'static str {
         match self {
-            Self::Json => "json",
             Self::Username => "username",
             Self::Password => "password",
             Self::Totp => "totp",
@@ -67,7 +60,6 @@ impl Field {
 
     pub fn value(self, credential: &CredentialData) -> Result<String> {
         let value = match self {
-            Self::Json => return Ok(serde_json::to_string(credential)?),
             Self::Username => &credential.username,
             Self::Password => &credential.password,
             Self::Totp => &credential.totp,
@@ -81,8 +73,11 @@ impl Field {
 pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Command> {
     let mut args = args.into_iter();
     let subcommand = args.next().context("missing command")?;
+    ensure!(
+        subcommand != "get",
+        "get is not available: a login's password and code are only used through run"
+    );
     let mut query = None;
-    let mut field = Field::Json;
     let mut env = BTreeMap::new();
     let mut command = Vec::new();
 
@@ -90,13 +85,9 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Command> {
         let mut value = || args.next().ok_or_else(|| anyhow!("{arg} needs a value"));
         let new_query = match (subcommand.as_str(), arg.as_str()) {
             (_, "-h" | "--help") => return Ok(Command::Help),
-            ("get" | "run", "--domain") => CredentialQuery::Domain(value()?),
-            ("get" | "run", "--id") => CredentialQuery::Id(value()?),
-            ("get" | "run", "--search") => CredentialQuery::Search(value()?),
-            ("get", "--field") => {
-                field = Field::parse(&value()?)?;
-                continue;
-            }
+            ("run", "--domain") => CredentialQuery::Domain(value()?),
+            ("run", "--id") => CredentialQuery::Id(value()?),
+            ("run", "--search") => CredentialQuery::Search(value()?),
             ("run", "--env") => {
                 let (var, field) = parse_env(&value()?)?;
                 env.insert(var, field);
@@ -117,10 +108,6 @@ pub fn parse(args: impl IntoIterator<Item = String>) -> Result<Command> {
     let query = query.context("one of --domain, --id or --search is required");
     Ok(match subcommand.as_str() {
         "-h" | "--help" | "help" => Command::Help,
-        "get" => Command::Get {
-            query: query?,
-            field,
-        },
         "run" => {
             ensure!(!env.is_empty(), "run needs at least one --env VAR=field");
             ensure!(!command.is_empty(), "run needs a command after --");
@@ -141,10 +128,6 @@ fn parse_env(spec: &str) -> Result<(String, Field)> {
         .filter(|(var, _)| !var.is_empty())
         .with_context(|| format!("--env expects VAR=field, got '{spec}'"))?;
     let field = Field::parse(field)?;
-    ensure!(
-        field != Field::Json,
-        "--env fields are username, password or totp"
-    );
     Ok((var.to_owned(), field))
 }
 
@@ -170,24 +153,6 @@ mod tests {
     }
 
     #[test]
-    fn test_parses_get() {
-        assert_eq!(
-            parse_str("get --domain github.com").unwrap(),
-            Command::Get {
-                query: CredentialQuery::Domain("github.com".into()),
-                field: Field::Json,
-            }
-        );
-        assert_eq!(
-            parse_str("get --search GitHub --field totp").unwrap(),
-            Command::Get {
-                query: CredentialQuery::Search("GitHub".into()),
-                field: Field::Totp,
-            }
-        );
-    }
-
-    #[test]
     fn test_parses_run_leaving_the_command_alone() {
         assert_eq!(
             parse_str("run --id x --env A=password --env B=username -- gh --help --id y").unwrap(),
@@ -206,7 +171,7 @@ mod tests {
 
     #[test]
     fn test_help_anywhere_before_the_command() {
-        for args in ["--help", "-h", "get --domain x -h"] {
+        for args in ["--help", "-h", "run --domain x -h"] {
             assert_eq!(parse_str(args).unwrap(), Command::Help, "for {args}");
         }
     }
@@ -214,11 +179,12 @@ mod tests {
     #[test]
     fn test_rejects_bad_arguments() {
         for args in [
-            "get",
-            "get --domain",
-            "get --domain a --id b",
-            "get --field secret --domain a",
-            "get --env A=password --domain a",
+            "get --domain a --field password",
+            "run",
+            "run --domain",
+            "run --domain a --id b --env A=password -- ls",
+            "run --domain a --env A=secret -- ls",
+            "run --domain a --env A=password --field password -- ls",
             "run --domain a -- ls",
             "run --domain a --env A=password",
             "run --domain a --env A=json -- ls",
@@ -247,9 +213,5 @@ mod tests {
 
         assert_eq!(Field::Password.value(&credential).unwrap(), "p");
         assert!(Field::Totp.value(&credential).is_err());
-        assert_eq!(
-            Field::Json.value(&credential).unwrap(),
-            r#"{"password":"p"}"#
-        );
     }
 }

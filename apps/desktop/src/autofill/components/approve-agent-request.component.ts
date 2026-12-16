@@ -50,6 +50,8 @@ import {
   AgentRequester,
   verifiedSigner,
 } from "../models/agent-request";
+import { escapeUnsafeText, stripUnsafeText } from "../services/agent-ops/agent-text";
+import { REMEMBER_DURATIONS } from "../services/agent-request-gate.service";
 
 export type AgentRequestCandidate = {
   id: string;
@@ -65,21 +67,19 @@ export type ApproveAgentRequestParams = {
   requester: AgentRequester;
   /** At least one. Zero matches never reach the dialog. */
   candidates: AgentRequestCandidate[];
-  /** `run` hands the secrets to a command; `share` returns the real values to the app. */
-  mode: AgentRequestMode;
-  purpose?: AgentPurpose;
+  /** The command the secrets go into; the app never receives them itself. */
+  purpose: AgentPurpose;
   /** True only when a remembered approval can apply: one match, a verified signer, the setting on. */
   rememberable: boolean;
   /** Epoch ms after which nobody waits for an answer, shown so a slow reader isn't surprised. */
   deadline: number;
 };
 
-export type AgentRequestMode = "run" | "share";
-
 export type ApproveAgentRequestResult = {
   approved: boolean;
   cipherId?: string;
-  remember?: boolean;
+  /** The duration the user picked; absent when nothing is remembered. */
+  rememberMs?: number;
 };
 
 const FIELDS: Record<AgentCredentialField, { label: string; icon: BitwardenIcon }> = {
@@ -87,22 +87,6 @@ const FIELDS: Record<AgentCredentialField, { label: string; icon: BitwardenIcon 
   password: { label: "password", icon: "bwi-key" },
   totp: { label: "verificationCodeTotp", icon: "bwi-clock" },
 };
-
-/** Only the mode changes the words; the layout is the same. */
-const MODE_STYLES = Object.freeze({
-  run: {
-    title: "agentAccessCredentialTitle",
-    unverifiedTitle: "agentAccessCredentialTitleUnverified",
-    rememberScope: "agentAccessRememberScopeCommand",
-    once: "agentAccessOnceRun",
-  },
-  share: {
-    title: "agentAccessShareTitle",
-    unverifiedTitle: "agentAccessShareTitleUnverified",
-    rememberScope: "agentAccessRememberScopeShare",
-    once: "agentAccessOnce",
-  },
-} satisfies Record<AgentRequestMode, Record<string, string>>);
 
 @Component({
   selector: "app-approve-agent-request",
@@ -142,10 +126,12 @@ export class ApproveAgentRequestComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly app = describeApp(this.params.requester, this.i18nService);
-  protected readonly style = MODE_STYLES[this.params.mode];
   protected readonly title = this.app.verified
-    ? { key: this.style.title, arg: truncate(this.app.developer ?? "", MAX_TITLE_DEVELOPER_LENGTH) }
-    : { key: this.style.unverifiedTitle, arg: undefined };
+    ? {
+        key: "agentAccessCredentialTitle",
+        arg: truncate(this.app.developer ?? "", MAX_TITLE_DEVELOPER_LENGTH),
+      }
+    : { key: "agentAccessCredentialTitleUnverified", arg: undefined };
   /** Names and usernames can come from a shared item, so they are cleaned like the requester's text. */
   protected readonly candidates = this.params.candidates.map((c) => ({
     ...c,
@@ -163,6 +149,7 @@ export class ApproveAgentRequestComponent {
       nonNullable: true,
     }),
     remember: new FormControl(false, { nonNullable: true }),
+    rememberMs: new FormControl<number | null>(null),
   });
 
   private readonly cipherId = toSignal(this.form.controls.cipherId.valueChanges, {
@@ -171,6 +158,10 @@ export class ApproveAgentRequestComponent {
   private readonly rememberChecked = toSignal(this.form.controls.remember.valueChanges, {
     initialValue: this.form.controls.remember.value,
   });
+  private readonly rememberMs = toSignal(this.form.controls.rememberMs.valueChanges, {
+    initialValue: this.form.controls.rememberMs.value,
+  });
+  protected readonly rememberDurations = REMEMBER_DURATIONS;
   protected readonly selected = computed(() =>
     this.candidates.find((c) => c.id === this.cipherId()),
   );
@@ -178,16 +169,15 @@ export class ApproveAgentRequestComponent {
   private readonly allowReady = signal(false);
   /** With several matches Allow waits until the user has picked one, and until the delay has passed. */
   protected readonly canApprove = computed(() => this.selected() != null && this.allowReady());
-  /** The first saved website address; the service returns it to the app along with the fields. */
-  protected readonly website = computed(() => {
-    const uri = this.selected()?.cipher.login?.uris?.[0]?.uri;
-    return this.isRun || !uri ? undefined : clean(uri, MAX_ITEM_LENGTH);
-  });
-  /** In run mode the command receives the values as environment variables. */
-  protected readonly isRun = this.params.mode === "run";
   /** The service decides whether a remembered approval can apply; an unverified signer never gets the option. */
   protected readonly remembersOffered = this.params.rememberable && this.app.verified;
-  protected readonly remembering = computed(() => this.remembersOffered && this.rememberChecked());
+  protected readonly rememberTicked = computed(
+    () => this.remembersOffered && this.rememberChecked(),
+  );
+  /** Remembering needs a duration; ticking the box alone remembers nothing. */
+  protected readonly remembering = computed(
+    () => this.rememberTicked() && this.rememberMs() != null,
+  );
   /** The password prompt follows for every requester, so say so before the user answers. */
   private readonly reprompts = computed(() => {
     const item = this.selected();
@@ -201,10 +191,10 @@ export class ApproveAgentRequestComponent {
     return fields.length === 1 && fields[0] === "username";
   });
   /** The whole command, with shared variables marked so the user can see where the secret goes. */
-  protected readonly commandSegments =
-    this.params.mode === "run"
-      ? commandParts(this.params.purpose?.command, Object.keys(this.params.purpose?.env ?? {}))
-      : [];
+  protected readonly commandSegments = commandParts(
+    this.params.purpose.command,
+    Object.keys(this.params.purpose.env),
+  );
   /** When the request stops waiting for an answer, as a local time. */
   private readonly answerBy = new Date(this.params.deadline).toLocaleTimeString([], {
     timeStyle: "short",
@@ -216,12 +206,26 @@ export class ApproveAgentRequestComponent {
    * the new text when the user ticks the box.
    */
   protected readonly note = computed(() => {
-    if (this.remembering()) {
-      return { key: this.style.rememberScope, arg: this.app.developer, strong: true };
+    const duration = REMEMBER_DURATIONS.find((d) => d.ms === this.rememberMs());
+    if (this.remembering() && duration != null) {
+      return {
+        key: "agentAccessRememberScopeCommand",
+        arg: this.i18nService.t(duration.labelKey),
+        arg2: this.app.developer,
+        strong: true,
+      };
+    }
+    if (this.rememberTicked()) {
+      return {
+        key: "agentAccessRememberPickDuration",
+        arg: undefined,
+        arg2: undefined,
+        strong: false,
+      };
     }
     return this.reprompts()
-      ? { key: "agentAccessReprompt", arg: this.answerBy, strong: false }
-      : { key: this.style.once, arg: this.answerBy, strong: false };
+      ? { key: "agentAccessReprompt", arg: this.answerBy, arg2: undefined, strong: false }
+      : { key: "agentAccessOnceRun", arg: this.answerBy, arg2: undefined, strong: false };
   });
 
   /** Id of the caption, which describes the dialog and, while it is off, the Allow button. */
@@ -233,8 +237,9 @@ export class ApproveAgentRequestComponent {
   protected readonly getsId = "approve-agent-request_gets-heading";
 
   constructor() {
-    const timer = setTimeout(() => this.allowReady.set(true), ALLOW_DELAY_MS);
-    this.destroyRef.onDestroy(() => clearTimeout(timer));
+    afterNextRender(() =>
+      startAllowDelay(this.destroyRef, ALLOW_DELAY_MS, () => this.allowReady.set(true)),
+    );
     // The dialog service doesn't pass a description through, so it goes on the container directly.
     afterNextRender(() => {
       this.host.nativeElement
@@ -245,17 +250,11 @@ export class ApproveAgentRequestComponent {
 
   /**
    * Plain text under a shared value. The username-only line says outright that no password goes
-   * along. In run mode the `$NAME` line and the bold variable in the command already say where
-   * each value goes, so no note repeats it.
+   * along. The `$NAME` line and the bold variable in the command already say where each value
+   * goes, so no note repeats it.
    */
   protected noteFor(field: AgentCredentialField): string | undefined {
-    if (field === "username") {
-      return this.onlyUsername() ? "agentAccessUsernameOnly" : undefined;
-    }
-    if (this.many || this.isRun) {
-      return undefined;
-    }
-    return { password: "agentAccessPasswordNote", totp: "agentAccessTotpNote" }[field as string];
+    return field === "username" && this.onlyUsername() ? "agentAccessUsernameOnly" : undefined;
   }
 
   /** The fields a candidate would release, for the choose-a-login list. */
@@ -270,9 +269,9 @@ export class ApproveAgentRequestComponent {
     );
   }
 
-  /** The variable is only shown for a command, written `$NAME` as it appears in the command. */
+  /** The variable is written `$NAME` as it appears in the command. */
   private describeFields(fields: AgentCredentialField[] = []) {
-    const env = Object.entries(this.params.purpose?.env ?? {});
+    const env = Object.entries(this.params.purpose.env);
     return fields.map((field) => {
       const variable = env.find(([, f]) => f === field)?.[0];
       return {
@@ -286,11 +285,15 @@ export class ApproveAgentRequestComponent {
   }
 
   protected approve() {
-    const { cipherId } = this.form.getRawValue();
+    const { cipherId, rememberMs } = this.form.getRawValue();
     if (!this.canApprove()) {
       return;
     }
-    void this.dialogRef.close({ approved: true, cipherId, remember: this.remembering() });
+    void this.dialogRef.close({
+      approved: true,
+      cipherId,
+      rememberMs: this.remembering() ? (rememberMs ?? undefined) : undefined,
+    });
   }
 
   protected copyPath(path: string) {
@@ -309,27 +312,47 @@ export class ApproveAgentRequestComponent {
 /** How long Allow stays disabled after the dialog opens. */
 const ALLOW_DELAY_MS = 700;
 export const MAX_NAME_LENGTH = 64;
+
+/**
+ * Runs `ready` once the delay has passed with the window visible and focused. A dialog opened
+ * behind another window or in the background gets no head start, because the user can't have seen it.
+ */
+export function startAllowDelay(destroyRef: DestroyRef, delayMs: number, ready: () => void) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const attentive = () => document.visibilityState === "visible" && document.hasFocus();
+  const stop = () => {
+    window.removeEventListener("focus", begin);
+    document.removeEventListener("visibilitychange", begin);
+  };
+  const begin = () => {
+    if (timer != null || !attentive()) {
+      return;
+    }
+    stop();
+    timer = setTimeout(ready, delayMs);
+  };
+  window.addEventListener("focus", begin);
+  document.addEventListener("visibilitychange", begin);
+  destroyRef.onDestroy(() => {
+    stop();
+    clearTimeout(timer);
+  });
+  begin();
+}
 /** Item names and usernames wrap in full; this is only a safety cap against absurd input. */
 const MAX_ITEM_LENGTH = 512;
 const MAX_PATH_LENGTH = 512;
 /** Longer developer names would push the question out of the two lines a dialog title keeps. */
 const MAX_TITLE_DEVELOPER_LENGTH = 28;
 
-/**
- * Control, format (bidi, zero-width, tag) and filler characters can reorder or hide text. The
- * zero-width joiner and the emoji variation selector stay because emoji in item names need them.
- */
-const INVISIBLE =
-  /(?!\u200d|\ufe0f)(?:[\p{Cc}\p{Cf}\p{Variation_Selector}\u115f\u1160\u3164\u2028\u2029])/gu;
-
 /** Text from the requester or a shared item: strip what hides or reorders text, and cap it. */
 export function clean(text: string, max: number): string {
-  return truncate(text.replace(INVISIBLE, ""), max);
+  return truncate(stripUnsafeText(text), max);
 }
 
 /** True when cleaning and capping would cut the text, so the dialog can say so. */
 function isShortened(text: string, max: number): boolean {
-  return [...text.replace(INVISIBLE, "")].length > max;
+  return [...stripUnsafeText(text)].length > max;
 }
 
 /** Cuts by code point so a surrogate pair is never split. */
@@ -344,10 +367,7 @@ function truncate(text: string, max: number): string {
  * escapes instead.
  */
 function visible(text: string): string {
-  return text.replace(
-    INVISIBLE,
-    (c) => `⟨U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}⟩`,
-  );
+  return escapeUnsafeText(text);
 }
 
 /** Splits text after separators so a browser can wrap a long path or URL there, not mid-word. */
@@ -384,10 +404,14 @@ export function commandParts(command: string | undefined, variables: string[]): 
 export function describeApp(requester: AgentRequester, i18n: I18nService) {
   const { app, chain, bundledCli } = requester;
   const index = chain.findIndex((hop) => hop.pid === app.pid);
-  const signer = verifiedSigner(app.signer);
+  const platform = app.signer?.kind === "platform" && app.signer.valid;
+  // Apple signs every program it ships, so a platform signature says nothing about the script run under it.
+  const signer = platform ? undefined : verifiedSigner(app.signer);
   let developer: string | undefined;
   let signature: string;
-  if (signer?.organization) {
+  if (platform) {
+    signature = i18n.t("agentAccessSignatureSystem");
+  } else if (signer?.organization) {
     developer = clean(signer.organization, MAX_NAME_LENGTH);
     signature = i18n.t("agentAccessSignedBy", developer);
   } else if (signer?.id) {
@@ -405,9 +429,13 @@ export function describeApp(requester: AgentRequester, i18n: I18nService) {
   const below = chain.slice(bundledCli ? 1 : 0, Math.max(index, 0));
   const path = app.exe ? clean(app.exe, MAX_PATH_LENGTH) : undefined;
   const verified = developer != null;
+  // Only the native known-agent match is a trusted name; any other name is the app's own claim.
+  const knownName = verified && requester.agent?.name ? requester.agent.name : undefined;
   return {
-    name: clean(app.name, MAX_NAME_LENGTH),
-    nameShortened: isShortened(app.name, MAX_NAME_LENGTH),
+    name: clean(knownName ?? app.name, MAX_NAME_LENGTH),
+    nameShortened: isShortened(knownName ?? app.name, MAX_NAME_LENGTH),
+    nameReported: knownName == null,
+    platform,
     /** Named by the native side from the verified signature, never from the name above. */
     logo: verified ? agentLogoFor(requester) : undefined,
     developer,

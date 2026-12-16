@@ -11,6 +11,7 @@ use tokio::net::UnixStream;
 use tracing::{info, warn};
 
 use super::{Connection, Listener};
+use crate::requester::Peer;
 
 const ENV_SOCKET_PATH: &str = "BITWARDEN_ACCESS_SOCK";
 const FLATPAK_DATA_DIR: &str = ".var/app/com.bitwarden.desktop/data";
@@ -74,16 +75,50 @@ impl Listener for UnixListener {
                 continue;
             }
 
-            let peer_pid = cred.pid().and_then(|pid| u32::try_from(pid).ok());
-            return Ok(Connection { stream, peer_pid });
+            let peer = cred
+                .pid()
+                .and_then(|pid| u32::try_from(pid).ok())
+                .map(|pid| peer_for(&stream, pid));
+            return Ok(Connection { stream, peer });
         }
     }
 }
 
+#[cfg(target_os = "macos")]
+fn peer_for(stream: &UnixStream, pid: u32) -> Peer {
+    use std::os::fd::AsRawFd;
+
+    let mut token = [0u8; 32];
+    let mut len = token.len() as libc::socklen_t;
+    // SAFETY: `token` is the 32 bytes of `audit_token_t` the call is told it may write.
+    let status = unsafe {
+        libc::getsockopt(
+            stream.as_raw_fd(),
+            libc::SOL_LOCAL,
+            libc::LOCAL_PEERTOKEN,
+            token.as_mut_ptr().cast(),
+            &raw mut len,
+        )
+    };
+    let audit_token = (status == 0 && len as usize == token.len()).then_some(token);
+    if audit_token.is_none() {
+        warn!(pid, "could not read the peer's audit token");
+    }
+    Peer {
+        audit_token,
+        ..Peer::new(pid)
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn peer_for(_stream: &UnixStream, pid: u32) -> Peer {
+    Peer::new(pid)
+}
+
 /// Where this process binds: `$HOME` is the sandbox's own under Snap and the App Store.
 pub(crate) fn socket_path() -> Result<PathBuf> {
-    if let Ok(path) = std::env::var(ENV_SOCKET_PATH) {
-        return Ok(PathBuf::from(path));
+    if let Some(path) = override_path()? {
+        return Ok(path);
     }
 
     let mut home = home()?;
@@ -95,8 +130,8 @@ pub(crate) fn socket_path() -> Result<PathBuf> {
 
 /// Where a client outside any sandbox looks, in order.
 pub fn socket_paths() -> Result<Vec<PathBuf>> {
-    if let Ok(path) = std::env::var(ENV_SOCKET_PATH) {
-        return Ok(vec![PathBuf::from(path)]);
+    if let Some(path) = override_path()? {
+        return Ok(vec![path]);
     }
 
     let home = home()?;
@@ -105,6 +140,48 @@ pub fn socket_paths() -> Result<Vec<PathBuf>> {
         .chain(sandboxed)
         .map(|dir| dir.join(SOCKFILE_NAME))
         .collect())
+}
+
+/// Only unpackaged (debug) builds honour the override, so a release build cannot be pointed at
+/// another socket through its environment.
+#[cfg(debug_assertions)]
+fn override_path() -> Result<Option<PathBuf>> {
+    let Ok(path) = std::env::var(ENV_SOCKET_PATH) else {
+        return Ok(None);
+    };
+    let path = PathBuf::from(path);
+    check_parent_dir(&path)?;
+    Ok(Some(path))
+}
+
+#[cfg(not(debug_assertions))]
+fn override_path() -> Result<Option<PathBuf>> {
+    Ok(None)
+}
+
+/// The directory must belong to this user (or root) and not be writable by others, unless it is
+/// sticky like `/tmp`, so nobody else can swap the socket or plant one in its place.
+#[cfg(debug_assertions)]
+fn check_parent_dir(path: &Path) -> Result<()> {
+    const STICKY: u32 = 0o1000;
+    const GROUP_OTHER_WRITE: u32 = 0o022;
+
+    let parent = match path.parent() {
+        Some(p) if !p.as_os_str().is_empty() => p,
+        _ => Path::new("."),
+    };
+    let metadata = fs::metadata(parent)
+        .map_err(|e| anyhow!("Unable to inspect {}: {e}", parent.display()))?;
+    // SAFETY: geteuid has no preconditions.
+    let euid = unsafe { libc::geteuid() };
+    if metadata.uid() != euid && metadata.uid() != 0 {
+        bail!("{} is owned by another user", parent.display());
+    }
+    let mode = metadata.mode();
+    if mode & GROUP_OTHER_WRITE != 0 && mode & STICKY == 0 {
+        bail!("{} is writable by other users", parent.display());
+    }
+    Ok(())
 }
 
 fn home() -> Result<PathBuf> {
@@ -160,6 +237,21 @@ mod tests {
     }
 
     #[test]
+    fn test_parent_dir_must_not_be_writable_by_others() {
+        let dir = std::env::temp_dir().join(format!("bw-access-dir-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let socket = dir.join("a.sock");
+
+        fs::set_permissions(&dir, fs::Permissions::from_mode(0o700)).unwrap();
+        assert!(check_parent_dir(&socket).is_ok());
+        fs::set_permissions(&dir, fs::Permissions::from_mode(0o777)).unwrap();
+        assert!(check_parent_dir(&socket).is_err());
+        fs::set_permissions(&dir, fs::Permissions::from_mode(0o1777)).unwrap();
+        assert!(check_parent_dir(&socket).is_ok());
+        fs::remove_dir(&dir).unwrap();
+    }
+
+    #[test]
     #[serial_test::serial]
     fn test_clients_also_look_in_sandboxed_homes() {
         let paths = socket_paths().unwrap();
@@ -208,5 +300,45 @@ mod tests {
         );
         drop(listener);
         assert!(!path.exists());
+    }
+
+    #[cfg(target_os = "macos")]
+    #[tokio::test]
+    #[serial_test::serial]
+    async fn test_a_peer_that_execs_after_connecting_is_unknown() {
+        use crate::requester;
+
+        let path = temp_path("exec");
+        // SAFETY: tests touching env vars are serialized via #[serial].
+        unsafe { std::env::set_var(ENV_SOCKET_PATH, &path) };
+        let mut listener = UnixListener::new().unwrap();
+        unsafe { std::env::remove_var(ENV_SOCKET_PATH) };
+
+        // Keeps the socket across the exec, so the pid stays connected but the image changes.
+        let script = r#"$^F = 255; use Socket; socket(S, PF_UNIX, SOCK_STREAM, 0);
+            connect(S, sockaddr_un($ARGV[0])) or die; sleep 1; exec "/bin/sleep", "5";"#;
+        let mut child = std::process::Command::new("/usr/bin/perl")
+            .args(["-e", script])
+            .arg(&path)
+            .spawn()
+            .expect("spawn perl");
+
+        let connection = listener.accept().await.unwrap();
+        let peer = connection.peer.expect("peer");
+        assert_eq!(peer.pid, child.id());
+        assert!(peer.audit_token.is_some());
+        let pinned = requester::pin(peer).expect("pinned at accept");
+        let before = requester::resolve(&pinned);
+        assert_eq!(
+            before.chain.first().map(|hop| hop.name.as_str()),
+            Some("perl")
+        );
+        std::thread::sleep(std::time::Duration::from_millis(1500));
+        let r = requester::resolve(&pinned);
+        let _ = child.kill();
+        let _ = child.wait();
+
+        assert_eq!(r.app.name, "unknown");
+        assert!(r.chain.is_empty());
     }
 }

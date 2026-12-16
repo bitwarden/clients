@@ -3,6 +3,7 @@ import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of, Subject } from "rxjs";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 
 import {
   AgentCapabilities,
@@ -22,6 +23,7 @@ import {
 } from "./agent-capabilities-settings-section.component";
 
 describe("AgentCapabilitiesSettingsSectionComponent", () => {
+  let logService: MockProxy<LogService>;
   let component: AgentCapabilitiesSettingsSectionComponent;
   let fixture: ComponentFixture<AgentCapabilitiesSettingsSectionComponent>;
 
@@ -38,6 +40,7 @@ describe("AgentCapabilitiesSettingsSectionComponent", () => {
   beforeEach(async () => {
     desktopSettingsService = mock<DesktopSettingsService>();
     const i18nService = mock<I18nService>();
+    logService = mock<LogService>();
 
     i18nService.t.mockImplementation((key: string) => key);
     desktopSettingsService.agentAccessCapabilities$ = of({ ...DEFAULT_AGENT_CAPABILITIES });
@@ -50,6 +53,7 @@ describe("AgentCapabilitiesSettingsSectionComponent", () => {
         { provide: SETTINGS_SEARCH_SECTIONS, useValue: [] },
         { provide: DesktopSettingsService, useValue: desktopSettingsService },
         { provide: I18nService, useValue: i18nService },
+        { provide: LogService, useValue: logService },
       ],
     }).compileComponents();
 
@@ -58,6 +62,15 @@ describe("AgentCapabilitiesSettingsSectionComponent", () => {
   });
 
   afterEach(() => fixture.destroy());
+
+  it("logs a failed save instead of throwing", async () => {
+    await component.ngOnInit();
+    desktopSettingsService.setAgentAccessCapability.mockRejectedValue(new Error("disk"));
+
+    await expect(component["saveCapability"]("write", true)).resolves.toBeUndefined();
+
+    expect(logService.error).toHaveBeenCalled();
+  });
 
   it.each(tiers)("saves the %s capability when it is switched", async (tier) => {
     await component.ngOnInit();

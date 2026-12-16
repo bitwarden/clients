@@ -5,6 +5,7 @@ import { firstValueFrom } from "rxjs";
 import { concatMap } from "rxjs/operators";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ButtonModule, DialogService, Option, SegmentedCardComponent } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
@@ -67,6 +68,7 @@ export class AgentAccessSettingsSectionComponent implements OnInit {
   private readonly dialogService = inject(DialogService);
   private readonly formBuilder = inject(FormBuilder);
   private readonly i18nService = inject(I18nService);
+  private readonly logService = inject(LogService);
 
   protected readonly promptBehaviorOptions: Option<AgentAccessPromptType>[] = [
     {
@@ -110,7 +112,13 @@ export class AgentAccessSettingsSectionComponent implements OnInit {
 
     this.form.controls.agentAccessPromptBehavior.valueChanges
       .pipe(
-        concatMap((value) => this.desktopSettingsService.setAgentAccessPromptBehavior(value)),
+        concatMap(async (value) => {
+          try {
+            await this.desktopSettingsService.setAgentAccessPromptBehavior(value);
+          } catch (e: unknown) {
+            this.logService.error("Could not save the agent access prompt behavior", e);
+          }
+        }),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
@@ -122,7 +130,11 @@ export class AgentAccessSettingsSectionComponent implements OnInit {
   }
 
   protected async saveEnabled(enabled: boolean) {
-    await this.desktopSettingsService.setAgentAccessEnabled(enabled);
+    try {
+      await this.desktopSettingsService.setAgentAccessEnabled(enabled);
+    } catch (e: unknown) {
+      this.logService.error("Could not save the agent access setting", e);
+    }
   }
 
   protected openConnectDialog() {

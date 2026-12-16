@@ -153,7 +153,7 @@ async function doBuild(context) {
       fse.removeSync(bwAccessPath);
     } else {
       child_process.execSync(
-        `codesign -s '${id}' -i ${packageId} -f --timestamp --options runtime "${bwAccessPath}"`,
+        `codesign -s '${id}' -i com.bitwarden.bw-access -f --timestamp --options runtime "${bwAccessPath}"`,
       );
     }
   }

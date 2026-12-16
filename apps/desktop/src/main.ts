@@ -402,6 +402,7 @@ export class Main {
       this.messagingService,
       this.windowMain,
       () => this.trayMain.restoreFromTray(),
+      () => firstValueFrom(this.desktopSettingsService.agentAccessEnabled$),
     );
     this.sshAgentService = new MainSshAgentService(this.logService, this.messagingService);
 

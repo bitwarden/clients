@@ -85,7 +85,13 @@ describe("ApproveAgentOperationComponent", () => {
     return fixture.nativeElement as HTMLElement;
   }
 
+  let hasFocus: jest.SpyInstance;
+  beforeEach(() => {
+    hasFocus = jest.spyOn(document, "hasFocus").mockReturnValue(true);
+  });
+
   afterEach(() => {
+    hasFocus.mockRestore();
     fixture.nativeElement.parentElement?.remove();
     jest.useRealTimers();
   });
@@ -190,6 +196,62 @@ describe("ApproveAgentOperationComponent", () => {
       );
       expect(buttons).toEqual(["agent-operation-deny", "agent-operation-allow"]);
     });
+
+    describe("an Apple platform signer", () => {
+      const python: AgentProcess = {
+        name: "python3",
+        pid: 1,
+        signer: { kind: "platform", id: "com.apple.python3", organization: "Apple", valid: true },
+      };
+
+      it("gets the unverified treatment and its own badge", async () => {
+        const el = await render(params(python));
+
+        expect(text(el, "[data-testid=agent-operation-unverified-warning]")).toBe(
+          "agentAccessSystemProgramWarning",
+        );
+        expect(text(el, "[data-testid=agent-operation-signer]")).toContain(
+          "agentAccessSystemProgram",
+        );
+        expect(el.querySelector("[data-testid=agent-operation-developer]")).toBeNull();
+        expect(text(el, "[data-testid=agent-operation-allow]")).toBe("agentAccessAllowAnyway");
+        const buttons = Array.from(el.querySelectorAll("button[data-testid]")).map((b) =>
+          b.getAttribute("data-testid"),
+        );
+        expect(buttons).toEqual(["agent-operation-deny", "agent-operation-allow"]);
+      });
+    });
+
+    describe("the app name", () => {
+      const lookalike: AgentProcess = { ...verifiedApp, name: "Claude Code" };
+
+      it("is labelled as reported by the app unless the known-agent table matched", async () => {
+        const el = await render(params(lookalike));
+
+        expect(el.querySelector("[data-testid=agent-operation-name-reported]")).not.toBeNull();
+      });
+
+      it("shows the table name without the label when it matched", async () => {
+        const app = { ...verifiedApp, name: "Totally Different" };
+        const data = params(app);
+        data.requester.agent = { id: "claude-code", name: "Claude Code" };
+        const el = await render(data);
+
+        expect(text(el, "[data-testid=agent-operation-signer]")).toContain("Claude Code");
+        expect(text(el, "[data-testid=agent-operation-signer]")).not.toContain("Totally Different");
+        expect(el.querySelector("[data-testid=agent-operation-name-reported]")).toBeNull();
+      });
+
+      it("ignores a known-agent match on an app that is not verified", async () => {
+        const data = params(unverifiedApp);
+        data.requester.agent = { id: "claude-code", name: "Claude Code" };
+        data.requester.app = { ...unverifiedApp, name: "Imposter" };
+        const el = await render(data);
+
+        expect(text(el, "[data-testid=agent-operation-signer]")).toContain("Imposter");
+        expect(el.querySelector("[data-testid=agent-operation-name-reported]")).not.toBeNull();
+      });
+    });
   });
 
   describe("answers", () => {
@@ -198,7 +260,7 @@ describe("ApproveAgentOperationComponent", () => {
 
       byId(el, "approve-agent-operation_button_allow").click();
 
-      expect(dialogRef.close).toHaveBeenCalledWith({ approved: true, remember: false });
+      expect(dialogRef.close).toHaveBeenCalledWith({ approved: true, rememberMs: undefined });
     });
 
     it("denies", async () => {
@@ -207,6 +269,23 @@ describe("ApproveAgentOperationComponent", () => {
       byId(el, "approve-agent-operation_button_deny").click();
 
       expect(dialogRef.close).toHaveBeenCalledWith({ approved: false });
+    });
+
+    it("does not start the delay until the window has focus", async () => {
+      hasFocus.mockReturnValue(false);
+      const el = await render(params(verifiedApp), ALLOW_DELAY * 2);
+      expect(byId(el, "approve-agent-operation_button_allow").disabled).toBe(true);
+
+      hasFocus.mockReturnValue(true);
+      jest.useFakeTimers();
+      window.dispatchEvent(new Event("focus"));
+      jest.advanceTimersByTime(ALLOW_DELAY - 1);
+      fixture.detectChanges();
+      expect(byId(el, "approve-agent-operation_button_allow").disabled).toBe(true);
+
+      jest.advanceTimersByTime(1);
+      fixture.detectChanges();
+      expect(byId(el, "approve-agent-operation_button_allow").disabled).toBe(false);
     });
 
     it("keeps Allow off until the delay has passed", async () => {
@@ -227,6 +306,11 @@ describe("ApproveAgentOperationComponent", () => {
       return box;
     };
 
+    const pick = (ms: number | null) => {
+      (fixture.componentInstance as any).form.controls.rememberMs.setValue(ms);
+      fixture.detectChanges();
+    };
+
     it("offers the box and says what it covers when ticked", async () => {
       const el = await render(params(verifiedApp));
 
@@ -234,19 +318,47 @@ describe("ApproveAgentOperationComponent", () => {
       expect(text(el, "[data-testid=agent-operation-note]")).toContain("agentAccessOperationOnce");
 
       tick(el);
-
       expect(text(el, "[data-testid=agent-operation-note]")).toBe(
-        "agentAccessOperationRememberScope(Example Software Inc)",
+        "agentAccessRememberPickDuration",
+      );
+
+      pick(900_000);
+      expect(text(el, "[data-testid=agent-operation-note]")).toBe(
+        "agentAccessOperationRememberScope(agentAccessRememberDuration15m,Example Software Inc)",
       );
     });
 
-    it("returns the choice when the user ticks it", async () => {
+    it("shows the four durations, none selected, once ticked", async () => {
+      const el = await render(params(verifiedApp));
+      const groups = "[data-testid=agent-operation-remember-durations]";
+      expect(el.querySelector(groups)).toBeNull();
+
+      tick(el);
+
+      const radios = Array.from(
+        el.querySelectorAll<HTMLInputElement>(`${groups} input[type=radio]`),
+      );
+      expect(radios.map((r) => r.value)).toEqual(["300000", "900000", "1800000", "3600000"]);
+      expect(radios.some((r) => r.checked)).toBe(false);
+    });
+
+    it("does not remember when ticked with no duration picked", async () => {
       const el = await render(params(verifiedApp));
       tick(el);
 
       byId(el, "approve-agent-operation_button_allow").click();
 
-      expect(dialogRef.close).toHaveBeenCalledWith({ approved: true, remember: true });
+      expect(dialogRef.close).toHaveBeenCalledWith({ approved: true, rememberMs: undefined });
+    });
+
+    it("returns the choice when the user ticks it", async () => {
+      const el = await render(params(verifiedApp));
+      tick(el);
+      pick(1_800_000);
+
+      byId(el, "approve-agent-operation_button_allow").click();
+
+      expect(dialogRef.close).toHaveBeenCalledWith({ approved: true, rememberMs: 1_800_000 });
     });
 
     it("does not offer the box when the request cannot be remembered", async () => {
@@ -264,10 +376,11 @@ describe("ApproveAgentOperationComponent", () => {
     it("never returns remember for an unverified app", async () => {
       const el = await render(params(unverifiedApp, { rememberable: true }));
       (fixture.componentInstance as any).form.controls.remember.setValue(true);
+      (fixture.componentInstance as any).form.controls.rememberMs.setValue(900_000);
 
       byId(el, "approve-agent-operation_button_allow").click();
 
-      expect(dialogRef.close).toHaveBeenCalledWith({ approved: true, remember: false });
+      expect(dialogRef.close).toHaveBeenCalledWith({ approved: true, rememberMs: undefined });
     });
   });
 
@@ -303,7 +416,7 @@ describe("ApproveAgentOperationComponent", () => {
 
       byId(el, "approve-agent-operation_button_allow").click();
 
-      expect(dialogRef.close).toHaveBeenCalledWith({ approved: true, remember: false });
+      expect(dialogRef.close).toHaveBeenCalledWith({ approved: true, rememberMs: undefined });
     });
   });
 
@@ -331,7 +444,7 @@ describe("ApproveAgentOperationComponent", () => {
       expect(allow.disabled).toBe(false);
       allow.click();
 
-      expect(dialogRef.close).toHaveBeenCalledWith({ approved: true, remember: false });
+      expect(dialogRef.close).toHaveBeenCalledWith({ approved: true, rememberMs: undefined });
     });
 
     it("does not allow with the wrong text, however the dialog is used", async () => {

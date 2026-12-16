@@ -54,7 +54,10 @@ async fn round_trip(path: &PathBuf, request: &str) -> String {
     response.trim().to_owned()
 }
 
-const GITHUB: &str = r#"{"v":1,"type":"credential-request","requestId":"r1","query":{"domain":"github.com"},"purpose":{"command":"gh pr create"}}"#;
+const GITHUB: &str = r#"{"v":1,"type":"credential-request","requestId":"r1","query":{"domain":"github.com"},"purpose":{"command":"gh pr create","env":{"GH_TOKEN":"password"}}}"#;
+
+const GITHUB_WITHOUT_ENV: &str =
+    r#"{"v":1,"type":"credential-request","requestId":"r1","query":{"domain":"github.com"}}"#;
 
 fn granted(_: AgentRequest) -> Outcome {
     Outcome::Approved(Some(CredentialData {
@@ -101,6 +104,37 @@ async fn test_forwards_query_purpose_and_requester() {
         response,
         r#"{"v":1,"type":"credential-response","requestId":"r1","status":"notFound"}"#
     );
+}
+
+#[tokio::test]
+#[serial_test::serial]
+async fn test_a_credential_request_without_env_is_refused_before_the_desktop_app() {
+    fn never(_: AgentRequest) -> Outcome {
+        panic!("the desktop app must not be asked");
+    }
+    let (_agent, path) = start_agent("no-env", never);
+
+    let response = round_trip(&path, GITHUB_WITHOUT_ENV).await;
+
+    assert_eq!(
+        response,
+        format!(
+            r#"{{"v":1,"type":"error","status":"error","error":"{}"}}"#,
+            agent_access::protocol::RUN_ONLY
+        )
+    );
+}
+
+#[tokio::test]
+#[serial_test::serial]
+async fn test_a_refusal_from_the_desktop_app_says_why() {
+    let (_agent, path) = start_agent("refused", |_| Outcome::Refused);
+
+    let response = round_trip(&path, GITHUB).await;
+
+    assert!(response.contains(r#""status":"refused""#), "{response}");
+    assert!(response.contains("bw-access"), "{response}");
+    assert!(!response.contains(r#""credential":"#), "{response}");
 }
 
 const STATUS: &str = r#"{"v":1,"type":"operation","requestId":"o1","op":"status","args":{"a":1}}"#;

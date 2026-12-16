@@ -3,7 +3,7 @@ import { join } from "path";
 
 import { TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
-import { of } from "rxjs";
+import { NEVER, of } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
@@ -47,7 +47,11 @@ import { PasswordRepromptService } from "@bitwarden/vault";
 import { FingerprintPhraseService } from "../../../app/accounts/settings-account/security-and-danger";
 import { DesktopSettingsService } from "../../../platform/services/desktop-settings.service";
 import { ApproveAgentOperationComponent } from "../../components/approve-agent-operation.component";
-import { AgentAccessPromptType } from "../../models/agent-access-setting";
+import {
+  AgentAccessPromptType,
+  AgentCapabilities,
+  DEFAULT_AGENT_CAPABILITIES,
+} from "../../models/agent-access-setting";
 import { AgentOperationRow } from "../../models/agent-operation-summary";
 import {
   AgentOperationRequestKind,
@@ -88,6 +92,8 @@ describe("AgentOperationService", () => {
   const collectionService = mock<CollectionService>();
   const organizationService = mock<OrganizationService>();
   let promptBehavior: AgentAccessPromptType;
+  let capabilities: AgentCapabilities;
+  let capabilitiesNeverAnswer: boolean;
   const userId = "user-1" as UserId;
   const signal = new AbortController().signal;
   const tierOn = async () => true;
@@ -121,6 +127,8 @@ describe("AgentOperationService", () => {
     fullSync.mockResolvedValue(true);
     remembered.clear();
     promptBehavior = AgentAccessPromptType.Always;
+    capabilities = { ...DEFAULT_AGENT_CAPABILITIES };
+    capabilitiesNeverAnswer = false;
     passwordRepromptService.passwordRepromptCheck.mockResolvedValue(true);
     folderService.folderViews$.mockReturnValue(of([]));
     folderService.encrypt.mockResolvedValue({} as Folder);
@@ -156,6 +164,9 @@ describe("AgentOperationService", () => {
           useValue: {
             get agentAccessPromptBehavior$() {
               return of(promptBehavior);
+            },
+            get agentAccessCapabilities$() {
+              return capabilitiesNeverAnswer ? NEVER : of(capabilities);
             },
           },
         },
@@ -330,9 +341,7 @@ describe("AgentOperationService", () => {
       expect(lockService.lock).not.toHaveBeenCalled();
       expect(toastService.showToast).not.toHaveBeenCalled();
       expect(outcome).toEqual({ status: "error" });
-      expect(logService.warning).toHaveBeenCalledWith(
-        expect.stringContaining("was refused: the account cannot be locked"),
-      );
+      expect(logService.warning).toHaveBeenCalledWith(expect.stringContaining("was refused"));
       expect(logService.warning).not.toHaveBeenCalledWith(
         expect.stringContaining("rejected its arguments"),
       );
@@ -796,10 +805,93 @@ describe("AgentOperationService", () => {
       expect(executed).not.toHaveBeenCalled();
     });
 
+    describe("the Read switch", () => {
+      it("asks for a read while the switch is off, which is the default", async () => {
+        const executed = jest.fn();
+        register(asking("read", {}, executed));
+        confirm.mockResolvedValue({ approved: true });
+
+        const outcome = await run();
+
+        expect(outcome.status).toBe("approved");
+        expect(confirm).toHaveBeenCalledTimes(1);
+        expect(executed).toHaveBeenCalledTimes(1);
+      });
+
+      it("answers denied for a read the user refuses while the switch is off", async () => {
+        const executed = jest.fn();
+        register(asking("read", {}, executed));
+        confirm.mockResolvedValue({ approved: false });
+
+        expect(await run()).toEqual({ status: "denied" });
+        expect(executed).not.toHaveBeenCalled();
+      });
+
+      it("runs a read without a dialog for any requester while the switch is on", async () => {
+        capabilities.read = true;
+        const executed = jest.fn();
+        register(asking("read", {}, executed));
+        const unsigned: AgentRequester = {
+          app: { pid: 2, name: "script" },
+          chain: [],
+          bundledCli: false,
+        };
+
+        const outcomes = [await run(), await run(unsigned)];
+
+        expect(outcomes.map(({ status }) => status)).toEqual(["approved", "approved"]);
+        expect(confirm).not.toHaveBeenCalled();
+        expect(dialogService.open).not.toHaveBeenCalled();
+        expect(executed).toHaveBeenCalledTimes(2);
+      });
+
+      it("still asks for the master password of an item while the switch is on", async () => {
+        capabilities.read = true;
+        const executed = jest.fn();
+        register(asking("read", { reprompt: new CipherView() }, executed));
+        passwordRepromptService.passwordRepromptCheck.mockResolvedValue(false);
+
+        const outcome = await run();
+
+        expect(outcome).toEqual({ status: "denied" });
+        expect(passwordRepromptService.passwordRepromptCheck).toHaveBeenCalledTimes(1);
+        expect(confirm).not.toHaveBeenCalled();
+        expect(executed).not.toHaveBeenCalled();
+      });
+
+      it("treats the switch as off when the setting does not answer before the deadline", async () => {
+        capabilitiesNeverAnswer = true;
+        const executed = jest.fn();
+        register(asking("read", {}, executed));
+        confirm.mockResolvedValue({ approved: true });
+        const soon = request("asking");
+        soon.deadline = Date.now() + 50;
+
+        const outcome = await service.run(soon, userId, signal, tierOn, afterReply);
+
+        expect(outcome).toEqual({ status: "timeout" });
+        expect(confirm).toHaveBeenCalledTimes(1);
+        expect(executed).not.toHaveBeenCalled();
+      });
+
+      it.each(["write", "delete", "sends"] as const)(
+        "asks for a %s operation whether or not Read is on",
+        async (tier) => {
+          capabilities = { read: true, write: true, delete: true, sends: true };
+          register(asking(tier, {}));
+          confirm.mockResolvedValue({ approved: true });
+
+          await run();
+
+          expect(confirm).toHaveBeenCalledTimes(1);
+        },
+      );
+    });
+
     describe("remembering", () => {
       beforeEach(() => {
         promptBehavior = AgentAccessPromptType.RememberUntilLock;
-        confirm.mockResolvedValue({ approved: true, remember: true });
+        confirm.mockResolvedValue({ approved: true, rememberMs: 15 * 60 * 1000 });
       });
 
       it("remembers a read for the same verified developer and skips the next dialog", async () => {
@@ -845,7 +937,7 @@ describe("AgentOperationService", () => {
         register(asking("read", { rememberScope: "scope" }));
         confirm.mockImplementation(async (open: () => unknown) => {
           open();
-          return { approved: true, remember: true };
+          return { approved: true, rememberMs: 15 * 60 * 1000 };
         });
 
         await run();
@@ -1000,6 +1092,8 @@ describe("AgentOperationService", () => {
         cipherService.createWithServer.mockResolvedValue(item(itemIds.edit));
         cipherService.updateWithServer.mockResolvedValue(item(itemIds.edit));
         cipherService.shareWithServer.mockResolvedValue({} as Cipher);
+        cipherService.softDeleteWithServer.mockResolvedValue(undefined);
+        cipherService.restoreWithServer.mockResolvedValue(undefined);
         cipherService.get.mockResolvedValue({ id: itemIds.org, collectionIds: ["x"] } as Cipher);
         cipherService.saveCollectionsWithServer.mockImplementation(async (cipher) => cipher);
         cipherService.decrypt.mockResolvedValue(items.get(itemIds.org)!);
@@ -1041,7 +1135,7 @@ describe("AgentOperationService", () => {
         };
         confirm.mockImplementation(async (open: () => unknown) => {
           open();
-          return { approved: true, remember: true };
+          return { approved: true, rememberMs: 15 * 60 * 1000 };
         });
 
         for (const operation of writes) {

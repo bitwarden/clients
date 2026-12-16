@@ -41,6 +41,11 @@ export class AgentRequestBroker<TRequest extends object, TAnswer> {
     });
   }
 
+  /** The request still waiting under this id, if any. */
+  peek(requestId: number): TRequest | undefined {
+    return this.pending.get(requestId)?.request;
+  }
+
   answer(requestId: number, answer: TAnswer) {
     const pending = this.pending.get(requestId);
     if (pending == null) {

@@ -90,9 +90,9 @@ describe("DesktopSettingsService", () => {
       );
     });
 
-    it("defaults to reading on and everything else off", async () => {
+    it("defaults to every capability off, so a read asks each time", async () => {
       expect(await firstValueFrom(service.agentAccessCapabilities$)).toEqual({
-        read: true,
+        read: false,
         write: false,
         delete: false,
         sends: false,
@@ -122,12 +122,31 @@ describe("DesktopSettingsService", () => {
       expect(stored).toEqual({ write: true });
     });
 
-    it("changes one capability and leaves the others alone", async () => {
-      await service.setAgentAccessCapability("write", true);
-      await service.setAgentAccessCapability("read", false);
+    it("falls back to the defaults for stored values of the wrong type", async () => {
+      await service.setAgentAccessEnabled("true" as unknown as boolean);
+      await service.setAgentAccessPromptBehavior("sometimes" as unknown as AgentAccessPromptType);
+      await service.setAgentAccessCapability("read", "yes" as unknown as boolean);
+      await service.setAgentAccessCapability("write", "yes" as unknown as boolean);
+      await service.setAgentAccessCapability("delete", true);
 
+      expect(await firstValueFrom(service.agentAccessEnabled$)).toBe(false);
+      expect(await firstValueFrom(service.agentAccessPromptBehavior$)).toBe(
+        AgentAccessPromptType.Always,
+      );
       expect(await firstValueFrom(service.agentAccessCapabilities$)).toEqual({
         read: false,
+        write: false,
+        delete: true,
+        sends: false,
+      });
+    });
+
+    it("changes one capability and leaves the others alone", async () => {
+      await service.setAgentAccessCapability("write", true);
+      await service.setAgentAccessCapability("read", true);
+
+      expect(await firstValueFrom(service.agentAccessCapabilities$)).toEqual({
+        read: true,
         write: true,
         delete: false,
         sends: false,

@@ -676,6 +676,7 @@ dependencies = [
  "agent_access",
  "anyhow",
  "async-trait",
+ "libc",
  "serde_json",
  "serial_test",
  "tokio",

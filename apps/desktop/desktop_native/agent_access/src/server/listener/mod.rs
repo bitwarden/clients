@@ -9,10 +9,12 @@ pub(crate) mod windows;
 use anyhow::Result;
 use tokio::io::{AsyncRead, AsyncWrite};
 
-/// An accepted client and the kernel-reported pid of the process on the other end.
+use crate::requester::Peer;
+
+/// An accepted client and what the kernel reported about the process on the other end.
 pub(crate) struct Connection<S> {
     pub(crate) stream: S,
-    pub(crate) peer_pid: Option<u32>,
+    pub(crate) peer: Option<Peer>,
 }
 
 #[async_trait::async_trait]

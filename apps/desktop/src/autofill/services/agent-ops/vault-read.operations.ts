@@ -23,6 +23,7 @@ import { allowOnly } from "./agent-arguments";
 import {
   AgentOperation,
   AgentOperationArgumentError,
+  AgentOperationContext,
   AgentOperationNotFoundError,
   AgentOperationRefusedError,
   requireUser,
@@ -407,6 +408,56 @@ export function vaultReadOperations(deps: VaultReadOperationDeps): AgentOperatio
     return rows;
   };
 
+  const NAMED_COPY = {
+    folders: {
+      list: "agentAccessListFoldersTitle",
+      get: "agentAccessGetFolderTitle",
+      gets: { list: "agentAccessGetsFolderList", get: "agentAccessGetsFolder" },
+      withholds: "agentAccessWithholdsFolder",
+    },
+    collections: {
+      list: "agentAccessListCollectionsTitle",
+      get: "agentAccessGetCollectionTitle",
+      gets: { list: "agentAccessGetsCollectionList", get: "agentAccessGetsCollection" },
+      withholds: "agentAccessWithholdsCollection",
+    },
+    organizations: {
+      list: "agentAccessListOrganizationsTitle",
+      get: "agentAccessGetOrganizationTitle",
+      gets: { list: "agentAccessGetsOrganizationList", get: "agentAccessGetsOrganization" },
+      withholds: "agentAccessWithholdsOrganization",
+    },
+  } as const;
+
+  /** Asks to share names the vault holds outside any item: folders, collections, organizations. */
+  const approveNamed = (
+    context: AgentOperationContext,
+    kind: keyof typeof NAMED_COPY,
+    mode: "list" | "get",
+    name?: string,
+    id?: string,
+  ) =>
+    context.approve({
+      summary: {
+        severity: "info",
+        title: t(NAMED_COPY[kind][mode]),
+        rows: [
+          ...(name == null ? [] : [row(t("name"), name)]),
+          {
+            kind: "consequence",
+            label: t("agentAccessRowShares"),
+            value: t(NAMED_COPY[kind].gets[mode]),
+          },
+          {
+            kind: "withheld",
+            label: t("agentAccessRowWithheld"),
+            value: t(NAMED_COPY[kind].withholds),
+          },
+        ],
+      },
+      rememberScope: JSON.stringify(["named", kind, mode, id]),
+    });
+
   const list: AgentOperation<ListArgs> = {
     name: "list",
     tier: "read",
@@ -415,25 +466,23 @@ export function vaultReadOperations(deps: VaultReadOperationDeps): AgentOperatio
     validate: validateList,
     execute: async (args, context) => {
       const userId = requireUser(context.userId);
-      if (args.type === "folders") {
-        const folders = await firstValueFrom(folderService.folderViews$(userId));
-        await context.assertTierOn();
-        return { folders: folders.map(projectFolder) };
-      }
-      if (args.type === "collections") {
-        const collections = await firstValueFrom(collectionService.decryptedCollections$(userId));
-        await context.assertTierOn();
-        return {
-          collections: collections.map((collection) => ({
-            id: collection.id,
-            name: sanitizeAgentText(collection.name),
-            organizationId: collection.organizationId,
-          })),
-        };
-      }
-      if (args.type === "organizations") {
+      if (args.type !== "items") {
+        await approveNamed(context, args.type, "list");
+        if (args.type === "folders") {
+          const folders = await firstValueFrom(folderService.folderViews$(userId));
+          return { folders: folders.map(projectFolder) };
+        }
+        if (args.type === "collections") {
+          const collections = await firstValueFrom(collectionService.decryptedCollections$(userId));
+          return {
+            collections: collections.map((collection) => ({
+              id: collection.id,
+              name: sanitizeAgentText(collection.name),
+              organizationId: collection.organizationId,
+            })),
+          };
+        }
         const organizations = await firstValueFrom(organizationService.organizations$(userId));
-        await context.assertTierOn();
         return {
           organizations: organizations.map((organization) => ({
             id: organization.id,
@@ -503,14 +552,20 @@ export function vaultReadOperations(deps: VaultReadOperationDeps): AgentOperatio
     if (password == null || password === "") {
       return { checked: false };
     }
-    return { checked: true, exposedCount: await deps.auditService.passwordLeaked(password) };
+    return { checked: true, exposedCount: await deps.auditService.passwordLeakedStrict(password) };
   };
 
   const getNamed = async (
     object: "folder" | "collection" | "organization",
     id: string,
     userId: UserId,
+    context: AgentOperationContext,
   ) => {
+    const name = await nameOf(object, id, userId);
+    if (name == null) {
+      throw new AgentOperationNotFoundError(`no such ${object}`);
+    }
+    await approveNamed(context, `${object}s` as const, "get", name, id);
     if (object === "folder") {
       const folders = await firstValueFrom(folderService.folderViews$(userId));
       const folder = folders.find((candidate) => candidate.id === id);
@@ -518,10 +573,6 @@ export function vaultReadOperations(deps: VaultReadOperationDeps): AgentOperatio
         throw new AgentOperationNotFoundError("no such folder");
       }
       return { folder: projectFolder(folder) };
-    }
-    const name = await nameOf(object, id, userId);
-    if (name == null) {
-      throw new AgentOperationNotFoundError(`no such ${object}`);
     }
     return { [object]: { id, name: sanitizeAgentText(name) } };
   };
@@ -551,12 +602,29 @@ export function vaultReadOperations(deps: VaultReadOperationDeps): AgentOperatio
     execute: async ({ object, id }, context) => {
       const userId = requireUser(context.userId);
       if (object === "folder" || object === "collection" || object === "organization") {
-        await context.assertTierOn();
-        return getNamed(object, id, userId);
+        return getNamed(object, id, userId, context);
       }
       if (object === "fingerprint") {
-        await context.assertTierOn();
-        const phrase = await deps.fingerprintPhraseService.phrase();
+        await context.approve({
+          summary: {
+            severity: "info",
+            title: t("agentAccessGetFingerprintTitle"),
+            rows: [
+              {
+                kind: "consequence",
+                label: t("agentAccessRowShares"),
+                value: t("agentAccessGetsFingerprint"),
+              },
+              {
+                kind: "withheld",
+                label: t("agentAccessRowWithheld"),
+                value: t("agentAccessWithholdsFingerprint"),
+              },
+            ],
+          },
+          rememberScope: JSON.stringify(["get", "fingerprint"]),
+        });
+        const phrase = await deps.fingerprintPhraseService.phrase(userId);
         if (phrase == null) {
           throw new AgentOperationNotFoundError("the account has no public key");
         }

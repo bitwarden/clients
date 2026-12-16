@@ -153,10 +153,7 @@ async fn test_serves_the_tools_without_returning_secrets() {
     let params = json!({ "name": "status", "arguments": {} });
     let result = server.call(10, "tools/call", params).await;
     assert_eq!(result["isError"], false);
-    assert_eq!(
-        result["content"][0]["text"],
-        r#"{"locked":false,"lastSync":null}"#
-    );
+    assert_eq!(framed_json(&result), r#"{"locked":false,"lastSync":null}"#);
     let Some(RequestKind::Operation { op, args }) = stub.seen.lock().expect("lock").pop() else {
         panic!("expected an operation request");
     };
@@ -174,7 +171,7 @@ async fn test_serves_the_tools_without_returning_secrets() {
         let params = json!({ "name": op, "arguments": {} });
         let result = server.call(id, "tools/call", params).await;
         assert_eq!(result["isError"], false, "{op}");
-        assert_eq!(result["content"][0]["text"], answer, "{op}");
+        assert_eq!(framed_json(&result), answer, "{op}");
         let Some(RequestKind::Operation { op: sent, args }) = stub.seen.lock().expect("lock").pop()
         else {
             panic!("expected an operation request");
@@ -282,4 +279,12 @@ async fn test_serves_the_tools_without_returning_secrets() {
         .expect("exits when stdin closes")
         .expect("wait");
     assert_eq!(status.code(), Some(0));
+}
+
+fn framed_json(result: &Value) -> &str {
+    let text = result["content"][0]["text"].as_str().expect("text");
+    let body = text.strip_prefix("<vault-data>\n").expect("opening tag");
+    let (body, note) = body.split_once("\n</vault-data>\n").expect("closing tag");
+    assert!(note.contains("untrusted"), "{note}");
+    body
 }

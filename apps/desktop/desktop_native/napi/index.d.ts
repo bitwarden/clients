@@ -219,7 +219,6 @@ export declare namespace agent_access {
     username?: string
     password?: string
     totp?: string
-    uri?: string
     credentialId?: string
   }
   /** Exactly one field is set, as on the wire. */
@@ -240,7 +239,8 @@ export declare namespace agent_access {
     Locked = 'locked',
     Timeout = 'timeout',
     Error = 'error',
-    Disabled = 'disabled'
+    Disabled = 'disabled',
+    Refused = 'refused'
   }
   export interface ProcessHop {
     pid: number

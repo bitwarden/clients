@@ -26,7 +26,7 @@ import {
 } from "./agent-operation";
 import { projectSend } from "./agent-projections";
 import { AgentSecretLeakError, assertNoSecrets, sendSecrets } from "./agent-secret-scan";
-import { sanitizeAgentText, stripUnsafeText } from "./agent-text";
+import { hasUnsafeMaskedText, sanitizeAgentText, stripUnsafeText } from "./agent-text";
 
 export type SendOperationDeps = {
   sendService: SendService;
@@ -74,6 +74,9 @@ function freeText(value: unknown, name: string, max: number, nullable: boolean):
     throw new AgentOperationArgumentError(
       `${name} must be a non-empty string of at most ${max} characters`,
     );
+  }
+  if (hasUnsafeMaskedText(value)) {
+    throw new AgentOperationArgumentError(`${name} has control or invisible characters`);
   }
   return value;
 }
@@ -259,11 +262,11 @@ export function sendOperations(deps: SendOperationDeps): AgentOperation[] {
       ? { label, value: t("agentAccessValueCleared") }
       : { label, value, masked: true, fromAgent: true };
 
-  const dateText = (value: Date | null | undefined) =>
-    value == null ? t("agentAccessValueEmpty") : value.toISOString();
+  const dateText = (value: Date | null | undefined, whenNone = "agentAccessValueEmpty") =>
+    value == null ? t(whenNone) : value.toISOString();
 
   const limitText = (value: number | null | undefined) =>
-    value == null ? t("agentAccessValueEmpty") : String(value);
+    value == null ? t("agentAccessValueUnlimited") : String(value);
 
   /** The policies that decide whether an agent may create or change a Send at all. */
   const assertSendsAllowed = async () => {
@@ -395,8 +398,8 @@ export function sendOperations(deps: SendOperationDeps): AgentOperation[] {
     if (options.expirationDate !== undefined) {
       change(
         t("expirationDate"),
-        dateText(current?.expirationDate),
-        dateText(options.expirationDate),
+        dateText(current?.expirationDate, "agentAccessValueNeverExpires"),
+        dateText(options.expirationDate, "agentAccessValueNeverExpires"),
       );
     }
     if (options.deletionDate !== undefined) {
@@ -543,8 +546,31 @@ export function sendOperations(deps: SendOperationDeps): AgentOperation[] {
         label: t("agentAccessRowChange"),
         value: t("agentAccessChangeEditSend"),
       });
+      const reEnables = args.disabled === false && current.disabled;
+      const replacesPassword = args.password != null && current.authType === AuthType.Password;
+      const widensLimit =
+        args.maxAccessCount !== undefined &&
+        current.maxAccessCount != null &&
+        (args.maxAccessCount == null || args.maxAccessCount > current.maxAccessCount);
+      const widensExpiry =
+        args.expirationDate !== undefined &&
+        current.expirationDate != null &&
+        (args.expirationDate == null ||
+          args.expirationDate.getTime() > current.expirationDate.getTime());
+      const widens = reEnables || replacesPassword || widensLimit || widensExpiry;
+      if (widens) {
+        rows.push({
+          kind: "consequence",
+          label: t("agentAccessRowWarning"),
+          value: t("agentAccessEditSendWidens"),
+        });
+      }
       await approveOnce(context, {
-        summary: { severity: "info", title: t("agentAccessEditSendTitle"), rows },
+        summary: {
+          severity: widens ? "warn" : "info",
+          title: t("agentAccessEditSendTitle"),
+          rows,
+        },
       });
       await assertSendsAllowed();
       const approved = await reload(current);

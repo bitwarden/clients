@@ -4,7 +4,7 @@
 //! request can be forwarded over AAP unchanged. Only Noise, pairing and the relay are absent.
 //!
 //! ```text
-//! -> {"v":1,"type":"credential-request","requestId":"r1","query":{"domain":"github.com"}}
+//! -> {"v":1,"type":"credential-request","requestId":"r1","query":{"domain":"github.com"},"purpose":{"command":"gh pr list","env":{"GH_TOKEN":"password"}}}
 //! <- {"v":1,"type":"credential-response","requestId":"r1","status":"approved","credential":{...}}
 //!
 //! -> {"v":1,"type":"operation","requestId":"r2","op":"status","args":{}}
@@ -21,11 +21,10 @@ pub const PROTOCOL_VERSION: u32 = 1;
 /// Bounds a request line so a client cannot make the agent buffer without limit.
 pub const MAX_REQUEST_LEN: usize = 64 * 1024;
 
-/// Bounds an operation result. A larger one is replaced by [`TRUNCATED_RESULT`], because cutting
-/// JSON text short would leave the client with something it cannot parse.
+/// Bounds an operation result. A larger one is answered with `Status::Error` and no result,
+/// because cutting JSON text short would leave the client with something it cannot parse and
+/// `Approved` would hide that the result was lost.
 pub const MAX_RESULT_LEN: usize = 256 * 1024;
-
-pub const TRUNCATED_RESULT: &str = r#"{"truncated":true}"#;
 
 /// Longest operation name; they are short snake_case identifiers.
 const MAX_OP_LEN: usize = 64;
@@ -59,6 +58,11 @@ pub const OPERATIONS: &[&str] = &[
 /// What a desktop app answers to a request it cannot parse, which includes a request kind that
 /// only a newer app knows.
 pub const MALFORMED: &str = "malformed request";
+
+/// A login's password and code go only into the environment of a command that `bw-access run`
+/// starts and scrubs. A request that names no variable to set would hand them to the requester.
+pub const RUN_ONLY: &str =
+    "a login can only be used through bw-access run: the request must name the environment variables to set";
 
 #[derive(Debug, Deserialize)]
 pub struct Envelope {
@@ -138,7 +142,8 @@ impl CredentialQuery {
     }
 }
 
-/// Client-reported; shown to the user and only ever used to release less, never for trust.
+/// Client-reported; shown to the user and only ever used to release less, never for trust. A
+/// credential request must carry one with at least one `env` entry.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Purpose {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -195,6 +200,9 @@ pub enum Status {
     Error,
     /// The user turned off what this operation needs in the desktop app's settings.
     Disabled,
+    /// The requester may not receive what it asked for, whatever the user says: a login's secrets
+    /// go only to the `bw-access` shipped with the desktop app, for `run`.
+    Refused,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -246,9 +254,15 @@ pub(crate) fn parse_request(line: &str) -> Result<Request, &'static str> {
 
     let Envelope { request, .. } = serde_json::from_str(line).map_err(|_| MALFORMED)?;
     match &request {
-        Request::CredentialRequest { query, .. } => {
+        Request::CredentialRequest { query, purpose, .. } => {
             if query.value().trim().is_empty() {
                 return Err("the query must not be empty");
+            }
+            if purpose
+                .as_ref()
+                .is_none_or(|purpose| purpose.env.is_empty())
+            {
+                return Err(RUN_ONLY);
             }
         }
         Request::Operation { op, .. } => {
@@ -339,6 +353,22 @@ mod tests {
             ),
         ] {
             assert_eq!(parse_request(raw).unwrap_err(), error, "for {raw}");
+        }
+    }
+
+    #[test]
+    fn test_a_credential_request_must_name_a_variable_to_set() {
+        for purpose in [
+            "",
+            r#","purpose":{}"#,
+            r#","purpose":{"command":"gh","fields":["password"]}"#,
+            r#","purpose":{"env":{}}"#,
+        ] {
+            let raw = format!(
+                r#"{{"v":1,"type":"credential-request","requestId":"r","query":{{"id":"x"}}{purpose}}}"#
+            );
+
+            assert_eq!(parse_request(&raw).unwrap_err(), RUN_ONLY, "for {raw}");
         }
     }
 
@@ -441,7 +471,7 @@ mod tests {
 
     #[test]
     fn test_ignores_unknown_fields() {
-        let raw = r#"{"v":1,"type":"credential-request","requestId":"r","query":{"domain":"a.com"},"x":1,"client":"y"}"#;
+        let raw = r#"{"v":1,"type":"credential-request","requestId":"r","query":{"domain":"a.com"},"purpose":{"env":{"A":"password"}},"x":1,"client":"y"}"#;
 
         assert!(parse_request(raw).is_ok());
     }

@@ -13,7 +13,7 @@ export type AgentOperationTier = "session" | AgentCapabilityTier;
 export type AgentOperationApproval = {
   summary: AgentOperationSummary;
   /**
-   * Makes the approval one the user can ask to remember until the vault locks. It names exactly
+   * Makes the approval one the user can ask to remember for the next hour. It names exactly
    * what was approved, so a later request is remembered only when it asks for the same thing.
    * Only a read can be remembered, whatever is passed here.
    */

@@ -1,5 +1,5 @@
 import { inject, Injectable } from "@angular/core";
-import { firstValueFrom } from "rxjs";
+import { firstValueFrom, map, of, take, timeout } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
@@ -19,6 +19,7 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstractions/folder/folder-api.service.abstraction";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
+import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { DialogService, ToastService } from "@bitwarden/components";
@@ -35,7 +36,7 @@ import {
   AgentSendLinkComponent,
   AgentSendLinkParams,
 } from "../../components/approve-agent-send-link.component";
-import { AgentAccessPromptType } from "../../models/agent-access-setting";
+import { AgentAccessPromptType, AgentCapabilityTier } from "../../models/agent-access-setting";
 import {
   AgentOperationRequestKind,
   AgentOutcome,
@@ -211,11 +212,11 @@ export class AgentOperationService {
         return { status: AgentOutcomeStatus.NotFound };
       }
       if (e instanceof AgentOperationArgumentError) {
-        this.logService.warning(`Agent operation ${op} rejected its arguments: ${e.message}`);
+        this.logService.warning(`Agent operation ${op} rejected its arguments`);
       } else if (e instanceof AgentOperationRefusedError) {
-        this.logService.warning(`Agent operation ${op} was refused: ${e.message}`);
+        this.logService.warning(`Agent operation ${op} was refused`);
       } else if (e instanceof AgentOperationCancelledError) {
-        this.logService.warning(`Agent operation ${op} stopped: ${e.message}`);
+        this.logService.warning(`Agent operation ${op} stopped`);
       } else {
         this.logService.error(`Agent operation ${op} failed`, e);
       }
@@ -225,10 +226,11 @@ export class AgentOperationService {
   }
 
   /**
-   * Shows the operation dialog and resolves only on an approval. A read the user asked to
-   * remember is answered without a dialog until the vault locks, but only for a verified
-   * Developer ID signer and the same request, and never when a master password prompt follows.
-   * Nothing else is remembered, so a change always asks.
+   * Shows the operation dialog and resolves only on an approval. While the Read switch is on, a
+   * read needs no dialog, though an item that asks for the master password still does. A read the
+   * user asked to remember is answered without a dialog for the time the user chose or until the vault locks, but only for a
+   * verified Developer ID signer and the same request, and never when a master password prompt
+   * follows. Nothing else is remembered, so a change always asks.
    */
   private async approve(
     operation: AgentOperation,
@@ -236,6 +238,10 @@ export class AgentOperationService {
     signal: AbortSignal,
     { summary, rememberScope, reprompt }: AgentOperationApproval,
   ): Promise<void> {
+    if (operation.tier === AgentCapabilityTier.Read && (await this.readsAreAllowed(deadline))) {
+      await this.afterApproval(reprompt, deadline, signal);
+      return;
+    }
     const key = await this.rememberKey(operation, requester, rememberScope, reprompt != null);
     if (key != null && this.gate.remembered.has(key)) {
       this.toastService.showToast({
@@ -260,6 +266,29 @@ export class AgentOperationService {
         ? new AgentOperationExpiredError("the request expired before it was answered")
         : new AgentOperationDeniedError("the user did not approve the request");
     }
+    await this.afterApproval(reprompt, deadline, signal);
+    if (key != null && result.rememberMs != null) {
+      this.gate.remembered.add(key, result.rememberMs);
+    }
+  }
+
+  /** The Read switch, which is off when the setting does not answer before the deadline. */
+  private readsAreAllowed(deadline: number): Promise<boolean> {
+    return firstValueFrom(
+      this.settings.agentAccessCapabilities$.pipe(
+        take(1),
+        map((capabilities) => capabilities.read),
+        timeout({ first: new Date(deadline), with: () => of(false) }),
+      ),
+      { defaultValue: false },
+    );
+  }
+
+  private async afterApproval(
+    reprompt: CipherView | undefined,
+    deadline: number,
+    signal: AbortSignal,
+  ): Promise<void> {
     if (reprompt != null && !(await this.passwordRepromptService.passwordRepromptCheck(reprompt))) {
       throw new AgentOperationDeniedError("the master password prompt was not completed");
     }
@@ -267,8 +296,8 @@ export class AgentOperationService {
     if (Date.now() >= deadline) {
       throw new AgentOperationExpiredError("the request expired before it was answered");
     }
-    if (key != null && result.remember) {
-      this.gate.remembered.add(key);
+    if (signal.aborted) {
+      throw new AgentOperationDeniedError("the vault was locked or the account changed");
     }
   }
 
@@ -278,7 +307,7 @@ export class AgentOperationService {
     scope: string | undefined,
     reprompts: boolean,
   ): Promise<string | undefined> {
-    if (scope == null || reprompts || operation.tier !== "read") {
+    if (scope == null || reprompts || operation.tier !== AgentCapabilityTier.Read) {
       return undefined;
     }
     const behavior = await firstValueFrom(this.settings.agentAccessPromptBehavior$);

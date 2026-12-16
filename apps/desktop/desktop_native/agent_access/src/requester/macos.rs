@@ -6,6 +6,7 @@ use std::ffi::c_void;
 use core_foundation::{
     array::CFArray,
     base::{CFType, TCFType},
+    data::CFData,
     dictionary::{CFDictionary, CFDictionaryRef},
     string::{CFString, CFStringRef},
     ConcreteCFType,
@@ -40,10 +41,24 @@ const DEVELOPER_ID: &str =
     "anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] \
      exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists";
 
-pub(super) fn signer(pid: u32) -> Option<SignerInfo> {
+/// With a token the lookup fails once the process has exec'd or exited; a pid alone survives exec.
+fn guest(pid: u32, token: Option<&[u8; 32]>) -> Option<SecCode> {
     let mut attrs = GuestAttributes::new();
-    attrs.set_pid(libc::pid_t::try_from(pid).ok()?);
-    let code = SecCode::copy_guest_with_attribues(None, &attrs, Flags::NONE).ok()?;
+    let token = token.map(|token| CFData::from_buffer(token));
+    match &token {
+        Some(token) => attrs.set_audit_token(token.as_concrete_TypeRef()),
+        None => attrs.set_pid(libc::pid_t::try_from(pid).ok()?),
+    }
+    SecCode::copy_guest_with_attribues(None, &attrs, Flags::NONE).ok()
+}
+
+/// Whether `token` still names a running process image.
+pub(super) fn token_is_current(token: &[u8; 32]) -> bool {
+    guest(0, Some(token)).is_some()
+}
+
+pub(super) fn signer(pid: u32, token: Option<&[u8; 32]>) -> Option<SignerInfo> {
+    let code = guest(pid, token)?;
 
     let mut info_ref: CFDictionaryRef = std::ptr::null();
     // SAFETY: `code` is live; `info_ref` is only read after a success status.
@@ -218,7 +233,7 @@ mod tests {
             .arg("5")
             .spawn()
             .expect("spawn");
-        let info = signer(child.id());
+        let info = signer(child.id(), None);
         let _ = child.kill();
         let _ = child.wait();
         let signer = info.expect("signer").signer;

@@ -9,7 +9,15 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { UserId } from "@bitwarden/common/types/guid";
 import { DialogRef, ToastService } from "@bitwarden/components";
 
-import { AgentGateRequest, AgentRequestGate } from "./agent-request-gate.service";
+import {
+  AgentGateRequest,
+  AgentRequestGate,
+  REMEMBER_DURATIONS,
+  RememberedApprovals,
+} from "./agent-request-gate.service";
+
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
 
 const account = (id: string) => ({ id: id as UserId }) as Account;
 
@@ -318,19 +326,96 @@ describe("AgentRequestGate", () => {
   });
 
   it("forgets remembered keys on lock, account switch and destroy", () => {
-    gate.remembered.add("k");
+    gate.remembered.add("k", HOUR);
     status$.next(AuthenticationStatus.Locked);
     expect(gate.remembered.has("k")).toBe(false);
 
-    gate.remembered.add("k");
+    gate.remembered.add("k", HOUR);
     account$.next(account("user-1"));
     expect(gate.remembered.has("k")).toBe(true);
     account$.next(account("user-2"));
     expect(gate.remembered.has("k")).toBe(false);
 
-    gate.remembered.add("k");
+    gate.remembered.add("k", HOUR);
     gate.ngOnDestroy();
     expect(gate.remembered.has("k")).toBe(false);
+  });
+
+  describe("remembered approval expiry", () => {
+    let nowMs: number;
+    let nowSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      nowMs = 5_000;
+      nowSpy = jest.spyOn(performance, "now").mockImplementation(() => nowMs);
+    });
+
+    afterEach(() => nowSpy.mockRestore());
+
+    it("offers exactly 5 minutes, 15 minutes, 30 minutes and 1 hour", () => {
+      expect(REMEMBER_DURATIONS.map((d) => d.ms)).toEqual([300_000, 900_000, 1_800_000, 3_600_000]);
+    });
+
+    it.each(REMEMBER_DURATIONS.map((d) => d.ms))("is valid just before %d ms", (ms) => {
+      const remembered = new RememberedApprovals(() => nowMs);
+      remembered.add("k", ms);
+
+      nowMs += ms - 1;
+
+      expect(remembered.has("k")).toBe(true);
+    });
+
+    it.each(REMEMBER_DURATIONS.map((d) => d.ms))("is expired at and after %d ms", (ms) => {
+      const remembered = new RememberedApprovals(() => nowMs);
+      remembered.add("k", ms);
+
+      nowMs += ms;
+      expect(remembered.has("k")).toBe(false);
+
+      nowMs += 1;
+      expect(remembered.has("k")).toBe(false);
+    });
+
+    it("keeps the duration per grant", () => {
+      const remembered = new RememberedApprovals(() => nowMs);
+      remembered.add("short", 5 * MINUTE);
+      remembered.add("long", HOUR);
+
+      nowMs += 5 * MINUTE;
+
+      expect(remembered.has("short")).toBe(false);
+      expect(remembered.has("long")).toBe(true);
+    });
+
+    it.each([0, -1, 60_000, 7_200_000, NaN])("does not remember a duration of %d", (ms) => {
+      const remembered = new RememberedApprovals(() => nowMs);
+      remembered.add("k", ms);
+
+      expect(remembered.has("k")).toBe(false);
+    });
+
+    it("counts from the latest approval of the same key", () => {
+      const remembered = new RememberedApprovals(() => nowMs);
+      remembered.add("k", HOUR);
+      nowMs += HOUR - 1;
+      remembered.add("k", HOUR);
+      nowMs += HOUR - 1;
+
+      expect(remembered.has("k")).toBe(true);
+    });
+
+    it("gate grants expire at their chosen time and end at lock", () => {
+      gate.remembered.add("k", 15 * MINUTE);
+      nowMs += 15 * MINUTE - 1;
+      expect(gate.remembered.has("k")).toBe(true);
+      nowMs += 1;
+      expect(gate.remembered.has("k")).toBe(false);
+
+      gate.remembered.add("k", HOUR);
+      nowMs += 1000;
+      status$.next(AuthenticationStatus.Locked);
+      expect(gate.remembered.has("k")).toBe(false);
+    });
   });
 
   describe("without an unlock wait", () => {

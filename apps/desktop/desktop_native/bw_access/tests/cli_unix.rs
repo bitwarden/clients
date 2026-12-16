@@ -107,27 +107,16 @@ fn credential_request(kind: RequestKind) -> (CredentialQuery, Option<Purpose>) {
 
 #[tokio::test]
 #[serial_test::serial]
-async fn test_get_prints_the_field() {
+async fn test_get_is_refused_without_asking_the_desktop_app() {
     let desktop = Desktop::start("get", granted);
 
     let output = desktop
-        .bw_access(
-            &["get", "--domain", "github.com", "--field", "password"],
-            "",
-        )
+        .bw_access(&["get", "--domain", "github.com"], "")
         .await;
 
-    assert_eq!(output.status.code(), Some(0));
-    assert_eq!(stdout(&output), "hunter2\n");
-    let (query, purpose) = credential_request(desktop.seen());
-    assert_eq!(query, CredentialQuery::Domain("github.com".into()));
-    assert_eq!(
-        purpose,
-        Some(Purpose {
-            fields: vec!["password".into()],
-            ..Purpose::default()
-        })
-    );
+    assert_eq!(output.status.code(), Some(4));
+    assert_eq!(stdout(&output), "");
+    assert!(desktop.stub.seen.lock().expect("lock").is_none());
 }
 
 #[tokio::test]
@@ -171,7 +160,20 @@ async fn test_run_injects_the_secret_and_scrubs_it() {
 async fn test_denied_exits_2_with_nothing_on_stdout() {
     let desktop = Desktop::start("denied", || Outcome::Denied);
 
-    let output = desktop.bw_access(&["get", "--search", "GitHub"], "").await;
+    let output = desktop
+        .bw_access(
+            &[
+                "run",
+                "--search",
+                "GitHub",
+                "--env",
+                "TOKEN=password",
+                "--",
+                "true",
+            ],
+            "",
+        )
+        .await;
 
     assert_eq!(output.status.code(), Some(2));
     assert_eq!(stdout(&output), "");

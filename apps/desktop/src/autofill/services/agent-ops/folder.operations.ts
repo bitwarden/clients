@@ -10,14 +10,16 @@ import { KeyService } from "@bitwarden/key-management";
 import { allowOnly, plainText, requiredGuid } from "./agent-arguments";
 import {
   AgentOperation,
+  AgentOperationContext,
   AgentOperationNotFoundError,
   AgentOperationRefusedError,
   approveOnce,
   requireUser,
+  untilCancelled,
   WRITE_UNLOCK_MESSAGES as unlockMessages,
 } from "./agent-operation";
 import { projectFolder } from "./agent-projections";
-import { sanitizeAgentText } from "./agent-text";
+import { stripUnsafeText } from "./agent-text";
 
 export type FolderOperationDeps = {
   folderService: FolderService;
@@ -62,12 +64,15 @@ export function folderWriteOperations({
     return folder;
   };
 
-  const save = async (view: FolderView, userId: UserId) => {
+  const save = async (view: FolderView, userId: UserId, context: AgentOperationContext) => {
     const userKey = await firstValueFrom(keyService.userKey$(userId));
     if (userKey == null) {
       throw new AgentOperationRefusedError("the vault is locked");
     }
-    const saved = await folderApiService.save(await folderService.encrypt(view, userKey), userId);
+    const saved = await untilCancelled(
+      folderApiService.save(await folderService.encrypt(view, userKey), userId),
+      context,
+    );
     const result = new FolderView();
     result.id = saved.id;
     result.name = view.name;
@@ -99,7 +104,7 @@ export function folderWriteOperations({
       });
       const view = new FolderView();
       view.name = name;
-      return save(view, userId);
+      return save(view, userId, context);
     },
   };
 
@@ -120,7 +125,7 @@ export function folderWriteOperations({
           rows: [
             {
               label: t("folder"),
-              before: sanitizeAgentText(current.name),
+              before: stripUnsafeText(current.name),
               after: name,
               fromAgent: true,
             },
@@ -141,7 +146,7 @@ export function folderWriteOperations({
       const view = new FolderView();
       view.id = id;
       view.name = name;
-      return save(view, userId);
+      return save(view, userId, context);
     },
   };
 

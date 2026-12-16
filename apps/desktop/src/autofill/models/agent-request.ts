@@ -9,6 +9,8 @@ export const AgentOutcomeStatus = Object.freeze({
   Error: "error",
   /** What the operation needs is turned off in the desktop app's settings. */
   Disabled: "disabled",
+  /** The requester may not receive what it asked for, whatever the user would say. */
+  Refused: "refused",
 } as const);
 export type AgentOutcomeStatus = (typeof AgentOutcomeStatus)[keyof typeof AgentOutcomeStatus];
 
@@ -44,8 +46,9 @@ export function verifiedSigner(signer?: AgentSigner): AgentSigner | undefined {
 export type AgentCredentialQuery = { domain?: string; id?: string; search?: string };
 
 /**
- * Client-reported. `command` and `env` (variable name to credential field) are display only.
- * `fields` narrows what is released and shown, and never widens it; empty or missing means all.
+ * Client-reported. `command` and `env` (variable name to credential field) are shown to the user;
+ * only the bundled CLI sets the variables, and only for the command it runs. `fields` narrows what
+ * is released and shown, and never widens it; empty or missing means all.
  */
 export type AgentPurpose = { command?: string; env: Record<string, string>; fields?: string[] };
 
@@ -79,7 +82,6 @@ export type AgentCredential = {
   username?: string;
   password?: string;
   totp?: string;
-  uri?: string;
   credentialId?: string;
 };
 

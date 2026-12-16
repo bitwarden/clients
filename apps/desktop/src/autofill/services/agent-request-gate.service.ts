@@ -9,6 +9,7 @@ import {
   NEVER,
   Observable,
   of,
+  pairwise,
   race,
   skip,
   Subject,
@@ -63,12 +64,58 @@ function isOpen<T>(request: AgentGateRequest<T>): request is OpenRequest<T> {
   return request.unlock == null;
 }
 
-// Unlock, remember-until-lock and approval stages shared by the desktop agents.
+const MINUTE_MS = 60 * 1000;
+
+export const REMEMBER_DURATIONS = Object.freeze([
+  { ms: 5 * MINUTE_MS, labelKey: "agentAccessRememberDuration5m" },
+  { ms: 15 * MINUTE_MS, labelKey: "agentAccessRememberDuration15m" },
+  { ms: 30 * MINUTE_MS, labelKey: "agentAccessRememberDuration30m" },
+  { ms: 60 * MINUTE_MS, labelKey: "agentAccessRememberDuration1h" },
+] as const);
+
+export type RememberDurationMs = (typeof REMEMBER_DURATIONS)[number]["ms"];
+
+export class RememberedApprovals {
+  private readonly expiresAt = new Map<string, number>();
+
+  // now must be monotonic (ms), so a wall-clock change cannot extend or shorten a grant.
+  constructor(private readonly now: () => number) {}
+
+  // A duration that is not one of the offered choices is not remembered.
+  add(key: string, durationMs: number): void {
+    if (!REMEMBER_DURATIONS.some((d) => d.ms === durationMs)) {
+      return;
+    }
+    this.expiresAt.set(key, this.now() + durationMs);
+  }
+
+  has(key: string): boolean {
+    const expiry = this.expiresAt.get(key);
+    if (expiry == null) {
+      return false;
+    }
+    if (this.now() >= expiry) {
+      this.expiresAt.delete(key);
+      return false;
+    }
+    return true;
+  }
+
+  clear(): void {
+    this.expiresAt.clear();
+  }
+}
+
+// Unlock, timed remembering and approval stages shared by the desktop agents.
 @Injectable({ providedIn: "root" })
 export class AgentRequestGate implements OnDestroy {
-  // Cleared on lock, account switch and destroy. Callers namespace keys.
-  readonly remembered: { has(key: string): boolean; add(key: string): void; clear(): void } =
-    new Set<string>();
+  // Each grant lasts the duration the user chose and is cleared on lock, account switch and destroy.
+  // Callers namespace keys.
+  readonly remembered: {
+    has(key: string): boolean;
+    add(key: string, durationMs: number): void;
+    clear(): void;
+  } = new RememberedApprovals(() => performance.now());
 
   // One handle() at a time across all requests, so dialogs never stack.
   private exclusiveQueue: Promise<unknown> = Promise.resolve();
@@ -91,6 +138,18 @@ export class AgentRequestGate implements OnDestroy {
       )
       .subscribe(() => this.remembered.clear());
 
+    // Only a lock cancels: a request waiting for an unlock sees locked statuses before it starts.
+    this.authService.activeAccountStatus$
+      .pipe(
+        pairwise(),
+        filter(
+          ([before, after]) =>
+            before === AuthenticationStatus.Unlocked && after !== AuthenticationStatus.Unlocked,
+        ),
+        takeUntil(this.destroy$),
+      )
+      .subscribe(() => this.cancelAll());
+
     // Account switch is a lock boundary.
     this.accountService.activeAccount$
       .pipe(
@@ -103,10 +162,12 @@ export class AgentRequestGate implements OnDestroy {
         next: () => {
           this.logService.debug("Active account changed, clearing remembered agent approvals");
           this.remembered.clear();
+          this.cancelAll();
         },
         error: (e: unknown) => {
           this.logService.error("Error in active account observable", e);
           this.remembered.clear();
+          this.cancelAll();
         },
       });
   }

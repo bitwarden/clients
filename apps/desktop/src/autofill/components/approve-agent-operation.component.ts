@@ -27,6 +27,7 @@ import {
   FormFieldModule,
   IconButtonModule,
   IconModule,
+  RadioButtonModule,
   SegmentedCardComponent,
   SvgModule,
   TypographyModule,
@@ -35,8 +36,15 @@ import { I18nPipe } from "@bitwarden/ui-common";
 
 import { AgentOperationRow, AgentOperationSummary } from "../models/agent-operation-summary";
 import { AgentRequester } from "../models/agent-request";
+import { REMEMBER_DURATIONS } from "../services/agent-request-gate.service";
 
-import { breakable, clean, describeApp, MAX_NAME_LENGTH } from "./approve-agent-request.component";
+import {
+  breakable,
+  clean,
+  describeApp,
+  MAX_NAME_LENGTH,
+  startAllowDelay,
+} from "./approve-agent-request.component";
 
 export type ApproveAgentOperationParams = {
   requester: AgentRequester;
@@ -49,7 +57,8 @@ export type ApproveAgentOperationParams = {
 
 export type ApproveAgentOperationResult = {
   approved: boolean;
-  remember?: boolean;
+  /** The duration the user picked; absent when nothing is remembered. */
+  rememberMs?: number;
 };
 
 /** How long Allow stays disabled after the dialog opens. A destructive request waits longer. */
@@ -79,6 +88,7 @@ const MASK = "••••••••";
     I18nPipe,
     IconButtonModule,
     IconModule,
+    RadioButtonModule,
     NgTemplateOutlet,
     ReactiveFormsModule,
     SegmentedCardComponent,
@@ -139,6 +149,7 @@ export class ApproveAgentOperationComponent {
   protected readonly mask = MASK;
   protected readonly form = new FormGroup({
     remember: new FormControl(false, { nonNullable: true }),
+    rememberMs: new FormControl<number | null>(null),
   });
 
   protected readonly confirmText =
@@ -159,19 +170,43 @@ export class ApproveAgentOperationComponent {
   private readonly rememberChecked = toSignal(this.form.controls.remember.valueChanges, {
     initialValue: false,
   });
+  private readonly rememberMs = toSignal(this.form.controls.rememberMs.valueChanges, {
+    initialValue: null,
+  });
+  protected readonly rememberDurations = REMEMBER_DURATIONS;
   /** An unverified signer never gets the option, whatever the service said. */
   protected readonly remembersOffered = this.params.rememberable && this.app.verified;
-  protected readonly remembering = computed(() => this.remembersOffered && this.rememberChecked());
+  protected readonly rememberTicked = computed(
+    () => this.remembersOffered && this.rememberChecked(),
+  );
+  /** Remembering needs a duration; ticking the box alone remembers nothing. */
+  protected readonly remembering = computed(
+    () => this.rememberTicked() && this.rememberMs() != null,
+  );
   private readonly answerBy = new Date(this.params.deadline).toLocaleTimeString([], {
     timeStyle: "short",
   });
   protected readonly note = computed(() => {
-    if (this.remembering()) {
-      return { key: "agentAccessOperationRememberScope", arg: this.app.developer, strong: true };
+    const duration = REMEMBER_DURATIONS.find((d) => d.ms === this.rememberMs());
+    if (this.remembering() && duration != null) {
+      return {
+        key: "agentAccessOperationRememberScope",
+        arg: this.i18n.t(duration.labelKey),
+        arg2: this.app.developer,
+        strong: true,
+      };
+    }
+    if (this.rememberTicked()) {
+      return {
+        key: "agentAccessRememberPickDuration",
+        arg: undefined,
+        arg2: undefined,
+        strong: false,
+      };
     }
     return this.params.summary.reprompts
-      ? { key: "agentAccessReprompt", arg: this.answerBy, strong: false }
-      : { key: "agentAccessOperationOnce", arg: this.answerBy, strong: false };
+      ? { key: "agentAccessReprompt", arg: this.answerBy, arg2: undefined, strong: false }
+      : { key: "agentAccessOperationOnce", arg: this.answerBy, arg2: undefined, strong: false };
   });
 
   protected readonly noteId = "approve-agent-operation_note";
@@ -183,12 +218,10 @@ export class ApproveAgentOperationComponent {
   protected readonly legendId = "approve-agent-operation_legend";
 
   constructor() {
-    const timer = setTimeout(
-      () => this.allowReady.set(true),
-      ALLOW_DELAY_MS[this.params.summary.severity],
-    );
-    this.destroyRef.onDestroy(() => clearTimeout(timer));
     afterNextRender(() => {
+      startAllowDelay(this.destroyRef, ALLOW_DELAY_MS[this.params.summary.severity], () =>
+        this.allowReady.set(true),
+      );
       this.host.nativeElement
         .closest('[role="dialog"]')
         ?.setAttribute(
@@ -225,7 +258,10 @@ export class ApproveAgentOperationComponent {
     if (!this.canApprove()) {
       return;
     }
-    void this.dialogRef.close({ approved: true, remember: this.remembering() });
+    void this.dialogRef.close({
+      approved: true,
+      rememberMs: this.remembering() ? (this.rememberMs() ?? undefined) : undefined,
+    });
   }
 
   protected deny() {

@@ -218,6 +218,8 @@ describe("item write operations", () => {
       async (options) => [options, undefined as never],
     );
     passwordGenerationService.generatePassword.mockResolvedValue(GENERATED);
+    cipherService.softDeleteWithServer.mockResolvedValue(undefined as never);
+    folderApiService.delete.mockResolvedValue(undefined as never);
   });
 
   it("registers the writes in the write tier and delete in its own, all behind an unlock", () => {
@@ -526,11 +528,38 @@ describe("item write operations", () => {
       ).toEqual([
         ["name", "Mail", "Webmail"],
         ["username", "jane", "john"],
-        ["website", "https://mail.test/inbox", "https://webmail.test"],
         ["folder", "Work", "agentAccessValueCleared"],
         ["favorite", "no", "yes"],
       ]);
+      expect(by("website (agentAccessValueCurrent)")).toMatchObject({
+        values: ["https://mail.test/inbox"],
+      });
+      expect(by("website (agentAccessValueNew)")).toMatchObject({
+        values: ["https://webmail.test"],
+        fromAgent: true,
+      });
       expect(approvals[0].rememberScope).toBeUndefined();
+    });
+
+    it("shows old and new websites whole, one per line, with host warnings", async () => {
+      const long = "https://old.example/" + "a".repeat(150);
+      store.get(itemId)!.login.uris = [Object.assign(new LoginUriView(), { uri: long })];
+
+      await run("edit_item", {
+        id: itemId,
+        login: { uris: ["https://b\u0430nk.test", "https://bank.com@evil.test"] },
+      });
+
+      const rows = approvals[0].summary.rows;
+      expect(rows.find((r) => r.label.endsWith("(agentAccessValueCurrent)"))?.values).toEqual([
+        long,
+      ]);
+      const next = rows.find((r) => r.label.endsWith("(agentAccessValueNew)"))?.values ?? [];
+      expect(next).toHaveLength(2);
+      expect(next[0]).toContain("agentAccessUriNonAscii");
+      expect(next[0]).toContain("xn--");
+      expect(next[1]).toContain("agentAccessUriUserinfo");
+      expect(next[1]).toContain("(https://evil.test)");
     });
 
     it("shows a secret only as the masked new value and never the old one", async () => {

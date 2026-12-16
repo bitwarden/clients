@@ -35,11 +35,13 @@ import {
   AgentOperationRefusedError,
   requireUser,
   approveOnce,
+  untilCancelled,
   WRITE_UNLOCK_MESSAGES as unlockMessages,
 } from "./agent-operation";
 import { projectCipherSummary } from "./agent-projections";
 import { AgentSecretLeakError, assertNoSecrets, cipherSecrets } from "./agent-secret-scan";
 import { sanitizeAgentText, stripUnsafeText } from "./agent-text";
+import { describeUri } from "./agent-uri";
 import {
   CreateItemArgs,
   EditItemArgs,
@@ -192,6 +194,23 @@ export function itemWriteOperations(deps: ItemOperationDeps): AgentOperation[] {
       throw new AgentOperationNotFoundError("no such folder");
     }
     return shown(folder.name);
+  };
+
+  /** Who owns the item, where it sits and which item it is, so two items with one name can be told apart. */
+  const contextRows = async (cipher: CipherView, userId: UserId): Promise<AgentOperationRow[]> => {
+    let owner = t("myVault");
+    if (cipher.organizationId != null) {
+      const organizations = await firstValueFrom(organizationService.organizations$(userId));
+      const organization = organizations.find(
+        (candidate) => candidate.id === cipher.organizationId,
+      );
+      owner = shown(organization?.name) || cipher.organizationId;
+    }
+    return [
+      row(t("owner"), owner),
+      row(t("folder"), await folderName(cipher.folderId, userId)),
+      row(t("agentAccessRowItemId"), cipher.id),
+    ];
   };
 
   const restrictedTypes = () => firstValueFrom(restrictedItemTypesService.restricted$);
@@ -384,8 +403,25 @@ export function itemWriteOperations(deps: ItemOperationDeps): AgentOperation[] {
       rows.push({ label: t("password"), value: generationLabel(changes.generatePassword) });
     }
     if (changes.uris !== undefined) {
-      const old = (current?.login?.uris ?? []).map((uri) => shown(uri.uri)).join(", ");
-      change(t("website"), old, changes.uris.join(", "));
+      const describe = (uri: string) =>
+        describeUri(uri, {
+          nonAscii: t("agentAccessUriNonAscii"),
+          userinfo: t("agentAccessUriUserinfo"),
+        });
+      const list = (uris: string[]) =>
+        uris.length > 0 ? uris.map(describe) : [t("agentAccessValueCleared")];
+      if (current != null) {
+        const old = (current.login?.uris ?? []).map((uri) => uri.uri ?? "");
+        rows.push({
+          label: `${t("website")} (${t("agentAccessValueCurrent")})`,
+          values: old.length > 0 ? old.map(describe) : [t("agentAccessValueEmpty")],
+        });
+      }
+      rows.push({
+        label: current == null ? t("website") : `${t("website")} (${t("agentAccessValueNew")})`,
+        values: list(changes.uris),
+        fromAgent: true,
+      });
     }
     if (changes.notes !== undefined) {
       secret(t("notes"), changes.notes);
@@ -546,7 +582,7 @@ export function itemWriteOperations(deps: ItemOperationDeps): AgentOperation[] {
           ? undefined
           : await generate(changes.generatePassword);
       applyChanges(view, changes, generated);
-      const created = await cipherService.createWithServer(view, userId);
+      const created = await untilCancelled(cipherService.createWithServer(view, userId), context);
       return resultOf(created, generated == null ? [] : [generated]);
     },
   };
@@ -597,6 +633,7 @@ export function itemWriteOperations(deps: ItemOperationDeps): AgentOperation[] {
           rows: [
             row(t("name"), current.name),
             { label: t("type"), value: t(TYPE_LABELS[TYPE_NAMES[current.type] as ItemTypeName]) },
+            ...(await contextRows(current, userId)),
             ...(await changeRows(changes, current, userId)),
             {
               kind: "consequence",
@@ -616,7 +653,10 @@ export function itemWriteOperations(deps: ItemOperationDeps): AgentOperation[] {
           : await generate(changes.generatePassword);
       const edited = CipherView.fromJSON(JSON.parse(JSON.stringify(latest))) as CipherView;
       applyChanges(edited, changes, generated);
-      const saved = await cipherService.updateWithServer(edited, userId, latest);
+      const saved = await untilCancelled(
+        cipherService.updateWithServer(edited, userId, latest),
+        context,
+      );
       return resultOf(saved, generated == null ? [] : [generated]);
     },
   };
@@ -660,7 +700,7 @@ export function itemWriteOperations(deps: ItemOperationDeps): AgentOperation[] {
         if (latest == null || latest.revisionDate?.getTime() !== revision) {
           throw new AgentOperationRefusedError("the folder changed while the request waited");
         }
-        await folderApiService.delete(id, userId);
+        await untilCancelled(folderApiService.delete(id, userId), context);
         return { deleted: { object: "folder", id, name: shown(folder.name) } };
       }
 
@@ -681,6 +721,7 @@ export function itemWriteOperations(deps: ItemOperationDeps): AgentOperation[] {
           rows: [
             row(t("name"), cipher.name),
             { label: t("type"), value: projectCipherSummary(cipher).type },
+            ...(await contextRows(cipher, userId)),
             {
               kind: "consequence",
               label: t("agentAccessRowChange"),
@@ -691,7 +732,7 @@ export function itemWriteOperations(deps: ItemOperationDeps): AgentOperation[] {
         reprompt: needsPrompt ? cipher : undefined,
       });
       await reload(cipher, userId);
-      await cipherService.softDeleteWithServer(id, userId);
+      await untilCancelled(cipherService.softDeleteWithServer(id, userId), context);
       return committed(
         { deleted: { object: "item", id, name: shown(cipher.name), trashed: true } },
         { deleted: { object: "item", id, trashed: true } },
@@ -722,6 +763,7 @@ export function itemWriteOperations(deps: ItemOperationDeps): AgentOperation[] {
           rows: [
             row(t("name"), cipher.name),
             { label: t("type"), value: projectCipherSummary(cipher).type },
+            ...(await contextRows(cipher, userId)),
             {
               kind: "consequence",
               label: t("agentAccessRowChange"),
@@ -731,7 +773,7 @@ export function itemWriteOperations(deps: ItemOperationDeps): AgentOperation[] {
         },
       });
       await reload(cipher, userId);
-      await cipherService.restoreWithServer(id, userId);
+      await untilCancelled(cipherService.restoreWithServer(id, userId), context);
       return resultOf(await loadItem(id, userId));
     },
   };
@@ -821,12 +863,15 @@ export function itemWriteOperations(deps: ItemOperationDeps): AgentOperation[] {
       if (revisionOf(latest.cipher) !== revisionOf(cipher)) {
         throw new AgentOperationRefusedError("the item changed while the request waited");
       }
-      await cipherService.shareWithServer(
-        latest.cipher,
-        organization.id,
-        args.collectionIds,
-        userId,
-        latest.cipher,
+      await untilCancelled(
+        cipherService.shareWithServer(
+          latest.cipher,
+          organization.id,
+          args.collectionIds,
+          userId,
+          latest.cipher,
+        ),
+        context,
       );
       return resultOf(await loadItem(args.itemId, userId));
     },
@@ -881,6 +926,8 @@ export function itemWriteOperations(deps: ItemOperationDeps): AgentOperation[] {
       const rows: AgentOperationRow[] = [
         row(t("name"), cipher.name),
         row(t("organization"), organizationName),
+        row(t("folder"), await folderName(cipher.folderId, userId)),
+        row(t("agentAccessRowItemId"), cipher.id),
       ];
       if (added.length > 0) {
         rows.push(...collectionRows(t("agentAccessRowCollectionsAdded"), added, all));
@@ -911,6 +958,13 @@ export function itemWriteOperations(deps: ItemOperationDeps): AgentOperation[] {
       if (revisionOf(latest.cipher) !== revisionOf(cipher)) {
         throw new AgentOperationRefusedError("the item changed while the request waited");
       }
+      const sameIds = (a: string[], b: string[]) =>
+        a.length === b.length && a.every((id) => b.includes(id));
+      if (!sameIds(latest.cipher.collectionIds ?? [], before)) {
+        throw new AgentOperationRefusedError(
+          "the item's collections changed while the request waited",
+        );
+      }
       const stored = await cipherService.get(args.itemId, userId);
       stored.collectionIds = [
         ...args.collectionIds,
@@ -919,10 +973,12 @@ export function itemWriteOperations(deps: ItemOperationDeps): AgentOperation[] {
         ),
       ];
       // An unassigned item is reachable only through the administrator route.
-      const saved =
+      const saved = await untilCancelled(
         latest.cipher.isUnassigned && latest.organization.canEditUnassignedCiphers
-          ? await cipherService.saveCollectionsWithServerAdmin(stored)
-          : await cipherService.saveCollectionsWithServer(stored, userId);
+          ? cipherService.saveCollectionsWithServerAdmin(stored)
+          : cipherService.saveCollectionsWithServer(stored, userId),
+        context,
+      );
       if (saved == null) {
         return { item: { id: args.itemId, accessLost: true } };
       }

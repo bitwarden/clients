@@ -27,6 +27,7 @@ use windows::{
 };
 
 use super::{Connection, Listener};
+use crate::requester::Peer;
 
 /// The pipe namespace is machine-wide, so the name carries the user's SID.
 pub fn pipe_name() -> Result<String> {
@@ -82,8 +83,8 @@ impl Listener for WindowsListener {
         let next = create_instance(&self.name, &self.sddl, false)?;
         let stream = mem::replace(&mut self.inner, next);
         connected?;
-        let peer_pid = client_pid(&stream);
-        Ok(Connection { stream, peer_pid })
+        let peer = client_pid(&stream).map(Peer::new);
+        Ok(Connection { stream, peer })
     }
 }
 

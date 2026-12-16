@@ -8,7 +8,9 @@
         [title]="unverifiedTitle"
         data-testid="agent-operation-unverified-warning"
       >
-        {{ "agentAccessUnverifiedWarning" | i18n }}
+        {{
+          (app.platform ? "agentAccessSystemProgramWarning" : "agentAccessUnverifiedWarning") | i18n
+        }}
       </bit-callout>
     }
 
@@ -42,9 +44,25 @@
               app.name
             }}</bdi>
             <span bitBadge size="small" [variant]="app.verified ? 'success' : 'warning'">
-              {{ (app.verified ? "agentAccessSigned" : "agentAccessNotVerified") | i18n }}
+              {{
+                (app.verified
+                  ? "agentAccessSigned"
+                  : app.platform
+                    ? "agentAccessSystemProgram"
+                    : "agentAccessNotVerified"
+                ) | i18n
+              }}
             </span>
           </div>
+          @if (app.nameReported) {
+            <div
+              bitTypography="helper"
+              class="tw-text-fg-body-subtle"
+              data-testid="agent-operation-name-reported"
+            >
+              {{ "agentAccessNameReported" | i18n }}
+            </div>
+          }
           @if (app.nameShortened) {
             <div
               bitTypography="helper"
@@ -55,7 +73,7 @@
             </div>
           }
           @if (app.verified) {
-            <div bitTypography="body2" class="tw-break-words tw-text-fg-body-subtle">
+            <div bitTypography="body1" class="tw-break-words tw-font-medium tw-text-fg-heading">
               <span data-testid="agent-operation-developer">{{ app.developer }}</span>
               @if (app.via) {
                 <span aria-hidden="true"> · </span>{{ "agentAccessVia" | i18n: app.via }}
@@ -276,6 +294,26 @@
           />
           <bit-label>{{ "agentAccessOperationRemember" | i18n }}</bit-label>
         </bit-form-control>
+        @if (rememberTicked()) {
+          <bit-radio-group
+            formControlName="rememberMs"
+            class="tw-mt-2"
+            data-testid="agent-operation-remember-durations"
+          >
+            <bit-label>{{ "agentAccessRememberDurationLabel" | i18n }}</bit-label>
+            @for (duration of rememberDurations; track duration.ms) {
+              <bit-form-control>
+                <input
+                  type="radio"
+                  bitRadio
+                  [value]="duration.ms"
+                  [id]="'approve-agent-operation_input_duration_' + duration.ms"
+                />
+                <bit-label>{{ duration.labelKey | i18n }}</bit-label>
+              </bit-form-control>
+            }
+          </bit-radio-group>
+        }
       }
 
       <!-- Its own element, so the live region announces only this sentence. -->
@@ -287,7 +325,7 @@
         data-testid="agent-operation-note"
         aria-live="polite"
       >
-        {{ note().key | i18n: note().arg }}
+        {{ note().key | i18n: note().arg : note().arg2 }}
       </p>
     </div>
   </div>

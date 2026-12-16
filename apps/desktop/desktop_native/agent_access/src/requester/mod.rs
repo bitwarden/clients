@@ -14,6 +14,8 @@ use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
 
 const MAX_HOPS: usize = 8;
 const BITWARDEN_TEAM_ID: &str = "LTZ2PFU5D6";
+/// Set by `scripts/after-pack.js`; the app and its helpers sign under their own identifiers.
+const BW_ACCESS_IDENTIFIER: &str = "com.bitwarden.bw-access";
 /// Walked past by name alone, without a signer lookup; nothing shows their signer.
 const SHELLS: &str =
     "sh bash zsh fish dash ksh mksh tcsh csh nu pwsh powershell cmd env login sudo doas npx uvx";
@@ -83,15 +85,108 @@ pub(crate) trait ProcessTable {
     fn signer(&self, pid: u32, exe: Option<&str>) -> Option<SignerInfo>;
     /// `exe` is the `bw-access` installed next to this app.
     fn is_bundled_cli(&self, exe: &str) -> bool;
+    /// When the process started, which tells a reused pid from the original.
+    fn started(&self, _pid: u32) -> Option<u64> {
+        None
+    }
+    /// Whether the kernel-reported `peer` still names the process it named at accept.
+    fn peer_is_current(&self, _peer: &Peer) -> bool {
+        true
+    }
 }
 
-/// Blocking (process table + SecCode); call from spawn_blocking.
-pub fn resolve(peer_pid: u32) -> Requester {
-    walk(&OsTable, peer_pid)
+/// The process on the other end of a connection, as the kernel reported it at accept.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Peer {
+    pub pid: u32,
+    /// macOS `LOCAL_PEERTOKEN`. A pid survives exec, so only the token names this exact image.
+    #[cfg(target_os = "macos")]
+    pub audit_token: Option<[u8; 32]>,
+}
+
+impl Peer {
+    pub(crate) fn new(pid: u32) -> Self {
+        Self {
+            pid,
+            #[cfg(target_os = "macos")]
+            audit_token: None,
+        }
+    }
+}
+
+/// What the peer's pid pointed at when it was pinned.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Image {
+    exe: Option<String>,
+    started: Option<u64>,
+}
+
+/// A peer whose image was captured at accept, to be checked again before it is named.
+#[derive(Debug)]
+pub(crate) struct Pinned {
+    peer: Peer,
+    image: Image,
+}
+
+/// Blocking; call from spawn_blocking. `None` when the peer can't be identified at accept.
+pub(crate) fn pin(peer: Peer) -> Option<Pinned> {
+    let table = OsTable::new(&peer);
+    pin_with(&table, peer)
+}
+
+fn pin_with(table: &impl ProcessTable, peer: Peer) -> Option<Pinned> {
+    let image = image_of(table, &peer)?;
+    Some(Pinned { peer, image })
+}
+
+fn image_of(table: &impl ProcessTable, peer: &Peer) -> Option<Image> {
+    if !table.peer_is_current(peer) {
+        return None;
+    }
+    let entry = table.process(peer.pid)?;
+    Some(Image {
+        exe: entry.exe,
+        started: table.started(peer.pid),
+    })
+}
+
+/// Blocking (process table + SecCode); call from spawn_blocking. A peer whose image changed
+/// since it was pinned, or can no longer be looked up, is unknown.
+pub(crate) fn resolve(pinned: &Pinned) -> Requester {
+    resolve_with(&OsTable::new(&pinned.peer), pinned)
+}
+
+fn resolve_with(table: &impl ProcessTable, pinned: &Pinned) -> Requester {
+    let unchanged = || image_of(table, &pinned.peer).as_ref() == Some(&pinned.image);
+    if !unchanged() {
+        return unknown(pinned.peer.pid);
+    }
+    let requester = walk(table, pinned.peer.pid);
+    // The walk takes time; a swap during it must not be named.
+    if unchanged() {
+        requester
+    } else {
+        unknown(pinned.peer.pid)
+    }
+}
+
+fn unknown(pid: u32) -> Requester {
+    Requester {
+        app: App {
+            name: "unknown".to_string(),
+            pid,
+            exe: None,
+            signer: None,
+        },
+        chain: Vec::new(),
+        bundled_cli: false,
+        agent: None,
+    }
 }
 
 fn walk(table: &impl ProcessTable, peer_pid: u32) -> Requester {
     let (mut chain, mut app, mut peer) = (Vec::new(), None, None);
+    let mut peer_identifier = None;
     let mut pid = peer_pid;
     while chain.len() < MAX_HOPS && pid > 1 && chain.iter().all(|h: &Hop| h.pid != pid) {
         let Some(entry) = table.process(pid) else {
@@ -105,6 +200,9 @@ fn walk(table: &impl ProcessTable, peer_pid: u32) -> Requester {
         let info = (!is_shell(&name))
             .then(|| table.signer(pid, entry.exe.as_deref()))
             .flatten();
+        if chain.is_empty() {
+            peer_identifier = info.as_ref().and_then(|i| i.identifier.clone());
+        }
         let hop = Hop {
             pid,
             name,
@@ -142,7 +240,7 @@ fn walk(table: &impl ProcessTable, peer_pid: u32) -> Requester {
     let agent = known_agents::match_agent(app_info.as_ref());
     let bundled_cli = chain
         .first()
-        .is_some_and(|peer| is_bundled_cli(table, peer));
+        .is_some_and(|peer| is_bundled_cli(table, peer, peer_identifier.as_deref()));
     Requester {
         app,
         chain,
@@ -151,10 +249,12 @@ fn walk(table: &impl ProcessTable, peer_pid: u32) -> Requester {
     }
 }
 
-/// macOS: Bitwarden's Developer ID, since the bundle is user-writable. Elsewhere: the install path.
-fn is_bundled_cli(table: &impl ProcessTable, peer: &Hop) -> bool {
+/// macOS: Bitwarden's Developer ID and the `bw-access` signing identifier, since the bundle is
+/// user-writable and every Bitwarden binary shares the team id. Elsewhere: the install path.
+fn is_bundled_cli(table: &impl ProcessTable, peer: &Hop, identifier: Option<&str>) -> bool {
     if cfg!(target_os = "macos") {
         peer.name == "bw-access"
+            && identifier == Some(BW_ACCESS_IDENTIFIER)
             && is_developer_id(peer, |s| {
                 s.valid && s.id.as_deref() == Some(BITWARDEN_TEAM_ID)
             })
@@ -226,7 +326,23 @@ fn humanize(identifier: &str) -> Option<String> {
     (!words.is_empty()).then(|| words.join(" "))
 }
 
-struct OsTable;
+struct OsTable {
+    #[cfg(target_os = "macos")]
+    peer_pid: u32,
+    #[cfg(target_os = "macos")]
+    audit_token: Option<[u8; 32]>,
+}
+
+impl OsTable {
+    fn new(_peer: &Peer) -> Self {
+        Self {
+            #[cfg(target_os = "macos")]
+            peer_pid: _peer.pid,
+            #[cfg(target_os = "macos")]
+            audit_token: _peer.audit_token,
+        }
+    }
+}
 
 impl ProcessTable for OsTable {
     #[cfg(target_os = "macos")]
@@ -251,9 +367,29 @@ impl ProcessTable for OsTable {
         })
     }
 
+    #[cfg(not(target_os = "macos"))]
+    fn started(&self, pid: u32) -> Option<u64> {
+        let pid = Pid::from_u32(pid);
+        let mut system = System::new();
+        system.refresh_processes_specifics(
+            ProcessesToUpdate::Some(&[pid]),
+            true,
+            ProcessRefreshKind::nothing(),
+        );
+        Some(system.process(pid)?.start_time())
+    }
+
+    #[cfg(target_os = "macos")]
+    fn peer_is_current(&self, peer: &Peer) -> bool {
+        peer.audit_token
+            .as_ref()
+            .is_some_and(macos::token_is_current)
+    }
+
     #[cfg(target_os = "macos")]
     fn signer(&self, pid: u32, _exe: Option<&str>) -> Option<SignerInfo> {
-        macos::signer(pid)
+        let token = self.audit_token.as_ref().filter(|_| pid == self.peer_pid);
+        macos::signer(pid, token)
     }
 
     #[cfg(not(target_os = "macos"))]
@@ -455,9 +591,11 @@ mod tests {
             walk(&t, 60).bundled_cli
         };
         if cfg!(target_os = "macos") {
-            assert!(peer("/Applications/x/bw-access", bitwarden()));
+            let cli = || dev(BITWARDEN_TEAM_ID, "Bitwarden Inc.", BW_ACCESS_IDENTIFIER);
+            assert!(peer("/Applications/x/bw-access", cli()));
+            assert!(!peer("/Applications/x/bw-access", bitwarden()));
             assert!(!peer("/Applications/x/bw-access", None));
-            assert!(!peer("/Applications/x/evil", bitwarden()));
+            assert!(!peer("/Applications/x/evil", cli()));
         } else {
             assert!(peer(BUNDLED, None));
             assert!(!peer("/tmp/bw-access", None));
@@ -712,10 +850,133 @@ mod tests {
         assert_eq!(agent_of(claude()), None);
     }
 
+    /// Answers from `before` until `swap_at` lookups have been made, then from `after`, as a
+    /// pid does when its process execs or is replaced.
+    struct Swapping {
+        before: Fake,
+        after: Fake,
+        swap_at: usize,
+        lookups: std::cell::Cell<usize>,
+        swapped: std::cell::Cell<bool>,
+        current: bool,
+    }
+
+    impl Swapping {
+        fn new(before: Fake, after: Fake, swap_at: usize) -> Self {
+            Self {
+                before,
+                after,
+                swap_at,
+                lookups: 0.into(),
+                swapped: false.into(),
+                current: true,
+            }
+        }
+
+        fn table(&self) -> &Fake {
+            if self.swapped.get() {
+                &self.after
+            } else {
+                &self.before
+            }
+        }
+    }
+
+    impl ProcessTable for Swapping {
+        fn process(&self, pid: u32) -> Option<ProcessEntry> {
+            let lookups = self.lookups.get();
+            self.lookups.set(lookups + 1);
+            self.swapped.set(lookups >= self.swap_at);
+            self.table().process(pid)
+        }
+        fn signer(&self, pid: u32, exe: Option<&str>) -> Option<SignerInfo> {
+            self.table().signer(pid, exe)
+        }
+        fn is_bundled_cli(&self, exe: &str) -> bool {
+            exe == BUNDLED
+        }
+        fn started(&self, _pid: u32) -> Option<u64> {
+            Some(if self.swapped.get() { 2 } else { 1 })
+        }
+        fn peer_is_current(&self, _peer: &Peer) -> bool {
+            self.current
+        }
+    }
+
+    fn lone(exe: &'static str, signer: Option<SignerInfo>) -> Fake {
+        Fake(vec![(60, 1, exe, signer)])
+    }
+
+    #[test]
+    fn a_peer_that_stays_the_same_is_named() {
+        let table = Swapping::new(lone("/opt/Bitwarden/bw-access", None), lone("/x", None), 99);
+        let pinned = pin_with(&table, Peer::new(60)).expect("pinned");
+
+        let r = resolve_with(&table, &pinned);
+
+        assert_eq!(names(&r), ["bw-access"]);
+    }
+
+    #[test]
+    fn a_peer_swapped_for_a_signed_app_after_accept_is_unknown() {
+        let before = lone("/tmp/script", None);
+        let after = lone("/Applications/Claude Code/claude", claude());
+        let table = Swapping::new(before, after, 1);
+        let pinned = pin_with(&table, Peer::new(60)).expect("pinned");
+
+        let r = resolve_with(&table, &pinned);
+
+        assert_eq!((r.app.name.as_str(), r.app.pid), ("unknown", 60));
+        assert!(r.chain.is_empty() && r.app.signer.is_none());
+        assert!(!r.bundled_cli && r.agent.is_none());
+    }
+
+    #[test]
+    fn a_peer_swapped_while_it_is_being_walked_is_unknown() {
+        let before = lone("/tmp/script", None);
+        let after = lone("/Applications/Claude Code/claude", claude());
+        // Lookups: pin, first check, walk, second check.
+        let table = Swapping::new(before, after, 3);
+        let pinned = pin_with(&table, Peer::new(60)).expect("pinned");
+
+        let r = resolve_with(&table, &pinned);
+
+        assert_eq!(r.app.name, "unknown");
+        assert!(r.chain.is_empty());
+    }
+
+    #[test]
+    fn a_reused_pid_with_the_same_exe_is_unknown() {
+        let table = Swapping::new(lone("/bin/zsh", None), lone("/bin/zsh", None), 1);
+        let pinned = pin_with(&table, Peer::new(60)).expect("pinned");
+
+        assert_eq!(resolve_with(&table, &pinned).app.name, "unknown");
+    }
+
+    #[test]
+    fn a_peer_that_cannot_be_looked_up_is_not_pinned() {
+        let mut table = Swapping::new(lone("/tmp/script", None), lone("/x", None), 99);
+        table.current = false;
+
+        assert!(pin_with(&table, Peer::new(60)).is_none());
+        assert!(pin_with(&Fake(vec![]), Peer::new(60)).is_none());
+    }
+
     #[test]
     fn live_chain_starts_at_this_process() {
         let me = std::process::id();
-        let r = resolve(me);
+        let Some(r) = live_resolve(me) else { return };
         assert_eq!(r.chain.first().map(|h| h.pid), Some(me), "{r:?}");
+    }
+
+    /// macOS needs the kernel's token for a connected peer, which the listener tests cover.
+    #[cfg(not(target_os = "macos"))]
+    fn live_resolve(pid: u32) -> Option<Requester> {
+        Some(resolve(&pin(Peer::new(pid))?))
+    }
+
+    #[cfg(target_os = "macos")]
+    fn live_resolve(_pid: u32) -> Option<Requester> {
+        None
     }
 }

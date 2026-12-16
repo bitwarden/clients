@@ -9,7 +9,7 @@ mod run;
 
 use std::io::Write as _;
 
-use agent_access::protocol::{Purpose, Status};
+use agent_access::protocol::Status;
 use anyhow::Result;
 use cli::Command;
 use client::Refused;
@@ -43,15 +43,6 @@ async fn main() {
 async fn execute(command: Command) -> Result<i32> {
     match command {
         Command::Help => print(&format!("{}\n", cli::USAGE))?,
-        Command::Get { query, field } => {
-            let fields = run::fields([field]);
-            let purpose = (!fields.is_empty()).then(|| Purpose {
-                fields,
-                ..Purpose::default()
-            });
-            let credential = client::credential(query, purpose).await?;
-            print(&format!("{}\n", field.value(&credential)?))?;
-        }
         Command::Run {
             query,
             env,

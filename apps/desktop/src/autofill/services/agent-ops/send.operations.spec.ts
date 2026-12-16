@@ -604,11 +604,11 @@ describe("send operations", () => {
         after: "yes",
       });
       expect(rows.find((row) => row.label === "maxAccessCount")).toMatchObject({
-        before: "agentAccessValueEmpty",
+        before: "agentAccessValueUnlimited",
         after: "5",
       });
       expect(rows.find((row) => row.label === "expirationDate")).toMatchObject({
-        before: "agentAccessValueEmpty",
+        before: "agentAccessValueNeverExpires",
         after: expirationDate,
       });
       for (const label of ["password", "notes"]) {

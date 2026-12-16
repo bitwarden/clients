@@ -3,6 +3,7 @@ import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of, Subject } from "rxjs";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { DialogService } from "@bitwarden/components";
 
 import { ConnectAgentDialogComponent } from "../../../../autofill/components/connect-agent-dialog/connect-agent-dialog.component";
@@ -20,6 +21,7 @@ import {
 } from "./agent-access-settings-section.component";
 
 describe("AgentAccessSettingsSectionComponent", () => {
+  let logService: MockProxy<LogService>;
   let component: AgentAccessSettingsSectionComponent;
   let fixture: ComponentFixture<AgentAccessSettingsSectionComponent>;
 
@@ -38,6 +40,7 @@ describe("AgentAccessSettingsSectionComponent", () => {
     desktopSettingsService = mock<DesktopSettingsService>();
     dialogService = mock<DialogService>();
     const i18nService = mock<I18nService>();
+    logService = mock<LogService>();
 
     i18nService.t.mockImplementation((key: string) => key);
     desktopSettingsService.agentAccessEnabled$ = of(false);
@@ -53,6 +56,7 @@ describe("AgentAccessSettingsSectionComponent", () => {
         { provide: DesktopSettingsService, useValue: desktopSettingsService },
         { provide: DialogService, useValue: dialogService },
         { provide: I18nService, useValue: i18nService },
+        { provide: LogService, useValue: logService },
       ],
     }).compileComponents();
 
@@ -112,6 +116,31 @@ describe("AgentAccessSettingsSectionComponent", () => {
       await component["saveEnabled"](enabled);
 
       expect(desktopSettingsService.setAgentAccessEnabled).toHaveBeenCalledWith(enabled);
+    });
+
+    it("logs a failed save of the switch instead of throwing", async () => {
+      await component.ngOnInit();
+      desktopSettingsService.setAgentAccessEnabled.mockRejectedValue(new Error("disk"));
+
+      await expect(component["saveEnabled"](true)).resolves.toBeUndefined();
+
+      expect(logService.error).toHaveBeenCalled();
+    });
+
+    it("keeps saving the prompt behavior after a write fails", async () => {
+      await component.ngOnInit();
+      desktopSettingsService.setAgentAccessPromptBehavior.mockRejectedValueOnce(new Error("disk"));
+
+      component["form"].controls.agentAccessPromptBehavior.setValue(
+        AgentAccessPromptType.RememberUntilLock,
+      );
+      await fixture.whenStable();
+      component["form"].controls.agentAccessPromptBehavior.setValue(AgentAccessPromptType.Always);
+      await fixture.whenStable();
+
+      expect(desktopSettingsService.setAgentAccessPromptBehavior).toHaveBeenLastCalledWith(
+        AgentAccessPromptType.Always,
+      );
     });
 
     it("does not open the connect dialog when it is turned on", async () => {

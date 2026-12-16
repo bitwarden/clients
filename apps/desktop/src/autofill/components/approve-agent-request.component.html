@@ -3,7 +3,9 @@
   <div bitDialogContent>
     @if (!app.verified) {
       <bit-callout type="warning" class="tw-mb-4" data-testid="agent-request-unverified-warning">
-        {{ "agentAccessUnverifiedWarning" | i18n }}
+        {{
+          (app.platform ? "agentAccessSystemProgramWarning" : "agentAccessUnverifiedWarning") | i18n
+        }}
       </bit-callout>
     }
 
@@ -151,11 +153,27 @@
               >{{ app.name }}</span
             >
             <span bitBadge size="small" [variant]="app.verified ? 'success' : 'warning'">
-              {{ (app.verified ? "agentAccessSigned" : "agentAccessNotVerified") | i18n }}
+              {{
+                (app.verified
+                  ? "agentAccessSigned"
+                  : app.platform
+                    ? "agentAccessSystemProgram"
+                    : "agentAccessNotVerified"
+                ) | i18n
+              }}
             </span>
           </div>
+          @if (app.nameReported) {
+            <div
+              bitTypography="helper"
+              class="tw-text-muted"
+              data-testid="agent-request-name-reported"
+            >
+              {{ "agentAccessNameReported" | i18n }}
+            </div>
+          }
           @if (app.verified) {
-            <div bitTypography="body2" class="tw-break-words tw-text-muted">
+            <div bitTypography="body1" class="tw-break-words tw-font-medium tw-text-main">
               <span data-testid="agent-request-detail">{{ app.developer }}</span>
               @if (app.via) {
                 <span aria-hidden="true"> · </span>
@@ -238,7 +256,7 @@
     </bit-card>
 
     <h3 bitTypography="h6" class="tw-mb-2" [id]="getsId">
-      {{ (isRun ? "agentAccessCommandWillGet" : "agentAccessWillGet") | i18n }}
+      {{ "agentAccessCommandWillGet" | i18n }}
     </h3>
     <bit-card role="group" [attr.aria-labelledby]="getsId" data-testid="agent-request-shares-card">
       @if (selected()) {
@@ -257,7 +275,7 @@
               </span>
               <span class="tw-min-w-0">
                 <span class="tw-block tw-text-main">{{ line.label }}</span>
-                @if (isRun && line.variable) {
+                @if (line.variable) {
                   <code class="tw-block tw-break-all tw-font-mono tw-text-sm tw-text-muted">{{
                     line.variable
                   }}</code>
@@ -270,23 +288,6 @@
                     >{{ lineNote | i18n }}</span
                   >
                 }
-              </span>
-            </li>
-          }
-          @if (website(); as site) {
-            <li
-              bitTypography="body1"
-              class="tw-grid tw-grid-cols-[2.5rem_minmax(0,1fr)] tw-items-start tw-gap-x-3"
-              data-testid="agent-request-website"
-            >
-              <span class="tw-flex tw-h-6 tw-items-center tw-justify-center tw-text-muted">
-                <bit-icon name="bwi-globe" aria-hidden="true" />
-              </span>
-              <span class="tw-min-w-0">
-                <span class="tw-block tw-text-main">{{ "website" | i18n }}</span>
-                <span class="tw-block tw-break-all tw-text-muted" bitTypography="body2">{{
-                  site
-                }}</span>
               </span>
             </li>
           }
@@ -345,6 +346,26 @@
         />
         <bit-label>{{ "agentAccessRemember" | i18n }}</bit-label>
       </bit-form-control>
+      @if (rememberTicked()) {
+        <bit-radio-group
+          formControlName="rememberMs"
+          class="tw-mt-2"
+          data-testid="agent-request-remember-durations"
+        >
+          <bit-label>{{ "agentAccessRememberDurationLabel" | i18n }}</bit-label>
+          @for (duration of rememberDurations; track duration.ms) {
+            <bit-form-control>
+              <input
+                type="radio"
+                bitRadio
+                [value]="duration.ms"
+                [id]="'approve-agent-request_input_duration_' + duration.ms"
+              />
+              <bit-label>{{ duration.labelKey | i18n }}</bit-label>
+            </bit-form-control>
+          }
+        </bit-radio-group>
+      }
     }
 
     <!-- Outside the cards, so the live region announces only this sentence, not a card. -->
@@ -356,7 +377,7 @@
       data-testid="agent-request-note"
       aria-live="polite"
     >
-      {{ note().key | i18n: note().arg }}
+      {{ note().key | i18n: note().arg : note().arg2 }}
     </p>
   </div>
   <ng-container bitDialogFooter>

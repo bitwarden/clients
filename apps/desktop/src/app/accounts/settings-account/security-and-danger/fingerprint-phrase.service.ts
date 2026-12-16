@@ -5,6 +5,7 @@ import { FingerprintDialogComponent } from "@bitwarden/angular/auth/fingerprint-
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { UserId } from "@bitwarden/common/types/guid";
 import { DialogService } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 // Same fingerprint call as the showFingerprintPhrase handler in AppComponent; no new crypto.
@@ -25,9 +26,9 @@ export class FingerprintPhraseService {
   private readonly dialogService = inject(DialogService);
   private readonly logService = inject(LogService);
 
-  /** The active user's fingerprint phrase, or undefined when the account has no public key. */
-  async phrase(): Promise<string[] | undefined> {
-    const userId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
+  /** The fingerprint phrase of `userId`, default the active user, or undefined without a public key. */
+  async phrase(userId?: UserId): Promise<string[] | undefined> {
+    userId ??= await firstValueFrom(getUserId(this.accountService.activeAccount$));
     const publicKey = await firstValueFrom(this.keyService.userPublicKey$(userId));
     if (publicKey == null) {
       this.logService.error(

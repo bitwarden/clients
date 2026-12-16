@@ -7,7 +7,7 @@ use std::{sync::Arc, time::Duration};
 use serde::de::IgnoredAny;
 use tokio::{
     io::{AsyncBufReadExt, AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, BufReader},
-    sync::Semaphore,
+    sync::{OwnedSemaphorePermit, Semaphore},
     time::timeout,
 };
 use tokio_util::sync::CancellationToken;
@@ -16,18 +16,26 @@ use tracing::{debug, error, info, warn};
 use crate::{
     protocol::{
         parse_request, Request, Response, Status, Versioned, MAX_REQUEST_LEN, MAX_RESULT_LEN,
-        PROTOCOL_VERSION, TRUNCATED_RESULT,
+        PROTOCOL_VERSION,
     },
-    requester,
+    requester::{self, Pinned},
     router::{Outcome, RequestKind, Router},
     server::listener::{Connection, Listener},
 };
 
-/// A request line must arrive promptly; approval time is not counted here.
-const READ_TIMEOUT: Duration = Duration::from_secs(10);
+/// A request line must arrive promptly; approval time is not counted here. Kept short so a
+/// connection can't be parked while its process is swapped for another.
+const READ_TIMEOUT: Duration = Duration::from_secs(2);
 
 /// Requests waiting on the user at once; more are refused rather than queued as dialogs.
 const MAX_IN_FLIGHT: usize = 8;
+
+/// Open connections at once, counted from accept so idle or stalled clients can't exhaust file
+/// descriptors; extra connections are dropped without being read.
+const MAX_CONNECTIONS: usize = 32;
+
+/// A client that stops reading must not hold its connection open after an answer exists.
+const WRITE_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// Some accept errors persist (EMFILE); don't spin on them.
 const ACCEPT_BACKOFF: Duration = Duration::from_millis(100);
@@ -38,6 +46,7 @@ pub(crate) async fn serve<L: Listener>(
     token: CancellationToken,
 ) {
     let in_flight = Arc::new(Semaphore::new(MAX_IN_FLIGHT));
+    let connections = Arc::new(Semaphore::new(MAX_CONNECTIONS));
     loop {
         let accepted = tokio::select! {
             () = token.cancelled() => {
@@ -47,7 +56,10 @@ pub(crate) async fn serve<L: Listener>(
             accepted = listener.accept() => accepted,
         };
         match accepted {
-            Ok(connection) => spawn_connection(connection, &router, &token, &in_flight),
+            Ok(connection) => match connections.clone().try_acquire_owned() {
+                Ok(permit) => spawn_connection(connection, permit, &router, &token, &in_flight),
+                Err(_) => warn!("too many open agent connections, dropping one"),
+            },
             Err(error) => {
                 error!(%error, "agent accept failed");
                 tokio::time::sleep(ACCEPT_BACKOFF).await;
@@ -59,6 +71,7 @@ pub(crate) async fn serve<L: Listener>(
 /// Serves one connection on its own task, dropping it when the listener is cancelled.
 fn spawn_connection<S>(
     connection: Connection<S>,
+    permit: OwnedSemaphorePermit,
     router: &Arc<Router>,
     token: &CancellationToken,
     in_flight: &Arc<Semaphore>,
@@ -67,6 +80,7 @@ fn spawn_connection<S>(
 {
     let (router, token, in_flight) = (router.clone(), token.clone(), in_flight.clone());
     tokio::spawn(async move {
+        let _permit = permit;
         tokio::select! {
             () = token.cancelled() => {}
             () = handle_connection(connection, &router, &in_flight) => {}
@@ -79,7 +93,16 @@ async fn handle_connection<S>(connection: Connection<S>, router: &Router, in_fli
 where
     S: AsyncRead + AsyncWrite + Send + Unpin,
 {
-    let Connection { stream, peer_pid } = connection;
+    let Connection { stream, peer } = connection;
+    let pinned = match peer {
+        Some(peer) => tokio::task::spawn_blocking(move || requester::pin(peer))
+            .await
+            .unwrap_or_else(|error| {
+                error!(%error, "requester pinning panicked");
+                None
+            }),
+        None => None,
+    };
     let mut stream = BufReader::new(stream);
 
     let mut line = String::new();
@@ -97,25 +120,27 @@ where
             error: error.into(),
         },
         Ok(request) => match in_flight.try_acquire() {
-            Ok(_permit) => process(request, peer_pid, router).await,
+            Ok(_permit) => process(request, pinned, router).await,
             Err(_) => answer(&request, Outcome::Error, Some("too many pending requests")),
         },
     };
 
-    if let Err(error) = write_response(stream.get_mut(), &response).await {
-        warn!(%error, "failed to write an agent response");
+    match timeout(WRITE_TIMEOUT, write_response(stream.get_mut(), &response)).await {
+        Ok(Ok(())) => {}
+        Ok(Err(error)) => warn!(%error, "failed to write an agent response"),
+        Err(_) => warn!("timed out writing an agent response"),
     }
 }
 
-async fn process(request: Request, peer_pid: Option<u32>, router: &Router) -> Response {
-    let Some(pid) = peer_pid else {
+async fn process(request: Request, pinned: Option<Pinned>, router: &Router) -> Response {
+    let Some(pinned) = pinned else {
         return answer(
             &request,
             Outcome::Error,
             Some("could not identify the requesting process"),
         );
     };
-    let requester = match tokio::task::spawn_blocking(move || requester::resolve(pid)).await {
+    let requester = match tokio::task::spawn_blocking(move || requester::resolve(&pinned)).await {
         Ok(requester) => requester,
         Err(error) => {
             error!(%error, "requester lookup panicked");
@@ -136,14 +161,52 @@ async fn process(request: Request, peer_pid: Option<u32>, router: &Router) -> Re
         } => (request_id, RequestKind::Operation { op, args }),
     };
 
-    info!(app = %requester.app.name, "agent request");
+    info!(
+        app = %loggable(&requester.app.name),
+        pid = requester.app.pid,
+        exe = %requester.app.exe.as_deref().map(loggable).unwrap_or_default(),
+        signer = %requester.app.signer.as_ref().map(describe_signer).unwrap_or_default(),
+        chain = %requester
+            .chain
+            .iter()
+            .map(|hop| format!("{}:{}", hop.pid, loggable(&hop.name)))
+            .collect::<Vec<_>>()
+            .join(" < "),
+        "agent request"
+    );
     let outcome = router.route(request_id, kind, requester).await;
     answer(&request, outcome, None)
 }
 
+const MAX_LOGGED_LEN: usize = 128;
+
+/// The name and path come from the requesting process, so they can carry newlines or escape
+/// sequences meant to forge log lines.
+fn loggable(value: &str) -> String {
+    let escaped: String = value
+        .chars()
+        .take(MAX_LOGGED_LEN)
+        .flat_map(char::escape_debug)
+        .collect();
+    if value.chars().count() > MAX_LOGGED_LEN {
+        format!("{escaped}...")
+    } else {
+        escaped
+    }
+}
+
+fn describe_signer(signer: &requester::Signer) -> String {
+    format!(
+        "{:?}/{}/{}",
+        signer.kind,
+        signer.id.as_deref().map(loggable).unwrap_or_default(),
+        if signer.valid { "valid" } else { "invalid" }
+    )
+}
+
 fn answer(request: &Request, outcome: Outcome, error: Option<&str>) -> Response {
     let request_id = request.request_id().to_owned();
-    let error = error.map(str::to_owned);
+    let mut error = error.map(str::to_owned);
 
     // The outcomes that carry a payload are valid for one request kind only.
     let (status, credential, result) = match (request, outcome) {
@@ -163,6 +226,10 @@ fn answer(request: &Request, outcome: Outcome, error: Option<&str>) -> Response 
         (_, Outcome::Timeout) => (Status::Timeout, None, None),
         (_, Outcome::Error) => (Status::Error, None, None),
         (_, Outcome::Disabled) => (Status::Disabled, None, None),
+        (_, Outcome::Refused) => {
+            error = Some(REFUSED_ERROR.to_owned());
+            (Status::Refused, None, None)
+        }
     };
 
     match request {
@@ -189,7 +256,12 @@ fn answer(request: &Request, outcome: Outcome, error: Option<&str>) -> Response 
                     error!("an operation result was not JSON");
                     (Status::Error, None)
                 }
-                Some(result) => (status, Some(bound_result(result))),
+                Some(result) if result.len() > MAX_RESULT_LEN => {
+                    error!("an operation result was too large to return");
+                    error = Some(OVERSIZED_RESULT_ERROR.to_owned());
+                    (Status::Error, None)
+                }
+                Some(result) => (status, Some(result)),
                 None if status == Status::Approved => {
                     error!("an approved operation carried no result");
                     (Status::Error, None)
@@ -206,13 +278,13 @@ fn answer(request: &Request, outcome: Outcome, error: Option<&str>) -> Response 
     }
 }
 
-/// Keeps a result the client can always parse and a response of bounded size.
-fn bound_result(result: String) -> String {
-    if result.len() > MAX_RESULT_LEN {
-        return TRUNCATED_RESULT.to_owned();
-    }
-    result
-}
+/// Sent with `Status::Refused`, the one refusal the user did not make, so the client can say why.
+const REFUSED_ERROR: &str =
+    "Bitwarden only gives a login's password or verification code to a command started with the bw-access that ships with the desktop app.";
+
+/// The operation already ran, so the client must not report it as failed or repeat it blindly.
+const OVERSIZED_RESULT_ERROR: &str =
+    "The operation ran, but its result was too large to return. Check the vault before repeating it.";
 
 async fn write_response<S: AsyncWrite + Unpin>(
     stream: &mut S,
@@ -274,6 +346,7 @@ mod tests {
             (Outcome::Timeout, Status::Timeout),
             (Outcome::Error, Status::Error),
             (Outcome::Disabled, Status::Disabled),
+            (Outcome::Refused, Status::Refused),
         ] {
             assert_eq!(operation(outcome), (expected, None));
         }
@@ -297,13 +370,13 @@ mod tests {
     }
 
     #[test]
-    fn test_an_oversized_result_is_replaced_by_a_marker() {
+    fn test_an_oversized_result_is_an_error_not_an_approval() {
         let big = format!(r#"{{"x":"{}"}}"#, "a".repeat(MAX_RESULT_LEN));
 
         let (status, result) = operation(Outcome::Result(big));
 
-        assert_eq!(status, Status::Approved);
-        assert_eq!(result.as_deref(), Some(TRUNCATED_RESULT));
+        assert_eq!(status, Status::Error);
+        assert_eq!(result, None);
     }
 
     #[test]

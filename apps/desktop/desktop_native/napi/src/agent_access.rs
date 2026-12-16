@@ -3,7 +3,7 @@
 
 #[napi]
 pub mod agent_access {
-    use std::{collections::HashMap, sync::Arc, time::UNIX_EPOCH};
+    use std::{collections::BTreeMap, sync::Arc, time::UNIX_EPOCH};
 
     use agent_access::{
         protocol, requester, AgentRequest as RoutedRequest, Answerer, BitwardenCredentialAgent,
@@ -43,7 +43,7 @@ pub mod agent_access {
     #[napi(object)]
     pub struct Purpose {
         pub command: Option<String>,
-        pub env: HashMap<String, String>,
+        pub env: BTreeMap<String, String>,
         pub fields: Vec<String>,
     }
 
@@ -115,6 +115,7 @@ pub mod agent_access {
         Timeout,
         Error,
         Disabled,
+        Refused,
     }
 
     #[napi(object)]
@@ -122,7 +123,6 @@ pub mod agent_access {
         pub username: Option<String>,
         pub password: Option<String>,
         pub totp: Option<String>,
-        pub uri: Option<String>,
         pub credential_id: Option<String>,
     }
 
@@ -193,7 +193,7 @@ pub mod agent_access {
                     query: query.into(),
                     purpose: purpose.map(|p| Purpose {
                         command: p.command,
-                        env: p.env.into_iter().collect(),
+                        env: p.env,
                         fields: p.fields,
                     }),
                 },
@@ -283,7 +283,7 @@ pub mod agent_access {
                             username: c.username,
                             password: c.password,
                             totp: c.totp,
-                            uri: c.uri,
+                            uri: None,
                             credential_id: c.credential_id,
                             domain: None,
                         }))
@@ -295,6 +295,7 @@ pub mod agent_access {
                 OutcomeStatus::Timeout => Outcome::Timeout,
                 OutcomeStatus::Error => Outcome::Error,
                 OutcomeStatus::Disabled => Outcome::Disabled,
+                OutcomeStatus::Refused => Outcome::Refused,
             }
         }
     }
@@ -336,13 +337,19 @@ mod tests {
     }
 
     #[test]
+    fn test_refused_converts() {
+        let converted: Outcome = outcome(OutcomeStatus::Refused, None).into();
+
+        assert!(matches!(converted, Outcome::Refused));
+    }
+
+    #[test]
     fn test_an_approved_credential_still_converts() {
         let mut approved = outcome(OutcomeStatus::Approved, None);
         approved.credential = Some(Credential {
             username: Some("me".into()),
             password: None,
             totp: None,
-            uri: None,
             credential_id: Some("id".into()),
         });
 

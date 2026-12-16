@@ -3,7 +3,7 @@ import { isGuid } from "@bitwarden/guid";
 
 import { allowOnly, asObject, plainText } from "./agent-arguments";
 import { AgentOperationArgumentError } from "./agent-operation";
-import { stripUnsafeText } from "./agent-text";
+import { hasUnsafeMaskedText, stripUnsafeText } from "./agent-text";
 import { GenerateArgs, validateGenerate } from "./vault-read.operations";
 
 export const ITEM_TYPES = ["login", "note", "card", "identity"] as const;
@@ -120,6 +120,9 @@ function text(value: unknown, name: string, max: number, nullable: boolean): str
   if (typeof value !== "string" || Array.from(value).length > max) {
     throw new AgentOperationArgumentError(`${name} must be a string of at most ${max} characters`);
   }
+  if (hasUnsafeMaskedText(value)) {
+    throw new AgentOperationArgumentError(`${name} has control or invisible characters`);
+  }
   return value;
 }
 
@@ -174,7 +177,10 @@ function parseCustomFields(value: unknown): CustomFieldInput[] {
     const field = asObject(entry, "a fields entry");
     allowOnly(field, ["name", "value", "type"], "a fields entry");
     const typeName = field["type"] ?? "text";
-    if (typeof typeName !== "string" || !(typeName in CUSTOM_FIELD_TYPES)) {
+    if (
+      typeof typeName !== "string" ||
+      !Object.prototype.hasOwnProperty.call(CUSTOM_FIELD_TYPES, typeName)
+    ) {
       throw new AgentOperationArgumentError("a field type must be text, hidden or boolean");
     }
     const type = CUSTOM_FIELD_TYPES[typeName as keyof typeof CUSTOM_FIELD_TYPES];

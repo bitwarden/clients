@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SegmentedCardComponent, TypographyModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
@@ -58,6 +59,7 @@ export class AgentCapabilitiesSettingsSectionComponent implements OnInit {
   private readonly desktopSettingsService = inject(DesktopSettingsService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly formBuilder = inject(FormBuilder);
+  private readonly logService = inject(LogService);
 
   protected readonly capabilities = Object.values(AgentCapabilityTier).map((tier) => ({
     tier,
@@ -85,6 +87,10 @@ export class AgentCapabilitiesSettingsSectionComponent implements OnInit {
   }
 
   protected async saveCapability(tier: AgentCapabilityTier, enabled: boolean) {
-    await this.desktopSettingsService.setAgentAccessCapability(tier, enabled);
+    try {
+      await this.desktopSettingsService.setAgentAccessCapability(tier, enabled);
+    } catch (e: unknown) {
+      this.logService.error("Could not save the agent capability setting", e);
+    }
   }
 }

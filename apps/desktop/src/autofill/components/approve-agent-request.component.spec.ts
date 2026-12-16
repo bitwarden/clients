@@ -330,7 +330,6 @@ describe("ApproveAgentRequestComponent", () => {
   ): ApproveAgentRequestParams => ({
     requester: { app, chain, bundledCli: true },
     candidates: [candidate()],
-    mode: "run",
     rememberable: true,
     purpose: { command: "gh auth login", env: { GH_TOKEN: "password" } },
     deadline: Date.now() + 60_000,
@@ -399,7 +398,13 @@ describe("ApproveAgentRequestComponent", () => {
     return fixture.nativeElement as HTMLElement;
   }
 
+  let hasFocus: jest.SpyInstance;
+  beforeEach(() => {
+    hasFocus = jest.spyOn(document, "hasFocus").mockReturnValue(true);
+  });
+
   afterEach(() => {
+    hasFocus.mockRestore();
     fixture.nativeElement.remove();
     jest.useRealTimers();
   });
@@ -411,10 +416,70 @@ describe("ApproveAgentRequestComponent", () => {
     (fixture.componentInstance as any).form.controls.remember.setValue(value);
     fixture.detectChanges();
   };
+  const setDuration = (ms: number | null) => {
+    (fixture.componentInstance as any).form.controls.rememberMs.setValue(ms);
+    fixture.detectChanges();
+  };
   const choose = (id: string) => {
     (fixture.componentInstance as any).form.controls.cipherId.setValue(id);
     fixture.detectChanges();
   };
+
+  describe("an Apple platform signer", () => {
+    const python: AgentProcess = {
+      name: "python3",
+      pid: 1,
+      signer: { kind: "platform", id: "com.apple.python3", organization: "Apple", valid: true },
+    };
+
+    it("gets the unverified treatment and its own badge", async () => {
+      const el = await render(params(python));
+
+      expect(text(el, '[data-testid="agent-request-unverified-warning"]')).toBe(
+        "agentAccessSystemProgramWarning",
+      );
+      expect(text(el, '[data-testid="agent-request-signer"]')).toContain(
+        "agentAccessSystemProgram",
+      );
+      expect(text(el, "[bitDialogTitle]")).toBe("agentAccessCredentialTitleUnverified");
+      expect(el.querySelector('[data-testid="agent-request-detail"]')).toBeNull();
+      expect(el.querySelector('[data-testid="agent-request-logo"]')).toBeNull();
+      expect(byId(el, "approve-agent-request_button_allow").textContent?.trim()).toBe(
+        "agentAccessAllowAnyway",
+      );
+      expect(el.querySelector("#approve-agent-request_input_remember")).toBeNull();
+    });
+  });
+
+  describe("the requester name", () => {
+    it("is the known-agent name, not the app's, when the table matched", async () => {
+      const data = params({ ...verifiedApp, name: "Totally Different" });
+      data.requester.agent = { id: "claude-code", name: "Claude Code" };
+      const el = await render(data);
+
+      expect(text(el, '[data-testid="agent-request-signer"]')).toContain("Claude Code");
+      expect(text(el, '[data-testid="agent-request-signer"]')).not.toContain("Totally Different");
+      expect(el.querySelector('[data-testid="agent-request-name-reported"]')).toBeNull();
+    });
+
+    it("is labelled as reported by the app for a verified lookalike", async () => {
+      const el = await render(params({ ...verifiedApp, name: "Claude Code" }));
+
+      expect(text(el, '[data-testid="agent-request-name-reported"]')).toBe(
+        "agentAccessNameReported",
+      );
+      expect(text(el, '[data-testid="agent-request-detail"]')).toBe("Anthropic PBC");
+    });
+
+    it("ignores a known-agent match when the signer is not verified", async () => {
+      const data = params({ ...unverifiedApp, name: "Imposter" });
+      data.requester.agent = { id: "claude-code", name: "Claude Code" };
+      const el = await render(data);
+
+      expect(text(el, '[data-testid="agent-request-signer"]')).toContain("Imposter");
+      expect(el.querySelector('[data-testid="agent-request-name-reported"]')).not.toBeNull();
+    });
+  });
 
   describe.each([
     [
@@ -467,6 +532,12 @@ describe("ApproveAgentRequestComponent", () => {
       );
     });
 
+    it("labels the name as reported by the app when no known agent matched", async () => {
+      const el = await render(params(app));
+
+      expect(el.querySelector('[data-testid="agent-request-name-reported"]')).not.toBeNull();
+    });
+
     it("never makes Allow a submit button, so Enter cannot approve", async () => {
       const el = await render(params(app));
 
@@ -509,7 +580,7 @@ describe("ApproveAgentRequestComponent", () => {
       expect(dialogRef.close).toHaveBeenCalledWith({
         approved: true,
         cipherId: "cipher-1",
-        remember: false,
+        rememberMs: undefined,
       });
     });
   });
@@ -617,8 +688,8 @@ describe("ApproveAgentRequestComponent", () => {
     });
   });
 
-  describe("mode", () => {
-    it("run: names the command and the variable that holds the secret", async () => {
+  describe("command", () => {
+    it("names the command and the variable that holds the secret", async () => {
       const el = await render(params(verifiedApp));
 
       const lines = Array.from(el.querySelectorAll('[data-testid="agent-request-share"]'));
@@ -629,21 +700,6 @@ describe("ApproveAgentRequestComponent", () => {
       ]);
       expect(el.querySelector("code.tw-font-mono")?.textContent).toBe("$GH_TOKEN");
       expect(el.textContent).toContain("agentAccessCommandWillGet");
-      expect(el.querySelector('[data-testid="agent-request-shares-note"]')).toBeNull();
-    });
-
-    it("share: says what the app will see and shows no command", async () => {
-      const el = await render(params(verifiedApp, { mode: "share", purpose: undefined }));
-
-      expect(text(el, "[bitDialogTitle]")).toBe("agentAccessShareTitle(Anthropic PBC)");
-      expect(el.querySelector('[data-testid="agent-request-command"]')).toBeNull();
-      expect(
-        Array.from(el.querySelectorAll('[data-testid="agent-request-share"]')).map((l) =>
-          l.textContent!.replace(/\s+/g, " ").trim(),
-        ),
-      ).toEqual(["username", "passwordagentAccessPasswordNote"]);
-      expect(el.querySelector("code")).toBeNull();
-      expect(el.textContent).toContain("agentAccessWillGet");
       expect(el.querySelector('[data-testid="agent-request-shares-note"]')).toBeNull();
     });
   });
@@ -827,13 +883,6 @@ describe("ApproveAgentRequestComponent", () => {
       });
     });
 
-    it("leaves out the command section in share mode", async () => {
-      const el = await render(params(verifiedApp, { mode: "share", purpose: undefined }));
-
-      expect(el.querySelector('[data-testid="agent-request-command-tag"]')).toBeNull();
-      expect(el.textContent).toContain("agentAccessWillGet");
-    });
-
     it("keeps the unverified warning above the login", async () => {
       const el = await render(params(unverifiedApp));
       const warning = el.querySelector('[data-testid="agent-request-unverified-warning"]')!;
@@ -903,7 +952,7 @@ describe("ApproveAgentRequestComponent", () => {
       expect(dialogRef.close).toHaveBeenCalledWith({
         approved: true,
         cipherId: "b",
-        remember: false,
+        rememberMs: undefined,
       });
     });
 
@@ -1004,11 +1053,10 @@ describe("ApproveAgentRequestComponent", () => {
       expect(text(el, '[data-testid="agent-request-note"]')).toMatch(/^agentAccessOnceRun\(.+\)$/);
     });
 
-    it("uses the share wording in share mode, below both cards", async () => {
-      const el = await render(params(verifiedApp, { mode: "share", purpose: undefined }));
+    it("sits below both cards", async () => {
+      const el = await render(params(verifiedApp));
       const note = el.querySelector('[data-testid="agent-request-note"]')!;
 
-      expect(note.textContent!.trim()).toMatch(/^agentAccessOnce\(.+\)$/);
       expect(note.closest("bit-card")).toBeNull();
       expect(
         el
@@ -1038,18 +1086,22 @@ describe("ApproveAgentRequestComponent", () => {
       expect(region.getAttribute("aria-live")).toBe("polite");
 
       setRemember(true);
+      setDuration(900_000);
 
       expect(el.querySelector('[data-testid="agent-request-note"]')).toBe(region);
-      expect(region.textContent).toContain("agentAccessRememberScopeCommand(Anthropic PBC)");
+      expect(region.textContent).toContain(
+        "agentAccessRememberScopeCommand(agentAccessRememberDuration15m,Anthropic PBC)",
+      );
     });
 
-    it("names the share scope when the app is given the values", async () => {
-      const el = await render(params(verifiedApp, { mode: "share", purpose: undefined }));
+    it("names the command scope when remembering", async () => {
+      const el = await render(params(verifiedApp));
 
       setRemember(true);
+      setDuration(3_600_000);
 
       expect(text(el, '[data-testid="agent-request-note"]')).toBe(
-        "agentAccessRememberScopeShare(Anthropic PBC)",
+        "agentAccessRememberScopeCommand(agentAccessRememberDuration1h,Anthropic PBC)",
       );
     });
   });
@@ -1082,44 +1134,19 @@ describe("ApproveAgentRequestComponent", () => {
     });
   });
 
-  describe("plain notes and website", () => {
+  describe("plain notes", () => {
     const lineNotes = (el: HTMLElement) =>
       Array.from(el.querySelectorAll('[data-testid="agent-request-share-note"]')).map((n) =>
         n.textContent!.trim(),
       );
 
-    it("explains the password and the code in share mode, with no badge", async () => {
-      const both = {
-        ...candidate(),
-        fields: ["username" as const, "password" as const, "totp" as const],
-      };
-      const el = await render(
-        params(verifiedApp, { mode: "share", purpose: undefined, candidates: [both] }),
-      );
-
-      expect(lineNotes(el)).toEqual(["agentAccessPasswordNote", "agentAccessTotpNote"]);
-      expect(el.querySelector('[data-testid="agent-request-shares"] [bitBadge]')).toBeNull();
-    });
-
-    it("shows the variable on its own line and adds no note in run mode, as the command marks it too", async () => {
+    it("shows the variable on its own line and adds no note, as the command marks it too", async () => {
       const el = await render(params(verifiedApp));
 
       expect(lineNotes(el)).toEqual([]);
       expect(el.querySelector('[data-testid="agent-request-shares"] code')?.textContent).toBe(
         "$GH_TOKEN",
       );
-    });
-
-    it("lists the website the service also returns in share mode", async () => {
-      const el = await render(params(verifiedApp, { mode: "share", purpose: undefined }));
-
-      expect(text(el, '[data-testid="agent-request-website"]')).toBe("websitehttps://github.com");
-    });
-
-    it("leaves the website out in run mode, where only the command's values are passed", async () => {
-      const el = await render(params(verifiedApp));
-
-      expect(el.querySelector('[data-testid="agent-request-website"]')).toBeNull();
     });
   });
 
@@ -1132,7 +1159,9 @@ describe("ApproveAgentRequestComponent", () => {
       expect(el.querySelector("#approve-agent-request_input_remember")).toBeNull();
       setRemember(true);
       byId(el, "approve-agent-request_button_allow").click();
-      expect(dialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ remember: false }));
+      expect(dialogRef.close).toHaveBeenCalledWith(
+        expect.objectContaining({ rememberMs: undefined }),
+      );
     });
 
     it("keeps Allow anyway off and described by the hint until a login is chosen", async () => {
@@ -1192,16 +1221,63 @@ describe("ApproveAgentRequestComponent", () => {
 
       expect(el.querySelector("#approve-agent-request_input_remember")).not.toBeNull();
       byId(el, "approve-agent-request_button_allow").click();
-      expect(dialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ remember: false }));
+      expect(dialogRef.close).toHaveBeenCalledWith(
+        expect.objectContaining({ rememberMs: undefined }),
+      );
     });
 
-    it("is returned when ticked", async () => {
+    it("shows the four durations only once ticked, none selected", async () => {
+      const el = await render(params(verifiedApp));
+      const groups = '[data-testid="agent-request-remember-durations"]';
+      expect(el.querySelector(groups)).toBeNull();
+
+      setRemember(true);
+
+      const radios = Array.from(
+        el.querySelectorAll<HTMLInputElement>(`${groups} input[type=radio]`),
+      );
+      expect(radios.map((r) => r.value)).toEqual(["300000", "900000", "1800000", "3600000"]);
+      expect(radios.some((r) => r.checked)).toBe(false);
+      expect(text(el, '[data-testid="agent-request-note"]')).toBe(
+        "agentAccessRememberPickDuration",
+      );
+    });
+
+    it.each([300_000, 900_000, 1_800_000, 3_600_000])(
+      "returns %d ms when that duration is picked",
+      async (ms) => {
+        const el = await render(params(verifiedApp));
+
+        setRemember(true);
+        setDuration(ms);
+        byId(el, "approve-agent-request_button_allow").click();
+
+        expect(dialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ rememberMs: ms }));
+      },
+    );
+
+    it("does not remember when ticked with no duration picked", async () => {
       const el = await render(params(verifiedApp));
 
       setRemember(true);
       byId(el, "approve-agent-request_button_allow").click();
 
-      expect(dialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ remember: true }));
+      expect(dialogRef.close).toHaveBeenCalledWith(
+        expect.objectContaining({ rememberMs: undefined }),
+      );
+    });
+
+    it("does not remember a duration picked before the box was unticked", async () => {
+      const el = await render(params(verifiedApp));
+
+      setRemember(true);
+      setDuration(900_000);
+      setRemember(false);
+      byId(el, "approve-agent-request_button_allow").click();
+
+      expect(dialogRef.close).toHaveBeenCalledWith(
+        expect.objectContaining({ rememberMs: undefined }),
+      );
     });
 
     it("is not offered when the service says it cannot apply", async () => {
@@ -1210,7 +1286,9 @@ describe("ApproveAgentRequestComponent", () => {
       expect(el.querySelector("#approve-agent-request_input_remember")).toBeNull();
       setRemember(true);
       byId(el, "approve-agent-request_button_allow").click();
-      expect(dialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ remember: false }));
+      expect(dialogRef.close).toHaveBeenCalledWith(
+        expect.objectContaining({ rememberMs: undefined }),
+      );
     });
   });
 

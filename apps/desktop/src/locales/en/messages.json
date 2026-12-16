@@ -451,45 +451,45 @@
     }
   },
   "deletionDateDescV2": {
-     "message": "The Send will be permanently deleted on this date.",
-     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
-   },
-   "fileToShare": {
-     "message": "File to share"
-   },
-   "hideTextByDefault": {
-     "message": "Hide text by default"
-   },
-   "hideYourEmail": {
-     "message": "Hide your email address from viewers."
-   },
-   "limitSendViews": {
-     "message": "Limit views"
-   },
-   "limitSendViewsCount": {
-     "message": "$ACCESSCOUNT$ views left",
-     "description": "Displayed under the limit views field on Send",
-     "placeholders": {
-       "accessCount": {
-         "content": "$1",
-         "example": "2"
-       }
-     }
-   },
-   "limitSendViewsHint": {
-     "message": "No one can view this Send after the limit is reached.",
-     "description": "Displayed under the limit views field on Send"
-   },
-   "privateNote": {
-     "message": "Private note"
-   },
-   "sendDetails": {
-     "message": "Send details",
-     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
-   },
-   "sendTypeTextToShare": {
-     "message": "Text to share"
-   },
+    "message": "The Send will be permanently deleted on this date.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "fileToShare": {
+    "message": "File to share"
+  },
+  "hideTextByDefault": {
+    "message": "Hide text by default"
+  },
+  "hideYourEmail": {
+    "message": "Hide your email address from viewers."
+  },
+  "limitSendViews": {
+    "message": "Limit views"
+  },
+  "limitSendViewsCount": {
+    "message": "$ACCESSCOUNT$ views left",
+    "description": "Displayed under the limit views field on Send",
+    "placeholders": {
+      "accessCount": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "limitSendViewsHint": {
+    "message": "No one can view this Send after the limit is reached.",
+    "description": "Displayed under the limit views field on Send"
+  },
+  "privateNote": {
+    "message": "Private note"
+  },
+  "sendDetails": {
+    "message": "Send details",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendTypeTextToShare": {
+    "message": "Text to share"
+  },
   "newItemHeaderTextSendV2": {
     "message": "New text",
     "description": "Header for new text send"
@@ -2916,15 +2916,19 @@
     }
   },
   "agentAccessOperationRemember": {
-    "message": "Don't ask again for this request until your vault locks",
+    "message": "Don't ask again for this request",
     "description": "Checkbox in the approval dialog for a read-only request."
   },
   "agentAccessOperationRememberScope": {
-    "message": "Until your vault locks, any app signed by $DEVELOPER$ can make this same request without asking.",
-    "description": "Shown when the checkbox is ticked. $DEVELOPER$ is the verified developer name.",
+    "message": "For $DURATION$, any app signed by $DEVELOPER$ can make this same request without asking. Locking your vault ends this sooner.",
+    "description": "Shown when the checkbox is ticked and a duration is chosen. $DURATION$ is the chosen duration, such as '15 minutes'. $DEVELOPER$ is the verified developer name.",
     "placeholders": {
-      "developer": {
+      "duration": {
         "content": "$1",
+        "example": "15 minutes"
+      },
+      "developer": {
+        "content": "$2",
         "example": "Anthropic PBC"
       }
     }
@@ -2949,6 +2953,71 @@
   },
   "agentAccessListItemsTitle": {
     "message": "Allow an app to see a list of your items?"
+  },
+  "agentAccessListFoldersTitle": {
+    "message": "Allow an app to see your folders?"
+  },
+  "agentAccessGetFolderTitle": {
+    "message": "Allow an app to see a folder?"
+  },
+  "agentAccessGetsFolderList": {
+    "message": "The app gets the name of each folder.",
+    "description": "Lead sentence in the approval dialog that says what a read-only request gives the app."
+  },
+  "agentAccessGetsFolder": {
+    "message": "The app gets the name of this folder.",
+    "description": "Lead sentence in the approval dialog that says what a read-only request gives the app."
+  },
+  "agentAccessWithholdsFolder": {
+    "message": "The app doesn't get any items in your folders.",
+    "description": "Line under the lead sentence that says what the request does not give the app."
+  },
+  "agentAccessListCollectionsTitle": {
+    "message": "Allow an app to see your collections?"
+  },
+  "agentAccessGetCollectionTitle": {
+    "message": "Allow an app to see a collection?"
+  },
+  "agentAccessGetsCollectionList": {
+    "message": "The app gets the name of each collection and the organization it belongs to.",
+    "description": "Lead sentence in the approval dialog that says what a read-only request gives the app."
+  },
+  "agentAccessGetsCollection": {
+    "message": "The app gets the name of this collection and the organization it belongs to.",
+    "description": "Lead sentence in the approval dialog that says what a read-only request gives the app."
+  },
+  "agentAccessWithholdsCollection": {
+    "message": "The app doesn't get any items in your collections.",
+    "description": "Line under the lead sentence that says what the request does not give the app."
+  },
+  "agentAccessListOrganizationsTitle": {
+    "message": "Allow an app to see your organizations?"
+  },
+  "agentAccessGetOrganizationTitle": {
+    "message": "Allow an app to see an organization?"
+  },
+  "agentAccessGetsOrganizationList": {
+    "message": "The app gets the name of each organization you belong to.",
+    "description": "Lead sentence in the approval dialog that says what a read-only request gives the app."
+  },
+  "agentAccessGetsOrganization": {
+    "message": "The app gets the name of this organization.",
+    "description": "Lead sentence in the approval dialog that says what a read-only request gives the app."
+  },
+  "agentAccessWithholdsOrganization": {
+    "message": "The app doesn't get the organization's items or members.",
+    "description": "Line under the lead sentence that says what the request does not give the app."
+  },
+  "agentAccessGetFingerprintTitle": {
+    "message": "Allow an app to see your fingerprint phrase?"
+  },
+  "agentAccessGetsFingerprint": {
+    "message": "The app gets your account fingerprint phrase.",
+    "description": "Lead sentence in the approval dialog that says what a read-only request gives the app."
+  },
+  "agentAccessWithholdsFingerprint": {
+    "message": "The app doesn't get your keys, passwords or any items.",
+    "description": "Line under the lead sentence that says what the request does not give the app."
   },
   "agentAccessGetItemTitle": {
     "message": "Allow an app to see an item?"
@@ -3047,6 +3116,9 @@
   },
   "agentAccessNoFolder": {
     "message": "No folder"
+  },
+  "agentAccessRowItemId": {
+    "message": "Item ID"
   },
   "agentAccessValueEmpty": {
     "message": "Empty",
@@ -3183,6 +3255,21 @@
   "agentAccessChangeCreateSend": {
     "message": "A new Send with these details is created. Bitwarden shows you its link next. The app doesn't get the link."
   },
+  "agentAccessValueUnlimited": {
+    "message": "Unlimited",
+    "description": "Shown in the approval dialog for a Send access limit that is not set."
+  },
+  "agentAccessValueNeverExpires": {
+    "message": "Never expires",
+    "description": "Shown in the approval dialog for a Send expiration date that is not set."
+  },
+  "agentAccessRowWarning": {
+    "message": "Warning",
+    "description": "Label of a row in the approval dialog that warns about the effect of a change."
+  },
+  "agentAccessEditSendWidens": {
+    "message": "This request makes the Send easier to reach. It can turn the Send back on, replace its password, or remove or raise its access limit or expiration date. Anyone with the link may get in."
+  },
   "agentAccessEditSendTitle": {
     "message": "Allow an app to change a Send?"
   },
@@ -3218,6 +3305,14 @@
   "agentAccessValueCurrent": {
     "message": "Current",
     "description": "Label before the value a field has now, in a change the app asks for."
+  },
+  "agentAccessUriNonAscii": {
+    "message": "Host has non-ASCII characters",
+    "description": "Warning next to a website address in the approval dialog whose host is not plain ASCII and may imitate another site."
+  },
+  "agentAccessUriUserinfo": {
+    "message": "Address has a username before the host",
+    "description": "Warning next to a website address in the approval dialog that has text and an @ sign before the real host."
   },
   "agentAccessValueNew": {
     "message": "New",
@@ -5181,7 +5276,7 @@
   "learnAboutImportOptions": {
     "message": "Learn about your import options"
   },
-    "importTargetHintCollection": {
+  "importTargetHintCollection": {
     "message": "Select this option if you want the imported file contents moved to a collection"
   },
   "importTargetHintFolder": {
@@ -6472,15 +6567,15 @@
     "message": "Common formats",
     "description": "Label indicating the most common import formats"
   },
-     "uriMatchDefaultStrategyHint": {
+  "uriMatchDefaultStrategyHint": {
     "message": "URI match detection is how Bitwarden identifies autofill suggestions.",
     "description": "Explains to the user that URI match detection determines how Bitwarden suggests autofill options, and clarifies that this default strategy applies when no specific match detection is set for a login item."
   },
-   "regExAdvancedOptionWarning": {
+  "regExAdvancedOptionWarning": {
     "message": "\"Regular expression\" is an advanced option with increased risk of exposing credentials.",
     "description": "Content for dialog which warns a user when selecting 'regular expression' matching strategy as a cipher match strategy"
   },
-   "startsWithAdvancedOptionWarning": {
+  "startsWithAdvancedOptionWarning": {
     "message": "\"Starts with\" is an advanced option with increased risk of exposing credentials.",
     "description": "Content for dialog which warns a user when selecting 'starts with' matching strategy as a cipher match strategy"
   },
@@ -6488,11 +6583,11 @@
     "message": "More about match detection",
     "description": "Link to match detection docs on warning dialog for advance match strategy"
   },
-   "uriAdvancedOption":{
+  "uriAdvancedOption": {
     "message": "Advanced options",
     "description": "Advanced option placeholder for uri option component"
   },
-   "warningCapitalized": {
+  "warningCapitalized": {
     "message": "Warning",
     "description": "Warning (should maintain locale-relevant capitalization)"
   },
@@ -6814,7 +6909,7 @@
   "updateBrowserOrDisableFingerprintDialogMessage": {
     "message": "The browser extension you are using is out of date. Please update it or disable browser integration fingerprint validation in the desktop app settings."
   },
-   "vulnerablePassword": {
+  "vulnerablePassword": {
     "message": "Vulnerable password."
   },
   "missingPermissions": {
@@ -6975,13 +7070,13 @@
   "transferAndAdd": {
     "message": "Transfer and add"
   },
-  "itemLower":{
+  "itemLower": {
     "message": "item"
   },
   "itemUpper": {
     "message": "Item"
   },
-  "itemsLower":{
+  "itemsLower": {
     "message": "items"
   },
   "assignToTheseCollections": {
@@ -7332,7 +7427,7 @@
   "upgradeToPremium": {
     "message": "Upgrade to Premium"
   },
-  "removeMasterPasswordForOrgUserKeyConnector":{
+  "removeMasterPasswordForOrgUserKeyConnector": {
     "message": "Your organization is no longer using master passwords to log into Bitwarden. To continue, verify the organization and domain."
   },
   "continueWithLogIn": {
@@ -7350,10 +7445,10 @@
   "verifyYourOrganization": {
     "message": "Verify your organization to log in"
   },
-  "organizationVerified":{
+  "organizationVerified": {
     "message": "Organization verified"
   },
-  "domainVerified":{
+  "domainVerified": {
     "message": "Domain verified"
   },
   "leaveOrganizationContent": {
@@ -7478,7 +7573,7 @@
       }
     }
   },
-   "howToManageMyVault": {
+  "howToManageMyVault": {
     "message": "How do I manage my vault?"
   },
   "transferYourItemsToOrganizationTitle": {
@@ -8488,7 +8583,7 @@
     "description": "Label of the switch on the Integrations settings page that lets AI agents and apps on this device send requests to the vault. It is the master switch for everything under 'What agents can do': reading, changes, deletes and Sends."
   },
   "allowAgentAccessDesc": {
-    "message": "Agents and scripts on this device can work with your vault. You choose what they may do and approve each request. Passwords, verification codes and notes are never shown to the agent.",
+    "message": "Agents and scripts on this device can work with your vault. You choose what they may do and approve each request. Notes are never shared, and a password or verification code only goes into a command you approve, not to the agent.",
     "description": "Hint under the 'Enable agent access' switch on the Integrations settings page."
   },
   "agentAccessConnectAgent": {
@@ -8507,32 +8602,32 @@
     "description": "Label of the dropdown on the Integrations settings page that controls how often the user is asked to approve requests from AI agents and apps."
   },
   "agentAccessPromptBehaviorDesc": {
-    "message": "Approve every request, or skip approval until your vault locks for logins and reads you approved. Changes to your vault always ask.",
-    "description": "Hint under the agent approval dropdown. The two choices are 'Every time' and 'Until vault locks'. A remembered approval applies to the same login or the same read-only request from the same verified developer. Changes are never remembered."
+    "message": "Approve every request, or let yourself skip approval for logins and reads you approved. You choose how long each time. Locking your vault ends it sooner. Changes to your vault always ask.",
+    "description": "Hint under the agent approval dropdown. The two choices are 'Every time' and 'Let me choose how long'. When the second is on, the approval dialog offers 5 minutes, 15 minutes, 30 minutes or 1 hour. A remembered approval applies to the same login or the same read-only request from the same verified developer. Changes are never remembered."
   },
   "agentAccessPromptBehaviorAlways": {
     "message": "Every time",
     "description": "Dropdown choice under 'Ask for approval': the user is asked to approve every request. Keep it short; the dropdown is narrow."
   },
   "agentAccessPromptBehaviorRememberUntilLock": {
-    "message": "Until vault locks",
-    "description": "Dropdown choice under 'Ask for approval': the user can remember an approval for the same login and developer until the vault locks. Keep it short; the dropdown is narrow."
+    "message": "Let me choose how long",
+    "description": "Dropdown choice under 'Agent approval': the approval dialog lets the user remember an approval for the same login and developer for a duration they pick, or until the vault locks if that comes first. Keep it short; the dropdown is narrow."
   },
   "agentAccessCapabilitiesHeader": {
     "message": "What agents can do",
     "description": "Heading of the group of settings on the Integrations page where the user chooses which kinds of requests connected AI agents and apps may make."
   },
   "agentAccessCapabilitiesDesc": {
-    "message": "Agents can only ask for what you turn on here. Session actions such as checking status, locking, syncing and asking you to unlock are always allowed.",
+    "message": "Agents can only ask for what you turn on here. Reads are the exception: they stay possible with the switch off, but you approve each one. Session actions such as checking status, locking, syncing and asking you to unlock are always allowed.",
     "description": "Hint under the 'What agents can do' heading on the Integrations settings page."
   },
   "agentCapabilityRead": {
-    "message": "Read vault info",
-    "description": "Label of a switch that lets connected agents look up item names, folders and collections in the vault."
+    "message": "Allow reads without asking",
+    "description": "Label of a switch. When on, connected agents can look up item names, folders and collections in the vault without asking the user each time. When off, each such request asks the user first."
   },
   "agentCapabilityReadDesc": {
-    "message": "See item names, usernames, website hostnames and custom field names, plus your folders, collections and organizations. Check whether an item's password appeared in a known data breach, and see your account fingerprint phrase. Passwords, verification codes and notes are never shared this way.",
-    "description": "Hint under the 'Read vault info' switch. Lists what a read can show: item names, usernames, website hostnames, custom field names, the number of known data breaches that include a password, and the fingerprint phrase."
+    "message": "Off: you approve each read, such as a list of items, a folder or your fingerprint phrase. On: any connected app can read item names, usernames, website hostnames and custom field names, plus your folders, collections, organizations and fingerprint phrase, and check whether a password appeared in a breach, without asking you. Passwords, verification codes and notes are never shared this way.",
+    "description": "Hint under the 'Allow reads without asking' switch. Says what turning the switch off and on means. Lists what a read can show: item names, usernames, website hostnames, custom field names, folders, collections, organizations, the fingerprint phrase and the number of known data breaches that include a password."
   },
   "agentCapabilityWrite": {
     "message": "Create and edit",
@@ -8694,20 +8789,6 @@
   "agentAccessCredentialTitleUnverified": {
     "message": "Allow an unverified app to run this command?"
   },
-  "agentAccessShareTitle": {
-    "message": "Allow an app signed by $DEVELOPER$ to use this login?",
-    "description": "Title of the approval dialog when an app or agent asks to receive login info. The name is the developer the operating system verified, not the name the app gives itself.",
-    "placeholders": {
-      "developer": {
-        "content": "$1",
-        "example": "Anthropic PBC"
-      }
-    }
-  },
-  "agentAccessShareTitleUnverified": {
-    "message": "Allow an unverified app to use this login?",
-    "description": "Title of the approval dialog when an app or agent asks to receive login info and the operating system could not verify who made it."
-  },
   "agentAccessAllow": {
     "message": "Allow"
   },
@@ -8768,17 +8849,13 @@
       }
     }
   },
-  "agentAccessWillGet": {
-    "message": "What the app gets",
-    "description": "Title of the approval dialog card that lists the login fields the app will receive as real values. Short noun phrase, used as a heading."
-  },
   "agentAccessCommandWillGet": {
     "message": "What the command gets",
     "description": "Title of the approval dialog card that lists the login fields a command will receive as environment variables. Short noun phrase, used as a heading."
   },
   "agentAccessUsernameOnly": {
     "message": "Your password isn't shared.",
-    "description": "Note under the Username line in the approval dialog when the app gets just the username."
+    "description": "Note under the Username line in the approval dialog when the command gets just the username."
   },
   "agentAccessSharedValue": {
     "message": "shared value",
@@ -8798,16 +8875,6 @@
     "message": "A login request expired. Try again from the app.",
     "description": "Toast shown when a request waited behind another one until it stopped waiting."
   },
-  "agentAccessOnce": {
-    "message": "If you select Allow, Bitwarden shares only the items listed, once. This request expires at $TIME$.",
-    "description": "Note under the approval dialog explaining what Allow does and when the request stops waiting.",
-    "placeholders": {
-      "time": {
-        "content": "$1",
-        "example": "2:30 PM"
-      }
-    }
-  },
   "agentAccessOnceRun": {
     "message": "If you select Allow, the command runs once. This request expires at $TIME$.",
     "description": "Note in the approval dialog explaining what Allow does when an app asks to run a command, and when the request stops waiting.",
@@ -8820,15 +8887,7 @@
   },
   "agentAccessChooseLoginHint": {
     "message": "Choose a login to see what's shared.",
-    "description": "Muted text in the 'What the app gets' card of the approval dialog while the user has not chosen a login yet."
-  },
-  "agentAccessPasswordNote": {
-    "message": "Your actual password. The app can keep it.",
-    "description": "Note beside the password line in the approval dialog when the app receives the real password."
-  },
-  "agentAccessTotpNote": {
-    "message": "Your current code.",
-    "description": "Note beside the verification code line in the approval dialog when the app receives the current code."
+    "description": "Muted text in the 'What the command gets' card of the approval dialog while the user has not chosen a login yet."
   },
   "agentAccessListenerFailed": {
     "message": "Agent access couldn't start and is turned off. Restart Bitwarden, then turn it on again."
@@ -8861,12 +8920,52 @@
       }
     }
   },
+  "agentAccessSystemProgram": {
+    "message": "System program",
+    "description": "Badge in the approval dialog when the app asking is a program that ships with the operating system, such as a script interpreter. Any script can run under it."
+  },
+  "agentAccessSystemProgramWarning": {
+    "message": "This program comes with your computer, and any script can run under it. Bitwarden can't tell which one is asking. Only allow it if you started it and trust it.",
+    "description": "Warning at the top of the approval dialog when the app asking is a program that ships with the operating system."
+  },
+  "agentAccessSignatureSystem": {
+    "message": "Signed by the operating system vendor. Any script can run under this program.",
+    "description": "Technical detail: the app is a system program signed by the operating system vendor."
+  },
+  "agentAccessNameReported": {
+    "message": "Name reported by the app",
+    "description": "Small label under an app name in the approval dialog, shown when the name came from the app itself and Bitwarden did not check it."
+  },
   "agentAccessNotVerified": {
     "message": "Developer not verified",
     "description": "Badge in the approval dialog when the operating system could not confirm who made the app asking for a login."
   },
+  "agentAccessRememberDurationLabel": {
+    "message": "Remember for",
+    "description": "Label above the duration choices in the approval dialog, shown once the user ticks the remember checkbox."
+  },
+  "agentAccessRememberDuration5m": {
+    "message": "5 minutes",
+    "description": "Choice of how long to remember an approval."
+  },
+  "agentAccessRememberDuration15m": {
+    "message": "15 minutes",
+    "description": "Choice of how long to remember an approval."
+  },
+  "agentAccessRememberDuration30m": {
+    "message": "30 minutes",
+    "description": "Choice of how long to remember an approval."
+  },
+  "agentAccessRememberDuration1h": {
+    "message": "1 hour",
+    "description": "Choice of how long to remember an approval."
+  },
+  "agentAccessRememberPickDuration": {
+    "message": "Choose how long to remember this approval. Until you do, it is not remembered.",
+    "description": "Shown under the approval dialog when the remember checkbox is ticked but no duration is chosen yet."
+  },
   "agentAccessRemember": {
-    "message": "Don't ask again for this login until your vault locks",
+    "message": "Don't ask again for this login",
     "description": "Checkbox in the approval dialog. Only shown for apps whose developer the operating system verified."
   },
   "agentAccessSigned": {
@@ -8921,21 +9020,15 @@
     "message": "An app asked to lock your vault, but it could not be locked. Lock it yourself."
   },
   "agentAccessRememberScopeCommand": {
-    "message": "Until your vault locks, any app signed by $DEVELOPER$ can run this command with this login without asking.",
-    "description": "Shown when the remember checkbox is checked and a command will run.",
+    "message": "For $DURATION$, any app signed by $DEVELOPER$ can run this command with this login without asking. Locking your vault ends this sooner.",
+    "description": "Shown when the remember checkbox is checked and a duration is chosen. $DURATION$ is the chosen duration, such as '15 minutes'. $DEVELOPER$ is the verified developer name.",
     "placeholders": {
-      "developer": {
+      "duration": {
         "content": "$1",
-        "example": "Example Labs, Inc."
-      }
-    }
-  },
-  "agentAccessRememberScopeShare": {
-    "message": "Until your vault locks, any app signed by $DEVELOPER$ can get this login without asking.",
-    "description": "Shown when the remember checkbox is checked and the app gets the real values.",
-    "placeholders": {
+        "example": "15 minutes"
+      },
       "developer": {
-        "content": "$1",
+        "content": "$2",
         "example": "Example Labs, Inc."
       }
     }

@@ -62,6 +62,8 @@ pub enum Outcome {
     Error,
     /// What the operation needs is turned off in the desktop app's settings.
     Disabled,
+    /// The requester may not have what it asked for, whatever the user would say.
+    Refused,
 }
 
 impl fmt::Debug for Outcome {
@@ -75,6 +77,7 @@ impl fmt::Debug for Outcome {
             Self::Timeout => f.write_str("Timeout"),
             Self::Error => f.write_str("Error"),
             Self::Disabled => f.write_str("Disabled"),
+            Self::Refused => f.write_str("Refused"),
         }
     }
 }

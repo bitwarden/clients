@@ -146,21 +146,32 @@ export class DesktopSettingsService {
 
   private readonly agentAccessEnabledState = this.stateProvider.getGlobal(AGENT_ACCESS_ENABLED);
 
-  agentAccessEnabled$ = this.agentAccessEnabledState.state$.pipe(map(Boolean));
+  agentAccessEnabled$ = this.agentAccessEnabledState.state$.pipe(map((v) => v === true));
 
   private readonly agentAccessPromptBehaviorState = this.stateProvider.getActive(
     AGENT_ACCESS_PROMPT_BEHAVIOR,
   );
 
   agentAccessPromptBehavior$ = this.agentAccessPromptBehaviorState.state$.pipe(
-    map((v) => v ?? AgentAccessPromptType.Always),
+    map((v) =>
+      Object.values(AgentAccessPromptType).includes(v) ? v : AgentAccessPromptType.Always,
+    ),
   );
 
   private readonly agentAccessCapabilitiesState =
     this.stateProvider.getActive(AGENT_ACCESS_CAPABILITIES);
 
   agentAccessCapabilities$ = this.agentAccessCapabilitiesState.state$.pipe(
-    map((v): AgentCapabilities => ({ ...DEFAULT_AGENT_CAPABILITIES, ...v })),
+    map((v): AgentCapabilities => {
+      const stored: Partial<Record<string, unknown>> = typeof v === "object" && v != null ? v : {};
+      const capabilities = { ...DEFAULT_AGENT_CAPABILITIES };
+      for (const tier of Object.values(AgentCapabilityTier)) {
+        if (typeof stored[tier] === "boolean") {
+          capabilities[tier] = stored[tier];
+        }
+      }
+      return capabilities;
+    }),
   );
 
   private readonly preventScreenshotState = this.stateProvider.getGlobal(PREVENT_SCREENSHOTS);

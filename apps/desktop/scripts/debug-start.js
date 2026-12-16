@@ -19,7 +19,7 @@ const { execFileSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 
-const concurrently = require("concurrently");
+const concurrently = require("concurrently").concurrently;
 // Absolute path to the Electron binary, so it can be `exec`d directly (see the Elec command).
 const electronBinary = require("electron");
 const rimraf = require("rimraf");

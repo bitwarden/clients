@@ -118,6 +118,10 @@ describe("create_item arguments", () => {
       "a linked custom field",
       { type: "note", name: "x", fields: [{ name: "f", value: "v", type: "linked" }] },
     ],
+    ...["constructor", "toString", "valueOf", "hasOwnProperty", "__proto__"].map((type) => [
+      `the Object.prototype name ${type} as a custom field type`,
+      { type: "note", name: "x", fields: [{ name: "f", value: "v", type }] },
+    ]),
     [
       "a boolean field with another value",
       { type: "note", name: "x", fields: [{ name: "f", value: "yes", type: "boolean" }] },
