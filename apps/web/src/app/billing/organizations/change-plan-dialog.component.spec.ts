@@ -590,6 +590,8 @@ describe("ChangePlanDialogComponent (self-serve block)", () => {
     organizationApiService = mock<OrganizationApiServiceAbstraction>();
     const i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key: string) => key);
+    const configService = mock<ConfigService>();
+    configService.getFeatureFlag$.mockReturnValue(new BehaviorSubject(false));
 
     // ngOnInit loads data from many services; these tests set the loaded state directly.
     jest.spyOn(ChangePlanDialogComponent.prototype, "ngOnInit").mockResolvedValue();
@@ -619,6 +621,7 @@ describe("ChangePlanDialogComponent (self-serve block)", () => {
         { provide: OrganizationWarningsService, useValue: mock<OrganizationWarningsService>() },
         { provide: Vfo1TerminologyService, useValue: { enabled: () => false } },
         { provide: InvoicePreviewService, useValue: mock<InvoicePreviewService>() },
+        { provide: ConfigService, useValue: configService },
       ],
     });
 
