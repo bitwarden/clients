@@ -23,6 +23,9 @@
         [icon]="icons.SendInactive"
         [iconActive]="icons.SendActive"
       >
+        @if (showSendTrialBerry()) {
+          <bit-berry type="status" variant="premium" pulse></bit-berry>
+        }
         {{ "send" | i18n }}
       </bit-bottom-nav-item>
     }
@@ -33,7 +36,10 @@
         [icon]="icons.HealthInactive"
         [iconActive]="icons.HealthActive"
       >
-        @if (showHealthBerry()) {
+        <!-- One dot at a time: the trial's teal dot takes the place of Health's own red one. -->
+        @if (showHealthTrialBerry()) {
+          <bit-berry type="status" variant="premium" pulse></bit-berry>
+        } @else if (showHealthBerry()) {
           <bit-berry type="status" variant="danger"></bit-berry>
         }
         {{ "health" | i18n }}
