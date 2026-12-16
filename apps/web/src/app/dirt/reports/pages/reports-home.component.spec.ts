@@ -1,7 +1,7 @@
 import { NO_ERRORS_SCHEMA } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { provideRouter, Router } from "@angular/router";
-import { mock, MockProxy } from "jest-mock-extended";
+import { provideRouter } from "@angular/router";
+import { mock } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -23,7 +23,6 @@ describe("ReportsHomeComponent", () => {
   let flag$: BehaviorSubject<boolean>;
   let premium$: BehaviorSubject<boolean>;
   let passkeyReportEnabled: boolean;
-  let webPremiumUpgradeNudgeService: MockProxy<WebPremiumUpgradeNudgeService>;
 
   /** Each card's link, keyed by href, with its button label or null when it has none. */
   const cards = () =>
@@ -56,7 +55,6 @@ describe("ReportsHomeComponent", () => {
     flag$ = new BehaviorSubject(false);
     premium$ = new BehaviorSubject(false);
     passkeyReportEnabled = false;
-    webPremiumUpgradeNudgeService = mock<WebPremiumUpgradeNudgeService>();
     const configService = mock<ConfigService>();
     configService.getFeatureFlag$.mockImplementation((key: FeatureFlag) =>
       key === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? flag$ : of(passkeyReportEnabled),
@@ -86,7 +84,7 @@ describe("ReportsHomeComponent", () => {
         },
         { provide: BillingAccountProfileStateService, useValue: billingAccountProfileStateService },
         { provide: PremiumUpgradePromptService, useValue: mock<PremiumUpgradePromptService>() },
-        { provide: WebPremiumUpgradeNudgeService, useValue: webPremiumUpgradeNudgeService },
+        { provide: WebPremiumUpgradeNudgeService, useValue: mock<WebPremiumUpgradeNudgeService>() },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -108,19 +106,6 @@ describe("ReportsHomeComponent", () => {
     expect(cards()).toEqual(reportsWith("Upgrade now", "Run report"));
     expect(fixture.nativeElement.querySelector("bit-container")).toBeNull();
     expect(fixture.nativeElement.querySelector(".tw-max-w-7xl > app-report-list")).not.toBeNull();
-  });
-
-  it("opens Premium checkout, not the report, from a premium card's Upgrade now with the flag on", async () => {
-    flag$.next(true);
-    await render();
-    const router = TestBed.inject(Router);
-    const navigate = jest.spyOn(router, "navigateByUrl");
-
-    fixture.nativeElement.querySelector("app-report-card button[bitButton]").click();
-    await render();
-
-    expect(webPremiumUpgradeNudgeService.openPremiumCheckout).toHaveBeenCalledTimes(1);
-    expect(navigate).not.toHaveBeenCalled();
   });
 
   it("switches every card to Run report when the user upgrades on the page with the flag on", async () => {

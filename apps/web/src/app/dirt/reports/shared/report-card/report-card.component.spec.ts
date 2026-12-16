@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
-import { mock } from "jest-mock-extended";
+import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -11,6 +11,7 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { I18nMockService } from "@bitwarden/components";
 
+import { WebPremiumUpgradeNudgeService } from "../../../../billing/services/web-premium-upgrade-nudge.service";
 import { ReportVariant } from "../models/report-variant";
 import { ReportsSharedModule } from "../reports-shared.module";
 
@@ -19,6 +20,7 @@ import { ReportCardComponent } from "./report-card.component";
 describe("ReportCardComponent", () => {
   let fixture: ComponentFixture<ReportCardComponent>;
   let flag$: BehaviorSubject<boolean>;
+  let webPremiumUpgradeNudgeService: MockProxy<WebPremiumUpgradeNudgeService>;
 
   const links = () =>
     [...fixture.nativeElement.querySelectorAll("a")].map((a: HTMLAnchorElement) => ({
@@ -39,6 +41,7 @@ describe("ReportCardComponent", () => {
 
   beforeEach(async () => {
     flag$ = new BehaviorSubject(false);
+    webPremiumUpgradeNudgeService = mock<WebPremiumUpgradeNudgeService>();
     const configService = mock<ConfigService>();
     configService.getFeatureFlag$.mockReturnValue(flag$);
     const billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
@@ -64,6 +67,7 @@ describe("ReportCardComponent", () => {
         },
         { provide: BillingAccountProfileStateService, useValue: billingAccountProfileStateService },
         { provide: PremiumUpgradePromptService, useValue: mock<PremiumUpgradePromptService>() },
+        { provide: WebPremiumUpgradeNudgeService, useValue: webPremiumUpgradeNudgeService },
       ],
     }).compileComponents();
 
@@ -87,8 +91,6 @@ describe("ReportCardComponent", () => {
 
     it("offers checkout through an Upgrade now button named with the report title on a premium report", async () => {
       await render(ReportVariant.RequiresPremium, true);
-      const upgrade = jest.fn();
-      fixture.componentInstance.upgrade.subscribe(upgrade);
 
       expect(button().tagName).toBe("BUTTON");
       expect(button().hasAttribute("href")).toBe(false);
@@ -99,7 +101,7 @@ describe("ReportCardComponent", () => {
 
       button().click();
 
-      expect(upgrade).toHaveBeenCalledTimes(1);
+      expect(webPremiumUpgradeNudgeService.openPremiumCheckout).toHaveBeenCalledTimes(1);
     });
 
     it("links an available report through a Run report button", async () => {
@@ -123,6 +125,7 @@ describe("ReportCardComponent", () => {
         expect(cardLink().classList).toContain("tw-absolute");
         expect(cardLink().classList).toContain("tw-inset-0");
         expect(card().classList).toContain("tw-relative");
+        expect(button().classList).toContain("tw-relative");
         expect(
           image.compareDocumentPosition(cardLink()) & Node.DOCUMENT_POSITION_FOLLOWING,
         ).toBeTruthy();
