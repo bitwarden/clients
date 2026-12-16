@@ -380,6 +380,20 @@ export const TwoFactorSetupSelfHosted = nudgeStory({
   client: ClientType.Web,
   selfHosted: true,
 });
+export const TwoFactorSetupNarrow: Story = {
+  ...nudgeStory({
+    content: {
+      ...twoFactorSetup,
+      messages: {
+        ...twoFactorSetup.messages,
+        twoFactorNudgeTitle:
+          "Впишете се чрез предпочитания си доставчик на двустепенно удостоверяване",
+      },
+    },
+    client: ClientType.Web,
+  }),
+  parameters: { chromatic: { viewports: [320] } },
+};
 
 export const EmergencyContacts = nudgeStory({
   content: emergencyContacts,

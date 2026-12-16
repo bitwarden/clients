@@ -38,14 +38,11 @@ const NUDGE_IMAGES: Record<PremiumUpgradeNudgeImage, NudgeImage> = {
   },
 };
 
-// The tail shares an inline-flex box with the pill, so a title that wraps takes the pill onto its last line.
 const splitTitle = (title: string): { head: string; tail: string } => {
   const lastSpace = title.lastIndexOf(" ");
-  if (lastSpace >= 0) {
-    return { head: title.slice(0, lastSpace + 1), tail: title.slice(lastSpace + 1) };
-  }
-  const chars = Array.from(title);
-  return { head: chars.slice(0, -1).join(""), tail: chars.slice(-1).join("") };
+  // Scripts written without spaces: the last letter and its combining marks.
+  const tailStart = lastSpace >= 0 ? lastSpace + 1 : title.search(/\P{M}\p{M}*$/u);
+  return { head: title.slice(0, tailStart), tail: title.slice(tailStart) };
 };
 
 export type PremiumUpgradeNudgeDialogData = {

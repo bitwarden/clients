@@ -167,6 +167,13 @@ describe("PremiumUpgradeNudgeComponent", () => {
       expect(pillWrapper().firstChild?.textContent).toBe("正");
       expect(title()).toContain("セキュリティリスクを修正");
     });
+
+    it("keeps a combining mark with its base letter when the title has no spaces", async () => {
+      await setup({ options: { ...baseOptions, titleKey: "ส่งไฟล์ที่" } });
+
+      expect(pillWrapper().firstChild?.textContent).toBe("ที่");
+      expect(title()).toContain("ส่งไฟล์ที่");
+    });
   });
 
   it("renders the Premium pill directly, not through the premium badge", async () => {
