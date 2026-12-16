@@ -671,9 +671,11 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       );
     }
 
-    // A filtered list that matches nothing still offers "Show all items", so the menu remains populated.
+    // While filtered, counts the ciphers the list can show before filtering, since a filtered
+    // list that matches nothing still offers "Show all items" and so remains populated.
+    // Otherwise, counts the built rows.
     this.currentInlineMenuCiphersCount = this.inlineMenuFilterIsActive
-      ? unfilteredInlineMenuCiphersArray.length
+      ? this.getCiphersThatCanBeShownInInlineMenu(unfilteredInlineMenuCiphersArray).length
       : inlineMenuCipherData.length;
     return inlineMenuCipherData;
   }
@@ -701,8 +703,10 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       return inlineMenuCiphersArray;
     }
 
+    // Filters only the ciphers the list can show, so the minimum cipher count applies to the
+    // ciphers the user sees, not to page-matched ciphers of other types or without values.
     const filteredCiphersArray = filterInlineMenuCiphersByEnteredValue(
-      inlineMenuCiphersArray,
+      this.getCiphersThatCanBeShownInInlineMenu(inlineMenuCiphersArray),
       this.focusedFieldValue,
       this.i18nService.translationLocale,
     );
@@ -713,6 +717,17 @@ export class OverlayBackground implements OverlayBackgroundInterface {
 
     this.inlineMenuFilterIsActive = true;
     return filteredCiphersArray;
+  }
+
+  /**
+   * Gets the page-matched ciphers that can be shown in the inline menu list for the focused field.
+   *
+   * @param inlineMenuCiphersArray - The page-matched inline menu ciphers
+   */
+  private getCiphersThatCanBeShownInInlineMenu(
+    inlineMenuCiphersArray: [string, CipherView][],
+  ): [string, CipherView][] {
+    return inlineMenuCiphersArray.filter(([, cipher]) => this.canCipherBeShownInInlineMenu(cipher));
   }
 
   /**
@@ -854,34 +869,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     for (let cipherIndex = 0; cipherIndex < inlineMenuCiphersArray.length; cipherIndex++) {
       const [inlineMenuCipherId, cipher] = inlineMenuCiphersArray[cipherIndex];
 
-      switch (cipher.type) {
-        case CipherType.Card:
-          if (areKeyValuesNull(cipher.card)) {
-            continue;
-          }
-          break;
-
-        case CipherType.Identity:
-          if (areKeyValuesNull(cipher.identity)) {
-            continue;
-          }
-          break;
-
-        case CipherType.Login:
-          if (
-            areKeyValuesNull(cipher.login, ["username", "password", "totp", "fido2Credentials"])
-          ) {
-            continue;
-          }
-          break;
-
-        case CipherType.SshKey:
-          if (areKeyValuesNull(cipher.sshKey, ["publicKey"])) {
-            continue;
-          }
-          break;
-      }
-      if (!this.focusedFieldMatchesFillType(cipher.type)) {
+      if (!this.canCipherBeShownInInlineMenu(cipher)) {
         continue;
       }
 
@@ -916,6 +904,50 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     }
 
     return inlineMenuCipherData;
+  }
+
+  /**
+   * Identifies whether a page-matched cipher can be shown in the inline menu list for the
+   * focused field: it has fillable values and its type matches the focused field's fill type.
+   * Ciphers that pass can still be left out of the list for other reasons.
+   *
+   * @param cipher - The cipher to check
+   */
+  private canCipherBeShownInInlineMenu(cipher: CipherView): boolean {
+    return (
+      this.doesCipherHaveFillableValues(cipher) && this.focusedFieldMatchesFillType(cipher.type)
+    );
+  }
+
+  /**
+   * Identifies whether a cipher has the values its type needs to fill from the inline menu.
+   * Cipher types without a case here have no fillable values, so a new or unrecognized cipher
+   * type is never shown in the inline menu until it is handled explicitly.
+   *
+   * @param cipher - The cipher to check
+   */
+  private doesCipherHaveFillableValues(cipher: CipherView): boolean {
+    switch (cipher.type) {
+      case CipherType.Card:
+        return !areKeyValuesNull(cipher.card);
+
+      case CipherType.Identity:
+        return !areKeyValuesNull(cipher.identity);
+
+      case CipherType.Login:
+        return !areKeyValuesNull(cipher.login, [
+          "username",
+          "password",
+          "totp",
+          "fido2Credentials",
+        ]);
+
+      case CipherType.SshKey:
+        return !areKeyValuesNull(cipher.sshKey, ["publicKey"]);
+
+      default:
+        return false;
+    }
   }
 
   /**

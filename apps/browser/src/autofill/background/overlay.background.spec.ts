@@ -1357,6 +1357,54 @@ describe("OverlayBackground", () => {
         expect(overlayBackground["inlineMenuFilterIsActive"]).toBe(false);
       });
 
+      it("does not apply a filter when only one cipher is shown", async () => {
+        overlayBackground["inlineMenuCiphers"] = new Map([["inline-menu-cipher-0", loginCipher1]]);
+        overlayBackground["focusedFieldValue"] = "username-1";
+
+        expect(await getFilteredIds()).toStrictEqual(["inline-menu-cipher-0"]);
+        expect(overlayBackground["inlineMenuFilterIsActive"]).toBe(false);
+      });
+
+      it("counts only the ciphers shown for the focused field toward the minimum", async () => {
+        overlayBackground["inlineMenuCiphers"] = new Map([
+          ["inline-menu-cipher-0", loginCipher1],
+          ["inline-menu-cipher-1", cardCipher],
+        ]);
+        overlayBackground["focusedFieldValue"] = "username-1";
+
+        expect(await getFilteredIds()).toStrictEqual(["inline-menu-cipher-0"]);
+        expect(overlayBackground["inlineMenuFilterIsActive"]).toBe(false);
+      });
+
+      describe("doesCipherHaveFillableValues", () => {
+        it("identifies a login with a username as having fillable values", () => {
+          expect(overlayBackground["doesCipherHaveFillableValues"](loginCipher1)).toBe(true);
+        });
+
+        it("identifies a login without fillable values as not having them", () => {
+          const emptyLoginCipher = mock<CipherView>({
+            type: CipherType.Login,
+            login: {
+              username: null,
+              password: null,
+              totp: null,
+              fido2Credentials: null,
+            },
+          });
+
+          expect(overlayBackground["doesCipherHaveFillableValues"](emptyLoginCipher)).toBe(false);
+        });
+
+        it.each([CipherType.SecureNote, CipherType.BankAccount, 99 as CipherType])(
+          "identifies a cipher of a type without explicit handling (%s) as not having fillable values",
+          (type) => {
+            const unhandledCipher = mock<CipherView>({ type, name: "name" });
+
+            expect(overlayBackground["doesCipherHaveFillableValues"](unhandledCipher)).toBe(false);
+          },
+        );
+      });
+
       it("does not apply a filter when there are no page-matched ciphers", async () => {
         overlayBackground["inlineMenuCiphers"] = new Map();
         overlayBackground["focusedFieldValue"] = "username-1";
