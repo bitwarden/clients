@@ -3,7 +3,7 @@ import { Fido2AlgorithmIdentifier } from "../../abstractions/fido2/fido2-authent
 import { Alg } from "./ecdsa-utils";
 
 /** WebCrypto curve names of the supported ECDSA keys. */
-export type EcdsaCurve = "P-256" | "P-384";
+export type EcdsaCurve = "P-256" | "P-384" | "P-521";
 
 export const Fido2AlgorithmCategory = Object.freeze({
   Category1: 1,
@@ -17,7 +17,7 @@ export interface EcdsaAlgorithm {
   /** COSE algorithm identifier. https://www.iana.org/assignments/cose/cose.xhtml#algorithms */
   id: Fido2AlgorithmIdentifier;
   curve: EcdsaCurve;
-  hash: "SHA-256" | "SHA-384";
+  hash: "SHA-256" | "SHA-384" | "SHA-512";
   /** COSE elliptic curve identifier. https://www.rfc-editor.org/rfc/rfc9053#section-7.1 */
   coseCurve: number;
   /** Byte length of each public key coordinate and of each signature half. */
@@ -43,6 +43,15 @@ const EcdsaAlgorithms: EcdsaAlgorithm[] = [
     coseCurve: 2,
     coordinateLength: 48,
     sigAlg: "ES384",
+    category: Fido2AlgorithmCategory.Category2,
+  },
+  {
+    id: Fido2AlgorithmIdentifier.ES512,
+    curve: "P-521",
+    hash: "SHA-512",
+    coseCurve: 3,
+    coordinateLength: 66,
+    sigAlg: "ES512",
     category: Fido2AlgorithmCategory.Category2,
   },
 ];

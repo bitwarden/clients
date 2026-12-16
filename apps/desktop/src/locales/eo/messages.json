@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "Aldoni komunan dosierujon"
   },
-  "searchSharedFolder": {
-    "message": "Traserĉi komunan dosierujon"
-  },
-  "searchMyFolder": {
-    "message": "Serĉi Miaj dosierujoj"
-  },
-  "viewSharedFolderWithName": {
-    "message": "Vidi komunan dosierujon - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Forigi komunan dosierujon"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "Konigi"
   },
-  "moveToOrganization": {
-    "message": "Movi al organizaĵo"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ movita al $ORGNAME$",
     "placeholders": {
@@ -326,9 +308,6 @@
   "attachments": {
     "message": "Aldonaĵoj"
   },
-  "attachmentsNeedFix": {
-    "message": "Tiu ĉi ero havas malnovajn dosiero-kunsendaĵojn kiuj riparendas."
-  },
   "attachmentsUpgradeTitle": {
     "message": "Store sensitive documents safely"
   },
@@ -346,15 +325,6 @@
   },
   "viewItem": {
     "message": "Vidi la eron"
-  },
-  "viewCollectionWithName": {
-    "message": "Vidi aron $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "Vidi salutilon",
@@ -1077,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Aro $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Mia dosierujo $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Dosierujo $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Posedanto $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1252,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Forigi elekton"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "La elektitaj eroj kaj kolektoj estos permanente forigitaj."
   },
   "deleteFolder": {
     "message": "Forigi la dosierujon"
@@ -1451,18 +1391,8 @@
     "message": "Entreprenaj politikaj postuloj estis aplikitaj al viaj generatoraj opcioj.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Serĉi en la kolekto"
-  },
   "searchFolder": {
     "message": "Serĉi en la dosierujo"
-  },
-  "searchFavorites": {
-    "message": "Serĉi en la favoratoj"
-  },
-  "searchType": {
-    "message": "Serĉi en la tipo",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Aldoni novan aldonaĵon"
@@ -3004,27 +2934,6 @@
     "message": "Rubujo",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Serĉi en la rubujo"
-  },
-  "searchArchive": {
-    "message": "Serĉi arkivon"
-  },
-  "searchLogin": {
-    "message": "Serĉi ensaluton"
-  },
-  "searchCard": {
-    "message": "Serĉi karton"
-  },
-  "searchIdentity": {
-    "message": "Serĉi identecon"
-  },
-  "searchSecureNote": {
-    "message": "Serĉi sekuran noton"
-  },
-  "searchSshKey": {
-    "message": "Serĉi SSH-ŝlosilon"
-  },
   "permanentlyDeleteItem": {
     "message": "Poreterne forviŝi eron"
   },
@@ -3057,12 +2966,6 @@
   },
   "deletedCollections": {
     "message": "Forigitaj kolektoj"
-  },
-  "collectionDeleted": {
-    "message": "Kolekto forigita"
-  },
-  "collectionsDeleted": {
-    "message": "Kolektoj forigitaj"
   },
   "itemAddedToFolder": {
     "message": "Item added to folder"
@@ -3755,9 +3658,6 @@
   "options": {
     "message": "Elektebloj"
   },
-  "moreOptions": {
-    "message": "Pliaj opcioj"
-  },
   "optionsForItem": {
     "message": "Opcioj por $NAME$",
     "placeholders": {
@@ -3943,12 +3843,6 @@
   },
   "allVaults": {
     "message": "Ĉiuj trezorejoj"
-  },
-  "searchOrganization": {
-    "message": "Serĉi organizon"
-  },
-  "searchMyVault": {
-    "message": "Traserĉi mian trezorejon"
   },
   "forwardedEmail": {
     "message": "Plusendinta alinomo retpoŝta"
@@ -5055,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "Elekti dosieron"
+  },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "Elekti dosieron"
@@ -6499,9 +6397,6 @@
   "folderName": {
     "message": "Nomo de dosierujo"
   },
-  "folderHintText": {
-    "message": "Kreu subdosierujon aldonante la nomon de la patra dosierujo, sekvatan de “/”. Ekzemplo: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -6642,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "Asigni al ĉi tiuj kolektoj"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Nur organizaj membroj kun aliro al ĉi tiuj kolektoj povos vidi la eron."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Nur trezoraj membroj kun aliro al ĉi tiuj komunaj dosierujoj povos vidi la eron."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Nur organizaj membroj kun aliro al ĉi tiuj kolektoj povos vidi la erojn."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Nur trezoraj membroj kun aliro al ĉi tiuj komunaj dosierujoj povos vidi la erojn."
@@ -6674,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Elekti kolektojn por asigni"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ estos permanente transigitaj al la elektita organizo. Vi ne plu posedos ĉi tiujn erojn.",
@@ -6709,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 ero estos permanente transigita al la elektita organizo. Vi ne plu posedos ĉi tiun eron."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 ero estos permanente transigita al la elektita trezoro. Vi ne plu posedos ĉi tiun eron."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ eroj estos permanente transigitaj al la elektita organizo. Vi ne plu posedos ĉi tiujn erojn.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ eroj estos permanente transigitaj al la elektita trezoro. Vi ne plu posedos ĉi tiujn erojn.",
@@ -6752,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Sukcese aldonitaj komunaj dosierujoj"
   },
-  "itemMovedToCollection": {
-    "message": "Ero movita al kolekto"
-  },
   "itemAddedToSharedFolder": {
     "message": "Ero aldonita al komuna dosierujo"
-  },
-  "itemMovedToCollections": {
-    "message": "Ero movita al kolektoj"
   },
   "itemAddedToSharedFolders": {
     "message": "Ero aldonita al komunaj dosierujoj"
   },
-  "itemsMovedToCollection": {
-    "message": "Eroj movitaj al kolekto"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Eroj aldonitaj al komuna dosierujo"
-  },
-  "itemsMovedToCollections": {
-    "message": "Eroj movitaj al kolektoj"
   },
   "itemsAddedToSharedFolders": {
     "message": "Eroj aldonitaj al komunaj dosierujoj"
@@ -7199,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "Organizo estas suspendita"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "Eroj en suspenditaj organizoj ne povas esti aliritaj. Kontaktu vian organizan posedanton por helpo."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% finita",
     "placeholders": {
@@ -7214,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "Neniuj eroj en rubujo"
   },
-  "noItemsInTrashDesc": {
-    "message": "Eroj, kiujn vi forigos, aperos ĉi tie kaj estos permanente forigitaj post 30 tagoj"
-  },
   "noItemsInTrashDescription": {
     "message": "Eroj, kiujn vi forigos, aperos ĉi tie kaj estos permanente forigitaj post 30 tagoj."
-  },
-  "noItemsInVault": {
-    "message": "Neniuj eroj en la trezoro"
   },
   "noItemsInMyVault": {
     "message": "Neniuj eroj en Mia trezoro"
@@ -7276,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "La trezoro protektas pli ol nur viajn pasvortojn. Konservu sekurajn ensalutojn, identigilojn, kartojn kaj notojn sekure ĉi tie."
-  },
   "emptySharedFolderDescription": {
     "message": "Aldonu erojn al ĉi tiu komuna dosierujo, poste donu aliron al aliaj membroj de $VAULT_NAME$.",
     "placeholders": {
@@ -7305,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Aldonu ensalutojn, identigilojn, kartojn kaj aliajn erojn por komenci."
-  },
-  "emptyFavorites": {
-    "message": "Vi ne markis iujn erojn kiel ŝatataj"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Aldonu ofte uzatajn erojn al ŝatataj por rapida aliro."
   },
   "noSearchResults": {
     "message": "Neniuj serĉrezultoj liveritaj"
@@ -7488,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "Banka kontakttelefono"
-  },
-  "searchBankAccount": {
-    "message": "Serĉi bankan konton"
-  },
-  "searchPassport": {
-    "message": "Serĉi pasportojn"
   },
   "copyAccountNumber": {
     "message": "Kopii kontnumeron"
@@ -7695,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Forigi kolekton"
-  },
-  "deleteCollectionsCount": {
-    "message": "Forigi $COUNT$ kolektojn",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Ĉi tiu kolekto estos permanente forigita."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Ĉi tiuj kolektoj estos permanente forigitaj."
   },
   "duplicateAttachmentNameError": {
     "message": "Eroj ne povas havi plurajn aldonaĵojn kun la sama dosiernomo"
@@ -7950,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Sekure kunhavi erojn kun aliaj"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Per movi eron en kolekton, vi povas sekure kunhavigi ĝin kun aliaj personoj en via organizaĵo."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "Per movi eron en komunan dosierujon, vi povas sekure kunhavigi ĝin kun aliaj membroj de la trezorejo."
   },
@@ -8037,9 +7857,60 @@
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",
