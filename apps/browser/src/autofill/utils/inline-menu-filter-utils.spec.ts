@@ -27,6 +27,16 @@ describe("filterInlineMenuCiphersByEnteredValue", () => {
     },
   );
 
+  it("returns undefined when there are fewer entries than the minimum", () => {
+    expect(filterInlineMenuCiphersByEnteredValue([janeWork], "jane", "en")).toBeUndefined();
+  });
+
+  it("filters once there are the minimum number of entries", () => {
+    expect(
+      filterInlineMenuCiphersByEnteredValue([janeWork, johnPersonal], "jane", "en"),
+    ).toStrictEqual([janeWork]);
+  });
+
   it("filters once the trimmed value has the minimum number of characters", () => {
     expect(filterInlineMenuCiphersByEnteredValue(entries, "  jan  ", "en")).toStrictEqual([
       janeWork,
@@ -36,9 +46,9 @@ describe("filterInlineMenuCiphersByEnteredValue", () => {
   it("counts a character outside the Basic Multilingual Plane as one character", () => {
     const emojiEntry = createEntry("cipher-5", "Emoji", "j😀a@example.com");
 
-    expect(filterInlineMenuCiphersByEnteredValue([emojiEntry], "j😀a", "en")).toStrictEqual([
-      emojiEntry,
-    ]);
+    expect(
+      filterInlineMenuCiphersByEnteredValue([emojiEntry, janeWork], "j😀a", "en"),
+    ).toStrictEqual([emojiEntry]);
   });
 
   it("returns the entries whose username starts with the trimmed, case-insensitive value", () => {
@@ -77,9 +87,11 @@ describe("filterInlineMenuCiphersByEnteredValue", () => {
     // Turkish lowercases "I" to the dotless "ı", which a locale-unaware lowercase would not match.
     const dotlessEntry = createEntry("cipher-4", "Ivan", "ıvan@example.com");
 
-    expect(filterInlineMenuCiphersByEnteredValue([dotlessEntry], "IVAN@", "tr")).toStrictEqual([
-      dotlessEntry,
-    ]);
-    expect(filterInlineMenuCiphersByEnteredValue([dotlessEntry], "IVAN@", "en")).toStrictEqual([]);
+    expect(
+      filterInlineMenuCiphersByEnteredValue([dotlessEntry, janeWork], "IVAN@", "tr"),
+    ).toStrictEqual([dotlessEntry]);
+    expect(
+      filterInlineMenuCiphersByEnteredValue([dotlessEntry, janeWork], "IVAN@", "en"),
+    ).toStrictEqual([]);
   });
 });
