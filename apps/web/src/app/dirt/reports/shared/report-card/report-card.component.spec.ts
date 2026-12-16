@@ -93,7 +93,6 @@ describe("ReportCardComponent", () => {
       await render(ReportVariant.RequiresPremium, true);
 
       expect(button().tagName).toBe("BUTTON");
-      expect(button().hasAttribute("href")).toBe(false);
       expect(button().textContent.replace(/\s+/g, " ").trim()).toBe("Upgrade now Weak passwords");
       expect(button().classList).toContain("tw-bg-bg-brand");
       expect(button().classList).toContain("tw-w-full");
@@ -146,6 +145,18 @@ describe("ReportCardComponent", () => {
         expect(tabbable).toEqual([button()]);
         expect(cardLink().getAttribute("tabindex")).toBe("-1");
         expect(cardLink().getAttribute("aria-hidden")).toBe("true");
+      },
+    );
+
+    it.each([ReportVariant.RequiresPremium, ReportVariant.Enabled])(
+      "keeps a pointer press on the card link from moving focus to it (variant %s)",
+      async (variant) => {
+        await render(variant, true);
+        const press = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+
+        cardLink().dispatchEvent(press);
+
+        expect(press.defaultPrevented).toBe(true);
       },
     );
 

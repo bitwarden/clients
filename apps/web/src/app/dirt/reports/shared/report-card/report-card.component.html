@@ -20,7 +20,14 @@
       </h3>
       <p class="tw-mb-0 tw-text-fg-body">{{ description }}</p>
     </div>
-    <a [routerLink]="route" tabindex="-1" aria-hidden="true" class="tw-absolute tw-inset-0"></a>
+    <!-- preventDefault on mousedown stops a pointer click from focusing this aria-hidden link -->
+    <a
+      [routerLink]="route"
+      tabindex="-1"
+      aria-hidden="true"
+      class="tw-absolute tw-inset-0"
+      (mousedown)="$event.preventDefault()"
+    ></a>
     @if (disabled) {
       <button
         type="button"
