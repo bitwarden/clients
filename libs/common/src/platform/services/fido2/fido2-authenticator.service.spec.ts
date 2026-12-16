@@ -534,6 +534,48 @@ describe("FidoAuthenticatorService", () => {
           );
           expect(valid).toBe(true);
         });
+
+        it("should sign with an existing P-521 credential", async () => {
+          const keyPair = await crypto.subtle.generateKey(
+            { name: "ECDSA", namedCurve: "P-521" },
+            true,
+            ["sign", "verify"],
+          );
+          const keyValue = Fido2Utils.arrayToString(
+            new Uint8Array(await crypto.subtle.exportKey("pkcs8", keyPair.privateKey)),
+          );
+          const credentialId = Utils.newGuid();
+          serveCiphers([
+            createCipherView(
+              { type: CipherType.Login },
+              { credentialId, keyCurve: "P-521", keyValue },
+            ),
+          ]);
+          const clientDataHash = await createClientDataHash();
+
+          const assertion = await authenticator.getAssertion(
+            {
+              rpId: RpId,
+              hash: clientDataHash,
+              allowCredentialDescriptorList: [
+                { id: parseCredentialId(credentialId), type: "public-key" },
+              ],
+              requireUserVerification: false,
+              extensions: {},
+              fallbackSupported: false,
+              assumeUserPresence: true,
+            },
+            windowReference,
+          );
+
+          const valid = await crypto.subtle.verify(
+            { name: "ECDSA", hash: "SHA-512" },
+            keyPair.publicKey,
+            derToP1363(assertion.signature, 66),
+            new Uint8Array([...assertion.authenticatorData, ...new Uint8Array(clientDataHash)]),
+          );
+          expect(valid).toBe(true);
+        });
       });
 
       // Spec: use the first supported algorithm in credTypesAndPubKeyAlgs.
@@ -541,6 +583,7 @@ describe("FidoAuthenticatorService", () => {
         const params = await createParams({
           credTypesAndPubKeyAlgs: [
             { alg: UnsupportedAlgorithm, type: "public-key" },
+            { alg: Fido2AlgorithmIdentifier.ES512, type: "public-key" },
             { alg: Fido2AlgorithmIdentifier.ES384, type: "public-key" },
             { alg: Fido2AlgorithmIdentifier.ES256, type: "public-key" },
           ],
@@ -548,8 +591,8 @@ describe("FidoAuthenticatorService", () => {
 
         const result = await authenticator.makeCredential(params, windowReference);
 
-        expect(result.publicKeyAlgorithm).toBe(Fido2AlgorithmIdentifier.ES384);
-        expect(savedCipher.login.fido2Credentials[0].keyCurve).toBe("P-384");
+        expect(result.publicKeyAlgorithm).toBe(Fido2AlgorithmIdentifier.ES512);
+        expect(savedCipher.login.fido2Credentials[0].keyCurve).toBe("P-521");
       });
 
       it("should prefer category 2 over the RP's order", async () => {
@@ -557,6 +600,20 @@ describe("FidoAuthenticatorService", () => {
           credTypesAndPubKeyAlgs: [
             { alg: Fido2AlgorithmIdentifier.ES256, type: "public-key" },
             { alg: Fido2AlgorithmIdentifier.ES384, type: "public-key" },
+          ],
+        });
+
+        const result = await authenticator.makeCredential(params, windowReference);
+
+        expect(result.publicKeyAlgorithm).toBe(Fido2AlgorithmIdentifier.ES384);
+      });
+
+      it("should prefer category 2 over the RP's order, but still in order of RP's preference", async () => {
+        const params = await createParams({
+          credTypesAndPubKeyAlgs: [
+            { alg: Fido2AlgorithmIdentifier.ES256, type: "public-key" },
+            { alg: Fido2AlgorithmIdentifier.ES384, type: "public-key" },
+            { alg: Fido2AlgorithmIdentifier.ES512, type: "public-key" },
           ],
         });
 
@@ -581,6 +638,14 @@ describe("FidoAuthenticatorService", () => {
           coseAlg: [0x38, 0x22],
           coseCurve: 2,
           length: 48,
+        },
+        {
+          alg: Fido2AlgorithmIdentifier.ES512,
+          curve: "P-521",
+          hash: "SHA-512",
+          coseAlg: [0x38, 0x23],
+          coseCurve: 3,
+          length: 66,
         },
       ])(
         "should create a $curve credential and sign assertions with it",
@@ -1238,6 +1303,9 @@ async function createKeyPair() {
 function derToP1363(der: Uint8Array, length: number): Uint8Array<ArrayBuffer> {
   // Skip the SEQUENCE tag and length byte.
   let offset = 2;
+  if (der[1] === 0x81) {
+    offset += 1;
+  }
   const result = new Uint8Array(length * 2);
 
   for (const half of [0, 1]) {

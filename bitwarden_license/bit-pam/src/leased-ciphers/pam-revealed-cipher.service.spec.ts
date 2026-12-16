@@ -11,11 +11,11 @@ import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.servi
 import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 
-import { BrowserRevealedCipherService } from "./browser-revealed-cipher.service";
 import { PAM_REFRESH_LEASES } from "./lease-messages";
 import { at, leaseEntry, NOW, seedLeases } from "./leased-cipher.state.spec-util";
+import { PamRevealedCipherService } from "./pam-revealed-cipher.service";
 
-describe("BrowserRevealedCipherService", () => {
+describe("PamRevealedCipherService", () => {
   const userId = "user-id" as UserId;
   const otherUserId = "other-user-id" as UserId;
   const cipherId = "leased" as CipherId;
@@ -24,7 +24,7 @@ describe("BrowserRevealedCipherService", () => {
   let authStatuses$: BehaviorSubject<Record<UserId, AuthenticationStatus>>;
   let cipherService: MockProxy<CipherService>;
   let messageSender: MockProxy<MessageSender>;
-  let service: BrowserRevealedCipherService;
+  let service: PamRevealedCipherService;
 
   const view = (id: string, partial = false) =>
     Object.assign(new CipherView(), { id, partial, name: id });
@@ -44,7 +44,7 @@ describe("BrowserRevealedCipherService", () => {
     cipherService.decrypt.mockImplementation(async (cipher: Cipher) => view(cipher.id));
     messageSender = mock<MessageSender>();
 
-    service = new BrowserRevealedCipherService(
+    service = new PamRevealedCipherService(
       stateProvider,
       authService,
       cipherService,
@@ -154,7 +154,7 @@ describe("BrowserRevealedCipherService", () => {
   });
 
   describe("getOrReveal", () => {
-    it("returns the live view without asking the background", async () => {
+    it("returns the live view without asking for a refresh", async () => {
       await seedLeases(stateProvider, userId, [leaseEntry("leased")]);
       await flush();
 
@@ -164,7 +164,7 @@ describe("BrowserRevealedCipherService", () => {
       expect(messageSender.send).not.toHaveBeenCalled();
     });
 
-    it("asks the background for the cipher and returns its copy once written", async () => {
+    it("asks for the cipher and returns its copy once written", async () => {
       messageSender.send.mockImplementation(() => {
         void seedLeases(stateProvider, userId, [leaseEntry("leased")], NOW);
       });
@@ -175,7 +175,7 @@ describe("BrowserRevealedCipherService", () => {
       expect(revealed?.id).toBe("leased");
     });
 
-    it("returns null when the background writes no copy for the cipher", async () => {
+    it("returns null when the refresh writes no copy for the cipher", async () => {
       messageSender.send.mockImplementation(() => {
         void seedLeases(stateProvider, userId, [], NOW);
       });
@@ -183,7 +183,7 @@ describe("BrowserRevealedCipherService", () => {
       expect(await service.getOrReveal(userId, cipherId)).toBeNull();
     });
 
-    it("returns null when the background does not answer in time", async () => {
+    it("returns null when the refresh does not answer in time", async () => {
       const revealed = service.getOrReveal(userId, cipherId);
       await jest.advanceTimersByTimeAsync(10_000);
 
@@ -192,7 +192,7 @@ describe("BrowserRevealedCipherService", () => {
   });
 
   describe("refresh", () => {
-    it("asks the background to re-fetch the cipher and waits for the write", async () => {
+    it("asks for a re-fetch of the cipher and waits for the write", async () => {
       let written = false;
       messageSender.send.mockImplementation(() => {
         void seedLeases(stateProvider, userId, [leaseEntry("leased")], NOW).then(
