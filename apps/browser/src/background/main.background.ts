@@ -578,6 +578,7 @@ export default class MainBackground {
   sdkService: SdkService;
   registerSdkService: RegisterSdkService;
   sdkLoadService: SdkLoadService;
+  sdkLoadFailureReloadService: SdkLoadFailureReloadService;
   managedSettingsService: ManagedSettingsService;
   private managedConfigReader?: BrowserManagedConfigReader;
   cipherAuthorizationService: CipherAuthorizationService;
@@ -807,6 +808,11 @@ export default class MainBackground {
       ? new DefaultSdkClientFactory()
       : new NoopSdkClientFactory();
     this.sdkLoadService = new BrowserSdkLoadService(this.logService);
+    this.sdkLoadFailureReloadService = new SdkLoadFailureReloadService(
+      this.globalStateProvider,
+      this.logService,
+      () => BrowserApi.reloadExtension(),
+    );
 
     if (devFlagEnabled("managedSettingsDevSource")) {
       // The dev source replaces host acquisition rather than layering on top of it. Left running,
@@ -1916,9 +1922,7 @@ export default class MainBackground {
 
     await this.sdkLoadService.loadAndInit();
     await SdkLoadService.Ready.catch((error: unknown) =>
-      new SdkLoadFailureReloadService(this.globalStateProvider, this.logService, () =>
-        BrowserApi.reloadExtension(),
-      ).handleLoadFailure(error),
+      this.sdkLoadFailureReloadService.handleLoadFailure(error),
     );
     // Only the "true" background should run migrations
     await this.migrationRunner.run();
