@@ -4,14 +4,32 @@ import { IpcService } from "@bitwarden/common/platform/ipc";
 import { autotype } from "@bitwarden/desktop-napi";
 import { LogService } from "@bitwarden/logging";
 import {
+  AutotypeCredentials,
   AutotypeDriver,
   AutotypeRunningApp,
+  autotypeRequestGetCredentials,
   registerAutotypeHandlers,
 } from "@bitwarden/sdk-internal";
 
 import { isWindows } from "../../main/platform-utils.main";
 import { WindowMain } from "../../main/window.main";
 import { AutotypeKeyboardShortcut } from "../models/main-autotype-keyboard-shortcut";
+
+/**
+ * How long to wait for the render process to answer with the credentials to type, after the
+ * shortcut is pressed.
+ *
+ * - Typing long after the press would surprise the user, who may have moved on, so the wait is
+ *   short. The render process answers from the unlocked vault, so a normal answer is fast.
+ * - The SDK request has no timeout of its own. Without one, a render process that never answers
+ *   would leave the run open, and every later press would be ignored (see `autotypeRunning`).
+ * - When the time runs out, nothing is typed. Right after unlocking a large vault, the first press
+ *   can run out of time while the vault is decrypted. The next press works.
+ */
+export const GET_CREDENTIALS_TIMEOUT_MS = 2_000;
+
+// The Tab key's UTF-16 code unit, typed between the username and the password
+const TAB = 0x09;
 
 /**
  * SDK driver for the Autotype IPC channels. This is responsible for answering the render
@@ -51,6 +69,15 @@ export class MainDesktopAutotypeService {
    * in this process, and `globalShortcut.isRegistered` can't tell which service registered it.
    */
   private registeredShortcut: string | null = null;
+
+  /**
+   * Whether Autotype is running for a shortcut press. Presses while it runs are ignored: a second
+   * run would type the credentials a second time, into whatever has focus by then.
+   */
+  private autotypeRunning = false;
+
+  /** Counts shortcut presses, so the dev logs of one press can be told apart from the next */
+  private runs = 0;
 
   constructor(
     private logService: LogService,
@@ -169,7 +196,9 @@ export class MainDesktopAutotypeService {
   // Registers the shortcut with the operating system. Returns whether it worked.
   private registerShortcut(keyboardShortcut: AutotypeKeyboardShortcut): boolean {
     const accelerator = keyboardShortcut.getElectronFormat();
-    const registered = globalShortcut.register(accelerator, () => this.onShortcutPressed());
+    const registered = globalShortcut.register(accelerator, () =>
+      this.onShortcutPressed(keyboardShortcut.getArrayFormat()),
+    );
 
     if (!registered) {
       // Usually another app already holds this key combination
@@ -194,19 +223,120 @@ export class MainDesktopAutotypeService {
     this.registeredShortcut = null;
   }
 
-  private onShortcutPressed() {
+  // `shortcutKeys` are the keys of the shortcut that was pressed. They're released before typing,
+  // so they don't combine with the typed text.
+  private onShortcutPressed(shortcutKeys: string[]) {
     if (this.windowMain.win == null || this.windowMain.win.isDestroyed()) {
       this.logService.debug("[Autotype] shortcut: pressed, but the main window doesn't exist");
       return;
     }
 
-    // TODO: run Autotype for the focused app (PM-38921):
-    //   - Get the focused app's name and path, and ask the render process for its credentials
-    //     over encrypted IPC.
-    //   - Type them with `execute_autotype`, which first checks that the same app is still
-    //     focused (PM-38968).
-    //   - Show the confirmation dialog, if it should be shown (PM-38917).
-    this.logService.debug("[Autotype] shortcut: pressed. Autotype itself comes in PM-38921");
+    const run = ++this.runs;
+    if (this.autotypeRunning) {
+      this.logService.debug(
+        `[Autotype] shortcut: pressed while a run is in progress, ignored (run ${run})`,
+      );
+      return;
+    }
+
+    this.autotypeRunning = true;
+    void this.runAutotype(run, shortcutKeys).finally(() => {
+      this.autotypeRunning = false;
+    });
+  }
+
+  /**
+   * Types the credentials of the login paired with the focused app into it:
+   *
+   * 1. Reads the focused app. This fails when Bitwarden itself is focused, because the Rust code
+   *    never treats Bitwarden as an app that can be paired.
+   * 2. Asks the render process for the credentials, over encrypted IPC. It only sends the app's
+   *    name and path: the window handle and process ID stay here.
+   * 3. Types `username`, Tab, `password`. `executeAutotype` first checks that the same app is
+   *    still focused (same window, process, name and path), and types nothing if it isn't. That
+   *    check is what PM-38968 asks for.
+   *
+   * Nothing is shown to the user when nothing is typed. Never throws. The logs never contain the
+   * app's name or path, or the credentials.
+   */
+  private async runAutotype(run: number, shortcutKeys: string[]): Promise<void> {
+    const start = Date.now();
+    this.logService.debug(`[Autotype] shortcut: pressed (run ${run})`);
+
+    let input: number[] | undefined;
+    try {
+      let focusedApp: autotype.ActiveApp;
+      try {
+        focusedApp = await autotype.getActiveApp();
+      } catch (error: unknown) {
+        // Expected when nothing that can be paired is focused, such as Bitwarden itself. The
+        // error text is fixed by the Rust code and never names the app.
+        this.logService.debug(
+          `[Autotype] shortcut: the focused app couldn't be read (${errorText(error)}), nothing typed (run ${run})`,
+        );
+        return;
+      }
+      this.logService.debug(
+        `[Autotype] shortcut: focused app read in ${Date.now() - start} ms, asking render for credentials (run ${run})`,
+      );
+
+      const credentials = await this.requestCredentials(focusedApp, run);
+      if (credentials == null) {
+        return;
+      }
+
+      // TODO: show the confirmation dialog first, when it should be shown (PM-38917)
+      input = toTypedInput(credentials);
+      const typingStart = Date.now();
+      try {
+        await autotype.executeAutotype(focusedApp, input, shortcutKeys);
+      } catch (error: unknown) {
+        // The Rust code logs the reason, without the app's name or path, outside dev builds too
+        this.logService.debug(
+          `[Autotype] shortcut: nothing typed: ${errorText(error)} (run ${run})`,
+        );
+        return;
+      }
+      this.logService.debug(
+        `[Autotype] shortcut: same app still focused, typed in ${Date.now() - typingStart} ms (run ${run})`,
+      );
+    } finally {
+      // The credentials' strings can't be cleared, but their typed copy can
+      input?.fill(0);
+      this.logService.debug(`[Autotype] shortcut: done in ${Date.now() - start} ms (run ${run})`);
+    }
+  }
+
+  // Asks the render process for the credentials to type into the focused app. Returns `undefined`
+  // when it has none, or doesn't answer within `GET_CREDENTIALS_TIMEOUT_MS`.
+  private async requestCredentials(
+    focusedApp: autotype.ActiveApp,
+    run: number,
+  ): Promise<AutotypeCredentials | undefined> {
+    const start = Date.now();
+
+    try {
+      const { credentials } = await autotypeRequestGetCredentials(
+        this.ipcService.client,
+        { name: focusedApp.name, path: focusedApp.path },
+        AbortSignal.timeout(GET_CREDENTIALS_TIMEOUT_MS),
+      );
+      this.logService.debug(
+        credentials == null
+          ? `[Autotype] shortcut: render found no login for this app in ${Date.now() - start} ms, nothing typed (run ${run})`
+          : `[Autotype] shortcut: render answered with credentials in ${Date.now() - start} ms (run ${run})`,
+      );
+      return credentials;
+    } catch (error: unknown) {
+      this.logService.error(
+        "Failed to get the Autotype credentials from the render process.",
+        error,
+      );
+      this.logService.debug(
+        `[Autotype] shortcut: no answer from render after ${Date.now() - start} ms, nothing typed (run ${run})`,
+      );
+      return undefined;
+    }
   }
 
   /**
@@ -241,4 +371,29 @@ export class MainDesktopAutotypeService {
       });
     });
   }
+}
+
+/**
+ * The UTF-16 code units of `username`, Tab, `password`, the way `executeAutotype` types them. No
+ * Enter follows: the user submits.
+ *
+ * Built straight into an array, without joining the strings first, so the only copy of the
+ * credentials made here is one that can be zero-filled after typing.
+ */
+function toTypedInput({ username, password }: AutotypeCredentials): number[] {
+  const input: number[] = [];
+  for (let i = 0; i < username.length; i++) {
+    input.push(username.charCodeAt(i));
+  }
+  input.push(TAB);
+  for (let i = 0; i < password.length; i++) {
+    input.push(password.charCodeAt(i));
+  }
+  return input;
+}
+
+// An error's message, for the dev logs. Only used for errors from the Rust code, whose messages
+// never contain an app's name or path, or the typed text.
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
 }
