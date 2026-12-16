@@ -973,9 +973,6 @@
   "folderName": {
     "message": "கோப்புறையின் பெயர்"
   },
-  "folderHintText": {
-    "message": "பெற்றோர் கோப்புறையின் பெயருடன் ஒரு “/” ஐச் சேர்ப்பதன் மூலம் கோப்புறையை உள்ளே அமை. எடுத்துக்காட்டு: சமூக வலைத்தளம்/ மன்றங்கள்"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -1738,9 +1735,6 @@
   "share": {
     "message": "பகிர்"
   },
-  "moveToOrganization": {
-    "message": "நிறுவனத்திற்கு நகர்த்து"
-  },
   "valueCopied": {
     "message": "$VALUE$ நகலெடுக்கப்பட்டது",
     "description": "Value has been copied to the clipboard.",
@@ -2180,9 +2174,6 @@
   },
   "deleteSelection": {
     "message": "தேர்வை நீக்கவும்"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "தேர்ந்தெடுக்கப்பட்ட உருப்படிகளும் தொகுப்புகளும் நிரந்தரமாக நீக்கப்படும்."
   },
   "deleteFolder": {
     "message": "கோப்புறையை நீக்கு"
@@ -2846,9 +2837,6 @@
   "newOrganization": {
     "message": "புதிய அமைப்பு"
   },
-  "newVault": {
-    "message": "புதிய பெட்டகம்"
-  },
   "addPlan": {
     "message": "திட்டத்தைச் சேர்க்கவும்"
   },
@@ -3012,35 +3000,8 @@
       }
     }
   },
-  "deleteSelectedCollectionsDesc": {
-    "message": "$COUNT$ தொகுப்பு(கள்) நிரந்தரமாக நீக்கப்படும்.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "150"
-      }
-    }
-  },
   "deleteSelectedConfirmation": {
     "message": "நீங்கள் தொடர விரும்புகிறீர்களா?"
-  },
-  "deleteCollection": {
-    "message": "தொகுப்பை நீக்கவும்"
-  },
-  "deleteCollectionsCount": {
-    "message": "$COUNT$ தொகுப்புகளை நீக்கவும்",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "இந்தத் தொகுப்பு நிரந்தரமாக நீக்கப்படும்."
-  },
-  "deleteCollectionsDesc": {
-    "message": "இந்தத் தொகுப்புகள் நிரந்தரமாக நீக்கப்படும்."
   },
   "moveSelectedItemsDesc": {
     "message": "நீங்கள் தேர்ந்தெடுத்த $COUNT$ உருப்படி(கள்) சேர்க்க விரும்பும் கோப்புறையைத் தேர்ந்தெடுக்கவும்.",
@@ -4891,6 +4852,24 @@
     "message": "கீழே உள்ள அறிக்கைகளைக் கிளிக் செய்வதன் மூலம் உங்கள் ஆன்லைன் கணக்குகளில் உள்ள பாதுகாப்பு இடைவெளிகளைக் கண்டறிந்து மூடுங்கள்.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
+  "reportsUpgradeTitle": {
+    "message": "Find and fix security risks with reports"
+  },
+  "reportsUpgradeDescription": {
+    "message": "Health reports scan every item in your vault and flag what to fix."
+  },
+  "reportsUnlockWeakReusedExposed": {
+    "message": "Weak, reused, and exposed passwords"
+  },
+  "reportsUnlockUnsecureWebsites": {
+    "message": "Unsecure websites"
+  },
+  "reportsUnlockInactive2fa": {
+    "message": "Inactive two-step login"
+  },
+  "reportsRunReport": {
+    "message": "Run report"
+  },
   "orgsReportsDescV2": {
     "message": "கீழே உள்ள அறிக்கைகளைக் கிளிக் செய்வதன் மூலம் உங்கள் நிறுவனப் பெட்டகத்தில் உள்ள பாதுகாப்பு குறைபாடுகளைக் கண்டறிந்து சரிசெய்யவும்.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
@@ -6248,15 +6227,6 @@
   "owner": {
     "message": "உரிமையாளர்"
   },
-  "ownerAriaLabel": {
-    "message": "உரிமையாளர் $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
-      }
-    }
-  },
   "vaultAriaLabel": {
     "message": "பெட்டகம் $NAME$",
     "placeholders": {
@@ -6717,15 +6687,6 @@
       }
     }
   },
-  "viewCollectionWithName": {
-    "message": "சேகரிப்பைக் காண் - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
-  },
   "editItemWithName": {
     "message": "உருப்படியைத் திருத்து - $NAME$",
     "placeholders": {
@@ -6952,15 +6913,6 @@
       }
     },
     "description": "VFO1 terminology feature flag variant of editedCollectionId"
-  },
-  "deletedCollections": {
-    "message": "நீக்கப்பட்ட சேகரிப்புகள்"
-  },
-  "collectionDeleted": {
-    "message": "தொகுப்பு நீக்கப்பட்டது"
-  },
-  "collectionsDeleted": {
-    "message": "தொகுப்புகள் நீக்கப்பட்டன"
   },
   "deletedCollectionId": {
     "message": "$ID$ சேகரிப்பு நீக்கப்பட்டது.",
@@ -7350,8 +7302,8 @@
       }
     }
   },
-  "removedOrganizationId": {
-    "message": "நிறுவனம் $ID$ நீக்கப்பட்டது.",
+  "unlinkedOrganizationId": {
+    "message": "Unlinked organization $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7359,8 +7311,8 @@
       }
     }
   },
-  "removedOrganizationIdWithName": {
-    "message": "$ORGNAME$ வால்ட் $ID$ நீக்கப்பட்டது.",
+  "unlinkedOrganizationIdWithName": {
+    "message": "Unlinked $ORGNAME$ vault $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7387,6 +7339,59 @@
       "id": {
         "content": "$1",
         "example": "Google"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "acceptedInvitationUserId": {
+    "message": "User $ID$ accepted invitation.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdName": {
+    "message": "Edited organization $ID$ name.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdNameWithName": {
+    "message": "Edited organization $ORGNAME$ ($ID$) name.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "changedSeatsForOrganizationId": {
+    "message": "Changed seats for organization $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "changedSeatsForOrganizationIdWithName": {
+    "message": "Changed seats for organization $ORGNAME$ ($ID$).",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
       },
       "orgname": {
         "content": "$2",
@@ -7801,17 +7806,11 @@
   "openOrgInviteAcceptResetPasswordKeyRequired": {
     "message": "ஏதோ தவறு நடந்துவிட்டது, மீண்டும் முயற்சிக்க பக்கத்தை மீண்டும் ஏற்றவும்."
   },
-  "openOrgInviteAcceptSingleOrgOtherOrg": {
-    "message": "நீங்கள் ஏற்கனவே உறுப்பினராக இருக்கும் ஒரு நிறுவனம், அதன் உறுப்பினர்கள் ஒரே ஒரு நிறுவனத்தில் மட்டுமே இருக்க அனுமதிக்கிறது."
-  },
   "openOrgInviteAcceptSingleOrgErrorOtherOrg": {
     "message": "நீங்கள் ஏற்கனவே உறுப்பினராக இருக்கும் நிறுவனம், அதன் உறுப்பினர்களை ஒரே ஒரு பகிர்ந்த வால்ட்டை மட்டுமே அணுக அனுமதிக்கிறது."
   },
   "openOrgInviteAcceptSingleOrgErrorTargetOrg": {
     "message": "நீங்கள் இணைய முயற்சிக்கும் நிறுவனம், அதன் உறுப்பினர்களை ஒரே ஒரு பகிர்ந்த வால்ட்டை மட்டுமே அணுக அனுமதிக்கிறது."
-  },
-  "openOrgInviteAcceptSingleOrgTargetOrg": {
-    "message": "நீங்கள் இணைய முயற்சிக்கும் நிறுவனம், அதன் உறுப்பினர்கள் ஒரே ஒரு நிறுவனத்தில் மட்டுமே இருக்க அனுமதிக்கிறது."
   },
   "openOrgInviteAcceptTwoFactorRequired": {
     "message": "இந்த நிறுவனத்தில் இணைய நீங்கள் இருபடி உள்நுழைவை அமைக்க வேண்டும்."
@@ -13777,10 +13776,6 @@
     "message": "SSO-வுடன் உள்நுழையும் போது உறுப்பினர்களுக்கு ஒரு முதன்மை கடவுச்சொல் தேவைப்படாது. முதன்மை கடவுச்சொல் சாதனத்தில் சேமிக்கப்பட்ட குறியாக்க விசையுடன் மாற்றப்படுகிறது, அந்த சாதனத்தை நம்பகமானதாக மாற்றுகிறது. ஒரு உறுப்பினர் தங்கள் கணக்கை உருவாக்கி உள்நுழையும் முதல் சாதனம் நம்பகமானதாக இருக்கும். புதிய சாதனங்கள் ஏற்கனவே உள்ள நம்பகமான சாதனம் அல்லது நிர்வாகியால் அங்கீகரிக்கப்பட வேண்டும். ",
     "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
-  "memberDecryptionOptionTdeDescLink1": {
-    "message": "ஒற்றை நிறுவனம்",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
   "memberDecryptionOptionTdeDescVfo1Link1": {
     "message": "ஒற்றை நிறுவன பெட்டகம்",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Part of the sentence: 'The [single organization vault], [SSO required], and [Account recovery administration] policies will turn on automatically.'"
@@ -13804,26 +13799,6 @@
   "memberDecryptionOptionTdeDescVfo1Part4": {
     "message": "ஆகிய கொள்கைகள் தானாகவே இயக்கப்படும்.",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Closing text after the final policy link."
-  },
-  "memberDecryptionOptionTdeDescPart2": {
-    "message": "கொள்கை,",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink2": {
-    "message": "SSO தேவை",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart3": {
-    "message": "கொள்கை, மற்றும்",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink3": {
-    "message": "கணக்கு மீட்பு நிர்வாகம்",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart4": {
-    "message": "இந்த விருப்பம் பயன்படுத்தப்படும்போது கொள்கை இயக்கப்படும்.",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
   "orgPermissionsUpdatedMustSetPassword": {
     "message": "உங்கள் நிறுவன அனுமதிகள் புதுப்பிக்கப்பட்டன, நீங்கள் ஒரு முதன்மை கடவுச்சொல்லை அமைக்க வேண்டும்.",
@@ -14631,20 +14606,11 @@
   "assignToTheseCollections": {
     "message": "இந்த சேகரிப்புகளுக்கு ஒதுக்கு"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "இந்த சேகரிப்புகளுக்கு அணுகல் உள்ள நிறுவன உறுப்பினர்கள் மட்டுமே உருப்படியைக் காண முடியும்."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "இந்தப் பகிர்ந்த கோப்புறைகளுக்கான அணுகல் உள்ள வால்ட் உறுப்பினர்களால் மட்டுமே இந்த உருப்படியைப் பார்க்க முடியும்."
   },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "இந்த சேகரிப்புகளுக்கு அணுகல் உள்ள நிறுவன உறுப்பினர்கள் மட்டுமே உருப்படிகளைக் காண முடியும்."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "இந்தப் பகிர்ந்த கோப்புறைகளுக்கான அணுகல் உள்ள வால்ட் உறுப்பினர்களால் மட்டுமே இந்த உருப்படிகளைப் பார்க்க முடியும்."
-  },
-  "selectCollectionsToAssign": {
-    "message": "ஒதுக்க வேண்டிய சேகரிப்புகளைத் தேர்ந்தெடுக்கவும்"
   },
   "noCollectionsAssigned": {
     "message": "எந்த சேகரிப்புகளும் ஒதுக்கப்படவில்லை"
@@ -14655,26 +14621,14 @@
   "successfullyAddedSharedFolders": {
     "message": "பகிர்ந்த கோப்புறைகள் வெற்றிகரமாகச் சேர்க்கப்பட்டன"
   },
-  "itemMovedToCollection": {
-    "message": "உருப்படி தொகுப்பிற்கு நகர்த்தப்பட்டது"
-  },
   "itemAddedToSharedFolder": {
     "message": "உருப்படி பகிர்ந்த கோப்புறையில் சேர்க்கப்பட்டது"
-  },
-  "itemMovedToCollections": {
-    "message": "உருப்படி தொகுப்புகளுக்கு நகர்த்தப்பட்டது"
   },
   "itemAddedToSharedFolders": {
     "message": "உருப்படி பகிர்ந்த கோப்புறைகளில் சேர்க்கப்பட்டது"
   },
-  "itemsMovedToCollection": {
-    "message": "உருப்படிகள் தொகுப்பிற்கு நகர்த்தப்பட்டன"
-  },
   "itemsAddedToSharedFolder": {
     "message": "உருப்படிகள் பகிர்ந்த கோப்புறையில் சேர்க்கப்பட்டன"
-  },
-  "itemsMovedToCollections": {
-    "message": "உருப்படிகள் தொகுப்புகளுக்கு நகர்த்தப்பட்டன"
   },
   "itemsAddedToSharedFolders": {
     "message": "உருப்படிகள் பகிர்ந்த கோப்புறைகளில் சேர்க்கப்பட்டன"
@@ -15185,30 +15139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "தொகுப்பு $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "எனது கோப்புறை $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "கோப்புறை $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
       }
     }
   },
@@ -15260,20 +15196,11 @@
   "noAccess": {
     "message": "அணுகல் இல்லை"
   },
-  "collectionAdminConsoleManaged": {
-    "message": "இந்தத் தொகுப்பை அட்மின் கன்சோலிலிருந்து மட்டுமே அணுக முடியும்"
-  },
-  "organizationOptionsMenu": {
-    "message": "நிறுவன மெனுவை மாற்றவும்"
-  },
   "vaultOptions": {
     "message": "Vault options"
   },
   "vaultItemSelect": {
     "message": "வால்ட் உருப்படியைத் தேர்ந்தெடுக்கவும்"
-  },
-  "collectionItemSelect": {
-    "message": "தொகுப்பு உருப்படியைத் தேர்ந்தெடுக்கவும்"
   },
   "manageBillingFromProviderPortalMessage": {
     "message": "வழங்குநர் போர்ட்டலிலிருந்து பில்லிங்கை நிர்வகிக்கவும்"
@@ -15604,20 +15531,8 @@
   "selectFolder": {
     "message": "கோப்புறையைத் தேர்ந்தெடுக்கவும்"
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 உருப்படி தேர்ந்தெடுக்கப்பட்ட நிறுவனத்திற்கு நிரந்தரமாக மாற்றப்படும். இந்த உருப்படி இனி உங்களுக்குச் சொந்தமானதாக இருக்காது."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 உருப்படி தேர்ந்தெடுக்கப்பட்ட வால்ட்டிற்கு நிரந்தரமாக மாற்றப்படும். இனி இந்த உருப்படி உங்களுக்குச் சொந்தமாக இருக்காது."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ உருப்படிகள் தேர்ந்தெடுக்கப்பட்ட நிறுவனத்திற்கு நிரந்தரமாக மாற்றப்படும். இந்த உருப்படிகள் இனி உங்களுக்குச் சொந்தமானதாக இருக்காது.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ உருப்படிகள் தேர்ந்தெடுக்கப்பட்ட வால்ட்டிற்கு நிரந்தரமாக மாற்றப்படும். இனி இந்த உருப்படிகள் உங்களுக்குச் சொந்தமாக இருக்காது.",
@@ -16651,13 +16566,6 @@
   },
   "archiveItemsPluralDescription": {
     "message": "காப்பகப்படுத்தப்பட்டதும், இந்த உருப்படிகள் தேடல் முடிவுகள் மற்றும் தானியங்கு நிரப்புதல் பரிந்துரைகளில் இருந்து விலக்கப்படும்."
-  },
-  "archiveBulkItems": {
-    "message": "உருப்படிகளைக் காப்பகப்படுத்து",
-    "description": "Verb"
-  },
-  "archiveBulkItemsConfirmDesc": {
-    "message": "காப்பகப்படுத்தப்பட்ட உருப்படிகள் பொதுவான தேடல் முடிவுகள் மற்றும் தானியங்கு நிரப்புதல் பரிந்துரைகளில் இருந்து விலக்கப்படும். இந்த உருப்படிகளை நிச்சயமாகக் காப்பகப்படுத்த விரும்புகிறீர்களா?"
   },
   "businessUnit": {
     "message": "வணிகப் பிரிவு"
@@ -17899,9 +17807,6 @@
   },
   "coachmarkShareWithCollectionsTitle": {
     "message": "உருப்படிகளைப் பிறருடன் பாதுகாப்பாகப் பகிரவும்"
-  },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "ஓர் உருப்படியைத் தொகுப்பிற்கு நகர்த்துவதன் மூலம், அதை உங்கள் நிறுவனத்தில் உள்ள பிற நபர்களுடன் பாதுகாப்பாகப் பகிரலாம்."
   },
   "coachmarkMonitorSecurityTitle": {
     "message": "உங்கள் கடவுச்சொல் பாதுகாப்பைக் கண்காணிக்கவும்"
@@ -21657,6 +21562,16 @@
   "pamAuditAccessConnector": {
     "message": "Access connector"
   },
+  "pamAuditRestricted": {
+    "message": "Restricted",
+    "description": "Shown in an audit log cell when the event names an item or shared folder that is not in the viewer's vault, so its name cannot be read."
+  },
+  "pamAuditRestrictedItemTooltip": {
+    "message": "You don't have access to this item."
+  },
+  "pamAuditRestrictedSharedFolderTooltip": {
+    "message": "You don't have access to this shared folder."
+  },
   "pamAccessConnectorTargetSystemCountSingular": {
     "message": "$COUNT$ target system",
     "description": "Count of target systems assigned to an access connector, in the access connectors table.",
@@ -22023,6 +21938,14 @@
       }
     }
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -22249,6 +22172,21 @@
       }
     }
   },
+  "revokeThisMembersAccessTitle": {
+    "message": "Revoke this member's access"
+  },
+  "revokeThisMemberNoMasterPasswordWarning": {
+    "message": "This member doesn't have a master password. Once revoked, they'll be locked out of their Bitwarden account unless a master password is set first."
+  },
+  "removeThisMemberNoMasterPasswordWarning": {
+    "message": "This member doesn't have a master password. After removal, they'll be locked out of their Bitwarden account unless a master password is set first."
+  },
+  "deleteMemberAccountTitle": {
+    "message": "Delete member account"
+  },
+  "viewEventLogs": {
+    "message": "View event logs"
+  },
   "excludedCantRevokeSelf": {
     "message": "You are excluded because you can't revoke yourself."
   },
@@ -22317,6 +22255,38 @@
         "example": "12"
       }
     }
+  },
+  "inviteSent": {
+    "message": "Invite sent",
+    "description": "Toast after an invite is sent to one member from their row on the Members page"
+  },
+  "memberConfirmed": {
+    "message": "Member confirmed",
+    "description": "Toast after one member is confirmed from their row on the Members page"
+  },
+  "memberRevoked": {
+    "message": "Member revoked",
+    "description": "Toast after one member's access is revoked on the Members page"
+  },
+  "memberRestored": {
+    "message": "Member restored",
+    "description": "Toast after one member's access is restored on the Members page"
+  },
+  "memberRemovedFromOrg": {
+    "message": "Member removed from org",
+    "description": "Toast after one member is removed from the organization on the Members page"
+  },
+  "memberAccountDeleted": {
+    "message": "Member account deleted",
+    "description": "Toast after one member's account is deleted on the Members page"
+  },
+  "memberEdited": {
+    "message": "Member edited",
+    "description": "Toast after a member's details are saved on the Members page"
+  },
+  "memberAccountRecovered": {
+    "message": "Member account recovered",
+    "description": "Toast after an admin recovers a member's account on the Members page"
   },
   "memberNotDeletedTitle": {
     "message": "1 member wasn't deleted"
