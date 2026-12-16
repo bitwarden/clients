@@ -1,9 +1,10 @@
 import { ActivatedRoute, RouterModule } from "@angular/router";
 import { Meta, StoryObj, moduleMetadata } from "@storybook/angular";
-import { of } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 import { BitSvg, LockIcon } from "@bitwarden/assets/svg";
 import { ClientType } from "@bitwarden/common/enums";
+import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 
@@ -41,8 +42,19 @@ export default {
           provide: I18nService,
           useFactory: () =>
             new I18nMockService({
+              accessing: "Accessing",
               appLogoLabel: "app logo label",
             }),
+        },
+        {
+          provide: EnvironmentService,
+          useValue: {
+            environment$: new BehaviorSubject({
+              getHostname() {
+                return "bitwarden.com";
+              },
+            }).asObservable(),
+          },
         },
         {
           provide: ActivatedRoute,
@@ -59,6 +71,7 @@ export default {
           [title]="title"
           [subtitle]="subtitle"
           [icon]="icon"
+          [showReadonlyHostname]="showReadonlyHostname"
           [maxWidth]="maxWidth"
           [hideCardWrapper]="hideCardWrapper"
           [hideLogo]="hideLogo"
@@ -100,6 +113,7 @@ export default {
 
     icon: { control: false, table: { disable: true } },
 
+    showReadonlyHostname: { control: "boolean" },
     maxWidth: {
       control: "select",
       options: ["md", "lg", "xl", "2xl", "3xl"],
@@ -123,6 +137,7 @@ export default {
     subtitle: "The subtitle (optional)",
     icon: LockIcon,
     useDefaultIcon: false,
+    showReadonlyHostname: false,
     maxWidth: "md",
     hideCardWrapper: false,
     hideLogo: false,
@@ -209,6 +224,10 @@ export const NoFooter: Story = {
 
 export const NoBackgroundIllustration: Story = {
   args: { hideBackgroundIllustration: true },
+};
+
+export const ReadonlyHostname: Story = {
+  args: { showReadonlyHostname: true },
 };
 
 export const MinimalState: Story = {

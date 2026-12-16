@@ -26,6 +26,7 @@ export const ANON_LAYOUT_DEFAULTS: Required<AnonLayoutWrapperData> = {
   contentVerticalPadding: LANDING_CONTENT_VERTICAL_PADDING_DEFAULT,
   footerVerticalPadding: LANDING_FOOTER_VERTICAL_PADDING_DEFAULT,
   heroTextAlignment: LANDING_HERO_TEXT_ALIGNMENT_DEFAULT,
+  showReadonlyHostname: false,
   maxWidth: "md",
   hideCardWrapper: false,
   hideBackgroundIllustration: false,

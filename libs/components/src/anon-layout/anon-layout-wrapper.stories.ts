@@ -7,9 +7,14 @@ import {
   componentWrapperDecorator,
   moduleMetadata,
 } from "@storybook/angular";
+import { of } from "rxjs";
 
 import { LockIcon, RegistrationCheckEmailIcon } from "@bitwarden/assets/svg";
 import { ClientType } from "@bitwarden/common/enums";
+import {
+  EnvironmentService,
+  Environment,
+} from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 
@@ -29,6 +34,7 @@ const decorators = (options: {
   routes: Routes;
   applicationVersion?: string;
   clientType?: ClientType;
+  hostName?: string;
 }) => {
   return [
     componentWrapperDecorator(
@@ -54,6 +60,14 @@ const decorators = (options: {
         {
           provide: AnonLayoutWrapperDataService,
           useClass: DefaultAnonLayoutWrapperDataService,
+        },
+        {
+          provide: EnvironmentService,
+          useValue: {
+            environment$: of({
+              getHostname: () => options.hostName || "storybook.bitwarden.com",
+            } as Partial<Environment>),
+          } as Partial<EnvironmentService>,
         },
         {
           provide: PlatformUtilsService,
@@ -102,6 +116,13 @@ export class DefaultPrimaryOutletExampleComponent {}
 export class DefaultSecondaryOutletExampleComponent {}
 
 @Component({
+  selector: "bit-default-env-selector-outlet-example-component",
+  template: "<p>Env Selector Outlet Example: <br> your env selector component goes here</p>",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DefaultEnvSelectorOutletExampleComponent {}
+
+@Component({
   selector: "bit-header-actions-outlet-example-component",
   template: "<p>Header Actions Outlet Example: <br> your header actions component goes here</p>",
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -138,6 +159,11 @@ export const DefaultContentExample: Story = {
                 path: "",
                 component: DefaultSecondaryOutletExampleComponent,
                 outlet: "secondary",
+              },
+              {
+                path: "",
+                component: DefaultEnvSelectorOutletExampleComponent,
+                outlet: "environment-selector",
               },
               {
                 path: "",
