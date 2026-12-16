@@ -78,6 +78,7 @@ import {
 } from "@bitwarden/vault";
 
 import { CurrentAccountComponent } from "../../../../auth/popup/account-switching/current-account.component";
+import { PremiumTrialChipComponent } from "../../../../billing/popup/premium-trial/premium-trial-chip.component";
 import { PopOutComponent } from "../../../../platform/popup/components/pop-out.component";
 import { PopupHeaderComponent } from "../../../../platform/popup/layout/popup-header.component";
 import { PopupPageComponent } from "../../../../platform/popup/layout/popup-page.component";
@@ -113,6 +114,7 @@ const NEW_EXPERIENCE_DARK_IMG = "../../../../images/new-experience/new-experienc
     PopupPageComponent,
     PopupHeaderComponent,
     PopOutComponent,
+    PremiumTrialChipComponent,
     CurrentAccountComponent,
     JslibModule,
     CommonModule,
