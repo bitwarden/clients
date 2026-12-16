@@ -3,7 +3,7 @@ import { of } from "rxjs";
 
 import { newGuid } from "@bitwarden/guid";
 // eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
+import { KeyGenerationService, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
 import {
   SendClient,
   SendView as SdkSendView,
@@ -24,7 +24,7 @@ describe("SendDecryptionService", () => {
   const mockUserId = newGuid() as UserId;
 
   let sdkService: MockProxy<SdkService>;
-  let legacyCompatKeyService: MockProxy<LegacyCompatKeyService>;
+  let keyGenerationService: MockProxy<KeyGenerationService>;
   let service: SendDecryptionService;
 
   let sendsClient: { decrypt_send: jest.Mock };
@@ -32,7 +32,7 @@ describe("SendDecryptionService", () => {
 
   beforeEach(() => {
     sdkService = mock<SdkService>();
-    legacyCompatKeyService = mock<LegacyCompatKeyService>();
+    keyGenerationService = mock<KeyGenerationService>();
 
     sendsClient = {
       decrypt_send: jest.fn(),
@@ -50,7 +50,7 @@ describe("SendDecryptionService", () => {
       }),
     );
 
-    service = new SendDecryptionService(sdkService, legacyCompatKeyService);
+    service = new SendDecryptionService(sdkService, keyGenerationService);
   });
 
   describe("decryptSend", () => {
@@ -68,12 +68,16 @@ describe("SendDecryptionService", () => {
       jest.spyOn(send, "toSdkSend").mockReturnValue({} as any);
       sendsClient.decrypt_send.mockReturnValue(sdkSendView);
       jest.spyOn(SendView, "fromSdkSendView").mockReturnValue(sendView);
-      legacyCompatKeyService.makeSendKey.mockResolvedValue(mockCryptoKey);
+      keyGenerationService.deriveKeyFromMaterial.mockResolvedValue(mockCryptoKey);
 
       const result = await service.decryptSend(send, mockUserId);
 
       expect(sendsClient.decrypt_send).toHaveBeenCalled();
-      expect(legacyCompatKeyService.makeSendKey).toHaveBeenCalledWith(mockKey);
+      expect(keyGenerationService.deriveKeyFromMaterial).toHaveBeenCalledWith(
+        mockKey,
+        "bitwarden-send",
+        "send",
+      );
       expect(result.cryptoKey).toBe(mockCryptoKey);
     });
 
@@ -96,7 +100,7 @@ describe("SendDecryptionService", () => {
 
       sendsClient.decrypt_send.mockReturnValueOnce(sdkSendView1).mockReturnValueOnce(sdkSendView2);
 
-      legacyCompatKeyService.makeSendKey.mockResolvedValue(mockCryptoKey);
+      keyGenerationService.deriveKeyFromMaterial.mockResolvedValue(mockCryptoKey);
 
       const send1 = new Send();
       send1.id = "test-id-1";
@@ -143,7 +147,7 @@ describe("SendDecryptionService", () => {
       const mockAccessView = new SendAccessView();
       mockAccessView.id = "access-view-id";
 
-      legacyCompatKeyService.makeSendKey.mockResolvedValue(mockCryptoKey);
+      keyGenerationService.deriveKeyFromMaterial.mockResolvedValue(mockCryptoKey);
       jest.spyOn(SendAccessResponse, "toSdkAccessResponse").mockReturnValue({} as any);
       jest.spyOn(Utils, "fromArrayToUrlB64").mockReturnValue("encoded-key" as any);
       decrypt_send_access_mock.mockReturnValue(sdkAccessView);
@@ -151,7 +155,11 @@ describe("SendDecryptionService", () => {
 
       const [accessView, cryptoKey] = await service.decryptSendAccess(sendResponse, keyArray);
 
-      expect(legacyCompatKeyService.makeSendKey).toHaveBeenCalledWith(keyArray);
+      expect(keyGenerationService.deriveKeyFromMaterial).toHaveBeenCalledWith(
+        keyArray,
+        "bitwarden-send",
+        "send",
+      );
       expect(SendAccessResponse.toSdkAccessResponse).toHaveBeenCalledWith(sendResponse);
       expect(Utils.fromArrayToUrlB64).toHaveBeenCalledWith(keyArray);
       expect(decrypt_send_access_mock).toHaveBeenCalledWith("encoded-key", {});

@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "Tambah folder bersama"
   },
-  "searchSharedFolder": {
-    "message": "Cari folder bersama"
-  },
-  "searchMyFolder": {
-    "message": "Cari Folder saya"
-  },
-  "viewSharedFolderWithName": {
-    "message": "Lihat folder bersama - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Hapus folder bersama"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "Berbagi"
   },
-  "moveToOrganization": {
-    "message": "Pindah ke Organisasi"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ pindah ke $ORGNAME$",
     "placeholders": {
@@ -326,20 +308,23 @@
   "attachments": {
     "message": "Lampiran"
   },
-  "attachmentsNeedFix": {
-    "message": "Item ini memiliki lampiran file lama yang perlu diperbaiki."
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Upload and attach your important documents to items in your vault."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passports and other IDs"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digital receipts"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Tax forms"
   },
   "viewItem": {
     "message": "Lihat Item"
-  },
-  "viewCollectionWithName": {
-    "message": "Lihat koleksi - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "Lihat Login",
@@ -967,6 +952,30 @@
   "authenticatorKey": {
     "message": "Kunci autentikator"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "Opsi isi otomatis"
   },
@@ -1001,6 +1010,10 @@
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
+  },
   "websiteAdded": {
     "message": "Situs web ditambahkan"
   },
@@ -1034,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Koleksi $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Folder saya $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Folder $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Pemilik $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1209,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Hapus pilihan"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "Item dan koleksi yang dipilih akan dihapus secara permanen."
   },
   "deleteFolder": {
     "message": "Hapus Folder"
@@ -1408,18 +1391,8 @@
     "message": "Persyaratan kebijakan Enterprise telah diterapkan pada opsi generator Anda.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Cari koleksi"
-  },
   "searchFolder": {
     "message": "Cari folder"
-  },
-  "searchFavorites": {
-    "message": "Cari favorit"
-  },
-  "searchType": {
-    "message": "Search type",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Tambah Lampiran Baru"
@@ -2449,9 +2422,6 @@
   "clearAll": {
     "message": "Hapus semua"
   },
-  "done": {
-    "message": "Selesai"
-  },
   "filter": {
     "message": "Filter"
   },
@@ -2527,6 +2497,9 @@
   "selectedLowercase": {
     "message": "terpilih",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "Tindakan massal"
@@ -2764,6 +2737,9 @@
   "filePasswordConfirmationMismatch": {
     "message": "“Kata sandi file” dan “Konfirmasi kata sandi file” tidak cocok."
   },
+  "done": {
+    "message": "Selesai"
+  },
   "warning": {
     "message": "PERINGATAN",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
@@ -2958,27 +2934,6 @@
     "message": "Sampah",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Cari di sampah"
-  },
-  "searchArchive": {
-    "message": "Cari arsip"
-  },
-  "searchLogin": {
-    "message": "Cari login"
-  },
-  "searchCard": {
-    "message": "Cari kartu"
-  },
-  "searchIdentity": {
-    "message": "Cari identitas"
-  },
-  "searchSecureNote": {
-    "message": "Cari catatan aman"
-  },
-  "searchSshKey": {
-    "message": "Cari kunci SSH"
-  },
   "permanentlyDeleteItem": {
     "message": "Hapus Item Permanen"
   },
@@ -3012,17 +2967,17 @@
   "deletedCollections": {
     "message": "Koleksi dihapus"
   },
-  "collectionDeleted": {
-    "message": "Koleksi dihapus"
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "collectionsDeleted": {
-    "message": "Koleksi dihapus"
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
   },
-  "movedItem": {
-    "message": "Item dipindahkan"
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
   },
-  "movedItems": {
-    "message": "Item dipindahkan"
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Keluar akan menghapus semua akses ke Brankas Anda dan memerlukan otentikasi online setelah batas waktu yang ditentukan. Anda yakin ingin menggunakan pengaturan ini?"
@@ -3703,9 +3658,6 @@
   "options": {
     "message": "Pilihan"
   },
-  "moreOptions": {
-    "message": "Opsi lainnya"
-  },
   "optionsForItem": {
     "message": "Opsi untuk $NAME$",
     "placeholders": {
@@ -3891,12 +3843,6 @@
   },
   "allVaults": {
     "message": "Semua brankas"
-  },
-  "searchOrganization": {
-    "message": "Cari organisasi"
-  },
-  "searchMyVault": {
-    "message": "Cari brankas saya"
   },
   "forwardedEmail": {
     "message": "Alias email diteruskan"
@@ -5003,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "Pilih File"
+  },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "Pilih file"
@@ -6447,9 +6397,6 @@
   "folderName": {
     "message": "Nama Folder"
   },
-  "folderHintText": {
-    "message": "Buat folder bersarang dengan menambahkan nama folder induk diikuti dengan “/”. Contoh: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -6590,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "Tetapkan ke koleksi ini"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Hanya anggota organisasi dengan akses ke koleksi ini yang dapat melihat item."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Hanya anggota brankas dengan akses ke folder bersama ini yang dapat melihat item."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Hanya anggota organisasi dengan akses ke koleksi ini yang dapat melihat item."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Hanya anggota brankas dengan akses ke folder bersama ini yang dapat melihat item."
@@ -6622,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Pilih koleksi untuk ditetapkan"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ akan ditransfer secara permanen ke organisasi yang dipilih. Anda tidak akan lagi memiliki item ini.",
@@ -6657,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 item akan ditransfer secara permanen ke organisasi yang dipilih. Anda tidak akan lagi memiliki item ini."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 item akan ditransfer secara permanen ke brankas yang dipilih. Anda tidak akan lagi memiliki item ini."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ item akan ditransfer secara permanen ke organisasi yang dipilih. Anda tidak akan lagi memiliki item ini.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ item akan ditransfer secara permanen ke brankas yang dipilih. Anda tidak akan lagi memiliki item ini.",
@@ -6700,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Berhasil menambahkan folder bersama"
   },
-  "itemMovedToCollection": {
-    "message": "Item dipindahkan ke koleksi"
-  },
   "itemAddedToSharedFolder": {
     "message": "Item ditambahkan ke folder bersama"
-  },
-  "itemMovedToCollections": {
-    "message": "Item dipindahkan ke koleksi"
   },
   "itemAddedToSharedFolders": {
     "message": "Item ditambahkan ke folder bersama"
   },
-  "itemsMovedToCollection": {
-    "message": "Item dipindahkan ke koleksi"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Item ditambahkan ke folder bersama"
-  },
-  "itemsMovedToCollections": {
-    "message": "Item dipindahkan ke koleksi"
   },
   "itemsAddedToSharedFolders": {
     "message": "Item ditambahkan ke folder bersama"
@@ -7147,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "Organisasi ditangguhkan"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "Item di organisasi yang ditangguhkan tidak dapat diakses. Hubungi pemilik organisasi Anda untuk bantuan."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% selesai",
     "placeholders": {
@@ -7162,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "Tidak ada item di tempat sampah"
   },
-  "noItemsInTrashDesc": {
-    "message": "Item yang Anda hapus akan muncul di sini dan dihapus secara permanen setelah 30 hari"
-  },
   "noItemsInTrashDescription": {
     "message": "Item yang Anda hapus akan muncul di sini dan dihapus permanen setelah 30 hari."
-  },
-  "noItemsInVault": {
-    "message": "Tidak ada item di brankas"
   },
   "noItemsInMyVault": {
     "message": "Tidak ada item di Brankas saya"
@@ -7224,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "Brankas melindungi lebih dari sekadar kata sandi Anda. Simpan login, ID, kartu, dan catatan aman di sini dengan aman."
-  },
   "emptySharedFolderDescription": {
     "message": "Tambahkan item ke folder bersama ini, lalu beri akses ke anggota $VAULT_NAME$ lainnya.",
     "placeholders": {
@@ -7253,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Tambahkan login, ID, kartu, dan item lainnya untuk memulai."
-  },
-  "emptyFavorites": {
-    "message": "Anda belum memfavoritkan item apa pun"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Tambahkan item yang sering digunakan ke favorit untuk akses cepat."
   },
   "noSearchResults": {
     "message": "Tidak ada hasil pencarian"
@@ -7436,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "Telepon kontak bank"
-  },
-  "searchBankAccount": {
-    "message": "Cari rekening bank"
-  },
-  "searchPassport": {
-    "message": "Cari paspor"
   },
   "copyAccountNumber": {
     "message": "Salin nomor rekening"
@@ -7643,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Hapus koleksi"
-  },
-  "deleteCollectionsCount": {
-    "message": "Hapus $COUNT$ koleksi",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Koleksi ini akan dihapus secara permanen."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Koleksi ini akan dihapus secara permanen."
   },
   "duplicateAttachmentNameError": {
     "message": "Item tidak dapat memiliki beberapa lampiran dengan nama file yang sama"
@@ -7898,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Safely share items with others"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "By moving an item into a collection, you can securely share it with other people in your organization."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "By moving an item into a shared folder, you can securely share it with other vault members."
   },
@@ -7985,8 +7857,108 @@
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

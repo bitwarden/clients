@@ -153,3 +153,28 @@ export const BulkActionFailure: Story = {
     template: `<member-bulk-status></member-bulk-status>`,
   }),
 };
+
+/** Resend invite's failure dialog, which offers to send to the failed members again. */
+export const FailuresWithRetry: Story = {
+  render: () => ({
+    moduleMetadata: {
+      providers: [
+        {
+          provide: DIALOG_DATA,
+          useValue: {
+            users: [mockUsers[0]],
+            filteredUsers: [mockUsers[0]],
+            request: Promise.resolve([
+              { id: "user-1", error: "The invite email couldn't be sent." },
+            ]),
+            successfulMessage: "",
+            title: "1 invite didn't send",
+            summary: { failed: "1 invite didn't send", succeeded: "1 invite sent" },
+            retryLabel: "Try sending again",
+          },
+        },
+      ],
+    },
+    template: `<member-bulk-status></member-bulk-status>`,
+  }),
+};

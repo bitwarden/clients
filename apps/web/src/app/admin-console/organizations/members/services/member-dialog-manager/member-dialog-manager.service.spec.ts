@@ -468,6 +468,39 @@ describe("MemberDialogManagerService", () => {
       const { data } = dialogService.open.mock.calls[0][1] as any;
       await expect(data.request).resolves.toEqual(failed);
     });
+
+    it("should offer the retry button and report whether the admin chose it", async () => {
+      dialogService.open.mockReturnValue({ closed: of(true) } as any);
+
+      const retry = await service.openBulkActionFailureDialog(
+        [mockUser],
+        [{ id: mockUser.id, error: "Mail failed" }],
+        "1 invite didn't send",
+        { failed: "1 invite didn't send", succeeded: "0 invites sent" },
+        "Try sending again",
+      );
+
+      expect(retry).toBe(true);
+      expect(dialogService.open).toHaveBeenCalledWith(
+        BulkStatusComponent,
+        expect.objectContaining({
+          data: expect.objectContaining({ retryLabel: "Try sending again" }),
+        }),
+      );
+    });
+
+    it("should report no retry when the admin closes the dialog", async () => {
+      dialogService.open.mockReturnValue({ closed: of(undefined) } as any);
+
+      const retry = await service.openBulkActionFailureDialog(
+        [mockUser],
+        [{ id: mockUser.id, error: "Mail failed" }],
+        "1 invite didn't send",
+        { failed: "1 invite didn't send", succeeded: "0 invites sent" },
+      );
+
+      expect(retry).toBe(false);
+    });
   });
 
   describe("openMemberActionConfirm", () => {

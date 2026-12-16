@@ -401,13 +401,17 @@ export class MemberDialogManagerService {
   /**
    * Lists the members a bulk action failed for, each with the server's reason, under the action's
    * title and summary. Resolves once the admin closes it.
+   *
+   * @param retryLabel - Offers a button with this label to retry the failed members.
+   * @returns Whether the admin chose to retry.
    */
   async openBulkActionFailureDialog(
     failedMembers: OrganizationUserView[],
     failed: BulkActionResult["failed"],
     title: string,
     summary: BulkStatusSummary,
-  ): Promise<void> {
+    retryLabel?: string,
+  ): Promise<boolean> {
     const dialogRef = BulkStatusComponent.open(this.dialogService, {
       data: {
         users: failedMembers,
@@ -416,10 +420,11 @@ export class MemberDialogManagerService {
         successfulMessage: "",
         title,
         summary,
+        retryLabel,
       },
     });
 
-    await firstValueFrom(dialogRef.closed);
+    return (await firstValueFrom(dialogRef.closed)) === true;
   }
 
   openBulkReinviteFailureDialog(
