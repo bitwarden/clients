@@ -50,6 +50,8 @@ protocol.registerSchemesAsPrivileged([
 
 const mainWindowSizeKey = "mainWindowSize";
 const WindowEventHandlingDelay = 100;
+const MaxRendererCrashRecoveries = 3;
+const RendererCrashRecoveryWindowMs = 60_000;
 
 /**
  * Every path prefix a Bitwarden snap's real binary can sit under — one per snap name per snapd
@@ -134,6 +136,7 @@ export class WindowMain {
   isQuitting = false;
   isClosing = false;
   private isReloading = false;
+  private rendererCrashTimestamps: number[] = [];
   // Settles once the first window exists. A reopen during startup must not create a second one.
   private startup: Promise<void> = Promise.resolve();
 
@@ -543,6 +546,10 @@ export class WindowMain {
       await this.desktopSettingsService.setWindow(this.windowStates[mainWindowSizeKey]);
     });
 
+    win.webContents.on("render-process-gone", (_event, details) => {
+      this.handleRenderProcessGone(win, details);
+    });
+
     if (this.windowStates[mainWindowSizeKey].isMaximized) {
       win.maximize();
     }
@@ -702,6 +709,58 @@ export class WindowMain {
       return undefined;
     }
     return fn(this.win);
+  }
+
+  /**
+   * Auto-reloads the window if the renderer dies unexpectedly (e.g. OS OOM killer / earlyoom
+   * sending SIGTERM, or a renderer crash). Without this, the main process stays alive and the
+   * BrowserWindow remains stuck as a blank/black window until the user kills the app.
+   */
+  private handleRenderProcessGone(
+    win: BrowserWindow,
+    details: Electron.RenderProcessGoneDetails,
+  ): void {
+    if (
+      details?.reason === "clean-exit" ||
+      this.isReloading ||
+      this.isQuitting ||
+      this.isClosing ||
+      win.isDestroyed() ||
+      this.win !== win
+    ) {
+      return;
+    }
+
+    this.logService.error(
+      `Render process gone unexpectedly (reason: ${details?.reason}, ` +
+        `exitCode: ${details?.exitCode})`,
+    );
+
+    const now = Date.now();
+    this.rendererCrashTimestamps = this.rendererCrashTimestamps.filter(
+      (ts) => now - ts < RendererCrashRecoveryWindowMs,
+    );
+    if (this.rendererCrashTimestamps.length >= MaxRendererCrashRecoveries) {
+      this.logService.error(
+        "Render process crashed repeatedly within recovery window; skipping automatic reload",
+      );
+      return;
+    }
+    this.rendererCrashTimestamps.push(now);
+
+    this.isReloading = true;
+    // Yield one event-loop tick (electron/electron#48661) so the dead renderer tears down
+    // before spawning a fresh one.
+    setImmediate(() => {
+      try {
+        if (!win.isDestroyed() && this.win === win && !this.isQuitting && !this.isClosing) {
+          this.logService.info("Recovering window after unexpected render process exit");
+          win.webContents.reloadIgnoringCache();
+        }
+      } finally {
+        this.isReloading = false;
+      }
+    });
   }
 
   /**
