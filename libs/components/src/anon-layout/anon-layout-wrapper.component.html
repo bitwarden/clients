@@ -2,7 +2,6 @@
   [title]="state().pageTitle"
   [subtitle]="state().pageSubtitle"
   [icon]="state().pageIcon"
-  [showReadonlyHostname]="state().showReadonlyHostname"
   [maxWidth]="state().maxWidth"
   [hideCardWrapper]="state().hideCardWrapper"
   [hideBackgroundIllustration]="state().hideBackgroundIllustration"
@@ -21,5 +20,4 @@
   } @else {
     <router-outlet slot="secondary" name="secondary"></router-outlet>
   }
-  <router-outlet slot="environment-selector" name="environment-selector"></router-outlet>
 </auth-anon-layout>
