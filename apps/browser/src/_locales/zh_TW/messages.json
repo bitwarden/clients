@@ -433,9 +433,6 @@
   "folderName": {
     "message": "資料夾名稱"
   },
-  "folderHintText": {
-    "message": "在資料夾名稱後面使用「/」來建立樹狀結構。\n例如：社交網路/論壇"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "未新增資料夾"
-  },
-  "createFoldersToOrganize": {
-    "message": "建立資料夾來管理您的密碼庫項目"
   },
   "deleteFolderPermanently": {
     "message": "您確定要永久刪除此資料夾嗎？"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden 可讓您透過組織與其他人共用您的密碼庫項目。請造訪 bitwarden.com 網站以了解更多資訊。"
-  },
-  "moveToOrganization": {
-    "message": "移動至組織 "
   },
   "movedItemToOrg": {
     "message": "已將 $ITEMNAME$ 移至 $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "對此網站儲存登入項目為自動填入"
   },
-  "yourVaultIsEmpty": {
-    "message": "您的密碼庫是空的"
-  },
   "noItemsMatchSearch": {
     "message": "沒有找到相符的項目。"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "收藏集 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "我的資料夾 $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "資料夾 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "擁有者 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "篩選器"
-  },
-  "filterVault": {
-    "message": "過濾密碼庫"
-  },
-  "filterApplied": {
-    "message": "套用了一個過濾條件"
-  },
-  "filterAppliedPlural": {
-    "message": "套用了 $COUNT$ 個過濾條件",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "個人資訊"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "指定"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "只有可以檢視集合的組織成員才能看到其中的項目。"
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "只有可存取這些共享資料夾的保管庫成員才能看到此項目。"
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "只有可以檢視集合的組織成員才能看到其中的項目。"
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "只有可存取這些共享資料夾的保管庫成員才能看到這些項目。"
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "選擇要指派的集合"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 個項目會被永久移到選擇的組織。您將不再擁有此項目。"
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 個項目將永久移轉至所選保管庫。您將不再擁有此項目。"
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ 個項目會被永久移到選擇的組織。您將不再擁有這些項目。",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ 個項目將永久移轉至所選保管庫。您將不再擁有這些項目。",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "已成功新增共享資料夾"
   },
-  "itemMovedToCollection": {
-    "message": "項目已移至收藏集"
-  },
   "itemAddedToSharedFolder": {
     "message": "項目已新增至共享資料夾"
-  },
-  "itemMovedToCollections": {
-    "message": "項目已移至收藏集"
   },
   "itemAddedToSharedFolders": {
     "message": "項目已新增至共享資料夾"
   },
-  "itemsMovedToCollection": {
-    "message": "項目已移至收藏集"
-  },
   "itemsAddedToSharedFolder": {
     "message": "項目已新增至共享資料夾"
-  },
-  "itemsMovedToCollections": {
-    "message": "項目已移至收藏集"
   },
   "itemsAddedToSharedFolders": {
     "message": "項目已新增至共享資料夾"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "垃圾桶中沒有項目"
-  },
-  "noItemsInTrashDesc": {
-    "message": "您刪除的項目會在此顯示，並會在 30 天之後永久刪除"
   },
   "noItemsInTrashDescription": {
     "message": "您刪除的項目會顯示在這裡，並在 30 天後永久刪除。"
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "密碼庫選項"
-  },
-  "emptyVaultDescription": {
-    "message": "除了密碼之外，您也可以儲存安全的登入資訊、身分資訊、信用卡及筆記在您的密碼庫。"
   },
   "emptyVaultsDescription": {
     "message": "新增登入資訊、身分證件、卡片和其他項目以開始使用。"
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

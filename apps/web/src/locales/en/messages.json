@@ -17015,6 +17015,24 @@
   "familiesUnlimitedSharing": {
     "message": "Unlimited sharing - choose who sees what"
   },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
+  },
+  "premiumAccountsV2": {
+    "message": "6 Premium accounts"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Unlimited sharing with family members"
+  },
   "familiesUnlimitedCollections": {
     "message": "Unlimited family collections"
   },
@@ -17107,6 +17125,9 @@
   },
   "individualUpgradeDescriptionMessage": {
     "message": "Unlock more security features with Premium, or start sharing items with Families"
+  },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Unlock more security features with Premium, or start sharing items with Families."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "Prices exclude tax and are billed annually."

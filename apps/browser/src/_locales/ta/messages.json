@@ -433,9 +433,6 @@
   "folderName": {
     "message": "கோப்புறை பெயர்"
   },
-  "folderHintText": {
-    "message": "ஒரு கோப்புறையின் பெயரைச் சேர்த்து, அதைத் தொடர்ந்து ஒரு “/” ஐச் சேர்ப்பதன் மூலம் ஒரு கோப்புறையை உருவாக்கலாம். எடுத்துக்காட்டு: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "கோப்புறைகள் சேர்க்கப்படவில்லை"
-  },
-  "createFoldersToOrganize": {
-    "message": "உங்கள் வால்ட் உருப்படிகளை ஒழுங்கமைக்க கோப்புறைகளை உருவாக்கவும்"
   },
   "deleteFolderPermanently": {
     "message": "இந்த கோப்புறையை நிரந்தரமாக நீக்க விரும்புகிறீர்களா?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden for Business ஒரு அமைப்பைப் பயன்படுத்தி மற்றவர்களுடன் உங்கள் வால்ட் பொருட்களைப் பகிர உங்களை அனுமதிக்கிறது. bitwarden.com வலைத்தளத்தில் மேலும் அறிக."
-  },
-  "moveToOrganization": {
-    "message": "அமைப்புக்கு நகர்த்து"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ $ORGNAME$-க்கு நகர்த்தப்பட்டது",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "தன்னியக்கமாக நிரப்புவதற்கு இந்தத் தளத்திற்கான உள்நுழைவு உருப்படியைச் சேமிக்கவும்"
   },
-  "yourVaultIsEmpty": {
-    "message": "உங்கள் வால்ட் காலியாக உள்ளது"
-  },
   "noItemsMatchSearch": {
     "message": "உங்கள் தேடலுடன் பொருந்தக்கூடிய உருப்படிகள் எதுவும் இல்லை"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "தொகுப்பு $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "எனது கோப்புறை $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "கோப்புறை $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "உரிமையாளர் $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "ஃபில்ட்டர்கள்"
-  },
-  "filterVault": {
-    "message": "வால்ட்டை ஃபில்ட்டர் செய்"
-  },
-  "filterApplied": {
-    "message": "ஒரு ஃபில்ட்டர் பயன்படுத்தப்பட்டது"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ ஃபில்ட்டர்கள் பயன்படுத்தப்பட்டன",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "தனிப்பட்ட விவரங்கள்"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "ஒதுக்கு"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "இந்தச் சேகரிப்புகளை அணுகும் நிறுவன உறுப்பினர்கள் மட்டுமே இந்த உருப்படியைப் பார்க்க முடியும்."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "இந்தப் பகிர்ந்த கோப்புறைகளுக்கான அணுகல் உள்ள வால்ட் உறுப்பினர்களால் மட்டுமே இந்த உருப்படியைப் பார்க்க முடியும்."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "இந்தச் சேகரிப்புகளை அணுகும் நிறுவன உறுப்பினர்கள் மட்டுமே இந்த உருப்படிகளைப் பார்க்க முடியும்."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "இந்தப் பகிர்ந்த கோப்புறைகளுக்கான அணுகல் உள்ள வால்ட் உறுப்பினர்களால் மட்டுமே இந்த உருப்படிகளைப் பார்க்க முடியும்."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "ஒதுக்கப்பட வேண்டிய சேகரிப்புகளைத் தேர்ந்தெடுக்கவும்"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 பொருள் தேர்ந்தெடுக்கப்பட்ட நிறுவனத்திற்கு நிரந்தரமாக மாற்றப்படும். இந்தப் பொருள் இனி உங்களிடம் இருக்காது."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 உருப்படி தேர்ந்தெடுக்கப்பட்ட வால்ட்டிற்கு நிரந்தரமாக மாற்றப்படும். இனி இந்த உருப்படி உங்களுக்குச் சொந்தமாக இருக்காது."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ பொருள்கள் தேர்ந்தெடுக்கப்பட்ட நிறுவனத்திற்கு நிரந்தரமாக மாற்றப்படும். இந்தப் பொருள்கள் இனி உங்களிடம் இருக்காது.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ உருப்படிகள் தேர்ந்தெடுக்கப்பட்ட வால்ட்டிற்கு நிரந்தரமாக மாற்றப்படும். இனி இந்த உருப்படிகள் உங்களுக்குச் சொந்தமாக இருக்காது.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "பகிர்ந்த கோப்புறைகள் வெற்றிகரமாகச் சேர்க்கப்பட்டன"
   },
-  "itemMovedToCollection": {
-    "message": "உருப்படி தொகுப்பிற்கு நகர்த்தப்பட்டது"
-  },
   "itemAddedToSharedFolder": {
     "message": "உருப்படி பகிர்ந்த கோப்புறையில் சேர்க்கப்பட்டது"
-  },
-  "itemMovedToCollections": {
-    "message": "உருப்படி தொகுப்புகளுக்கு நகர்த்தப்பட்டது"
   },
   "itemAddedToSharedFolders": {
     "message": "உருப்படி பகிர்ந்த கோப்புறைகளில் சேர்க்கப்பட்டது"
   },
-  "itemsMovedToCollection": {
-    "message": "உருப்படிகள் தொகுப்பிற்கு நகர்த்தப்பட்டன"
-  },
   "itemsAddedToSharedFolder": {
     "message": "உருப்படிகள் பகிர்ந்த கோப்புறையில் சேர்க்கப்பட்டன"
-  },
-  "itemsMovedToCollections": {
-    "message": "உருப்படிகள் தொகுப்புகளுக்கு நகர்த்தப்பட்டன"
   },
   "itemsAddedToSharedFolders": {
     "message": "உருப்படிகள் பகிர்ந்த கோப்புறைகளில் சேர்க்கப்பட்டன"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "குப்பையில் பொருள்கள் இல்லை"
-  },
-  "noItemsInTrashDesc": {
-    "message": "நீங்கள் நீக்கிய பொருள்கள் இங்கு தோன்றும் மற்றும் 30 நாட்களுக்குப் பிறகு நிரந்தரமாக நீக்கப்படும்"
   },
   "noItemsInTrashDescription": {
     "message": "நீங்கள் நீக்கும் உருப்படிகள் இங்கே தோன்றும் மற்றும் 30 நாட்களுக்குப் பிறகு நிரந்தரமாக நீக்கப்படும்."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "சேமிப்பு பெட்டக விருப்பத்தேர்வுகள்"
-  },
-  "emptyVaultDescription": {
-    "message": "சேமிப்பு பெட்டகம் உங்கள் கடவுச்சொற்களை மட்டுமல்லாமல், பாதுகாப்பான உள்நுழைவுகள், அடையாளங்கள், அட்டைகள் மற்றும் குறிப்புகளையும் இங்கு பாதுகாக்கிறது."
   },
   "emptyVaultsDescription": {
     "message": "தொடங்குவதற்கு உள்நுழைவுகள், அடையாளங்கள், அட்டைகள் மற்றும் பிற உருப்படிகளைச் சேர்க்கவும்."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

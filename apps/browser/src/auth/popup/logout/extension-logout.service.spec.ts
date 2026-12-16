@@ -60,13 +60,21 @@ describe("ExtensionLogoutService", () => {
         expect(result).toBeUndefined();
       });
 
-      it("disposes the SDK client before sending the logout message", async () => {
+      it("waits for the SDK logout before sending the logout message", async () => {
+        let loggedOut = false;
+        let loggedOutBeforeSend = false;
+        sdkService.logout.mockImplementation(async () => {
+          await Promise.resolve();
+          loggedOut = true;
+        });
+        messagingService.send.mockImplementation(() => {
+          loggedOutBeforeSend = loggedOut;
+        });
+
         await logoutService.logout(primaryUserId, logoutReason);
 
         expect(sdkService.logout).toHaveBeenCalledWith(primaryUserId);
-        expect(sdkService.logout.mock.invocationCallOrder[0]).toBeLessThan(
-          messagingService.send.mock.invocationCallOrder[0],
-        );
+        expect(loggedOutBeforeSend).toBe(true);
       });
 
       it("logs an info message with the user id and reason", async () => {
@@ -104,7 +112,7 @@ describe("ExtensionLogoutService", () => {
         });
       });
 
-      it("disposes the SDK client before the account switch finishes", async () => {
+      it("logs the user out of the SDK before the account switch finishes", async () => {
         let switchFinished = false;
         let switchFinishedBeforeSdkLogout = true;
         accountSwitcherService.listenForSwitchAccountFinish.mockImplementation(async () => {
@@ -115,7 +123,7 @@ describe("ExtensionLogoutService", () => {
             authenticationStatus: newActiveUserAuthenticationStatus,
           };
         });
-        sdkService.logout.mockImplementation(() => {
+        sdkService.logout.mockImplementation(async () => {
           switchFinishedBeforeSdkLogout = switchFinished;
         });
 
