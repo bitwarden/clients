@@ -66,6 +66,10 @@ export class AutofillInlineMenuContainer {
     credentialless: "",
     allowtransparency: "true",
     tabIndex: "-1",
+    // Chromium 158+ blocks focus() in the sandboxed iframe without this policy, which breaks
+    // arrow keys. Browsers that do not support the policy ignore it; Firefox and Chromium
+    // before 158 log a console warning, which is safe to ignore.
+    allow: "focus-without-user-activation",
   };
   private readonly windowMessageHandlers: AutofillInlineMenuContainerWindowMessageHandlers = {
     initAutofillInlineMenuButton: (message: InitAutofillInlineMenuElementMessage) =>
@@ -77,12 +81,6 @@ export class AutofillInlineMenuContainer {
   constructor() {
     this.token = generateRandomChars(32);
     this.extensionOrigin = BrowserApi.getRuntimeURL("")?.slice(0, -1);
-    // Chromium 158+ blocks focus() in the sandboxed iframe without this policy, which breaks
-    // arrow-key navigation. Firefox warns about the unknown policy name, so only Chromium gets it.
-    // Chromium before 158 also warns.
-    if (this.extensionOrigin?.startsWith("chrome-extension:")) {
-      this.defaultIframeAttributes.allow = "focus-without-user-activation";
-    }
     globalThis.addEventListener("message", this.handleWindowMessage);
   }
 

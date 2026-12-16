@@ -35,30 +35,9 @@ describe("AutofillInlineMenuContainer", () => {
       expect(autofillInlineMenuContainer["defaultIframeAttributes"].src).toBe(message.iframeUrl);
       expect(autofillInlineMenuContainer["defaultIframeAttributes"].title).toBe(message.pageTitle);
       expect(autofillInlineMenuContainer["portName"]).toBe(message.portName);
-    });
-
-    it.each([
-      ["chrome-extension://test-extension-id", "focus-without-user-activation"],
-      ["moz-extension://test-extension-id", null],
-      ["safari-web-extension://test-extension-id", null],
-    ])("on %s, sets the iframe allow attribute to %s", (origin, expectedAllow) => {
-      jest.spyOn(chrome.runtime, "getURL").mockReturnValue(`${origin}/`);
-      autofillInlineMenuContainer = new AutofillInlineMenuContainer();
-
-      postWindowMessage(
-        {
-          command: "initAutofillInlineMenuList",
-          iframeUrl: `${origin}/overlay/menu-list.html`,
-          pageTitle,
-          portKey,
-          portName: AutofillOverlayPort.List,
-        },
-        origin,
+      expect(autofillInlineMenuContainer["inlineMenuPageIframe"].getAttribute("allow")).toBe(
+        "focus-without-user-activation",
       );
-
-      const iframe = autofillInlineMenuContainer["inlineMenuPageIframe"];
-      expect(iframe.getAttribute("sandbox")).toBe("allow-scripts");
-      expect(iframe.getAttribute("allow")).toBe(expectedAllow);
     });
 
     it("sets up a onLoad listener on the iframe that sets up the background port message listener", async () => {
