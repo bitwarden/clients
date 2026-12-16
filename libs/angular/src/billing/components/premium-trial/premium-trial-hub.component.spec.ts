@@ -128,7 +128,7 @@ describe("PremiumTrialHubComponent", () => {
 
     await render();
 
-    expect(byTestId("premium-trial-hub-day").nativeElement.textContent).toContain(
+    expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
       `premiumTrialHubSubtitle:${day}:30`,
     );
   });
@@ -138,7 +138,7 @@ describe("PremiumTrialHubComponent", () => {
 
     await render();
 
-    expect(byTestId("premium-trial-hub-day").nativeElement.textContent).toContain(
+    expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
       "premiumTrialHubSubtitle:4:14",
     );
   });
@@ -148,7 +148,7 @@ describe("PremiumTrialHubComponent", () => {
 
     await render();
 
-    const subtitle = byTestId("premium-trial-hub-day").nativeElement.textContent;
+    const subtitle = byTestId("bit-dialog-title").nativeElement.textContent;
     expect(subtitle).toContain("premiumTrialNoPaymentRequired");
     expect(subtitle).not.toContain("premiumTrialHubSubtitle");
   });
