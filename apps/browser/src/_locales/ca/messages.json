@@ -14,7 +14,7 @@
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
   "extDescV2": {
-    "message": "Securely store, share, and autofill passwords and passkeys anywhere.",
+    "message": "Emmagatzemeu, compartiu i empleneu automàticament contrasenyes i claus d'accés de manera segura, des de qualsevol lloc.",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {
@@ -27,10 +27,10 @@
     "message": "Crea un compte"
   },
   "welcomeToBitwarden": {
-    "message": "Welcome to Bitwarden"
+    "message": "Us donem la benvinguda a Bitwarden"
   },
   "createYourAccountOrLogIn": {
-    "message": "Create your account or log in"
+    "message": "Creeu un compte o inicieu sessió"
   },
   "newToBitwarden": {
     "message": "Nou a Bitwarden?"
@@ -437,20 +437,20 @@
     "message": "Imbriqueu una carpeta afegint el nom de la carpeta principal seguit d'una \"/\". Exemple: Social/Fòrums"
   },
   "nestFolderUnder": {
-    "message": "Nest folder under"
+    "message": "Niua la carpeta dins de"
   },
   "nestFolderUnderNone": {
-    "message": "None",
+    "message": "Cap",
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
-    "message": "/ is not allowed in folder names. Remove the /."
+    "message": "No es permet / als noms de carpeta. Elimineu la /."
   },
   "folderNestingCalloutDesc": {
-    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+    "message": "Per niuar una carpeta, trieu-ne la carpeta pare al camp «Niua la carpeta dins de». Ja no cal afegir una barra al nom."
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (Deleted)",
+    "message": "$NAME$ (suprimida)",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -587,7 +587,7 @@
     "message": "No hi ha cap element a la caixa forta"
   },
   "noItemsInFolder": {
-    "message": "No items in $FOLDER_NAME$",
+    "message": "No hi ha cap element a $FOLDER_NAME$",
     "description": "Title of the empty state shown on one of the user's own folders when it holds no items.",
     "placeholders": {
       "folder_name": {
@@ -597,7 +597,7 @@
     }
   },
   "emptyFolderDescription": {
-    "message": "Add items to this folder. You’ll be able to quickly access them using vault filters.",
+    "message": "Afegiu elements a aquesta carpeta. Hi podreu accedir ràpidament amb els filtres de la caixa forta.",
     "description": "Description of the empty state shown on one of the user's own folders when it holds no items."
   },
   "emptyMyItems": {
@@ -713,11 +713,11 @@
     "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
   },
   "keyCommand": {
-    "message": "Command",
+    "message": "Ordre",
     "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
-    "message": "Clear by clicking here or pressing Esc.",
+    "message": "Feu clic aquí o premeu Esc per esborrar.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
   },
   "archiveNoun": {
@@ -1290,10 +1290,10 @@
     "message": "Element enviat a la paperera"
   },
   "deleteItemError": {
-    "message": "Couldn't delete the item."
+    "message": "No s'ha pogut suprimir l'element."
   },
   "restrictedItemChangeRefused": {
-    "message": "This item is restricted. Your change was not saved."
+    "message": "Aquest element està restringit. El canvi no s'ha desat."
   },
   "overwritePassword": {
     "message": "Sobreescriu la contrasenya"
@@ -1603,7 +1603,7 @@
     "message": "Selecciona la font"
   },
   "importData": {
-    "message": "Import data"
+    "message": "Importa dades"
   },
   "importSourceSelectTitle": {
     "message": "Selecciona la teva font"
@@ -1637,31 +1637,31 @@
     }
   },
   "selectVault": {
-    "message": "Select vault",
+    "message": "Selecciona la caixa forta",
     "description": "Progress label of the import step where the user picks which vault to import into."
   },
   "selectLocation": {
-    "message": "Select location",
+    "message": "Selecciona la ubicació",
     "description": "Progress label of the import step where the user picks where to import to. Used instead of 'Select vault' when a My items card is offered."
   },
   "selectAVaultTitle": {
-    "message": "Select a vault"
+    "message": "Seleccioneu una caixa forta"
   },
   "selectALocationTitle": {
-    "message": "Select a location"
+    "message": "Seleccioneu una ubicació"
   },
   "importDestinationDescription": {
-    "message": "Choose where to import these items."
+    "message": "Trieu on voleu importar aquests elements."
   },
   "importMyItemsOption": {
-    "message": "My items",
+    "message": "Els meus elements",
     "description": "Card title for the user's own collection inside an organization that centralizes ownership."
   },
   "importVisibleOnlyToYou": {
-    "message": "Visible only to you"
+    "message": "Només visible per a vós"
   },
   "importMyItemsOwnedBy": {
-    "message": "Owned by $ORGANIZATION$, but visible only to you",
+    "message": "Propietat de $ORGANIZATION$, però només visible per a vós",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -1670,16 +1670,16 @@
     }
   },
   "importOrganizationVault": {
-    "message": "Organization vault"
+    "message": "Caixa forta de l'organització"
   },
   "importSharedWithOnePerson": {
-    "message": "Shared with one person"
+    "message": "Compartit amb una persona"
   },
   "importFamilyVault": {
-    "message": "Family vault"
+    "message": "Caixa forta familiar"
   },
   "importMoveAllItemsIntoSharedFolderA": {
-    "message": "Move all items into a $ORGANIZATION$ shared folder",
+    "message": "Mou tots els elements a una carpeta compartida de $ORGANIZATION$",
     "description": "Checkbox label. Used when the organization name starts with a consonant; the 'An' variant is used for vowels.",
     "placeholders": {
       "organization": {
@@ -1689,7 +1689,7 @@
     }
   },
   "importMoveAllItemsIntoSharedFolderAn": {
-    "message": "Move all items into an $ORGANIZATION$ shared folder",
+    "message": "Mou tots els elements a una carpeta compartida de $ORGANIZATION$",
     "description": "Checkbox label. Used when the organization name starts with a vowel; the 'A' variant is used for consonants.",
     "placeholders": {
       "organization": {
@@ -1699,13 +1699,13 @@
     }
   },
   "importSharedFolderHint": {
-    "message": "Move everything to a parent folder, the nested folder structure will be maintained."
+    "message": "Moveu-ho tot a una carpeta pare; es mantindrà l'estructura de carpetes niuades."
   },
   "importSharedFolderRequired": {
-    "message": "A shared folder is required."
+    "message": "Cal una carpeta compartida."
   },
   "importIntoOrganization": {
-    "message": "Items will be imported into $ORGANIZATION$.",
+    "message": "Els elements s'importaran a $ORGANIZATION$.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -1714,10 +1714,10 @@
     }
   },
   "importMoveAllItemsIntoSharedFolder": {
-    "message": "Move all items into a shared folder"
+    "message": "Mou tots els elements a una carpeta compartida"
   },
   "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
+    "message": "No es poden importar elements a $ORGANIZATION$ sense una carpeta compartida, i no en gestioneu cap. Trieu una altra ubicació.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -1726,7 +1726,7 @@
     }
   },
   "importItemsCount": {
-    "message": "Import $COUNT$ items",
+    "message": "Importa $COUNT$ elements",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -1735,10 +1735,10 @@
     }
   },
   "importItemsSingular": {
-    "message": "Import 1 item"
+    "message": "Importa 1 element"
   },
   "importToOrganization": {
-    "message": "Import to $ORGANIZATION$",
+    "message": "Importa a $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -1747,10 +1747,10 @@
     }
   },
   "importDataMayBeShared": {
-    "message": "Your data may be shared with members of this organization."
+    "message": "Les vostres dades es poden compartir amb els membres d'aquesta organització."
   },
   "importItemTypesRestricted": {
-    "message": "$ORGANIZATION$ doesn’t allow you to import $ITEM_TYPES$. If they are in your import, they will be skipped.",
+    "message": "$ORGANIZATION$ no us permet importar $ITEM_TYPES$. Si n'hi ha a la importació, s'ometran.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -1763,39 +1763,39 @@
     }
   },
   "importRestrictedTypeLogin": {
-    "message": "logins",
+    "message": "inicis de sessió",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeSecureNote": {
-    "message": "secure notes",
+    "message": "notes segures",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeCard": {
-    "message": "cards",
+    "message": "targetes",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeIdentity": {
-    "message": "identities",
+    "message": "identitats",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeSshKey": {
-    "message": "SSH keys",
+    "message": "claus SSH",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeBankAccount": {
-    "message": "bank accounts",
+    "message": "comptes bancaris",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeDriversLicense": {
-    "message": "licenses",
+    "message": "permisos de conduir",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypePassport": {
-    "message": "passports",
+    "message": "passaports",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "goToAccessIntelligence": {
-    "message": "Go to Access Intelligence"
+    "message": "Vés a Access Intelligence"
   },
   "importItems": {
     "message": "Importa elements"
@@ -1984,13 +1984,13 @@
     "message": "Seleccioneu un fitxer"
   },
   "selectFileUnsupportedType": {
-    "message": "That file type isn't accepted for this source. Choose a different file"
+    "message": "Aquest tipus de fitxer no s'accepta per a aquest origen. Trieu un altre fitxer"
   },
   "pasteContentRequired": {
-    "message": "Paste the exported content"
+    "message": "Enganxeu el contingut exportat"
   },
   "fileTypeNotSupported": {
-    "message": "This file type isn't supported. Select a $TYPES$ file",
+    "message": "Aquest tipus de fitxer no és compatible. Seleccioneu un fitxer $TYPES$",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -1999,10 +1999,10 @@
     }
   },
   "pasteContentFormatMismatch": {
-    "message": "The pasted content doesn't match the selected format"
+    "message": "El contingut enganxat no coincideix amb el format seleccionat"
   },
   "errorReadingFile": {
-    "message": "The selected file could not be read"
+    "message": "No s'ha pogut llegir el fitxer seleccionat"
   },
   "itemsTransferred": {
     "message": "Elements transferits"
@@ -2320,7 +2320,7 @@
     "message": "Mostra suggeriments d'emplenament automàtic als camps del formulari"
   },
   "filterInlineMenuByFieldValueLabel": {
-    "message": "Filter suggestions by entered field values"
+    "message": "Filtra els suggeriments segons els valors introduïts als camps"
   },
   "howDoesBitwardenProtectFromPhishing": {
     "message": "Com protegeix Bitwarden les teves dades del phishing?"
@@ -3079,6 +3079,9 @@
     "message": "seleccionat",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
+  "noActionsAvailable": {
+    "message": "No actions available"
+  },
   "bulkActionsBar": {
     "message": "Accions massives"
   },
@@ -3225,27 +3228,27 @@
     "description": "ex. A good password. Scale: Weak -> Good -> Strong"
   },
   "exposed": {
-    "message": "Exposed",
+    "message": "Exposada",
     "description": "ex. A password that has been exposed in a data breach."
   },
   "passwordExposedInDataBreach": {
-    "message": "Password exposed in data breach.",
+    "message": "Contrasenya exposada en una filtració de dades.",
     "description": "Tooltip for the exposed password risk badge on the view login page."
   },
   "passwordTooShortOrSimple": {
-    "message": "Password is too short or simple.",
+    "message": "La contrasenya és massa curta o senzilla.",
     "description": "Tooltip for the weak password risk badge on the view login page."
   },
   "passwordReusedForSeveralLogins": {
-    "message": "Password reused for several logins.",
+    "message": "Contrasenya reutilitzada en diversos inicis de sessió.",
     "description": "Tooltip for the reused password risk badge on the view login page."
   },
   "passwordAtRisk": {
-    "message": "At risk",
+    "message": "En risc",
     "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
   "passwordFlaggedByOrganization": {
-    "message": "Your organization asked you to change this password.",
+    "message": "La vostra organització us ha demanat que canvieu aquesta contrasenya.",
     "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
@@ -3868,7 +3871,7 @@
     "message": "Fitxer"
   },
   "item": {
-    "message": "Item"
+    "message": "Element"
   },
   "sendsCount": {
     "message": "$COUNT$ Sends",
@@ -3885,14 +3888,14 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoItemsV2": {
-    "message": "You have no Sends",
+    "message": "No teniu cap Send",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsBodyNoItemsV2": {
-    "message": "Share text or files securely with anyone. Your information will be end-to-end encrypted."
+    "message": "Compartiu text o fitxers de manera segura amb qualsevol persona. La vostra informació es xifrarà d'extrem a extrem."
   },
   "pendingDeletion": {
-    "message": "Pending deletion"
+    "message": "Pendent de supressió"
   },
   "allSends": {
     "message": "Tots els Send",
@@ -3919,13 +3922,13 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "removeAuth": {
-    "message": "Remove Password or Email Verification"
+    "message": "Elimina la contrasenya o la verificació per correu electrònic"
   },
   "delete": {
     "message": "Suprimeix"
   },
   "removedAuth": {
-    "message": "Password or email verification removed"
+    "message": "S'ha eliminat la contrasenya o la verificació per correu electrònic"
   },
   "deletedSend": {
     "message": "Send suprimit",
@@ -3939,26 +3942,26 @@
     "message": "Deshabilitat"
   },
   "removeAuthConfirmation": {
-    "message": "Are you sure you want to remove the password or email verification requirement from this Send?"
+    "message": "Esteu segur que voleu eliminar el requisit de contrasenya o de verificació per correu electrònic d'aquest Send?"
   },
   "removePassword": {
     "message": "Suprimeix la contrasenya"
   },
   "removeEmailVerification": {
-    "message": "Remove Email Verification"
+    "message": "Elimina la verificació per correu electrònic"
   },
   "removedPassword": {
     "message": "Contrasenya suprimida"
   },
   "removedEmailVerification": {
-    "message": "Email verification removed"
+    "message": "S'ha eliminat la verificació per correu electrònic"
   },
   "removeSendPasswordConfirmation": {
-    "message": "Are you sure you want to remove the password requirement from this Send?",
+    "message": "Esteu segur que voleu eliminar el requisit de contrasenya d'aquest Send?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "removeSendEmailVerificationConfirmation": {
-    "message": "Are you sure you want to remove the email verification requirement from this Send?",
+    "message": "Esteu segur que voleu eliminar el requisit de verificació per correu electrònic d'aquest Send?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deleteSend": {
@@ -4565,27 +4568,27 @@
     }
   },
   "forwarderUnsafeUrl": {
-    "message": "This URL isn't allowed. It must use https and can't point to a local or private network address.",
+    "message": "Aquest URL no està permès. Ha de fer servir https i no pot apuntar a una adreça de xarxa local o privada.",
     "description": "Displayed when a forwarder's base url fails to use https or targets a local/private network address."
   },
   "forwarderMalformedUrl": {
-    "message": "Enter a valid URL",
+    "message": "Introduïu un URL vàlid",
     "description": "Displayed when a forwarder's base url can't be parsed as a url at all."
   },
   "forwarderUnsafeUrlDialogTitle": {
-    "message": "Unsafe URL detected",
+    "message": "S'ha detectat un URL no segur",
     "description": "Title of the dialog shown when a forwarder's self-hosted base url fails the safety check."
   },
   "forwarderUnsafeUrlDialogContent": {
-    "message": "This URL may be insecure or point to a private network. Using it may result in exposure of private data. Only continue if you trust this server.",
+    "message": "Aquest URL pot no ser segur o apuntar a una xarxa privada. Fer-lo servir podria exposar dades privades. Continueu només si confieu en aquest servidor.",
     "description": "Body of the dialog shown when a forwarder's self-hosted base url fails the safety check."
   },
   "forwarderTrustUrl": {
-    "message": "Trust URL",
+    "message": "Confia en l'URL",
     "description": "Accept button on the forwarder unsafe url confirmation dialog."
   },
   "forwarderUrlTrustedHint": {
-    "message": "This URL has been marked as trusted. You can edit at any time.",
+    "message": "Aquest URL s'ha marcat com a de confiança. El podeu editar en qualsevol moment.",
     "description": "Hint shown below the forwarder base url field once the user has trusted an unsafe value."
   },
   "forwarderUnknownError": {
@@ -5251,7 +5254,7 @@
     "description": "Button text to display in overlay when there are no matching items"
   },
   "inlineMenuShowAllItems": {
-    "message": "Show all items",
+    "message": "Mostra tots els elements",
     "description": "Button text to display in overlay when suggestions are filtered by the entered field value"
   },
   "addNewVaultItem": {
@@ -5317,10 +5320,10 @@
     }
   },
   "importSuccessful": {
-    "message": "Import successful"
+    "message": "Importació correcta"
   },
   "importConfirmationBody": {
-    "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
+    "message": "Heu importat correctament $AMOUNT$ elements a Bitwarden.",
     "placeholders": {
       "amount": {
         "content": "$1",
@@ -5329,13 +5332,13 @@
     }
   },
   "importConfirmationBodySingular": {
-    "message": "You’ve successfully imported 1 item into Bitwarden."
+    "message": "Heu importat correctament 1 element a Bitwarden."
   },
   "importConfirmationTipLabel": {
-    "message": "Tip:"
+    "message": "Consell:"
   },
   "importDeleteFileTip": {
-    "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
+    "message": "No oblideu suprimir $FILENAME$. Conté dades sensibles i pot no estar xifrat.",
     "placeholders": {
       "filename": {
         "content": "$1",
@@ -5344,16 +5347,16 @@
     }
   },
   "importDeleteFileTipGeneric": {
-    "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
+    "message": "No oblideu suprimir el fitxer d'importació. Conté dades sensibles i pot no estar xifrat."
   },
   "importingTitle": {
-    "message": "Importing"
+    "message": "S'està important"
   },
   "importingDescription": {
-    "message": "This process may take a few minutes."
+    "message": "Aquest procés pot trigar uns minuts."
   },
   "importingItemsTitle": {
-    "message": "Importing $COUNT$ items!",
+    "message": "S'estan important $COUNT$ elements!",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -5362,29 +5365,29 @@
     }
   },
   "importingItemsTitleSingular": {
-    "message": "Importing 1 item!"
+    "message": "S'està important 1 element!"
   },
   "openingExtensionSubtitle": {
-    "message": "Opening the browser extension"
+    "message": "S'està obrint l'extensió del navegador"
   },
   "openedExtensionTitle": {
-    "message": "Opened the browser extension"
+    "message": "S'ha obert l'extensió del navegador"
   },
   "somethingWentWrong": {
-    "message": "Something went wrong..."
+    "message": "Alguna cosa ha anat malament..."
   },
   "openingExtensionError": {
-    "message": "We had trouble opening the Bitwarden browser extension. Click the button to open it now."
+    "message": "Hi ha hagut un problema en obrir l'extensió de Bitwarden per al navegador. Feu clic al botó per obrir-la ara."
   },
   "openExtension": {
-    "message": "Open extension"
+    "message": "Obre l'extensió"
   },
   "openingExtensionToolbarErrorPart1": {
-    "message": "We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon ",
+    "message": "Hi ha hagut un problema en obrir l'extensió de Bitwarden per al navegador. Obriu la icona de Bitwarden ",
     "description": "This will be used as part of a larger sentence, broken up to include the Bitwarden icon. The full sentence will read 'We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon [Bitwarden Icon] from the toolbar.'"
   },
   "openingExtensionToolbarErrorPart2": {
-    "message": " from the toolbar.",
+    "message": " des de la barra d'eines.",
     "description": "This will be used as part of a larger sentence, broken up to include the Bitwarden icon. The full sentence will read 'We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon [Bitwarden Icon] from the toolbar.'"
   },
   "tryAgain": {
@@ -5451,7 +5454,7 @@
     "message": "Les dades no estan formatades correctament. Comproveu el fitxer d'importació i torneu-ho a provar."
   },
   "importUnsupportedKdfSettings": {
-    "message": "This file uses unsupported encryption settings and cannot be imported."
+    "message": "Aquest fitxer fa servir una configuració de xifratge no compatible i no es pot importar."
   },
   "importNothingError": {
     "message": "No s'ha importat res."
@@ -5661,42 +5664,42 @@
     "message": "Centre d'ajuda"
   },
   "uploadFile": {
-    "message": "Upload file"
+    "message": "Puja un fitxer"
   },
   "pasteAsPlainText": {
-    "message": "Paste as plain text"
+    "message": "Enganxa com a text sense format"
   },
   "plainText": {
-    "message": "Plain text"
+    "message": "Text sense format"
   },
   "profile": {
-    "message": "Profile"
+    "message": "Perfil"
   },
   "importManuallyInstead": {
-    "message": "Import manually instead"
+    "message": "Importa manualment"
   },
   "directlyImportInstead": {
-    "message": "Directly import instead"
+    "message": "Importa directament"
   },
   "fastest": {
-    "message": "Fastest"
+    "message": "El més ràpid"
   },
   "importDataTitle": {
-    "message": "Import your data"
+    "message": "Importeu les vostres dades"
   },
   "importDataDirectTitle": {
-    "message": "Import your data in minutes"
+    "message": "Importeu les vostres dades en minuts"
   },
   "importDataDirectSubtitlePrefix": {
-    "message": "Import your items directly from",
+    "message": "Importeu els vostres elements directament des de",
     "description": "First half of a sentence that continues with a vendor name rendered in bold, then concludes with importDataDirectSubtitleSuffix. Fixed order, not independently reorderable: 'Import your items directly from [KeePass] to get all your data.'"
   },
   "importDataDirectSubtitleSuffix": {
-    "message": "to get all your data.",
+    "message": "per obtenir totes les vostres dades.",
     "description": "Second half of the sentence started by importDataDirectSubtitlePrefix, continuing immediately after the bolded vendor name."
   },
   "importDataManualSubtitle": {
-    "message": "Import from $VENDOR$ or copy and paste the export content.",
+    "message": "Importeu des de $VENDOR$ o copieu i enganxeu el contingut exportat.",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5705,13 +5708,13 @@
     }
   },
   "importDataChromiumSubtitle": {
-    "message": "Select the profile you wish to import passwords from."
+    "message": "Seleccioneu el perfil des del qual voleu importar les contrasenyes."
   },
   "noBrowserProfilesFound": {
-    "message": "No browser profiles were found"
+    "message": "No s'ha trobat cap perfil del navegador"
   },
   "importDataLoginTitle": {
-    "message": "Log in to $VENDOR$",
+    "message": "Inicieu sessió a $VENDOR$",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5720,13 +5723,13 @@
     }
   },
   "importDataLoginSubtitle": {
-    "message": "Your credentials are encrypted in transit and never stored."
+    "message": "Les vostres credencials es xifren durant la transmissió i no es desen mai."
   },
   "importDataSecureByDesignTitle": {
-    "message": "Secure by design"
+    "message": "Segur des del disseny"
   },
   "importDataSecureByDesignBody": {
-    "message": "End-to-end encrypted handoff. Bitwarden never sees your $VENDOR$ login details.",
+    "message": "Transferència xifrada d'extrem a extrem. Bitwarden no veu mai les vostres dades d'inici de sessió de $VENDOR$.",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5735,10 +5738,10 @@
     }
   },
   "importDataLoginInfoTitle": {
-    "message": "We'll ask for your login info"
+    "message": "Us demanarem les dades d'inici de sessió"
   },
   "importDataLoginInfoBody": {
-    "message": "In the next step, log in to your $VENDOR$ account.",
+    "message": "En el pas següent, inicieu sessió al vostre compte de $VENDOR$.",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5747,22 +5750,22 @@
     }
   },
   "importDataEverythingTransfersTitle": {
-    "message": "Everything transfers"
+    "message": "Es transfereix tot"
   },
   "importDataEverythingTransfersBody": {
-    "message": "Logins, cards, identities, secure notes, and TOTPs with their folder structure preserved."
+    "message": "Inicis de sessió, targetes, identitats, notes segures i TOTP, amb l'estructura de carpetes conservada."
   },
   "importDataSecureByDesignTitleV2": {
-    "message": "Fast and secure"
+    "message": "Ràpid i segur"
   },
   "importDataSecureByDesignBodyV2": {
-    "message": "This process is end-to-end encrypted. No export file needed."
+    "message": "Aquest procés està xifrat d'extrem a extrem. No cal cap fitxer d'exportació."
   },
   "importDataLoginInfoTitleV2": {
-    "message": "All you need is your login"
+    "message": "Només necessiteu les dades d'inici de sessió"
   },
   "importDataLoginInfoBodyV2": {
-    "message": "In the next step, you'll enter your $VENDOR$ login details.",
+    "message": "En el pas següent, introduireu les vostres dades d'inici de sessió de $VENDOR$.",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5771,13 +5774,13 @@
     }
   },
   "importDataAutomaticTransferTitle": {
-    "message": "What will transfer"
+    "message": "Què es transferirà"
   },
   "importDataAutomaticTransferBody": {
-    "message": "Your logins, other items, and folders will transfer. Passkeys and attachments may be excluded."
+    "message": "Es transferiran els vostres inicis de sessió, altres elements i carpetes. És possible que no s'incloguin les claus d'accés ni els fitxers adjunts."
   },
   "importAcceptedFormats": {
-    "message": "Accepted: $FORMATS$",
+    "message": "Formats acceptats: $FORMATS$",
     "placeholders": {
       "formats": {
         "content": "$1",
@@ -5786,7 +5789,7 @@
     }
   },
   "importVendorFileType": {
-    "message": "$VENDOR$ file type",
+    "message": "Tipus de fitxer de $VENDOR$",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -5995,7 +5998,7 @@
     "message": "Contrasenya mestra de KeePass"
   },
   "keePassMasterPasswordV2": {
-    "message": "$VENDOR$ password",
+    "message": "Contrasenya de $VENDOR$",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -6004,25 +6007,25 @@
     }
   },
   "kdbxPasswordRequired": {
-    "message": "Password is required."
+    "message": "La contrasenya és obligatòria."
   },
   "filePasswordRequired": {
-    "message": "File password is required"
+    "message": "La contrasenya del fitxer és obligatòria"
   },
   "filePasswordInvalid": {
-    "message": "Enter a valid file password."
+    "message": "Introduïu una contrasenya de fitxer vàlida."
   },
   "filePasswordInvalidV2": {
-    "message": "Invalid file password."
+    "message": "La contrasenya del fitxer no és vàlida."
   },
   "importPasteContent": {
-    "message": "Paste content"
+    "message": "Enganxa el contingut"
   },
   "importFileLabel": {
-    "message": "Import file"
+    "message": "Fitxer d'importació"
   },
   "importDataManualSubtitleV2": {
-    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "message": "Seleccioneu el fitxer exportat de $VENDOR$ o copieu-ne i enganxeu-ne el contingut. L'analitzarem i us en mostrarem una previsualització abans d'importar-lo.",
     "placeholders": {
       "vendor": {
         "content": "$1",
@@ -6031,7 +6034,7 @@
     }
   },
   "importHelpSiteInstructions": {
-    "message": "See detailed $NAME$ instructions on our",
+    "message": "Consulteu les instruccions detallades de $NAME$ al nostre",
     "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
     "placeholders": {
       "name": {
@@ -6041,13 +6044,13 @@
     }
   },
   "importHelpSiteLinkText": {
-    "message": "help site"
+    "message": "lloc web d'ajuda"
   },
   "importPasteContentRequired": {
-    "message": "Add the text you want to import."
+    "message": "Afegiu el text que voleu importar."
   },
   "importFileRequired": {
-    "message": "Select a $TYPES$ file to upload.",
+    "message": "Seleccioneu un fitxer $TYPES$ per pujar-lo.",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -6056,7 +6059,7 @@
     }
   },
   "fileTypeNotSupportedV2": {
-    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "message": "Aquest tipus de fitxer no és compatible. Seleccioneu un fitxer $TYPES$.",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -6065,25 +6068,25 @@
     }
   },
   "importDataFormatInvalid": {
-    "message": "Data is formatted incorrectly. Copy and paste the file data."
+    "message": "Les dades no tenen el format correcte. Copieu i enganxeu les dades del fitxer."
   },
   "importFileStructureInvalid": {
-    "message": "File formatted incorrectly. Check your file and try again."
+    "message": "El fitxer no té el format correcte. Reviseu-lo i torneu-ho a provar."
   },
   "importFileEmpty": {
-    "message": "Import file is empty"
+    "message": "El fitxer d'importació és buit"
   },
   "importEncryptionKeyMismatch": {
-    "message": "Encryption key does not match the key used to export."
+    "message": "La clau de xifratge no coincideix amb la que es va fer servir per exportar."
   },
   "unsupportedEncryptedImport": {
-    "message": "Importing encrypted files is currently not supported."
+    "message": "De moment no es poden importar fitxers xifrats."
   },
   "importTooMuchData": {
-    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+    "message": "Aquest fitxer té massa elements per importar-los de cop. Dividiu-lo en fitxers més petits i torneu-ho a provar."
   },
   "noSourcesMatch": {
-    "message": "No sources match “$VALUE$”",
+    "message": "Cap origen coincideix amb «$VALUE$»",
     "placeholders": {
       "value": {
         "content": "$1",
@@ -6092,34 +6095,34 @@
     }
   },
   "kdbxPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Introduïu una contrasenya vàlida."
   },
   "lastPassLoginPasswordInvalidV2": {
-    "message": "Enter a valid password."
+    "message": "Introduïu una contrasenya vàlida."
   },
   "multifactorAuthenticationCancelledV2": {
-    "message": "Multifactor authentication cancelled."
+    "message": "S'ha cancel·lat l'autenticació multifactor."
   },
   "multifactorAuthenticationFailedV2": {
-    "message": "Multifactor authentication failed."
+    "message": "Ha fallat l'autenticació multifactor."
   },
   "noLastPassDataFoundV2": {
-    "message": "No LastPass data found."
+    "message": "No s'han trobat dades de LastPass."
   },
   "incorrectUsernameOrPasswordV2": {
-    "message": "Incorrect username or password."
+    "message": "El nom d'usuari o la contrasenya són incorrectes."
   },
   "filePasswordProtectedSubtitle": {
-    "message": "The file uploaded is password protected. Enter the password to continue."
+    "message": "El fitxer pujat està protegit amb contrasenya. Introduïu la contrasenya per continuar."
   },
   "selectProfile": {
-    "message": "Select profile"
+    "message": "Selecciona un perfil"
   },
   "kdbxPasswordInvalid": {
-    "message": "Enter a valid password"
+    "message": "Introduïu una contrasenya vàlida"
   },
   "importAccountMismatchError": {
-    "message": "This file can only be imported into the account it was exported from."
+    "message": "Aquest fitxer només es pot importar al compte des del qual es va exportar."
   },
   "addKeyFile": {
     "message": "Afegeix un fitxer de clau"
@@ -6128,7 +6131,7 @@
     "message": "Pujada del fitxer de clau"
   },
   "keyFileUploadV2": {
-    "message": "Key file"
+    "message": "Fitxer de clau"
   },
   "kdbxFileUpload": {
     "message": "Pujada del fitxer KDBX"
@@ -6155,10 +6158,10 @@
     "message": "S'ha omès 1 fitxer adjunt corrupte durant l'exportació. La resta de dades de la cavitat i fitxers adjunts s'han exportat correctament."
   },
   "exportExcludedGatedItem": {
-    "message": "1 item was not included in this export. It is protected by a privileged access rule, so its credentials are not available on this device."
+    "message": "1 element no s'ha inclòs en aquesta exportació. Està protegit per una regla d'accés privilegiat, de manera que les seves credencials no estan disponibles en aquest dispositiu."
   },
   "exportExcludedGatedItems": {
-    "message": "$COUNT$ items were not included in this export. They are protected by privileged access rules, so their credentials are not available on this device.",
+    "message": "$COUNT$ elements no s'han inclòs en aquesta exportació. Estan protegits per regles d'accés privilegiat, de manera que les seves credencials no estan disponibles en aquest dispositiu.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -6269,91 +6272,91 @@
     "message": "Adreça electrònica de LastPass"
   },
   "lastPassLoginEmailRequired": {
-    "message": "Email is required."
+    "message": "El correu electrònic és obligatori."
   },
   "lastPassLoginEmailInvalid": {
-    "message": "Enter a valid email address."
+    "message": "Introduïu una adreça electrònica vàlida."
   },
   "lastPassLoginPasswordRequired": {
-    "message": "Password is required."
+    "message": "La contrasenya és obligatòria."
   },
   "lastPassLoginPasswordInvalid": {
-    "message": "Enter a valid password"
+    "message": "Introduïu una contrasenya vàlida"
   },
   "lastPassLoginCodeInvalid": {
-    "message": "Enter a valid verification code."
+    "message": "Introduïu un codi de verificació vàlid."
   },
   "lastPassLoginPasswordDesc": {
-    "message": "Please enter your LastPass master password."
+    "message": "Introduïu la vostra contrasenya mestra de LastPass."
   },
   "lastPassLoginCodeDesc": {
-    "message": "Please enter the verification code below."
+    "message": "Introduïu el codi de verificació a continuació."
   },
   "lastPassLoginWaitingForSso": {
-    "message": "Waiting for SSO authentication"
+    "message": "S'està esperant l'autenticació SSO"
   },
   "lastPassLoginWaitingForSsoDesc": {
-    "message": "Once signed in, we’ll continue your import automatically."
+    "message": "Quan hàgiu iniciat sessió, continuarem la importació automàticament."
   },
   "importingYourAccount": {
     "message": "S'està important el compte..."
   },
   "keeperLoginServerLabel": {
-    "message": "Server"
+    "message": "Servidor"
   },
   "keeperLoginEmailRequired": {
-    "message": "Email is required."
+    "message": "El correu electrònic és obligatori."
   },
   "keeperLoginEmailInvalid": {
-    "message": "Enter a valid email address."
+    "message": "Introduïu una adreça electrònica vàlida."
   },
   "keeperLoginUnsupportedTwoFactor": {
-    "message": "Unsupported two-factor method. Switch methods or import manually."
+    "message": "Mètode de verificació en dos passos no compatible. Canvieu de mètode o importeu manualment."
   },
   "keeperLoginApprovalMethod": {
-    "message": "Device approval method"
+    "message": "Mètode d'aprovació del dispositiu"
   },
   "keeperLoginCodeInvalid": {
-    "message": "Enter a valid verification code."
+    "message": "Introduïu un codi de verificació vàlid."
   },
   "keeperLoginCodeResent": {
-    "message": "Resent verification code"
+    "message": "S'ha reenviat el codi de verificació"
   },
   "keeperLoginPushSentDesc": {
-    "message": "Keeper Push notification sent to approved device."
+    "message": "S'ha enviat una notificació de Keeper Push al dispositiu aprovat."
   },
   "keeperLoginApprovalMethodDesc": {
-    "message": "Approve this device by selecting a method below."
+    "message": "Aproveu aquest dispositiu seleccionant un dels mètodes següents."
   },
   "keeperLoginEmailCodeDesc": {
-    "message": "Please check your email and enter the verification code below."
+    "message": "Comproveu el correu electrònic i introduïu el codi de verificació a continuació."
   },
   "keeperLoginAuthenticatorDesc": {
-    "message": "Please enter the code from your authenticator app."
+    "message": "Introduïu el codi de la vostra aplicació d'autenticació."
   },
   "keeperLoginSmsDesc": {
-    "message": "Please enter the code sent as a text message."
+    "message": "Introduïu el codi que heu rebut per SMS."
   },
   "keeperLoginPasswordDesc": {
-    "message": "Please enter your Keeper master password."
+    "message": "Introduïu la vostra contrasenya mestra de Keeper."
   },
   "keeperLoginDnaSent": {
-    "message": "Keeper DNA sent"
+    "message": "S'ha enviat Keeper DNA"
   },
   "keeperLoginDnaSentDesc": {
-    "message": "Approve the Keeper DNA notification on your device."
+    "message": "Aproveu la notificació de Keeper DNA al vostre dispositiu."
   },
   "keeperLoginCancelRequestDesc": {
-    "message": "Your approval request will be canceled. Are you sure you want to proceed?"
+    "message": "Es cancel·larà la vostra sol·licitud d'aprovació. Esteu segur que voleu continuar?"
   },
   "keeperLoginAdminRequestedDesc": {
-    "message": "We’ve sent an admin approval request to your admin."
+    "message": "Hem enviat una sol·licitud d'aprovació al vostre administrador."
   },
   "keeperLoginPasswordRequired": {
-    "message": "Password is required."
+    "message": "La contrasenya és obligatòria."
   },
   "keeperLoginPasswordInvalid": {
-    "message": "Enter a valid password."
+    "message": "Introduïu una contrasenya vàlida."
   },
   "lastPassMFARequired": {
     "message": "L'autenticació multifactor de LastPass és obligatòria"
@@ -6395,7 +6398,7 @@
     "message": "Inseriu la YubiKey associada al compte del LastPass al port USB de l'ordinador i, després, toqueu-ne el botó."
   },
   "onePasswordPartialImport": {
-    "message": "$COUNT$ 1Password items or vaults could not be imported",
+    "message": "No s'han pogut importar $COUNT$ elements o caixes fortes d'1Password",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -6404,91 +6407,91 @@
     }
   },
   "onePasswordCheckCredentials": {
-    "message": "An error has occurred. Check your credentials and try again."
+    "message": "S'ha produït un error. Comproveu les credencials i torneu-ho a provar."
   },
   "onePasswordOnlyPasswordLoginTryAgain": {
-    "message": "Only login with password is supported. Try again or use a different import method."
+    "message": "Només s'admet l'inici de sessió amb contrasenya. Torneu-ho a provar o feu servir un altre mètode d'importació."
   },
   "onePasswordUnsupportedSignIn": {
-    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
+    "message": "Aquest compte d'1Password fa servir un mètode d'inici de sessió no compatible. Torneu-ho a provar o feu servir un altre mètode d'importació."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
-    "message": "Enter a valid email address or use a different import method."
+    "message": "Introduïu una adreça electrònica vàlida o feu servir un altre mètode d'importació."
   },
   "onePasswordImportError": {
-    "message": "An error has occurred. Try again or use a different import method."
+    "message": "S'ha produït un error. Torneu-ho a provar o feu servir un altre mètode d'importació."
   },
   "emailIsRequired": {
-    "message": "Email is required."
+    "message": "El correu electrònic és obligatori."
   },
   "enterValidEmailAddress": {
-    "message": "Enter a valid email address."
+    "message": "Introduïu una adreça electrònica vàlida."
   },
   "signInAddressIsRequired": {
-    "message": "Sign-in address is required."
+    "message": "L'adreça d'inici de sessió és obligatòria."
   },
   "enterValidSignInAddress": {
-    "message": "Enter a valid sign-in address."
+    "message": "Introduïu una adreça d'inici de sessió vàlida."
   },
   "onePasswordSignInAddressHint": {
-    "message": "Find this in your 1Password Emergency Kit."
+    "message": "La trobareu al vostre Kit d'emergència d'1Password."
   },
   "secretKeyIsRequired": {
-    "message": "Secret key is required."
+    "message": "La clau secreta és obligatòria."
   },
   "enterValidSecretKey": {
-    "message": "Enter a valid secret key."
+    "message": "Introduïu una clau secreta vàlida."
   },
   "passwordIsRequired": {
-    "message": "Password is required."
+    "message": "La contrasenya és obligatòria."
   },
   "enterValidVerificationCode": {
-    "message": "Enter a valid verification code."
+    "message": "Introduïu un codi de verificació vàlid."
   },
   "signInAddress": {
-    "message": "Sign-in address"
+    "message": "Adreça d'inici de sessió"
   },
   "onePasswordEmail": {
-    "message": "1Password email"
+    "message": "Correu electrònic d'1Password"
   },
   "onePasswordEmailHint": {
-    "message": "Enter the email you use to log in to 1Password"
+    "message": "Introduïu el correu electrònic amb què inicieu sessió a 1Password"
   },
   "onePasswordEmailHintPasswordLoginOnly": {
-    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
+    "message": "Introduïu el correu electrònic amb què inicieu sessió a 1Password. Només s'admet l'inici de sessió amb contrasenya."
   },
   "secretKey": {
-    "message": "Secret key"
+    "message": "Clau secreta"
   },
   "secretKeyAndPassword": {
-    "message": "Secret key and password"
+    "message": "Clau secreta i contrasenya"
   },
   "secretKeyAndPasswordDesc": {
-    "message": "Your account is secured with a Secret Key and password. You will need to enter both to continue."
+    "message": "El vostre compte està protegit amb una clau secreta i una contrasenya. Haureu d'introduir totes dues per continuar."
   },
   "onePasswordSsoLogInTitle": {
-    "message": "Log in with SSO"
+    "message": "Inicia sessió amb SSO"
   },
   "onePasswordSsoSwitchToSignInPage": {
-    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+    "message": "Canvieu a la pàgina d'inici de sessió SSO per acabar la importació a Bitwarden."
   },
   "onePasswordSsoEncryptionKeyTransfer": {
-    "message": "Encryption key transfer"
+    "message": "Transferència de la clau de xifratge"
   },
   "onePasswordSsoVerifyInPendingSignIns": {
-    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+    "message": "Inicieu sessió a 1Password i aneu a «Pending Sign-ins» per verificar aquesta sol·licitud."
   },
   "onePasswordSsoCodeDidNotWork": {
-    "message": "That code didn't work. Check your other device for a new one."
+    "message": "Aquest codi no ha funcionat. Cerqueu-ne un de nou a l'altre dispositiu."
   },
   "onePasswordSsoSignInClosed": {
-    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+    "message": "La pàgina d'inici de sessió SSO s'ha tancat abans que acabéssiu d'iniciar sessió. Torneu-ho a provar per continuar la importació."
   },
   "onePasswordSsoDeviceDenied": {
-    "message": "This device was not approved on your other device. Try again or use a different import method."
+    "message": "Aquest dispositiu no s'ha aprovat a l'altre dispositiu. Torneu-ho a provar o feu servir un altre mètode d'importació."
   },
   "onePasswordSsoTooManyWrongCodes": {
-    "message": "Too many incorrect verification codes. Try again or use a different import method."
+    "message": "Massa codis de verificació incorrectes. Torneu-ho a provar o feu servir un altre mètode d'importació."
   },
   "keeperEmail": {
     "message": "Correu electrònic de Keeper"
@@ -7009,7 +7012,7 @@
     "message": "Copia l'adreça"
   },
   "myItemsV2": {
-    "message": "My items"
+    "message": "Els meus elements"
   },
   "adminConsole": {
     "message": "Consola d'administració"
@@ -7336,6 +7339,30 @@
   "authenticatorKey": {
     "message": "Clau autenticadora"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "Opcions d'emplenament automàtic"
   },
@@ -7353,11 +7380,11 @@
     }
   },
   "desktopApp": {
-    "message": "Desktop app",
+    "message": "Aplicació d'escriptori",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
-    "message": "Desktop app $COUNT$",
+    "message": "Aplicació d'escriptori $COUNT$",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
@@ -7367,8 +7394,12 @@
     }
   },
   "invalidAppPairing": {
-    "message": "Invalid app pairing",
+    "message": "Vinculació d'aplicació no vàlida",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Lloc web afegit"
@@ -8086,10 +8117,10 @@
     }
   },
   "youHaveNoFoldersV2": {
-    "message": "You have no folders"
+    "message": "No teniu cap carpeta"
   },
   "emptyFoldersDescriptionV2": {
-    "message": "Use folders to organize vault items. They're just for you. No one else will see or use them."
+    "message": "Feu servir carpetes per organitzar els elements de la caixa forta. Són només per a vós: ningú més les veurà ni les farà servir."
   },
   "introCarouselLabel": {
     "message": "Benvinguts a Bitwarden"
@@ -8463,7 +8494,7 @@
     "message": "Com gestiono la meva cavitat?"
   },
   "transferYourItemsToOrganizationTitle": {
-    "message": "Transfer your items to $ORGANIZATION$",
+    "message": "Transferiu els vostres elements a $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -8472,7 +8503,7 @@
     }
   },
   "transferItemsToOrganizationRequiredDescription": {
-    "message": "$ORGANIZATION$ now requires all member items to be owned by the organization. Your personal items will move to a folder called My items that only you can see.",
+    "message": "$ORGANIZATION$ ara exigeix que tots els elements dels membres siguin propietat de l'organització. Els vostres elements personals es mouran a una carpeta anomenada Els meus elements que només podeu veure vós.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -8542,10 +8573,10 @@
     "message": "Desbloqueig compartit"
   },
   "syncUnlockWithDesktop1": {
-    "message": "Synchronize unlock with desktop"
+    "message": "Sincronitza el desbloqueig amb l'aplicació d'escriptori"
   },
   "syncUnlockWithDesktopDescription1": {
-    "message": "The Bitwarden browser extension and desktop app lock and unlock together. Biometrics will be used if available."
+    "message": "L'extensió de Bitwarden per al navegador i l'aplicació d'escriptori es bloquegen i es desbloquegen alhora. S'utilitzarà la biometria si està disponible."
   },
   "sharedUnlockUnavailableUntrustedDevice": {
     "message": "El desbloqueig compartit no està disponible perquè has triat no recordar aquest dispositiu. Per activar aquesta configuració, torna a iniciar sessió."
@@ -8740,7 +8771,7 @@
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "errorImportingMyItemsMultiCollectionV2": {
-    "message": "You cannot import items into My items that are part of multiple collections"
+    "message": "No podeu importar a Els meus elements aquells elements que pertanyen a diverses col·leccions"
   },
   "cannotSaveItemNoConfirmedOrgs": {
     "message": "No es pot desar l'element. Has d'estar confirmat a l'organització per desar elements."
@@ -8925,13 +8956,13 @@
     "message": "Aquesta contrasenya té riscos addicionals:"
   },
   "excludeFromList": {
-    "message": "Exclude from list"
+    "message": "Exclou de la llista"
   },
   "excludeFromListDesc": {
-    "message": "Excluding doesn’t fix the risk to your password. To protect your account, change your password first."
+    "message": "Excloure-la no elimina el risc de la contrasenya. Per protegir el vostre compte, canvieu primer la contrasenya."
   },
   "excludeAnyway": {
-    "message": "Exclude anyway"
+    "message": "Exclou igualment"
   },
   "reused": {
     "message": "Reutilitzada",
@@ -9054,32 +9085,32 @@
     "message": "Element desconegut, és possible que hagis de sol·licitar permís per accedir a aquest element."
   },
   "viewSharedItem": {
-    "message": "View shared item"
+    "message": "Mostra l'element compartit"
   },
   "copyShareLink": {
-    "message": "Copy share link"
+    "message": "Copia l'enllaç per compartir"
   },
   "unableToDetermineItemId": {
-    "message": "Unable to determine item ID"
+    "message": "No s'ha pogut determinar l'ID de l'element"
   },
   "newExperienceDialogTitle": {
-    "message": "Bitwarden has a new look",
+    "message": "Bitwarden té un aspecte nou",
     "description": "Title of the dialog that introduces the redesigned vault to existing users."
   },
   "newExperienceDialogDesc": {
-    "message": "Better experience, same trusted security. The Bitwarden vault has been redesigned based on your feedback, so things are easier to find and work like you'd expect.",
+    "message": "Una experiència millor, amb la mateixa seguretat de confiança. Hem redissenyat la caixa forta de Bitwarden a partir dels vostres comentaris, perquè tot sigui més fàcil de trobar i funcioni com espereu.",
     "description": "Body copy of the dialog that introduces the redesigned vault to existing users."
   },
   "newExperienceDialogImgAlt": {
-    "message": "A preview of the redesigned Bitwarden vault.",
+    "message": "Previsualització de la caixa forta de Bitwarden redissenyada.",
     "description": "Alt text for the screenshot shown in the dialog that introduces the redesigned vault."
   },
   "exploreTheNewVault": {
-    "message": "Explore the new vault",
+    "message": "Explora la nova caixa forta",
     "description": "Button that closes the dialog introducing the redesigned vault."
   },
   "coachmarkStepsIndicator": {
-    "message": "$CURRENT$ of $TOTAL$",
+    "message": "$CURRENT$ de $TOTAL$",
     "placeholders": {
       "current": {
         "content": "$1",
@@ -9092,53 +9123,53 @@
     }
   },
   "coachmarkSwitchVaultsTitle": {
-    "message": "Switch between vaults"
+    "message": "Canvieu de caixa forta"
   },
   "coachmarkVaultSwitcherDescription": {
-    "message": "With the new vault switcher, you can quickly see personal items or items in a vault you share with others."
+    "message": "Amb el nou selector de caixes fortes, podeu veure ràpidament els elements personals o els d'una caixa forta que compartiu amb altres persones."
   },
   "coachmarkFiltersTitle": {
-    "message": "Mix and match filters"
+    "message": "Combineu filtres"
   },
   "coachmarkFiltersDescription": {
-    "message": "Select multiple filters at once to narrow down to exactly the results you want. They'll stay applied even when you navigate away."
+    "message": "Seleccioneu diversos filtres alhora per obtenir exactament els resultats que cerqueu. Es mantindran aplicats encara que sortiu de la pàgina."
   },
   "coachmarkSharedFoldersTitle": {
-    "message": "Collections and folders have new names"
+    "message": "Les col·leccions i les carpetes tenen noms nous"
   },
   "coachmarkSharedFoldersDescription": {
-    "message": "Same features, clearer names. Collections are now called shared folders. Folders are now My folders."
+    "message": "Les mateixes funcionalitats, amb noms més clars. Les col·leccions ara s'anomenen carpetes compartides. Les carpetes ara són Les meves carpetes."
   },
   "customize": {
-    "message": "Customize"
+    "message": "Personalitza"
   },
   "customizeYourView": {
-    "message": "Customize your view"
+    "message": "Personalitzeu la visualització"
   },
   "showColumns": {
-    "message": "Show columns"
+    "message": "Mostra les columnes"
   },
   "resetToDefault": {
-    "message": "Reset to default"
+    "message": "Restableix els valors per defecte"
   },
   "fillLoginPopUpPromptsLabel": {
-    "message": "Fill browser login pop-up prompts",
+    "message": "Emplena les finestres emergents d'inici de sessió del navegador",
     "description": "Label for the login item setting that lets the browser extension fill the username and password prompt that a browser shows for HTTP authentication"
   },
   "fillLoginPopUpPromptsTitle": {
-    "message": "Filling pop-up prompts",
+    "message": "Emplenament de finestres emergents",
     "description": "Title of the warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsWarning": {
-    "message": "When this setting is on, the browser may use your credentials again without prompting after the first fill.",
+    "message": "Si activeu aquest paràmetre, el navegador podrà tornar a fer servir les vostres credencials sense preguntar després del primer emplenament.",
     "description": "Warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsHelpArticleSignpost": {
-    "message": "Learn more about filling pop-up prompts (opens in a new tab)",
+    "message": "Més informació sobre l'emplenament de finestres emergents (s'obre en una pestanya nova)",
     "description": "Accessible label for the Learn more link in the warning about filling browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsLogInTo": {
-    "message": "Log in to $ORIGIN$",
+    "message": "Inicia sessió a $ORIGIN$",
     "description": "Title of the window that asks which login to use for a website's browser login pop-up prompt",
     "placeholders": {
       "origin": {
@@ -9148,7 +9179,7 @@
     }
   },
   "fillLoginPopUpPromptsChooseLogin": {
-    "message": "Choose a login for $ORIGIN$",
+    "message": "Trieu un inici de sessió per a $ORIGIN$",
     "description": "Label for the list of logins offered for a website's browser login pop-up prompt",
     "placeholders": {
       "origin": {
@@ -9158,47 +9189,47 @@
     }
   },
   "fillLoginPopUpPromptsUseBrowserInstead": {
-    "message": "Use browser instead",
+    "message": "Utilitza el navegador",
     "description": "Button that closes the Bitwarden window and shows the browser's own login pop-up prompt instead"
   },
   "vaultItem": {
-    "message": "Vault item"
+    "message": "Element de la caixa forta"
   },
   "pamStartLeaseErrorWindowNotStarted": {
-    "message": "The approved access window has not started yet."
+    "message": "El període d'accés aprovat encara no ha començat."
   },
   "pamStartLeaseErrorWindowEnded": {
-    "message": "The approved access window has already ended."
+    "message": "El període d'accés aprovat ja ha acabat."
   },
   "pamStartLeaseErrorNotApproved": {
-    "message": "This request has not been approved yet."
+    "message": "Aquesta sol·licitud encara no s'ha aprovat."
   },
   "pamStartLeaseErrorNoLongerActivatable": {
-    "message": "This request can no longer be activated."
+    "message": "Aquesta sol·licitud ja no es pot activar."
   },
   "pamStartLeaseErrorAlreadyUsed": {
-    "message": "This request's access has already been used and is no longer active."
+    "message": "L'accés d'aquesta sol·licitud ja s'ha utilitzat i ja no està actiu."
   },
   "pamStartLeaseErrorSingleActiveAccess": {
-    "message": "Only 1 user can have active access to this item at a time. Try again once the current access ends."
+    "message": "Només 1 usuari pot tenir accés actiu a aquest element alhora. Torneu-ho a provar quan acabi l'accés actual."
   },
   "pamStartLeaseErrorNetworkNotPermitted": {
-    "message": "Access to this item is not permitted from your current network."
+    "message": "No es permet l'accés a aquest element des de la vostra xarxa actual."
   },
   "pamStartLeaseErrorTimeNotPermitted": {
-    "message": "Access to this item is not permitted at this time."
+    "message": "No es permet l'accés a aquest element en aquest horari."
   },
   "pamStartLeaseErrorNotPermitted": {
-    "message": "Access to this item is not permitted right now."
+    "message": "No es permet l'accés a aquest element en aquest moment."
   },
   "requestAccessModalAlreadyApproved": {
-    "message": "You already have an approved request for this item."
+    "message": "Ja teniu una sol·licitud aprovada per a aquest element."
   },
   "requestAccessModalAlreadyPending": {
-    "message": "You already have a pending request for this item."
+    "message": "Ja teniu una sol·licitud pendent per a aquest element."
   },
   "pamLeaseExpires": {
-    "message": "Expires $DATE$ at $TIME$",
+    "message": "Caduca el $DATE$ a les $TIME$",
     "placeholders": {
       "date": {
         "content": "$1",
@@ -9211,7 +9242,7 @@
     }
   },
   "pamLeaseExpiresToday": {
-    "message": "Expires today at $TIME$",
+    "message": "Caduca avui a les $TIME$",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -9220,61 +9251,61 @@
     }
   },
   "pamStartLeaseButton": {
-    "message": "Start access"
+    "message": "Inicia l'accés"
   },
   "pamStartLeaseSuccess": {
-    "message": "Access started."
+    "message": "S'ha iniciat l'accés."
   },
   "pamStartLeaseError": {
-    "message": "Couldn't start access."
+    "message": "No s'ha pogut iniciar l'accés."
   },
   "pamEndLeaseButton": {
-    "message": "End access"
+    "message": "Finalitza l'accés"
   },
   "pamEndLeaseTitle": {
-    "message": "End access?"
+    "message": "Voleu finalitzar l'accés?"
   },
   "pamEndLeaseConfirm": {
-    "message": "This immediately revokes your access. This action cannot be undone."
+    "message": "Això revoca el vostre accés immediatament. Aquesta acció no es pot desfer."
   },
   "pamEndLeaseSuccess": {
-    "message": "Access ended."
+    "message": "S'ha finalitzat l'accés."
   },
   "pamExtendLeaseButtonV2": {
-    "message": "Extend access"
+    "message": "Amplia l'accés"
   },
   "pamExtendLeaseDialogTitle": {
-    "message": "Extend access"
+    "message": "Amplia l'accés"
   },
   "pamExtendLeaseDurationLabel": {
-    "message": "Extension length"
+    "message": "Durada de l'ampliació"
   },
   "pamExtendLeaseReasonLabel": {
-    "message": "Reason"
+    "message": "Motiu"
   },
   "pamExtendLeaseSuccess": {
-    "message": "Access extended."
+    "message": "S'ha ampliat l'accés."
   },
   "pamExtendLeaseError": {
-    "message": "Couldn't extend access."
+    "message": "No s'ha pogut ampliar l'accés."
   },
   "pamExtendLeaseEnded": {
-    "message": "Your access ended before it could be extended. The request is in your history."
+    "message": "El vostre accés ha acabat abans que es pogués ampliar. La sol·licitud és al vostre historial."
   },
   "pamAccessBadgePrivileged": {
-    "message": "Privileged"
+    "message": "Privilegiat"
   },
   "pamAccessBadgePending": {
-    "message": "Pending approval"
+    "message": "Pendent d'aprovació"
   },
   "pamAccessBadgeUnavailable": {
-    "message": "Unavailable"
+    "message": "No disponible"
   },
   "pamAccessBadgeReady": {
-    "message": "Ready to use"
+    "message": "A punt per fer servir"
   },
   "pamAccessBadgeTimeLeft": {
-    "message": "$DURATION$ left",
+    "message": "Queden $DURATION$",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9283,7 +9314,7 @@
     }
   },
   "pamAccessBadgeEndingSoon": {
-    "message": "Ending soon • $DURATION$ left",
+    "message": "Acaba aviat • queden $DURATION$",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9292,10 +9323,10 @@
     }
   },
   "pamAccessBadgeEnded": {
-    "message": "Session ended"
+    "message": "Sessió finalitzada"
   },
   "pamActiveLeaseBannerTitleV2": {
-    "message": "Access active • $DURATION$ left",
+    "message": "Accés actiu • queden $DURATION$",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9304,7 +9335,7 @@
     }
   },
   "pamActiveLeaseBannerEndingSoonTitleV2": {
-    "message": "Ending soon • $DURATION$ left",
+    "message": "Acaba aviat • queden $DURATION$",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9313,13 +9344,13 @@
     }
   },
   "pamPendingRequestBannerHeading": {
-    "message": "Access request pending approval"
+    "message": "Sol·licitud d'accés pendent d'aprovació"
   },
   "pamPendingSubmittedJustNow": {
-    "message": "Submitted just now"
+    "message": "Enviada ara mateix"
   },
   "pamPendingSubmittedAgo": {
-    "message": "Submitted $WHEN$",
+    "message": "Enviada $WHEN$",
     "placeholders": {
       "when": {
         "content": "$1",
@@ -9328,66 +9359,66 @@
     }
   },
   "pamPrivilegedCredentialsHeading": {
-    "message": "Privileged credentials"
+    "message": "Credencials privilegiades"
   },
   "pamLicenseNeededTooltip": {
-    "message": "Privileged Controls license needed",
+    "message": "Cal una llicència de Privileged Controls",
     "description": "Tooltip on the disabled Request access button of a member without a Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamRequestToUse": {
-    "message": "Request to use"
+    "message": "Sol·licita'n l'ús"
   },
   "pamUnavailableToRequest": {
-    "message": "Unavailable to request",
+    "message": "No es pot sol·licitar",
     "description": "Subtitle of a vault row for a privileged item that cannot be requested right now, for example because another member holds it."
   },
   "pamExtendAccessMenuItem": {
-    "message": "Extend access",
+    "message": "Amplia l'accés",
     "description": "Overflow menu action on a vault row that extends the member's active access to a privileged item."
   },
   "pamAccessBadgeLessThanMinuteLeft": {
-    "message": "<1m left",
+    "message": "Queda <1 min",
     "description": "Badge for a vault item whose access ends in under a minute."
   },
   "controlledAccess": {
-    "message": "Controlled access"
+    "message": "Accés controlat"
   },
   "pamControlledAccessFilterActive": {
-    "message": "In use"
+    "message": "En ús"
   },
   "pamControlledAccessFilterEndingSoon": {
-    "message": "Ending soon"
+    "message": "Acaba aviat"
   },
   "pamEndedBannerHeading": {
-    "message": "Your access has ended"
+    "message": "El vostre accés ha acabat"
   },
   "pamEndedBannerBody": {
-    "message": "The lease for this credential expired. This credential will be rotated now that your access has ended."
+    "message": "El període d'ús d'aquesta credencial ha caducat. Com que el vostre accés ha acabat, aquesta credencial es rotarà ara."
   },
   "pamUnavailableBannerHeading": {
-    "message": "You can't request access right now"
+    "message": "Ara mateix no podeu sol·licitar accés"
   },
   "pamUnavailableBannerBody": {
-    "message": "This credential's access rule doesn't allow requests from your current network or at this time."
+    "message": "La regla d'accés d'aquesta credencial no permet sol·licituds des de la vostra xarxa actual o en aquest horari."
   },
   "pamSlotTakenHeading": {
-    "message": "Someone else is using this credential",
+    "message": "Una altra persona està fent servir aquesta credencial",
     "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
   },
   "pamSlotTakenRequestBody": {
-    "message": "You can request access, but it won't reserve this credential for you."
+    "message": "Podeu sol·licitar accés, però això no us reservarà aquesta credencial."
   },
   "pamSlotTakenStartBody": {
-    "message": "You can start access once they're done."
+    "message": "Podreu iniciar l'accés quan acabi."
   },
   "pamSlotTakenRequestLaterBody": {
-    "message": "You can request access once they're done."
+    "message": "Podreu sol·licitar accés quan acabi."
   },
   "pamApprovedRequestBannerHeadingV2": {
-    "message": "Ready to use"
+    "message": "A punt per fer servir"
   },
   "pamApprovedAccessUntilToday": {
-    "message": "You can access this credential until $TIME$ today.",
+    "message": "Podeu accedir a aquesta credencial fins a les $TIME$ d'avui.",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -9396,7 +9427,7 @@
     }
   },
   "pamApprovedAccessUntil": {
-    "message": "You can access this credential until $TIME$ on $DATE$.",
+    "message": "Podeu accedir a aquesta credencial fins a les $TIME$ del $DATE$.",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -9409,29 +9440,29 @@
     }
   },
   "pamRequestAccessBannerBody": {
-    "message": "Credentials are masked until access is granted."
+    "message": "Les credencials romanen ocultes fins que es concedeix l'accés."
   },
   "pamRequestAccessBannerHeading": {
-    "message": "You can request access"
+    "message": "Podeu sol·licitar accés"
   },
   "pamUnlicensedBannerHeadingV2": {
-    "message": "You need a Privileged Controls license to use this item",
+    "message": "Necessiteu una llicència de Privileged Controls per fer servir aquest element",
     "description": "Heading of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamUnlicensedBannerRequestUnavailable": {
-    "message": "Requesting access is not available while unlicensed.",
+    "message": "No podeu sol·licitar accés sense llicència.",
     "description": "Explains to a member without a Privileged Controls license why no request button is offered on a privileged item."
   },
   "pamUnlicensedBannerBodyV2": {
-    "message": "Ask your admin to activate your license.",
+    "message": "Demaneu al vostre administrador que activi la vostra llicència.",
     "description": "Body of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamLeaseErrorUnlicensed": {
-    "message": "A Privileged Controls license is required. Ask your admin to activate your license.",
+    "message": "Cal una llicència de Privileged Controls. Demaneu al vostre administrador que activi la vostra llicència.",
     "description": "Toast shown when starting or extending privileged access fails because the member has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamRequestAccessBannerMaxDuration": {
-    "message": "Access up to $DURATION$",
+    "message": "Accés de fins a $DURATION$",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9440,7 +9471,7 @@
     }
   },
   "pamRequestAccessBannerMaxDurationInstantApproval": {
-    "message": "Access for up to $DURATION$. If you meet the conditions, you’ll get instant approval.",
+    "message": "Accés de fins a $DURATION$. Si compliu les condicions, s'aprovarà a l'instant.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9449,13 +9480,13 @@
     }
   },
   "pamRequestAccessButton": {
-    "message": "Request access"
+    "message": "Sol·licita accés"
   },
   "pamRequestSlotTaken": {
-    "message": "Someone else has access to this item right now. You can request access, but you won't be able to start it until they're done."
+    "message": "Una altra persona té accés a aquest element ara mateix. Podeu sol·licitar accés, però no el podreu iniciar fins que acabi."
   },
   "pamRequestSlotTakenUntil": {
-    "message": "Someone else has access to this item right now. You can request access, but you won't be able to start it until $TIME$.",
+    "message": "Una altra persona té accés a aquest element ara mateix. Podeu sol·licitar accés, però no el podreu iniciar fins a les $TIME$.",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -9464,55 +9495,55 @@
     }
   },
   "pendingStateCancelRequest": {
-    "message": "Cancel request"
+    "message": "Cancel·la la sol·licitud"
   },
   "pamKeepRequest": {
-    "message": "Keep request"
+    "message": "Mantén la sol·licitud"
   },
   "pamCancelRequestTitle": {
-    "message": "Cancel access request"
+    "message": "Cancel·la la sol·licitud d'accés"
   },
   "pamCancelRequestPendingConfirm": {
-    "message": "This withdraws your request before an approver has decided on it. You can submit a new request at any time."
+    "message": "Això retira la vostra sol·licitud abans que un aprovador la resolgui. Podeu enviar una sol·licitud nova en qualsevol moment."
   },
   "pamCancelRequestApprovedConfirm": {
-    "message": "This gives up access that has already been approved. You can submit a new request, but it will need to be approved again."
+    "message": "Això renuncia a un accés que ja s'ha aprovat. Podeu enviar una sol·licitud nova, però s'haurà de tornar a aprovar."
   },
   "pamCancelRequestCanceledToast": {
-    "message": "Request canceled"
+    "message": "S'ha cancel·lat la sol·licitud"
   },
   "pendingStateCancelError": {
-    "message": "Couldn't cancel the request."
+    "message": "No s'ha pogut cancel·lar la sol·licitud."
   },
   "requestAccessModalSubmitV2": {
-    "message": "Send request"
+    "message": "Envia la sol·licitud"
   },
   "requestAccessModalDurationV2": {
-    "message": "How long do you need it?"
+    "message": "Durant quant de temps el necessiteu?"
   },
   "requestAccessModalDurationHint": {
-    "message": "You'll get a notification once approved. Your time only counts down once you start using this credential."
+    "message": "Rebreu una notificació quan s'aprovi. El temps només comença a comptar quan comenceu a fer servir aquesta credencial."
   },
   "requestAccessModalDetailsHeading": {
-    "message": "Request details"
+    "message": "Detalls de la sol·licitud"
   },
   "requestAccessModalStartDate": {
-    "message": "Start date"
+    "message": "Data d'inici"
   },
   "requestAccessModalStart": {
-    "message": "Start time"
+    "message": "Hora d'inici"
   },
   "requestAccessModalEndDate": {
-    "message": "End date"
+    "message": "Data de finalització"
   },
   "requestAccessModalEnd": {
-    "message": "End time"
+    "message": "Hora de finalització"
   },
   "requestAccessModalEndNotAfterStart": {
-    "message": "End must be after the start."
+    "message": "La finalització ha de ser posterior a l'inici."
   },
   "requestAccessModalStartNow": {
-    "message": "$TIME$ (now)",
+    "message": "$TIME$ (ara)",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -9521,19 +9552,19 @@
     }
   },
   "requestAccessModalCustomOption": {
-    "message": "Custom time…"
+    "message": "Hora personalitzada…"
   },
   "requestAccessModalCustomEndOption": {
-    "message": "Custom end date and time…"
+    "message": "Data i hora de finalització personalitzades…"
   },
   "requestAccessModalShowStartPresets": {
-    "message": "Show suggested start times"
+    "message": "Mostra les hores d'inici suggerides"
   },
   "requestAccessModalShowEndPresets": {
-    "message": "Back to suggested durations"
+    "message": "Torna a les durades suggerides"
   },
   "requestAccessModalDurationUntil": {
-    "message": "$DURATION$, until $END$",
+    "message": "$DURATION$, fins a $END$",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9546,7 +9577,7 @@
     }
   },
   "requestAccessModalWindowSummary": {
-    "message": "Requesting $DURATION$ of access: $START$ – $END$",
+    "message": "Se sol·liciten $DURATION$ d'accés: $START$ – $END$",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9563,10 +9594,10 @@
     }
   },
   "requestAccessModalWindowInPast": {
-    "message": "The requested window has already ended. Pick a later date or time."
+    "message": "El període sol·licitat ja ha acabat. Trieu una data o una hora posterior."
   },
   "requestAccessModalWindowExceedsMax": {
-    "message": "The window can't exceed $DURATION$.",
+    "message": "El període no pot superar $DURATION$.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9575,45 +9606,83 @@
     }
   },
   "requestAccessModalReasonRequiredV2": {
-    "message": "Why do you need it?"
+    "message": "Per a què el necessiteu?"
   },
   "requestAccessModalReasonOptionalV2": {
-    "message": "Why do you need it?"
+    "message": "Per a què el necessiteu?"
   },
   "requestAccessModalReasonPlaceholderV2": {
-    "message": "e.g., Quarterly audit, need to run a few read-only queries"
+    "message": "p. ex., auditoria trimestral, cal executar algunes consultes de només lectura"
   },
   "requestAccessModalAutomaticReasonHintV2": {
-    "message": "Visible to your approver and saved to the audit log."
+    "message": "Visible per al vostre aprovador i desat al registre d'auditoria."
   },
   "requestAccessModalHumanReasonHintV2": {
-    "message": "Visible to your approver and saved to the audit log."
+    "message": "Visible per al vostre aprovador i desat al registre d'auditoria."
   },
   "requestAccessModalGenericError": {
-    "message": "Could not request access. Try again."
+    "message": "No s'ha pogut sol·licitar l'accés. Torneu-ho a provar."
   },
   "requestAccessModalAlreadyActive": {
-    "message": "You already have active access to this item."
+    "message": "Ja teniu accés actiu a aquest element."
   },
   "requestAccessModalApprovedSuccessV2": {
-    "message": "Access approved. Select Start access to begin."
+    "message": "S'ha aprovat l'accés. Seleccioneu «Inicia l'accés» per començar."
   },
   "requestAccessModalRequestCreatedSuccessV2": {
-    "message": "Access requested"
+    "message": "S'ha sol·licitat l'accés"
   },
   "cancelAnytime": {
-    "message": "Cancel anytime",
+    "message": "Cancel·leu quan vulgueu",
     "description": "Reassurance under the Premium upgrade button"
   },
   "secureCheckoutViaStripe": {
-    "message": "Secure checkout via Stripe",
+    "message": "Pagament segur amb Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
   },
   "notNow": {
-    "message": "Not now",
+    "message": "Ara no",
     "description": "Dismisses the Premium upgrade prompt"
   },
   "month": {
-    "message": "month"
+    "message": "mes"
+  },
+  "excludedFromList": {
+    "message": "Excluded from list",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

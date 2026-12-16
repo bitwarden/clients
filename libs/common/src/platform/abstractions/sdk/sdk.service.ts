@@ -169,10 +169,11 @@ export abstract class SdkService {
   abstract lock(userId: UserId): Promise<void>;
 
   /**
-   * Dispose the user's client and complete its `userClient$` (logout).
-   * @param userId The user whose client to dispose
+   * Log the user out of the SDK. Once this resolves, the user's client holds none of the user's
+   * keys.
+   * @param userId The user to log out
    */
-  abstract logout(userId: UserId): void;
+  abstract logout(userId: UserId): Promise<void>;
 
   /**
    * Apply feature flags to the user's live client.
