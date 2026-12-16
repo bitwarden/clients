@@ -38,6 +38,8 @@ dependency rules defined in `eslint.config.mjs`, `nx.json`, and other configurat
 
 ## Verifying Changes
 
+This repo uses pnpm through Corepack (`corepack enable`), pinned by `packageManager` in `package.json`. Don't use npm or a globally installed pnpm.
+
 After modifying code, run:
 
 - `pnpm run lint:fix` — applies ESLint fixes
