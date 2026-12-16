@@ -1,6 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, DestroyRef, inject } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router } from "@angular/router";
 import {
   catchError,
@@ -23,6 +23,9 @@ import {
   PersonalSubscriptionPricingTier,
   PersonalSubscriptionPricingTierIds,
 } from "@bitwarden/common/billing/types/subscription-pricing-tier";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import {
   BadgeModule,
@@ -33,7 +36,7 @@ import {
 } from "@bitwarden/components";
 import { PricingCardComponent } from "@bitwarden/pricing";
 import { I18nPipe } from "@bitwarden/ui-common";
-import { AccountBillingClient } from "@bitwarden/web-vault/app/billing/clients";
+import { SubscriptionPreviewService } from "@bitwarden/web-vault/app/billing/services/subscription-preview.service";
 
 import { BitwardenSubscriber, mapAccountToSubscriber } from "../../types";
 import {
@@ -84,9 +87,14 @@ export class CloudHostedPremiumComponent {
   }>;
   protected subscriber!: BitwardenSubscriber;
   private destroyRef = inject(DestroyRef);
+  private readonly configService = inject(ConfigService);
+  protected readonly featureBasedUpgradePaths = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+    { initialValue: false },
+  );
 
   constructor(
-    private accountBillingClient: AccountBillingClient,
+    private subscriptionPreviewService: SubscriptionPreviewService,
     private accountService: AccountService,
     private apiService: ApiService,
     private dialogService: DialogService,
@@ -95,6 +103,7 @@ export class CloudHostedPremiumComponent {
     private subscriptionPricingService: SubscriptionPricingServiceAbstraction,
     private router: Router,
     private activatedRoute: ActivatedRoute,
+    private logService: LogService,
   ) {
     this.hasPremiumFromAnyOrganization$ = this.accountService.activeAccount$.pipe(
       switchMap((account) =>
@@ -115,9 +124,11 @@ export class CloudHostedPremiumComponent {
     this.hasSubscription$ = this.accountService.activeAccount$.pipe(
       switchMap((account) =>
         account
-          ? from(this.accountBillingClient.getSubscription()).pipe(
-              map((subscription) => !!subscription),
-              catchError(() => of(false)),
+          ? from(this.subscriptionPreviewService.hasAccountSubscription()).pipe(
+              catchError((error: unknown) => {
+                this.logService.error("Failed to fetch subscription", error);
+                return of(false);
+              }),
             )
           : of(false),
       ),

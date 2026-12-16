@@ -37,6 +37,7 @@ import {
   revealForMeasurement,
 } from "../overflow-list";
 import { BitTableV2Component } from "../table/v2/table-v2.component";
+import { injectKeyboardShortcut, injectModifierLabel } from "../utils";
 
 import { BulkActionButtonComponent } from "./bulk-action-button.component";
 import { BulkActionComponent } from "./bulk-action.component";
@@ -65,9 +66,6 @@ const COMPACT_THRESHOLD_BUFFER_PX = 48;
     OverflowTriggerDirective,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    "(document:keydown)": "handleShortcut($event)",
-  },
 })
 export class BulkActionsBarComponent {
   private readonly document = inject(DOCUMENT);
@@ -111,6 +109,7 @@ export class BulkActionsBarComponent {
   protected readonly primaryActions = contentChildren(BulkActionComponent);
   protected readonly additionalActions = contentChildren(BulkAdditionalActionComponent);
   protected readonly hasAdditionalActions = computed(() => this.additionalActions().length > 0);
+  protected readonly hasNoActions = computed(() => this.primaryActions().length === 0);
 
   // The toolbar buttons the bar renders for each primary data holder. Sourced via viewChildren
   // (not contentChildren) because the bar renders them itself via @for.
@@ -158,10 +157,8 @@ export class BulkActionsBarComponent {
    */
   readonly compact = signal(true);
 
-  // Seeded from navigator so the first announcement (which can fire before any
-  // keypress) has a sensible label; `handleShortcut` upgrades this to ground
-  // truth as soon as a real Cmd/Ctrl-bearing keydown is observed.
-  private readonly modifierKey = signal<"Command" | "Ctrl">(this.detectInitialModifier());
+  // The spoken label, not the ⌘ glyph: this feeds a live region.
+  private readonly modifierLabel = injectModifierLabel();
 
   protected readonly announcement = computed(() => {
     if (this.effectiveCount() === 0) {
@@ -170,7 +167,7 @@ export class BulkActionsBarComponent {
     return this.i18nService.t(
       "bulkActionsBarAnnouncement",
       this.effectiveCount(),
-      `${this.modifierKey()}+B`,
+      `${this.modifierLabel()}+B`,
     );
   });
 
@@ -192,6 +189,13 @@ export class BulkActionsBarComponent {
 
   constructor() {
     const injector = inject(Injector);
+
+    injectKeyboardShortcut({
+      key: "b",
+      code: "KeyB",
+      enabled: () => this.visible(),
+      handler: () => this.toggleBarFocus(),
+    });
 
     // Compact engages when the wrapper is narrower than the bar's intrinsic width.
     // `initialBarWidth` is read untracked: it's a snapshot threshold, and tracking it
@@ -379,26 +383,8 @@ export class BulkActionsBarComponent {
     this.compact.set(wrapperEl.clientWidth < barWidth + COMPACT_THRESHOLD_BUFFER_PX);
   }
 
-  protected handleShortcut(event: KeyboardEvent): void {
-    // Real keydown events are the source of truth for the announcement
-    // label, overriding the navigator-based initial guess. Runs even when
-    // hidden so the label is primed before the first announcement.
-    if (event.metaKey && !event.ctrlKey) {
-      this.modifierKey.set("Command");
-    } else if (event.ctrlKey && !event.metaKey) {
-      this.modifierKey.set("Ctrl");
-    }
-
-    if (!this.visible()) {
-      return;
-    }
-
-    // Cmd+B (Mac) or Ctrl+B (Windows/Linux) — exactly one of metaKey/ctrlKey.
-    if (event.key.toLowerCase() !== "b" || event.metaKey === event.ctrlKey) {
-      return;
-    }
-    event.preventDefault();
-
+  /** Focus enters the bar, or returns to wherever it came from if it is already inside. */
+  private toggleBarFocus(): void {
     const root = this.bar()?.nativeElement;
     const active = this.document.activeElement as HTMLElement | null;
 
@@ -429,12 +415,6 @@ export class BulkActionsBarComponent {
 
   private isFocusable(el: HTMLElement): boolean {
     return !el.hasAttribute("disabled") && el.tabIndex !== -1;
-  }
-
-  private detectInitialModifier(): "Command" | "Ctrl" {
-    const nav = this.document.defaultView?.navigator;
-    const isMac = nav?.platform?.startsWith("Mac") || /Macintosh/.test(nav?.userAgent ?? "");
-    return isMac ? "Command" : "Ctrl";
   }
 
   protected readonly elementWithDividerClasses = [

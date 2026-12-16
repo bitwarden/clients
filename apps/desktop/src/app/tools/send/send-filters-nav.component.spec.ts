@@ -2,16 +2,23 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { Router, provideRouter } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { FakeGlobalStateProvider } from "@bitwarden/common/spec";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { NavigationModule } from "@bitwarden/components";
-import { SendListFiltersService, SendPolicyService } from "@bitwarden/send-ui";
+import {
+  FILE_SEND_NUDGE_OPTIONS,
+  SendListFiltersService,
+  SendPolicyService,
+} from "@bitwarden/send-ui";
 import { GlobalStateProvider } from "@bitwarden/state";
 
 import { SendFiltersNavComponent } from "./send-filters-nav.component";
@@ -40,7 +47,15 @@ describe("SendFiltersNavComponent", () => {
   let filterFormValueSubject: BehaviorSubject<{ sendType: SendType | null }>;
   let mockSendListFiltersService: Partial<SendListFiltersService>;
   let mockSendPolicyService: Partial<SendPolicyService>;
-  const allowedSendTypes = new BehaviorSubject<SendType[]>([SendType.Text, SendType.File]);
+  let mockConfigService: Partial<ConfigService>;
+  const allowedSendTypes = new BehaviorSubject<SendType[]>([
+    SendType.Text,
+    SendType.File,
+    SendType.Item,
+  ]);
+  const vfo1FoudationFF = new BehaviorSubject<boolean>(false);
+  const upgradePathsFF = new BehaviorSubject<boolean>(false);
+  let mockNudgeService: { hasPremiumOrShowUpgradeNudge: jest.Mock };
 
   const fakeGlobalStateProvider = new FakeGlobalStateProvider();
 
@@ -64,8 +79,18 @@ describe("SendFiltersNavComponent", () => {
       filters$: filterFormValueSubject.asObservable(),
     };
 
+    // Reset allowed Send types and feature flag for every test
+    allowedSendTypes.next([SendType.Text, SendType.File, SendType.Item]);
+    vfo1FoudationFF.next(false);
+    upgradePathsFF.next(false);
+    mockNudgeService = { hasPremiumOrShowUpgradeNudge: jest.fn().mockResolvedValue(false) };
     mockSendPolicyService = {
       allowedSendTypes$: allowedSendTypes,
+    };
+    mockConfigService = {
+      getFeatureFlag$: jest.fn((flag: FeatureFlag) =>
+        flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? upgradePathsFF : vfo1FoudationFF,
+      ),
     };
 
     await TestBed.configureTestingModule({
@@ -75,6 +100,7 @@ describe("SendFiltersNavComponent", () => {
           { path: "vault", component: DummyComponent },
           { path: "send", component: DummyComponent },
         ]),
+        { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
         {
           provide: SendListFiltersService,
           useValue: mockSendListFiltersService,
@@ -89,6 +115,7 @@ describe("SendFiltersNavComponent", () => {
           provide: GlobalStateProvider,
           useValue: fakeGlobalStateProvider,
         },
+        { provide: PremiumUpgradeNudgeService, useFactory: () => mockNudgeService },
         {
           provide: PremiumUpgradePromptService,
           useValue: { promptForPremium: jest.fn() },
@@ -106,6 +133,10 @@ describe("SendFiltersNavComponent", () => {
         {
           provide: SendPolicyService,
           useValue: mockSendPolicyService,
+        },
+        {
+          provide: ConfigService,
+          useValue: mockConfigService,
         },
       ],
     }).compileComponents();
@@ -237,7 +268,7 @@ describe("SendFiltersNavComponent", () => {
     });
   });
 
-  it("shows Send nav item instead of group when Send type is restricted by policy", async () => {
+  it("shows Send nav item instead of group when Send type is restricted by policy to a single type", async () => {
     expect(fixture.debugElement.children.length).toEqual(1);
     expect(fixture.debugElement.children[0].name).toEqual("bit-nav-group");
     expect(fixture.debugElement.children[0].attributes["icon"]).toEqual("bwi-send");
@@ -248,5 +279,53 @@ describe("SendFiltersNavComponent", () => {
     expect(fixture.debugElement.children.length).toEqual(1);
     expect(fixture.debugElement.children[0].name).toEqual("bit-nav-item");
     expect(fixture.debugElement.children[0].attributes["icon"]).toEqual("bwi-send");
+  });
+
+  it("shows Send nav item instead of group when VFO1Foundation feature flag is enabled", async () => {
+    expect(fixture.debugElement.children.length).toEqual(1);
+    expect(fixture.debugElement.children[0].name).toEqual("bit-nav-group");
+    expect(fixture.debugElement.children[0].attributes["icon"]).toEqual("bwi-send");
+
+    vfo1FoudationFF.next(true);
+    fixture.detectChanges();
+
+    expect(fixture.debugElement.children.length).toEqual(1);
+    expect(fixture.debugElement.children[0].name).toEqual("bit-nav-item");
+    expect(fixture.debugElement.children[0].attributes["icon"]).toEqual("bwi-send");
+  });
+
+  describe("File filter upgrade nudge", () => {
+    it("shows the nudge instead of selecting the filter when it reports no premium", async () => {
+      upgradePathsFF.next(true);
+      fixture.detectChanges();
+
+      await component["selectTypeAndNavigate"](SendType.File);
+
+      expect(mockNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+        FILE_SEND_NUDGE_OPTIONS,
+      );
+      expect(mockSendListFiltersService.filterForm.patchValue).not.toHaveBeenCalled();
+    });
+
+    it("selects the filter when the nudge reports the user can proceed", async () => {
+      upgradePathsFF.next(true);
+      mockNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(true);
+      fixture.detectChanges();
+
+      await component["selectTypeAndNavigate"](SendType.File);
+
+      expect(mockSendListFiltersService.filterForm.patchValue).toHaveBeenCalledWith({
+        sendType: SendType.File,
+      });
+    });
+
+    it("selects the filter without the nudge when the flag is off", async () => {
+      await component["selectTypeAndNavigate"](SendType.File);
+
+      expect(mockNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+      expect(mockSendListFiltersService.filterForm.patchValue).toHaveBeenCalledWith({
+        sendType: SendType.File,
+      });
+    });
   });
 });

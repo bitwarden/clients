@@ -18,7 +18,10 @@ import {
   OrganizationUserUserDetailsResponse,
 } from "@bitwarden/admin-console/common";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
-import { CollectionAccessDetailsResponse } from "@bitwarden/common/admin-console/models/collections";
+import {
+  CollectionAccessDetailsResponse,
+  CollectionAssignmentsResponse,
+} from "@bitwarden/common/admin-console/models/collections";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import type { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -38,6 +41,12 @@ import {
 } from "../../abstractions/member-cipher-mapping.service";
 import { ReportGenerationService } from "../../abstractions/report-generation.service";
 import { ReportPersistenceService } from "../../abstractions/report-persistence.service";
+
+/**
+ * Collections with their user and group assignments. Which response is loaded depends on the
+ * AccessIntelligencePerformanceAtScale flag; only `id`, `users` and `groups` are read from either.
+ */
+type CollectionAccessSource = CollectionAccessDetailsResponse | CollectionAssignmentsResponse;
 
 /**
  * Default implementation of AccessIntelligenceDataService.
@@ -87,66 +96,82 @@ export class DefaultAccessIntelligenceDataService extends AccessIntelligenceData
     this._error.next(null);
     this.logService.mark("[AccessReportFlow]: page open");
 
-    return forkJoin({
-      reportResult: this.reportPersistenceService.loadLastReport$(orgId),
-      ciphers: this.loadCiphersOnly$(orgId),
-    }).pipe(
-      switchMap(({ reportResult, ciphers }) => {
-        this._ciphers.next(ciphers);
+    return this.configService
+      .getFeatureFlag$(FeatureFlag.AccessIntelligencePerformanceAtScale)
+      .pipe(
+        first(),
+        switchMap((performanceAtScaleEnabled) =>
+          forkJoin({
+            reportResult: this.reportPersistenceService.loadLastReport$(orgId),
+            // With the flag on, ciphers are deferred until we know no report exists
+            ciphers: performanceAtScaleEnabled ? of(null) : this.loadCiphersOnly$(orgId),
+          }),
+        ),
+        switchMap(({ reportResult, ciphers }) => {
+          if (ciphers) {
+            this._ciphers.next(ciphers);
+          }
 
-        if (!reportResult) {
-          return of(null);
-        }
+          // handle no report found and existing report without any logins
+          if (!reportResult || reportResult.report.reports.length === 0) {
+            if (ciphers) {
+              return of(null);
+            }
+            return this.loadCiphersOnly$(orgId).pipe(
+              tap((loadedCiphers) => this._ciphers.next(loadedCiphers)),
+              map((): AccessReportView | null => null),
+            );
+          }
 
-        const { report, hadLegacyBlobs } = reportResult;
+          const { report, hadLegacyBlobs } = reportResult;
 
-        if (hadLegacyBlobs) {
-          this.logService.info(
-            "[DefaultAccessIntelligenceDataService] Legacy blobs detected, re-saving in current format",
+          if (hadLegacyBlobs) {
+            this.logService.info(
+              "[DefaultAccessIntelligenceDataService] Legacy blobs detected, re-saving in current format",
+            );
+            return this.reportPersistenceService.saveReport$(report, orgId).pipe(
+              tap(({ id, contentEncryptionKey }) => {
+                report.id = id;
+                report.contentEncryptionKey = contentEncryptionKey;
+                this.logService.info(
+                  "[DefaultAccessIntelligenceDataService] Legacy blobs re-saved in current format",
+                );
+              }),
+              map(() => report),
+            );
+          }
+
+          return of(report);
+        }),
+        switchMap((report) => {
+          if (report) {
+            this.logService.debug("[DefaultAccessIntelligenceDataService] Report loaded");
+          } else {
+            this.logService.debug("[DefaultAccessIntelligenceDataService] No reports found");
+          }
+          this._report.next(report);
+          this._loading.next(false);
+          return of(undefined as void);
+        }),
+        measureFlowStep(this.logService, "Load: page initialized", () => {
+          const report = this._report.value;
+          return [
+            ["itemCount", this._ciphers.value.length],
+            ["memberCount", report ? Object.keys(report.memberRegistry).length : 0],
+            ["applicationCount", report?.reports.length ?? 0],
+          ];
+        }),
+        catchError((error: unknown) => {
+          this.logService.error(
+            "[DefaultAccessIntelligenceDataService] Initialization failed",
+            error,
           );
-          return this.reportPersistenceService.saveReport$(report, orgId).pipe(
-            tap(({ id, contentEncryptionKey }) => {
-              report.id = id;
-              report.contentEncryptionKey = contentEncryptionKey;
-              this.logService.info(
-                "[DefaultAccessIntelligenceDataService] Legacy blobs re-saved in current format",
-              );
-            }),
-            map(() => report),
-          );
-        }
-
-        return of(report);
-      }),
-      switchMap((report) => {
-        if (report) {
-          this.logService.debug("[DefaultAccessIntelligenceDataService] Report loaded");
-        } else {
-          this.logService.debug("[DefaultAccessIntelligenceDataService] No reports found");
-        }
-        this._report.next(report);
-        this._loading.next(false);
-        return of(undefined as void);
-      }),
-      measureFlowStep(this.logService, "Load: page initialized", () => {
-        const report = this._report.value;
-        return [
-          ["itemCount", this._ciphers.value.length],
-          ["memberCount", report ? Object.keys(report.memberRegistry).length : 0],
-          ["applicationCount", report?.reports.length ?? 0],
-        ];
-      }),
-      catchError((error: unknown) => {
-        this.logService.error(
-          "[DefaultAccessIntelligenceDataService] Initialization failed",
-          error,
-        );
-        this._error.next("Failed to initialize");
-        this._loading.next(false);
-        this._report.next(null);
-        return of(undefined as void);
-      }),
-    );
+          this._error.next("Failed to initialize");
+          this._loading.next(false);
+          this._report.next(null);
+          return of(undefined as void);
+        }),
+      );
   }
 
   generateNewReport$(orgId: OrganizationId): Observable<void> {
@@ -453,7 +478,7 @@ export class DefaultAccessIntelligenceDataService extends AccessIntelligenceData
   }
 
   private loadCiphersOnly$(orgId: OrganizationId): Observable<CipherView[]> {
-    return this.fetchOrgCiphers$(orgId, "page open").pipe(
+    return this.fetchOrgLogins$(orgId, "page open").pipe(
       catchError((err: unknown) => {
         this.logService.error("[DefaultAccessIntelligenceDataService] Cipher load failed", err);
         return of([] as CipherView[]);
@@ -461,22 +486,37 @@ export class DefaultAccessIntelligenceDataService extends AccessIntelligenceData
     );
   }
 
-  private fetchOrgCiphers$(
+  private fetchOrgLogins$(
     orgId: OrganizationId,
     trigger: "page open" | "generate",
   ): Observable<CipherView[]> {
-    return this.configService.getFeatureFlag$(FeatureFlag.PM27632_SdkCipherCrudOperations).pipe(
-      first(),
-      switchMap((useSdk) =>
-        from(this.cipherService.getAllFromApiForOrganization(orgId, true)).pipe(
-          measureFlowStep(
-            this.logService,
-            `Load: org ciphers fetched (${trigger}, ${useSdk ? "sdk" : "legacy"})`,
-            (ciphers) => [["itemCount", ciphers.length]],
-          ),
-        ),
-      ),
-    );
+    return this.configService
+      .getFeatureFlag$(FeatureFlag.AccessIntelligencePerformanceAtScale)
+      .pipe(
+        first(),
+        switchMap((useLoginOnlyEndpoint) => {
+          const ciphers$ = useLoginOnlyEndpoint
+            ? from(this.cipherService.getCiphersOrganizationLogins(orgId)).pipe(
+                map(({ successes, failures }) => {
+                  if (failures.length > 0) {
+                    this.logService.error(
+                      `[DefaultAccessIntelligenceDataService] ${failures.length} ciphers failed to decrypt`,
+                    );
+                  }
+                  return successes;
+                }),
+              )
+            : from(this.cipherService.getAllFromApiForOrganization(orgId, true));
+
+          return ciphers$.pipe(
+            measureFlowStep(
+              this.logService,
+              `Load: org ciphers fetched (${trigger}, ${useLoginOnlyEndpoint ? "logins-only" : "legacy"})`,
+              (ciphers) => [["itemCount", ciphers.length]],
+            ),
+          );
+        }),
+      );
   }
   /**
    * Load organization data in parallel (ciphers and users with collections/groups)
@@ -484,10 +524,10 @@ export class DefaultAccessIntelligenceDataService extends AccessIntelligenceData
   private loadOrganizationData$(orgId: OrganizationId): Observable<{
     ciphers: CipherView[];
     apiUsers: ListResponse<OrganizationUserUserDetailsResponse>;
-    collections: ListResponse<CollectionAccessDetailsResponse>;
+    collections: ListResponse<CollectionAccessSource>;
   }> {
     return forkJoin({
-      ciphers: this.fetchOrgCiphers$(orgId, "generate"),
+      ciphers: this.fetchOrgLogins$(orgId, "generate"),
       apiUsers: from(
         this.organizationUserApiService.getAllUsers(orgId, {
           includeGroups: true,
@@ -497,11 +537,22 @@ export class DefaultAccessIntelligenceDataService extends AccessIntelligenceData
           ["orgMemberCount", apiUsers.data.length],
         ]),
       ),
-      collections: from(this.apiService.getManyCollectionsWithAccessDetails(orgId)).pipe(
-        measureFlowStep(this.logService, "Load: org collections fetched", (collections) => [
-          ["collectionCount", collections.data.length],
-        ]),
-      ),
+      collections: this.configService
+        .getFeatureFlag$(FeatureFlag.AccessIntelligencePerformanceAtScale)
+        .pipe(
+          first(),
+          switchMap((useNewEndpoint) =>
+            from(
+              useNewEndpoint
+                ? this.apiService.getManyCollectionsWithAssignments(orgId)
+                : this.apiService.getManyCollectionsWithAccessDetails(orgId),
+            ).pipe(
+              measureFlowStep(this.logService, "Load: org collections fetched", (collections) => [
+                ["collectionCount", collections.data.length],
+              ]),
+            ),
+          ),
+        ),
     });
   }
 
@@ -513,7 +564,7 @@ export class DefaultAccessIntelligenceDataService extends AccessIntelligenceData
    */
   private transformOrganizationUserData(
     apiUsers: OrganizationUserUserDetailsResponse[],
-    collections: CollectionAccessDetailsResponse[],
+    collections: CollectionAccessSource[],
   ): {
     members: OrganizationUserView[];
     collectionAccess: CollectionAccessDetails[];

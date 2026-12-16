@@ -19,9 +19,13 @@ import { OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstractions/folder/folder-api.service.abstraction";
 import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
-import { FieldType } from "@bitwarden/common/vault/enums";
+import { CipherType, FieldType } from "@bitwarden/common/vault/enums";
 import { Folder } from "@bitwarden/common/vault/models/domain/folder";
 import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
+import {
+  SshKeyImporter,
+  SshKeyImportError,
+} from "@bitwarden/common/vault/services/ssh-key-importer";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService } from "@bitwarden/legacy-crypto";
@@ -48,6 +52,7 @@ export class EditCommand {
     private policyService: PolicyService,
     private billingAccountProfileStateService: BillingAccountProfileStateService,
     private cipherAuthorizationService: CipherAuthorizationService,
+    private sshKeyImporter: SshKeyImporter,
   ) {}
 
   async run(
@@ -87,10 +92,13 @@ export class EditCommand {
       case "item":
         return await this.editCipher(id, req);
       case "item-collections":
+      case "item-shared-folders":
         return await this.editCipherCollections(id, req);
       case "folder":
+      case "my-folder":
         return await this.editFolder(id, req);
       case "org-collection":
+      case "org-shared-folder":
         return await this.editOrganizationCollection(id, req, normalizedOptions);
       default:
         return Response.badRequest("Unknown object.");
@@ -142,6 +150,20 @@ export class EditCommand {
     }
 
     cipherView = CipherExport.toView(req, cipherView);
+
+    // Stores the key as the SDK re-encodes it, the same as the UI's SSH key import. The public key
+    // and fingerprint are derived from the private key; the request's values are ignored.
+    if (cipherView.type === CipherType.SshKey) {
+      try {
+        await this.sshKeyImporter.loadFeatureFlags();
+        cipherView.sshKey = this.sshKeyImporter.import(cipherView.sshKey.privateKey);
+      } catch (e) {
+        if (e instanceof SshKeyImportError) {
+          return Response.badRequest(`The SSH key could not be imported: ${e.failure}`);
+        }
+        throw e;
+      }
+    }
 
     if (!canViewPassword) {
       if (cipherView.login != null) {

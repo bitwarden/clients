@@ -1,14 +1,11 @@
 import { Component, OnInit, OnDestroy } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
 import { firstValueFrom, lastValueFrom, map, Observable, Subject, takeUntil } from "rxjs";
 
-import { AccountDeletionService } from "@bitwarden/angular/auth/account-deletion/account-deletion.service";
+import { AccountDeletionDialogService } from "@bitwarden/angular/auth/account-deletion";
 import { UserDecryptionOptionsServiceAbstraction } from "@bitwarden/auth/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { BreadcrumbsModule, DialogService } from "@bitwarden/components";
 
 import { HeaderModule } from "../../../layouts/header/header.module";
@@ -37,11 +34,6 @@ import { SetAccountVerifyDevicesDialogComponent } from "./set-account-verify-dev
 export class AccountComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
-  protected readonly showBreadcrumbs = toSignal(
-    this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
-
   showChangeEmail$: Observable<boolean> = new Observable();
   showPurgeVault$: Observable<boolean> = new Observable();
   showDeleteAccount$: Observable<boolean> = new Observable();
@@ -52,8 +44,7 @@ export class AccountComponent implements OnInit, OnDestroy {
     private dialogService: DialogService,
     private userDecryptionOptionsService: UserDecryptionOptionsServiceAbstraction,
     private organizationService: OrganizationService,
-    private accountDeletionService: AccountDeletionService,
-    private configService: ConfigService,
+    private accountDeletionDialogService: AccountDeletionDialogService,
   ) {}
 
   async ngOnInit() {
@@ -95,7 +86,7 @@ export class AccountComponent implements OnInit, OnDestroy {
   };
 
   deleteAccount = async () => {
-    await this.accountDeletionService.openDeleteAccountFlow();
+    await this.accountDeletionDialogService.openDeleteAccountFlow();
   };
 
   setNewDeviceLoginProtection = async () => {

@@ -16,7 +16,6 @@ import {
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { TargetingRulesByDomain } from "@bitwarden/common/autofill/types";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -155,7 +154,11 @@ export class TargetingRulesDataService {
 
   private async _resetMeta(): Promise<void> {
     const env = await firstValueFrom(this.environmentService.environment$);
-    const cacheKey = fillAssistRulesCacheKey(env.getApiUrl(), await this._resolveResourceBaseUrl());
+    const resourceBaseUrl = await this._resolveResourceBaseUrl();
+    if (!resourceBaseUrl) {
+      return;
+    }
+    const cacheKey = fillAssistRulesCacheKey(env.getApiUrl(), resourceBaseUrl);
     await this._metaState.update((existing) => ({
       ...existing,
       [cacheKey]: { cid: undefined, timestamp: 0 },
@@ -211,13 +214,6 @@ export class TargetingRulesDataService {
   }
 
   private async _fetchAndStoreRules(skipCacheAgeCheck = false): Promise<void> {
-    const isEnabled = await this.configService.getFeatureFlag(FeatureFlag.FillAssistTargetingRules);
-    if (!isEnabled) {
-      this.logService.debug("[TargetingRulesDataService] Feature is not enabled, skipping fetch.");
-
-      return;
-    }
-
     // Skip when fill assist is off — otherwise an opted-out user would still
     // have outbound traffic to the (potentially org-admin-configured) rules
     // feed URL. Cache warmth on opt-in is handled from the settings toggle.
@@ -233,6 +229,16 @@ export class TargetingRulesDataService {
 
     const env = await firstValueFrom(this.environmentService.environment$);
     const resourceBaseUrl = await this._resolveResourceBaseUrl();
+
+    // Without a rules-feed URL there is nothing to fetch, and the reader
+    // resolves no cache key
+    if (!resourceBaseUrl) {
+      this.logService.warning(
+        "[TargetingRulesDataService] No rules-feed URL from policy or server config, skipping fetch.",
+      );
+      return;
+    }
+
     const cacheKey = fillAssistRulesCacheKey(env.getApiUrl(), resourceBaseUrl);
 
     const allMeta = await firstValueFrom(this._metaState.state$);
@@ -330,8 +336,9 @@ export class TargetingRulesDataService {
   /**
    * Snapshots the shared effective rules-feed URL so the fetcher and the
    * targeting-rules reader/writer key their caches off identical inputs.
+   * Resolves `undefined` when neither policy nor server config supplies a URL.
    */
-  private async _resolveResourceBaseUrl(): Promise<string> {
+  private async _resolveResourceBaseUrl(): Promise<string | undefined> {
     return firstValueFrom(this.domainSettingsService.effectiveFillAssistRulesUrl$);
   }
 }

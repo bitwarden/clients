@@ -6,7 +6,6 @@ import { CollectionView } from "@bitwarden/common/admin-console/models/collectio
 import { normalizeExpiryYearFormat } from "@bitwarden/common/autofill/utils";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
-import { ConsoleLogService } from "@bitwarden/common/platform/services/console-log.service";
 import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 import {
   FieldType,
@@ -20,14 +19,15 @@ import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { SecureNoteView } from "@bitwarden/common/vault/models/view/secure-note.view";
+import { SshKeyImportFailure } from "@bitwarden/common/vault/services/ssh-key-importer";
 
+import { ImportRecordErrorReason } from "../models/import-record-error";
 import { ImportResult } from "../models/import-result";
 
 export abstract class BaseImporter {
   organizationId: OrganizationId = null;
 
-  // FIXME: This should be replaced by injecting the log service.
-  protected logService: LogService = new ConsoleLogService(false);
+  constructor(protected logService: LogService) {}
 
   protected newLineRegex = /(?:\r\n|\r|\n)/;
 
@@ -154,6 +154,17 @@ export abstract class BaseImporter {
     const parser = new DOMParser();
     const doc = parser.parseFromString(data, "application/xml");
     return doc != null && doc.querySelector("parsererror") == null ? doc : null;
+  }
+
+  /**
+   * Parses an HTML export. HTML parsing ignores DTDs entirely, so unlike {@link parseXml} there
+   * is nothing here to guard against. Prefer this for exports that are only incidentally XHTML —
+   * parsing those as XML rejects their DOCTYPE for no benefit.
+   */
+  protected parseHtml(data: string): Document {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(data, "text/html");
+    return doc != null ? doc : null;
   }
 
   protected parseCsv(data: string, header: boolean, options: any = {}): any[] {
@@ -452,9 +463,25 @@ export abstract class BaseImporter {
   }
 
   private validateNoExternalEntities(data: string): boolean {
-    const regex = new RegExp("<!ENTITY", "i");
-    const hasExternalEntities = regex.test(data);
-    return !hasExternalEntities;
+    // Entity declarations are never legitimate in an export.
+    if (/<!ENTITY/i.test(data)) {
+      return false;
+    }
+
+    // Reject DOCTYPEs pointing at an external DTD. PUBLIC counts: its second literal is a URL, so
+    // `PUBLIC "-//x//y//EN" "file:///etc/passwd"` is the SYSTEM attack with the keyword swapped.
+    // Internal-only subsets (<!DOCTYPE foo [...]>) are fine — [^>[]* stops at '['.
+    //
+    // Two things to leave alone here:
+    //   - matchAll, not one match: a decoy <!DOCTYPE> in a comment must not hide a real one below.
+    //   - nothing after [^>[]*: putting \bSYSTEM\b back on the end backtracks quadratically, and
+    //     1.5 MB of "<!DOCTYPE " then blocks the thread for ~109s.
+    for (const doctype of data.matchAll(/<!DOCTYPE[^>[]*/gi)) {
+      if (/\b(?:SYSTEM|PUBLIC)\b/i.test(doctype[0])) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /** Parses a date from a string and returns its representation in
@@ -499,6 +526,19 @@ export abstract class BaseImporter {
         return BankAccountType.Savings;
       default:
         return BankAccountType.Other;
+    }
+  }
+
+  /** The {@link ImportRecordErrorReason} reported for an SSH key that failed to import. */
+  protected sshKeyErrorReason(failure: SshKeyImportFailure): ImportRecordErrorReason {
+    switch (failure) {
+      case SshKeyImportFailure.UnsupportedKeyType:
+      case SshKeyImportFailure.EcdsaDisabled:
+        return ImportRecordErrorReason.UnsupportedType;
+      case SshKeyImportFailure.Parsing:
+        return ImportRecordErrorReason.SshKeyParseFailed;
+      default:
+        return ImportRecordErrorReason.Error;
     }
   }
 }

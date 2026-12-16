@@ -1,5 +1,6 @@
 import { Meta, StoryObj, moduleMetadata } from "@storybook/angular";
 import { of } from "rxjs";
+import { userEvent } from "storybook/test";
 
 import { AbstractThemingService } from "@bitwarden/angular/platform/services/theming/theming.service.abstraction";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -25,9 +26,8 @@ export default {
             return new I18nMockService({
               search: "Search",
               resetSearch: "Reset search",
+              clearSearchTooltip: "Clear by clicking here or pressing Esc.",
               continue: "Continue",
-              progressBar: "Progress",
-              importSourceBreadcrumb: "Select source",
               importSourceBrowsers: "Browsers",
               importSourcePasswordManagers: "Password managers",
               importSourceSelectTitle: "Select your source",
@@ -35,9 +35,9 @@ export default {
                 "Choose the password manager or browser you are importing from.",
               importSourceShowAll: "Show all",
               importSourceShowLess: "Show less",
-              importSourceStepCount: (current?: string, total?: string) =>
-                `Step ${current} of ${total}`,
               noMatchingItems: "No matching items",
+              noSourcesMatch: (value?: string) => `No sources match “${value}”`,
+              clearSearch: "Clear search",
             });
           },
         },
@@ -55,9 +55,12 @@ export const Default: Story = {
   }),
 };
 
-export const SecondStep: Story = {
-  render: (args) => ({
-    props: args,
-    template: `<importer-source-select [currentStep]="2" [totalSteps]="3"></importer-source-select>`,
-  }),
+export const NoMatches: Story = {
+  ...Default,
+  play: async ({ canvasElement }) => {
+    const search = canvasElement.querySelector<HTMLInputElement>("bit-search input");
+    if (search != null) {
+      await userEvent.type(search, "Other");
+    }
+  },
 };

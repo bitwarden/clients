@@ -8,7 +8,7 @@ export class FolderResponse extends FolderWithIdExport implements BaseResponse {
 
   constructor(o: FolderView) {
     super();
-    this.object = "folder";
+    this.object = "my-folder";
     this.build(o);
   }
 }

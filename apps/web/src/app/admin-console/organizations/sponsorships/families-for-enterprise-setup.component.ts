@@ -18,9 +18,10 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { BreadcrumbsModule, DialogService, ToastService } from "@bitwarden/components";
 
 import { OrganizationPlansComponent } from "../../../billing";
+import { HeaderModule } from "../../../layouts/header/header.module";
 import { SharedModule } from "../../../shared";
 import {
   DeleteOrganizationDialogResult,
@@ -31,7 +32,7 @@ import {
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   templateUrl: "families-for-enterprise-setup.component.html",
-  imports: [SharedModule, OrganizationPlansComponent],
+  imports: [SharedModule, OrganizationPlansComponent, BreadcrumbsModule, HeaderModule],
 })
 export class FamiliesForEnterpriseSetupComponent implements OnInit, OnDestroy {
   loading = true;
@@ -43,6 +44,8 @@ export class FamiliesForEnterpriseSetupComponent implements OnInit, OnDestroy {
   showNewOrganization = false;
   preValidateSponsorshipResponse!: PreValidateSponsorshipResponse;
   _selectedFamilyOrganizationId = "";
+
+  protected sponsoringOrganizationName?: string;
 
   private _destroy = new Subject<void>();
   protected familyPlan!: PlanType;
@@ -117,6 +120,9 @@ export class FamiliesForEnterpriseSetupComponent implements OnInit, OnDestroy {
 
       this.familyPlan = PlanType.FamiliesAnnually;
 
+      this.sponsoringOrganizationName =
+        this.preValidateSponsorshipResponse.sponsoringOrganizationName;
+
       this.loading = false;
     });
 
@@ -133,14 +139,12 @@ export class FamiliesForEnterpriseSetupComponent implements OnInit, OnDestroy {
         ),
       );
 
-    this.existingFamilyOrganizations$.pipe(takeUntil(this._destroy)).subscribe((orgs) => {
-      if (orgs.length === 0) {
-        this.selectedFamilyOrganizationId = "createNew";
-      }
-    });
     this.formGroup.valueChanges.pipe(takeUntil(this._destroy)).subscribe((val) => {
       this.selectedFamilyOrganizationId = val.selectedFamilyOrganizationId!;
     });
+    if (!this.formGroup.value.selectedFamilyOrganizationId) {
+      this.formGroup.patchValue({ selectedFamilyOrganizationId: "createNew" });
+    }
   }
 
   ngOnDestroy(): void {

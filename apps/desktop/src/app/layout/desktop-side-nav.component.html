@@ -4,9 +4,11 @@
   <ng-content select="bit-nav-logo" ngProjectAs="bit-nav-logo"></ng-content>
   <ng-content></ng-content>
 
-  @if (vfo1FoundationEnabled()) {
-    <ng-container slot="account">
-      <app-account-switcher-v2 [expanded]="sideNavService.open()" menuPosition="above-start" />
-    </ng-container>
-  }
+  <ng-container slot="callout">
+    <vault-tour-callout />
+  </ng-container>
+
+  <ng-container slot="account">
+    <app-account-switcher-v2 [expanded]="sideNavService.open()" menuPosition="above-start" />
+  </ng-container>
 </bit-side-nav>

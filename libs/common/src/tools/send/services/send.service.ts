@@ -16,18 +16,13 @@ import {
 } from "@bitwarden/legacy-crypto";
 
 import { AccountService } from "../../../auth/abstractions/account.service";
-import { FeatureFlag } from "../../../enums/feature-flag.enum";
-import { ConfigService } from "../../../platform/abstractions/config/config.service";
 import { I18nService } from "../../../platform/abstractions/i18n.service";
-import { SdkService } from "../../../platform/abstractions/sdk/sdk.service";
 import { Utils } from "../../../platform/misc/utils";
 import { UserId } from "../../../types/guid";
-import { UserKey } from "../../../types/key";
 import { SendData } from "../models/data/send.data";
 import { Send } from "../models/domain/send";
 import { SendFile } from "../models/domain/send-file";
 import { SendText } from "../models/domain/send-text";
-import { SendWithIdRequest } from "../models/request/send-with-id.request";
 import { SendView } from "../models/view/send.view";
 import { SEND_KDF_ITERATIONS } from "../send-kdf";
 import { SendType } from "../types/send-type";
@@ -61,8 +56,6 @@ export class SendService implements InternalSendServiceAbstraction {
     private keyGenerationService: KeyGenerationService,
     private stateProvider: SendStateProvider,
     private encryptService: EncryptService,
-    private configService: ConfigService,
-    private sdkService: SdkService,
     private sendDecryptionService: SendDecryptionService,
   ) {}
 
@@ -150,9 +143,7 @@ export class SendService implements InternalSendServiceAbstraction {
           fileData = await this.parseFile(send, file, model.cryptoKey, userId);
         }
       } else if (model.file.fileName) {
-        // When editing an existing File Send and using the SDK (`pm-30110-sdk-sends-api` feature flag is on)
-        // the `file.fileName` field is required for the edit to succeed (this is enforced both by the SDK and
-        // by `send-sdk-api.service` even though the server doesn't perform any edits with the field).
+        // The SDK requires `file.fileName` on file send edits, though the server ignores it.
         send.file.fileName = await this.encryptService.encryptString(
           model.file.fileName,
           model.cryptoKey,
@@ -314,85 +305,6 @@ export class SendService implements InternalSendServiceAbstraction {
 
   async replace(sends: { [id: string]: SendData }, userId: UserId): Promise<any> {
     await this.stateProvider.setEncryptedSends(sends, userId);
-  }
-
-  async getRotatedData(
-    originalUserKey: UserKey,
-    newUserKey: UserKey,
-    userId: UserId,
-  ): Promise<SendWithIdRequest[]> {
-    if (newUserKey == null) {
-      throw new Error("New user key is required for rotation.");
-    }
-    if (originalUserKey == null) {
-      throw new Error("Original user key is required for rotation.");
-    }
-
-    const req = await firstValueFrom(
-      this.sends$.pipe(
-        concatMap(async (sends) =>
-          this.toRotatedKeyRequestMap(sends, originalUserKey, newUserKey, userId),
-        ),
-      ),
-    );
-    // separate return for easier debugging
-    return req;
-  }
-
-  private async toRotatedKeyRequestMap(
-    sends: Send[],
-    originalUserKey: UserKey,
-    rotateUserKey: UserKey,
-    userId: UserId,
-  ): Promise<SendWithIdRequest[]> {
-    if (await this.configService.getFeatureFlag(FeatureFlag.Pm30110SdkSendsApi)) {
-      return this.toRotatedKeyRequestMapSdk(sends, rotateUserKey, userId);
-    }
-
-    if (sends.some((s) => s.type === SendType.Item)) {
-      throw new Error("Item type Sends require the SDK to rotate");
-    }
-
-    const requests = await Promise.all(
-      sends.map(async (send) => {
-        // Send key is not a key but a 16 byte seed used to derive the key
-        const sendKey = await this.encryptService.decryptBytes(send.key, originalUserKey);
-        send.key = await this.encryptService.encryptBytes(sendKey, rotateUserKey);
-        return new SendWithIdRequest(send);
-      }),
-    );
-    return requests;
-  }
-
-  /**
-   * Re-wraps each send's per-item key under the new user key via the SDK, mirroring the migrated
-   * cipher path (`DefaultCipherEncryptionService.encryptCipherForRotation`). Each encrypted `Send`
-   * is decrypted to a `SendView` (the SDK's `encrypt_send_for_rotation` rotates the decrypted
-   * view), rotated, then converted back to a domain `Send` for the `SendWithIdRequest`.
-   */
-  private async toRotatedKeyRequestMapSdk(
-    sends: Send[],
-    rotateUserKey: UserKey,
-    userId: UserId,
-  ): Promise<SendWithIdRequest[]> {
-    return await firstValueFrom(
-      this.sdkService.userClient$(userId).pipe(
-        concatMap(async (sdk) => {
-          using ref = sdk.take();
-          const sendsClient = ref.value.sends();
-          return await Promise.all(
-            sends.map(async (send) => {
-              const view = await this.sendDecryptionService.decryptSend(send, userId);
-              const rotated = await sendsClient.encrypt_send_for_rotation(
-                view.toSdkSendView(),
-                rotateUserKey.toBase64(),
-              );
-              return new SendWithIdRequest(Send.fromSdkSend(rotated));
-            }),
-          );
-        }),
-      ),
-    );
   }
 
   private parseFile(

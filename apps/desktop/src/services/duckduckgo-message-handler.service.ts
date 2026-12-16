@@ -11,7 +11,6 @@ import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { DialogService } from "@bitwarden/components";
 // eslint-disable-next-line no-restricted-imports
 import {
-  CryptoFunctionService,
   DANGEROUS_aesDecryptDuckDuckGoNoPaddingAes256CbcHmac,
   DuckDuckGoEncstring,
   EncryptedString,
@@ -33,9 +32,12 @@ import { UnencryptedMessageResponse } from "../models/native-messaging/unencrypt
 
 import { EncryptedMessageHandlerService } from "./encrypted-message-handler.service";
 
-const HashAlgorithmForAsymmetricEncryption = "sha1";
-
 // This service handles messages using the protocol created for the DuckDuckGo integration.
+/**
+ * @deprecated DuckDuckGo dropped support for the integration here
+ * https://github.com/duckduckgo/apple-browsers/pull/7877. We will drop support after a transition
+ * period.
+ */
 @Injectable()
 export class DuckDuckGoMessageHandlerService {
   private duckduckgoSharedSecret: SymmetricCryptoKey;
@@ -43,7 +45,6 @@ export class DuckDuckGoMessageHandlerService {
   constructor(
     private stateService: StateService,
     private encryptService: EncryptService,
-    private cryptoFunctionService: CryptoFunctionService,
     private messagingService: MessagingService,
     private encryptedMessageHandlerService: EncryptedMessageHandlerService,
     private dialogService: DialogService,
@@ -126,11 +127,7 @@ export class DuckDuckGoMessageHandlerService {
 
       await this.stateService.setDuckDuckGoSharedKey(sharedKeyB64);
 
-      const encryptedSecret = await this.cryptoFunctionService.rsaEncrypt(
-        secret.toEncoded(),
-        remotePublicKey,
-        HashAlgorithmForAsymmetricEncryption,
-      );
+      const encryptedSecret = PureCrypto.rsa_encrypt_data(secret.toEncoded(), remotePublicKey);
 
       this.sendResponse({
         messageId: messageId,

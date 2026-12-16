@@ -20,7 +20,7 @@ describe("DesktopAutotypeDefaultSettingPolicy", () => {
 
   it("should have correct attributes", () => {
     expect(policy.name).toBe("desktopAutotypePolicyTitleV2");
-    expect(policy.description).toBe("desktopAutotypePolicyDescV2");
+    expect(policy.description).toBe("desktopAutotypePolicyDescVfo1");
     expect(policy.type).toBe(PolicyType.AutotypeDefaultSetting);
     expect(policy.component).toBe(SimpleTogglePolicyComponent);
   });
@@ -42,12 +42,12 @@ describe("DesktopAutotypeDefaultSettingPolicy", () => {
       expect(result).toBe(true);
     });
 
-    it("displays when the resolved feature flag state is Ga", async () => {
+    it("does not display when the resolved feature flag state is Ga", async () => {
       jest.mocked(autotypeFeatureFlagState$).mockReturnValue(of(AutotypeFeatureFlagState.Ga));
 
       const result = await firstValueFrom(policy.display$(org, configService));
 
-      expect(result).toBe(true);
+      expect(result).toBe(false);
     });
 
     it("does not display when the resolved feature flag state is Off", async () => {

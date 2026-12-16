@@ -11,7 +11,6 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { PasskeyDirectoryEntryResponse } from "@bitwarden/common/dirt/models/response/passkey-directory-entry.response";
 import { PasskeyDirectoryApiService } from "@bitwarden/common/dirt/services/abstractions/passkey-directory-api.service";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
@@ -23,7 +22,11 @@ import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { BreadcrumbsModule, DialogService, IconModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
-import { CipherFormConfigService, PasswordRepromptService } from "@bitwarden/vault";
+import {
+  CipherFormConfigService,
+  PasswordRepromptService,
+  VaultItemDialogResult,
+} from "@bitwarden/vault";
 
 import { AdminConsoleCipherFormConfigService } from "../../../../vault/org-vault/services/admin-console-cipher-form-config.service";
 import { PasskeyReportService } from "../passkey-report.service";
@@ -31,8 +34,6 @@ import { PasskeyReportService } from "../passkey-report.service";
 import { OrgPasskeyReportComponent } from "./org-passkey-report.component";
 
 describe("OrgPasskeyReportComponent", () => {
-  const configService = mock<ConfigService>();
-
   let component: OrgPasskeyReportComponent;
   let fixture: ComponentFixture<OrgPasskeyReportComponent>;
   let cipherServiceMock: MockProxy<CipherService>;
@@ -56,8 +57,6 @@ describe("OrgPasskeyReportComponent", () => {
     organizationService.organizations$.mockReturnValue(of([mockOrganization]));
     passkeyDirectoryApiServiceMock = mock<PasskeyDirectoryApiService>();
     passkeyDirectoryApiServiceMock.getPasskeyDirectory.mockResolvedValue([]);
-
-    configService.getFeatureFlag$.mockReturnValue(of(false));
 
     await TestBed.configureTestingModule({
       imports: [OrgPasskeyReportComponent, I18nPipe],
@@ -103,10 +102,6 @@ describe("OrgPasskeyReportComponent", () => {
         {
           provide: I18nService,
           useValue: mock<I18nService>(),
-        },
-        {
-          provide: ConfigService,
-          useValue: configService,
         },
         {
           provide: CipherFormConfigService,
@@ -257,8 +252,7 @@ describe("OrgPasskeyReportComponent", () => {
     });
   });
 
-  it("should render the current page breadcrumb when the VFO1 feature flag is enabled", async () => {
-    configService.getFeatureFlag$.mockReturnValue(of(true));
+  it("should render the current page breadcrumb", async () => {
     const i18nService = TestBed.inject(I18nService) as MockProxy<I18nService>;
     i18nService.t.mockImplementation((key) => key);
 
@@ -274,5 +268,20 @@ describe("OrgPasskeyReportComponent", () => {
     const crumbs = breadcrumbs.queryAll(By.css("span[bitOverflowItem]"));
     expect(crumbs).toHaveLength(2);
     expect(crumbs[1].nativeElement.textContent.trim()).toBe("passkeyLoginReport");
+  });
+
+  describe("refresh", () => {
+    it("decrypts the saved cipher through the cipher service", async () => {
+      const savedCipher = new Cipher();
+      savedCipher.id = "cipher-id";
+      const savedCipherView = new CipherView();
+      savedCipherView.id = "cipher-id";
+      cipherServiceMock.get.mockResolvedValue(savedCipher);
+      cipherServiceMock.decrypt.mockResolvedValue(savedCipherView);
+
+      await component["refresh"](VaultItemDialogResult.Saved, savedCipherView);
+
+      expect(cipherServiceMock.decrypt).toHaveBeenCalledWith(savedCipher, userId);
+    });
   });
 });

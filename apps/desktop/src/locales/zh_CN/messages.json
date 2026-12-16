@@ -1,4 +1,7 @@
 {
+  "appLogoLabel": {
+    "message": "Bitwarden Logo"
+  },
   "bitwarden": {
     "message": "Bitwarden"
   },
@@ -120,6 +123,22 @@
   "resetSearch": {
     "message": "重置搜索"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "命令",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
+  "clearSearchTooltip": {
+    "message": "点击此处或按 Esc 键清除。",
+    "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
+  },
   "addItem": {
     "message": "添加项目"
   },
@@ -160,19 +179,61 @@
       }
     }
   },
-  "moreSharedFoldersShownAbove": {
-    "message": "此按钮上方还显示了 $COUNT$ 个共享文件夹",
-    "description": "Announced to screen readers when a collapsed grid of shared folders is expanded. The revealed shared folders render above the button that expanded them.",
+  "foldersInParent": {
+    "message": "$NAME$ 中的文件夹",
+    "description": "Titles the grid of the user's own folders nested directly inside the folder being viewed.",
     "placeholders": {
-      "count": {
+      "name": {
         "content": "$1",
-        "example": "3"
+        "example": "Banking"
       }
     }
   },
-  "moreSharedFoldersShownAboveSingular": {
-    "message": "此按钮上方还显示了 1 个共享文件夹",
-    "description": "Announced to screen readers when a collapsed grid of shared folders is expanded. The revealed shared folders render above the button that expanded them."
+  "folderCount": {
+    "message": "$COUNT$ 个文件夹",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "16"
+      }
+    }
+  },
+  "folderSingular": {
+    "message": "$COUNT$ 个文件夹",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "nestedSharedFolderCount": {
+    "message": "$COUNT$ 个嵌套的共享文件夹",
+    "description": "Subtitle under a shared folder's name, counting the shared folders directly inside it.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "nestedSharedFolderSingular": {
+    "message": "1 个嵌套的共享文件夹",
+    "description": "Subtitle under a shared folder's name when exactly one shared folder is directly inside it."
+  },
+  "nestedFolderCount": {
+    "message": "$COUNT$ 个嵌套文件夹",
+    "description": "Subtitle under a folder's name in My folders, counting the folders directly inside it.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "nestedFolderSingular": {
+    "message": "1 个嵌套文件夹",
+    "description": "Subtitle under a folder's name in My folders when exactly one folder is directly inside it."
   },
   "myFolder": {
     "message": "我的文件夹"
@@ -184,31 +245,13 @@
     "message": "将文件夹添加到项目以在此处筛选它们。"
   },
   "myItemsFilterTooltip": {
-    "message": "Add items to My items to filter them here."
+    "message": "将项目添加到「我的项目」以在此处筛选它们。"
   },
   "sharedFolderFilterTooltip": {
     "message": "将项目添加到共享文件夹以在此处筛选它们。"
   },
   "addSharedFolder": {
     "message": "添加共享文件夹"
-  },
-  "newSharedFolder": {
-    "message": "新增共享文件夹"
-  },
-  "searchSharedFolder": {
-    "message": "搜索共享文件夹"
-  },
-  "searchMyFolder": {
-    "message": "搜索我的文件夹"
-  },
-  "viewSharedFolderWithName": {
-    "message": "查看共享文件夹 - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
   },
   "deleteSharedFolder": {
     "message": "删除共享文件夹"
@@ -240,9 +283,6 @@
   "share": {
     "message": "共享"
   },
-  "moveToOrganization": {
-    "message": "移动到组织"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ 已移动到 $ORGNAME$",
     "placeholders": {
@@ -268,20 +308,23 @@
   "attachments": {
     "message": "附件"
   },
-  "attachmentsNeedFix": {
-    "message": "此项目包含需要修复的旧文件附件。"
+  "attachmentsUpgradeTitle": {
+    "message": "安全地存储敏感文档"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "上传并附加重要文档到您的密码库中的项目上。"
+  },
+  "attachmentsUnlockIds": {
+    "message": "护照和其他 ID"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "电子收据"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "税务文件"
   },
   "viewItem": {
     "message": "查看项目"
-  },
-  "viewCollectionWithName": {
-    "message": "查看集合 - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "查看登录",
@@ -354,58 +397,6 @@
   "addItemHeaderPassport": {
     "message": "添加护照",
     "description": "Header for new passport item type"
-  },
-  "newItemHeaderLogin": {
-    "message": "新增登录",
-    "description": "Header for new login item type"
-  },
-  "newItemHeaderCard": {
-    "message": "新增支付卡",
-    "description": "Header for new card item type"
-  },
-  "newItemHeaderIdentity": {
-    "message": "新增身份",
-    "description": "Header for new identity item type"
-  },
-  "newItemHeaderNote": {
-    "message": "新增笔记",
-    "description": "Header for new note item type"
-  },
-  "newItemHeaderSecureNote": {
-    "message": "新增安全笔记",
-    "description": "Header for new secure note item type"
-  },
-  "newItemHeaderSshKey": {
-    "message": "新增 SSH 密钥",
-    "description": "Header for new SSH key item type"
-  },
-  "newItemHeaderBankAccount": {
-    "message": "新增银行账户",
-    "description": "Header for new bank account item type"
-  },
-  "newItemHeaderDriversLicense": {
-    "message": "新增驾驶证",
-    "description": "Header for new license item type"
-  },
-  "newItemHeaderPassport": {
-    "message": "新增护照",
-    "description": "Header for new passport item type"
-  },
-  "editItemHeaderLogin": {
-    "message": "编辑登录",
-    "description": "Header for edit login item type"
-  },
-  "editItemHeaderCard": {
-    "message": "编辑支付卡",
-    "description": "Header for edit card item type"
-  },
-  "editItemHeaderIdentity": {
-    "message": "编辑身份",
-    "description": "Header for edit identity item type"
-  },
-  "editItemHeaderNote": {
-    "message": "编辑笔记",
-    "description": "Header for edit note item type"
   },
   "editItemHeaderSecureNote": {
     "message": "编辑安全笔记",
@@ -806,24 +797,24 @@
     "message": "解密错误"
   },
   "couldNotDecryptVaultItem": {
-    "message": "Bitwarden could not decrypt the vault item listed below. Contact Bitwarden Customer Support and provide the item ID below to see if it can be recovered."
+    "message": "Bitwarden 无法解密下面列出的密码库项目。请联系 Bitwarden 客户支持并提供下面的项目 ID，以查看它是否可以恢复。"
   },
   "couldNotDecryptVaultItems": {
-    "message": "Bitwarden could not decrypt the vault items listed below. Contact Bitwarden Customer Support and provide the item IDs below to see if they can be recovered."
+    "message": "Bitwarden 无法解密下面列出的密码库项目。请联系 Bitwarden 客户支持并提供下面的项目 ID，以查看它们是否可以恢复。"
   },
   "itemId": {
-    "message": "Item ID",
+    "message": "项目 ID",
     "description": "Label for a field listing the unique identifier of a single vault item."
   },
   "itemIds": {
-    "message": "Item IDs",
+    "message": "项目 ID",
     "description": "Label for a field listing the unique identifiers of multiple vault items."
   },
   "copyId": {
-    "message": "Copy ID"
+    "message": "复制 ID"
   },
   "copyAllIds": {
-    "message": "Copy all IDs"
+    "message": "复制所有 ID"
   },
   "january": {
     "message": "一月"
@@ -949,11 +940,41 @@
   "edit": {
     "message": "编辑"
   },
+  "editInfo": {
+    "message": "编辑信息"
+  },
+  "editAccess": {
+    "message": "编辑访问权限"
+  },
   "authenticatorKeyTotp": {
     "message": "验证器密钥 (TOTP)"
   },
   "authenticatorKey": {
     "message": "验证器密钥"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden 存储验证器密钥，即使您的设备丢失或被盗，这些密钥依然安全。使用高级版，您即可获得内置的 TOTP 代码生成功能。"
+  },
+  "deleteAuthenticatorKey": {
+    "message": "删除验证器密钥"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "验证器密钥将从您的登录项目中永久删除。删除后，将不再生成 TOTP 代码。"
+  },
+  "totpCode": {
+    "message": "TOTP 代码"
+  },
+  "totpCodeInactive": {
+    "message": "在您添加验证器密钥之前，TOTP 代码处于未激活状态。"
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "升级以解锁内置的 TOTP 代码功能。"
+  },
+  "totpUpgradeTitle": {
+    "message": "使用内置代码快速登录"
+  },
+  "totpUpgradeDescription": {
+    "message": "高级版支持为您的密码库中的登录添加 TOTP 验证码，而无需单独的验证器 App。"
   },
   "autofillOptions": {
     "message": "自动填充选项"
@@ -971,18 +992,27 @@
       }
     }
   },
-  "appUri": {
-    "message": "App (URI)"
+  "desktopApp": {
+    "message": "桌面 App",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
-  "appUriCount": {
-    "message": "App (URI) $COUNT$",
-    "description": "Label for an input field that contains an app URI. The input field is part of a list of fields, and the count indicates the position of the field in the list.",
+  "desktopAppCount": {
+    "message": "桌面 App $COUNT$",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "2"
       }
     }
+  },
+  "invalidAppPairing": {
+    "message": "无效的 App 配对",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "不受支持的 App 配对",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "网址已添加"
@@ -992,9 +1022,6 @@
   },
   "addWebsiteOrApp": {
     "message": "添加网站或 App"
-  },
-  "app": {
-    "message": "App"
   },
   "deleteWebsite": {
     "message": "删除网站"
@@ -1020,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "集合 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "我的文件夹 $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "文件夹 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "所有者 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1196,9 +1196,6 @@
   "deleteSelection": {
     "message": "删除所选"
   },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "所选项目和集合将被永久删除。"
-  },
   "deleteFolder": {
     "message": "删除文件夹"
   },
@@ -1228,6 +1225,15 @@
   },
   "deletedItem": {
     "message": "项目已发送到回收站"
+  },
+  "deleteItemError": {
+    "message": "无法删除项目。"
+  },
+  "restrictedItemChangeRefused": {
+    "message": "此项目受到限制。您的更改未被保存。"
+  },
+  "controlledAccess": {
+    "message": "受控的访问权限"
   },
   "overwritePasswordConfirmation": {
     "message": "确定要覆盖当前密码吗？"
@@ -1385,18 +1391,8 @@
     "message": "企业策略要求已应用到您的生成器选项中。",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "搜索集合"
-  },
   "searchFolder": {
     "message": "搜索文件夹"
-  },
-  "searchFavorites": {
-    "message": "搜索收藏夹"
-  },
-  "searchType": {
-    "message": "搜索类型",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "添加新附件"
@@ -1436,6 +1432,27 @@
   },
   "selectFile": {
     "message": "选择一个文件"
+  },
+  "selectFileUnsupportedType": {
+    "message": "此来源不接受该文件类型。请选择其他文件"
+  },
+  "pasteContentRequired": {
+    "message": "粘贴导出的内容"
+  },
+  "fileTypeNotSupported": {
+    "message": "不支持此文件类型。请选择 $TYPES$ 类型的文件",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "pasteContentFormatMismatch": {
+    "message": "粘贴的内容与所选格式不匹配"
+  },
+  "errorReadingFile": {
+    "message": "所选文件无法读取"
   },
   "maxFileSize": {
     "message": "文件最大为 500 MB。"
@@ -1905,7 +1922,7 @@
     "message": "已注销"
   },
   "loggedOutDesc": {
-    "message": "您已注销您的账户。"
+    "message": "您已被注销您的账户。"
   },
   "loginExpired": {
     "message": "您的登录会话已过期。"
@@ -1970,17 +1987,8 @@
   "syncNow": {
     "message": "立即同步"
   },
-  "changeMasterPass": {
-    "message": "更改主密码"
-  },
   "changeMasterPassword": {
     "message": "更改主密码"
-  },
-  "continueToWebApp": {
-    "message": "前往网页 App 吗？"
-  },
-  "changeMasterPasswordOnWebConfirmation": {
-    "message": "您可以在 Bitwarden 网页 App 上更改您的主密码。"
   },
   "fingerprintPhrase": {
     "message": "指纹短语",
@@ -2151,6 +2159,25 @@
   },
   "languageDesc": {
     "message": "更改应用程序所使用的语言。需要重启。"
+  },
+  "passkeyProvider": {
+    "message": "通行密钥提供程序"
+  },
+  "passkeyProviderDesc": {
+    "message": "使用 Bitwarden 保存通行密钥并使用通行密钥在其他 App 中登录。"
+  },
+  "turnedOn": {
+    "message": "已开启"
+  },
+  "turnedOff": {
+    "message": "已关闭"
+  },
+  "manageInSystemSettings": {
+    "message": "在系统设置中管理"
+  },
+  "mayOpenSystemSettings": {
+    "message": "可能打开系统设置 App。",
+    "description": "Screen reader hint for the 'Manage in system settings' link, which shows an inline prompt when possible and otherwise opens the operating system's settings app."
   },
   "theme": {
     "message": "主题"
@@ -2385,14 +2412,15 @@
       }
     }
   },
+  "itemSingular": {
+    "message": "1 个项目",
+    "description": "Count of exactly one item, e.g. on a folder card holding a single item."
+  },
   "all": {
     "message": "全部"
   },
   "clearAll": {
     "message": "清除全部"
-  },
-  "done": {
-    "message": "完成"
   },
   "filter": {
     "message": "筛选"
@@ -2469,6 +2497,9 @@
   "selectedLowercase": {
     "message": "已选择",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "没有可用的操作"
   },
   "bulkActionsBar": {
     "message": "批量操作"
@@ -2706,6 +2737,9 @@
   "filePasswordConfirmationMismatch": {
     "message": "「文件密码」和「确认文件密码」不匹配。"
   },
+  "done": {
+    "message": "完成"
+  },
   "warning": {
     "message": "警告",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
@@ -2801,6 +2835,12 @@
   "requireMasterPasswordOnAppRestart": {
     "message": "App 重启时要求主密码"
   },
+  "requireMasterPasswordOnAppRestartDesc": {
+    "message": "此设置提供额外的保护，有助于防止计算机上的其他应用程序解锁 Bitwarden。"
+  },
+  "requireMasterPasswordOnAppRestartWarning": {
+    "message": "取消勾选此项意味着计算机上的任何应用程序都可能解锁 Bitwarden 并访问您保存的所有密码。"
+  },
   "deleteAccount": {
     "message": "删除账户"
   },
@@ -2894,27 +2934,6 @@
     "message": "回收站",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "搜索回收站"
-  },
-  "searchArchive": {
-    "message": "搜索归档"
-  },
-  "searchLogin": {
-    "message": "搜索登录"
-  },
-  "searchCard": {
-    "message": "搜索支付卡"
-  },
-  "searchIdentity": {
-    "message": "搜索身份"
-  },
-  "searchSecureNote": {
-    "message": "搜索安全笔记"
-  },
-  "searchSshKey": {
-    "message": "搜索 SSH 密钥"
-  },
   "permanentlyDeleteItem": {
     "message": "永久删除项目"
   },
@@ -2948,17 +2967,17 @@
   "deletedCollections": {
     "message": "删除了集合"
   },
-  "collectionDeleted": {
-    "message": "集合已删除"
+  "itemAddedToFolder": {
+    "message": "项目已添加到文件夹"
   },
-  "collectionsDeleted": {
-    "message": "集合已删除"
+  "itemsAddedToFolder": {
+    "message": "项目已添加到文件夹"
   },
-  "movedItem": {
-    "message": "项目已移动"
+  "itemNowHasNoFolder": {
+    "message": "项目目前没有文件夹"
   },
-  "movedItems": {
-    "message": "项目已移动"
+  "itemsNowHaveNoFolder": {
+    "message": "项目目前没有文件夹"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "超时后注销账户将解除对密码库的所有访问权限，并需要进行在线身份验证。确定要使用此设置吗？"
@@ -3320,6 +3339,10 @@
   "custom": {
     "message": "自定义"
   },
+  "deleteSend": {
+    "message": "删除 Send",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "deleteSendConfirmation": {
     "message": "确定要删除此 Send 吗？",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
@@ -3349,14 +3372,34 @@
   "disabled": {
     "message": "已禁用"
   },
+  "removeAuth": {
+    "message": "移除密码或电子邮箱验证"
+  },
+  "removedAuth": {
+    "message": "密码或电子邮箱验证已移除"
+  },
+  "removeAuthConfirmation": {
+    "message": "确定要从此 Send 中移除密码或电子邮箱验证要求吗？"
+  },
   "removePassword": {
     "message": "移除密码"
+  },
+  "removeEmailVerification": {
+    "message": "移除电子邮箱验证"
   },
   "removedPassword": {
     "message": "密码已移除"
   },
-  "removePasswordConfirmation": {
-    "message": "确定要移除此密码吗？"
+  "removedEmailVerification": {
+    "message": "电子邮箱验证已移除"
+  },
+  "removeSendPasswordConfirmation": {
+    "message": "确定要从此 Send 中移除密码要求吗？",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "removeSendEmailVerificationConfirmation": {
+    "message": "确定要从此 Send 中移除电子邮箱验证要求吗？",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "maxAccessCountReached": {
     "message": "已达最大访问次数"
@@ -3615,9 +3658,6 @@
   "options": {
     "message": "选项"
   },
-  "moreOptions": {
-    "message": "更多选项"
-  },
   "optionsForItem": {
     "message": "$NAME$ 的选项",
     "placeholders": {
@@ -3804,12 +3844,6 @@
   "allVaults": {
     "message": "所有密码库"
   },
-  "searchOrganization": {
-    "message": "搜索组织"
-  },
-  "searchMyVault": {
-    "message": "搜索我的密码库"
-  },
   "forwardedEmail": {
     "message": "转发的电子邮箱别名"
   },
@@ -3929,6 +3963,30 @@
         "example": "SimpleLogin"
       }
     }
+  },
+  "forwarderUnsafeUrl": {
+    "message": "此 URL 不被允许。它必须使用 https，并且不能指向本地或私有网络地址。",
+    "description": "Displayed when a forwarder's base url fails to use https or targets a local/private network address."
+  },
+  "forwarderMalformedUrl": {
+    "message": "请输入有效的 URL",
+    "description": "Displayed when a forwarder's base url can't be parsed as a url at all."
+  },
+  "forwarderUnsafeUrlDialogTitle": {
+    "message": "检测到不安全的 URL",
+    "description": "Title of the dialog shown when a forwarder's self-hosted base url fails the safety check."
+  },
+  "forwarderUnsafeUrlDialogContent": {
+    "message": "此 URL 可能不安全或指向私有网络。使用此 URL 可能导致私人数据暴露。请仅在您信任此服务器的情况下继续。",
+    "description": "Body of the dialog shown when a forwarder's self-hosted base url fails the safety check."
+  },
+  "forwarderTrustUrl": {
+    "message": "信任 URL",
+    "description": "Accept button on the forwarder unsafe url confirmation dialog."
+  },
+  "forwarderUrlTrustedHint": {
+    "message": "此 URL 已被标记为受信任。您可以随时进行编辑。",
+    "description": "Hint shown below the forwarder base url field once the user has trusted an unsafe value."
   },
   "forwarderUnknownError": {
     "message": "发生未知的 $SERVICENAME$ 错误。",
@@ -4249,7 +4307,7 @@
     "message": "无法完成登录"
   },
   "loginOnTrustedDeviceOrAskAdminToAssignPassword": {
-    "message": "您需要在某个受信任的设备上登录，或要求管理员为您分配一个密码。"
+    "message": "您需要在某个受信任的设备上登录，或请求管理员为您分配一个密码。"
   },
   "region": {
     "message": "区域"
@@ -4517,6 +4575,42 @@
       }
     }
   },
+  "importSuccessful": {
+    "message": "导入成功"
+  },
+  "importConfirmationBody": {
+    "message": "您已成功将 $AMOUNT$ 个项目导入 Bitwarden。",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "您已成功将 1 个项目导入 Bitwarden。"
+  },
+  "importConfirmationTipLabel": {
+    "message": "提示："
+  },
+  "importDeleteFileTip": {
+    "message": "不要忘记删除 $FILENAME$。该文件包含敏感数据，且可能未经加密。",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "不要忘记删除导入文件。该文件包含敏感数据，且可能未经加密。"
+  },
+  "importingTitle": {
+    "message": "正在导入"
+  },
+  "importingDescription": {
+    "message": "此过程可能需要几分钟时间。"
+  },
   "total": {
     "message": "总计"
   },
@@ -4549,6 +4643,9 @@
   },
   "importFormatError": {
     "message": "数据格式不正确。请检查您的导入文件然后重试。"
+  },
+  "importUnsupportedKdfSettings": {
+    "message": "此文件使用了不受支持的加密设置，无法导入。"
   },
   "importNothingError": {
     "message": "没有导入任何内容。"
@@ -4634,17 +4731,14 @@
   "learnAboutImportOptions": {
     "message": "了解您的导入选项"
   },
-  "selectImportFolder": {
-    "message": "选择一个文件夹"
-  },
-  "selectImportCollection": {
-    "message": "选择一个集合"
-  },
   "importTargetHintCollection": {
     "message": "如果希望将导入的文件内容移动到集合中，请选择此选项"
   },
   "importTargetHintFolder": {
     "message": "如果希望将导入的文件内容移动到文件夹中，请选择此选项"
+  },
+  "importTargetHintSharedFolder": {
+    "message": "如果希望将导入的文件内容移动到共享文件夹中，请选择此选项"
   },
   "importUnassignedItemsError": {
     "message": "文件包含未分配项目。"
@@ -4655,8 +4749,210 @@
   "selectImportFile": {
     "message": "选择要导入的文件"
   },
+  "importSourceBreadcrumb": {
+    "message": "选择源"
+  },
+  "importData": {
+    "message": "导入数据"
+  },
+  "importSourceSelectTitle": {
+    "message": "选择您的源"
+  },
+  "importSourceSelectDescription": {
+    "message": "选择您要从中导入数据的密码管理器或浏览器。"
+  },
+  "importSourceBrowsers": {
+    "message": "浏览器"
+  },
+  "importSourcePasswordManagers": {
+    "message": "密码管理器"
+  },
+  "importSourceShowAll": {
+    "message": "显示全部"
+  },
+  "importSourceShowLess": {
+    "message": "显示更少"
+  },
+  "importSourceStepCount": {
+    "message": "步骤 $CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1",
+        "example": "1"
+      },
+      "total": {
+        "content": "$2",
+        "example": "3"
+      }
+    }
+  },
+  "selectVault": {
+    "message": "选择密码库",
+    "description": "Progress label of the import step where the user picks which vault to import into."
+  },
+  "selectLocation": {
+    "message": "选择位置",
+    "description": "Progress label of the import step where the user picks where to import to. Used instead of 'Select vault' when a My items card is offered."
+  },
+  "selectAVaultTitle": {
+    "message": "选择一个密码库"
+  },
+  "selectALocationTitle": {
+    "message": "选择一个位置"
+  },
+  "importDestinationDescription": {
+    "message": "选择这些项目的导入位置。"
+  },
+  "importMyItemsOption": {
+    "message": "我的项目",
+    "description": "Card title for the user's own collection inside an organization that centralizes ownership."
+  },
+  "importVisibleOnlyToYou": {
+    "message": "仅您可见"
+  },
+  "importMyItemsOwnedBy": {
+    "message": "由 $ORGANIZATION$ 拥有，但仅您可见",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importOrganizationVault": {
+    "message": "组织密码库"
+  },
+  "importSharedWithOnePerson": {
+    "message": "已与某人共享"
+  },
+  "importFamilyVault": {
+    "message": "家庭密码库"
+  },
+  "importMoveAllItemsIntoSharedFolderA": {
+    "message": "将所有项目移动到 $ORGANIZATION$ 共享文件夹",
+    "description": "Checkbox label. Used when the organization name starts with a consonant; the 'An' variant is used for vowels.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importMoveAllItemsIntoSharedFolderAn": {
+    "message": "将所有项目移动到 $ORGANIZATION$ 共享文件夹",
+    "description": "Checkbox label. Used when the organization name starts with a vowel; the 'A' variant is used for consonants.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importSharedFolderHint": {
+    "message": "将所有内容移动到父文件夹，原有的嵌套文件夹结构将被保留。"
+  },
+  "importSharedFolderRequired": {
+    "message": "必须选择共享文件夹。"
+  },
+  "importIntoOrganization": {
+    "message": "项目将被导入到 $ORGANIZATION$。",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importMoveAllItemsIntoSharedFolder": {
+    "message": "将所有项目移动到共享文件夹"
+  },
+  "importNoSharedFoldersForOrg": {
+    "message": "项目无法导入到没有共享文件夹且您在其中无任何管理权限的 $ORGANIZATION$ 中。请选择其他位置。",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importItemsCount": {
+    "message": "导入 $COUNT$ 个项目",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importItemsSingular": {
+    "message": "导入 1 个项目"
+  },
+  "importToOrganization": {
+    "message": "导入到 $ORGANIZATION$",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importDataMayBeShared": {
+    "message": "您的数据可能会与此​​组织的成员共享。"
+  },
+  "importItemTypesRestricted": {
+    "message": "$ORGANIZATION$ 不允许您导入 $ITEM_TYPES$。如果您的导入内容中包含这些项目，它们将被跳过。",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      },
+      "item_types": {
+        "content": "$2",
+        "example": "cards and passports"
+      }
+    }
+  },
+  "importRestrictedTypeLogin": {
+    "message": "登录",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeSecureNote": {
+    "message": "安全笔记",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeCard": {
+    "message": "支付卡",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeIdentity": {
+    "message": "身份",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeSshKey": {
+    "message": "SSH 密钥",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeBankAccount": {
+    "message": "银行账户",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeDriversLicense": {
+    "message": "驾驶证",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypePassport": {
+    "message": "护照",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "goToAccessIntelligence": {
+    "message": "前往 Access Intelligence"
+  },
   "chooseFile": {
     "message": "选择文件"
+  },
+  "allFiles": {
+    "message": "所有文件",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "选择文件"
@@ -4762,6 +5058,137 @@
   },
   "importHelpCenterLinkText": {
     "message": "帮助中心"
+  },
+  "uploadFile": {
+    "message": "上传文件"
+  },
+  "pasteAsPlainText": {
+    "message": "以纯文本形式粘贴"
+  },
+  "plainText": {
+    "message": "纯文本"
+  },
+  "profile": {
+    "message": "配置文件"
+  },
+  "importManuallyInstead": {
+    "message": "改为手动导入"
+  },
+  "directlyImportInstead": {
+    "message": "改为直接导入"
+  },
+  "fastest": {
+    "message": "最快"
+  },
+  "importDataTitle": {
+    "message": "导入您的数据"
+  },
+  "importDataDirectTitle": {
+    "message": "几分钟即可导入您的数据"
+  },
+  "importDataDirectSubtitlePrefix": {
+    "message": "直接导入您的项目自",
+    "description": "First half of a sentence that continues with a vendor name rendered in bold, then concludes with importDataDirectSubtitleSuffix. Fixed order, not independently reorderable: 'Import your items directly from [KeePass] to get all your data.'"
+  },
+  "importDataDirectSubtitleSuffix": {
+    "message": "以获取您的所有数据。",
+    "description": "Second half of the sentence started by importDataDirectSubtitlePrefix, continuing immediately after the bolded vendor name."
+  },
+  "importDataManualSubtitle": {
+    "message": "从 $VENDOR$ 导入，或复制并粘贴导出的内容。",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importDataChromiumSubtitle": {
+    "message": "选择您希望从中导入密码的配置文件。"
+  },
+  "importDataLoginTitle": {
+    "message": "登录到 $VENDOR$",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "Keeper"
+      }
+    }
+  },
+  "importDataLoginSubtitle": {
+    "message": "您的凭据在传输过程中经过加密，且绝不会被存储。"
+  },
+  "importDataSecureByDesignTitle": {
+    "message": "设计即安全"
+  },
+  "importDataSecureByDesignBody": {
+    "message": "端到端加密传输。Bitwarden 绝不会获取您的 $VENDOR$ 登录详细信息。",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importDataLoginInfoTitle": {
+    "message": "我们将询问您的登录信息"
+  },
+  "importDataLoginInfoBody": {
+    "message": "下一步，请登录您的 $VENDOR$ 账户。",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importDataEverythingTransfersTitle": {
+    "message": "所有内容均可转移"
+  },
+  "importDataEverythingTransfersBody": {
+    "message": "登录、支付卡、身份、安全笔记，以及 TOTP，且会保留原有的文件夹结构。"
+  },
+  "importDataSecureByDesignTitleV2": {
+    "message": "快速且安全"
+  },
+  "importDataSecureByDesignBodyV2": {
+    "message": "此过程是端到端加密的。无需导出文件。"
+  },
+  "importDataLoginInfoTitleV2": {
+    "message": "您只需登录即可"
+  },
+  "importDataLoginInfoBodyV2": {
+    "message": "下一步，您需要输入您的 $VENDOR$ 登录详细信息。",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importDataAutomaticTransferTitle": {
+    "message": "将要转移的内容"
+  },
+  "importDataAutomaticTransferBody": {
+    "message": "您的登录、其他项目以及文件夹将转移。通行密钥和附件可能被排除在外。"
+  },
+  "importAcceptedFormats": {
+    "message": "可接受的格式：$FORMATS$",
+    "placeholders": {
+      "formats": {
+        "content": "$1",
+        "example": ".json, .csv, .1pux"
+      }
+    }
+  },
+  "importVendorFileType": {
+    "message": "$VENDOR$ 文件类型",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "KeePass"
+      }
+    }
   },
   "importChromiumAliasPreamble": {
     "message": "此过程与从 Google Chrome 导入完全相同。",
@@ -4963,11 +5390,141 @@
   "keePassMasterPassword": {
     "message": "KeePass 主密码"
   },
+  "keePassMasterPasswordV2": {
+    "message": "$VENDOR$ 密码",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "KeePass"
+      }
+    }
+  },
+  "kdbxPasswordRequired": {
+    "message": "必须填写密码。"
+  },
+  "filePasswordRequired": {
+    "message": "必须填写文件密码"
+  },
+  "filePasswordInvalid": {
+    "message": "请输入有效的文件密码。"
+  },
+  "filePasswordInvalidV2": {
+    "message": "无效的文件密码。"
+  },
+  "importPasteContent": {
+    "message": "粘贴内容"
+  },
+  "importFileLabel": {
+    "message": "导入文件"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "选择从 $VENDOR$ 导出的文件，或复制并粘贴文件内容。我们将对其解析并在导入前为您展示预览。",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "有关 $NAME$ 的详细说明，请参阅我们的",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "帮助网站"
+  },
+  "importPasteContentRequired": {
+    "message": "添加您想要导入的文本。"
+  },
+  "importFileRequired": {
+    "message": "选择要上传的 $TYPES$ 文件。",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "不支持此文件类型。请选择 $TYPES$ 文件。",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "数据格式不正确。请复制并粘贴文件数据。"
+  },
+  "importFileStructureInvalid": {
+    "message": "文件格式不正确。请检查您的文件然后重试。"
+  },
+  "importFileEmpty": {
+    "message": "导入文件为空"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "加密密钥与用于导出的密钥不匹配。"
+  },
+  "unsupportedEncryptedImport": {
+    "message": "当前不支持导入加密文件。"
+  },
+  "importTooMuchData": {
+    "message": "此文件包含的项目过多，无法一次性导入。请将其拆分为较小的文件，然后重试。"
+  },
+  "noSourcesMatch": {
+    "message": "没有匹配「$VALUE$」的源",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "请输入有效的密码。"
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "请输入有效的密码。"
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "多重身份验证已取消。"
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "多重身份验证失败。"
+  },
+  "noLastPassDataFoundV2": {
+    "message": "未找到 LastPass 数据。"
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "用户名或密码不正确。"
+  },
+  "filePasswordProtectedSubtitle": {
+    "message": "上传的文件受密码保护。请输入密码以继续。"
+  },
+  "selectProfile": {
+    "message": "选择配置文件"
+  },
+  "kdbxPasswordInvalid": {
+    "message": "请输入有效的密码"
+  },
+  "importAccountMismatchError": {
+    "message": "此文件只能导入到导出它的账户中。"
+  },
   "addKeyFile": {
     "message": "添加密钥文件"
   },
   "keyFileUpload": {
     "message": "密钥文件上传"
+  },
+  "keyFileUploadV2": {
+    "message": "密钥文件"
   },
   "kdbxFileUpload": {
     "message": "KDBX 文件上传"
@@ -4992,6 +5549,18 @@
   },
   "exportSuccessSkippedAttachment": {
     "message": "导出过程中跳过了 1 个损坏的附件。其余所有密码库数据和附件均已成功导出。"
+  },
+  "exportExcludedGatedItem": {
+    "message": "1 个项目未包含在此导出中。该项目受特权访问规则保护，因此其凭据在此设备上不可用。"
+  },
+  "exportExcludedGatedItems": {
+    "message": "$COUNT$ 个项目未包含在此导出中。这些项目受特权访问规则保护，因此其凭据在此设备上不可用。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
   },
   "exportSuccessSkippedAttachments": {
     "message": "导出过程中跳过了 $COUNT$ 个损坏的附件。其余所有密码库数据和附件均已成功导出。",
@@ -5032,8 +5601,92 @@
   "lastPassEmail": {
     "message": "LastPass Email"
   },
+  "lastPassLoginEmailRequired": {
+    "message": "必须填写电子邮箱。"
+  },
+  "lastPassLoginEmailInvalid": {
+    "message": "请输入有效的电子邮箱地址。"
+  },
+  "lastPassLoginPasswordRequired": {
+    "message": "必须填写密码。"
+  },
+  "lastPassLoginPasswordInvalid": {
+    "message": "请输入有效的密码"
+  },
+  "lastPassLoginCodeInvalid": {
+    "message": "请输入有效的验证码。"
+  },
+  "lastPassLoginPasswordDesc": {
+    "message": "请输入您的 LastPass 主密码。"
+  },
+  "lastPassLoginCodeDesc": {
+    "message": "请在下面输入验证码。"
+  },
+  "lastPassLoginWaitingForSso": {
+    "message": "正在等待 SSO 身份验证"
+  },
+  "lastPassLoginWaitingForSsoDesc": {
+    "message": "登录后，我们将继续自动导入。"
+  },
   "importingYourAccount": {
     "message": "正在导入您的账户..."
+  },
+  "keeperLoginServerLabel": {
+    "message": "服务器"
+  },
+  "keeperLoginEmailRequired": {
+    "message": "必须填写电子邮箱。"
+  },
+  "keeperLoginEmailInvalid": {
+    "message": "请输入有效的电子邮箱地址。"
+  },
+  "keeperLoginUnsupportedTwoFactor": {
+    "message": "不受支持的双重身份验证方式。请切换方式或手动导入。"
+  },
+  "keeperLoginApprovalMethod": {
+    "message": "设备批准方式"
+  },
+  "keeperLoginCodeInvalid": {
+    "message": "请输入有效的验证码。"
+  },
+  "keeperLoginCodeResent": {
+    "message": "重新发送验证码"
+  },
+  "keeperLoginPushSentDesc": {
+    "message": "Keeper Push 通知已发送到认可的设备。"
+  },
+  "keeperLoginApprovalMethodDesc": {
+    "message": "选择下方的一种方式来批准此设备。"
+  },
+  "keeperLoginEmailCodeDesc": {
+    "message": "请检查您的电子邮箱然后在下面输入验证码。"
+  },
+  "keeperLoginAuthenticatorDesc": {
+    "message": "请输入来自您的验证器 App 的代码。"
+  },
+  "keeperLoginSmsDesc": {
+    "message": "请输入通过短信发送的代码。"
+  },
+  "keeperLoginPasswordDesc": {
+    "message": "请输入您的 Keeper 主密码。"
+  },
+  "keeperLoginDnaSent": {
+    "message": "Keeper DNA 已发送"
+  },
+  "keeperLoginDnaSentDesc": {
+    "message": "批准您设备上的 Keeper DNA 通知。"
+  },
+  "keeperLoginCancelRequestDesc": {
+    "message": "您的批准请求将被取消。确定要继续吗？"
+  },
+  "keeperLoginAdminRequestedDesc": {
+    "message": "我们已经向您的管理员发送了管理员批准请求。"
+  },
+  "keeperLoginPasswordRequired": {
+    "message": "必须填写密码。"
+  },
+  "keeperLoginPasswordInvalid": {
+    "message": "请输入有效的密码。"
   },
   "lastPassMFARequired": {
     "message": "需要 LastPass 多重身份验证"
@@ -5079,6 +5732,102 @@
   },
   "lastPassYubikeyDesc": {
     "message": "将与您的 LastPass 账户关联的 YubiKey 插入计算机的 USB 端口，然后触摸其按钮。"
+  },
+  "onePasswordPartialImport": {
+    "message": "$COUNT$ 个 1Password 项目或密码库无法导入",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "onePasswordCheckCredentials": {
+    "message": "发生错误。请检查您的凭据，然后重试。"
+  },
+  "onePasswordOnlyPasswordLoginTryAgain": {
+    "message": "仅支持密码方式登录。请重试或使用其他导入方式。"
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "此 1Password 账户所使用的登录方式不受支持。请重试或使用其他导入方式。"
+  },
+  "enterValidEmailOrUseDifferentImportMethod": {
+    "message": "请输入有效的电子邮箱地址或使用其他导入方式。"
+  },
+  "onePasswordImportError": {
+    "message": "发生错误。请重试或使用其他导入方式。"
+  },
+  "emailIsRequired": {
+    "message": "必须填写电子邮箱。"
+  },
+  "enterValidEmailAddress": {
+    "message": "请输入有效的电子邮箱地址。"
+  },
+  "signInAddressIsRequired": {
+    "message": "必须填写登录地址。"
+  },
+  "enterValidSignInAddress": {
+    "message": "请输入有效的登录地址。"
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "可以在您的 1Password Emergency Kit 中找到此信息。"
+  },
+  "secretKeyIsRequired": {
+    "message": "必须填写安全密钥。"
+  },
+  "enterValidSecretKey": {
+    "message": "请输入有效的安全密钥。"
+  },
+  "passwordIsRequired": {
+    "message": "必须填写密码。"
+  },
+  "enterValidVerificationCode": {
+    "message": "请输入有效的验证码。"
+  },
+  "signInAddress": {
+    "message": "登录地址"
+  },
+  "onePasswordEmail": {
+    "message": "1Password 电子邮箱"
+  },
+  "onePasswordEmailHint": {
+    "message": "输入您用于登录 1Password 的电子邮箱"
+  },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "输入您用于登录 1Password 的电子邮箱。仅支持密码方式登录。"
+  },
+  "secretKey": {
+    "message": "安全密钥"
+  },
+  "secretKeyAndPassword": {
+    "message": "安全密钥和密码"
+  },
+  "secretKeyAndPasswordDesc": {
+    "message": "您的账户受安全密钥和密码保护。您需要同时输入两者才能继续。"
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "使用 SSO 登录"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "切换到 SSO 登录页面，以完成导入到 Bitwarden 的操作。"
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "加密密钥传输"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "登录 1Password，然后导航至 Pending Sign-ins 页面验证此请求。"
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "此代码无效。请在您的其他设备上查看新的代码。"
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "SSO 登录页面在您完成登录前已关闭。请重试以继续导入。"
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "此设备在您的其他设备上未被批准。请重试或使用其他导入方式。"
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "验证码错误次数过多。请重试或使用其他导入方式。"
   },
   "keeperEmail": {
     "message": "Keeper 电子邮箱"
@@ -5400,6 +6149,9 @@
     "message": "创建强大且唯一的密码",
     "description": "This will be used as part of a larger sentence, broken up to include the generator icon. The full sentence will read 'Use the generator [GENERATOR_ICON] to create a strong unique password'"
   },
+  "biometricUnlockOnRestartTurnedOff": {
+    "message": "App 重启时使用生物识别解锁已关闭。在设置中将其重新开启。"
+  },
   "biometricsStatusHelptextUnlockNeeded": {
     "message": "生物识别解锁不可用，因为需要先使用 PIN 码或密码解锁。"
   },
@@ -5524,7 +6276,7 @@
     "message": "是的，我可以正常访问我的电子邮箱"
   },
   "turnOnTwoStepLogin": {
-    "message": "启用两步登录"
+    "message": "开启两步登录"
   },
   "changeAcctEmail": {
     "message": "更改账户电子邮箱"
@@ -5541,6 +6293,12 @@
   },
   "savePasskey": {
     "message": "保存通行密钥"
+  },
+  "chooseCipherForPasskeySave": {
+    "message": "选择一个用于保存此通行密钥的登录项目"
+  },
+  "chooseCipherForPasskeyAuth": {
+    "message": "选择一个用于登录的通行密钥"
   },
   "saveNewPasskey": {
     "message": "保存为新的登录"
@@ -5570,6 +6328,21 @@
   "applicationDoesNotSupportDuplicates": {
     "message": "此应用程序不支持重复。"
   },
+  "noPasskeysFoundForThisApplication": {
+    "message": "未找到此应用程序的通行密钥。"
+  },
+  "passkeyNotAllowedForBitwardenVault": {
+    "message": "无法在 Bitwarden 中保存或使用 $DOMAIN$ 的通行密钥。",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "bitwarden.com"
+      }
+    }
+  },
+  "passkeyNotAllowedForBitwardenVaultDesc": {
+    "message": "将您的 Bitwarden 账户的通行密钥存储在您的密码库中可能会将您锁定在您的账户之外。"
+  },
   "closeThisWindow": {
     "message": "关闭此窗口"
   },
@@ -5591,20 +6364,8 @@
   "updateBrowserOrDisableFingerprintDialogMessage": {
     "message": "您正在使用的浏览器扩展已过时。请更新它或在桌面 App 的设置中禁用浏览器集成指纹验证。"
   },
-  "changeAtRiskPassword": {
-    "message": "更改存在风险的密码"
-  },
-  "changeAtRiskPasswordAndAddWebsite": {
-    "message": "此登录存在风险且缺少网站。请添加网站并更改密码以增强安全性。"
-  },
   "vulnerablePassword": {
     "message": "易受攻击的密码。"
-  },
-  "changeNow": {
-    "message": "立即更改"
-  },
-  "missingWebsite": {
-    "message": "缺少网站"
   },
   "missingPermissions": {
     "message": "您缺乏执行此操作所需的权限。"
@@ -5636,19 +6397,46 @@
   "folderName": {
     "message": "文件夹名称"
   },
-  "folderHintText": {
-    "message": "通过在父文件夹名后面添加「/」来嵌套文件夹。示例：Social/Forums"
+  "nestFolderUnder": {
+    "message": "嵌套至文件夹"
+  },
+  "nestFolderUnderNone": {
+    "message": "无",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "文件夹名称中不允许包含 /。请移除 /。"
+  },
+  "folderNestingCalloutDesc": {
+    "message": "要嵌套文件夹，请在「嵌套至文件夹」字段中选择其父文件夹。您无需再在名称中添加斜杠。"
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$（已删除）",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
   },
   "sendsTitleNoItems": {
     "message": "安全地发送敏感信息",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsTitleNoItemsV2": {
+    "message": "您没有 Send",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoSearchResults": {
     "message": "未返回搜索结果"
   },
   "sendsBodyNoItems": {
-    "message": "在任何平台上与任何人安全地分享文件和数据。您的信息将在限制曝光的同时保持端到端加密。",
+    "message": "在任何平台上与任何人安全地分享文件和数据。您的信息将在限制暴露的同时保持端到端加密。",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "与任何人安全地分享文本和文件。您的信息将经过端到端加密。"
   },
   "sendsBodyNoSearchResults": {
     "message": "清除筛选或尝试其他搜索词"
@@ -5657,7 +6445,7 @@
     "message": "快速创建密码"
   },
   "generatorNudgeBodyOne": {
-    "message": "一键创建强大且唯一的密码",
+    "message": "一键轻松创建强大且唯一的密码",
     "description": "Two part message",
     "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
@@ -5740,20 +6528,17 @@
   "itemLower": {
     "message": "项目"
   },
+  "itemUpper": {
+    "message": "项目"
+  },
   "itemsLower": {
     "message": "项目"
   },
   "assignToTheseCollections": {
     "message": "分配到这些集合"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "只有拥有这些集合访问权限的组织成员才能看到此项目。"
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "只有拥有这些共享文件夹访问权限的密码库成员才能看到此项目。"
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "只有拥有这些集合访问权限的组织成员才能看到这些项目。"
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "只有拥有这些共享文件夹访问权限的密码库成员才能看到这些项目。"
@@ -5778,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "选择要分配的集合"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ 将永久转移到所选组织。您将不再拥有这些项目。",
@@ -5813,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 个项目将永久转移到所选组织。您将不再拥有该项目。"
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 个项目将永久转移到所选密码库。您将不再拥有该项目。"
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ 个项目将永久转移到所选组织。您将不再拥有这些项目。",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ 个项目将永久转移到所选密码库。您将不再拥有这些项目。",
@@ -5856,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "成功添加了共享文件夹"
   },
-  "itemMovedToCollection": {
-    "message": "项目已移动到集合"
-  },
   "itemAddedToSharedFolder": {
     "message": "项目已添加到共享文件夹"
-  },
-  "itemMovedToCollections": {
-    "message": "项目已移动到集合"
   },
   "itemAddedToSharedFolders": {
     "message": "项目已添加到共享文件夹"
   },
-  "itemsMovedToCollection": {
-    "message": "项目已移动到集合"
-  },
   "itemsAddedToSharedFolder": {
     "message": "项目已添加到共享文件夹"
-  },
-  "itemsMovedToCollections": {
-    "message": "项目已移动到集合"
   },
   "itemsAddedToSharedFolders": {
     "message": "项目已添加到共享文件夹"
@@ -5969,7 +6727,7 @@
     "message": "输入快捷键"
   },
   "editAutotypeKeyboardModifiersDescription": {
-    "message": "包含一个或两个以下修饰键：Ctrl、Alt、Win，以及一个字母键。"
+    "message": "包含以下修饰键中的一个或两个：Ctrl、Alt、Win，以及一个字母键。"
   },
   "invalidShortcut": {
     "message": "无效的快捷键"
@@ -5995,7 +6753,7 @@
     "message": "启用自动输入快捷键（功能预览）"
   },
   "enableAutotypeGaShortcut": {
-    "message": "Enable autotype shortcut"
+    "message": "启用自动输入快捷键"
   },
   "enableAutotypeShortcutDescription": {
     "message": "在使用快捷键之前，请确保您位于正确的字段中，以避免将数据填入错误的地方。"
@@ -6010,6 +6768,12 @@
   "archiveVerb": {
     "message": "归档",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "使用归档整理您的密码库"
+  },
+  "archiveUpgradeDescription": {
+    "message": "将您不希望在搜索结果或自动填充建议中看到的项目隐藏起来，而不会永久丢失它们。"
   },
   "unArchive": {
     "message": "取消归档"
@@ -6240,6 +7004,9 @@
   "chromiumImporterPickerPrompt": {
     "message": "授予访问权限"
   },
+  "noBrowserProfilesFound": {
+    "message": "未找到浏览器配置文件"
+  },
   "upgrade": {
     "message": "升级"
   },
@@ -6264,8 +7031,8 @@
   "howToManageMyVault": {
     "message": "我该如何管理我的密码库？"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "转移项目到 $ORGANIZATION$",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "将您的项目转移到 $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -6273,17 +7040,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "为确保安全性和合规性，$ORGANIZATION$ 要求所有项目由组织拥有。",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ 现在要求所有成员项目归组织拥有。您的个人项目将移动到名为「我的项目」的文件夹中，此文件夹仅您本人可见。",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "点击「接受」以转移您的项目的所有权。"
   },
   "openTransferItemsHelpArticle": {
     "message": "打开有关转移项目的帮助文章"
@@ -6297,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "组织已暂停"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "无法访问已暂停组织中的项目。请联系您的组织所有者寻求帮助。"
-  },
   "percentageCompleted": {
     "message": "完成 $PERCENT$%",
     "placeholders": {
@@ -6312,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "回收站中没有项目"
   },
-  "noItemsInTrashDesc": {
-    "message": "您删除的项目将显示在这里，并将在 30 天后被永久删除"
-  },
   "noItemsInTrashDescription": {
     "message": "您删除的项目将显示在这里，并将在 30 天后被永久删除。"
-  },
-  "noItemsInVault": {
-    "message": "密码库中没有项目"
   },
   "noItemsInMyVault": {
     "message": "「我的密码库」中没有项目"
@@ -6342,6 +7097,20 @@
       }
     }
   },
+  "noItemsInFolder": {
+    "message": "$FOLDER_NAME$ 中没有项目",
+    "description": "Title of the empty state shown on one of the user's own folders when it holds no items.",
+    "placeholders": {
+      "folder_name": {
+        "content": "$1",
+        "example": "Banking"
+      }
+    }
+  },
+  "emptyFolderDescription": {
+    "message": "将项目添加到此文件夹。您将可以使用密码库筛选功能快速访问它们。",
+    "description": "Description of the empty state shown on one of the user's own folders when it holds no items."
+  },
   "emptyMyItems": {
     "message": "「我的项目」中没有项目"
   },
@@ -6349,7 +7118,7 @@
     "message": "您的密码库是空的"
   },
   "noItemsMatchSelectedFilters": {
-    "message": "没有匹配所选筛选规则的项目"
+    "message": "没有匹配所选筛选的项目"
   },
   "noItemsMatchSearchTerm": {
     "message": "没有匹配「$SEARCH_TERM$」的项目",
@@ -6359,9 +7128,6 @@
         "example": "example search"
       }
     }
-  },
-  "emptyVaultDescription": {
-    "message": "密码库不仅保护您的密码。在这里还可以安全地存储登录、ID、支付卡和笔记。"
   },
   "emptySharedFolderDescription": {
     "message": "将项目添加到此共享文件夹，然后授予其他 $VAULT_NAME$ 成员访问权限。",
@@ -6381,20 +7147,14 @@
       }
     }
   },
-  "youHaveNoFolders": {
-    "message": "您没有文件夹。"
+  "youHaveNoFoldersV2": {
+    "message": "您没有文件夹"
   },
-  "emptyFoldersDescription": {
-    "message": "使用文件夹来整理密码库项目。这些文件夹仅供您使用 - 其他人无法看到或使用它们。"
+  "emptyFoldersDescriptionV2": {
+    "message": "使用文件夹来整理密码库项目。文件夹只对您可用，其他人无法看到或使用它们。"
   },
   "emptyVaultsDescription": {
     "message": "添加登录、ID、支付卡和其他项目以开始使用。"
-  },
-  "emptyFavorites": {
-    "message": "您没有收藏任何项目"
-  },
-  "emptyFavoritesDesc": {
-    "message": "将常用项目添加到收藏夹以便快速访问。"
   },
   "noSearchResults": {
     "message": "未返回搜索结果"
@@ -6407,6 +7167,49 @@
   },
   "noSharedFoldersAddedDescription": {
     "message": "添加共享文件夹以安全地与其他成员共享密码库项目。"
+  },
+  "pinned": {
+    "message": "已固定",
+    "description": "Heading of the side navigation section that lists the shared folders the user pinned."
+  },
+  "pinToSidebar": {
+    "message": "固定到侧边栏",
+    "description": "Menu action that adds a shared folder to the Pinned section of the side navigation."
+  },
+  "unpinFromSidebar": {
+    "message": "从侧边栏取消固定",
+    "description": "Menu action that removes a shared folder from the Pinned section of the side navigation."
+  },
+  "folderPinnedToSidebar": {
+    "message": "$NAME$ 已固定到侧边栏",
+    "description": "Toast shown after a shared folder is added to the Pinned section of the side navigation. $NAME$ is the name of the folder.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "folderUnpinnedFromSidebar": {
+    "message": "$NAME$ 已从侧边栏取消固定",
+    "description": "Toast shown after a shared folder is removed from the Pinned section of the side navigation. $NAME$ is the name of the folder.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "pinnedEmptyStatePrefix": {
+    "message": "在此密码库中找到某个共享文件夹，然后从选项菜单选择",
+    "description": "First part of the hint shown in an empty Pinned section. 'Pin to sidebar' is shown in bold after it, followed by the pinnedEmptyStateSuffix string."
+  },
+  "pinnedEmptyStateSuffix": {
+    "message": "。",
+    "description": "Last part of the hint shown in an empty Pinned section. It follows the bold 'Pin to sidebar' text."
+  },
+  "noPinnedFoldersTooltip": {
+    "message": "将共享文件夹固定到侧边栏以在此处筛选它们。"
   },
   "sendPasswordHelperText": {
     "message": "个人需要输入密码才能查看此 Send",
@@ -6529,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "银行联系电话"
-  },
-  "searchBankAccount": {
-    "message": "搜索银行账户"
-  },
-  "searchPassport": {
-    "message": "搜索护照"
   },
   "copyAccountNumber": {
     "message": "复制账户号码"
@@ -6674,8 +7471,8 @@
   "makeACopy": {
     "message": "创建副本"
   },
-  "errorImportingMyItemsMultiCollection": {
-    "message": "您不能将属于多个集合的项目导入到「我的项目」"
+  "errorImportingMyItemsMultiCollectionV2": {
+    "message": "您不能将属于多个集合的项目导入「我的项目」"
   },
   "driversLicenseDetails": {
     "message": "驾驶证详细信息"
@@ -6737,21 +7534,6 @@
   "deleteCollection": {
     "message": "删除集合"
   },
-  "deleteCollectionsCount": {
-    "message": "删除 $COUNT$ 个集合",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "此集合将被永久删除。"
-  },
-  "deleteCollectionsDesc": {
-    "message": "这些集合将被永久删除。"
-  },
   "duplicateAttachmentNameError": {
     "message": "项目不能有多个具有相同文件名的附件"
   },
@@ -6765,9 +7547,9 @@
       }
     }
   },
-  "confirmPasskeyRegistrationMacOS": {
-    "message": "为 $USERNAME$ 创建新的通行密钥 $RPID$",
-    "description": "Prompt for the user to create a passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so sentence capitalization and ending punctuation should be omitted.",
+  "confirmPasskeyRegistrationMfaMacOS": {
+    "message": "为 $USERNAME$ 创建新的用于 $RPID$ 的通行密钥。$RPID$ 正在请求此 MFA 检查",
+    "description": "Prompt for the user to create a passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so the first sentence should omit capitalization and the final sentence should omit ending punctuation.",
     "placeholders": {
       "rpId": {
         "content": "$1",
@@ -6779,9 +7561,9 @@
       }
     }
   },
-  "confirmPasskeyOverwriteMacOS": {
-    "message": "覆盖 $USERNAME$ 的通行密钥 $RPID$",
-    "description": "Prompt for the user to overwrite an existing passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so sentence capitalization and ending punctuation should be omitted.",
+  "confirmPasskeyOverwriteMfaMacOS": {
+    "message": "为 $USERNAME$ 覆盖用于 $RPID$ 的通行密钥。$RPID$ 正在请求此 MFA 检查",
+    "description": "Prompt for the user to overwrite an existing passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so the first sentence should omit capitalization and the final sentence should omit ending punctuation.",
     "placeholders": {
       "rpId": {
         "content": "$1",
@@ -6793,9 +7575,9 @@
       }
     }
   },
-  "confirmPasskeyAssertionMacOS": {
-    "message": "使用您的通行密钥 $RPID$，以 $USERNAME$ 身份登录",
-    "description": "Prompt for the user to use a passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so sentence capitalization and ending punctuation should be omitted.",
+  "confirmPasskeyAssertionMfaMacOS": {
+    "message": "使用 $RPID$ 的通行密钥以 $USERNAME$ 身份登录。$RPID$ 正在请求此 MFA 检查",
+    "description": "Prompt for the user to use a passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so the first sentence should omit capitalization and the final sentence should omit ending punctuation.",
     "placeholders": {
       "rpId": {
         "content": "$1",
@@ -6807,8 +7589,8 @@
       }
     }
   },
-  "confirmPasskeyRegistrationWindows": {
-    "message": "验证是您本人以为 $USERNAME$ 创建新的通行密钥 $RPID$。",
+  "confirmPasskeyRegistrationMfaWindows": {
+    "message": "请验证是您在为 $USERNAME$ 创建新的用于 $RPID$ 的通行密钥。$RPID$ 正在请求此 MFA 检查。",
     "description": "Prompt in Windows Hello to register a new passkey.",
     "placeholders": {
       "rpId": {
@@ -6821,8 +7603,8 @@
       }
     }
   },
-  "confirmPasskeyOverwriteWindows": {
-    "message": "验证是您本人以覆盖 $USERNAME$ 的通行密钥 $RPID$。",
+  "confirmPasskeyOverwriteMfaWindows": {
+    "message": "请验证是您在为 $USERNAME$ 覆盖用于 $RPID$ 的通行密钥。$RPID$ 正在请求此 MFA 检查。",
     "description": "Prompt in Windows Hello to overwrite an existing passkey.",
     "placeholders": {
       "rpId": {
@@ -6835,8 +7617,8 @@
       }
     }
   },
-  "confirmPasskeyAssertionWindows": {
-    "message": "验证是您本人以使用您的通行密钥 $RPID$，以 $USERNAME$ 身份登录。",
+  "confirmPasskeyAssertionMfaWindows": {
+    "message": "请验证是您在使用 $RPID$ 的通行密钥以 $USERNAME$ 身份登录。$RPID$ 正在请求此 MFA 检查。",
     "description": "Prompt in Windows Hello to use an existing passkey.",
     "placeholders": {
       "rpId": {
@@ -6865,62 +7647,62 @@
     "message": "编辑项目，隐藏密码"
   },
   "shareVerb": {
-    "message": "Share"
+    "message": "共享"
   },
   "peopleWhoCanView": {
-    "message": "People who can view",
+    "message": "可以查看的人",
     "description": "Heading for the section listing who has access to view a shared vault item"
   },
   "shareEmailVerificationDescription": {
-    "message": "After sharing this link, recipients will need to verify their email with a code to view the item.",
+    "message": "分享此链接后，接收者需要使用验证码验证他们的电子邮箱才能查看此项目。",
     "description": "Description explaining that recipients must verify their email before viewing a shared vault item"
   },
   "shareLinkExpiryHint": {
-    "message": "This link expires after this date, but recipients may retain previously shared information. Regenerate the credential to revoke access.",
+    "message": "此链接将在该日期后过期，但接收者可能会保留此前已共享的信息。重新生成凭据以撤销访问权限。",
     "description": "Hint text explaining share link expiry behavior and how to revoke access"
   },
   "linkExpiresAfter": {
-    "message": "Link expires after",
+    "message": "链接过期时间",
     "description": "Label for the expiry duration select field when creating a share link"
   },
   "oneTimeShare": {
-    "message": "One time share",
+    "message": "一次性共享",
     "description": "Checkbox label indicating the share link can only be viewed once by the recipient"
   },
   "activeLinks": {
-    "message": "Active links",
+    "message": "活动链接",
     "description": "Heading for the list of currently active share links for a vault item"
   },
   "linkCopiedToClipboard": {
-    "message": "Link copied to clipboard",
+    "message": "链接已复制到剪贴板",
     "description": "Toast message shown when a share link URL is successfully copied to the clipboard"
   },
   "linkSaveFailed": {
-    "message": "Unable to create share link",
+    "message": "无法创建共享链接",
     "description": "Toast message shown after a new share link fails to create"
   },
   "linkSavedAndCopied": {
-    "message": "Link saved and copied to clipboard",
+    "message": "链接已保存并复制到剪贴板",
     "description": "Toast message shown after a new share link is created and its URL is copied to the clipboard"
   },
   "linkSavedCopyFailed": {
-    "message": "Failed to copy share link to clipboard",
+    "message": "复制共享链接到剪贴板失败",
     "description": "Toas message shown after a new share link is created but we were unable to copy it to the clipboard"
   },
   "shareLinkDeleted": {
-    "message": "Share link deleted",
+    "message": "共享链接已删除",
     "description": "Toast message shown when an active share link is successfully deleted"
   },
   "shareLinkDeleteFailed": {
-    "message": "Failed to delete share link",
+    "message": "删除共享链接失败",
     "description": "Toast message shown when an active share link deletion is unsuccessful"
   },
   "shareViaLink": {
-    "message": "Share via link",
+    "message": "通过链接共享",
     "description": "Menu option to share a vault item via a shareable link"
   },
   "itemSendTitle": {
-    "message": "Share for vault item $ITEM$",
+    "message": "共享密码库项目 $ITEM$",
     "placeholders": {
       "item": {
         "content": "$1",
@@ -6933,10 +7715,250 @@
     "description": "Label preceding the expiration date of an active share link."
   },
   "expires": {
-    "message": "Expires",
+    "message": "到期",
     "description": "Label for the expiration date of an access token."
   },
   "unknownCipher": {
-    "message": "Unknown item, you may need to request permission to access this item."
+    "message": "未知的项目，您可能需要请求权限才能访问此项目。"
+  },
+  "viewSharedItem": {
+    "message": "查看共享项目"
+  },
+  "copyShareLink": {
+    "message": "复制共享链接"
+  },
+  "unableToDetermineItemId": {
+    "message": "无法确定项目 ID"
+  },
+  "newExperienceDialogTitle": {
+    "message": "Bitwarden 焕然一新",
+    "description": "Title of the dialog that introduces the redesigned vault to existing users."
+  },
+  "newExperienceDialogDesc": {
+    "message": "体验更加出色，安全依旧如初。根据您们的反馈重新设计了 Bitwarden 密码库，让功能更容易查找，操作更符合您的预期。",
+    "description": "Body copy of the dialog that introduces the redesigned vault to existing users."
+  },
+  "newExperienceDialogImgAlt": {
+    "message": "重新设计后的 Bitwarden 密码库预览。",
+    "description": "Alt text for the screenshot shown in the dialog that introduces the redesigned vault."
+  },
+  "exploreTheNewVault": {
+    "message": "探索新的密码库",
+    "description": "Button that closes the dialog introducing the redesigned vault."
+  },
+  "customize": {
+    "message": "自定义"
+  },
+  "customizeYourView": {
+    "message": "自定义您的视图"
+  },
+  "showColumns": {
+    "message": "显示列"
+  },
+  "resetToDefault": {
+    "message": "重置为默认设置"
+  },
+  "coachmarkImportTitle": {
+    "message": "快速导入您的密码"
+  },
+  "coachmarkImportDescription": {
+    "message": "您以前拥有过密码管理器吗？您可以将包含现有登录和其他数据的 CSV 文件导入您的密码库。"
+  },
+  "coachmarkAddItemTitle": {
+    "message": "添加项目"
+  },
+  "coachmarkAddItemDescription": {
+    "message": "将新的密码、笔记及其他信息添加到您的密码库。所有内容均受到端到端加密的保护。"
+  },
+  "coachmarkShareWithCollectionsTitle": {
+    "message": "安全地与他人共享项目"
+  },
+  "coachmarkShareWithSharedFoldersDescription": {
+    "message": "通过将项目移动到共享文件夹，您可以与其他密码库成员安全地共享该项目。"
+  },
+  "coachmarkMonitorSecurityTitle": {
+    "message": "监测您的密码安全性"
+  },
+  "coachmarkMonitorSecurityDescription": {
+    "message": "通过检查漏洞报告，来保持您的密码库项目的安全。"
+  },
+  "whatsNew": {
+    "message": "新增内容"
+  },
+  "tourTheNewVaultDescription": {
+    "message": "凭借更新后的导航和设计，查找所需内容变得前所未有的简单。"
+  },
+  "coachmarkVaultListTitle": {
+    "message": "所有密码库汇聚一处"
+  },
+  "coachmarkVaultListDescriptionV2": {
+    "message": "快速查看个人项目或密码库中您与他人共享的项目。"
+  },
+  "coachmarkSharedFoldersTitle": {
+    "message": "集合和文件夹拥有新的名称"
+  },
+  "coachmarkSharedFoldersDescription": {
+    "message": "功能保持不变，名称更加直观。「集合」现更名为「共享文件夹」，「文件夹」则更名为「我的文件夹」。"
+  },
+  "coachmarkFiltersTitle": {
+    "message": "组合使用筛选"
+  },
+  "coachmarkFiltersDescription": {
+    "message": "可同时选择多个筛选，精准锁定您所需的结果。即使您跳转至其他页面，筛选依然有效。"
+  },
+  "coachmarkStepsIndicator": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1",
+        "example": "1"
+      },
+      "total": {
+        "content": "$2",
+        "example": "4"
+      }
+    }
+  },
+  "reused": {
+    "message": "重复使用",
+    "description": "ex. A password that is reused across multiple logins."
+  },
+  "exposed": {
+    "message": "暴露",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "changePassword": {
+    "message": "更改密码"
+  },
+  "passwordExposedInDataBreach": {
+    "message": "密码在数据泄露中暴露。",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "密码太短或太简单。",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "密码在多个登录中重复使用。",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "存在风险",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "您的组织要求您更改此密码。",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "item": {
+    "message": "项目"
+  },
+  "cancelAnytime": {
+    "message": "随时取消",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "共享项目已删除",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "此 Send 中的项目已被删除，因此共享链接不再有效。此 Send 将在几分钟后被自动移除。",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "secureCheckoutViaStripe": {
+    "message": "通过 Stripe 安全结算",
+    "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "复制并分享此 Send 链接。在接下来的 $TIME$ 内，您指定的人员可查看此 Send。",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "复制并分享此 Send 链接。在接下来的 $TIME$ 内，拥有链接以及您设置的密码的任何人都可以访问此 Send。",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "复制并分享此 Send 链接。在接下来的 $TIME$ 内，拥有链接的任何人都可以访问此 Send。",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send 创建成功！",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ 小时",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmingYourUpgrade": {
+    "message": "正在确认您的升级",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "我们正在确认您的付款。如果付款成功，$FEATURE$ 等高级版功能很快即可使用。",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "已升级为高级版",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP 验证码",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "无风险地发送敏感文件"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "安全地发送纳税申报表、合同和 ID 等文件 — 避免使用有风险的电子邮件附件。"
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "端到端加密"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "链接自动过期"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send 文件最大 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "文件 Send",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "附件",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "归档",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

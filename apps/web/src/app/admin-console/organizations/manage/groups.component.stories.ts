@@ -8,7 +8,6 @@ import { CollectionService } from "@bitwarden/admin-console/common";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import {
@@ -19,7 +18,6 @@ import {
   ToastService,
 } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
-import { Vfo1I18nPipe, Vfo1IconPipe } from "@bitwarden/vault";
 
 import { PreloadedEnglishI18nModule } from "../../../core/tests";
 import { InternalGroupApiService } from "../core";
@@ -93,6 +91,7 @@ const mockLogService = { error: () => {} };
 const mockActivatedRoute = {
   params: of({ organizationId: ORG_ID }),
   queryParams: of({}),
+  data: of({}),
 };
 
 function makeGroupService(groups: GroupDetailsView[]) {
@@ -108,7 +107,6 @@ export default {
   component: GroupsComponent,
   decorators: [
     moduleMetadata({
-      declarations: [GroupsComponent],
       imports: [
         SharedOrganizationModule,
         StubHeaderComponent,
@@ -116,8 +114,7 @@ export default {
         ScrollLayoutDirective,
         ScrollLayoutHostDirective,
         IconModule,
-        Vfo1IconPipe,
-        Vfo1I18nPipe,
+        GroupsComponent,
       ],
       providers: [
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
@@ -138,21 +135,8 @@ export default {
 
 type Story = StoryObj<GroupsComponent>;
 
-function makeRender(groups: GroupDetailsView[], vfo1Enabled = false): Story["render"] {
+function makeRender(groups: GroupDetailsView[]): Story["render"] {
   return () => ({
-    // Vfo1TerminologyService is `providedIn: "root"`, so its ConfigService dependency must be
-    // overridden at the application root (applicationConfig) rather than in the story's
-    // moduleMetadata child injector, which Vfo1TerminologyService can't see.
-    // Other stories rely on the global feature-flag toolbar (see .storybook/preview.tsx) for
-    // their ConfigService. Only force it here to guarantee the "Vfo1Enabled" story always
-    // renders with the flag on, regardless of the toolbar.
-    ...(vfo1Enabled
-      ? {
-          applicationConfig: {
-            providers: [{ provide: ConfigService, useValue: { getFeatureFlag$: () => of(true) } }],
-          },
-        }
-      : {}),
     moduleMetadata: {
       providers: [{ provide: InternalGroupApiService, useValue: makeGroupService(groups) }],
     },
@@ -168,12 +152,4 @@ export const Default: Story = {
 /** No groups have been created yet. */
 export const Empty: Story = {
   render: makeRender([]),
-};
-
-/**
- * The groups list with the VFO1 terminology flag on — the "Collections" column header and the
- * row menu's "Collections" item render "Shared folders" instead.
- */
-export const Vfo1Enabled: Story = {
-  render: makeRender(mockGroups, true),
 };

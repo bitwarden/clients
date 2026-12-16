@@ -2,6 +2,8 @@ export const AutofillMessageCommand = {
   collectPageDetails: "collectPageDetails",
   collectPageDetailsResponse: "collectPageDetailsResponse",
   pageTransitionDetected: "pageTransitionDetected",
+  automatedLoginStepReady: "automatedLoginStepReady",
+  httpAuthenticationSelectionResponse: "httpAuthenticationSelectionResponse",
 } as const;
 
 export type AutofillMessageCommandType =

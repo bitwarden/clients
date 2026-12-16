@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   OnInit,
+  Type,
   WritableSignal,
   computed,
   inject,
@@ -40,8 +41,6 @@ import {
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { getById } from "@bitwarden/common/platform/misc";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
@@ -56,7 +55,6 @@ import {
   DialogService,
   ToastService,
 } from "@bitwarden/components";
-import { Vfo1I18nPipe, Vfo1IconPipe, Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { openChangePlanDialog } from "../../../../../billing/organizations/change-plan-dialog.component";
 import { SharedModule } from "../../../../../shared";
@@ -73,6 +71,10 @@ import {
 } from "../access-selector/access-selector.models";
 import { AccessSelectorModule } from "../access-selector/access-selector.module";
 
+import {
+  COLLECTION_ACCESS_RULE_CALLOUT,
+  CollectionAccessRuleCallout,
+} from "./collection-access-rule-callout.token";
 import {
   CollectionDialogAction,
   CollectionDialogParams,
@@ -91,14 +93,7 @@ type ButtonType = (typeof ButtonType)[keyof typeof ButtonType];
 @Component({
   selector: "app-collection-dialog",
   templateUrl: "collection-dialog.component.html",
-  imports: [
-    SharedModule,
-    AccessSelectorModule,
-    CopyClickDirective,
-    SelectModule,
-    Vfo1IconPipe,
-    Vfo1I18nPipe,
-  ],
+  imports: [SharedModule, AccessSelectorModule, CopyClickDirective, SelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CollectionDialogComponent implements OnInit {
@@ -114,9 +109,13 @@ export class CollectionDialogComponent implements OnInit {
   private readonly accountService = inject(AccountService);
   private readonly toastService = inject(ToastService);
   private readonly collectionService = inject(CollectionService);
-  private readonly configService = inject(ConfigService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
+
+  /** PAM's access-rule callout, provided by commercial code; null in OSS-only builds. */
+  protected readonly accessRuleCallout: Type<CollectionAccessRuleCallout> | null = inject(
+    COLLECTION_ACCESS_RULE_CALLOUT,
+    { optional: true },
+  );
 
   protected readonly formGroup = this.formBuilder.group({
     name: ["", [Validators.required, BitValidators.forbiddenCharacters(["/"])]],
@@ -302,10 +301,6 @@ export class CollectionDialogComponent implements OnInit {
     this.params.initialPermission ?? CollectionPermission.View,
   );
 
-  protected readonly btnTextAddCreateFeatureFlag = toSignal(
-    this.configService.getFeatureFlag$(FeatureFlag.PM32380_BtnTextAddCreate),
-  );
-
   private readonly orgExceedingCollectionLimit$ = this.organizationSelected.statusChanges.pipe(
     filter(() => !!this.organizationSelected.errors?.cannotCreateCollections),
     switchMap(() =>
@@ -352,7 +347,6 @@ export class CollectionDialogComponent implements OnInit {
           .encryptedCollections$(userId)
           .pipe(map((collections) => collections ?? [])),
         this.i18nService,
-        this.vfo1TerminologyService.enabled(),
       ),
     );
 
@@ -471,14 +465,9 @@ export class CollectionDialogComponent implements OnInit {
       const accessTabError = this.formGroup.controls.access.hasError("managePermissionRequired");
 
       if (this.tabIndex() === CollectionDialogTabType.Access && !accessTabError) {
-        // Must match the info tab's label in the template so the toast names the tab the user sees.
-        const infoTabKey = this.vfo1TerminologyService.enabled() ? "details" : "collectionInfo";
         this.toastService.showToast({
           variant: "error",
-          message: this.i18nService.t(
-            "fieldOnTabRequiresAttention",
-            this.i18nService.t(infoTabKey),
-          ),
+          message: this.i18nService.t("fieldOnTabRequiresAttention", this.i18nService.t("details")),
         });
       } else if (this.tabIndex() === CollectionDialogTabType.Info && accessTabError) {
         this.toastService.showToast({
@@ -531,14 +520,7 @@ export class CollectionDialogComponent implements OnInit {
       ? await this.collectionAdminService.update(collectionView, userId)
       : await this.collectionAdminService.create(collectionView, userId);
 
-    const vfo1Enabled = this.vfo1TerminologyService.enabled();
-    const savedMessageKey = this.editMode
-      ? vfo1Enabled
-        ? "editedSharedFolderId"
-        : "editedCollectionId"
-      : vfo1Enabled
-        ? "createdSharedFolderId"
-        : "createdCollectionId";
+    const savedMessageKey = this.editMode ? "editedSharedFolderId" : "addedSharedFolderId";
     this.toastService.showToast({
       variant: "success",
       message: this.i18nService.t(savedMessageKey, collectionView.name),
@@ -554,11 +536,10 @@ export class CollectionDialogComponent implements OnInit {
     }
 
     const collection = this.collection();
-    const vfo1Enabled = this.vfo1TerminologyService.enabled();
     const confirmed = await this.dialogService.openSimpleDialog({
       title: collection?.name ?? "",
       content: {
-        key: vfo1Enabled ? "deleteSharedFolderConfirmation" : "deleteCollectionConfirmation",
+        key: "deleteSharedFolderConfirmation",
       },
       type: "warning",
     });
@@ -576,10 +557,7 @@ export class CollectionDialogComponent implements OnInit {
 
     this.toastService.showToast({
       variant: "success",
-      message: this.i18nService.t(
-        vfo1Enabled ? "deletedSharedFolderId" : "deletedCollectionId",
-        collection?.name,
-      ),
+      message: this.i18nService.t("deletedSharedFolderId", collection?.name),
     });
 
     this.close(CollectionDialogAction.Deleted, collection);
