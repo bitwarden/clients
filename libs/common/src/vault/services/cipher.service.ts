@@ -1,11 +1,14 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import {
+  catchError,
   combineLatest,
   filter,
   firstValueFrom,
+  from,
   map,
   Observable,
+  of,
   Subject,
   switchMap,
   tap,
@@ -169,21 +172,30 @@ export class CipherService implements CipherServiceAbstraction {
           "listViewDecrypt",
         );
       }),
-      switchMap(async (ciphers) => {
-        return await this.decryptCiphersWithSdk(ciphers, userId);
-      }),
-      tap(([decrypted, failures]) => {
-        void Promise.all([this.setFailedDecryptedCiphers(failures, userId)]);
+      // A decrypt that fails as a whole emits `null` ("not available", as after a cache clear)
+      // instead of erroring the stream. An error ends long-lived subscribers such as the browser's
+      // ListViewsAnnouncerService. E.g. the vault locks mid-decrypt and the SDK user client goes away.
+      switchMap((ciphers) =>
+        from(this.decryptCiphersWithSdk(ciphers, userId)).pipe(
+          tap(([decrypted, failures]) => {
+            void Promise.all([this.setFailedDecryptedCiphers(failures, userId)]);
 
-        decryptMeasurement.finish([["Items", decrypted.length]]);
-      }),
-      map(([decrypted]) => decrypted),
+            decryptMeasurement.finish([["Items", decrypted.length]]);
+          }),
+          map(([decrypted]): CipherListView[] | null => decrypted),
+          catchError((error: unknown) => {
+            decryptMeasurement.finish([["Failed", true]]);
+            this.logService.error("Failed to decrypt cipher list views", error);
+            return of(null);
+          }),
+        ),
+      ),
     );
 
     // Emits on `localData` changes too, so the popup and `FillCipherPolicy.changed$` see the
     // last-used ordering without a new decrypt.
     return combineLatest([decrypted$, this.localData$(userId)]).pipe(
-      map(([views, localData]) => this.attachLocalData(views, localData)),
+      map(([views, localData]) => (views == null ? null : this.attachLocalData(views, localData))),
     );
   }, this.clearCipherViewsForUser$);
 
