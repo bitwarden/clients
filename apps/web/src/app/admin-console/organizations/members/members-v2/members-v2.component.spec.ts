@@ -4,7 +4,6 @@ import { ActivatedRoute, Params, Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
-import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/policy/policy-api.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
@@ -139,8 +138,6 @@ describe("MembersV2Component", () => {
         } as Policy,
       ]),
     );
-    const userNamePipe = mock<UserNamePipe>();
-    userNamePipe.transform.mockReturnValue("Alice");
 
     const organizationService = mock<OrganizationService>();
     organizationService.organizations$.mockReturnValue(
@@ -172,7 +169,6 @@ describe("MembersV2Component", () => {
         { provide: PolicyApiServiceAbstraction, useValue: mock<PolicyApiServiceAbstraction>() },
         { provide: ToastService, useValue: toastService },
         { provide: LogService, useValue: mock<LogService>() },
-        { provide: UserNamePipe, useValue: userNamePipe },
         { provide: ConfigService, useValue: configService },
         { provide: NeedsConfirmationCountService, useValue: needsConfirmationCountService },
         { provide: OrganizationTableStateService, useValue: tableState },
@@ -1045,7 +1041,7 @@ describe("MembersV2Component", () => {
       expect(memberActionsService.revokeUser).toHaveBeenCalledWith(organization, user.id);
       expect(toastService.showToast).toHaveBeenCalledWith({
         variant: "success",
-        message: "revokedUserId Alice",
+        message: "memberRevoked",
       });
       expect(memberService.loadMembers).toHaveBeenCalledTimes(1);
     });

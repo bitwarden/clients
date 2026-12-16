@@ -19,7 +19,7 @@ pnpm run test:e2e:all       # all four, sequentially
 ```
 
 Failing tests keep a video and a trace (`pnpm exec playwright show-trace <trace.zip>`).
-Set `E2E_VIDEO=1` to record every test; both land in `e2e/test-results/<test>/`.
+Set `E2E_VIDEO=1` to record every test; both land in `e2e/playwright/test-results/<test>/`.
 
 ## Credentials
 

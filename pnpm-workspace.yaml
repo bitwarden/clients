@@ -1,7 +1,7 @@
 packages:
   - "apps/*"
   - "apps/desktop/desktop_native/napi"
-  - "e2e"
+  - "e2e/playwright"
   - "libs/**/*"
   - "!**/dist/**"
   - "!**/build/**"
@@ -50,4 +50,4 @@ overrides:
   "@types/react": "18.3.27"
   "@angular-devkit/build-angular>jest-environment-jsdom": "30.4.1"
   tmp: "0.2.7"
-  vite: "7.3.7"
+  vite: "7.3.8"

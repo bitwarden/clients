@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Mappanév"
   },
-  "folderHintText": {
-    "message": "Mappa beágyazása a szülőmappa nevének hozzáadásával, majd egy “/” karakterrel. Példa: Közösségi/Fórumok"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Nem lett mappa hozzáadva."
-  },
-  "createFoldersToOrganize": {
-    "message": "Hozzunk létre mappákat a széfelemek rendszerezéséhez"
   },
   "deleteFolderPermanently": {
     "message": "Biztosan véglegesen törlésre kerüljön ez a mappa?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "A Bitwarden for Business lehetővé teszi a széf elemeinek megosztását másokkal egy szervezet használatával. További információ a bitwarden.com webhelyen."
-  },
-  "moveToOrganization": {
-    "message": "Áthelyezés szervezethez"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ átkerült $ORGNAME$ szervezethez",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "A bejelentkezési elem mentése ehhez a webhelyhez az automatikus kitöltéshez"
   },
-  "yourVaultIsEmpty": {
-    "message": "A széf üres."
-  },
   "noItemsMatchSearch": {
     "message": "Nincsenek a keresésnek megfelelő elemek."
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Gyűjtemény $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Saját mappa $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Mappa $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Tulajdonos $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Szűrők"
-  },
-  "filterVault": {
-    "message": "Széf szűrése"
-  },
-  "filterApplied": {
-    "message": "Egy szűrő került alkalmazásra."
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ szűrő került alkalmazásra.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Személyes adatok"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Hozzárendelés"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Csak az ezekhez a gyűjteményekhez hozzáféréssel rendelkező szervezeti tagok láthatják az elemet."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Csak az ezekhez a megosztott mappákhoz hozzáféréssel rendelkező széf tagok láthatják az elemet."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Csak az ezekhez a gyűjteményekhez hozzáféréssel rendelkező szervezeti tagok láthatják az elemeket."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Csak az ezekhez a megosztott mappákhoz hozzáféréssel rendelkező széf tagok láthatják az elemeket."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "A hozzárendeléshez jelöljön ki gyűjteményeket"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 elem véglegesen áthelyezésre kerül a szervezethez. Többé nem Önhöz fog tartozni az elem."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 elem véglegesen áthelyezésre kerül a kiválasztott széfbe. Többé nem tulajdonoljuk ezt az elemet."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ elemek véglegesen áthelyezésre kerülnek a kiválasztott szervezethez. Többé nem Önhöz fognak tartozni az elemek.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ véglegesen átkerül a kiválasztott széfhez. A továbbiakban nem leszünk az elemek tulajdonosa.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "A megosztott mappák sikeresen hozzáadásra kerültek."
   },
-  "itemMovedToCollection": {
-    "message": "Az elem átkerült a gyűjteményhez:"
-  },
   "itemAddedToSharedFolder": {
     "message": "Az elem hozzáadásra került a megosztott mappához."
-  },
-  "itemMovedToCollections": {
-    "message": "Az elem átkerült a gyűjteményekhez:"
   },
   "itemAddedToSharedFolders": {
     "message": "Az elem hozzáadásra került a megosztott mappákhoz."
   },
-  "itemsMovedToCollection": {
-    "message": "Az elemek átkerültek a gyűjteményhez:"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Az elemek hozzáadásra kerültek a megosztott mappához."
-  },
-  "itemsMovedToCollections": {
-    "message": "Az elemek átkerültek a gyűjteményekhez:"
   },
   "itemsAddedToSharedFolders": {
     "message": "Az elemek hozzáadásra kerültek a megosztott mappákhoz."
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Nincs elem a lomtárban."
-  },
-  "noItemsInTrashDesc": {
-    "message": "A törölt elemek itt jelennek meg és 30 nap elteltével véglegesen törlődnek."
   },
   "noItemsInTrashDescription": {
     "message": "A törölt elemek itt jelennek meg és 30 nap elteltével véglegesen törlődnek."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Széf opciók"
-  },
-  "emptyVaultDescription": {
-    "message": "A széf többre alkalmas, mint a jelszavak mentése. Menthetünk belépéseket, azonosítókat, kártyákat és feljegyzéseket teljes biztonságban."
   },
   "emptyVaultsDescription": {
     "message": "A kezdéshez adjunk hozzá bejelentkezéseket, azonosítókat, kártyákat és egyéb elemeket."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",
