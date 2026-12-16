@@ -11,10 +11,12 @@ import {
   ImportControlsComponent,
   ImportUpgradeProviders,
   importTypeFromRoute,
+  OnePasswordSsoBrowser,
   SYSTEM_SERVICE_PROVIDER,
 } from "@bitwarden/importer-ui";
 import { safeProvider } from "@bitwarden/ui-common";
 
+import { BrowserOnePasswordSsoBrowser } from "./browser-onepassword-sso-browser";
 import {
   IMPORT_CONFIRMATION_ROUTE_PATH,
   ImportConfirmationStateService,
@@ -30,6 +32,11 @@ import {
       provide: ImportUpgradeMetadataServiceAbstraction,
       useClass: DefaultImportUpgradeMetadataService,
       deps: [SYSTEM_SERVICE_PROVIDER],
+    }),
+    safeProvider({
+      provide: OnePasswordSsoBrowser,
+      useClass: BrowserOnePasswordSsoBrowser,
+      deps: [],
     }),
   ],
 })

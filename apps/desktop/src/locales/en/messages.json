@@ -7888,6 +7888,12 @@
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
   },
+  "onePasswordLoginSecretKeyAndPasswordDesc": {
+    "message": "Please enter your 1Password secret key and password."
+  },
+  "onePasswordLoginCodeDesc": {
+    "message": "Please enter the verification code below."
+  },
   "sendCreatedDescriptionEmail": {
     "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",

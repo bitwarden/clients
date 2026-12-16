@@ -9,5 +9,6 @@ export class ImportShellStagingService extends DefaultImportStagingService imple
   ngOnDestroy(): void {
     this.clear();
     this.discardFileStepReturn();
+    this.discardOnePasswordStepReturn();
   }
 }

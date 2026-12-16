@@ -53,6 +53,11 @@ export function onePasswordErrorLogName(error: unknown): string {
   return error instanceof Error ? error.name : "unknown";
 }
 
+/** The SDK stopped asking for the two-step code, after the third wrong one or a cancelled prompt. */
+export function isOnePasswordTwoFactorFailed(error: unknown): boolean {
+  return isImportError(error) && error.variant === "OnePasswordTwoFactorFailed";
+}
+
 /**
  * A field of the import form or the Secret Key and password prompt. `secretKeyAndPassword` is the
  * two together: 1Password checks them as one and cannot tell which is wrong.
