@@ -80,6 +80,8 @@ import {
 } from "@bitwarden/vault";
 
 import { CurrentAccountComponent } from "../../../../auth/popup/account-switching/current-account.component";
+import { PremiumTrialFirstRunService } from "../../../../billing/popup/premium-trial/premium-trial-first-run.service";
+import { PremiumTrialTourComponent } from "../../../../billing/popup/premium-trial/premium-trial-tour.component";
 import { PremiumTrialWelcomeResult } from "../../../../billing/popup/premium-trial/premium-trial-welcome-dialog.component";
 import { PremiumTrialWelcomeService } from "../../../../billing/popup/premium-trial/premium-trial-welcome.service";
 import { PopOutComponent } from "../../../../platform/popup/components/pop-out.component";
@@ -118,6 +120,7 @@ const NEW_EXPERIENCE_DARK_IMG = "../../../../images/new-experience/new-experienc
     PopupHeaderComponent,
     PopOutComponent,
     PremiumTrialChipComponent,
+    PremiumTrialTourComponent,
     CurrentAccountComponent,
     JslibModule,
     CommonModule,
@@ -130,7 +133,10 @@ const NEW_EXPERIENCE_DARK_IMG = "../../../../images/new-experience/new-experienc
     VaultPopupListTableComponent,
     VaultSwitcherComponent,
   ],
-  providers: [{ provide: VaultItemsTransferService, useClass: DefaultVaultItemsTransferService }],
+  providers: [
+    { provide: VaultItemsTransferService, useClass: DefaultVaultItemsTransferService },
+    PremiumTrialFirstRunService,
+  ],
 })
 export class VaultComponent implements OnInit, OnDestroy {
   NudgeType = NudgeType;
@@ -252,6 +258,7 @@ export class VaultComponent implements OnInit, OnDestroy {
   private readonly vaultNavService = inject(VaultNavService);
   private readonly newExperienceDialogService = inject(NewExperienceDialogService);
   private readonly premiumTrialWelcomeService = inject(PremiumTrialWelcomeService);
+  private readonly premiumTrialFirstRunService = inject(PremiumTrialFirstRunService);
   private readonly vaultTourService = inject(VaultPopupTourService);
 
   /** The account's vaults; `undefined` until they load. */
@@ -442,6 +449,7 @@ export class VaultComponent implements OnInit, OnDestroy {
         await this.openNewExperienceDialog(this.activeUserId, onboardingWelcomeDismissed);
       }
     }
+    await this.premiumTrialFirstRunService.promptsOpened(this.activeUserId, { showedImportResult });
   }
 
   /**

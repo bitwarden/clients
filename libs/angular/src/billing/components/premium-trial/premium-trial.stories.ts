@@ -227,7 +227,7 @@ const hubProviders = (
                   of([
                     ...[
                       PremiumTrialExploreFeatures.fileAttachments(["/vault"]),
-                      PremiumTrialExploreFeatures.archive(["/archive"]),
+                      PremiumTrialExploreFeatures.archive(["/vault"]),
                     ].map((feature, index) => ({
                       ...feature,
                       completed: index < (progress.explored ?? 0),
