@@ -27,6 +27,7 @@ import { autotypeFeatureFlagStateForUser$ } from "@bitwarden/common/desktop-nati
 import { DeviceType } from "@bitwarden/common/enums";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { IpcService } from "@bitwarden/common/platform/ipc";
 import {
   AUTOTYPE_SETTINGS_DISK,
   SingleUserState,
@@ -36,10 +37,20 @@ import {
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { LogService } from "@bitwarden/logging";
+import {
+  autotypeRequestSetEnabled,
+  autotypeRequestSetKeyboardShortcut,
+} from "@bitwarden/sdk-internal";
 
 import { DEFAULT_KEYBOARD_SHORTCUT } from "../models/main-autotype-keyboard-shortcut";
 
 import { DesktopAutotypeGaPolicyService } from "./desktop-autotype-ga-policy.service";
+
+/**
+ * How long to wait for the main process to apply each Autotype request. The SDK requests have no
+ * timeout of their own, and a request that never ends would hold up every later state.
+ */
+export const AUTOTYPE_IPC_TIMEOUT_MS = 5_000;
 
 /*
   The storage key definition for whether the user's local Autotype GA
@@ -147,6 +158,7 @@ export class DesktopAutotypeService implements OnDestroy {
     private billingAccountProfileStateService: BillingAccountProfileStateService,
     private desktopAutotypeGaPolicyService: DesktopAutotypeGaPolicyService,
     private logService: LogService,
+    private ipcService: IpcService,
   ) {
     this.autotypeEnabledUserSetting$ = this.accountService.activeAccount$.pipe(
       getOptionalUserId,
@@ -214,17 +226,73 @@ export class DesktopAutotypeService implements OnDestroy {
       "Failed to set Autotype keyboard shortcut.",
     );
 
-    // Follow whether Autotype is on for the active account
-    this.activeAutotypeState$.pipe(takeUntil(this.destroy$)).subscribe(() => {
-      // TODO: send each state to the main process, which registers or unregisters the shortcut
-      //       (PM-38967).
-      //   - Send every state, in order. Include the "off" ones: they release the previous
-      //     account's shortcut on an account switch, a logout and a renderer reload.
-      //   - Off: `autotypeRequestSetEnabled(false)`. On: `autotypeRequestSetKeyboardShortcut`,
-      //     then `autotypeRequestSetEnabled(true)` only if the shortcut was applied, so main
-      //     never registers a previous (possibly another account's) shortcut.
-      //   - Handle errors per state, so one failed request doesn't end this subscription.
-    });
+    // Send each state to the main process, which registers or unregisters the shortcut. Every
+    // state is sent, in order, including the "off" ones: they release the previous account's
+    // shortcut on an account switch, a logout and a renderer reload.
+    this.activeAutotypeState$
+      .pipe(
+        concatMap((state) => this.sendStateToMain(state)),
+        takeUntil(this.destroy$),
+      )
+      .subscribe();
+  }
+
+  /**
+   * Sends a state to the main process. "Off" is one request. "On" is two: the shortcut, then
+   * "on". "On" is only sent once main has applied the shortcut, so main never registers the
+   * shortcut it had before, which can be another account's.
+   *
+   * Never throws, so one failed request doesn't stop later states from being sent.
+   */
+  private async sendStateToMain(state: AutotypeState): Promise<void> {
+    // The client is read inside each request, because it throws when IPC isn't initialized,
+    // and `requestFromMain` catches that like any other failed request
+    if (!state.enabled) {
+      await this.requestFromMain("turn Autotype off", (signal) =>
+        autotypeRequestSetEnabled(this.ipcService.client, false, signal),
+      );
+      return;
+    }
+
+    const shortcutApplied = await this.requestFromMain("set the Autotype shortcut", (signal) =>
+      autotypeRequestSetKeyboardShortcut(this.ipcService.client, state.keyboardShortcut, signal),
+    );
+    if (!shortcutApplied) {
+      this.logService.debug("[Autotype] state: not turning on, because the shortcut wasn't set");
+      return;
+    }
+
+    await this.requestFromMain("turn Autotype on", (signal) =>
+      autotypeRequestSetEnabled(this.ipcService.client, true, signal),
+    );
+  }
+
+  /**
+   * Sends one request to the main process, and logs how it went.
+   *
+   * @param action what the request asks main to do, for the logs
+   * @returns whether main applied it. `false` if main didn't, or if the request failed or timed
+   * out. Never throws.
+   */
+  private async requestFromMain(
+    action: string,
+    request: (signal: AbortSignal) => Promise<{ success: boolean }>,
+  ): Promise<boolean> {
+    const start = Date.now();
+
+    try {
+      const { success } = await request(AbortSignal.timeout(AUTOTYPE_IPC_TIMEOUT_MS));
+      this.logService.debug(
+        `[Autotype] state: asked main to ${action}: ${success ? "done" : "not done"} in ${Date.now() - start} ms`,
+      );
+      if (!success) {
+        this.logService.warning(`The main process couldn't ${action}.`);
+      }
+      return success;
+    } catch (error: unknown) {
+      this.logService.error(`Failed to ask the main process to ${action}.`, error);
+      return false;
+    }
   }
 
   /**

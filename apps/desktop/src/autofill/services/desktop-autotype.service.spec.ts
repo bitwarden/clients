@@ -10,12 +10,18 @@ import { DeviceType } from "@bitwarden/common/enums";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { IpcService } from "@bitwarden/common/platform/ipc";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { StateProvider } from "@bitwarden/common/platform/state";
 import { FakeAccountService, FakeStateProvider, mockAccountInfoWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { LogService } from "@bitwarden/logging";
+import {
+  autotypeRequestSetEnabled,
+  autotypeRequestSetKeyboardShortcut,
+  IpcClient,
+} from "@bitwarden/sdk-internal";
 
 import { DEFAULT_KEYBOARD_SHORTCUT } from "../models/main-autotype-keyboard-shortcut";
 
@@ -23,9 +29,19 @@ import { DesktopAutotypeGaPolicyService } from "./desktop-autotype-ga-policy.ser
 import {
   AUTOTYPE_GA_ENABLED,
   AUTOTYPE_GA_KEYBOARD_SHORTCUT,
+  AUTOTYPE_IPC_TIMEOUT_MS,
   AutotypeState,
   DesktopAutotypeService,
 } from "./desktop-autotype.service";
+
+jest.mock("@bitwarden/sdk-internal", () => ({
+  autotypeRequestSetEnabled: jest.fn(),
+  autotypeRequestSetKeyboardShortcut: jest.fn(),
+}));
+
+jest.mock("@bitwarden/common/platform/abstractions/sdk/sdk-load.service", () => ({
+  SdkLoadService: { Ready: Promise.resolve() },
+}));
 
 describe("DesktopAutotypeService", () => {
   const userA = Utils.newGuid() as UserId;
@@ -42,6 +58,15 @@ describe("DesktopAutotypeService", () => {
   let mockBillingAccountProfileStateService: MockProxy<BillingAccountProfileStateService>;
   let mockDesktopAutotypeGaPolicyService: MockProxy<DesktopAutotypeGaPolicyService>;
   let mockLogService: MockProxy<LogService>;
+  let ipcClient: IpcClient;
+  let mockIpcService: MockProxy<IpcService>;
+
+  // Each request sent to the main process, in order: `["enabled", true]` or `["shortcut", keys]`
+  let requestsToMain: Array<["enabled", boolean] | ["shortcut", string[]]>;
+  // Stands in for the signal `AbortSignal.timeout(...)` returns
+  let timeoutSignal: AbortSignal;
+  // The desktop test environment's jsdom predates `AbortSignal.timeout`, which Electron provides
+  const originalTimeout = (AbortSignal as any).timeout;
 
   let gaPolicySubjects: Map<UserId, BehaviorSubject<boolean | null>>;
   let gaPolicyShortcutSubjects: Map<UserId, BehaviorSubject<string[] | null>>;
@@ -139,6 +164,24 @@ describe("DesktopAutotypeService", () => {
 
     mockLogService = mock<LogService>();
 
+    ipcClient = {} as IpcClient;
+    mockIpcService = mock<IpcService>({ client: ipcClient });
+
+    // Main applies every request unless a test says otherwise
+    requestsToMain = [];
+    (autotypeRequestSetEnabled as jest.Mock).mockImplementation(async (_client, enabled) => {
+      requestsToMain.push(["enabled", enabled]);
+      return { success: true };
+    });
+    (autotypeRequestSetKeyboardShortcut as jest.Mock).mockImplementation(
+      async (_client, shortcut) => {
+        requestsToMain.push(["shortcut", shortcut]);
+        return { success: true };
+      },
+    );
+    timeoutSignal = new AbortController().signal;
+    (AbortSignal as any).timeout = jest.fn(() => timeoutSignal);
+
     TestBed.configureTestingModule({
       providers: [
         DesktopAutotypeService,
@@ -157,6 +200,7 @@ describe("DesktopAutotypeService", () => {
           useValue: mockDesktopAutotypeGaPolicyService,
         },
         { provide: LogService, useValue: mockLogService },
+        { provide: IpcService, useValue: mockIpcService },
       ],
     });
 
@@ -166,6 +210,7 @@ describe("DesktopAutotypeService", () => {
   afterEach(() => {
     service.ngOnDestroy();
     jest.clearAllMocks();
+    (AbortSignal as any).timeout = originalTimeout;
   });
 
   describe("constructor", () => {
@@ -887,6 +932,249 @@ describe("DesktopAutotypeService", () => {
       expect(mockLogService.debug).not.toHaveBeenCalledWith(
         expect.stringContaining("[Autotype] state:"),
       );
+      expect(autotypeRequestSetEnabled).not.toHaveBeenCalled();
+      expect(autotypeRequestSetKeyboardShortcut).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("sending the state to the main process", () => {
+    // Gives the account everything it needs for Autotype to be on
+    function qualify(userId: UserId, keyboardShortcut?: string[]) {
+      gaFlagFor(userId).next(true);
+      enabledState(userId).nextState(true);
+      if (keyboardShortcut != null) {
+        keyboardShortcutState(userId).nextState(keyboardShortcut);
+      }
+    }
+
+    // A request that stays open until the test ends it
+    function pendingRequest() {
+      let end!: (response: { success: boolean }) => void;
+      const response = new Promise<{ success: boolean }>((resolve) => (end = resolve));
+      return { response, end };
+    }
+
+    it("turns Autotype off first, then sends the shortcut, then turns it on", async () => {
+      qualify(userA, ["Super", "K"]);
+
+      await service.init();
+      await flush();
+
+      expect(requestsToMain).toEqual([
+        ["enabled", false],
+        ["shortcut", ["Super", "K"]],
+        ["enabled", true],
+      ]);
+    });
+
+    it("only turns Autotype off while it's off for the active account", async () => {
+      gaFlagFor(userA).next(true);
+
+      await service.init();
+      await flush();
+
+      expect(requestsToMain).toEqual([["enabled", false]]);
+    });
+
+    it("sends every change in order: lock, unlock, and a switch to another account", async () => {
+      qualify(userA);
+      qualify(userB, ["Super", "K"]);
+      await service.init();
+      await flush();
+
+      authStatusFor(userA).next(AuthenticationStatus.Locked);
+      await flush();
+      authStatusFor(userA).next(AuthenticationStatus.Unlocked);
+      await flush();
+      await accountService.switchAccount(userB);
+      await flush();
+
+      expect(requestsToMain).toEqual([
+        ["enabled", false],
+        ["shortcut", DEFAULT_KEYBOARD_SHORTCUT],
+        ["enabled", true],
+        ["enabled", false], // locked
+        ["shortcut", DEFAULT_KEYBOARD_SHORTCUT],
+        ["enabled", true], // unlocked
+        ["enabled", false], // switched: off first
+        ["shortcut", ["Super", "K"]],
+        ["enabled", true],
+      ]);
+    });
+
+    it("sends each state only after main finished with the one before", async () => {
+      qualify(userA);
+      const shortcutRequest = pendingRequest();
+      (autotypeRequestSetKeyboardShortcut as jest.Mock).mockImplementation(
+        async (_client, shortcut) => {
+          requestsToMain.push(["shortcut", shortcut]);
+          return shortcutRequest.response;
+        },
+      );
+      await service.init();
+      await flush();
+
+      authStatusFor(userA).next(AuthenticationStatus.Locked);
+      await flush();
+      expect(requestsToMain).toEqual([
+        ["enabled", false],
+        ["shortcut", DEFAULT_KEYBOARD_SHORTCUT],
+      ]);
+
+      shortcutRequest.end({ success: true });
+      await flush();
+
+      expect(requestsToMain).toEqual([
+        ["enabled", false],
+        ["shortcut", DEFAULT_KEYBOARD_SHORTCUT],
+        ["enabled", true],
+        ["enabled", false],
+      ]);
+    });
+
+    it("doesn't turn Autotype on when main didn't set the shortcut", async () => {
+      qualify(userA);
+      (autotypeRequestSetKeyboardShortcut as jest.Mock).mockImplementation(
+        async (_client, shortcut) => {
+          requestsToMain.push(["shortcut", shortcut]);
+          return { success: false };
+        },
+      );
+
+      await service.init();
+      await flush();
+
+      expect(requestsToMain).toEqual([
+        ["enabled", false],
+        ["shortcut", DEFAULT_KEYBOARD_SHORTCUT],
+      ]);
+      expect(mockLogService.warning).toHaveBeenCalledWith(
+        "The main process couldn't set the Autotype shortcut.",
+      );
+    });
+
+    it("doesn't turn Autotype on when the shortcut request fails", async () => {
+      qualify(userA);
+      const error = new Error("no handler found");
+      (autotypeRequestSetKeyboardShortcut as jest.Mock).mockRejectedValue(error);
+
+      await service.init();
+      await flush();
+
+      expect(requestsToMain).toEqual([["enabled", false]]);
+      expect(mockLogService.error).toHaveBeenCalledWith(
+        "Failed to ask the main process to set the Autotype shortcut.",
+        error,
+      );
+    });
+
+    it("logs a warning when main can't turn Autotype on, for example when the shortcut is taken", async () => {
+      qualify(userA);
+      (autotypeRequestSetEnabled as jest.Mock).mockImplementation(async (_client, enabled) => {
+        requestsToMain.push(["enabled", enabled]);
+        return { success: !enabled };
+      });
+
+      await service.init();
+      await flush();
+
+      expect(mockLogService.warning).toHaveBeenCalledWith(
+        "The main process couldn't turn Autotype on.",
+      );
+    });
+
+    it("keeps sending later states after a request fails", async () => {
+      qualify(userA);
+      enabledState(userA).nextState(false);
+      (autotypeRequestSetEnabled as jest.Mock).mockRejectedValueOnce(new Error("timed out"));
+      await service.init();
+      await flush();
+
+      enabledState(userA).nextState(true);
+      await flush();
+
+      expect(requestsToMain).toEqual([
+        ["shortcut", DEFAULT_KEYBOARD_SHORTCUT],
+        ["enabled", true],
+      ]);
+      expect(mockLogService.error).toHaveBeenCalledWith(
+        "Failed to ask the main process to turn Autotype off.",
+        expect.any(Error),
+      );
+    });
+
+    it("logs and keeps going when IPC was never initialized", async () => {
+      qualify(userA);
+      const error = new Error("IpcService not initialized. Call init() first.");
+      Object.defineProperty(mockIpcService, "client", {
+        configurable: true,
+        get: () => {
+          throw error;
+        },
+      });
+
+      await service.init();
+      await flush();
+      enabledState(userA).nextState(false);
+      await flush();
+
+      expect(requestsToMain).toEqual([]);
+      expect(mockLogService.error).toHaveBeenCalledWith(
+        "Failed to ask the main process to turn Autotype off.",
+        error,
+      );
+      expect(mockLogService.error).toHaveBeenCalledWith(
+        "Failed to ask the main process to set the Autotype shortcut.",
+        error,
+      );
+      // The state after the failures was still sent (and failed the same way)
+      expect(
+        mockLogService.error.mock.calls.filter(
+          ([message]) => message === "Failed to ask the main process to turn Autotype off.",
+        ),
+      ).toHaveLength(2);
+    });
+
+    it("sends every request on the IPC client, with a timeout", async () => {
+      qualify(userA);
+
+      await service.init();
+      await flush();
+
+      expect(AbortSignal.timeout).toHaveBeenCalledWith(AUTOTYPE_IPC_TIMEOUT_MS);
+      expect(AbortSignal.timeout).toHaveBeenCalledTimes(3);
+      expect(autotypeRequestSetEnabled).toHaveBeenCalledWith(ipcClient, false, timeoutSignal);
+      expect(autotypeRequestSetKeyboardShortcut).toHaveBeenCalledWith(
+        ipcClient,
+        DEFAULT_KEYBOARD_SHORTCUT,
+        timeoutSignal,
+      );
+      expect(autotypeRequestSetEnabled).toHaveBeenCalledWith(ipcClient, true, timeoutSignal);
+    });
+
+    it("logs each step through debug only, and never an account ID", async () => {
+      qualify(userA);
+      qualify(userB, ["Super", "K"]);
+      (autotypeRequestSetEnabled as jest.Mock).mockRejectedValueOnce(new Error("timed out"));
+      await service.init();
+      await flush();
+      await accountService.switchAccount(userB);
+      await flush();
+
+      expect(mockLogService.debug).toHaveBeenCalledWith(
+        expect.stringContaining("[Autotype] state: asked main to"),
+      );
+      for (const method of [mockLogService.info, mockLogService.warning, mockLogService.error]) {
+        expect(method).not.toHaveBeenCalledWith(expect.stringContaining("[Autotype]"));
+      }
+      const logged = JSON.stringify([
+        mockLogService.debug.mock.calls,
+        mockLogService.info.mock.calls,
+        mockLogService.warning.mock.calls,
+        mockLogService.error.mock.calls,
+      ]);
+      expect(logged).not.toContain(userA);
+      expect(logged).not.toContain(userB);
     });
   });
 
