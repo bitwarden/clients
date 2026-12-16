@@ -6,7 +6,7 @@
          here, pulled up to the header and indented to start where the title does. -->
     <p
       bitTypography="helper"
-      class="-tw-mt-3 tw-mb-3 tw-ps-10 tw-text-muted"
+      class="-tw-mt-6 tw-mb-6 tw-ps-12 tw-text-muted"
       data-testid="premium-trial-hub-day"
     >
       {{ subtitle() }}
@@ -168,6 +168,7 @@
       bitButton
       buttonType="primary"
       block
+      [endIcon]="keepPremiumIcon"
       data-testid="premium-trial-hub-keep-premium"
       (click)="keepPremium()"
     >
