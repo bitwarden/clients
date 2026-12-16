@@ -3,11 +3,13 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { Router, RouterModule } from "@angular/router";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject, of } from "rxjs";
+import { BehaviorSubject, of, EMPTY } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { DeviceType } from "@bitwarden/common/enums";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -147,6 +149,11 @@ describe("DesktopLayoutComponent", () => {
       imports: [DesktopLayoutComponent, RouterModule.forRoot([]), NavigationModule],
       providers: [
         { provide: I18nService, useValue: i18nService },
+        // Opens a dialog when a reverse Premium trial ends; not under test here.
+        {
+          provide: PremiumTrialEndPromptService,
+          useValue: { promptWhenTrialEnds$: EMPTY, chipVisible$: () => of(false) },
+        },
         { provide: GlobalStateProvider, useValue: fakeGlobalStateProvider },
         { provide: DialogService, useValue: mock<DialogService>() },
         { provide: SendPolicyService, useValue: { disableSend$: of(false) } },
@@ -169,6 +176,11 @@ describe("DesktopLayoutComponent", () => {
           }),
         },
         { provide: AccountService, useValue: { activeAccount$: of({ id: userId }) } },
+        // The side nav asks whether the user was given a reverse Premium trial.
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: { premiumTrial$: () => of(null) },
+        },
         { provide: CipherArchiveService, useValue: cipherArchiveService },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
         { provide: PlatformUtilsService, useValue: platformUtilsService },
