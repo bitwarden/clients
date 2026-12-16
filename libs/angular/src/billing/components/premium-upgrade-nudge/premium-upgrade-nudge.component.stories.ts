@@ -269,6 +269,16 @@ export const TotpExtensionSelfHosted = nudgeStory({
   client: ClientType.Browser,
   selfHosted: true,
 });
+export const TotpExtensionThreeLineTitle = nudgeStory({
+  content: {
+    ...totp,
+    messages: {
+      ...totp.messages,
+      totpNudgeTitle: "Přihlašujte se rychleji pomocí vestavěného generátoru kódů",
+    },
+  },
+  client: ClientType.Browser,
+});
 
 export const TotpDesktop = nudgeStory({ content: totp, client: ClientType.Desktop });
 export const TotpDesktopDark = dark(TotpDesktop);

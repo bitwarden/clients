@@ -147,6 +147,28 @@ describe("PremiumUpgradeNudgeComponent", () => {
     expect(query("app-premium-pill [bitBadge]")?.textContent?.trim()).toBe("premium");
   });
 
+  describe("title wrapping", () => {
+    const pillWrapper = () => query("app-premium-pill")!.parentElement!;
+    const title = () =>
+      query("[data-testid='bit-dialog-title']")!.textContent!.replace(/\s+/g, " ");
+
+    it("keeps the Premium pill with the last word of the title", async () => {
+      await setup({
+        options: { ...baseOptions, titleKey: "Find and fix security risks with reports" },
+      });
+
+      expect(pillWrapper().firstChild?.textContent).toBe("reports");
+      expect(title()).toContain("Find and fix security risks with reports");
+    });
+
+    it("keeps only the last character with the pill when the title has no spaces", async () => {
+      await setup({ options: { ...baseOptions, titleKey: "セキュリティリスクを修正" } });
+
+      expect(pillWrapper().firstChild?.textContent).toBe("正");
+      expect(title()).toContain("セキュリティリスクを修正");
+    });
+  });
+
   it("renders the Premium pill directly, not through the premium badge", async () => {
     await setup();
 
