@@ -862,13 +862,22 @@ jobs:
           (Get-Content $chocoInstall).replace('__version__', "$env:_PACKAGE_VERSION").replace('__checksum__', $checksum).replace('__artifact_prefix__', "$env:_ARTIFACT_PREFIX") | Set-Content $chocoInstall
           choco pack ./dist/chocolatey/bitwarden.nuspec --version "$env:_PACKAGE_VERSION" --out ./dist/chocolatey
 
-      - name: Fix NSIS artifact names for auto-updater
+      # The web installer only installs from a local bundle when it sits next to the
+      # installer under the name electron-builder gave it, and the release prefixes every
+      # file name. Pack the bundle with the installer so offline installs work as-is.
+      # x64 only: without an ia32 build, the web installer uses the x64 bundle even on
+      # Arm64 Windows, so an Arm64 ZIP can't install offline. The x64 ZIP works on both.
+      # BTE-112 adds the Arm64 ZIP back.
+      - name: Pack offline installer ZIP
         if: ${{ needs.setup.outputs.has_secrets == 'true' }}
         run: |
-          Rename-Item -Path .\dist\nsis-web\Bitwarden-$env:_PACKAGE_VERSION-x64.nsis.7z `
-            -NewName bitwarden-$env:_PACKAGE_VERSION-x64.nsis.7z
-          Rename-Item -Path .\dist\nsis-web\Bitwarden-$env:_PACKAGE_VERSION-arm64.nsis.7z `
-            -NewName bitwarden-$env:_PACKAGE_VERSION-arm64.nsis.7z
+          New-Item -ItemType Directory -Path ./dist/offline | Out-Null
+          $files = @(
+            "./dist/nsis-web/Bitwarden-Installer-$env:_PACKAGE_VERSION.exe",
+            "./dist/nsis-web/bitwarden-$env:_PACKAGE_VERSION-x64.nsis.7z"
+          )
+          Compress-Archive -Path $files -CompressionLevel NoCompression `
+            -DestinationPath "./dist/offline/Bitwarden-Offline-Installer-$env:_PACKAGE_VERSION-x64.zip"
 
       - name: Upload portable exe artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -931,6 +940,14 @@ jobs:
         with:
           name: ${{ matrix.artifact_prefix }}bitwarden-${{ env._PACKAGE_VERSION }}-arm64.nsis.7z
           path: apps/desktop/dist/nsis-web/bitwarden-${{ env._PACKAGE_VERSION }}-arm64.nsis.7z
+          if-no-files-found: error
+
+      - name: Upload offline installer x64 artifact
+        if: ${{ needs.setup.outputs.has_secrets == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.artifact_prefix }}Bitwarden-Offline-Installer-${{ env._PACKAGE_VERSION }}-x64.zip
+          path: apps/desktop/dist/offline/Bitwarden-Offline-Installer-${{ env._PACKAGE_VERSION }}-x64.zip
           if-no-files-found: error
 
       - name: Upload nupkg artifact
@@ -1262,13 +1279,22 @@ jobs:
           _APPX_PUBLISHER: ${{ steps.cert-subject.outputs.publisher }}
         run: ./scripts/validate-appx-signatures.ps1 -Config electron-builder.beta.json -SignedPublisher $env:_APPX_PUBLISHER
 
-      - name: Fix NSIS artifact names for auto-updater
+      # The web installer only installs from a local bundle when it sits next to the
+      # installer under the name electron-builder gave it, and the release prefixes every
+      # file name. Pack the bundle with the installer so offline installs work as-is.
+      # x64 only: without an ia32 build, the web installer uses the x64 bundle even on
+      # Arm64 Windows, so an Arm64 ZIP can't install offline. The x64 ZIP works on both.
+      # BTE-112 adds the Arm64 ZIP back.
+      - name: Pack offline installer ZIP
         if: ${{ needs.setup.outputs.has_secrets == 'true' }}
         run: |
-          Rename-Item -Path .\dist\nsis-web\Bitwarden-Beta-$env:_PACKAGE_VERSION-x64.nsis.7z `
-            -NewName bitwarden-beta-$env:_PACKAGE_VERSION-x64.nsis.7z
-          Rename-Item -Path .\dist\nsis-web\Bitwarden-Beta-$env:_PACKAGE_VERSION-arm64.nsis.7z `
-            -NewName bitwarden-beta-$env:_PACKAGE_VERSION-arm64.nsis.7z
+          New-Item -ItemType Directory -Path ./dist/offline | Out-Null
+          $files = @(
+            "./dist/nsis-web/Bitwarden-Beta-Installer-$env:_PACKAGE_VERSION.exe",
+            "./dist/nsis-web/bitwarden-beta-$env:_PACKAGE_VERSION-x64.nsis.7z"
+          )
+          Compress-Archive -Path $files -CompressionLevel NoCompression `
+            -DestinationPath "./dist/offline/Bitwarden-Beta-Offline-Installer-$env:_PACKAGE_VERSION-x64.zip"
 
       - name: Upload portable exe artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1331,6 +1357,14 @@ jobs:
         with:
           name: ${{ matrix.artifact_prefix }}bitwarden-beta-${{ env._PACKAGE_VERSION }}-arm64.nsis.7z
           path: apps/desktop/dist/nsis-web/bitwarden-beta-${{ env._PACKAGE_VERSION }}-arm64.nsis.7z
+          if-no-files-found: error
+
+      - name: Upload offline installer x64 artifact
+        if: ${{ needs.setup.outputs.has_secrets == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.artifact_prefix }}Bitwarden-Beta-Offline-Installer-${{ env._PACKAGE_VERSION }}-x64.zip
+          path: apps/desktop/dist/offline/Bitwarden-Beta-Offline-Installer-${{ env._PACKAGE_VERSION }}-x64.zip
           if-no-files-found: error
 
       - name: Upload auto-update artifact

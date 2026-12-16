@@ -433,9 +433,6 @@
   "folderName": {
     "message": "ෆෝල්ඩර නම"
   },
-  "folderHintText": {
-    "message": "මව් ෆෝල්ඩරයේ නමට පසුව \"/\" එකතු කිරීමෙන් ෆෝල්ඩරයක් කැදලි කරන්න. උදාහරණය: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "ෆෝල්ඩර එකතු කර නැත"
-  },
-  "createFoldersToOrganize": {
-    "message": "ඔබේ භාණ්ඩාගාර අයිතම සංවිධානය කිරීමට ෆෝල්ඩර සාදන්න"
   },
   "deleteFolderPermanently": {
     "message": "ඔබට මෙම ෆෝල්ඩරය ස්ථිරවම මැකීමට අවශ්‍යද?"
@@ -1871,9 +1862,6 @@
   "bitwardenForBusinessPageDesc": {
     "message": "ව්‍යාපාර සඳහා Bitwarden මඟින් සංවිධානයක් භාවිතා කර ඔබේ භාණ්ඩාගාර අයිතම අන් අය සමඟ බෙදාගැනීමට ඉඩ සලසයි. bitwarden.com වෙබ් අඩවියේ තවත් දැනගන්න."
   },
-  "moveToOrganization": {
-    "message": "සංවිධානය වෙත ගෙනයන්න"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ $ORGNAME$වෙත ගෙන ගියේය",
     "placeholders": {
@@ -3078,6 +3066,9 @@
   "selectedLowercase": {
     "message": "තෝරා ඇත",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "තොග ක්‍රියා"
@@ -6897,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "ස්වයං පිරවීමට මෙම අඩවිය සඳහා පිවිසුම් අයිතමයක් සුරකින්න"
   },
-  "yourVaultIsEmpty": {
-    "message": "ඔබේ භාණ්ඩාගාරය හිස්ය"
-  },
   "noItemsMatchSearch": {
     "message": "ඔබේ සෙවුමට ගැළපෙන අයිතම නැත"
   },
@@ -7151,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "එකතුව $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "මගේ ෆෝල්ඩරය $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "ෆෝල්ඩරය $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "හිමිකරු $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7293,21 +7254,6 @@
   "filters": {
     "message": "පෙරහන්"
   },
-  "filterVault": {
-    "message": "භාණ්ඩාගාරය පෙරහන් කරන්න"
-  },
-  "filterApplied": {
-    "message": "එක් පෙරහනක් යොදා ඇත"
-  },
-  "filterAppliedPlural": {
-    "message": "පෙරහන් $COUNT$ක් යොදා ඇත",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "පුද්ගලික විස්තර"
   },
@@ -7335,6 +7281,30 @@
   },
   "authenticatorKey": {
     "message": "සත්‍යාපන යතුර"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
   },
   "autofillOptions": {
     "message": "ස්වයං පිරවුම් විකල්ප"
@@ -7369,6 +7339,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "වෙබ් අඩවිය එකතු කරන ලදී"
@@ -7465,14 +7439,8 @@
   "assign": {
     "message": "පවරන්න"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "මෙම එකතු කිරීම් වෙත ප්‍රවේශය ඇති සංවිධාන සාමාජිකයන්ට පමණක් අයිතමය බැලීමට හැකි වේ."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "මෙම බෙදාගත් ෆෝල්ඩර වෙත ප්‍රවේශය ඇති භාණ්ඩාගාර සාමාජිකයන්ට පමණක් අයිතමය බැලීමට හැකි වේ."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "මෙම එකතු කිරීම් වෙත ප්‍රවේශය ඇති සංවිධාන සාමාජිකයන්ට පමණක් අයිතම බැලීමට හැකි වේ."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "මෙම බෙදාගත් ෆෝල්ඩර වෙත ප්‍රවේශය ඇති භාණ්ඩාගාර සාමාජිකයන්ට පමණක් අයිතම බැලීමට හැකි වේ."
@@ -7575,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "පැවරීමට එකතු කිරීම් තෝරන්න"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "අයිතම 1ක් තෝරාගත් සංවිධානයට ස්ථිරවම මාරු කරනු ලැබේ. ඔබ තවදුරටත් මෙම අයිතමයේ හිමිකරු නොවේ."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "අයිතම 1ක් තෝරාගත් භාණ්ඩාගාරයට ස්ථිරවම මාරු කරනු ලැබේ. ඔබ තවදුරටත් මෙම අයිතමයේ හිමිකරු නොවේ."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "අයිතම $PERSONAL_ITEMS_COUNT$ක් තෝරාගත් සංවිධානයට ස්ථිරවම මාරු කරනු ලැබේ. ඔබ තවදුරටත් මෙම අයිතමවල හිමිකරු නොවේ.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "අයිතම $PERSONAL_ITEMS_COUNT$ක් තෝරාගත් භාණ්ඩාගාරයට ස්ථිරවම මාරු කරනු ලැබේ. ඔබ තවදුරටත් මෙම අයිතමවල හිමිකරු නොවේ.",
@@ -7630,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "බෙදාගත් ෆෝල්ඩර සාර්ථකව එකතු කරන ලදී"
   },
-  "itemMovedToCollection": {
-    "message": "අයිතමය එකතුවට ගෙන යන ලදී"
-  },
   "itemAddedToSharedFolder": {
     "message": "අයිතමය බෙදාගත් ෆෝල්ඩරයට එකතු කරන ලදී"
-  },
-  "itemMovedToCollections": {
-    "message": "අයිතමය එකතු කිරීම්වලට ගෙන යන ලදී"
   },
   "itemAddedToSharedFolders": {
     "message": "අයිතමය බෙදාගත් ෆෝල්ඩරවලට එකතු කරන ලදී"
   },
-  "itemsMovedToCollection": {
-    "message": "අයිතම එකතුවට ගෙන යන ලදී"
-  },
   "itemsAddedToSharedFolder": {
     "message": "අයිතම බෙදාගත් ෆෝල්ඩරයට එකතු කරන ලදී"
-  },
-  "itemsMovedToCollections": {
-    "message": "අයිතම එකතු කිරීම්වලට ගෙන යන ලදී"
   },
   "itemsAddedToSharedFolders": {
     "message": "අයිතම බෙදාගත් ෆෝල්ඩරවලට එකතු කරන ලදී"
@@ -7784,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "කුණු කූඩයේ අයිතම නැත"
-  },
-  "noItemsInTrashDesc": {
-    "message": "ඔබ මකන අයිතම මෙහි දිස්වන අතර දින 30කට පසු ස්ථිරවම මකනු ලැබේ"
   },
   "noItemsInTrashDescription": {
     "message": "ඔබ මකන අයිතම මෙහි දිස්වන අතර දින 30කට පසු ස්ථිරවම මකනු ලැබේ."
@@ -8060,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "භාණ්ඩාගාර විකල්ප"
-  },
-  "emptyVaultDescription": {
-    "message": "භාණ්ඩාගාරය ඔබේ මුරපදවලට වඩා ආරක්ෂා කරයි. ආරක්ෂිත පිවිසුම්, හැඳුනුම්පත්, කාඩ්පත් සහ සටහන් මෙහි ආරක්ෂිතව ගබඩා කරන්න."
   },
   "emptyVaultsDescription": {
     "message": "ආරම්භ කිරීමට පිවිසුම්, හැඳුනුම්පත්, කාඩ්පත් සහ අනෙකුත් අයිතම එක් කරන්න."
@@ -9601,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9615,5 +9558,51 @@
   },
   "month": {
     "message": "month"
+  },
+  "excludedFromList": {
+    "message": "Excluded from list",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

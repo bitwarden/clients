@@ -64,7 +64,7 @@ pub fn register() -> Result<(), RegisterError> {
                 "hybrid".to_string(),
             ])),
             algorithms: Some(
-                [-7, -35]
+                [-7, -35, -36]
                     .map(|alg| PublicKeyCredentialParameters {
                         alg,
                         typ: "public-key".to_string(),

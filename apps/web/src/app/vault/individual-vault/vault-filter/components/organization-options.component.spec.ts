@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter, Router } from "@angular/router";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject, Observable, of } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 import { OrganizationUserApiService } from "@bitwarden/admin-console/common";
 import {
@@ -29,12 +29,10 @@ import { buildTestOrganization } from "@bitwarden/common/spec";
 import { OrganizationId, PolicyId, UserId } from "@bitwarden/common/types/guid";
 import { DialogService, ToastService } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
-import { OrganizationFilter } from "@bitwarden/vault";
 
 import { AccountRecoveryEnrollmentService } from "../../../../admin-console/organizations/members/services/account-recovery-enrollment/account-recovery-enrollment.service";
 import { OrganizationUserResetPasswordService } from "../../../../admin-console/organizations/members/services/organization-user-reset-password/organization-user-reset-password.service";
 import { LinkSsoService } from "../../../../auth/core/services";
-import { OptionsInput } from "../shared/components/vault-filter-section.component";
 
 import { OrganizationOptionsComponent } from "./organization-options.component";
 
@@ -89,7 +87,7 @@ describe("OrganizationOptionsComponent", () => {
   const accountService = mock<AccountService>();
   const accountRecoveryEnrollmentService = mock<AccountRecoveryEnrollmentService>();
 
-  const setup = async (optionsInput?: Observable<OrganizationFilter>) => {
+  const setup = async () => {
     const providers = [
       { provide: OrganizationService, useValue: organizationService },
       { provide: PolicyService, useValue: policyService },
@@ -119,7 +117,6 @@ describe("OrganizationOptionsComponent", () => {
         { path: "vault/:vaultId", component: DummyComponent },
         { path: "settings", component: DummyComponent },
       ]),
-      ...(optionsInput ? [{ provide: OptionsInput, useValue: optionsInput }] : []),
     ];
 
     await TestBed.configureTestingModule({
@@ -128,9 +125,7 @@ describe("OrganizationOptionsComponent", () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(OrganizationOptionsComponent);
-    if (!optionsInput) {
-      fixture.componentRef.setInput("organizationId", orgId);
-    }
+    fixture.componentRef.setInput("organizationId", orgId);
     fixture.detectChanges();
   };
 
@@ -158,7 +153,6 @@ describe("OrganizationOptionsComponent", () => {
     it("finds the organization by id and renders the side-nav icon button", () => {
       expect(state()?.organization.id).toBe(orgId);
       expect(trigger()?.hasAttribute("bitIconButton")).toBe(true);
-      expect(trigger()?.classList).not.toContain("filter-options-icon");
     });
 
     it("renders nothing once the user is no longer a member", () => {
@@ -300,15 +294,6 @@ describe("OrganizationOptionsComponent", () => {
 
         expect(validationService.showError).toHaveBeenCalledWith(error);
       });
-    });
-  });
-
-  describe("in the legacy vault filter", () => {
-    beforeEach(() => setup(of(buildOrg() as OrganizationFilter)));
-
-    it("reads the organization from OptionsInput and renders the legacy trigger", () => {
-      expect(state()?.organization.id).toBe(orgId);
-      expect(trigger()?.classList).toContain("filter-options-icon");
     });
   });
 });

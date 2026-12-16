@@ -798,6 +798,51 @@ describe("AutofillOptionsComponent", () => {
       ]);
     });
 
+    describe("when there is only one URI", () => {
+      const getRemoveButtons = () =>
+        fixture.debugElement.queryAll(By.css("button[data-testid='remove-uri-button']"));
+
+      function initWithOnlyUri(uri: string, match: UriMatchStrategySetting) {
+        getInitialCipherView.mockReturnValueOnce({
+          login: Object.assign(new LoginView(), {
+            uris: [Object.assign(new LoginUriView(), { uri, match })],
+          }),
+        });
+        fixture.detectChanges();
+      }
+
+      it("shows the remove button of a desktop app", () => {
+        initWithOnlyUri(pairingUri, UriMatchStrategy.Exact);
+
+        expect(getRemoveButtons()).toHaveLength(1);
+      });
+
+      it("leaves no URIs when the desktop app is removed", () => {
+        initWithOnlyUri(pairingUri, UriMatchStrategy.Exact);
+
+        getRemoveButtons()[0].nativeElement.click();
+        fixture.detectChanges();
+
+        expect(component.autofillOptionsForm.controls.uris.length).toBe(0);
+        expect(getRemoveButtons()).toHaveLength(0);
+        expect(getSavedUris()).toEqual([]);
+      });
+
+      it("hides the remove button of a website", () => {
+        initWithOnlyUri("https://example.com", UriMatchStrategy.Host);
+
+        expect(getRemoveButtons()).toHaveLength(0);
+      });
+
+      it("hides the remove button of a desktop app in partial edit", () => {
+        cipherFormContainer.config.mode = "partial-edit";
+
+        initWithOnlyUri(pairingUri, UriMatchStrategy.Exact);
+
+        expect(getRemoveButtons()).toHaveLength(0);
+      });
+    });
+
     it("saves a selected desktop app with its pairing URI and the Exact match strategy", () => {
       fixture.detectChanges();
       component.addDesktopAppUriFromUser();

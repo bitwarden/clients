@@ -1,5 +1,5 @@
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, firstValueFrom, of } from "rxjs";
+import { BehaviorSubject, firstValueFrom, Observable, of } from "rxjs";
 
 import { FakeStateProvider, FakeAccountService, mockAccountServiceWith } from "../../../spec";
 import { PolicyService } from "../../admin-console/abstractions/policy/policy.service.abstraction";
@@ -7,6 +7,7 @@ import { PolicyType } from "../../admin-console/enums";
 import { Policy } from "../../admin-console/models/domain/policy";
 import { AuthService } from "../../auth/abstractions/auth.service";
 import { AuthenticationStatus } from "../../auth/enums/authentication-status";
+import { FeatureFlag } from "../../enums/feature-flag.enum";
 import { ConfigService } from "../../platform/abstractions/config/config.service";
 import { Environment, EnvironmentService } from "../../platform/abstractions/environment.service";
 import { Utils } from "../../platform/misc/utils";
@@ -28,6 +29,7 @@ describe("DefaultDomainSettingsService", () => {
   let environmentService: MockProxy<EnvironmentService>;
   let authService: MockProxy<AuthService>;
   let fillAssistPolicyMock$: BehaviorSubject<Policy[]>;
+  let fillAssistDefaultOnMock$: BehaviorSubject<boolean>;
   let serverConfigMock$: BehaviorSubject<any>;
 
   const makeFillAssistPolicy = (data: unknown, enabled: boolean = true): Policy =>
@@ -62,6 +64,14 @@ describe("DefaultDomainSettingsService", () => {
     // consumers (e.g. defaultUriMatchStrategyPolicy$) stay cold unless a test
     // subscribes to them.
     policyService.policiesByType$.mockReturnValue(fillAssistPolicyMock$);
+
+    fillAssistDefaultOnMock$ = new BehaviorSubject<boolean>(false);
+    configService.getFeatureFlag$.mockImplementation((flag) => {
+      if (flag === FeatureFlag.FillAssistDefaultOn) {
+        return fillAssistDefaultOnMock$ as Observable<boolean>;
+      }
+      throw new Error(`Unmocked feature flag in DomainSettingsService spec: ${String(flag)}`);
+    });
 
     // effectiveFillAssistRulesUrl$ subscribes to serverConfig$; default the
     // mock to a server-supplied URL so targeting rules have a cache key to
@@ -1126,6 +1136,77 @@ describe("DefaultDomainSettingsService", () => {
       const result = await firstValueFrom(domainSettingsService.resolvedEnableFillAssist$);
 
       expect(result).toBe(false);
+    });
+
+    it("returns true when pristine and no policy and FillAssistDefaultOn is true", async () => {
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(true);
+
+      const result = await firstValueFrom(domainSettingsService.resolvedEnableFillAssist$);
+
+      expect(result).toBe(true);
+    });
+
+    it("returns false when pristine and no policy and FillAssistDefaultOn is false", async () => {
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(false);
+
+      const result = await firstValueFrom(domainSettingsService.resolvedEnableFillAssist$);
+
+      expect(result).toBe(false);
+    });
+
+    it("returns true when pristine and policy applies regardless of FillAssistDefaultOn (policy wins, flag false)", async () => {
+      fillAssistPolicyMock$.next([makeFillAssistPolicy({ rulesUrl: "https://example.com/rules" })]);
+      fillAssistDefaultOnMock$.next(false);
+
+      const result = await firstValueFrom(domainSettingsService.resolvedEnableFillAssist$);
+
+      expect(result).toBe(true);
+    });
+
+    it("returns true when pristine and policy applies regardless of FillAssistDefaultOn (policy wins, flag true)", async () => {
+      fillAssistPolicyMock$.next([makeFillAssistPolicy({ rulesUrl: "https://example.com/rules" })]);
+      fillAssistDefaultOnMock$.next(true);
+
+      const result = await firstValueFrom(domainSettingsService.resolvedEnableFillAssist$);
+
+      expect(result).toBe(true);
+    });
+
+    it("returns true when user has explicitly set true even if FillAssistDefaultOn is false (user-explicit-wins)", async () => {
+      await domainSettingsService.setEnableFillAssist(true);
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(false);
+
+      const result = await firstValueFrom(domainSettingsService.resolvedEnableFillAssist$);
+
+      expect(result).toBe(true);
+    });
+
+    it("returns false when user has explicitly set false even if FillAssistDefaultOn is true (user-explicit-wins)", async () => {
+      await domainSettingsService.setEnableFillAssist(false);
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(true);
+
+      const result = await firstValueFrom(domainSettingsService.resolvedEnableFillAssist$);
+
+      expect(result).toBe(false);
+    });
+
+    it("re-emits when FillAssistDefaultOn flips mid-session (kill-switch)", () => {
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(true);
+
+      const emissions: boolean[] = [];
+      const sub = domainSettingsService.resolvedEnableFillAssist$.subscribe((v) =>
+        emissions.push(v),
+      );
+
+      fillAssistDefaultOnMock$.next(false);
+      sub.unsubscribe();
+
+      expect(emissions).toEqual([true, false]);
     });
   });
 });
