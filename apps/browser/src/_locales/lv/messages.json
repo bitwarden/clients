@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Mapes nosaukums"
   },
-  "folderHintText": {
-    "message": "Apakšmapes var izveidot, ja pievieno iekļaujošās mapes nosaukumu, aiz kura ir \"/\". Piemēram: Tīklošanās/Forumi"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Nav pievienota neviena mape"
-  },
-  "createFoldersToOrganize": {
-    "message": "Mapes ir izveidojamas, lai sakārtotu savas glabātavas vienumus"
   },
   "deleteFolderPermanently": {
     "message": "Vai tiešām neatgriezeniski izdzēst šo mapi?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden uzņēmējdarbībai nodrošina iespēju kopīgot savas glabātavas vienumus ar citiem, kad tiek izmantota apvienība. Vairāk var uzzināt tīmekļvietnē bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Pārvietot uz apvienību"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ pārvietots uz $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Saglabāt pieteikšanās vienumi, ko automātiski aizpildīt šajā vietnē"
   },
-  "yourVaultIsEmpty": {
-    "message": "Glabātava ir tukša"
-  },
   "noItemsMatchSearch": {
     "message": "Neviens vienums neatbilst meklētajam"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Krājums $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Mana mape $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Mape $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Īpašnieks $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Atlases"
-  },
-  "filterVault": {
-    "message": "Atlasīt glabātavu"
-  },
-  "filterApplied": {
-    "message": "Pielietots viens atlasītājs"
-  },
-  "filterAppliedPlural": {
-    "message": "Pielietoti $COUNT$ atlasītāji",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Personiskā informācija"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Piešķirt"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Vienumu varēs redzēt tikai apvnienības dalībnieki ar piekļuvi šiem krājumiem."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Tikai glabātavas dalībnieki ar piekļuvi šīm koplietotajām mapēm varēs redzēt vienumu."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Vienumus varēs redzēt tikai apvnienības dalībnieki ar piekļuvi šiem krājumiem."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Tikai glabātavas dalībnieki ar piekļuvi šīm koplietotajām mapēm varēs redzēt vienumus."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Atlasīt krājumus, lai piešķirtu"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 vienums tiks neatgriezeniski nodots atlasītajai apvienībai. Šis vienums Tev vairs nepiederēs."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 vienums tiks neatgriezeniski pārvietots uz atlasīto glabātavu. Jūs vairs nebūsiet šī vienuma īpašnieks."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ vienumi tiks neatgriezeniski nodoti atlasītajai apvienībai. Šie vienumi Tev vairs nepiederēs.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ vienumi tiks neatgriezeniski pārvietoti uz atlasīto glabātavu. Jūs vairs nebūsiet šo vienumu īpašnieks.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Koplietotās mapes veiksmīgi pievienotas"
   },
-  "itemMovedToCollection": {
-    "message": "Vienums pārvietots uz kolekciju"
-  },
   "itemAddedToSharedFolder": {
     "message": "Vienums pievienots koplietotajai mapei"
-  },
-  "itemMovedToCollections": {
-    "message": "Vienums pārvietots uz kolekcijām"
   },
   "itemAddedToSharedFolders": {
     "message": "Vienums pievienots koplietotajām mapēm"
   },
-  "itemsMovedToCollection": {
-    "message": "Vienumi pārvietoti uz kolekciju"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Vienumi pievienoti koplietotajai mapei"
-  },
-  "itemsMovedToCollections": {
-    "message": "Vienumi pārvietoti uz kolekcijām"
   },
   "itemsAddedToSharedFolders": {
     "message": "Vienumi pievienoti koplietotajām mapēm"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Atkritnē nav vienumu"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Izdzēstie vienumi parādīsies šeit, un tie tiks neatgriezeniski izdzēsti pēc 30 dienām"
   },
   "noItemsInTrashDescription": {
     "message": "Dzēstie vienumi parādīsies šeit un pēc 30 dienām tiks neatgriezeniski izdzēsti."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Glabātavas iespējas"
-  },
-  "emptyVaultDescription": {
-    "message": "Glabātava aizsargā vairāk kā tikai paroles. Drošā veidā glabā šeit pieteikšanās vienumus, identitātes, kartes un piezīmes!"
   },
   "emptyVaultsDescription": {
     "message": "Pievienojiet pieteikšanās datus, ID, kartes un citus vienumus, lai sāktu."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

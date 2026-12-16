@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Όνομα φακέλου"
   },
-  "folderHintText": {
-    "message": "Τοποθετήστε έναν φάκελο μέσα σε έναν άλλο προσθέτοντας ως πρόθεμα το όνομα του γονικού φακέλου ακολουθούμενο από «/». Παράδειγμα: Κοινωνικά/Φόρουμ"
-  },
   "nestFolderUnder": {
     "message": "Ένθεση φακέλου κάτω από"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Δεν έχουν προστεθεί φάκελοι"
-  },
-  "createFoldersToOrganize": {
-    "message": "Δημιουργήστε φακέλους για να οργανώσετε τα στοιχεία της θυρίδας σας"
   },
   "deleteFolderPermanently": {
     "message": "Θέλετε σίγουρα να διαγράψετε οριστικά αυτόν τον φάκελο;"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Το Bitwarden για επιχειρήσεις σάς επιτρέπει να μοιράζεστε τα στοιχεία της θυρίδας σας με άλλους χρήστες μέσω ενός οργανισμού. Μάθετε περισσότερα στον ιστότοπο bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Μετακίνηση σε οργανισμό"
   },
   "movedItemToOrg": {
     "message": "Το «$ITEMNAME$» μετακινήθηκε στον οργανισμό $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Αποθηκεύστε ένα αντικείμενο σύνδεσης για την αυτόματη συμπλήρωση αυτού του ιστοτόπου"
   },
-  "yourVaultIsEmpty": {
-    "message": "Το θυρίδα σας είναι άδεια"
-  },
   "noItemsMatchSearch": {
     "message": "Κανένα στοιχείο δεν ταιριάζει με την αναζήτησή σας"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Συλλογή «$NAME$»",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Ο φάκελός μου «$NAME$»",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Φάκελος «$NAME$»",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Κάτοχος $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7296,21 +7254,6 @@
   "filters": {
     "message": "Φίλτρα"
   },
-  "filterVault": {
-    "message": "Φίλτρο θυρίδας"
-  },
-  "filterApplied": {
-    "message": "Εφαρμόστηκε ένα φίλτρο"
-  },
-  "filterAppliedPlural": {
-    "message": "Εφαρμόστηκαν $COUNT$ φίλτρα",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "Προσωπικά στοιχεία"
   },
@@ -7398,7 +7341,7 @@
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "unsupportedAppPairing": {
-    "message": "Unsupported app pairing",
+    "message": "Μη υποστηριζόμενη σύζευξη εφαρμογής",
     "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Ανάθεση"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Μόνο μέλη του οργανισμού με πρόσβαση σε αυτές τις συλλογές θα είναι σε θέση να δουν τα αντικείμενα."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Μόνο τα μέλη του θησαυροφυλακίου με πρόσβαση σε αυτούς τους κοινόχρηστους φακέλους θα μπορούν να δουν το στοιχείο."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Μόνο μέλη του οργανισμού με πρόσβαση σε αυτές τις συλλογές θα είναι σε θέση να δουν τα αντικείμενα."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Μόνο τα μέλη του θησαυροφυλακίου με πρόσβαση σε αυτούς τους κοινόχρηστους φακέλους θα μπορούν να δουν τα στοιχεία."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Επιλέξτε συλλογές για ανάθεση"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 στοιχείο θα μεταφερθεί οριστικά στον επιλεγμένο οργανισμό. Δεν θα είστε πλέον κάτοχος αυτού του στοιχείου."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 στοιχείο θα μεταφερθεί οριστικά στην επιλεγμένη θυρίδα. Δεν θα είστε πλέον κάτοχος αυτού του στοιχείου."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ στοιχεία θα μεταφερθούν οριστικά στον επιλεγμένο οργανισμό. Δεν θα είστε πλέον ιδιοκτήτης αυτών των στοιχείων.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ στοιχεία θα μεταφερθούν οριστικά στο επιλεγμένο θησαυροφυλάκιο. Δεν θα είστε πλέον κάτοχος αυτών των στοιχείων.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Οι κοινόχρηστοι φάκελοι προστέθηκαν με επιτυχία"
   },
-  "itemMovedToCollection": {
-    "message": "Το στοιχείο μετακινήθηκε σε συλλογή"
-  },
   "itemAddedToSharedFolder": {
     "message": "Το στοιχείο προστέθηκε σε κοινόχρηστο φάκελο"
-  },
-  "itemMovedToCollections": {
-    "message": "Το στοιχείο μετακινήθηκε σε συλλογές"
   },
   "itemAddedToSharedFolders": {
     "message": "Το στοιχείο προστέθηκε σε κοινόχρηστους φακέλους"
   },
-  "itemsMovedToCollection": {
-    "message": "Τα στοιχεία μετακινήθηκαν σε συλλογή"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Τα στοιχεία προστέθηκαν σε κοινόχρηστο φάκελο"
-  },
-  "itemsMovedToCollections": {
-    "message": "Τα στοιχεία μετακινήθηκαν σε συλλογές"
   },
   "itemsAddedToSharedFolders": {
     "message": "Τα στοιχεία προστέθηκαν σε κοινόχρηστους φακέλους"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Δεν υπάρχουν στοιχεία στον κάδο"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Τα αντικείμενα που διαγράφετε θα εμφανιστούν εδώ και θα διαγραφούν οριστικά μετά από 30 ημέρες"
   },
   "noItemsInTrashDescription": {
     "message": "Τα στοιχεία που διαγράφετε θα εμφανίζονται εδώ και θα διαγράφονται οριστικά μετά από 30 ημέρες."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Επιλογές θυρίδας"
-  },
-  "emptyVaultDescription": {
-    "message": "Το θησαυροφυλάκιο προστατεύει περισσότερα από τους κωδικούς πρόσβασής σας. Αποθηκεύστε με ασφάλεια συνδέσεις, ταυτότητες, κάρτες και σημειώσεις εδώ."
   },
   "emptyVaultsDescription": {
     "message": "Προσθέστε συνδέσεις, ταυτότητες, κάρτες και άλλα στοιχεία για να ξεκινήσετε."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Ζητήθηκε πρόσβαση"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Το κοινόχρηστο στοιχείο διαγράφηκε",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Το στοιχείο σε αυτό το Send έχει διαγραφεί, επομένως ο σύνδεσμος κοινής χρήσης δεν λειτουργεί πλέον. Αυτό το Send θα αφαιρεθεί αυτόματα σε λίγα λεπτά.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Ακύρωση ανά πάσα στιγμή",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Εξαιρέθηκαν από τη λίστα",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Το στοιχείο επαναφέρθηκε στη λίστα",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Προέκυψε σφάλμα. Δοκιμάστε ξανά την επαναφορά.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Επιβεβαίωση της αναβάθμισής σας",
