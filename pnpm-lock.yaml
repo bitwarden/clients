@@ -197,6 +197,12 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    eslint:
+      specifier: 9.39.4
+      version: 9.39.4
+
 overrides:
   eslint-plugin-rxjs>eslint: 9.39.4
   eslint-plugin-rxjs-angular>eslint: 9.39.4
@@ -619,7 +625,7 @@ importers:
         specifier: 6.8.11
         version: 6.8.11(supports-color@11.0.0)
       eslint:
-        specifier: 9.39.4
+        specifier: 'catalog:'
         version: 9.39.4(jiti@1.21.7)(supports-color@11.0.0)
       eslint-config-prettier:
         specifier: 10.1.8
