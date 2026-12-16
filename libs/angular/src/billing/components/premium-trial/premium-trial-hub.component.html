@@ -1,16 +1,6 @@
-<bit-dialog [title]="title()">
+<bit-dialog [title]="title()" [subtitle]="subtitle() ?? undefined">
   <bit-icon-tile slot="start" icon="bwi-premium" variant="teal"></bit-icon-tile>
   <div bitDialogContent>
-    <!-- The design sets this under the title, inside the header. bit-dialog's title is clamped to
-         two lines, so a sub-line projected there is cut off whenever the title wraps. It is drawn
-         here, pulled up to the header and indented to start where the title does. -->
-    <p
-      bitTypography="helper"
-      class="-tw-mt-3 tw-mb-3 tw-ps-12 tw-text-muted"
-      data-testid="premium-trial-hub-day"
-    >
-      {{ subtitle() }}
-    </p>
     <!-- The rows of both cards are bit-items with their own card outline taken off, so that the
          card around them draws the one border and each row keeps only the divider above it. -->
     @if (allCompleted()) {
