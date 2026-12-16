@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Aplanko vardas"
   },
-  "folderHintText": {
-    "message": "Sukurkite aplanką pridėdami pirminio aplanko pavadinimą ir po jo „/“. Pavyzdys: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Nepridėta aplankų"
-  },
-  "createFoldersToOrganize": {
-    "message": "Kurkite aplankus, kad galėtumėte tvarkyti saugyklos elementus"
   },
   "deleteFolderPermanently": {
     "message": "Ar tikrai norite visam laikui ištrinti šį aplanką?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "„Bitwarden for Business“ leidžia bendrinti saugyklos elementus su kitais naudojant organizaciją. Sužinokite daugiau bitwarden.com svetainėje."
-  },
-  "moveToOrganization": {
-    "message": "Perkelti į organizaciją"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ perkelta(s) į $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Išsaugokite prisijungimo elementą šiai svetainei, kad būtų galimas automatinis užpildymas"
   },
-  "yourVaultIsEmpty": {
-    "message": "Jūsų saugykla tuščia"
-  },
   "noItemsMatchSearch": {
     "message": "Nė vienas elementas neatitinka paieškos"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Kolekcija $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Mano aplankas $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Aplankas $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Savininkas $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Filtrai"
-  },
-  "filterVault": {
-    "message": "Filtruoti saugyklą"
-  },
-  "filterApplied": {
-    "message": "Pritaikytas vienas filtras"
-  },
-  "filterAppliedPlural": {
-    "message": "Pritaikyta $COUNT$ filtrų",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Asmeniniai duomenys"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Priskirti"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Elementą galės matyti tik tie organizacijos nariai, kurie turi prieigą prie šių kolekcijų."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Elementą galės matyti tik tie saugyklos nariai, kurie turi prieigą prie šių bendrinamų aplankų."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Elementus galės matyti tik tie organizacijos nariai, kurie turi prieigą prie šių kolekcijų."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Elementus galės matyti tik tie saugyklos nariai, kurie turi prieigą prie šių bendrinamų aplankų."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Pasirinkite kolekcijas, kurias priskirti"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 elementas bus visam laikui perkeltas į pasirinktą organizaciją. Šis elementas nebebus jūsų nuosavybė."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 elementas bus visam laikui perkeltas į pasirinktą saugyklą. Šis elementas nebebus jūsų nuosavybė."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ elementų bus visam laikui perkelti į pasirinktą organizaciją. Šie elementai nebebus jūsų nuosavybė.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ elementų bus visam laikui perkelti į pasirinktą saugyklą. Šie elementai nebebus jūsų nuosavybė.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Bendrinami aplankai sėkmingai pridėti"
   },
-  "itemMovedToCollection": {
-    "message": "Elementas perkeltas į kolekciją"
-  },
   "itemAddedToSharedFolder": {
     "message": "Elementas pridėtas į bendrinamą aplanką"
-  },
-  "itemMovedToCollections": {
-    "message": "Elementas perkeltas į kolekcijas"
   },
   "itemAddedToSharedFolders": {
     "message": "Elementas pridėtas į bendrinamus aplankus"
   },
-  "itemsMovedToCollection": {
-    "message": "Elementai perkelti į kolekciją"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Elementai pridėti į bendrinamą aplanką"
-  },
-  "itemsMovedToCollections": {
-    "message": "Elementai perkelti į kolekcijas"
   },
   "itemsAddedToSharedFolders": {
     "message": "Elementai pridėti į bendrinamus aplankus"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Šiukšlinėje nėra elementų"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Ištrinti elementai atsiras čia ir bus visam laikui ištrinti po 30 dienų"
   },
   "noItemsInTrashDescription": {
     "message": "Ištrinti elementai atsiras čia ir bus visam laikui ištrinti po 30 dienų."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Saugyklos parinktys"
-  },
-  "emptyVaultDescription": {
-    "message": "Saugykla saugo ne tik slaptažodžius. Čia saugiai laikykite prisijungimus, ID, korteles ir pastabas."
   },
   "emptyVaultsDescription": {
     "message": "Pridėkite prisijungimų, ID, kortelių ir kitų elementų, kad pradėtumėte."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Prieiga paprašyta"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

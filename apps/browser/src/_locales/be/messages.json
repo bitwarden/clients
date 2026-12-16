@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Назва папкі"
   },
-  "folderHintText": {
-    "message": "Укладзіце папку, дадаўшы імя бацькоўскай папкі, а затым “/”. Прыклад: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Няма дададзеных папак"
-  },
-  "createFoldersToOrganize": {
-    "message": "Стварайце папкі для арганізацыі элементаў сховішча"
   },
   "deleteFolderPermanently": {
     "message": "Вы ўпэўненыя, што жадаеце назаўсёды выдаліць гэту папку?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden for Business дазваляе дзяліцца элементамі сховішча з іншымі, выкарыстоўваючы арганізацыю. Даведайцеся больш на сайце bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Перамясціць у арганізацыю"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ перамешчана ў $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Захавайце элемент уваходу для гэтага сайта, каб аўтазапаўняць"
   },
-  "yourVaultIsEmpty": {
-    "message": "Ваша сховішча нічога не змяшчае"
-  },
   "noItemsMatchSearch": {
     "message": "Пошук не даў вынікаў"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Калекцыя $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Мая папка $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Папка $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Уладальнік $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Фільтры"
-  },
-  "filterVault": {
-    "message": "Фільтраваць сховішча"
-  },
-  "filterApplied": {
-    "message": "Ужыты адзін фільтр"
-  },
-  "filterAppliedPlural": {
-    "message": "Ужыта $COUNT$ фільтраў",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Асабістыя даныя"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Прызначыць"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Толькі члены арганізацыі з доступам да гэтых калекцый змогуць убачыць элемент."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Толькі ўдзельнікі сховішча з доступам да гэтых агульных папак змогуць убачыць элемент."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Толькі члены арганізацыі з доступам да гэтых калекцый змогуць убачыць элементы."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Толькі ўдзельнікі сховішча з доступам да гэтых агульных папак змогуць убачыць элементы."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Выберыце калекцыі для прызначэння"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 элемент будзе назаўсёды перанесены ў выбраную арганізацыю. Вы больш не будзеце ўладальнікам гэтага элемента."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 элемент будзе назаўсёды перанесены ў выбранае сховішча. Вы больш не будзеце ўладальнікам гэтага элемента."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ элементаў будуць назаўсёды перанесены ў выбраную арганізацыю. Вы больш не будзеце ўладальнікам гэтых элементаў.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ элементаў будуць назаўсёды перанесены ў выбранае сховішча. Вы больш не будзеце ўладальнікам гэтых элементаў.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Агульныя папкі паспяхова дададзены"
   },
-  "itemMovedToCollection": {
-    "message": "Элемент перамешчаны ў калекцыю"
-  },
   "itemAddedToSharedFolder": {
     "message": "Элемент дададзены ў агульную папку"
-  },
-  "itemMovedToCollections": {
-    "message": "Элемент перамешчаны ў калекцыі"
   },
   "itemAddedToSharedFolders": {
     "message": "Элемент дададзены ў агульныя папкі"
   },
-  "itemsMovedToCollection": {
-    "message": "Элементы перамешчаны ў калекцыю"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Элементы дададзены ў агульную папку"
-  },
-  "itemsMovedToCollections": {
-    "message": "Элементы перамешчаны ў калекцыі"
   },
   "itemsAddedToSharedFolders": {
     "message": "Элементы дададзены ў агульныя папкі"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Няма элементаў у сметніцы"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Элементы, якія вы выдаляеце, з'явяцца тут і будуць назаўсёды выдалены праз 30 дзён"
   },
   "noItemsInTrashDescription": {
     "message": "Элементы, якія вы выдаляеце, з'явяцца тут і будуць назаўсёды выдалены праз 30 дзён."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Параметры сховішча"
-  },
-  "emptyVaultDescription": {
-    "message": "Сховішча абараняе не толькі вашы паролі. Захоўвайце бяспечныя ўваходы, пасведчанні асобы, карты і нататкі тут."
   },
   "emptyVaultsDescription": {
     "message": "Дадайце ўваходы, пасведчанні асобы, карты і іншыя элементы, каб пачаць."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

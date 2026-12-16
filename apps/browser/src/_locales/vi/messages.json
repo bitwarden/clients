@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Tên thư mục"
   },
-  "folderHintText": {
-    "message": "Tạo một thư mục con bằng cách thêm tên thư mục cha theo sau là dấu “/”. Ví dụ: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Không thêm thư mục nào"
-  },
-  "createFoldersToOrganize": {
-    "message": "Tạo thư mục để tổ chức các mục trong kho của bạn"
   },
   "deleteFolderPermanently": {
     "message": "Bạn có chắc muốn xóa vĩnh viễn thư mục này?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden cho Doanh Nghiệp cho phép bạn chia sẻ các mục trong kho mật khẩu với người khác bằng cách tạo một tổ chức. Tìm hiểu thêm trên bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Di chuyển đến tổ chức"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ đã được di chuyển đến $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Lưu thông tin đăng nhập cho trang này để tự động điền"
   },
-  "yourVaultIsEmpty": {
-    "message": "Kho của bạn trống"
-  },
   "noItemsMatchSearch": {
     "message": "Không có kết quả nào phù hợp với tìm kiếm của bạn"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Bộ sưu tập $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Thư mục của tôi $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Thư mục $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Chủ sở hữu $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Bộ lọc"
-  },
-  "filterVault": {
-    "message": "Lọc kho"
-  },
-  "filterApplied": {
-    "message": "Một bộ lọc đã được áp dụng"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ bộ lọc đã được áp dụng",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Thông tin cá nhân"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Gán"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Chỉ những thành viên của tổ chức có quyền truy cập vào các bộ sưu tập này mới có thể xem mục này."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Chỉ các thành viên kho lưu trữ có quyền truy cập vào các thư mục chia sẻ này mới có thể nhìn thấy mục này."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Chỉ những thành viên của tổ chức có quyền truy cập vào các bộ sưu tập này mới có thể xem các mục này."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Chỉ các thành viên kho lưu trữ có quyền truy cập vào các thư mục chia sẻ này mới có thể nhìn thấy các mục này."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Chọn bộ sưu tập để gán"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 mục sẽ được chuyển vĩnh viễn đến tổ chức đã chọn. Bạn sẽ không còn sở hữu mục này nữa."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 mục sẽ bị chuyển vĩnh viễn sang kho lưu trữ đã chọn. Bạn sẽ không còn sở hữu mục này nữa."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ mục sẽ được chuyển vĩnh viễn đến tổ chức đã chọn. Bạn sẽ không còn sở hữu các mục này nữa.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ mục sẽ bị chuyển vĩnh viễn sang kho lưu trữ đã chọn. Bạn sẽ không còn sở hữu các mục này nữa.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Đã thêm thành công các thư mục chia sẻ"
   },
-  "itemMovedToCollection": {
-    "message": "Mục đã được di chuyển vào bộ sưu tập"
-  },
   "itemAddedToSharedFolder": {
     "message": "Đã thêm mục vào thư mục chia sẻ"
-  },
-  "itemMovedToCollections": {
-    "message": "Mục đã được di chuyển vào các bộ sưu tập"
   },
   "itemAddedToSharedFolders": {
     "message": "Đã thêm mục vào các thư mục chia sẻ"
   },
-  "itemsMovedToCollection": {
-    "message": "Các mục đã được di chuyển vào bộ sưu tập"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Đã thêm các mục vào thư mục chia sẻ"
-  },
-  "itemsMovedToCollections": {
-    "message": "Các mục đã được di chuyển vào các bộ sưu tập"
   },
   "itemsAddedToSharedFolders": {
     "message": "Đã thêm các mục vào các thư mục chia sẻ"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Không có mục nào trong thùng rác"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Các mục bạn xóa sẽ xuất hiện ở đây và sẽ bị xóa vĩnh vĩnh sau 30 ngày"
   },
   "noItemsInTrashDescription": {
     "message": "Items you delete will appear here and be permanently deleted after 30 days."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Tùy chọn kho"
-  },
-  "emptyVaultDescription": {
-    "message": "Kho lưu trữ không chỉ bảo vệ mỗi mật khẩu. Bạn có thể lưu trữ an toàn các thông tin đăng nhập, giấy tờ tùy thân, thẻ và ghi chú tại đây."
   },
   "emptyVaultsDescription": {
     "message": "Add logins, IDs, cards, and other items to get started."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",
