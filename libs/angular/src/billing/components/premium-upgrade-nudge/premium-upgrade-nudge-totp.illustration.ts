@@ -15,7 +15,7 @@ export const PremiumUpgradeNudgeTotpIllustration = svg`
     <rect class="tw-fill-shadow" x="6" y="6" width="327" height="126" rx="4" opacity="0.3" filter="url(#premium-nudge-totp-shadow-far)"/>
     <rect class="tw-fill-shadow" x="7" y="5" width="325" height="124" rx="3" opacity="0.3" filter="url(#premium-nudge-totp-shadow-near)"/>
     <rect class="tw-fill-bg-primary" x="5" y="1" width="329" height="128" rx="5.03"/>
-    <rect class="tw-stroke-border-base" x="5.32" y="1.32" width="328.37" height="127.37" rx="4.71" stroke-width="0.63"/>
+    <rect class="tw-stroke-border-base" x="5.5" y="1.5" width="328" height="127" rx="4.53" stroke-width="1"/>
     <g id="premium-nudge-totp-logos">
       <g clip-path="url(#premium-nudge-totp-amazon-clip)">
         <defs>
