@@ -6,6 +6,7 @@ import { CipherType } from "@bitwarden/common/vault/enums";
 
 import { BrowserApi } from "../../../../../platform/browser/browser-api";
 import { InlineMenuCipherData } from "../../../../background/abstractions/overlay.background";
+import { ActionButton } from "../../../../content/components/buttons/action-button";
 import {
   InlineMenuCipherList,
   InlineMenuPasswordGenerator,
@@ -23,12 +24,17 @@ import { AutofillInlineMenuList } from "./autofill-inline-menu-list";
 jest.mock("lit", () => ({ render: jest.fn(), nothing: Symbol("nothing") }));
 jest.mock("@emotion/css", () => ({ css: jest.fn(() => "") }));
 jest.mock("../../../../content/components/inline-menu", () => ({
+  InlineMenuContainer: jest.fn(({ children }) => children),
   InlineMenuPrompt: jest.fn(() => "prompt"),
   InlineMenuCipherList: jest.fn(() => "cipher-list"),
   InlineMenuPasswordGenerator: jest.fn(() => "password-generator"),
 }));
+jest.mock("../../../../content/components/buttons/action-button", () => ({
+  ActionButton: jest.fn(() => "action-button"),
+}));
 jest.mock("../../../../content/components/icons", () => ({
   Lock: jest.fn(),
+  Plus: jest.fn(),
   ExternalLink: jest.fn(),
   Key: jest.fn(),
   Refresh: jest.fn(),
@@ -155,6 +161,117 @@ describe("AutofillInlineMenuList", () => {
         );
       });
 
+      it("renders the Lit empty-state prompt", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers: [],
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuPrompt).toHaveBeenCalledWith(
+          expect.objectContaining({
+            dataTestId: "inline-menu-empty-state",
+            actionDataTestId: "inline-menu-new-item-button",
+          }),
+        );
+        expect(
+          autofillInlineMenuList["inlineMenuListContainer"].querySelector(".no-items"),
+        ).toBeNull();
+      });
+
+      it("renders the Lit show all items action with the new item action when the empty list is filtered", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers: [],
+            inlineMenuFilterIsActive: true,
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuPrompt).toHaveBeenCalledWith(
+          expect.objectContaining({
+            actionDataTestId: "inline-menu-new-item-button",
+            handleKeyUp: expect.any(Function),
+            secondaryAction: expect.objectContaining({
+              actionDataTestId: "inline-menu-show-all-items-button",
+              handleKeyUp: expect.any(Function),
+            }),
+          }),
+        );
+      });
+
+      it("renders the Lit show all items action below a filtered cipher list", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers: [createAutofillOverlayCipherDataMock(1)],
+            inlineMenuFilterIsActive: true,
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuCipherList).toHaveBeenCalledWith(
+          expect.objectContaining({
+            onListEdgeReached: expect.any(Function),
+            newItem: expect.objectContaining({
+              actionDataTestId: "inline-menu-show-all-items-button",
+              handleKeyUp: expect.any(Function),
+            }),
+          }),
+        );
+      });
+
+      it("allows the user to add a vault item from the Lit empty-state prompt", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers: [],
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        const { handleAction } = (InlineMenuPrompt as jest.Mock).mock.calls[0][0];
+        handleAction(new Event("click"));
+
+        expect(globalThis.parent.postMessage).toHaveBeenCalledWith(
+          {
+            command: "addNewVaultItem",
+            portKey,
+            addNewCipherType: CipherType.Login,
+            token: "test-token",
+          },
+          expectedOrigin,
+        );
+      });
+
+      it("keeps the legacy empty-state DOM when useLitComponents is false", async () => {
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers: [],
+            portKey,
+            useLitComponents: false,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuPrompt).not.toHaveBeenCalled();
+        expect(
+          autofillInlineMenuList["inlineMenuListContainer"].querySelector(".no-items"),
+        ).not.toBeNull();
+      });
+
       it("renders the Lit save-login prompt", async () => {
         postWindowMessage(
           createInitAutofillInlineMenuListMessageMock({
@@ -252,6 +369,58 @@ describe("AutofillInlineMenuList", () => {
         ).toBeNull();
       });
 
+      it("renders the Lit new item action when account creation is enabled", async () => {
+        const ciphers = [createAutofillOverlayCipherDataMock(1)];
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers,
+            portKey,
+            useLitComponents: true,
+            showInlineMenuAccountCreation: true,
+          }),
+        );
+        await flushPromises();
+
+        expect(InlineMenuCipherList).toHaveBeenCalledWith(
+          expect.objectContaining({
+            newItem: expect.objectContaining({
+              actionDataTestId: "inline-menu-new-item-button",
+            }),
+          }),
+        );
+        expect(
+          autofillInlineMenuList["inlineMenuListContainer"].querySelector("#new-item-button"),
+        ).toBeNull();
+      });
+
+      it("adds a vault item from the Lit cipher list new item action", async () => {
+        const ciphers = [createAutofillOverlayCipherDataMock(1)];
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers,
+            portKey,
+            useLitComponents: true,
+            showInlineMenuAccountCreation: true,
+          }),
+        );
+        await flushPromises();
+
+        const { newItem } = (InlineMenuCipherList as jest.Mock).mock.calls[0][0];
+        newItem.handleAction(new Event("click"));
+
+        expect(globalThis.parent.postMessage).toHaveBeenCalledWith(
+          {
+            command: "addNewVaultItem",
+            portKey,
+            addNewCipherType: CipherType.Login,
+            token: "test-token",
+          },
+          expectedOrigin,
+        );
+      });
+
       it("fills a cipher from the Lit cipher list", async () => {
         const ciphers = [createAutofillOverlayCipherDataMock(1)];
         postWindowMessage(
@@ -277,6 +446,43 @@ describe("AutofillInlineMenuList", () => {
           },
           expectedOrigin,
         );
+      });
+
+      it("renders the Lit action button loader when a passkey cipher is filled", async () => {
+        const ciphers = [
+          createAutofillOverlayCipherDataMock(1, {
+            login: {
+              username: "username1",
+              passkey: {
+                rpName: "https://example.com",
+                userName: "username1",
+              },
+            },
+          }),
+        ];
+        postWindowMessage(
+          createInitAutofillInlineMenuListMessageMock({
+            authStatus: AuthenticationStatus.Unlocked,
+            ciphers,
+            portKey,
+            useLitComponents: true,
+          }),
+        );
+        await flushPromises();
+
+        const { handleFillCipher } = (InlineMenuCipherList as jest.Mock).mock.calls[0][0];
+        handleFillCipher(ciphers[0], new Event("click"));
+
+        expect(ActionButton).toHaveBeenCalledWith(
+          expect.objectContaining({
+            isLoading: true,
+          }),
+        );
+        expect(
+          autofillInlineMenuList["inlineMenuListContainer"].querySelector(
+            ".passkey-authenticating-loader",
+          ),
+        ).toBeNull();
       });
 
       it("views a cipher from the Lit cipher list", async () => {
@@ -692,6 +898,155 @@ describe("AutofillInlineMenuList", () => {
             addNewCipherType: CipherType.Login,
             token: "test-token",
           },
+          expectedOrigin,
+        );
+      });
+    });
+
+    describe("the show all items button for a filtered list", () => {
+      const getShowAllItemsButton = () =>
+        autofillInlineMenuList["inlineMenuListContainer"].querySelector("#show-all-items-button");
+
+      beforeEach(() => {
+        postWindowMessage(createInitAutofillInlineMenuListMessageMock());
+      });
+
+      it("does not render the button when the list is not filtered", async () => {
+        postWindowMessage({
+          command: "updateAutofillInlineMenuListCiphers",
+          ciphers: [createAutofillOverlayCipherDataMock(1)],
+          token: "test-token",
+        });
+        await flushPromises();
+
+        expect(getShowAllItemsButton()).toBeNull();
+      });
+
+      it("renders the button when the list is filtered, including when nothing matches", async () => {
+        postWindowMessage({
+          command: "updateAutofillInlineMenuListCiphers",
+          ciphers: [createAutofillOverlayCipherDataMock(1)],
+          inlineMenuFilterIsActive: true,
+          token: "test-token",
+        });
+        await flushPromises();
+        expect(getShowAllItemsButton()).not.toBeNull();
+
+        postWindowMessage({
+          command: "updateAutofillInlineMenuListCiphers",
+          ciphers: [],
+          inlineMenuFilterIsActive: true,
+          token: "test-token",
+        });
+        await flushPromises();
+        expect(getShowAllItemsButton()).not.toBeNull();
+        expect(
+          autofillInlineMenuList["inlineMenuListContainer"].querySelector("#new-item-button"),
+        ).not.toBeNull();
+      });
+
+      describe("keyboard navigation when the filter matches nothing", () => {
+        beforeEach(async () => {
+          postWindowMessage(
+            createInitAutofillInlineMenuListMessageMock({
+              ciphers: [],
+              inlineMenuFilterIsActive: true,
+              portKey,
+            }),
+          );
+          await flushPromises();
+        });
+
+        it("moves focus from the new item button to the button on ArrowDown and ArrowUp", () => {
+          const newItemButton = autofillInlineMenuList["inlineMenuListContainer"].querySelector(
+            "#new-item-button",
+          ) as HTMLElement;
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(showAllItemsButton, "focus");
+
+          newItemButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowDown" }));
+          newItemButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowUp" }));
+
+          expect(showAllItemsButton.focus).toHaveBeenCalledTimes(2);
+        });
+
+        it("moves focus from the button to the new item button on ArrowDown and ArrowUp", () => {
+          const newItemButton = autofillInlineMenuList["inlineMenuListContainer"].querySelector(
+            "#new-item-button",
+          ) as HTMLElement;
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(newItemButton, "focus");
+
+          showAllItemsButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowDown" }));
+          showAllItemsButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowUp" }));
+
+          expect(newItemButton.focus).toHaveBeenCalledTimes(2);
+        });
+      });
+
+      describe("keyboard navigation", () => {
+        let fillCipherElements: NodeListOf<HTMLElement>;
+
+        beforeEach(async () => {
+          postWindowMessage(
+            createInitAutofillInlineMenuListMessageMock({
+              inlineMenuFilterIsActive: true,
+              portKey,
+            }),
+          );
+          await flushPromises();
+          fillCipherElements =
+            autofillInlineMenuList["inlineMenuListContainer"].querySelectorAll<HTMLElement>(
+              ".fill-cipher-button",
+            );
+        });
+
+        it("focuses the button when ArrowDown is pressed on the last cipher", () => {
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(showAllItemsButton, "focus");
+
+          fillCipherElements[fillCipherElements.length - 1].dispatchEvent(
+            new KeyboardEvent("keyup", { code: "ArrowDown" }),
+          );
+
+          expect(showAllItemsButton.focus).toHaveBeenCalled();
+        });
+
+        it("focuses the button when ArrowUp is pressed on the first cipher", () => {
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(showAllItemsButton, "focus");
+
+          fillCipherElements[0].dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowUp" }));
+
+          expect(showAllItemsButton.focus).toHaveBeenCalled();
+        });
+
+        it("moves focus to the first cipher on ArrowDown and the last cipher on ArrowUp", () => {
+          const showAllItemsButton = getShowAllItemsButton() as HTMLElement;
+          jest.spyOn(fillCipherElements[0], "focus");
+          jest.spyOn(fillCipherElements[fillCipherElements.length - 1], "focus");
+
+          showAllItemsButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowDown" }));
+          showAllItemsButton.dispatchEvent(new KeyboardEvent("keyup", { code: "ArrowUp" }));
+
+          expect(fillCipherElements[0].focus).toHaveBeenCalled();
+          expect(fillCipherElements[fillCipherElements.length - 1].focus).toHaveBeenCalled();
+        });
+      });
+
+      it("asks the background to show all items when clicked", async () => {
+        postWindowMessage({
+          command: "updateAutofillInlineMenuListCiphers",
+          ciphers: [createAutofillOverlayCipherDataMock(1)],
+          inlineMenuFilterIsActive: true,
+          token: "test-token",
+        });
+        await flushPromises();
+
+        getShowAllItemsButton().dispatchEvent(new Event("click"));
+
+        expect(globalThis.parent.postMessage).toHaveBeenCalledWith(
+          expect.objectContaining({ command: "showAllInlineMenuItems", token: "test-token" }),
           expectedOrigin,
         );
       });

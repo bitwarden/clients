@@ -3,7 +3,9 @@ import {
   Component,
   DestroyRef,
   OnInit,
+  Type,
   WritableSignal,
+  computed,
   inject,
   signal,
 } from "@angular/core";
@@ -32,7 +34,6 @@ import {
 } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import {
-  CollectionAccessSelectionView,
   CollectionAdminView,
   CollectionView,
   CollectionResponse,
@@ -40,14 +41,13 @@ import {
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { getById } from "@bitwarden/common/platform/misc";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 import {
   DIALOG_DATA,
+  CopyClickDirective,
   DialogConfig,
   DialogRef,
   SelectModule,
@@ -55,7 +55,6 @@ import {
   DialogService,
   ToastService,
 } from "@bitwarden/components";
-import { Vfo1I18nPipe, Vfo1IconPipe, Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { openChangePlanDialog } from "../../../../../billing/organizations/change-plan-dialog.component";
 import { SharedModule } from "../../../../../shared";
@@ -72,6 +71,10 @@ import {
 } from "../access-selector/access-selector.models";
 import { AccessSelectorModule } from "../access-selector/access-selector.module";
 
+import {
+  COLLECTION_ACCESS_RULE_CALLOUT,
+  CollectionAccessRuleCallout,
+} from "./collection-access-rule-callout.token";
 import {
   CollectionDialogAction,
   CollectionDialogParams,
@@ -90,7 +93,7 @@ type ButtonType = (typeof ButtonType)[keyof typeof ButtonType];
 @Component({
   selector: "app-collection-dialog",
   templateUrl: "collection-dialog.component.html",
-  imports: [SharedModule, AccessSelectorModule, SelectModule, Vfo1IconPipe, Vfo1I18nPipe],
+  imports: [SharedModule, AccessSelectorModule, CopyClickDirective, SelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CollectionDialogComponent implements OnInit {
@@ -106,9 +109,13 @@ export class CollectionDialogComponent implements OnInit {
   private readonly accountService = inject(AccountService);
   private readonly toastService = inject(ToastService);
   private readonly collectionService = inject(CollectionService);
-  private readonly configService = inject(ConfigService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
+
+  /** PAM's access-rule callout, provided by commercial code; null in OSS-only builds. */
+  protected readonly accessRuleCallout: Type<CollectionAccessRuleCallout> | null = inject(
+    COLLECTION_ACCESS_RULE_CALLOUT,
+    { optional: true },
+  );
 
   protected readonly formGroup = this.formBuilder.group({
     name: ["", [Validators.required, BitValidators.forbiddenCharacters(["/"])]],
@@ -118,6 +125,16 @@ export class CollectionDialogComponent implements OnInit {
     access: [[] as AccessItemValue[]],
     selectedOrg: "" as OrganizationId,
   });
+
+  private readonly externalIdValue = toSignal(
+    this.formGroup.controls.externalId.valueChanges.pipe(map((value) => value || undefined)),
+    { initialValue: this.formGroup.controls.externalId.value || undefined },
+  );
+
+  /** The external ID, shown read-only and only in the Admin Console. */
+  protected readonly externalId = computed(() =>
+    this.params.isAdminConsoleActive ? this.externalIdValue() : undefined,
+  );
 
   private readonly activeUserId$ = this.accountService.activeAccount$.pipe(getUserId);
 
@@ -284,10 +301,6 @@ export class CollectionDialogComponent implements OnInit {
     this.params.initialPermission ?? CollectionPermission.View,
   );
 
-  protected readonly btnTextAddCreateFeatureFlag = toSignal(
-    this.configService.getFeatureFlag$(FeatureFlag.PM32380_BtnTextAddCreate),
-  );
-
   private readonly orgExceedingCollectionLimit$ = this.organizationSelected.statusChanges.pipe(
     filter(() => !!this.organizationSelected.errors?.cannotCreateCollections),
     switchMap(() =>
@@ -334,7 +347,6 @@ export class CollectionDialogComponent implements OnInit {
           .encryptedCollections$(userId)
           .pipe(map((collections) => collections ?? [])),
         this.i18nService,
-        this.vfo1TerminologyService.enabled(),
       ),
     );
 
@@ -410,10 +422,6 @@ export class CollectionDialogComponent implements OnInit {
     return this.formGroup.controls.selectedOrg;
   }
 
-  protected get isExternalIdVisible(): boolean {
-    return !!this.params.isAdminConsoleActive && !!this.formGroup.get("externalId")?.value;
-  }
-
   protected get collectionId() {
     return this.params.collectionId;
   }
@@ -457,15 +465,9 @@ export class CollectionDialogComponent implements OnInit {
       const accessTabError = this.formGroup.controls.access.hasError("managePermissionRequired");
 
       if (this.tabIndex() === CollectionDialogTabType.Access && !accessTabError) {
-        const collectionInfoKey = this.vfo1TerminologyService.enabled()
-          ? "sharedFolderInfo"
-          : "collectionInfo";
         this.toastService.showToast({
           variant: "error",
-          message: this.i18nService.t(
-            "fieldOnTabRequiresAttention",
-            this.i18nService.t(collectionInfoKey),
-          ),
+          message: this.i18nService.t("fieldOnTabRequiresAttention", this.i18nService.t("details")),
         });
       } else if (this.tabIndex() === CollectionDialogTabType.Info && accessTabError) {
         this.toastService.showToast({
@@ -518,14 +520,7 @@ export class CollectionDialogComponent implements OnInit {
       ? await this.collectionAdminService.update(collectionView, userId)
       : await this.collectionAdminService.create(collectionView, userId);
 
-    const vfo1Enabled = this.vfo1TerminologyService.enabled();
-    const savedMessageKey = this.editMode
-      ? vfo1Enabled
-        ? "editedSharedFolderId"
-        : "editedCollectionId"
-      : vfo1Enabled
-        ? "createdSharedFolderId"
-        : "createdCollectionId";
+    const savedMessageKey = this.editMode ? "editedSharedFolderId" : "addedSharedFolderId";
     this.toastService.showToast({
       variant: "success",
       message: this.i18nService.t(savedMessageKey, collectionView.name),
@@ -541,11 +536,10 @@ export class CollectionDialogComponent implements OnInit {
     }
 
     const collection = this.collection();
-    const vfo1Enabled = this.vfo1TerminologyService.enabled();
     const confirmed = await this.dialogService.openSimpleDialog({
       title: collection?.name ?? "",
       content: {
-        key: vfo1Enabled ? "deleteSharedFolderConfirmation" : "deleteCollectionConfirmation",
+        key: "deleteSharedFolderConfirmation",
       },
       type: "warning",
     });
@@ -563,10 +557,7 @@ export class CollectionDialogComponent implements OnInit {
 
     this.toastService.showToast({
       variant: "success",
-      message: this.i18nService.t(
-        vfo1Enabled ? "deletedSharedFolderId" : "deletedCollectionId",
-        collection?.name,
-      ),
+      message: this.i18nService.t("deletedSharedFolderId", collection?.name),
     });
 
     this.close(CollectionDialogAction.Deleted, collection);
@@ -694,9 +685,7 @@ function mapUserToAccessItemView(
     readonly: false,
     readonlyPermission:
       collection != null
-        ? convertToPermission(
-            new CollectionAccessSelectionView(collection.users.find((u) => u.id === user.id)),
-          )
+        ? convertToPermission(collection.users.find((u) => u.id === user.id))
         : undefined,
   };
 }

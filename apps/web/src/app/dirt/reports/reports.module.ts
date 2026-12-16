@@ -1,4 +1,3 @@
-import { OverlayModule } from "@angular/cdk/overlay";
 import { CommonModule } from "@angular/common";
 import { NgModule } from "@angular/core";
 
@@ -7,13 +6,13 @@ import {
   ChipActionComponent,
   ChipFilterComponent,
   TooltipDirective,
+  BreadcrumbsModule,
 } from "@bitwarden/components";
 import {
   CipherFormConfigService,
   DefaultCipherFormConfigService,
   RoutedVaultFilterBridgeService,
   RoutedVaultFilterService,
-  Vfo1IconPipe,
 } from "@bitwarden/vault";
 
 import { HeaderModule } from "../../layouts/header/header.module";
@@ -37,7 +36,6 @@ import { ReportsSharedModule } from "./shared";
 @NgModule({
   imports: [
     CommonModule,
-    OverlayModule,
     SharedModule,
     ReportsSharedModule,
     ReportsRoutingModule,
@@ -49,7 +47,7 @@ import { ReportsSharedModule } from "./shared";
     BerryComponent,
     PasskeyReportComponent,
     TooltipDirective,
-    Vfo1IconPipe,
+    BreadcrumbsModule,
   ],
   declarations: [
     BreachReportComponent,

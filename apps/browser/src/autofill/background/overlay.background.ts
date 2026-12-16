@@ -42,6 +42,11 @@ import {
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import {
+  IntraprocessMessageSender,
+  isExternalMessage,
+  MessageListener,
+} from "@bitwarden/common/platform/messaging";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { ThemeStateService } from "@bitwarden/common/platform/theming/theme-state.service";
 import { UserId } from "@bitwarden/common/types/guid";
@@ -70,6 +75,7 @@ import {
   openAddEditVaultItemPopout,
   openViewVaultItemPopout,
 } from "../../vault/popup/utils/vault-popout-window";
+import { AutofillOutcome } from "../enums/autofill-outcome.enum";
 import {
   AutofillOverlayElement,
   AutofillOverlayPort,
@@ -80,7 +86,9 @@ import {
   MAX_SUB_FRAME_DEPTH,
 } from "../enums/autofill-overlay.enum";
 import AutofillField from "../models/autofill-field";
+import { AutofillOrchestrator, didFillOccur, shouldAutoCopyTotp } from "../orchestration";
 import { AutofillService, PageDetail } from "../services/abstractions/autofill.service";
+import { CipherUse, FillCipherPolicy } from "../services/abstractions/fill-cipher-policy";
 import { InlineMenuFieldQualificationService } from "../services/abstractions/inline-menu-field-qualifications.service";
 import {
   areKeyValuesNull,
@@ -91,8 +99,15 @@ import {
   specialCharacterToKeyMap,
 } from "../utils";
 import { trackGeneratedCredential } from "../utils/credential-history-utils";
+import { filterInlineMenuCiphersByEnteredValue } from "../utils/inline-menu-filter-utils";
 import { getSubFrameUrlVariations } from "../utils/url-variations";
 
+import {
+  ADD_TO_LOCKED_VAULT_PENDING_NOTIFICATIONS,
+  LockedVaultPendingNotificationsData,
+  RETRY_SENDER,
+  RETRY_WHEN_UNLOCK_COMPLETED,
+} from "./abstractions/notification.background";
 import { ModifyLoginCipherFormData } from "./abstractions/overlay-notifications.background";
 import {
   BuildCipherDataParams,
@@ -163,6 +178,9 @@ export class OverlayBackground implements OverlayBackgroundInterface {
   private currentInlineMenuCiphersCount: number = 0;
   private currentAddNewItemData: CurrentAddNewItemData | null = null;
   private focusedFieldData: FocusedFieldData | null = null;
+  private focusedFieldValue: string = "";
+  private showAllInlineMenuItems: boolean = false;
+  private inlineMenuFilterIsActive: boolean = false;
   private allFieldData: AutofillField[] = [];
   private isFieldCurrentlyFocused: boolean = false;
   private isFieldCurrentlyFilling: boolean = false;
@@ -185,6 +203,8 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     checkIsInlineMenuCiphersPopulated: ({ sender }) =>
       this.checkIsInlineMenuCiphersPopulated(sender),
     updateFocusedFieldData: ({ message, sender }) => this.setFocusedFieldData(message, sender),
+    updateFocusedFieldValue: ({ message, sender }) => this.updateFocusedFieldValue(message, sender),
+    getFilterInlineMenuSettingValue: () => this.getFilterInlineMenuSettingValue(),
     updateIsFieldCurrentlyFocused: ({ message, sender }) =>
       this.updateIsFieldCurrentlyFocused(message, sender),
     checkIsFieldCurrentlyFocused: () => this.checkIsFieldCurrentlyFocused(),
@@ -219,14 +239,6 @@ export class OverlayBackground implements OverlayBackgroundInterface {
         this.triggerDestroyInlineMenuListeners(tab, message.subFrameData?.frameId),
       ),
     collectPageDetailsResponse: ({ message, sender }) => this.storePageDetails(message, sender),
-    unlockCompleted: ({ message }) => this.unlockCompleted(message),
-    doFullSync: () => this.updateOverlayCiphers(),
-    addedCipher: () => this.updateOverlayCiphers(),
-    addEditCipherSubmitted: () => this.updateOverlayCiphers(),
-    editedCipher: () => this.updateOverlayCiphers(),
-    deletedCipher: () => this.updateOverlayCiphers(),
-    bgSaveCipher: () => this.updateOverlayCiphers(),
-    updateOverlayCiphers: () => this.updateOverlayCiphers(),
     fido2AbortRequest: ({ sender }) =>
       void this.withSenderTab(sender, (tab) => this.abortFido2ActiveRequest(tab.id)),
     routeTargetedFieldsToFrame: ({ message, sender }) =>
@@ -254,6 +266,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     refreshGeneratedPassword: () => this.updateGeneratedPassword(true),
     fillGeneratedPassword: ({ port }) => this.fillGeneratedPassword(port),
     refreshOverlayCiphers: () => this.updateOverlayCiphers(false),
+    showAllInlineMenuItems: ({ port }) => this.showAllItemsInInlineMenu(port),
   };
 
   constructor(
@@ -274,7 +287,12 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     private accountService: AccountService,
     private generatorHistoryService: GeneratorHistoryService,
     private generatorService: CredentialGeneratorService,
+    private autofillOrchestrator: AutofillOrchestrator,
     private configService: ConfigService,
+    /** Publishes the retry queued for after the unlock. */
+    private intraprocessMessageSender: IntraprocessMessageSender,
+    private messageListener: MessageListener,
+    private fillCipherPolicy: FillCipherPolicy,
   ) {
     this.initOverlayEventObservables();
   }
@@ -541,6 +559,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       ciphers,
       showInlineMenuAccountCreation: this.shouldShowInlineMenuAccountCreation(),
       showPasskeysLabels: this.showPasskeysLabelsWithinInlineMenu,
+      inlineMenuFilterIsActive: this.inlineMenuFilterIsActive,
       focusedFieldHasValue: await this.checkFocusedFieldHasValue(tab),
     });
   }
@@ -567,7 +586,11 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     }
 
     const cipherViews = (
-      await this.cipherService.getAllDecryptedForUrl(currentTab.url || "", activeUserId)
+      await this.fillCipherPolicy.ciphersForUrl(
+        currentTab.url || "",
+        activeUserId,
+        CipherUse.UserFill,
+      )
     ).sort((a, b) => this.cipherService.sortCiphersByLastUsedThenName(a, b));
 
     return this.cardAndIdentityCiphers
@@ -591,11 +614,9 @@ export class OverlayBackground implements OverlayBackgroundInterface {
 
     this.cardAndIdentityCiphers.clear();
     const cipherViews = (
-      await this.cipherService.getAllDecryptedForUrl(currentTab.url || "", userId, [
-        CipherType.Card,
-        CipherType.Identity,
-        CipherType.SshKey,
-      ])
+      await this.fillCipherPolicy.ciphersForUrl(currentTab.url || "", userId, CipherUse.UserFill, {
+        includeOtherTypes: [CipherType.Card, CipherType.Identity, CipherType.SshKey],
+      })
     ).sort((a, b) => this.cipherService.sortCiphersByLastUsedThenName(a, b));
 
     if (!this.cardAndIdentityCiphers) {
@@ -629,7 +650,10 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       firstValueFrom(this.environmentService.environment$),
     ]);
     const iconsServerUrl: string | null = env.getIconsUrl() ?? null;
-    const inlineMenuCiphersArray = Array.from(this.inlineMenuCiphers);
+    const unfilteredInlineMenuCiphersArray = Array.from(this.inlineMenuCiphers);
+    const inlineMenuCiphersArray = await this.filterInlineMenuCiphersByFieldValue(
+      unfilteredInlineMenuCiphersArray,
+    );
     let inlineMenuCipherData: InlineMenuCipherData[];
     this.showPasskeysLabelsWithinInlineMenu = false;
 
@@ -647,8 +671,106 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       );
     }
 
-    this.currentInlineMenuCiphersCount = inlineMenuCipherData.length;
+    // A filtered list that matches nothing still offers "Show all items", so the menu remains populated.
+    this.currentInlineMenuCiphersCount = this.inlineMenuFilterIsActive
+      ? unfilteredInlineMenuCiphersArray.length
+      : inlineMenuCipherData.length;
     return inlineMenuCipherData;
+  }
+
+  /**
+   * Narrows the page-matched ciphers by the value entered in the focused username/email field,
+   * when filtering applies to the focused field. Never adds ciphers to the list. Sets
+   * `inlineMenuFilterIsActive` to indicate whether the returned list is filtered.
+   *
+   * @param inlineMenuCiphersArray - The page-matched inline menu ciphers
+   */
+  private async filterInlineMenuCiphersByFieldValue(
+    inlineMenuCiphersArray: [string, CipherView][],
+  ): Promise<[string, CipherView][]> {
+    this.inlineMenuFilterIsActive = false;
+
+    if (
+      !this.focusedFieldValue.trim() ||
+      !inlineMenuCiphersArray.length ||
+      this.showAllInlineMenuItems ||
+      this.focusedFieldData?.inlineMenuFillType !== CipherType.Login ||
+      this.shouldShowInlineMenuAccountCreation() ||
+      !(await this.getFilterInlineMenuSettingValue())
+    ) {
+      return inlineMenuCiphersArray;
+    }
+
+    const filteredCiphersArray = filterInlineMenuCiphersByEnteredValue(
+      inlineMenuCiphersArray,
+      this.focusedFieldValue,
+      this.i18nService.translationLocale,
+    );
+
+    if (!filteredCiphersArray) {
+      return inlineMenuCiphersArray;
+    }
+
+    this.inlineMenuFilterIsActive = true;
+    return filteredCiphersArray;
+  }
+
+  /**
+   * Gets the setting that enables filtering the inline menu ciphers by the focused field's value.
+   */
+  private async getFilterInlineMenuSettingValue(): Promise<boolean> {
+    return (
+      (await firstValueFrom(this.autofillSettingsService.filterInlineMenuByFieldValue$)) === true
+    );
+  }
+
+  /**
+   * Stores the value of the focused username/email field and, when the inline menu list
+   * is open, refreshes it so it reflects the filtered ciphers. The value is stored even when
+   * the list is closed so a list opened later is filtered by the current value.
+   *
+   * @param focusedFieldValue - The current value of the focused field
+   * @param sender - The sender of the extension message
+   */
+  private async updateFocusedFieldValue(
+    { focusedFieldValue }: OverlayBackgroundExtensionMessage,
+    sender: chrome.runtime.MessageSender,
+  ) {
+    if (!sender.tab || !this.senderFrameHasFocusedField(sender)) {
+      return;
+    }
+
+    const previousFocusedFieldValue = this.focusedFieldValue;
+    this.focusedFieldValue = this.toFieldValueString(focusedFieldValue);
+    if (this.focusedFieldValue !== previousFocusedFieldValue) {
+      // "Show all items" only applies to the value that was filtered when it was chosen.
+      this.showAllInlineMenuItems = false;
+    }
+
+    if (this.inlineMenuListPort) {
+      await this.updateInlineMenuListCiphers(sender.tab);
+    }
+  }
+
+  /**
+   * Content script messages are not type-checked at runtime, so only strings are accepted.
+   */
+  private toFieldValueString(fieldValue: unknown): string {
+    return typeof fieldValue === "string" ? fieldValue : "";
+  }
+
+  /**
+   * Displays the unfiltered ciphers in the inline menu list until a different field is focused.
+   *
+   * @param port - The inline menu list port that sent the message
+   */
+  private async showAllItemsInInlineMenu(port: chrome.runtime.Port) {
+    if (!port.sender?.tab) {
+      return;
+    }
+
+    this.showAllInlineMenuItems = true;
+    await this.updateInlineMenuListCiphers(port.sender.tab);
   }
 
   /**
@@ -1446,11 +1568,9 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     }
     const tab = sender.tab;
     const tabId = tab.id;
-    await BrowserApi.tabSendMessage(
-      tab,
-      { command: "collectPageDetails" },
-      { frameId: this.focusedFieldData?.frameId },
-    );
+    // awaiting `collectPageDetails` lets the frames' responses settle into `pageDetailsForTab`
+    // (via `storePageDetails`) before the read.
+    await this.autofillOrchestrator.collectPageDetails(tab, this.focusedFieldData?.frameId);
 
     const pageDetailsForTab = this.pageDetailsForTab[tabId];
     if (!inlineMenuCipherId || !pageDetailsForTab?.size) {
@@ -1491,7 +1611,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       );
     }
 
-    const result = await this.autofillService.doAutoFill({
+    const result = await this.autofillOrchestrator.fillCipher({
       tab,
       cipher,
       pageDetails,
@@ -1502,13 +1622,19 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       inlineMenuFillType: this.focusedFieldData?.inlineMenuFillType,
     });
 
-    // A no-fill leaves nothing to copy and no use to record; the prior throw aborted here.
-    if (!result.didAutofill) {
+    // A denial terminates the request.
+    if (!didFillOccur(result)) {
       return;
     }
 
-    if (result.totp) {
+    if (shouldAutoCopyTotp(result)) {
       this.platformUtilsService.copyToClipboard(result.totp);
+    }
+
+    // Last-used records a credential the user actually placed, so an attempt that filled nothing
+    // leaves the ordering alone.
+    if (result.outcome !== AutofillOutcome.Filled) {
+      return;
     }
 
     this.updateLastUsedInlineMenuCipher(inlineMenuCipherId, cipher);
@@ -1862,12 +1988,15 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     const subFrameOffsetsForTab = this.subFrameOffsetsForTab[focusedTabId];
     let subFrameOffsets: SubFrameOffsetData | null = null;
     if (subFrameOffsetsForTab) {
-      subFrameOffsets = subFrameOffsetsForTab.get(focusedFrameId) ?? null;
-      if (subFrameOffsets === null) {
+      const focusedFrameOffsets = subFrameOffsetsForTab.get(focusedFrameId);
+      // `null` marks offsets invalidated by a reposition and awaiting rebuild. A missing entry
+      // (e.g. the top frame) has no offsets to wait for.
+      if (focusedFrameOffsets === null) {
         this.rebuildSubFrameOffsets$.next(sender);
         this.startUpdateInlineMenuPosition$.next(sender);
         return;
       }
+      subFrameOffsets = focusedFrameOffsets ?? null;
     }
 
     if (overlayElement === AutofillOverlayElement.Button) {
@@ -2088,6 +2217,16 @@ export class OverlayBackground implements OverlayBackgroundInterface {
 
     const previousFocusedFieldData = this.focusedFieldData;
     const frameId = sender.frameId !== null && sender.frameId !== undefined ? sender.frameId : 0;
+    if (
+      previousFocusedFieldData?.tabId !== sender.tab.id ||
+      previousFocusedFieldData?.frameId !== frameId ||
+      previousFocusedFieldData?.focusedFieldOpid !== focusedFieldData.focusedFieldOpid
+    ) {
+      // The typed value and "Show all items" belong to the field they were entered in. Focused
+      // field data is also re-sent for the same field (ArrowDown, repositioning), which keeps them.
+      this.showAllInlineMenuItems = false;
+      this.focusedFieldValue = "";
+    }
     this.focusedFieldData = {
       ...focusedFieldData,
       tabId: sender.tab.id,
@@ -2304,7 +2443,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
         uri: "",
       });
 
-      const { didAutofill } = await this.autofillService.doAutoFill({
+      const generatedPasswordFill = await this.autofillOrchestrator.fillCipher({
         tab: senderTab,
         cipher,
         pageDetails,
@@ -2316,9 +2455,13 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       });
 
       // The follow-on modify-login message only makes sense when a password was actually filled;
-      // gate on the outcome so a no-fill does not arm it (a no-fill previously aborted here by throw).
+      // gate on the outcome so an attempt that placed nothing does not arm it.
       const frameId = this.focusedFieldData?.frameId;
-      if (didAutofill && frameId !== null && frameId !== undefined) {
+      if (
+        generatedPasswordFill.outcome === AutofillOutcome.Filled &&
+        frameId !== null &&
+        frameId !== undefined
+      ) {
         globalThis.setTimeout(() => {
           BrowserApi.tabSendMessage(
             senderTab,
@@ -2581,10 +2724,17 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     }
 
     this.closeInlineMenu(sender, { forceCloseInlineMenu: true });
-    await this.openUnlockPopout(sender.tab, {
-      commandToRetry: { message: { command: "openAutofillInlineMenu" }, sender },
-      target: "overlay.background",
-    });
+    await this.openUnlockPopout(sender.tab, () =>
+      this.intraprocessMessageSender.send(ADD_TO_LOCKED_VAULT_PENDING_NOTIFICATIONS, {
+        data: {
+          commandToRetry: {
+            message: { command: "openAutofillInlineMenu" },
+            [RETRY_SENDER]: sender,
+          },
+          target: "overlay.background",
+        },
+      }),
+    );
   }
 
   /**
@@ -2626,15 +2776,23 @@ export class OverlayBackground implements OverlayBackgroundInterface {
 
   /**
    * Updates the authentication status for the user and opens the inline menu if
-   * a followup command is present in the message.
+   * a followup command is present in the retained command.
    *
-   * @param message - Extension message received from the `unlockCompleted` command
+   * Unlike the other consumers this one still refreshes on a retry it cannot act on, because the
+   * auth status and cipher list are stale either way. Only the inline menu is gated: it resolves
+   * its tab from {@link BrowserApi.getTabFromCurrentWindowId}, so without a retained
+   * {@link RETRY_SENDER} to focus first it would refocus a field on whichever tab happens to be
+   * active rather than the one the retry named.
+   *
+   * @param data - The command the background retained when it opened the unlock popout
+   * @see {@link RETRY_WHEN_UNLOCK_COMPLETED} for why this must not be read off `chrome.runtime`.
    */
-  private async unlockCompleted(message: OverlayBackgroundExtensionMessage) {
+  private async unlockCompleted(data: LockedVaultPendingNotificationsData) {
     await this.updateInlineMenuButtonAuthStatus();
 
+    const retryNamesATab = data?.commandToRetry?.[RETRY_SENDER]?.tab != null;
     const openInlineMenu =
-      message.data?.commandToRetry?.message?.command === "openAutofillInlineMenu";
+      retryNamesATab && data.commandToRetry.message?.command === "openAutofillInlineMenu";
     await this.updateOverlayCiphers(true, openInlineMenu);
   }
 
@@ -2651,6 +2809,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
         "addNewIdentityItemAria",
         "addNewLoginItemAria",
         "addNewVaultItem",
+        "inlineMenuShowAllItems",
         "authenticating",
         "cardNumberEndsWith",
         "fillCredentialsFor",
@@ -2956,6 +3115,20 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     try {
       this.closeInlineMenu(sender);
       const activeUserId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+      if (
+        login &&
+        cipherView.type === CipherType.Login &&
+        !(await this.fillCipherPolicy.canOfferSave(
+          {
+            uri: login.uri || sender.tab?.url || "",
+            username: login.username,
+            password: login.password,
+          },
+          activeUserId,
+        ))
+      ) {
+        cipherView.login.password = "";
+      }
       await this.cipherService.setAddEditCipherInfo(
         {
           cipher: cipherView,
@@ -3402,6 +3575,13 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     BrowserApi.messageListener("overlay.background", this.handleExtensionMessage);
     BrowserApi.addListener(chrome.webNavigation.onCommitted, this.handleWebNavigationOnCommitted);
     BrowserApi.addListener(chrome.runtime.onConnect, this.handlePortOnConnect);
+
+    this.messageListener
+      .messages$(RETRY_WHEN_UNLOCK_COMPLETED)
+      .pipe(filter((message) => !isExternalMessage(message)))
+      .subscribe(({ data }) => {
+        this.unlockCompleted(data).catch((error) => this.logService.error(error));
+      });
   }
 
   /**
@@ -3521,6 +3701,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
         : AutofillOverlayPort.ButtonMessageConnector,
       inlineMenuFillType: this.focusedFieldData?.inlineMenuFillType,
       showPasskeysLabels: this.showPasskeysLabelsWithinInlineMenu,
+      inlineMenuFilterIsActive: this.inlineMenuFilterIsActive,
       generatedPassword: showInlineMenuPasswordGenerator ? this.credential$.value : null,
       showSaveLoginMenu,
       showInlineMenuAccountCreation,

@@ -1,5 +1,8 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
+import { provideRouter } from "@angular/router";
+import { RouterTestingHarness } from "@angular/router/testing";
 import { MockProxy, mock } from "jest-mock-extended";
 import { of } from "rxjs";
 
@@ -12,7 +15,7 @@ import { FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/sp
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import { DialogService } from "@bitwarden/components";
+import { BreadcrumbsModule, DialogService, IconModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { CipherFormConfigService, PasswordRepromptService } from "@bitwarden/vault";
 
@@ -38,8 +41,16 @@ describe("InactiveTwoFactorReportComponent", () => {
 
     await TestBed.configureTestingModule({
       declarations: [InactiveTwoFactorReportComponent],
-      imports: [I18nPipe],
+      imports: [I18nPipe, BreadcrumbsModule, IconModule],
       providers: [
+        provideRouter([
+          {
+            path: "reports",
+            children: [
+              { path: "inactive-two-factor-report", component: InactiveTwoFactorReportComponent },
+            ],
+          },
+        ]),
         {
           provide: CipherService,
           useValue: mock<CipherService>(),
@@ -93,6 +104,23 @@ describe("InactiveTwoFactorReportComponent", () => {
 
   it("should initialize component", () => {
     expect(component).toBeTruthy();
+  });
+
+  it("should render a header breadcrumb that navigates back to the reports home page", async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(
+      "/reports/inactive-two-factor-report",
+      InactiveTwoFactorReportComponent,
+    );
+
+    const breadcrumbs = harness.fixture.debugElement.query(
+      By.css("bit-breadcrumbs[slot=breadcrumbs]"),
+    );
+    expect(breadcrumbs).not.toBeNull();
+
+    const links = breadcrumbs.queryAll(By.css("a[href]"));
+    expect(links).toHaveLength(1);
+    expect(links[0].nativeElement.getAttribute("href")).toBe("/reports");
   });
 
   it('should get only ciphers with domains in the 2fa directory that they have "Can Edit" access to', async () => {
@@ -268,5 +296,23 @@ describe("InactiveTwoFactorReportComponent", () => {
         viewPassword,
       };
     }
+  });
+
+  it("should render the current page breadcrumb", async () => {
+    const i18nService = TestBed.inject(I18nService) as MockProxy<I18nService>;
+    i18nService.t.mockImplementation((key) => key);
+
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(
+      "/reports/inactive-two-factor-report",
+      InactiveTwoFactorReportComponent,
+    );
+
+    const breadcrumbs = harness.fixture.debugElement.query(
+      By.css("bit-breadcrumbs[slot=breadcrumbs]"),
+    );
+    const crumbs = breadcrumbs.queryAll(By.css("span[bitOverflowItem]"));
+    expect(crumbs).toHaveLength(2);
+    expect(crumbs[1].nativeElement.textContent.trim()).toBe("inactive2faReport");
   });
 });

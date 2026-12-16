@@ -22,6 +22,8 @@ import { CollectionAdminView } from "@bitwarden/common/admin-console/models/coll
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { getById } from "@bitwarden/common/platform/misc";
 import { OrganizationId } from "@bitwarden/common/types/guid";
@@ -46,7 +48,6 @@ import {
   ToastService,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
-import { Vfo1I18nPipe } from "@bitwarden/vault";
 
 import { GroupApiService, GroupDetailsView } from "../../../core";
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
@@ -66,9 +67,14 @@ import {
   getEmailBatchLimit,
   inputEmailLimitValidator,
   isDynamicSeatPlan,
+  isSeatConstrainedEmailBatch,
 } from "../member-dialog/validators/input-email-limit.validator";
+import { parseCommaSeparatedEmails } from "../member-dialog/validators/parse-comma-separated-emails";
 import { revokedEmailsValidator } from "../member-dialog/validators/revoked-emails.validator";
 
+// TODO(guided-tour removal): delete this import along with the rest of the guided tour. See the
+// header comment in by-link-tab-tour.component.ts for the full removal checklist.
+import { ByLinkTabTourComponent } from "./by-link-tab-tour.component";
 import { ByLinkTabComponent } from "./by-link-tab.component";
 
 export interface InviteMembersDialogParams {
@@ -76,6 +82,9 @@ export interface InviteMembersDialogParams {
   isOnSecretsManagerStandalone: boolean;
   occupiedSeatCount: number;
   allOrganizationUsers: OrganizationUserView[];
+  // TODO(guided-tour removal): delete this field along with the rest of the guided tour. See the
+  // header comment in by-link-tab-tour.component.ts for the full removal checklist.
+  showCoachMarks?: boolean;
 }
 
 @Component({
@@ -90,6 +99,9 @@ export interface InviteMembersDialogParams {
     AsyncPipe,
     ButtonModule,
     ByLinkTabComponent,
+    // TODO(guided-tour removal): remove this entry along with the rest of the guided tour. See
+    // the header comment in by-link-tab-tour.component.ts for the full removal checklist.
+    ByLinkTabTourComponent,
     CheckboxModule,
     DialogModule,
     DisclosureComponent,
@@ -104,7 +116,6 @@ export interface InviteMembersDialogParams {
     SelectModule,
     TabsModule,
     IconModule,
-    Vfo1I18nPipe,
   ],
 })
 export class InviteMembersDialogComponent {
@@ -118,14 +129,28 @@ export class InviteMembersDialogComponent {
   private readonly organizationService = inject(OrganizationService);
   private readonly toastService = inject(ToastService);
   private readonly memberActionsService = inject(MemberActionsService);
+  private readonly configService = inject(ConfigService);
 
   private readonly byLinkTab = viewChild(ByLinkTabComponent);
 
   protected readonly organizationUserType = OrganizationUserType;
   protected readonly PermissionMode = PermissionMode;
   protected readonly isOnSecretsManagerStandalone = this.params.isOnSecretsManagerStandalone;
-  protected readonly selectedTabIndex = signal(0);
+  // TODO(guided-tour removal): change back to `signal(0)`, dropping the `showCoachMarks`
+  // ternary. See the header comment in by-link-tab-tour.component.ts for the full removal
+  // checklist.
+  protected readonly selectedTabIndex = signal(this.params.showCoachMarks ? 1 : 0);
   protected readonly moreSettingsOpen = signal(false);
+
+  protected readonly privilegedControlsEnabled = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.Pam),
+    { initialValue: false },
+  );
+
+  protected readonly rotationEnabled = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PamAccessConnector),
+    { initialValue: false },
+  );
 
   protected byLinkTabDirty(): boolean {
     return this.byLinkTab()?.form.dirty ?? false;
@@ -142,6 +167,12 @@ export class InviteMembersDialogComponent {
   readonly deactivateLink = async () => {
     await this.byLinkTab()?.deactivateLink();
   };
+
+  // TODO(guided-tour removal): delete this method along with the rest of the guided tour. See
+  // the header comment in by-link-tab-tour.component.ts for the full removal checklist.
+  protected finishTour(): void {
+    this.close(MemberDialogResult.Canceled);
+  }
 
   protected readonly formGroup = this.formBuilder.group({
     emails: [""],
@@ -166,6 +197,8 @@ export class InviteMembersDialogComponent {
     managePolicies: false,
     manageUsers: false,
     manageResetPassword: false,
+    manageAccessRules: false,
+    manageRotation: false,
   });
 
   protected readonly organization$: Observable<Organization> =
@@ -194,12 +227,12 @@ export class InviteMembersDialogComponent {
     map(
       ([org, allowAdminAccessToAllCollectionItems]) =>
         org.canEditAnyCollection ||
-        (org.permissions.manageUsers && allowAdminAccessToAllCollectionItems),
+        ((org.permissions.manageUsers ?? false) && allowAdminAccessToAllCollectionItems),
     ),
   );
 
   protected readonly remainingSeats$: Observable<number> = this.organization$.pipe(
-    map((organization) => organization.seats - this.params.occupiedSeatCount),
+    map((organization) => (organization.seats ?? 0) - this.params.occupiedSeatCount),
   );
 
   protected readonly emailBatchLimit$: Observable<number> = this.organization$.pipe(
@@ -249,18 +282,27 @@ export class InviteMembersDialogComponent {
 
   constructor() {
     this.organization$.pipe(takeUntilDestroyed()).subscribe((organization) => {
-      const emailBatchLimit = getEmailBatchLimit(organization, this.params.occupiedSeatCount);
-      this.setFormValidators(emailBatchLimit);
+      this.setFormValidators(organization);
     });
   }
 
-  private setFormValidators(emailBatchLimit: number) {
+  private setFormValidators(organization: Organization) {
+    const batchLimit = getEmailBatchLimit(organization, this.params.occupiedSeatCount);
+    const seatConstrained = isSeatConstrainedEmailBatch(
+      organization,
+      this.params.occupiedSeatCount,
+    );
+
     const emailsControlValidators = [
       Validators.required,
       commaSeparatedEmails,
       inputEmailLimitValidator(
-        emailBatchLimit,
-        (maxEmailsCount: number) => this.i18nService.t("tooManyEmails", maxEmailsCount),
+        batchLimit,
+        (maxEmailsCount: number) =>
+          this.i18nService.t(
+            seatConstrained ? "tooManyEmailsForRemainingSeats" : "tooManyEmails",
+            maxEmailsCount,
+          ),
         this.params.allOrganizationUsers.map((u) => u.email),
       ),
       revokedEmailsValidator(
@@ -288,7 +330,7 @@ export class InviteMembersDialogComponent {
   }
 
   private async handleInviteUsers(organizationId: OrganizationId) {
-    const emails = [...new Set((this.formGroup.value.emails ?? "").trim().split(/\s*,\s*/))];
+    const emails = [...new Set(parseCommaSeparatedEmails(this.formGroup.value.emails))];
     const type = this.formGroup.value.type ?? OrganizationUserType.User;
     const groups = (this.formGroup.value.groups ?? []).map((m) => m.id);
     const accessSecretsManager = this.formGroup.value.accessSecretsManager ?? false;
@@ -315,9 +357,19 @@ export class InviteMembersDialogComponent {
 
     this.toastService.showToast({
       variant: "success",
-      message: this.i18nService.t("invitedUsers"),
+      message: await this.inviteSuccessMessage(emails.length),
     });
     this.close(MemberDialogResult.Saved);
+  }
+
+  /** The Members v2 page counts the invites sent; the v1 page keeps its copy until it's removed. */
+  private async inviteSuccessMessage(count: number): Promise<string> {
+    if (!(await this.configService.getFeatureFlag(FeatureFlag.MembersTableV2))) {
+      return this.i18nService.t("invitedUsers");
+    }
+    return count === 1
+      ? this.i18nService.t("inviteSentToast")
+      : this.i18nService.t("invitesSentToast", count.toString());
   }
 
   readonly submit = async () => {

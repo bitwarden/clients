@@ -1,12 +1,34 @@
 {
+  "appLogoLabel": {
+    "message": "Bitwarden logo"
+  },
   "bitwarden": {
     "message": "Bitwarden"
+  },
+  "bitwardenBeta": {
+    "message": "Bitwarden Beta",
+    "description": "Product name for the beta channel; shown in the tray tooltip and About dialog"
   },
   "filters": {
     "message": "Фільтры"
   },
   "allItems": {
     "message": "Усе элементы"
+  },
+  "allVaultItems": {
+    "message": "Усе элементы сховішча"
+  },
+  "myItemsV2": {
+    "message": "Мае элементы"
+  },
+  "vaults": {
+    "message": "Сховішчы"
+  },
+  "tools": {
+    "message": "Інструменты"
+  },
+  "manage": {
+    "message": "Кіраванне"
   },
   "favorites": {
     "message": "Абраныя"
@@ -101,6 +123,22 @@
   "resetSearch": {
     "message": "Скінуць пошук"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
+  "clearSearchTooltip": {
+    "message": "Clear by clicking here or pressing Esc.",
+    "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
+  },
   "addItem": {
     "message": "Дадаць элемент"
   },
@@ -113,6 +151,90 @@
   "sharedFolders": {
     "message": "Агульныя тэчкі"
   },
+  "sharedFoldersInParent": {
+    "message": "Агульныя папкі ў $NAME$",
+    "description": "Titles the grid of shared folders nested directly inside the shared folder being viewed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "sharedFolderCount": {
+    "message": "$COUNT$ агульных папак",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "16"
+      }
+    }
+  },
+  "sharedFolderSingular": {
+    "message": "$COUNT$ агульная папка",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "foldersInParent": {
+    "message": "Folders in $NAME$",
+    "description": "Titles the grid of the user's own folders nested directly inside the folder being viewed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Banking"
+      }
+    }
+  },
+  "folderCount": {
+    "message": "$COUNT$ folders",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "16"
+      }
+    }
+  },
+  "folderSingular": {
+    "message": "$COUNT$ folder",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "nestedSharedFolderCount": {
+    "message": "$COUNT$ nested shared folders",
+    "description": "Subtitle under a shared folder's name, counting the shared folders directly inside it.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "nestedSharedFolderSingular": {
+    "message": "1 nested shared folder",
+    "description": "Subtitle under a shared folder's name when exactly one shared folder is directly inside it."
+  },
+  "nestedFolderCount": {
+    "message": "$COUNT$ nested folders",
+    "description": "Subtitle under a folder's name in My folders, counting the folders directly inside it.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "nestedFolderSingular": {
+    "message": "1 nested folder",
+    "description": "Subtitle under a folder's name in My folders when exactly one folder is directly inside it."
+  },
   "myFolder": {
     "message": "Мая тэчка"
   },
@@ -122,11 +244,14 @@
   "foldersFilterTooltip": {
     "message": "Дадавайце тэчкі да элементаў, каб фільтраваць іх тут."
   },
+  "myItemsFilterTooltip": {
+    "message": "Дадайце элементы ў «Мае элементы», каб фільтраваць іх тут."
+  },
+  "sharedFolderFilterTooltip": {
+    "message": "Дадайце элементы ў агульную папку, каб фільтраваць тут."
+  },
   "addSharedFolder": {
     "message": "Дадаць агульную тэчку"
-  },
-  "newSharedFolder": {
-    "message": "Новая агульная тэчка"
   },
   "searchSharedFolder": {
     "message": "Пошук агульнай тэчкі"
@@ -203,6 +328,21 @@
   },
   "attachmentsNeedFix": {
     "message": "Гэты элемент мае старыя ўкладанні, якія трэба выправіць."
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Upload and attach your important documents to items in your vault."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passports and other IDs"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digital receipts"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Tax forms"
   },
   "viewItem": {
     "message": "Прагледзець элемент"
@@ -287,58 +427,6 @@
   "addItemHeaderPassport": {
     "message": "Дадаць пашпарт",
     "description": "Header for new passport item type"
-  },
-  "newItemHeaderLogin": {
-    "message": "Новы ўваход",
-    "description": "Header for new login item type"
-  },
-  "newItemHeaderCard": {
-    "message": "Новая карта",
-    "description": "Header for new card item type"
-  },
-  "newItemHeaderIdentity": {
-    "message": "Новая асоба",
-    "description": "Header for new identity item type"
-  },
-  "newItemHeaderNote": {
-    "message": "Новая нататка",
-    "description": "Header for new note item type"
-  },
-  "newItemHeaderSecureNote": {
-    "message": "Новая бяспечная нататка",
-    "description": "Header for new secure note item type"
-  },
-  "newItemHeaderSshKey": {
-    "message": "Новы SSH ключ",
-    "description": "Header for new SSH key item type"
-  },
-  "newItemHeaderBankAccount": {
-    "message": "Новы банкаўскі рахунак",
-    "description": "Header for new bank account item type"
-  },
-  "newItemHeaderDriversLicense": {
-    "message": "Новая ліцэнзія",
-    "description": "Header for new license item type"
-  },
-  "newItemHeaderPassport": {
-    "message": "Новы пашпарт",
-    "description": "Header for new passport item type"
-  },
-  "editItemHeaderLogin": {
-    "message": "Рэдагаваць уваход",
-    "description": "Header for edit login item type"
-  },
-  "editItemHeaderCard": {
-    "message": "Рэдагаваць карту",
-    "description": "Header for edit card item type"
-  },
-  "editItemHeaderIdentity": {
-    "message": "Рэдагаваць асобу",
-    "description": "Header for edit identity item type"
-  },
-  "editItemHeaderNote": {
-    "message": "Рэдагаваць нататку",
-    "description": "Header for edit note item type"
   },
   "editItemHeaderSecureNote": {
     "message": "Рэдагаваць бяспечную нататку",
@@ -738,16 +826,25 @@
   "decryptionError": {
     "message": "Памылка расшыфроўкі"
   },
-  "couldNotDecryptVaultItemsBelow": {
-    "message": "Bitwarden не змог расшыфраваць элементы сховішча, пералічаныя ніжэй."
+  "couldNotDecryptVaultItem": {
+    "message": "Bitwarden не змог расшыфраваць элемент сховішча, паказаны ніжэй. Звяжыцеся з падтрымкай кліентаў Bitwarden і паведаміце ідэнтыфікатар элемента ніжэй, каб даведацца, ці можна яго аднавіць."
   },
-  "contactCSToAvoidDataLossPart1": {
-    "message": "Звяжыцеся з Customer Success",
-    "description": "This is part of a larger sentence. The full sentence will read 'Contact customer success to avoid additional data loss.'"
+  "couldNotDecryptVaultItems": {
+    "message": "Bitwarden не змог расшыфраваць элементы сховішча, паказаныя ніжэй. Звяжыцеся з падтрымкай кліентаў Bitwarden і паведаміце ідэнтыфікатары элементаў ніжэй, каб даведацца, ці можна іх аднавіць."
   },
-  "contactCSToAvoidDataLossPart2": {
-    "message": "каб пазбегнуць дадатковай страты даных.",
-    "description": "This is part of a larger sentence. The full sentence will read 'Contact customer success to avoid additional data loss.'"
+  "itemId": {
+    "message": "ID элемента",
+    "description": "Label for a field listing the unique identifier of a single vault item."
+  },
+  "itemIds": {
+    "message": "ID элементаў",
+    "description": "Label for a field listing the unique identifiers of multiple vault items."
+  },
+  "copyId": {
+    "message": "Капіяваць ID"
+  },
+  "copyAllIds": {
+    "message": "Капіяваць усе ID"
   },
   "january": {
     "message": "Студзень"
@@ -873,11 +970,41 @@
   "edit": {
     "message": "Рэдагаваць"
   },
+  "editInfo": {
+    "message": "Edit info"
+  },
+  "editAccess": {
+    "message": "Edit access"
+  },
   "authenticatorKeyTotp": {
     "message": "Ключ аўтэнтыфікацыі (TOTP)"
   },
   "authenticatorKey": {
     "message": "Ключ аўтэнтыфікатара"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
   },
   "autofillOptions": {
     "message": "Опцыі аўтазапаўнення"
@@ -895,18 +1022,27 @@
       }
     }
   },
-  "appUri": {
-    "message": "Праграма (URI)"
+  "desktopApp": {
+    "message": "Desktop app",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
-  "appUriCount": {
-    "message": "Праграма (URI) $COUNT$",
-    "description": "Label for an input field that contains an app URI. The input field is part of a list of fields, and the count indicates the position of the field in the list.",
+  "desktopAppCount": {
+    "message": "Desktop app $COUNT$",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "2"
       }
     }
+  },
+  "invalidAppPairing": {
+    "message": "Invalid app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Вэб-сайт дададзены"
@@ -916,9 +1052,6 @@
   },
   "addWebsiteOrApp": {
     "message": "Дадаць вэб-сайт або праграму"
-  },
-  "app": {
-    "message": "Праграма"
   },
   "deleteWebsite": {
     "message": "Выдаліць вэб-сайт"
@@ -1153,6 +1286,15 @@
   "deletedItem": {
     "message": "Элемент адпраўлены ў сметніцу"
   },
+  "deleteItemError": {
+    "message": "Couldn't delete the item."
+  },
+  "restrictedItemChangeRefused": {
+    "message": "This item is restricted. Your change was not saved."
+  },
+  "controlledAccess": {
+    "message": "Controlled access"
+  },
   "overwritePasswordConfirmation": {
     "message": "Вы сапраўды хочаце перазапісаць бягучы пароль?"
   },
@@ -1171,6 +1313,24 @@
   },
   "editFolder": {
     "message": "Рэдагаваць тэчку"
+  },
+  "editFolderNamed": {
+    "message": "Рэдагаваць $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Social"
+      }
+    }
+  },
+  "deleteFolderNamed": {
+    "message": "Выдаліць $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Social"
+      }
+    }
   },
   "regeneratePassword": {
     "message": "Паўторна генерыраваць пароль"
@@ -1343,6 +1503,27 @@
   "selectFile": {
     "message": "Выберыце файл."
   },
+  "selectFileUnsupportedType": {
+    "message": "That file type isn't accepted for this source. Choose a different file"
+  },
+  "pasteContentRequired": {
+    "message": "Paste the exported content"
+  },
+  "fileTypeNotSupported": {
+    "message": "This file type isn't supported. Select a $TYPES$ file",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "pasteContentFormatMismatch": {
+    "message": "The pasted content doesn't match the selected format"
+  },
+  "errorReadingFile": {
+    "message": "The selected file could not be read"
+  },
   "maxFileSize": {
     "message": "Максімальны памер файла 500 МБ."
   },
@@ -1355,11 +1536,41 @@
   "addedFolder": {
     "message": "Папка дададзена"
   },
+  "folderEdited": {
+    "message": "Папка адрэдагавана"
+  },
+  "enterAName": {
+    "message": "Увядзіце назву."
+  },
   "deleteFolderConfirmation": {
     "message": "Вы сапраўды хочаце выдаліць гэтую тэчку?"
   },
   "deletedFolder": {
     "message": "Папка выдалена"
+  },
+  "foldersDeleted": {
+    "message": "Папкі выдалены"
+  },
+  "deleteFoldersCount": {
+    "message": "Выдаліць $COUNT$ папак",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "deleteFolderDescription": {
+    "message": "Калі вы выдаліце папку $NAME$, яна будзе выдалена з кожнага элемента, да якога была прыменена. Самі элементы не будуць выдалены.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Banking"
+      }
+    }
+  },
+  "deleteFoldersDescription": {
+    "message": "Калі вы выдаліце гэтыя папкі, яны будуць выдалены з кожнага элемента, да якога былі прыменены. Самі элементы не будуць выдалены."
   },
   "loginOrCreateNewAccount": {
     "message": "Увайдзіце або стварыце новы ўліковы запіс для доступу да бяспечнага сховішча."
@@ -1846,17 +2057,8 @@
   "syncNow": {
     "message": "Сінхранізаваць зараз"
   },
-  "changeMasterPass": {
-    "message": "Змяніць асноўны пароль"
-  },
   "changeMasterPassword": {
     "message": "Змяніць галоўны пароль"
-  },
-  "continueToWebApp": {
-    "message": "Працягнуць у вэб-праграме?"
-  },
-  "changeMasterPasswordOnWebConfirmation": {
-    "message": "Вы можаце змяніць галоўны пароль у вэб-праграме Bitwarden."
   },
   "fingerprintPhrase": {
     "message": "Фраза адбітка пальца",
@@ -2027,6 +2229,25 @@
   },
   "languageDesc": {
     "message": "Змена мовы праграмы. Патрабуецца перазапуск."
+  },
+  "passkeyProvider": {
+    "message": "Passkey provider"
+  },
+  "passkeyProviderDesc": {
+    "message": "Use Bitwarden to save and sign in with passkeys in other apps."
+  },
+  "turnedOn": {
+    "message": "On"
+  },
+  "turnedOff": {
+    "message": "Off"
+  },
+  "manageInSystemSettings": {
+    "message": "Manage in system settings"
+  },
+  "mayOpenSystemSettings": {
+    "message": "May open the system settings app.",
+    "description": "Screen reader hint for the 'Manage in system settings' link, which shows an inline prompt when possible and otherwise opens the operating system's settings app."
   },
   "theme": {
     "message": "Тэма"
@@ -2261,14 +2482,15 @@
       }
     }
   },
+  "itemSingular": {
+    "message": "1 item",
+    "description": "Count of exactly one item, e.g. on a folder card holding a single item."
+  },
   "all": {
     "message": "Усе"
   },
   "clearAll": {
     "message": "Ачысціць усё"
-  },
-  "done": {
-    "message": "Гатова"
   },
   "filter": {
     "message": "Фільтр"
@@ -2303,12 +2525,51 @@
   "noMatchingItems": {
     "message": "Няма адпаведных элементаў"
   },
+  "noFiltersMatch": {
+    "message": "Няма фільтраў, якія адпавядаюць \"$SEARCH$\"",
+    "placeholders": {
+      "search": {
+        "content": "$1",
+        "example": "eng"
+      }
+    }
+  },
+  "oneFilterResult": {
+    "message": "1 вынік",
+    "description": "Shown above a filter menu's option list when a search matches exactly one option."
+  },
+  "filterResults": {
+    "message": "$COUNT$ вынікаў",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    },
+    "description": "Shown above a filter menu's option list when a search matches more than one option."
+  },
+  "noFiltersMatchTerm": {
+    "message": "Няма фільтраў, якія адпавядаюць “$SEARCH$”",
+    "placeholders": {
+      "search": {
+        "content": "$1",
+        "example": "eng"
+      }
+    },
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+  },
+  "clearSearch": {
+    "message": "Ачысціць пошук"
+  },
   "selected": {
     "message": "Выбрана"
   },
   "selectedLowercase": {
     "message": "выбрана",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "Масавыя дзеянні"
@@ -2546,6 +2807,9 @@
   "filePasswordConfirmationMismatch": {
     "message": "«Пароль файла» і «Пацвердзіце пароль файла» не супадаюць."
   },
+  "done": {
+    "message": "Гатова"
+  },
   "warning": {
     "message": "ПАПЯРЭДЖАННЕ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
@@ -2640,6 +2904,12 @@
   },
   "requireMasterPasswordOnAppRestart": {
     "message": "Патрабаваць галоўны пароль пры перазапуску праграмы"
+  },
+  "requireMasterPasswordOnAppRestartDesc": {
+    "message": "This setting provides an additional layer of protection by helping prevent other applications on your computer from unlocking Bitwarden."
+  },
+  "requireMasterPasswordOnAppRestartWarning": {
+    "message": "Unchecking this means any application on your computer may unlock Bitwarden, and access all your saved passwords."
   },
   "deleteAccount": {
     "message": "Выдаліць уліковы запіс"
@@ -2794,11 +3064,17 @@
   "collectionsDeleted": {
     "message": "Калекцыі выдалены"
   },
-  "movedItem": {
-    "message": "Элемент перамешчаны"
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "movedItems": {
-    "message": "Элементы перамешчаны"
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
+  },
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Выхад з сістэмы скасуе ўсе магчымасці доступу да сховішча і запатрабуе аўтэнтыфікацыю праз інтэрнэт пасля завяршэння часу чакання. Вы сапраўды хочаце выкарыстоўваць гэты параметр?"
@@ -3160,6 +3436,10 @@
   "custom": {
     "message": "Карыстальніцкі"
   },
+  "deleteSend": {
+    "message": "Delete Send",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "deleteSendConfirmation": {
     "message": "Вы сапраўды хочаце выдаліць гэты Send?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
@@ -3189,14 +3469,34 @@
   "disabled": {
     "message": "Адключана"
   },
+  "removeAuth": {
+    "message": "Remove password or email verification"
+  },
+  "removedAuth": {
+    "message": "Password or email verification removed"
+  },
+  "removeAuthConfirmation": {
+    "message": "Are you sure you want to remove the password or email verification requirement from this Send?"
+  },
   "removePassword": {
     "message": "Выдаліць пароль"
+  },
+  "removeEmailVerification": {
+    "message": "Remove email verification"
   },
   "removedPassword": {
     "message": "Пароль выдалены"
   },
-  "removePasswordConfirmation": {
-    "message": "Вы сапраўды хочаце выдаліць пароль?"
+  "removedEmailVerification": {
+    "message": "Email verification removed"
+  },
+  "removeSendPasswordConfirmation": {
+    "message": "Are you sure you want to remove the password requirement from this Send?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "removeSendEmailVerificationConfirmation": {
+    "message": "Are you sure you want to remove the email verification requirement from this Send?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "maxAccessCountReached": {
     "message": "Дасягнута максімальная колькасць доступаў"
@@ -3769,6 +4069,30 @@
         "example": "SimpleLogin"
       }
     }
+  },
+  "forwarderUnsafeUrl": {
+    "message": "This URL isn't allowed. It must use https and can't point to a local or private network address.",
+    "description": "Displayed when a forwarder's base url fails to use https or targets a local/private network address."
+  },
+  "forwarderMalformedUrl": {
+    "message": "Enter a valid URL",
+    "description": "Displayed when a forwarder's base url can't be parsed as a url at all."
+  },
+  "forwarderUnsafeUrlDialogTitle": {
+    "message": "Unsafe URL detected",
+    "description": "Title of the dialog shown when a forwarder's self-hosted base url fails the safety check."
+  },
+  "forwarderUnsafeUrlDialogContent": {
+    "message": "This URL may be insecure or point to a private network. Using it may result in exposure of private data. Only continue if you trust this server.",
+    "description": "Body of the dialog shown when a forwarder's self-hosted base url fails the safety check."
+  },
+  "forwarderTrustUrl": {
+    "message": "Trust URL",
+    "description": "Accept button on the forwarder unsafe url confirmation dialog."
+  },
+  "forwarderUrlTrustedHint": {
+    "message": "This URL has been marked as trusted. You can edit at any time.",
+    "description": "Hint shown below the forwarder base url field once the user has trusted an unsafe value."
   },
   "forwarderUnknownError": {
     "message": "Адбылася невядомая памылка $SERVICENAME$.",
@@ -4357,6 +4681,42 @@
       }
     }
   },
+  "importSuccessful": {
+    "message": "Import successful"
+  },
+  "importConfirmationBody": {
+    "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "You’ve successfully imported 1 item into Bitwarden."
+  },
+  "importConfirmationTipLabel": {
+    "message": "Tip:"
+  },
+  "importDeleteFileTip": {
+    "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
+  },
+  "importingTitle": {
+    "message": "Importing"
+  },
+  "importingDescription": {
+    "message": "This process may take a few minutes."
+  },
   "total": {
     "message": "Усяго"
   },
@@ -4389,6 +4749,9 @@
   },
   "importFormatError": {
     "message": "Даныя адфарматаваны няправільна. Калі ласка, праверце файл імпарту і паспрабуйце зноў."
+  },
+  "importUnsupportedKdfSettings": {
+    "message": "This file uses unsupported encryption settings and cannot be imported."
   },
   "importNothingError": {
     "message": "Нічога не было імпартавана."
@@ -4474,17 +4837,14 @@
   "learnAboutImportOptions": {
     "message": "Даведайцеся пра вашыя варыянты імпарту"
   },
-  "selectImportFolder": {
-    "message": "Абярыце тэчку"
-  },
-  "selectImportCollection": {
-    "message": "Абярыце калекцыю"
-  },
   "importTargetHintCollection": {
     "message": "Абярыце гэты варыянт, калі хочаце перамясціць змесціва імпартаванага файла ў калекцыю"
   },
   "importTargetHintFolder": {
     "message": "Абярыце гэты варыянт, калі хочаце перамясціць змесціва імпартаванага файла ў тэчку"
+  },
+  "importTargetHintSharedFolder": {
+    "message": "Select this option if you want the imported file contents moved to a shared folder"
   },
   "importUnassignedItemsError": {
     "message": "Файл змяшчае неназначаныя элементы."
@@ -4494,6 +4854,204 @@
   },
   "selectImportFile": {
     "message": "Абярыце файл для імпарту"
+  },
+  "importSourceBreadcrumb": {
+    "message": "Select source"
+  },
+  "importData": {
+    "message": "Import data"
+  },
+  "importSourceSelectTitle": {
+    "message": "Select your source"
+  },
+  "importSourceSelectDescription": {
+    "message": "Choose the password manager or browser you are importing from."
+  },
+  "importSourceBrowsers": {
+    "message": "Browsers"
+  },
+  "importSourcePasswordManagers": {
+    "message": "Password managers"
+  },
+  "importSourceShowAll": {
+    "message": "Show all"
+  },
+  "importSourceShowLess": {
+    "message": "Show less"
+  },
+  "importSourceStepCount": {
+    "message": "Step $CURRENT$ of $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1",
+        "example": "1"
+      },
+      "total": {
+        "content": "$2",
+        "example": "3"
+      }
+    }
+  },
+  "selectVault": {
+    "message": "Select vault",
+    "description": "Progress label of the import step where the user picks which vault to import into."
+  },
+  "selectLocation": {
+    "message": "Select location",
+    "description": "Progress label of the import step where the user picks where to import to. Used instead of 'Select vault' when a My items card is offered."
+  },
+  "selectAVaultTitle": {
+    "message": "Select a vault"
+  },
+  "selectALocationTitle": {
+    "message": "Select a location"
+  },
+  "importDestinationDescription": {
+    "message": "Choose where to import these items."
+  },
+  "importMyItemsOption": {
+    "message": "My items",
+    "description": "Card title for the user's own collection inside an organization that centralizes ownership."
+  },
+  "importVisibleOnlyToYou": {
+    "message": "Visible only to you"
+  },
+  "importMyItemsOwnedBy": {
+    "message": "Owned by $ORGANIZATION$, but visible only to you",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importOrganizationVault": {
+    "message": "Organization vault"
+  },
+  "importSharedWithOnePerson": {
+    "message": "Shared with one person"
+  },
+  "importFamilyVault": {
+    "message": "Family vault"
+  },
+  "importMoveAllItemsIntoSharedFolderA": {
+    "message": "Move all items into a $ORGANIZATION$ shared folder",
+    "description": "Checkbox label. Used when the organization name starts with a consonant; the 'An' variant is used for vowels.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importMoveAllItemsIntoSharedFolderAn": {
+    "message": "Move all items into an $ORGANIZATION$ shared folder",
+    "description": "Checkbox label. Used when the organization name starts with a vowel; the 'A' variant is used for consonants.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importSharedFolderHint": {
+    "message": "Move everything to a parent folder, the nested folder structure will be maintained."
+  },
+  "importSharedFolderRequired": {
+    "message": "A shared folder is required."
+  },
+  "importIntoOrganization": {
+    "message": "Items will be imported into $ORGANIZATION$.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importMoveAllItemsIntoSharedFolder": {
+    "message": "Move all items into a shared folder"
+  },
+  "importNoSharedFoldersForOrg": {
+    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importItemsCount": {
+    "message": "Import $COUNT$ items",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importItemsSingular": {
+    "message": "Import 1 item"
+  },
+  "importToOrganization": {
+    "message": "Import to $ORGANIZATION$",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importDataMayBeShared": {
+    "message": "Your data may be shared with members of this organization."
+  },
+  "importItemTypesRestricted": {
+    "message": "$ORGANIZATION$ doesn’t allow you to import $ITEM_TYPES$. If they are in your import, they will be skipped.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      },
+      "item_types": {
+        "content": "$2",
+        "example": "cards and passports"
+      }
+    }
+  },
+  "importRestrictedTypeLogin": {
+    "message": "logins",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeSecureNote": {
+    "message": "secure notes",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeCard": {
+    "message": "cards",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeIdentity": {
+    "message": "identities",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeSshKey": {
+    "message": "SSH keys",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeBankAccount": {
+    "message": "bank accounts",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeDriversLicense": {
+    "message": "licenses",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypePassport": {
+    "message": "passports",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "goToAccessIntelligence": {
+    "message": "Go to Access Intelligence"
   },
   "chooseFile": {
     "message": "Абраць файл"
@@ -4590,6 +5148,338 @@
       }
     }
   },
+  "importHelpCenterInstructions": {
+    "message": "Глядзіце падрабязныя інструкцыі $NAME$ у нашым",
+    "description": "Followed by a hyperlink whose text is importHelpCenterLinkText, e.g. 'See detailed Safari instructions in our Help Center'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpCenterLinkText": {
+    "message": "Даведачны цэнтр"
+  },
+  "uploadFile": {
+    "message": "Upload file"
+  },
+  "pasteAsPlainText": {
+    "message": "Paste as plain text"
+  },
+  "plainText": {
+    "message": "Plain text"
+  },
+  "profile": {
+    "message": "Profile"
+  },
+  "importManuallyInstead": {
+    "message": "Import manually instead"
+  },
+  "directlyImportInstead": {
+    "message": "Directly import instead"
+  },
+  "fastest": {
+    "message": "Fastest"
+  },
+  "importDataTitle": {
+    "message": "Import your data"
+  },
+  "importDataDirectTitle": {
+    "message": "Import your data in minutes"
+  },
+  "importDataDirectSubtitlePrefix": {
+    "message": "Import your items directly from",
+    "description": "First half of a sentence that continues with a vendor name rendered in bold, then concludes with importDataDirectSubtitleSuffix. Fixed order, not independently reorderable: 'Import your items directly from [KeePass] to get all your data.'"
+  },
+  "importDataDirectSubtitleSuffix": {
+    "message": "to get all your data.",
+    "description": "Second half of the sentence started by importDataDirectSubtitlePrefix, continuing immediately after the bolded vendor name."
+  },
+  "importDataManualSubtitle": {
+    "message": "Import from $VENDOR$ or copy and paste the export content.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importDataChromiumSubtitle": {
+    "message": "Select the profile you wish to import passwords from."
+  },
+  "importDataLoginTitle": {
+    "message": "Log in to $VENDOR$",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "Keeper"
+      }
+    }
+  },
+  "importDataLoginSubtitle": {
+    "message": "Your credentials are encrypted in transit and never stored."
+  },
+  "importDataSecureByDesignTitle": {
+    "message": "Secure by design"
+  },
+  "importDataSecureByDesignBody": {
+    "message": "End-to-end encrypted handoff. Bitwarden never sees your $VENDOR$ login details.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importDataLoginInfoTitle": {
+    "message": "We'll ask for your login info"
+  },
+  "importDataLoginInfoBody": {
+    "message": "In the next step, log in to your $VENDOR$ account.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importDataEverythingTransfersTitle": {
+    "message": "Everything transfers"
+  },
+  "importDataEverythingTransfersBody": {
+    "message": "Logins, cards, identities, secure notes, and TOTPs with their folder structure preserved."
+  },
+  "importDataSecureByDesignTitleV2": {
+    "message": "Fast and secure"
+  },
+  "importDataSecureByDesignBodyV2": {
+    "message": "This process is end-to-end encrypted. No export file needed."
+  },
+  "importDataLoginInfoTitleV2": {
+    "message": "All you need is your login"
+  },
+  "importDataLoginInfoBodyV2": {
+    "message": "In the next step, you'll enter your $VENDOR$ login details.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importDataAutomaticTransferTitle": {
+    "message": "What will transfer"
+  },
+  "importDataAutomaticTransferBody": {
+    "message": "Your logins, other items, and folders will transfer. Passkeys and attachments may be excluded."
+  },
+  "importAcceptedFormats": {
+    "message": "Accepted: $FORMATS$",
+    "placeholders": {
+      "formats": {
+        "content": "$1",
+        "example": ".json, .csv, .1pux"
+      }
+    }
+  },
+  "importVendorFileType": {
+    "message": "$VENDOR$ file type",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "KeePass"
+      }
+    }
+  },
+  "importChromiumAliasPreamble": {
+    "message": "Працэс цалкам такі ж, як імпарт з Google Chrome.",
+    "description": "Shown for Chromium-based browsers other than Chrome, immediately before importHelpCenterInstructions."
+  },
+  "importKeepassxInstructions": {
+    "message": "У настольным дадатку KeePassX перайдзіце ў \"Database\" → \"Export to CSV file\" і захавайце CSV-файл."
+  },
+  "importAviraInstructions": {
+    "message": "У вэб-сховішчы Avira перайдзіце ў \"Settings\" → \"My Data\" → \"Export data\" і захавайце CSV-файл."
+  },
+  "importBlurInstructions": {
+    "message": "У вэб-сховішчы Blur націсніце сваё імя карыстальніка ўверсе і перайдзіце ў \"Settings\" → \"Export Data\", затым націсніце \"Export CSV\" для вашых \"Accounts\"."
+  },
+  "importSafeincloudInstructions": {
+    "message": "У настольным дадатку SafeInCloud перайдзіце ў \"File\" → \"Export\" → \"As XML\" і захавайце XML-файл."
+  },
+  "importPadlockInstructions": {
+    "message": "У настольным дадатку Padlock націсніце значок гамбургера ў верхнім левым куце і перайдзіце ў \"Settings\" → кнопка \"Export\" і захавайце файл як \"As CSV\"."
+  },
+  "importKeepass2Instructions": {
+    "message": "У настольным дадатку KeePass 2 перайдзіце ў \"File\" → \"Export\" і выберыце опцыю \"KeePass XML (2.x)\"."
+  },
+  "importUpmInstructions": {
+    "message": "У настольным дадатку Universal Password Manager перайдзіце ў \"Database\" → \"Export\" і захавайце CSV-файл."
+  },
+  "importSaferpassInstructions": {
+    "message": "У пашырэнні браўзера SaferPass націсніце значок гамбургера ў верхнім левым куце і перайдзіце ў \"Settings\". Націсніце кнопку \"Export accounts\", каб захаваць CSV-файл."
+  },
+  "importMeldiumInstructions": {
+    "message": "У вэб-сховішчы Meldium перайдзіце ў \"Settings\". Знайдзіце функцыю \"Export data\" і націсніце \"Show me my data\", каб захаваць CSV-файл."
+  },
+  "importPassworddragonInstructions": {
+    "message": "У настольным дадатку Password Dragon перайдзіце ў \"File\" → \"Export\" → \"To XML\". У дыялогавым акне выберыце \"All Rows\" і адзначце ўсе палі. Націсніце кнопку \"Export\" і захавайце XML-файл."
+  },
+  "importEnpassCsvInstructions": {
+    "message": "У настольным дадатку Enpass перайдзіце ў \"File\" → \"Export\" → \"As CSV\". Націсніце \"OK\" у папярэджанні і захавайце CSV-файл. Звярніце ўвагу, што імпартэр падтрымлівае толькі файлы, экспартаваныя, калі Enpass усталяваны на англійскую мову, таму змяніце налады адпаведна."
+  },
+  "importEnpassJsonInstructions": {
+    "message": "У настольным дадатку Enpass 6 націсніце кнопку меню і перайдзіце ў \"File\" → \"Export\". Выберыце опцыю фармату файла \".json\" і захавайце JSON-файл."
+  },
+  "importPwsafeInstructions": {
+    "message": "У настольным дадатку Password Safe перайдзіце ў \"File\" → \"Export To\" → \"XML format...\" і захавайце XML-файл."
+  },
+  "importDashlaneCsvInstructions": {
+    "message": "Увайдзіце ў Dashlane, націсніце \"My Account\" → \"Settings\" → \"Export file\" і выберыце \"Export as a CSV file\". Гэта спампуе zip-архіў, які змяшчае розныя CSV-файлы. Распакуйце архіў і імпартуйце кожны CSV-файл асобна."
+  },
+  "importDashlaneJsonInstructions": {
+    "message": "Dashlane больш не падтрымлівае фармат JSON. Выкарыстоўвайце гэта, толькі калі ў вас ёсць існуючы JSON для імпарту. Выкарыстоўвайце імпартэр CSV пры стварэнні новых экспартаў."
+  },
+  "importMsecureInstructions": {
+    "message": "У настольным дадатку mSecure перайдзіце ў \"File\" → \"Export\" → \"CSV File...\" і захавайце CSV-файл."
+  },
+  "importStickypasswordInstructions": {
+    "message": "У настольным дадатку Sticky Password перайдзіце ў \"Menu\" (справа ўверсе) → \"Export\" → \"Export all\". Выберыце незашыфраваны фармат XML і захавайце XML-файл."
+  },
+  "importTruekeyInstructions": {
+    "message": "У настольным дадатку True Key націсніце значок шасцярні (справа ўверсе), затым перайдзіце ў \"App Settings\". Націсніце кнопку \"Export\", увядзіце пароль і захавайце CSV-файл."
+  },
+  "importClipperzInstructions": {
+    "message": "Увайдзіце ў вэб-дадатак Clipperz (clipperz.is/app). Націсніце значок меню гамбургера справа ўверсе, каб разгарнуць панэль навігацыі. Перайдзіце ў \"Data\" → \"Export\". Націсніце кнопку \"download HTML+JSON\", каб захаваць HTML-файл."
+  },
+  "importRoboformInstructions": {
+    "message": "У настольным дадатку RoboForm Editor перайдзіце ў \"RoboForm\" (злева ўверсе) → \"Options\" → \"Account & Data\" і націсніце кнопку \"Export\". Выберыце ўсе свае даныя, змяніце \"Format\" на \"CSV file\" і затым націсніце кнопку \"Export\", каб захаваць CSV-файл. Заўвага: RoboForm дазваляе экспартаваць толькі лагіны. Іншыя элементы не будуць экспартаваны."
+  },
+  "importPassboltInstructions": {
+    "message": "Увайдзіце ў вэб-сховішча Passbolt і перайдзіце да спісу \"Passwords\". Выберыце ўсе паролі, якія хочаце экспартаваць, і націсніце кнопку \"Export\" уверсе спісу. Выберыце фармат экспарту \"csv (lastpass)\" і націсніце кнопку \"Export\"."
+  },
+  "importAscendoInstructions": {
+    "message": "У настольным дадатку Ascendo DataVault перайдзіце ў \"Tools\" → \"Export\". У дыялогавым акне выберыце опцыю \"All Items (DVX, CSV)\". Націсніце кнопку \"Ok\", каб захаваць CSV-файл."
+  },
+  "importPasswordbossInstructions": {
+    "message": "У настольным дадатку Password Boss перайдзіце ў \"File\" → \"Export data\" → \"Password Boss JSON - not encrypted\" і захавайце JSON-файл."
+  },
+  "importZohoInstructions": {
+    "message": "Увайдзіце ў вэб-сховішча Zoho (vault.zoho.com). Перайдзіце ў \"Tools\" → \"Export Secrets\". Выберыце \"All Secrets\" і націсніце кнопку \"Zoho Vault Format CSV\". Выдзеліце і скапіруйце даныя з тэкставага поля. Адкрыйце тэкставы рэдактар, напрыклад Notepad, і ўстаўце даныя. Захавайце даныя з тэкставага рэдактара як",
+    "description": "Followed by a literal filename (zoho_export.csv) rendered as code, then a period."
+  },
+  "importSplashidInstructions": {
+    "message": "У настольным дадатку SplashID Safe націсніце на сіні значок замка SplashID у верхнім правым куце. Перайдзіце ў \"Export\" → \"Export as CSV\" і захавайце CSV-файл."
+  },
+  "importPasskeepInstructions": {
+    "message": "У мабільным дадатку PassKeep перайдзіце ў \"Backup/Restore\". Знайдзіце раздзел \"CSV Backup/Restore\" і націсніце \"Backup to CSV\", каб захаваць CSV-файл."
+  },
+  "importGnomeInstructionsIntro": {
+    "message": "Пераканайцеся, што ў вас усталяваны python-keyring і python-gnomekeyring. Захавайце",
+    "description": "Followed by a hyperlink whose text is importGnomeInstructionsLinkText."
+  },
+  "importGnomeInstructionsLinkText": {
+    "message": "Імпарт/Экспарт GNOME Keyring"
+  },
+  "importGnomeInstructionsScriptLabel": {
+    "message": "python-скрыпт на працоўны стол як",
+    "description": "Followed by a literal filename (pw_helper.py) rendered as code."
+  },
+  "importGnomeInstructionsRunTerminal": {
+    "message": ". Адкрыйце тэрмінал і выканайце",
+    "description": "Follows the pw_helper.py filename; followed by a terminal command rendered as code."
+  },
+  "importGnomeInstructionsAndThen": {
+    "message": "і затым",
+    "description": "Between two terminal commands rendered as code."
+  },
+  "importGnomeInstructionsUploadResult": {
+    "message": ". Затым загрузіце атрыманы",
+    "description": "Followed by a literal filename (my_passwords.json) rendered as code."
+  },
+  "importGnomeInstructionsFileHere": {
+    "message": "файл сюды ў Bitwarden.",
+    "description": "Follows the my_passwords.json filename."
+  },
+  "importPasswordagentInstructions": {
+    "message": "У настольным дадатку Password Agent перайдзіце ў \"File\" → \"Export\", націсніце кнопку \"Fields to export\" і адзначце ўсе палі, змяніце \"Output format\" на \"CSV\", затым націсніце кнопку \"Start\", каб захаваць CSV-файл."
+  },
+  "importPasspackInstructions": {
+    "message": "Увайдзіце ў вэб-сховішча Passpack і перайдзіце ў \"Settings\" → \"Export\", затым націсніце кнопку \"Download\", каб захаваць CSV-файл."
+  },
+  "importPassmanInstructions": {
+    "message": "Адкрыйце сваё сховішча Passman і націсніце \"Settings\" у ніжнім левым куце. У акне \"Settings\" пераключыцеся на ўкладку \"Export credentials\" і выберыце \"JSON\" як тып экспарту. Увядзіце парольную фразу сховішча і націсніце кнопку \"Export\", каб захаваць JSON-файл."
+  },
+  "importAvastCsvInstructions": {
+    "message": "Адкрыйце настольны дадатак Avast Passwords і перайдзіце ў \"Settings\" → \"Import/export data\". Націсніце кнопку \"Export\" для опцыі \"Export to CSV file\", каб захаваць CSV-файл."
+  },
+  "importAvastJsonInstructions": {
+    "message": "Адкрыйце настольны дадатак Avast Passwords і перайдзіце ў \"Settings\" → \"Import/export data\". Націсніце кнопку \"Export\" для опцыі \"Export to JSON file\", каб захаваць JSON-файл."
+  },
+  "importFsecureInstructions": {
+    "message": "Адкрыйце настольны дадатак F-Secure KEY і перайдзіце ў \"Settings\" → \"Export Passwords\". Націсніце кнопку \"Export\", увядзіце галоўны пароль і захавайце FSK-файл."
+  },
+  "importKasperskyInstructions": {
+    "message": "Адкрыйце настольны дадатак Kaspersky Password Manager і перайдзіце ў \"Settings\" → \"Import/Export\". Знайдзіце раздзел \"Export to text file\" і націсніце кнопку \"Export\", каб захаваць TXT-файл."
+  },
+  "importRemembearInstructions": {
+    "message": "Адкрыйце настольны дадатак RememBear і перайдзіце ў \"Settings\" → \"Account\" → \"Export\". Увядзіце галоўны пароль і націсніце кнопку \"Export Anyway\", каб захаваць CSV-файл."
+  },
+  "importPasswordwalletInstructions": {
+    "message": "Адкрыйце настольны дадатак PasswordWallet і перайдзіце ў \"File\" → \"Export\" → \"Visible entries to text file\". Увядзіце пароль і націсніце кнопку \"Ok\", каб захаваць TXT-файл."
+  },
+  "importMykiInstructions": {
+    "message": "Адкрыйце настольнае пашырэнне браўзера Myki і перайдзіце ў \"Advanced\" → \"Export Accounts\", затым адсканіруйце QR-код з дапамогай мабільнай прылады. Розныя CSV-файлы будуць захаваны ў папку загрузак вашага кампутара."
+  },
+  "importSecuresafeInstructions": {
+    "message": "Экспартуйце свой сейф пароляў SecureSafe у CSV-файл з разделяльнікам-коскай."
+  },
+  "importLogmeonceInstructions": {
+    "message": "Адкрыйце пашырэнне браўзера LogMeOnce, затым перайдзіце ў \"Open Menu\" → \"Export To\" і выберыце \"CSV File\", каб захаваць CSV-файл."
+  },
+  "importBlackberryInstructions": {
+    "message": "Адкрыйце дадатак BlackBerry Password Keeper, затым перайдзіце ў \"Settings\" → \"Import/Export\". Выберыце \"Export Passwords\" і выконвайце інструкцыі на экране, каб захаваць незашыфраваны CSV-файл."
+  },
+  "importButtercupInstructions": {
+    "message": "Адкрыйце настольны дадатак Buttercup і разблакіруйце сваё сховішча. Пстрыкніце правай кнопкай мышы па значку сховішча і выберыце \"Export\", каб захаваць CSV-файл."
+  },
+  "importCodebookInstructions": {
+    "message": "Адкрыйце настольны дадатак Codebook і ўвайдзіце. Перайдзіце ў \"File\" → \"Export all\", затым націсніце \"Yes\" у дыялогавым акне і захавайце CSV-файл."
+  },
+  "importEncryptrInstructions": {
+    "message": "Адкрыйце найноўшую версію настольнага дадатка Encryptr і дазвольце сінхранізаваць усе свае даныя. Пасля завяршэння сінхранізацыі значок загрузкі ў верхнім правым куце стане ружовым. Націсніце значок загрузкі і захавайце CSV-файл."
+  },
+  "importYotiInstructions": {
+    "message": "У пашырэнні браўзера Yoti націсніце \"Settings\", затым \"Export Saved Logins\" і захавайце CSV-файл."
+  },
+  "importPsonoInstructions": {
+    "message": "Увайдзіце ў вэб-сховішча Psono, націсніце на выпадальны спіс \"Signed in as\", выберыце \"Others\". Перайдзіце на ўкладку \"Export\" і выберыце экспарт тыпу json, затым націсніце Export."
+  },
+  "importPasskyInstructions": {
+    "message": "Увайдзіце ў \"https://vault.passky.org\" → \"Import & Export\" → \"Export\" у раздзеле Passky. (\"Backup\" не падтрымліваецца, бо ён зашыфраваны)."
+  },
+  "importProtonpassInstructions": {
+    "message": "У пашырэнні браўзера ProtonPass перайдзіце ў Settings > Export. Экспартуйце без PGP-шыфравання і захавайце zip-файл."
+  },
+  "importPasswordxpInstructions": {
+    "message": "Выберыце меню Database → Export to file... → У параметрах экспарту пераканайцеся, што адзначаны Folder names і Column titles. → Націсніце кнопку Browse... і выберыце мэтавы файл, усталюйце яго тып як CSV file."
+  },
+  "importNetwrixInstructions": {
+    "message": "Адкрыйце FullClient, перайдзіце ў галоўнае меню і выберыце Export. Запусціце майстар экспарту пароляў і выконвайце інструкцыі, каб экспартаваць CSV-файл."
+  },
+  "importNordpassInstructions": {
+    "message": "Увайдзіце ў NordPass і адкрыйце Settings → Прагартайце ўніз да раздзела Import and Export і выберыце Export items → Увядзіце галоўны пароль і выберыце Continue. → Захавайце CSV-файл на сваёй прыладзе."
+  },
+  "importPassworddepot17Instructions": {
+    "message": "У настольным дадатку перайдзіце ў Tools → Export → Увядзіце галоўны пароль → Выберыце XML Format (*.xml) як фармат экспарту → Націсніце next → Выберыце, якія запісы ўключыць у экспарт → Націсніце next, каб экспартаваць у папярэдне выбранае месца."
+  },
+  "importDelineaInstructions": {
+    "message": "Увайдзіце ў Delinea, знайдзіце “Import/Export” -> выберыце “Export” -> Выберыце “XML” як фармат экспарту -> Выберыце “QuantumLock” як тып аўтэнтыфікатара -> увядзіце пароль і выберыце “Export”, каб захаваць XML-файл."
+  },
+  "importDelineaCsvInstructions": {
+    "message": "Увайдзіце ў Delinea, знайдзіце “Import/Export” -> выберыце “Export” -> Выберыце “CSV” як фармат экспарту -> Выберыце “QuantumLock” як тып аўтэнтыфікатара -> увядзіце пароль і выберыце “Export”, каб захаваць CSV-файл."
+  },
   "confirmVaultImport": {
     "message": "Пацвердзіць імпарт у сховішча"
   },
@@ -4602,11 +5492,141 @@
   "keePassMasterPassword": {
     "message": "Галоўны пароль KeePass"
   },
+  "keePassMasterPasswordV2": {
+    "message": "$VENDOR$ password",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "KeePass"
+      }
+    }
+  },
+  "kdbxPasswordRequired": {
+    "message": "Password is required."
+  },
+  "filePasswordRequired": {
+    "message": "File password is required"
+  },
+  "filePasswordInvalid": {
+    "message": "Enter a valid file password."
+  },
+  "filePasswordInvalidV2": {
+    "message": "Invalid file password."
+  },
+  "importPasteContent": {
+    "message": "Paste content"
+  },
+  "importFileLabel": {
+    "message": "Import file"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "See detailed $NAME$ instructions on our",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "help site"
+  },
+  "importPasteContentRequired": {
+    "message": "Add the text you want to import."
+  },
+  "importFileRequired": {
+    "message": "Select a $TYPES$ file to upload.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is formatted incorrectly. Copy and paste the file data."
+  },
+  "importFileStructureInvalid": {
+    "message": "File formatted incorrectly. Check your file and try again."
+  },
+  "importFileEmpty": {
+    "message": "Import file is empty"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryption key does not match the key used to export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Importing encrypted files is currently not supported."
+  },
+  "importTooMuchData": {
+    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+  },
+  "noSourcesMatch": {
+    "message": "No sources match “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifactor authentication cancelled."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifactor authentication failed."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "No LastPass data found."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Incorrect username or password."
+  },
+  "filePasswordProtectedSubtitle": {
+    "message": "The file uploaded is password protected. Enter the password to continue."
+  },
+  "selectProfile": {
+    "message": "Select profile"
+  },
+  "kdbxPasswordInvalid": {
+    "message": "Enter a valid password"
+  },
+  "importAccountMismatchError": {
+    "message": "This file can only be imported into the account it was exported from."
+  },
   "addKeyFile": {
     "message": "Дадаць ключавы файл"
   },
   "keyFileUpload": {
     "message": "Загрузка ключавога файла"
+  },
+  "keyFileUploadV2": {
+    "message": "Key file"
   },
   "kdbxFileUpload": {
     "message": "Загрузка файла KDBX"
@@ -4631,6 +5651,18 @@
   },
   "exportSuccessSkippedAttachment": {
     "message": "1 пашкоджанае ўкладанне было прапушчана пры экспарце. Усе астатнія даныя і ўкладанні сховішча экспартаваны паспяхова."
+  },
+  "exportExcludedGatedItem": {
+    "message": "1 item was not included in this export. It is protected by a privileged access rule, so its credentials are not available on this device."
+  },
+  "exportExcludedGatedItems": {
+    "message": "$COUNT$ items were not included in this export. They are protected by privileged access rules, so their credentials are not available on this device.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
   },
   "exportSuccessSkippedAttachments": {
     "message": "$COUNT$ пашкоджаных укладанняў было прапушчана пры экспарце. Усе астатнія даныя і ўкладанні сховішча экспартаваны паспяхова.",
@@ -4671,8 +5703,92 @@
   "lastPassEmail": {
     "message": "Email LastPass"
   },
+  "lastPassLoginEmailRequired": {
+    "message": "Email is required."
+  },
+  "lastPassLoginEmailInvalid": {
+    "message": "Enter a valid email address."
+  },
+  "lastPassLoginPasswordRequired": {
+    "message": "Password is required."
+  },
+  "lastPassLoginPasswordInvalid": {
+    "message": "Enter a valid password"
+  },
+  "lastPassLoginCodeInvalid": {
+    "message": "Enter a valid verification code."
+  },
+  "lastPassLoginPasswordDesc": {
+    "message": "Please enter your LastPass master password."
+  },
+  "lastPassLoginCodeDesc": {
+    "message": "Please enter the verification code below."
+  },
+  "lastPassLoginWaitingForSso": {
+    "message": "Waiting for SSO authentication"
+  },
+  "lastPassLoginWaitingForSsoDesc": {
+    "message": "Once signed in, we’ll continue your import automatically."
+  },
   "importingYourAccount": {
     "message": "Імпарт вашага рахунка..."
+  },
+  "keeperLoginServerLabel": {
+    "message": "Server"
+  },
+  "keeperLoginEmailRequired": {
+    "message": "Email is required."
+  },
+  "keeperLoginEmailInvalid": {
+    "message": "Enter a valid email address."
+  },
+  "keeperLoginUnsupportedTwoFactor": {
+    "message": "Unsupported two-factor method. Switch methods or import manually."
+  },
+  "keeperLoginApprovalMethod": {
+    "message": "Device approval method"
+  },
+  "keeperLoginCodeInvalid": {
+    "message": "Enter a valid verification code."
+  },
+  "keeperLoginCodeResent": {
+    "message": "Resent verification code"
+  },
+  "keeperLoginPushSentDesc": {
+    "message": "Keeper Push notification sent to approved device."
+  },
+  "keeperLoginApprovalMethodDesc": {
+    "message": "Approve this device by selecting a method below."
+  },
+  "keeperLoginEmailCodeDesc": {
+    "message": "Please check your email and enter the verification code below."
+  },
+  "keeperLoginAuthenticatorDesc": {
+    "message": "Please enter the code from your authenticator app."
+  },
+  "keeperLoginSmsDesc": {
+    "message": "Please enter the code sent as a text message."
+  },
+  "keeperLoginPasswordDesc": {
+    "message": "Please enter your Keeper master password."
+  },
+  "keeperLoginDnaSent": {
+    "message": "Keeper DNA sent"
+  },
+  "keeperLoginDnaSentDesc": {
+    "message": "Approve the Keeper DNA notification on your device."
+  },
+  "keeperLoginCancelRequestDesc": {
+    "message": "Your approval request will be canceled. Are you sure you want to proceed?"
+  },
+  "keeperLoginAdminRequestedDesc": {
+    "message": "We’ve sent an admin approval request to your admin."
+  },
+  "keeperLoginPasswordRequired": {
+    "message": "Password is required."
+  },
+  "keeperLoginPasswordInvalid": {
+    "message": "Enter a valid password."
   },
   "lastPassMFARequired": {
     "message": "Патрабуецца шматфактарная аўтэнтыфікацыя LastPass"
@@ -4704,10 +5820,6 @@
   "browserProfile": {
     "message": "Профіль браўзера"
   },
-  "seeDetailedInstructions": {
-    "message": "Глядзіце падрабязныя інструкцыі на нашым сайце дапамогі па адрасе",
-    "description": "This is followed a by a hyperlink to the help website."
-  },
   "importDirectlyFromLastPass": {
     "message": "Імпартаваць непасрэдна з LastPass"
   },
@@ -4722,6 +5834,102 @@
   },
   "lastPassYubikeyDesc": {
     "message": "Устаўце YubiKey, звязаны з вашым рахункам LastPass, у USB-порт камп'ютара, затым націсніце яго кнопку."
+  },
+  "onePasswordPartialImport": {
+    "message": "$COUNT$ 1Password items or vaults could not be imported",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "onePasswordCheckCredentials": {
+    "message": "An error has occurred. Check your credentials and try again."
+  },
+  "onePasswordOnlyPasswordLoginTryAgain": {
+    "message": "Only login with password is supported. Try again or use a different import method."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
+  },
+  "enterValidEmailOrUseDifferentImportMethod": {
+    "message": "Enter a valid email address or use a different import method."
+  },
+  "onePasswordImportError": {
+    "message": "An error has occurred. Try again or use a different import method."
+  },
+  "emailIsRequired": {
+    "message": "Email is required."
+  },
+  "enterValidEmailAddress": {
+    "message": "Enter a valid email address."
+  },
+  "signInAddressIsRequired": {
+    "message": "Sign-in address is required."
+  },
+  "enterValidSignInAddress": {
+    "message": "Enter a valid sign-in address."
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "Find this in your 1Password Emergency Kit."
+  },
+  "secretKeyIsRequired": {
+    "message": "Secret key is required."
+  },
+  "enterValidSecretKey": {
+    "message": "Enter a valid secret key."
+  },
+  "passwordIsRequired": {
+    "message": "Password is required."
+  },
+  "enterValidVerificationCode": {
+    "message": "Enter a valid verification code."
+  },
+  "signInAddress": {
+    "message": "Sign-in address"
+  },
+  "onePasswordEmail": {
+    "message": "1Password email"
+  },
+  "onePasswordEmailHint": {
+    "message": "Enter the email you use to log in to 1Password"
+  },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
+  },
+  "secretKey": {
+    "message": "Secret key"
+  },
+  "secretKeyAndPassword": {
+    "message": "Secret key and password"
+  },
+  "secretKeyAndPasswordDesc": {
+    "message": "Your account is secured with a Secret Key and password. You will need to enter both to continue."
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "Log in with SSO"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "Encryption key transfer"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "That code didn't work. Check your other device for a new one."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "This device was not approved on your other device. Try again or use a different import method."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Too many incorrect verification codes. Try again or use a different import method."
   },
   "keeperEmail": {
     "message": "Email Keeper"
@@ -5043,6 +6251,9 @@
     "message": "каб стварыць надзейны ўнікальны пароль",
     "description": "This will be used as part of a larger sentence, broken up to include the generator icon. The full sentence will read 'Use the generator [GENERATOR_ICON] to create a strong unique password'"
   },
+  "biometricUnlockOnRestartTurnedOff": {
+    "message": "Biometric unlock on app restart was turned off. Turn it on again in settings."
+  },
   "biometricsStatusHelptextUnlockNeeded": {
     "message": "Біяметрычная разблакіроўка недаступная, бо спачатку патрабуецца разблакіроўка з дапамогай PIN або пароля."
   },
@@ -5185,6 +6396,12 @@
   "savePasskey": {
     "message": "Захаваць ключ доступу"
   },
+  "chooseCipherForPasskeySave": {
+    "message": "Choose a login to save this passkey to"
+  },
+  "chooseCipherForPasskeyAuth": {
+    "message": "Choose a passkey to log in with"
+  },
   "saveNewPasskey": {
     "message": "Захаваць як новы ўваход"
   },
@@ -5213,6 +6430,21 @@
   "applicationDoesNotSupportDuplicates": {
     "message": "Гэта праграма не падтрымлівае дублікаты."
   },
+  "noPasskeysFoundForThisApplication": {
+    "message": "No passkeys found for this application."
+  },
+  "passkeyNotAllowedForBitwardenVault": {
+    "message": "Passkeys for $DOMAIN$ can't be saved or used in Bitwarden.",
+    "placeholders": {
+      "domain": {
+        "content": "$1",
+        "example": "bitwarden.com"
+      }
+    }
+  },
+  "passkeyNotAllowedForBitwardenVaultDesc": {
+    "message": "Storing the passkey for your Bitwarden account in your vault could lock you out of your account."
+  },
   "closeThisWindow": {
     "message": "Закрыць гэта акно"
   },
@@ -5234,20 +6466,8 @@
   "updateBrowserOrDisableFingerprintDialogMessage": {
     "message": "Пашырэнне браўзера, якое вы выкарыстоўваеце, састарэла. Калі ласка, абнавіце яго або адключыце праверку адбіткаў інтэграцыі з браўзерам у наладах настольнай праграмы."
   },
-  "changeAtRiskPassword": {
-    "message": "Змяніць пароль пад рызыкай"
-  },
-  "changeAtRiskPasswordAndAddWebsite": {
-    "message": "Гэты ўваход знаходзіцца пад рызыкай і не мае вэб-сайта. Дадайце вэб-сайт і змяніце пароль для павышэння бяспекі."
-  },
   "vulnerablePassword": {
     "message": "Уразлівы пароль."
-  },
-  "changeNow": {
-    "message": "Змяніць зараз"
-  },
-  "missingWebsite": {
-    "message": "Адсутнічае вэб-сайт"
   },
   "missingPermissions": {
     "message": "У вас няма неабходных дазволаў для выканання гэтага дзеяння."
@@ -5282,8 +6502,35 @@
   "folderHintText": {
     "message": "Укладзіце тэчку, дадаўшы назву бацькоўскай тэчкі і “/”. Напрыклад: Social/Forums"
   },
+  "nestFolderUnder": {
+    "message": "Nest folder under"
+  },
+  "nestFolderUnderNone": {
+    "message": "None",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "/ is not allowed in folder names. Remove the /."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (Deleted)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
+  },
   "sendsTitleNoItems": {
     "message": "Адпраўляйце канфідэнцыйную інфармацыю бяспечна",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsTitleNoItemsV2": {
+    "message": "You have no Sends",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoSearchResults": {
@@ -5292,6 +6539,9 @@
   "sendsBodyNoItems": {
     "message": "Дзяліцеся файламі і данымі бяспечна з кім заўгодна, на любой платформе. Ваша інфармацыя застанецца зашыфраванай ад канца да канца з абмежаваннем доступу.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "Share text or files securely with anyone. Your information will be end-to-end encrypted."
   },
   "sendsBodyNoSearchResults": {
     "message": "Ачысціце фільтры або паспрабуйце іншы пошукавы запыт"
@@ -5382,6 +6632,9 @@
   },
   "itemLower": {
     "message": "элемент"
+  },
+  "itemUpper": {
+    "message": "Item"
   },
   "itemsLower": {
     "message": "элементаў"
@@ -5593,6 +6846,15 @@
   "showMore": {
     "message": "Паказаць яшчэ"
   },
+  "showMoreCount": {
+    "message": "Паказаць яшчэ $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
   "showLess": {
     "message": "Паказаць менш"
   },
@@ -5628,6 +6890,9 @@
   "enableAutotypeShortcutPreview": {
     "message": "Уключыць хуткі клавіш аўтазапаўнення (папярэдні прагляд функцыі)"
   },
+  "enableAutotypeGaShortcut": {
+    "message": "Уключыць спалучэнне клавіш аўтатыпу"
+  },
   "enableAutotypeShortcutDescription": {
     "message": "Пераканайцеся, што вы ў правільным полі, перад выкарыстаннем хуткага клавіша, каб не запоўніць даныя ў няправільнае месца."
   },
@@ -5641,6 +6906,12 @@
   "archiveVerb": {
     "message": "Архіваваць",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
   },
   "unArchive": {
     "message": "Разархіваваць"
@@ -5871,6 +7142,9 @@
   "chromiumImporterPickerPrompt": {
     "message": "Дайце доступ"
   },
+  "noBrowserProfilesFound": {
+    "message": "No browser profiles were found"
+  },
   "upgrade": {
     "message": "Абнавіць"
   },
@@ -5895,8 +7169,8 @@
   "howToManageMyVault": {
     "message": "Як кіраваць маім сховішчам?"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "Перадаць элементы ў $ORGANIZATION$",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "Transfer your items to $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -5904,17 +7178,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$ патрабуе, каб усе элементы належалі арганізацыі з меркаванняў бяспекі і адпаведнасці.",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ now requires all member items to be owned by the organization. Your personal items will move to a folder called My items that only you can see.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "Націсніце «Прыняць», каб перадаць права ўласнасці на вашы элементы."
   },
   "openTransferItemsHelpArticle": {
     "message": "Адкрыць артыкул дапамогі па перадачы элементаў"
@@ -5946,11 +7217,94 @@
   "noItemsInTrashDesc": {
     "message": "Выдаленыя элементы будуць з'яўляцца тут і канчаткова выдалены праз 30 дзён"
   },
+  "noItemsInTrashDescription": {
+    "message": "Элементы, якія вы выдаляеце, з'явяцца тут і будуць назаўсёды выдалены праз 30 дзён."
+  },
   "noItemsInVault": {
     "message": "Няма элементаў у сховішчы"
   },
+  "noItemsInMyVault": {
+    "message": "Няма элементаў у Маім сховішчы"
+  },
+  "noItemsInOrganizationVault": {
+    "message": "Няма элементаў у $VAULT_NAME$",
+    "placeholders": {
+      "vault_name": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "noItemsInSharedFolder": {
+    "message": "Няма элементаў у $VAULT_NAME$",
+    "placeholders": {
+      "vault_name": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "noItemsInFolder": {
+    "message": "No items in $FOLDER_NAME$",
+    "description": "Title of the empty state shown on one of the user's own folders when it holds no items.",
+    "placeholders": {
+      "folder_name": {
+        "content": "$1",
+        "example": "Banking"
+      }
+    }
+  },
+  "emptyFolderDescription": {
+    "message": "Add items to this folder. You’ll be able to quickly access them using vault filters.",
+    "description": "Description of the empty state shown on one of the user's own folders when it holds no items."
+  },
+  "emptyMyItems": {
+    "message": "Няма элементаў у «Мае элементы»"
+  },
+  "noItemsInVaults": {
+    "message": "Вашы сховішчы пустыя"
+  },
+  "noItemsMatchSelectedFilters": {
+    "message": "Няма элементаў, якія адпавядаюць выбраным фільтрам"
+  },
+  "noItemsMatchSearchTerm": {
+    "message": "Няма элементаў, якія адпавядаюць \"$SEARCH_TERM$\"",
+    "placeholders": {
+      "search_term": {
+        "content": "$1",
+        "example": "example search"
+      }
+    }
+  },
   "emptyVaultDescription": {
     "message": "Сховішча абараняе больш, чым проста вашы паролі. Захоўвайце тут бяспечныя ўваходы, ID, карты і нататкі."
+  },
+  "emptySharedFolderDescription": {
+    "message": "Дадайце элементы ў гэтую агульную папку, затым дайце доступ іншым удзельнікам $VAULT_NAME$.",
+    "placeholders": {
+      "vault_name": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "emptyMyItemsDescription": {
+    "message": "«Мае элементы» — гэта ваша прыватная прастора для захоўвання элементаў, якія застаюцца ўласнасцю $VAULT_NAME$, але не бачныя іншым удзельнікам.",
+    "placeholders": {
+      "vault_name": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "youHaveNoFoldersV2": {
+    "message": "You have no folders"
+  },
+  "emptyFoldersDescriptionV2": {
+    "message": "Use folders to organize vault items. They're just for you. No one else will see or use them."
+  },
+  "emptyVaultsDescription": {
+    "message": "Дадайце лагіны, ID, карткі і іншыя элементы, каб пачаць."
   },
   "emptyFavorites": {
     "message": "Вы не дадавалі элементы ў абранае"
@@ -5963,6 +7317,55 @@
   },
   "clearFiltersOrTryAnother": {
     "message": "Ачысціце фільтры або паспрабуйце іншы пошукавы запыт"
+  },
+  "noSharedFoldersAdded": {
+    "message": "Агульныя папкі не дададзены"
+  },
+  "noSharedFoldersAddedDescription": {
+    "message": "Дадайце агульную папку, каб бяспечна дзяліцца элементамі сховішча з іншымі ўдзельнікамі."
+  },
+  "pinned": {
+    "message": "Pinned",
+    "description": "Heading of the side navigation section that lists the shared folders the user pinned."
+  },
+  "pinToSidebar": {
+    "message": "Pin to sidebar",
+    "description": "Menu action that adds a shared folder to the Pinned section of the side navigation."
+  },
+  "unpinFromSidebar": {
+    "message": "Unpin from sidebar",
+    "description": "Menu action that removes a shared folder from the Pinned section of the side navigation."
+  },
+  "folderPinnedToSidebar": {
+    "message": "$NAME$ pinned to sidebar",
+    "description": "Toast shown after a shared folder is added to the Pinned section of the side navigation. $NAME$ is the name of the folder.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "folderUnpinnedFromSidebar": {
+    "message": "$NAME$ unpinned from sidebar",
+    "description": "Toast shown after a shared folder is removed from the Pinned section of the side navigation. $NAME$ is the name of the folder.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "pinnedEmptyStatePrefix": {
+    "message": "Find a shared folder in this vault and select",
+    "description": "First part of the hint shown in an empty Pinned section. 'Pin to sidebar' is shown in bold after it, followed by the pinnedEmptyStateSuffix string."
+  },
+  "pinnedEmptyStateSuffix": {
+    "message": "from the Options menu.",
+    "description": "Last part of the hint shown in an empty Pinned section. It follows the bold 'Pin to sidebar' text."
+  },
+  "noPinnedFoldersTooltip": {
+    "message": "Pin shared folders to the sidebar to filter them here."
   },
   "sendPasswordHelperText": {
     "message": "Карыстальнікам трэба будзе ўвесці пароль, каб праглядаць гэты Send",
@@ -6230,8 +7633,8 @@
   "makeACopy": {
     "message": "Зрабіць копію"
   },
-  "errorImportingMyItemsMultiCollection": {
-    "message": "Вы не можаце імпартаваць элементы ў «Мае элементы», якія з'яўляюцца часткай некалькіх калекцый"
+  "errorImportingMyItemsMultiCollectionV2": {
+    "message": "You cannot import items into My items that are part of multiple collections"
   },
   "driversLicenseDetails": {
     "message": "Звесткі аб ліцэнзіі"
@@ -6321,9 +7724,9 @@
       }
     }
   },
-  "confirmPasskeyRegistrationMacOS": {
-    "message": "стварыць новы ключ доступу $RPID$ для $USERNAME$",
-    "description": "Prompt for the user to create a passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so sentence capitalization and ending punctuation should be omitted.",
+  "confirmPasskeyRegistrationMfaMacOS": {
+    "message": "create a new $RPID$ passkey for $USERNAME$. $RPID$ is requesting this check for MFA",
+    "description": "Prompt for the user to create a passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so the first sentence should omit capitalization and the final sentence should omit ending punctuation.",
     "placeholders": {
       "rpId": {
         "content": "$1",
@@ -6335,9 +7738,9 @@
       }
     }
   },
-  "confirmPasskeyOverwriteMacOS": {
-    "message": "перазапісаць ключ доступу $RPID$ для $USERNAME$",
-    "description": "Prompt for the user to overwrite an existing passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so sentence capitalization and ending punctuation should be omitted.",
+  "confirmPasskeyOverwriteMfaMacOS": {
+    "message": "overwrite a $RPID$ passkey for $USERNAME$. $RPID$ is requesting this check for MFA",
+    "description": "Prompt for the user to overwrite an existing passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so the first sentence should omit capitalization and the final sentence should omit ending punctuation.",
     "placeholders": {
       "rpId": {
         "content": "$1",
@@ -6349,9 +7752,9 @@
       }
     }
   },
-  "confirmPasskeyAssertionMacOS": {
-    "message": "увайсці як $USERNAME$ з вашым ключом доступу $RPID$",
-    "description": "Prompt for the user to use a passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so sentence capitalization and ending punctuation should be omitted.",
+  "confirmPasskeyAssertionMfaMacOS": {
+    "message": "sign in as $USERNAME$ with your $RPID$ passkey. $RPID$ is requesting this check for MFA",
+    "description": "Prompt for the user to use a passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so the first sentence should omit capitalization and the final sentence should omit ending punctuation.",
     "placeholders": {
       "rpId": {
         "content": "$1",
@@ -6363,8 +7766,8 @@
       }
     }
   },
-  "confirmPasskeyRegistrationWindows": {
-    "message": "Пацвердзіце, што гэта вы, каб стварыць новы ключ доступу $RPID$ для $USERNAME$.",
+  "confirmPasskeyRegistrationMfaWindows": {
+    "message": "Verify it's you to create a new $RPID$ passkey for $USERNAME$. $RPID$ is requesting this check for MFA.",
     "description": "Prompt in Windows Hello to register a new passkey.",
     "placeholders": {
       "rpId": {
@@ -6377,8 +7780,8 @@
       }
     }
   },
-  "confirmPasskeyOverwriteWindows": {
-    "message": "Пацвердзіце, што гэта вы, каб перазапісаць ключ доступу $RPID$ для $USERNAME$.",
+  "confirmPasskeyOverwriteMfaWindows": {
+    "message": "Verify it's you to overwrite a $RPID$ passkey for $USERNAME$. $RPID$ is requesting this check for MFA.",
     "description": "Prompt in Windows Hello to overwrite an existing passkey.",
     "placeholders": {
       "rpId": {
@@ -6391,8 +7794,8 @@
       }
     }
   },
-  "confirmPasskeyAssertionWindows": {
-    "message": "Пацвердзіце, што гэта вы, каб увайсці як $USERNAME$ з вашым ключом доступу $RPID$.",
+  "confirmPasskeyAssertionMfaWindows": {
+    "message": "Verify it's you to sign in as $USERNAME$ with your $RPID$ passkey. $RPID$ is requesting this check for MFA.",
     "description": "Prompt in Windows Hello to use an existing passkey.",
     "placeholders": {
       "rpId": {
@@ -6404,5 +7807,287 @@
         "example": "user@acme.com"
       }
     }
+  },
+  "permissions": {
+    "message": "Дазволы"
+  },
+  "viewItems": {
+    "message": "Прагляд элементаў"
+  },
+  "viewItemsHidePass": {
+    "message": "Прагляд элементаў, схаваныя паролі"
+  },
+  "editItems": {
+    "message": "Рэдагаванне элементаў"
+  },
+  "editItemsHidePass": {
+    "message": "Рэдагаванне элементаў, схаваныя паролі"
+  },
+  "shareVerb": {
+    "message": "Падзяліцца"
+  },
+  "peopleWhoCanView": {
+    "message": "Хто можа праглядаць",
+    "description": "Heading for the section listing who has access to view a shared vault item"
+  },
+  "shareEmailVerificationDescription": {
+    "message": "Пасля адпраўкі гэтай спасылкі атрымальнікам трэба будзе пацвердзіць сваю электронную пошту кодам, каб прагледзець элемент.",
+    "description": "Description explaining that recipients must verify their email before viewing a shared vault item"
+  },
+  "shareLinkExpiryHint": {
+    "message": "Гэтая спасылка сканчаецца пасля гэтай даты, але атрымальнікі могуць захаваць раней перададзеную інфармацыю. Перагенеруйце ўліковыя даныя, каб адазваць доступ.",
+    "description": "Hint text explaining share link expiry behavior and how to revoke access"
+  },
+  "linkExpiresAfter": {
+    "message": "Спасылка сканчаецца праз",
+    "description": "Label for the expiry duration select field when creating a share link"
+  },
+  "oneTimeShare": {
+    "message": "Аднаразовае сумеснае выкарыстанне",
+    "description": "Checkbox label indicating the share link can only be viewed once by the recipient"
+  },
+  "activeLinks": {
+    "message": "Актыўныя спасылкі",
+    "description": "Heading for the list of currently active share links for a vault item"
+  },
+  "linkCopiedToClipboard": {
+    "message": "Спасылка скапіявана ў буфер абмену",
+    "description": "Toast message shown when a share link URL is successfully copied to the clipboard"
+  },
+  "linkSaveFailed": {
+    "message": "Не ўдалося стварыць спасылку для сумеснага доступу",
+    "description": "Toast message shown after a new share link fails to create"
+  },
+  "linkSavedAndCopied": {
+    "message": "Спасылка захавана і скапіявана ў буфер абмену",
+    "description": "Toast message shown after a new share link is created and its URL is copied to the clipboard"
+  },
+  "linkSavedCopyFailed": {
+    "message": "Не ўдалося скапіяваць спасылку для сумеснага доступу ў буфер абмену",
+    "description": "Toas message shown after a new share link is created but we were unable to copy it to the clipboard"
+  },
+  "shareLinkDeleted": {
+    "message": "Спасылка для сумеснага доступу выдалена",
+    "description": "Toast message shown when an active share link is successfully deleted"
+  },
+  "shareLinkDeleteFailed": {
+    "message": "Не ўдалося выдаліць спасылку для сумеснага доступу",
+    "description": "Toast message shown when an active share link deletion is unsuccessful"
+  },
+  "shareViaLink": {
+    "message": "Падзяліцца праз спасылку",
+    "description": "Menu option to share a vault item via a shareable link"
+  },
+  "itemSendTitle": {
+    "message": "Сумесны доступ для элемента сховішча $ITEM$",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "Test Login"
+      }
+    }
+  },
+  "shareLinkExpires": {
+    "message": "Сканчаецца",
+    "description": "Label preceding the expiration date of an active share link."
+  },
+  "expires": {
+    "message": "Сканчаецца",
+    "description": "Label for the expiration date of an access token."
+  },
+  "unknownCipher": {
+    "message": "Невядомы элемент, магчыма, вам трэба запытаць дазвол на доступ да гэтага элемента."
+  },
+  "viewSharedItem": {
+    "message": "View shared item"
+  },
+  "copyShareLink": {
+    "message": "Copy share link"
+  },
+  "unableToDetermineItemId": {
+    "message": "Unable to determine item ID"
+  },
+  "newExperienceDialogTitle": {
+    "message": "Bitwarden has a new look",
+    "description": "Title of the dialog that introduces the redesigned vault to existing users."
+  },
+  "newExperienceDialogDesc": {
+    "message": "Better experience, same trusted security. The Bitwarden vault has been redesigned based on your feedback, so things are easier to find and work like you'd expect.",
+    "description": "Body copy of the dialog that introduces the redesigned vault to existing users."
+  },
+  "newExperienceDialogImgAlt": {
+    "message": "A preview of the redesigned Bitwarden vault.",
+    "description": "Alt text for the screenshot shown in the dialog that introduces the redesigned vault."
+  },
+  "exploreTheNewVault": {
+    "message": "Explore the new vault",
+    "description": "Button that closes the dialog introducing the redesigned vault."
+  },
+  "customize": {
+    "message": "Customize"
+  },
+  "customizeYourView": {
+    "message": "Customize your view"
+  },
+  "showColumns": {
+    "message": "Show columns"
+  },
+  "resetToDefault": {
+    "message": "Reset to default"
+  },
+  "coachmarkImportTitle": {
+    "message": "Quickly import your passwords"
+  },
+  "coachmarkImportDescription": {
+    "message": "Did you have a password manager before? You can import a CSV of existing logins and other data into your vault."
+  },
+  "coachmarkAddItemTitle": {
+    "message": "Add an item"
+  },
+  "coachmarkAddItemDescription": {
+    "message": "Add new passwords, notes, and other info to your vault. Everything is protected with end-to-end encryption."
+  },
+  "coachmarkShareWithCollectionsTitle": {
+    "message": "Safely share items with others"
+  },
+  "coachmarkShareWithCollectionsDescription": {
+    "message": "By moving an item into a collection, you can securely share it with other people in your organization."
+  },
+  "coachmarkShareWithSharedFoldersDescription": {
+    "message": "By moving an item into a shared folder, you can securely share it with other vault members."
+  },
+  "coachmarkMonitorSecurityTitle": {
+    "message": "Monitor your password security"
+  },
+  "coachmarkMonitorSecurityDescription": {
+    "message": "Keep the security of your vault items strong by checking reports for vulnerabilities."
+  },
+  "whatsNew": {
+    "message": "What's new"
+  },
+  "tourTheNewVaultDescription": {
+    "message": "With updated navigation and design, it's easier than ever to find what you need."
+  },
+  "coachmarkVaultListTitle": {
+    "message": "All your vaults in one place"
+  },
+  "coachmarkVaultListDescriptionV2": {
+    "message": "Quickly see personal items or items in a vault you share with others."
+  },
+  "coachmarkSharedFoldersTitle": {
+    "message": "Collections and folders have new names"
+  },
+  "coachmarkSharedFoldersDescription": {
+    "message": "Same features, clearer names. Collections are now called shared folders. Folders are now My folders."
+  },
+  "coachmarkFiltersTitle": {
+    "message": "Mix and match filters"
+  },
+  "coachmarkFiltersDescription": {
+    "message": "Select multiple filters at once to narrow down to exactly the results you want. They'll stay applied even when you navigate away."
+  },
+  "coachmarkStepsIndicator": {
+    "message": "$CURRENT$ of $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1",
+        "example": "1"
+      },
+      "total": {
+        "content": "$2",
+        "example": "4"
+      }
+    }
+  },
+  "reused": {
+    "message": "Reused",
+    "description": "ex. A password that is reused across multiple logins."
+  },
+  "exposed": {
+    "message": "Exposed",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "changePassword": {
+    "message": "Change password"
+  },
+  "passwordExposedInDataBreach": {
+    "message": "Password exposed in data breach.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "Password is too short or simple.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "Password reused for several logins.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "At risk",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "Your organization asked you to change this password.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "item": {
+    "message": "Item"
+  },
+  "cancelAnytime": {
+    "message": "Cancel anytime",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "secureCheckoutViaStripe": {
+    "message": "Secure checkout via Stripe",
+    "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

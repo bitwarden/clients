@@ -88,7 +88,9 @@ export const ImporterProviders: SafeProvider[] = [
       KeyGenerationService,
       AccountService,
       RestrictedItemTypesService,
+      ConfigService,
       SdkService,
+      LogService,
     ],
   }),
 ];

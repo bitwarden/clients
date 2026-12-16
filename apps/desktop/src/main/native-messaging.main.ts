@@ -8,15 +8,22 @@ import { ipcMain } from "electron";
 import { Subject } from "rxjs";
 
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import {
+  DesktopIpcPeerClientType,
+  IpcClientTypeMessage,
+  isIpcClientTypeMessage,
+} from "@bitwarden/common/platform/ipc";
 import { ipc, windows_registry } from "@bitwarden/desktop-napi";
 
 import { isDev } from "../utils";
 
+import { isWindowsStore } from "./platform-utils.main";
 import { WindowMain } from "./window.main";
 
 export class NativeMessagingMain {
   private ipcServer: ipc.NativeIpcServer | null;
-  private connected: number[] = [];
+  /** Connected clients by id, with the type each announced; `Unknown` until it announces. */
+  private clients = new Map<number, DesktopIpcPeerClientType>();
 
   private _messages$ = new Subject<ipc.IpcMessage>();
   readonly messages$ = this._messages$.asObservable();
@@ -33,14 +40,12 @@ export class NativeMessagingMain {
       async (_event: any, options: { create: boolean }) => {
         if (options.create) {
           try {
-            await this.listen();
             await this.generateManifests();
           } catch (e) {
             this.logService.error("Error generating manifests: " + e);
             return e;
           }
         } else {
-          this.stop();
           try {
             await this.removeManifests();
           } catch (e) {
@@ -57,14 +62,12 @@ export class NativeMessagingMain {
       async (_event: any, options: { create: boolean }) => {
         if (options.create) {
           try {
-            await this.listen();
             await this.generateDdgManifests();
           } catch (e) {
             this.logService.error("Error generating duckduckgo manifests: " + e);
             return e;
           }
         } else {
-          this.stop();
           try {
             await this.removeDdgManifests();
           } catch (e) {
@@ -85,15 +88,19 @@ export class NativeMessagingMain {
     this.ipcServer = await ipc.NativeIpcServer.listen("bw", (error, msg) => {
       switch (msg.kind) {
         case ipc.IpcMessageType.Connected: {
-          this.connected.push(msg.clientId);
-          this.logService.info("Native messaging client " + msg.clientId + " has connected");
+          const announcement = parseAnnouncement(msg.message);
+          const clientType = announcement?.clientType ?? DesktopIpcPeerClientType.Unknown;
+          this.clients.set(msg.clientId, clientType);
+
+          // Only the known detail of an untrusted frame is logged.
+          this.logService.info(
+            `Native messaging client ${msg.clientId} has connected as ${clientType}`,
+            { extensionId: announcement?.extensionId },
+          );
           break;
         }
         case ipc.IpcMessageType.Disconnected: {
-          const index = this.connected.indexOf(msg.clientId);
-          if (index > -1) {
-            this.connected.splice(index, 1);
-          }
+          this.clients.delete(msg.clientId);
 
           this.logService.info("Native messaging client " + msg.clientId + " has disconnected");
           break;
@@ -126,8 +133,22 @@ export class NativeMessagingMain {
     });
   }
 
-  stop() {
-    this.ipcServer?.stop();
+  /**
+   * The client type a connected client announced, `Unknown` for one that announced none, or
+   * `undefined` for a client that is not connected.
+   *
+   * `desktop_proxy` always announces, so `Unknown` also covers a proxy that predates the
+   * announcement.
+   */
+  clientTypeFor(clientId: number): DesktopIpcPeerClientType | undefined {
+    return this.clients.get(clientId);
+  }
+
+  /**
+   * The ids of the clients currently connected to the native messaging server.
+   */
+  connectedClientIds(): number[] {
+    return [...this.clients.keys()];
   }
 
   send(message: object) {
@@ -161,14 +182,23 @@ export class NativeMessagingMain {
   }
 
   async generateManifests() {
-    const binaryPath = this.binaryPath();
-    if (!existsSync(binaryPath)) {
-      throw new Error(`Unable to find proxy binary: ${binaryPath}`);
+    const proxyPath = this.binaryPath();
+    if (!existsSync(proxyPath)) {
+      throw new Error(`Unable to find proxy binary: ${proxyPath}`);
+    }
+    // Browsers may not launch executables inside the Appx, only its execution aliases.
+    const binaryPath = isWindowsStore() ? this.appxProxyAliasPath() : proxyPath;
+
+    // When debugging against a dedicated chrome profile, only that profile gets a
+    // manifest, so the real browser installs are left untouched.
+    if (this.debugChromeProfileDir() != null) {
+      await this.generateDebugChromeManifest(binaryPath);
+      return;
     }
 
     switch (process.platform) {
       case "win32": {
-        const destination = path.join(this.userPath, "browsers");
+        const destination = this.windowsManifestDirectory();
         await this.writeManifest(
           path.join(destination, "firefox.json"),
           await this.generateFirefoxJson(binaryPath),
@@ -191,18 +221,25 @@ export class NativeMessagingMain {
       case "darwin": {
         const nmhs = this.getDarwinNMHS();
         for (const [key, browserDirectory] of Object.entries(nmhs)) {
-          if (existsSync(browserDirectory)) {
+          if (
+            this.getDarwinDetectPaths(key, browserDirectory).some((directory) =>
+              existsSync(directory),
+            )
+          ) {
             const nmhsPath = path.join(browserDirectory, "NativeMessagingHosts");
             const manifestPath = path.join(nmhsPath, "com.8bit.bitwarden.json");
 
-            let manifest: any = await this.generateChromeJson(binaryPath);
-            if (key === "Firefox" || key === "Zen") {
-              // Only generate the NMHS dir if the browser directory exists
-              await fs.mkdir(nmhsPath, { recursive: true });
-              manifest = await this.generateFirefoxJson(binaryPath);
-            }
+            try {
+              let manifest: any = await this.generateChromeJson(binaryPath);
+              if (key === "Firefox" || key === "Zen") {
+                await fs.mkdir(nmhsPath, { recursive: true });
+                manifest = await this.generateFirefoxJson(binaryPath);
+              }
 
-            await this.writeManifest(manifestPath, manifest);
+              await this.writeManifest(manifestPath, manifest);
+            } catch (e) {
+              this.logService.error(`Unable to install the ${key} manifest in ${nmhsPath}: ${e}`);
+            }
           } else {
             this.logService.warning(`${key} not found, skipping.`);
           }
@@ -216,6 +253,10 @@ export class NativeMessagingMain {
         // so that a canonical path to put in the manifest can be used.
 
         // Unsandboxed browser
+        await this.createFirefoxDir(
+          `${this.homedir()}/.config/mozilla/`,
+          `${this.homedir()}/.mozilla`,
+        );
         for (const [key, browserDirectory] of Object.entries(this.getLinuxNMHS())) {
           if (existsSync(browserDirectory)) {
             let nhmsPath = path.join(browserDirectory, "NativeMessagingHosts");
@@ -224,10 +265,8 @@ export class NativeMessagingMain {
             }
             const browserBinaryPath = path.join(nhmsPath, ".bitwarden_desktop_proxy");
 
-            if (key === "Firefox") {
-              // Only generate the NMHS dir if the browser directory exists
-              await fs.mkdir(nhmsPath, { recursive: true });
-            }
+            // Only generate the NMHS dir if the browser directory exists
+            await fs.mkdir(nhmsPath, { recursive: true });
 
             await this.linkOrCopy(binaryPath, browserBinaryPath);
             this.logService.info(
@@ -250,6 +289,10 @@ export class NativeMessagingMain {
           }
         }
 
+        await this.createFirefoxDir(
+          `${this.homedir()}/.var/app/org.mozilla.firefox`,
+          this.getFlatpakNMHS().Firefox,
+        );
         for (const [key, value] of Object.entries(this.getFlatpakNMHS())) {
           if (existsSync(value)) {
             const sandboxedProxyBinaryPath = path.join(value, ".bitwarden_desktop_proxy");
@@ -283,12 +326,55 @@ export class NativeMessagingMain {
     }
   }
 
+  // Chrome only reads per-profile NativeMessagingHosts directories on macOS and Linux;
+  // on Windows it discovers hosts through the registry, which is shared with the
+  // installed client, so the debug profile is not supported there.
+  private debugChromeProfileDir(): string | null {
+    const profileDir = process.env.BITWARDEN_CHROME_PROFILE_DIR;
+
+    if (!profileDir) {
+      return null;
+    }
+
+    if (process.platform === "win32") {
+      this.logService.warning(
+        "[Native messaging] BITWARDEN_CHROME_PROFILE_DIR is not supported on Windows, ignoring it",
+      );
+      return null;
+    }
+
+    return profileDir;
+  }
+
+  // Allow pointing chrome at a custom local profile for debugging
+  private async generateDebugChromeManifest(binaryPath: string) {
+    const profileDir = this.debugChromeProfileDir();
+
+    if (!profileDir) {
+      return;
+    }
+
+    const nmhsPath = path.join(profileDir, "NativeMessagingHosts");
+    await fs.mkdir(nmhsPath, { recursive: true });
+
+    await this.writeManifest(
+      path.join(nmhsPath, "com.8bit.bitwarden.json"),
+      await this.generateChromeJson(binaryPath),
+    );
+  }
+
+  /**
+   * @deprecated DuckDuckGo dropped support for the integration here
+   * https://github.com/duckduckgo/apple-browsers/pull/7877. We will drop support after a
+   * transition period.
+   */
   async generateDdgManifests() {
     const manifest = {
       name: "com.8bit.bitwarden",
       description: "Bitwarden desktop <-> DuckDuckGo bridge",
       path: this.binaryPath(),
       type: "stdio",
+      allowed_origins: await this.loadChromeIds(),
     };
 
     if (!existsSync(manifest.path)) {
@@ -297,9 +383,21 @@ export class NativeMessagingMain {
 
     switch (process.platform) {
       case "darwin": {
-        /* eslint-disable-next-line no-useless-escape */
-        const path = `${this.homedir()}/Library/Containers/com.duckduckgo.macos.browser/Data/Library/Application\ Support/NativeMessagingHosts/com.8bit.bitwarden.json`;
-        await this.writeManifest(path, manifest);
+        for (const [variant, browserDirectory] of Object.entries(this.getDarwinDdgNMHS())) {
+          if (!existsSync(browserDirectory)) {
+            this.logService.warning(`${variant} not found, skipping.`);
+            continue;
+          }
+
+          const nmhsPath = path.join(browserDirectory, "NativeMessagingHosts");
+
+          try {
+            await fs.mkdir(nmhsPath, { recursive: true });
+            await this.writeManifest(path.join(nmhsPath, "com.8bit.bitwarden.json"), manifest);
+          } catch (e) {
+            this.logService.error(`Unable to install the ${variant} manifest in ${nmhsPath}: ${e}`);
+          }
+        }
         break;
       }
       default:
@@ -310,8 +408,9 @@ export class NativeMessagingMain {
   async removeManifests() {
     switch (process.platform) {
       case "win32": {
-        await this.removeIfExists(path.join(this.userPath, "browsers", "firefox.json"));
-        await this.removeIfExists(path.join(this.userPath, "browsers", "chrome.json"));
+        const destination = this.windowsManifestDirectory();
+        await this.removeIfExists(path.join(destination, "firefox.json"));
+        await this.removeIfExists(path.join(destination, "chrome.json"));
 
         const nmhs = this.getWindowsNMHS();
         for (const [, [key, subkey]] of Object.entries(nmhs)) {
@@ -356,9 +455,11 @@ export class NativeMessagingMain {
   async removeDdgManifests() {
     switch (process.platform) {
       case "darwin": {
-        /* eslint-disable-next-line no-useless-escape */
-        const path = `${this.homedir()}/Library/Containers/com.duckduckgo.macos.browser/Data/Library/Application\ Support/NativeMessagingHosts/com.8bit.bitwarden.json`;
-        await this.removeIfExists(path);
+        for (const browserDirectory of Object.values(this.getDarwinDdgNMHS())) {
+          await this.removeIfExists(
+            path.join(browserDirectory, "NativeMessagingHosts", "com.8bit.bitwarden.json"),
+          );
+        }
         break;
       }
       default:
@@ -377,63 +478,115 @@ export class NativeMessagingMain {
     This is because our code requires the browser paths to exist before installing the manifest,
     so the fallback included in these browsers won't work if the user hasn't installed Chrome
     first (or some other application created the folder for them).
+
+    Each map is split into two groups:
+
+      - Officially supported: Edge, Opera, Chrome, Firefox and Brave, including their
+        beta/dev/nightly channels. Bitwarden tests and supports these.
+      - Community maintained: contributed browsers. Kept on a best-effort basis.
   */
 
   private getWindowsNMHS() {
     return {
-      Firefox: ["HKCU", "SOFTWARE\\Mozilla\\NativeMessagingHosts\\com.8bit.bitwarden"],
-      Chrome: ["HKCU", "SOFTWARE\\Google\\Chrome\\NativeMessagingHosts\\com.8bit.bitwarden"],
-      Chromium: ["HKCU", "SOFTWARE\\Chromium\\NativeMessagingHosts\\com.8bit.bitwarden"],
+      // Officially supported
       "Microsoft Edge": [
         "HKCU",
         "SOFTWARE\\Microsoft\\Edge\\NativeMessagingHosts\\com.8bit.bitwarden",
       ],
-      Vivaldi: ["HKCU", "SOFTWARE\\Vivaldi\\NativeMessagingHosts\\com.8bit.bitwarden"],
+      Chrome: ["HKCU", "SOFTWARE\\Google\\Chrome\\NativeMessagingHosts\\com.8bit.bitwarden"],
+      Firefox: ["HKCU", "SOFTWARE\\Mozilla\\NativeMessagingHosts\\com.8bit.bitwarden"],
       Brave: [
         "HKCU",
         "SOFTWARE\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.8bit.bitwarden",
       ],
+
+      // Community maintained
+      Chromium: ["HKCU", "SOFTWARE\\Chromium\\NativeMessagingHosts\\com.8bit.bitwarden"],
+      Vivaldi: ["HKCU", "SOFTWARE\\Vivaldi\\NativeMessagingHosts\\com.8bit.bitwarden"],
     };
   }
 
   private getDarwinNMHS() {
     /* eslint-disable no-useless-escape */
     return {
-      Firefox: `${this.homedir()}/Library/Application\ Support/Mozilla/`,
-      Chrome: `${this.homedir()}/Library/Application\ Support/Google/Chrome/`,
-      "Chrome Beta": `${this.homedir()}/Library/Application\ Support/Google/Chrome\ Beta/`,
-      "Chrome Dev": `${this.homedir()}/Library/Application\ Support/Google/Chrome\ Dev/`,
-      "Chrome Canary": `${this.homedir()}/Library/Application\ Support/Google/Chrome\ Canary/`,
-      Chromium: `${this.homedir()}/Library/Application\ Support/Chromium/`,
+      // Officially supported
       "Microsoft Edge": `${this.homedir()}/Library/Application\ Support/Microsoft\ Edge/`,
       "Microsoft Edge Beta": `${this.homedir()}/Library/Application\ Support/Microsoft\ Edge\ Beta/`,
       "Microsoft Edge Dev": `${this.homedir()}/Library/Application\ Support/Microsoft\ Edge\ Dev/`,
       "Microsoft Edge Canary": `${this.homedir()}/Library/Application\ Support/Microsoft\ Edge\ Canary/`,
+      Chrome: `${this.homedir()}/Library/Application\ Support/Google/Chrome/`,
+      "Chrome Beta": `${this.homedir()}/Library/Application\ Support/Google/Chrome\ Beta/`,
+      "Chrome Dev": `${this.homedir()}/Library/Application\ Support/Google/Chrome\ Dev/`,
+      "Chrome Canary": `${this.homedir()}/Library/Application\ Support/Google/Chrome\ Canary/`,
+      Firefox: `${this.homedir()}/Library/Application\ Support/Mozilla/`,
+      Brave: `${this.homedir()}/Library/Application\ Support/BraveSoftware/Brave-Browser/`,
+      "Brave Beta": `${this.homedir()}/Library/Application\ Support/BraveSoftware/Brave-Browser-Beta/`,
+      "Brave Nightly": `${this.homedir()}/Library/Application\ Support/BraveSoftware/Brave-Browser-Nightly/`,
+
+      // Community maintained
+      Chromium: `${this.homedir()}/Library/Application\ Support/Chromium/`,
       Vivaldi: `${this.homedir()}/Library/Application\ Support/Vivaldi/`,
       Zen: `${this.homedir()}/Library/Application\ Support/Zen/`,
       Helium: `${this.homedir()}/Library/Application\ Support/net.imput.helium/`,
+      Arbalete: `${this.homedir()}/Library/Application\ Support/Arbalete/`,
+      "Arbalete Dev": `${this.homedir()}/Library/Application\ Support/Arbalete\ Dev/`,
     };
     /* eslint-enable no-useless-escape */
   }
 
+  /** The location of the DuckDuckGo native messaging manifests. */
+  private getDarwinDdgNMHS() {
+    /* eslint-disable no-useless-escape */
+    return {
+      DuckDuckGo: `${this.homedir()}/Library/Application\ Support/DuckDuckGo/`,
+      "DuckDuckGo App Store": `${this.homedir()}/Library/Containers/com.duckduckgo.macos.browser/Data/Library/Application\ Support/`,
+    };
+    /* eslint-enable no-useless-escape */
+  }
+
+  private getDarwinDetectPaths(browser: string, browserDirectory: string): string[] {
+    if (browser === "Firefox") {
+      return [`${this.homedir()}/Library/Application Support/Firefox/`, browserDirectory];
+    }
+
+    return [browserDirectory];
+  }
+
   private getLinuxNMHS() {
     return {
-      Firefox: `${this.homedir()}/.mozilla/`,
-      Chrome: `${this.homedir()}/.config/google-chrome/`,
-      Chromium: `${this.homedir()}/.config/chromium/`,
+      // Officially supported
       "Microsoft Edge": `${this.homedir()}/.config/microsoft-edge/`,
-      Vivaldi: `${this.homedir()}/.config/vivaldi/`,
+      Chrome: `${this.homedir()}/.config/google-chrome/`,
+      Firefox: `${this.homedir()}/.mozilla/`,
       Brave: `${this.homedir()}/.config/BraveSoftware/Brave-Browser/`,
+
+      // Community maintained
+      Chromium: `${this.homedir()}/.config/chromium/`,
+      Vivaldi: `${this.homedir()}/.config/vivaldi/`,
       Helium: `${this.homedir()}/.config/net.imput.helium/`,
     };
   }
 
+  // Firefox may be installed without the dir it reads native messaging hosts from
+  // (e.g. XDG profiles in ~/.config/mozilla, no ~/.mozilla). Create it so Firefox is detected.
+  // E.g. firefoxDir: ~/.config/mozilla/, hostsDir: ~/.mozilla
+  private async createFirefoxDir(firefoxDir: string, hostsDir: string) {
+    if (!existsSync(firefoxDir)) {
+      return;
+    }
+
+    await fs.mkdir(hostsDir, { recursive: true });
+  }
+
   private getFlatpakNMHS() {
     return {
-      Firefox: `${this.homedir()}/.var/app/org.mozilla.firefox/.mozilla/native-messaging-hosts/`,
-      Chrome: `${this.homedir()}/.var/app/com.google.Chrome/config/google-chrome/NativeMessagingHosts/`,
-      Chromium: `${this.homedir()}/.var/app/org.chromium.Chromium/config/chromium/NativeMessagingHosts/`,
+      // Officially supported
       "Microsoft Edge": `${this.homedir()}/.var/app/com.microsoft.Edge/config/microsoft-edge/NativeMessagingHosts/`,
+      Chrome: `${this.homedir()}/.var/app/com.google.Chrome/config/google-chrome/NativeMessagingHosts/`,
+      Firefox: `${this.homedir()}/.var/app/org.mozilla.firefox/.mozilla/native-messaging-hosts/`,
+
+      // Community maintained
+      Chromium: `${this.homedir()}/.var/app/org.chromium.Chromium/config/chromium/NativeMessagingHosts/`,
     };
   }
 
@@ -487,6 +640,11 @@ export class NativeMessagingMain {
         ];
         break;
       }
+    }
+
+    const debugProfileDir = this.debugChromeProfileDir();
+    if (debugProfileDir != null) {
+      chromePaths.push(debugProfileDir);
     }
 
     for (const chromePath of chromePaths) {
@@ -564,6 +722,40 @@ export class NativeMessagingMain {
     return path.join(path.dirname(this.exePath), `desktop_proxy${ext}`);
   }
 
+  /**
+   * Where the manifests the registry points browsers at are written.
+   *
+   * The Appx's writes to new AppData folders are redirected into the package, where browsers
+   * looking at the original path won't find them. So the Appx writes them into its package folder
+   * directly, and registers that path. Its install directory is named for the package full name,
+   * `<name>_<version>_<arch>_<resourceId>_<publisherId>`, and its family name is
+   * `<name>_<publisherId>`.
+   */
+  private windowsManifestDirectory() {
+    if (!isWindowsStore()) {
+      return path.join(this.userPath, "browsers");
+    }
+
+    const [, name, publisherId] = process.resourcesPath.match(
+      /\\WindowsApps\\([^_\\]+)_[^\\]*_([^_\\]+)\\/,
+    );
+    return path.join(
+      process.env.LOCALAPPDATA,
+      "Packages",
+      `${name}_${publisherId}`,
+      "LocalState",
+      "browsers",
+    );
+  }
+
+  /** The proxy's execution alias, as declared in custom-appx-extensions.*.xml. */
+  private appxProxyAliasPath() {
+    const alias = process.resourcesPath.includes("8bitSolutionsLLC.BitwardenBeta_")
+      ? "bitwarden_beta_desktop_proxy.exe"
+      : "bitwarden_desktop_proxy.exe";
+    return path.join(process.env.LOCALAPPDATA, "Microsoft", "WindowsApps", alias);
+  }
+
   private homedir() {
     if (process.platform === "darwin") {
       return userInfo().homedir;
@@ -596,5 +788,19 @@ export class NativeMessagingMain {
       await fs.copyFile(source, destination);
       this.logService.info(`[Native messaging] Copied ${source} to ${destination}`);
     }
+  }
+}
+
+/** The client announcement carried by a `Connected` event, or `undefined` if it has none. */
+function parseAnnouncement(message: string | null | undefined): IpcClientTypeMessage | undefined {
+  if (message == null) {
+    return undefined;
+  }
+
+  try {
+    const json: unknown = JSON.parse(message);
+    return isIpcClientTypeMessage(json) ? json : undefined;
+  } catch {
+    return undefined;
   }
 }

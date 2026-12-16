@@ -2,20 +2,23 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from "@angular/core/testin
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import { mock } from "jest-mock-extended";
-import { EMPTY, firstValueFrom, of } from "rxjs";
+import { EMPTY, Subject, firstValueFrom, of } from "rxjs";
 import { ZXCVBNResult } from "zxcvbn";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
-import { LogoutService } from "@bitwarden/auth/common";
 import { InternalPolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { MasterPasswordPolicyOptions } from "@bitwarden/common/admin-console/models/domain/master-password-policy-options";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { UserVerificationService } from "@bitwarden/common/auth/abstractions/user-verification/user-verification.service.abstraction";
+import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
+import { LogoutService } from "@bitwarden/common/auth/logout";
 import { ForceSetPasswordReason } from "@bitwarden/common/auth/models/domain/force-set-password-reason";
 import { ClientType, DeviceType } from "@bitwarden/common/enums";
 import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/device-trust/abstractions/device-trust.service.abstraction";
 import { EncryptedMigrator } from "@bitwarden/common/key-management/encrypted-migrator/encrypted-migrator.abstraction";
 import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
+import { PinServiceAbstraction } from "@bitwarden/common/key-management/pin/pin.service.abstraction";
 import { BroadcasterService } from "@bitwarden/common/platform/abstractions/broadcaster.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -44,7 +47,7 @@ import {
 } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
-import { UnlockService } from "@bitwarden/unlock";
+import { UnlockEvent, UnlockMethod, UnlockService } from "@bitwarden/unlock";
 
 import {
   LockComponentService,
@@ -88,6 +91,8 @@ describe("LockComponent", () => {
   const mockUnlockService = mock<UnlockService>();
   const mockWebAuthnPrfUnlockService = mock<WebAuthnPrfUnlockService>();
   const mockEncryptedMigrator = mock<EncryptedMigrator>();
+  const mockPinService = mock<PinServiceAbstraction>();
+  const mockAuthService = mock<AuthService>();
   const mockActivatedRoute = {
     snapshot: {
       paramMap: {
@@ -102,6 +107,7 @@ describe("LockComponent", () => {
     // Setup default mock returns
     mockPlatformUtilsService.getClientType.mockReturnValue(ClientType.Web);
     mockKeyService.hasUserKey.mockResolvedValue(false);
+    mockAuthService.authStatusFor$.mockReturnValue(of(AuthenticationStatus.Locked));
     mockI18nService.t.mockImplementation((key: string) => key);
 
     // Mock observables that cause timeouts
@@ -109,8 +115,9 @@ describe("LockComponent", () => {
     mockBiometricStateService.promptCancelled$.mockReturnValue(of(false));
     mockBiometricStateService.resetUserPromptCancelled.mockResolvedValue();
     mockLockComponentService.getAvailableUnlockOptions$.mockReturnValue(of(null));
-    mockLockComponentService.getExternalUnlock$.mockReturnValue(EMPTY);
+    mockUnlockService.unlocked$ = EMPTY;
     mockSyncService.fullSync.mockResolvedValue(true);
+    mockEncryptedMigrator.runMigrations.mockResolvedValue();
     mockDeviceTrustService.trustDeviceIfRequired.mockResolvedValue();
     mockUserAsymmetricKeysRegenerationService.regenerateIfNeeded.mockResolvedValue();
     mockAnonLayoutWrapperDataService.setAnonLayoutWrapperData.mockImplementation(() => {});
@@ -156,6 +163,8 @@ describe("LockComponent", () => {
         { provide: WebAuthnPrfUnlockService, useValue: mockWebAuthnPrfUnlockService },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: EncryptedMigrator, useValue: mockEncryptedMigrator },
+        { provide: PinServiceAbstraction, useValue: mockPinService },
+        { provide: AuthService, useValue: mockAuthService },
       ],
     })
       .overrideProvider(DialogService, { useValue: mockDialogService })
@@ -163,6 +172,131 @@ describe("LockComponent", () => {
 
     fixture = TestBed.createComponent(LockComponent);
     component = fixture.componentInstance;
+  });
+
+  describe("PIN length", () => {
+    const form = () => ({ requestSubmit: jest.fn() }) as unknown as HTMLFormElement;
+
+    beforeEach(() => {
+      component.activeAccount = { id: userId } as any;
+      mockPinService.getPinLength.mockResolvedValue(4);
+    });
+
+    it("tries the PIN once it has the stored PIN length", async () => {
+      const pinForm = form();
+
+      await component["tryPinWhenComplete"]("1234", pinForm);
+
+      expect(pinForm.requestSubmit).toHaveBeenCalled();
+    });
+
+    it("waits while the PIN is shorter or longer than the stored length", async () => {
+      const pinForm = form();
+
+      await component["tryPinWhenComplete"]("123", pinForm);
+      await component["tryPinWhenComplete"]("12345", pinForm);
+
+      expect(pinForm.requestSubmit).not.toHaveBeenCalled();
+    });
+
+    it("waits for the Unlock button when no length is stored", async () => {
+      mockPinService.getPinLength.mockResolvedValue(undefined);
+      const pinForm = form();
+
+      await component["tryPinWhenComplete"]("1234", pinForm);
+
+      expect(pinForm.requestSubmit).not.toHaveBeenCalled();
+    });
+
+    it("tries a PIN once when it is submitted again while unlocking, e.g. by Enter", async () => {
+      component.formGroup = new FormBuilder().group({ pin: ["1234"] });
+      let finishUnlock!: () => void;
+      mockUnlockService.unlockWithPin.mockReturnValue(
+        new Promise<void>((resolve) => (finishUnlock = resolve)),
+      );
+
+      const first = component["unlockViaPin"]();
+      const second = component["unlockViaPin"]();
+      finishUnlock();
+      await Promise.all([first, second]);
+
+      expect(mockUnlockService.unlockWithPin).toHaveBeenCalledTimes(1);
+    });
+
+    it("clears a wrong PIN that was tried automatically", async () => {
+      component.formGroup = new FormBuilder().group({ pin: ["1234"] });
+      mockUnlockService.unlockWithPin.mockRejectedValue(new Error("wrong PIN"));
+
+      await component["unlockViaPin"]();
+
+      expect(component.formGroup.controls.pin.value).toBeFalsy();
+    });
+
+    it("keeps a wrong PIN without the stored length, e.g. submitted by Enter", async () => {
+      component.formGroup = new FormBuilder().group({ pin: ["123"] });
+      mockUnlockService.unlockWithPin.mockRejectedValue(new Error("wrong PIN"));
+
+      await component["unlockViaPin"]();
+
+      expect(component.formGroup.controls.pin.value).toBe("123");
+    });
+  });
+
+  describe("unlocked$", () => {
+    const unlockOptions = {
+      masterPassword: { enabled: true },
+      pin: { enabled: false },
+      biometrics: { enabled: false, biometricsStatus: BiometricsStatus.NotEnabledLocally },
+      prf: { enabled: false },
+    };
+    let unlocked: Subject<UnlockEvent>;
+    let continueAfterSettingUserKey: jest.SpyInstance;
+
+    beforeEach(async () => {
+      unlocked = new Subject<UnlockEvent>();
+      mockUnlockService.unlocked$ = unlocked;
+      mockKeyService.hasUserKey.mockResolvedValue(false);
+      mockLockComponentService.getAvailableUnlockOptions$.mockReturnValue(of(unlockOptions));
+      continueAfterSettingUserKey = jest
+        .spyOn(component as any, "continueAfterSettingUserKey")
+        .mockResolvedValue(undefined);
+
+      component.activeAccount = await firstValueFrom(mockAccountService.activeAccount$);
+      await (component as any).handleActiveAccountChange(component.activeAccount);
+    });
+
+    it.each([
+      UnlockMethod.Pin,
+      UnlockMethod.Biometrics,
+      UnlockMethod.Prf,
+      UnlockMethod.KeyConnector,
+      UnlockMethod.DecryptedUserKey,
+      UnlockMethod.SharedUnlock,
+      UnlockMethod.AutoKey,
+    ])("continues the unlock flow for an unlock by %s", (method) => {
+      unlocked.next({ userId, method });
+
+      expect(continueAfterSettingUserKey).toHaveBeenCalledTimes(1);
+    });
+
+    it("leaves a master password unlock to successfulMasterPasswordUnlock", () => {
+      unlocked.next({ userId, method: UnlockMethod.MasterPassword });
+
+      expect(continueAfterSettingUserKey).not.toHaveBeenCalled();
+    });
+
+    it("continues only once", () => {
+      unlocked.next({ userId, method: UnlockMethod.Pin });
+      unlocked.next({ userId, method: UnlockMethod.SharedUnlock });
+
+      expect(continueAfterSettingUserKey).toHaveBeenCalledTimes(1);
+    });
+
+    it("ignores an unlock of another user", () => {
+      unlocked.next({ userId: "other-user-id" as UserId, method: UnlockMethod.Pin });
+
+      expect(continueAfterSettingUserKey).not.toHaveBeenCalled();
+    });
   });
 
   describe("successfulMasterPasswordUnlock", () => {
@@ -312,6 +446,45 @@ describe("LockComponent", () => {
     }
   });
 
+  describe("encrypted migrations", () => {
+    const previousUrl = "/fido2?sessionId=test-session";
+    let resolveMigrations: () => void;
+
+    beforeEach(async () => {
+      component.activeAccount = await firstValueFrom(mockAccountService.activeAccount$);
+      component.clientType = ClientType.Browser;
+      mockPlatformUtilsService.getClientType.mockReturnValue(ClientType.Browser);
+      mockLockComponentService.getPreviousUrl.mockReturnValue(previousUrl);
+      mockPolicyService.masterPasswordPolicyOptions$.mockReturnValue(of(undefined));
+      mockEncryptedMigrator.runMigrations.mockReturnValue(
+        new Promise((resolve) => (resolveMigrations = resolve)),
+      );
+    });
+
+    it("continues to the previous url while migrations without the master password are pending", async () => {
+      await (component as any).continueAfterSettingUserKey();
+
+      expect(mockEncryptedMigrator.runMigrations).toHaveBeenCalledWith(userId, null);
+      expect(mockRouter.navigateByUrl).toHaveBeenCalledWith(previousUrl);
+    });
+
+    it("waits for migrations that use the master password", fakeAsync(() => {
+      void component.successfulMasterPasswordUnlock({
+        userKey: new SymmetricCryptoKey(new Uint8Array(64)) as UserKey,
+        masterPassword: "test-password",
+      });
+      tick();
+
+      expect(mockEncryptedMigrator.runMigrations).toHaveBeenCalledWith(userId, "test-password");
+      expect(mockRouter.navigateByUrl).not.toHaveBeenCalled();
+
+      resolveMigrations();
+      tick();
+
+      expect(mockRouter.navigateByUrl).toHaveBeenCalledWith(previousUrl);
+    }));
+  });
+
   describe("onPrfUnlockSuccess", () => {
     const mockUserKey = new SymmetricCryptoKey(new Uint8Array(64)) as UserKey;
 
@@ -325,8 +498,10 @@ describe("LockComponent", () => {
       expect(mockUnlockService.unlockWithDecryptedUserKey).toHaveBeenCalledWith(
         userId,
         mockUserKey,
+        UnlockMethod.Prf,
       );
-      expect(mockDeviceTrustService.trustDeviceIfRequired).toHaveBeenCalledWith(userId);
+      // The continuation is driven by UnlockService.unlocked$, not by this method.
+      expect(mockDeviceTrustService.trustDeviceIfRequired).not.toHaveBeenCalled();
     });
 
     it("throws when there is no active account", async () => {
@@ -350,7 +525,7 @@ describe("LockComponent", () => {
         acceptButtonText: { key: "logOut" },
         type: "warning",
       });
-      expect(mockLogoutService.logout).toHaveBeenCalledWith(userId);
+      expect(mockLogoutService.logout).toHaveBeenCalledWith(userId, "userInitiated");
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/"]);
     });
 
@@ -448,13 +623,13 @@ describe("LockComponent", () => {
       expect(mockUnlockService.unlockWithBiometrics).toHaveBeenCalledTimes(1);
     });
 
-    it("continues the unlock flow after the unlock service unlocks", async () => {
+    it("unlocks via the unlock service and leaves the continuation to unlocked$", async () => {
       mockUnlockService.unlockWithBiometrics.mockResolvedValue();
 
       await component.unlockViaBiometrics();
 
       expect(mockUnlockService.unlockWithBiometrics).toHaveBeenCalledWith(userId);
-      expect(mockDeviceTrustService.trustDeviceIfRequired).toHaveBeenCalledWith(userId);
+      expect(mockDeviceTrustService.trustDeviceIfRequired).not.toHaveBeenCalled();
     });
 
     it("does not continue the unlock flow when the unlock service throws", async () => {
@@ -590,6 +765,18 @@ describe("LockComponent", () => {
       component.activeAccount = mockActiveAccount;
     });
 
+    it("skips a logged out account without building its unlock options", async () => {
+      mockAuthService.authStatusFor$.mockReturnValue(of(AuthenticationStatus.LoggedOut));
+
+      await component["handleActiveAccountChange"](mockActiveAccount);
+
+      expect(mockAuthService.authStatusFor$).toHaveBeenCalledWith(userId);
+      expect(mockKeyService.hasUserKey).not.toHaveBeenCalled();
+      expect(mockLockComponentService.getAvailableUnlockOptions$).not.toHaveBeenCalled();
+      expect(mockPinService.isPinDecryptionAvailable).not.toHaveBeenCalled();
+      expect(mockAnonLayoutWrapperDataService.setAnonLayoutWrapperData).not.toHaveBeenCalled();
+    });
+
     it("should return early when account already has user key", async () => {
       mockKeyService.hasUserKey.mockResolvedValue(true);
 
@@ -635,7 +822,7 @@ describe("LockComponent", () => {
       expect(mockLogService.warning).toHaveBeenCalledWith(
         "[LockComponent] User cannot unlock again. Logging out!",
       );
-      expect(mockLogoutService.logout).toHaveBeenCalledWith(userId);
+      expect(mockLogoutService.logout).toHaveBeenCalledWith(userId, "noUnlockOptionsAvailable");
     });
 
     it("should not logout when master password is enabled", async () => {

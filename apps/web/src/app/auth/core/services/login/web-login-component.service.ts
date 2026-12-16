@@ -6,28 +6,25 @@ import { Params, Router } from "@angular/router";
 import { LockIcon } from "@bitwarden/assets/svg";
 import {
   DefaultLoginComponentService,
+  HandleQueryParamErrorsResult,
   LoginComponentService,
   PasswordPolicies,
 } from "@bitwarden/auth/angular";
 import { InternalPolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
-import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { SsoLoginServiceAbstraction } from "@bitwarden/common/auth/abstractions/sso-login.service.abstraction";
 import {
   OrgInviteKind,
   OrganizationInviteService,
 } from "@bitwarden/common/auth/organization-invite";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
-import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { AnonLayoutWrapperData, ToastService } from "@bitwarden/components";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 // eslint-disable-next-line no-restricted-imports
 import { CryptoFunctionService } from "@bitwarden/legacy-crypto";
 
 import { RouterService } from "../../../../core/router.service";
+import { SsoLoginFailedErrorKind } from "../../../sso/sso-login-failed-error-kind.type";
 
 /**
  * Error codes emitted by the server's SSO callback as the `error` query
@@ -37,9 +34,12 @@ import { RouterService } from "../../../../core/router.service";
 const SsoRedirectErrorCode = Object.freeze({
   InviteAcceptanceRequired: "ssoOrgInviteAcceptanceRequired",
   OrgMembershipRequired: "ssoOrgMembershipRequired",
+  StagedOrgUserInviteAcceptanceRequired: "ssoStagedOrgUserInviteAcceptanceRequired",
   // Future: AccessRevoked: "ssoOrganizationAccessRevoked", etc.
 } as const);
 type SsoRedirectErrorCode = (typeof SsoRedirectErrorCode)[keyof typeof SsoRedirectErrorCode];
+
+const SsoLoginFailedRoute = "/sso-login-failed";
 
 @Injectable()
 export class WebLoginComponentService
@@ -57,10 +57,6 @@ export class WebLoginComponentService
     platformUtilsService: PlatformUtilsService,
     ssoLoginService: SsoLoginServiceAbstraction,
     private router: Router,
-    private accountService: AccountService,
-    private configService: ConfigService,
-    private toastService: ToastService,
-    private i18nService: I18nService,
   ) {
     super(
       cryptoFunctionService,
@@ -88,11 +84,9 @@ export class WebLoginComponentService
     return;
   }
 
-  async handleQueryParamErrors(
-    params: Params,
-  ): Promise<{ autoSubmit: boolean; mpEntryLayoutOverride?: Partial<AnonLayoutWrapperData> }> {
+  async handleQueryParamErrors(params: Params): Promise<HandleQueryParamErrorsResult> {
     if (!params.organizationName || !params.organizationId || !params.email) {
-      return { autoSubmit: false };
+      return { kind: "none" };
     }
 
     switch (params.error) {
@@ -109,22 +103,14 @@ export class WebLoginComponentService
          *    would require both a stashed open org invite and a pending direct-invite
          *    row on the server for the same org.
          *
-         * No match → warning toast. Covers: no invite stashed, a stashed invite
-         * for a different org, or a stashed direct invite with an email mismatch.
+         * No match → navigate to the terminal error page. Covers: no invite stashed,
+         * a stashed invite for a different org, or a stashed direct invite with an
+         * email mismatch.
          */
-        const orgInvite = await this.organizationInviteService.getOrganizationInvite();
-        const directMatch =
-          orgInvite?.kind === OrgInviteKind.Direct &&
-          orgInvite.organizationId === params.organizationId &&
-          orgInvite.email?.toLowerCase() === params.email.toLowerCase();
-        const openMatch =
-          orgInvite?.kind === OrgInviteKind.Open &&
-          orgInvite.organizationId === params.organizationId;
-        if (directMatch || openMatch) {
-          return this.autoProgressToMpEntry(params);
-        }
-        this.showInviteAcceptanceRequiredToast(params);
-        return { autoSubmit: false };
+        return this.autoProgressOrRedirectToSsoLoginFailed(
+          params,
+          SsoLoginFailedErrorKind.InviteAcceptanceRequired,
+        );
       }
 
       case SsoRedirectErrorCode.OrgMembershipRequired: {
@@ -141,27 +127,75 @@ export class WebLoginComponentService
          *    normally trigger `InviteAcceptanceRequired` instead; direct+match
          *    lands here only if the row was revoked between click and SSO attempt.
          *
-         * No match → warning toast. Covers: no invite stashed, or a stashed
-         * invite for a different org.
+         * No match → navigate to the terminal error page. Covers: no invite stashed,
+         * or a stashed invite for a different org.
          */
-        const orgInvite = await this.organizationInviteService.getOrganizationInvite();
-        const directMatch =
-          orgInvite?.kind === OrgInviteKind.Direct &&
-          orgInvite.organizationId === params.organizationId &&
-          orgInvite.email?.toLowerCase() === params.email.toLowerCase();
-        const openMatch =
-          orgInvite?.kind === OrgInviteKind.Open &&
-          orgInvite.organizationId === params.organizationId;
-        if (directMatch || openMatch) {
-          return this.autoProgressToMpEntry(params);
-        }
-        this.showInviteAcceptanceRequiredToast(params);
-        return { autoSubmit: false };
+        return this.autoProgressOrRedirectToSsoLoginFailed(
+          params,
+          SsoLoginFailedErrorKind.OrgMembershipRequired,
+        );
+      }
+
+      case SsoRedirectErrorCode.StagedOrgUserInviteAcceptanceRequired: {
+        /**
+         * Server tells us: the existing Bitwarden user tried to SSO against a
+         * Staged OrganizationUser row. The server promoted the row to Invited
+         * and dispatched a direct-invite email; SSO is refused until an invite
+         * is accepted.
+         *
+         * Only a stashed Open invite (matched on org id) can auto-progress here.
+         * Staged status implies no Direct invite row exists yet, so no stashed
+         * Direct can match. The server dispatches the direct invite regardless
+         * because it has no signal the client already holds an open invite.
+         *
+         * No match → navigate to the terminal error page.
+         */
+        return this.autoProgressOrRedirectToSsoLoginFailed(
+          params,
+          SsoLoginFailedErrorKind.StagedOrgUserDirectInviteSent,
+        );
       }
 
       default:
-        return { autoSubmit: false };
+        return { kind: "none" };
     }
+  }
+
+  /**
+   * Auto-progresses to MP entry when a stashed org invite matches the SSO redirect.
+   * Otherwise navigates to the terminal `/sso-login-failed` page, where `kind` selects
+   * the copy.
+   */
+  private async autoProgressOrRedirectToSsoLoginFailed(
+    params: Params,
+    kind: SsoLoginFailedErrorKind,
+  ): Promise<HandleQueryParamErrorsResult> {
+    if (await this.hasMatchingStashedOrgInvite(params)) {
+      return this.autoProgressToMpEntry(params);
+    }
+
+    await this.router.navigate([SsoLoginFailedRoute], {
+      queryParams: { kind, organizationName: params.organizationName },
+    });
+
+    return { kind: "redirected" };
+  }
+
+  /**
+   * Whether the stashed org invite matches the SSO redirect params. Both org id and
+   * email comparisons are case-insensitive.
+   *  - Direct invite: org id + email.
+   *  - Open invite: org id only (open invites carry no user identity).
+   */
+  private async hasMatchingStashedOrgInvite(params: Params): Promise<boolean> {
+    const orgInvite = await this.organizationInviteService.getOrganizationInvite();
+    const directMatch =
+      orgInvite?.kind === OrgInviteKind.Direct &&
+      orgInvite.isForOrganization(params.organizationId) &&
+      orgInvite.email?.toLowerCase() === params.email.toLowerCase();
+    const openMatch =
+      orgInvite?.kind === OrgInviteKind.Open && orgInvite.isForOrganization(params.organizationId);
+    return directMatch || openMatch;
   }
 
   /**
@@ -170,31 +204,17 @@ export class WebLoginComponentService
    * (`/accept-organization/...` or `/join/...`) and the corresponding component's
    * authedHandler fires the downstream accept. Same shape for both invite kinds.
    */
-  private autoProgressToMpEntry(params: Params): {
-    autoSubmit: true;
-    mpEntryLayoutOverride: Partial<AnonLayoutWrapperData>;
-  } {
+  private autoProgressToMpEntry(
+    params: Params,
+  ): Extract<HandleQueryParamErrorsResult, { kind: "auto-submit" }> {
     return {
-      autoSubmit: true,
+      kind: "auto-submit",
       mpEntryLayoutOverride: {
         pageTitle: { key: "joinOrganizationName", placeholders: [params.organizationName] },
         pageSubtitle: { key: "acceptInviteWithMasterPassword" },
         pageIcon: LockIcon,
       },
     };
-  }
-
-  /**
-   * Fires the shared "SSO for OrgX requires an invite" warning toast used by both
-   * error-code branches when no stashed invite matches the redirect org.
-   */
-  private showInviteAcceptanceRequiredToast(params: Params): void {
-    this.toastService.showToast({
-      variant: "warning",
-      title: null,
-      message: this.i18nService.t("ssoLoginRequiresInviteAcceptance", params.organizationName),
-      timeout: 10000,
-    });
   }
 
   async getOrgPoliciesFromOrgInvite(email: string): Promise<PasswordPolicies | undefined> {
@@ -223,15 +243,6 @@ export class WebLoginComponentService
         this.logService.error(
           `WebLoginComponentService.getOrgPoliciesFromOrgInvite: Email mismatch. Expected: ${orgInvite.email}, Received: ${email}`,
         );
-        return undefined;
-      }
-    } else {
-      // Defense in depth: stale flag-on state may persist into a flag-off session.
-      // Treat as no invite when disabled.
-      // TODO: clean up when FeatureFlag.GenerateInviteLink is removed — drop this
-      // guard clause; the `else` branch can be removed entirely and the outer `if`
-      // collapsed since the direct-invite branch above is the only remaining case.
-      if (!(await this.configService.getFeatureFlag(FeatureFlag.GenerateInviteLink))) {
         return undefined;
       }
     }

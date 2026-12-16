@@ -4,10 +4,14 @@ use std::{
     collections::HashMap,
     error::Error,
     path::PathBuf,
-    sync::{Arc, Mutex},
+    sync::{
+        atomic::{AtomicU32, Ordering},
+        Arc, Mutex,
+    },
 };
 
 use anyhow::Result;
+use bytes::Bytes;
 use futures::{SinkExt, StreamExt, TryFutureExt};
 use interprocess::local_socket::{tokio::prelude::*, GenericFilePath, ListenerOptions};
 use tokio::{
@@ -17,7 +21,7 @@ use tokio::{
 use tokio_util::sync::CancellationToken;
 use tracing::{error, info};
 
-use super::MESSAGE_CHANNEL_BUFFER;
+use super::{announcement::ClientAnnouncement, MESSAGE_CHANNEL_BUFFER};
 
 /// Message received from or sent to an IPC client.
 #[derive(Debug)]
@@ -26,7 +30,8 @@ pub struct Message {
     pub client_id: u32,
     /// Type of message.
     pub kind: MessageType,
-    /// Message payload (Some for MessageType::Message, None otherwise).
+    /// Message payload: for MessageType::Message, the message; for MessageType::Connected, the
+    /// client's [`ClientAnnouncement`] JSON; None for MessageType::Disconnected.
     pub message: Option<String>,
 }
 
@@ -41,6 +46,9 @@ pub enum MessageType {
 
 /// Per-client sender map, shared between the server and connection handlers.
 type ClientSenders = Arc<Mutex<HashMap<u32, mpsc::Sender<String>>>>;
+
+/// Source of client IDs, shared by the listeners of all paths so that IDs are unique server-wide.
+type ClientIdCounter = Arc<AtomicU32>;
 
 /// IPC server that listens for client connections.
 pub struct Server {
@@ -75,6 +83,7 @@ impl Server {
         let cancel_token = CancellationToken::new();
 
         let client_senders: ClientSenders = Arc::new(Mutex::new(HashMap::new()));
+        let next_client_id: ClientIdCounter = Arc::new(AtomicU32::new(1));
 
         for path in paths.iter() {
             // If the unix socket file already exists, we get an error when trying to bind to it. So
@@ -96,12 +105,14 @@ impl Server {
             let server_to_clients_recv = server_to_clients_recv.resubscribe();
             let cancel_token = cancel_token.clone();
             let client_senders = client_senders.clone();
+            let next_client_id = next_client_id.clone();
             tokio::spawn(listen_incoming(
                 listener,
                 client_to_server_send,
                 server_to_clients_recv,
                 cancel_token,
                 client_senders,
+                next_client_id,
             ));
         }
 
@@ -162,10 +173,8 @@ async fn listen_incoming(
     server_to_clients_recv: broadcast::Receiver<String>,
     cancel_token: CancellationToken,
     client_senders: ClientSenders,
+    next_client_id: ClientIdCounter,
 ) {
-    // We use a simple incrementing ID for each client
-    let mut next_client_id = 1_u32;
-
     loop {
         tokio::select! {
             _ = cancel_token.cancelled() => {
@@ -177,8 +186,7 @@ async fn listen_incoming(
             msg = listener.accept() => {
                 match msg {
                     Ok(client_stream) => {
-                        let client_id = next_client_id;
-                        next_client_id += 1;
+                        let client_id = next_client_id.fetch_add(1, Ordering::Relaxed);
 
                         let future = handle_connection(
                             client_stream,
@@ -214,6 +222,24 @@ async fn handle_connection(
     client_id: u32,
     client_senders: ClientSenders,
 ) -> Result<(), Box<dyn Error>> {
+    let mut client_stream = crate::ipc::internal_ipc_codec(client_stream);
+
+    // A client announces itself in its first frame, so `Connected` can say who connected. The
+    // server only learns of the client once that frame arrives.
+    let first_frame = tokio::select! {
+        _ = cancel_token.cancelled() => return Ok(()),
+        frame = client_stream.next() => match frame {
+            Some(frame) => String::from_utf8(frame?.to_vec())?,
+            None => return Ok(()),
+        },
+    };
+
+    // Every client connects through `client::connect`, which always announces.
+    if let Err(error) = ClientAnnouncement::from_string(&first_frame) {
+        error!(client_id, %error, "Client did not announce itself, dropping connection.");
+        return Ok(());
+    }
+
     // Create a per-client channel for targeted messages
     let (targeted_send, mut targeted_recv) = mpsc::channel::<String>(MESSAGE_CHANNEL_BUFFER);
 
@@ -227,11 +253,9 @@ async fn handle_connection(
         .send(Message {
             client_id,
             kind: MessageType::Connected,
-            message: None,
+            message: Some(first_frame),
         })
         .await?;
-
-    let mut client_stream = crate::ipc::internal_ipc_codec(client_stream);
 
     loop {
         tokio::select! {
@@ -244,7 +268,7 @@ async fn handle_connection(
             msg = server_to_clients_recv.recv() => {
                 match msg {
                     Ok(msg) => {
-                        client_stream.send(msg.into()).await?;
+                        client_stream.send(Bytes::from(msg)).await?;
                     },
                     Err(e) => {
                         error!(error = %e, "Error reading message");
@@ -257,7 +281,7 @@ async fn handle_connection(
             msg = targeted_recv.recv() => {
                 match msg {
                     Some(msg) => {
-                        client_stream.send(msg.into()).await?;
+                        client_stream.send(Bytes::from(msg)).await?;
                     },
                     None => {
                         info!(client_id, "Targeted channel closed.");
@@ -313,4 +337,77 @@ async fn handle_connection(
     }
 
     Ok(())
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use futures::SinkExt;
+    use interprocess::local_socket::{tokio::Stream, GenericFilePath, ToFsName};
+
+    use super::*;
+
+    #[tokio::test]
+    async fn drops_a_client_that_does_not_announce() {
+        let path =
+            std::env::temp_dir().join(format!("bw-ipc-server-test-{}.sock", std::process::id()));
+        let (server_send, mut server_recv) = mpsc::channel(MESSAGE_CHANNEL_BUFFER);
+        let server = Server::start(vec![path.clone()], server_send).expect("server start");
+
+        let name = path
+            .as_os_str()
+            .to_fs_name::<GenericFilePath>()
+            .expect("name");
+        let stream = Stream::connect(name).await.expect("connect");
+        let mut stream = crate::ipc::internal_ipc_codec(stream);
+        stream
+            .send(Bytes::from_static(r#"{"command":"hello"}"#.as_bytes()))
+            .await
+            .expect("send");
+
+        // The server closes the connection without reporting the client.
+        assert!(stream.next().await.is_none());
+        assert!(server_recv.try_recv().is_err());
+
+        server.stop();
+        let _ = std::fs::remove_file(path);
+    }
+
+    #[tokio::test]
+    async fn client_ids_are_unique_across_paths() {
+        let paths: Vec<PathBuf> = (0..2)
+            .map(|i| {
+                std::env::temp_dir().join(format!(
+                    "bw-ipc-server-ids-test-{}-{i}.sock",
+                    std::process::id()
+                ))
+            })
+            .collect();
+        let (server_send, mut server_recv) = mpsc::channel(MESSAGE_CHANNEL_BUFFER);
+        let server = Server::start(paths.clone(), server_send).expect("server start");
+
+        // One client per path, kept alive until the assertions are done.
+        let mut streams = Vec::new();
+        for path in &paths {
+            let name = path
+                .as_os_str()
+                .to_fs_name::<GenericFilePath>()
+                .expect("name");
+            let stream = Stream::connect(name).await.expect("connect");
+            let mut stream = crate::ipc::internal_ipc_codec(stream);
+            stream
+                .send(Bytes::from_static(r#"{"clientType":"unknown"}"#.as_bytes()))
+                .await
+                .expect("send");
+            streams.push(stream);
+        }
+
+        let first = server_recv.recv().await.expect("first connected");
+        let second = server_recv.recv().await.expect("second connected");
+        assert_ne!(first.client_id, second.client_id);
+
+        server.stop();
+        for path in paths {
+            let _ = std::fs::remove_file(path);
+        }
+    }
 }

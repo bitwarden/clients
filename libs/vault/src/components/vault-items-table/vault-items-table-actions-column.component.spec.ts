@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, signal, viewChild } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { mock } from "jest-mock-extended";
+import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -18,10 +20,14 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
 import { BitTableV2Component, defineTable, TableDef } from "@bitwarden/components";
 
+import { ARCHIVE_NUDGE_OPTIONS } from "../../premium-upgrade-nudge-options";
 import { CopyCipherFieldService } from "../../services/copy-cipher-field.service";
 
 import { VaultItemsTableActionsColumnComponent } from "./vault-items-table-actions-column.component";
-import { VaultItemsTableCopyPresentation } from "./vault-items-table-copy-presentation";
+import {
+  DEFAULT_COPY_PRESENTATION,
+  VaultItemsTableCopyPresentation,
+} from "./vault-items-table-copy-presentation";
 import { VaultItemsTableRowAction } from "./vault-items-table-row-action";
 import { VaultItemsTableColumn } from "./vault-items-table.component";
 
@@ -49,7 +55,7 @@ class HostComponent {
     VaultItemsTableColumn
   >(this.ciphers);
   readonly rowActions = signal<VaultItemsTableRowAction<CipherView>[]>([]);
-  readonly copyPresentation = signal<VaultItemsTableCopyPresentation>("collapsed");
+  readonly copyPresentation = signal<VaultItemsTableCopyPresentation>(DEFAULT_COPY_PRESENTATION);
 
   /**
    * The column's host element matches none of `bit-table-v2`'s `ng-content` selectors, so it is
@@ -83,6 +89,8 @@ describe("VaultItemsTableActionsColumnComponent", () => {
   let cipherService: CipherService;
   let platformUtilsService: PlatformUtilsService;
   let premiumUpgradePromptService: PremiumUpgradePromptService;
+  let premiumUpgradeNudgeService: MockProxy<PremiumUpgradeNudgeService>;
+  let configService: MockProxy<ConfigService>;
 
   beforeEach(async () => {
     const accountService = mock<AccountService>();
@@ -96,12 +104,13 @@ describe("VaultItemsTableActionsColumnComponent", () => {
     const domainSettingsService = mock<DomainSettingsService>();
     domainSettingsService.showFavicons$ = of(false);
 
-    const configService = mock<ConfigService>();
+    configService = mock<ConfigService>();
     configService.getFeatureFlag$.mockReturnValue(of(false));
 
     cipherService = mock<CipherService>();
     platformUtilsService = mock<PlatformUtilsService>();
     premiumUpgradePromptService = mock<PremiumUpgradePromptService>();
+    premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
 
     // Drives `*appNotPremium` inside the Upgrade badge — a free user, so the badge renders.
     const billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
@@ -120,6 +129,7 @@ describe("VaultItemsTableActionsColumnComponent", () => {
         { provide: CopyCipherFieldService, useValue: mock<CopyCipherFieldService>() },
         { provide: LogService, useValue: mock<LogService>() },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
+        { provide: PremiumUpgradeNudgeService, useValue: premiumUpgradeNudgeService },
         {
           provide: BillingAccountProfileStateService,
           useValue: billingAccountProfileStateService,
@@ -236,6 +246,32 @@ describe("VaultItemsTableActionsColumnComponent", () => {
     });
   });
 
+  describe("an action whose show reads a signal snapshot", () => {
+    it("appears once the signal changes, with no manual change detection", async () => {
+      const allowed = signal(false);
+      host.ciphers.set([loginCipher()]);
+      host.rowActions.set([
+        {
+          id: "cancelRequest",
+          label: "Cancel request",
+          icon: "bwi-close",
+          run: jest.fn(),
+          show: () => allowed(),
+        },
+      ]);
+      // Ticks as the app does: only when Angular schedules change detection.
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      expect(menuTriggers()).toHaveLength(0);
+
+      allowed.set(true);
+      await fixture.whenStable();
+
+      expect(menuTriggers()).toHaveLength(1);
+      expect(openMenu(0).map((item) => item.textContent?.trim())).toEqual(["Cancel request"]);
+    });
+  });
+
   describe("premium-gated actions", () => {
     it("prompts for premium instead of running the action", async () => {
       const run = jest.fn();
@@ -290,6 +326,57 @@ describe("VaultItemsTableActionsColumnComponent", () => {
     });
   });
 
+  describe("premium-gated actions with feature-based upgrade paths", () => {
+    beforeEach(() => {
+      configService.getFeatureFlag$.mockImplementation((flag) =>
+        of(flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+      );
+      // The column reads the flag when the host is created, so recreate the host with it on.
+      fixture = TestBed.createComponent(HostComponent);
+      host = fixture.componentInstance;
+    });
+
+    it.each([true, false])(
+      "asks the nudge service with the archive options and never runs the action when it resolves %s",
+      async (hasPremium) => {
+        premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(hasPremium);
+        const run = jest.fn();
+        host.ciphers.set([loginCipher()]);
+        host.rowActions.set([
+          { id: "archive", label: "Archive", icon: "bwi-archive", premiumGated: () => true, run },
+        ]);
+        fixture.detectChanges();
+
+        openMenu(0)[0].click();
+        await fixture.whenStable();
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+          ARCHIVE_NUDGE_OPTIONS,
+        );
+        expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+        expect(run).not.toHaveBeenCalled();
+        expect(document.querySelectorAll("[bitMenuItem]")).toHaveLength(0);
+      },
+    );
+  });
+
+  describe("disabled actions", () => {
+    it("disables the menu item when disabled returns true for the row", () => {
+      const run = jest.fn();
+      host.ciphers.set([loginCipher()]);
+      host.rowActions.set([
+        { id: "disabled", label: "Disabled", icon: "bwi-lock", disabled: () => true, run },
+        { id: "enabled", label: "Enabled", icon: "bwi-lock", run },
+      ]);
+      fixture.detectChanges();
+
+      const [disabled, enabled] = openMenu(0);
+
+      expect(disabled.disabled).toBe(true);
+      expect(enabled.disabled).toBe(false);
+    });
+  });
+
   describe("the launch button", () => {
     it("offers Launch for a cipher with a launchable uri", () => {
       host.ciphers.set([withUri("https://example.com")]);
@@ -305,6 +392,32 @@ describe("VaultItemsTableActionsColumnComponent", () => {
       fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector("[bitIconButton='bwi-external-link']")).toBeNull();
+    });
+  });
+
+  describe("a cipher that failed to decrypt", () => {
+    it("offers neither Launch nor Copy", () => {
+      // The healthy row offers both, so a count of one means the failed row offers neither.
+      host.ciphers.set([
+        withUri("https://example.com"),
+        loginCipher({ id: "failed", decryptionFailure: true }),
+      ]);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelectorAll("vault-item-copy-actions")).toHaveLength(1);
+      expect(
+        fixture.nativeElement.querySelectorAll("[bitIconButton='bwi-external-link']"),
+      ).toHaveLength(1);
+    });
+
+    it("still offers the overflow menu", () => {
+      host.ciphers.set([loginCipher({ decryptionFailure: true })]);
+      host.rowActions.set([
+        { id: "delete", label: "Delete", icon: "bwi-trash", run: jest.fn(), variant: "danger" },
+      ]);
+      fixture.detectChanges();
+
+      expect(menuTriggers()).toHaveLength(1);
     });
   });
 
@@ -362,6 +475,72 @@ describe("VaultItemsTableActionsColumnComponent", () => {
 
       expect(platformUtilsService.launchUri).not.toHaveBeenCalled();
       expect(cipherService.updateLastLaunchedDate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("right-click context menu", () => {
+    /** The rendered data rows, which are what the context menu listener binds to. */
+    function rows(): HTMLElement[] {
+      return Array.from(fixture.nativeElement.querySelectorAll('bit-row[role="row"]'));
+    }
+
+    /**
+     * Right-clicks a row at a point well away from the actions cell, so a menu that opens proves
+     * the listener covers the whole row rather than just the trigger button.
+     */
+    function rightClickRow(rowIndex: number, init: MouseEventInit = {}): MouseEvent {
+      const event = new MouseEvent("contextmenu", {
+        bubbles: true,
+        cancelable: true,
+        clientX: 10,
+        clientY: 10,
+        ...init,
+      });
+      rows()[rowIndex].dispatchEvent(event);
+      fixture.detectChanges();
+      return event;
+    }
+
+    function openMenuItems(): HTMLButtonElement[] {
+      return Array.from(document.querySelectorAll("[bitMenuItem]"));
+    }
+
+    beforeEach(() => {
+      host.ciphers.set([loginCipher({ id: "a" }), loginCipher({ id: "b", name: "Apple" })]);
+      host.rowActions.set([
+        { id: "edit", label: "Edit", icon: "bwi-pencil-square", run: jest.fn() },
+      ]);
+      fixture.detectChanges();
+    });
+
+    it("opens the row's overflow menu when the row is right-clicked", () => {
+      rightClickRow(0);
+
+      expect(openMenuItems().length).toBeGreaterThan(0);
+    });
+
+    it("suppresses the native menu so the row menu replaces it", () => {
+      const event = rightClickRow(0);
+
+      expect(event.defaultPrevented).toBe(true);
+    });
+
+    it("gives each row's menu that row's own item", () => {
+      const run = jest.fn();
+      host.rowActions.set([{ id: "edit", label: "Edit", icon: "bwi-pencil-square", run }]);
+      fixture.detectChanges();
+
+      rightClickRow(1);
+      openMenuItems()[0].click();
+
+      expect(run).toHaveBeenCalledWith(expect.objectContaining({ id: "b" }));
+    });
+
+    it("lets shift+ctrl through to the native browser menu", () => {
+      const event = rightClickRow(0, { shiftKey: true, ctrlKey: true });
+
+      expect(event.defaultPrevented).toBe(false);
+      expect(openMenuItems()).toHaveLength(0);
     });
   });
 });

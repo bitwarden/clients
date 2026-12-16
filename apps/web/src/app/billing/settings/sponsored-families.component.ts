@@ -29,6 +29,7 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import {
   AsyncActionsModule,
+  BreadcrumbsModule,
   ButtonModule,
   ContainerComponent,
   FormFieldModule,
@@ -56,15 +57,15 @@ interface RequestSponsorshipForm {
   selector: "app-sponsored-families",
   templateUrl: "sponsored-families.component.html",
   imports: [
-    JslibModule,
-
     AsyncActionsModule,
+    BreadcrumbsModule,
     ButtonModule,
     CommonModule,
     ContainerComponent,
     FormFieldModule,
     HeaderModule,
     I18nPipe,
+    JslibModule,
     ReactiveFormsModule,
     SelectModule,
     SponsoringOrgRowComponent,
@@ -154,7 +155,7 @@ export class SponsoredFamiliesComponent implements OnInit, OnDestroy {
       .organizations$(userId)
       .pipe(
         map((orgs) =>
-          orgs.filter((o) => o.familySponsorshipFriendlyName !== null && !o.isAdminInitiated),
+          orgs.filter((o) => o.familySponsorshipFriendlyName !== undefined && !o.isAdminInitiated),
         ),
       );
     this.anyActiveSponsorships$ = this.activeSponsorshipOrgs$.pipe(map((orgs) => orgs.length > 0));

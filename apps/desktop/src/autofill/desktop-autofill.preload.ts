@@ -1,5 +1,7 @@
 import { ipcRenderer } from "electron";
 
+import type { passkey_authenticator } from "@bitwarden/desktop-napi";
+
 import { RunCommandParams, RunCommandResult } from "./main/main-desktop-autofill.service";
 import { AutofillCommand } from "./models/autofill-command";
 import {
@@ -7,6 +9,7 @@ import {
   AutofillIpcChannelIncoming,
   AutofillIpcChannelOutgoing,
   AutofillIpcDefinitionMap,
+  AutofillIpcErrorKind,
   AutofillIpcRequest,
   AutofillIpcResponse,
 } from "./models/autofill-ipc-channels";
@@ -29,13 +32,17 @@ export const DesktopAutofillPreload = {
     ipcRenderer.invoke(AutofillIpcChannelControl.GetAppWindowHandle),
 
   /**
-   * Signals the main process whether native credential sync is enabled. The main process only
-   * registers the native OS credential provider and starts the autofill IPC server once this is
-   * called with `true`, so the flag-gating decision stays in the renderer where the feature flag
-   * is evaluated. Resolves to whether native autofill is running in the main process.
+   * Asks the main process to enable native credential sync. The main process only registers the
+   * native OS credential provider and starts the autofill IPC server once this is called, which
+   * the renderer does on platforms that support a native credential provider. Each call
+   * re-submits the registration. Resolves to whether registration succeeded and native autofill
+   * is running in the main process.
    */
-  setEnabled: (enabled: boolean): Promise<boolean> =>
-    ipcRenderer.invoke(AutofillIpcChannelControl.SetEnabled, enabled),
+  enable: (): Promise<boolean> => ipcRenderer.invoke(AutofillIpcChannelControl.Enable),
+
+  /** Resolves to the app's status as a passkey provider with the OS. */
+  getPasskeyProviderState: (): Promise<passkey_authenticator.PasskeyProviderState> =>
+    ipcRenderer.invoke(AutofillIpcChannelControl.GetPasskeyProviderState),
 
   listenCancelRequest: makeListener(AutofillIpcChannelIncoming.CancelRequest),
 
@@ -79,12 +86,13 @@ function makeListener<K extends AutofillIpcChannelIncoming>(
         const { clientId, sequenceNumber, request } = data;
         const completeCallback: CompletionCallback<AutofillIpcResponse<K>> | undefined =
           outgoingChannel
-            ? (error, response) => {
+            ? (error, response, kind?: AutofillIpcErrorKind) => {
                 if (error) {
                   ipcRenderer.send(AutofillIpcChannelOutgoing.Error, {
                     clientId,
                     sequenceNumber,
                     error: error.message,
+                    kind,
                   });
                   return;
                 }

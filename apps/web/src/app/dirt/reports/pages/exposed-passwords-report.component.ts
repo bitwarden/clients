@@ -30,6 +30,8 @@ type ReportResult = CipherView & { exposedXTimes: number };
   standalone: false,
 })
 export class ExposedPasswordsReportComponent extends CipherReportComponent implements OnInit {
+  protected readonly reportTitleKey = "exposedPasswordsReport";
+
   disabled = true;
 
   constructor(

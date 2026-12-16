@@ -1,8 +1,6 @@
 import { mock } from "jest-mock-extended";
 import { of } from "rxjs";
 
-// eslint-disable-next-line no-restricted-imports
-import { SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
 import {
   Fido2Credential as SdkFido2Credential,
   Cipher as SdkCipher,
@@ -13,13 +11,10 @@ import {
   Fido2CredentialFullView,
 } from "@bitwarden/sdk-internal";
 
-import { mockEnc } from "../../../spec";
 import { UriMatchStrategy } from "../../models/domain/domain-service";
 import { LogService } from "../../platform/abstractions/log.service";
 import { SdkService } from "../../platform/abstractions/sdk/sdk.service";
-import { Utils } from "../../platform/misc/utils";
 import { UserId, CipherId, OrganizationId } from "../../types/guid";
-import { UserKey } from "../../types/key";
 import { CipherRepromptType, CipherType } from "../enums";
 import { CipherPermissionsApi } from "../models/api/cipher-permissions.api";
 import { CipherData } from "../models/data/cipher.data";
@@ -102,7 +97,7 @@ describe("DefaultCipherEncryptionService", () => {
         decrypt: jest.fn(),
         decrypt_list: jest.fn(),
         decrypt_list_with_failures: jest.fn(),
-        decrypt_fido2_credentials: jest.fn(),
+        decrypt_list_full_with_failures: jest.fn(),
         move_to_organization: jest.fn(),
       }),
       attachments: jest.fn().mockReturnValue({
@@ -225,9 +220,6 @@ describe("DefaultCipherEncryptionService", () => {
       expect(result).toBeDefined();
       expect(result!.cipher.login!.fido2Credentials).toHaveLength(1);
 
-      // Verify toSdkCipherView was called with the SDK ciphers client
-      expect(cipherViewObj.toSdkCipherView).toHaveBeenCalledWith(mockSdkClient.vault().ciphers());
-
       // Encrypted fido2 credential should be in the cipher passed to encrypt
       expect(mockSdkClient.vault().ciphers().encrypt).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -329,31 +321,6 @@ describe("DefaultCipherEncryptionService", () => {
     });
   });
 
-  describe("encryptCipherForRotation", () => {
-    it("should call the sdk method to encrypt the cipher with a new key for rotation", async () => {
-      mockSdkClient.vault().ciphers().encrypt_cipher_for_rotation.mockReturnValue({
-        cipher: sdkCipher,
-        encryptedFor: userId,
-      });
-
-      const newUserKey: UserKey = new SymmetricCryptoKey(
-        Utils.fromUtf8ToArray("00000000000000000000000000000000"),
-      ) as UserKey;
-
-      const result = await cipherEncryptionService.encryptCipherForRotation(
-        cipherViewObj,
-        userId,
-        newUserKey,
-      );
-
-      expect(result).toBeDefined();
-      expect(mockSdkClient.vault().ciphers().encrypt_cipher_for_rotation).toHaveBeenCalledWith(
-        expect.objectContaining({ id: cipherId }),
-        newUserKey.toBase64(),
-      );
-    });
-  });
-
   describe("moveToOrganization", () => {
     it("should call the sdk method to move a cipher to an organization", async () => {
       const expectedCipher: Cipher = {
@@ -435,7 +402,6 @@ describe("DefaultCipherEncryptionService", () => {
       expect(result).toBeDefined();
       expect(result!.cipher).toEqual(expectedCipher);
       expect(result!.encryptedFor).toBe(userId);
-      expect(cipherViewObj.toSdkCipherView).toHaveBeenCalledWith(mockSdkClient.vault().ciphers());
       expect(mockSdkClient.vault().ciphers().move_to_organization).toHaveBeenCalledWith(
         expect.objectContaining({
           id: cipherId,
@@ -467,79 +433,28 @@ describe("DefaultCipherEncryptionService", () => {
       expect(cipherObj.toSdkCipher).toHaveBeenCalledTimes(1);
       expect(mockSdkClient.vault().ciphers().decrypt).toHaveBeenCalledWith({ id: cipherData.id });
       expect(CipherView.fromSdkCipherView).toHaveBeenCalledWith(sdkCipherView);
-      expect(mockSdkClient.vault().ciphers().decrypt_fido2_credentials).not.toHaveBeenCalled();
     });
 
-    it("should decrypt FIDO2 credentials if present", async () => {
+    it("should pass sdkCipherView with FIDO2 credentials to fromSdkCipherView", async () => {
       const fido2Credentials = [
-        {
-          credentialId: mockEnc("credentialId"),
-          keyType: mockEnc("keyType"),
-          keyAlgorithm: mockEnc("keyAlgorithm"),
-          keyCurve: mockEnc("keyCurve"),
-          keyValue: mockEnc("keyValue"),
-          rpId: mockEnc("rpId"),
-          userHandle: mockEnc("userHandle"),
-          userName: mockEnc("userName"),
-          counter: mockEnc("2"),
-          rpName: mockEnc("rpName"),
-          userDisplayName: mockEnc("userDisplayName"),
-          discoverable: mockEnc("true"),
-          creationDate: new Date("2023-01-01T12:00:00.000Z"),
-        },
+        { credentialId: "credentialId" },
       ] as unknown as SdkFido2Credential[];
-
       sdkCipherView.login!.fido2Credentials = fido2Credentials;
 
       const expectedCipherView: CipherView = {
         id: cipherId,
         type: CipherType.Login,
         name: "test-name",
-        login: {
-          username: "test-username",
-          password: "test-password",
-          fido2Credentials: [],
-        },
+        login: { username: "test-username", fido2Credentials: [] },
       } as unknown as CipherView;
 
-      const fido2CredentialView: Fido2CredentialView = {
-        credentialId: "credentialId",
-        keyType: "keyType",
-        keyAlgorithm: "keyAlgorithm",
-        keyCurve: "keyCurve",
-        keyValue: "decrypted-key-value",
-        rpId: "rpId",
-        userHandle: "userHandle",
-        userName: "userName",
-        counter: 2,
-        rpName: "rpName",
-        userDisplayName: "userDisplayName",
-        discoverable: true,
-        creationDate: new Date("2023-01-01T12:00:00.000Z"),
-      } as unknown as Fido2CredentialView;
-
       mockSdkClient.vault().ciphers().decrypt.mockReturnValue(sdkCipherView);
-      mockSdkClient.vault().ciphers().decrypt_fido2_credentials.mockReturnValue(fido2Credentials);
-      mockSdkClient.vault().ciphers().decrypt_fido2_private_key = jest
-        .fn()
-        .mockReturnValue("decrypted-key-value");
-
       jest.spyOn(CipherView, "fromSdkCipherView").mockReturnValue(expectedCipherView);
-      jest
-        .spyOn(Fido2CredentialView, "fromSdkFido2CredentialView")
-        .mockReturnValueOnce(fido2CredentialView);
 
       const result = await cipherEncryptionService.decrypt(cipherObj, userId);
 
       expect(result).toBe(expectedCipherView);
-      expect(result.login?.fido2Credentials).toEqual([fido2CredentialView]);
-      expect(mockSdkClient.vault().ciphers().decrypt_fido2_credentials).toHaveBeenCalledWith(
-        sdkCipherView,
-      );
-      expect(mockSdkClient.vault().ciphers().decrypt_fido2_private_key).toHaveBeenCalledWith(
-        sdkCipherView,
-      );
-      expect(Fido2CredentialView.fromSdkFido2CredentialView).toHaveBeenCalledTimes(1);
+      expect(CipherView.fromSdkCipherView).toHaveBeenCalledWith(sdkCipherView);
     });
   });
 
@@ -619,6 +534,85 @@ describe("DefaultCipherEncryptionService", () => {
       );
       expect(Cipher.fromSdkCipher).toHaveBeenCalledWith(failedCipher);
     });
+
+    it("decrypts in batches of 250 to bound SDK memory", async () => {
+      const ciphers = Array.from(
+        { length: 600 },
+        () => ({ toSdkCipher: () => ({}) }) as unknown as Cipher,
+      );
+      mockSdkClient
+        .vault()
+        .ciphers()
+        .decrypt_list_with_failures.mockResolvedValue({ successes: [], failures: [] });
+
+      await cipherEncryptionService.decryptManyWithFailures(ciphers, userId);
+
+      const batches = mockSdkClient
+        .vault()
+        .ciphers()
+        .decrypt_list_with_failures.mock.calls.map(([batch]: [unknown[]]) => batch.length);
+      expect(batches).toEqual([250, 250, 100]);
+    });
+  });
+
+  describe("decryptManyFullWithFailures", () => {
+    const cipher1_id = "11111111-1111-1111-1111-111111111111";
+    const cipher2_id = "22222222-2222-2222-2222-222222222222";
+
+    it("maps successes to cipher views and failures to ciphers", async () => {
+      const ciphers = [
+        new Cipher({ ...cipherData, id: cipher1_id as CipherId }),
+        new Cipher({ ...cipherData, id: cipher2_id as CipherId }),
+      ];
+      const successView = { ...sdkCipherView, id: cipher1_id } as unknown as SdkCipherView;
+      const failedCipher = { id: cipher2_id } as unknown as SdkCipher;
+      const expectedView = new CipherView();
+      const expectedFailed = new Cipher();
+      jest.spyOn(CipherView, "fromSdkCipherView").mockReturnValue(expectedView);
+      jest.spyOn(Cipher, "fromSdkCipher").mockReturnValue(expectedFailed);
+      mockSdkClient
+        .vault()
+        .ciphers()
+        .decrypt_list_full_with_failures.mockResolvedValue({
+          successes: [successView],
+          failures: [failedCipher],
+        });
+
+      const result = await cipherEncryptionService.decryptManyFullWithFailures(ciphers, userId);
+
+      expect(result).toEqual([[expectedView], [expectedFailed]]);
+      expect(CipherView.fromSdkCipherView).toHaveBeenCalledWith(successView);
+      expect(Cipher.fromSdkCipher).toHaveBeenCalledWith(failedCipher);
+    });
+
+    it("decrypts all ciphers in a single SDK call", async () => {
+      const ciphers = Array.from(
+        { length: 600 },
+        () => ({ toSdkCipher: () => ({}) }) as unknown as Cipher,
+      );
+      mockSdkClient
+        .vault()
+        .ciphers()
+        .decrypt_list_full_with_failures.mockResolvedValue({ successes: [], failures: [] });
+
+      await cipherEncryptionService.decryptManyFullWithFailures(ciphers, userId);
+
+      const calls = mockSdkClient.vault().ciphers().decrypt_list_full_with_failures.mock.calls;
+      expect(calls).toHaveLength(1);
+      expect(calls[0][0]).toHaveLength(600);
+    });
+
+    it("propagates SDK errors", async () => {
+      const ciphers = [new Cipher({ ...cipherData, id: cipher1_id as CipherId })];
+      mockSdkClient
+        .vault()
+        .ciphers()
+        .decrypt_list_full_with_failures.mockRejectedValue(new Error("SDK error"));
+
+      await expect(
+        cipherEncryptionService.decryptManyFullWithFailures(ciphers, userId),
+      ).rejects.toThrow("SDK error");
+    });
   });
 
   describe("decryptAttachmentContent", () => {
@@ -696,25 +690,6 @@ describe("DefaultCipherEncryptionService", () => {
       });
 
       const result = await cipherEncryptionService.moveToOrganization(cipherViewObj, orgId, userId);
-
-      expect(result!.encryptedByKeyId).toBe(keyId);
-    });
-
-    it("carries the new key's id from encryptCipherForRotation", async () => {
-      mockSdkClient.vault().ciphers().encrypt_cipher_for_rotation.mockReturnValue({
-        cipher: sdkCipher,
-        encryptedFor: userId,
-        encryptedByKeyId: keyId,
-      });
-      const newUserKey: UserKey = new SymmetricCryptoKey(
-        Utils.fromUtf8ToArray("00000000000000000000000000000000"),
-      ) as UserKey;
-
-      const result = await cipherEncryptionService.encryptCipherForRotation(
-        cipherViewObj,
-        userId,
-        newUserKey,
-      );
 
       expect(result!.encryptedByKeyId).toBe(keyId);
     });

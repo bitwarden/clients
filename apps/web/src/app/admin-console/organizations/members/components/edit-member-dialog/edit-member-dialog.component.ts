@@ -17,7 +17,6 @@ import {
   CollectionAdminService,
   OrganizationUserUpdateRequest,
 } from "@bitwarden/admin-console/common";
-import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
 import {
   CollectionAccessSelectionView,
@@ -34,19 +33,21 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
-import { getById } from "@bitwarden/common/platform/misc";
+import { OrganizationId } from "@bitwarden/common/types/guid";
 import {
   A11yTitleDirective,
   AsyncActionsModule,
   BadgeModule,
   ButtonModule,
   CheckboxModule,
+  CopyClickDirective,
   DIALOG_DATA,
   DialogConfig,
   DialogModule,
   DialogRef,
   DialogService,
   FormFieldModule,
+  IconButtonModule,
   IconComponent,
   LinkModule,
   MenuModule,
@@ -57,7 +58,6 @@ import {
 } from "@bitwarden/components";
 import { OrganizationUserType, OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { I18nPipe } from "@bitwarden/ui-common";
-import { Vfo1I18nPipe, Vfo1TerminologyService } from "@bitwarden/vault";
 import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
 
 import {
@@ -66,6 +66,7 @@ import {
   OrganizationUserAdminView,
   UserAdminService,
 } from "../../../core";
+import { OrganizationUserView } from "../../../core/views/organization-user.view";
 import {
   AccessItemType,
   AccessItemValue,
@@ -100,10 +101,12 @@ import { NestedCheckboxComponent } from "../member-dialog/nested-checkbox.compon
     BadgeModule,
     ButtonModule,
     CheckboxModule,
+    CopyClickDirective,
     DatePipe,
     DialogModule,
     FormFieldModule,
     I18nPipe,
+    IconButtonModule,
     IconComponent,
     LinkModule,
     MenuModule,
@@ -113,11 +116,14 @@ import { NestedCheckboxComponent } from "../member-dialog/nested-checkbox.compon
     TabsModule,
     AccessSelectorModule,
     NestedCheckboxComponent,
-    Vfo1I18nPipe,
   ],
 })
 export class EditMemberDialogComponent {
   protected readonly params = inject<EditMemberDialogParams>(DIALOG_DATA);
+  private readonly organizationId = this.params.organization.id;
+  protected readonly member = this.params.member;
+  /** The display name: the member's name, or their email when they have no name. */
+  protected readonly memberName = this.member.name?.trim() ? this.member.name : this.member.email;
   private readonly dialogRef = inject<DialogRef<MemberDialogResult>>(DialogRef);
   private readonly i18nService = inject(I18nService);
   private readonly formBuilder = inject(FormBuilder);
@@ -127,7 +133,6 @@ export class EditMemberDialogComponent {
   private readonly memberActionsService = inject(MemberActionsService);
   private readonly dialogService = inject(DialogService);
   private readonly accountService = inject(AccountService);
-  private readonly organizationService = inject(OrganizationService);
   private readonly toastService = inject(ToastService);
   private readonly deleteManagedMemberWarningService = inject(DeleteManagedMemberWarningService);
   private readonly billingConstraint = inject(BillingConstraintService);
@@ -136,7 +141,6 @@ export class EditMemberDialogComponent {
   private readonly validationService = inject(ValidationService);
   private readonly problemDetailsService = inject(ProblemDetailsService);
   private readonly logService = inject(LogService);
-  private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
 
   protected readonly organizationUserType = OrganizationUserType;
   protected readonly PermissionMode = PermissionMode;
@@ -146,19 +150,24 @@ export class EditMemberDialogComponent {
   readonly isRevoked = signal(false);
   readonly showNoMasterPasswordWarning = signal(false);
   protected readonly tabIndex = signal<number>(this.params.initialTab);
-  protected readonly detailsTabEnabled = toSignal(
-    from(this.configService.getFeatureFlag(FeatureFlag.PM28365_ChangeMemberEmail)),
-  );
 
   protected readonly privilegedControlsEnabled = toSignal(
     from(this.configService.getFeatureFlag(FeatureFlag.Pam)),
   );
 
-  protected readonly emailEditable = computed(
-    () => (this.params.claimedByOrganization ?? false) && !(this.params.hasMasterPassword ?? true),
+  protected readonly rotationEnabled = toSignal(
+    from(this.configService.getFeatureFlag(FeatureFlag.PamAccessConnector)),
   );
 
-  protected readonly nameEditable = computed(() => this.params.claimedByOrganization ?? false);
+  protected readonly readonly = this.params.readonly;
+
+  protected readonly emailEditable = computed(
+    () => !this.readonly && this.member.claimedByOrganization && !this.member.hasMasterPassword,
+  );
+
+  protected readonly nameEditable = computed(
+    () => !this.readonly && this.member.claimedByOrganization,
+  );
 
   protected readonly collectionAccessItems = signal<AccessItemView[]>([]);
   protected readonly groupAccessItems = signal<AccessItemView[]>([]);
@@ -208,6 +217,8 @@ export class EditMemberDialogComponent {
     managePolicies: false,
     manageUsers: false,
     manageResetPassword: false,
+    manageAccessRules: false,
+    manageRotation: false,
   });
 
   private readonly formTypeValue = toSignal(this.formGroup.controls.type.valueChanges, {
@@ -228,23 +239,19 @@ export class EditMemberDialogComponent {
     () => this.formTypeValue() === OrganizationUserType.Custom,
   );
 
-  protected readonly organization$: Observable<Organization> =
+  protected readonly organization$: Observable<Organization> = of(this.params.organization);
+
+  private readonly collections$: Observable<CollectionAdminView[]> =
     this.accountService.activeAccount$.pipe(
       getUserId,
-      switchMap((userId) => this.organizationService.organizations$(userId)),
-      getById(this.params.organizationId),
-      map((organization) => {
-        if (organization == undefined) {
-          throw new Error("Organization not found");
-        }
-        return organization;
-      }),
+      switchMap((userId) =>
+        this.collectionAdminService.collectionAdminViews$(this.organizationId, userId),
+      ),
       shareReplay({ refCount: true, bufferSize: 1 }),
     );
 
-  private readonly userDetails$: Observable<OrganizationUserAdminView | undefined> = from(
-    this.userService.get(this.params.organizationId, this.params.organizationUserId),
-  );
+  private readonly userDetails$: Observable<OrganizationUserAdminView | undefined> =
+    this.loadUserDetails$();
 
   private readonly allowAdminAccessToAllCollectionItems$: Observable<boolean> =
     this.organization$.pipe(
@@ -270,17 +277,21 @@ export class EditMemberDialogComponent {
     map(
       ([org, allowAdminAccessToAllCollectionItems]) =>
         org.canEditAnyCollection ||
-        (org.permissions.manageUsers && allowAdminAccessToAllCollectionItems),
+        ((org.permissions.manageUsers ?? false) && allowAdminAccessToAllCollectionItems),
     ),
   );
 
   constructor() {
-    const groups$ = this.organization$.pipe(
-      switchMap((organization) =>
-        organization.useGroups
-          ? this.groupService.getAllDetails(this.params.organizationId)
-          : of([] as GroupDetailsView[]),
-      ),
+    const groups$: Observable<GroupDetailsView[]> = this.organization$.pipe(
+      switchMap((organization) => {
+        if (!organization.useGroups) {
+          return of([] as GroupDetailsView[]);
+        }
+        if (this.readonly) {
+          return this.readonlyGroupDetails$();
+        }
+        return this.groupService.getAllDetails(this.organizationId);
+      }),
     );
 
     this.formGroup.controls.email.valueChanges
@@ -292,31 +303,33 @@ export class EditMemberDialogComponent {
       .subscribe(() => this.formGroup.controls.name.setErrors(null));
 
     this.restrictEditingSelf$.pipe(takeUntilDestroyed()).subscribe((restrictEditingSelf) => {
-      if (restrictEditingSelf) {
+      if (restrictEditingSelf || this.readonly) {
         this.formGroup.controls.groups.disable();
       } else {
         this.formGroup.controls.groups.enable();
       }
     });
 
-    const collections$ = this.accountService.activeAccount$.pipe(
-      getUserId,
-      switchMap((userId) =>
-        this.collectionAdminService.collectionAdminViews$(this.params.organizationId, userId),
-      ),
-    );
-
     let formInitialized = false;
 
     combineLatest({
       organization: this.organization$,
-      collections: collections$,
+      collections: this.collections$,
       userDetails: this.userDetails$,
       groups: groups$,
     })
       .pipe(takeUntilDestroyed())
       .subscribe(({ organization, collections, userDetails, groups }) => {
-        this.groupAccessItems.set(groups.map<AccessItemView>((g) => mapGroupToAccessItemView(g)));
+        const groupItems = groups.map<AccessItemView>((g) => mapGroupToAccessItemView(g));
+        // Read only, every row is muted, and since read only rows always show, only the
+        // member's groups are kept.
+        this.groupAccessItems.set(
+          this.readonly
+            ? groupItems
+                .filter((item) => userDetails?.groups.includes(item.id))
+                .map((item) => ({ ...item, readonly: true }))
+            : groupItems,
+        );
 
         const collectionItems = collections
           .map((c) =>
@@ -328,6 +341,9 @@ export class EditMemberDialogComponent {
                 : c.users.find((access) => access.id === userDetails.id),
             ),
           )
+          // Read only, every row is muted like one the admin can't edit, and only the member's
+          // collections are kept.
+          .map((item) => (this.readonly ? { ...item, readonly: true } : item))
           .filter(
             (item) =>
               !item.readonly || userDetails?.collections.some((access) => access.id == item.id),
@@ -386,6 +402,8 @@ export class EditMemberDialogComponent {
         managePolicies: userDetails.permissions.managePolicies,
         manageUsers: userDetails.permissions.manageUsers,
         manageResetPassword: userDetails.permissions.manageResetPassword,
+        manageAccessRules: userDetails.permissions.manageAccessRules,
+        manageRotation: userDetails.permissions.manageRotation,
         manageAllCollectionsGroup: allCollectionsPermissions,
       });
     }
@@ -415,8 +433,8 @@ export class EditMemberDialogComponent {
 
     this.formGroup.patchValue({
       type: userDetails.type,
-      name: this.params.profileName ?? "",
-      email: this.params.email ?? "",
+      name: this.member.name ?? "",
+      email: this.member.email,
       externalId: userDetails.externalId,
       ssoExternalId: userDetails.ssoExternalId,
       access: accessSelections,
@@ -436,6 +454,50 @@ export class EditMemberDialogComponent {
     } else {
       this.formGroup.controls.name.disable();
     }
+
+    if (this.readonly) {
+      this.formGroup.disable();
+      this.permissionsGroup.disable();
+    }
+  }
+
+  /**
+   * Reading a single member requires Manage users, so a readonly dialog fills the member from
+   * the `member` it was opened with and their direct collection access from the collections instead.
+   */
+  private loadUserDetails$(): Observable<OrganizationUserAdminView | undefined> {
+    if (this.readonly) {
+      return this.collections$.pipe(
+        map((collections) => mapMemberToAdminView(this.member, this.organizationId, collections)),
+      );
+    }
+
+    return from(this.userService.get(this.organizationId, this.member.id));
+  }
+
+  /**
+   * Group details, with each group's collection access, require Manage users or Manage groups.
+   * A readonly dialog reads the group names, which admins who can recover accounts can read, and
+   * takes each group's collection access from the collections instead.
+   */
+  private readonlyGroupDetails$(): Observable<GroupDetailsView[]> {
+    return combineLatest([
+      from(this.groupService.getAll(this.organizationId)),
+      this.collections$,
+    ]).pipe(
+      map(([groups, collections]) =>
+        groups.map(
+          (group) =>
+            new GroupDetailsView({
+              id: group.id,
+              organizationId: group.organizationId,
+              name: group.name,
+              externalId: group.externalId,
+              collections: collectionAccessFor(group.id, collections, "groups"),
+            }),
+        ),
+      ),
+    );
   }
 
   private setRequestPermissions(p: PermissionsApi, clearPermissions: boolean): PermissionsApi {
@@ -451,6 +513,8 @@ export class EditMemberDialogComponent {
       managePolicies: this.permissionsGroup.value.managePolicies ?? undefined,
       manageUsers: this.permissionsGroup.value.manageUsers ?? undefined,
       manageResetPassword: this.permissionsGroup.value.manageResetPassword ?? undefined,
+      manageAccessRules: this.permissionsGroup.value.manageAccessRules ?? undefined,
+      manageRotation: this.permissionsGroup.value.manageRotation ?? undefined,
       createNewCollections:
         this.permissionsGroup.value.manageAllCollectionsGroup?.createNewCollections ?? undefined,
       editAnyCollection:
@@ -463,7 +527,7 @@ export class EditMemberDialogComponent {
   }
 
   private async handleEditUser(organization: Organization) {
-    const userId = this.params.organizationUserId;
+    const userId = this.member.id;
     const type = this.formGroup.getRawValue().type;
     const permissions = this.setRequestPermissions(
       new PermissionsApi(),
@@ -511,7 +575,7 @@ export class EditMemberDialogComponent {
 
     this.toastService.showToast({
       variant: "success",
-      message: this.i18nService.t("editedUserId", this.params.name),
+      message: await this.successMessage("memberEdited", "editedUserId"),
     });
 
     this.close(MemberDialogResult.Saved);
@@ -527,17 +591,17 @@ export class EditMemberDialogComponent {
   }
 
   readonly submit = async () => {
+    if (this.readonly) {
+      return;
+    }
+
     this.formGroup.markAllAsTouched();
 
     if (this.formGroup.invalid) {
-      const detailsTab = this.detailsTabEnabled() ? MemberDialogTab.Details : MemberDialogTab.Role;
-      if (this.tabIndex() !== detailsTab) {
-        const tabName = this.detailsTabEnabled()
-          ? this.i18nService.t("details")
-          : this.i18nService.t("role");
+      if (this.tabIndex() !== MemberDialogTab.Details) {
         this.toastService.showToast({
           variant: "error",
-          message: this.i18nService.t("fieldOnTabRequiresAttention", tabName),
+          message: this.i18nService.t("fieldOnTabRequiresAttention", this.i18nService.t("details")),
         });
       }
       return;
@@ -558,7 +622,7 @@ export class EditMemberDialogComponent {
 
   readonly revoke = async () => {
     let confirmed = await this.dialogService.openSimpleDialog({
-      title: { key: "revokeUserId", placeholders: [this.params.name] },
+      title: { key: "revokeUserId", placeholders: [this.memberName] },
       content: { key: "revokeUserConfirmation" },
       acceptButtonText: { key: "revokeAccess" },
       type: "warning",
@@ -569,7 +633,7 @@ export class EditMemberDialogComponent {
     }
 
     if (this.showNoMasterPasswordWarning()) {
-      confirmed = await this.noMasterPasswordConfirmationDialog(this.params.name);
+      confirmed = await this.noMasterPasswordConfirmationDialog(this.memberName);
 
       if (!confirmed) {
         return false;
@@ -577,17 +641,14 @@ export class EditMemberDialogComponent {
     }
 
     const organization = await firstValueFrom(this.organization$);
-    const result = await this.memberActionsService.revokeUser(
-      organization,
-      this.params.organizationUserId,
-    );
+    const result = await this.memberActionsService.revokeUser(organization, this.member.id);
     if (result.success === false) {
       throw new Error(result.error);
     }
 
     this.toastService.showToast({
       variant: "success",
-      message: this.i18nService.t("revokedUserId", this.params.name),
+      message: await this.successMessage("memberRevoked", "revokedUserId"),
     });
     this.isRevoked.set(true);
     this.close(MemberDialogResult.Revoked);
@@ -604,29 +665,26 @@ export class EditMemberDialogComponent {
       return;
     }
 
-    const result = await this.memberActionsService.restoreUser(
-      organization,
-      this.params.organizationUserId,
-    );
+    const result = await this.memberActionsService.restoreUser(organization, this.member.id);
     if (result.success === false) {
       throw new Error(result.error);
     }
 
     this.toastService.showToast({
       variant: "success",
-      message: this.i18nService.t("restoredUserId", this.params.name),
+      message: await this.successMessage("memberRestored", "restoredUserId"),
     });
     this.isRevoked.set(false);
     this.close(MemberDialogResult.Restored);
   };
 
   readonly remove = async () => {
-    const message = this.params.usesKeyConnector
+    const message = this.member.usesKeyConnector
       ? "removeUserConfirmationKeyConnector"
       : "removeOrgUserConfirmation";
 
     let confirmed = await this.dialogService.openSimpleDialog({
-      title: { key: "removeUserIdAccess", placeholders: [this.params.name] },
+      title: { key: "removeUserIdAccess", placeholders: [this.memberName] },
       content: { key: message },
       type: "warning",
     });
@@ -636,7 +694,7 @@ export class EditMemberDialogComponent {
     }
 
     if (this.showNoMasterPasswordWarning()) {
-      confirmed = await this.noMasterPasswordConfirmationDialog(this.params.name);
+      confirmed = await this.noMasterPasswordConfirmationDialog(this.memberName);
 
       if (!confirmed) {
         return false;
@@ -644,17 +702,14 @@ export class EditMemberDialogComponent {
     }
 
     const organization = await firstValueFrom(this.organization$);
-    const result = await this.memberActionsService.removeUser(
-      organization,
-      this.params.organizationUserId,
-    );
+    const result = await this.memberActionsService.removeUser(organization, this.member.id);
     if (result.success === false) {
       throw new Error(result.error);
     }
 
     this.toastService.showToast({
       variant: "success",
-      message: this.i18nService.t("removedUserId", this.params.name),
+      message: await this.successMessage("memberRemovedFromOrg", "removedUserId"),
     });
     this.close(MemberDialogResult.Deleted);
   };
@@ -662,13 +717,11 @@ export class EditMemberDialogComponent {
   readonly delete = async () => {
     const showWarningDialog = combineLatest([
       this.organization$,
-      this.deleteManagedMemberWarningService.warningAcknowledged(this.params.organizationId),
+      this.deleteManagedMemberWarningService.warningAcknowledged(this.organizationId),
     ]).pipe(
       map(
         ([organization, acknowledged]) =>
-          organization.canManageUsers &&
-          organization.productTierType === ProductTierType.Enterprise &&
-          !acknowledged,
+          organization.canManageUsers && organization.useOrganizationDomains && !acknowledged,
       ),
     );
 
@@ -682,13 +735,11 @@ export class EditMemberDialogComponent {
     const confirmed = await this.dialogService.openSimpleDialog({
       title: {
         key: "deleteOrganizationUser",
-        placeholders: [this.params.name],
+        placeholders: [this.memberName],
       },
       content: {
-        key: this.vfo1TerminologyService.enabled()
-          ? "deleteOrganizationUserWarningDescSharedFolders"
-          : "deleteOrganizationUserWarningDesc",
-        placeholders: [this.params.name],
+        key: "deleteOrganizationUserWarningDescSharedFolders",
+        placeholders: [this.memberName],
       },
       type: "warning",
       acceptButtonText: { key: "delete" },
@@ -700,23 +751,30 @@ export class EditMemberDialogComponent {
     }
 
     const organization = await firstValueFrom(this.organization$);
-    const result = await this.memberActionsService.deleteUser(
-      organization,
-      this.params.organizationUserId,
-    );
+    const result = await this.memberActionsService.deleteUser(organization, this.member.id);
     if (result.success === false) {
       throw new Error(result.error);
     }
 
     this.toastService.showToast({
       variant: "success",
-      message: this.i18nService.t("organizationUserDeleted", this.params.name),
+      message: await this.successMessage("memberAccountDeleted", "organizationUserDeleted"),
     });
 
-    await this.deleteManagedMemberWarningService.acknowledgeWarning(this.params.organizationId);
+    await this.deleteManagedMemberWarningService.acknowledgeWarning(this.organizationId);
 
     this.close(MemberDialogResult.Deleted);
   };
+
+  /**
+   * The Members v2 page uses the "Member {actioned}" copy; the v1 page keeps its copy naming the
+   * member until it's removed.
+   */
+  private async successMessage(v2Key: string, v1Key: string): Promise<string> {
+    return (await this.configService.getFeatureFlag(FeatureFlag.MembersTableV2))
+      ? this.i18nService.t(v2Key)
+      : this.i18nService.t(v1Key, this.memberName);
+  }
 
   protected cancel() {
     this.close(MemberDialogResult.Canceled);
@@ -764,6 +822,62 @@ function mapCollectionToAccessItemView(
     readonlyPermission: accessSelection ? convertToPermission(accessSelection) : undefined,
     viaGroupName: group?.name,
   };
+}
+
+/**
+ * The direct access a member or group has to each collection, keyed by collection ID.
+ *
+ * @param id The organization user ID or group ID to look up.
+ * @param collections The collections to read access from.
+ * @param accessType Whether `id` is a member (`"users"`) or a group (`"groups"`).
+ */
+function collectionAccessFor(
+  id: string,
+  collections: CollectionAdminView[],
+  accessType: "users" | "groups",
+): CollectionAccessSelectionView[] {
+  const result: CollectionAccessSelectionView[] = [];
+
+  for (const collection of collections) {
+    const access = collection[accessType].find((selection) => selection.id === id);
+    if (access == undefined) {
+      continue;
+    }
+
+    result.push(
+      new CollectionAccessSelectionView({
+        id: collection.id,
+        readOnly: access.readOnly,
+        hidePasswords: access.hidePasswords,
+        manage: access.manage,
+      }),
+    );
+  }
+
+  return result;
+}
+
+function mapMemberToAdminView(
+  member: OrganizationUserView,
+  organizationId: OrganizationId,
+  collections: CollectionAdminView[],
+): OrganizationUserAdminView {
+  return new OrganizationUserAdminView({
+    id: member.id,
+    userId: member.userId,
+    organizationId,
+    collections: collectionAccessFor(member.id, collections, "users"),
+    groups: member.groups,
+    type: member.type,
+    status: member.status,
+    // The members list doesn't carry the SSO external ID, so neither external ID is set.
+    permissions: member.permissions,
+    accessSecretsManager: member.accessSecretsManager,
+    accessPam: member.accessPam,
+    resetPasswordEnrolled: member.resetPasswordEnrolled,
+    hasMasterPassword: member.hasMasterPassword,
+    claimedByOrganization: member.claimedByOrganization,
+  });
 }
 
 function mapGroupToAccessItemView(group: GroupDetailsView): AccessItemView {

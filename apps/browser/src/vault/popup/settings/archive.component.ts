@@ -6,7 +6,6 @@ import { combineLatest, firstValueFrom, map, Observable, startWith, switchMap } 
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
-import { NoResults } from "@bitwarden/assets/svg";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -21,14 +20,16 @@ import {
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import {
+  RestrictedCipherAction,
+  RestrictedCipherPolicy,
+} from "@bitwarden/common/vault/utils/restricted-cipher-policy";
+import {
   DialogService,
   IconButtonModule,
   ItemModule,
   MenuModule,
-  StatusLockupComponent,
   SectionComponent,
   SectionHeaderComponent,
-  SvgComponent,
   ToastService,
   TypographyModule,
   CardComponent,
@@ -38,9 +39,11 @@ import {
 import {
   CanDeleteCipherDirective,
   DecryptionFailureDialogComponent,
+  EmptyVaultComponent,
   OrgIconDirective,
   PasswordRepromptService,
-  Vfo1I18nPipe,
+  VaultScope,
+  VaultScopeType,
 } from "@bitwarden/vault";
 
 import { PopOutComponent } from "../../../platform/popup/components/pop-out.component";
@@ -59,7 +62,7 @@ import { ROUTES_AFTER_EDIT_DELETION } from "../services/vault-popup-after-deleti
     PopupPageComponent,
     PopupHeaderComponent,
     PopOutComponent,
-    StatusLockupComponent,
+    EmptyVaultComponent,
     ItemModule,
     MenuModule,
     IconButtonModule,
@@ -71,8 +74,6 @@ import { ROUTES_AFTER_EDIT_DELETION } from "../services/vault-popup-after-deleti
     CardComponent,
     ButtonComponent,
     IconModule,
-    Vfo1I18nPipe,
-    SvgComponent,
   ],
 })
 export class ArchiveComponent {
@@ -90,7 +91,7 @@ export class ArchiveComponent {
 
   private userId$: Observable<UserId> = this.accountService.activeAccount$.pipe(getUserId);
 
-  readonly noItemsIcon = NoResults;
+  protected readonly archiveScope: VaultScope = { type: VaultScopeType.Archive };
 
   private readonly orgMap = toSignal(
     this.userId$.pipe(
@@ -120,6 +121,12 @@ export class ArchiveComponent {
     switchMap((userId) => this.cipherArchiveService.userCanArchive$(userId)),
   );
   protected CipherViewLikeUtils = CipherViewLikeUtils;
+  protected RestrictedCipherAction = RestrictedCipherAction;
+
+  /** False when the restricted-cipher rule blocks the action, as for a PAM-gated item. */
+  protected allows(cipher: CipherViewLike, action: RestrictedCipherAction): boolean {
+    return RestrictedCipherPolicy.allows(cipher, action);
+  }
 
   protected loading$ = this.archivedCiphers$.pipe(
     map(() => false),

@@ -16,20 +16,18 @@ import {
 } from "@bitwarden/legacy-crypto";
 
 import { AccountService } from "../../../auth/abstractions/account.service";
-import { ConfigService } from "../../../platform/abstractions/config/config.service";
 import { I18nService } from "../../../platform/abstractions/i18n.service";
 import { Utils } from "../../../platform/misc/utils";
 import { UserId } from "../../../types/guid";
-import { UserKey } from "../../../types/key";
 import { SendData } from "../models/data/send.data";
 import { Send } from "../models/domain/send";
 import { SendFile } from "../models/domain/send-file";
 import { SendText } from "../models/domain/send-text";
-import { SendWithIdRequest } from "../models/request/send-with-id.request";
 import { SendView } from "../models/view/send.view";
 import { SEND_KDF_ITERATIONS } from "../send-kdf";
 import { SendType } from "../types/send-type";
 
+import { SendDecryptionService } from "./send-decryption.service";
 import { SendStateProvider } from "./send-state.provider.abstraction";
 import { InternalSendService as InternalSendServiceAbstraction } from "./send.service.abstraction";
 
@@ -42,10 +40,12 @@ export class SendService implements InternalSendServiceAbstraction {
   );
   sendViews$ = this.stateProvider.encryptedState$.pipe(
     concatMap(([userId, record]) =>
-      this.decryptSends(
-        Object.values(record || {}).map((data) => new Send(data)),
-        userId,
-      ),
+      this.sendDecryptionService
+        .decryptSends(
+          Object.values(record || {}).map((data) => new Send(data)),
+          userId,
+        )
+        .then((sends) => sends.sort(Utils.getSortFunction(this.i18nService, "name"))),
     ),
   );
 
@@ -56,7 +56,7 @@ export class SendService implements InternalSendServiceAbstraction {
     private keyGenerationService: KeyGenerationService,
     private stateProvider: SendStateProvider,
     private encryptService: EncryptService,
-    private configService: ConfigService,
+    private sendDecryptionService: SendDecryptionService,
   ) {}
 
   async encrypt(
@@ -143,9 +143,7 @@ export class SendService implements InternalSendServiceAbstraction {
           fileData = await this.parseFile(send, file, model.cryptoKey, userId);
         }
       } else if (model.file.fileName) {
-        // When editing an existing File Send and using the SDK (`pm-30110-sdk-sends-api` feature flag is on)
-        // the `file.fileName` field is required for the edit to succeed (this is enforced both by the SDK and
-        // by `send-sdk-api.service` even though the server doesn't perform any edits with the field).
+        // The SDK requires `file.fileName` on file send edits, though the server ignores it.
         send.file.fileName = await this.encryptService.encryptString(
           model.file.fileName,
           model.cryptoKey,
@@ -201,6 +199,9 @@ export class SendService implements InternalSendServiceAbstraction {
             case "file":
               //Files are never updated so never will be changed.
               return true;
+            case "data":
+              // Item data is never updated so never will be changed.
+              return true;
             case "revisionDate":
             case "expirationDate":
             case "deletionDate":
@@ -251,19 +252,13 @@ export class SendService implements InternalSendServiceAbstraction {
       return decSends;
     }
 
-    decSends = [];
     const hasKey = await this.keyService.hasUserKey(userId);
     if (!hasKey) {
       throw new Error("No user key found.");
     }
 
-    const promises: Promise<any>[] = [];
     const sends = await this.getAll();
-    sends.forEach((send) => {
-      promises.push(send.decrypt(userId).then((f) => decSends.push(f)));
-    });
-
-    await Promise.all(promises);
+    decSends = await this.sendDecryptionService.decryptSends(sends, userId);
     decSends.sort(Utils.getSortFunction(this.i18nService, "name"));
 
     await this.stateProvider.setDecryptedSends(decSends);
@@ -312,43 +307,6 @@ export class SendService implements InternalSendServiceAbstraction {
     await this.stateProvider.setEncryptedSends(sends, userId);
   }
 
-  async getRotatedData(
-    originalUserKey: UserKey,
-    newUserKey: UserKey,
-    userId: UserId,
-  ): Promise<SendWithIdRequest[]> {
-    if (newUserKey == null) {
-      throw new Error("New user key is required for rotation.");
-    }
-    if (originalUserKey == null) {
-      throw new Error("Original user key is required for rotation.");
-    }
-
-    const req = await firstValueFrom(
-      this.sends$.pipe(
-        concatMap(async (sends) => this.toRotatedKeyRequestMap(sends, originalUserKey, newUserKey)),
-      ),
-    );
-    // separate return for easier debugging
-    return req;
-  }
-
-  private async toRotatedKeyRequestMap(
-    sends: Send[],
-    originalUserKey: UserKey,
-    rotateUserKey: UserKey,
-  ) {
-    const requests = await Promise.all(
-      sends.map(async (send) => {
-        // Send key is not a key but a 16 byte seed used to derive the key
-        const sendKey = await this.encryptService.decryptBytes(send.key, originalUserKey);
-        send.key = await this.encryptService.encryptBytes(sendKey, rotateUserKey);
-        return new SendWithIdRequest(send);
-      }),
-    );
-    return requests;
-  }
-
   private parseFile(
     send: Send,
     file: File,
@@ -390,13 +348,5 @@ export class SendService implements InternalSendServiceAbstraction {
     const encFileName = await this.encryptService.encryptString(fileName, key);
     const encFileData = await this.encryptService.encryptFileData(new Uint8Array(data), key);
     return [encFileName, encFileData];
-  }
-
-  private async decryptSends(sends: Send[], userId: UserId) {
-    const decryptSendPromises = sends.map((s) => s.decrypt(userId));
-    const decryptedSends = await Promise.all(decryptSendPromises);
-
-    decryptedSends.sort(Utils.getSortFunction(this.i18nService, "name"));
-    return decryptedSends;
   }
 }

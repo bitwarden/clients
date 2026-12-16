@@ -1,9 +1,11 @@
+import { Dialog, DialogRef } from "@angular/cdk/dialog";
 import { ChangeDetectionStrategy, Component, signal, viewChild } from "@angular/core";
 import { ComponentFixture, TestBed, fakeAsync, tick } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 
+import { dialogOver, dialogWith } from "../utils/dialog-mock";
 import { I18nMockService } from "../utils/i18n-mock.service";
 
 import { BulkActionComponent } from "./bulk-action.component";
@@ -72,9 +74,11 @@ class HostComponent {
 describe("BulkActionsBarComponent", () => {
   let fixture: ComponentFixture<HostComponent>;
   let host: HostComponent;
+  let openDialogs: DialogRef[];
 
   const innerBar = () =>
     fixture.debugElement.query(By.css('[role="toolbar"]')).nativeElement as HTMLElement;
+  const wrapper = () => innerBar().parentElement as HTMLElement;
   const outside = () => fixture.nativeElement.querySelector("#outside") as HTMLButtonElement;
   const primaryButtons = (): HTMLButtonElement[] =>
     Array.from(
@@ -90,9 +94,12 @@ describe("BulkActionsBarComponent", () => {
   const liveRegion = () => fixture.nativeElement.querySelector('[role="status"]') as HTMLElement;
 
   beforeEach(async () => {
+    openDialogs = [];
+
     await TestBed.configureTestingModule({
       imports: [HostComponent],
       providers: [
+        { provide: Dialog, useValue: dialogWith(openDialogs) },
         {
           provide: I18nService,
           useFactory: () =>
@@ -111,6 +118,8 @@ describe("BulkActionsBarComponent", () => {
               // so its `aria-label` and label content pipe through i18n even when
               // no additional actions are projected.
               additionalActions: "Additional actions",
+              keyControl: "Ctrl",
+              keyCommand: "Command",
             }),
         },
       ],
@@ -152,6 +161,17 @@ describe("BulkActionsBarComponent", () => {
     expect(liveRegion().textContent?.trim()).toBe(
       "3 items selected. The bulk actions bar is now available at the bottom of the screen. Press Ctrl+B to toggle focus to the bulk action bar.",
     );
+  });
+
+  it("keeps hit-testing off the wrapper and on the bar only while visible", () => {
+    expect(wrapper().classList).toContain("tw-pointer-events-none");
+    expect(innerBar().classList).not.toContain("tw-pointer-events-auto");
+
+    host.count.set(1);
+    fixture.detectChanges();
+
+    expect(wrapper().classList).toContain("tw-pointer-events-none");
+    expect(innerBar().classList).toContain("tw-pointer-events-auto");
   });
 
   it("renders one toolbar button per projected <bit-bulk-action>", () => {
@@ -312,6 +332,19 @@ describe("BulkActionsBarComponent", () => {
       expect(document.activeElement).toBe(before);
       expect(host.cleared()).toBe(0);
     }));
+
+    // Ctrl+B must not pull focus past a dialog's focus trap.
+    it("does not pull focus out of an open dialog", () => {
+      outside().focus();
+      openDialogs.push(dialogOver(document.createElement("div")));
+
+      const event = new KeyboardEvent("keydown", { key: "b", ctrlKey: true, cancelable: true });
+      document.dispatchEvent(event);
+      fixture.detectChanges();
+
+      expect(document.activeElement).toBe(outside());
+      expect(event.defaultPrevented).toBe(false);
+    });
   });
 
   describe("modifier label", () => {
@@ -324,8 +357,8 @@ describe("BulkActionsBarComponent", () => {
       expect(liveRegion().textContent).toContain("Ctrl+B");
     });
 
-    it("self-corrects to Command after observing a metaKey-only keydown", () => {
-      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Meta", metaKey: true }));
+    it("self-corrects to Command after observing a metaKey chord keydown", () => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "b", metaKey: true }));
       fixture.detectChanges();
       expect(liveRegion().textContent).toContain("Command+B");
     });
@@ -582,7 +615,7 @@ describe("BulkActionsBarComponent", () => {
       <bit-bulk-action [action]="first" icon="bwi-folder" label="First" />
       @if (showAdditional()) {
         <bit-bulk-additional-action [action]="onExport" icon="bwi-upload" label="Export" />
-        <bit-bulk-additional-action [action]="onShare" label="Share" />
+        <bit-bulk-additional-action [action]="onShare" label="Share" variant="danger" />
       }
     </bit-bulk-actions-bar>
   `,
@@ -635,6 +668,8 @@ describe("BulkActionsBarComponent — additional actions", () => {
               bulkActionsBar: "Bulk actions",
               bulkActionsBarAnnouncement: "__$1__ items selected. Press __$2__.",
               additionalActions: "Additional actions",
+              keyControl: "Ctrl",
+              keyCommand: "Command",
             }),
         },
       ],
@@ -710,6 +745,14 @@ describe("BulkActionsBarComponent — additional actions", () => {
     const items = menuItems();
     expect(items[0].querySelector('bit-icon[slot="start"]')).not.toBeNull();
     expect(items[1].querySelector('bit-icon[slot="start"]')).toBeNull();
+  });
+
+  it("applies each additional action's variant to its menu item", () => {
+    trigger()!.click();
+    fixture.detectChanges();
+    const items = menuItems();
+    expect(items[0].classList.contains("tw-text-fg-danger")).toBe(false);
+    expect(items[1].classList.contains("tw-text-fg-danger")).toBe(true);
   });
 
   it("invokes the consumer-provided [action] callback when a menu item is clicked", () => {

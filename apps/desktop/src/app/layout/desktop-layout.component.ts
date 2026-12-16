@@ -4,17 +4,15 @@ import { RouterModule } from "@angular/router";
 import { map } from "rxjs";
 
 import { PasswordManagerLogo } from "@bitwarden/assets/svg";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { DeviceType } from "@bitwarden/common/enums";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { DialogService, LayoutComponent, NavigationModule } from "@bitwarden/components";
 import { SendPolicyService } from "@bitwarden/send-ui";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { VaultManageNavComponent, VaultNavSectionComponent } from "@bitwarden/vault";
 
-import { VaultFilterComponent } from "../../vault/app/vault-v3/vault-filter/vault-filter.component";
 import { ExportDesktopComponent } from "../tools/export/export-desktop.component";
 import { CredentialGeneratorComponent } from "../tools/generator/credential-generator.component";
-import { ImportDesktopComponent } from "../tools/import/import-desktop.component";
 import { SendFiltersNavComponent } from "../tools/send/send-filters-nav.component";
 
 import { DesktopSideNavComponent } from "./desktop-side-nav.component";
@@ -29,7 +27,6 @@ import { DesktopSideNavComponent } from "./desktop-side-nav.component";
     LayoutComponent,
     NavigationModule,
     DesktopSideNavComponent,
-    VaultFilterComponent,
     SendFiltersNavComponent,
     VaultNavSectionComponent,
     VaultManageNavComponent,
@@ -39,7 +36,7 @@ import { DesktopSideNavComponent } from "./desktop-side-nav.component";
 export class DesktopLayoutComponent {
   private dialogService = inject(DialogService);
   private sendPolicyService = inject(SendPolicyService);
-  private configService = inject(ConfigService);
+  private platformUtilsService = inject(PlatformUtilsService);
 
   protected readonly logo = PasswordManagerLogo;
 
@@ -48,17 +45,10 @@ export class DesktopLayoutComponent {
     { initialValue: true },
   );
 
-  protected readonly vfo1Foundation = toSignal(
-    this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
+  protected readonly isMacOs = this.platformUtilsService.getDevice() === DeviceType.MacOsDesktop;
 
   protected openGenerator() {
     this.dialogService.open(CredentialGeneratorComponent);
-  }
-
-  protected openImport() {
-    this.dialogService.open(ImportDesktopComponent);
   }
 
   protected openExport() {

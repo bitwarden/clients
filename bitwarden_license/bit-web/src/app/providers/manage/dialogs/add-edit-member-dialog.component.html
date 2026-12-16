@@ -1,0 +1,88 @@
+<form [formGroup]="formGroup" [bitSubmit]="submit" bit-dialog dialogSize="large">
+  <span bitDialogTitle>
+    {{ title | uppercase }}
+    @if (dialogParams.user; as user) {
+      <small class="tw-text-muted">{{ user.name }}</small>
+    }
+  </span>
+  <div bitDialogContent>
+    @if (!editing) {
+      <p>{{ "providerInviteUserDesc" | i18n }}</p>
+      <div class="tw-mb-4">
+        <bit-form-field>
+          <bit-label>
+            {{ "email" | i18n }}
+          </bit-label>
+          <input
+            id="add-edit-member-dialog_input_emails"
+            type="text"
+            bitInput
+            formControlName="emails"
+          />
+          <bit-hint>{{ "inviteMultipleEmailsNoSeatLimit" | i18n: emailBatchLimit }}</bit-hint>
+        </bit-form-field>
+      </div>
+    }
+    <h3>
+      {{ "userType" | i18n | uppercase }}
+      <a
+        target="_blank"
+        rel="noreferrer"
+        [appA11yTitle]="'learnMore' | i18n"
+        href="https://bitwarden.com/help/provider-users/"
+      >
+        <bit-icon name="bwi-question-circle" />
+      </a>
+    </h3>
+    <bit-radio-group formControlName="type">
+      <bit-radio-button [value]="UserType.ServiceUser">
+        <bit-label>
+          {{ "serviceUser" | i18n }}
+        </bit-label>
+        <bit-hint>{{ "serviceUserDesc" | i18n }}</bit-hint>
+      </bit-radio-button>
+      <bit-radio-button [value]="UserType.ProviderAdmin">
+        <bit-label>
+          {{ "providerAdmin" | i18n }}
+        </bit-label>
+        <bit-hint>{{ "providerAdminDesc" | i18n }}</bit-hint>
+      </bit-radio-button>
+    </bit-radio-group>
+  </div>
+  <ng-container bitDialogFooter>
+    <!-- An explicit false keeps bitFormButton from disabling one footer button while the other runs; this dialog never did that. -->
+    <button
+      id="add-edit-member-dialog_button_save"
+      type="submit"
+      bitButton
+      bitFormButton
+      buttonType="primary"
+      [disabled]="false"
+    >
+      {{ "save" | i18n }}
+    </button>
+    <button
+      id="add-edit-member-dialog_button_cancel"
+      type="button"
+      bitButton
+      buttonType="secondary"
+      [bitDialogClose]="ResultType.Closed"
+    >
+      {{ "cancel" | i18n }}
+    </button>
+    @if (editing) {
+      <div class="tw-ml-auto">
+        <button
+          id="add-edit-member-dialog_button_delete"
+          type="button"
+          bitIconButton="bwi-trash"
+          buttonType="dangerGhost"
+          bitFormButton
+          [label]="'delete' | i18n"
+          [bitAction]="delete"
+          [disabled]="false"
+        ></button>
+      </div>
+    }
+  </ng-container>
+</form>

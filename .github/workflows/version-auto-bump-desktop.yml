@@ -17,7 +17,10 @@ concurrency:
 jobs:
   bump:
     name: Bump Desktop Version
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    # head_branch is the tag name for a tag push. The signal workflow already skips
+    # prerelease tags; this repeats the check so the bump cannot run on one even if that
+    # skip stops producing a non-success conclusion.
+    if: ${{ github.event.workflow_run.conclusion == 'success' && !contains(github.event.workflow_run.head_branch, '-beta.') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -65,4 +68,4 @@ jobs:
           azure_tenant_id: ${{ secrets.AZURE_TENANT_ID }}
           azure_client_id: ${{ secrets.AZURE_CLIENT_ID }}
           task: update-repository
-          data: '{"artifact_name": "${{ steps.upload.outputs.artifact_name }}", "target_branch": "main"}'
+          data: '{"artifact_name": "${{ steps.upload.outputs.artifact_name }}", "target_branch": "main", "pr_labels": "version update,desktop,t:misc"}'

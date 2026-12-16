@@ -3,12 +3,11 @@
 import { Jsonify } from "type-fest";
 
 // eslint-disable-next-line no-restricted-imports
-import { EncString, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
+import { EncString } from "@bitwarden/legacy-crypto";
 import { SendFile as SdkSendFile } from "@bitwarden/sdk-internal";
 
 import Domain from "../../../../platform/models/domain/domain-base";
 import { SendFileData } from "../data/send-file.data";
-import { SendFileView } from "../view/send-file.view";
 
 export class SendFile extends Domain {
   id: string;
@@ -32,15 +31,6 @@ export class SendFile extends Domain {
         fileName: null,
       },
       ["id", "sizeName"],
-    );
-  }
-
-  async decrypt(key: SymmetricCryptoKey): Promise<SendFileView> {
-    return await this.decryptObj<SendFile, SendFileView>(
-      this,
-      new SendFileView(this),
-      ["fileName"],
-      key,
     );
   }
 

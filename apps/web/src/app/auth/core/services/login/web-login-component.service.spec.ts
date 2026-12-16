@@ -1,28 +1,23 @@
 import { TestBed } from "@angular/core/testing";
+import { Router } from "@angular/router";
 import { MockProxy, mock } from "jest-mock-extended";
 
 import { DefaultLoginComponentService } from "@bitwarden/auth/angular";
 import { InternalPolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
+import { PolicyType } from "@bitwarden/common/admin-console/enums";
 import { MasterPasswordPolicyOptions } from "@bitwarden/common/admin-console/models/domain/master-password-policy-options";
 import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
 import { ResetPasswordPolicyOptions } from "@bitwarden/common/admin-console/models/domain/reset-password-policy-options";
-import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { SsoLoginServiceAbstraction } from "@bitwarden/common/auth/abstractions/sso-login.service.abstraction";
 import {
   DirectOrganizationInvite,
   OpenOrganizationInvite,
   OrganizationInviteService,
 } from "@bitwarden/common/auth/organization-invite";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
-import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { Utils } from "@bitwarden/common/platform/misc/utils";
-import { FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/spec";
-import { UserId } from "@bitwarden/common/types/guid";
-import { ToastService } from "@bitwarden/components";
+import { PolicyId } from "@bitwarden/common/types/guid";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 // eslint-disable-next-line no-restricted-imports
 import { CryptoFunctionService } from "@bitwarden/legacy-crypto";
@@ -37,6 +32,16 @@ jest.mock("../../../../../utils/flags", () => ({
   flagEnabled: jest.fn(),
 }));
 
+const makePolicy = () =>
+  new Policy({
+    id: "policy-id" as PolicyId,
+    organizationId: "org-id",
+    type: PolicyType.ResetPassword,
+    data: null,
+    enabled: true,
+    revisionDate: new Date().toISOString(),
+  });
+
 describe("WebLoginComponentService", () => {
   let service: WebLoginComponentService;
   let organizationInviteService: MockProxy<OrganizationInviteService>;
@@ -48,11 +53,7 @@ describe("WebLoginComponentService", () => {
   let passwordGenerationService: MockProxy<PasswordGenerationServiceAbstraction>;
   let platformUtilsService: MockProxy<PlatformUtilsService>;
   let ssoLoginService: MockProxy<SsoLoginServiceAbstraction>;
-  const mockUserId = Utils.newGuid() as UserId;
-  let accountService: FakeAccountService;
-  let configService: MockProxy<ConfigService>;
-  let toastService: MockProxy<ToastService>;
-  let i18nService: MockProxy<I18nService>;
+  let router: MockProxy<Router>;
 
   beforeEach(() => {
     organizationInviteService = mock<OrganizationInviteService>();
@@ -64,10 +65,7 @@ describe("WebLoginComponentService", () => {
     passwordGenerationService = mock<PasswordGenerationServiceAbstraction>();
     platformUtilsService = mock<PlatformUtilsService>();
     ssoLoginService = mock<SsoLoginServiceAbstraction>();
-    accountService = mockAccountServiceWith(mockUserId);
-    configService = mock<ConfigService>();
-    toastService = mock<ToastService>();
-    i18nService = mock<I18nService>();
+    router = mock<Router>();
 
     TestBed.configureTestingModule({
       providers: [
@@ -82,10 +80,7 @@ describe("WebLoginComponentService", () => {
         { provide: PasswordGenerationServiceAbstraction, useValue: passwordGenerationService },
         { provide: PlatformUtilsService, useValue: platformUtilsService },
         { provide: SsoLoginServiceAbstraction, useValue: ssoLoginService },
-        { provide: AccountService, useValue: accountService },
-        { provide: ConfigService, useValue: configService },
-        { provide: ToastService, useValue: toastService },
-        { provide: I18nService, useValue: i18nService },
+        { provide: Router, useValue: router },
       ],
     });
     service = TestBed.inject(WebLoginComponentService);
@@ -127,7 +122,7 @@ describe("WebLoginComponentService", () => {
     ])(
       "returns policies successfully with autoEnrollEnabled=%s and resetPasswordPolicyEnabled=%s",
       async (autoEnrollEnabled, resetPasswordPolicyEnabled) => {
-        const policies: Policy[] = [new Policy()];
+        const policies: Policy[] = [makePolicy()];
         const masterPasswordPolicyOptions = new MasterPasswordPolicyOptions();
         const resetPasswordPolicyOptions = new ResetPasswordPolicyOptions();
         resetPasswordPolicyOptions.autoEnrollEnabled = autoEnrollEnabled;
@@ -159,10 +154,9 @@ describe("WebLoginComponentService", () => {
       const mockMismatchedEmail = "mismatched@example.com";
       it("should clear the login redirect URL and organization invite", async () => {
         // Arrange
-        organizationInviteService.getOrganizationInvite.mockResolvedValue({
-          ...orgInvite,
-          email: mockMismatchedEmail,
-        });
+        organizationInviteService.getOrganizationInvite.mockResolvedValue(
+          new DirectOrganizationInvite({ ...orgInvite, email: mockMismatchedEmail }),
+        );
 
         // Act
         await service.getOrgPoliciesFromOrgInvite(mockEmail);
@@ -174,10 +168,9 @@ describe("WebLoginComponentService", () => {
 
       it("should log an error and return undefined", async () => {
         // Arrange
-        organizationInviteService.getOrganizationInvite.mockResolvedValue({
-          ...orgInvite,
-          email: mockMismatchedEmail,
-        });
+        organizationInviteService.getOrganizationInvite.mockResolvedValue(
+          new DirectOrganizationInvite({ ...orgInvite, email: mockMismatchedEmail }),
+        );
 
         // Act
         const result = await service.getOrgPoliciesFromOrgInvite(mockEmail);
@@ -198,27 +191,12 @@ describe("WebLoginComponentService", () => {
         organizationName: "Acme Corp",
       });
 
-      it("returns undefined when the GenerateInviteLink flag is off", async () => {
-        organizationInviteService.getOrganizationInvite.mockResolvedValue(openOrgInvite);
-        configService.getFeatureFlag
-          .calledWith(FeatureFlag.GenerateInviteLink)
-          .mockResolvedValue(false);
-
-        const result = await service.getOrgPoliciesFromOrgInvite(mockEmail);
-
-        expect(result).toBeUndefined();
-        expect(organizationInviteService.getOrgPoliciesForInvite).not.toHaveBeenCalled();
-      });
-
-      it("returns PasswordPolicies when flag is on", async () => {
-        const policies: Policy[] = [new Policy()];
+      it("returns PasswordPolicies", async () => {
+        const policies: Policy[] = [makePolicy()];
         const masterPasswordPolicyOptions = new MasterPasswordPolicyOptions();
         const resetPasswordPolicyOptions = new ResetPasswordPolicyOptions();
 
         organizationInviteService.getOrganizationInvite.mockResolvedValue(openOrgInvite);
-        configService.getFeatureFlag
-          .calledWith(FeatureFlag.GenerateInviteLink)
-          .mockResolvedValue(true);
         organizationInviteService.getOrgPoliciesForInvite.mockResolvedValue(policies);
         internalPolicyService.getResetPasswordPolicyOptions.mockReturnValue([
           resetPasswordPolicyOptions,
@@ -265,137 +243,159 @@ describe("WebLoginComponentService", () => {
         organizationName: mockOrganizationName,
       });
 
-    // Both SSO redirect error codes share the same client-side match/no-match handler
-    // (server intent differs but the client's response is identical). `describe.each`
-    // enforces parity by construction so a future divergence (either code getting its
-    // own case body) requires an explicit split rather than a silent copy-paste.
-    describe.each(["ssoOrgInviteAcceptanceRequired", "ssoOrgMembershipRequired"] as const)(
-      "when error code is %s",
-      (errorCode) => {
-        const paramsFor = (overrides: Partial<Record<string, string>> = {}) => ({
-          error: errorCode,
-          organizationId: mockOrganizationId,
-          organizationName: mockOrganizationName,
-          email: mockEmail,
-          ...overrides,
+    // All three SSO redirect error codes share the same client-side match handler
+    // (server intent differs but "match invite → auto-progress" is identical) and the
+    // same no-match behavior: redirect to the terminal /sso-login-failed page. The
+    // `kind` query param differs, so each code renders its own copy. `describe.each`
+    // enforces parity for the shared shape.
+    describe.each([
+      { errorCode: "ssoOrgInviteAcceptanceRequired", expectedKind: "invite-acceptance-required" },
+      { errorCode: "ssoOrgMembershipRequired", expectedKind: "org-membership-required" },
+      {
+        errorCode: "ssoStagedOrgUserInviteAcceptanceRequired",
+        expectedKind: "staged-org-user-direct-invite-sent",
+      },
+    ] as const)("when error code is $errorCode", ({ errorCode, expectedKind }) => {
+      const paramsFor = (overrides: Partial<Record<string, string>> = {}) => ({
+        error: errorCode,
+        organizationId: mockOrganizationId,
+        organizationName: mockOrganizationName,
+        email: mockEmail,
+        ...overrides,
+      });
+
+      const expectNoMatchRedirect = () => {
+        expect(router.navigate).toHaveBeenCalledWith(["/sso-login-failed"], {
+          queryParams: {
+            kind: expectedKind,
+            organizationName: mockOrganizationName,
+          },
         });
+      };
 
-        describe("with a matching stashed invite", () => {
-          it("auto-progresses to MP entry with the join-org layout when a direct invite matches on org id + email", async () => {
-            organizationInviteService.getOrganizationInvite.mockResolvedValue(directOrgInviteFor());
+      describe("with a matching stashed invite", () => {
+        it("auto-progresses to MP entry with the join-org layout when a direct invite matches on org id + email", async () => {
+          organizationInviteService.getOrganizationInvite.mockResolvedValue(directOrgInviteFor());
 
-            const result = await service.handleQueryParamErrors(paramsFor());
+          const result = await service.handleQueryParamErrors(paramsFor());
 
-            expect(result.autoSubmit).toBe(true);
-            expect(result.mpEntryLayoutOverride).toEqual({
+          expect(result).toEqual({
+            kind: "auto-submit",
+            mpEntryLayoutOverride: {
               pageTitle: { key: "joinOrganizationName", placeholders: [mockOrganizationName] },
               pageSubtitle: { key: "acceptInviteWithMasterPassword" },
               pageIcon: expect.anything(),
-            });
-            expect(toastService.showToast).not.toHaveBeenCalled();
+            },
           });
-
-          it("treats the direct-invite email match as case-insensitive", async () => {
-            organizationInviteService.getOrganizationInvite.mockResolvedValue(
-              directOrgInviteFor({ email: "User@Example.com" }),
-            );
-
-            const result = await service.handleQueryParamErrors(
-              paramsFor({ email: "user@example.com" }),
-            );
-
-            expect(result.autoSubmit).toBe(true);
-            expect(result.mpEntryLayoutOverride).toBeDefined();
-            expect(toastService.showToast).not.toHaveBeenCalled();
-          });
-
-          it("auto-progresses to MP entry when an open invite matches on org id", async () => {
-            organizationInviteService.getOrganizationInvite.mockResolvedValue(openOrgInviteFor());
-
-            const result = await service.handleQueryParamErrors(paramsFor());
-
-            expect(result.autoSubmit).toBe(true);
-            expect(toastService.showToast).not.toHaveBeenCalled();
-          });
+          expect(router.navigate).not.toHaveBeenCalled();
         });
 
-        describe("with no matching stashed invite", () => {
-          it("shows the shared warning toast when no invite is stashed", async () => {
-            organizationInviteService.getOrganizationInvite.mockResolvedValue(null);
-            i18nService.t.mockReturnValue("translated message");
+        it("treats the direct-invite email match as case-insensitive", async () => {
+          organizationInviteService.getOrganizationInvite.mockResolvedValue(
+            directOrgInviteFor({ email: "User@Example.com" }),
+          );
 
-            const result = await service.handleQueryParamErrors(paramsFor());
+          const result = await service.handleQueryParamErrors(
+            paramsFor({ email: "user@example.com" }),
+          );
 
-            expect(result).toEqual({ autoSubmit: false });
-            expect(i18nService.t).toHaveBeenCalledWith(
-              "ssoLoginRequiresInviteAcceptance",
-              mockOrganizationName,
-            );
-            expect(toastService.showToast).toHaveBeenCalledWith({
-              variant: "warning",
-              title: null,
-              message: "translated message",
-              timeout: 10000,
-            });
-          });
-
-          it("shows the shared warning toast when a stashed direct invite's email doesn't match", async () => {
-            organizationInviteService.getOrganizationInvite.mockResolvedValue(
-              directOrgInviteFor({ email: "other@example.com" }),
-            );
-
-            const result = await service.handleQueryParamErrors(paramsFor());
-
-            expect(result).toEqual({ autoSubmit: false });
-            expect(toastService.showToast).toHaveBeenCalled();
-          });
-
-          it("shows the shared warning toast when a stashed direct invite's org id doesn't match", async () => {
-            // User has Org A's invite stashed but is being redirected for Org B (same email).
-            // We must not auto-progress, because the deep-link guard would replay Org A's
-            // /accept-organization while the UI claims they're joining Org B.
-            organizationInviteService.getOrganizationInvite.mockResolvedValue(
-              directOrgInviteFor({ organizationId: otherOrganizationId }),
-            );
-
-            const result = await service.handleQueryParamErrors(paramsFor());
-
-            expect(result).toEqual({ autoSubmit: false });
-            expect(toastService.showToast).toHaveBeenCalled();
-          });
-
-          it("shows the shared warning toast when a stashed open invite's org id doesn't match", async () => {
-            organizationInviteService.getOrganizationInvite.mockResolvedValue(
-              openOrgInviteFor({ organizationId: otherOrganizationId }),
-            );
-
-            const result = await service.handleQueryParamErrors(paramsFor());
-
-            expect(result).toEqual({ autoSubmit: false });
-            expect(toastService.showToast).toHaveBeenCalled();
-          });
+          expect(result.kind).toBe("auto-submit");
+          expect(router.navigate).not.toHaveBeenCalled();
         });
 
-        describe.each(["organizationName", "organizationId", "email"] as const)(
-          "with the %s query param missing",
-          (missingParam) => {
-            it("returns autoSubmit=false without reading the stash or firing a toast", async () => {
-              const paramsWithout = { ...paramsFor() };
-              delete paramsWithout[missingParam];
+        it("auto-progresses to MP entry when an open invite matches on org id", async () => {
+          organizationInviteService.getOrganizationInvite.mockResolvedValue(openOrgInviteFor());
 
-              const result = await service.handleQueryParamErrors(paramsWithout);
+          const result = await service.handleQueryParamErrors(paramsFor());
 
-              expect(result).toEqual({ autoSubmit: false });
-              expect(organizationInviteService.getOrganizationInvite).not.toHaveBeenCalled();
-              expect(toastService.showToast).not.toHaveBeenCalled();
-            });
-          },
-        );
-      },
-    );
+          expect(result.kind).toBe("auto-submit");
+          expect(router.navigate).not.toHaveBeenCalled();
+        });
+
+        it.each([
+          ["direct", directOrgInviteFor],
+          ["open", openOrgInviteFor],
+        ])("treats the %s-invite org id match as case-insensitive", async (_, inviteFor) => {
+          const lowerCaseOrgId = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
+          organizationInviteService.getOrganizationInvite.mockResolvedValue(
+            inviteFor({ organizationId: lowerCaseOrgId.toUpperCase() }),
+          );
+
+          const result = await service.handleQueryParamErrors(
+            paramsFor({ organizationId: lowerCaseOrgId }),
+          );
+
+          expect(result.kind).toBe("auto-submit");
+          expect(router.navigate).not.toHaveBeenCalled();
+        });
+      });
+
+      describe("with no matching stashed invite", () => {
+        it("redirects to the SSO login failed page when no invite is stashed", async () => {
+          organizationInviteService.getOrganizationInvite.mockResolvedValue(null);
+
+          const result = await service.handleQueryParamErrors(paramsFor());
+
+          expect(result).toEqual({ kind: "redirected" });
+          expectNoMatchRedirect();
+        });
+
+        it("redirects to the SSO login failed page when a stashed direct invite's email doesn't match", async () => {
+          organizationInviteService.getOrganizationInvite.mockResolvedValue(
+            directOrgInviteFor({ email: "other@example.com" }),
+          );
+
+          const result = await service.handleQueryParamErrors(paramsFor());
+
+          expect(result).toEqual({ kind: "redirected" });
+          expectNoMatchRedirect();
+        });
+
+        it("redirects to the SSO login failed page when a stashed direct invite's org id doesn't match", async () => {
+          // User has Org A's invite stashed but is being redirected for Org B (same email).
+          // We must not auto-progress, because the deep-link guard would replay Org A's
+          // /accept-organization while the UI claims they're joining Org B.
+          organizationInviteService.getOrganizationInvite.mockResolvedValue(
+            directOrgInviteFor({ organizationId: otherOrganizationId }),
+          );
+
+          const result = await service.handleQueryParamErrors(paramsFor());
+
+          expect(result).toEqual({ kind: "redirected" });
+          expectNoMatchRedirect();
+        });
+
+        it("redirects to the SSO login failed page when a stashed open invite's org id doesn't match", async () => {
+          organizationInviteService.getOrganizationInvite.mockResolvedValue(
+            openOrgInviteFor({ organizationId: otherOrganizationId }),
+          );
+
+          const result = await service.handleQueryParamErrors(paramsFor());
+
+          expect(result).toEqual({ kind: "redirected" });
+          expectNoMatchRedirect();
+        });
+      });
+
+      describe.each(["organizationName", "organizationId", "email"] as const)(
+        "with the %s query param missing",
+        (missingParam) => {
+          it("returns kind=none without reading the stash or firing a fallback", async () => {
+            const paramsWithout = { ...paramsFor() };
+            delete paramsWithout[missingParam];
+
+            const result = await service.handleQueryParamErrors(paramsWithout);
+
+            expect(result).toEqual({ kind: "none" });
+            expect(organizationInviteService.getOrganizationInvite).not.toHaveBeenCalled();
+            expect(router.navigate).not.toHaveBeenCalled();
+          });
+        },
+      );
+    });
 
     describe("when the error code is unrecognized or absent", () => {
-      it("returns autoSubmit=false with no toast for an unknown error code", async () => {
+      it("returns kind=none with no side effects for an unknown error code", async () => {
         const result = await service.handleQueryParamErrors({
           error: "someUnknownErrorCode",
           organizationId: mockOrganizationId,
@@ -403,19 +403,19 @@ describe("WebLoginComponentService", () => {
           email: mockEmail,
         });
 
-        expect(result).toEqual({ autoSubmit: false });
-        expect(toastService.showToast).not.toHaveBeenCalled();
+        expect(result).toEqual({ kind: "none" });
+        expect(router.navigate).not.toHaveBeenCalled();
       });
 
-      it("returns autoSubmit=false with no toast when the error param is absent", async () => {
+      it("returns kind=none with no side effects when the error param is absent", async () => {
         const result = await service.handleQueryParamErrors({
           organizationId: mockOrganizationId,
           organizationName: mockOrganizationName,
           email: mockEmail,
         });
 
-        expect(result).toEqual({ autoSubmit: false });
-        expect(toastService.showToast).not.toHaveBeenCalled();
+        expect(result).toEqual({ kind: "none" });
+        expect(router.navigate).not.toHaveBeenCalled();
       });
     });
   });

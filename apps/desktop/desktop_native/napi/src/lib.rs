@@ -10,6 +10,7 @@ mod registry;
 // namespace.
 pub mod autofill;
 pub mod autostart;
+pub mod autotype;
 pub mod autotype_mvp; // MVP, delete with PM-41067
 pub mod biometrics;
 pub mod chromium_importer;
@@ -20,6 +21,5 @@ pub mod passkey_authenticator;
 pub mod passwords;
 pub mod powermonitors;
 pub mod processisolations;
-pub mod sshagent; // deprecated
-pub mod sshagent_v2;
+pub mod sshagent;
 pub mod windows_registry;

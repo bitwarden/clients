@@ -1,13 +1,24 @@
-import { signal } from "@angular/core";
+import { PortalModule } from "@angular/cdk/portal";
+import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LayoutFooterService } from "@bitwarden/components";
 
 import { VaultBatchBarService } from "../../services/vault-batch-bar.service";
-import { Vfo1TerminologyService } from "../../services/vfo1-terminology.service";
 
 import { VaultBatchActionComponent } from "./vault-batch-action.component";
+
+@Component({
+  selector: "test-footer-outlet",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [PortalModule],
+  template: `<ng-template [cdkPortalOutlet]="footerPortal()"></ng-template>`,
+})
+class FooterOutletComponent {
+  protected readonly footerPortal = inject(LayoutFooterService).portal;
+}
 
 // JSDOM does not implement ResizeObserver — stub so BulkActionsBarComponent can construct.
 class ResizeObserverStub {
@@ -30,7 +41,6 @@ describe("VaultBatchActionComponent", () => {
   const canDelete = signal(false);
   const inTrash = signal(false);
   const selectedCount = signal(0);
-  const vfo1Enabled = signal(false);
 
   const clearSpy = jest.fn();
   const bulkMoveToFolderSpy = jest.fn();
@@ -51,7 +61,6 @@ describe("VaultBatchActionComponent", () => {
     canDelete.set(false);
     inTrash.set(false);
     selectedCount.set(0);
-    vfo1Enabled.set(false);
     jest.clearAllMocks();
 
     await TestBed.configureTestingModule({
@@ -69,7 +78,7 @@ describe("VaultBatchActionComponent", () => {
             canRestore,
             canDelete,
             inTrash,
-            selection: { clear: clearSpy },
+            clearSelection: clearSpy,
             bulkMoveToFolder: bulkMoveToFolderSpy,
             bulkAssignToCollections: bulkAssignToCollectionsSpy,
             bulkEditCollectionAccess: bulkEditCollectionAccessSpy,
@@ -80,10 +89,6 @@ describe("VaultBatchActionComponent", () => {
           },
         },
         { provide: I18nService, useValue: { t: (key: string) => `translated-${key}` } },
-        {
-          provide: Vfo1TerminologyService,
-          useValue: { iconClass: (icon: string) => icon, enabled: vfo1Enabled },
-        },
       ],
     }).compileComponents();
 
@@ -170,12 +175,12 @@ describe("VaultBatchActionComponent", () => {
       expect(action.label).toBe("translated-addToFolder");
     });
 
-    it("assigns the correct icon and translated label for assign-to-collections", () => {
+    it("assigns the correct icon and translated label for add-to-shared-folder", () => {
       canAssignToCollections.set(true);
 
       const [action] = component["primaryActions"]();
-      expect(action.icon).toBe("bwi-collection");
-      expect(action.label).toBe("translated-assignToCollections");
+      expect(action.icon).toBe("bwi-shared-folder");
+      expect(action.label).toBe("translated-addToSharedFolder");
     });
 
     it("assigns the correct icon and translated label for edit-access", () => {
@@ -220,6 +225,24 @@ describe("VaultBatchActionComponent", () => {
   });
 
   describe("action invocation", () => {
+    it("clears through the service when the bar's Clear button is pressed", () => {
+      selectedCount.set(2);
+
+      const outlet = TestBed.createComponent(FooterOutletComponent);
+      fixture.detectChanges();
+      outlet.detectChanges();
+
+      const clearButton = (outlet.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+        "button[icon='bwi-clear']",
+      );
+      expect(clearButton).not.toBeNull();
+
+      clearButton!.click();
+      outlet.detectChanges();
+
+      expect(clearSpy).toHaveBeenCalledTimes(1);
+    });
+
     it("calls service.bulkMoveToFolder when move action is invoked", () => {
       canAddToFolder.set(true);
 

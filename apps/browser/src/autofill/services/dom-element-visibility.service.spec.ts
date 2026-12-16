@@ -169,9 +169,7 @@ describe("DomElementVisibilityService", () => {
       `;
       const usernameElement = document.getElementById("username");
       const passwordElement = document.getElementById("password");
-      jest.spyOn(usernameElement.style, "getPropertyValue");
       jest.spyOn(usernameElement.ownerDocument.defaultView, "getComputedStyle");
-      jest.spyOn(passwordElement.style, "getPropertyValue");
       jest.spyOn(passwordElement.ownerDocument.defaultView, "getComputedStyle");
 
       const isUsernameElementHidden =
@@ -180,12 +178,10 @@ describe("DomElementVisibilityService", () => {
         domElementVisibilityService["isElementHiddenByCss"](passwordElement);
 
       expect(isUsernameElementHidden).toEqual(true);
-      expect(usernameElement.style.getPropertyValue).toHaveBeenCalled();
       expect(usernameElement.ownerDocument.defaultView.getComputedStyle).toHaveBeenCalledWith(
         usernameElement,
       );
       expect(isPasswordElementHidden).toEqual(true);
-      expect(passwordElement.style.getPropertyValue).toHaveBeenCalled();
       expect(passwordElement.ownerDocument.defaultView.getComputedStyle).toHaveBeenCalledWith(
         passwordElement,
       );
@@ -339,6 +335,72 @@ describe("DomElementVisibilityService", () => {
       ](usernameElement, elementBoundingClientRect);
 
       expect(isElementOutsideViewportBounds).toEqual(false);
+    });
+
+    it("returns false when sub-pixel height marginally exceeds integer scrollHeight", () => {
+      // PM-36815: a visible input whose rect height is fractional was being counted
+      // as off-screen because scrollHeight rounds to an integer.
+      Object.defineProperty(document.documentElement, "scrollHeight", {
+        writable: true,
+        value: 47,
+      });
+      const usernameElement = document.querySelector("input[name='username']") as FormFieldElement;
+      const elementBoundingClientRect = createBoundingClientRectMock({
+        top: 0,
+        width: 197,
+        height: 47.28125,
+      });
+
+      const isElementOutsideViewportBounds = domElementVisibilityService[
+        "isElementOutsideViewportBounds"
+      ](usernameElement, elementBoundingClientRect);
+
+      expect(isElementOutsideViewportBounds).toEqual(false);
+    });
+  });
+
+  describe("isElementNotRendered", () => {
+    it("returns true when the element has no layout boxes", () => {
+      const usernameElement = document.querySelector("input[name='username']") as HTMLElement;
+      jest.spyOn(usernameElement, "getClientRects").mockReturnValue([] as unknown as DOMRectList);
+
+      expect(domElementVisibilityService.isElementNotRendered(usernameElement)).toEqual(true);
+    });
+
+    it("returns true when the bounding rect is smaller than the 10px threshold", () => {
+      const usernameElement = document.querySelector("input[name='username']") as HTMLElement;
+      jest
+        .spyOn(usernameElement, "getClientRects")
+        .mockReturnValue([{} as DOMRect] as unknown as DOMRectList);
+      jest
+        .spyOn(usernameElement, "getBoundingClientRect")
+        .mockReturnValue(createBoundingClientRectMock({ width: 5, height: 5 }));
+
+      expect(domElementVisibilityService.isElementNotRendered(usernameElement)).toEqual(true);
+    });
+
+    it("returns false when the element is rendered at a normal size", () => {
+      const usernameElement = document.querySelector("input[name='username']") as HTMLElement;
+      jest
+        .spyOn(usernameElement, "getClientRects")
+        .mockReturnValue([{} as DOMRect] as unknown as DOMRectList);
+      jest
+        .spyOn(usernameElement, "getBoundingClientRect")
+        .mockReturnValue(createBoundingClientRectMock({ width: 200, height: 40 }));
+
+      expect(domElementVisibilityService.isElementNotRendered(usernameElement)).toEqual(false);
+    });
+
+    it("returns false when the element is above the viewport but still rendered", () => {
+      const usernameElement = document.querySelector("input[name='username']") as HTMLElement;
+      jest
+        .spyOn(usernameElement, "getClientRects")
+        .mockReturnValue([{} as DOMRect] as unknown as DOMRectList);
+      jest
+        .spyOn(usernameElement, "getBoundingClientRect")
+        .mockReturnValue(createBoundingClientRectMock({ top: -600, width: 200, height: 40 }));
+
+      expect(domElementVisibilityService.isElementNotRendered(usernameElement)).toEqual(false);
     });
   });
 

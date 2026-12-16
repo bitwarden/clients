@@ -34,6 +34,8 @@ type ReportResult = CipherView & { score: number; reportValue: ReportScore; scor
   standalone: false,
 })
 export class WeakPasswordsReportComponent extends CipherReportComponent implements OnInit {
+  protected readonly reportTitleKey = "weakPasswordsReport";
+
   disabled = true;
 
   weakPasswordCiphers: ReportResult[] = [];

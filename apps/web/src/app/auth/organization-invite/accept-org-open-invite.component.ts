@@ -1,5 +1,13 @@
 import { CommonModule } from "@angular/common";
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  OnInit,
+  signal,
+  viewChild,
+} from "@angular/core";
+import { FormBuilder, FormGroupDirective, ReactiveFormsModule, Validators } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import { firstValueFrom } from "rxjs";
 
@@ -11,21 +19,26 @@ import {
   getOpenOrgInviteAcceptErrorUi,
   getOpenOrgInviteStatusErrorUi,
 } from "@bitwarden/angular/auth/organization-invite";
+import { InputVerbatimDirective } from "@bitwarden/angular/directives/input-verbatim.directive";
+import { EmailCodeSentIcon } from "@bitwarden/assets/svg";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { UserVerificationApiServiceAbstraction } from "@bitwarden/common/auth/abstractions/user-verification/user-verification-api.service.abstraction";
+import { VerifyOTPRequest } from "@bitwarden/common/auth/models/request/verify-otp.request";
 import {
   OpenOrganizationInvite,
+  OpenOrgInviteAcceptResult,
   OpenOrgInviteLinkData,
   OpenOrgInviteStatus,
   OrganizationInviteService,
 } from "@bitwarden/common/auth/organization-invite";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import {
   AnonLayoutWrapperDataService,
+  AsyncActionsModule,
   ButtonModule,
+  FormFieldModule,
   IconModule,
   SpinnerComponent,
   ToastService,
@@ -36,11 +49,14 @@ import { I18nPipe } from "@bitwarden/ui-common";
  * Render state for `AcceptOrgOpenInviteComponent`, exactly one active at a time.
  * `Loading` is also the terminal state on non-error paths so the spinner stays
  * visible until navigation tears the view down. `Error` is the shared terminal
- * state for every failure the component surfaces.
+ * state for every failure the component surfaces. `EmailVerificationOtp` collects
+ * an emailed code from a user whose accept failed with `email-not-verified`, then
+ * retries the accept.
  */
 export const AcceptOrgOpenInviteViewState = Object.freeze({
   Loading: "loading",
   Error: "error",
+  EmailVerificationOtp: "email-verification-otp",
 } as const);
 export type AcceptOrgOpenInviteViewState =
   (typeof AcceptOrgOpenInviteViewState)[keyof typeof AcceptOrgOpenInviteViewState];
@@ -48,7 +64,17 @@ export type AcceptOrgOpenInviteViewState =
 @Component({
   templateUrl: "accept-org-open-invite.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonModule, CommonModule, IconModule, SpinnerComponent, I18nPipe],
+  imports: [
+    AsyncActionsModule,
+    ButtonModule,
+    CommonModule,
+    FormFieldModule,
+    IconModule,
+    InputVerbatimDirective,
+    ReactiveFormsModule,
+    SpinnerComponent,
+    I18nPipe,
+  ],
 })
 export class AcceptOrgOpenInviteComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
@@ -60,7 +86,8 @@ export class AcceptOrgOpenInviteComponent implements OnInit {
   private readonly i18nService = inject(I18nService);
   private readonly toastService = inject(ToastService);
   private readonly logService = inject(LogService);
-  private readonly configService = inject(ConfigService);
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly userVerificationApiService = inject(UserVerificationApiServiceAbstraction);
 
   // Template access to the view-state kinds so the `@switch` cases below can compare
   // against symbolic references (`AcceptOrgOpenInviteViewState.Loading`) instead of
@@ -80,6 +107,18 @@ export class AcceptOrgOpenInviteComponent implements OnInit {
   // (template only reads it inside the Error `@case`, so the mutual exclusion is enforced
   // by the discriminated view state).
   protected readonly errorButton = signal<OpenOrgInviteErrorButton | null>(null);
+
+  protected readonly emailVerificationOtpForm = this.formBuilder.nonNullable.group({
+    code: ["", Validators.required],
+  });
+
+  private readonly emailVerificationOtpFormDirective = viewChild(FormGroupDirective);
+
+  // Disables the resend link while an OTP request is in flight.
+  protected readonly emailVerificationOtpRequestPending = signal(false);
+
+  // The invite whose accept failed with `email-not-verified`; the OTP submit retries it.
+  private readonly inviteAwaitingEmailVerification = signal<OpenOrganizationInvite | null>(null);
 
   private readonly failedMessage = "openOrgInviteAcceptFailed";
 
@@ -165,10 +204,9 @@ export class AcceptOrgOpenInviteComponent implements OnInit {
     // The two downstream outcomes:
     //  - New user: server JIT-provisions and accepts into the org as a side effect of
     //    account setup (per-decryption-option: MP set-initial-password, TDE admin-recovery
-    //    enrollment, or Key Connector provisioning). The cleanup step of each path drops
-    //    both the persisted /join URL and the stashed invite (KC has a known bug where
-    //    the stashed invite is not cleared yet), so the guard does not replay and
-    //    authedHandler does not re-fire accept.
+    //    enrollment, or Key Connector provisioning). Because this invite is stashed, the
+    //    cleanup step of each path drops both the persisted /join URL and the stashed
+    //    invite, so the guard does not replay and authedHandler does not re-fire accept.
     //  - Existing user: server rejects SSO login and redirects to /login for MP auth.
     //    After login, the guard replays /join and authedHandler fires acceptOpenOrgInvite.
     if (invite.sso?.required) {
@@ -200,13 +238,23 @@ export class AcceptOrgOpenInviteComponent implements OnInit {
     }
 
     const invite = OpenOrganizationInvite.fromLinkDataAndStatus(linkData, status);
+    await this.acceptInviteAndHandleResult(invite);
+  }
+
+  private async acceptInviteAndHandleResult(invite: OpenOrganizationInvite): Promise<void> {
     const activeUserId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
     const result = await this.organizationInviteService.acceptOpenOrgInvite(
       invite,
       activeUserId,
       this.router.url,
     );
+    await this.handleInviteAcceptResult(result, invite);
+  }
 
+  private async handleInviteAcceptResult(
+    result: OpenOrgInviteAcceptResult,
+    invite: OpenOrganizationInvite,
+  ): Promise<void> {
     switch (result.kind) {
       case "accepted":
         this.toastService.showToast({
@@ -226,12 +274,15 @@ export class AcceptOrgOpenInviteComponent implements OnInit {
         });
         await this.router.navigate(["/"]);
         return;
-      case "stashed-for-mp-policy-detour":
-        // Service has already stashed the invite and logged the user out; when they
-        // re-authenticate, LoginComponent will replay the invite acceptance.
+      case "stashed-for-reauthentication":
+        // Service has already stashed the invite, persisted this URL, and logged the user
+        // out; after they sign in again, the deep-link guard replays this page to accept.
         return;
       case "email-domain-not-allowed":
         await this.renderEmailDomainNotAllowed();
+        return;
+      case "email-not-verified":
+        await this.startEmailVerificationOtp(invite);
         return;
       case "recovery-key-mismatch":
         // Security-adjacent condition: invite-bound org key differs from the account-recovery
@@ -241,7 +292,7 @@ export class AcceptOrgOpenInviteComponent implements OnInit {
         this.logService.error(
           "AcceptOrgOpenInviteComponent: recovery-key-mismatch — invite-bound org key differs from account-recovery public key.",
         );
-        await this.renderMappedError("unexpected");
+        this.renderMappedError("unexpected");
         return;
       case "unexpected":
         // Non-classified SDK / server / boundary failure. The SDK error text is
@@ -251,14 +302,13 @@ export class AcceptOrgOpenInviteComponent implements OnInit {
           "AcceptOrgOpenInviteComponent: unexpected accept-endpoint failure.",
           result.errorMessage,
         );
-        await this.renderMappedError("unexpected");
+        this.renderMappedError("unexpected");
         return;
       case "link-not-found":
       case "plan-not-supported":
       case "org-access-revoked":
       case "no-seats":
       case "two-factor-required":
-      case "email-not-verified":
       case "single-org-policy-violation-target-org":
       case "single-org-policy-violation-other-org":
       case "auto-confirm-policy-violation-target-org":
@@ -266,18 +316,130 @@ export class AcceptOrgOpenInviteComponent implements OnInit {
       case "provider-users-disallowed":
       case "free-admin-limit-reached":
       case "reset-password-key-required":
-        await this.renderMappedError(result.kind);
+        this.renderMappedError(result.kind);
         return;
     }
+  }
+
+  /**
+   * Shows the OTP state and emails the first code.
+   */
+  private async startEmailVerificationOtp(invite: OpenOrganizationInvite): Promise<void> {
+    this.inviteAwaitingEmailVerification.set(invite);
+    this.anonLayoutWrapperDataService.setAnonLayoutWrapperData({
+      pageIcon: EmailCodeSentIcon,
+      pageTitle: { key: "verifyYourIdentity" },
+      pageSubtitle: { key: "toJoinThisOrganizationEnterTheCodeSentToYourEmail" },
+    });
+    this.viewState.set(AcceptOrgOpenInviteViewState.EmailVerificationOtp);
+    await this.requestEmailVerificationOtp();
+  }
+
+  /**
+   * Emails a new code to the active user. Returns false, after showing an error toast, when
+   * the request fails.
+   */
+  private async requestEmailVerificationOtp(): Promise<boolean> {
+    this.emailVerificationOtpRequestPending.set(true);
+    try {
+      await this.userVerificationApiService.postAccountRequestOTP();
+      return true;
+    } catch (e) {
+      // The user stays on the OTP state and can resend.
+      this.logService.error(
+        "AcceptOrgOpenInviteComponent: email verification OTP request failed.",
+        e,
+      );
+      this.toastService.showToast({
+        message: this.i18nService.t("failedToSendVerificationEmail"),
+        variant: "error",
+      });
+      return false;
+    } finally {
+      this.emailVerificationOtpRequestPending.set(false);
+    }
+  }
+
+  /**
+   * Handles the user's resend action. Unlike the first code, which is sent automatically
+   * when the OTP state shows, a resend confirms success with a toast.
+   */
+  protected async resendEmailVerificationOtp(): Promise<void> {
+    if (!(await this.requestEmailVerificationOtp())) {
+      return;
+    }
+    const activeAccount = await firstValueFrom(this.accountService.activeAccount$);
+    this.toastService.showToast({
+      message: this.i18nService.t("verificationCodeEmailSent", activeAccount?.email ?? ""),
+      variant: "success",
+    });
+  }
+
+  protected readonly submitEmailVerificationOtp = async (): Promise<void> => {
+    if (this.emailVerificationOtpForm.invalid) {
+      this.emailVerificationOtpForm.markAllAsTouched();
+      return;
+    }
+
+    if (!(await this.verifyEmailWithOtp())) {
+      return;
+    }
+
+    const invite = this.inviteAwaitingEmailVerification();
+    if (invite == null) {
+      this.logService.error(
+        "AcceptOrgOpenInviteComponent: OTP verified with no invite awaiting email verification to retry.",
+      );
+      this.renderMappedError("unexpected");
+      return;
+    }
+
+    this.viewState.set(AcceptOrgOpenInviteViewState.Loading);
+    await this.acceptInviteAndHandleResult(invite);
+  };
+
+  /**
+   * Submits the entered code and, when the server accepts it, marks the local account's
+   * email as verified. Returns false, with the error set on the code field, when the server
+   * rejects it.
+   */
+  private async verifyEmailWithOtp(): Promise<boolean> {
+    const codeControl = this.emailVerificationOtpForm.controls.code;
+    try {
+      await this.userVerificationApiService.postAccountVerifyOTP(
+        new VerifyOTPRequest(codeControl.value),
+      );
+    } catch {
+      codeControl.setErrors({
+        invalidOtp: { message: this.i18nService.t("invalidVerificationCode") },
+      });
+      codeControl.markAsTouched();
+      return false;
+    }
+
+    // The server records the verification; mirror it on the local account so UI that reads
+    // `emailVerified` updates without waiting for the next sync.
+    const activeUserId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
+    await this.accountService.setAccountEmailVerified(activeUserId, true);
+    return true;
+  }
+
+  protected onEmailVerificationOtpPaste(event: ClipboardEvent): void {
+    const pastedText = event.clipboardData?.getData("text")?.trim() ?? "";
+    if (!pastedText) {
+      return;
+    }
+    event.preventDefault();
+    this.emailVerificationOtpForm.controls.code.setValue(pastedText);
+    this.emailVerificationOtpFormDirective()?.onSubmit(new Event("submit"));
   }
 
   /**
    * Renders the shared error surface for an accept-endpoint kind via the
    * {@link getOpenOrgInviteAcceptErrorUi} mapper.
    */
-  private async renderMappedError(kind: OpenOrgInviteAcceptRenderableErrorKind): Promise<void> {
-    const vfo1Enabled = await this.configService.getFeatureFlag(FeatureFlag.VFO1Foundation);
-    const errorUi = getOpenOrgInviteAcceptErrorUi(kind, vfo1Enabled);
+  private renderMappedError(kind: OpenOrgInviteAcceptRenderableErrorKind): void {
+    const errorUi = getOpenOrgInviteAcceptErrorUi(kind);
     this.renderErrorUi(errorUi, this.i18nService.t(errorUi.bodyMessageI18nKey));
   }
 
@@ -288,8 +450,7 @@ export class AcceptOrgOpenInviteComponent implements OnInit {
    * so the active account is populated).
    */
   private async renderEmailDomainNotAllowed(): Promise<void> {
-    const vfo1Enabled = await this.configService.getFeatureFlag(FeatureFlag.VFO1Foundation);
-    const errorUi = getOpenOrgInviteAcceptErrorUi("email-domain-not-allowed", vfo1Enabled);
+    const errorUi = getOpenOrgInviteAcceptErrorUi("email-domain-not-allowed");
     const activeAccount = await firstValueFrom(this.accountService.activeAccount$);
     const email = activeAccount?.email ?? "";
     // Fallback to the full email if it lacks an `@` — server-side accept would not have

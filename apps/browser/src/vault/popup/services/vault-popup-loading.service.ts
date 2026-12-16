@@ -4,20 +4,26 @@ import { combineLatest, map, shareReplay, startWith } from "rxjs";
 import { VaultCopyButtonsService } from "@bitwarden/vault";
 
 import { VaultPopupItemsService } from "./vault-popup-items.service";
-import { VaultPopupListFiltersService } from "./vault-popup-list-filters.service";
+import { VaultPopupListTableFiltersService } from "./vault-popup-list-table-filters.service";
 
 @Injectable({
   providedIn: "root",
 })
 export class VaultPopupLoadingService {
   private vaultPopupItemsService = inject(VaultPopupItemsService);
-  private vaultPopupListFiltersService = inject(VaultPopupListFiltersService);
+  private vaultPopupListTableFiltersService = inject(VaultPopupListTableFiltersService);
   private vaultCopyButtonsService = inject(VaultCopyButtonsService);
+
+  private readonly listFiltersPopulated$ = combineLatest([
+    this.vaultPopupListTableFiltersService.organizations$,
+    this.vaultPopupListTableFiltersService.collections$,
+    this.vaultPopupListTableFiltersService.folders$,
+  ]);
 
   /** Loading state of the vault */
   loading$ = combineLatest([
     this.vaultPopupItemsService.loading$,
-    this.vaultPopupListFiltersService.allFilters$,
+    this.listFiltersPopulated$,
     // Added as a dependency to avoid flashing the copyActions on slower devices
     this.vaultCopyButtonsService.showQuickCopyActions$,
   ]).pipe(

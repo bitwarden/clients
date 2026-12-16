@@ -5,7 +5,6 @@ import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject } from "rxjs";
 
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { Theme, ThemeTypes } from "@bitwarden/common/platform/enums";
 import { ThemeStateService } from "@bitwarden/common/platform/theming/theme-state.service";
@@ -19,14 +18,12 @@ describe("AppearanceComponent", () => {
   let mockI18nService: MockProxy<I18nService>;
   let mockThemeStateService: MockProxy<ThemeStateService>;
   let mockDomainSettingsService: MockProxy<DomainSettingsService>;
-  let mockConfigService: MockProxy<ConfigService>;
   let mockVaultCopyButtonsService: MockProxy<VaultCopyButtonsService>;
 
   const mockShowFavicons$ = new BehaviorSubject<boolean>(true);
   const mockSelectedTheme$ = new BehaviorSubject<Theme>(ThemeTypes.Light);
   const mockUserSetLocale$ = new BehaviorSubject<string | undefined>("en");
   const mockShowQuickCopyActions$ = new BehaviorSubject<boolean>(false);
-  const mockFeatureFlag$ = new BehaviorSubject<boolean>(true);
 
   const mockSupportedLocales = ["en", "es", "fr", "de"];
   const mockLocaleNames = new Map([
@@ -40,7 +37,6 @@ describe("AppearanceComponent", () => {
     mockI18nService = mock<I18nService>();
     mockThemeStateService = mock<ThemeStateService>();
     mockDomainSettingsService = mock<DomainSettingsService>();
-    mockConfigService = mock<ConfigService>();
     mockVaultCopyButtonsService = mock<VaultCopyButtonsService>();
 
     mockI18nService.supportedTranslationLocales = mockSupportedLocales;
@@ -54,7 +50,6 @@ describe("AppearanceComponent", () => {
     mockThemeStateService.selectedTheme$ = mockSelectedTheme$;
     mockDomainSettingsService.showFavicons$ = mockShowFavicons$;
     mockVaultCopyButtonsService.showQuickCopyActions$ = mockShowQuickCopyActions$;
-    mockConfigService.getFeatureFlag$.mockReturnValue(mockFeatureFlag$);
 
     mockDomainSettingsService.setShowFavicons.mockResolvedValue(undefined);
     mockThemeStateService.setSelectedTheme.mockResolvedValue(undefined);
@@ -67,7 +62,6 @@ describe("AppearanceComponent", () => {
         { provide: I18nService, useValue: mockI18nService },
         { provide: ThemeStateService, useValue: mockThemeStateService },
         { provide: DomainSettingsService, useValue: mockDomainSettingsService },
-        { provide: ConfigService, useValue: mockConfigService },
         { provide: VaultCopyButtonsService, useValue: mockVaultCopyButtonsService },
       ],
     })

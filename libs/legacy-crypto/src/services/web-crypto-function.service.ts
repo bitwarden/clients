@@ -1,11 +1,12 @@
 import * as forge from "node-forge";
 
-import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
-import { PureCrypto } from "@bitwarden/sdk-internal";
+import { measured, PerfTrackGroup } from "@bitwarden/logging";
 
 import { CryptoFunctionService } from "../abstractions/crypto-function.service";
-import { UnsignedPublicKey } from "../types/key-types";
+
+const PERF_TRACK_GROUP = PerfTrackGroup.Crypto;
+const PERF_TRACK = "Slow Crypto";
 
 export class WebCryptoFunctionService implements CryptoFunctionService {
   private crypto: Crypto;
@@ -21,6 +22,7 @@ export class WebCryptoFunctionService implements CryptoFunctionService {
     this.subtle = this.crypto.subtle;
   }
 
+  @measured(PERF_TRACK_GROUP, PERF_TRACK)
   async pbkdf2(
     password: string | Uint8Array,
     salt: string | Uint8Array,
@@ -130,36 +132,6 @@ export class WebCryptoFunctionService implements CryptoFunctionService {
       valueBuf,
     );
     return new Uint8Array(buffer);
-  }
-
-  async rsaEncrypt(
-    data: Uint8Array,
-    publicKey: Uint8Array,
-    _algorithm: "sha1",
-  ): Promise<Uint8Array> {
-    await SdkLoadService.Ready;
-    return PureCrypto.rsa_encrypt_data(data, publicKey);
-  }
-
-  async rsaDecrypt(
-    data: Uint8Array,
-    privateKey: Uint8Array,
-    _algorithm: "sha1",
-  ): Promise<Uint8Array> {
-    await SdkLoadService.Ready;
-    return PureCrypto.rsa_decrypt_data(data, privateKey);
-  }
-
-  async rsaExtractPublicKey(privateKey: Uint8Array): Promise<UnsignedPublicKey> {
-    await SdkLoadService.Ready;
-    return PureCrypto.rsa_extract_public_key(privateKey) as UnsignedPublicKey;
-  }
-
-  async rsaGenerateKeyPair(_length: 2048): Promise<[UnsignedPublicKey, Uint8Array]> {
-    await SdkLoadService.Ready;
-    const privateKey = PureCrypto.rsa_generate_keypair();
-    const publicKey = await this.rsaExtractPublicKey(privateKey);
-    return [publicKey, privateKey];
   }
 
   private toBuf(value: string | Uint8Array): Uint8Array<ArrayBuffer> {

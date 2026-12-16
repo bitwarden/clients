@@ -1,5 +1,8 @@
 import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
+import { provideRouter } from "@angular/router";
+import { RouterTestingHarness } from "@angular/router/testing";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
@@ -12,7 +15,7 @@ import { PasswordStrengthServiceAbstraction } from "@bitwarden/common/tools/pass
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import { DialogService } from "@bitwarden/components";
+import { BreadcrumbsModule, DialogService, IconModule } from "@bitwarden/components";
 import { LogService } from "@bitwarden/logging";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { CipherFormConfigService, PasswordRepromptService } from "@bitwarden/vault";
@@ -25,7 +28,7 @@ import { WeakPasswordsReportComponent } from "./weak-passwords-report.component"
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: "app-header",
-  template: "<div></div>",
+  template: "<ng-content select='[slot=breadcrumbs]'></ng-content><ng-content></ng-content>",
   standalone: false,
 })
 class MockHeaderComponent {}
@@ -57,8 +60,14 @@ describe("WeakPasswordsReportComponent", () => {
 
     await TestBed.configureTestingModule({
       declarations: [WeakPasswordsReportComponent, MockHeaderComponent, MockBitContainerComponent],
-      imports: [I18nPipe],
+      imports: [I18nPipe, BreadcrumbsModule, IconModule],
       providers: [
+        provideRouter([
+          {
+            path: "reports",
+            children: [{ path: "weak-passwords-report", component: WeakPasswordsReportComponent }],
+          },
+        ]),
         {
           provide: CipherService,
           useValue: mock<CipherService>(),
@@ -119,6 +128,20 @@ describe("WeakPasswordsReportComponent", () => {
     expect(component).toBeTruthy();
   });
 
+  it("should render a header breadcrumb that navigates back to the reports home page", async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl("/reports/weak-passwords-report", WeakPasswordsReportComponent);
+
+    const breadcrumbs = harness.fixture.debugElement.query(
+      By.css("bit-breadcrumbs[slot=breadcrumbs]"),
+    );
+    expect(breadcrumbs).not.toBeNull();
+
+    const links = breadcrumbs.queryAll(By.css("a[href]"));
+    expect(links).toHaveLength(1);
+    expect(links[0].nativeElement.getAttribute("href")).toBe("/reports");
+  });
+
   it('should get only ciphers with weak passwords that the user has "Can Edit" access to', async () => {
     const expectedIdOne: any = "cbea34a8-bde4-46ad-9d19-b05001228ab2";
     const expectedIdTwo = "cbea34a8-bde4-46ad-9d19-b05001228cd3";
@@ -139,5 +162,20 @@ describe("WeakPasswordsReportComponent", () => {
 
   it("should call fullSync method of syncService", () => {
     expect(syncServiceMock.fullSync).toHaveBeenCalledWith(false);
+  });
+
+  it("should render the current page breadcrumb", async () => {
+    const i18nService = TestBed.inject(I18nService) as MockProxy<I18nService>;
+    i18nService.t.mockImplementation((key) => key);
+
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl("/reports/weak-passwords-report", WeakPasswordsReportComponent);
+
+    const breadcrumbs = harness.fixture.debugElement.query(
+      By.css("bit-breadcrumbs[slot=breadcrumbs]"),
+    );
+    const crumbs = breadcrumbs.queryAll(By.css("span[bitOverflowItem]"));
+    expect(crumbs).toHaveLength(2);
+    expect(crumbs[1].nativeElement.textContent.trim()).toBe("weakPasswordsReport");
   });
 });

@@ -546,6 +546,132 @@ describe("AutofillOverlayContentService", () => {
           expect(sendExtensionMessageSpy).not.toHaveBeenCalledWith("openAutofillInlineMenu");
         });
 
+        it("sends the username field value and keeps the inline menu list open when filtering is enabled", async () => {
+          autofillOverlayContentService["inlineMenuFilteringIsEnabled"] = true;
+          (autofillFieldElement as HTMLInputElement).value = "test";
+
+          await autofillOverlayContentService.setupOverlayListeners(
+            autofillFieldElement,
+            autofillFieldData,
+            pageDetailsMock,
+          );
+          autofillFieldElement.dispatchEvent(new Event("input"));
+          await flushPromises();
+
+          expect(sendExtensionMessageSpy).toHaveBeenCalledWith("updateFocusedFieldValue", {
+            focusedFieldValue: "test",
+          });
+          expect(sendExtensionMessageSpy).not.toHaveBeenCalledWith(
+            "closeAutofillInlineMenu",
+            expect.anything(),
+          );
+        });
+
+        it("sends an empty value when the username field is cleared so the filter is removed", async () => {
+          autofillOverlayContentService["inlineMenuFilteringIsEnabled"] = true;
+          (autofillFieldElement as HTMLInputElement).value = "";
+
+          await autofillOverlayContentService.setupOverlayListeners(
+            autofillFieldElement,
+            autofillFieldData,
+            pageDetailsMock,
+          );
+          autofillFieldElement.dispatchEvent(new Event("input"));
+          await flushPromises();
+
+          expect(sendExtensionMessageSpy).toHaveBeenCalledWith("updateFocusedFieldValue", {
+            focusedFieldValue: "",
+          });
+        });
+
+        it("does not send the field value for an untrusted input event when filtering is enabled", async () => {
+          autofillOverlayContentService["inlineMenuFilteringIsEnabled"] = true;
+          (autofillFieldElement as HTMLInputElement).value = "test";
+
+          await autofillOverlayContentService.setupOverlayListeners(
+            autofillFieldElement,
+            autofillFieldData,
+            pageDetailsMock,
+          );
+          jest.mocked(EventSecurity.isEventTrusted).mockReturnValue(false);
+          autofillFieldElement.dispatchEvent(new Event("input"));
+          await flushPromises();
+
+          expect(sendExtensionMessageSpy).not.toHaveBeenCalledWith(
+            "updateFocusedFieldValue",
+            expect.anything(),
+          );
+          expect(sendExtensionMessageSpy).toHaveBeenCalledWith("closeAutofillInlineMenu", {
+            overlayElement: AutofillOverlayElement.List,
+            forceCloseInlineMenu: true,
+          });
+        });
+
+        it("does not include the field value in the focused field data", async () => {
+          autofillOverlayContentService["inlineMenuFilteringIsEnabled"] = true;
+          (autofillFieldElement as HTMLInputElement).value = "test";
+
+          await autofillOverlayContentService.setupOverlayListeners(
+            autofillFieldElement,
+            autofillFieldData,
+            pageDetailsMock,
+          );
+          autofillFieldElement.dispatchEvent(new Event("focus"));
+          await flushPromises();
+
+          expect(autofillOverlayContentService["focusedFieldData"]).not.toHaveProperty(
+            "focusedFieldValue",
+          );
+        });
+
+        it("does not send the field value when filtering is disabled", async () => {
+          (autofillFieldElement as HTMLInputElement).value = "test";
+
+          await autofillOverlayContentService.setupOverlayListeners(
+            autofillFieldElement,
+            autofillFieldData,
+            pageDetailsMock,
+          );
+          autofillFieldElement.dispatchEvent(new Event("input"));
+          await flushPromises();
+
+          expect(sendExtensionMessageSpy).not.toHaveBeenCalledWith(
+            "updateFocusedFieldValue",
+            expect.anything(),
+          );
+        });
+
+        it("does not send the value of a password field when filtering is enabled", async () => {
+          autofillOverlayContentService["inlineMenuFilteringIsEnabled"] = true;
+          const passwordFieldElement = document.getElementById(
+            "password-field",
+          ) as ElementWithOpId<FillableFormFieldElement>;
+          passwordFieldElement.value = "secret";
+          const passwordFieldData = createAutofillFieldMock({
+            opid: "password-field",
+            form: "validFormId",
+            elementNumber: 2,
+            type: "password",
+          });
+
+          await autofillOverlayContentService.setupOverlayListeners(
+            passwordFieldElement,
+            passwordFieldData,
+            pageDetailsMock,
+          );
+          passwordFieldElement.dispatchEvent(new Event("input"));
+          await flushPromises();
+
+          expect(sendExtensionMessageSpy).not.toHaveBeenCalledWith(
+            "updateFocusedFieldValue",
+            expect.anything(),
+          );
+          expect(sendExtensionMessageSpy).toHaveBeenCalledWith(
+            "closeAutofillInlineMenu",
+            expect.anything(),
+          );
+        });
+
         it("opens the inline menu if the field does not have a value", async () => {
           await autofillOverlayContentService.setupOverlayListeners(
             autofillFieldElement,
@@ -1944,6 +2070,27 @@ describe("AutofillOverlayContentService", () => {
         autofillFieldElement,
       );
     });
+
+    it("stamps the TOTP sub-type marker on a targeted oneTimeCode field", async () => {
+      // Without this marker the inline menu background wiring never activates its
+      // TOTP flow for targeted one time code fields, so the menu either fails to
+      // offer the saved cipher or offers it and does not fill.
+      const targetedOtpField = createAutofillFieldMock({
+        opid: "targeted_field_0_oneTimeCode_0",
+        fieldQualifier: "oneTimeCode",
+        formCategory: "account-login",
+        targeted: true,
+        viewable: true,
+      });
+
+      await autofillOverlayContentService.setupOverlayListeners(
+        autofillFieldElement,
+        targetedOtpField,
+        pageDetailsMock,
+      );
+
+      expect(targetedOtpField.accountCreationFieldType).toBe("totp");
+    });
   });
 
   describe("refreshMenuLayerPosition", () => {
@@ -1961,28 +2108,6 @@ describe("AutofillOverlayContentService", () => {
       );
 
       expect(() => serviceWithoutInlineMenu.refreshMenuLayerPosition()).not.toThrow();
-    });
-  });
-
-  describe("getOwnedInlineMenuTagNames", () => {
-    it("returns tag names from the inline menu content service", () => {
-      inlineMenuContentService.getOwnedTagNames.mockReturnValue(["div", "span"]);
-
-      const result = autofillOverlayContentService.getOwnedInlineMenuTagNames();
-
-      expect(result).toEqual(["div", "span"]);
-    });
-
-    it("returns an empty array if inline menu content service is not available", () => {
-      const serviceWithoutInlineMenu = new AutofillOverlayContentService(
-        domQueryService,
-        domElementVisibilityService,
-        inlineMenuFieldQualificationService,
-      );
-
-      const result = serviceWithoutInlineMenu.getOwnedInlineMenuTagNames();
-
-      expect(result).toEqual([]);
     });
   });
 
@@ -2019,7 +2144,7 @@ describe("AutofillOverlayContentService", () => {
 
   describe("getUnownedTopLayerItems", () => {
     it("returns unowned top layer items from the inline menu content service", () => {
-      const mockElements = document.querySelectorAll("div");
+      const mockElements = Array.from(document.querySelectorAll("div"));
       inlineMenuContentService.getUnownedTopLayerItems.mockReturnValue(mockElements);
 
       const result = autofillOverlayContentService.getUnownedTopLayerItems(true);

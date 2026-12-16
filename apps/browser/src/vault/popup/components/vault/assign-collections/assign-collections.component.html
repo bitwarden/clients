@@ -1,9 +1,5 @@
 <popup-page>
-  <popup-header
-    slot="header"
-    [pageTitle]="'assignToCollections' | vfo1I18n: 'addToSharedFolder'"
-    showBackButton
-  >
+  <popup-header slot="header" [pageTitle]="'addToSharedFolder' | i18n" showBackButton>
     <ng-container slot="end">
       <app-pop-out></app-pop-out>
     </ng-container>
@@ -28,7 +24,7 @@
       buttonType="primary"
       type="submit"
     >
-      {{ submitButtonText ?? ("assign" | vfo1I18n: "transferAndAdd") }}
+      {{ submitButtonText ?? ("transferAndAdd" | i18n) }}
     </button>
     <a bitButton buttonType="secondary" (click)="navigateBack()">
       {{ "cancel" | i18n }}

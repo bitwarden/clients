@@ -82,11 +82,15 @@ import { EnableDesktopSharingIfBiometricsEnabled } from "./migrations/81-enable-
 import { RemoveBrowserIntegrationEnabled } from "./migrations/82-remove-browser-integration-enabled";
 import { MoveWebAuthnPrfOptionsToCryptoState } from "./migrations/83-move-webauthn-prf-options-to-crypto-state";
 import { RenameOrganizationInviteToDirect } from "./migrations/84-rename-organization-invite-to-direct";
+import { RemoveBiometricClientKeyHalf } from "./migrations/85-remove-biometric-client-key-half";
+import { RemoveMasterKeyEncryptedUserKey } from "./migrations/86-remove-master-key-encrypted-user-key";
+import { MigratePoliciesNewToPolicies } from "./migrations/87-migrate-policies-new-to-policies";
+import { RenameKeyConnectorConversionSsoIdentifier } from "./migrations/88-rename-key-connector-conversion-sso-identifier";
 import { MoveBrowserSettingsToGlobal } from "./migrations/9-move-browser-settings-to-global";
 import { MinVersionMigrator } from "./migrations/min-version";
 
 export const MIN_VERSION = 3;
-export const CURRENT_VERSION = 84;
+export const CURRENT_VERSION = 88;
 export type MinVersion = typeof MIN_VERSION;
 
 export function createMigrationBuilder() {
@@ -172,7 +176,11 @@ export function createMigrationBuilder() {
     .with(EnableDesktopSharingIfBiometricsEnabled, 80, 81)
     .with(RemoveBrowserIntegrationEnabled, 81, 82)
     .with(MoveWebAuthnPrfOptionsToCryptoState, 82, 83)
-    .with(RenameOrganizationInviteToDirect, 83, CURRENT_VERSION);
+    .with(RenameOrganizationInviteToDirect, 83, 84)
+    .with(RemoveBiometricClientKeyHalf, 84, 85)
+    .with(RemoveMasterKeyEncryptedUserKey, 85, 86)
+    .with(MigratePoliciesNewToPolicies, 86, 87)
+    .with(RenameKeyConnectorConversionSsoIdentifier, 87, CURRENT_VERSION);
 }
 
 export async function currentVersion(

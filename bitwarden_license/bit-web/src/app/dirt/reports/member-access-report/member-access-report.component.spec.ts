@@ -1,9 +1,12 @@
-import { Provider, signal } from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { EnvironmentProviders, NO_ERRORS_SCHEMA, Provider } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
-import { ActivatedRoute, Route, ROUTES, Router, Routes } from "@angular/router";
-import { mock } from "jest-mock-extended";
-import { NEVER, of } from "rxjs";
+import { ActivatedRoute, provideRouter } from "@angular/router";
+import { RouterTestingHarness } from "@angular/router/testing";
+import { MockProxy, mock } from "jest-mock-extended";
+import { of } from "rxjs";
 
 // The component library modules SharedModule pulls in use browser observers jsdom does not implement
 global.ResizeObserver = jest.fn().mockImplementation(() => ({
@@ -22,10 +25,11 @@ import {
   OrganizationUserApiService,
   OrganizationUserService,
 } from "@bitwarden/admin-console/common";
-import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { OrganizationManagementPreferencesService } from "@bitwarden/common/admin-console/abstractions/organization-management-preferences/organization-management-preferences.service";
+import { OrganizationUserType, RevocationReasonType } from "@bitwarden/common/admin-console/enums";
+import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions";
@@ -35,62 +39,40 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
-import { StateProvider } from "@bitwarden/common/platform/state";
 import { Guid, OrganizationId, UserId } from "@bitwarden/common/types/guid";
-import { CdkDialogRef, DialogService, ToastService } from "@bitwarden/components";
-// Imported only as a DI token to mock out — MemberActionsService injects it. No crypto runs here.
+import {
+  BreadcrumbsModule,
+  CdkDialogRef,
+  DialogService,
+  IconModule,
+  ToastService,
+} from "@bitwarden/components";
+import { KeyService } from "@bitwarden/key-management";
+// Imported only as DI tokens to mock out — MemberActionsService injects them. No crypto runs here.
 // eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
-import { GroupApiService } from "@bitwarden/web-vault/app/admin-console/organizations/core";
+import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
+import { StateProvider } from "@bitwarden/state";
+import { I18nPipe } from "@bitwarden/ui-common";
+import {
+  GroupApiService,
+  OrganizationUserView,
+} from "@bitwarden/web-vault/app/admin-console/organizations/core";
 import { EditMemberDialogComponent } from "@bitwarden/web-vault/app/admin-console/organizations/members/components/edit-member-dialog";
 import { MemberDialogResult } from "@bitwarden/web-vault/app/admin-console/organizations/members/components/member-dialog/member-dialog.types";
 import { DeleteManagedMemberWarningService } from "@bitwarden/web-vault/app/admin-console/organizations/members/services";
 
-import { OrganizationsRoutingModule } from "../../../admin-console/organizations/organizations-routing.module";
-
 import { MemberAccessReportComponent } from "./member-access-report.component";
 import { MemberAccessReportService } from "./services/member-access-report.service";
-import { MemberAccessReportView } from "./view/member-access-report.view";
+import { MemberAccessReportViewV2 } from "./view/member-access-report.view";
 
 const ORGANIZATION_ID = "org-id" as OrganizationId;
 const ORGANIZATION_USER_ID = "org-user-id" as Guid;
 const USER_ID = "user-id" as UserId;
 
-/**
- * Reads the `providers` off the real `member-access-report` route instead of restating them, by
- * asking the routing module for the `ROUTES` it contributes. If the providers are removed, or moved
- * somewhere that is not an environment injector (e.g. onto the component decorator, where the
- * dialog's injector chain cannot see them), this test loses them and fails — which is the
- * regression it exists to catch.
- */
-function memberAccessReportRouteProviders(): Provider[] {
-  TestBed.configureTestingModule({ imports: [OrganizationsRoutingModule] });
-  const routes = TestBed.inject(ROUTES).flat();
-  TestBed.resetTestingModule();
-
-  const find = (candidates: Routes): Route | undefined => {
-    for (const route of candidates) {
-      if (route.path === "member-access-report") {
-        return route;
-      }
-      const match = route.children && find(route.children);
-      if (match) {
-        return match;
-      }
-    }
-    return undefined;
-  };
-
-  const route = find(routes);
-  if (route == undefined) {
-    throw new Error('No route found for path "member-access-report"');
-  }
-  return (route.providers ?? []) as Provider[];
-}
-
-function buildRow(): MemberAccessReportView {
+function buildRow(): MemberAccessReportViewV2 {
   return {
     name: "Test User",
     email: "test@example.com",
@@ -101,6 +83,17 @@ function buildRow(): MemberAccessReportView {
     userGuid: ORGANIZATION_USER_ID,
     usesKeyConnector: false,
     userIdFromOrgUser: USER_ID,
+    member: new OrganizationUserView({
+      id: ORGANIZATION_USER_ID,
+      userId: USER_ID,
+      email: "test@example.com",
+      type: OrganizationUserType.User,
+      revocationReason: RevocationReasonType.Unknown,
+      status: OrganizationUserStatusType.Confirmed,
+      permissions: new PermissionsApi(),
+      avatarColor: "#000000",
+      name: "Test User",
+    }),
   };
 }
 
@@ -110,9 +103,11 @@ function buildRow(): MemberAccessReportView {
  * imported at bootstrap.
  *
  * MemberActionsService, MemberDialogManagerService and BillingConstraintService are deliberately
- * absent: they are the subject of this test, so the route's `providers` must be their only source.
+ * absent: they are the subject of this test. All three are `providedIn: "root"`, so TestBed
+ * resolves them for real. Scoping any of them to an NgModule or to a component's `providers`
+ * again puts it outside the injector chain the dialog resolves against, and this test fails.
  */
-function environmentProviders(): Provider[] {
+function environmentProviders(): (Provider | EnvironmentProviders)[] {
   const accountService = mock<AccountService>();
   const account: Account = {
     id: USER_ID,
@@ -151,18 +146,20 @@ function environmentProviders(): Provider[] {
 
   const configService = mock<ConfigService>();
   configService.getFeatureFlag.mockResolvedValue(false);
+  configService.getFeatureFlag$.mockReturnValue(of(false));
 
   const i18nService = mock<I18nService>();
   i18nService.t.mockReturnValue("translated");
-
-  const userNamePipe = mock<UserNamePipe>();
-  userNamePipe.transform.mockReturnValue("Test User");
 
   const reportService = mock<MemberAccessReportService>();
   reportService.generateMemberAccessReportViewV2.mockResolvedValue([]);
 
   return [
     provideNoopAnimations(),
+    // Listed before the ActivatedRoute stub below so that stub still wins: the report's breadcrumb
+    // renders a `routerLink`, which needs a real Router. DialogService and DrawerService also
+    // inject Router non-optionally and read `events` and `url` while being constructed.
+    provideRouter([]),
     {
       provide: ActivatedRoute,
       useValue: {
@@ -171,26 +168,24 @@ function environmentProviders(): Provider[] {
         queryParams: of({}),
       },
     },
-    // DialogService and DrawerService inject Router non-optionally and read `events` and `url`
-    // while being constructed.
-    { provide: Router, useValue: mock<Router>({ events: NEVER, url: "/" }) },
     { provide: AccountService, useValue: accountService },
     { provide: OrganizationService, useValue: organizationService },
     { provide: CollectionAdminService, useValue: collectionAdminService },
-    // UserAdminService is deliberately NOT mocked here. It is
-    // `@Injectable({ providedIn: CoreOrganizationModule })`, and the report component lists
-    // CoreOrganizationModule in its own `imports`. Letting it resolve for real means this test also
-    // fails if that import is ever tidied away as unused — mocking it would hide that.
+    // UserAdminService is deliberately NOT mocked here. Like the services above it is
+    // `providedIn: "root"`, and the dialog injects it — letting it resolve for real is part of
+    // what this test checks.
     { provide: OrganizationMetadataServiceAbstraction, useValue: organizationMetadataService },
     { provide: ConfigService, useValue: configService },
     { provide: I18nService, useValue: i18nService },
-    { provide: UserNamePipe, useValue: userNamePipe },
     { provide: MemberAccessReportService, useValue: reportService },
     { provide: GroupApiService, useValue: mock<GroupApiService>() },
     { provide: OrganizationUserApiService, useValue: mock<OrganizationUserApiService>() },
     { provide: OrganizationUserService, useValue: mock<OrganizationUserService>() },
+    { provide: SdkService, useValue: mock<SdkService>() },
     { provide: ApiService, useValue: mock<ApiService>() },
     { provide: LegacyCompatKeyService, useValue: mock<LegacyCompatKeyService>() },
+    { provide: KeyService, useValue: mock<KeyService>() },
+    { provide: EncryptService, useValue: mock<EncryptService>() },
     { provide: StateProvider, useValue: mock<StateProvider>() },
     {
       provide: OrganizationManagementPreferencesService,
@@ -205,23 +200,19 @@ function environmentProviders(): Provider[] {
     { provide: LogService, useValue: mock<LogService>() },
     { provide: FileDownloadService, useValue: mock<FileDownloadService>() },
     { provide: BillingApiServiceAbstraction, useValue: mock<BillingApiServiceAbstraction>() },
-    {
-      provide: Vfo1TerminologyService,
-      useValue: mock<Vfo1TerminologyService>({ enabled: signal(false) }),
-    },
   ];
 }
 
 describe("MemberAccessReportComponent", () => {
   describe("edit", () => {
-    it("opens EditMemberDialogComponent with every dialog dependency resolvable", async () => {
-      const routeProviders = memberAccessReportRouteProviders();
-
+    async function setup() {
       await TestBed.configureTestingModule({
         imports: [MemberAccessReportComponent],
         // TestBed `providers` land in the environment injector — the same kind of injector the
-        // router builds for a route's `providers`.
-        providers: [...environmentProviders(), ...routeProviders],
+        // dialog resolves against in the running app, since DialogService parents the dialog's
+        // injector to the environment injector DialogService itself was created in. Nothing here
+        // provides the dialog's own services; they have to come from root.
+        providers: environmentProviders(),
       })
         // The dialog's own template drags in tab groups, access selectors and select boxes that are
         // irrelevant here. Its `inject()` calls — the DI surface under test — still all run.
@@ -236,13 +227,29 @@ describe("MemberAccessReportComponent", () => {
       const dialogService = fixture.debugElement.injector.get(DialogService);
       const open = jest.spyOn(dialogService, "open");
 
-      // `edit()` does not settle until the dialog closes. If a dialog dependency cannot be
-      // resolved, `EditMemberDialogComponent.open()` throws while `edit()` is still running
-      // synchronously, so the returned promise is already rejected by the time we race it.
-      const stillOpen = Symbol("dialog still open");
-      await expect(
-        Promise.race([component.edit(buildRow()), Promise.resolve(stillOpen)]),
-      ).resolves.toBe(stillOpen);
+      return { component, dialogService, open };
+    }
+
+    /**
+     * Starts `edit()`, which does not settle until the dialog closes, and waits for it to open the
+     * dialog. Fails if `edit()` rejects first, e.g. because a dialog dependency can't be resolved.
+     */
+    async function startEdit(
+      component: MemberAccessReportComponent,
+      row: MemberAccessReportViewV2,
+    ) {
+      let error: unknown;
+      component.edit(row).catch((e: unknown) => (error = e));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(error).toBeUndefined();
+    }
+
+    afterEach(() => TestBed.inject(DialogService).closeAll());
+
+    it("opens EditMemberDialogComponent with every dialog dependency resolvable", async () => {
+      const { component, open } = await setup();
+
+      await startEdit(component, buildRow());
 
       expect(open).toHaveBeenCalledWith(EditMemberDialogComponent, expect.anything());
 
@@ -255,8 +262,106 @@ describe("MemberAccessReportComponent", () => {
       expect(dialogRef.cdkDialogRefBase.componentRef?.instance).toBeInstanceOf(
         EditMemberDialogComponent,
       );
+    });
 
-      dialogService.closeAll();
+    it("opens the dialog with the report's member", async () => {
+      const { component, open } = await setup();
+      const row = buildRow();
+
+      await startEdit(component, row);
+
+      expect(open).toHaveBeenCalledWith(
+        EditMemberDialogComponent,
+        expect.objectContaining({
+          data: expect.objectContaining({ member: row.member }),
+        }),
+      );
+      expect(open.mock.calls[0][1]?.data).toHaveProperty("readonly", false);
+    });
+  });
+
+  describe("header", () => {
+    it("renders a breadcrumb that navigates back to the reports home page", async () => {
+      await TestBed.configureTestingModule({
+        imports: [MemberAccessReportComponent],
+        providers: [
+          ...environmentProviders(),
+          { provide: DialogService, useValue: mock<DialogService>() },
+          // Mirrors the real route the report is mounted on, so `../` on the crumb resolves the
+          // way it does in the app rather than against the root route.
+          provideRouter([
+            {
+              path: "organizations/:organizationId/reporting/reports",
+              children: [{ path: "member-access-report", component: MemberAccessReportComponent }],
+            },
+          ]),
+        ],
+      })
+        // The rest of the report's template — the real header chain, tables, dialogs — is
+        // irrelevant here and drags in the whole web layout. Keep only what renders the crumb.
+        .overrideComponent(MemberAccessReportComponent, {
+          set: {
+            imports: [CommonModule, I18nPipe, BreadcrumbsModule, IconModule],
+            schemas: [NO_ERRORS_SCHEMA],
+          },
+        })
+        .compileComponents();
+
+      const harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl(
+        `/organizations/${ORGANIZATION_ID}/reporting/reports/member-access-report`,
+        MemberAccessReportComponent,
+      );
+
+      const breadcrumbs = harness.fixture.debugElement.query(
+        By.css("bit-breadcrumbs[slot=breadcrumbs]"),
+      );
+      expect(breadcrumbs).not.toBeNull();
+
+      const links = breadcrumbs.queryAll(By.css("a[href]"));
+      expect(links).toHaveLength(1);
+      expect(links[0].nativeElement.getAttribute("href")).toBe(
+        `/organizations/${ORGANIZATION_ID}/reporting/reports`,
+      );
+    });
+
+    it("renders the current page breadcrumb", async () => {
+      await TestBed.configureTestingModule({
+        imports: [MemberAccessReportComponent],
+        providers: [
+          ...environmentProviders(),
+          { provide: DialogService, useValue: mock<DialogService>() },
+          provideRouter([
+            {
+              path: "organizations/:organizationId/reporting/reports",
+              children: [{ path: "member-access-report", component: MemberAccessReportComponent }],
+            },
+          ]),
+        ],
+      })
+        .overrideComponent(MemberAccessReportComponent, {
+          set: {
+            imports: [CommonModule, I18nPipe, BreadcrumbsModule, IconModule],
+            schemas: [NO_ERRORS_SCHEMA],
+          },
+        })
+        .compileComponents();
+
+      const i18nService = TestBed.inject(I18nService) as MockProxy<I18nService>;
+      i18nService.t.mockImplementation((key) => key);
+
+      const harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl(
+        `/organizations/${ORGANIZATION_ID}/reporting/reports/member-access-report`,
+        MemberAccessReportComponent,
+      );
+
+      const breadcrumbs = harness.fixture.debugElement.query(
+        By.css("bit-breadcrumbs[slot=breadcrumbs]"),
+      );
+      const crumbs = breadcrumbs.queryAll(By.css("span[bitOverflowItem]"));
+      expect(crumbs).toHaveLength(2);
+      expect(crumbs[1].nativeElement.textContent.trim()).toBe("memberAccessReport");
     });
   });
 });
