@@ -1,5 +1,4 @@
 import { LiveAnnouncer } from "@angular/cdk/a11y";
-import { DOCUMENT } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -32,7 +31,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import { CipherType } from "@bitwarden/common/vault/enums";
+import { restrictedItemTypesMessage } from "@bitwarden/common/vault/utils/restricted-item-types.utils";
 import {
   AsyncActionsModule,
   BitwardenIcon,
@@ -91,17 +90,6 @@ type PreparedImport =
   | { kind: "items"; items: ImportResult }
   | { kind: "sdk"; staged: Extract<StagedImport, { kind: "sdk" }> };
 
-const RESTRICTED_TYPE_KEYS: Record<CipherType, string> = {
-  [CipherType.Login]: "importRestrictedTypeLogin",
-  [CipherType.SecureNote]: "importRestrictedTypeSecureNote",
-  [CipherType.Card]: "importRestrictedTypeCard",
-  [CipherType.Identity]: "importRestrictedTypeIdentity",
-  [CipherType.SshKey]: "importRestrictedTypeSshKey",
-  [CipherType.BankAccount]: "importRestrictedTypeBankAccount",
-  [CipherType.DriversLicense]: "importRestrictedTypeDriversLicense",
-  [CipherType.Passport]: "importRestrictedTypePassport",
-};
-
 const POLICY_HELP_URL = "https://bitwarden.com/help/policies/#manage-item-types";
 
 /**
@@ -139,7 +127,6 @@ export class ImportDestinationComponent {
   private readonly toastService = inject(ToastService);
   private readonly syncService = inject(SyncService);
   private readonly presenter = inject(ImportOutcomePresenter);
-  private readonly document = inject(DOCUMENT);
   private readonly liveAnnouncer = inject(LiveAnnouncer);
   private readonly destinationService = inject(ImportDestinationServiceAbstraction);
   private readonly stagingService = inject(ImportStagingServiceAbstraction);
@@ -245,13 +232,11 @@ export class ImportDestinationComponent {
   protected readonly restrictionCallouts = computed(() =>
     (this.selectedOption()?.restrictions ?? []).map((restriction) => ({
       key: restriction.organizationName,
-      text: this.i18nService.t(
+      text: restrictedItemTypesMessage(
+        this.i18nService,
         "importItemTypesRestricted",
         restriction.organizationName,
-        new Intl.ListFormat(this.document.documentElement.lang || undefined, {
-          style: "long",
-          type: "conjunction",
-        }).format(restriction.types.map((type) => this.i18nService.t(RESTRICTED_TYPE_KEYS[type]))),
+        restriction.types,
       ),
     })),
   );

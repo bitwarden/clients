@@ -2728,12 +2728,6 @@
   "accountRestricted": {
     "message": "Account restricted"
   },
-  "restrictCardTypeImport": {
-    "message": "Cannot import card item types"
-  },
-  "restrictCardTypeImportDesc": {
-    "message": "A policy set by 1 or more organizations prevents you from importing cards to your vaults."
-  },
   "filePasswordConfirmationMismatch": {
     "message": "“File password” and “Confirm file password” do not match."
   },
@@ -4905,6 +4899,32 @@
   },
   "importItemTypesRestricted": {
     "message": "$ORGANIZATION$ doesn’t allow you to import $ITEM_TYPES$. If they are in your import, they will be skipped.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      },
+      "item_types": {
+        "content": "$2",
+        "example": "cards and passports"
+      }
+    }
+  },
+  "importItemTypesNotAllowed": {
+    "message": "$ORGANIZATION$ doesn’t allow you to import $ITEM_TYPES$.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      },
+      "item_types": {
+        "content": "$2",
+        "example": "cards and passports"
+      }
+    }
+  },
+  "exportItemTypesNotAllowed": {
+    "message": "$ORGANIZATION$ doesn’t allow you to export $ITEM_TYPES$.",
     "placeholders": {
       "organization": {
         "content": "$1",

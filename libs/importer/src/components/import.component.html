@@ -1,8 +1,3 @@
-@if (isCardTypeRestricted$ | async) {
-  <bit-callout [title]="'restrictCardTypeImport' | i18n" type="info">
-    {{ "restrictCardTypeImportDesc" | i18n }}
-  </bit-callout>
-}
 <form [formGroup]="formGroup" [bitSubmit]="submit" id="import_form_importForm">
   <bit-section>
     <bit-section-header>
@@ -20,6 +15,11 @@
           }
         </bit-select>
       </bit-form-field>
+      @for (message of restrictedItemTypesMessages$ | async; track message) {
+        <bit-callout type="info" data-testid="import-restricted-item-types">
+          {{ message }}
+        </bit-callout>
+      }
       <bit-form-field disableMargin>
         <bit-label>{{
           organizationId

@@ -57,6 +57,7 @@ import { FolderService } from "@bitwarden/common/vault/abstractions/folder/folde
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
+import { restrictedItemTypesMessage } from "@bitwarden/common/vault/utils/restricted-item-types.utils";
 import {
   AsyncActionsModule,
   BitSubmitDirective,
@@ -96,6 +97,7 @@ import {
   ImportMetadataServiceAbstraction,
   ImportServiceAbstraction,
 } from "../services";
+import { restrictionsFor } from "../services/import-destination-helpers";
 
 import { ImportChromeComponent } from "./chrome";
 import {
@@ -253,9 +255,6 @@ export class ImportComponent implements OnInit, OnDestroy, AfterViewInit {
   protected organization: Organization | undefined = undefined;
   protected destroy$ = new Subject<void>();
 
-  protected readonly isCardTypeRestricted$: Observable<boolean> =
-    this.restrictedItemTypesService.restricted$.pipe(map((items) => items.length > 0));
-
   private _importBlockedByPolicy = false;
   protected isFromAC = false;
   private onePasswordImportRunning = false;
@@ -277,6 +276,33 @@ export class ImportComponent implements OnInit, OnDestroy, AfterViewInit {
     // FIXME: once the flag is disabled this should initialize to `Strategy.browser`
     chromiumLoader: [Loader.file as DataLoader],
   });
+
+  /**
+   * One message per organization whose "Remove item types" policy drops item types from an import,
+   * e.g. "Acme doesn't allow you to import cards." This page imports with `ImportService`, which drops
+   * every restricted type whatever the destination, so the messages don't depend on the selected
+   * vault: they show for My vault and for organizations with no policy of their own.
+   */
+  protected readonly restrictedItemTypesMessages$: Observable<string[]> = combineLatest([
+    getUserId(this.accountService.activeAccount$).pipe(
+      switchMap((userId) => this.organizationService.organizations$(userId)),
+    ),
+    this.restrictedItemTypesService.restricted$,
+  ]).pipe(
+    map(([organizations, restricted]) =>
+      restrictionsFor(
+        [...organizations].sort(Utils.getSortFunction<Organization>(this.i18nService, "name")),
+        restricted,
+      ).map((restriction) =>
+        restrictedItemTypesMessage(
+          this.i18nService,
+          "importItemTypesNotAllowed",
+          restriction.organizationName,
+          restriction.types,
+        ),
+      ),
+    ),
+  );
 
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
