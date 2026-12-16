@@ -6,6 +6,11 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import {
+  AUTOTYPE_PAIRING_DATA_SCHEMA_VERSION,
+  AutotypePairingData,
+} from "@bitwarden/common/desktop-native/models/autotype-pairing-data";
+import { DesktopAutotypePairingUri } from "@bitwarden/common/desktop-native/models/desktop-autotype-pairing-uri";
 import { DeviceType } from "@bitwarden/common/enums";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -16,11 +21,17 @@ import { StateProvider } from "@bitwarden/common/platform/state";
 import { FakeAccountService, FakeStateProvider, mockAccountInfoWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
+import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
+import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { LogService } from "@bitwarden/logging";
 import {
+  AutotypeRenderDriver,
+  AutotypeRunningApp,
   autotypeRequestSetEnabled,
   autotypeRequestSetKeyboardShortcut,
   IpcClient,
+  registerAutotypeRenderHandlers,
 } from "@bitwarden/sdk-internal";
 
 import { DEFAULT_KEYBOARD_SHORTCUT } from "../models/main-autotype-keyboard-shortcut";
@@ -37,6 +48,7 @@ import {
 jest.mock("@bitwarden/sdk-internal", () => ({
   autotypeRequestSetEnabled: jest.fn(),
   autotypeRequestSetKeyboardShortcut: jest.fn(),
+  registerAutotypeRenderHandlers: jest.fn(),
 }));
 
 jest.mock("@bitwarden/common/platform/abstractions/sdk/sdk-load.service", () => ({
@@ -74,6 +86,7 @@ describe("DesktopAutotypeService", () => {
   let gaFlagSubjects: Map<UserId, BehaviorSubject<boolean>>;
   let authStatusSubjects: Map<UserId, BehaviorSubject<AuthenticationStatus>>;
   let premiumSubjects: Map<UserId, BehaviorSubject<boolean>>;
+  let cipherViewsSubjects: Map<UserId, BehaviorSubject<CipherView[] | null>>;
 
   // Each account's inputs to whether Autotype is on. By default an account is unlocked and has
   // premium, but has neither Autotype flag.
@@ -88,6 +101,9 @@ describe("DesktopAutotypeService", () => {
   const authStatusFor = (userId: UserId) =>
     subjectFor(authStatusSubjects, userId, AuthenticationStatus.Unlocked);
   const premiumFor = (userId: UserId) => subjectFor(premiumSubjects, userId, true);
+  // Each account's decrypted vault. `null` while it's being decrypted, as `cipherViews$` does.
+  const cipherViewsFor = (userId: UserId) =>
+    subjectFor<CipherView[] | null>(cipherViewsSubjects, userId, []);
 
   const enabledState = (userId: UserId) =>
     stateProvider.singleUser.getFake(userId, AUTOTYPE_GA_ENABLED);
@@ -120,6 +136,7 @@ describe("DesktopAutotypeService", () => {
     gaFlagSubjects = new Map();
     authStatusSubjects = new Map();
     premiumSubjects = new Map();
+    cipherViewsSubjects = new Map();
 
     accountService = new FakeAccountService({
       [userA]: mockAccountInfoWith({ email: "a@bitwarden.com", name: "User A" }),
@@ -132,6 +149,9 @@ describe("DesktopAutotypeService", () => {
     mockAuthService.authStatusFor$.mockImplementation((userId) => authStatusFor(userId));
 
     mockCipherService = mock<CipherService>();
+    mockCipherService.cipherViews$.mockImplementation(
+      (userId) => cipherViewsFor(userId) as Observable<CipherView[]>,
+    );
 
     // The MVP and GA flags are separate per account: both on resolves to `Off`, so a single
     // shared value would make the `Ga` state unreachable.
@@ -179,6 +199,7 @@ describe("DesktopAutotypeService", () => {
         return { success: true };
       },
     );
+    (registerAutotypeRenderHandlers as jest.Mock).mockResolvedValue(undefined);
     timeoutSignal = new AbortController().signal;
     (AbortSignal as any).timeout = jest.fn(() => timeoutSignal);
 
@@ -934,6 +955,244 @@ describe("DesktopAutotypeService", () => {
       );
       expect(autotypeRequestSetEnabled).not.toHaveBeenCalled();
       expect(autotypeRequestSetKeyboardShortcut).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("answering the main process's request for credentials", () => {
+    const focusedApp: AutotypeRunningApp = { name: "Notepad", path: "%WINDIR%\\notepad.exe" };
+
+    // Gives the account everything it needs for Autotype to be on
+    function qualify(userId: UserId) {
+      gaFlagFor(userId).next(true);
+      enabledState(userId).nextState(true);
+    }
+
+    // A login paired with an app
+    function pairedLogin(
+      username: string,
+      password: string,
+      app: AutotypeRunningApp = focusedApp,
+    ): CipherView {
+      const data: AutotypePairingData = {
+        metadata: {
+          schemaVersion: { ...AUTOTYPE_PAIRING_DATA_SCHEMA_VERSION },
+          pairingTimestamp: 1_000,
+        },
+        appData: { name: app.name, normalizedPath: app.path },
+        clientData: { packagingType: "windows-exe" },
+      };
+      const cipher = new CipherView();
+      cipher.id = Utils.newGuid();
+      cipher.login = new LoginView();
+      cipher.login.username = username;
+      cipher.login.password = password;
+      const loginUri = new LoginUriView();
+      loginUri.uri = new DesktopAutotypePairingUri(
+        DesktopAutotypePairingUri.CurrentVersion,
+        data,
+      ).toString();
+      cipher.login.uris = [loginUri];
+      return cipher;
+    }
+
+    // Initializes the service and returns the driver it registered with the SDK
+    async function registeredDriver(): Promise<AutotypeRenderDriver> {
+      await service.init();
+      await flush();
+      return (registerAutotypeRenderHandlers as jest.Mock).mock.calls[0][1];
+    }
+
+    it("registers the handler on the IPC client before sending the state to main", async () => {
+      qualify(userA);
+      const calls: string[] = [];
+      (registerAutotypeRenderHandlers as jest.Mock).mockImplementation(async () => {
+        calls.push("register");
+      });
+      (autotypeRequestSetEnabled as jest.Mock).mockImplementation(async () => {
+        calls.push("setEnabled");
+        return { success: true };
+      });
+
+      await service.init();
+      await flush();
+
+      expect(registerAutotypeRenderHandlers).toHaveBeenCalledWith(ipcClient, expect.anything());
+      expect(calls[0]).toBe("register");
+      expect(calls).toContain("setEnabled");
+    });
+
+    it("doesn't register the handler on devices other than Windows", async () => {
+      mockPlatformUtilsService.getDevice.mockReturnValue(DeviceType.MacOsDesktop);
+
+      await service.init();
+
+      expect(registerAutotypeRenderHandlers).not.toHaveBeenCalled();
+    });
+
+    it("logs a failed registration and still sends the state to main", async () => {
+      const error = new Error("registration failed");
+      (registerAutotypeRenderHandlers as jest.Mock).mockRejectedValue(error);
+
+      await service.init();
+      await flush();
+
+      expect(mockLogService.error).toHaveBeenCalledWith(
+        "Failed to register the Autotype credentials handler.",
+        error,
+      );
+      expect(autotypeRequestSetEnabled).toHaveBeenCalled();
+    });
+
+    it("answers with the username and password of the login paired with the focused app", async () => {
+      qualify(userA);
+      cipherViewsFor(userA).next([
+        pairedLogin("other-user", "other-pass", { name: "Other app", path: "C:\\other.exe" }),
+        pairedLogin("user", "secret"),
+      ]);
+      const driver = await registeredDriver();
+
+      await expect(driver.get_autotype_credentials(focusedApp)).resolves.toEqual({
+        username: "user",
+        password: "secret",
+      });
+    });
+
+    it("answers with nothing when no eligible login is paired with the focused app", async () => {
+      qualify(userA);
+      cipherViewsFor(userA).next([
+        pairedLogin("user", "secret", { name: "Other app", path: "C:\\other.exe" }),
+      ]);
+      const driver = await registeredDriver();
+
+      await expect(driver.get_autotype_credentials(focusedApp)).resolves.toBeUndefined();
+    });
+
+    it("only looks at the active account's vault", async () => {
+      qualify(userA);
+      qualify(userB);
+      cipherViewsFor(userB).next([pairedLogin("user-b", "secret-b")]);
+      const driver = await registeredDriver();
+
+      await expect(driver.get_autotype_credentials(focusedApp)).resolves.toBeUndefined();
+
+      expect(mockCipherService.cipherViews$).toHaveBeenCalledWith(userA);
+      expect(mockCipherService.cipherViews$).not.toHaveBeenCalledWith(userB);
+    });
+
+    it("answers with nothing when there is no active account", async () => {
+      qualify(userA);
+      cipherViewsFor(userA).next([pairedLogin("user", "secret")]);
+      const driver = await registeredDriver();
+      await accountService.switchAccount(null);
+
+      await expect(driver.get_autotype_credentials(focusedApp)).resolves.toBeUndefined();
+    });
+
+    it.each<[string, () => void]>([
+      ["it has no premium", () => premiumFor(userA).next(false)],
+      ["it's locked", () => authStatusFor(userA).next(AuthenticationStatus.Locked)],
+      ["its setting is off", () => enabledState(userA).nextState(false)],
+      ["the GA flag is off for it", () => gaFlagFor(userA).next(false)],
+    ])(
+      "answers with nothing, without reading the vault, when Autotype is off for the active account because %s",
+      async (_, turnOff) => {
+        qualify(userA);
+        cipherViewsFor(userA).next([pairedLogin("user", "secret")]);
+        const driver = await registeredDriver();
+        turnOff();
+
+        await expect(driver.get_autotype_credentials(focusedApp)).resolves.toBeUndefined();
+
+        expect(mockCipherService.cipherViews$).not.toHaveBeenCalled();
+      },
+    );
+
+    it("waits for the vault to be decrypted", async () => {
+      qualify(userA);
+      cipherViewsFor(userA).next(null);
+      const driver = await registeredDriver();
+
+      const answer = driver.get_autotype_credentials(focusedApp);
+      await flush();
+      cipherViewsFor(userA).next([pairedLogin("user", "secret")]);
+
+      await expect(answer).resolves.toEqual({ username: "user", password: "secret" });
+    });
+
+    it("answers with nothing when the account is locked while its vault is decrypted", async () => {
+      qualify(userA);
+      cipherViewsFor(userA).next(null);
+      const driver = await registeredDriver();
+
+      const answer = driver.get_autotype_credentials(focusedApp);
+      await flush();
+      authStatusFor(userA).next(AuthenticationStatus.Locked);
+      cipherViewsFor(userA).next([pairedLogin("user", "secret")]);
+
+      await expect(answer).resolves.toBeUndefined();
+    });
+
+    it("answers with nothing when the active account changes while its vault is decrypted", async () => {
+      qualify(userA);
+      qualify(userB);
+      cipherViewsFor(userA).next(null);
+      const driver = await registeredDriver();
+
+      const answer = driver.get_autotype_credentials(focusedApp);
+      await flush();
+      await accountService.switchAccount(userB);
+      cipherViewsFor(userA).next([pairedLogin("user", "secret")]);
+
+      await expect(answer).resolves.toBeUndefined();
+    });
+
+    it("logs an error and answers with nothing when the vault can't be read", async () => {
+      qualify(userA);
+      const error = new Error("decryption failed");
+      mockCipherService.cipherViews$.mockReturnValue(throwError(() => error));
+      const driver = await registeredDriver();
+
+      await expect(driver.get_autotype_credentials(focusedApp)).resolves.toBeUndefined();
+
+      expect(mockLogService.error).toHaveBeenCalledWith(
+        "Failed to find the Autotype credentials.",
+        error,
+      );
+    });
+
+    it("never logs the focused app, the credentials, or an account ID", async () => {
+      const secrets = {
+        name: "Jane's Secret App",
+        path: "C:\\Users\\Jane\\Secret\\secret.exe",
+        username: "jane-username-7f3a",
+        password: "jane-password-9c2e",
+      };
+      const app = { name: secrets.name, path: secrets.path };
+      qualify(userA);
+      cipherViewsFor(userA).next([pairedLogin(secrets.username, secrets.password, app)]);
+      const driver = await registeredDriver();
+
+      await expect(driver.get_autotype_credentials(app)).resolves.toEqual({
+        username: secrets.username,
+        password: secrets.password,
+      });
+      await driver.get_autotype_credentials({ name: "Other app", path: "C:\\other.exe" });
+
+      expect(mockLogService.debug).toHaveBeenCalledWith(
+        expect.stringContaining("[Autotype] credentials:"),
+      );
+      for (const method of [mockLogService.info, mockLogService.warning, mockLogService.error]) {
+        expect(method).not.toHaveBeenCalledWith(expect.stringContaining("[Autotype]"));
+      }
+      const logged = JSON.stringify([
+        mockLogService.debug.mock.calls,
+        mockLogService.info.mock.calls,
+        mockLogService.warning.mock.calls,
+        mockLogService.error.mock.calls,
+      ]);
+      for (const value of [...Object.values(secrets), "Jane", userA]) {
+        expect(logged).not.toContain(value);
+      }
     });
   });
 
