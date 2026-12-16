@@ -6,6 +6,8 @@ import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/an
 import {
   GeneratorActive,
   GeneratorInactive,
+  HealthActive,
+  HealthInactive,
   SendActive,
   SendInactive,
   SettingsActive,
@@ -14,10 +16,15 @@ import {
   VaultInactive,
 } from "@bitwarden/assets/svg";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { I18nPipe } from "@bitwarden/ui-common";
 
+import { BerryComponent, BerryVariant } from "../berry";
+import { ButtonModule } from "../button";
+import { PopoverModule } from "../popover";
 import { I18nMockService } from "../utils";
 
-import { BottomNavigationButton, BottomNavigationComponent } from "./bottom-navigation.component";
+import { BottomNavItemComponent } from "./bottom-nav-item.component";
+import { BottomNavigationComponent } from "./bottom-navigation.component";
 
 @Component({
   selector: "story-container",
@@ -43,34 +50,6 @@ class StoryPageComponent {
   name = "";
 }
 
-const navButtons = (showBerry = false): BottomNavigationButton[] => [
-  {
-    label: "vault",
-    page: "/tabs/vault",
-    icon: VaultInactive,
-    iconActive: VaultActive,
-  },
-  {
-    label: "generator",
-    page: "/tabs/generator",
-    icon: GeneratorInactive,
-    iconActive: GeneratorActive,
-  },
-  {
-    label: "send",
-    page: "/tabs/send",
-    icon: SendInactive,
-    iconActive: SendActive,
-  },
-  {
-    label: "settings",
-    page: "/tabs/settings",
-    icon: SettingsInactive,
-    iconActive: SettingsActive,
-    showBerry,
-  },
-];
-
 export default {
   title: "Component Library/Bottom Navigation",
   component: BottomNavigationComponent,
@@ -79,7 +58,12 @@ export default {
       imports: [
         CommonModule,
         RouterModule,
+        I18nPipe,
         BottomNavigationComponent,
+        BottomNavItemComponent,
+        BerryComponent,
+        ButtonModule,
+        PopoverModule,
         StoryContainerComponent,
         StoryPageComponent,
       ],
@@ -91,7 +75,9 @@ export default {
               vault: "Vault",
               generator: "Generator",
               send: "Send",
+              health: "Health",
               settings: "Settings",
+              close: "Close",
               labelWithNotification: (label: string | undefined) => `${label}: New Notification`,
             });
           },
@@ -107,6 +93,7 @@ export default {
               { path: "tabs/vault", component: StoryPageComponent },
               { path: "tabs/generator", component: StoryPageComponent },
               { path: "tabs/send", component: StoryPageComponent },
+              { path: "tabs/health", component: StoryPageComponent },
               { path: "tabs/settings", component: StoryPageComponent },
               { path: "**", redirectTo: "tabs/vault" },
             ],
@@ -118,36 +105,134 @@ export default {
   ],
 } as Meta;
 
-type Story = StoryObj<BottomNavigationComponent>;
+type Story = StoryObj<BottomNavigationComponent & { berry?: BerryVariant }>;
+
+const navTemplate = /*html*/ `
+  <story-container>
+    <div class="tw-flex-1 tw-overflow-y-auto">
+      <router-outlet></router-outlet>
+    </div>
+    <bit-bottom-navigation>
+      <bit-bottom-nav-item route="/tabs/vault" [icon]="VaultInactive" [iconActive]="VaultActive">
+        {{ "vault" | i18n }}
+      </bit-bottom-nav-item>
+      <bit-bottom-nav-item
+        route="/tabs/generator"
+        [icon]="GeneratorInactive"
+        [iconActive]="GeneratorActive"
+      >
+        {{ "generator" | i18n }}
+      </bit-bottom-nav-item>
+      <bit-bottom-nav-item route="/tabs/send" [icon]="SendInactive" [iconActive]="SendActive">
+        {{ "send" | i18n }}
+      </bit-bottom-nav-item>
+      <bit-bottom-nav-item route="/tabs/health" [icon]="HealthInactive" [iconActive]="HealthActive">
+        {{ "health" | i18n }}
+      </bit-bottom-nav-item>
+      <bit-bottom-nav-item
+        route="/tabs/settings"
+        [icon]="SettingsInactive"
+        [iconActive]="SettingsActive"
+      >
+        @if (berry) {
+          <bit-berry type="status" [variant]="berry"></bit-berry>
+        }
+        {{ "settings" | i18n }}
+      </bit-bottom-nav-item>
+    </bit-bottom-navigation>
+  </story-container>`;
+
+const icons = {
+  VaultInactive,
+  VaultActive,
+  GeneratorInactive,
+  GeneratorActive,
+  SendInactive,
+  SendActive,
+  HealthInactive,
+  HealthActive,
+  SettingsInactive,
+  SettingsActive,
+};
 
 export const Default: Story = {
   render: (args) => ({
-    props: args,
-    template: /*html*/ `
-      <story-container>
-        <div class="tw-flex-1 tw-overflow-y-auto">
-          <router-outlet></router-outlet>
-        </div>
-        <bit-bottom-navigation [navButtons]="navButtons"></bit-bottom-navigation>
-      </story-container>`,
+    props: { ...icons, ...args },
+    template: navTemplate,
   }),
-  args: {
-    navButtons: navButtons(),
-  },
 };
 
 export const WithBerry: Story = {
   render: (args) => ({
-    props: args,
-    template: /*html*/ `
-      <story-container>
-        <div class="tw-flex-1 tw-overflow-y-auto">
-          <router-outlet></router-outlet>
-        </div>
-        <bit-bottom-navigation [navButtons]="navButtons"></bit-bottom-navigation>
-      </story-container>`,
+    props: { ...icons, ...args },
+    template: navTemplate,
+  }),
+  argTypes: {
+    berry: {
+      options: ["primary", "subtle", "success", "warning", "danger", "accentPrimary", "contrast"],
+      control: { type: "select" },
+    },
+  },
+  args: {
+    berry: "danger",
+  },
+};
+
+const popoverTemplate = /*html*/ `
+  <story-container>
+    <div class="tw-flex-1 tw-overflow-y-auto">
+      <router-outlet></router-outlet>
+    </div>
+    <bit-bottom-navigation>
+      <bit-bottom-nav-item route="/tabs/vault" [icon]="VaultInactive" [iconActive]="VaultActive">
+        {{ "vault" | i18n }}
+      </bit-bottom-nav-item>
+      <bit-bottom-nav-item
+        route="/tabs/generator"
+        [icon]="GeneratorInactive"
+        [iconActive]="GeneratorActive"
+      >
+        {{ "generator" | i18n }}
+      </bit-bottom-nav-item>
+      <bit-bottom-nav-item route="/tabs/send" [icon]="SendInactive" [iconActive]="SendActive">
+        {{ "send" | i18n }}
+      </bit-bottom-nav-item>
+      <bit-bottom-nav-item
+        route="/tabs/health"
+        [icon]="HealthInactive"
+        [iconActive]="HealthActive"
+        [bitPopoverAnchorFor]="tabPopover"
+        [popoverOpen]="true"
+        [spotlight]="spotlight"
+        position="above-center"
+      >
+        <bit-berry type="status" variant="danger"></bit-berry>
+        {{ "health" | i18n }}
+      </bit-bottom-nav-item>
+      <bit-bottom-nav-item
+        route="/tabs/settings"
+        [icon]="SettingsInactive"
+        [iconActive]="SettingsActive"
+      >
+        {{ "settings" | i18n }}
+      </bit-bottom-nav-item>
+    </bit-bottom-navigation>
+  </story-container>
+
+  <bit-popover [title]="'Check your vault health'" #tabPopover>
+    See which of your passwords are weak, reused, or exposed in a data breach.
+    <bit-popover-footer>
+      <button type="button" bitButton buttonType="primary">Got it</button>
+    </bit-popover-footer>
+  </bit-popover>`;
+
+/** A popover anchored to a tab, as a product tour or upsell would show it. */
+export const WithPopover: StoryObj<{ spotlight: boolean }> = {
+  render: (args) => ({
+    props: { ...icons, ...args },
+    template: popoverTemplate,
   }),
   args: {
-    navButtons: navButtons(true),
+    spotlight: false,
   },
 };

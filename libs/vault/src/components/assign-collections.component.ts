@@ -5,7 +5,6 @@ import {
   AfterViewInit,
   Component,
   EventEmitter,
-  inject,
   Input,
   OnDestroy,
   OnInit,
@@ -13,7 +12,6 @@ import {
   output,
   ViewChild,
 } from "@angular/core";
-import { toObservable } from "@angular/core/rxjs-interop";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import {
   combineLatest,
@@ -45,8 +43,6 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CipherId, CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
@@ -68,8 +64,6 @@ import {
 } from "@bitwarden/components";
 
 import { orgIconTile } from "../models/vault-icon-tile";
-import { Vfo1I18nPipe } from "../pipes/vfo1-i18n.pipe";
-import { Vfo1TerminologyService } from "../services/vfo1-terminology.service";
 
 export interface CollectionAssignmentParams {
   organizationId: OrganizationId;
@@ -129,19 +123,9 @@ const ORG_NAME_TOKEN = "\uFFFC";
     ReactiveFormsModule,
     ButtonModule,
     DialogModule,
-    Vfo1I18nPipe,
   ],
 })
 export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewInit {
-  protected vfo1TerminologyService = inject(Vfo1TerminologyService);
-
-  /**
-   * The terminology flag resolves asynchronously, so track it as a stream rather than reading it
-   * once. The submit button label is re-emitted whenever it changes (see `ngOnInit`), keeping the
-   * host's button in step with the reactively-rendered dialog body.
-   */
-  private vfo1Enabled$ = toObservable(this.vfo1TerminologyService.enabled);
-
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @ViewChild(BitSubmitDirective)
@@ -170,7 +154,7 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
   /**
    * Emits the text that the host's submit button should display. The button lives in the host
    * template (as projected content), so the resolved label is pushed out from here where the
-   * relevant state (`showOrgSelector`, terminology flag) is known.
+   * relevant state (the personal item count) is known.
    */
   readonly submitButtonTextChange = output<string>();
 
@@ -251,16 +235,12 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
       return this.i18nService.t("personalItemsWithOrgTransferWarningPlural", itemsCount, orgName);
     }
     if (itemsCount > 1 && !haveOrgName) {
-      return this.vfo1TerminologyService.enabled()
-        ? this.i18nService.t("personalItemsVaultTransferWarningPlural", itemsCount)
-        : this.i18nService.t("personalItemsTransferWarningPlural", itemsCount);
+      return this.i18nService.t("personalItemsVaultTransferWarningPlural", itemsCount);
     }
     if (itemsCount === 1 && haveOrgName) {
       return this.i18nService.t("personalItemWithOrgTransferWarningSingular", orgName);
     }
-    return this.vfo1TerminologyService.enabled()
-      ? this.i18nService.t("personalItemVaultTransferWarningSingular")
-      : this.i18nService.t("personalItemTransferWarningSingular");
+    return this.i18nService.t("personalItemVaultTransferWarningSingular");
   };
 
   /**
@@ -303,7 +283,6 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
     private formBuilder: FormBuilder,
     private toastService: ToastService,
     private accountService: AccountService,
-    private configService: ConfigService,
   ) {}
 
   async ngOnInit() {
@@ -315,10 +294,7 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
 
     await this.initializeItems(this.selectedOrgId);
 
-    // Re-emit the label whenever the terminology flag resolves so it can't be snapshotted stale.
-    this.vfo1Enabled$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => this.submitButtonTextChange.emit(this.submitButtonText));
+    this.submitButtonTextChange.emit(this.submitButtonText);
 
     if (this.selectedOrgId && this.selectedOrgId !== MY_VAULT_ID) {
       await this.handleOrganizationCiphers(this.selectedOrgId);
@@ -363,15 +339,11 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
   }
 
   /**
-   * The label shown on the host's submit button. When the feature flag is off, falls back to "assign" wording.
-   * When at least 1 personal item would be transferred, use transferAndAdd, otherwise use add.
+   * The label shown on the host's submit button. When at least 1 personal item would be
+   * transferred, use transferAndAdd, otherwise use add.
    */
   private get submitButtonText(): string {
-    if (this.vfo1TerminologyService.enabled()) {
-      return this.i18nService.t(this.personalItemsCount > 0 ? "transferAndAdd" : "add");
-    }
-
-    return this.i18nService.t("assign");
+    return this.i18nService.t(this.personalItemsCount > 0 ? "transferAndAdd" : "add");
   }
 
   submit = async () => {
@@ -406,24 +378,11 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
         ? this.updateAssignedCollections(this.editableItems[0], activeUserId)
         : this.bulkUpdateCollections(cipherIds, activeUserId));
 
-      const batchBarEnabled = await this.configService.getFeatureFlag(
-        FeatureFlag.PM37785_VaultBatchBar,
-      );
       const selectedCollectionsCount = this.formGroup.controls.collections.value.length;
       const ciphersCount = this.params.ciphers.length;
-      let assignedMessageKey: string;
-
-      if (batchBarEnabled) {
-        assignedMessageKey = this.collectionAssignmentToastKey(
-          ciphersCount,
-          selectedCollectionsCount,
-        );
-      } else {
-        assignedMessageKey = this.vfo1TerminologyService.enabled()
-          ? "successfullyAddedSharedFolders"
-          : "successfullyAssignedCollections";
-      }
-      const assignedMessage = this.i18nService.t(assignedMessageKey);
+      const assignedMessage = this.i18nService.t(
+        this.collectionAssignmentToastKey(ciphersCount, selectedCollectionsCount),
+      );
 
       this.toastService.showToast({
         variant: "success",
@@ -473,9 +432,7 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
         );
       })
       .map((c) => ({
-        icon: this.vfo1TerminologyService.iconClass(
-          c.type === CollectionTypes.DefaultUserCollection ? "bwi-user" : "bwi-collection-shared",
-        ),
+        icon: c.type === CollectionTypes.DefaultUserCollection ? "bwi-user" : "bwi-shared-folder",
         id: c.id,
         labelName: c.name,
         listName: c.name,
@@ -488,7 +445,7 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
     if (this.params.activeCollection) {
       this.selectCollections([
         {
-          icon: this.vfo1TerminologyService.iconClass("bwi-collection-shared"),
+          icon: "bwi-shared-folder",
           id: this.params.activeCollection.id,
           labelName: this.params.activeCollection.name,
           listName: this.params.activeCollection.name,
@@ -581,9 +538,7 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
       )
       .subscribe((collections) => {
         this.availableCollections = collections.map((c) => ({
-          icon: this.vfo1TerminologyService.iconClass(
-            c.type === CollectionTypes.DefaultUserCollection ? "bwi-user" : "bwi-collection-shared",
-          ),
+          icon: c.type === CollectionTypes.DefaultUserCollection ? "bwi-user" : "bwi-shared-folder",
           id: c.id,
           labelName: c.name,
           listName: c.name,
@@ -627,21 +582,9 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
 
   private collectionAssignmentToastKey(ciphersCount: number, collectionsCount: number): string {
     if (ciphersCount === 1) {
-      return collectionsCount === 1
-        ? this.vfo1TerminologyService.enabled()
-          ? "itemAddedToSharedFolder"
-          : "itemMovedToCollection"
-        : this.vfo1TerminologyService.enabled()
-          ? "itemAddedToSharedFolders"
-          : "itemMovedToCollections";
+      return collectionsCount === 1 ? "itemAddedToSharedFolder" : "itemAddedToSharedFolders";
     }
-    return collectionsCount === 1
-      ? this.vfo1TerminologyService.enabled()
-        ? "itemsAddedToSharedFolder"
-        : "itemsMovedToCollection"
-      : this.vfo1TerminologyService.enabled()
-        ? "itemsAddedToSharedFolders"
-        : "itemsMovedToCollections";
+    return collectionsCount === 1 ? "itemsAddedToSharedFolder" : "itemsAddedToSharedFolders";
   }
 
   private async moveToOrganization(
@@ -657,31 +600,13 @@ export class AssignCollectionsComponent implements OnInit, OnDestroy, AfterViewI
       userId,
     );
 
-    const batchBarEnabled = await this.configService.getFeatureFlag(
-      FeatureFlag.PM37785_VaultBatchBar,
-    );
-
-    if (batchBarEnabled) {
-      this.toastService.showToast({
-        variant: "success",
-        title: null,
-        message: this.i18nService.t(
-          this.collectionAssignmentToastKey(shareableCiphers.length, selectedCollectionIds.length),
-        ),
-      });
-    } else {
-      this.toastService.showToast({
-        variant: "success",
-        title: null,
-        message: this.i18nService.t(
-          shareableCiphers.length === 1 ? "itemMovedToOrg" : "itemsMovedToOrg",
-          this.orgName ??
-            (this.vfo1TerminologyService.enabled()
-              ? this.i18nService.t("vault")
-              : this.i18nService.t("organization")),
-        ),
-      });
-    }
+    this.toastService.showToast({
+      variant: "success",
+      title: null,
+      message: this.i18nService.t(
+        this.collectionAssignmentToastKey(shareableCiphers.length, selectedCollectionIds.length),
+      ),
+    });
   }
 
   private async bulkUpdateCollections(cipherIds: CipherId[], userId: UserId) {

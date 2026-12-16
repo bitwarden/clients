@@ -1,5 +1,6 @@
-import { Component, inject } from "@angular/core";
-import { combineLatest, map, Observable, of, startWith, switchMap } from "rxjs";
+import { Component, computed, inject } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
+import { combineLatest, map, switchMap } from "rxjs";
 
 import { NudgesService } from "@bitwarden/angular/vault";
 import {
@@ -7,6 +8,8 @@ import {
   VaultActive,
   GeneratorInactive,
   GeneratorActive,
+  HealthInactive,
+  HealthActive,
   SendInactive,
   SendActive,
   SettingsInactive,
@@ -15,10 +18,16 @@ import {
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/services/autofill-settings.service";
-import { BottomNavigationButton } from "@bitwarden/components";
 import { SendPolicyService } from "@bitwarden/send-ui";
+import {
+  ALL_ITEMS_SCOPE,
+  parseVaultScope,
+  VAULT_BASE_ROUTE,
+  vaultScopeCommands,
+} from "@bitwarden/vault";
 
-import { HEALTH_TAB_NAV_BUTTON } from "./health-tab-nav-button";
+import { HealthAccessService } from "../dirt/health/popup/services/health-access.service";
+import { VaultPopupListTableFiltersService } from "../vault/popup/services/vault-popup-list-table-filters.service";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -28,9 +37,16 @@ import { HEALTH_TAB_NAV_BUTTON } from "./health-tab-nav-button";
   standalone: false,
 })
 export class TabsV2Component {
+  constructor(
+    private nudgesService: NudgesService,
+    private accountService: AccountService,
+    private autofillSettingsService: AutofillSettingsServiceAbstraction,
+  ) {}
+
   private sendPolicyService = inject(SendPolicyService);
-  private healthNavButton$: Observable<BottomNavigationButton | undefined> =
-    inject(HEALTH_TAB_NAV_BUTTON, { optional: true }) ?? of(undefined);
+  private healthAccessService = inject(HealthAccessService);
+  private readonly listFiltersService = inject(VaultPopupListTableFiltersService);
+  private readonly vaultBasePath = inject(VAULT_BASE_ROUTE);
 
   private userId$ = this.accountService.activeAccount$.pipe(getUserId);
   private hasActiveBadges$ = this.userId$.pipe(
@@ -42,55 +58,45 @@ export class TabsV2Component {
     this.autofillSettingsService.showClipboardSettingUpdateNotification$,
   ]).pipe(map(([hasBadges, showClipboard]) => hasBadges || showClipboard));
 
-  private sendEnabled$ = this.sendPolicyService.disableSend$.pipe(
-    map((disableSend) => !disableSend),
+  protected readonly icons = {
+    VaultInactive,
+    VaultActive,
+    GeneratorInactive,
+    GeneratorActive,
+    SendInactive,
+    SendActive,
+    HealthInactive,
+    HealthActive,
+    SettingsInactive,
+    SettingsActive,
+  };
+
+  protected readonly showSettingsBerry = toSignal(this.showSettingsBerry$, { initialValue: false });
+
+  protected readonly sendEnabled = toSignal(
+    this.sendPolicyService.disableSend$.pipe(map((disableSend) => !disableSend)),
+    { initialValue: true },
   );
 
-  protected navButtons$: Observable<BottomNavigationButton[]> = combineLatest([
-    this.showSettingsBerry$.pipe(startWith(false)),
-    this.sendEnabled$.pipe(startWith(true)),
-    this.healthNavButton$.pipe(startWith(undefined)),
-  ]).pipe(
-    map(([showBerry, sendEnabled, healthNavButton]) => {
-      const buttons: BottomNavigationButton[] = [
-        {
-          label: "vault",
-          page: "/tabs/vault",
-          icon: VaultInactive,
-          iconActive: VaultActive,
-        },
-        {
-          label: "generator",
-          page: "/tabs/generator",
-          icon: GeneratorInactive,
-          iconActive: GeneratorActive,
-        },
-        ...(sendEnabled
-          ? [
-              {
-                label: "send",
-                page: "/tabs/send",
-                icon: SendInactive,
-                iconActive: SendActive,
-              } as BottomNavigationButton,
-            ]
-          : []),
-        ...(healthNavButton ? [healthNavButton] : []),
-        {
-          label: "settings",
-          page: "/tabs/settings",
-          icon: SettingsInactive,
-          iconActive: SettingsActive,
-          showBerry,
-        },
-      ];
-      return buttons;
-    }),
+  protected readonly healthEnabled = toSignal(
+    this.userId$.pipe(switchMap((userId) => this.healthAccessService.healthEnabled$(userId))),
+    { initialValue: false },
   );
 
-  constructor(
-    private nudgesService: NudgesService,
-    private accountService: AccountService,
-    private autofillSettingsService: AutofillSettingsServiceAbstraction,
-  ) {}
+  protected readonly showHealthBerry = toSignal(
+    this.userId$.pipe(
+      switchMap((userId) => this.healthAccessService.healthHasBeenOpened$(userId)),
+      map((opened) => !opened),
+    ),
+    { initialValue: false },
+  );
+
+  protected readonly vaultPage = computed(() => {
+    const scope =
+      parseVaultScope(
+        this.listFiltersService.cachedVaultScopeId(),
+        this.listFiltersService.cachedVaultScopeCollection(),
+      ) ?? ALL_ITEMS_SCOPE;
+    return vaultScopeCommands(scope, this.vaultBasePath).join("/");
+  });
 }

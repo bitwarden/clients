@@ -29,7 +29,6 @@ function makeAccount(overrides: Partial<MenuAccount> = {}): MenuAccount {
     isLocked: false,
     isLockable: true,
     hasMasterPassword: true,
-    multiClientPasswordManagement: false,
     ...overrides,
   };
 }
@@ -314,7 +313,10 @@ describe("FirstMenu", () => {
       const submenu = (menu as any).logOutSubmenu;
       await submenu[0].click();
 
-      expect(messagingService.send).toHaveBeenCalledWith("logout", { userId: "user1" });
+      expect(messagingService.send).toHaveBeenCalledWith("logout", {
+        userId: "user1",
+        logoutReason: "userInitiated",
+      });
     });
 
     it("does not send logout message when dialog is cancelled", async () => {

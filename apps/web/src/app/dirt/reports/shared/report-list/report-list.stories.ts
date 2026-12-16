@@ -7,10 +7,12 @@ import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/pre
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import {
   BadgeModule,
   BaseCardComponent,
+  ButtonModule,
   CardContentComponent,
   SvgModule,
 } from "@bitwarden/components";
@@ -30,6 +32,7 @@ export default {
       imports: [
         JslibModule,
         BadgeModule,
+        ButtonModule,
         RouterTestingModule,
         SvgModule,
         PremiumBadgeComponent,
@@ -38,6 +41,7 @@ export default {
       ],
       declarations: [ReportCardComponent],
       providers: [
+        { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
         {
           provide: AccountService,
           useValue: {
@@ -76,3 +80,14 @@ export default {
 type Story = StoryObj<ReportListComponent>;
 
 export const Default: Story = {};
+
+export const WithUpgradePaths: Story = {
+  decorators: [
+    moduleMetadata({
+      providers: [{ provide: ConfigService, useValue: { getFeatureFlag$: () => of(true) } }],
+    }),
+  ],
+  args: {
+    layout: "personal",
+  },
+};

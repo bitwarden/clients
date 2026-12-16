@@ -6,12 +6,18 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
-import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import {
+  CipherService,
+  RestrictedCipherWriteError,
+} from "@bitwarden/common/vault/abstractions/cipher.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
@@ -21,6 +27,7 @@ import {
   AttachmentDialogResult,
   AttachmentsV2Component,
 } from "../cipher-view/attachments/attachments-v2.component";
+import { ARCHIVE_NUDGE_OPTIONS, ATTACHMENTS_NUDGE_OPTIONS } from "../premium-upgrade-nudge-options";
 
 import { ArchiveCipherUtilitiesService } from "./archive-cipher-utilities.service";
 import { CipherActionService } from "./cipher-action.service";
@@ -35,7 +42,9 @@ function makeCipher(
     favorite: boolean;
     isDeleted: boolean;
     isArchived: boolean;
+    collectionIds: string[];
     organizationId: string;
+    partial: boolean;
     reprompt: CipherRepromptType;
     type: CipherType;
   }> = {},
@@ -61,11 +70,13 @@ describe("CipherActionService", () => {
   let billingAccountProfileStateService: MockProxy<BillingAccountProfileStateService>;
   let cipherArchiveService: MockProxy<CipherArchiveService>;
   let cipherService: MockProxy<CipherService>;
+  let configService: MockProxy<ConfigService>;
   let dialogService: MockProxy<DialogService>;
   let i18nService: MockProxy<I18nService>;
   let logService: MockProxy<LogService>;
   let organizationService: MockProxy<OrganizationService>;
   let passwordRepromptService: MockProxy<PasswordRepromptService>;
+  let premiumUpgradeNudgeService: MockProxy<PremiumUpgradeNudgeService>;
   let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
   let toastService: MockProxy<ToastService>;
 
@@ -78,11 +89,13 @@ describe("CipherActionService", () => {
     billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
     cipherArchiveService = mock<CipherArchiveService>();
     cipherService = mock<CipherService>();
+    configService = mock<ConfigService>();
     dialogService = mock<DialogService>();
     i18nService = mock<I18nService>();
     logService = mock<LogService>();
     organizationService = mock<OrganizationService>();
     passwordRepromptService = mock<PasswordRepromptService>();
+    premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
     premiumUpgradePromptService = mock<PremiumUpgradePromptService>();
     toastService = mock<ToastService>();
     accountService = mockAccountServiceWith(userId);
@@ -101,6 +114,8 @@ describe("CipherActionService", () => {
     dialogService.openSimpleDialog.mockResolvedValue(true);
     passwordRepromptService.showPasswordPrompt.mockResolvedValue(true);
     cipherService.getFullCipherView.mockImplementation((c) => Promise.resolve(c as CipherView));
+    configService.getFeatureFlag.mockResolvedValue(false);
+    premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(true);
 
     TestBed.configureTestingModule({
       providers: [
@@ -113,11 +128,13 @@ describe("CipherActionService", () => {
         },
         { provide: CipherArchiveService, useValue: cipherArchiveService },
         { provide: CipherService, useValue: cipherService },
+        { provide: ConfigService, useValue: configService },
         { provide: DialogService, useValue: dialogService },
         { provide: I18nService, useValue: i18nService },
         { provide: LogService, useValue: logService },
         { provide: OrganizationService, useValue: organizationService },
         { provide: PasswordRepromptService, useValue: passwordRepromptService },
+        { provide: PremiumUpgradeNudgeService, useValue: premiumUpgradeNudgeService },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
         { provide: ToastService, useValue: toastService },
       ],
@@ -160,6 +177,27 @@ describe("CipherActionService", () => {
       await service.toggleFavorite(makeCipher());
 
       await expect(successPromise).resolves.toBeUndefined();
+    });
+
+    it("shows the restricted-item toast and does not emit when the save is refused", async () => {
+      cipherService.getFullCipherView.mockResolvedValue(makeCipher() as CipherView);
+      cipherService.updateWithServer.mockRejectedValue(new RestrictedCipherWriteError());
+      const emitted = jest.fn();
+      service.cipherModified$.subscribe(emitted);
+
+      await service.toggleFavorite(makeCipher());
+
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "error", message: "restrictedItemChangeRefused" }),
+      );
+      expect(emitted).not.toHaveBeenCalled();
+    });
+
+    it("rethrows other save errors", async () => {
+      cipherService.getFullCipherView.mockResolvedValue(makeCipher() as CipherView);
+      cipherService.updateWithServer.mockRejectedValue(new Error("network"));
+
+      await expect(service.toggleFavorite(makeCipher())).rejects.toThrow("network");
     });
   });
 
@@ -243,6 +281,49 @@ describe("CipherActionService", () => {
       expect(archiveCipherUtilitiesService.archiveCipher).not.toHaveBeenCalled();
     });
 
+    it("does not show the upgrade nudge when the feature-based upgrade flag is off", async () => {
+      userCanArchiveSubject.next(false);
+
+      await service.archive(makeCipher());
+
+      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+    });
+
+    describe("when the feature-based upgrade flag is on", () => {
+      beforeEach(() => {
+        configService.getFeatureFlag.mockResolvedValue(true);
+      });
+
+      it("shows the upgrade nudge with the archive options", async () => {
+        await service.archive(makeCipher());
+
+        expect(configService.getFeatureFlag).toHaveBeenCalledWith(
+          FeatureFlag.PM42214_FeatureBasedUpgradePaths,
+        );
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+          ARCHIVE_NUDGE_OPTIONS,
+        );
+      });
+
+      it("does not archive or prompt for premium when the nudge returns false", async () => {
+        premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(false);
+
+        await service.archive(makeCipher());
+
+        expect(archiveCipherUtilitiesService.archiveCipher).not.toHaveBeenCalled();
+        expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+      });
+
+      it("archives when the nudge returns true, regardless of userCanArchive", async () => {
+        userCanArchiveSubject.next(false);
+
+        await service.archive(makeCipher());
+
+        expect(archiveCipherUtilitiesService.archiveCipher).toHaveBeenCalled();
+        expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+      });
+    });
+
     it("archives the full cipher view", async () => {
       const cipher = makeCipher();
       const fullCipher = { ...cipher } as CipherView;
@@ -303,6 +384,10 @@ describe("CipherActionService", () => {
       } as unknown as DialogRef<{ action: AttachmentDialogResult }>);
     }
 
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
     it("prompts for premium and returns when user does not have premium", async () => {
       userHasPremiumSubject.next(false);
       const openSpy = jest.spyOn(AttachmentsV2Component, "open");
@@ -311,6 +396,94 @@ describe("CipherActionService", () => {
 
       expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalled();
       expect(openSpy).not.toHaveBeenCalled();
+    });
+
+    it("does not show the upgrade nudge when the feature-based upgrade flag is off", async () => {
+      userHasPremiumSubject.next(false);
+
+      await service.viewAttachments(makeCipher());
+
+      expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+    });
+
+    describe("when the feature-based upgrade flag is on", () => {
+      beforeEach(() => {
+        configService.getFeatureFlag.mockResolvedValue(true);
+      });
+
+      it("shows the upgrade nudge with the attachments options for a personal item", async () => {
+        userHasPremiumSubject.next(false);
+        mockDialog(AttachmentDialogResult.Closed);
+
+        await service.viewAttachments(makeCipher());
+
+        expect(configService.getFeatureFlag).toHaveBeenCalledWith(
+          FeatureFlag.PM42214_FeatureBasedUpgradePaths,
+        );
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+          ATTACHMENTS_NUDGE_OPTIONS,
+        );
+      });
+
+      it("opens the attachments dialog when the nudge returns true", async () => {
+        userHasPremiumSubject.next(false);
+        mockDialog(AttachmentDialogResult.Closed);
+
+        await service.viewAttachments(makeCipher({ id: "my-cipher" }));
+
+        expect(AttachmentsV2Component.open).toHaveBeenCalledWith(
+          dialogService,
+          expect.objectContaining({ cipherId: "my-cipher" }),
+        );
+        expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+      });
+
+      it("does not open the dialog or prompt for premium when the nudge returns false", async () => {
+        userHasPremiumSubject.next(false);
+        premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(false);
+        const openSpy = jest.spyOn(AttachmentsV2Component, "open");
+
+        await service.viewAttachments(makeCipher());
+
+        expect(openSpy).not.toHaveBeenCalled();
+        expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+      });
+
+      it("does not open the dialog when the nudge check fails", async () => {
+        userHasPremiumSubject.next(false);
+        premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockRejectedValue(
+          new Error("premium read failed"),
+        );
+        const openSpy = jest.spyOn(AttachmentsV2Component, "open");
+
+        await expect(service.viewAttachments(makeCipher())).rejects.toThrow("premium read failed");
+
+        expect(openSpy).not.toHaveBeenCalled();
+      });
+
+      it("leaves the premium check to the nudge service when the user has premium", async () => {
+        mockDialog(AttachmentDialogResult.Closed);
+
+        await service.viewAttachments(makeCipher());
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledWith(
+          ATTACHMENTS_NUDGE_OPTIONS,
+        );
+        expect(AttachmentsV2Component.open).toHaveBeenCalled();
+        expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+      });
+
+      it("keeps the organization prompt for an organization with no storage", async () => {
+        userHasPremiumSubject.next(false);
+        organizationsSubject.next([{ id: "org-1", maxStorageGb: 0 } as Organization]);
+        const openSpy = jest.spyOn(AttachmentsV2Component, "open");
+
+        await service.viewAttachments(makeCipher({ organizationId: "org-1" }));
+
+        expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalledWith("org-1");
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
+        expect(openSpy).not.toHaveBeenCalled();
+      });
     });
 
     it("does nothing when password reprompt is cancelled", async () => {
@@ -476,6 +649,29 @@ describe("CipherActionService", () => {
 
       expect(logService.error).toHaveBeenCalled();
       await expect(successPromise).resolves.toBeUndefined();
+    });
+
+    it("shows an error toast when delete throws", async () => {
+      cipherService.softDeleteWithServer.mockRejectedValue(new Error("server error"));
+
+      await service.delete(makeCipher());
+
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "error", message: "deleteItemError" }),
+      );
+      expect(toastService.showToast).not.toHaveBeenCalledWith(
+        expect.objectContaining({ message: "deletedItem" }),
+      );
+    });
+
+    it("names the reason when a restricted cipher's delete is refused", async () => {
+      cipherService.softDeleteWithServer.mockRejectedValue(new Error("not found"));
+
+      await service.delete(makeCipher({ partial: true }));
+
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "error", message: "restrictedItemChangeRefused" }),
+      );
     });
 
     it("emits cipherModified$ after deleting", async () => {

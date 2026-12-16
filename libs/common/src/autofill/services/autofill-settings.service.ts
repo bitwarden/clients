@@ -1,11 +1,13 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { combineLatest, map, Observable, switchMap } from "rxjs";
+import { combineLatest, distinctUntilChanged, map, Observable, of, switchMap } from "rxjs";
 
 import { PolicyService } from "../../admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "../../admin-console/enums";
 import { AccountService } from "../../auth/abstractions/account.service";
-import { getUserId } from "../../auth/services/account.service";
+import { getOptionalUserId, getUserId } from "../../auth/services/account.service";
+import { FeatureFlag } from "../../enums/feature-flag.enum";
+import { ConfigService } from "../../platform/abstractions/config/config.service";
 import {
   AUTOFILL_SETTINGS_DISK,
   AUTOFILL_SETTINGS_DISK_LOCAL,
@@ -92,6 +94,15 @@ const SHOW_INLINE_MENU_SSH_KEYS = new UserKeyDefinition(
   },
 );
 
+const FILTER_INLINE_MENU_BY_FIELD_VALUE = new UserKeyDefinition(
+  AUTOFILL_SETTINGS_DISK,
+  "filterInlineMenuByFieldValue",
+  {
+    deserializer: (value: boolean) => value ?? false,
+    clearOn: [],
+  },
+);
+
 const HONOR_BITWARDEN_IGNORE_ATTRIBUTE = new KeyDefinition(
   AUTOFILL_SETTINGS_DISK_LOCAL,
   "honorBitwardenIgnoreAttribute",
@@ -159,10 +170,25 @@ export abstract class AutofillSettingsServiceAbstraction {
   setShowInlineMenuCards: (newValue: boolean) => Promise<void>;
   showInlineMenuSshKeys$: Observable<boolean>;
   setShowInlineMenuSshKeys: (newValue: boolean) => Promise<void>;
+  /**
+   * Whether the user has enabled filtering the inline menu by the entered field value.
+   * Emits `undefined` when the feature is unavailable, per the
+   * {@link FeatureFlag.EnableInlineMenuFiltering} flag.
+   */
+  filterInlineMenuByFieldValue$: Observable<boolean | undefined>;
+  setFilterInlineMenuByFieldValue: (newValue: boolean) => Promise<void>;
   honorBitwardenIgnoreAttribute$: Observable<boolean>;
   setHonorBitwardenIgnoreAttribute: (newValue: boolean) => Promise<void>;
   honorBitwardenAutofillAttribute$: Observable<boolean>;
   setHonorBitwardenAutofillAttribute: (newValue: boolean) => Promise<void>;
+  /**
+   * Whether HTTP authentication challenges may be answered from the active user's vault, gated on
+   * the {@link FeatureFlag.EnableBasicAuthResponse} flag. This reports availability only; a login is
+   * offered only when it has HTTP authentication turned on in its own settings.
+   *
+   * Emits `false` while there is no active user, and follows changes of active user.
+   */
+  httpAuthenticationAvailable$: Observable<boolean>;
   enableContextMenu$: Observable<boolean>;
   setEnableContextMenu: (newValue: boolean) => Promise<void>;
   clearClipboardDelay$: Observable<ClearClipboardDelaySetting>;
@@ -203,11 +229,16 @@ export class AutofillSettingsService implements AutofillSettingsServiceAbstracti
   private showInlineMenuSshKeysState: ActiveUserState<boolean>;
   readonly showInlineMenuSshKeys$: Observable<boolean>;
 
+  private filterInlineMenuByFieldValueState: ActiveUserState<boolean>;
+  readonly filterInlineMenuByFieldValue$: Observable<boolean | undefined>;
+
   private honorBitwardenIgnoreAttributeState: GlobalState<boolean>;
   readonly honorBitwardenIgnoreAttribute$: Observable<boolean>;
 
   private honorBitwardenAutofillAttributeState: GlobalState<boolean>;
   readonly honorBitwardenAutofillAttribute$: Observable<boolean>;
+
+  readonly httpAuthenticationAvailable$: Observable<boolean>;
 
   private enableContextMenuState: GlobalState<boolean>;
   readonly enableContextMenu$: Observable<boolean>;
@@ -228,6 +259,7 @@ export class AutofillSettingsService implements AutofillSettingsServiceAbstracti
     private policyService: PolicyService,
     private accountService: AccountService,
     private restrictedItemTypesService: RestrictedItemTypesService,
+    private configService: ConfigService,
   ) {
     this.autofillOnPageLoadState = this.stateProvider.getActive(AUTOFILL_ON_PAGE_LOAD);
     this.autofillOnPageLoad$ = this.autofillOnPageLoadState.state$.pipe(map((x) => x ?? false));
@@ -295,6 +327,21 @@ export class AutofillSettingsService implements AutofillSettingsServiceAbstracti
       ),
     );
 
+    this.filterInlineMenuByFieldValueState = this.stateProvider.getActive(
+      FILTER_INLINE_MENU_BY_FIELD_VALUE,
+    );
+    this.filterInlineMenuByFieldValue$ = this.configService
+      .getFeatureFlag$(FeatureFlag.EnableInlineMenuFiltering)
+      .pipe(
+        map((featureFlag) => featureFlag === true),
+        distinctUntilChanged(),
+        switchMap((available) =>
+          available
+            ? this.filterInlineMenuByFieldValueState.state$.pipe(map((enabled) => enabled ?? false))
+            : of(undefined),
+        ),
+      );
+
     this.honorBitwardenIgnoreAttributeState = this.stateProvider.getGlobal(
       HONOR_BITWARDEN_IGNORE_ATTRIBUTE,
     );
@@ -307,6 +354,18 @@ export class AutofillSettingsService implements AutofillSettingsServiceAbstracti
     );
     this.honorBitwardenAutofillAttribute$ = this.honorBitwardenAutofillAttributeState.state$.pipe(
       map((x) => x ?? false),
+    );
+
+    this.httpAuthenticationAvailable$ = this.accountService.activeAccount$.pipe(
+      getOptionalUserId,
+      switchMap((userId) =>
+        userId == null
+          ? of(false)
+          : this.configService
+              .getFeatureFlag$(FeatureFlag.EnableBasicAuthResponse)
+              .pipe(map((featureFlag) => featureFlag === true)),
+      ),
+      distinctUntilChanged(),
     );
 
     this.enableContextMenuState = this.stateProvider.getGlobal(ENABLE_CONTEXT_MENU);
@@ -378,6 +437,10 @@ export class AutofillSettingsService implements AutofillSettingsServiceAbstracti
 
   async setShowInlineMenuSshKeys(newValue: boolean): Promise<void> {
     await this.showInlineMenuSshKeysState.update(() => newValue);
+  }
+
+  async setFilterInlineMenuByFieldValue(newValue: boolean): Promise<void> {
+    await this.filterInlineMenuByFieldValueState.update(() => newValue);
   }
 
   async setHonorBitwardenIgnoreAttribute(newValue: boolean): Promise<void> {

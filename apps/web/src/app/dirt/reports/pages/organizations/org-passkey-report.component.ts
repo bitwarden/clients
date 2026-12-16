@@ -17,8 +17,6 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { getById } from "@bitwarden/common/platform/misc";
 import { CipherId, CollectionId } from "@bitwarden/common/types/guid";
@@ -99,14 +97,6 @@ export class OrgPasskeyReportComponent {
   private readonly syncService = inject(SyncService);
   private readonly adminConsoleCipherFormConfigService = inject(
     AdminConsoleCipherFormConfigService,
-  );
-  private readonly configService = inject(ConfigService);
-
-  protected readonly vfo1Enabled = toSignal(
-    this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    {
-      initialValue: false,
-    },
   );
   protected readonly reportTitleKey = "passkeyLoginReport";
 
@@ -258,9 +248,7 @@ export class OrgPasskeyReportComponent {
         (await this.adminConsoleCipherFormConfigService.getCipher(cipher.id as CipherId, org)) ??
         (await this.cipherService.get(cipher.id, this.userId()));
 
-      updatedCipherView = await updatedCipher.decrypt(
-        await this.cipherService.getKeyForCipherKeyDecryption(updatedCipher, this.userId()),
-      );
+      updatedCipherView = await this.cipherService.decrypt(updatedCipher, this.userId());
     }
 
     const updatedRows = this.passkeyReportService.applyDialogResult(

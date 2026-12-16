@@ -4,7 +4,7 @@ import { BehaviorSubject, of } from "rxjs";
 
 import { CollectionAdminService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
-import { OrgDomainApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization-domain/org-domain-api.service.abstraction";
+import { OrganizationDomainsService } from "@bitwarden/common/admin-console/abstractions/organization-domain/organization-domains.service";
 import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -19,10 +19,9 @@ import { DefaultServerSettingsService } from "@bitwarden/common/platform/service
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { DIALOG_DATA, DialogRef, DialogService, ToastService } from "@bitwarden/components";
 import {
-  OrganizationInviteLink,
   OrganizationInviteLinkService,
+  OrganizationInviteLinkView,
 } from "@bitwarden/organization-invite-link";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 import { GroupApiService, UserAdminService } from "../../../core";
@@ -75,7 +74,7 @@ const mockLogService = {
 };
 
 const mockServerSettingsService = {
-  isEmailVerificationDisabled$: of(false),
+  isOpenInviteLinkEmailVerificationDisabled$: of(false),
 };
 
 const mockDialogRef = {
@@ -120,26 +119,27 @@ const mockCollectionAdminService = {
 const mockInviteLinkUrl =
   "https://vault.example.com/#/joinOrganization?organizationId=org-1&orgUserToken=abc123&orgName=Acme+Corp";
 
-const mockInviteLink: OrganizationInviteLink = Object.assign(
-  new OrganizationInviteLink({} as any),
+const mockInviteLink: OrganizationInviteLinkView = Object.assign(
+  new OrganizationInviteLinkView({} as any),
   {
     id: "link-1",
-    code: "abc123",
     organizationId: "org-1",
     allowedDomains: ["example.com", "acme.org"],
-    invite: "enc-key",
     supportsConfirmation: true,
     creationDate: "2025-01-15T10:30:00Z",
+    url: mockInviteLinkUrl,
   },
 );
 
-function makeMockInviteLinkService(initialLink: OrganizationInviteLink | undefined = undefined) {
-  const inviteLink$ = new BehaviorSubject<OrganizationInviteLink | undefined>(initialLink);
+function makeMockInviteLinkService(
+  initialLink: OrganizationInviteLinkView | undefined = undefined,
+) {
+  const inviteLink$ = new BehaviorSubject<OrganizationInviteLinkView | undefined>(initialLink);
 
-  const patchLink = (patch: Partial<OrganizationInviteLink>) => {
+  const patchLink = (patch: Partial<OrganizationInviteLinkView>) => {
     const current = inviteLink$.getValue();
     inviteLink$.next(
-      Object.assign(new OrganizationInviteLink({} as any), {
+      Object.assign(new OrganizationInviteLinkView({} as any), {
         ...mockInviteLink,
         creationDate: current?.creationDate ?? new Date().toISOString(),
         supportsConfirmation: current?.supportsConfirmation ?? mockInviteLink.supportsConfirmation,
@@ -160,16 +160,11 @@ function makeMockInviteLinkService(initialLink: OrganizationInviteLink | undefin
 
   return {
     inviteLink$: () => inviteLink$.asObservable(),
-    reconstructUrl: () => of(mockInviteLinkUrl),
-    createInviteLink: (
-      _userId: unknown,
-      _orgId: unknown,
-      domains: string[],
-      supportsConfirmation: boolean,
-    ) => patchLink({ allowedDomains: domains, supportsConfirmation }),
+    create: (_userId: unknown, _orgId: unknown, domains: string[], supportsConfirmation: boolean) =>
+      patchLink({ allowedDomains: domains, supportsConfirmation }),
     updateAllowedDomains: upsertLink,
+    refresh: setSupportsConfirmation,
     setInviteConfirmation: setSupportsConfirmation,
-    refreshInviteLink: setSupportsConfirmation,
     delete: () => {
       inviteLink$.next(undefined);
       return Promise.resolve();
@@ -190,8 +185,6 @@ type StoryArgs = {
   seats: number;
   /** Number of seats already occupied. */
   occupiedSeatCount: number;
-  /** Toggles the vfo1-foundation flag - "Collection" copy becomes "Shared folder" copy. */
-  vfo1FoundationEnabled: boolean;
 };
 
 export default {
@@ -204,7 +197,6 @@ export default {
     useCustomPermissions: false,
     seats: 10,
     occupiedSeatCount: 3,
-    vfo1FoundationEnabled: false,
   },
   argTypes: {
     useInviteLinks: {
@@ -231,11 +223,6 @@ export default {
       control: { type: "number", min: 0, step: 1 },
       description: "Seats already occupied; affects the remaining-seat hint.",
     },
-    vfo1FoundationEnabled: {
-      control: "boolean",
-      description: 'Toggle the vfo1-foundation flag ("Collection" → "Shared folder" copy).',
-      name: "Shared folder terminology (flag on)",
-    },
   },
   decorators: [
     moduleMetadata({
@@ -254,8 +241,8 @@ export default {
         { provide: LogService, useValue: mockLogService },
         { provide: DefaultServerSettingsService, useValue: mockServerSettingsService },
         {
-          provide: OrgDomainApiServiceAbstraction,
-          useValue: { getAllMiniByOrgId: () => Promise.resolve([]) },
+          provide: OrganizationDomainsService,
+          useValue: { verifiedDomains$: () => of([]) },
         },
       ],
     }),
@@ -268,7 +255,7 @@ export default {
 type Story = StoryObj<StoryArgs>;
 
 const makeRender =
-  (initialLink: OrganizationInviteLink | undefined = undefined): Story["render"] =>
+  (initialLink: OrganizationInviteLinkView | undefined = undefined): Story["render"] =>
   (args) => ({
     moduleMetadata: {
       providers: [
@@ -304,18 +291,12 @@ const makeRender =
           provide: ConfigService,
           useValue: {
             getFeatureFlag$: (flag: FeatureFlag) => of(flag === FeatureFlag.InviteLinkAutoConfirm),
+            getFeatureFlag: () => Promise.resolve(false),
           },
         },
         {
           provide: ValidationService,
           useValue: { showError: () => {} },
-        },
-        {
-          provide: Vfo1TerminologyService,
-          useValue: {
-            enabled: () => args.vfo1FoundationEnabled,
-            iconClass: (icon: string) => icon,
-          },
         },
       ],
     },
@@ -357,12 +338,11 @@ export const WithSecretsManager: Story = {
 };
 
 /**
- * The vfo1-foundation flag is on — role hints, the collections access selector, and (with a
- * custom role selected) the nested-checkbox permission labels render "Shared folder" terminology.
+ * Organization with custom permissions enabled — the Custom role option shows the
+ * nested-checkbox permission labels.
  */
-export const SharedFolderTerminology: Story = {
+export const WithCustomPermissions: Story = {
   args: {
-    vfo1FoundationEnabled: true,
     useCustomPermissions: true,
   },
   render: makeRender(),
