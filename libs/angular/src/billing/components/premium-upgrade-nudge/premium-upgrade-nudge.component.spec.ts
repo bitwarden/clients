@@ -79,11 +79,13 @@ describe("PremiumUpgradeNudgeComponent", () => {
     clientType = ClientType.Web,
     tier$ = of(premiumTier(120)),
     disableClose = false,
+    messages = {},
   }: {
     options?: PremiumUpgradeNudgeOptions;
     clientType?: ClientType;
     tier$?: Observable<PersonalSubscriptionPricingTier>;
     disableClose?: boolean;
+    messages?: Record<string, string>;
   } = {}) => {
     dialogRef = mock<DialogRef>({ isDrawer: false, disableClose });
     subscriptionPricingService = mock<SubscriptionPricingServiceAbstraction>();
@@ -92,7 +94,7 @@ describe("PremiumUpgradeNudgeComponent", () => {
     platformUtilsService.getClientType.mockReturnValue(clientType);
     validationService = mock<ValidationService>();
     const i18nService = mock<I18nService>();
-    i18nService.t.mockImplementation((key: string) => key);
+    i18nService.t.mockImplementation((key: string) => messages[key] ?? key);
     const themeStateService = mock<ThemeStateService>();
     Object.defineProperty(themeStateService, "selectedTheme$", { value: selectedTheme$ });
 
@@ -151,6 +153,12 @@ describe("PremiumUpgradeNudgeComponent", () => {
     const pillWrapper = () => query("app-premium-pill")!.parentElement!;
     const title = () =>
       query("[data-testid='bit-dialog-title']")!.textContent!.replace(/\s+/g, " ");
+
+    it("splits the translated title, not its key", async () => {
+      await setup({ messages: { nudgeTitle: "Find and fix security risks with reports" } });
+
+      expect(pillWrapper().firstChild?.textContent).toBe("reports");
+    });
 
     it("keeps the Premium pill with the last word of the title", async () => {
       await setup({
