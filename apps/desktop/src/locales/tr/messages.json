@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "Paylaşılan klasör ekle"
   },
-  "searchSharedFolder": {
-    "message": "Paylaşılan klasörde ara"
-  },
-  "searchMyFolder": {
-    "message": "Klasörlerimde ara"
-  },
-  "viewSharedFolderWithName": {
-    "message": "Paylaşılan klasörü görüntüle - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Paylaşılan klasörü sil"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "Paylaş"
   },
-  "moveToOrganization": {
-    "message": "Kuruluşa taşı"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ $ORGNAME$ kuruluşuna taşındı",
     "placeholders": {
@@ -326,9 +308,6 @@
   "attachments": {
     "message": "Ekler"
   },
-  "attachmentsNeedFix": {
-    "message": "Bu kayıtta düzeltilmesi gereken eski dosya ekleri bulunuyor."
-  },
   "attachmentsUpgradeTitle": {
     "message": "Store sensitive documents safely"
   },
@@ -346,15 +325,6 @@
   },
   "viewItem": {
     "message": "Kaydı göster"
-  },
-  "viewCollectionWithName": {
-    "message": "Koleksiyonu görüntüle - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "Hesabı göster",
@@ -1077,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "$NAME$ koleksiyonu",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "$NAME$ klasörüm",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "$NAME$ klasörü",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Sahibi $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1252,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Seçimi sil"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "Bu koleksiyonlar kalıcı olarak silinecektir."
   },
   "deleteFolder": {
     "message": "Klasörü sil"
@@ -1451,18 +1391,8 @@
     "message": "Üreteç seçeneklerinize kurumsal ilke gereksinimleri uygulandı.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Koleksiyonda ara"
-  },
   "searchFolder": {
     "message": "Klasörde ara"
-  },
-  "searchFavorites": {
-    "message": "Favorilerde ara"
-  },
-  "searchType": {
-    "message": "Arama türü",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Yeni dosya ekle"
@@ -3004,27 +2934,6 @@
     "message": "Çöp kutusu",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Çöp kutusunda ara"
-  },
-  "searchArchive": {
-    "message": "Arşivde ara"
-  },
-  "searchLogin": {
-    "message": "Hesaplarda ara"
-  },
-  "searchCard": {
-    "message": "Kartlarda ara"
-  },
-  "searchIdentity": {
-    "message": "Kimliklerde ara"
-  },
-  "searchSecureNote": {
-    "message": "Güvenli notlarda ara"
-  },
-  "searchSshKey": {
-    "message": "SSH anahtarlarında ara"
-  },
   "permanentlyDeleteItem": {
     "message": "Kaydı kalıcı olarak sil"
   },
@@ -3057,12 +2966,6 @@
   },
   "deletedCollections": {
     "message": "Silinmiş koleksiyonlar"
-  },
-  "collectionDeleted": {
-    "message": "Koleksiyon silindi"
-  },
-  "collectionsDeleted": {
-    "message": "Koleksiyonlar silindi"
   },
   "itemAddedToFolder": {
     "message": "Item added to folder"
@@ -3755,9 +3658,6 @@
   "options": {
     "message": "Seçenekler"
   },
-  "moreOptions": {
-    "message": "Diğer seçenekler"
-  },
   "optionsForItem": {
     "message": "$NAME$ seçenekleri",
     "placeholders": {
@@ -3943,12 +3843,6 @@
   },
   "allVaults": {
     "message": "Tüm kasalar"
-  },
-  "searchOrganization": {
-    "message": "Kuruluşta ara"
-  },
-  "searchMyVault": {
-    "message": "Kasamda ara"
   },
   "forwardedEmail": {
     "message": "İletilen e-posta maskesi"
@@ -5055,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "Dosya seçin"
+  },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "Dosya seç"
@@ -6499,9 +6397,6 @@
   "folderName": {
     "message": "Klasör adı"
   },
-  "folderHintText": {
-    "message": "Üst klasörün adının sonuna “/” ekleyerek klasörleri iç içe koyabilirsiniz. Örnek: Sosyal/Forumlar"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -6642,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "Bu koleksiyonlara ata"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Yalnızca bu koleksiyonlara erişimi olan kuruluş üyeleri kayıtı görebilecektir."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Bu paylaşılan klasörlere erişimi olan kasa üyeleri kaydı görebilir."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Yalnızca bu koleksiyonlara erişimi olan kuruluş üyeleri kayıtları görebilecektir."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Bu paylaşılan klasörlere erişimi olan kasa üyeleri kayıtları görebilir."
@@ -6674,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Atanacak koleksiyonları seçin"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ kayıt kalıcı olarak seçilen kuruluşa aktarılacaktır. Artık bu kayıtlara sahip olmayacaksınız.",
@@ -6709,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 kayıt kalıcı olarak seçilen kuruluşa aktarılacaktır. Artık bu kayıta sahip olmayacaksınız."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 kayıt seçilen kasaya kalıcı olarak aktarılacak. Bu kaydın sahibi artık siz olmayacaksınız."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ öğe seçilen kuruluşa kalıcı olarak aktarılacak. Bu öğelerin sahibi artık siz olmayacaksınız.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ öğe seçilen kasaya kalıcı olarak aktarılacak. Bu öğelerin sahibi artık siz olmayacaksınız.",
@@ -6752,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Paylaşılan klasörler başarıyla eklendi"
   },
-  "itemMovedToCollection": {
-    "message": "Kayıt koleksiyona taşındı"
-  },
   "itemAddedToSharedFolder": {
     "message": "Kayıt paylaşılan klasöre eklendi"
-  },
-  "itemMovedToCollections": {
-    "message": "Kayıt koleksiyonlara taşındı"
   },
   "itemAddedToSharedFolders": {
     "message": "Kayıt paylaşılan klasörlere eklendi"
   },
-  "itemsMovedToCollection": {
-    "message": "Kayıtlar koleksiyona taşındı"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Kayıtlar paylaşılan klasöre eklendi"
-  },
-  "itemsMovedToCollections": {
-    "message": "Kayıtlar koleksiyonlara taşındı"
   },
   "itemsAddedToSharedFolders": {
     "message": "Kayıtlar paylaşılan klasörlere eklendi"
@@ -7199,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "Kuruluş askıya alındı"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "Askıya alınmış kuruluşlardaki kayıtlara erişilemez. Destek almak için kuruluş sahibinizle iletişime geçin."
-  },
   "percentageCompleted": {
     "message": "%$PERCENT$ tamamlandı",
     "placeholders": {
@@ -7214,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "Çöp kutusunda hiç kayıt yok"
   },
-  "noItemsInTrashDesc": {
-    "message": "Sildiğiniz kayıtlar burada görünecek ve 30 gün sonra kalıcı olarak silinecektir"
-  },
   "noItemsInTrashDescription": {
     "message": "Sildiğiniz kayıtlar burada görünür ve 30 gün sonra kalıcı olarak silinir."
-  },
-  "noItemsInVault": {
-    "message": "Kasada hiç kayıt yok"
   },
   "noItemsInMyVault": {
     "message": "Kasamda kayıt yok"
@@ -7276,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "Kasanız sadece parolalarınız için değil. Hesaplarınızı, kimliklerinizi, kredi kartlarınızı ve notlarınızı da güvenle burada depolayabilirsiniz."
-  },
   "emptySharedFolderDescription": {
     "message": "Bu paylaşılan klasöre öğeler ekleyin, ardından diğer $VAULT_NAME$ üyelerine erişim verin.",
     "placeholders": {
@@ -7305,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Başlamak için hesaplar, kimlikler, kartlar ve diğer kayıtları ekleyin."
-  },
-  "emptyFavorites": {
-    "message": "Henüz hiçbir kaydı favorilere eklemediniz"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Sık kullandığınız kayıtları hızlı erişim için favorilere ekleyin."
   },
   "noSearchResults": {
     "message": "Hiçbir sonuç bulunamadı"
@@ -7488,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "Banka telefonu"
-  },
-  "searchBankAccount": {
-    "message": "Banka hesabı ara"
-  },
-  "searchPassport": {
-    "message": "Pasaport ara"
   },
   "copyAccountNumber": {
     "message": "Hesap numarasını kopyala"
@@ -7695,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Koleksiyonu sil"
-  },
-  "deleteCollectionsCount": {
-    "message": "$COUNT$ koleksiyonu sil",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Bu koleksiyon kalıcı olarak silinecektir."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Bu koleksiyonlar kalıcı olarak silinecektir."
   },
   "duplicateAttachmentNameError": {
     "message": "Aynı dosya adına sahip birden fazla ek olamaz"
@@ -7950,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Kayıtları başkalarıyla güvenle paylaşın"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Bir kaydı bir koleksiyona taşıyarak kuruluşunuzdaki diğer kişilerle güvenle paylaşabilirsiniz."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "Bir kaydı paylaşılan bir klasöre taşıyarak diğer kasa üyeleriyle güvenle paylaşabilirsiniz."
   },
@@ -8037,9 +7857,60 @@
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

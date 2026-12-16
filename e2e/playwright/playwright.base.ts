@@ -38,7 +38,7 @@ export const webVaultServer: PlaywrightTestConfig["webServer"] = IS_DEV_SERVER
   ? {
       command: SERVE_COMMAND,
       url: WEB_VAULT_URL,
-      cwd: "..",
+      cwd: "../..",
       ignoreHTTPSErrors: true,
       reuseExistingServer: !process.env.CI,
       timeout: BUILD_TIMEOUT_MS,
