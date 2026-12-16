@@ -895,15 +895,38 @@ describe("HealthComponent", () => {
         );
       });
 
-      it("records the nudge as shown before opening it", async () => {
+      it("records the nudge as shown once it opens", async () => {
         // Upgrading opens checkout in a new tab, which closes the popup with no close event,
         // so recording on close would show the nudge again on the next visit.
         await initWithReport();
 
         expect(healthAccessService.setUpgradeNudgeShown).toHaveBeenCalledWith(userId);
-        expect(healthAccessService.setUpgradeNudgeShown.mock.invocationCallOrder[0]).toBeLessThan(
-          premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mock.invocationCallOrder[0],
-        );
+      });
+
+      it("does not record the nudge as shown for a user with premium", async () => {
+        // The nudge service skips Premium users, and they must still get the nudge if Premium lapses.
+        hasPremium$.next(true);
+        premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(true);
+
+        await initWithReport();
+
+        expect(healthAccessService.setUpgradeNudgeShown).not.toHaveBeenCalled();
+      });
+
+      it("shows the nudge on a later visit once the user's premium has lapsed", async () => {
+        hasPremium$.next(true);
+        premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(true);
+        await initWithReport();
+        fixture.destroy();
+
+        hasPremium$.next(false);
+        premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(false);
+        await initComponent();
+        await settle();
+
+        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledTimes(2);
+        expect(healthAccessService.setUpgradeNudgeShown).toHaveBeenCalledTimes(1);
+        expect(healthAccessService.setUpgradeNudgeShown).toHaveBeenCalledWith(userId);
       });
 
       it("does not show the nudge before the User has run a scan", async () => {
@@ -977,6 +1000,7 @@ describe("HealthComponent", () => {
           error,
         );
         expect(overview()).not.toBeNull();
+        expect(healthAccessService.setUpgradeNudgeShown).not.toHaveBeenCalled();
       });
     });
 

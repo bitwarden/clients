@@ -169,8 +169,8 @@ export class HealthComponent {
       )
       .subscribe();
 
-    // Shows the upgrade nudge once, over a free user's first completed report. The nudge service
-    // skips Premium users itself.
+    // Shows the upgrade nudge once, over a free user's first completed report, including a user
+    // whose Premium has lapsed. The nudge service skips Premium users itself.
     toObservable(this.userId)
       .pipe(
         filterOutNullish(),
@@ -224,12 +224,15 @@ export class HealthComponent {
 
   private async showUpgradeNudge(userId: UserId): Promise<void> {
     try {
-      // Marked before opening: "Upgrade to Premium" opens checkout in a new tab, which closes
-      // the popup without the nudge ever reporting that it closed.
-      await this.healthAccessService.setUpgradeNudgeShown(userId);
-      await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(
+      const hasPremium = await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(
         HEALTH_UPGRADE_NUDGE_OPTIONS,
       );
+      // Recorded only once the nudge has actually opened, so a Premium user who lapses later
+      // still gets it. Recorded on open rather than on close: "Upgrade to Premium" opens checkout
+      // in a new tab, which closes the popup without the nudge reporting that it closed.
+      if (!hasPremium) {
+        await this.healthAccessService.setUpgradeNudgeShown(userId);
+      }
     } catch (error: unknown) {
       this.logService.error("Failed to show the Health upgrade nudge", error);
     }
