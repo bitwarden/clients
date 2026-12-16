@@ -255,9 +255,6 @@ export class ImportComponent implements OnInit, OnDestroy, AfterViewInit {
   protected organization: Organization | undefined = undefined;
   protected destroy$ = new Subject<void>();
 
-  protected readonly isCardTypeRestricted$: Observable<boolean> =
-    this.restrictedItemTypesService.restricted$.pipe(map((items) => items.length > 0));
-
   private _importBlockedByPolicy = false;
   protected isFromAC = false;
   private onePasswordImportRunning = false;
