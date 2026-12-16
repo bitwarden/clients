@@ -6,7 +6,7 @@ import { OrganizationDataOwnershipPolicy } from "./organization-data-ownership.c
 
 export default {
   ...policyDrawerMeta(new OrganizationDataOwnershipPolicy()),
-  title: "Admin Console/Organizations/Policies/Organization Data Ownership",
+  title: "Organizations/Policies/Organization Data Ownership",
 };
 
 type Story = StoryObj<PolicyDialogStoryArgs>;

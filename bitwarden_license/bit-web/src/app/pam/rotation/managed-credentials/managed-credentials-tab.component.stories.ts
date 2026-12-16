@@ -263,7 +263,7 @@ const routes: Routes = [
 ];
 
 export default {
-  title: "Web/PAM/Rotation/Managed Credentials Tab",
+  title: "Rotation/Managed Credentials Tab",
   component: ManagedCredentialsTabComponent,
   render: () => ({ template: `<router-outlet></router-outlet>` }),
   decorators: [

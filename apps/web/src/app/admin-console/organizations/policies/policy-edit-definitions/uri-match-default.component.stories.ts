@@ -6,7 +6,7 @@ import { UriMatchDefaultPolicy } from "./uri-match-default.component";
 
 export default {
   ...policyDrawerMeta(new UriMatchDefaultPolicy()),
-  title: "Admin Console/Organizations/Policies/Default URI Match Detection",
+  title: "Organizations/Policies/Default URI Match Detection",
 } satisfies Meta<PolicyDialogStoryArgs>;
 
 type Story = StoryObj<PolicyDialogStoryArgs>;

@@ -230,7 +230,7 @@ const sharedDecorators = [
 ];
 
 export default {
-  title: "Admin Console/Organizations/Members/Edit Member Dialog",
+  title: "Organizations/Members/Edit Member Dialog",
   component: EditMemberDialogComponent,
   decorators: sharedDecorators,
 } as Meta;

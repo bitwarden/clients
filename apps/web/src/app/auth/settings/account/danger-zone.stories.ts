@@ -13,7 +13,7 @@ import { DangerZoneComponent } from "./danger-zone.component";
 class MockConfigService implements Partial<ConfigService> {}
 
 export default {
-  title: "Web/Danger Zone",
+  title: "Danger Zone",
   component: DangerZoneComponent,
   decorators: [
     moduleMetadata({

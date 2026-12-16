@@ -74,7 +74,7 @@ function providerUser(
 }
 
 export default {
-  title: "Admin Console/Providers/Manage/Members",
+  title: "Manage/Members",
   component: MembersComponent,
   decorators: [
     componentWrapperDecorator(

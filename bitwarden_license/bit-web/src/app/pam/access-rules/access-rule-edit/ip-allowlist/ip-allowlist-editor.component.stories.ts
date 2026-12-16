@@ -36,7 +36,7 @@ function cidrArray(
 }
 
 export default {
-  title: "Web/PAM/IP Allowlist Editor",
+  title: "IP Allowlist Editor",
   component: IpAllowlistEditorComponent,
   decorators: [
     moduleMetadata({

@@ -32,7 +32,7 @@ function withParams(params: AssignConnectorDialogParams) {
 }
 
 export default {
-  title: "Web/PAM/Rotation/Assign Connector Dialog",
+  title: "Rotation/Assign Connector Dialog",
   component: AssignConnectorDialogComponent,
   decorators: [
     applicationConfig({

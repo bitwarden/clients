@@ -9,7 +9,7 @@ import { DisablePersonalVaultExportPolicy } from "./disable-personal-vault-expor
 
 export default {
   ...policyDrawerMeta(new DisablePersonalVaultExportPolicy()),
-  title: "Admin Console/Organizations/Policies/Disable Personal Vault Export",
+  title: "Organizations/Policies/Disable Personal Vault Export",
 };
 
 type Story = StoryObj<PolicyDrawerStoryArgs>;

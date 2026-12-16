@@ -13,7 +13,7 @@ import { OnboardingService } from "./services/onboarding.service";
 const mockOrganizationId = "story-org-id" as OrganizationId;
 
 export default {
-  title: "DIRT/Access Intelligence/Post Import Modal Dialog",
+  title: "Access Intelligence/Post Import Modal Dialog",
   component: PostImportModalDialogComponent,
   decorators: [
     applicationConfig({

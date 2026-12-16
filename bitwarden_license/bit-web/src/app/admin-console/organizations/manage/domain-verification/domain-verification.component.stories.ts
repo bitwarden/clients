@@ -59,7 +59,7 @@ function storyProviders(orgDomains: OrganizationDomainResponse[]) {
 }
 
 export default {
-  title: "Admin Console/Organizations/Domain Verification",
+  title: "Organizations/Domain Verification",
   component: DomainVerificationComponent,
   decorators: [
     moduleMetadata({

@@ -23,7 +23,7 @@ const collections = [
 const ids = (...values: string[]): CollectionId[] => values as unknown as CollectionId[];
 
 export default {
-  title: "Web/PAM/Access Rule Collection Badges",
+  title: "Access Rule Collection Badges",
   component: AccessRuleCollectionBadgesComponent,
   decorators: [
     moduleMetadata({

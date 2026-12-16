@@ -48,7 +48,7 @@ const atUrl =
   };
 
 export default {
-  title: "Admin Console/Providers/Providers",
+  title: "Providers",
   component: ProvidersComponent,
   render: () => ({ template: `<router-outlet></router-outlet>` }),
   decorators: [

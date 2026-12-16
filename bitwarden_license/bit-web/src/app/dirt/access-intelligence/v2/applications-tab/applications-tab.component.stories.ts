@@ -48,7 +48,7 @@ import { ApplicationsTabComponent } from "./applications-tab.component";
 const orgId = "org-123" as OrganizationId;
 
 export default {
-  title: "DIRT/Access Intelligence/Applications Tab",
+  title: "Access Intelligence/Applications Tab",
   component: ApplicationsTabComponent,
   decorators: [
     componentWrapperDecorator(

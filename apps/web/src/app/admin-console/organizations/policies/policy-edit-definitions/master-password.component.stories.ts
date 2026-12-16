@@ -6,7 +6,7 @@ import { MasterPasswordPolicy } from "./master-password.component";
 
 export default {
   ...policyDrawerMeta(new MasterPasswordPolicy()),
-  title: "Admin Console/Organizations/Policies/Master Password",
+  title: "Organizations/Policies/Master Password",
 };
 
 type Story = StoryObj<PolicyDialogStoryArgs>;

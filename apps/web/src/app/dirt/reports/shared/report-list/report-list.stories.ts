@@ -25,7 +25,7 @@ import { ReportCardComponent } from "../report-card/report-card.component";
 import { ReportListComponent } from "./report-list.component";
 
 export default {
-  title: "Web/Reports/List",
+  title: "Reports/List",
   component: ReportListComponent,
   decorators: [
     moduleMetadata({

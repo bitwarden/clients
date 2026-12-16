@@ -64,7 +64,7 @@ const mockLogService = {
 };
 
 export default {
-  title: "DIRT/Access Intelligence/Access Intelligence Drawer",
+  title: "Access Intelligence/Access Intelligence Drawer",
   component: AccessIntelligenceDrawerV2Component,
   decorators: [
     moduleMetadata({

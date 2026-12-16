@@ -7,7 +7,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
 import { PricingCardComponent } from "./pricing-card.component";
 
 export default {
-  title: "Billing/Pricing Card",
+  title: "Pricing Card",
   component: PricingCardComponent,
   decorators: [
     moduleMetadata({

@@ -113,7 +113,7 @@ function storyProviders(
 }
 
 export default {
-  title: "Admin Console/Organizations/Sponsorships/Families For Enterprise Setup",
+  title: "Organizations/Sponsorships/Families For Enterprise Setup",
   component: FamiliesForEnterpriseSetupComponent,
   decorators: [
     applicationConfig({

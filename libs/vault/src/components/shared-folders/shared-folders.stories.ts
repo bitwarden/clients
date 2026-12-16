@@ -251,7 +251,7 @@ const template = /* HTML */ `
 `;
 
 export default {
-  title: "Vault/Shared Folders",
+  title: "Shared Folders",
   component: SharedFoldersComponent,
   render: () => ({ template }),
   args: {

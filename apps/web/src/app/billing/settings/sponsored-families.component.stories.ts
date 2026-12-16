@@ -55,7 +55,7 @@ const mockAvatarService = { avatarColor$: of("#175DDC") };
 const mockConfigService = { getFeatureFlag$: () => of(false) } as unknown as ConfigService;
 
 export default {
-  title: "Billing/Settings/Sponsored Families",
+  title: "Settings/Sponsored Families",
   component: SponsoredFamiliesComponent,
   decorators: [
     moduleMetadata({

@@ -183,7 +183,7 @@ const mockCoachmarkService: Partial<CoachmarkService> = {
 };
 
 export default {
-  title: "Admin Console/Organizations/Collections/Vault Header",
+  title: "Organizations/Collections/Vault Header",
   component: VaultHeaderComponent,
   args: {
     filter: { organizationId: "org-1" as OrganizationId } satisfies RoutedVaultFilterModel,

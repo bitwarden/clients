@@ -20,7 +20,7 @@ const NAME_INPUT = "#access-connector-register-dialog_input_name";
 const SUBMIT_BUTTON = "#access-connector-register-dialog_button_submit";
 
 export default {
-  title: "Web/PAM/Rotation/Access Connector Register Dialog",
+  title: "Rotation/Access Connector Register Dialog",
   component: AccessConnectorRegisterDialogComponent,
   decorators: [
     moduleMetadata({

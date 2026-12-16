@@ -10,7 +10,7 @@ import { OnboardingTaskComponent } from "./onboarding-task.component";
 import { OnboardingComponent } from "./onboarding.component";
 
 export default {
-  title: "Web/Vault/Onboarding",
+  title: "Onboarding",
   component: OnboardingComponent,
   decorators: [
     moduleMetadata({

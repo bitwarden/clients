@@ -9,7 +9,7 @@ import { FreeFamiliesSponsorshipPolicy } from "./free-families-sponsorship.compo
 
 export default {
   ...policyDrawerMeta(new FreeFamiliesSponsorshipPolicy()),
-  title: "Admin Console/Organizations/Policies/Free Families Sponsorship",
+  title: "Organizations/Policies/Free Families Sponsorship",
 } satisfies Meta<PolicyDrawerStoryArgs>;
 
 type Story = StoryObj<PolicyDrawerStoryArgs>;

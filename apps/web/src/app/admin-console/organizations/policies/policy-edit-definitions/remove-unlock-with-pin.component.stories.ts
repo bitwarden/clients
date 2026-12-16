@@ -6,7 +6,7 @@ import { RemoveUnlockWithPinPolicy } from "./remove-unlock-with-pin.component";
 
 export default {
   ...policyDrawerMeta(new RemoveUnlockWithPinPolicy()),
-  title: "Admin Console/Organizations/Policies/Remove Unlock With PIN",
+  title: "Organizations/Policies/Remove Unlock With PIN",
 };
 
 type Story = StoryObj<PolicyDrawerStoryArgs>;

@@ -31,7 +31,7 @@ function withParams(params: AccessConnectorTokenDialogParams) {
 }
 
 export default {
-  title: "Web/PAM/Rotation/Access Connector Token Dialog",
+  title: "Rotation/Access Connector Token Dialog",
   component: AccessConnectorTokenDialogComponent,
   decorators: [
     applicationConfig({

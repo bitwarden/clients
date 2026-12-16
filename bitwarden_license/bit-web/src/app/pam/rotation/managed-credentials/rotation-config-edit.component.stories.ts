@@ -141,7 +141,7 @@ const routes: Routes = [
 ];
 
 export default {
-  title: "Web/PAM/Rotation/Config Edit",
+  title: "Rotation/Config Edit",
   component: RotationConfigEditComponent,
   render: () => ({ template: `<router-outlet></router-outlet>` }),
   // The due callout's age is relative to `Date.now()`, so the clock starts where the dates do.

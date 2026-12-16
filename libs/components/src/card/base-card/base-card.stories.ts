@@ -33,7 +33,7 @@ export const Default: Story = {
               The <code>&lt;bit-base-card&gt;</code> component is a container that applies our standard border and box-shadow. In most cases, <code>&lt;bit-card&gt;</code> should be used for consistency
             </p>
             <p bitTypography="body1" class="!tw-mb-0">
-              <code>&lt;bit-base-card&gt;</code> is used in the <a bitLink href="/?path=/story/web-reports-card--enabled">ReportCardComponent</a> and <strong>IntegrationsCardComponent</strong> since they have custom padding requirements
+              <code>&lt;bit-base-card&gt;</code> is used in the <a bitLink href="/?path=/story/dirt-reports-card--enabled">ReportCardComponent</a> and <strong>IntegrationsCardComponent</strong> since they have custom padding requirements
             </p>
         </bit-base-card>
     `,

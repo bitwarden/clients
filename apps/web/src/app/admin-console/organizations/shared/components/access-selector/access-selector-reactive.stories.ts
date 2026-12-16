@@ -10,7 +10,7 @@ import { actionsData, itemsFactory } from "./storybook-utils";
  * Displays the Access Selector embedded in a reactive form.
  */
 export default {
-  title: "Admin Console/Organizations/Access Selector/Reactive form",
+  title: "Organizations/Access Selector/Reactive form",
   decorators: baseComponentDefinition.decorators,
   argTypes: {
     formObj: { table: { disable: true } },

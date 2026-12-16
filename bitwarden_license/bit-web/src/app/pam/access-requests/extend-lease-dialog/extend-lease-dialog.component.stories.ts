@@ -12,7 +12,7 @@ const dialogRef = { close: () => {} };
 const REASON_INPUT = "#extend-lease-dialog_textarea_reason";
 
 export default {
-  title: "Web/PAM/Extend Lease Dialog",
+  title: "Extend Lease Dialog",
   component: ExtendLeaseDialogComponent,
   decorators: [
     moduleMetadata({

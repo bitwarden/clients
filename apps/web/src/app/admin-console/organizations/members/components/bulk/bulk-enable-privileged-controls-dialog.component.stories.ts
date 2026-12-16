@@ -54,7 +54,7 @@ const mockDialogRef = {
 };
 
 export default {
-  title: "Admin Console/Organizations/Members/Bulk Actions/Bulk Enable Privileged Controls Dialog",
+  title: "Organizations/Members/Bulk Actions/Bulk Enable Privileged Controls Dialog",
   component: BulkEnablePrivilegedControlsDialogComponent,
   decorators: [
     moduleMetadata({

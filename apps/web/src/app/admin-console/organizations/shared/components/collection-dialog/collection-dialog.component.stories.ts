@@ -147,7 +147,7 @@ function makeCollectionAdminService(collection?: CollectionAdminView) {
 }
 
 export default {
-  title: "Admin Console/Organizations/Collections/Collection Dialog",
+  title: "Organizations/Collections/Collection Dialog",
   component: CollectionDialogComponent,
   decorators: [
     moduleMetadata({

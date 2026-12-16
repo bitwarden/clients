@@ -6,7 +6,7 @@ import { I18nMockService } from "@bitwarden/components";
 import { ImportConfirmationStatesComponent } from "./import-confirmation-states.component";
 
 export default {
-  title: "Tools/Import/Extension tab states",
+  title: "Import/Extension tab states",
   component: ImportConfirmationStatesComponent,
   decorators: [
     moduleMetadata({

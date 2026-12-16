@@ -249,7 +249,7 @@ const routes: Routes = [
 ];
 
 export default {
-  title: "Web/PAM/Rotation/Target Systems Tab",
+  title: "Rotation/Target Systems Tab",
   component: TargetSystemsTabComponent,
   render: () => ({ template: `<router-outlet></router-outlet>` }),
   decorators: [

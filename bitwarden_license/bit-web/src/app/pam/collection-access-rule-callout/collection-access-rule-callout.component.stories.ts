@@ -49,7 +49,7 @@ function withRules(rules: AccessRuleView[], { canManageAccessRules = true } = {}
 }
 
 export default {
-  title: "Web/PAM/Collection Access Rule Callout",
+  title: "Collection Access Rule Callout",
   component: CollectionAccessRuleCalloutComponent,
   decorators: [
     applicationConfig({

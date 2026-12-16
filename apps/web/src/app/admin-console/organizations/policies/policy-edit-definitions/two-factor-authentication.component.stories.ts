@@ -6,7 +6,7 @@ import { TwoFactorAuthenticationPolicy } from "./two-factor-authentication.compo
 
 export default {
   ...policyDrawerMeta(new TwoFactorAuthenticationPolicy()),
-  title: "Admin Console/Organizations/Policies/Two Factor Authentication",
+  title: "Organizations/Policies/Two Factor Authentication",
 };
 
 type Story = StoryObj<PolicyDrawerStoryArgs>;

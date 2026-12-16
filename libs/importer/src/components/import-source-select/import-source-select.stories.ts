@@ -10,7 +10,7 @@ import { I18nMockService } from "@bitwarden/components";
 import { ImportSourceSelectComponent } from "./import-source-select.component";
 
 export default {
-  title: "Tools/Import/Source Select",
+  title: "Import/Source Select",
   component: ImportSourceSelectComponent,
   decorators: [
     moduleMetadata({

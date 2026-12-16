@@ -12,7 +12,7 @@ import { DesktopAutotypeGaPolicy } from "./autotype-ga-policy.component";
 
 export default {
   ...policyDrawerMeta(new DesktopAutotypeGaPolicy()),
-  title: "Admin Console/Organizations/Policies/Desktop App Autofill",
+  title: "Organizations/Policies/Desktop App Autofill",
 };
 
 type Story = StoryObj<PolicyDialogStoryArgs>;

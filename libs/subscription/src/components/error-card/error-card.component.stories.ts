@@ -3,7 +3,7 @@ import { Meta, StoryObj } from "@storybook/angular";
 import { ErrorCardComponent } from "./error-card.component";
 
 export default {
-  title: "Billing/Error Card",
+  title: "Error Card",
   component: ErrorCardComponent,
   description:
     "A generic billing error card with an icon badge, title, description, and an optional action button. All copy is passed in already-localized so the card is reusable across surfaces.",

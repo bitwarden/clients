@@ -165,7 +165,7 @@ function inbox(options: { rows?: () => ApproverRow[]; loading?: boolean } = {}) 
 }
 
 export default {
-  title: "Web/PAM/Access Requests/Approvals Tab",
+  title: "Access Requests/Approvals Tab",
   component: ApprovalsTabComponent,
   beforeEach: startClockAtStoryNow,
   decorators: [

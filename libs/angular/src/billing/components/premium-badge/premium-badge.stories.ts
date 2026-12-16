@@ -20,7 +20,7 @@ const config = (enabled: boolean) =>
   });
 
 export default {
-  title: "Billing/Premium Badge",
+  title: "Premium Badge",
   component: PremiumBadgeComponent,
   parameters: {
     docs: {

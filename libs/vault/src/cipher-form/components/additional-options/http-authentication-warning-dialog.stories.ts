@@ -8,7 +8,7 @@ import { DialogRef, I18nMockService } from "@bitwarden/components";
 import { HTTPAuthenticationWarningDialogComponent } from "./http-authentication-warning-dialog.component";
 
 export default {
-  title: "Vault/Cipher Form/HTTP Authentication Warning Dialog",
+  title: "Cipher Form/HTTP Authentication Warning Dialog",
   component: HTTPAuthenticationWarningDialogComponent,
   decorators: [
     applicationConfig({ providers: [provideNoopAnimations()] }),

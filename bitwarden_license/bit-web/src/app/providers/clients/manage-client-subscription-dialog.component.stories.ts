@@ -57,7 +57,7 @@ function storyProviders(providerType: ProviderUserType, purchasedSeats: number) 
 }
 
 export default {
-  title: "Admin Console/Providers/Clients/Manage Client Subscription Dialog",
+  title: "Clients/Manage Client Subscription Dialog",
   component: ManageClientSubscriptionDialogComponent,
   decorators: [
     moduleMetadata({

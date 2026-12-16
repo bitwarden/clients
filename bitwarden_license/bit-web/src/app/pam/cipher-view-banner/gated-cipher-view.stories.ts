@@ -189,7 +189,7 @@ function gated(state: () => Record<string, unknown>) {
 }
 
 export default {
-  title: "Web/PAM/Gated Cipher View",
+  title: "Gated Cipher View",
   component: CipherViewComponent,
   decorators: [
     applicationConfig({

@@ -54,7 +54,7 @@ function makeResult(failedIds: string[]): BulkActionResult {
 }
 
 export default {
-  title: "Admin Console/Organizations/Members/Bulk Actions/Bulk Reinvite Failure Dialog",
+  title: "Organizations/Members/Bulk Actions/Bulk Reinvite Failure Dialog",
   component: BulkReinviteFailureDialogComponent,
   decorators: [
     moduleMetadata({

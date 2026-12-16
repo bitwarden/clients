@@ -9,7 +9,7 @@ import { UpgradeFlowService } from "@bitwarden/web-vault/app/billing/individual/
 import { UpgradeNavButtonComponent } from "@bitwarden/web-vault/app/billing/individual/upgrade/upgrade-nav-button/upgrade-nav-button/upgrade-nav-button.component";
 
 export default {
-  title: "Billing/Upgrade Navigation Button",
+  title: "Upgrade Navigation Button",
   component: UpgradeNavButtonComponent,
   decorators: [
     moduleMetadata({

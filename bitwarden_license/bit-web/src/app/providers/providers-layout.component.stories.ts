@@ -99,7 +99,7 @@ function provider(overrides: Partial<Provider> = {}): Provider {
 }
 
 export default {
-  title: "Admin Console/Providers/Providers Layout",
+  title: "Providers Layout",
   component: ProvidersLayoutComponent,
   render: () => ({ template: `<router-outlet></router-outlet>` }),
   decorators: [

@@ -88,7 +88,7 @@ const atUrl =
   };
 
 export default {
-  title: "Tools/Import/Shell Progress",
+  title: "Import/Shell Progress",
   component: ImportShellProgressComponent,
   render: () => ({ template: `<router-outlet></router-outlet>` }),
   decorators: [

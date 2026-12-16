@@ -57,7 +57,7 @@ function storyProviders(data: DomainAddEditDialogData) {
 }
 
 export default {
-  title: "Admin Console/Organizations/Domain Add-Edit Dialog",
+  title: "Organizations/Domain Add-Edit Dialog",
   component: DomainAddEditDialogComponent,
   decorators: [
     moduleMetadata({

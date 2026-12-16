@@ -29,7 +29,7 @@ function withParams(params: CustomRangeDialogParams) {
 }
 
 export default {
-  title: "Web/PAM/Access Audit/Custom Range Dialog",
+  title: "Access Audit/Custom Range Dialog",
   component: CustomRangeDialogComponent,
   beforeEach: startClockAtStoryNow,
   decorators: [

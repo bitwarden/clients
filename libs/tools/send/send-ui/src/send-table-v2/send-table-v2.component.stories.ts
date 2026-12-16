@@ -171,7 +171,7 @@ function decorators() {
 }
 
 export default {
-  title: "Tools/Sends/Send Table V2",
+  title: "Sends/Send Table V2",
   component: SendTableV2Component,
   argTypes: {
     addSend: { action: "addSend" },

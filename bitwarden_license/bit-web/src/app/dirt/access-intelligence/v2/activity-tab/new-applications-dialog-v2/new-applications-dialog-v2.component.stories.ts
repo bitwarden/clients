@@ -35,7 +35,7 @@ const mockDialogRef = {
 };
 
 export default {
-  title: "DIRT/Access Intelligence/Activity Tab/New Applications Dialog",
+  title: "Access Intelligence/Activity Tab/New Applications Dialog",
   component: NewApplicationsDialogV2Component,
   decorators: [
     moduleMetadata({

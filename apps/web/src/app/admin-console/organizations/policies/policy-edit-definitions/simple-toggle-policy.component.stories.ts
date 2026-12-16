@@ -98,7 +98,7 @@ function renderStory(args: StoryArgs) {
 }
 
 export default {
-  title: "Admin Console/Organizations/Policies/Simple Toggle Policy",
+  title: "Organizations/Policies/Simple Toggle Policy",
   component: SimpleTogglePolicyComponent,
   args: {
     enabled: false,

@@ -13,7 +13,7 @@ import { ImportControlsLastPassLoginComponent } from "./import-controls-lastpass
 const storyFor = (stage: LastPassInlineScreen): Story => ({ args: { stage } });
 
 export default {
-  title: "Tools/Import/Controls/LastPass login",
+  title: "Import/Controls/LastPass login",
   component: ImportControlsLastPassLoginComponent,
   decorators: [
     moduleMetadata({

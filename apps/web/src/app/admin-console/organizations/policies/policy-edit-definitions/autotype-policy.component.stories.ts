@@ -6,7 +6,7 @@ import { DesktopAutotypeDefaultSettingPolicy } from "./autotype-policy.component
 
 export default {
   ...policyDrawerMeta(new DesktopAutotypeDefaultSettingPolicy()),
-  title: "Admin Console/Organizations/Policies/Desktop Autotype Default Setting",
+  title: "Organizations/Policies/Desktop Autotype Default Setting",
 } satisfies Meta<PolicyDrawerStoryArgs>;
 
 type Story = StoryObj<PolicyDrawerStoryArgs>;

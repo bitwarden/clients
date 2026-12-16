@@ -252,7 +252,7 @@ const routes: Routes = [
 ];
 
 export default {
-  title: "Web/PAM/Rotation/Access Connector Detail",
+  title: "Rotation/Access Connector Detail",
   component: AccessConnectorDetailComponent,
   beforeEach: startClockAtStoryNow,
   render: () => ({ template: `<router-outlet></router-outlet>` }),

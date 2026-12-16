@@ -83,7 +83,7 @@ function detail(
 }
 
 export default {
-  title: "Web/PAM/Access Requests/Request Detail",
+  title: "Access Requests/Request Detail",
   component: AccessRequestDialogComponent,
   beforeEach: startClockAtStoryNow,
   decorators: [

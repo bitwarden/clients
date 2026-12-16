@@ -9,7 +9,7 @@ import { I18nMockService } from "@bitwarden/components";
 import { PasswordCalloutComponent } from "./password-callout.component";
 
 export default {
-  title: "Auth/Password Callout",
+  title: "Password Callout",
   component: PasswordCalloutComponent,
   decorators: [
     moduleMetadata({

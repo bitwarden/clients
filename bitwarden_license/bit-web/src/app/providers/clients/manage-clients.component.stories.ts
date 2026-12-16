@@ -103,7 +103,7 @@ const atUrl =
   };
 
 export default {
-  title: "Admin Console/Providers/Clients/Manage Clients",
+  title: "Clients/Manage Clients",
   component: ManageClientsComponent,
   render: () => ({
     template: `<bit-layout style="height: 800px">

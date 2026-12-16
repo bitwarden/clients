@@ -526,7 +526,7 @@ const baseProps: StoryProps = {
 };
 
 export default {
-  title: "Vault/Vault Items Table",
+  title: "Vault Items Table",
   component: VaultItemsTableComponent,
   render: (args) => ({ props: args, template }),
   args: baseProps,

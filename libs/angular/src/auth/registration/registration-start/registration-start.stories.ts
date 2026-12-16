@@ -44,7 +44,7 @@ import { PreloadedEnglishI18nModule } from "../../../../../../apps/web/src/app/c
 import { RegistrationStartComponent } from "./registration-start.component";
 
 export default {
-  title: "Auth/Registration/Registration Start",
+  title: "Registration/Registration Start",
   component: RegistrationStartComponent,
 } as Meta;
 

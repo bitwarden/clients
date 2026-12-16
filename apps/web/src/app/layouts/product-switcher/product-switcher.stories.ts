@@ -120,7 +120,7 @@ class StoryLayoutComponent {}
 class StoryContentComponent {}
 
 export default {
-  title: "Web/Product Switcher",
+  title: "Product Switcher",
   decorators: [
     moduleMetadata({
       declarations: [

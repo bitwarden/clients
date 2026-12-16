@@ -6,7 +6,7 @@ import { RestrictedItemTypesPolicy } from "./restricted-item-types.component";
 
 export default {
   ...policyDrawerMeta(new RestrictedItemTypesPolicy()),
-  title: "Admin Console/Organizations/Policies/Restricted Item Types",
+  title: "Organizations/Policies/Restricted Item Types",
 } satisfies Meta<PolicyDrawerStoryArgs>;
 
 type Story = StoryObj<PolicyDrawerStoryArgs>;

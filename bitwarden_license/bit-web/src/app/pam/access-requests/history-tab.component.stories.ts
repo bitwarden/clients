@@ -203,7 +203,7 @@ function history(requests: () => Ended[] = frameRequests) {
 }
 
 export default {
-  title: "Web/PAM/Access Requests/History Tab",
+  title: "Access Requests/History Tab",
   component: HistoryTabComponent,
   beforeEach: startClockAtStoryNow,
   decorators: [

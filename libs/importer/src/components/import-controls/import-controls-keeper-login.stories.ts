@@ -17,7 +17,7 @@ import { ImportControlsKeeperLoginComponent } from "./import-controls-keeper-log
 const storyFor = (stage: KeeperInlineScreen): Story => ({ args: { stage } });
 
 export default {
-  title: "Tools/Import/Controls/Keeper login",
+  title: "Import/Controls/Keeper login",
   component: ImportControlsKeeperLoginComponent,
   decorators: [
     moduleMetadata({

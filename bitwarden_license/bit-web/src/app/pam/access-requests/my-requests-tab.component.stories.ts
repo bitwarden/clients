@@ -119,7 +119,7 @@ function myAccess(
 const empty = (): ReturnType<typeof content> => ({ pending: [], leases: [] });
 
 export default {
-  title: "Web/PAM/Access Requests/My Requests Tab",
+  title: "Access Requests/My Requests Tab",
   component: MyRequestsTabComponent,
   beforeEach: startClockAtStoryNow,
   decorators: [

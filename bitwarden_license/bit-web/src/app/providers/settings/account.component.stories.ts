@@ -40,7 +40,7 @@ const mockProvider = new ProviderResponse({
 class StubHeaderComponent {}
 
 export default {
-  title: "Admin Console/Providers/Settings/Account",
+  title: "Settings/Account",
   component: AccountComponent,
   decorators: [
     moduleMetadata({

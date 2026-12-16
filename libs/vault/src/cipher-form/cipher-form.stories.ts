@@ -133,7 +133,7 @@ const actionsData = {
 };
 
 export default {
-  title: "Vault/Cipher Form",
+  title: "Cipher Form",
   component: CipherFormComponent,
   decorators: [
     moduleMetadata({

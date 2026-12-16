@@ -36,7 +36,7 @@ const mockConfigService = {
 } as unknown as ConfigService;
 
 export default {
-  title: "Billing/Individual/Self-Hosted Premium",
+  title: "Individual/Self-Hosted Premium",
   component: SelfHostedPremiumComponent,
   decorators: [
     moduleMetadata({

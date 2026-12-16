@@ -6,7 +6,7 @@ import { RequireSsoPolicy } from "./require-sso.component";
 
 export default {
   ...policyDrawerMeta(new RequireSsoPolicy()),
-  title: "Admin Console/Organizations/Policies/Require SSO",
+  title: "Organizations/Policies/Require SSO",
 };
 
 type Story = StoryObj<PolicyDrawerStoryArgs>;

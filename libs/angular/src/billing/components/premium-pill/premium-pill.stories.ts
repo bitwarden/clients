@@ -8,7 +8,7 @@ import { JslibModule } from "../../../jslib.module";
 import { PremiumPillComponent } from "./premium-pill.component";
 
 export default {
-  title: "Billing/Premium Pill",
+  title: "Premium Pill",
   component: PremiumPillComponent,
   parameters: {
     docs: {

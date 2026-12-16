@@ -158,7 +158,7 @@ const routes: Routes = [
 ];
 
 export default {
-  title: "Web/PAM/Rotation/Target System Edit",
+  title: "Rotation/Target System Edit",
   component: TargetSystemEditComponent,
   render: () => ({ template: `<router-outlet></router-outlet>` }),
   decorators: [

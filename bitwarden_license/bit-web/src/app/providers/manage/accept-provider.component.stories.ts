@@ -41,7 +41,7 @@ function storyProviders(authStatus: AuthenticationStatus) {
 }
 
 export default {
-  title: "Admin Console/Providers/Manage/Accept Provider",
+  title: "Manage/Accept Provider",
   component: AcceptProviderComponent,
   render: () => ({ template: `<router-outlet></router-outlet>` }),
   decorators: [

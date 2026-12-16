@@ -7,7 +7,7 @@ import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests"
 import { NoClientsComponent } from "./no-clients.component";
 
 export default {
-  title: "Admin Console/Providers/Clients/No Clients",
+  title: "Clients/No Clients",
   component: NoClientsComponent,
   decorators: [
     moduleMetadata({

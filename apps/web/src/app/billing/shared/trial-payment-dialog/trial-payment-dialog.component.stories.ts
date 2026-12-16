@@ -125,7 +125,7 @@ const mockStripeService: Partial<StripeService> = {
 const mockConfigService = { getFeatureFlag$: () => of(false) } as unknown as ConfigService;
 
 export default {
-  title: "Billing/Shared/Trial Payment Dialog",
+  title: "Shared/Trial Payment Dialog",
   component: TrialPaymentDialogComponent,
   decorators: [
     moduleMetadata({

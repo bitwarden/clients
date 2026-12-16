@@ -31,7 +31,7 @@ const storyFor = (count: number): StoryObj<DecryptionFailureDialogComponent> => 
 });
 
 export default {
-  title: "Vault/Decryption Failure Dialog",
+  title: "Decryption Failure Dialog",
   component: DecryptionFailureDialogComponent,
   decorators: [
     moduleMetadata({

@@ -116,7 +116,7 @@ const importService = {
 } as unknown as ImportUpgradeServiceAbstraction;
 
 export default {
-  title: "Tools/Import/Destination",
+  title: "Import/Destination",
   component: ImportDestinationComponent,
   decorators: [
     applicationConfig({

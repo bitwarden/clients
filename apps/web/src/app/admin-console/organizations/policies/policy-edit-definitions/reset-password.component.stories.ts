@@ -6,7 +6,7 @@ import { ResetPasswordPolicy } from "./reset-password.component";
 
 export default {
   ...policyDrawerMeta(new ResetPasswordPolicy()),
-  title: "Admin Console/Organizations/Policies/Reset Password",
+  title: "Organizations/Policies/Reset Password",
 };
 
 type Story = StoryObj<PolicyDialogStoryArgs>;

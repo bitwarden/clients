@@ -171,7 +171,7 @@ const mockInvoicePreviewService: Partial<InvoicePreviewService> = {
 };
 
 export default {
-  title: "Billing/Organizations/Organization Plans",
+  title: "Organizations/Organization Plans",
   component: OrganizationPlansComponent,
   decorators: [
     moduleMetadata({

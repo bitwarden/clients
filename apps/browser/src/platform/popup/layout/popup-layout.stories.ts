@@ -957,7 +957,7 @@ const popupLayoutI18nProvider = {
 };
 
 export default {
-  title: "Browser/Popup Layout",
+  title: "Popup Layout",
   component: PopupPageComponent,
   parameters: {
     design: {

@@ -7,7 +7,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
 import { AdditionalOptionsCardComponent } from "./additional-options-card.component";
 
 export default {
-  title: "Billing/Additional Options Card",
+  title: "Additional Options Card",
   component: AdditionalOptionsCardComponent,
   description:
     "Displays additional subscription management options with action buttons for downloading license and canceling subscription.",

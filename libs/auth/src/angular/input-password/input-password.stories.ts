@@ -31,7 +31,7 @@ import { PreloadedEnglishI18nModule } from "../../../../../apps/web/src/app/core
 import { InputPasswordComponent, InputPasswordFlow } from "./input-password.component";
 
 export default {
-  title: "Auth/Input Password",
+  title: "Input Password",
   component: InputPasswordComponent,
   decorators: [
     applicationConfig({
