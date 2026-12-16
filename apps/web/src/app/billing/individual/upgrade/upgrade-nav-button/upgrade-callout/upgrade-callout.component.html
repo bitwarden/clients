@@ -1,7 +1,7 @@
 @if (!dismissed()) {
   <bit-callout
     class="[&_aside]:!tw-m-0"
-    type="info"
+    type="accent-primary"
     icon="bwi-premium"
     [title]="'upgradeYourPlan' | i18n"
     (dismiss)="dismiss()"
@@ -12,7 +12,7 @@
       id="upgrade-callout_button_upgrade"
       type="button"
       bitButton
-      buttonType="primary"
+      buttonType="accentPrimary"
       endIcon="bwi-arrow-right"
       (click)="upgrade()"
     >
