@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, of } from "rxjs";
+import { BehaviorSubject, of, throwError } from "rxjs";
 
 import { DeviceType } from "@bitwarden/common/enums";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
@@ -12,6 +12,8 @@ import { DesktopSettingsService } from "../../../../platform/services/desktop-se
 import { SettingBinding } from "../definitions/setting-definition";
 import { SettingsSearchRefresh } from "../search/settings-search-refresh";
 
+import { AGENT_ACCESS_SETTINGS } from "./agent-access-settings-section.component";
+import { AGENT_CAPABILITIES_SETTINGS } from "./agent-capabilities-settings-section.component";
 import { INTEGRATIONS_SETTINGS_SECTIONS } from "./integrations-settings.sections";
 
 describe("Integrations settings", () => {
@@ -28,6 +30,8 @@ describe("Integrations settings", () => {
 
     configService.getFeatureFlag$.mockReturnValue(of(false));
     desktopSettingsService.sshAgentEnabled$ = of(false);
+    desktopSettingsService.agentAccessEnabled$ = of(false);
+    platformUtilsService.isMacAppStore.mockReturnValue(false);
 
     TestBed.configureTestingModule({
       providers: [
@@ -65,6 +69,66 @@ describe("Integrations settings", () => {
 
       enabled$.next(false);
       expect(visible()).toBe(false);
+    });
+  });
+
+  describe("agent access", () => {
+    const capabilityIds = Object.values(AGENT_CAPABILITIES_SETTINGS).map((s) => s.id);
+
+    it("is always found as the switch, and its dependent settings only while enabled", () => {
+      const enabled$ = new BehaviorSubject(false);
+      desktopSettingsService.agentAccessEnabled$ = enabled$;
+
+      const bindings = setUp("agentAccess");
+      const { connectAgent, promptBehavior } = AGENT_ACCESS_SETTINGS;
+      expect(bindings[AGENT_ACCESS_SETTINGS.enableAgentAccess.id].visible!()).toBe(true);
+      expect(bindings[connectAgent.id].visible!()).toBe(false);
+      expect(bindings[promptBehavior.id].visible!()).toBe(false);
+
+      enabled$.next(true);
+      expect(bindings[connectAgent.id].visible!()).toBe(true);
+      expect(bindings[promptBehavior.id].visible!()).toBe(true);
+
+      enabled$.next(false);
+      expect(bindings[connectAgent.id].visible!()).toBe(false);
+    });
+
+    it("finds the capabilities only while agent access is enabled", () => {
+      const enabled$ = new BehaviorSubject(false);
+      desktopSettingsService.agentAccessEnabled$ = enabled$;
+
+      const bindings = setUp("agentCapabilities");
+      expect(capabilityIds.map((id) => bindings[id].visible!())).toEqual([
+        false,
+        false,
+        false,
+        false,
+      ]);
+
+      enabled$.next(true);
+      expect(capabilityIds.map((id) => bindings[id].visible!())).toEqual([true, true, true, true]);
+    });
+
+    it("hides every agent access setting in the Mac App Store build", () => {
+      platformUtilsService.isMacAppStore.mockReturnValue(true);
+      desktopSettingsService.agentAccessEnabled$ = of(true);
+
+      const bindings = { ...setUp("agentAccess"), ...setUp("agentCapabilities") };
+
+      for (const id of [
+        ...Object.values(AGENT_ACCESS_SETTINGS).map((s) => s.id),
+        ...capabilityIds,
+      ]) {
+        expect(bindings[id].visible!()).toBe(false);
+      }
+    });
+
+    it("hides the dependent settings when the stored setting cannot be read", () => {
+      desktopSettingsService.agentAccessEnabled$ = throwError(() => new Error("state failed"));
+
+      const bindings = setUp("agentCapabilities");
+
+      expect(bindings[capabilityIds[0]].visible!()).toBe(false);
     });
   });
 

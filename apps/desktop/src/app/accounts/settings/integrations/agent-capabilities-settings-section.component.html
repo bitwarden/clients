@@ -1,0 +1,12 @@
+<p bitTypography="body2" class="tw-px-1 tw-text-fg-body-subtle">
+  {{ "agentAccessCapabilitiesDesc" | i18n }}
+</p>
+<div class="tw-flex tw-flex-col tw-gap-2" [formGroup]="form">
+  @for (capability of capabilities; track capability.tier) {
+    <app-settings-switch-row
+      [setting]="capability.setting"
+      [formControlName]="capability.tier"
+      (changed)="saveCapability(capability.tier, $event)"
+    />
+  }
+</div>

@@ -39,6 +39,11 @@ import { SessionTimeoutSettingsComponentService } from "@bitwarden/key-managemen
 import { AutoUnlockService } from "@bitwarden/unlock";
 import { VaultCopyButtonsService } from "@bitwarden/vault";
 
+import {
+  AgentAccessPromptType,
+  AgentCapabilities,
+  DEFAULT_AGENT_CAPABILITIES,
+} from "../../../autofill/models/agent-access-setting";
 import { SshAgentPromptType } from "../../../autofill/models/ssh-agent-setting";
 import { DesktopAutofillSettingsService } from "../../../autofill/services/desktop-autofill-settings.service";
 import {
@@ -55,8 +60,19 @@ import { SettingsLayoutComponent } from "./settings-layout.component";
 import { SettingsPageId } from "./settings-pages";
 import { SETTINGS_ROUTES } from "./settings.routes";
 
-// The open at login setting reads the preload bridge directly.
-(globalThis as { ipc?: unknown }).ipc = { platform: { isDev: false, isWindowsStore: false } };
+// The open at login setting and the connect agent dialog read the preload bridge directly.
+(globalThis as { ipc?: unknown }).ipc = {
+  platform: { isDev: false, isWindowsStore: false },
+  autofill: {
+    agentAccess: {
+      clientSetup: async () => ({
+        status: "found",
+        path: "/Applications/Bitwarden.app/Contents/MacOS/bw-access",
+        windows: false,
+      }),
+    },
+  },
+};
 
 /** The stored state a story starts from. */
 interface SettingsStoryState {
@@ -69,6 +85,9 @@ interface SettingsStoryState {
   pinRemovedByPolicy: boolean;
   hasMasterPassword: boolean;
   sshAgentEnabled: boolean;
+  agentAccessEnabled: boolean;
+  agentAccessPromptBehavior: AgentAccessPromptType;
+  agentCapabilities: AgentCapabilities;
   passkeyProvider: PasskeyProviderState;
   autotype: "off" | "mvp" | "ga";
   hasPremium: boolean;
@@ -83,6 +102,9 @@ const DEFAULT_STATE: SettingsStoryState = {
   pinRemovedByPolicy: false,
   hasMasterPassword: true,
   sshAgentEnabled: false,
+  agentAccessEnabled: false,
+  agentAccessPromptBehavior: AgentAccessPromptType.Always,
+  agentCapabilities: DEFAULT_AGENT_CAPABILITIES,
   passkeyProvider: { registered: false, enabled: false },
   autotype: "off",
   hasPremium: true,
@@ -98,6 +120,9 @@ function settingsProviders(state: SettingsStoryState) {
   const account = { id: "user-id", email: "user@example.com", name: "Story User" };
   const sshAgentEnabled = stored(state.sshAgentEnabled);
   const sshAgentPromptBehavior = stored(SshAgentPromptType.Always);
+  const agentAccessEnabled = stored(state.agentAccessEnabled);
+  const agentAccessPromptBehavior = stored(state.agentAccessPromptBehavior);
+  const agentCapabilities = stored(state.agentCapabilities);
   const runInBackground = stored(true);
   const openAtLogin = stored(false);
   const minimizeOnCopy = stored(false);
@@ -173,6 +198,13 @@ function settingsProviders(state: SettingsStoryState) {
         setSshAgentEnabled: sshAgentEnabled.set,
         sshAgentPromptBehavior$: sshAgentPromptBehavior.$,
         setSshAgentPromptBehavior: sshAgentPromptBehavior.set,
+        agentAccessEnabled$: agentAccessEnabled.$,
+        setAgentAccessEnabled: agentAccessEnabled.set,
+        agentAccessPromptBehavior$: agentAccessPromptBehavior.$,
+        setAgentAccessPromptBehavior: agentAccessPromptBehavior.set,
+        agentAccessCapabilities$: agentCapabilities.$,
+        setAgentAccessCapability: async (tier: keyof AgentCapabilities, value: boolean) =>
+          agentCapabilities.$.next({ ...agentCapabilities.$.value, [tier]: value }),
         runInBackground$: runInBackground.$,
         setRunInBackground: runInBackground.set,
         openAtLogin$: openAtLogin.$,
@@ -369,6 +401,16 @@ export const IntegrationsWindowsAutotype: Story = settingsStory({
   autotype: "ga",
 });
 
+/** Agent access on, with reading and creating or editing allowed and the rest off. */
+export const IntegrationsAgentAccess: Story = settingsStory({
+  page: "integrations",
+  agentAccessEnabled: true,
+  agentCapabilities: { ...DEFAULT_AGENT_CAPABILITIES, write: true },
+});
+
+/** Agent access off: only the switch shows, and "What agents can do" is hidden. */
+export const IntegrationsAgentAccessOff: Story = settingsStory({ page: "integrations" });
+
 export const Advanced: Story = settingsStory({ page: "advanced" });
 
 /** The allow screenshots setting is not offered on Linux, so the Privacy section is hidden. */
@@ -376,6 +418,26 @@ export const AdvancedLinux: Story = settingsStory({
   page: "advanced",
   device: DeviceType.LinuxDesktop,
 });
+
+/** Searching for "agent" finds the agent access settings once it is on. */
+export const SearchAgentAccess: Story = {
+  ...settingsStory({ agentAccessEnabled: true }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(
+      await waitFor(() => {
+        const input = canvasElement.querySelector<HTMLInputElement>("#settings-search_input_query");
+        if (input == null) {
+          throw new Error("The search input has not rendered yet");
+        }
+        return input;
+      }),
+      "agent",
+    );
+    const options = await canvas.findAllByRole("option");
+    await expect(options).toHaveLength(7);
+  },
+};
 
 /** Searching for "clip" lists both clipboard settings. */
 export const Search: Story = {

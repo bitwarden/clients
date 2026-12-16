@@ -1,0 +1,370 @@
+<form bit-dialog [formGroup]="form" background="alt" dialogSize="large">
+  <span bitDialogTitle data-testid="agent-operation-title">{{ title }}</span>
+  <div bitDialogContent>
+    @if (!app.verified) {
+      <bit-callout
+        type="warning"
+        class="tw-mb-4"
+        [title]="unverifiedTitle"
+        data-testid="agent-operation-unverified-warning"
+      >
+        {{
+          (app.platform ? "agentAccessSystemProgramWarning" : "agentAccessUnverifiedWarning") | i18n
+        }}
+      </bit-callout>
+    }
+
+    <h3 bitTypography="h6" [id]="requesterId">
+      {{ "agentAccessRequestedBy" | i18n }}
+    </h3>
+    <bit-card-segmented
+      class="tw-mb-5"
+      role="group"
+      [attr.aria-labelledby]="requesterId"
+      data-testid="agent-operation-requester"
+    >
+      <div class="tw-flex tw-items-center tw-gap-3 tw-px-4 tw-py-3">
+        <div
+          class="tw-flex tw-size-8 tw-shrink-0 tw-items-center tw-justify-center tw-overflow-hidden tw-rounded-md tw-border tw-border-solid tw-border-border-base tw-bg-bg-secondary tw-text-fg-body-subtle"
+          aria-hidden="true"
+        >
+          @if (app.logo; as logo) {
+            <bit-svg [content]="logo" class="tw-size-5 tw-text-fg-heading" />
+          } @else {
+            <bit-icon name="bwi-desktop" />
+          }
+        </div>
+        <div class="tw-min-w-0">
+          <div
+            bitTypography="body1"
+            class="tw-flex tw-flex-wrap tw-items-center tw-gap-x-2 tw-gap-y-1"
+            data-testid="agent-operation-signer"
+          >
+            <bdi class="tw-min-w-0 tw-break-words tw-font-medium tw-text-fg-heading">{{
+              app.name
+            }}</bdi>
+            <span bitBadge size="small" [variant]="app.verified ? 'success' : 'warning'">
+              {{
+                (app.verified
+                  ? "agentAccessSigned"
+                  : app.platform
+                    ? "agentAccessSystemProgram"
+                    : "agentAccessNotVerified"
+                ) | i18n
+              }}
+            </span>
+          </div>
+          @if (app.nameReported) {
+            <div
+              bitTypography="helper"
+              class="tw-text-fg-body-subtle"
+              data-testid="agent-operation-name-reported"
+            >
+              {{ "agentAccessNameReported" | i18n }}
+            </div>
+          }
+          @if (app.nameShortened) {
+            <div
+              bitTypography="helper"
+              class="tw-text-fg-body-subtle"
+              data-testid="agent-operation-signer-shortened"
+            >
+              {{ "agentAccessShortened" | i18n: requesterNameLimit }}
+            </div>
+          }
+          @if (app.verified) {
+            <div bitTypography="body1" class="tw-break-words tw-font-medium tw-text-fg-heading">
+              <span data-testid="agent-operation-developer">{{ app.developer }}</span>
+              @if (app.via) {
+                <span aria-hidden="true"> · </span>{{ "agentAccessVia" | i18n: app.via }}
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </bit-card-segmented>
+
+    <h3
+      bitTypography="h6"
+      [id]="detailsId"
+      [attr.aria-describedby]="hasAgentValues ? legendId : null"
+    >
+      {{ "agentAccessOperationDetails" | i18n }}
+    </h3>
+
+    @if (hasLead || severity === "danger") {
+      <div [id]="consequenceId" class="tw-mb-4 tw-flex tw-flex-col tw-gap-2">
+        @if (consequences.length && (severity === "danger" || severity === "warn")) {
+          <bit-callout
+            [type]="severity === 'danger' ? 'danger' : 'warning'"
+            [title]="calloutTitle"
+            [attr.data-testid]="
+              severity === 'danger'
+                ? 'agent-operation-danger-warning'
+                : 'agent-operation-warn-warning'
+            "
+          >
+            <div class="tw-flex tw-flex-col tw-gap-1">
+              @for (line of consequences; track $index) {
+                <p class="tw-m-0" data-testid="agent-operation-consequence">{{ line }}</p>
+              }
+            </div>
+          </bit-callout>
+        } @else if (consequences.length) {
+          <div bitTypography="body1" class="tw-flex tw-flex-col tw-gap-1 tw-text-fg-heading">
+            @for (line of consequences; track $index) {
+              <p class="tw-m-0" data-testid="agent-operation-consequence">{{ line }}</p>
+            }
+          </div>
+        } @else if (severity === "danger") {
+          <bit-callout
+            type="danger"
+            [title]="calloutTitle"
+            data-testid="agent-operation-danger-warning"
+          >
+            {{ "agentAccessOperationDangerWarning" | i18n }}
+          </bit-callout>
+        }
+        @for (line of withheld; track $index) {
+          <p
+            bitTypography="body2"
+            class="tw-m-0 tw-flex tw-items-start tw-gap-2 tw-text-fg-body"
+            data-testid="agent-operation-withheld"
+          >
+            <bit-icon
+              name="bwi-lock"
+              class="tw-mt-0.5 tw-shrink-0 tw-text-fg-body-subtle"
+              aria-hidden="true"
+            />
+            <span>{{ line }}</span>
+          </p>
+        }
+      </div>
+    }
+
+    @if (hasAgentValues) {
+      <p
+        bitTypography="helper"
+        class="tw-m-0 tw-mb-2 tw-text-fg-body-subtle"
+        [id]="legendId"
+        data-testid="agent-operation-unverified-legend"
+      >
+        {{ "agentAccessUnverifiedLegend" | i18n }}
+      </p>
+    }
+
+    @if (rows.length) {
+      <bit-card-segmented
+        class="tw-mb-5"
+        role="group"
+        [attr.aria-labelledby]="detailsId"
+        data-testid="agent-operation-details"
+      >
+        <dl
+          class="tw-m-0 tw-divide-x-0 tw-divide-y tw-divide-solid tw-divide-border-base"
+          bitTypography="body2"
+        >
+          @for (row of rows; track $index) {
+            <div
+              data-testid="agent-operation-row"
+              class="tw-grid tw-grid-cols-3 tw-gap-x-4 tw-gap-y-1 tw-px-4 tw-py-2.5"
+            >
+              <dt
+                class="tw-m-0 tw-flex tw-flex-wrap tw-content-start tw-items-center tw-gap-x-2 tw-gap-y-1 tw-text-fg-body-subtle"
+                [class.tw-col-span-3]="!!row.values"
+              >
+                <span class="tw-break-words">{{ row.label }}</span>
+                @if (row.values) {
+                  <span bitBadge size="small" variant="secondary">{{ row.values.length }}</span>
+                }
+                @if (row.fromAgent) {
+                  <span bitBadge size="small" variant="warning">
+                    {{ "agentAccessUnverifiedValue" | i18n }}
+                  </span>
+                }
+              </dt>
+              <dd
+                class="tw-m-0 tw-min-w-0 tw-text-fg-heading"
+                [class.tw-col-span-2]="!row.values"
+                [class.tw-col-span-3]="!!row.values"
+              >
+                @if (row.before != null || row.after != null) {
+                  <div class="tw-grid tw-grid-cols-4 tw-gap-x-2 tw-gap-y-1">
+                    <span class="tw-text-fg-body-subtle">{{
+                      "agentAccessValueCurrent" | i18n
+                    }}</span>
+                    <!-- prettier-ignore -->
+                    <bdi class="tw-col-span-3 tw-min-w-0 tw-break-words" data-testid="agent-operation-before">@for (part of row.beforeParts; track $index) {{{ part }}<wbr />}</bdi>
+                    <span class="tw-text-fg-body-subtle">{{ "agentAccessValueNew" | i18n }}</span>
+                    <!-- prettier-ignore -->
+                    <bdi class="tw-col-span-3 tw-min-w-0 tw-break-words tw-font-medium" data-testid="agent-operation-after">@for (part of row.afterParts; track $index) {{{ part }}<wbr />}</bdi>
+                  </div>
+                } @else if (row.values) {
+                  <ul
+                    class="tw-m-0 tw-flex tw-list-none tw-flex-col tw-gap-1 tw-p-0"
+                    data-testid="agent-operation-values"
+                  >
+                    @for (name of row.values; track $index; let i = $index) {
+                      <li class="tw-min-w-0 tw-break-words" data-testid="agent-operation-value">
+                        <!-- prettier-ignore -->
+                        <bdi>@for (part of row.valueListParts![i]; track $index) {{{ part }}<wbr />}</bdi>
+                      </li>
+                    }
+                  </ul>
+                } @else if (row.masked) {
+                  <div class="tw-flex tw-items-center tw-gap-1">
+                    <bdi class="tw-min-w-0 tw-break-words" data-testid="agent-operation-value">{{
+                      isRevealed(row) ? row.value : mask
+                    }}</bdi>
+                    <button
+                      type="button"
+                      [bitIconButton]="isRevealed(row) ? 'bwi-eye-slash' : 'bwi-eye'"
+                      buttonType="subtleGhost"
+                      size="small"
+                      class="-tw-my-1.5 tw-flex-none"
+                      data-testid="agent-operation-reveal"
+                      [label]="'toggleVisibility' | i18n"
+                      [attr.aria-pressed]="isRevealed(row)"
+                      (click)="toggle(row)"
+                    ></button>
+                  </div>
+                } @else {
+                  <!-- prettier-ignore -->
+                  <bdi class="tw-min-w-0 tw-break-words" data-testid="agent-operation-value">@for (part of row.valueParts; track $index) {{{ part }}<wbr />}</bdi>
+                }
+                @if (row.cut) {
+                  <div
+                    bitTypography="helper"
+                    class="tw-mt-0.5 tw-text-fg-body-subtle"
+                    data-testid="agent-operation-shortened"
+                  >
+                    {{ "agentAccessShortened" | i18n: maxValueLength }}
+                  </div>
+                }
+              </dd>
+            </div>
+          }
+        </dl>
+      </bit-card-segmented>
+    }
+
+    <div
+      class="tw-sticky -tw-bottom-4 tw-z-10 -tw-mx-6 -tw-mb-4 tw-mt-4 tw-flex tw-flex-col tw-gap-2 tw-border-0 tw-border-t tw-border-solid tw-border-border-base tw-bg-background-alt tw-px-6 tw-pb-4 tw-pt-3"
+      data-testid="agent-operation-decision"
+    >
+      @if (confirmText != null) {
+        <div>
+          <bit-form-field disableMargin>
+            <bit-label>
+              {{ "agentAccessTypeNameToConfirm" | i18n }}
+              <!-- prettier-ignore -->
+              <bdi class="tw-mt-1 tw-block tw-break-words tw-font-semibold tw-text-fg-heading" data-testid="agent-operation-confirm-text">@for (part of confirmParts; track $index) {{{ part }}<wbr />}</bdi>
+            </bit-label>
+            <input
+              bitInput
+              type="text"
+              dir="auto"
+              autocomplete="off"
+              [spellcheck]="false"
+              [id]="confirmId"
+              data-testid="agent-operation-confirm-input"
+              (input)="onTyped($event)"
+            />
+          </bit-form-field>
+          @if (confirmPending()) {
+            <p
+              bitTypography="helper"
+              class="tw-m-0 tw-mt-1 tw-text-fg-body-subtle"
+              [id]="confirmHintId"
+              data-testid="agent-operation-confirm-hint"
+            >
+              {{ "agentAccessConfirmMatchHint" | i18n }}
+            </p>
+          }
+        </div>
+      }
+
+      @if (remembersOffered) {
+        <bit-form-control disableMargin>
+          <input
+            type="checkbox"
+            bitCheckbox
+            formControlName="remember"
+            id="approve-agent-operation_input_remember"
+          />
+          <bit-label>{{ "agentAccessOperationRemember" | i18n }}</bit-label>
+        </bit-form-control>
+        @if (rememberTicked()) {
+          <bit-radio-group
+            formControlName="rememberMs"
+            class="tw-mt-2"
+            data-testid="agent-operation-remember-durations"
+          >
+            <bit-label>{{ "agentAccessRememberDurationLabel" | i18n }}</bit-label>
+            @for (duration of rememberDurations; track duration.ms) {
+              <bit-form-control>
+                <input
+                  type="radio"
+                  bitRadio
+                  [value]="duration.ms"
+                  [id]="'approve-agent-operation_input_duration_' + duration.ms"
+                />
+                <bit-label>{{ duration.labelKey | i18n }}</bit-label>
+              </bit-form-control>
+            }
+          </bit-radio-group>
+        }
+      }
+
+      <!-- Its own element, so the live region announces only this sentence. -->
+      <p
+        bitTypography="body2"
+        class="tw-m-0 tw-text-fg-heading"
+        [class.tw-font-medium]="note().strong"
+        [id]="noteId"
+        data-testid="agent-operation-note"
+        aria-live="polite"
+      >
+        {{ note().key | i18n: note().arg : note().arg2 }}
+      </p>
+    </div>
+  </div>
+  <ng-container bitDialogFooter>
+    <!-- Allow is never the submit button, and the safe choice takes the focus, so a stray Enter refuses. -->
+    @if (app.verified && severity !== "danger") {
+      <ng-container [ngTemplateOutlet]="allowButton" />
+      <ng-container [ngTemplateOutlet]="denyButton" />
+    } @else {
+      <ng-container [ngTemplateOutlet]="denyButton" />
+      <ng-container [ngTemplateOutlet]="allowButton" />
+    }
+  </ng-container>
+
+  <ng-template #allowButton>
+    <button
+      type="button"
+      bitButton
+      [buttonType]="severity === 'danger' ? 'danger' : app.verified ? 'primary' : 'secondary'"
+      id="approve-agent-operation_button_allow"
+      data-testid="agent-operation-allow"
+      [attr.aria-describedby]="confirmPending() ? confirmHintId : null"
+      [disabled]="!canApprove()"
+      (click)="approve()"
+    >
+      {{ (app.verified ? "agentAccessAllow" : "agentAccessAllowAnyway") | i18n }}
+    </button>
+  </ng-template>
+  <ng-template #denyButton>
+    <button
+      type="button"
+      bitButton
+      [buttonType]="app.verified && severity !== 'danger' ? 'secondary' : 'primary'"
+      id="approve-agent-operation_button_deny"
+      data-testid="agent-operation-deny"
+      appAutofocus
+      (click)="deny()"
+    >
+      {{ "agentAccessDeny" | i18n }}
+    </button>
+  </ng-template>
+</form>

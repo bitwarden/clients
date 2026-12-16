@@ -1,10 +1,16 @@
 import { ipcRenderer } from "electron";
 
 import { DesktopAutofillPreload } from "./desktop-autofill.preload";
+import { AgentClientSetup } from "./models/agent-client-setup";
+import { AgentOutcome } from "./models/agent-request";
 import { AutotypeConfig } from "./models/autotype-config";
 import { AutotypeMatchError } from "./models/autotype-errors";
 import { AutotypeVaultData } from "./models/autotype-vault-data";
-import { AUTOTYPE_MVP_IPC_CHANNELS, SSH_AGENT_IPC_CHANNELS } from "./models/ipc-channels";
+import {
+  AGENT_ACCESS_IPC_CHANNELS,
+  AUTOTYPE_MVP_IPC_CHANNELS,
+  SSH_AGENT_IPC_CHANNELS,
+} from "./models/ipc-channels";
 
 const sshAgent = {
   init: async () => {
@@ -22,6 +28,17 @@ const sshAgent = {
     return ipcRenderer.invoke(SSH_AGENT_IPC_CHANNELS.IS_LOADED);
   },
   stop: async () => ipcRenderer.invoke(SSH_AGENT_IPC_CHANNELS.STOP),
+};
+
+const agentAccess = {
+  init: (): Promise<boolean> => ipcRenderer.invoke(AGENT_ACCESS_IPC_CHANNELS.INIT),
+  isLoaded: (): Promise<boolean> => ipcRenderer.invoke(AGENT_ACCESS_IPC_CHANNELS.IS_LOADED),
+  stop: (): Promise<void> => ipcRenderer.invoke(AGENT_ACCESS_IPC_CHANNELS.STOP),
+  ready: (): Promise<void> => ipcRenderer.invoke(AGENT_ACCESS_IPC_CHANNELS.READY),
+  respond: (requestId: number, outcome: AgentOutcome): Promise<void> =>
+    ipcRenderer.invoke(AGENT_ACCESS_IPC_CHANNELS.RESPONSE, { requestId, outcome }),
+  clientSetup: (): Promise<AgentClientSetup> =>
+    ipcRenderer.invoke(AGENT_ACCESS_IPC_CHANNELS.CLIENT_SETUP),
 };
 
 // MVP, delete with PM-41067
@@ -71,6 +88,8 @@ export default {
   desktopAutofill: DesktopAutofillPreload,
 
   sshAgent,
+
+  agentAccess,
 
   autotypeMvp,
 };

@@ -62,6 +62,37 @@ describe("settings search registry", () => {
     ])("ranks %s with description-only matches last", (query, expected) => {
       expect(search(query)).toEqual(expected);
     });
+
+    it("finds the agent access settings by 'agent'", () => {
+      expect(search("agent")).toEqual(
+        expect.arrayContaining([
+          "enableAgentAccess",
+          "agentAccessConnect",
+          "agentAccessPromptBehavior",
+          "agentCapabilityRead",
+          "agentCapabilityWrite",
+          "agentCapabilityDelete",
+          "agentCapabilitySends",
+        ]),
+      );
+    });
+
+    // The capability rows are hidden while agent access is off, so the switch has to answer.
+    it.each(["delete", "trash", "send", "sends", "permissions", "create", "read"])(
+      "finds the Allow agent access switch by the capability term '%s'",
+      (query) => {
+        expect(search(query)).toContain("enableAgentAccess");
+      },
+    );
+
+    it.each([
+      ["claude", "agentAccessConnect"],
+      ["approve", "agentAccessPromptBehavior"],
+      ["trash", "agentCapabilityDelete"],
+      ["what agents can do", "agentCapabilityRead"],
+    ])("finds %s through %s", (query, id) => {
+      expect(search(query)).toContain(id);
+    });
   });
 
   it("only references i18n keys that exist in the desktop en messages", () => {

@@ -1,10 +1,12 @@
 [workspace]
 resolver = "2"
 members = [
+    "agent_access",
     "autofill_provider",
     "autotype",
     "biometric",
     "bitwarden_chromium_import_helper",
+    "bw_access",
     "chromium_importer",
     "core",
     "napi",
