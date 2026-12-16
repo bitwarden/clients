@@ -6,23 +6,24 @@ import {
   defer,
   distinctUntilChanged,
   EMPTY,
-  filter,
   map,
   Observable,
   of,
+  startWith,
   Subject,
   switchMap,
   takeUntil,
+  tap,
 } from "rxjs";
 
-import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { getOptionalUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { AutotypeFeatureFlagState } from "@bitwarden/common/desktop-native/enums/autotype-feature-flag-state.enum";
 import { isAutotypeGaShortcut } from "@bitwarden/common/desktop-native/models/autotype-ga-policy.data";
-import { autotypeFeatureFlagState$ } from "@bitwarden/common/desktop-native/services/autotype-feature-flags";
+import { autotypeFeatureFlagStateForUser$ } from "@bitwarden/common/desktop-native/services/autotype-feature-flags";
 import { DeviceType } from "@bitwarden/common/enums";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
@@ -73,12 +74,58 @@ export const AUTOTYPE_GA_KEYBOARD_SHORTCUT = new UserKeyDefinition<string[]>(
 
 export type Result<T, E = Error> = [E, null] | [null, T];
 
+/**
+ * Whether Autotype GA is on for an account, and the keyboard shortcut it uses. The main process
+ * registers the shortcut with the operating system only while `enabled` is true.
+ */
+export type AutotypeState = {
+  enabled: boolean;
+  keyboardShortcut: string[];
+};
+
+/** Autotype is off. The main process registers no shortcut while off, so this one is unused. */
+const OFF: AutotypeState = Object.freeze({
+  enabled: false,
+  keyboardShortcut: DEFAULT_KEYBOARD_SHORTCUT,
+});
+
+/**
+ * Whether two states need the same thing from the main process. Every "off" is the same, because
+ * nothing is registered while off. Two "on" states are the same only when their shortcuts have the
+ * same keys in the same order.
+ */
+function sameState(a: AutotypeState, b: AutotypeState): boolean {
+  if (!a.enabled || !b.enabled) {
+    return a.enabled === b.enabled;
+  }
+
+  return (
+    a.keyboardShortcut.length === b.keyboardShortcut.length &&
+    a.keyboardShortcut.every((key, index) => key === b.keyboardShortcut[index])
+  );
+}
+
+/** Describes a state in the dev logs */
+function describeState(state: AutotypeState): string {
+  return state.enabled ? `on with ${state.keyboardShortcut.join("+")}` : "off";
+}
+
 @Injectable({
   providedIn: "root",
 })
 export class DesktopAutotypeService implements OnDestroy {
-  // If the user's account is Premium
-  private readonly isPremiumAccount$: Observable<boolean>;
+  /**
+   * Whether Autotype is on for the active account, and with which shortcut. This is what the main
+   * process needs to register or unregister the shortcut.
+   *
+   * - Only the active account counts. Accounts in the background never affect it.
+   * - It's off first on every change of active account (a switch, a login, a logout, or the last
+   *   account going away), before anything is known about the new account.
+   * - An error while working out an account's state turns it off, and later account changes are
+   *   still handled.
+   * - Repeats are dropped (see `sameState`).
+   */
+  readonly activeAutotypeState$: Observable<AutotypeState>;
 
   // The observable representing if the active user has enabled or disabled
   // Autotype in the user settings menu
@@ -109,12 +156,33 @@ export class DesktopAutotypeService implements OnDestroy {
       takeUntil(this.destroy$),
     );
 
-    this.isPremiumAccount$ = this.accountService.activeAccount$.pipe(
-      filter((account): account is Account => !!account),
-      switchMap((account) =>
-        this.billingAccountProfileStateService.hasPremiumFromAnySource$(account.id),
+    this.activeAutotypeState$ = this.accountService.activeAccount$.pipe(
+      getOptionalUserId,
+      distinctUntilChanged(),
+      tap((userId) =>
+        this.logService.debug(
+          userId == null
+            ? "[Autotype] state: no active account"
+            : "[Autotype] state: active account changed, off until its state is known",
+        ),
       ),
-      distinctUntilChanged(), // Only emit when the boolean result changes
+      switchMap((userId) =>
+        userId == null
+          ? of(OFF)
+          : // Built in `defer` so that a synchronous throw while building the account's stream
+            // reaches its `catchError`, and later accounts are still handled.
+            defer(() => this.autotypeStateFor$(userId)).pipe(
+              catchError((error: unknown) => {
+                this.logService.error("Failed to work out whether Autotype is on.", error);
+                return of(OFF);
+              }),
+              // Off before anything for this account, so the previous account's shortcut is
+              // released even when the new account turns out to be on with the same shortcut.
+              startWith(OFF),
+            ),
+      ),
+      distinctUntilChanged(sameState),
+      tap((state) => this.logService.debug(`[Autotype] state: now ${describeState(state)}`)),
       takeUntil(this.destroy$),
     );
 
@@ -146,52 +214,50 @@ export class DesktopAutotypeService implements OnDestroy {
       "Failed to set Autotype keyboard shortcut.",
     );
 
-    // Listen for changes in keyboard shortcut settings
-    this.autotypeKeyboardShortcut$
-      .pipe(
-        concatMap(async (keyboardShortcut) => {
-          // TODO: inform the main process the keyboard shortcut setting changed
-          //       (PM-38967)
-        }),
-        takeUntil(this.destroy$),
-      )
-      .subscribe();
-
-    // Enable or disable Autotype
-    this.autotypeFeatureEnabled$
-      .pipe(
-        concatMap(async (enabled) => {
-          // TODO: inform the main process the keyboard shortcut setting changed
-          //       (PM-38967)
-        }),
-        takeUntil(this.destroy$),
-      )
-      .subscribe();
+    // Follow whether Autotype is on for the active account
+    this.activeAutotypeState$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+      // TODO: send each state to the main process, which registers or unregisters the shortcut
+      //       (PM-38967).
+      //   - Send every state, in order. Include the "off" ones: they release the previous
+      //     account's shortcut on an account switch, a logout and a renderer reload.
+      //   - Off: `autotypeRequestSetEnabled(false)`. On: `autotypeRequestSetKeyboardShortcut`,
+      //     then `autotypeRequestSetEnabled(true)` only if the shortcut was applied, so main
+      //     never registers a previous (possibly another account's) shortcut.
+      //   - Handle errors per state, so one failed request doesn't end this subscription.
+    });
   }
 
-  // Returns an observable that represents whether autotype is enabled for the current user.
-  private get autotypeFeatureEnabled$(): Observable<boolean> {
+  /**
+   * Works out whether Autotype is on for an account: it has the GA feature flag, is unlocked, has
+   * premium, and has Autotype turned on. Every input belongs to that account, even while another
+   * account is active.
+   *
+   * Unlike {@link activeAutotypeState$}, this doesn't start with "off", so its first value is the
+   * account's current state.
+   */
+  private autotypeStateFor$(userId: UserId): Observable<AutotypeState> {
     return combineLatest([
-      // if the user has enabled the setting
-      this.autotypeEnabledUserSetting$,
-      // if the feature flag is set
-      autotypeFeatureFlagState$(this.configService).pipe(
-        map((state) => state === AutotypeFeatureFlagState.Ga),
-      ),
-      // if there is an active account with an unlocked vault
-      this.authService.activeAccountStatus$,
-      // if the active user's account is Premium
-      this.isPremiumAccount$,
+      autotypeFeatureFlagStateForUser$(this.configService, userId),
+      this.authService.authStatusFor$(userId),
+      this.billingAccountProfileStateService.hasPremiumFromAnySource$(userId),
+      this.enabledFor$(userId),
+      this.keyboardShortcutFor$(userId),
     ]).pipe(
-      map(
-        ([settingsEnabled, ffEnabled, authStatus, isPremiumAcct]) =>
-          settingsEnabled &&
-          ffEnabled &&
-          authStatus === AuthenticationStatus.Unlocked &&
-          isPremiumAcct,
+      map(([flagState, authStatus, premium, settingOn, keyboardShortcut]) => ({
+        ga: flagState === AutotypeFeatureFlagState.Ga,
+        unlocked: authStatus === AuthenticationStatus.Unlocked,
+        premium,
+        settingOn,
+        keyboardShortcut,
+      })),
+      tap(({ ga, unlocked, premium, settingOn }) =>
+        this.logService.debug(
+          `[Autotype] state: flag GA ${ga}, unlocked ${unlocked}, premium ${premium}, setting on ${settingOn}`,
+        ),
       ),
-      distinctUntilChanged(), // Only emit when the boolean result changes
-      takeUntil(this.destroy$),
+      map(({ ga, unlocked, premium, settingOn, keyboardShortcut }) =>
+        ga && unlocked && premium && settingOn ? { enabled: true, keyboardShortcut } : OFF,
+      ),
     );
   }
 
