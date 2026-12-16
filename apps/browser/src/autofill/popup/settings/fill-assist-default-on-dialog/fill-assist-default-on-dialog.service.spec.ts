@@ -16,6 +16,27 @@ import {
 } from "./fill-assist-default-on-dialog.component";
 import { FillAssistDefaultOnDialogService } from "./fill-assist-default-on-dialog.service";
 
+// Enough ticks to drain any plausible post-open microtask chain. Mark is
+// queued only after dialogRef.closed emits, so any number large enough to
+// clear unrelated awaits proves mark is still gated on close.
+const POST_OPEN_DRAIN_TICKS = 50;
+
+const drainMicrotasks = async (times: number) => {
+  for (let i = 0; i < times; i++) {
+    await Promise.resolve();
+  }
+};
+
+const waitUntil = async (condition: () => boolean, maxTicks = 200) => {
+  for (let i = 0; i < maxTicks; i++) {
+    if (condition()) {
+      return;
+    }
+    await Promise.resolve();
+  }
+  throw new Error("waitUntil condition never satisfied");
+};
+
 describe("FillAssistDefaultOnDialogService", () => {
   let service: FillAssistDefaultOnDialogService;
   let domainSettingsService: MockProxy<DomainSettingsService>;
@@ -134,36 +155,63 @@ describe("FillAssistDefaultOnDialogService", () => {
       expect(openSpy).not.toHaveBeenCalled();
     });
 
-    it("does not open the dialog if another consumer won the mark-shown race", async () => {
-      domainSettingsService.markDefaultOnNotificationShown.mockResolvedValue(false);
-
+    it("opens the dialog when the gate fires with no deferrals", async () => {
       const pending = firstValueFrom(service.conditionallyOpen$(userId));
       shouldShow$.next();
       await pending;
 
-      expect(domainSettingsService.markDefaultOnNotificationShown).toHaveBeenCalledTimes(1);
-      expect(openSpy).not.toHaveBeenCalled();
-    });
-
-    it("opens the dialog when the gate fires with no deferrals and this caller wins the mark-shown race", async () => {
-      const pending = firstValueFrom(service.conditionallyOpen$(userId));
-      shouldShow$.next();
-      await pending;
-
-      expect(domainSettingsService.markDefaultOnNotificationShown).toHaveBeenCalledTimes(1);
       expect(openSpy).toHaveBeenCalledWith(dialogService);
+      expect(domainSettingsService.markDefaultOnNotificationShown).toHaveBeenCalledTimes(1);
     });
 
-    it("navigates to the autofill settings page when the user chooses Go to Settings", async () => {
+    it("does not mark the notification as shown while the dialog is still open", async () => {
+      const neverCloses = new Subject<FillAssistDefaultOnDialogResultType | undefined>();
+      openSpy.mockReturnValue({ closed: neverCloses.asObservable() } as unknown as DialogRef<
+        FillAssistDefaultOnDialogResultType,
+        unknown
+      >);
+
+      const subscription = service.conditionallyOpen$(userId).subscribe();
+      shouldShow$.next();
+
+      // Wait until the dialog has opened so we know the deferred() awaits have
+      // settled and the switchMap chain reached openDialog. Polling (not a
+      // hardcoded drain count) stays robust if the service grows more awaits.
+      await waitUntil(() => openSpy.mock.calls.length > 0);
+      await drainMicrotasks(POST_OPEN_DRAIN_TICKS);
+
+      expect(domainSettingsService.markDefaultOnNotificationShown).not.toHaveBeenCalled();
+
+      subscription.unsubscribe();
+    });
+
+    it("marks the notification as shown when the dialog is closed via escape or backdrop", async () => {
+      stubDialogClosed(undefined);
+
+      const pending = firstValueFrom(service.conditionallyOpen$(userId));
+      shouldShow$.next();
+      await pending;
+
+      expect(domainSettingsService.markDefaultOnNotificationShown).toHaveBeenCalledTimes(1);
+    });
+
+    it("navigates to the autofill settings page via /tabs/settings when the user chooses Go to Settings", async () => {
       stubDialogClosed(FillAssistDefaultOnDialogResult.GoToSettings);
 
       const pending = firstValueFrom(service.conditionallyOpen$(userId));
       shouldShow$.next();
       await pending;
 
+      expect(router.navigateByUrl).toHaveBeenCalledWith("/tabs/settings");
       expect(router.navigate).toHaveBeenCalledWith(["/autofill"], {
         queryParams: { focus: "fill-assist" },
       });
+      // Settings is pushed into history before Autofill so back lands on it,
+      // and both go through the router so PopupRouterCacheService tracks them.
+      expect(router.navigateByUrl.mock.invocationCallOrder[0]).toBeLessThan(
+        router.navigate.mock.invocationCallOrder[0],
+      );
+      expect(domainSettingsService.markDefaultOnNotificationShown).toHaveBeenCalledTimes(1);
     });
 
     it("does not navigate when the dialog is closed via escape or backdrop", async () => {
@@ -173,6 +221,7 @@ describe("FillAssistDefaultOnDialogService", () => {
       shouldShow$.next();
       await pending;
 
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
       expect(router.navigate).not.toHaveBeenCalled();
     });
 
@@ -183,6 +232,7 @@ describe("FillAssistDefaultOnDialogService", () => {
       shouldShow$.next();
       await pending;
 
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
       expect(router.navigate).not.toHaveBeenCalled();
     });
 

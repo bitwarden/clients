@@ -26,17 +26,13 @@ export class FillAssistDefaultOnDialogService {
   private readonly router = inject(Router);
 
   /**
-   * Emits once per call, after the dialog opens or after a deferral.
+   * Emits once per call, after the dialog closes or after a deferral.
    */
   conditionallyOpen$(userId: UserId): Observable<void> {
     return this.domainSettingsService.defaultOnNotificationShouldShow$.pipe(
       take(1),
       switchMap(async () => {
         if (await this.deferred(userId)) {
-          return;
-        }
-        const won = await this.domainSettingsService.markDefaultOnNotificationShown();
-        if (!won) {
           return;
         }
         await this.openDialog();
@@ -69,10 +65,18 @@ export class FillAssistDefaultOnDialogService {
     return false;
   }
 
+  // Mark after close so closing the popup mid-view leaves the marker unset
+  // and the dialog re-shows next open. Backdrop and escape count as
+  // interaction. Go to Settings routes through /tabs/settings first so back
+  // from /autofill goes to Settings, not Vault. Both hops go through the
+  // router (not Location.go) so PopupRouterCacheService tracks them and
+  // back behavior survives popup close and reopen.
   private async openDialog(): Promise<void> {
     const dialogRef = FillAssistDefaultOnDialogComponent.open(this.dialogService);
     const result = await firstValueFrom(dialogRef.closed);
+    await this.domainSettingsService.markDefaultOnNotificationShown();
     if (result === FillAssistDefaultOnDialogResult.GoToSettings) {
+      await this.router.navigateByUrl("/tabs/settings");
       await this.router.navigate(["/autofill"], { queryParams: { focus: "fill-assist" } });
     }
   }
