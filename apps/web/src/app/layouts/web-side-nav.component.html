@@ -18,7 +18,16 @@
     }
   </ng-container>
 
+  <!-- The current side nav has no callout slot; its footer sits in the same place, at the bottom
+  of the navigation. -->
+  @if (sideNavService.version() === "default") {
+    <app-premium-trial-chip slot="footer" class="tw-flex tw-px-4 tw-pt-3"></app-premium-trial-chip>
+  }
+
   <ng-container slot="callout">
+    @if (sideNavService.version() === "vfo1") {
+      <app-premium-trial-chip class="tw-self-start"></app-premium-trial-chip>
+    }
     @if (vfo1FoundationEnabled()) {
       <vault-tour-callout></vault-tour-callout>
     }
