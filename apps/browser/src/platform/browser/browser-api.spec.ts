@@ -601,6 +601,71 @@ describe("BrowserApi", () => {
     });
   });
 
+  describe("isExtensionTabOpen", () => {
+    describe("when MV3 and chrome.runtime.getContexts is available", () => {
+      beforeEach(() => {
+        (chrome.runtime as any).getContexts = jest.fn();
+        jest.spyOn(BrowserApi, "manifestVersion", "get").mockReturnValue(3);
+      });
+
+      afterEach(() => {
+        delete (chrome.runtime as any).getContexts;
+      });
+
+      it("returns true when a uilocation=tab TAB context exists", async () => {
+        (chrome.runtime as any).getContexts.mockResolvedValue([
+          {
+            contextType: "TAB",
+            documentUrl:
+              "chrome-extension://id/popup/index.html?uilocation=tab#/import-source-select",
+          },
+        ]);
+
+        expect(await BrowserApi.isExtensionTabOpen()).toBe(true);
+      });
+
+      it("returns false for the toolbar popup, a popout, or a TAB without uilocation=tab", async () => {
+        (chrome.runtime as any).getContexts.mockResolvedValue([
+          { contextType: "POPUP", documentUrl: "chrome-extension://id/popup/index.html" },
+          {
+            contextType: "TAB",
+            documentUrl: "chrome-extension://id/popup/index.html?uilocation=popout",
+          },
+          { contextType: "TAB", documentUrl: "chrome-extension://id/popup/index.html" },
+        ]);
+
+        expect(await BrowserApi.isExtensionTabOpen()).toBe(false);
+      });
+    });
+
+    describe("when MV2, falls back to getExtensionViews", () => {
+      beforeEach(() => {
+        jest.spyOn(BrowserApi, "manifestVersion", "get").mockReturnValue(2);
+        delete (chrome.runtime as any).getContexts;
+      });
+
+      it("returns true when a uilocation=tab view exists", async () => {
+        chrome.extension.getViews = jest
+          .fn()
+          .mockReturnValue([
+            { location: { href: "chrome-extension://id/popup/index.html?uilocation=tab" } },
+          ]);
+
+        expect(await BrowserApi.isExtensionTabOpen()).toBe(true);
+      });
+
+      it("returns false when only a popout view exists", async () => {
+        chrome.extension.getViews = jest
+          .fn()
+          .mockReturnValue([
+            { location: { href: "chrome-extension://id/popup/index.html?uilocation=popout" } },
+          ]);
+
+        expect(await BrowserApi.isExtensionTabOpen()).toBe(false);
+      });
+    });
+  });
+
   describe("isAnyViewFocused", () => {
     describe("when MV3 and chrome.runtime.getContexts is available", () => {
       beforeEach(() => {

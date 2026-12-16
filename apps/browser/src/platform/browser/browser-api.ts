@@ -571,6 +571,28 @@ export class BrowserApi {
   }
 
   /**
+   * Returns true if an extension page is open in its own tab (`uilocation=tab`), e.g. the import flow.
+   *
+   * Uses `chrome.runtime.getContexts()` on MV3 (Chrome/Edge),
+   * and falls back to `chrome.extension.getViews()` for MV2 (Firefox) and Safari.
+   */
+  static async isExtensionTabOpen(): Promise<boolean> {
+    if (
+      typeof (chrome.runtime as any).getContexts === "function" &&
+      BrowserApi.isManifestVersion(3)
+    ) {
+      const contexts = await chrome.runtime.getContexts({});
+      return contexts.some(
+        (c) => c.contextType === "TAB" && c.documentUrl?.includes("uilocation=tab"),
+      );
+    }
+
+    return BrowserApi.getExtensionViews({ type: "tab" }).some((v) =>
+      v.location.href.includes("uilocation=tab"),
+    );
+  }
+
+  /**
    * Returns true if any extension view is currently active/focused.
    *
    * - Main popup: always considered focused (auto-closes on blur).

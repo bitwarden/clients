@@ -1,13 +1,18 @@
+import { firstValueFrom } from "rxjs";
+
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { LogoutReason } from "@bitwarden/common/auth/logout";
 import { UserId } from "@bitwarden/common/types/guid";
 import {
   GlobalState,
+  IMPORT_CONFIRMATION_MEMORY,
   KeyDefinition,
   StateProvider,
   VAULT_TIMEOUT_NOTICE_DISK,
 } from "@bitwarden/state";
 import { LockSource } from "@bitwarden/unlock";
+
+import { BrowserApi } from "../../platform/browser/browser-api";
 
 /** What the vault timeout did to the user. */
 export type VaultTimeoutNoticeAction = "lock" | "logout";
@@ -30,6 +35,11 @@ export const VAULT_TIMEOUT_NOTICE = new KeyDefinition<VaultTimeoutNotice>(
   "notice",
   { deserializer: (notice) => notice },
 );
+
+// In memory: it is only read when the timeout fires, before any reload. Shares the import definition.
+export const IMPORT_OPEN = new KeyDefinition<UserId>(IMPORT_CONFIRMATION_MEMORY, "importOpen", {
+  deserializer: (userId) => userId,
+});
 
 export const VAULT_TIMEOUT_NOTICE_TTL_MS = 60 * 60 * 1000;
 const RECORD_TIMEOUT_MS = 1000;
@@ -72,13 +82,28 @@ export function decideNotice(
  * state. So the background records the event on disk (user id, action and time only, no vault data)
  * and the popup shows the toast once on its next start. `decideNotice` says who sees it and when.
  *
+ * Only a user whose import was open is told: the import shell marks itself open for its user
+ * (`importOpened` / `importClosed`), and the event is recorded only if that marker names the timed-out
+ * user and an import tab still exists.
+ *
  * Not Angular: the background constructs it too.
  */
 export class VaultTimeoutNoticeService {
   private readonly state: GlobalState<VaultTimeoutNotice>;
+  private readonly importOpen: GlobalState<UserId>;
 
   constructor(stateProvider: StateProvider) {
     this.state = stateProvider.getGlobal(VAULT_TIMEOUT_NOTICE);
+    this.importOpen = stateProvider.getGlobal(IMPORT_OPEN);
+  }
+
+  async importOpened(userId: UserId): Promise<void> {
+    await this.importOpen.update(() => userId);
+  }
+
+  /** Clears the marker only if it still names this user. */
+  async importClosed(userId: UserId): Promise<void> {
+    await this.importOpen.update(() => null, { shouldUpdate: (open) => open === userId });
   }
 
   async recordLock(userId: UserId, source: LockSource): Promise<void> {
@@ -115,7 +140,7 @@ export class VaultTimeoutNoticeService {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       await Promise.race([
-        this.state.update(() => ({ userId, action, at: Date.now() })),
+        this.recordIfImporting(userId, action),
         new Promise<void>((resolve) => {
           timer = setTimeout(resolve, RECORD_TIMEOUT_MS);
         }),
@@ -125,5 +150,13 @@ export class VaultTimeoutNoticeService {
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  private async recordIfImporting(userId: UserId, action: VaultTimeoutNoticeAction): Promise<void> {
+    const importingUserId = await firstValueFrom(this.importOpen.state$);
+    if (importingUserId !== userId || !(await BrowserApi.isExtensionTabOpen())) {
+      return;
+    }
+    await this.state.update(() => ({ userId, action, at: Date.now() }));
   }
 }

@@ -1,14 +1,19 @@
+import { of } from "rxjs";
+
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { FakeStateProvider, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 import { StateProvider } from "@bitwarden/state";
 import { LockSource } from "@bitwarden/unlock";
 
+import { BrowserApi } from "../../platform/browser/browser-api";
+
 import {
   decideNotice,
   VAULT_TIMEOUT_NOTICE_TTL_MS,
   VaultTimeoutNotice,
   VaultTimeoutNoticeService,
+  VaultTimeoutNoticeViewer,
 } from "./vault-timeout-notice.service";
 
 describe("decideNotice", () => {
@@ -45,7 +50,7 @@ describe("decideNotice", () => {
     });
 
     it("never shows when no account is active, and keeps it", () => {
-      const viewer = { userId: null, status: null };
+      const viewer: VaultTimeoutNoticeViewer = { userId: null, status: null };
 
       expect(decideNotice(lock, viewer, now)).toEqual({ show: null, keep: true });
     });
@@ -53,7 +58,7 @@ describe("decideNotice", () => {
 
   describe("logout", () => {
     it("shows when no account is active", () => {
-      const viewer = { userId: null, status: null };
+      const viewer: VaultTimeoutNoticeViewer = { userId: null, status: null };
 
       expect(decideNotice(logout, viewer, now)).toEqual({ show: "logout", keep: false });
     });
@@ -86,10 +91,78 @@ describe("decideNotice", () => {
 describe("VaultTimeoutNoticeService", () => {
   const userId = "user-1" as UserId;
   const locked = { userId, status: AuthenticationStatus.Locked };
+  const otherUserId = "user-2" as UserId;
   let service: VaultTimeoutNoticeService;
+  let isExtensionTabOpen: jest.SpyInstance;
 
-  beforeEach(() => {
-    service = new VaultTimeoutNoticeService(new FakeStateProvider(mockAccountServiceWith(userId)));
+  const newService = () =>
+    new VaultTimeoutNoticeService(new FakeStateProvider(mockAccountServiceWith(userId)));
+
+  // By default the user has an import open in a tab, which is the only case that records.
+  beforeEach(async () => {
+    isExtensionTabOpen = jest.spyOn(BrowserApi, "isExtensionTabOpen").mockResolvedValue(true);
+    service = newService();
+    await service.importOpened(userId);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  describe("who is told", () => {
+    // Only one notice is stored, so each action is recorded and read on its own: recording both
+    // would let the second overwrite the first and hide a gate that let the first through.
+    const recordAndTake = async (target: VaultTimeoutNoticeService, action: "lock" | "logout") => {
+      if (action === "lock") {
+        await target.recordLock(userId, LockSource.VaultTimeout);
+        return await target.take(locked);
+      }
+      await target.recordLogout(userId, "vaultTimeout");
+      return await target.take({ userId: null, status: null });
+    };
+    const actions = ["lock", "logout"] as const;
+
+    it.each(actions)("records a %s while this user's import is open", async (action) => {
+      expect(await recordAndTake(service, action)).toBe(action);
+    });
+
+    it.each(actions)("records no %s when no import was ever open", async (action) => {
+      expect(await recordAndTake(newService(), action)).toBeNull();
+    });
+
+    it.each(actions)("records no %s when the open import is another account's", async (action) => {
+      await service.importOpened(otherUserId);
+
+      expect(await recordAndTake(service, action)).toBeNull();
+    });
+
+    it.each(actions)("records no %s when no import tab exists any more", async (action) => {
+      isExtensionTabOpen.mockResolvedValue(false);
+
+      expect(await recordAndTake(service, action)).toBeNull();
+    });
+
+    it.each(actions)("records no %s after the import closed", async (action) => {
+      await service.importClosed(userId);
+
+      expect(await recordAndTake(service, action)).toBeNull();
+    });
+
+    it("keeps the marker when a different account's import closes", async () => {
+      await service.importClosed(otherUserId);
+
+      await service.recordLock(userId, LockSource.VaultTimeout);
+
+      expect(await service.take(locked)).toBe("lock");
+    });
+
+    it("records nothing, and does not throw, when the tab check fails", async () => {
+      isExtensionTabOpen.mockRejectedValue(new Error("contexts unavailable"));
+
+      await expect(service.recordLock(userId, LockSource.VaultTimeout)).resolves.toBeUndefined();
+
+      expect(await service.take(locked)).toBeNull();
+    });
   });
 
   describe("what is recorded", () => {
@@ -154,8 +227,9 @@ describe("VaultTimeoutNoticeService", () => {
   });
 
   describe("a lock or logout is never held up", () => {
+    // The same stub serves the notice and the import marker, which names this user.
     const stateProviderWith = (update: jest.Mock) =>
-      ({ getGlobal: () => ({ update }) }) as unknown as StateProvider;
+      ({ getGlobal: () => ({ update, state$: of(userId) }) }) as unknown as StateProvider;
 
     afterEach(() => {
       jest.useRealTimers();
