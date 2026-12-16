@@ -54,7 +54,7 @@
   },
   "workspaces": [
     "apps/*",
-    "e2e",
+    "e2e/playwright",
     "apps/desktop/desktop_native/napi",
     "libs/**/*"
   ],

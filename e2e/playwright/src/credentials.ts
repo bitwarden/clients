@@ -169,7 +169,7 @@ function readSections(): Map<string, Record<string, string>> | undefined {
 function readSection(name: string, required: string[]): Record<string, string> {
   const sections = readSections();
   if (sections == null) {
-    throw new Error(`No credentials at ${CREDENTIALS_FILE}. See e2e/README.md.`);
+    throw new Error(`No credentials at ${CREDENTIALS_FILE}. See e2e/playwright/README.md.`);
   }
 
   const section = sections.get(name);
