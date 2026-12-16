@@ -54,9 +54,11 @@ fi
 # Fix ownership of anonymous volume mount points (created as root by Docker)
 sudo chown node:node /workspace/node_modules /workspace/apps/desktop/desktop_native/target
 
-# Install the pnpm version pinned in package.json's packageManager field.
-echo "Installing pnpm..."
-sudo npm install --global "$(node -p "require('./package.json').packageManager")"
+# Activate the pnpm version pinned (with its integrity hash) in package.json's packageManager field.
+# `corepack enable` writes shims next to the Node binary, which needs root.
+echo "Setting up pnpm with Corepack..."
+sudo corepack enable
+corepack prepare --activate
 
 # RUN_NPM_CI keeps its name so existing .env files continue to work.
 if [ "$RUN_NPM_CI" = "yes" ]; then

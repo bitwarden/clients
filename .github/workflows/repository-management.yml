@@ -87,11 +87,13 @@ jobs:
           token: ${{ github.token }}
           persist-credentials: true
 
-      - name: Set up pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          # No Node.js setup in this job; use the self-contained pnpm build.
-          standalone: true
+          node-version-file: .nvmrc
+
+      - name: Set up pnpm with Corepack
+        run: corepack enable && corepack prepare --activate
 
       - name: Configure Git
         run: |
@@ -184,7 +186,9 @@ jobs:
       - name: Run Prettier after Browser Version Bump
         if: ${{ inputs.bump_browser == true }}
         run: |
-          pnpm dlx prettier --write apps/browser/src/manifest.json apps/browser/src/manifest.v3.json
+          # Use the Prettier version pinned in package.json rather than whatever is latest.
+          PRETTIER_VERSION=$(node -p "require('./package.json').devDependencies.prettier")
+          pnpm dlx "prettier@$PRETTIER_VERSION" --write apps/browser/src/manifest.json apps/browser/src/manifest.v3.json
 
       ### CLI
       - name: Get current CLI version

@@ -6,8 +6,8 @@ FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-alpine AS node-build
 
 WORKDIR /source
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-# Install the pnpm version pinned in package.json's packageManager field.
-RUN npm install --global "$(node -p "require('./package.json').packageManager")"
+# Activate the pnpm version pinned (with its integrity hash) in package.json's packageManager field.
+RUN corepack enable && corepack prepare --activate
 COPY . .
 RUN pnpm install --frozen-lockfile
 
