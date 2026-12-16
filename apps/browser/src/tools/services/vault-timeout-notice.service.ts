@@ -41,7 +41,7 @@ export const IMPORT_OPEN = new KeyDefinition<UserId>(IMPORT_CONFIRMATION_MEMORY,
   deserializer: (userId) => userId,
 });
 
-export const VAULT_TIMEOUT_NOTICE_TTL_MS = 60 * 60 * 1000;
+export const VAULT_TIMEOUT_NOTICE_TTL_MS = 5 * 60 * 1000;
 const RECORD_TIMEOUT_MS = 1000;
 
 /** Whether to show the notice to this viewer, and whether to keep it for a later viewer. */
