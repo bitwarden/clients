@@ -19,19 +19,27 @@ minimumReleaseAgeExclude:
   - "@bitwarden/sdk-internal"
   - "@bitwarden/commercial-sdk-internal"
 
-# Dependency build scripts are blocked unless explicitly allowed here.
+# Dependency build scripts are blocked unless explicitly allowed here. No dependency currently
+# needs one: install, lint, test, and the web, browser, desktop and CLI builds all pass with every
+# entry below set to false. Only add `true` for a package that fails without its script, and say why.
 allowBuilds:
-  "@parcel/watcher": true
-  "@swc/core": true
-  bufferutil: true
-  electron-winstaller: true
-  esbuild: true
-  lmdb: true
-  msgpackr-extract: true
-  nx: true
-  ttf2woff2: true
-  unrs-resolver: true
-  utf-8-validate: true
+  # Load a prebuilt binary from a platform-specific optional dependency; the install script only
+  # checks that binary and fetches a fallback if the optional dependency is missing.
+  "@swc/core": false
+  esbuild: false
+  unrs-resolver: false
+  # Ship prebuilt binaries; the install script only builds from source when none matches.
+  "@parcel/watcher": false
+  bufferutil: false
+  lmdb: false
+  msgpackr-extract: false
+  utf-8-validate: false
+  # Tries a native build and falls back to the bundled WebAssembly build, which `icons:build` uses.
+  ttf2woff2: false
+  # Optional post-install cache warm-up, wrapped in try/catch.
+  nx: false
+  # Copies 7-Zip binaries for Squirrel.Windows, which our desktop builds don't target.
+  electron-winstaller: false
   # Postinstall scripts that only print banners.
   "@compodoc/compodoc": false
   core-js: false
