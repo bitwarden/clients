@@ -80,7 +80,15 @@ export class SmProgram extends BaseProgram {
       .description(
         "Manage Secrets Manager projects, secrets, and machine accounts in an organization.",
       )
-      .hook("preAction", () => this.exitIfFeatureFlagDisabled(FeatureFlag.SmCli))
+      .hook("preAction", async (_thisCommand, actionCommand) => {
+        // The user's feature flags are only loaded into the active server config once the vault
+        // is unlocked, so unlock before the flag check.
+        // `template` never touches the vault, so it must not trigger an unlock prompt.
+        if (actionCommand.name() !== "template") {
+          await this.exitIfLocked();
+        }
+        await this.exitIfFeatureFlagDisabled(FeatureFlag.SmCli);
+      })
       .addCommand(this.projectCommand())
       .addCommand(this.secretCommand())
       .addCommand(this.machineAccountCommand())
