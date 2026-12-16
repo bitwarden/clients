@@ -30,7 +30,7 @@
     "@bitwarden/common": "dist/libs/common/src",
     "@bitwarden/legacy-crypto": "dist/libs/legacy-crypto/src",
     "@bitwarden/storage-core": "dist/libs/storage-core/src",
-    "@bitwarden/logging": "link:dist/libs/logging/src",
+    "@bitwarden/logging": "dist/libs/logging/src",
     "@bitwarden/client-type": "dist/libs/client-type/src",
     "@bitwarden/state": "dist/libs/state/src",
     "@bitwarden/state-internal": "dist/libs/state-internal/src",
