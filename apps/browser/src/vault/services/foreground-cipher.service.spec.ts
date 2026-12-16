@@ -98,4 +98,29 @@ describe("ForegroundCipherService", () => {
 
     expect(emitted.at(-1)).toBeNull();
   });
+
+  // `super.clearCache()` awaits a session-storage round trip; the background can announce
+  // new list views meanwhile, e.g. after a notification sync.
+  it("keeps the list views fetched while the cache is being cleared", async () => {
+    const emitted: (CipherListView[] | null)[] = [];
+    service.cipherListViewsIncludingRestricted$(userId).subscribe((views) => emitted.push(views));
+    await Promise.resolve();
+
+    let finishBaseClear!: () => void;
+    jest
+      .spyOn(CipherService.prototype, "clearCache")
+      .mockImplementation(() => new Promise<void>((resolve) => (finishBaseClear = resolve)));
+    const clearing = service.clearCache(userId);
+
+    sendMessageWithResponse.mockResolvedValue({ result: listViews("second") });
+    messages$.next({ command: CIPHER_LIST_VIEWS_CHANGED });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(emitted.at(-1)).toEqual(listViews("second"));
+
+    finishBaseClear();
+    await clearing;
+
+    expect(emitted.at(-1)).toEqual(listViews("second"));
+  });
 });

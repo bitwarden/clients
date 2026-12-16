@@ -48,7 +48,8 @@ export class ForegroundCipherService extends CipherService {
 
   /** Drops the popup's copy of the list views too, e.g. on lock. */
   override async clearCache(userId?: UserId): Promise<void> {
-    await super.clearCache(userId);
+    // Before the await, so list views fetched while the base class clears are not overwritten.
     this.clearListViews$.next(userId ?? null);
+    await super.clearCache(userId);
   }
 }
