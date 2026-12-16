@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, NO_ERRORS_SCHEMA } from "@an
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { mock } from "jest-mock-extended";
-import { firstValueFrom, of } from "rxjs";
+import { firstValueFrom, of, Subject } from "rxjs";
 
 // Passthrough tab components so all tab content renders regardless of active tab
 @Component({
@@ -23,10 +23,11 @@ class MockTabComponent {
   readonly label = input<string>();
 }
 
+import { AutotypeShortcutComponent } from "@bitwarden/angular/desktop-native/components/autotype-shortcut.component";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
 import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
-import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { UserVerificationService } from "@bitwarden/common/auth/abstractions/user-verification/user-verification.service.abstraction";
 import { ClearClipboardDelay } from "@bitwarden/common/autofill/constants";
 import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/services/autofill-settings.service";
@@ -1400,8 +1401,107 @@ describe("SettingsDialogComponent", () => {
 
         await (component as any).saveEnableAutotypeGa();
 
-        expect(desktopAutotypeService.setAutotypeEnabledState).toHaveBeenCalledWith(true);
+        expect(desktopAutotypeService.setAutotypeEnabledState).toHaveBeenCalledWith(
+          true,
+          mockUserId,
+        );
         expect(desktopAutotypeMvpService.setAutotypeEnabledState).not.toHaveBeenCalled();
+      });
+    });
+
+    describe("saveAutotypeGaShortcut", () => {
+      let shortcutDialogClosed: Subject<string[] | undefined>;
+      let openShortcutDialogSpy: jest.SpyInstance;
+      let calls: unknown[][];
+      let originalAccount: Account;
+
+      beforeEach(async () => {
+        originalAccount = await firstValueFrom(accountService.activeAccount$);
+        shortcutDialogClosed = new Subject<string[] | undefined>();
+        openShortcutDialogSpy = jest
+          .spyOn(AutotypeShortcutComponent, "open")
+          .mockReturnValue({ closed: shortcutDialogClosed.asObservable() } as any);
+
+        calls = [];
+        desktopAutotypeService.setAutotypeEnabledState.mockImplementation(async (...args) => {
+          calls.push(["setAutotypeEnabledState", ...args]);
+        });
+        desktopAutotypeService.setAutotypeKeyboardShortcutState.mockImplementation(
+          async (...args) => {
+            calls.push(["setAutotypeKeyboardShortcutState", ...args]);
+          },
+        );
+
+        await component.ngOnInit();
+      });
+
+      afterEach(() => {
+        openShortcutDialogSpy.mockRestore();
+        desktopAutotypeService.setAutotypeEnabledState.mockReset();
+        desktopAutotypeService.setAutotypeKeyboardShortcutState.mockReset();
+        accountService.activeAccountSubject.next(originalAccount);
+      });
+
+      it("saves a new shortcut before turning autotype back on", async () => {
+        const newShortcut = ["Control", "Alt", "K"];
+
+        const save = (component as any).saveAutotypeGaShortcut();
+        await new Promise(process.nextTick);
+        shortcutDialogClosed.next(newShortcut);
+        await save;
+
+        expect(calls).toEqual([
+          ["setAutotypeEnabledState", false, mockUserId],
+          ["setAutotypeKeyboardShortcutState", newShortcut, mockUserId],
+          ["setAutotypeEnabledState", true, mockUserId],
+        ]);
+      });
+
+      it("saves to the account it started with, even if the active account changes", async () => {
+        const otherUserId = Utils.newGuid() as UserId;
+        const newShortcut = ["Control", "Alt", "K"];
+
+        const save = (component as any).saveAutotypeGaShortcut();
+        await new Promise(process.nextTick);
+        accountService.activeAccountSubject.next({ ...originalAccount, id: otherUserId });
+        shortcutDialogClosed.next(newShortcut);
+        await save;
+
+        expect(calls).toEqual([
+          ["setAutotypeEnabledState", false, mockUserId],
+          ["setAutotypeKeyboardShortcutState", newShortcut, mockUserId],
+          ["setAutotypeEnabledState", true, mockUserId],
+        ]);
+      });
+
+      it("turns autotype back on without saving a shortcut when the dialog is cancelled", async () => {
+        const save = (component as any).saveAutotypeGaShortcut();
+        await new Promise(process.nextTick);
+        shortcutDialogClosed.next(undefined);
+        await save;
+
+        expect(calls).toEqual([
+          ["setAutotypeEnabledState", false, mockUserId],
+          ["setAutotypeEnabledState", true, mockUserId],
+        ]);
+      });
+
+      it("turns autotype back on when saving the new shortcut fails", async () => {
+        const error = new Error("save failed");
+        desktopAutotypeService.setAutotypeKeyboardShortcutState.mockRejectedValue(error);
+
+        const save = (component as any).saveAutotypeGaShortcut();
+        await new Promise(process.nextTick);
+        shortcutDialogClosed.next(["Control", "Alt", "K"]);
+
+        await expect(save).rejects.toBe(error);
+        expect(calls).toEqual([
+          ["setAutotypeEnabledState", false, mockUserId],
+          ["setAutotypeEnabledState", true, mockUserId],
+        ]);
+        expect((component as any).form.value.autotypeGaShortcut).toBe(
+          (component as any).getFormattedAutotypeShortcutText(["Control", "Alt", "G"]),
+        );
       });
     });
   });
