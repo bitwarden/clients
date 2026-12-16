@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Mapnaam"
   },
-  "folderHintText": {
-    "message": "Je kunt een map onderbrengen door het toevoegen van de naam van de bovenliggende map gevolgd door een \"/\". Voorbeeld: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest gedeelde map onder"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Geen mappen toegevoegd"
-  },
-  "createFoldersToOrganize": {
-    "message": "Maak mappen om je kluis items te organiseren"
   },
   "deleteFolderPermanently": {
     "message": "Weet je zeker dat je deze map definitief wilt verwijderen?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Met Bitwarden voor Business kun je je kluis-items met anderen delen door gebruik te maken van een organisatie. Lees meer op de website bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Naar organisatie verplaatsen"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ verplaatst naar $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Inlogitem opslaan voor automatisch invullen op deze site"
   },
-  "yourVaultIsEmpty": {
-    "message": "Je kluis is leeg"
-  },
   "noItemsMatchSearch": {
     "message": "Geen items voldoen aan je zoekopdracht"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Collectie $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Mijn map $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Map $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Eigenaar $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Filters"
-  },
-  "filterVault": {
-    "message": "Filter kluis"
-  },
-  "filterApplied": {
-    "message": "Eén filter toegepast"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ filters toegepast",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Persoonlijke gegevens"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Toewijzen"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Alleen organisatieleden met toegang tot deze collecties kunnen de items zien."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Alleen kluisleden met toegang tot deze gedeelde mappen kunnen het item zien."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Alleen organisatieleden met toegang tot deze collecties kunnen de items zien."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Alleen kluisleden met toegang tot deze gedeelde mappen kunnen de items zien."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Collecties voor toewijzen selecteren"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 item wordt permanent overgedragen aan de geselecteerde organisatie. Je bent niet langer de eigenaar van dit item."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 item wordt permanent overgedragen aan de geselecteerde kluis. Je bent niet langer de eigenaar van dit item."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ items worden permanent overgedragen aan de geselecteerde organisatie. Je bent niet langer de eigenaar van deze items.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ items worden permanent overgedragen aan de geselecteerde kluis. Je bent niet langer de eigenaar van deze items.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Succesvol gedeelde mappen toegevoegd"
   },
-  "itemMovedToCollection": {
-    "message": "Item naar collectie verplaatst"
-  },
   "itemAddedToSharedFolder": {
     "message": "Item aan gedeelde map toegevoegd"
-  },
-  "itemMovedToCollections": {
-    "message": "Item naar collecties verplaatst"
   },
   "itemAddedToSharedFolders": {
     "message": "Item aan gedeelde mappen toegevoegd"
   },
-  "itemsMovedToCollection": {
-    "message": "Items naar collectie verplaatst"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Items aan gedeelde map toegevoegd"
-  },
-  "itemsMovedToCollections": {
-    "message": "Items naar collecties verplaatst"
   },
   "itemsAddedToSharedFolders": {
     "message": "Items aan gedeelde mappen toegevoegd"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Geen items in prullenbak"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Items die je verwijdert verschijnen hier en worden na 30 dagen definitief verwijderd"
   },
   "noItemsInTrashDescription": {
     "message": "Items die je verwijdert verschijnen hier en worden na 30 dagen definitief verwijderd."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Kluis-instellingen"
-  },
-  "emptyVaultDescription": {
-    "message": "De kluis beschermt meer dan alleen je wachtwoorden. Sla hier beveiligde inloggegevens, ID's, kaarten en notities op."
   },
   "emptyVaultsDescription": {
     "message": "Voeg logins, IDs, kaarten en andere items toe om aan de slag te gaan."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Gedeeld item verwijderd",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Het item in deze Send is verwijderd, dus de deel-link werkt niet meer. Deze Send zal over een paar minuten automatisch worden verwijderd.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Op elk moment opzeggen",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Van lijst uitgesloten",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item teruggezet naar lijst",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Fout opgetreden. Probeer opnieuw te herstellen.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Je upgrade bevestigen",
