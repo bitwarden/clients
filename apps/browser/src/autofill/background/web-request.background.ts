@@ -61,26 +61,27 @@ const ANSWERABLE_AUTH_SCHEMES: ReadonlySet<string> = new Set(["basic", "digest"]
  * Non-navigation request types answered from the vault, and then only when the
  * requesting page is the same origin as the challenger.
  *
- * Credentials are cached per protection space and sent preemptively once a
- * space has been authenticated, so a page's own assets do not raise a second
- * challenge. A passive asset such as an image or a stylesheet therefore only
- * reaches this code when it sits in a realm nothing has authenticated yet,
- * which no expected deployment produces.
+ * A subresource request is issued without the user acting, so answering one
+ * releases a credential for something the user did not ask for. Restricting the
+ * list to same-origin requests bounds who receives the credential, and the
+ * popout still puts the release in front of the user.
+ *
+ * `xmlhttprequest` is included because a device administration page is commonly a
+ * script application served unauthenticated over a path that raises no challenge,
+ * with the first challenge in the protection space raised by the API call the
+ * application makes after it loads. Nothing has authenticated that space, so the
+ * browser has no cached credential to send preemptively, and the challenge never
+ * reaches a navigation.
+ *
+ * `sub_frame` is excluded. The initiator of a frame request is the embedding
+ * page, so a same-origin comparison there attributes the request to a document
+ * the user may never have looked at.
+ *
+ * Passive assets such as images and stylesheets are excluded. They sit in a realm
+ * their own page has already authenticated, so a challenge on one is not a first
+ * challenge and does not need answering.
  */
-const ANSWERABLE_SUBRESOURCE_TYPES: ReadonlySet<string> = new Set<string>([
-  // Empty, so that a credential is released only for a page the user navigated
-  // to. A subresource request is issued without the user acting, and restricting
-  // it to the same origin bounds who receives the credential without making the
-  // release visible to anyone.
-  //
-  // `xmlhttprequest` and `sub_frame` are the candidates for this list. Both can
-  // raise a genuine first challenge, because Basic auth protection spaces are
-  // path-scoped and a page's own assets are otherwise covered by the credentials
-  // the browser already caches and sends preemptively.
-  // FIXME reconsider the case for these inclusions
-  // "xmlhttprequest",
-  // "sub_frame",
-]);
+const ANSWERABLE_SUBRESOURCE_TYPES: ReadonlySet<string> = new Set<string>(["xmlhttprequest"]);
 
 const DEFAULT_PORT_BY_PROTOCOL: Record<string, number> = {
   "http:": 80,

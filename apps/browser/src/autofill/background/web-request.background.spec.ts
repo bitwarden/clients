@@ -1384,8 +1384,8 @@ describe("shouldAnswerAuthChallenge", () => {
   });
 
   describe("request provenance", () => {
-    const subresourceTypes = [
-      ["xmlhttprequest"],
+    const answerableSubresourceTypes = [["xmlhttprequest"]];
+    const declinedSubresourceTypes = [
       ["sub_frame"],
       ["image"],
       ["script"],
@@ -1416,7 +1416,37 @@ describe("shouldAnswerAuthChallenge", () => {
       expect(shouldAnswerAuthChallenge(details)).toBe(true);
     });
 
-    it.each(subresourceTypes)("declines a same-origin %s", (type) => {
+    it.each(answerableSubresourceTypes)("answers a same-origin %s", (type) => {
+      const details = buildAuthRequiredDetails({
+        type: type as chrome.webRequest.OnAuthRequiredDetails["type"],
+        initiator: "https://example.com",
+      });
+
+      expect(shouldAnswerAuthChallenge(details)).toBe(true);
+    });
+
+    it.each(answerableSubresourceTypes)("declines a cross-origin %s", (type) => {
+      const details = buildAuthRequiredDetails({
+        type: type as chrome.webRequest.OnAuthRequiredDetails["type"],
+        initiator: "https://attacker.example",
+      });
+
+      expect(shouldAnswerAuthChallenge(details)).toBe(false);
+    });
+
+    it.each(answerableSubresourceTypes)(
+      "declines a %s with no initiating context reported",
+      (type) => {
+        const details = buildAuthRequiredDetails({
+          type: type as chrome.webRequest.OnAuthRequiredDetails["type"],
+          initiator: undefined,
+        });
+
+        expect(shouldAnswerAuthChallenge(details)).toBe(false);
+      },
+    );
+
+    it.each(declinedSubresourceTypes)("declines a same-origin %s", (type) => {
       const details = buildAuthRequiredDetails({
         type: type as chrome.webRequest.OnAuthRequiredDetails["type"],
         initiator: "https://example.com",
@@ -1425,7 +1455,7 @@ describe("shouldAnswerAuthChallenge", () => {
       expect(shouldAnswerAuthChallenge(details)).toBe(false);
     });
 
-    it.each(subresourceTypes)("declines a cross-origin %s", (type) => {
+    it.each(declinedSubresourceTypes)("declines a cross-origin %s", (type) => {
       const details = buildAuthRequiredDetails({
         type: type as chrome.webRequest.OnAuthRequiredDetails["type"],
         initiator: "https://attacker.example",
@@ -1438,8 +1468,7 @@ describe("shouldAnswerAuthChallenge", () => {
 
 /*
  * The same-origin comparison behind `ANSWERABLE_SUBRESOURCE_TYPES` is exercised
- * directly. The allowlist is empty, so no subresource reaches this code through
- * `shouldAnswerAuthChallenge`, and these cover it against the day it does.
+ * directly, across the initiator shapes each browser reports.
  */
 describe("getInitiatorOrigin", () => {
   it("reads the origin Chrome reports in initiator", () => {
