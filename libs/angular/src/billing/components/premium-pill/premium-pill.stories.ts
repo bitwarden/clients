@@ -14,7 +14,7 @@ export default {
     docs: {
       description: {
         component:
-          "The passive Premium pill: a brand badge with the premium icon and label, shown next to a feature that requires premium.",
+          "The passive Premium pill: a Premium (accent-primary) badge with the premium icon and label, shown next to a feature that requires premium.",
       },
     },
   },

@@ -8,7 +8,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
   template: `
     <span
       bitBadge
-      variant="primary"
+      variant="accent-primary"
       size="small"
       startIcon="bwi-premium"
       class="tw-pointer-events-none"
