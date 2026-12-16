@@ -9818,6 +9818,12 @@
   "premiumTrialWelcomeAddItem": {
     "message": "Add item manually"
   },
+  "premiumTrialEmptyVaultTitle": {
+    "message": "Your vault is empty"
+  },
+  "premiumTrialEmptyVaultDescription": {
+    "message": "Add logins, IDs, cards, and other items to get started using Premium features."
+  },
   "premiumTrialFeatureCompleted": {
     "message": "Completed",
     "description": "Shown beside a premium feature the user has already tried during their trial."
@@ -9933,5 +9939,11 @@
         "example": "Archive"
       }
     }
+  },
+  "premiumTrialExploreAnytimeTitle": {
+    "message": "Explore Premium anytime"
+  },
+  "premiumTrialExploreAnytimeBody": {
+    "message": "Open your trial anytime from here to see everything that's included."
   }
 }
