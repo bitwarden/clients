@@ -11,6 +11,7 @@ import {
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DialogRef, DialogService, I18nMockService } from "@bitwarden/components";
 
@@ -72,6 +73,7 @@ const i18n = () =>
   });
 
 const sharedProviders = [
+  { provide: PlatformUtilsService, useValue: { isSafari: () => false } },
   { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
   { provide: I18nService, useFactory: i18n },
   { provide: DialogService, useValue: { open: () => {} } },
