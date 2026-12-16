@@ -19,6 +19,7 @@ import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstraction
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { DIALOG_DATA, DialogRef, DialogService, I18nMockService } from "@bitwarden/components";
 
+import { PremiumTrialChipBerry } from "./premium-trial-chip-berry";
 import { PremiumTrialChipComponent } from "./premium-trial-chip.component";
 import { PremiumTrialEndPromptService } from "./premium-trial-end-prompt.service";
 import { PremiumTrialEndedDialogComponent } from "./premium-trial-ended-dialog.component";
@@ -181,6 +182,24 @@ export const TrialEnded: ChipStory = { decorators: [withTrial(endedTrial)] };
 
 /** No trial: nothing is rendered inside the bar. */
 export const NoTrial: ChipStory = { decorators: [withTrial(null)] };
+
+/**
+ * In the extension the chip carries a teal dot once the welcome has been shown, until the chip is
+ * selected. The chip's dot is always static: only the dots on buttons pulse.
+ */
+export const WithTealDot: ChipStory = {
+  decorators: [
+    withTrial(activeTrial(30)),
+    moduleMetadata({
+      providers: [
+        {
+          provide: PremiumTrialChipBerry,
+          useValue: { visible$: () => of(true), clear: async (): Promise<void> => {} },
+        },
+      ],
+    }),
+  ],
+};
 
 /** The yearly premium price the hub divides by 12. */
 const priceLoads = () =>

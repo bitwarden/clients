@@ -7,7 +7,10 @@ import { CollectionService } from "@bitwarden/admin-console/common";
 import { DeviceManagementComponentServiceAbstraction } from "@bitwarden/angular/auth/device-management/device-management-component.service.abstraction";
 import { LoginViaWebAuthnComponentService } from "@bitwarden/angular/auth/login-via-webauthn/login-via-webauthn-component.service";
 import { ChangePasswordService } from "@bitwarden/angular/auth/password-management/change-password";
-import { PremiumTrialHubFeatures } from "@bitwarden/angular/billing/components/premium-trial";
+import {
+  PremiumTrialChipBerry,
+  PremiumTrialHubFeatures,
+} from "@bitwarden/angular/billing/components/premium-trial";
 import { ExternalCheckoutPremiumUpgradeNudgeService } from "@bitwarden/angular/billing/services/external-checkout-premium-upgrade-nudge.service";
 import { AngularThemingService } from "@bitwarden/angular/platform/services/theming/angular-theming.service";
 import { SafeProvider, safeProvider } from "@bitwarden/angular/platform/utils/safe-provider";
@@ -226,6 +229,7 @@ import { InlineMenuFieldQualificationService } from "../../autofill/services/inl
 import { NoopAutofillLifecycleService } from "../../autofill/services/noop-autofill-lifecycle.service";
 import { WebmapperDraftService } from "../../autofill/services/webmapper-draft.service";
 import { BrowserPremiumTrialHubFeatures } from "../../billing/popup/premium-trial/browser-premium-trial-hub-features";
+import { BrowserPremiumTrialChipBerry } from "../../billing/popup/premium-trial/premium-trial-berry.service";
 import { BrowserPremiumUpgradePromptService } from "../../billing/popup/services/browser-premium-upgrade-prompt.service";
 import { ForegroundEventUploadService } from "../../dirt/event-logs/foreground-event-upload.service";
 import { ForegroundBrowserBiometricsService } from "../../key-management/biometrics/foreground-browser-biometrics";
@@ -325,6 +329,11 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: PremiumTrialHubFeatures,
     useClass: BrowserPremiumTrialHubFeatures,
+    deps: [],
+  }),
+  safeProvider({
+    provide: PremiumTrialChipBerry,
+    useClass: BrowserPremiumTrialChipBerry,
     deps: [],
   }),
   safeProvider({
