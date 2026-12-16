@@ -1,7 +1,7 @@
 <p bitTypography="body2" class="tw-px-1 tw-text-fg-body-subtle">
   {{ "agentAccessCapabilitiesDesc" | i18n }}
 </p>
-<bit-card-segmented [formGroup]="form">
+<div class="tw-flex tw-flex-col tw-gap-2" [formGroup]="form">
   @for (capability of capabilities; track capability.tier) {
     <app-settings-switch-row
       [setting]="capability.setting"
@@ -9,4 +9,4 @@
       (changed)="saveCapability(capability.tier, $event)"
     />
   }
-</bit-card-segmented>
+</div>

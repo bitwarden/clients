@@ -1,4 +1,4 @@
-<bit-card-segmented [formGroup]="form">
+<div class="tw-flex tw-flex-col tw-gap-2" [formGroup]="form">
   <app-settings-switch-row
     [setting]="settings.enableAgentAccess"
     formControlName="enableAgentAccess"
@@ -26,4 +26,4 @@
       [items]="promptBehaviorOptions"
     />
   }
-</bit-card-segmented>
+</div>

@@ -6,7 +6,7 @@ import { concatMap } from "rxjs/operators";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { ButtonModule, DialogService, Option, SegmentedCardComponent } from "@bitwarden/components";
+import { ButtonModule, DialogService, Option } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { ConnectAgentDialogComponent } from "../../../../autofill/components/connect-agent-dialog/connect-agent-dialog.component";
@@ -54,7 +54,6 @@ export const AGENT_ACCESS_SETTINGS = {
     ButtonModule,
     I18nPipe,
     ReactiveFormsModule,
-    SegmentedCardComponent,
     SettingsRowComponent,
     SettingsSelectRowComponent,
     SettingsSwitchRowComponent,

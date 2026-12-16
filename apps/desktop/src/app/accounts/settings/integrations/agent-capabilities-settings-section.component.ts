@@ -4,7 +4,7 @@ import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { SegmentedCardComponent, TypographyModule } from "@bitwarden/components";
+import { TypographyModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import {
@@ -47,13 +47,7 @@ export const AGENT_CAPABILITIES_SETTINGS = {
   selector: "app-agent-capabilities-settings-section",
   templateUrl: "agent-capabilities-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    I18nPipe,
-    ReactiveFormsModule,
-    SegmentedCardComponent,
-    SettingsSwitchRowComponent,
-    TypographyModule,
-  ],
+  imports: [I18nPipe, ReactiveFormsModule, SettingsSwitchRowComponent, TypographyModule],
 })
 export class AgentCapabilitiesSettingsSectionComponent implements OnInit {
   private readonly desktopSettingsService = inject(DesktopSettingsService);
