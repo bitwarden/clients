@@ -83,6 +83,9 @@ export class ShareLinkService {
       "unlockedFeatureShareWithOneOrMultiplePeople",
       "unlockedFeatureRevokeAccessAnytime",
     ],
+    // Names the feature in the desktop and browser post-checkout toast and "confirming your
+    // upgrade" dialog; without it those clients show neither after checkout.
+    checkoutFeatureNameKey: "shareViaLinkFeatureName",
   };
 
   private cipherId = new BehaviorSubject<CipherId | undefined>(undefined);

@@ -81,6 +81,16 @@ describe("ShareLinkService", () => {
     service = TestBed.inject(ShareLinkService);
   });
 
+  describe("SHARE_UPGRADE_NUDGE_CONFIG", () => {
+    // Desktop and the browser extension show the post-checkout toast or "confirming your upgrade"
+    // dialog only when the nudge names the feature being unlocked.
+    it("names Share via link for the post-checkout messages", () => {
+      expect(service.SHARE_UPGRADE_NUDGE_CONFIG.checkoutFeatureNameKey).toBe(
+        "shareViaLinkFeatureName",
+      );
+    });
+  });
+
   describe("cipherCanBeShared$", () => {
     it("allows an ordinary item", async () => {
       expect(await firstValueFrom(service.cipherCanBeShared$(cipher()))).toBe(true);

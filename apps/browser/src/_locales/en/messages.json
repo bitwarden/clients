@@ -9603,5 +9603,9 @@
   "archiveFeatureName": {
     "message": "archive",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "shareViaLinkFeatureName": {
+    "message": "share via link",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }
