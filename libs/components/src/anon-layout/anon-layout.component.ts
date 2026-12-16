@@ -39,7 +39,7 @@ export class AnonLayoutComponent {
   readonly subtitle = input<string>();
   readonly icon = model.required<BitSvg | null>();
   readonly hideLogo = input<boolean>(false);
-  readonly hideFooter = input<boolean>(ANON_LAYOUT_DEFAULTS.hideFooter);
+  readonly hideFooter = input<boolean>(false);
   readonly hideCardWrapper = input<boolean>(ANON_LAYOUT_DEFAULTS.hideCardWrapper);
   readonly hideBackgroundIllustration = input<boolean>(
     ANON_LAYOUT_DEFAULTS.hideBackgroundIllustration,
