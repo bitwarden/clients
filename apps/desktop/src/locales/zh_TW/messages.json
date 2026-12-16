@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "新增共享資料夾"
   },
-  "searchSharedFolder": {
-    "message": "搜尋共享資料夾"
-  },
-  "searchMyFolder": {
-    "message": "搜尋我的資料夾"
-  },
-  "viewSharedFolderWithName": {
-    "message": "檢視共享資料夾 - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "刪除共享資料夾"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "共享"
   },
-  "moveToOrganization": {
-    "message": "移動至組織"
-  },
   "movedItemToOrg": {
     "message": "已將 $ITEMNAME$ 移動至 $ORGNAME$",
     "placeholders": {
@@ -326,9 +308,6 @@
   "attachments": {
     "message": "附件"
   },
-  "attachmentsNeedFix": {
-    "message": "此項目包含需要修正的舊檔案附件。"
-  },
   "attachmentsUpgradeTitle": {
     "message": "Store sensitive documents safely"
   },
@@ -346,15 +325,6 @@
   },
   "viewItem": {
     "message": "檢視項目"
-  },
-  "viewCollectionWithName": {
-    "message": "檢視集合 - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "檢視登入資訊",
@@ -1077,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "收藏集 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "我的資料夾 $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "資料夾 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "擁有者 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1252,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "刪除選取項目"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "選取的項目與收藏集將永久刪除。"
   },
   "deleteFolder": {
     "message": "刪除資料夾"
@@ -1451,18 +1391,8 @@
     "message": "企業原則之要求已在你的產生器選項中生效",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "搜尋集合"
-  },
   "searchFolder": {
     "message": "搜尋資料夾"
-  },
-  "searchFavorites": {
-    "message": "搜尋我的最愛"
-  },
-  "searchType": {
-    "message": "搜尋類型",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "新增附件"
@@ -3004,27 +2934,6 @@
     "message": "垃圾桶",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "搜尋垃圾桶"
-  },
-  "searchArchive": {
-    "message": "搜尋封存"
-  },
-  "searchLogin": {
-    "message": "搜尋登入資料"
-  },
-  "searchCard": {
-    "message": "搜尋卡片"
-  },
-  "searchIdentity": {
-    "message": "搜尋身分"
-  },
-  "searchSecureNote": {
-    "message": "搜尋安全筆記"
-  },
-  "searchSshKey": {
-    "message": "搜尋 SSH 金鑰"
-  },
   "permanentlyDeleteItem": {
     "message": "永久刪除項目"
   },
@@ -3057,12 +2966,6 @@
   },
   "deletedCollections": {
     "message": "已刪除的集合"
-  },
-  "collectionDeleted": {
-    "message": "收藏集已刪除"
-  },
-  "collectionsDeleted": {
-    "message": "收藏集已刪除"
   },
   "itemAddedToFolder": {
     "message": "Item added to folder"
@@ -3755,9 +3658,6 @@
   "options": {
     "message": "選項"
   },
-  "moreOptions": {
-    "message": "更多選項"
-  },
   "optionsForItem": {
     "message": "「$NAME$」的選項",
     "placeholders": {
@@ -3943,12 +3843,6 @@
   },
   "allVaults": {
     "message": "所有密碼庫"
-  },
-  "searchOrganization": {
-    "message": "搜尋組織"
-  },
-  "searchMyVault": {
-    "message": "搜尋我的密碼庫"
   },
   "forwardedEmail": {
     "message": "轉寄的電子郵件別名"
@@ -5055,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "選擇檔案"
+  },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "選擇檔案"
@@ -6499,9 +6397,6 @@
   "folderName": {
     "message": "資料夾名稱"
   },
-  "folderHintText": {
-    "message": "在資料夾名稱後面使用「/」來建立樹狀結構。\n例如：社交網路/論壇"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -6642,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "指派至這些集合"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "只有可以檢視集合的組織成員才能看到其中的項目。"
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "只有可存取這些共享資料夾的保管庫成員才能看到此項目。"
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "只有可以檢視集合的組織成員才能看到其中的項目。"
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "只有可存取這些共享資料夾的保管庫成員才能看到這些項目。"
@@ -6674,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "選擇要指派的集合"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ 會被永久移到選擇的組織。您將不再擁有這些項目。",
@@ -6709,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 個項目會被永久移到選擇的組織。您將不再擁有此項目。"
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 個項目將永久移轉至所選保管庫。您將不再擁有此項目。"
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ 個項目會被永久移到選擇的組織。您將不再擁有這些項目。",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ 個項目將永久移轉至所選保管庫。您將不再擁有這些項目。",
@@ -6752,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "已成功新增共享資料夾"
   },
-  "itemMovedToCollection": {
-    "message": "項目已移至收藏集"
-  },
   "itemAddedToSharedFolder": {
     "message": "項目已新增至共享資料夾"
-  },
-  "itemMovedToCollections": {
-    "message": "項目已移至收藏集"
   },
   "itemAddedToSharedFolders": {
     "message": "項目已新增至共享資料夾"
   },
-  "itemsMovedToCollection": {
-    "message": "項目已移至收藏集"
-  },
   "itemsAddedToSharedFolder": {
     "message": "項目已新增至共享資料夾"
-  },
-  "itemsMovedToCollections": {
-    "message": "項目已移至收藏集"
   },
   "itemsAddedToSharedFolders": {
     "message": "項目已新增至共享資料夾"
@@ -7199,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "組織已停用"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "無法存取已停用組織中的項目。請聯絡您組織的擁有者以獲取協助。"
-  },
   "percentageCompleted": {
     "message": "完成 $PERCENT$%",
     "placeholders": {
@@ -7214,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "垃圾桶中沒有項目"
   },
-  "noItemsInTrashDesc": {
-    "message": "您刪除的項目會在此顯示，並會在 30 天之後永久刪除"
-  },
   "noItemsInTrashDescription": {
     "message": "您刪除的項目會顯示在此處，並在 30 天後永久刪除。"
-  },
-  "noItemsInVault": {
-    "message": "密碼庫中沒有項目"
   },
   "noItemsInMyVault": {
     "message": "我的保險庫中沒有項目"
@@ -7276,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "除了密碼之外，您也可以儲存安全的登入資訊、身分資訊、支付卡及筆記在您的密碼庫。"
-  },
   "emptySharedFolderDescription": {
     "message": "將項目新增至此共用資料夾，然後授予其他 $VAULT_NAME$ 成員存取權。",
     "placeholders": {
@@ -7305,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "新增登入資料、ID、卡片和其他項目以開始使用。"
-  },
-  "emptyFavorites": {
-    "message": "您尚未將任何項目設為收藏"
-  },
-  "emptyFavoritesDesc": {
-    "message": "將常用項目加入收藏以快速存取。"
   },
   "noSearchResults": {
     "message": "沒有搜尋結果"
@@ -7488,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "銀行聯絡電話"
-  },
-  "searchBankAccount": {
-    "message": "搜尋銀行帳戶"
-  },
-  "searchPassport": {
-    "message": "搜尋護照"
   },
   "copyAccountNumber": {
     "message": "複製帳號"
@@ -7695,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "刪除收藏集"
-  },
-  "deleteCollectionsCount": {
-    "message": "刪除 $COUNT$ 個收藏集",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "此收藏集將永久刪除。"
-  },
-  "deleteCollectionsDesc": {
-    "message": "這些收藏集將永久刪除。"
   },
   "duplicateAttachmentNameError": {
     "message": "同一項目不能有多個檔名相同的附件"
@@ -7950,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "安全地與他人分享項目"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "將項目移入集合後，您可以安全地與組織中的其他人共享該項目。"
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "將項目移至共享資料夾，即可安全地與其他保管庫成員分享。"
   },
@@ -8037,9 +7857,60 @@
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

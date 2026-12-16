@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Бүктөмөнүн аты"
   },
-  "folderHintText": {
-    "message": "Негизги папканын атын кошуу менен папканы уялаңыз, анан “/” коюңуз. Мисалы: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Эч бир бүктөмө кошулган жок"
-  },
-  "createFoldersToOrganize": {
-    "message": "Сактоо элементилерин уюштуруу үчүн папкаларды түзүңүз"
   },
   "deleteFolderPermanently": {
     "message": "Бул бүктөмөнү чын эле такыр жоюп салгыңыз келеби?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden for Business уюмду колдонуу менен сактоо элементтериңизди башкалар менен бөлүшүүгө мүмкүндүк берет. Кененирээк bitwarden.com сайтынан билиңиз."
-  },
-  "moveToOrganization": {
-    "message": "Уюмга жылдыруу"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ $ORGNAME$ га жылдырылды",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Автотолтуруу үчүн бул сайт үчүн кирүү элементин сактаңыз"
   },
-  "yourVaultIsEmpty": {
-    "message": "Сактагычыңыз бош"
-  },
   "noItemsMatchSearch": {
     "message": "Издөөңүзгө дал келген элементтер жок"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Коллекция $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Менин папкам $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Папка $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Ээси $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Фильтрлер"
-  },
-  "filterVault": {
-    "message": "Сактоону фильтрлөө"
-  },
-  "filterApplied": {
-    "message": "Бир фильтр колдонулду"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ фильтр колдонулду",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Жеке чоо-жайлар"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Белгилөө"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Бул коллекцияларга жетүү укугу бар уюм мүчөлөрү гана элементти көрө алышат."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Бул бөлүшүлгөн папкаларга жетүү укугу бар сактоо мүчөлөрү гана элементти көрө алышат."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Бул коллекцияларга жетүү укугу бар уюм мүчөлөрү гана элементтерди көрө алышат."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Бул бөлүшүлгөн папкаларга жетүү укугу бар сактоо мүчөлөрү гана элементтерди көрө алышат."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Дайындоо үчүн коллекцияларды тандаңыз"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 элемент тандалган уюмга биротоло өткөрүлөт. Сиз бул элементтин ээси болбой каласыз."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 элемент тандалган сактоого биротоло өткөрүлөт. Сиз бул элементтин ээси болбой каласыз."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ элемент тандалган уюмга биротоло өткөрүлөт. Сиз бул элементтердин ээси болбой каласыз.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ элемент тандалган сактоого биротоло өткөрүлөт. Сиз бул элементтердин ээси болбой каласыз.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Бөлүшүлгөн папкалар ийгиликтүү кошулду"
   },
-  "itemMovedToCollection": {
-    "message": "Элемент коллекцияга жылдырылды"
-  },
   "itemAddedToSharedFolder": {
     "message": "Элемент бөлүшүлгөн папкага кошулду"
-  },
-  "itemMovedToCollections": {
-    "message": "Элемент коллекцияларга жылдырылды"
   },
   "itemAddedToSharedFolders": {
     "message": "Элемент бөлүшүлгөн папкаларга кошулду"
   },
-  "itemsMovedToCollection": {
-    "message": "Элементтер коллекцияга жылдырылды"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Элементтер бөлүшүлгөн папкага кошулду"
-  },
-  "itemsMovedToCollections": {
-    "message": "Элементтер коллекцияларга жылдырылды"
   },
   "itemsAddedToSharedFolders": {
     "message": "Элементтер бөлүшүлгөн папкаларга кошулду"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Себетте элементтер жок"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Сиз жок кылган элементтер бул жерде көрүнөт жана 30 күндөн кийин биротоло жок кылынат"
   },
   "noItemsInTrashDescription": {
     "message": "Сиз жок кылган элементтер бул жерде көрүнөт жана 30 күндөн кийин биротоло жок кылынат."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Сактоо параметрлери"
-  },
-  "emptyVaultDescription": {
-    "message": "Сактоо сырсөздөрүңүздү гана эмес, көбүрөөк нерсени коргойт. Коопсуз кирүүлөрдү, IDлерди, карталарды жана эскертмелерди бул жерде коопсуз сактаңыз."
   },
   "emptyVaultsDescription": {
     "message": "Баштоо үчүн кирүүлөрдү, IDлерди, карталарды жана башка элементтерди кошуңуз."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",
