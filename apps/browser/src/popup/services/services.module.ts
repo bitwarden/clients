@@ -38,7 +38,7 @@ import {
   SsoComponentService,
   NewDeviceVerificationComponentService,
 } from "@bitwarden/auth/angular";
-import { LoginEmailService, UserDecryptionOptionsServiceAbstraction } from "@bitwarden/auth/common";
+import { LoginEmailService } from "@bitwarden/auth/common";
 import { AutomaticUserConfirmationService } from "@bitwarden/auto-confirm";
 import { ExtensionAuthRequestAnsweringService } from "@bitwarden/browser/auth/services/auth-request-answering/extension-auth-request-answering.service";
 import { ExtensionNewDeviceVerificationComponentService } from "@bitwarden/browser/auth/services/new-device-verification/extension-new-device-verification-component.service";
@@ -65,6 +65,7 @@ import { LogoutService } from "@bitwarden/common/auth/logout";
 import { OrganizationInviteService } from "@bitwarden/common/auth/organization-invite";
 import { PendingAuthRequestsStateService } from "@bitwarden/common/auth/services/auth-request-answering/pending-auth-requests.state";
 import { SsoUrlService } from "@bitwarden/common/auth/sso-login";
+import { UserDecryptionOptionsServiceAbstraction } from "@bitwarden/common/auth/user-decryption-options";
 import {
   AutofillSettingsService,
   AutofillSettingsServiceAbstraction,

@@ -17,9 +17,6 @@ import {
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
-import { UserDecryptionOptionsServiceAbstraction } from "@bitwarden/auth/common";
-// This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
-// eslint-disable-next-line no-restricted-imports
 import { BiometricStateService } from "@bitwarden/key-management";
 import { AutoUnlockService } from "@bitwarden/unlock";
 
@@ -29,6 +26,7 @@ import { getFirstPolicy } from "../../../admin-console/services/policy/default-p
 import { AccountService } from "../../../auth/abstractions/account.service";
 import { TokenService } from "../../../auth/abstractions/token.service";
 import { getUserId } from "../../../auth/services/account.service";
+import { UserDecryptionOptionsServiceAbstraction } from "../../../auth/user-decryption-options";
 import { LogService } from "../../../platform/abstractions/log.service";
 import { StateProvider } from "../../../platform/state";
 import { UserId } from "../../../types/guid";
