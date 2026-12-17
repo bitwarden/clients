@@ -8,6 +8,7 @@ import {
   signal,
 } from "@angular/core";
 
+import { EnvironmentSelectorComponent } from "@bitwarden/angular/auth/environment-selector/environment-selector.component";
 import { SendAccessToken } from "@bitwarden/common/auth/send-access";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -38,6 +39,7 @@ import { SendAccessTextComponent } from "./send-access-text.component";
     SendAccessFileComponent,
     SendAccessItemComponent,
     SendAccessTextComponent,
+    EnvironmentSelectorComponent,
     SharedModule,
     SpinnerComponent,
   ],
