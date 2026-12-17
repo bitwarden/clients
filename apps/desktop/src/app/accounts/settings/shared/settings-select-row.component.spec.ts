@@ -109,10 +109,13 @@ describe("SettingsSelectRowComponent", () => {
   it("labels and describes the select with the setting's label and description", () => {
     const input = row().querySelector<HTMLInputElement>("bit-select input")!;
     const label = row().querySelector(`label[for='${input.id}']`)!;
-    const description = row().querySelector(`#${input.getAttribute("aria-describedby")}`)!;
+    const descriptions = input
+      .getAttribute("aria-describedby")!
+      .split(" ")
+      .map((id) => row().querySelector(`#${id}`)?.textContent?.trim());
 
     expect(label.textContent!.trim()).toBe("fruit");
-    expect(description.textContent!.trim()).toBe("pickOne");
+    expect(descriptions).toContain("pickOne");
   });
 
   it("disables the select with the bound control", async () => {
