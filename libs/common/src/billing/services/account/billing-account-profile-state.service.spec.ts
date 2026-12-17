@@ -315,6 +315,29 @@ describe("BillingAccountProfileStateService", () => {
         subscription.unsubscribe();
       });
 
+      it("counts a long trial down to its end", () => {
+        userBillingAccountProfileState.nextState(
+          trialProfile({ premiumTrialEndDate: daysFromNow(200) }),
+        );
+        const emissions: (PremiumTrial | null)[] = [];
+        const subscription = sut.premiumTrial$(userId).subscribe((v) => emissions.push(v));
+        const hasPremium: boolean[] = [];
+        const premiumSubscription = sut
+          .hasPremiumFromAnySource$(userId)
+          .subscribe((v) => hasPremium.push(v));
+
+        jest.advanceTimersByTime(200 * MS_PER_DAY);
+
+        expect(emissions.at(-1)).toMatchObject({
+          status: PremiumTrialStatus.Ended,
+          daysRemaining: 0,
+        });
+        expect(hasPremium.at(-1)).toBe(false);
+
+        subscription.unsubscribe();
+        premiumSubscription.unsubscribe();
+      });
+
       it("catches up within an hour when the clock jumps ahead, as after the machine sleeps", () => {
         userBillingAccountProfileState.nextState(
           trialProfile({ premiumTrialEndDate: daysFromNow(10) }),

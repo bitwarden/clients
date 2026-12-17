@@ -27,10 +27,10 @@
     "message": "Opret konto"
   },
   "welcomeToBitwarden": {
-    "message": "Welcome to Bitwarden"
+    "message": "Velkommen til Bitwarden"
   },
   "createYourAccountOrLogIn": {
-    "message": "Create your account or log in"
+    "message": "Opret din konto eller log ind"
   },
   "newToBitwarden": {
     "message": "Ny på Bitwarden?"
@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Mappenavn"
   },
-  "folderHintText": {
-    "message": "Indlejr en mappe ved at tilføje den overordnede mappes navn efterfulgt af en “/”. F.eks.: Social/Fora"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -444,13 +441,13 @@
     "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
   "folderNameSlashNotAllowed": {
-    "message": "/ is not allowed in folder names. Remove the /."
+    "message": "/ er ikke tilladt i mappenavne. Fjern /."
   },
   "folderNestingCalloutDesc": {
     "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
   },
   "deletedParentFolder": {
-    "message": "$NAME$ (Deleted)",
+    "message": "$NAME$ (slettet)",
     "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
     "placeholders": {
       "name": {
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Ingen mapper tilføjet"
-  },
-  "createFoldersToOrganize": {
-    "message": "Opret mapper for at organisere boks-emner"
   },
   "deleteFolderPermanently": {
     "message": "Sikker på, at denne mappe skal slettes permanent?"
@@ -587,7 +578,7 @@
     "message": "Ingen elementer i Min boks"
   },
   "noItemsInFolder": {
-    "message": "No items in $FOLDER_NAME$",
+    "message": "Ingen elementer i $FOLDER_NAME$",
     "description": "Title of the empty state shown on one of the user's own folders when it holds no items.",
     "placeholders": {
       "folder_name": {
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden Business muliggør deling af emner i din Boks med andre vha. en organisation. Find ud af mere på bitwarden.com-webstedet."
-  },
-  "moveToOrganization": {
-    "message": "Flyt til organisation"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ flyttet til $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Gem et loginemne for dette websted til autoudfyldning"
   },
-  "yourVaultIsEmpty": {
-    "message": "Boksen er tom"
-  },
   "noItemsMatchSearch": {
     "message": "Ingen emner matcher søgningen"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Samling $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Min mappe $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Mappe $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Ejer $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Filtre"
-  },
-  "filterVault": {
-    "message": "Filtrér boks"
-  },
-  "filterApplied": {
-    "message": "Ét filter anvendt"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ filtre anvendt",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Personlige oplysninger"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Tildel"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Kun organisationsmedlemmer med adgang til disse samlinger vil kunne se emnet."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Kun boksmedlemmer med adgang til disse delte mapper kan se elementet."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Kun organisationsmedlemmer med adgang til disse samlinger vil kunne se emnerne."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Kun boksmedlemmer med adgang til disse delte mapper kan se elementerne."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Vælg samlinger at tildele"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 emne overføres permanent til den valgte organisation. Man vil ikke længere være ejeren af dette emne."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 element overføres permanent til den valgte boks. Du ejer ikke længere dette element."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ emner overføres permanent til den valgte organisation. Man vil ikke længere være ejeren af disse emner.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ elementer overføres permanent til den valgte boks. Du ejer ikke længere disse elementer.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Delte mapper blev tilføjet"
   },
-  "itemMovedToCollection": {
-    "message": "Element flyttet til samling"
-  },
   "itemAddedToSharedFolder": {
     "message": "Element føjet til delt mappe"
-  },
-  "itemMovedToCollections": {
-    "message": "Element flyttet til samlinger"
   },
   "itemAddedToSharedFolders": {
     "message": "Element føjet til delte mapper"
   },
-  "itemsMovedToCollection": {
-    "message": "Elementer flyttet til samling"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Elementer føjet til delt mappe"
-  },
-  "itemsMovedToCollections": {
-    "message": "Elementer flyttet til samlinger"
   },
   "itemsAddedToSharedFolders": {
     "message": "Elementer føjet til delte mapper"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Ingen emner i papirkurv"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Emner, som slettes, vil fremgå her og slettes permanent efter 30 dage"
   },
   "noItemsInTrashDescription": {
     "message": "Elementer, du sletter, vises her og slettes permanent efter 30 dage."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Boksindstillinger"
-  },
-  "emptyVaultDescription": {
-    "message": "Boksen beskytter mere end blot dine adgangskoder. Opbevar sikre logins, ID'er, kort og noter sikkert her."
   },
   "emptyVaultsDescription": {
     "message": "Tilføj logins, ID'er, kort og andre elementer for at komme i gang."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

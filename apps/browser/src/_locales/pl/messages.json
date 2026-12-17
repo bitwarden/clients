@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Nazwa folderu"
   },
-  "folderHintText": {
-    "message": "Utwórz podfolder, dodając nazwę folderu nadrzędnego przed znakiem „/”. Przykład: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Umieść folder pod"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Nie dodano folderów"
-  },
-  "createFoldersToOrganize": {
-    "message": "Twórz foldery, aby zorganizować elementy sejfu"
   },
   "deleteFolderPermanently": {
     "message": "Czy na pewno chcesz usunąć trwale folder?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden dla firm pozwala na udostępnianie zawartości sejfu innym użytkownikom za pośrednictwem organizacji. Dowiedz się więcej na stronie bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Przenieś do organizacji"
   },
   "movedItemToOrg": {
     "message": "Przeniesiono $ITEMNAME$ do $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Zapisz dane logowania"
   },
-  "yourVaultIsEmpty": {
-    "message": "Sejf jest pusty"
-  },
   "noItemsMatchSearch": {
     "message": "Brak pasujących elementów"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Kolekcja $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Mój folder $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Folder $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Właściciel $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Filtry"
-  },
-  "filterVault": {
-    "message": "Filtruj sejf"
-  },
-  "filterApplied": {
-    "message": "Zastosowano 1 filtr"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ filters applied",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Dane osobowe"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Przypisz"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Tylko członkowie organizacji z dostępem do tych kolekcji będą mogli zobaczyć ten element."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Tylko użytkownicy sejfu z dostępem do udostępnionych folderów będą mogli zobaczyć element."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Tylko członkowie organizacji z dostępem do tych kolekcji będą mogli zobaczyć te elementy."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Tylko użytkownicy sejfu z dostępem do udostępnionych folderów będą mogli zobaczyć elementy."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Wybierz kolekcje do przypisania"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "Element zostanie przeniesiony do organizacji. Nie będziesz już właścicielem elementu."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 element zostanie trwale przeniesiony do wybranego sejfu. Nie będziesz już właścicielem tego elementu."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "Nie będziesz już właścicielem $PERSONAL_ITEMS_COUNT$ elementów przeniesionych do organizacji.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ elementów zostanie trwale przeniesionych do wybranego sejfu. Nie będziesz już właścicielem tych elementów.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Udostępnione foldery zostały dodane"
   },
-  "itemMovedToCollection": {
-    "message": "Element został przeniesiony do kolekcji"
-  },
   "itemAddedToSharedFolder": {
     "message": "Element został dodany do udostępnionego folderu"
-  },
-  "itemMovedToCollections": {
-    "message": "Element został przeniesiony do kolekcji"
   },
   "itemAddedToSharedFolders": {
     "message": "Element został dodany do udostępnionych folderów"
   },
-  "itemsMovedToCollection": {
-    "message": "Elementy zostały przeniesione do kolekcji"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Elementy zostały dodane do udostępnionego folderu"
-  },
-  "itemsMovedToCollections": {
-    "message": "Elementy zostały przeniesione do kolekcji"
   },
   "itemsAddedToSharedFolders": {
     "message": "Elementy zostały dodane do udostępnionych folderów"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Brak elementów w koszu"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Usunięte elementy pojawią się tutaj i zostaną trwale usunięte po 30 dniach"
   },
   "noItemsInTrashDescription": {
     "message": "Usunięte elementy pojawią się tutaj i zostaną trwale usunięte po 30 dniach."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Opcje sejfu"
-  },
-  "emptyVaultDescription": {
-    "message": "Sejf chroni nie tylko hasła. Przechowuj bezpiecznie dane logowania, identyfikatory, karty i notatki."
   },
   "emptyVaultsDescription": {
     "message": "Dodaj dane logowania, identyfikatory, karty i inne elementy, aby rozpocząć."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Poproszono o dostęp"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Anuluj w dowolnym momencie",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Element został przywrócony",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Wystąpił błąd. Spróbuj przywrócić ponownie.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Potwierdzanie ulepszenie",
