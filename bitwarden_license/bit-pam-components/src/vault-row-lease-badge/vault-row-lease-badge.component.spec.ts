@@ -2,12 +2,13 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { BehaviorSubject, of, Subject } from "rxjs";
 
 import type { AccessBadgeState } from "@bitwarden/bit-pam";
-import { MyAccessRequestsService } from "@bitwarden/bit-pam-components";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
+
+import { MyAccessRequestsService } from "..";
 
 import { VaultRowLeaseBadgeComponent } from "./vault-row-lease-badge.component";
 

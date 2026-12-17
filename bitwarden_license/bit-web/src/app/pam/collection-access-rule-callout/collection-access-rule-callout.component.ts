@@ -4,6 +4,11 @@ import { RouterLink } from "@angular/router";
 import { distinctUntilChanged, map, Observable, of, switchMap } from "rxjs";
 
 import { AccessRuleView } from "@bitwarden/bit-pam";
+import {
+  GovernedCollectionsService,
+  accessRuleSummaryKeys,
+  rulesGoverningCollection,
+} from "@bitwarden/bit-pam-components";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
@@ -15,10 +20,6 @@ import { CollectionId, OrganizationId } from "@bitwarden/common/types/guid";
 import { CalloutModule, DialogRef, LinkModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { CollectionAccessRuleCallout } from "@bitwarden/web-vault/app/admin-console/organizations/shared/components/collection-dialog/collection-access-rule-callout.token";
-
-import { GovernedCollectionsService } from "../services/governed-collections.service";
-
-import { accessRuleSummaryKeys, rulesGoverningCollection } from "./access-rule-summary";
 
 /** Structural, so this needn't import the host's collection model. */
 type CalloutCollection = {

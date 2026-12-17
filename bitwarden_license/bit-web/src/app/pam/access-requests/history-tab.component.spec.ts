@@ -5,6 +5,7 @@ import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { Router, provideRouter } from "@angular/router";
 import { BehaviorSubject, of } from "rxjs";
 
+import { MyAccessRequestRow } from "@bitwarden/bit-pam-components";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -18,7 +19,6 @@ import {
 
 import { HistoryPageService, HistoryPageView } from "./history-page.service";
 import { HistoryTabComponent } from "./history-tab.component";
-import { MyAccessRequestRow } from "./my-access-row";
 
 const NOW = new Date("2026-08-17T12:00:00.000Z");
 

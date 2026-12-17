@@ -19,11 +19,13 @@ import {
   AccessRequestHistoryQuery,
   ApprovalSdkService,
 } from "@bitwarden/bit-pam";
+import {
+  AccessNameResolverService,
+  MyAccessRequestRow,
+  buildMyAccessRequestRows,
+} from "@bitwarden/bit-pam-components";
 import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-
-import { AccessNameResolverService } from "./access-name-resolver.service";
-import { MyAccessRequestRow, buildMyAccessRequestRows } from "./my-access-row";
 
 /** A filter choice: the id the server filters by, and the text the option shows. */
 export type HistoryFilterOption = { value: string; label: string };

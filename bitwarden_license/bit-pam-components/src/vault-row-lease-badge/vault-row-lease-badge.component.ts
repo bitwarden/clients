@@ -3,7 +3,6 @@ import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { combineLatest, map, Observable, of, switchMap } from "rxjs";
 
 import { AccessBadgeState, listedBadgeFor } from "@bitwarden/bit-pam";
-import { AccessStateBadgeComponent, MyAccessRequestsService } from "@bitwarden/bit-pam-components";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getOptionalUserId } from "@bitwarden/common/auth/services/account.service";
@@ -14,6 +13,8 @@ import {
   CipherViewLike,
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
+
+import { AccessStateBadgeComponent, MyAccessRequestsService } from "..";
 
 /**
  * Structural, since the host passes its own `CollectionView`/`CollectionAdminView`, which this

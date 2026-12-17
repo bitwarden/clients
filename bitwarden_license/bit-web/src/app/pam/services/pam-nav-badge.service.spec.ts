@@ -8,7 +8,11 @@ import {
   DefaultAccessRefreshService,
 } from "@bitwarden/bit-pam";
 import type { AccessRequestStatus, AccessRequestView } from "@bitwarden/bit-pam";
-import { AccessBadgeTickerService, MyAccessRequestsService } from "@bitwarden/bit-pam-components";
+import {
+  AccessBadgeTickerService,
+  MyAccessRequestsService,
+  ApprovalPrivilegeService,
+} from "@bitwarden/bit-pam-components";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -17,8 +21,6 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { MessageSender } from "@bitwarden/common/platform/messaging";
 import { mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
-
-import { ApprovalPrivilegeService } from "../approvals/approval-privilege.service";
 
 import { DefaultPamNavBadgeService } from "./pam-nav-badge.service";
 
