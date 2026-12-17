@@ -56,6 +56,7 @@
           <billing-subscription-card
             [title]="cardTitle()"
             [subscription]="subscription"
+            [subscriptionChangesBlocked]="subscriptionChangesBlocked()"
             (callToActionClicked)="handleCardAction($event)"
           >
             <app-organization-scheduled-price-increase-warning [organization]="org" />
@@ -73,7 +74,13 @@
 
       @if (showChangePlanButton()) {
         <div class="tw-mt-5">
-          <button bitButton buttonType="secondary" type="button" (click)="changePlan()">
+          <button
+            bitButton
+            buttonType="secondary"
+            type="button"
+            [disabled]="subscriptionChangesBlocked()"
+            (click)="changePlan()"
+          >
             {{ "changeBillingPlan" | i18n }}
           </button>
         </div>
@@ -85,6 +92,7 @@
             [plan]="orgSub.plan"
             [organization]="org"
             [customerDiscount]="customerDiscount()"
+            [disabled]="subscriptionChangesBlocked()"
             (onSubscribe)="subscriptionAdjusted()"
           ></sm-subscribe-standalone>
         </div>
@@ -101,6 +109,7 @@
             [customerDiscount]="customerDiscount()"
             [passwordManagerSeats]="orgSub.seats"
             [passwordManagerMaxAutoscaleSeats]="orgSub.maxAutoscaleSeats"
+            [disabled]="subscriptionChangesBlocked()"
             (purchased)="subscriptionAdjusted()"
           />
         </div>
@@ -136,7 +145,11 @@
         </p>
       }
 
-      <p bitTypography="body1">{{ subscriptionDesc() }}</p>
+      @if (subscriptionChangesBlocked()) {
+        <app-subscription-changes-blocked-callout />
+      } @else {
+        <p bitTypography="body1">{{ subscriptionDesc() }}</p>
+      }
 
       @if (canAdjustPasswordManagerSeats()) {
         <h3 bitTypography="h3" class="tw-mt-7">{{ "passwordManager" | i18n }}</h3>
@@ -146,6 +159,7 @@
           [interval]="billingInterval()"
           [currentSeatCount]="seats()"
           [maxAutoscaleSeats]="maxAutoscaleSeats()"
+          [disabled]="subscriptionChangesBlocked()"
           (onAdjusted)="subscriptionAdjusted()"
         ></app-adjust-subscription>
       }
@@ -186,6 +200,7 @@
                 bitButton
                 buttonType="secondary"
                 type="button"
+                [disabled]="subscriptionChangesBlocked()"
                 [bitAction]="adjustStorage(true)"
               >
                 {{ "addStorage" | i18n }}
@@ -194,6 +209,7 @@
                 bitButton
                 buttonType="secondary"
                 type="button"
+                [disabled]="subscriptionChangesBlocked()"
                 [bitAction]="adjustStorage(false)"
               >
                 {{ "removeStorage" | i18n }}
@@ -208,6 +224,7 @@
         <app-sm-adjust-subscription
           [organizationId]="organizationId"
           [options]="smOptions()"
+          [disabled]="subscriptionChangesBlocked()"
           (onAdjusted)="subscriptionAdjusted()"
         ></app-sm-adjust-subscription>
       }
@@ -217,6 +234,7 @@
         <app-privileged-controls-adjust-subscription
           [organizationId]="typedOrganizationId"
           [options]="pamOptions"
+          [disabled]="subscriptionChangesBlocked()"
           (adjusted)="subscriptionAdjusted()"
         ></app-privileged-controls-adjust-subscription>
       }
