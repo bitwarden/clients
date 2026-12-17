@@ -46,12 +46,8 @@
 </ng-template>
 
 <bit-dialog>
-  <!-- The last word and the pill share a box, so a title that wraps takes the pill onto its last line. -->
-  <span bitDialogTitle class="tw-flow-root"
-    >{{ title.head
-    }}<span class="tw-inline-flex tw-flex-wrap tw-items-center tw-gap-x-2"
-      >{{ title.tail }}<app-premium-pill class="tw-flex tw-shrink-0" /></span
-  ></span>
+  <span bitDialogTitle>{{ options.titleKey | i18n }}</span>
+  <app-premium-pill bitDialogHeaderEnd class="tw-flex tw-shrink-0" />
   <div bitDialogContent>
     <ng-container [ngTemplateOutlet]="body" />
     @if (sheet) {

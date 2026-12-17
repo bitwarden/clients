@@ -2744,6 +2744,10 @@
     "message": "WARNING",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Confirm vault export"
   },
@@ -4854,6 +4858,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -4865,15 +4872,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -6760,6 +6758,31 @@
   },
   "editShortcut": {
     "message": "Edit shortcut"
+  },
+  "enableAppAutofill": {
+    "message": "Enable app autofill"
+  },
+  "enableAppAutofillShortcut": {
+    "message": "Enable app autofill shortcut:"
+  },
+  "autotypeUpgradeTitle": {
+    "message": "Log in to desktop apps instantly"
+  },
+  "autotypeUpgradeDescription": {
+    "message": "With Premium, you can log in to desktop apps using autofill."
+  },
+  "autotypeUnlockConnectApps": {
+    "message": "Connect your desktop apps to Bitwarden"
+  },
+  "autotypeUnlockFillInstantly": {
+    "message": "Fill usernames and passwords instantly from your encrypted vault"
+  },
+  "autotypeUnlockSaveTime": {
+    "message": "Save time on every login, across every app"
+  },
+  "autotypeFeatureName": {
+    "message": "autofill",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "archiveNoun": {
     "message": "Archive",

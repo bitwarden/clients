@@ -237,6 +237,25 @@ const premiumReports: ContentSet = {
   },
 };
 
+const autotype: ContentSet = {
+  options: {
+    titleKey: "autotypeUpgradeTitle",
+    descriptionKey: "autotypeUpgradeDescription",
+    unlockedFeatureKeys: [
+      "autotypeUnlockConnectApps",
+      "autotypeUnlockFillInstantly",
+      "autotypeUnlockSaveTime",
+    ],
+  },
+  messages: {
+    autotypeUpgradeTitle: "Log in to desktop apps instantly",
+    autotypeUpgradeDescription: "With Premium, you can log in to desktop apps using autofill.",
+    autotypeUnlockConnectApps: "Connect your desktop apps to Bitwarden",
+    autotypeUnlockFillInstantly: "Fill usernames and passwords instantly from your encrypted vault",
+    autotypeUnlockSaveTime: "Save time on every login, across every app",
+  },
+};
+
 export default {
   title: "Billing/Premium Upgrade Nudge",
   component: PremiumUpgradeNudgeComponent,
@@ -268,16 +287,6 @@ export const TotpExtensionSelfHosted = nudgeStory({
   content: totp,
   client: ClientType.Browser,
   selfHosted: true,
-});
-export const TotpExtensionThreeLineTitle = nudgeStory({
-  content: {
-    ...totp,
-    messages: {
-      ...totp.messages,
-      totpNudgeTitle: "Přihlašujte se rychleji pomocí vestavěného generátoru kódů",
-    },
-  },
-  client: ClientType.Browser,
 });
 
 export const TotpDesktop = nudgeStory({ content: totp, client: ClientType.Desktop });
@@ -374,26 +383,27 @@ export const ArchiveDesktopSelfHosted = nudgeStory({
   selfHosted: true,
 });
 
+export const AutotypeDesktop: Story = {
+  ...nudgeStory({ content: autotype, client: ClientType.Desktop }),
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/l0zlI2VvIU7gPe4MD0mMSH/?node-id=7658-136210",
+    },
+  },
+};
+export const AutotypeDesktopSelfHosted = nudgeStory({
+  content: autotype,
+  client: ClientType.Desktop,
+  selfHosted: true,
+});
+
 export const TwoFactorSetup = nudgeStory({ content: twoFactorSetup, client: ClientType.Web });
 export const TwoFactorSetupSelfHosted = nudgeStory({
   content: twoFactorSetup,
   client: ClientType.Web,
   selfHosted: true,
 });
-export const TwoFactorSetupNarrow: Story = {
-  ...nudgeStory({
-    content: {
-      ...twoFactorSetup,
-      messages: {
-        ...twoFactorSetup.messages,
-        twoFactorNudgeTitle:
-          "Впишете се чрез предпочитания си доставчик на двустепенно удостоверяване",
-      },
-    },
-    client: ClientType.Web,
-  }),
-  parameters: { chromatic: { viewports: [320] } },
-};
 
 export const EmergencyContacts = nudgeStory({
   content: emergencyContacts,
