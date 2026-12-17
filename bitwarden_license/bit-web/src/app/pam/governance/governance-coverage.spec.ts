@@ -89,6 +89,9 @@ describe("deriveCoverageState", () => {
 
   test.each([
     ["rows are unavailable", { rows: null }, "unavailable"],
+    ["the read failed", { rows: null, failed: true }, "error"],
+    ["the read failed wins over no rules", { rows: null, rulesTotal: 0, failed: true }, "error"],
+    ["a failure flag is stale beside rows", { failed: true }, "ready"],
     ["unavailable wins over no rules", { rows: null, rulesTotal: 0 }, "unavailable"],
     ["the organization has no rules", { rulesTotal: 0 }, "no-rules"],
     ["the rule count is hidden", { rulesTotal: null }, "ready"],

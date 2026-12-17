@@ -22726,7 +22726,7 @@
     "message": "New coverage gaps will show up here."
   },
   "pamGovernanceNoItemsMatchQuery": {
-    "message": "No items match \"$QUERY$\"",
+    "message": "No items match $QUERY$",
     "placeholders": {
       "query": {
         "content": "$1",

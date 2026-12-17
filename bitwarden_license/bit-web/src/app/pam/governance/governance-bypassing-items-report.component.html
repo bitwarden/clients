@@ -12,14 +12,21 @@
   }
 
   @if (showTable()) {
-    <div class="tw-mb-4 tw-flex tw-flex-col tw-gap-1">
-      <h2 bitTypography="h5" class="tw-m-0 tw-text-fg-heading">
-        {{ "pamGovernanceCoverageGaps" | i18n }}
-      </h2>
-      <p bitTypography="body2" class="tw-m-0 tw-text-fg-body">
-        {{ "pamGovernanceCoverageGapsDescriptionSharedFolder" | i18n }}
-      </p>
-    </div>
+    @if (loadingRows()) {
+      <div class="tw-mb-4 tw-flex tw-flex-col tw-gap-2" data-testid="governance-heading-skeleton">
+        <bit-skeleton class="tw-h-4 tw-w-48" />
+        <bit-skeleton class="tw-h-3.5 tw-w-96 tw-max-w-full" />
+      </div>
+    } @else if (viewState() !== "error") {
+      <div class="tw-mb-4 tw-flex tw-flex-col tw-gap-1">
+        <h2 bitTypography="h5" class="tw-m-0 tw-text-fg-heading">
+          {{ "pamGovernanceCoverageGaps" | i18n }}
+        </h2>
+        <p bitTypography="body2" class="tw-m-0 tw-text-fg-body">
+          {{ "pamGovernanceCoverageGapsDescriptionSharedFolder" | i18n }}
+        </p>
+      </div>
+    }
 
     <bit-table-v2
       [tableDef]="table"
@@ -73,6 +80,23 @@
       </bit-table-toolbar>
       <div slot="empty">
         @switch (viewState()) {
+          @case ("error") {
+            <bit-status-lockup>
+              <bit-svg slot="graphic" [content]="reportBreachSvg" />
+              <span slot="title">{{ "pamGovernanceScanFailedTitle" | i18n }}</span>
+              <span slot="description">{{ "pamGovernanceScanFailedDescription" | i18n }}</span>
+              <button
+                slot="button"
+                type="button"
+                bitButton
+                buttonType="primary"
+                id="governance_button_refresh"
+                [bitAction]="refresh"
+              >
+                {{ "tryAgain" | i18n }}
+              </button>
+            </bit-status-lockup>
+          }
           @case ("no-rules") {
             <bit-status-lockup>
               <span slot="title">{{ "pamGovernanceNoRulesTitle" | i18n }}</span>
@@ -150,20 +174,30 @@
                 <i class="bwi bwi-lg tw-text-muted {{ typeIcon(row) }}"></i>
               }
             </span>
-            @if (canOpenItem(row)) {
-              <button
-                type="button"
-                bitLink
-                linkType="primary"
-                class="tw-min-w-0 tw-max-w-full tw-overflow-hidden tw-text-start [&_span]:tw-truncate"
-                [id]="'governance_link_item-' + row.cipherId"
-                (click)="openItem(row, 'view')"
-              >
-                {{ itemLabel(row) }}
-              </button>
-            } @else {
-              <span class="tw-truncate">{{ itemLabel(row) }}</span>
-            }
+            <div class="tw-flex tw-min-w-0 tw-flex-col">
+              @if (canOpenItem(row)) {
+                <button
+                  type="button"
+                  bitLink
+                  linkType="primary"
+                  class="tw-min-w-0 tw-max-w-full tw-overflow-hidden tw-text-start [&_span]:tw-truncate"
+                  [id]="'governance_link_item-' + row.cipherId"
+                  (click)="openItem(row, 'view')"
+                >
+                  {{ itemLabel(row) }}
+                </button>
+              } @else {
+                <span class="tw-truncate">{{ itemLabel(row) }}</span>
+              }
+              @if (itemSubtitle(row); as subtitle) {
+                <span
+                  bitTypography="helper"
+                  class="tw-truncate tw-text-fg-body-subtle"
+                  [attr.data-testid]="'governance_text_item-subtitle-' + row.cipherId"
+                  >{{ subtitle }}</span
+                >
+              }
+            </div>
           </div>
         </bit-cell>
       </bit-column>

@@ -23,6 +23,7 @@ import { ValidationService } from "@bitwarden/common/platform/abstractions/valid
 import { CipherId, OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherRepromptType } from "@bitwarden/common/vault/enums/cipher-reprompt-type";
 import { DIALOG_CIPHER_MENU_ITEMS } from "@bitwarden/common/vault/types/cipher-menu-items";
+import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import {
   AsyncActionsModule,
   BitCellComponent,
@@ -39,6 +40,7 @@ import {
   LinkModule,
   SearchModule,
   SectionComponent,
+  SkeletonComponent,
   SortFn,
   StatusLockupComponent,
   SvgModule,
@@ -117,6 +119,7 @@ const FALLBACK_TYPE_ICON = "bwi-globe";
     RouterLink,
     SearchModule,
     SectionComponent,
+    SkeletonComponent,
     StatusLockupComponent,
     SvgModule,
     TypographyModule,
@@ -218,11 +221,14 @@ export class GovernanceBypassingItemsReportComponent implements OnInit {
       search: this.search(),
       selectedFolderIds: this.selectedFolderIds(),
       rulesTotal: this.governance.snapshot()?.coverage.rules?.total ?? null,
+      failed: this.governance.loadFailed(),
     }),
   );
 
   /** The table shows while the list is read and whenever there is a list; otherwise one empty state. */
-  protected readonly showTable = computed(() => this.loadingRows() || this.rows() != null);
+  protected readonly showTable = computed(
+    () => this.loadingRows() || this.rows() != null || this.governance.loadFailed(),
+  );
 
   /**
    * The summary strip shows its skeleton cards while the list is read, since the state is
@@ -231,7 +237,9 @@ export class GovernanceBypassingItemsReportComponent implements OnInit {
    */
   protected readonly showSummary = computed(() => {
     const viewStateHasSummary =
-      this.viewState() !== "no-rules" && this.viewState() !== "unavailable";
+      this.viewState() !== "no-rules" &&
+      this.viewState() !== "unavailable" &&
+      this.viewState() !== "error";
     return this.loadingRows() || viewStateHasSummary;
   });
 
@@ -436,6 +444,13 @@ export class GovernanceBypassingItemsReportComponent implements OnInit {
    */
   protected collectionLabel(ref: NamedRef): string {
     return ref.name ?? this.i18nService.t("pamGovernanceUnknownSharedFolderRef", shortId(ref.id));
+  }
+
+  /** The login username (or the type's own subtitle) shown under the item name, when there is one. */
+  protected itemSubtitle(row: GatingGapRow): string | null {
+    return row.iconCipher == null
+      ? null
+      : (CipherViewLikeUtils.subtitle(row.iconCipher, this.i18nService) ?? null) || null;
   }
 
   protected itemLabel(row: GatingGapRow): string {

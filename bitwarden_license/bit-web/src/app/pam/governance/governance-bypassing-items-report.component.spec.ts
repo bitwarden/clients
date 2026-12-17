@@ -53,6 +53,7 @@ describe("GovernanceBypassingItemsReportComponent", () => {
   let fixture: ComponentFixture<GovernanceBypassingItemsReportComponent>;
   let data: ReturnType<typeof signal<GovernanceSnapshot | null>>;
   let detailLoading: ReturnType<typeof signal<boolean>>;
+  let loadFailed: ReturnType<typeof signal<boolean>>;
   let organization: ReturnType<typeof allowedOrganization>;
   let download: jest.Mock;
   let load: jest.Mock;
@@ -70,6 +71,7 @@ describe("GovernanceBypassingItemsReportComponent", () => {
             snapshot: data,
             organization,
             detailLoading,
+            loadFailed,
             load,
           }) as never,
         )
@@ -108,6 +110,7 @@ describe("GovernanceBypassingItemsReportComponent", () => {
       .mockImplementation(() => ({ closed: of(dialogResult) }) as never);
     data = signal<GovernanceSnapshot | null>(snapshot());
     detailLoading = signal(false);
+    loadFailed = signal(false);
     organization = allowedOrganization();
     download = jest.fn();
     load = jest.fn().mockResolvedValue(undefined);
@@ -369,6 +372,43 @@ describe("GovernanceBypassingItemsReportComponent", () => {
     expect(table()).toBeUndefined();
     // The export lives in the table's toolbar, so with no table there is nothing to export.
     expect(root().querySelector("#governance_button_export-bypassing-items")).toBeNull();
+  });
+
+  it("shows skeleton bars in place of the heading and description while the list loads", async () => {
+    data.set(snapshot({ gatingGaps: { count: 2, rows: null } }));
+    detailLoading.set(true);
+    await create();
+    expect(root().querySelector('[data-testid="governance-heading-skeleton"]')).not.toBeNull();
+    expect(text()).not.toContain("pamGovernanceCoverageGaps");
+  });
+
+  it("keeps the toolbar and header and shows an error in the table when the read failed", async () => {
+    data.set(null);
+    loadFailed.set(true);
+    await create();
+    expect(text()).toContain("pamGovernanceScanFailedTitle");
+    expect(table()).toBeDefined();
+    expect(root().querySelector("#governance_input_search-items")).not.toBeNull();
+    expect(root().querySelector("#governance_button_export-bypassing-items")).not.toBeNull();
+    expect(root().querySelector("app-governance-coverage-summary")).toBeNull();
+    expect(text()).not.toContain("pamGovernanceCoverageGaps");
+  });
+
+  it("reads the page again from the error state's try again button", async () => {
+    data.set(null);
+    loadFailed.set(true);
+    await create();
+    root().querySelector<HTMLButtonElement>("#governance_button_refresh")?.click();
+    await fixture.whenStable();
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows the login username under the item name", async () => {
+    await create();
+    const subtitle = root().querySelector(
+      '[data-testid="governance_text_item-subtitle-5d1c3d57-2a52-4a35-8f52-1d0b4c1e7e20"]',
+    );
+    expect(subtitle?.textContent?.trim()).toBe("svc-prod-db");
   });
 
   it("reads the page again from the unavailable state's refresh button", async () => {

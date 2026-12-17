@@ -171,6 +171,26 @@ describe("GovernanceService", () => {
 
     expect(service.snapshot()).toBeNull();
     expect(service.detailLoading()).toBe(false);
+    expect(service.loadFailed()).toBe(true);
+  });
+
+  it("clears the failure flag once a later read succeeds", async () => {
+    data.snapshot.mockRejectedValueOnce(new Error("boom"));
+    await service.load(ORG_ID);
+    expect(service.loadFailed()).toBe(true);
+
+    data.snapshot.mockResolvedValue(unnamedSnapshot());
+    await service.load(ORG_ID);
+
+    expect(service.loadFailed()).toBe(false);
+  });
+
+  it("does not flag a withheld list as a failure", async () => {
+    data.snapshot.mockResolvedValue(null);
+
+    await service.load(ORG_ID);
+
+    expect(service.loadFailed()).toBe(false);
   });
 
   it("keeps a snapshot with every metric hidden", async () => {

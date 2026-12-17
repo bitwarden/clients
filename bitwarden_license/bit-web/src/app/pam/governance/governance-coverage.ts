@@ -51,7 +51,7 @@ function countGapFolders(rows: GatingGapRow[] | null): number | null {
 }
 
 export type CoverageViewState =
-  "ready" | "no-rules" | "no-gaps" | "no-search" | "no-filter" | "unavailable";
+  "ready" | "error" | "no-rules" | "no-gaps" | "no-search" | "no-filter" | "unavailable";
 
 export function deriveCoverageState(input: {
   rows: GatingGapRow[] | null;
@@ -59,8 +59,13 @@ export function deriveCoverageState(input: {
   search: string;
   selectedFolderIds: ReadonlySet<string>;
   rulesTotal: number | null;
+  /** The read failed, as opposed to the list being withheld. Keeps the toolbar and header. */
+  failed?: boolean;
 }): CoverageViewState {
-  const { rows, filteredCount, search, selectedFolderIds, rulesTotal } = input;
+  const { rows, filteredCount, search, selectedFolderIds, rulesTotal, failed } = input;
+  if (failed === true && rows == null) {
+    return "error";
+  }
   if (rows == null) {
     return "unavailable";
   }
