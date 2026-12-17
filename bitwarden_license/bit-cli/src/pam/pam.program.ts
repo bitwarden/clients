@@ -9,6 +9,7 @@ import { registerConnectors } from "./connectors";
 import { registerRequests } from "./requests";
 import { registerRules } from "./rules";
 import { registerStatus } from "./status";
+import { registerTargets } from "./targets";
 
 /**
  * Defines `bw privileged-controls` and mounts every group on it. A group is mounted by one fixed
@@ -28,7 +29,7 @@ export class PamProgram extends BaseProgram {
     const pam = new Command("privileged-controls")
       .alias("pc")
       .description(
-        "Manage Privileged Controls: access requests, leases, approvals, access rules and access connectors.",
+        "Manage Privileged Controls: access requests, leases, approvals, access rules, access connectors and target systems.",
       );
 
     for (const registerGroup of groupRegistrations) {
@@ -46,5 +47,6 @@ const groupRegistrations: GroupRegistration[] = [
   registerApprovals,
   registerRules,
   registerConnectors,
+  registerTargets,
   registerStatus,
 ];
