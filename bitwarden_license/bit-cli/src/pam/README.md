@@ -25,7 +25,7 @@ Groups land in follow-up PRs. A group with a link has landed; the others are pla
 | `requests`   | [`requests/`](./requests/README.md)   |                                                                          |
 | `leases`     | [`leases/`](./leases/)                | `lease reveal` returns a secret: no serve route.                         |
 | `approvals`  | [`approvals/`](./approvals/README.md) | Approver commands are not gated on admin rights.                         |
-| `rules`      | [`rules/`](./rules/)                  | Reads are not gated on admin rights.                                     |
+| `rules`      | [`rules/`](./rules/README.md)         | Reads are not gated on admin rights.                                     |
 | `connectors` | [`connectors/`](./connectors/)        | Needs `PamAccessConnector`. `register` returns a secret: no serve route. |
 | `targets`    | [`targets/`](./targets/)              | Needs `PamAccessConnector`.                                              |
 | `rotation`   | [`rotation/`](./rotation/)            | Needs `PamAccessConnector`.                                              |
