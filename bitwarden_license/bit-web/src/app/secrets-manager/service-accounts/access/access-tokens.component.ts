@@ -8,6 +8,7 @@ import { UserVerificationDialogComponent } from "@bitwarden/auth/angular";
 import {
   AccessService,
   AccessTokenView,
+  ApiKeyKind,
   ServiceAccountService,
   ServiceAccountView,
 } from "@bitwarden/bit-sm";
@@ -44,9 +45,14 @@ export class AccessTokenComponent implements OnInit, OnDestroy {
     this.accessTokens$ = this.accessService.accessToken$.pipe(
       startWith(null),
       combineLatestWith(this.route.params),
-      switchMap(async ([_, params]) =>
-        this.accessService.getAccessTokens(params.organizationId, params.serviceAccountId),
-      ),
+      switchMap(async ([_, params]) => {
+        const tokens = await this.accessService.getAccessTokens(
+          params.organizationId,
+          params.serviceAccountId,
+        );
+        // Decrypt-only keys are managed on the OIDC tab.
+        return tokens.filter((t) => t.kind !== ApiKeyKind.DecryptOnly);
+      }),
     );
 
     this.serviceAccountService.serviceAccount$
