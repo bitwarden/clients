@@ -2,8 +2,6 @@
 // @ts-strict-ignore
 import { program, Command, Option } from "commander";
 
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-
 import { ConfirmCommand } from "./admin-console/commands/confirm.command";
 import { ShareCommand } from "./admin-console/commands/share.command";
 import { BaseProgram } from "./base-program";
@@ -23,8 +21,6 @@ const writeLn = CliUtils.writeLn;
 
 export class VaultProgram extends BaseProgram {
   async register() {
-    const useSharedFoldersTerm = await this.sharedFoldersEnabled();
-
     program
       .addCommand(this.listCommand())
       .addCommand(this.getCommand())
@@ -38,10 +34,6 @@ export class VaultProgram extends BaseProgram {
       .addCommand(this.exportCommand())
       .addCommand(this.shareCommand("share", true))
       .addCommand(this.archiveCommand());
-  }
-
-  private async sharedFoldersEnabled(): Promise<boolean> {
-    return await this.serviceContainer.configService.getFeatureFlag(FeatureFlag.VFO1Foundation);
   }
 
   /** Hides the legacy collection and folder object names, which stay accepted as aliases. */
