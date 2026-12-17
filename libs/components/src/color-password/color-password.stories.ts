@@ -1,7 +1,6 @@
 import { applicationConfig, Meta, StoryObj } from "@storybook/angular";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { formatArgsForCodeSnippet } from "@bitwarden/storybook";
 
 import { I18nMockService } from "../utils";
@@ -16,13 +15,6 @@ export default {
   decorators: [
     applicationConfig({
       providers: [
-        {
-          provide: PlatformUtilsService,
-          useValue: {
-            // eslint-disable-next-line
-            copyToClipboard: (text: string) => console.log(`${text} copied to clipboard`),
-          },
-        },
         {
           provide: I18nService,
           useFactory: () =>

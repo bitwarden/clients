@@ -26,7 +26,6 @@ import {
   VaultTimeoutSettingsService,
 } from "@bitwarden/common/key-management/vault-timeout";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderService, Provider } from "@bitwarden/common/provider";
 import { UserId } from "@bitwarden/common/types/guid";
@@ -114,12 +113,6 @@ class MockAccountService implements Partial<AccountService> {
     emailVerified: true,
     creationDate: new Date("2024-01-01T00:00:00.000Z"),
   });
-}
-
-class MockPlatformUtilsService implements Partial<PlatformUtilsService> {
-  isSelfHost() {
-    return false;
-  }
 }
 
 class MockVaultTimeoutSettingsService implements Partial<VaultTimeoutSettingsService> {
@@ -221,7 +214,6 @@ export default {
         { provide: AccountService, useClass: MockAccountService },
         { provide: ProviderService, useClass: MockProviderService },
         { provide: SyncService, useClass: MockSyncService },
-        { provide: PlatformUtilsService, useClass: MockPlatformUtilsService },
         { provide: VaultTimeoutSettingsService, useClass: MockVaultTimeoutSettingsService },
         { provide: LogoutService, useClass: MockLogoutService },
         { provide: LockService, useClass: MockLockService },

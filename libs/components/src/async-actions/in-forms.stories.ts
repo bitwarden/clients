@@ -2,10 +2,8 @@ import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { FormsModule, ReactiveFormsModule, Validators, FormBuilder } from "@angular/forms";
 import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { delay, of } from "rxjs";
-import { action } from "storybook/actions";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 
 import { A11yTitleDirective } from "../a11y";
 import { ButtonModule } from "../button";
@@ -153,12 +151,6 @@ export default {
               loading: "Loading",
             });
           },
-        },
-        {
-          provide: ValidationService,
-          useValue: {
-            showError: action("ValidationService.showError"),
-          } as Partial<ValidationService>,
         },
       ],
     }),

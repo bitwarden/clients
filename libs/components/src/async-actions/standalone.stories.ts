@@ -1,11 +1,8 @@
 import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { Meta, StoryObj, moduleMetadata } from "@storybook/angular";
 import { delay, of } from "rxjs";
-import { action } from "storybook/actions";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 
 import { ButtonModule } from "../button";
 import { IconButtonModule } from "../icon-button";
@@ -101,18 +98,6 @@ export default {
         ActionResolvesQuicklyComponent,
       ],
       providers: [
-        {
-          provide: ValidationService,
-          useValue: {
-            showError: action("ValidationService.showError"),
-          } as Partial<ValidationService>,
-        },
-        {
-          provide: LogService,
-          useValue: {
-            error: action("LogService.error"),
-          } as Partial<LogService>,
-        },
         {
           provide: I18nService,
           useFactory: () => {

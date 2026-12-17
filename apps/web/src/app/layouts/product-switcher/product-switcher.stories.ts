@@ -18,7 +18,6 @@ import { AccountService, Account } from "@bitwarden/common/auth/abstractions/acc
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderService, Provider } from "@bitwarden/common/provider";
 import { UserId } from "@bitwarden/common/types/guid";
@@ -91,12 +90,6 @@ class MockAccountService implements Partial<AccountService> {
   });
 }
 
-class MockPlatformUtilsService implements Partial<PlatformUtilsService> {
-  isSelfHost() {
-    return false;
-  }
-}
-
 class MockBillingAccountProfileStateService implements Partial<BillingAccountProfileStateService> {
   hasPremiumFromAnySource$(userId: UserId): Observable<boolean> {
     return of(false);
@@ -140,12 +133,10 @@ export default {
         { provide: ProviderService, useClass: MockProviderService },
         MockProviderService,
         { provide: SyncService, useClass: MockSyncService },
-        { provide: PlatformUtilsService, useClass: MockPlatformUtilsService },
         {
           provide: BillingAccountProfileStateService,
           useClass: MockBillingAccountProfileStateService,
         },
-        MockPlatformUtilsService,
         ProductSwitcherService,
         {
           provide: I18nService,
