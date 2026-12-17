@@ -19,6 +19,7 @@ export const CIPHER_LIST_VIEWS_CHANGED = "cipherListViewsChanged";
  */
 export class ForegroundCipherService extends CipherService {
   private readonly clearListViews$ = new Subject<UserId | null>();
+  private readonly refetchListViews$ = new Subject<UserId>();
 
   constructor(
     private readonly messageListener: MessageListener,
@@ -35,11 +36,9 @@ export class ForegroundCipherService extends CipherService {
         this.messageListener.allMessages$.pipe(
           filter((message) => message.command === CIPHER_LIST_VIEWS_CHANGED),
         ),
-        // Fetches again after a clear. A write that clears and then fails changes nothing in the
-        // background, so no announcement would follow.
-        this.clearListViews$.pipe(
-          filter((clearedUserId) => clearedUserId == null || clearedUserId === userId),
-        ),
+        // A write that clears and then fails changes nothing in the background, so no
+        // announcement follows.
+        this.refetchListViews$.pipe(filter((failedUserId) => failedUserId === userId)),
       ).pipe(
         startWith(null),
         switchMap(() =>
@@ -54,9 +53,15 @@ export class ForegroundCipherService extends CipherService {
     this.clearListViews$,
   );
 
-  /** Drops the popup's copy of the list views too, and fetches them again. */
+  /** Drops the popup's copy of the list views too. */
   override async clearCache(userId?: UserId): Promise<void> {
-    await super.clearCache(userId);
     this.clearListViews$.next(userId ?? null);
+    await super.clearCache(userId);
+  }
+
+  /** Fetches the list views again, which the base clear before the write dropped. */
+  protected override onWriteFailed(userId: UserId): void {
+    super.onWriteFailed(userId);
+    this.refetchListViews$.next(userId);
   }
 }
