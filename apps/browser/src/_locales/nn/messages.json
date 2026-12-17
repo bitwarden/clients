@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Namn på mappe"
   },
-  "folderHintText": {
-    "message": "Legg ei mappe inni ei anna ved å skrive namnet på foreldremappa etterfølgt av ein “/”. Døme: Sosialt/Forum"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Ingen mapper er lagde til"
-  },
-  "createFoldersToOrganize": {
-    "message": "Opprett mapper for å organisere kvelvelementa dine"
   },
   "deleteFolderPermanently": {
     "message": "Er du sikker på at du vil slette denne mappa permanent?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden for Business lèt deg dele kvelvelementa dine med andre ved hjelp av ein organisasjon. Lær meir på bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Flytt til organisasjon"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ flytta til $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Lagre eit innloggingselement for denne nettstaden for å autofylle"
   },
-  "yourVaultIsEmpty": {
-    "message": "Kvelven din er tom"
-  },
   "noItemsMatchSearch": {
     "message": "Ingen element samsvarar med søket ditt"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Samling $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Mi mappe $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Mappe $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Eigar $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Filter"
-  },
-  "filterVault": {
-    "message": "Filtrer kvelv"
-  },
-  "filterApplied": {
-    "message": "Eitt filter brukt"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ filter brukte",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Personlege detaljar"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Tildel"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Berre organisasjonsmedlemmar med tilgang til desse samlingane vil kunne sjå elementet."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Berre kvelvmedlemmar med tilgang til desse delte mappene vil kunne sjå elementet."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Berre organisasjonsmedlemmar med tilgang til desse samlingane vil kunne sjå elementa."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Berre kvelvmedlemmar med tilgang til desse delte mappene vil kunne sjå elementa."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Vel samlingar å tildele"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 element vil bli permanent overført til den valde organisasjonen. Du vil ikkje lenger eige dette elementet."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 element vil bli permanent overført til den valde kvelven. Du vil ikkje lenger eige dette elementet."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ element vil bli permanent overførte til den valde organisasjonen. Du vil ikkje lenger eige desse elementa.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ element vil bli permanent overførte til den valde kvelven. Du vil ikkje lenger eige desse elementa.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Delte mapper vart lagde til"
   },
-  "itemMovedToCollection": {
-    "message": "Element flytta til samling"
-  },
   "itemAddedToSharedFolder": {
     "message": "Element lagt til i delt mappe"
-  },
-  "itemMovedToCollections": {
-    "message": "Element flytta til samlingar"
   },
   "itemAddedToSharedFolders": {
     "message": "Element lagt til i delte mapper"
   },
-  "itemsMovedToCollection": {
-    "message": "Element flytta til samling"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Element lagt til i delt mappe"
-  },
-  "itemsMovedToCollections": {
-    "message": "Element flytta til samlingar"
   },
   "itemsAddedToSharedFolders": {
     "message": "Element lagt til i delte mapper"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Ingen element i søppel"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Element du slettar vil visast her og bli permanent sletta etter 30 dagar"
   },
   "noItemsInTrashDescription": {
     "message": "Element du slettar vil visast her og bli permanent sletta etter 30 dagar."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Kvelvval"
-  },
-  "emptyVaultDescription": {
-    "message": "Kvelven verner meir enn berre passorda dine. Lagre trygge innloggingar, ID-ar, kort og notat her."
   },
   "emptyVaultsDescription": {
     "message": "Legg til innloggingar, ID-ar, kort og andre element for å kome i gang."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

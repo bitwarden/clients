@@ -433,9 +433,6 @@
   "folderName": {
     "message": "文件夹名称"
   },
-  "folderHintText": {
-    "message": "通过在父文件夹名后面添加「/」来嵌套文件夹。示例：Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "嵌套至文件夹"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "未添加文件夹"
-  },
-  "createFoldersToOrganize": {
-    "message": "创建文件夹以整理您的密码库项目"
   },
   "deleteFolderPermanently": {
     "message": "确定要永久删除此文件夹吗？"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden 商业版允许您使用组织与他人共享您的密码库项目。访问 bitwarden.com 网站了解更多信息。"
-  },
-  "moveToOrganization": {
-    "message": "移动到组织"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ 已移动到 $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "为此站点保存一个登录项目以自动填充"
   },
-  "yourVaultIsEmpty": {
-    "message": "您的密码库是空的"
-  },
   "noItemsMatchSearch": {
     "message": "没有搜索到匹配的项目"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "集合 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "我的文件夹 $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "文件夹 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "所有者 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7296,21 +7254,6 @@
   "filters": {
     "message": "筛选"
   },
-  "filterVault": {
-    "message": "筛选密码库"
-  },
-  "filterApplied": {
-    "message": "已应用一个筛选"
-  },
-  "filterAppliedPlural": {
-    "message": "已应用 $COUNT$ 个筛选",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "个人详细信息"
   },
@@ -7361,7 +7304,7 @@
     "message": "使用内置代码快速登录"
   },
   "totpUpgradeDescription": {
-    "message": "高级版为密码库中的登录添加 TOTP 验证码。而无需单独的验证器 App。"
+    "message": "高级版支持为您的密码库中的登录添加 TOTP 验证码，而无需单独的验证器 App。"
   },
   "autofillOptions": {
     "message": "自动填充选项"
@@ -7394,11 +7337,11 @@
     }
   },
   "invalidAppPairing": {
-    "message": "App 配对无效",
+    "message": "无效的 App 配对",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "unsupportedAppPairing": {
-    "message": "Unsupported app pairing",
+    "message": "不受支持的 App 配对",
     "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "分配"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "只有拥有这些集合访问权限的组织成员才能看到此项目。"
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "只有拥有这些共享文件夹访问权限的密码库成员才能看到此项目。"
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "只有拥有这些集合访问权限的组织成员才能看到这些项目。"
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "只有拥有这些共享文件夹访问权限的密码库成员才能看到这些项目。"
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "选择要分配的集合"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 个项目将永久转移到所选组织。您将不再拥有该项目。"
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 个项目将永久转移到所选密码库。您将不再拥有该项目。"
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ 个项目将永久转移到所选组织。您将不再拥有这些项目。",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ 个项目将永久转移到所选密码库。您将不再拥有这些项目。",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "成功添加了共享文件夹"
   },
-  "itemMovedToCollection": {
-    "message": "项目已移动到集合"
-  },
   "itemAddedToSharedFolder": {
     "message": "项目已添加到共享文件夹"
-  },
-  "itemMovedToCollections": {
-    "message": "项目已移动到集合"
   },
   "itemAddedToSharedFolders": {
     "message": "项目已添加到共享文件夹"
   },
-  "itemsMovedToCollection": {
-    "message": "项目已移动到集合"
-  },
   "itemsAddedToSharedFolder": {
     "message": "项目已添加到共享文件夹"
-  },
-  "itemsMovedToCollections": {
-    "message": "项目已移动到集合"
   },
   "itemsAddedToSharedFolders": {
     "message": "项目已添加到共享文件夹"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "回收站中没有项目"
-  },
-  "noItemsInTrashDesc": {
-    "message": "您删除的项目将显示在这里，并将在 30 天后被永久删除"
   },
   "noItemsInTrashDescription": {
     "message": "您删除的项目将显示在这里，并将在 30 天后被永久删除。"
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "密码库选项"
-  },
-  "emptyVaultDescription": {
-    "message": "密码库不仅保护您的密码。在这里还可以安全地存储登录、ID、支付卡和笔记。"
   },
   "emptyVaultsDescription": {
     "message": "添加登录、ID、支付卡和其他项目以开始使用。"
@@ -9161,7 +9065,7 @@
     "description": "Title of the warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsWarning": {
-    "message": "开启此设置后，浏览器在首次填充后可能会再次使用您的凭据，而不会提示。",
+    "message": "开启此设置后，浏览器在首次填充后可能会再次使用您的凭据而不会提示。",
     "description": "Warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsHelpArticleSignpost": {
@@ -9211,7 +9115,7 @@
     "message": "此请求的访问权限已被使用，已不再有效。"
   },
   "pamStartLeaseErrorSingleActiveAccess": {
-    "message": "同一时间只能有一名用户拥有此项目的活动访问权限。请在当前访问结束后重试。"
+    "message": "同一时间只能有一名用户拥有此项目的有效访问权限。请在当前访问结束后重试。"
   },
   "pamStartLeaseErrorNetworkNotPermitted": {
     "message": "不允许从您的当前网络访问此项目。"
@@ -9624,13 +9528,21 @@
     "message": "无法请求访问权限。请重试。"
   },
   "requestAccessModalAlreadyActive": {
-    "message": "您已经有对此项目的访问权限。"
+    "message": "您已经拥有此项目的有效访问权限。"
   },
   "requestAccessModalApprovedSuccessV2": {
     "message": "访问已批准。选择「发起访问」以开始。"
   },
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "已请求访问权限"
+  },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "共享项目已删除",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "此 Send 中的项目已被删除，因此共享链接不再有效。此 Send 将在几分钟后被自动移除。",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "cancelAnytime": {
     "message": "随时取消",
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "从列表中排除",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "项目已恢复到列表",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "发生错误。请尝试重新恢复。",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "正在确认您的升级",
