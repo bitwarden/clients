@@ -1735,6 +1735,21 @@
   "share": {
     "message": "Share"
   },
+  "oidcWorkloadIdentity": {
+    "message": "Kubernetes workload identity"
+  },
+  "oidcWorkloadIdentityDescription": {
+    "message": "Use the audience below when projecting a service account token into your pod."
+  },
+  "oidcAudience": {
+    "message": "Audience"
+  },
+  "oidcProjectedVolumeSnippet": {
+    "message": "Projected volume"
+  },
+  "copyProjectedVolumeSnippet": {
+    "message": "Copy projected volume snippet"
+  },
   "valueCopied": {
     "message": "$VALUE$ copied",
     "description": "Value has been copied to the clipboard.",

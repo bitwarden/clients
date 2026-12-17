@@ -5,6 +5,8 @@ import { ActivatedRoute } from "@angular/router";
 import { Subject, combineLatest, from, switchMap, takeUntil } from "rxjs";
 
 import { AccessPolicyService, ProjectListView, ProjectService } from "@bitwarden/bit-sm";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import {
   Environment,
   EnvironmentService,
@@ -12,6 +14,8 @@ import {
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ToastService } from "@bitwarden/components";
+
+import { buildProjectedVolumeSnippet } from "./oidc-snippet";
 
 class ServiceAccountConfig {
   organizationId: string;
@@ -35,6 +39,8 @@ export class ServiceAccountConfigComponent implements OnInit, OnDestroy {
   serviceAccountId: string;
   projects: ProjectListView[];
   hasProjects = false;
+  oidcEnabled$ = this.configService.getFeatureFlag$(FeatureFlag.SmOidcWorkloadIdentity);
+  projectedVolumeSnippet = "";
 
   private destroy$ = new Subject<void>();
   loading = true;
@@ -47,6 +53,7 @@ export class ServiceAccountConfigComponent implements OnInit, OnDestroy {
     private i18nService: I18nService,
     private projectService: ProjectService,
     private accessPolicyService: AccessPolicyService,
+    private configService: ConfigService,
   ) {}
 
   async ngOnInit() {
@@ -60,6 +67,7 @@ export class ServiceAccountConfigComponent implements OnInit, OnDestroy {
       .subscribe((smConfig) => {
         this.identityUrl = smConfig.identityUrl;
         this.apiUrl = smConfig.apiUrl;
+        this.projectedVolumeSnippet = buildProjectedVolumeSnippet(smConfig.identityUrl);
         this.organizationId = smConfig.organizationId;
         this.serviceAccountId = smConfig.serviceAccountId;
         this.projects = smConfig.projects;
@@ -124,6 +132,15 @@ export class ServiceAccountConfigComponent implements OnInit, OnDestroy {
       variant: "success",
       title: null,
       message: this.i18nService.t("valueCopied", this.i18nService.t("organizationId")),
+    });
+  };
+
+  copyProjectedVolumeSnippet = () => {
+    this.platformUtilsService.copyToClipboard(this.projectedVolumeSnippet);
+    this.toastService.showToast({
+      variant: "success",
+      title: null,
+      message: this.i18nService.t("valueCopied", this.i18nService.t("oidcProjectedVolumeSnippet")),
     });
   };
 
