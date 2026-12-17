@@ -7,6 +7,7 @@ import { ServiceContainer } from "../service-container";
 import { registerApprovals } from "./approvals";
 import { registerConnectors } from "./connectors";
 import { registerRequests } from "./requests";
+import { registerRotation } from "./rotation";
 import { registerRules } from "./rules";
 import { registerStatus } from "./status";
 import { registerTargets } from "./targets";
@@ -29,7 +30,7 @@ export class PamProgram extends BaseProgram {
     const pam = new Command("privileged-controls")
       .alias("pc")
       .description(
-        "Manage Privileged Controls: access requests, leases, approvals, access rules, access connectors and target systems.",
+        "Manage Privileged Controls: access requests, leases, approvals, access rules, access connectors, target systems and credential rotation.",
       );
 
     for (const registerGroup of groupRegistrations) {
@@ -48,5 +49,6 @@ const groupRegistrations: GroupRegistration[] = [
   registerRules,
   registerConnectors,
   registerTargets,
+  registerRotation,
   registerStatus,
 ];
