@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Nom de la carpeta"
   },
-  "folderHintText": {
-    "message": "Imbriqueu una carpeta afegint el nom de la carpeta principal seguit d'una \"/\". Exemple: Social/Fòrums"
-  },
   "nestFolderUnder": {
     "message": "Niua la carpeta dins de"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "No s'ha afegit cap carpeta"
-  },
-  "createFoldersToOrganize": {
-    "message": "Crea carpetes per organitzar els elements de la caixa forta"
   },
   "deleteFolderPermanently": {
     "message": "Esteu segur que voleu suprimir permanentment aquesta carpeta?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden per empreses us permet compartir els elements de la vostra caixa forta amb altres usuaris mitjançant una organització. Més informació al lloc web bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Desplaça a l'organització"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ desplaçat a $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Guarda un inici de sessió d'aquest lloc web per omplir-lo automàticament"
   },
-  "yourVaultIsEmpty": {
-    "message": "La caixa forta està buida"
-  },
   "noItemsMatchSearch": {
     "message": "No s'ha trobat cap element que coincidisca amb la cerca"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Col·lecció $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "La meva carpeta $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Carpeta $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Propietari $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Filtres"
-  },
-  "filterVault": {
-    "message": "Filtra dades"
-  },
-  "filterApplied": {
-    "message": "S'ha aplicat un filtre"
-  },
-  "filterAppliedPlural": {
-    "message": "S'han aplicat $COUNT$ filtres",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Detalls personals"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Assigna"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Només els membres de l'organització amb accés a aquestes col·leccions podran veure l'element."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Només els membres de la cavitat amb accés a aquestes carpetes compartides podran veure l'element."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Només els membres de l'organització amb accés a aquestes col·leccions podran veure els elements."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Només els membres de la cavitat amb accés a aquestes carpetes compartides podran veure els elements."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Seleccioneu les col·leccions per assignar"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 element es transferirà permanentment a l'organització seleccionada. Ja no seràs el propietari d'aquest element."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 element es transferirà permanentment a la cavitat seleccionada. Ja no seràs el propietari d'aquest element."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ elements es transferiran permanentment a l'organització seleccionada. Ja no seràs el propietari d'aquests elements.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ elements es transferiran permanentment a la cavitat seleccionada. Ja no seràs el propietari d'aquests elements.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Carpetes compartides afegides correctament"
   },
-  "itemMovedToCollection": {
-    "message": "Element mogut a la col·lecció"
-  },
   "itemAddedToSharedFolder": {
     "message": "Element afegit a la carpeta compartida"
-  },
-  "itemMovedToCollections": {
-    "message": "Element mogut a les col·leccions"
   },
   "itemAddedToSharedFolders": {
     "message": "Element afegit a les carpetes compartides"
   },
-  "itemsMovedToCollection": {
-    "message": "Elements moguts a la col·lecció"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Elements afegits a la carpeta compartida"
-  },
-  "itemsMovedToCollections": {
-    "message": "Elements moguts a les col·leccions"
   },
   "itemsAddedToSharedFolders": {
     "message": "Elements afegits a les carpetes compartides"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "No hi ha cap element a la paperera"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Els elements que suprimiu apareixeran ací i s'eliminaran permanentment al cap de 30 dies"
   },
   "noItemsInTrashDescription": {
     "message": "Els elements que eliminis apareixeran aquí i s'eliminaran permanentment després de 30 dies."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Opcions de la caixa forta"
-  },
-  "emptyVaultDescription": {
-    "message": "La cavitat protegeix més que les teves contrasenyes. Emmagatzema de manera segura inicis de sessió, identificacions, targetes i notes aquí."
   },
   "emptyVaultsDescription": {
     "message": "Afegeix inicis de sessió, identificacions, targetes i altres elements per començar."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "S'ha sol·licitat l'accés"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel·leu quan vulgueu",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

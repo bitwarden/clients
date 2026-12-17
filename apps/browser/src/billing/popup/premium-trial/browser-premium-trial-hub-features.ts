@@ -45,8 +45,9 @@ export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
     [this.archive.testId]: PremiumTrialExploreCoachMark.Archive,
   };
 
+  private readonly verificationCodes = PremiumTrialExploreFeatures.verificationCodes();
+
   private readonly learnMore = [
-    PremiumTrialExploreFeatures.verificationCodes(),
     PremiumTrialExploreFeatures.emergencyAccess(),
     PremiumTrialExploreFeatures.prioritySupport(),
   ];
@@ -70,6 +71,7 @@ export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
         map((progress) => [
           { ...this.fileAttachments, completed: progress.fileAttachments },
           { ...this.archive, completed: progress.archive },
+          { ...this.verificationCodes, completed: progress.verificationCodes },
           ...this.learnMore,
         ]),
       );

@@ -103,7 +103,7 @@ export const PREMIUM_TRIAL_REMINDER_SHOWN = new UserKeyDefinition<boolean>(
  * Whether the trial-ended prompt has been shown to the account since the app started. Held in
  * memory state, not in this service, because the browser extension builds a new popup, and a new
  * copy of this service, every time it is opened; memory state there belongs to the background and
- * lasts until the browser restarts.
+ * lasts until the browser restarts or the vault locks, which reloads the extension.
  */
 export const PREMIUM_TRIAL_ENDED_PROMPT_SHOWN = new UserKeyDefinition<boolean>(
   BILLING_MEMORY,
@@ -128,9 +128,9 @@ type DuePrompt =
  *   days left. In the last 2 days the trial hub carries the message instead.
  * - **Trial ended.** From the first time this client is opened after the trial ends, provided
  *   that is within 30 days of the trial ending, and for 7 days after that, until the user chooses
- *   the Free plan or buys premium. Until then it returns after each unlock on web and desktop,
- *   and each time the browser is started on the extension. An account that has bought premium, or
- *   gets it from an organization, has no trial to report and is not prompted.
+ *   the Free plan or buys premium. Until then it returns after each unlock, on the extension too,
+ *   because locking reloads it, and each time the browser is started. An account that has bought
+ *   premium, or gets it from an organization, has no trial to report and is not prompted.
  *
  * Everything this service remembers is kept on the client. Another client asks for itself.
  */

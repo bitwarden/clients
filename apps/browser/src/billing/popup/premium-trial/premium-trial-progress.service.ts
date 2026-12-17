@@ -34,6 +34,8 @@ export type PremiumTrialProgress = {
   fileAttachments: boolean;
   /** The user has archived an item. One of the hub's "Explore more" features. */
   archive: boolean;
+  /** The user has an item with an authenticator key, so Bitwarden generates codes for it. */
+  verificationCodes: boolean;
 };
 
 /** The top premium features, in the order the trial introduces them. */
@@ -53,6 +55,7 @@ const REMEMBERED: Record<keyof PremiumTrialFeaturesTried, true> = {
   sendFiles: true,
   fileAttachments: true,
   archive: true,
+  verificationCodes: true,
 };
 const REMEMBERED_FEATURES = Object.keys(REMEMBERED) as (keyof PremiumTrialFeaturesTried)[];
 
@@ -74,12 +77,12 @@ export const PREMIUM_TRIAL_FEATURES_TRIED = new UserKeyDefinition<
  *
  * Nothing is recorded at the moment a feature is used. Instead the user's own data is read for
  * the evidence: a Health scan that has been run, a Send that shares an item, a Send that carries a
- * file, an item with an attachment, an archived item. That keeps the trial out of the code of the
+ * file, an item with an attachment, an archived item, an item with an authenticator key. That keeps the trial out of the code of the
  * features themselves, and counts a feature tried in another window or on another device once
  * its data has synced.
  *
  * Sends and items are read in their Protected Data form and nothing is decrypted: only the type
- * of each Send, whether an item has attachments, and whether it has an archived date.
+ * of each Send, whether an item has attachments, an archived date or an authenticator key.
  */
 @Injectable({ providedIn: "root" })
 export class PremiumTrialProgressService {
@@ -144,6 +147,10 @@ export class PremiumTrialProgressService {
             (item) => item.organizationId == null && (item.attachments?.length ?? 0) > 0,
           ),
           archive: items.some((item) => item.archivedDate != null),
+          // An organization's item gets its codes from the organization's plan.
+          verificationCodes: items.some(
+            (item) => item.organizationId == null && item.login?.totp != null,
+          ),
         };
       }),
     );
@@ -162,6 +169,7 @@ export class PremiumTrialProgressService {
           sendFiles: tried("sendFiles"),
           fileAttachments: tried("fileAttachments"),
           archive: tried("archive"),
+          verificationCodes: tried("verificationCodes"),
         };
       }),
       distinctUntilChanged(
@@ -186,6 +194,7 @@ export class PremiumTrialProgressService {
           sendFiles: (current?.sendFiles ?? false) || progress.sendFiles,
           fileAttachments: (current?.fileAttachments ?? false) || progress.fileAttachments,
           archive: (current?.archive ?? false) || progress.archive,
+          verificationCodes: (current?.verificationCodes ?? false) || progress.verificationCodes,
         }),
         {
           shouldUpdate: (current) =>
