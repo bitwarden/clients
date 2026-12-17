@@ -22545,5 +22545,152 @@
         "example": "12"
       }
     }
+  },
+  "pamGovernanceColumnRule": {
+    "message": "Rule"
+  },
+  "pamGovernanceColumnItem": {
+    "message": "Item"
+  },
+  "pamGovernanceAccessCoverage": {
+    "message": "Coverage"
+  },
+  "pamGovernanceCoverageGaps": {
+    "message": "Items with coverage gaps"
+  },
+  "pamGovernanceCoverageGapsDescriptionSharedFolder": {
+    "message": "These items can be opened without a request through at least one shared folder that has no enabled access rule."
+  },
+  "pamGovernanceColumnGatedIn": {
+    "message": "Enabled rule in"
+  },
+  "pamGovernanceColumnUngatedIn": {
+    "message": "No enabled rule in"
+  },
+  "pamGovernanceUnknownItemRef": {
+    "message": "Unknown item ($ID$)",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "5d1c3d57"
+      }
+    }
+  },
+  "pamGovernanceUnknownSharedFolderRef": {
+    "message": "Unknown shared folder ($ID$)",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "0b6f8f0e"
+      }
+    }
+  },
+  "pamGovernanceUnknownRuleRef": {
+    "message": "Rule ($ID$)",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "c8e4a1d2"
+      }
+    }
+  },
+  "pamGovernanceReachableThrough": {
+    "message": "Reachable through",
+    "description": "Column heading and popover title for the collections an item can be reached through without a request"
+  },
+  "pamGovernanceProtectedIn": {
+    "message": "Protected in",
+    "description": "Column heading and popover title for the collections that an access rule protects an item in"
+  },
+  "pamGovernanceMoreReachableSharedFolder": {
+    "message": "$COUNT$ more reachable shared folders",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamGovernanceMoreProtectedSharedFolder": {
+    "message": "$COUNT$ more protected shared folders",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamGovernanceMoreChip": {
+    "message": "+$COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    },
+    "description": "Visible text of the chip that shows how many more collections are hidden, for example +2"
+  },
+  "pamGovernanceFilterFoldersSharedFolder": {
+    "message": "Shared folders"
+  },
+  "pamGovernanceFilterReachableSection": {
+    "message": "Reachable",
+    "description": "Filter menu section listing collections that are not protected"
+  },
+  "pamGovernanceFilterProtectedSection": {
+    "message": "Protected",
+    "description": "Filter menu section listing collections that an access rule protects"
+  },
+  "pamGovernanceSearchLabel": {
+    "message": "Search",
+    "description": "Accessible name of the search field on the items report"
+  },
+  "pamGovernanceSearchItemsAndFoldersSharedFolder": {
+    "message": "Search items and shared folders"
+  },
+  "pamGovernanceAllCaughtUpTitle": {
+    "message": "You're all caught up",
+    "description": "Title of the empty state shown when no item bypasses an access rule"
+  },
+  "pamGovernanceAllCaughtUpDescriptionSharedFolder": {
+    "message": "No items can be opened without a request. Every shared folder they're in has an enabled access rule."
+  },
+  "pamGovernanceViewAccessRules": {
+    "message": "View access rules",
+    "description": "Button that goes to the list of access rules"
+  },
+  "pamGovernanceNoItemsMatchQuery": {
+    "message": "No items match \"$QUERY$\"",
+    "placeholders": {
+      "query": {
+        "content": "$1",
+        "example": "oracle"
+      }
+    },
+    "description": "Title of the empty state shown when the search text matches no item"
+  },
+  "pamGovernanceNoItemsMatchFilters": {
+    "message": "No items match selected filters",
+    "description": "Title of the empty state shown when the selected filters match no item"
+  },
+  "pamGovernanceClearSearch": {
+    "message": "Clear search",
+    "description": "Button that clears the search text"
+  },
+  "pamGovernanceClearAll": {
+    "message": "Clear all",
+    "description": "Button that clears the search text and the selected filters"
+  },
+  "pamGovernanceBypassingSubtitle": {
+    "message": "See which items can be opened without a request, and why.",
+    "description": "Subtitle of the Coverage report"
+  },
+  "pamGovernanceScanFailedTitle": {
+    "message": "Items couldn't be scanned",
+    "description": "Title of the error state shown when the items report could not be loaded"
+  },
+  "pamGovernanceScanFailedDescription": {
+    "message": "An error occurred while scanning items. Refresh the page to try again.",
+    "description": "Description of the error state shown when the items report could not be loaded"
   }
 }

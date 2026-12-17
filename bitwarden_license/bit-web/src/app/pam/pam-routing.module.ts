@@ -10,6 +10,9 @@ import { AccessAuditComponent } from "./access-audit/access-audit.component";
 import { AccessNameResolverService } from "./access-requests/access-name-resolver.service";
 import { AccessRuleEditComponent } from "./access-rules/access-rule-edit/access-rule-edit.component";
 import { AccessRulesComponent } from "./access-rules/access-rules.component";
+import { governanceAccess } from "./governance/governance-access";
+import { GovernanceBypassingItemsReportComponent } from "./governance/governance-bypassing-items-report.component";
+import { GovernanceService } from "./governance/governance.service";
 import { pamLandingRoute } from "./pam-landing-route";
 import { unsavedChangesDialogGuard } from "./unsaved-changes.guard";
 
@@ -24,6 +27,17 @@ const routes: Routes = [
         canActivate: [organizationRedirectGuard(pamLandingRoute)],
         // Required to make the auto redirect work, as on the organization route itself.
         children: [],
+      },
+      {
+        // A literal path, so it needs no ordering against the parameterized ones below.
+        path: "access-coverage",
+        canActivate: [
+          canAccessFeature(FeatureFlag.PamGovernance),
+          organizationPermissionsGuard(governanceAccess),
+        ],
+        component: GovernanceBypassingItemsReportComponent,
+        providers: [GovernanceService, AccessNameResolverService],
+        data: { titleId: "pamGovernanceAccessCoverage" },
       },
       {
         path: "audit",
