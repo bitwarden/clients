@@ -119,11 +119,4 @@ export abstract class LegacyCompatKeyService {
    * @throws If the provided key is a null-ish value.
    */
   abstract makeKeyPair(key: SymmetricCryptoKey): Promise<[string, EncString]>;
-
-  /**
-   * @deprecated New use-cases of this function are prohibited. Low-level cryptographic constructions and initialization should be done in the SDK.
-   * @param keyMaterial The key material to derive the send key from
-   * @returns A new send key
-   */
-  abstract makeSendKey(keyMaterial: Uint8Array): Promise<SymmetricCryptoKey>;
 }

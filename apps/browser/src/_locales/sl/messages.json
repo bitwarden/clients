@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Ime mape"
   },
-  "folderHintText": {
-    "message": "Vgnezdite mapo tako, da dodate ime nadrejene mape, ki ji sledi »/«. Primer: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Ni dodanih map"
-  },
-  "createFoldersToOrganize": {
-    "message": "Ustvarite mape za organiziranje elementov trezorja"
   },
   "deleteFolderPermanently": {
     "message": "Ali ste prepričani, da želite trajno izbrisati to mapo?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden for Business vam omogoča deljenje elementov trezorja z drugimi z uporabo organizacije. Več na spletnem mestu bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Premakni v organizacijo"
   },
   "movedItemToOrg": {
     "message": "Element $ITEMNAME$ premaknjen v $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Shranite element prijave za to spletno mesto za samodejno izpolnjevanje"
   },
-  "yourVaultIsEmpty": {
-    "message": "Vaš trezor je prazen"
-  },
   "noItemsMatchSearch": {
     "message": "Nobeden element se ne ujema z vašim iskanjem"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Zbirka $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Moja mapa $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Mapa $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Lastnik $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Filtri"
-  },
-  "filterVault": {
-    "message": "Filtriraj trezor"
-  },
-  "filterApplied": {
-    "message": "Uporabljen en filter"
-  },
-  "filterAppliedPlural": {
-    "message": "Uporabljenih $COUNT$ filtrov",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Osebni podatki"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Dodeli"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Element bodo videli le člani organizacije z dostopom do teh zbirk."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Element bodo videli le člani trezorja z dostopom do teh deljenih map."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Elemente bodo videli le člani organizacije z dostopom do teh zbirk."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Elemente bodo videli le člani trezorja z dostopom do teh deljenih map."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Izberite zbirke za dodelitev"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 element bo trajno prenesen v izbrano organizacijo. Tega elementa ne boste več imeli v lasti."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 element bo trajno prenesen v izbrani trezor. Tega elementa ne boste več imeli v lasti."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ elementov bo trajno prenesenih v izbrano organizacijo. Teh elementov ne boste več imeli v lasti.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ elementov bo trajno prenesenih v izbrani trezor. Teh elementov ne boste več imeli v lasti.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Deljene mape uspešno dodane"
   },
-  "itemMovedToCollection": {
-    "message": "Element premaknjen v zbirko"
-  },
   "itemAddedToSharedFolder": {
     "message": "Element dodan v deljeno mapo"
-  },
-  "itemMovedToCollections": {
-    "message": "Element premaknjen v zbirke"
   },
   "itemAddedToSharedFolders": {
     "message": "Element dodan v deljene mape"
   },
-  "itemsMovedToCollection": {
-    "message": "Elementi premaknjeni v zbirko"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Elementi dodani v deljeno mapo"
-  },
-  "itemsMovedToCollections": {
-    "message": "Elementi premaknjeni v zbirke"
   },
   "itemsAddedToSharedFolders": {
     "message": "Elementi dodani v deljene mape"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Ni elementov v smeteh"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Elementi, ki jih izbrišete, se bodo prikazali tukaj in bodo trajno izbrisani po 30 dneh"
   },
   "noItemsInTrashDescription": {
     "message": "Elementi, ki jih izbrišete, se bodo prikazali tukaj in bodo trajno izbrisani po 30 dneh."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Možnosti trezorja"
-  },
-  "emptyVaultDescription": {
-    "message": "Trezor ne ščiti samo vaših gesel. Tukaj varno shranjujte prijave, osebne izkaznice, kartice in opombe."
   },
   "emptyVaultsDescription": {
     "message": "Za začetek dodajte prijave, osebne izkaznice, kartice in druge elemente."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

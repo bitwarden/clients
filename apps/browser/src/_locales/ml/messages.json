@@ -433,9 +433,6 @@
   "folderName": {
     "message": "ഫോൾഡർ പേര്"
   },
-  "folderHintText": {
-    "message": "പാരന്റ് ഫോൾഡറിന്റെ പേരിന് ശേഷം “/” ചേർത്ത് ഒരു ഫോൾഡർ നെസ്റ്റ് ചെയ്യുക. ഉദാഹരണം: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "ഫോൾഡറുകൾ ചേർത്തിട്ടില്ല"
-  },
-  "createFoldersToOrganize": {
-    "message": "നിങ്ങളുടെ വോൾട്ട് ഇനങ്ങൾ ക്രമീകരിക്കാൻ ഫോൾഡറുകൾ സൃഷ്ടിക്കുക"
   },
   "deleteFolderPermanently": {
     "message": "ഈ ഫോൾഡർ ശാശ്വതമായി ഇല്ലാതാക്കണമെന്ന് നിങ്ങൾക്ക് ഉറപ്പാണോ?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "ബിസിനസ്സിനുള്ള Bitwarden ഒരു ഓർഗനൈസേഷൻ ഉപയോഗിച്ച് നിങ്ങളുടെ വോൾട്ട് ഇനങ്ങൾ മറ്റുള്ളവരുമായി പങ്കിടാൻ നിങ്ങളെ അനുവദിക്കുന്നു. bitwarden.com വെബ്‌സൈറ്റിൽ കൂടുതലറിയുക."
-  },
-  "moveToOrganization": {
-    "message": "ഓർഗനൈസേഷനിലേക്ക് നീക്കുക"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ $ORGNAME$ ലേക്ക് നീക്കി",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "ഓട്ടോഫിൽ ചെയ്യാൻ ഈ സൈറ്റിനായി ഒരു ലോഗിൻ ഇനം സംരക്ഷിക്കുക"
   },
-  "yourVaultIsEmpty": {
-    "message": "നിങ്ങളുടെ വോൾട്ട് ശൂന്യമാണ്"
-  },
   "noItemsMatchSearch": {
     "message": "നിങ്ങളുടെ തിരയലുമായി ഇനങ്ങളൊന്നും പൊരുത്തപ്പെടുന്നില്ല"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "കളക്ഷൻ $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "എന്റെ ഫോൾഡർ $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "ഫോൾഡർ $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "ഉടമ $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "ഫിൽട്ടറുകൾ"
-  },
-  "filterVault": {
-    "message": "വോൾട്ട് ഫിൽട്ടർ ചെയ്യുക"
-  },
-  "filterApplied": {
-    "message": "ഒരു ഫിൽട്ടർ പ്രയോഗിച്ചു"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ ഫിൽട്ടറുകൾ പ്രയോഗിച്ചു",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "വ്യക്തിഗത വിശദാംശങ്ങൾ"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "അസൈൻ ചെയ്യുക"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "ഈ കളക്ഷനുകളിലേക്ക് ആക്‌സസ് ഉള്ള ഓർഗനൈസേഷൻ അംഗങ്ങൾക്ക് മാത്രമേ ഇനം കാണാൻ കഴിയൂ."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "ഈ പങ്കിട്ട ഫോൾഡറുകളിലേക്ക് ആക്‌സസ് ഉള്ള വോൾട്ട് അംഗങ്ങൾക്ക് മാത്രമേ ഇനം കാണാൻ കഴിയൂ."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "ഈ കളക്ഷനുകളിലേക്ക് ആക്‌സസ് ഉള്ള ഓർഗനൈസേഷൻ അംഗങ്ങൾക്ക് മാത്രമേ ഇനങ്ങൾ കാണാൻ കഴിയൂ."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "ഈ പങ്കിട്ട ഫോൾഡറുകളിലേക്ക് ആക്‌സസ് ഉള്ള വോൾട്ട് അംഗങ്ങൾക്ക് മാത്രമേ ഇനങ്ങൾ കാണാൻ കഴിയൂ."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "അസൈൻ ചെയ്യാൻ കളക്ഷനുകൾ തിരഞ്ഞെടുക്കുക"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 ഇനം തിരഞ്ഞെടുത്ത ഓർഗനൈസേഷനിലേക്ക് ശാശ്വതമായി കൈമാറും. ഈ ഇനത്തിന്റെ ഉടമ നിങ്ങൾ ഇനി ആയിരിക്കില്ല."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 ഇനം തിരഞ്ഞെടുത്ത വോൾട്ടിലേക്ക് ശാശ്വതമായി കൈമാറും. ഈ ഇനത്തിന്റെ ഉടമ നിങ്ങൾ ഇനി ആയിരിക്കില്ല."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ ഇനങ്ങൾ തിരഞ്ഞെടുത്ത ഓർഗനൈസേഷനിലേക്ക് ശാശ്വതമായി കൈമാറും. ഈ ഇനങ്ങളുടെ ഉടമ നിങ്ങൾ ഇനി ആയിരിക്കില്ല.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ ഇനങ്ങൾ തിരഞ്ഞെടുത്ത വോൾട്ടിലേക്ക് ശാശ്വതമായി കൈമാറും. ഈ ഇനങ്ങളുടെ ഉടമ നിങ്ങൾ ഇനി ആയിരിക്കില്ല.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "പങ്കിട്ട ഫോൾഡറുകൾ വിജയകരമായി ചേർത്തു"
   },
-  "itemMovedToCollection": {
-    "message": "ഇനം കളക്ഷനിലേക്ക് നീക്കി"
-  },
   "itemAddedToSharedFolder": {
     "message": "ഇനം പങ്കിട്ട ഫോൾഡറിലേക്ക് ചേർത്തു"
-  },
-  "itemMovedToCollections": {
-    "message": "ഇനം കളക്ഷനുകളിലേക്ക് നീക്കി"
   },
   "itemAddedToSharedFolders": {
     "message": "ഇനം പങ്കിട്ട ഫോൾഡറുകളിലേക്ക് ചേർത്തു"
   },
-  "itemsMovedToCollection": {
-    "message": "ഇനങ്ങൾ കളക്ഷനിലേക്ക് നീക്കി"
-  },
   "itemsAddedToSharedFolder": {
     "message": "ഇനങ്ങൾ പങ്കിട്ട ഫോൾഡറിലേക്ക് ചേർത്തു"
-  },
-  "itemsMovedToCollections": {
-    "message": "ഇനങ്ങൾ കളക്ഷനുകളിലേക്ക് നീക്കി"
   },
   "itemsAddedToSharedFolders": {
     "message": "ഇനങ്ങൾ പങ്കിട്ട ഫോൾഡറുകളിലേക്ക് ചേർത്തു"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "ട്രാഷിൽ ഇനങ്ങളില്ല"
-  },
-  "noItemsInTrashDesc": {
-    "message": "നിങ്ങൾ ഇല്ലാതാക്കുന്ന ഇനങ്ങൾ ഇവിടെ ദൃശ്യമാകും, 30 ദിവസത്തിന് ശേഷം ശാശ്വതമായി ഇല്ലാതാക്കും"
   },
   "noItemsInTrashDescription": {
     "message": "നിങ്ങൾ ഇല്ലാതാക്കുന്ന ഇനങ്ങൾ ഇവിടെ ദൃശ്യമാകും, 30 ദിവസത്തിന് ശേഷം ശാശ്വതമായി ഇല്ലാതാക്കും."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "വോൾട്ട് ഓപ്ഷനുകൾ"
-  },
-  "emptyVaultDescription": {
-    "message": "വോൾട്ട് നിങ്ങളുടെ പാസ്‌വേഡുകളേക്കാൾ കൂടുതൽ സംരക്ഷിക്കുന്നു. സുരക്ഷിത ലോഗിനുകൾ, ID-കൾ, കാർഡുകൾ, കുറിപ്പുകൾ എന്നിവ ഇവിടെ സുരക്ഷിതമായി സംഭരിക്കുക."
   },
   "emptyVaultsDescription": {
     "message": "ആരംഭിക്കാൻ ലോഗിനുകൾ, ID-കൾ, കാർഡുകൾ, മറ്റ് ഇനങ്ങൾ എന്നിവ ചേർക്കുക."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

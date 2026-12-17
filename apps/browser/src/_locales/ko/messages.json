@@ -433,9 +433,6 @@
   "folderName": {
     "message": "폴더 이름"
   },
-  "folderHintText": {
-    "message": "상위 폴더 이름 뒤에 \"/\"를 추가하여 폴더를 계층적으로 구성합니다. 예: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "추가된 폴더가 없습니다."
-  },
-  "createFoldersToOrganize": {
-    "message": "폴더를 만들어 보관함의 항목들을 정리해보세요"
   },
   "deleteFolderPermanently": {
     "message": "정말로 이 폴더를 영구적으로 삭제하시겠습니까?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "비지니스용 Bitwarden은 조직을 사용하여 보관함 항목들을 다른 사람과 공유할 수 있게 해줍니다. 자세한 내용은 bitwarden.com 사이트에서 확인해주세요"
-  },
-  "moveToOrganization": {
-    "message": "조직으로 이동하기"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$이(가) $ORGNAME$(으)로 이동됨",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "이 사이트에서 자동으로 작성할 로그인 항목 저장"
   },
-  "yourVaultIsEmpty": {
-    "message": "당신의 보관함이 비어있습니다"
-  },
   "noItemsMatchSearch": {
     "message": "사이트와 일치하는 항목 없음"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "컬렉션 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "내 폴더 $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "폴더 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "소유자 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "필터"
-  },
-  "filterVault": {
-    "message": "보관함 필터링"
-  },
-  "filterApplied": {
-    "message": "필터 1개가 적용되었습니다"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$개의 필터가 적용되었습니다",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "개인 정보"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "할당"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "이 컬렉션에 액세스할 수 있는 조직 구성원만 해당 항목을 볼 수 있습니다."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "이 공유 폴더에 액세스할 수 있는 보관함 구성원만 해당 항목을 볼 수 있습니다."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "이 컬렉션에 액세스할 수 있는 조직 구성원만 해당 항목들을 볼 수 있습니다."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "이 공유 폴더에 액세스할 수 있는 보관함 구성원만 해당 항목을 볼 수 있습니다."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "할당할 컬렉션을 선택하세요"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1개 항목이 선택한 조직으로 영구적으로 전송됩니다. 더 이상 이 항목을 소유하지 않습니다."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1개 항목이 선택한 보관함으로 영구적으로 전송됩니다. 더 이상 이 항목을 소유하지 않습니다."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ 개 항목들이 선택한 조직으로 영구적으로 전송됩니다. 더 이상 이 항목들을 소유하지 않습니다.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ 개 항목들이 선택한 보관함으로 영구적으로 전송됩니다. 더 이상 이 항목들을 소유하지 않습니다.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "공유 폴더 추가 성공"
   },
-  "itemMovedToCollection": {
-    "message": "항목을 컬렉션으로 이동함"
-  },
   "itemAddedToSharedFolder": {
     "message": "항목을 공유 폴더에 추가함"
-  },
-  "itemMovedToCollections": {
-    "message": "항목을 컬렉션으로 이동함"
   },
   "itemAddedToSharedFolders": {
     "message": "항목을 공유 폴더에 추가함"
   },
-  "itemsMovedToCollection": {
-    "message": "항목을 컬렉션으로 이동함"
-  },
   "itemsAddedToSharedFolder": {
     "message": "항목을 공유 폴더에 추가함"
-  },
-  "itemsMovedToCollections": {
-    "message": "항목을 컬렉션으로 이동함"
   },
   "itemsAddedToSharedFolders": {
     "message": "항목을 공유 폴더에 추가함"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "휴지통에 항목이 없습니다."
-  },
-  "noItemsInTrashDesc": {
-    "message": "삭제한 항목은 여기에 표시되며 30일 후 영구적으로 삭제됩니다."
   },
   "noItemsInTrashDescription": {
     "message": "Items you delete will appear here and be permanently deleted after 30 days."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "보관함 설정"
-  },
-  "emptyVaultDescription": {
-    "message": "보관함이 보호하는 건 비밀번호뿐만이 아닙니다. 로그인, 신원, 카드, 메모를 여기에 안전하게 보관하세요."
   },
   "emptyVaultsDescription": {
     "message": "Add logins, IDs, cards, and other items to get started."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "షేర్ చేయబడిన ఫోల్డర్‌ను జోడించండి"
   },
-  "searchSharedFolder": {
-    "message": "షేర్ చేయబడిన ఫోల్డర్‌లో వెతకండి"
-  },
-  "searchMyFolder": {
-    "message": "నా ఫోల్డర్‌లలో వెతకండి"
-  },
-  "viewSharedFolderWithName": {
-    "message": "షేర్ చేయబడిన ఫోల్డర్‌ను వీక్షించండి - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "షేర్ చేయబడిన ఫోల్డర్‌ను తొలగించండి"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "షేర్ చేయండి"
   },
-  "moveToOrganization": {
-    "message": "సంస్థకు తరలించండి"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ $ORGNAME$కు తరలించబడింది",
     "placeholders": {
@@ -326,9 +308,6 @@
   "attachments": {
     "message": "జోడింపులు"
   },
-  "attachmentsNeedFix": {
-    "message": "ఈ అంశంలో పాత ఫైల్ జోడింపులు ఉన్నాయి, అవి సరిచేయాల్సి ఉంటుంది."
-  },
   "attachmentsUpgradeTitle": {
     "message": "Store sensitive documents safely"
   },
@@ -346,15 +325,6 @@
   },
   "viewItem": {
     "message": "అంశాన్ని వీక్షించండి"
-  },
-  "viewCollectionWithName": {
-    "message": "సేకరణను వీక్షించండి - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "లాగిన్‌ను వీక్షించండి",
@@ -1077,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "సేకరణ $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "నా ఫోల్డర్ $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "ఫోల్డర్ $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "యజమాని $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1252,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "ఎంపికను తొలగించండి"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "ఎంచుకున్న అంశాలు మరియు సేకరణలు శాశ్వతంగా తొలగించబడతాయి."
   },
   "deleteFolder": {
     "message": "ఫోల్డర్‌ను తొలగించండి"
@@ -1451,18 +1391,8 @@
     "message": "మీ జనరేటర్ ఎంపికలకు ఎంటర్‌ప్రైజ్ విధాన అవసరాలు వర్తించబడ్డాయి.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "సేకరణలో వెతకండి"
-  },
   "searchFolder": {
     "message": "ఫోల్డర్‌లో వెతకండి"
-  },
-  "searchFavorites": {
-    "message": "ఇష్టమైనవాటిలో వెతకండి"
-  },
-  "searchType": {
-    "message": "రకం వెతకండి",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "కొత్త జోడింపును జోడించండి"
@@ -3004,27 +2934,6 @@
     "message": "ట్రాష్",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "ట్రాష్‌లో వెతకండి"
-  },
-  "searchArchive": {
-    "message": "ఆర్కైవ్‌లో వెతకండి"
-  },
-  "searchLogin": {
-    "message": "లాగిన్‌లో వెతకండి"
-  },
-  "searchCard": {
-    "message": "కార్డ్‌లో వెతకండి"
-  },
-  "searchIdentity": {
-    "message": "గుర్తింపులో వెతకండి"
-  },
-  "searchSecureNote": {
-    "message": "సురక్షిత గమనికలో వెతకండి"
-  },
-  "searchSshKey": {
-    "message": "SSH కీలో వెతకండి"
-  },
   "permanentlyDeleteItem": {
     "message": "అంశాన్ని శాశ్వతంగా తొలగించండి"
   },
@@ -3057,12 +2966,6 @@
   },
   "deletedCollections": {
     "message": "తొలగించిన సేకరణలు"
-  },
-  "collectionDeleted": {
-    "message": "సేకరణ తొలగించబడింది"
-  },
-  "collectionsDeleted": {
-    "message": "సేకరణలు తొలగించబడ్డాయి"
   },
   "itemAddedToFolder": {
     "message": "Item added to folder"
@@ -3755,9 +3658,6 @@
   "options": {
     "message": "ఎంపికలు"
   },
-  "moreOptions": {
-    "message": "మరిన్ని ఎంపికలు"
-  },
   "optionsForItem": {
     "message": "$NAME$ కోసం ఎంపికలు",
     "placeholders": {
@@ -3943,12 +3843,6 @@
   },
   "allVaults": {
     "message": "అన్ని వాల్ట్‌లు"
-  },
-  "searchOrganization": {
-    "message": "సంస్థలో వెతకండి"
-  },
-  "searchMyVault": {
-    "message": "నా వాల్ట్‌లో వెతకండి"
   },
   "forwardedEmail": {
     "message": "ఫార్వార్డ్ చేసిన ఇమెయిల్ అలియాస్"
@@ -5055,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "ఫైల్‌ను ఎంచుకోండి"
+  },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "ఫైల్‌ను ఎంచుకోండి"
@@ -6499,9 +6397,6 @@
   "folderName": {
     "message": "ఫోల్డర్ పేరు"
   },
-  "folderHintText": {
-    "message": "పేరెంట్ ఫోల్డర్ పేరు తర్వాత “/” జోడించడం ద్వారా ఫోల్డర్‌ను నెస్ట్ చేయండి. ఉదాహరణ: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -6642,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "ఈ సేకరణలకు కేటాయించండి"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "ఈ సేకరణలకు యాక్సెస్ ఉన్న సంస్థ సభ్యులు మాత్రమే ఈ అంశాన్ని చూడగలరు."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "ఈ షేర్ చేయబడిన ఫోల్డర్‌లకు యాక్సెస్ ఉన్న వాల్ట్ సభ్యులు మాత్రమే ఈ అంశాన్ని చూడగలరు."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "ఈ సేకరణలకు యాక్సెస్ ఉన్న సంస్థ సభ్యులు మాత్రమే ఈ అంశాలను చూడగలరు."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "ఈ షేర్ చేయబడిన ఫోల్డర్‌లకు యాక్సెస్ ఉన్న వాల్ట్ సభ్యులు మాత్రమే ఈ అంశాలను చూడగలరు."
@@ -6674,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "కేటాయించడానికి సేకరణలను ఎంచుకోండి"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ ఎంచుకున్న సంస్థకు శాశ్వతంగా బదిలీ చేయబడుతుంది. మీరు ఇకపై ఈ అంశాలకు యజమానిగా ఉండరు.",
@@ -6709,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 అంశం ఎంచుకున్న సంస్థకు శాశ్వతంగా బదిలీ చేయబడుతుంది. మీరు ఇకపై ఈ అంశానికి యజమానిగా ఉండరు."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 అంశం ఎంచుకున్న వాల్ట్‌కు శాశ్వతంగా బదిలీ చేయబడుతుంది. మీరు ఇకపై ఈ అంశానికి యజమానిగా ఉండరు."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ అంశాలు ఎంచుకున్న సంస్థకు శాశ్వతంగా బదిలీ చేయబడతాయి. మీరు ఇకపై ఈ అంశాలకు యజమానిగా ఉండరు.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ అంశాలు ఎంచుకున్న వాల్ట్‌కు శాశ్వతంగా బదిలీ చేయబడతాయి. మీరు ఇకపై ఈ అంశాలకు యజమానిగా ఉండరు.",
@@ -6752,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "షేర్ చేయబడిన ఫోల్డర్‌లు విజయవంతంగా జోడించబడ్డాయి"
   },
-  "itemMovedToCollection": {
-    "message": "అంశం సేకరణకు తరలించబడింది"
-  },
   "itemAddedToSharedFolder": {
     "message": "అంశం షేర్ చేయబడిన ఫోల్డర్‌కు జోడించబడింది"
-  },
-  "itemMovedToCollections": {
-    "message": "అంశం సేకరణలకు తరలించబడింది"
   },
   "itemAddedToSharedFolders": {
     "message": "అంశం షేర్ చేయబడిన ఫోల్డర్‌లకు జోడించబడింది"
   },
-  "itemsMovedToCollection": {
-    "message": "అంశాలు సేకరణకు తరలించబడ్డాయి"
-  },
   "itemsAddedToSharedFolder": {
     "message": "అంశాలు షేర్ చేయబడిన ఫోల్డర్‌కు జోడించబడ్డాయి"
-  },
-  "itemsMovedToCollections": {
-    "message": "అంశాలు సేకరణలకు తరలించబడ్డాయి"
   },
   "itemsAddedToSharedFolders": {
     "message": "అంశాలు షేర్ చేయబడిన ఫోల్డర్‌లకు జోడించబడ్డాయి"
@@ -7199,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "సంస్థ సస్పెండ్ చేయబడింది"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "సస్పెండ్ చేయబడిన సంస్థలలోని అంశాలను యాక్సెస్ చేయలేము. సహాయం కోసం మీ సంస్థ యజమానిని సంప్రదించండి."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% పూర్తయింది",
     "placeholders": {
@@ -7214,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "ట్రాష్‌లో అంశాలు లేవు"
   },
-  "noItemsInTrashDesc": {
-    "message": "మీరు తొలగించిన అంశాలు ఇక్కడ కనిపిస్తాయి మరియు 30 రోజుల తర్వాత శాశ్వతంగా తొలగించబడతాయి"
-  },
   "noItemsInTrashDescription": {
     "message": "మీరు తొలగించిన అంశాలు ఇక్కడ కనిపిస్తాయి మరియు 30 రోజుల తర్వాత శాశ్వతంగా తొలగించబడతాయి."
-  },
-  "noItemsInVault": {
-    "message": "వాల్ట్‌లో అంశాలు లేవు"
   },
   "noItemsInMyVault": {
     "message": "నా వాల్ట్‌లో అంశాలు లేవు"
@@ -7276,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "వాల్ట్ మీ పాస్‌వర్డ్‌లను మాత్రమే కాకుండా మరిన్నింటిని రక్షిస్తుంది. సురక్షిత లాగిన్‌లు, IDలు, కార్డ్‌లు మరియు గమనికలను ఇక్కడ సురక్షితంగా నిల్వ చేయండి."
-  },
   "emptySharedFolderDescription": {
     "message": "ఈ షేర్ చేయబడిన ఫోల్డర్‌కు అంశాలను జోడించి, ఆపై ఇతర $VAULT_NAME$ సభ్యులకు యాక్సెస్ ఇవ్వండి.",
     "placeholders": {
@@ -7305,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "ప్రారంభించడానికి లాగిన్‌లు, IDలు, కార్డ్‌లు మరియు ఇతర అంశాలను జోడించండి."
-  },
-  "emptyFavorites": {
-    "message": "మీరు ఏ అంశాలను ఇష్టమైనవిగా గుర్తించలేదు"
-  },
-  "emptyFavoritesDesc": {
-    "message": "త్వరిత యాక్సెస్ కోసం తరచుగా ఉపయోగించే అంశాలను ఇష్టమైనవాటికి జోడించండి."
   },
   "noSearchResults": {
     "message": "వెతుకుడు ఫలితాలు ఏవీ లేవు"
@@ -7488,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "బ్యాంకు సంప్రదింపు ఫోన్"
-  },
-  "searchBankAccount": {
-    "message": "బ్యాంకు ఖాతాలో వెతకండి"
-  },
-  "searchPassport": {
-    "message": "పాస్‌పోర్ట్‌లలో వెతకండి"
   },
   "copyAccountNumber": {
     "message": "ఖాతా సంఖ్యను కాపీ చేయండి"
@@ -7695,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "సేకరణను తొలగించండి"
-  },
-  "deleteCollectionsCount": {
-    "message": "$COUNT$ సేకరణలను తొలగించండి",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "ఈ సేకరణ శాశ్వతంగా తొలగించబడుతుంది."
-  },
-  "deleteCollectionsDesc": {
-    "message": "ఈ సేకరణలు శాశ్వతంగా తొలగించబడతాయి."
   },
   "duplicateAttachmentNameError": {
     "message": "అంశాలు ఒకే ఫైల్ పేరుతో బహుళ జోడింపులను కలిగి ఉండకూడదు"
@@ -7950,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Safely share items with others"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "By moving an item into a collection, you can securely share it with other people in your organization."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "By moving an item into a shared folder, you can securely share it with other vault members."
   },
@@ -8037,9 +7857,60 @@
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

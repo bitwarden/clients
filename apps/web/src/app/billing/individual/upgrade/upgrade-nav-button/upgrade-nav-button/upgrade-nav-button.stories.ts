@@ -1,5 +1,8 @@
 import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { of } from "rxjs";
 
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { I18nMockService } from "@bitwarden/components";
 import { UpgradeFlowService } from "@bitwarden/web-vault/app/billing/individual/upgrade/services/upgrade-flow.service";
@@ -20,6 +23,13 @@ export default {
           },
         },
         {
+          provide: ConfigService,
+          useValue: {
+            getFeatureFlag$: (flag: FeatureFlag) =>
+              of(flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+          },
+        },
+        {
           provide: UpgradeFlowService,
           useValue: {
             upgrade: () => Promise.resolve(),
@@ -31,7 +41,7 @@ export default {
   parameters: {
     design: {
       type: "figma",
-      url: "https://www.figma.com/design/nuFrzHsgEoEk2Sm8fWOGuS/Premium---business-upgrade-flows?node-id=858-44274&t=EiNqDGuccfhF14on-1",
+      url: "https://www.figma.com/design/l0zlI2VvIU7gPe4MD0mMSH/Price-increase---Premium-Trial?node-id=9451-322099&m=dev",
     },
   },
 } as Meta;

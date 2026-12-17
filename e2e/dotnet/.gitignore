@@ -1,0 +1,12 @@
+bin/
+obj/
+TestResults/
+.vs/
+*.user
+*.env
+*.runsettings
+Output/
+GeneratedFiles/
+Downloads/
+**/Builds/*
+!**/Builds/*.txt

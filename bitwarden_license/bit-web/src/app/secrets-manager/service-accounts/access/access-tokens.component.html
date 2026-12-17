@@ -1,5 +1,13 @@
-<sm-access-list
-  [tokens]="accessTokens$ | async"
-  (newAccessTokenEvent)="openNewAccessTokenDialog()"
-  (revokeAccessTokensEvent)="revoke($event)"
-></sm-access-list>
+@if (tableV2Enabled()) {
+  <sm-access-list-v2
+    [tokens]="accessTokens$ | async"
+    (newAccessTokenEvent)="openNewAccessTokenDialog()"
+    (revokeAccessTokensEvent)="revoke($event)"
+  ></sm-access-list-v2>
+} @else {
+  <sm-access-list
+    [tokens]="accessTokens$ | async"
+    (newAccessTokenEvent)="openNewAccessTokenDialog()"
+    (revokeAccessTokensEvent)="revoke($event)"
+  ></sm-access-list>
+}
