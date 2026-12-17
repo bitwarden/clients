@@ -226,6 +226,21 @@ export const WebUSRegionWithInitialLoginEmailExample: Story = {
   }),
 };
 
+export const WebSelfHostExample: Story = {
+  render: (args) => ({
+    props: args,
+    template: `
+      <auth-registration-start></auth-registration-start>
+      `,
+  }),
+  decorators: decorators({
+    clientType: ClientType.Web,
+    queryParams: {},
+    defaultRegion: Region.SelfHosted,
+    isSelfHost: true,
+  }),
+};
+
 export const DesktopUSRegionExample: Story = {
   render: (args) => ({
     props: args,
