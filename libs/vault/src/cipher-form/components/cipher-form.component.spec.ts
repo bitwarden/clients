@@ -17,7 +17,7 @@ import { Fido2CredentialView } from "@bitwarden/common/vault/models/view/fido2-c
 import { ToastService } from "@bitwarden/components";
 
 import { CipherFormConfig } from "../abstractions/cipher-form-config.service";
-import { CipherFormService } from "../abstractions/cipher-form.service";
+import { CipherFormService, ServerUnreachableError } from "../abstractions/cipher-form.service";
 import { CipherFormCacheService } from "../services/default-cipher-form-cache.service";
 
 import { CipherFormComponent } from "./cipher-form.component";
@@ -136,6 +136,23 @@ describe("CipherFormComponent", () => {
       expect(showToast).toHaveBeenCalledWith({
         variant: "error",
         message: "restrictedItemChangeRefused",
+      });
+      expect(cipherSavedSpy).not.toHaveBeenCalled();
+    });
+
+    it("shows an error and stays in the form when the server is unreachable", async () => {
+      mockAccountService.activeAccount$ = of({ id: "user-id" }) as Observable<Account | null>;
+      mockCipherArchiveService.userCanArchive$.mockReturnValue(of(true));
+      mockAddEditFormService.saveCipher = jest.fn().mockRejectedValue(new ServerUnreachableError());
+      const showToast = jest.spyOn(TestBed.inject(ToastService), "showToast");
+      const cipherSavedSpy = jest.fn();
+      component.cipherSaved.subscribe(cipherSavedSpy);
+
+      await component.submit();
+
+      expect(showToast).toHaveBeenCalledWith({
+        variant: "error",
+        message: "serverUnreachableItemNotSaved",
       });
       expect(cipherSavedSpy).not.toHaveBeenCalled();
     });

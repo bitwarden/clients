@@ -1286,6 +1286,9 @@
   "restrictedItemChangeRefused": {
     "message": "This item is restricted. Your change was not saved."
   },
+  "serverUnreachableItemNotSaved": {
+    "message": "Can't reach the server. Your item was not saved. Check your connection and try again."
+  },
   "overwritePassword": {
     "message": "Overwrite password"
   },

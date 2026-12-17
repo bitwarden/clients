@@ -3,8 +3,10 @@
 import { inject, Injectable } from "@angular/core";
 import { firstValueFrom, map } from "rxjs";
 
+import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { CipherId, UserId, OrganizationId } from "@bitwarden/common/types/guid";
 import {
   CipherService,
@@ -17,7 +19,10 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { SecurityTaskType, TaskService } from "@bitwarden/common/vault/tasks";
 
 import { CipherFormConfig } from "../abstractions/cipher-form-config.service";
-import { CipherFormService } from "../abstractions/cipher-form.service";
+import { CipherFormService, ServerUnreachableError } from "../abstractions/cipher-form.service";
+
+/** How long to wait for the server to respond before abandoning a save. */
+export const SERVER_RESPONSE_TIMEOUT_MS = 10_000;
 
 function isSetEqual(a: Set<string>, b: Set<string>) {
   return a.size === b.size && [...a].every((value) => b.has(value));
@@ -29,6 +34,8 @@ export class DefaultCipherFormService implements CipherFormService {
   private accountService: AccountService = inject(AccountService);
   private taskService: TaskService = inject(TaskService);
   private revealedCipherService: RevealedCipherService = inject(RevealedCipherService);
+  private apiService: ApiService = inject(ApiService);
+  private environmentService: EnvironmentService = inject(EnvironmentService);
 
   /** A restricted cipher resolves to a copy of its revealed view, since the form mutates it. */
   async decryptCipher(cipher: Cipher): Promise<CipherView> {
@@ -47,6 +54,8 @@ export class DefaultCipherFormService implements CipherFormService {
 
   async saveCipher(cipher: CipherView, config: CipherFormConfig): Promise<CipherView> {
     const activeUserId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+
+    await this.assertServerResponds(activeUserId);
 
     let savedCipher: Cipher;
 
@@ -136,6 +145,35 @@ export class DefaultCipherFormService implements CipherFormService {
     }
 
     return await this.cipherService.decrypt(savedCipher, activeUserId);
+  }
+
+  /**
+   * Requests to an unreachable server (e.g. self-hosted behind a disconnected VPN) can hang for
+   * minutes. The SDK cannot cancel a write, and one abandoned midway could still complete later and
+   * duplicate the item on retry, so check that the server responds before sending anything.
+   *
+   * Only a timeout is treated as unreachable. Any response, or any other failure, lets the save go
+   * ahead and report its own error.
+   */
+  private async assertServerResponds(userId: UserId): Promise<void> {
+    const environment = await firstValueFrom(this.environmentService.getEnvironment$(userId));
+    const abortController = new AbortController();
+    const request = new Request(`${environment.getApiUrl()}/config`, {
+      cache: "no-store",
+      redirect: "manual",
+      signal: abortController.signal,
+    });
+    const timeout = setTimeout(() => abortController.abort(), SERVER_RESPONSE_TIMEOUT_MS);
+
+    try {
+      await this.apiService.nativeFetch(request);
+    } catch {
+      if (abortController.signal.aborted) {
+        throw new ServerUnreachableError();
+      }
+    } finally {
+      clearTimeout(timeout);
+    }
   }
 
   /**

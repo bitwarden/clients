@@ -45,7 +45,7 @@ import {
 } from "@bitwarden/components";
 
 import { CipherFormConfig } from "../abstractions/cipher-form-config.service";
-import { CipherFormService } from "../abstractions/cipher-form.service";
+import { CipherFormService, ServerUnreachableError } from "../abstractions/cipher-form.service";
 import { CipherForm, CipherFormContainer } from "../cipher-form-container";
 import { CipherFormCacheService } from "../services/default-cipher-form-cache.service";
 
@@ -455,6 +455,13 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
         this.toastService.showToast({
           variant: "error",
           message: this.i18nService.t("restrictedItemChangeRefused"),
+        });
+        return;
+      }
+      if (e instanceof ServerUnreachableError) {
+        this.toastService.showToast({
+          variant: "error",
+          message: this.i18nService.t("serverUnreachableItemNotSaved"),
         });
         return;
       }
