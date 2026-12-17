@@ -1,12 +1,15 @@
-<form [formGroup]="formGroup" [bitSubmit]="submit" bit-dialog dialogSize="large">
+<form
+  [formGroup]="formGroup"
+  [bitSubmit]="submit"
+  bit-dialog
+  [subtitle]="loading() ? undefined : memberName"
+  dialogSize="large"
+>
   <span bitDialogTitle>
     {{ (readonly ? "viewMember" : "editMember") | i18n }}
-    @if (!loading()) {
-      <span class="tw-text-sm tw-normal-case tw-text-muted">{{ memberName }}</span>
-    }
   </span>
   @if (isRevoked()) {
-    <span bitDialogHeaderEnd class="tw-mr-4">
+    <span bitDialogHeaderEnd>
       <span bitBadge variant="subtle">{{ "revoked" | i18n }}</span>
     </span>
   }

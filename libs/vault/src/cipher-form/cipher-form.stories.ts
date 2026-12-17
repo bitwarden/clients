@@ -1,14 +1,8 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { importProvidersFrom, inject, signal } from "@angular/core";
+import { signal } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
-import {
-  applicationConfig,
-  componentWrapperDecorator,
-  Meta,
-  moduleMetadata,
-  StoryObj,
-} from "@storybook/angular";
+import { componentWrapperDecorator, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { BehaviorSubject, of } from "rxjs";
 import { action } from "storybook/actions";
 
@@ -29,7 +23,6 @@ import { ClientType, DeviceType } from "@bitwarden/common/enums";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { UriMatchStrategy } from "@bitwarden/common/models/domain/domain-service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
@@ -39,10 +32,6 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { AsyncActionsModule, ButtonModule, ItemModule, ToastService } from "@bitwarden/components";
-// FIXME: remove `/apps` import from `/libs`
-// FIXME: remove `src` and fix import
-// eslint-disable-next-line no-restricted-imports
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/src/app/core/tests";
 
 import { CipherFormConfig, CipherFormGenerationService, PasswordRepromptService } from "..";
 import { SshImportPromptService } from "../services/ssh-import-prompt.service";
@@ -306,11 +295,8 @@ export default {
       ],
     }),
     componentWrapperDecorator(
-      (story) => `<div class="tw-bg-background-alt tw-text-main tw-border">${story}</div>`,
+      (story) => `<div class="tw-bg-bg-tertiary tw-text-main tw-border">${story}</div>`,
     ),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
-    }),
   ],
   args: {
     config: defaultConfig,
@@ -404,23 +390,7 @@ export const WithSubmitButton: Story = {
   },
 };
 
-/**
- * The HTTP authentication setting's copy, from the browser extension's `en` catalog. The setting is
- * shown only in the browser extension, so these keys aren't in the web catalog the stories load.
- */
-const browserHTTPAuthenticationMessages: Record<string, string> = {
-  fillLoginPopUpPromptsLabel: "Fill browser login pop-up prompts",
-  fillLoginPopUpPromptsTitle: "Filling pop-up prompts",
-  fillLoginPopUpPromptsWarning:
-    "When this setting is on, the browser may use your credentials again without prompting after the first fill.",
-  fillLoginPopUpPromptsHelpArticleSignpost:
-    "Learn more about filling pop-up prompts (opens in a new tab)",
-};
-
-/**
- * Provides an `AutofillSettingsServiceAbstraction` with HTTP authentication available, and the
- * setting's browser copy on top of the web catalog.
- */
+/** Provides an `AutofillSettingsServiceAbstraction` with HTTP authentication available. */
 const withHTTPAuthenticationAvailable = moduleMetadata({
   providers: [
     {
@@ -428,24 +398,6 @@ const withHTTPAuthenticationAvailable = moduleMetadata({
       useValue: {
         autofillOnPageLoadDefault$: new BehaviorSubject(true),
         httpAuthenticationAvailable$: new BehaviorSubject(true),
-      },
-    },
-    {
-      provide: I18nService,
-      useFactory: () => {
-        const webI18nService = inject(I18nService, { skipSelf: true });
-
-        return new Proxy(webI18nService, {
-          get: (target, property) => {
-            if (property === "t") {
-              return (id: string, ...args: string[]) =>
-                browserHTTPAuthenticationMessages[id] ?? target.t(id, ...args);
-            }
-
-            const value = Reflect.get(target, property, target);
-            return typeof value === "function" ? value.bind(target) : value;
-          },
-        });
       },
     },
   ],

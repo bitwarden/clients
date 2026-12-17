@@ -4,22 +4,39 @@
   </span>
   <span bitDialogContent>
     <div>{{ "resolveTheErrorsBelowAndTryAgain" | i18n }}</div>
-    <bit-table>
-      <ng-container header>
-        <tr>
-          <th bitCell>{{ "name" | i18n }}</th>
-          <th bitCell>{{ "description" | i18n }}</th>
-        </tr>
-      </ng-container>
-      <ng-template body>
-        <tr bitRow *ngFor="let line of errorLines">
-          <td bitCell class="tw-whitespace-nowrap">
-            [{{ line.id }}] [{{ line.type }}] {{ line.key }}
-          </td>
-          <td bitCell>{{ line.errorMessage }}</td>
-        </tr>
-      </ng-template>
-    </bit-table>
+    @if (tableV2Enabled()) {
+      <bit-table-v2>
+        <bit-header-row>
+          <bit-header-cell>{{ "name" | i18n }}</bit-header-cell>
+          <bit-header-cell>{{ "description" | i18n }}</bit-header-cell>
+        </bit-header-row>
+        @for (line of errorLines; track $index) {
+          <bit-row>
+            <bit-cell [truncate]="false" class="tw-break-words">
+              [{{ line.id }}] [{{ line.type }}] {{ line.key }}
+            </bit-cell>
+            <bit-cell [truncate]="false">{{ line.errorMessage }}</bit-cell>
+          </bit-row>
+        }
+      </bit-table-v2>
+    } @else {
+      <bit-table>
+        <ng-container header>
+          <tr>
+            <th bitCell>{{ "name" | i18n }}</th>
+            <th bitCell>{{ "description" | i18n }}</th>
+          </tr>
+        </ng-container>
+        <ng-template body>
+          <tr bitRow *ngFor="let line of errorLines">
+            <td bitCell class="tw-whitespace-nowrap">
+              [{{ line.id }}] [{{ line.type }}] {{ line.key }}
+            </td>
+            <td bitCell>{{ line.errorMessage }}</td>
+          </tr>
+        </ng-template>
+      </bit-table>
+    }
   </span>
   <ng-container bitDialogFooter>
     <button bitButton bitDialogClose buttonType="primary" type="button">

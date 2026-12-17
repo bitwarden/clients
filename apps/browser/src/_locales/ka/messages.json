@@ -433,9 +433,6 @@
   "folderName": {
     "message": "საქაღალდის სახელი"
   },
-  "folderHintText": {
-    "message": "ჩაალაგეთ საქაღალდე მშობელი საქაღალდის სახელის დამატებით და შემდეგ „/“. მაგალითი: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "საქაღალდეები არ არის დამატებული"
-  },
-  "createFoldersToOrganize": {
-    "message": "შექმენით საქაღალდეები თქვენი საცავის ელემენტების ორგანიზებისთვის"
   },
   "deleteFolderPermanently": {
     "message": "დარწმუნებული ხართ, რომ გსურთ ამ საქაღალდის სამუდამოდ წაშლა?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden ბიზნესისთვის საშუალებას გაძლევთ გააზიაროთ თქვენი საცავის ელემენტები სხვებთან ორგანიზაციის გამოყენებით. გაიგეთ მეტი bitwarden.com ვებსაიტზე."
-  },
-  "moveToOrganization": {
-    "message": "ორგანიზაციაში გადატანა"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ გადატანილია $ORGNAME$-ში",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "შეინახეთ შესვლის ელემენტი ამ საიტისთვის ავტომატური შევსებისთვის"
   },
-  "yourVaultIsEmpty": {
-    "message": "თქვენი საცავი ცარიელია"
-  },
   "noItemsMatchSearch": {
     "message": "თქვენს ძებნას ელემენტები არ შეესაბამება"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "კოლექცია $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "ჩემი საქაღალდე $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "საქაღალდე $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "მფლობელი $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "ფილტრები"
-  },
-  "filterVault": {
-    "message": "საცავის ფილტრაცია"
-  },
-  "filterApplied": {
-    "message": "ერთი ფილტრი გამოყენებულია"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ ფილტრი გამოყენებულია",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "პირადი დეტალები"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "მინიჭება"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "მხოლოდ ორგანიზაციის წევრები, რომლებსაც აქვთ წვდომა ამ კოლექციებზე, შეძლებენ ელემენტის ნახვას."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "მხოლოდ საცავის წევრები, რომლებსაც აქვთ წვდომა ამ საერთო საქაღალდეებზე, შეძლებენ ელემენტის ნახვას."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "მხოლოდ ორგანიზაციის წევრები, რომლებსაც აქვთ წვდომა ამ კოლექციებზე, შეძლებენ ელემენტების ნახვას."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "მხოლოდ საცავის წევრები, რომლებსაც აქვთ წვდომა ამ საერთო საქაღალდეებზე, შეძლებენ ელემენტების ნახვას."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "აირჩიეთ მისაკუთვნებელი კოლექციები"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 ელემენტი სამუდამოდ გადაეცემა არჩეულ ორგანიზაციას. თქვენ აღარ იქნებით ამ ელემენტის მფლობელი."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 ელემენტი სამუდამოდ გადაეცემა არჩეულ საცავს. თქვენ აღარ იქნებით ამ ელემენტის მფლობელი."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ ელემენტი სამუდამოდ გადაეცემა არჩეულ ორგანიზაციას. თქვენ აღარ იქნებით ამ ელემენტების მფლობელი.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ ელემენტი სამუდამოდ გადაეცემა არჩეულ საცავს. თქვენ აღარ იქნებით ამ ელემენტების მფლობელი.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "საერთო საქაღალდეები წარმატებით დაემატა"
   },
-  "itemMovedToCollection": {
-    "message": "ელემენტი გადატანილია კოლექციაში"
-  },
   "itemAddedToSharedFolder": {
     "message": "ელემენტი დაემატა საერთო საქაღალდეს"
-  },
-  "itemMovedToCollections": {
-    "message": "ელემენტი გადატანილია კოლექციებში"
   },
   "itemAddedToSharedFolders": {
     "message": "ელემენტი დაემატა საერთო საქაღალდეებს"
   },
-  "itemsMovedToCollection": {
-    "message": "ელემენტები გადატანილია კოლექციაში"
-  },
   "itemsAddedToSharedFolder": {
     "message": "ელემენტები დაემატა საერთო საქაღალდეს"
-  },
-  "itemsMovedToCollections": {
-    "message": "ელემენტები გადატანილია კოლექციებში"
   },
   "itemsAddedToSharedFolders": {
     "message": "ელემენტები დაემატა საერთო საქაღალდეებს"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "ნაგვის კალათაში ელემენტები არ არის"
-  },
-  "noItemsInTrashDesc": {
-    "message": "თქვენ მიერ წაშლილი ელემენტები აქ გამოჩნდება და 30 დღის შემდეგ სამუდამოდ წაიშლება"
   },
   "noItemsInTrashDescription": {
     "message": "თქვენ მიერ წაშლილი ელემენტები აქ გამოჩნდება და 30 დღის შემდეგ სამუდამოდ წაიშლება."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "საცავის პარამეტრები"
-  },
-  "emptyVaultDescription": {
-    "message": "საცავი იცავს არა მხოლოდ თქვენს პაროლებს. აქ უსაფრთხოდ შეინახეთ დაცული შესვლები, ID-ები, ბარათები და შენიშვნები."
   },
   "emptyVaultsDescription": {
     "message": "დასაწყებად დაამატეთ შესვლები, ID-ები, ბარათები და სხვა ელემენტები."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",
