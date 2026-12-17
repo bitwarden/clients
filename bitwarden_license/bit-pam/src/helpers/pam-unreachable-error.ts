@@ -1,4 +1,3 @@
-/** Why a PAM call was reported as unreachable. */
 export type PamUnreachableReason = "network" | "timeout";
 
 /**
@@ -24,13 +23,8 @@ export function isPamUnreachableError(e: unknown): e is PamUnreachableError {
   return e instanceof PamUnreachableError;
 }
 
-/** The toast for a call that could not reach the server. */
 export const PAM_UNREACHABLE_MESSAGE_KEY = "pamServerUnreachable";
-
-/** The banner shown while PAM actions are unavailable. */
 export const PAM_OFFLINE_BANNER_KEY = "pamOfflineBanner";
-
-/** The tooltip on an action disabled while offline. */
 export const PAM_OFFLINE_TOOLTIP_KEY = "pamOfflineTooltip";
 
 /** Shown where a lease that ended while offline used to show credentials. */

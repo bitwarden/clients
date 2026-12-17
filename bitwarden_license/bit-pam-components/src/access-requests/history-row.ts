@@ -2,7 +2,6 @@ import type { AccessRequestId } from "@bitwarden/bit-pam";
 
 import { MyAccessRequestRow } from "./my-access-row";
 
-/** The end states a History row can carry. */
 export const HistoryStatus = Object.freeze({
   Denied: "denied",
   Revoked: "revoked",
@@ -26,9 +25,7 @@ export type HistoryResolver = { kind: "user"; name: string | null } | { kind: "s
 
 const system: HistoryResolver = { kind: "system" };
 
-/** A request that reached an end state, as the History tab lists it. */
 export type HistoryRow = {
-  /** The request id as a string, for keys and test ids. */
   id: string;
   requestId: AccessRequestId;
   cipherId: string;

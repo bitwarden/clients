@@ -8,16 +8,16 @@ import { BehaviorSubject, of } from "rxjs";
 
 import type { AccessLeaseId, AccessRequestView } from "@bitwarden/bit-pam";
 import {
+  toApprovalRow,
   ApproverInboxService,
   ApproverRow,
-  REQUEST_STATUS_LOOK,
-  WithdrawApprovalDialogComponent,
-  emptyResolvedNames,
   fromApprovalRow,
   fromManagedLease,
   fromUnstartedApproval,
-  toApprovalRow,
   toManagedLeaseRow,
+  WithdrawApprovalDialogComponent,
+  emptyResolvedNames,
+  REQUEST_STATUS_LOOK,
 } from "@bitwarden/bit-pam-components";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -604,7 +604,7 @@ describe("ApprovalsTabComponent", () => {
       await settle();
 
       expect(dialogService.openSimpleDialog).toHaveBeenCalledWith(
-        expect.objectContaining({ title: { key: "pamInboxRevoke" } }),
+        expect.objectContaining({ title: { key: "pamApprovalsRevokeAccess" } }),
       );
       expect(inbox.revokeLease).toHaveBeenCalledWith("req-1", "lease-1");
       expect(inbox.cancelApproval).not.toHaveBeenCalled();

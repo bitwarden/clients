@@ -18,7 +18,6 @@ export type ResolvedNames = {
   cipherNameById: Map<string, string>;
   collectionNameById: Map<string, string>;
   organizationNameById: Map<string, string>;
-  /** The decrypted cipher views, for favicons. */
   cipherById: Map<string, CipherView>;
 };
 

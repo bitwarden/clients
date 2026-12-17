@@ -6,12 +6,12 @@ import { userEvent, within } from "storybook/test";
 
 import type { AccessLeaseId, AccessRequestView } from "@bitwarden/bit-pam";
 import {
+  toApprovalRow,
   ApproverInboxService,
   ApproverRow,
   fromApprovalRow,
   fromManagedLease,
   fromUnstartedApproval,
-  toApprovalRow,
   toManagedLeaseRow,
 } from "@bitwarden/bit-pam-components";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";

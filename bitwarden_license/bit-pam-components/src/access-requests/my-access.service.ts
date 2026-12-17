@@ -30,7 +30,7 @@ import { Account, AccountService } from "@bitwarden/common/auth/abstractions/acc
 import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 
-import { AccessBadgeTickerService } from "..";
+import { AccessBadgeTickerService } from "../access-state-badge/access-badge-ticker.service";
 
 import {
   AccessNameResolverService,
@@ -79,7 +79,6 @@ export class MyAccessService {
     this._names$,
   ]).pipe(map(([requests, names]) => buildMyAccessRequestRows(requests, names)));
 
-  /** The caller's active leases, badged with any applied extension. */
   readonly leases$: Observable<MyAccessLeaseRow[]> = combineLatest([
     this._leases$,
     this._requests$,

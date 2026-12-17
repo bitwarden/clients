@@ -19,7 +19,6 @@ import { ResolvedNames } from "./access-name-resolver.service";
 /** Max items rendered per section, since there is no pagination. */
 export const MY_ACCESS_PAGE_LIMIT = 50;
 
-/** A request row on the My requests and History tabs. */
 export type MyAccessRequestRow = {
   id: AccessRequestId;
   /** The gated cipher's raw id, for the favicon lookup and as the item name's fallback. */
@@ -68,7 +67,6 @@ export type MyAccessRequestRow = {
   extendedUntil: string | null;
 };
 
-/** An active lease the viewer holds, with names resolved from local vault state. */
 export type MyAccessLeaseRow = {
   id: AccessLeaseId;
   /** The request that produced this lease, so the row can link to that request's page. */
@@ -123,7 +121,6 @@ export const lapsedGrantBadge: TerminalStatusBadge = {
   variant: "danger",
 };
 
-/** Exported for tests. */
 export function terminalStatusBadge(status: TerminalRequestStatus): TerminalStatusBadge {
   switch (status) {
     case "denied":

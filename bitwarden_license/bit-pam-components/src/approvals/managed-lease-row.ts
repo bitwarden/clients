@@ -24,17 +24,14 @@ export type ManagedLeaseRow = {
   /** The gated cipher's display name, falling back to its raw id when absent from the local vault. */
   cipherName: string;
   collectionName: string | null;
-  /** The holder's name, falling back to their email, then empty. */
   requester: string;
   requesterEmail: string | null;
   startsAt: string;
   /** The lease's effective end: the latest extension's end, else the request's window end. */
   endsAt: string;
-  /** Sort key for the Remaining column. */
   endsAtMs: number;
   extendedBySeconds: number | null;
   extendedUntil: string | null;
-  /** Lowercased haystack for the free-text filter. */
   searchText: string;
 };
 
