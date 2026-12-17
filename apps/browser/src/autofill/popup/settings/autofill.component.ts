@@ -13,6 +13,7 @@ import {
   shareReplay,
   startWith,
   switchMap,
+  take,
 } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
@@ -230,34 +231,33 @@ export class AutofillComponent implements OnInit {
     this.browserClientIsUnknown = this.browserClientVendor === BrowserClientVendors.Unknown;
 
     if (this.route.snapshot.queryParamMap.get("focus") === "fill-assist") {
-      void this.scrollAndFocusAfterStable();
+      this.scrollAndFocusAfterStable();
     }
   }
 
-  // Waits for the zone to stabilize so the settings-page controls are rendered
-  // before reading them. Matches the pattern used by AutofocusFallbackDirective
-  // and RouterFocusManagerService. Instant scroll is used instead of smooth
-  // because smooth's animation window overlaps with the settings page's async
-  // render, letting the target move after the animation locks in its position.
-  // Elements are looked up by id because viewChild did not resolve reliably
-  // in this component in either the constructor or ngAfterViewInit. The root
-  // cause was not isolated. Same pattern as the clearClipboardField scroll
-  // elsewhere in this file.
-  private async scrollAndFocusAfterStable() {
-    if (!this.ngZone.isStable) {
-      await firstValueFrom(this.ngZone.onStable);
+  // Waits for the zone to stabilize so the controls exist before scrolling.
+  // Scroll is instant because smooth's animation window overlaps with this
+  // page's async render, letting the target move after the animation locks
+  // in its position. viewChild did not resolve reliably here, so elements
+  // are looked up by id. takeUntilDestroyed stops the wait if the user
+  // navigates away first.
+  private scrollAndFocusAfterStable() {
+    const run = () => {
+      document
+        .getElementById("additional-options")
+        ?.scrollIntoView({ behavior: "instant", block: "start" });
+      // Force the focus ring regardless of input modality where supported.
+      // Cast because focusVisible is missing from TypeScript's FocusOptions.
+      document.getElementById("fill-assist")?.focus({
+        preventScroll: true,
+        focusVisible: true,
+      } as FocusOptions & { focusVisible?: boolean });
+    };
+    if (this.ngZone.isStable) {
+      run();
+      return;
     }
-    document
-      .getElementById("additional-options")
-      ?.scrollIntoView({ behavior: "instant", block: "start" });
-    // focusVisible is not yet in TypeScript's FocusOptions but is supported in
-    // all modern browsers. Matches the pattern in BulkActionButtonComponent.
-    // Forces the focus ring regardless of input modality, so the ring shows up
-    // whether the user clicked or used the keyboard to open Settings.
-    document.getElementById("fill-assist")?.focus({
-      preventScroll: true,
-      focusVisible: true,
-    } as FocusOptions & { focusVisible?: boolean });
+    this.ngZone.onStable.pipe(take(1), takeUntilDestroyed(this.destroyRef)).subscribe(() => run());
   }
 
   async ngOnInit() {
