@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Klasör adı"
   },
-  "folderHintText": {
-    "message": "Üst klasörün adının sonuna “/” ekleyerek klasörleri iç içe koyabilirsiniz. Örnek: Sosyal/Forumlar"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Hiç klasör eklenmedi"
-  },
-  "createFoldersToOrganize": {
-    "message": "Kasanızdaki kayıtları organize etmek için klasörler oluşturun"
   },
   "deleteFolderPermanently": {
     "message": "Bu klasörü kalıcı olarak silmek istediğinizden emin misiniz?"
@@ -1871,9 +1862,6 @@
   "bitwardenForBusinessPageDesc": {
     "message": "İşletmeler için Bitwarden'ı kullanarak kasanızdaki kayıtları başkalarıyla paylaşabilirsiniz. Daha fazla bilgi için bitwarden.com sitesini ziyaret edin."
   },
-  "moveToOrganization": {
-    "message": "Kuruluşa taşı"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ $ORGNAME$ kuruluşuna taşındı",
     "placeholders": {
@@ -3078,6 +3066,9 @@
   "selectedLowercase": {
     "message": "seçili",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "Toplu işlemler"
@@ -6897,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Otomatik doldurma için bu siteye ait bir hesap kaydededin"
   },
-  "yourVaultIsEmpty": {
-    "message": "Kasanız boş"
-  },
   "noItemsMatchSearch": {
     "message": "Aramanızla eşleşen kayıt yok"
   },
@@ -7151,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "$NAME$ koleksiyonu",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "$NAME$ klasörüm",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "$NAME$ klasörü",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Sahibi $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7293,21 +7254,6 @@
   "filters": {
     "message": "Filtreler"
   },
-  "filterVault": {
-    "message": "Kasayı filtrele"
-  },
-  "filterApplied": {
-    "message": "1 filtre uygulandı"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ filtre uygulandı",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "Kişisel bilgiler"
   },
@@ -7335,6 +7281,30 @@
   },
   "authenticatorKey": {
     "message": "Kimlik doğrulama anahtarı"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
   },
   "autofillOptions": {
     "message": "Otomatik doldurma ayarları"
@@ -7369,6 +7339,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Web sitesi eklendi"
@@ -7465,14 +7439,8 @@
   "assign": {
     "message": "Ata"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Yalnızca bu koleksiyonlara erişimi olan kuruluş üyeleri kayıtı görebilecektir."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Yalnızca bu paylaşılan klasörlere erişimi olan kasa üyeleri kaydı görebilecek."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Yalnızca bu koleksiyonlara erişimi olan kuruluş üyeleri kayıtları görebilecektir."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Yalnızca bu paylaşılan klasörlere erişimi olan kasa üyeleri kayıtları görebilecek."
@@ -7575,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Atanacak koleksiyonları seçin"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 kayıt kalıcı olarak seçilen kuruluşa aktarılacaktır. Artık bu kayıta sahip olmayacaksınız."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 kayıt seçilen kasaya kalıcı olarak aktarılacak. Bu kaydın sahibi artık siz olmayacaksınız."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ kayıt kalıcı olarak seçilen kuruluşa aktarılacaktır. Artık bu kayıtlara sahip olmayacaksınız.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ öğe seçilen kasaya kalıcı olarak aktarılacak. Bu öğelerin sahibi artık siz olmayacaksınız.",
@@ -7630,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Paylaşılan klasörler başarıyla eklendi"
   },
-  "itemMovedToCollection": {
-    "message": "Kayıt koleksiyona taşındı"
-  },
   "itemAddedToSharedFolder": {
     "message": "Kayıt paylaşılan klasöre eklendi"
-  },
-  "itemMovedToCollections": {
-    "message": "Kayıt koleksiyonlara taşındı"
   },
   "itemAddedToSharedFolders": {
     "message": "Kayıt paylaşılan klasörlere eklendi"
   },
-  "itemsMovedToCollection": {
-    "message": "Kayıtlar koleksiyona taşındı"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Kayıtlar paylaşılan klasöre eklendi"
-  },
-  "itemsMovedToCollections": {
-    "message": "Kayıtlar koleksiyonlara taşındı"
   },
   "itemsAddedToSharedFolders": {
     "message": "Kayıtlar paylaşılan klasörlere eklendi"
@@ -7784,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Çöp kutusunda hiç kayıt yok"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Sildiğiniz kayıtlar burada görünecek ve 30 gün sonra kalıcı olarak silinecektir"
   },
   "noItemsInTrashDescription": {
     "message": "Sildiğiniz kayıtlar burada görünecek ve 30 gün sonra kalıcı olarak silinecektir."
@@ -8060,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Kasa seçenekleri"
-  },
-  "emptyVaultDescription": {
-    "message": "Kasanız sadece parolalarınız için değil. Hesaplarınızı, kimliklerinizi, kredi kartlarınızı ve notlarınızı da güvenle burada depolayabilirsiniz."
   },
   "emptyVaultsDescription": {
     "message": "Başlamak için hesaplarınızı, kimliklerinizi ve diğer bilgilerinizi ekleyin."
@@ -9601,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Erişim istendi"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9615,5 +9558,51 @@
   },
   "month": {
     "message": "month"
+  },
+  "excludedFromList": {
+    "message": "Excluded from list",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

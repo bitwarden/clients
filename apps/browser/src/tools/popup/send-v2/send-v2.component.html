@@ -15,6 +15,7 @@
       @if (!sendsDisabled() && !vfo1Enabled()) {
         <tools-new-send-dropdown></tools-new-send-dropdown>
       }
+      <app-premium-trial-chip />
       <app-pop-out></app-pop-out>
       <app-current-account></app-current-account>
     </ng-container>
@@ -53,12 +54,13 @@
         <div slot="description" class="tw-mx-6">
           {{ "sendsBodyNoItems" | i18n }}
         </div>
-        <tools-new-send-dropdown
-          [hideIcon]="true"
-          *ngIf="!sendsDisabled()"
-          slot="button"
-          [buttonType]="'secondary'"
-        ></tools-new-send-dropdown>
+        <!-- Carries a teal dot for a user in a reverse Premium trial; otherwise only wraps. -->
+        <app-premium-trial-berry-anchor *ngIf="!sendsDisabled()" slot="button" berry="createSend">
+          <tools-new-send-dropdown
+            [hideIcon]="true"
+            [buttonType]="'secondary'"
+          ></tools-new-send-dropdown>
+        </app-premium-trial-berry-anchor>
       </bit-status-lockup>
     </div>
 

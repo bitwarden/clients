@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "ଅଂଶୀଦାର ଫୋଲ୍ଡର ଯୋଡନ୍ତୁ"
   },
-  "searchSharedFolder": {
-    "message": "ଅଂଶୀଦାର ଫୋଲ୍ଡର ଖୋଜନ୍ତୁ"
-  },
-  "searchMyFolder": {
-    "message": "ମୋର ଫୋଲ୍ଡର ଖୋଜନ୍ତୁ"
-  },
-  "viewSharedFolderWithName": {
-    "message": "ଅଂଶୀଦାର ଫୋଲ୍ଡର ଦେଖନ୍ତୁ - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "ଅଂଶୀଦାର ଫୋଲ୍ଡର ଲିଭାନ୍ତୁ"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "ଅଂଶୀଦାର କରନ୍ତୁ"
   },
-  "moveToOrganization": {
-    "message": "ସଂଗଠନକୁ ସ୍ଥାନାନ୍ତର କରନ୍ତୁ"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ $ORGNAME$କୁ ସ୍ଥାନାନ୍ତରିତ ହେଲା",
     "placeholders": {
@@ -326,20 +308,23 @@
   "attachments": {
     "message": "ସଂଲଗ୍ନ"
   },
-  "attachmentsNeedFix": {
-    "message": "ଏହି ଆଇଟମ୍ ରେ ପୁରୁଣା ଫାଇଲ୍ ସଂଲଗ୍ନ ଅଛି ଯାହାକୁ ଠିକ୍ କରିବାକୁ ହେବ।"
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Upload and attach your important documents to items in your vault."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passports and other IDs"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digital receipts"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Tax forms"
   },
   "viewItem": {
     "message": "ଆଇଟମ୍ ଦେଖନ୍ତୁ"
-  },
-  "viewCollectionWithName": {
-    "message": "ସଂଗ୍ରହ ଦେଖନ୍ତୁ - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "ଲଗଇନ୍ ଦେଖନ୍ତୁ",
@@ -967,6 +952,30 @@
   "authenticatorKey": {
     "message": "ପ୍ରାମାଣିକ କୀ"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "ସ୍ୱୟଂ ପୂରଣ ବିକଳ୍ପ"
   },
@@ -1001,6 +1010,10 @@
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
+  },
   "websiteAdded": {
     "message": "ୱେବସାଇଟ୍ ଯୋଡ଼ାଗଲା"
   },
@@ -1034,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "ସଂଗ୍ରହ $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "ମୋର ଫୋଲ୍ଡର $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "ଫୋଲ୍ଡର $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "ମାଲିକ $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1209,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "ଚୟନିତ ଲିଭାନ୍ତୁ"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "ଚୟନିତ ଆଇଟମ୍ ଏବଂ ସଂଗ୍ରହ ସ୍ଥାୟୀ ଭାବରେ ଲିଭାଯିବ।"
   },
   "deleteFolder": {
     "message": "ଫୋଲ୍ଡର ଲିଭାନ୍ତୁ"
@@ -1408,18 +1391,8 @@
     "message": "ଆପଣଙ୍କ ଜେନେରେଟର ବିକଳ୍ପରେ ଏଣ୍ଟରପ୍ରାଇଜ୍ ନୀତି ଆବଶ୍ୟକତା ପ୍ରୟୋଗ କରାଯାଇଛି।",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "ସଂଗ୍ରହ ଖୋଜନ୍ତୁ"
-  },
   "searchFolder": {
     "message": "ଫୋଲ୍ଡର ଖୋଜନ୍ତୁ"
-  },
-  "searchFavorites": {
-    "message": "ପସନ୍ଦ ଖୋଜନ୍ତୁ"
-  },
-  "searchType": {
-    "message": "ପ୍ରକାର ଖୋଜନ୍ତୁ",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "ନୂଆ ସଂଲଗ୍ନ ଯୋଡନ୍ତୁ"
@@ -2449,9 +2422,6 @@
   "clearAll": {
     "message": "ସବୁ ସଫା କରନ୍ତୁ"
   },
-  "done": {
-    "message": "ସମାପ୍ତ"
-  },
   "filter": {
     "message": "ଫିଲ୍ଟର"
   },
@@ -2527,6 +2497,9 @@
   "selectedLowercase": {
     "message": "ଚୟନିତ",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "ଗୋଟିଏ ସାଙ୍ଗରେ କାର୍ଯ୍ୟ"
@@ -2764,6 +2737,9 @@
   "filePasswordConfirmationMismatch": {
     "message": "“File password” ଏବଂ “Confirm file password” ମେଳ ଖାଉନାହିଁ।"
   },
+  "done": {
+    "message": "ସମାପ୍ତ"
+  },
   "warning": {
     "message": "ଚେତାବନୀ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
@@ -2958,27 +2934,6 @@
     "message": "ଆବର୍ଜନା",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "ଆବର୍ଜନା ଖୋଜନ୍ତୁ"
-  },
-  "searchArchive": {
-    "message": "ଅଭିଲେଖ ଖୋଜନ୍ତୁ"
-  },
-  "searchLogin": {
-    "message": "ଲଗଇନ୍ ଖୋଜନ୍ତୁ"
-  },
-  "searchCard": {
-    "message": "କାର୍ଡ ଖୋଜନ୍ତୁ"
-  },
-  "searchIdentity": {
-    "message": "ପରିଚୟ ଖୋଜନ୍ତୁ"
-  },
-  "searchSecureNote": {
-    "message": "ସୁରକ୍ଷିତ ନୋଟ୍ ଖୋଜନ୍ତୁ"
-  },
-  "searchSshKey": {
-    "message": "SSH କୀ ଖୋଜନ୍ତୁ"
-  },
   "permanentlyDeleteItem": {
     "message": "ଆଇଟମ୍ ସ୍ଥାୟୀ ଭାବରେ ଲିଭାନ୍ତୁ"
   },
@@ -3012,17 +2967,17 @@
   "deletedCollections": {
     "message": "ଲିଭାଯାଇଥିବା ସଂଗ୍ରହ"
   },
-  "collectionDeleted": {
-    "message": "ସଂଗ୍ରହ ଲିଭାଗଲା"
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "collectionsDeleted": {
-    "message": "ସଂଗ୍ରହ ଲିଭାଗଲା"
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
   },
-  "movedItem": {
-    "message": "ଆଇଟମ୍ ସ୍ଥାନାନ୍ତରିତ"
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
   },
-  "movedItems": {
-    "message": "ଆଇଟମ୍ ସ୍ଥାନାନ୍ତରିତ"
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "ଲଗ୍ ଆଉଟ୍ କଲେ ଆପଣଙ୍କ ଭଣ୍ଡାରର ସମସ୍ତ ପ୍ରବେଶ ହଟିଯିବ ଏବଂ ସମୟ ସୀମା ପରେ ଅନଲାଇନ୍ ପ୍ରାମାଣିକତା ଆବଶ୍ୟକ। ଆପଣ ନିଶ୍ଚିତ କି ଏହି ସେଟିଂ ବ୍ୟବହାର କରିବାକୁ ଚାହୁଁଛନ୍ତି?"
@@ -3703,9 +3658,6 @@
   "options": {
     "message": "ବିକଳ୍ପ"
   },
-  "moreOptions": {
-    "message": "ଅଧିକ ବିକଳ୍ପ"
-  },
   "optionsForItem": {
     "message": "$NAME$ ପାଇଁ ବିକଳ୍ପ",
     "placeholders": {
@@ -3891,12 +3843,6 @@
   },
   "allVaults": {
     "message": "ସମସ୍ତ ଭଣ୍ଡାର"
-  },
-  "searchOrganization": {
-    "message": "ସଂଗଠନ ଖୋଜନ୍ତୁ"
-  },
-  "searchMyVault": {
-    "message": "ମୋର ଭଣ୍ଡାର ଖୋଜନ୍ତୁ"
   },
   "forwardedEmail": {
     "message": "ଫରୱାର୍ଡ କରାଯାଇଥିବା ଇମେଲ୍ ଆଲିଆସ୍"
@@ -5003,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "ଫାଇଲ୍ ବାଛନ୍ତୁ"
+  },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "ଫାଇଲ୍ ବାଛନ୍ତୁ"
@@ -6447,9 +6397,6 @@
   "folderName": {
     "message": "ଫୋଲ୍ଡର ନାମ"
   },
-  "folderHintText": {
-    "message": "ପିତୃ ଫୋଲ୍ଡର ନାମ ପରେ “/” ଯୋଡ଼ି ଫୋଲ୍ଡର ନେଷ୍ଟ କରନ୍ତୁ। ଉଦାହରଣ: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -6590,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "ଏହି ସଂଗ୍ରହଗୁଡ଼ିକରେ ଆବଣ୍ଟନ କରନ୍ତୁ"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "କେବଳ ଏହି ସଂଗ୍ରହଗୁଡ଼ିକରେ ପ୍ରବେଶ ଥିବା ସଂଗଠନ ସଦସ୍ୟମାନେ ଆଇଟମ୍ ଦେଖିପାରିବେ।"
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "କେବଳ ଏହି ଅଂଶୀଦାର ଫୋଲ୍ଡରଗୁଡ଼ିକରେ ପ୍ରବେଶ ଥିବା ଭଣ୍ଡାର ସଦସ୍ୟମାନେ ଆଇଟମ୍ ଦେଖିପାରିବେ।"
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "କେବଳ ଏହି ସଂଗ୍ରହଗୁଡ଼ିକରେ ପ୍ରବେଶ ଥିବା ସଂଗଠନ ସଦସ୍ୟମାନେ ଆଇଟମ୍ ଗୁଡ଼ିକ ଦେଖିପାରିବେ।"
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "କେବଳ ଏହି ଅଂଶୀଦାର ଫୋଲ୍ଡରଗୁଡ଼ିକରେ ପ୍ରବେଶ ଥିବା ଭଣ୍ଡାର ସଦସ୍ୟମାନେ ଆଇଟମ୍ ଗୁଡ଼ିକ ଦେଖିପାରିବେ।"
@@ -6622,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "ଆବଣ୍ଟନ କରିବାକୁ ସଂଗ୍ରହ ବାଛନ୍ତୁ"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ ଚୟନିତ ସଂଗଠନକୁ ସ୍ଥାୟୀ ଭାବରେ ହସ୍ତାନ୍ତର ହେବ। ଆପଣ ଆଉ ଏହି ଆଇଟମ୍ ଗୁଡ଼ିକର ମାଲିକ ହେବେ ନାହିଁ।",
@@ -6657,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 ଟି ଆଇଟମ୍ ଚୟନିତ ସଂଗଠନକୁ ସ୍ଥାୟୀ ଭାବରେ ହସ୍ତାନ୍ତର ହେବ। ଆପଣ ଆଉ ଏହି ଆଇଟମ୍ ର ମାଲିକ ହେବେ ନାହିଁ।"
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 ଟି ଆଇଟମ୍ ଚୟନିତ ଭଣ୍ଡାରକୁ ସ୍ଥାୟୀ ଭାବରେ ହସ୍ତାନ୍ତର ହେବ। ଆପଣ ଆଉ ଏହି ଆଇଟମ୍ ର ମାଲିକ ହେବେ ନାହିଁ।"
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ ଟି ଆଇଟମ୍ ଚୟନିତ ସଂଗଠନକୁ ସ୍ଥାୟୀ ଭାବରେ ହସ୍ତାନ୍ତର ହେବ। ଆପଣ ଆଉ ଏହି ଆଇଟମ୍ ଗୁଡ଼ିକର ମାଲିକ ହେବେ ନାହିଁ।",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ ଟି ଆଇଟମ୍ ଚୟନିତ ଭଣ୍ଡାରକୁ ସ୍ଥାୟୀ ଭାବରେ ହସ୍ତାନ୍ତର ହେବ। ଆପଣ ଆଉ ଏହି ଆଇଟମ୍ ଗୁଡ଼ିକର ମାଲିକ ହେବେ ନାହିଁ।",
@@ -6700,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "ସଫଳତାର ସହ ଅଂଶୀଦାର ଫୋଲ୍ଡର ଯୋଡ଼ାଗଲା"
   },
-  "itemMovedToCollection": {
-    "message": "ଆଇଟମ୍ ସଂଗ୍ରହକୁ ସ୍ଥାନାନ୍ତରିତ"
-  },
   "itemAddedToSharedFolder": {
     "message": "ଆଇଟମ୍ ଅଂଶୀଦାର ଫୋଲ୍ଡରରେ ଯୋଡ଼ାଗଲା"
-  },
-  "itemMovedToCollections": {
-    "message": "ଆଇଟମ୍ ସଂଗ୍ରହକୁ ସ୍ଥାନାନ୍ତରିତ"
   },
   "itemAddedToSharedFolders": {
     "message": "ଆଇଟମ୍ ଅଂଶୀଦାର ଫୋଲ୍ଡରରେ ଯୋଡ଼ାଗଲା"
   },
-  "itemsMovedToCollection": {
-    "message": "ଆଇଟମ୍ ସଂଗ୍ରହକୁ ସ୍ଥାନାନ୍ତରିତ"
-  },
   "itemsAddedToSharedFolder": {
     "message": "ଆଇଟମ୍ ଅଂଶୀଦାର ଫୋଲ୍ଡରରେ ଯୋଡ଼ାଗଲା"
-  },
-  "itemsMovedToCollections": {
-    "message": "ଆଇଟମ୍ ସଂଗ୍ରହକୁ ସ୍ଥାନାନ୍ତରିତ"
   },
   "itemsAddedToSharedFolders": {
     "message": "ଆଇଟମ୍ ଅଂଶୀଦାର ଫୋଲ୍ଡରରେ ଯୋଡ଼ାଗଲା"
@@ -7147,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "ସଂଗଠନ ସ୍ଥଗିତ"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "ସ୍ଥଗିତ ସଂଗଠନରେ ଥିବା ଆଇଟମ୍ ଗୁଡ଼ିକୁ ପ୍ରବେଶ କରାଯାଇପାରିବ ନାହିଁ। ସହାୟତା ପାଇଁ ଆପଣଙ୍କ ସଂଗଠନ ମାଲିକଙ୍କ ସମ୍ପର୍କ କରନ୍ତୁ।"
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% ସମାପ୍ତ",
     "placeholders": {
@@ -7162,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "ଆବର୍ଜନାରେ କୌଣସି ଆଇଟମ୍ ନାହିଁ"
   },
-  "noItemsInTrashDesc": {
-    "message": "ଆପଣ ଲିଭାଇଥିବା ଆଇଟମ୍ ଗୁଡ଼ିକ ଏଠାରେ ଦେଖାଯିବ ଏବଂ 30 ଦିନ ପରେ ସ୍ଥାୟୀ ଭାବରେ ଲିଭାଯିବ"
-  },
   "noItemsInTrashDescription": {
     "message": "Items you delete will appear here and be permanently deleted after 30 days."
-  },
-  "noItemsInVault": {
-    "message": "ଭଣ୍ଡାରରେ କୌଣସି ଆଇଟମ୍ ନାହିଁ"
   },
   "noItemsInMyVault": {
     "message": "No items in My vault"
@@ -7224,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "ଭଣ୍ଡାର କେବଳ ଆପଣଙ୍କ ପାସୱର୍ଡ ନୁହେଁ, ଅଧିକ ସୁରକ୍ଷା ଦିଏ। ସୁରକ୍ଷିତ ଲଗଇନ୍, ID, କାର୍ଡ ଏବଂ ନୋଟ୍ ଏଠାରେ ସୁରକ୍ଷିତ ଭାବରେ ସଂରକ୍ଷଣ କରନ୍ତୁ।"
-  },
   "emptySharedFolderDescription": {
     "message": "Add items to this shared folder, then give access to other $VAULT_NAME$ members.",
     "placeholders": {
@@ -7253,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Add logins, IDs, cards, and other items to get started."
-  },
-  "emptyFavorites": {
-    "message": "ଆପଣ କୌଣସି ଆଇଟମ୍ ପସନ୍ଦ କରିନାହାନ୍ତି"
-  },
-  "emptyFavoritesDesc": {
-    "message": "ଶୀଘ୍ର ପ୍ରବେଶ ପାଇଁ ବାରମ୍ବାର ବ୍ୟବହୃତ ଆଇଟମ୍ ଗୁଡ଼ିକୁ ପସନ୍ଦରେ ଯୋଡନ୍ତୁ।"
   },
   "noSearchResults": {
     "message": "କୌଣସି ଖୋଜା ଫଳ ମିଳିଲା ନାହିଁ"
@@ -7436,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "ବ୍ୟାଙ୍କ ସମ୍ପର୍କ ଫୋନ୍"
-  },
-  "searchBankAccount": {
-    "message": "ବ୍ୟାଙ୍କ ଆକାଉଣ୍ଟ ଖୋଜନ୍ତୁ"
-  },
-  "searchPassport": {
-    "message": "ପାସପୋର୍ଟ ଖୋଜନ୍ତୁ"
   },
   "copyAccountNumber": {
     "message": "ଆକାଉଣ୍ଟ ନମ୍ବର କପି କରନ୍ତୁ"
@@ -7643,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "ସଂଗ୍ରହ ଲିଭାନ୍ତୁ"
-  },
-  "deleteCollectionsCount": {
-    "message": "$COUNT$ ଟି ସଂଗ୍ରହ ଲିଭାନ୍ତୁ",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "ଏହି ସଂଗ୍ରହ ସ୍ଥାୟୀ ଭାବରେ ଲିଭାଯିବ।"
-  },
-  "deleteCollectionsDesc": {
-    "message": "ଏହି ସଂଗ୍ରହ ଗୁଡ଼ିକ ସ୍ଥାୟୀ ଭାବରେ ଲିଭାଯିବ।"
   },
   "duplicateAttachmentNameError": {
     "message": "ଆଇଟମ୍ ରେ ସମାନ ଫାଇଲ୍ ନାମର ଏକାଧିକ ସଂଲଗ୍ନ ହୋଇପାରିବ ନାହିଁ"
@@ -7898,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Safely share items with others"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "By moving an item into a collection, you can securely share it with other people in your organization."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "By moving an item into a shared folder, you can securely share it with other vault members."
   },
@@ -7985,8 +7857,108 @@
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

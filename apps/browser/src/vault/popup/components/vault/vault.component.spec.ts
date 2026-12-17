@@ -9,6 +9,10 @@ import { BehaviorSubject, Observable, of } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { PremiumUpgradeDialogComponent } from "@bitwarden/angular/billing/components";
+import {
+  PremiumTrialEndPromptService,
+  PremiumTrialChipComponent,
+} from "@bitwarden/angular/billing/components/premium-trial";
 import { NudgeType, NudgesService, PremiumUpsellService } from "@bitwarden/angular/vault";
 import {
   AutoConfirmExtensionSetupDialogComponent,
@@ -51,6 +55,10 @@ import {
   Vfo1TourCalloutService,
 } from "@bitwarden/vault";
 
+import { PremiumTrialFirstRunService } from "../../../../billing/popup/premium-trial/premium-trial-first-run.service";
+import { PremiumTrialTourComponent } from "../../../../billing/popup/premium-trial/premium-trial-tour.component";
+import { PremiumTrialWelcomeResult } from "../../../../billing/popup/premium-trial/premium-trial-welcome-dialog.component";
+import { PremiumTrialWelcomeService } from "../../../../billing/popup/premium-trial/premium-trial-welcome.service";
 import { BrowserApi } from "../../../../platform/browser/browser-api";
 import BrowserPopupUtils from "../../../../platform/browser/browser-popup-utils";
 import { ImportConfirmationPopupService } from "../../../../tools/popup/settings/import/import-confirmation-popup.service";
@@ -67,6 +75,7 @@ import { AtRiskPasswordCalloutComponent } from "../at-risk-callout/at-risk-passw
 
 import { BlockedInjectionBanner } from "./blocked-injection-banner/blocked-injection-banner.component";
 import { FillAssistActiveBannerComponent } from "./fill-assist-active-banner/fill-assist-active-banner.component";
+import { AppVaultFabComponent } from "./vault-fab/vault-fab.component";
 import { VaultPopupListTableComponent } from "./vault-popup-list-table/vault-popup-list-table.component";
 import { VaultSwitcherComponent } from "./vault-switcher/vault-switcher.component";
 import { VaultComponent } from "./vault.component";
@@ -106,6 +115,22 @@ class CurrentAccountStubComponent {}
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class PopOutStubComponent {}
+
+@Component({
+  selector: "app-premium-trial-chip",
+  standalone: true,
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class PremiumTrialChipStubComponent {}
+
+@Component({
+  selector: "app-premium-trial-tour",
+  standalone: true,
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class PremiumTrialTourStubComponent {}
 
 @Component({
   selector: "blocked-injection-banner",
@@ -275,6 +300,8 @@ describe("VaultComponent", () => {
 
   const importUpgradeNavigationSvc = mock<ImportUpgradeNavigationService>();
   const importConfirmationPopupSvc = mock<ImportConfirmationPopupService>();
+  const premiumTrialWelcomeSvc = mock<PremiumTrialWelcomeService>();
+  const premiumTrialFirstRunSvc = mock<PremiumTrialFirstRunService>();
 
   const premiumUpsellSvc = {
     showUpsell: jest.fn().mockReturnValue(false),
@@ -293,6 +320,10 @@ describe("VaultComponent", () => {
     // No import result is pending unless a test says so.
     importConfirmationPopupSvc.conditionallyOpen.mockReset();
     importConfirmationPopupSvc.conditionallyOpen.mockResolvedValue(false);
+    premiumTrialWelcomeSvc.conditionallyOpen.mockReset();
+    premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValue(undefined);
+    premiumTrialFirstRunSvc.promptsOpened.mockReset();
+    premiumTrialFirstRunSvc.promptsOpened.mockResolvedValue();
     premiumUpsellSvc.showUpsell.mockReturnValue(false);
     configSvc.getFeatureFlag$.mockImplementation(defaultGetFeatureFlag$);
     suspendedVault$.next(false);
@@ -302,6 +333,11 @@ describe("VaultComponent", () => {
       imports: [VaultComponent, RouterTestingModule],
       providers: [
         provideNoopAnimations(),
+        // Opens a dialog when a reverse Premium trial ends; not under test here.
+        {
+          provide: PremiumTrialEndPromptService,
+          useValue: { chipVisible$: () => of(false) },
+        },
         { provide: VaultPopupItemsService, useValue: itemsSvc },
         {
           // Read by the vault switcher; empty organizations keep it hidden by default.
@@ -370,6 +406,7 @@ describe("VaultComponent", () => {
           provide: ImportConfirmationPopupService,
           useValue: importConfirmationPopupSvc,
         },
+        { provide: PremiumTrialWelcomeService, useValue: premiumTrialWelcomeSvc },
         {
           provide: SearchService,
           useValue: { isCipherSearching$: of(false) },
@@ -401,6 +438,8 @@ describe("VaultComponent", () => {
           PopupHeaderComponent,
           CurrentAccountComponent,
           PopOutComponent,
+          PremiumTrialChipComponent,
+          PremiumTrialTourComponent,
           BlockedInjectionBanner,
           FillAssistActiveBannerComponent,
           AtRiskPasswordCalloutComponent,
@@ -410,6 +449,7 @@ describe("VaultComponent", () => {
         ],
         providers: [
           { provide: VaultItemsTransferService, useValue: DefaultVaultItemsTransferService },
+          PremiumTrialFirstRunService,
         ],
       },
       add: {
@@ -417,6 +457,8 @@ describe("VaultComponent", () => {
           PopupHeaderStubComponent,
           CurrentAccountStubComponent,
           PopOutStubComponent,
+          PremiumTrialChipStubComponent,
+          PremiumTrialTourStubComponent,
           BlockedInjectionBannerStubComponent,
           FillAssistActiveBannerStubComponent,
           VaultAtRiskCalloutStubComponent,
@@ -424,7 +466,10 @@ describe("VaultComponent", () => {
           VaultPopupListTableStubComponent,
           VaultSwitcherStubComponent,
         ],
-        providers: [{ provide: VaultItemsTransferService, useValue: vaultItemsTransferSvc }],
+        providers: [
+          { provide: VaultItemsTransferService, useValue: vaultItemsTransferSvc },
+          { provide: PremiumTrialFirstRunService, useValue: premiumTrialFirstRunSvc },
+        ],
       },
     });
 
@@ -1112,6 +1157,76 @@ describe("VaultComponent", () => {
       initVault();
 
       expect(newExperienceDialogSpy).toHaveBeenCalled();
+    }));
+
+    it("holds the dialog back on an open that showed the reverse Premium trial welcome", fakeAsync(() => {
+      premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(null);
+
+      initVault();
+
+      expect(newExperienceDialogSpy).not.toHaveBeenCalled();
+    }));
+
+    it.each([true, false])(
+      "tells the trial, once its prompts are done, whether an import result was shown: %s",
+      fakeAsync((showedImportResult: boolean) => {
+        importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(showedImportResult);
+
+        initVault();
+
+        expect(premiumTrialFirstRunSvc.promptsOpened).toHaveBeenCalledTimes(1);
+        expect(premiumTrialFirstRunSvc.promptsOpened).toHaveBeenCalledWith("user-1", {
+          showedImportResult,
+        });
+      }),
+    );
+
+    it("holds the trial welcome back on an open that showed the result of an import", fakeAsync(() => {
+      importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(true);
+
+      initVault();
+
+      expect(premiumTrialWelcomeSvc.conditionallyOpen).not.toHaveBeenCalled();
+    }));
+
+    it("opens the importer when the user chooses to import from the trial welcome", fakeAsync(() => {
+      configSvc.getFeatureFlag.mockResolvedValue(false);
+      const navigate = jest.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
+      premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(
+        PremiumTrialWelcomeResult.ImportItems,
+      );
+
+      initVault();
+
+      expect(navigate).toHaveBeenCalledWith(["/import"]);
+    }));
+
+    it("opens the new item menu when the user chooses to add an item from the trial welcome", fakeAsync(() => {
+      const openNewItemMenu = jest
+        .spyOn(AppVaultFabComponent.prototype, "openNewItemMenu")
+        .mockImplementation();
+      let choose!: (result: PremiumTrialWelcomeResult) => void;
+      premiumTrialWelcomeSvc.conditionallyOpen.mockReturnValueOnce(
+        new Promise<PremiumTrialWelcomeResult>((resolve) => (choose = resolve)),
+      );
+      const fixture = TestBed.createComponent(VaultComponent);
+      fixture.detectChanges();
+      tick();
+      fixture.detectChanges();
+
+      choose(PremiumTrialWelcomeResult.AddItem);
+      tick();
+
+      expect(openNewItemMenu).toHaveBeenCalledTimes(1);
+    }));
+
+    it("stays on the vault when the user closes the trial welcome without choosing", fakeAsync(() => {
+      const navigate = jest.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
+      premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(null);
+
+      initVault();
+
+      expect(navigate).not.toHaveBeenCalled();
     }));
 
     it("looks for an import result only after data ownership enforcement has finished", fakeAsync(() => {

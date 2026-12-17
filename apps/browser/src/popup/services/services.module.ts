@@ -7,6 +7,10 @@ import { CollectionService } from "@bitwarden/admin-console/common";
 import { DeviceManagementComponentServiceAbstraction } from "@bitwarden/angular/auth/device-management/device-management-component.service.abstraction";
 import { LoginViaWebAuthnComponentService } from "@bitwarden/angular/auth/login-via-webauthn/login-via-webauthn-component.service";
 import { ChangePasswordService } from "@bitwarden/angular/auth/password-management/change-password";
+import {
+  PremiumTrialChipBerry,
+  PremiumTrialHubFeatures,
+} from "@bitwarden/angular/billing/components/premium-trial";
 import { ExternalCheckoutPremiumUpgradeNudgeService } from "@bitwarden/angular/billing/services/external-checkout-premium-upgrade-nudge.service";
 import { AngularThemingService } from "@bitwarden/angular/platform/services/theming/angular-theming.service";
 import { SafeProvider, safeProvider } from "@bitwarden/angular/platform/utils/safe-provider";
@@ -151,6 +155,7 @@ import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.servi
 import { CipherFileUploadService } from "@bitwarden/common/vault/abstractions/file-upload/cipher-file-upload.service";
 import { FolderApiServiceAbstraction } from "@bitwarden/common/vault/abstractions/folder/folder-api.service.abstraction";
 import { InternalFolderService } from "@bitwarden/common/vault/abstractions/folder/folder.service.abstraction";
+import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { TotpService as TotpServiceAbstraction } from "@bitwarden/common/vault/abstractions/totp.service";
 import { DefaultCipherArchiveService } from "@bitwarden/common/vault/services/default-cipher-archive.service";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
@@ -187,6 +192,7 @@ import {
   WebCryptoFunctionService,
 } from "@bitwarden/legacy-crypto";
 import { FlightRecorderLogRecorderService } from "@bitwarden/logging-angular";
+import { ManagedSettingsService } from "@bitwarden/managed-settings";
 import { DerivedStateProvider, GlobalStateProvider, StateProvider } from "@bitwarden/state";
 import { InlineDerivedStateProvider } from "@bitwarden/state-internal";
 import { SHARE_ITEM_PRESENTER, SHARE_PASSWORD_REPROMPT } from "@bitwarden/tools-share";
@@ -223,6 +229,9 @@ import { DefaultFillCipherPolicy } from "../../autofill/services/default-fill-ci
 import { InlineMenuFieldQualificationService } from "../../autofill/services/inline-menu-field-qualification.service";
 import { NoopAutofillLifecycleService } from "../../autofill/services/noop-autofill-lifecycle.service";
 import { WebmapperDraftService } from "../../autofill/services/webmapper-draft.service";
+import { BrowserPremiumTrialHubFeatures } from "../../billing/popup/premium-trial/browser-premium-trial-hub-features";
+import { BrowserPremiumTrialChipBerry } from "../../billing/popup/premium-trial/premium-trial-berry.service";
+import { BrowserPremiumUpgradePromptService } from "../../billing/popup/services/browser-premium-upgrade-prompt.service";
 import { ForegroundEventUploadService } from "../../dirt/event-logs/foreground-event-upload.service";
 import { ForegroundBrowserBiometricsService } from "../../key-management/biometrics/foreground-browser-biometrics";
 import { ExtensionLockComponentService } from "../../key-management/lock/services/extension-lock-component.service";
@@ -247,6 +256,7 @@ import { PopupViewCacheService } from "../../platform/popup/view-cache/popup-vie
 import { ScriptInjectorService } from "../../platform/services/abstractions/script-injector.service";
 import { BrowserEnvironmentService } from "../../platform/services/browser-environment.service";
 import BrowserLocalStorageService from "../../platform/services/browser-local-storage.service";
+import { BrowserManagedConfigReader } from "../../platform/services/browser-managed-config-reader";
 import BrowserMemoryStorageService from "../../platform/services/browser-memory-storage.service";
 import { BrowserScriptInjectorService } from "../../platform/services/browser-script-injector.service";
 import I18nService from "../../platform/services/i18n.service";
@@ -287,6 +297,11 @@ const DISK_BACKUP_LOCAL_STORAGE = new SafeInjectionToken<
 const safeProviders: SafeProvider[] = [
   safeProvider(InitService),
   safeProvider({
+    provide: BrowserManagedConfigReader,
+    useClass: BrowserManagedConfigReader,
+    deps: [ManagedSettingsService, LogService],
+  }),
+  safeProvider({
     provide: CipherService,
     useClass: ForegroundCipherService,
     deps: [
@@ -311,6 +326,23 @@ const safeProviders: SafeProvider[] = [
   safeProvider(DialogService),
   safeProvider(PopupCloseWarningService),
   safeProvider(InlineMenuFieldQualificationService),
+  // Provided app-wide for the trial chip, which sits in page headers, and the trial hub it opens,
+  // which is created outside any page. Pages that provide their own copy are unaffected.
+  safeProvider({
+    provide: PremiumUpgradePromptService,
+    useClass: BrowserPremiumUpgradePromptService,
+    deps: [],
+  }),
+  safeProvider({
+    provide: PremiumTrialHubFeatures,
+    useClass: BrowserPremiumTrialHubFeatures,
+    deps: [],
+  }),
+  safeProvider({
+    provide: PremiumTrialChipBerry,
+    useClass: BrowserPremiumTrialChipBerry,
+    deps: [],
+  }),
   safeProvider({
     provide: DEFAULT_VAULT_TIMEOUT,
     useValue: VaultTimeoutStringType.OnRestart,
@@ -346,7 +378,12 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: BrowserEnvironmentService,
     useClass: BrowserEnvironmentService,
-    deps: [LogService, StateProvider, AccountServiceAbstraction, ENV_ADDITIONAL_REGIONS],
+    deps: [
+      StateProvider,
+      AccountServiceAbstraction,
+      ManagedSettingsService,
+      ENV_ADDITIONAL_REGIONS,
+    ],
   }),
   safeProvider({
     provide: I18nServiceAbstraction,
@@ -372,6 +409,7 @@ const safeProviders: SafeProvider[] = [
       AccountCryptographicStateService,
       BiometricsService,
       SdkService,
+      V2UpgradeTokenStateService,
     ],
   }),
   safeProvider({

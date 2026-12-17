@@ -369,6 +369,29 @@ export class VaultPopupListTableFiltersService {
     }));
   }
 
+  private readonly clearRequests = signal(0);
+
+  /** Counts the calls to {@link clearFilters}, so a mounted table can clear the chips it holds. */
+  readonly clearFiltersRequests = this.clearRequests.asReadonly();
+
+  /**
+   * Clears the chip selection of the active user's vault in view: the stored entry, and through
+   * {@link clearFiltersRequests} what a mounted table shows. Await it before a navigation that
+   * restores the table.
+   */
+  async clearFilters(): Promise<void> {
+    const userId = this.activeUserId();
+    if (userId == null) {
+      return;
+    }
+
+    const key = this.activeScopeKey();
+    this.clearRequests.update((requests) => requests + 1);
+    await this.stateProvider
+      .getUser(userId, VAULT_TABLE_FILTERS)
+      .update((filtersByScope) => ({ ...filtersByScope, [key]: {} }));
+  }
+
   /**
    * Resolves the vault in view's cached filter state back to chip-selectable ids, emitting once.
    *

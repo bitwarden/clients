@@ -5,6 +5,7 @@ import { RouterTestingModule } from "@angular/router/testing";
 import { MockProxy, mock } from "jest-mock-extended";
 import { of, BehaviorSubject } from "rxjs";
 
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
@@ -34,6 +35,7 @@ import {
 } from "@bitwarden/send-ui";
 
 import { CurrentAccountComponent } from "../../../auth/popup/account-switching/current-account.component";
+import { PremiumTrialBerryService } from "../../../billing/popup/premium-trial/premium-trial-berry.service";
 import { PopOutComponent } from "../../../platform/popup/components/pop-out.component";
 import { PopupHeaderComponent } from "../../../platform/popup/layout/popup-header.component";
 import { PopupPageComponent } from "../../../platform/popup/layout/popup-page.component";
@@ -89,6 +91,10 @@ describe("SendV2Component", () => {
         CurrentAccountComponent,
       ],
       providers: [
+        // The trial chip in the header asks this whether it has anything to show.
+        { provide: PremiumTrialEndPromptService, useValue: { chipVisible$: () => of(false) } },
+        // Decides whether "Create Send" carries a reverse Premium trial's teal dot; no trial here.
+        { provide: PremiumTrialBerryService, useValue: { visible$: () => of(new Set()) } },
         {
           provide: AccountService,
           useValue: {
@@ -113,7 +119,8 @@ describe("SendV2Component", () => {
         },
         {
           provide: BillingAccountProfileStateService,
-          useValue: { hasPremiumFromAnySource$: of(false) },
+          // premiumTrial$ is read by the trial chip in the header; null renders nothing.
+          useValue: { hasPremiumFromAnySource$: of(false), premiumTrial$: () => of(null) },
         },
         { provide: EnvironmentService, useValue: mock<EnvironmentService>() },
         { provide: LogService, useValue: mock<LogService>() },

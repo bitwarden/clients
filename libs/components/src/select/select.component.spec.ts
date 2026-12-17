@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { By } from "@angular/platform-browser";
+import { NgSelectComponent } from "@ng-select/ng-select";
 import { mock } from "jest-mock-extended";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -91,6 +92,26 @@ describe("Select Component", () => {
 
     it("labelForId is derived from the component id with a '-search' suffix", () => {
       expect(select.formFieldControl.labelForId()).toBe(`${select.formFieldControl.id()}-search`);
+    });
+
+    it("describes the search input with the selected value", async () => {
+      select.items.set([
+        { label: "Apple", value: "apple" },
+        { label: "Pear", value: "pear" },
+      ]);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const input: HTMLInputElement = fixture.nativeElement.querySelector("input");
+      const valueId = `${select.formFieldControl.id()}-value`;
+      expect(input.getAttribute("aria-describedby")).toBe(valueId);
+      expect(fixture.nativeElement.querySelector(`#${valueId}`).textContent).toBe("Apple");
+    });
+
+    it("omits the value from the description when nothing is selected", () => {
+      const input: HTMLInputElement = fixture.nativeElement.querySelector("input");
+      expect(input.getAttribute("aria-describedby")).toBe("");
     });
   });
 
@@ -211,5 +232,61 @@ describe("Select Component with bit-option children", () => {
         disabled: undefined,
       },
     ]);
+  });
+});
+
+describe("SelectComponent when the form reverts a change before the next render", () => {
+  @Component({
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [SelectModule, ReactiveFormsModule],
+    template: `
+      <bit-select [formControl]="ctrl">
+        <bit-option value="apple" label="Apple"></bit-option>
+        <bit-option value="pear" label="Pear"></bit-option>
+      </bit-select>
+    `,
+  })
+  class RevertHostComponent {
+    readonly ctrl = new FormControl("apple", { nonNullable: true });
+  }
+
+  async function setup() {
+    await TestBed.configureTestingModule({
+      imports: [RevertHostComponent],
+      providers: [{ provide: I18nService, useValue: mock<I18nService>() }],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(RevertHostComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const ngSelect = fixture.debugElement.query(By.directive(NgSelectComponent))
+      .componentInstance as NgSelectComponent;
+    const shown = () => ngSelect.selectedItems.map((item) => item.label);
+    const pick = async (label: string) => {
+      ngSelect.select(ngSelect.itemsList.items.find((item) => item.label === label)!);
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    return { ctrl: fixture.componentInstance.ctrl, shown, pick };
+  }
+
+  it("shows the reverted option", async () => {
+    const { ctrl, shown, pick } = await setup();
+    expect(shown()).toEqual(["Apple"]);
+    ctrl.valueChanges.subscribe(() => ctrl.setValue("apple", { emitEvent: false }));
+
+    await pick("Pear");
+
+    expect(ctrl.value).toBe("apple");
+    expect(shown()).toEqual(["Apple"]);
+  });
+
+  it("still applies a change the form keeps", async () => {
+    const { ctrl, shown, pick } = await setup();
+
+    await pick("Pear");
+
+    expect(ctrl.value).toBe("pear");
+    expect(shown()).toEqual(["Pear"]);
   });
 });
