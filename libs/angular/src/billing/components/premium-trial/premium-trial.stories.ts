@@ -228,11 +228,11 @@ const hubProviders = (
                     ...[
                       PremiumTrialExploreFeatures.fileAttachments(["/vault"]),
                       PremiumTrialExploreFeatures.archive(["/vault"]),
+                      PremiumTrialExploreFeatures.verificationCodes(),
                     ].map((feature, index) => ({
                       ...feature,
                       completed: index < (progress.explored ?? 0),
                     })),
-                    PremiumTrialExploreFeatures.verificationCodes(),
                     PremiumTrialExploreFeatures.emergencyAccess(),
                     PremiumTrialExploreFeatures.prioritySupport(),
                   ]),
@@ -331,6 +331,15 @@ export const HubExploreMoreOneTried: HubStory = {
   decorators: [
     applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
     hubProviders(activeTrial(25), priceLoads, true, { tried: 3, exploreMore: true, explored: 1 }),
+  ],
+  render: hub,
+};
+
+/** Every top feature and every "Explore more" feature with a completed state is tried. */
+export const HubExploreMoreAllTried: HubStory = {
+  decorators: [
+    applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
+    hubProviders(activeTrial(25), priceLoads, true, { tried: 3, exploreMore: true, explored: 3 }),
   ],
   render: hub,
 };

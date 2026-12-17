@@ -15,6 +15,7 @@ import { provideRouter, Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of, throwError } from "rxjs";
 
+import { ClientType } from "@bitwarden/client-type";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   BillingAccountProfileStateService,
@@ -57,6 +58,7 @@ describe("PremiumTrialHubComponent", () => {
   const share = PremiumTrialTopFeatures.shareViaLink(["/vault"]);
   const send = PremiumTrialTopFeatures.sendFiles(["/send"]);
   let isSafari = false;
+  let clientType = ClientType.Browser;
 
   const trialWith = (daysRemaining: number): PremiumTrial => ({
     endDate: new Date("2027-01-31T08:30:00.000Z"),
@@ -98,7 +100,10 @@ describe("PremiumTrialHubComponent", () => {
         },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
         { provide: I18nService, useValue: i18nService },
-        { provide: PlatformUtilsService, useValue: { isSafari: () => isSafari } },
+        {
+          provide: PlatformUtilsService,
+          useValue: { isSafari: () => isSafari, getClientType: () => clientType },
+        },
         // Components inside the dialog read the real router, so it is provided and spied on.
         provideRouter([]),
       ],
@@ -115,6 +120,7 @@ describe("PremiumTrialHubComponent", () => {
 
   beforeEach(() => {
     isSafari = false;
+    clientType = ClientType.Browser;
     trial$ = new BehaviorSubject<PremiumTrial | null>(trialWith(26));
     topFeatures$ = new BehaviorSubject<PremiumTrialTopFeature[]>([health, share, send]);
     exploreMoreFeatures = undefined;
@@ -142,7 +148,7 @@ describe("PremiumTrialHubComponent", () => {
 
     await render();
 
-    expect(byTestId("premium-trial-hub-day").nativeElement.textContent).toContain(
+    expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
       `premiumTrialHubSubtitle:${day}:30`,
     );
   });
@@ -162,7 +168,7 @@ describe("PremiumTrialHubComponent", () => {
     await render();
 
     expect(fixture.nativeElement.textContent).toContain("premiumTrialAlmostOverTitle");
-    expect(byTestId("premium-trial-hub-day").nativeElement.textContent).toContain(
+    expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
       "premiumTrialAlmostOverSubtitle:28:30:2",
     );
   });
@@ -173,7 +179,7 @@ describe("PremiumTrialHubComponent", () => {
     await render();
 
     expect(fixture.nativeElement.textContent).toContain("premiumTrialAlmostOverTitle");
-    expect(byTestId("premium-trial-hub-day").nativeElement.textContent).toContain(
+    expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
       "premiumTrialAlmostOverSubtitleOneDay:29:30",
     );
   });
@@ -204,7 +210,7 @@ describe("PremiumTrialHubComponent", () => {
 
     await render();
 
-    expect(byTestId("premium-trial-hub-day").nativeElement.textContent).toContain(
+    expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
       "premiumTrialHubSubtitle:4:14",
     );
   });
@@ -214,7 +220,7 @@ describe("PremiumTrialHubComponent", () => {
 
     await render();
 
-    const subtitle = byTestId("premium-trial-hub-day").nativeElement.textContent;
+    const subtitle = byTestId("bit-dialog-title").nativeElement.textContent;
     expect(subtitle).toContain("premiumTrialNoPaymentRequired");
     expect(subtitle).not.toContain("premiumTrialHubSubtitle");
   });
@@ -279,6 +285,31 @@ describe("PremiumTrialHubComponent", () => {
     expect(byTestId("premium-trial-hub-keep-premium").nativeElement.textContent).toContain(
       "premiumTrialKeepPremiumPerMonth:$1.65",
     );
+  });
+
+  it.each([ClientType.Browser, ClientType.Desktop])(
+    "marks the upgrade button as leaving the app on %s, where checkout is external",
+    async (type) => {
+      clientType = type;
+
+      await render();
+
+      expect(
+        byTestId("premium-trial-hub-keep-premium").nativeElement.querySelector(
+          ".bwi-external-link",
+        ),
+      ).not.toBeNull();
+    },
+  );
+
+  it("does not mark the upgrade button on web, where the upgrade opens in the app", async () => {
+    clientType = ClientType.Web;
+
+    await render();
+
+    expect(
+      byTestId("premium-trial-hub-keep-premium").nativeElement.querySelector(".bwi-external-link"),
+    ).toBeNull();
   });
 
   it("escapes the dollar sign in the price on Safari", async () => {

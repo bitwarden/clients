@@ -973,9 +973,6 @@
   "folderName": {
     "message": "Име на папката"
   },
-  "folderHintText": {
-    "message": "Можете да вложите една папка в друга като въведете името на горната папка, а след това „/“. Пример: Социални/Форуми"
-  },
   "nestFolderUnder": {
     "message": "Влагане на папката под"
   },
@@ -1738,9 +1735,6 @@
   "share": {
     "message": "Споделяне"
   },
-  "moveToOrganization": {
-    "message": "Преместване в организация"
-  },
   "valueCopied": {
     "message": "$VALUE$ — копирано",
     "description": "Value has been copied to the clipboard.",
@@ -2180,9 +2174,6 @@
   },
   "deleteSelection": {
     "message": "Изтриване на избраното"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "Избраните елементи и колекции ще бъдат изтрити завинаги."
   },
   "deleteFolder": {
     "message": "Изтриване на папка"
@@ -2846,9 +2837,6 @@
   "newOrganization": {
     "message": "Нова организация"
   },
-  "newVault": {
-    "message": "Нов трезор"
-  },
   "addPlan": {
     "message": "Добавяне на план"
   },
@@ -3012,35 +3000,8 @@
       }
     }
   },
-  "deleteSelectedCollectionsDesc": {
-    "message": "Брой колекции, които ще бъдат изтрити окончателно: $COUNT$.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "150"
-      }
-    }
-  },
   "deleteSelectedConfirmation": {
     "message": "Наистина ли искате да продължите?"
-  },
-  "deleteCollection": {
-    "message": "Изтриване на колекцията"
-  },
-  "deleteCollectionsCount": {
-    "message": "Изтриване на $COUNT$ колекции",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Тази колекция ще бъде изтрита завинаги."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Тези колекции ще бъдат изтрити завинаги."
   },
   "moveSelectedItemsDesc": {
     "message": "Изберете папка, в която да се добавят $COUNT$ избран(и) запис(а).",
@@ -4891,6 +4852,24 @@
     "message": "Открийте и отстранете проблемите със защитата на профилите си като щракнете върху докладите по-долу.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
+  "reportsUpgradeTitle": {
+    "message": "Откривайте и отстранявайте проблеми по сигурността чрез докладите"
+  },
+  "reportsUpgradeDescription": {
+    "message": "Докладите за състоянието сканират всички записи в трезора и отбелязват проблемите за отстраняване."
+  },
+  "reportsUnlockWeakReusedExposed": {
+    "message": "Слаби, преизползвани и разкрити пароли"
+  },
+  "reportsUnlockUnsecureWebsites": {
+    "message": "Несигурни уеб сайтове"
+  },
+  "reportsUnlockInactive2fa": {
+    "message": "Неактивно двустепенно удостоверяване"
+  },
+  "reportsRunReport": {
+    "message": "Изпълнение на доклада"
+  },
   "orgsReportsDescV2": {
     "message": "Открийте и отстранете проблемите със защитата на трезора на организацията си като щракнете върху докладите по-долу.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
@@ -6248,15 +6227,6 @@
   "owner": {
     "message": "Собственик"
   },
-  "ownerAriaLabel": {
-    "message": "Собственик $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
-      }
-    }
-  },
   "vaultAriaLabel": {
     "message": "Трезор $NAME$",
     "placeholders": {
@@ -6717,15 +6687,6 @@
       }
     }
   },
-  "viewCollectionWithName": {
-    "message": "Преглед на колекция – $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
-  },
   "editItemWithName": {
     "message": "Редактиране на елемент – $NAME$",
     "placeholders": {
@@ -6952,15 +6913,6 @@
       }
     },
     "description": "VFO1 terminology feature flag variant of editedCollectionId"
-  },
-  "deletedCollections": {
-    "message": "Изтрити колекции"
-  },
-  "collectionDeleted": {
-    "message": "Колекцията е изтрита"
-  },
-  "collectionsDeleted": {
-    "message": "Колекциите са изтрити"
   },
   "deletedCollectionId": {
     "message": "Колекция № $ID$ е изтрита.",
@@ -7350,8 +7302,8 @@
       }
     }
   },
-  "removedOrganizationId": {
-    "message": "Организация № $ID$ е премахната.",
+  "unlinkedOrganizationId": {
+    "message": "Организация № $ID$ е разкачена.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7359,8 +7311,8 @@
       }
     }
   },
-  "removedOrganizationIdWithName": {
-    "message": "Премахнат е трезор $ID$ от $ORGNAME$.",
+  "unlinkedOrganizationIdWithName": {
+    "message": "Разкачен е трезор $ID$ от $ORGNAME$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7387,6 +7339,59 @@
       "id": {
         "content": "$1",
         "example": "Google"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "acceptedInvitationUserId": {
+    "message": "Потребителят $ID$ прие поканата.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdName": {
+    "message": "Името на организацията $ID$ е редактирано.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdNameWithName": {
+    "message": "Името на организацията $ORGNAME$ ($ID$) е редактирано.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "changedSeatsForOrganizationId": {
+    "message": "Местата са променени за организацията $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "changedSeatsForOrganizationIdWithName": {
+    "message": "Местата са променени за организацията $ORGNAME$ ($ID$).",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
       },
       "orgname": {
         "content": "$2",
@@ -7801,17 +7806,11 @@
   "openOrgInviteAcceptResetPasswordKeyRequired": {
     "message": "Нещо се обърка. Презаредете страницата, за да опитате отново."
   },
-  "openOrgInviteAcceptSingleOrgOtherOrg": {
-    "message": "Организация, в която членувате в момента, не позволява на членовете си да бъдат в повече от една организация."
-  },
   "openOrgInviteAcceptSingleOrgErrorOtherOrg": {
     "message": "Организацията, в която членувате в момента, позволява на членовете си да имат достъп само до един споделен трезор."
   },
   "openOrgInviteAcceptSingleOrgErrorTargetOrg": {
     "message": "Организацията, към която се опитвате да се присъедините, позволява на членовете си да имат достъп само до един споделен трезор."
-  },
-  "openOrgInviteAcceptSingleOrgTargetOrg": {
-    "message": "Организацията, в която се опитвате да се присъедините, не позволява на членовете си да бъдат в повече от една организация."
   },
   "openOrgInviteAcceptTwoFactorRequired": {
     "message": "Трябва да настроите двустепенно удостоверяване, за да можете да се присъедините към тази организация."
@@ -13777,10 +13776,6 @@
     "message": "Членовете няма да имат нужда от главна парола, когато се вписват чрез еднократно удостоверяване. Главната парола се заменя от шифроващ ключ съхраняван на устройството, което прави това устройство доверено. Първото устройство, с което членът създаде акаунта си и на което се впише, ще бъде доверено. Новите устройства ще трябва да бъдат одобрени от съществуващо доверено устройство или от администратор. Политиката за",
     "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
-  "memberDecryptionOptionTdeDescLink1": {
-    "message": "единствена организация",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
   "memberDecryptionOptionTdeDescVfo1Link1": {
     "message": "единствен трезор за организацията",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Part of the sentence: 'The [single organization vault], [SSO required], and [Account recovery administration] policies will turn on automatically.'"
@@ -13804,26 +13799,6 @@
   "memberDecryptionOptionTdeDescVfo1Part4": {
     "message": "— тези политики ще бъдат включени автоматично.",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Closing text after the final policy link."
-  },
-  "memberDecryptionOptionTdeDescPart2": {
-    "message": ", политиката за",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink2": {
-    "message": "еднократно удостоверяване",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart3": {
-    "message": "и политиката за",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink3": {
-    "message": "администриране на възстановяването на акаунти",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart4": {
-    "message": "ще бъдат включени, когато се ползва тази опция.",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
   "orgPermissionsUpdatedMustSetPassword": {
     "message": "Правата Ви в организацията бяха променени, необходимо е да зададете главна парола.",
@@ -14631,20 +14606,11 @@
   "assignToTheseCollections": {
     "message": "Свързване с тези колекции"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Само членовете на организацията, които имат достъп до тези колекции, ще могат да виждат елемента."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Само членовете на трезора, които имат достъп до тези споделени папки, ще могат да виждат елемента."
   },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Само членовете на организацията, които имат достъп до тези колекции, ще могат да виждат елементите."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Само членовете на трезора, които имат достъп до тези споделени папки, ще могат да виждат елементите."
-  },
-  "selectCollectionsToAssign": {
-    "message": "Изберете колекции за свързване"
   },
   "noCollectionsAssigned": {
     "message": "Няма свързани колекции"
@@ -14655,26 +14621,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Споделените папки са добавени успешно"
   },
-  "itemMovedToCollection": {
-    "message": "Елементът е преместен в колекция"
-  },
   "itemAddedToSharedFolder": {
     "message": "Елементът е добавен към споделена папка"
-  },
-  "itemMovedToCollections": {
-    "message": "Елементът е преместен в колекции"
   },
   "itemAddedToSharedFolders": {
     "message": "Елементът е добавен към споделени папки"
   },
-  "itemsMovedToCollection": {
-    "message": "Елементите са преместени в колекция"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Елементите са добавени към споделена папка"
-  },
-  "itemsMovedToCollections": {
-    "message": "Елементите са преместени в колекции"
   },
   "itemsAddedToSharedFolders": {
     "message": "Елементите са добавени към споделени папки"
@@ -15185,30 +15139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Колекция $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Моята папка $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Папка $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
       }
     }
   },
@@ -15260,20 +15196,11 @@
   "noAccess": {
     "message": "Нямате достъп"
   },
-  "collectionAdminConsoleManaged": {
-    "message": "Тази колекция е достъпна само през административната конзола"
-  },
-  "organizationOptionsMenu": {
-    "message": "Превключване на менюто на организацията"
-  },
   "vaultOptions": {
     "message": "Настройки на трезора"
   },
   "vaultItemSelect": {
     "message": "Изберете елемент от трезора"
-  },
-  "collectionItemSelect": {
-    "message": "Изберете елемент от колекцията"
   },
   "manageBillingFromProviderPortalMessage": {
     "message": "Управление на плащанията от Портала за доставчици"
@@ -15604,20 +15531,8 @@
   "selectFolder": {
     "message": "Изберете папка"
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 елемент ще бъде преместен завинаги в избраната организация. Вече няма да притежавате този елемент."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 елемент ще бъде преместен завинаги в избрания трезор. Вече няма да притежавате този елемент."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ елемента ще бъдат преместени завинаги в избраната организация. Вече няма да притежавате тези елементи.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ елемента ще бъдат преместени завинаги в избрания трезор. Вече няма да притежавате тези елементи.",
@@ -16651,13 +16566,6 @@
   },
   "archiveItemsPluralDescription": {
     "message": "След като бъдат архивирани, тези елементи няма да се показван в резултатите при търсене, нито в предложенията за автоматично попълване."
-  },
-  "archiveBulkItems": {
-    "message": "Архивиране на елементите",
-    "description": "Verb"
-  },
-  "archiveBulkItemsConfirmDesc": {
-    "message": "Архивираните елементи са изключени от общите резултати при търсене и от предложенията за автоматично попълване. Наистина ли искате да архивирате тези елементи?"
   },
   "businessUnit": {
     "message": "Бизнес единица"
@@ -17899,9 +17807,6 @@
   },
   "coachmarkShareWithCollectionsTitle": {
     "message": "Споделяйте данни с други хора, защитено"
-  },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Ако преместите елемент в колекция, можете да го споделите по сигурен начин с други хора в организацията си."
   },
   "coachmarkMonitorSecurityTitle": {
     "message": "Следете сигурността на паролите си"
@@ -21657,6 +21562,16 @@
   "pamAuditAccessConnector": {
     "message": "Конектор за достъп"
   },
+  "pamAuditRestricted": {
+    "message": "Ограничено",
+    "description": "Shown in an audit log cell when the event names an item or shared folder that is not in the viewer's vault, so its name cannot be read."
+  },
+  "pamAuditRestrictedItemTooltip": {
+    "message": "Нямате достъп до този елемент."
+  },
+  "pamAuditRestrictedSharedFolderTooltip": {
+    "message": "Нямате достъп до тази споделена папка."
+  },
   "pamAccessConnectorTargetSystemCountSingular": {
     "message": "$COUNT$ целева система",
     "description": "Count of target systems assigned to an access connector, in the access connectors table.",
@@ -22023,6 +21938,14 @@
       }
     }
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Споделеният елемент е изтрит",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Елементът в това Изпращане е бил изтрит, така че връзката за споделяне вече не работи. Това Изпращане ще бъде премахнато автоматично след няколко минути.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Можете да се откажете по всяко време",
     "description": "Reassurance under the Premium upgrade button"
@@ -22249,6 +22172,21 @@
       }
     }
   },
+  "revokeThisMembersAccessTitle": {
+    "message": "Отнемане на достъп на този член"
+  },
+  "revokeThisMemberNoMasterPasswordWarning": {
+    "message": "Този член няма главна парола. След като достъпът му бъде отнет, той няма да може да влиза в акаунта си в Битуорден освен ако не е задал главна парола предварително."
+  },
+  "removeThisMemberNoMasterPasswordWarning": {
+    "message": "Този член няма главна парола. След като бъде премахнат, той няма да може да влиза в акаунта си в Битуорден освен ако не е задал главна парола предварително."
+  },
+  "deleteMemberAccountTitle": {
+    "message": "Изтриване на членския акаунт"
+  },
+  "viewEventLogs": {
+    "message": "Преглед на журнала на събитията"
+  },
   "excludedCantRevokeSelf": {
     "message": "Вашият акаунт е изключен, тъй като не можете да отнемете собствения си достъп."
   },
@@ -22317,6 +22255,38 @@
         "example": "12"
       }
     }
+  },
+  "inviteSent": {
+    "message": "Поканата е изпратена",
+    "description": "Toast after an invite is sent to one member from their row on the Members page"
+  },
+  "memberConfirmed": {
+    "message": "Членът е потвърден",
+    "description": "Toast after one member is confirmed from their row on the Members page"
+  },
+  "memberRevoked": {
+    "message": "Достъпът на члена е отнет",
+    "description": "Toast after one member's access is revoked on the Members page"
+  },
+  "memberRestored": {
+    "message": "Членът е възстановен",
+    "description": "Toast after one member's access is restored on the Members page"
+  },
+  "memberRemovedFromOrg": {
+    "message": "Членът е премахнат от организацията",
+    "description": "Toast after one member is removed from the organization on the Members page"
+  },
+  "memberAccountDeleted": {
+    "message": "Акаунтът на члена е изтрит",
+    "description": "Toast after one member's account is deleted on the Members page"
+  },
+  "memberEdited": {
+    "message": "Членът е редактиран",
+    "description": "Toast after a member's details are saved on the Members page"
+  },
+  "memberAccountRecovered": {
+    "message": "Акаунтът на члена е възстановен",
+    "description": "Toast after an admin recovers a member's account on the Members page"
   },
   "memberNotDeletedTitle": {
     "message": "1 член не беше изтрити"

@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Qovluq adı"
   },
-  "folderHintText": {
-    "message": "Ana qovluğun adından sonra \"/\" əlavə edərək qovluğu ardıcıl yerləşdirin. Nümunə: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Qovluğu bu qovluq altında yerləşdir"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Heç bir qovluq əlavə edilmədi"
-  },
-  "createFoldersToOrganize": {
-    "message": "Seyf elementlərinizi təşkil etmək üçün qovluq yaradın"
   },
   "deleteFolderPermanently": {
     "message": "Bu qovluğu həmişəlik silmək istədiyinizə əminsiniz?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden for Business, bir təşkilatı istifadə edərək seyf elementlərinizi başqaları ilə paylaşmağınıza imkan verir. Daha ətraflı məlumat üçün bitwarden.com veb-saytını ziyarət edin."
-  },
-  "moveToOrganization": {
-    "message": "Təşkilata daşı"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$, $ORGNAME$ şirkətinə daşındı",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Bu saytın avto-doldurması üçün giriş elementini saxlayın"
   },
-  "yourVaultIsEmpty": {
-    "message": "Seyfiniz boşdur"
-  },
   "noItemsMatchSearch": {
     "message": "Axtarışınızla uyuşan heç bir element yoxdur"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "$NAME$ kolleksiyası",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "$NAME$ qovluğum",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "$NAME$ qovluğu",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "$NAME$ sahibi",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Filtrlər"
-  },
-  "filterVault": {
-    "message": "Seyfi filtrlə"
-  },
-  "filterApplied": {
-    "message": "Bir filtr tətbiq olundu"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ filtr tətbiq olundu",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Fərdi məlumatlar"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Təyin et"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Yalnız bu kolleksiyalara erişimi olan təşkilat üzvləri bu elementi görə biləcək."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Yalnız bu paylaşılan qovluqlara erişimi olan seyf üzvləri bu elementi görə biləcək."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Yalnız bu kolleksiyalara erişimi olan təşkilat üzvləri bu elementləri görə biləcək."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Yalnız bu paylaşılan qovluqlara erişimi olan seyf üzvləri elementləri görə biləcək."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Təyin ediləcək kolleksiyaları seçin"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 element seçilmiş təşkilata birdəfəlik transfer ediləcək. Artıq bu elementlərə sahib olmaya bilməyəcəksiniz."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 element seçilmiş seyfə həmişəlik transfer ediləcək. Artıq bu elementlərə sahib olmaya bilməyəcəksiniz."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ element seçilmiş təşkilata birdəfəlik transfer ediləcək. Artıq bu elementlərə sahib olmaya bilməyəcəksiniz.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ element seçilmiş seyfə həmişəlik transfer ediləcək. Artıq bu elementlərə sahib olmaya bilməyəcəksiniz.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Paylaşılan qovluqlar uğurla əlavə edildi"
   },
-  "itemMovedToCollection": {
-    "message": "Element kolleksiyaya daşındı"
-  },
   "itemAddedToSharedFolder": {
     "message": "Element paylaşılan qovluğa əlavə edildi"
-  },
-  "itemMovedToCollections": {
-    "message": "Element kolleksiyalara daşındı"
   },
   "itemAddedToSharedFolders": {
     "message": "Element paylaşılan qovluqlara əlavə edildi"
   },
-  "itemsMovedToCollection": {
-    "message": "Elementlər kolleksiyaya daşındı"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Elementlər paylaşılan qovluğa əlavə edildi"
-  },
-  "itemsMovedToCollections": {
-    "message": "Elementlər kolleksiyalara daşındı"
   },
   "itemsAddedToSharedFolders": {
     "message": "Elementlər paylaşılan qovluqlara əlavə edildi"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Tullantıda element yoxdur"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Sildiyiniz elementlər burada görünəcək və 30 gün sonra birdəfəlik silinəcək"
   },
   "noItemsInTrashDescription": {
     "message": "Sildiyiniz elementlər burada görünəcək və 30 gün sonra həmişəlik silinəcək."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Seyf seçənəkləri"
-  },
-  "emptyVaultDescription": {
-    "message": "Seyf, yalnız parollarızı yox, həm də daha çoxunu qoruyur. Giriş məlumatlarınızı, kimlikləri, kartları və notları burada güvənli şəkildə saxlayın."
   },
   "emptyVaultsDescription": {
     "message": "Başlamaq üçün giriş məlumatlarını, kimliklərinizi, kartlarınızı və digər elementlərinizi əlavə edin."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Erişim tələb edildi"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "İstənilən vaxt ləğv et",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",
