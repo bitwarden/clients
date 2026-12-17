@@ -196,12 +196,18 @@ describe("AuthRequestService", () => {
   });
 
   describe("getFingerprintPhrase", () => {
-    it("returns the same fingerprint regardless of email casing", () => {
+    it("returns the same fingerprint regardless of email casing", async () => {
       const email = "test@email.com";
-      const emailUpperCase = email.toUpperCase();
-      const phrase = sut.getFingerprintPhrase(email, mockPublicKey);
-      const phraseUpperCase = sut.getFingerprintPhrase(emailUpperCase, mockPublicKey);
-      expect(phrase).toEqual(phraseUpperCase);
+      legacyCompatKeyService.getFingerprint.mockImplementation(async (fingerprintMaterial) => [
+        fingerprintMaterial,
+        "word",
+      ]);
+
+      const phrase = await sut.getFingerprintPhrase(email, mockPublicKey);
+      const phraseUpperCase = await sut.getFingerprintPhrase(email.toUpperCase(), mockPublicKey);
+
+      expect(phrase).toBe(`${email}-word`);
+      expect(phraseUpperCase).toBe(phrase);
     });
   });
 
