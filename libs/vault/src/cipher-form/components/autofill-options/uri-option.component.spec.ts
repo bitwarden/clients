@@ -444,10 +444,56 @@ describe("UriOptionComponent", () => {
       expect(getRemoveButton()).toBeTruthy();
     });
 
-    it("hides the remove button for a desktop app row when canRemove is false", () => {
+    it("shows the remove button for a desktop app row that is the only URI", () => {
+      // The parent sets canRemove to false when there's only one URI
       component.canRemove = false;
 
       renderUri(DESKTOP_APP_URI_PREFIX, true, DesktopAppRow.New);
+
+      expect(getRemoveButton()).toBeTruthy();
+    });
+
+    it("shows the remove button for a saved desktop app that is the only URI", () => {
+      component.canRemove = false;
+
+      renderUri(createPairingUri("Notepad"), true, DesktopAppRow.Saved);
+
+      expect(getRemoveButton()).toBeTruthy();
+    });
+
+    it("hides the remove button for a desktop app row while the row is disabled", () => {
+      component.canRemove = false;
+      renderUri(DESKTOP_APP_URI_PREFIX, true, DesktopAppRow.New);
+
+      component.setDisabledState(true);
+      fixture.detectChanges();
+      expect(getRemoveButton()).toBeFalsy();
+
+      component.setDisabledState(false);
+      fixture.detectChanges();
+      expect(getRemoveButton()).toBeTruthy();
+    });
+
+    it("hides the remove button for a website row when canRemove is false", () => {
+      component.canRemove = false;
+
+      renderUri("https://example.com", true, null);
+
+      expect(getRemoveButton()).toBeFalsy();
+    });
+
+    it("hides the remove button for a desktop app URI typed into a website row when canRemove is false", () => {
+      component.canRemove = false;
+
+      renderUri(createPairingUri("Notepad"), true, null);
+
+      expect(getRemoveButton()).toBeFalsy();
+    });
+
+    it("hides the remove button for a desktop app row when canRemove is false and desktop apps aren't recognized", () => {
+      component.canRemove = false;
+
+      renderUri(createPairingUri("Notepad"), false, DesktopAppRow.Saved);
 
       expect(getRemoveButton()).toBeFalsy();
     });

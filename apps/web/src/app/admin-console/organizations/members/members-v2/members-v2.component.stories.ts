@@ -107,7 +107,10 @@ type MockUserOverrides = Partial<Omit<OrganizationUserView, "collections">> & {
   collections?: string[];
 };
 
-/** Fills in the group and collection names from their IDs, as `loadMembers` does. */
+/**
+ * Fills in the group and collection names from their IDs, as `loadMembers` does. Built on the
+ * real prototype so the page can call view methods such as `isSelf`.
+ */
 function mockUser({
   groups = ["g-engineering"],
   collections = ["c-marketing"],
@@ -115,7 +118,7 @@ function mockUser({
 }: MockUserOverrides = {}): OrganizationUserView {
   const names = (ids: string[], map: Map<string, string>) =>
     ids.map((id) => map.get(id) ?? id).sort();
-  return {
+  return Object.assign(Object.create(OrganizationUserView.prototype), {
     id: "user-1",
     userId: "user-1",
     name: "Alice Smith",
@@ -138,7 +141,7 @@ function mockUser({
     canRevoke: true,
     canRemove: true,
     ...overrides,
-  } as unknown as OrganizationUserView;
+  });
 }
 
 /**
@@ -366,9 +369,15 @@ const mockAvatarService = {
   avatarColor$: of("#FF0000"),
 };
 
-/** Only the Pam flag is on, so Privileged controls shows in the Products filter. */
+/**
+ * The Pam flag is on, so Privileged controls shows in the Products filter, and MembersTableV2 is on,
+ * so the dialogs opened from this page toast the Members v2 copy.
+ */
 const mockConfigService = {
-  getFeatureFlag$: (flag: FeatureFlag) => of(flag === FeatureFlag.Pam),
+  getFeatureFlag$: (flag: FeatureFlag) =>
+    of(flag === FeatureFlag.Pam || flag === FeatureFlag.MembersTableV2),
+  getFeatureFlag: (flag: FeatureFlag) =>
+    Promise.resolve(flag === FeatureFlag.Pam || flag === FeatureFlag.MembersTableV2),
 };
 
 const mockPolicyApiService = {
@@ -414,9 +423,7 @@ const mockMemberDialogManagerService = {
   openEditDialog: () => Promise.resolve(undefined),
   openAccountRecoveryDialog: () => Promise.resolve(undefined),
   openEventsDialog: () => {},
-  openRemoveUserConfirmationDialog: () => Promise.resolve(false),
-  openRevokeUserConfirmationDialog: () => Promise.resolve(false),
-  openDeleteUserConfirmationDialog: () => Promise.resolve(false),
+  openMemberActionConfirm: () => Promise.resolve(false),
 };
 
 const mockMemberExportService = {

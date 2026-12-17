@@ -195,7 +195,8 @@ export class UriOptionComponent implements ControlValueAccessor {
   canReorder: boolean;
 
   /**
-   * Whether the URI can be removed from the form. If false, the remove button will be hidden.
+   * Whether a website row can be removed from the form. If false, its remove button is hidden.
+   * Desktop app rows don't use it (see `showRemoveButton`).
    */
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
@@ -293,6 +294,14 @@ export class UriOptionComponent implements ControlValueAccessor {
       this.desktopAppRow() != null &&
       (this.uriForm.controls.uri.value?.startsWith(DESKTOP_APP_URI_PREFIX) ?? false)
     );
+  }
+
+  /**
+   * Whether the remove button is shown. Website rows follow `canRemove`. A desktop app row can be
+   * removed whenever the row is enabled, even when it's the only URI.
+   */
+  protected get showRemoveButton(): boolean {
+    return this.isAppUri ? !this.rowDisabled : this.canRemove;
   }
 
   protected get uriLabel() {

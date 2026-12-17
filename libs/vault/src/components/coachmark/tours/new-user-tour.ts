@@ -23,10 +23,9 @@ const NEW_USER_TOUR_STEPS: CoachmarkStep[] = [
     descriptionKey: "coachmarkImportDescription",
     position: "right-center",
     learnMoreUrl: "https://bitwarden.com/help/import-data/",
-    route: "/tools/import",
-    // VFO1 drops the Import nav entry — import is a dialog opened from the vault toolbar, so the
-    // step anchors that button rather than the import page.
-    routeVfo1: "/vault",
+    // Import is a dialog opened from the vault toolbar, so the step anchors that button rather
+    // than an import page.
+    route: "/vault",
   },
   {
     id: "addItem",
@@ -39,8 +38,7 @@ const NEW_USER_TOUR_STEPS: CoachmarkStep[] = [
   {
     id: "shareWithCollections",
     titleKey: "coachmarkShareWithCollectionsTitle",
-    descriptionKey: "coachmarkShareWithCollectionsDescription",
-    descriptionKeyVfo1: "coachmarkShareWithSharedFoldersDescription",
+    descriptionKey: "coachmarkShareWithSharedFoldersDescription",
     position: "right-center",
     learnMoreUrl: "https://bitwarden.com/help/about-collections/",
     requiresOrganization: true,

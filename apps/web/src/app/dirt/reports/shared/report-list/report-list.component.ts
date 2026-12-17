@@ -10,4 +10,5 @@ import { ReportEntry } from "../models/report-entry";
 })
 export class ReportListComponent {
   readonly reports = input<ReportEntry[]>([]);
+  readonly layout = input<"personal" | "organization">("organization");
 }
