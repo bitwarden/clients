@@ -194,6 +194,26 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
   }
 
   /**
+   * Checks whether a field matches any credit card keyword. The bare "cc"
+   * keyword is matched as a whole token only: as a substring it also matches
+   * unrelated hyphen-glued class names such as GitHub's
+   * "prc-components-Input-IwWrt", which tokenizes to "prccomponentsinputiwwrt"
+   * and contains "cc" where "prc" meets "components". Longer card keywords
+   * keep substring matching so fields like "billing-card-number" still qualify.
+   *
+   * @param field - The field to validate
+   */
+  private fieldContainsCreditCardKeyword(field: AutofillField): boolean {
+    const keywordsWithoutBareCc = this.creditCardFieldKeywords.filter(
+      (keyword) => keyword !== "cc",
+    );
+    return (
+      fieldContainsKeyword(field, keywordsWithoutBareCc) ||
+      fieldContainsKeyword(field, ["cc"], KeywordMatchMode.MatchesToken)
+    );
+  }
+
+  /**
    * Validates the provided field as a field for a credit card form.
    *
    * @param field - The field to validate
@@ -230,7 +250,7 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
         return false;
       }
 
-      return fieldContainsKeyword(field, this.creditCardFieldKeywords);
+      return this.fieldContainsCreditCardKeyword(field);
     }
 
     // If the field has a parent form, check the fields from that form exclusively
@@ -250,7 +270,7 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return false;
     }
 
-    return fieldContainsKeyword(field, [...this.creditCardFieldKeywords]);
+    return this.fieldContainsCreditCardKeyword(field);
   }
 
   /** Validates the provided field as a field for an account creation form.
