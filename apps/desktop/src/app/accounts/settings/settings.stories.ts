@@ -138,6 +138,3 @@ export const General: Story = {
     await expect(canvas.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   },
 };
-
-/** On Windows, run in background has a different description. */
-export const GeneralWindows: Story = settingsStory({ device: DeviceType.WindowsDesktop });
