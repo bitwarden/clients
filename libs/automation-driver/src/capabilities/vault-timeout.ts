@@ -53,7 +53,7 @@ export class VaultTimeoutCapability extends AutomationCapability {
    * Reports a system event to this client, as the OS would. Desktop reacts to every event, the
    * extension to {@link SystemEvent.Lock}, web to none.
    */
-  async emit(event: SystemEvent): Promise<void> {
+  async inject_system_event(event: SystemEvent): Promise<void> {
     this.messagingService.send(event);
   }
 }

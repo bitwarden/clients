@@ -12,7 +12,7 @@ type ActivityCapability = {
 type VaultTimeoutCapability = {
   set(userId: string, timeout: VaultTimeout): Promise<void>;
   setAction(userId: string, action: VaultTimeoutAction): Promise<void>;
-  emit(event: SystemEvent): Promise<void>;
+  inject_system_event(event: SystemEvent): Promise<void>;
 };
 
 /** Minutes without activity, or one of the named timeouts in `VaultTimeoutStringType`. */
@@ -75,5 +75,5 @@ export async function setVaultTimeoutAction(page: Page, email: string, action: V
 
 /** Reports an operating system event to the client `page` belongs to. */
 export async function emitSystemEvent(page: Page, event: SystemEvent) {
-  await automationDriver<VaultTimeoutCapability>(page, "vaultTimeout").emit(event);
+  await automationDriver<VaultTimeoutCapability>(page, "vaultTimeout").inject_system_event(event);
 }

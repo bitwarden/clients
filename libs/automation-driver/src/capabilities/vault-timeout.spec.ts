@@ -49,7 +49,7 @@ describe("VaultTimeoutCapability", () => {
   });
 
   it("sends a system event as a message", async () => {
-    await sut.emit(SystemEvent.Lock);
+    await sut.inject_system_event(SystemEvent.Lock);
 
     expect(messagingService.send).toHaveBeenCalledWith("systemLocked");
   });
