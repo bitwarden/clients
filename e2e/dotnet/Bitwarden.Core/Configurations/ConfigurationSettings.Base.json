@@ -1,0 +1,20 @@
+{
+  "EmailSettings": {
+    "Provider": "Mailosaur"
+  },
+  "WebSettings": {
+    "ExecutionSettings": {
+      "IsLocal": "true",
+      "Browser": "chrome",
+      "IsHeadless": "false",
+      "WindowSize": "maximize"
+    },
+    "TimeoutSettings": {
+      "ElementWaitTimeout": "10",
+      "PageLoadTimeOut": "10"
+    },
+    "RetrySettings": {
+      "RetriesOnClick": "2"
+    }
+  }
+}
