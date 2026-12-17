@@ -101,6 +101,7 @@ export enum FeatureFlag {
   /* Secrets Manager */
   SecretVersioning = "sm-1587-secrets-versioning",
   SmCli = "sm-2107-cli",
+  SmOidcWorkloadIdentity = "sm-xxxx-oidc-workload-identity",
 
   /* PAM */
   Pam = "pm-37044-pam-v-0",
@@ -211,6 +212,7 @@ export const DefaultFeatureFlagValue = {
   /* Secrets Manager */
   [FeatureFlag.SecretVersioning]: FALSE,
   [FeatureFlag.SmCli]: FALSE,
+  [FeatureFlag.SmOidcWorkloadIdentity]: FALSE,
 
   /* PAM */
   [FeatureFlag.Pam]: FALSE,
