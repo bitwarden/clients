@@ -6,6 +6,7 @@ import { PolicyService } from "@bitwarden/common/admin-console/abstractions/poli
 import { TokenService } from "@bitwarden/common/auth/abstractions/token.service";
 import { AuthenticationType } from "@bitwarden/common/auth/enums/authentication-type";
 import { TwoFactorProviderType } from "@bitwarden/common/auth/enums/two-factor-provider-type";
+import { AuthRequestServiceAbstraction } from "@bitwarden/common/auth/login-via-auth-request";
 import { AuthResult } from "@bitwarden/common/auth/models/domain/auth-result";
 import { TokenTwoFactorRequest } from "@bitwarden/common/auth/models/request/identity-token/token-two-factor.request";
 import { IdentityTokenResponse } from "@bitwarden/common/auth/models/response/identity-token.response";
@@ -52,10 +53,7 @@ import {
 } from "@bitwarden/legacy-crypto";
 import { UnlockService } from "@bitwarden/unlock";
 
-import {
-  AuthRequestServiceAbstraction,
-  InternalUserDecryptionOptionsServiceAbstraction,
-} from "../../abstractions";
+import { InternalUserDecryptionOptionsServiceAbstraction } from "../../abstractions";
 import { LoginStrategyCacheService } from "../../abstractions/login-strategy-cache.service";
 import { LoginStrategySessionTimeoutService } from "../../abstractions/login-strategy-session-timeout.service";
 import {

@@ -3,31 +3,30 @@
 import { Observable, Subject, defer, firstValueFrom, map } from "rxjs";
 import { Jsonify } from "type-fest";
 
-import { ApiService } from "@bitwarden/common/abstractions/api.service";
-import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { AuthRequestApiServiceAbstraction } from "@bitwarden/common/auth/login-via-auth-request";
-import { AdminAuthRequestStorable } from "@bitwarden/common/auth/models/domain/admin-auth-req-storable";
-import { PasswordlessAuthRequest } from "@bitwarden/common/auth/models/request/passwordless-auth.request";
-import { AuthRequestResponse } from "@bitwarden/common/auth/models/response/auth-request.response";
-import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
-import { ListResponse } from "@bitwarden/common/models/response/list.response";
-import { AuthRequestPushNotification } from "@bitwarden/common/models/response/notification.response";
-import { AppIdService } from "@bitwarden/common/platform/abstractions/app-id.service";
-import { Utils } from "@bitwarden/common/platform/misc/utils";
-import {
-  AUTH_REQUEST_DISK_LOCAL,
-  StateProvider,
-  UserKeyDefinition,
-} from "@bitwarden/common/platform/state";
-import { UserId } from "@bitwarden/common/types/guid";
-import { UserKey } from "@bitwarden/common/types/key";
+// This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
+// eslint-disable-next-line no-restricted-imports
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, EncString, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { UnlockService } from "@bitwarden/unlock";
 
-import { AuthRequestServiceAbstraction } from "../../abstractions/auth-request.service.abstraction";
+import { ApiService } from "../../abstractions/api.service";
+import { InternalMasterPasswordServiceAbstraction } from "../../key-management/master-password/abstractions/master-password.service.abstraction";
+import { ListResponse } from "../../models/response/list.response";
+import { AuthRequestPushNotification } from "../../models/response/notification.response";
+import { AppIdService } from "../../platform/abstractions/app-id.service";
+import { Utils } from "../../platform/misc/utils";
+import { AUTH_REQUEST_DISK_LOCAL, StateProvider, UserKeyDefinition } from "../../platform/state";
+import { UserId } from "../../types/guid";
+import { UserKey } from "../../types/key";
+import { AccountService } from "../abstractions/account.service";
+import { AdminAuthRequestStorable } from "../models/domain/admin-auth-req-storable";
+import { PasswordlessAuthRequest } from "../models/request/passwordless-auth.request";
+import { AuthRequestResponse } from "../models/response/auth-request.response";
+import { getUserId } from "../services/account.service";
+
+import { AuthRequestApiServiceAbstraction } from "./auth-request-api.service";
+import { AuthRequestServiceAbstraction } from "./auth-request.service.abstraction";
 
 /**
  * Disk-local to maintain consistency between tabs. We don't want to

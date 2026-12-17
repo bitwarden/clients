@@ -1,6 +1,7 @@
 import { firstValueFrom, Observable, map, BehaviorSubject } from "rxjs";
 import { Jsonify } from "type-fest";
 
+import { AuthRequestServiceAbstraction } from "@bitwarden/common/auth/login-via-auth-request";
 import { AuthResult } from "@bitwarden/common/auth/models/domain/auth-result";
 import { ForceSetPasswordReason } from "@bitwarden/common/auth/models/domain/force-set-password-reason";
 import { SsoTokenRequest } from "@bitwarden/common/auth/models/request/identity-token/sso-token.request";
@@ -13,7 +14,6 @@ import { ErrorResponse } from "@bitwarden/common/models/response/error.response"
 import { UserId } from "@bitwarden/common/types/guid";
 import { UnlockService } from "@bitwarden/unlock";
 
-import { AuthRequestServiceAbstraction } from "../abstractions";
 import { SsoLoginCredentials } from "../models/domain/login-credentials";
 import { CacheData } from "../services/login-strategies/login-strategy.state";
 

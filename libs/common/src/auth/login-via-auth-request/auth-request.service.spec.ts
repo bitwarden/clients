@@ -1,18 +1,9 @@
 import { mock } from "jest-mock-extended";
 import { firstValueFrom, of } from "rxjs";
 
-import { ApiService } from "@bitwarden/common/abstractions/api.service";
-import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { DefaultAuthRequestApiService } from "@bitwarden/common/auth/login-via-auth-request";
-import { AuthRequestResponse } from "@bitwarden/common/auth/models/response/auth-request.response";
-import { FakeMasterPasswordService } from "@bitwarden/common/key-management/master-password/services/fake-master-password.service";
-import { ListResponse } from "@bitwarden/common/models/response/list.response";
-import { AuthRequestPushNotification } from "@bitwarden/common/models/response/notification.response";
-import { AppIdService } from "@bitwarden/common/platform/abstractions/app-id.service";
-import { StateProvider } from "@bitwarden/common/platform/state";
-import { UserId } from "@bitwarden/common/types/guid";
-import { UserKey } from "@bitwarden/common/types/key";
 import { newGuid } from "@bitwarden/guid";
+// This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
+// eslint-disable-next-line no-restricted-imports
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import {
@@ -23,7 +14,19 @@ import {
 } from "@bitwarden/legacy-crypto";
 import { UnlockService } from "@bitwarden/unlock";
 
+import { ApiService } from "../../abstractions/api.service";
+import { FakeMasterPasswordService } from "../../key-management/master-password/services/fake-master-password.service";
+import { ListResponse } from "../../models/response/list.response";
+import { AuthRequestPushNotification } from "../../models/response/notification.response";
+import { AppIdService } from "../../platform/abstractions/app-id.service";
+import { StateProvider } from "../../platform/state";
+import { UserId } from "../../types/guid";
+import { UserKey } from "../../types/key";
+import { AccountService } from "../abstractions/account.service";
+import { AuthRequestResponse } from "../models/response/auth-request.response";
+
 import { AuthRequestService } from "./auth-request.service";
+import { DefaultAuthRequestApiService } from "./default-auth-request-api.service";
 
 describe("AuthRequestService", () => {
   let sut: AuthRequestService;

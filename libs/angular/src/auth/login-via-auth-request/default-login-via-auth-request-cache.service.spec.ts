@@ -1,9 +1,10 @@
 import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 
-import { ViewCacheService } from "@bitwarden/angular/platform/view-cache";
 import { LoginViaAuthRequestView } from "@bitwarden/common/auth/models/view/login-via-auth-request.view";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
+
+import { ViewCacheService } from "../../platform/view-cache";
 
 import { LoginViaAuthRequestCacheService } from "./default-login-via-auth-request-cache.service";
 
