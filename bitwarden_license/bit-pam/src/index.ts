@@ -169,3 +169,22 @@ export { requestLeaseRefresh } from "./leased-ciphers/lease-messages";
 export { LEASED_CIPHERS } from "./leased-ciphers/leased-cipher.state";
 export { PamLeaseRefreshService } from "./leased-ciphers/pam-lease-refresh.service";
 export { PamRevealedCipherService } from "./leased-ciphers/pam-revealed-cipher.service";
+export {
+  diffPamState,
+  emptyPamSnapshot,
+  nextLeaseBoundaryMs,
+} from "./notifications/pam-notification-diff";
+export type {
+  PamLeasePhase,
+  PamNotificationDiff,
+  PamNotificationEvent,
+  PamNotificationEventKind,
+  PamNotificationInput,
+  PamNotificationSnapshot,
+} from "./notifications/pam-notification-diff";
+export {
+  groupPamNotificationEvents,
+  pamNotificationRoute,
+} from "./notifications/pam-notification-routes";
+export type { PamNotificationGroup } from "./notifications/pam-notification-routes";
+export { PamNotificationSink } from "./notifications/pam-notification-sink";
