@@ -16,8 +16,12 @@ import { VaultTimeoutSettingsService } from "../abstractions/vault-timeout-setti
 import { VaultTimeoutService as VaultTimeoutServiceAbstraction } from "../abstractions/vault-timeout.service";
 import { VaultTimeoutAction } from "../enums/vault-timeout-action.enum";
 
+const CHECK_INTERVAL_MS = 1000;
+
 export class VaultTimeoutService implements VaultTimeoutServiceAbstraction {
   private inited = false;
+  // Set while a check runs, so a check that outlasts CHECK_INTERVAL_MS does not run the timeout action twice.
+  private checking = false;
 
   constructor(
     private accountService: AccountService,
@@ -50,11 +54,24 @@ export class VaultTimeoutService implements VaultTimeoutServiceAbstraction {
     this.checkVaultTimeout().catch((error) => this.logService.error(error));
     this.taskSchedulerService.setInterval(
       ScheduledTaskNames.vaultTimeoutCheckInterval,
-      10 * 1000, // check every 10 seconds
+      CHECK_INTERVAL_MS,
     );
   }
 
   async checkVaultTimeout(): Promise<void> {
+    if (this.checking) {
+      return;
+    }
+
+    this.checking = true;
+    try {
+      await this.checkUsers();
+    } finally {
+      this.checking = false;
+    }
+  }
+
+  private async checkUsers(): Promise<void> {
     // Get whether or not any view is focused a single time so it can be compared for each user
     const isViewFocused = await this.platformUtilsService.isAnyViewFocused();
 
