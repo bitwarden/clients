@@ -32,7 +32,6 @@ import { V2UpgradeTokenStateService } from "../../../key-management/upgrade-toke
 import { OrganizationId, UserId } from "../../../types/guid";
 import { AppIdService } from "../../abstractions/app-id.service";
 import { ConfigService } from "../../abstractions/config/config.service";
-import { ServerConfig } from "../../abstractions/config/server-config";
 import { Environment, EnvironmentService } from "../../abstractions/environment.service";
 import { LogService } from "../../abstractions/log.service";
 import { PlatformUtilsService } from "../../abstractions/platform-utils.service";
@@ -43,7 +42,6 @@ import {
   SdkUnlockRequest,
 } from "../../abstractions/sdk/sdk.service";
 import { Utils } from "../../misc/utils";
-import { ServerConfigData } from "../../models/data/server-config.data";
 
 import { DefaultSdkClientFactory } from "./default-sdk-client-factory";
 import { DefaultSdkService } from "./default-sdk.service";
@@ -307,9 +305,7 @@ describe("DefaultSdkService on the long-lived path with the real SDK", () => {
       .calledWith(FeatureFlag.PM31844_LongLivedSdkClient, userId)
       .mockReturnValue(of(true));
     configService.serverConfig$ = new BehaviorSubject(null);
-    configService.userCachedServerConfig$.mockReturnValue(
-      of(new ServerConfig(new ServerConfigData({ featureStates: { "stored-flag": true } }))),
-    );
+    configService.userCachedSdkFeatureFlags$.mockReturnValue(of(new Map([["stored-flag", true]])));
 
     const upgradeTokenStateService = mock<V2UpgradeTokenStateService>();
     upgradeTokenStateService.v2UpgradeToken$.mockReturnValue(of(null));

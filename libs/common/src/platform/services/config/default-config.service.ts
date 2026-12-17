@@ -210,7 +210,13 @@ export class DefaultConfigService implements ConfigService {
     );
   }
 
-  userCachedServerConfig$(userId: UserId): Observable<ServerConfig | null> {
+  userCachedSdkFeatureFlags$(userId: UserId): Observable<Map<string, boolean>> {
+    return combineLatest([this.userCachedServerConfig$(userId), this.featureFlagOverrides$]).pipe(
+      map(([config, overrides]) => toSdkFeatureFlags(config, overrides)),
+    );
+  }
+
+  private userCachedServerConfig$(userId: UserId): Observable<ServerConfig | null> {
     return this.stateProvider.getUser(userId, USER_SERVER_CONFIG).state$;
   }
 

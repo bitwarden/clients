@@ -38,11 +38,12 @@ export abstract class ConfigService {
   getFeatureFlag$: <Flag extends FeatureFlag>(key: Flag) => Observable<FeatureFlagValueType<Flag>>;
 
   /**
-   * The server config stored for the given user. This will NOT call to the server, and feature flag
-   * overrides are not applied.
-   * @param userId The user id of the user to get the stored server config for.
+   * The feature flags for the SDK from the server config stored for the given user, with the local
+   * overrides applied. This will NOT call to the server, so it never waits for a config refresh.
+   * Without a stored config, only the overrides are included.
+   * @param userId The user id of the user to get the feature flags for.
    */
-  abstract userCachedServerConfig$(userId: UserId): Observable<ServerConfig | null>;
+  abstract userCachedSdkFeatureFlags$(userId: UserId): Observable<Map<string, boolean>>;
 
   /**
    * Retrieves the cached feature flag value for a give user. This will NOT call to the server to get

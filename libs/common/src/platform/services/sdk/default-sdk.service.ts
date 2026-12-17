@@ -65,7 +65,6 @@ import {
 import { compareValues } from "../../misc/compare-values";
 import { Rc } from "../../misc/reference-counting/rc";
 import { StateProvider } from "../../state";
-import { toSdkFeatureFlags } from "../config/default-config.service";
 
 import { initializeClientManagedState } from "./client-managed-state";
 import { UserClient } from "./user-client";
@@ -536,25 +535,23 @@ export class DefaultSdkService implements SdkService {
     orgCryptoMeasurement.finish([["Organizations", Object.keys(orgKeys).length]]);
   }
 
-  /**
-   * Loads the active user's SDK feature flags, which may wait for a config refresh.
-   */
+  /** Loads the active user's SDK feature flags, which may wait for a config refresh. */
   private async loadServerConfigFlags(client: PasswordManagerClient) {
     const flags = await firstValueFrom(this.configServiceProvider().sdkFeatureFlags$);
     await client.platform().load_flags(flags);
   }
 
   /**
-   * Loads the flags of the user's stored server config. It must not wait for a config refresh: a
-   * refresh pushes its flags through {@link setFlags}, and that waits for the long-lived client
-   * to be created. A user without a stored config, such as right after login, runs with the SDK's
-   * default flags until the first refresh pushes them.
+   * Loads the flags of the user's stored server config, with the local overrides applied. It must
+   * not wait for a config refresh: a refresh pushes its flags through {@link setFlags}, and that
+   * waits for the long-lived client to be created. A user without a stored config, such as right
+   * after login, runs with only the overrides until the first refresh pushes the server's flags.
    */
   private async loadStoredFlags(userId: UserId, client: PasswordManagerClient) {
-    const storedConfig = await firstValueFrom(
-      this.configServiceProvider().userCachedServerConfig$(userId),
+    const flags = await firstValueFrom(
+      this.configServiceProvider().userCachedSdkFeatureFlags$(userId),
     );
-    await client.platform().load_flags(toSdkFeatureFlags(storedConfig));
+    await client.platform().load_flags(flags);
   }
 
   private async toSettings(env: Environment): Promise<ClientSettings> {

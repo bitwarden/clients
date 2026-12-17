@@ -105,7 +105,7 @@ describe("DefaultSdkService", () => {
 
     configService.serverConfig$ = new BehaviorSubject(null);
     configService.sdkFeatureFlags$ = new BehaviorSubject(new Map());
-    configService.userCachedServerConfig$.mockReturnValue(of(null));
+    configService.userCachedSdkFeatureFlags$.mockReturnValue(of(new Map()));
     logService = mock<LogService>({ startMeasurement: () => mock<Measurement>() });
     tokenService = mock<TokenService>();
     tokenService.hasAccessToken$.mockReturnValue(of(true));
@@ -163,7 +163,7 @@ describe("DefaultSdkService", () => {
       const client = await firstValueFrom(service.client$);
 
       expect(client.platform().load_flags).toHaveBeenCalledWith(flags);
-      expect(configService.userCachedServerConfig$).not.toHaveBeenCalled();
+      expect(configService.userCachedSdkFeatureFlags$).not.toHaveBeenCalled();
     });
   });
 
@@ -243,7 +243,7 @@ describe("DefaultSdkService", () => {
             await firstValueFrom(service.userClient$(userId));
 
             expect(mockClient.platform().load_flags).toHaveBeenCalledWith(flags);
-            expect(configService.userCachedServerConfig$).not.toHaveBeenCalled();
+            expect(configService.userCachedSdkFeatureFlags$).not.toHaveBeenCalled();
           });
 
           it("provides the user's access token from the API service to the SDK client", async () => {
@@ -925,13 +925,13 @@ describe("DefaultSdkService", () => {
     });
 
     describe("flags at creation", () => {
-      it("loads the flags of the user's stored config, not the active user's server config", async () => {
+      it("loads the flags of the user's stored config, not the active user's flags", async () => {
         expect(await firstValueFrom(accountService.activeAccount$)).not.toMatchObject({
           id: userId,
         });
-        configService.serverConfig$ = new BehaviorSubject(configWithFlags({ "server-flag": true }));
-        configService.userCachedServerConfig$.mockImplementation((id) =>
-          of(id === userId ? configWithFlags({ "stored-flag": true }) : null),
+        configService.sdkFeatureFlags$ = new BehaviorSubject(new Map([["server-flag", true]]));
+        configService.userCachedSdkFeatureFlags$.mockImplementation((id) =>
+          of(id === userId ? new Map([["stored-flag", true]]) : new Map()),
         );
 
         service = createService();
@@ -943,19 +943,15 @@ describe("DefaultSdkService", () => {
         );
       });
 
-      it("loads no flags without a stored config", async () => {
-        service = createService();
-        await firstValueFrom(service.userClient$(userId));
-
-        expect(mockClient.platform().load_flags).toHaveBeenCalledWith(new Map());
-      });
-
       it("completes while a config refresh waits on setFlags", async () => {
-        // A refresh pushes its flags before it stores the config and emits on serverConfig$.
+        // A refresh pushes its flags before it stores the config and emits on serverConfig$ and
+        // sdkFeatureFlags$.
         const refreshedConfig$ = new Subject<ServerConfig | null>();
+        const refreshedFlags$ = new Subject<Map<string, boolean>>();
         configService.serverConfig$ = refreshedConfig$;
-        configService.userCachedServerConfig$.mockImplementation((id) =>
-          of(id === userId ? configWithFlags({ "stored-flag": false }) : null),
+        configService.sdkFeatureFlags$ = refreshedFlags$;
+        configService.userCachedSdkFeatureFlags$.mockImplementation((id) =>
+          of(id === userId ? new Map([["stored-flag", false]]) : new Map()),
         );
         let finishCreation!: (client: PasswordManagerClient) => void;
         sdkClientFactory.createSdkClient.mockReturnValue(
@@ -965,9 +961,10 @@ describe("DefaultSdkService", () => {
         await settle();
         const pushedFlags = new Map([["stored-flag", true]]);
 
-        const refresh = service
-          .setFlags(userId, pushedFlags)
-          .then(() => refreshedConfig$.next(configWithFlags({ "stored-flag": true })));
+        const refresh = service.setFlags(userId, pushedFlags).then(() => {
+          refreshedConfig$.next(configWithFlags({ "stored-flag": true }));
+          refreshedFlags$.next(pushedFlags);
+        });
         finishCreation(mockClient);
         await refresh;
 
