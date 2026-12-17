@@ -96,10 +96,12 @@ export class CipherShareAccessService implements CipherShareAccess {
       this.userCanShare$,
     ])
       .pipe(
-        map(
-          ([cipherCanBeShared, featureBasedUpgrades, userCanShare]) =>
-            cipherCanBeShared && (featureBasedUpgrades || userCanShare),
-        ),
+        map(([cipherCanBeShared, featureBasedUpgrades, userCanShare]) => {
+          // With feature-based upgrades on, users without the feature still see the action, so it
+          // can offer the upgrade; otherwise only users who can share see it.
+          const showShareAction = featureBasedUpgrades || userCanShare;
+          return cipherCanBeShared && showShareAction;
+        }),
         distinctUntilChanged(),
       )
       .subscribe((canShare) =>
