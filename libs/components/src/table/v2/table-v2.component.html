@@ -12,11 +12,13 @@
 <ng-template #headerCells>
   @if (selectionModel(); as sel) {
     @if (paginatedSelection()) {
-      <!-- A `div`, not a `label`: a label would forward the chevron's clicks to the checkbox. -->
-      <div role="columnheader" class="tw-flex tw-h-12 tw-items-center tw-px-4">
-        <ng-container
-          *ngTemplateOutlet="selectAllCheckbox; context: { $implicit: sel }"
-        ></ng-container>
+      <!-- The chevron sits outside the `label`, which would otherwise forward its clicks to the checkbox. -->
+      <div role="columnheader" class="tw-flex tw-h-12 tw-items-center tw-pe-4">
+        <label class="tw-mb-0 tw-flex tw-cursor-pointer tw-items-center tw-self-stretch tw-ps-4">
+          <ng-container
+            *ngTemplateOutlet="selectAllCheckbox; context: { $implicit: sel }"
+          ></ng-container>
+        </label>
         <button
           type="button"
           bitIconButton="bwi-angle-down"
