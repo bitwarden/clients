@@ -315,6 +315,19 @@ describe("SendComponent", () => {
         message: expect.any(String),
       });
     });
+
+    it("does not copy the link for a Send that doesn't comply with policy", async () => {
+      const mockSend = {
+        accessId: "test-access-id",
+        urlB64Key: "test-key",
+        disabled: true,
+      } as SendView;
+
+      await component["onCopySend"](mockSend);
+
+      expect(platformUtilsService.copyToClipboard).not.toHaveBeenCalled();
+      expect(toastService.showToast).not.toHaveBeenCalled();
+    });
   });
 
   describe("onRemoveAuth", () => {
