@@ -12674,6 +12674,18 @@
     "message": "Expires on:",
     "description": "Label for the expiration date of an access token."
   },
+  "createDecryptOnlyKey": {
+    "message": "Create decrypt-only key"
+  },
+  "decryptOnlyKey": {
+    "message": "Decrypt-only key"
+  },
+  "decryptOnlyKeyCallOutTitle": {
+    "message": "Decrypt-only keys are not stored and cannot be retrieved"
+  },
+  "decryptOnlyKeyCallOutBody": {
+    "message": "This key cannot sign in on its own. Store it as a Kubernetes secret. Download or copy before closing."
+  },
   "accessTokenCallOutTitle": {
     "message": "Access tokens are not stored and cannot be retrieved",
     "description": "Notification to inform the user that access tokens are only displayed once and cannot be retrieved again."

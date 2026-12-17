@@ -10,6 +10,7 @@ import { AccessTokenDetails, AccessTokenDialogComponent } from "./access-token-d
 
 export interface AccessTokenOperation {
   serviceAccountView: ServiceAccountView;
+  kind?: "accessToken" | "decryptOnly";
 }
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
@@ -55,15 +56,23 @@ export class AccessTokenCreateDialogComponent implements OnInit {
     const accessTokenView = new AccessTokenView();
     accessTokenView.name = this.formGroup.value.name;
     accessTokenView.expireAt = this.formGroup.value.expirationDateControl;
-    const accessToken = await this.accessService.createAccessToken(
-      this.data.serviceAccountView.organizationId,
-      this.data.serviceAccountView.id,
-      accessTokenView,
-    );
+    const decryptOnly = this.data.kind === "decryptOnly";
+    const accessToken = decryptOnly
+      ? await this.accessService.createDecryptOnlyKey(
+          this.data.serviceAccountView.organizationId,
+          this.data.serviceAccountView.id,
+          accessTokenView,
+        )
+      : await this.accessService.createAccessToken(
+          this.data.serviceAccountView.organizationId,
+          this.data.serviceAccountView.id,
+          accessTokenView,
+        );
     this.openAccessTokenDialog(
       this.data.serviceAccountView.name,
       accessToken,
       accessTokenView.expireAt,
+      decryptOnly,
     );
     await this.dialogRef.close();
   };
@@ -72,12 +81,14 @@ export class AccessTokenCreateDialogComponent implements OnInit {
     serviceAccountName: string,
     accessToken: string,
     expirationDate?: Date,
+    decryptOnly = false,
   ) {
     this.dialogService.open<unknown, AccessTokenDetails>(AccessTokenDialogComponent, {
       data: {
         subTitle: serviceAccountName,
         expirationDate: expirationDate,
         accessToken: accessToken,
+        decryptOnly,
       },
     });
   }
@@ -85,10 +96,12 @@ export class AccessTokenCreateDialogComponent implements OnInit {
   static openNewAccessTokenDialog(
     dialogService: DialogService,
     serviceAccountView: ServiceAccountView,
+    kind: "accessToken" | "decryptOnly" = "accessToken",
   ) {
     return dialogService.open<unknown, AccessTokenOperation>(AccessTokenCreateDialogComponent, {
       data: {
         serviceAccountView,
+        kind,
       },
     });
   }

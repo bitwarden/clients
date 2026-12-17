@@ -20,6 +20,7 @@ import {
 } from "@bitwarden/legacy-crypto";
 
 import { AccessTokenRequest } from "../models/requests/access-token.request";
+import { ApiKeyKind } from "../models/requests/api-key-kind";
 import { RevokeAccessTokensRequest } from "../models/requests/revoke-access-tokens.request";
 import { AccessTokenCreationResponse } from "../models/responses/access-token-creation.response";
 import { AccessTokenResponse } from "../models/responses/access-tokens.response";
@@ -27,6 +28,7 @@ import { AccessTokenView } from "../models/view/access-token.view";
 
 export class AccessService {
   private readonly _accessTokenVersion = "0";
+  private readonly _decryptOnlySegment = "sm-decrypt";
   protected _accessToken: Subject<AccessTokenView> = new Subject();
 
   accessToken$ = this._accessToken.asObservable();
@@ -74,6 +76,39 @@ export class AccessService {
     serviceAccountId: string,
     accessTokenView: AccessTokenView,
   ): Promise<string> {
+    return await this.createKeyString(
+      organizationId,
+      serviceAccountId,
+      accessTokenView,
+      ApiKeyKind.AccessToken,
+    );
+  }
+
+  /**
+   * Mints a decrypt-only key for OIDC token exchange. It uses the same seed, derived key and
+   * encrypted payload as an access token, posted to the separate decrypt-keys route. The key can only
+   * be used with the token-exchange grant; it cannot sign in with client credentials.
+   * Format: `0.sm-decrypt.<apiKeyId>.<clientSecret>:<b64 seed>`.
+   */
+  async createDecryptOnlyKey(
+    organizationId: string,
+    serviceAccountId: string,
+    accessTokenView: AccessTokenView,
+  ): Promise<string> {
+    return await this.createKeyString(
+      organizationId,
+      serviceAccountId,
+      accessTokenView,
+      ApiKeyKind.DecryptOnly,
+    );
+  }
+
+  private async createKeyString(
+    organizationId: string,
+    serviceAccountId: string,
+    accessTokenView: AccessTokenView,
+    kind: ApiKeyKind,
+  ): Promise<string> {
     const key = await this.keyGenerationService.createKeyWithPurpose(
       128,
       "sm-access-token",
@@ -87,7 +122,9 @@ export class AccessService {
     );
     const r = await this.apiService.send(
       "POST",
-      "/service-accounts/" + serviceAccountId + "/access-tokens",
+      "/service-accounts/" +
+        serviceAccountId +
+        (kind === ApiKeyKind.DecryptOnly ? "/decrypt-keys" : "/access-tokens"),
       request,
       true,
       true,
@@ -95,7 +132,8 @@ export class AccessService {
     const result = new AccessTokenCreationResponse(r);
     this._accessToken.next(null);
     const keyB64 = Utils.fromBufferToB64(key.material);
-    return `${this._accessTokenVersion}.${result.id}.${result.clientSecret}:${keyB64}`;
+    const segment = kind === ApiKeyKind.DecryptOnly ? `${this._decryptOnlySegment}.` : "";
+    return `${this._accessTokenVersion}.${segment}${result.id}.${result.clientSecret}:${keyB64}`;
   }
 
   async revokeAccessTokens(serviceAccountId: string, accessTokenIds: string[]): Promise<void> {
@@ -153,6 +191,8 @@ export class AccessService {
           view.name = DECRYPT_ERROR;
         }
         view.scopes = s.scopes;
+        // Servers without decrypt-only keys omit the kind; those keys are all access tokens.
+        view.kind = s.kind ?? ApiKeyKind.AccessToken;
         view.expireAt = s.expireAt ? new Date(s.expireAt) : null;
         view.creationDate = new Date(s.creationDate);
         view.revisionDate = new Date(s.revisionDate);

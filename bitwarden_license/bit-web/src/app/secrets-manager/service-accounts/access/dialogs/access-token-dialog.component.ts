@@ -10,6 +10,7 @@ export interface AccessTokenDetails {
   subTitle: string;
   expirationDate?: Date;
   accessToken: string;
+  decryptOnly?: boolean;
 }
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
