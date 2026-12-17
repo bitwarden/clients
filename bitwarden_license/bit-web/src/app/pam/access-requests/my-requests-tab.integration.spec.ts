@@ -17,6 +17,9 @@ import { Account, AccountService } from "@bitwarden/common/auth/abstractions/acc
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { MessageSender } from "@bitwarden/common/platform/messaging";
+import { mockAccountServiceWith } from "@bitwarden/common/spec";
+import { UserId } from "@bitwarden/common/types/guid";
 import { DialogService, ToastService } from "@bitwarden/components";
 
 import { AccessNameResolverService, ResolvedNames } from "./access-name-resolver.service";
@@ -89,10 +92,14 @@ describe("MyRequestsTabComponent (through the real MyAccessService)", () => {
     requestsApi = mock<AccessRequestSdkService>();
     leasesApi = mock<AccessLeaseSdkService>();
     // The real one, so a push reaches MyAccessService through it as in the app.
-    accessRefresh = new DefaultAccessRefreshService({
-      accessChanged$: () => push$.asObservable(),
-      approverInboxChanged$: () => new Subject<void>(),
-    } as AccessEventService);
+    accessRefresh = new DefaultAccessRefreshService(
+      {
+        accessChanged$: () => push$.asObservable(),
+        approverInboxChanged$: () => new Subject<void>(),
+      } as AccessEventService,
+      mockAccountServiceWith("user-id" as UserId),
+      mock<MessageSender>(),
+    );
     jest.spyOn(accessRefresh, "notifyAccessChanged");
     dialogService = mock<DialogService>();
 

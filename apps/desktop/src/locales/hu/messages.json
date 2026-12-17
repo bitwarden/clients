@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "Megosztott mappa hozzadása"
   },
-  "searchSharedFolder": {
-    "message": "Megosztott mappa keresése"
-  },
-  "searchMyFolder": {
-    "message": "Saját mappák keresése"
-  },
-  "viewSharedFolderWithName": {
-    "message": "Megosztott mappa megtekintése - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Megosztott mappa törlése"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "Megosztás"
   },
-  "moveToOrganization": {
-    "message": "Áthelyezés szervezethez"
-  },
   "movedItemToOrg": {
     "message": "Példaérték $itemname$: titkos elem változóhoz\nPéldaérték $itemname$: cégnév változóhoz\nFájl: messages.json",
     "placeholders": {
@@ -326,20 +308,23 @@
   "attachments": {
     "message": "Mellékletek"
   },
-  "attachmentsNeedFix": {
-    "message": "Ennek az elemnek régi fájl mellékletei vannak, amelyeket javítani kell."
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Upload and attach your important documents to items in your vault."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passports and other IDs"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digital receipts"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Tax forms"
   },
   "viewItem": {
     "message": "Elem megtekintése"
-  },
-  "viewCollectionWithName": {
-    "message": "Gyűjtemény megtekintése - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "Bejelentkezés megtekintése",
@@ -967,6 +952,30 @@
   "authenticatorKey": {
     "message": "Hitelesítő kulcs"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "Automatikus kitöltés opciók"
   },
@@ -1001,6 +1010,10 @@
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
+  },
   "websiteAdded": {
     "message": "A webhely hozzáadásra került."
   },
@@ -1034,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Gyűjtemény $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Saját mappa $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Mappa $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Tulajdonos $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1209,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Kijelöltek törlése"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "A kiválasztott elemek és gyűjtemények végleges törlésre kerülnek."
   },
   "deleteFolder": {
     "message": "Mappa törlése"
@@ -1408,18 +1391,8 @@
     "message": "A vállalati házirend követelményei kerülnek alkalmazásra a generátor beállításaira.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Gyűjtemény keresése"
-  },
   "searchFolder": {
     "message": "Mappa keresése"
-  },
-  "searchFavorites": {
-    "message": "Kedvencek keresése"
-  },
-  "searchType": {
-    "message": "Típus keresése",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Új melléklet hozzáadása"
@@ -2449,9 +2422,6 @@
   "clearAll": {
     "message": "Összes törlése"
   },
-  "done": {
-    "message": "Kész"
-  },
   "filter": {
     "message": "Szűrő"
   },
@@ -2527,6 +2497,9 @@
   "selectedLowercase": {
     "message": "kiválasztva",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "Tömeges műveletek"
@@ -2764,6 +2737,9 @@
   "filePasswordConfirmationMismatch": {
     "message": "A “Fájl jelszó” és a “Fájl jelszó megerősítés“ nem egyezik."
   },
+  "done": {
+    "message": "Kész"
+  },
   "warning": {
     "message": "FIGYELEM",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
@@ -2958,27 +2934,6 @@
     "message": "Lomtár",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Keresés a lomtárban"
-  },
-  "searchArchive": {
-    "message": "Archívum keresés"
-  },
-  "searchLogin": {
-    "message": "Bejelentkezés keresése"
-  },
-  "searchCard": {
-    "message": "Kártya keresése"
-  },
-  "searchIdentity": {
-    "message": "Azonosítás keresése"
-  },
-  "searchSecureNote": {
-    "message": "Biztonságos jegyzet keresése"
-  },
-  "searchSshKey": {
-    "message": "SSH kulcs keresése"
-  },
   "permanentlyDeleteItem": {
     "message": "Az elem végleges törlése"
   },
@@ -3012,17 +2967,17 @@
   "deletedCollections": {
     "message": "A gyűjtemények a törlésre kerültek."
   },
-  "collectionDeleted": {
-    "message": "A gyűjtemény törlésre került."
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "collectionsDeleted": {
-    "message": "A gyűjtemények törlésre kerültek."
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
   },
-  "movedItem": {
-    "message": "Az elem elhelyezésre került."
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
   },
-  "movedItems": {
-    "message": "Az elemek áthelyezésre kerültek."
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Kijelentkezve az összes széf elérés eltávolításra kerül és webes hitelesítésre van szükség az időkifutás után. Biztosan szeretnénk használni ezt a beállítást?"
@@ -3703,9 +3658,6 @@
   "options": {
     "message": "Opciók"
   },
-  "moreOptions": {
-    "message": "További opciók"
-  },
   "optionsForItem": {
     "message": "$NAME$ opciók",
     "placeholders": {
@@ -3891,12 +3843,6 @@
   },
   "allVaults": {
     "message": "Összes széf"
-  },
-  "searchOrganization": {
-    "message": "Szervezet keresése"
-  },
-  "searchMyVault": {
-    "message": "Keresés a saját széfben"
   },
   "forwardedEmail": {
     "message": "Továbbított email álnevek"
@@ -5003,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "Fájl kiválasztása"
+  },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "Fájl kiválasztása"
@@ -6447,9 +6397,6 @@
   "folderName": {
     "message": "Mappanév"
   },
-  "folderHintText": {
-    "message": "Mappa beágyazása a szülőmappa nevének hozzáadásával, majd egy “/” karakterrel. Példa: Közösségi/Fórumok"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -6590,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "Hozzárendelés ezen gyűjteményekhez"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Csak az ezekhez a gyűjteményekhez hozzáféréssel rendelkező szervezeti tagok láthatják az elemet."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Csak az ezekhez a megosztott mappákhoz hozzáféréssel rendelkező széf tagok láthatják az elemet."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Csak az ezekhez a gyűjteményekhez hozzáféréssel rendelkező szervezeti tagok láthatják az elemeket."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Csak az ezekhez a megosztott mappákhoz hozzáféréssel rendelkező széf tagok láthatják az elemeket."
@@ -6622,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Hozzárendelendő gyűjtemények kiválasztása"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ véglegesen átkerül a kiválasztott szervezethez. A továbbiakban nem leszünk a tulajdonosa ezeknek az elemeknek.",
@@ -6657,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 elem véglegesen átkerül a kiválasztott szervezethez. A továbbiakban nem leszünk az elem tulajdonosa."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 elem véglegesen áthelyezésre kerül a kiválasztott széfbe. Többé nem tulajdonoljuk ezt az elemet."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ véglegesen átkerül a kiválasztott szervezethez. A továbbiakban nem leszünk az elemek tulajdonosa.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ véglegesen átkerül a kiválasztott széfhez. A továbbiakban nem leszünk az elemek tulajdonosa.",
@@ -6700,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "A megosztott mappák sikeresen hozzáadásra kerültek."
   },
-  "itemMovedToCollection": {
-    "message": "Az elem átkerült a gyűjteményhez:"
-  },
   "itemAddedToSharedFolder": {
     "message": "Az elem hozzáadásra került a megosztott mappához."
-  },
-  "itemMovedToCollections": {
-    "message": "Az elem átkerült a gyűjteményekhez:"
   },
   "itemAddedToSharedFolders": {
     "message": "Az elem hozzáadásra került a megosztott mappákhoz."
   },
-  "itemsMovedToCollection": {
-    "message": "Az elemek átkerültek a gyűjteményhez:"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Az elemek hozzáadásra kerültek a megosztott mappához."
-  },
-  "itemsMovedToCollections": {
-    "message": "Az elemek átkerültek a gyűjteményekhez:"
   },
   "itemsAddedToSharedFolders": {
     "message": "Az elemek hozzáadásra kerültek a megosztott mappákhoz."
@@ -7147,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "A szervezet felfüggesztésre került."
   },
-  "organizationIsSuspendedDesc": {
-    "message": "A felfüggesztett szervezetek elemei nem érhetők el. Vegyük fel a kapcsolatot a szervezet tulajdonosával segítségért."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% kész",
     "placeholders": {
@@ -7162,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "Nincs elem a lomtárban."
   },
-  "noItemsInTrashDesc": {
-    "message": "A törölt elemek itt jelennek meg és 30 nap elteltével véglegesen törlődnek."
-  },
   "noItemsInTrashDescription": {
     "message": "A törölt elemek itt jelennek meg és 30 nap elteltével véglegesen törlődnek."
-  },
-  "noItemsInVault": {
-    "message": "Nincsenek elemek a széfben."
   },
   "noItemsInMyVault": {
     "message": "Nincsenek elemek a saját széfben."
@@ -7224,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "A széf nemcsak a jelszavakat védi. Itt biztonságosan tárolhatjuk a bejelentkezési adatokat, egyéb azonosítókat, kártyákat és jegyzeteket."
-  },
   "emptySharedFolderDescription": {
     "message": "Adjunk hozzá elemeket ehhez a megosztott mappához, majd adjunk hozzáférést a többi $VAULT_NAME$ tagnak.",
     "placeholders": {
@@ -7253,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "A kezdéshez adjunk hozzá bejelentkezéseket, azonosítókat, kártyákat és egyéb elemeket."
-  },
-  "emptyFavorites": {
-    "message": "Nem lett kedvencnek minősítve egyetlen elem sem."
-  },
-  "emptyFavoritesDesc": {
-    "message": "Gyakran használt elemek hozzáadása a kedvencekhez a gyors hozzáférés érdekében."
   },
   "noSearchResults": {
     "message": "Nincsenek visszakapott keresési eredmények."
@@ -7436,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "Banki kapcsolati telefon"
-  },
-  "searchBankAccount": {
-    "message": "Bankfiók keresése"
-  },
-  "searchPassport": {
-    "message": "Útlevelek keresése"
   },
   "copyAccountNumber": {
     "message": "Számlaszám másolása"
@@ -7643,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Gyűjtemény törlése"
-  },
-  "deleteCollectionsCount": {
-    "message": "$COUNT$ gyűjtemény törlése",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "A gyűjtemény véglegesen törlésre kerül."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Ezek a gyűjtemények végleges törlésre kerülnek."
   },
   "duplicateAttachmentNameError": {
     "message": "Az elemeknek nem lehet több melléklete ugyanazzal a fájlnévvel."
@@ -7898,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Az elemek biztonságos megosztása másokkal"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Ha egy elemet áthelyezünk egy gyűjteménybe, biztonságosan megoszthatjuk azt a szervezet többi tagjával."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "Ha egy elemet megosztott mappába helyezünk, biztonságosan megoszthatjuk azt más széf tagokkal."
   },
@@ -7985,8 +7857,108 @@
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }
