@@ -5,7 +5,6 @@ import { Router } from "@angular/router";
 import { combineLatest, distinctUntilChanged, map, shareReplay } from "rxjs";
 
 import { BrowserPremiumUpgradePromptService } from "@bitwarden/browser/billing/popup/services/browser-premium-upgrade-prompt.service";
-import { VaultLoadingSkeletonComponent } from "@bitwarden/browser/vault/popup/components/vault-loading-skeleton/vault-loading-skeleton.component";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
@@ -20,7 +19,6 @@ import { CurrentAccountComponent } from "../../../auth/popup/account-switching/c
 import { PopOutComponent } from "../../../platform/popup/components/pop-out.component";
 import { PopupHeaderComponent } from "../../../platform/popup/layout/popup-header.component";
 import { PopupPageComponent } from "../../../platform/popup/layout/popup-page.component";
-import { VaultFadeInOutSkeletonComponent } from "../../../vault/popup/components/vault-fade-in-out-skeleton/vault-fade-in-out-skeleton.component";
 
 import { SendFabComponent } from "./send-fab/send-fab.component";
 
@@ -40,8 +38,6 @@ import { SendFabComponent } from "./send-fab/send-fab.component";
     PopupHeaderComponent,
     PopOutComponent,
     CurrentAccountComponent,
-    VaultFadeInOutSkeletonComponent,
-    VaultLoadingSkeletonComponent,
     SendFabComponent,
     SendTableV2Component,
     AsyncPipe,
