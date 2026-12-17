@@ -55,6 +55,18 @@
             }
           </bit-filter-menu>
         }
+        <button
+          slot="end"
+          type="button"
+          bitButton
+          buttonType="secondary"
+          startIcon="bwi-download"
+          id="governance_button_export-bypassing-items"
+          [bitAction]="exportCsv"
+          [disabled]="exportDisabled()"
+        >
+          {{ "pamGovernanceExportCsv" | i18n }}
+        </button>
       </bit-table-toolbar>
       <div slot="empty">
         @switch (viewState()) {
@@ -131,7 +143,20 @@
                 <i class="bwi bwi-lg tw-text-muted {{ typeIcon(row) }}"></i>
               }
             </span>
-            <span class="tw-truncate">{{ itemLabel(row) }}</span>
+            @if (canOpenItem(row)) {
+              <button
+                type="button"
+                bitLink
+                linkType="primary"
+                class="tw-min-w-0 tw-max-w-full tw-overflow-hidden tw-text-start [&_span]:tw-truncate"
+                [id]="'governance_link_item-' + row.cipherId"
+                (click)="openItem(row, 'view')"
+              >
+                {{ itemLabel(row) }}
+              </button>
+            } @else {
+              <span class="tw-truncate">{{ itemLabel(row) }}</span>
+            }
           </div>
         </bit-cell>
       </bit-column>
@@ -165,10 +190,38 @@
           <ul class="tw-m-0 tw-list-none tw-p-0">
             @for (ref of row.rules; track ref.id) {
               <li>
-                {{ ruleLabel(ref) }}
+                @if (links()?.accessRule(ref.id); as target) {
+                  <a
+                    bitLink
+                    [routerLink]="target"
+                    [queryParams]="accessRuleQueryParams"
+                    [attr.aria-label]="'pamGovernanceViewRuleFor' | i18n: ruleLabel(ref)"
+                  >
+                    {{ ruleLabel(ref) }}
+                  </a>
+                } @else {
+                  {{ ruleLabel(ref) }}
+                }
               </li>
             }
           </ul>
+        </bit-cell>
+      </bit-column>
+      <bit-column width="64px">
+        <bit-header-cell>
+          <span class="tw-sr-only">{{ "pamGovernanceEditItem" | i18n }}</span>
+        </bit-header-cell>
+        <bit-cell *bitCellDef="table.columns.actions; let row">
+          @if (canEditItem(row)) {
+            <button
+              type="button"
+              bitIconButton="bwi-pencil-square"
+              size="small"
+              [id]="'governance_button_edit-item-' + row.cipherId"
+              [label]="'pamGovernanceEditItem' | i18n"
+              (click)="openItem(row, 'form')"
+            ></button>
+          }
         </bit-cell>
       </bit-column>
     </bit-table-v2>

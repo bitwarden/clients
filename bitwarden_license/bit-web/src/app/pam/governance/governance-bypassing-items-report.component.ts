@@ -1,18 +1,27 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  Injector,
   OnInit,
+  afterNextRender,
   computed,
   inject,
   linkedSignal,
+  signal,
   viewChild,
 } from "@angular/core";
-import { Params, RouterLink } from "@angular/router";
+import { Params, Router, RouterLink } from "@angular/router";
+import { lastValueFrom } from "rxjs";
 
 import { IconComponent } from "@bitwarden/angular/vault/components/icon.component";
 import { AccountWarning, NoResults, Party } from "@bitwarden/assets/svg";
+import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { OrganizationId } from "@bitwarden/common/types/guid";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
+import { CipherId, OrganizationId } from "@bitwarden/common/types/guid";
+import { CipherRepromptType } from "@bitwarden/common/vault/enums/cipher-reprompt-type";
 import { DIALOG_CIPHER_MENU_ITEMS } from "@bitwarden/common/vault/types/cipher-menu-items";
 import {
   AsyncActionsModule,
@@ -24,6 +33,7 @@ import {
   BitTableV2Component,
   ButtonModule,
   ColumnName,
+  DialogService,
   FilterMenuModule,
   IconButtonModule,
   LinkModule,
@@ -39,7 +49,11 @@ import {
 import { I18nPipe } from "@bitwarden/ui-common";
 import {
   CipherFormConfigService,
+  PasswordRepromptService,
   RoutedVaultFilterService,
+  VaultItemDialogComponent,
+  VaultItemDialogMode,
+  VaultItemDialogResult,
   Vfo1TerminologyService,
 } from "@bitwarden/vault";
 import { HeaderModule } from "@bitwarden/web-vault/app/layouts/header/header.module";
@@ -54,8 +68,10 @@ import {
   deriveCoverageState,
   filterCoverageRows,
 } from "./governance-coverage";
+import { GovernanceExportService } from "./governance-export.service";
 import { GovernanceFolderChipsComponent } from "./governance-folder-chips.component";
 import { shortId } from "./governance-labels";
+import { ACCESS_RULE_FROM_COVERAGE_PARAMS } from "./governance-links";
 import { GovernanceService } from "./governance.service";
 
 /** The key under which the table adopts the toolbar's search box in its filter values. */
@@ -116,9 +132,22 @@ export class GovernanceBypassingItemsReportComponent implements OnInit {
   private readonly i18nService = inject(I18nService);
   private readonly terminology = inject(Vfo1TerminologyService);
   private readonly governance = inject(GovernanceService);
+  private readonly exportService = inject(GovernanceExportService);
+  private readonly fileDownloadService = inject(FileDownloadService);
   private readonly context = injectGovernanceContext();
+  private readonly passwordRepromptService = inject(PasswordRepromptService);
+  private readonly dialogService = inject(DialogService);
+  private readonly validationService = inject(ValidationService);
+  private readonly logService = inject(LogService);
+  private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
+  /** One item dialog at a time; a second click while one is opening is ignored. */
+  private readonly openingItem = signal(false);
 
   protected readonly links = this.context.links;
+  protected readonly accessRuleQueryParams = ACCESS_RULE_FROM_COVERAGE_PARAMS;
 
   protected readonly noResultsSvg = NoResults;
   protected readonly partySvg = Party;
@@ -142,10 +171,12 @@ export class GovernanceBypassingItemsReportComponent implements OnInit {
     return typeof value === "string" ? value : "";
   });
 
-  protected readonly table = defineTable<GatingGapRow, never>(computed(() => this.filteredRows()));
+  protected readonly table = defineTable<GatingGapRow, "actions">(
+    computed(() => this.filteredRows()),
+  );
 
   private readonly tableRef =
-    viewChild<BitTableV2Component<GatingGapRow, never>>(BitTableV2Component);
+    viewChild<BitTableV2Component<GatingGapRow, "actions">>(BitTableV2Component);
 
   /**
    * The shared folders picked in the filter menu. The menu keeps its own value and registers it
@@ -196,12 +227,18 @@ export class GovernanceBypassingItemsReportComponent implements OnInit {
     this.folderOptions().filter((option) => option.section === "protected"),
   );
 
-  protected readonly displayedColumns = computed<ColumnName<GatingGapRow, never>[]>(() => [
+  protected readonly displayedColumns = computed<ColumnName<GatingGapRow, "actions">[]>(() => [
     "cipherName",
     "ungatedCollections",
     "gatedCollections",
     "rules",
+    ...(this.links()?.vault != null ? (["actions"] as const) : []),
   ]);
+
+  /** Nothing to export while the list is read or unavailable, or when the filters leave no row. */
+  protected readonly exportDisabled = computed(
+    () => this.loadingRows() || this.rows() == null || this.filteredRows().length === 0,
+  );
 
   /**
    * Ascending only: the table negates a column's sort function for a descending sort, which
@@ -235,10 +272,125 @@ export class GovernanceBypassingItemsReportComponent implements OnInit {
     void this.governance.load(this.context.organizationId as OrganizationId);
   }
 
+  /** Writes the rows on screen, in the order shown, so a search or filter narrows the file too. */
+  protected readonly exportCsv = async (): Promise<void> => {
+    this.fileDownloadService.download({
+      fileName: this.exportService.getBypassingItemsFileName(),
+      blobData: this.exportService.getBypassingItemsCsv(this.tableRef()?.sorted() ?? []),
+      blobOptions: { type: "text/csv" },
+    });
+  };
+
+  /**
+   * An item opens in the item dialog over this page. Only an item this viewer's vault decrypted
+   * opens, and only a caller who can see every shared folder, which is what lets them read it as
+   * an administrator.
+   */
+  protected canOpenItem(row: GatingGapRow): boolean {
+    return this.links()?.vault != null && row.cipherName != null;
+  }
+
+  /** The edit button, for a viewer who may edit the item; the dialog never opens a form otherwise. */
+  protected canEditItem(row: GatingGapRow): boolean {
+    return this.canOpenItem(row) && row.canEdit;
+  }
+
   protected typeIcon(row: GatingGapRow): string {
     return (
       DIALOG_CIPHER_MENU_ITEMS.find((menuItem) => menuItem.type === row.type)?.icon ??
       FALLBACK_TYPE_ICON
+    );
+  }
+
+  /**
+   * Opens the item in the vault's item dialog over this page. The dialog does not ask for the
+   * master password itself, so an item with reprompt on is gated here, as the vault gates it,
+   * before anything of it is shown. The dialog itself falls back to view for a viewer who cannot
+   * edit, so `form` is only ever asked for through the edit button.
+   */
+  protected async openItem(row: GatingGapRow, mode: VaultItemDialogMode): Promise<void> {
+    if (this.openingItem()) {
+      return;
+    }
+    this.openingItem.set(true);
+    let closed = false;
+    let result: VaultItemDialogResult | undefined;
+    try {
+      // Resolved on first use: it pulls in the policy, collection and cipher reads, which the
+      // table has no need of until an item is opened.
+      const formConfig = await this.injector
+        .get(CipherFormConfigService)
+        .buildConfig("edit", row.cipherId as CipherId, row.type ?? undefined);
+      const cipher = formConfig.originalCipher;
+      if (cipher == null) {
+        throw new Error("Access coverage could not read the item to open it.");
+      }
+      if (
+        cipher.reprompt !== CipherRepromptType.None &&
+        !(await this.passwordRepromptService.showPasswordPrompt())
+      ) {
+        return;
+      }
+      const dialogRef = VaultItemDialogComponent.open(this.dialogService, {
+        mode,
+        formConfig,
+        isAdminConsoleAction: true,
+      });
+      result = await lastValueFrom(dialogRef.closed, { defaultValue: undefined });
+      closed = true;
+    } catch (e) {
+      this.logService.error(e);
+      this.validationService.showError(e);
+    } finally {
+      // Released as soon as the dialog is gone, so a slow re-read after a save can never leave
+      // every item link ignoring clicks.
+      this.openingItem.set(false);
+    }
+    try {
+      if (closed) {
+        // The dialog writes `?action&itemId` as it switches modes; none of it means anything here.
+        await this.router.navigate([], {
+          queryParams: { action: null, itemId: null },
+          queryParamsHandling: "merge",
+          replaceUrl: true,
+        });
+        await this.afterItemDialog(result);
+      }
+    } catch (e) {
+      this.logService.error(e);
+    } finally {
+      this.restoreFocus(row, mode);
+    }
+  }
+
+  /** Not on PremiumUpgrade or a plain close: nothing about the item changed. */
+  private async afterItemDialog(result: VaultItemDialogResult | undefined): Promise<void> {
+    if (
+      result === VaultItemDialogResult.Saved ||
+      result === VaultItemDialogResult.Deleted ||
+      result === VaultItemDialogResult.Restored
+    ) {
+      // A save can change which folders an item is in, and so whether it is a gap at all.
+      await this.refresh();
+    }
+  }
+
+  /** Back to the button that opened the dialog, once the rows have rendered. */
+  private restoreFocus(row: GatingGapRow, mode: VaultItemDialogMode): void {
+    afterNextRender(
+      () => {
+        const itemLink = `governance_link_item-${row.cipherId}`;
+        const ids =
+          mode === "form" ? [`governance_button_edit-item-${row.cipherId}`, itemLink] : [itemLink];
+        for (const id of ids) {
+          const target = this.host.nativeElement.querySelector<HTMLElement>(`[id="${id}"]`);
+          if (target != null) {
+            target.focus();
+            return;
+          }
+        }
+      },
+      { injector: this.injector },
     );
   }
 

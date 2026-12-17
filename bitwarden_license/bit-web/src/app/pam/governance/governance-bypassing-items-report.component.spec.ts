@@ -1,10 +1,25 @@
 import { ChangeDetectionStrategy, Component, NO_ERRORS_SCHEMA, input, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
+import { Router } from "@angular/router";
+import { mock } from "jest-mock-extended";
+import * as papa from "papaparse";
+import { of } from "rxjs";
 
 import { IconComponent } from "@bitwarden/angular/vault/components/icon.component";
+import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
+import { CipherRepromptType } from "@bitwarden/common/vault/enums/cipher-reprompt-type";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { BitTableV2Component, DialogService } from "@bitwarden/components";
+import {
+  CipherFormConfig,
+  CipherFormConfigService,
+  PasswordRepromptService,
+  VaultItemDialogComponent,
+  VaultItemDialogResult,
+} from "@bitwarden/vault";
 import { HeaderModule } from "@bitwarden/web-vault/app/layouts/header/header.module";
 
 import {
@@ -28,27 +43,43 @@ class StubIconComponent {
 }
 
 describe("GovernanceBypassingItemsReportComponent", () => {
+  let formConfigService: ReturnType<typeof mock<CipherFormConfigService>>;
+  let passwordRepromptService: ReturnType<typeof mock<PasswordRepromptService>>;
+  let validationService: ReturnType<typeof mock<ValidationService>>;
+  let openDialog: jest.SpyInstance;
+  let dialogResult: VaultItemDialogResult | undefined;
   let fixture: ComponentFixture<GovernanceBypassingItemsReportComponent>;
   let data: ReturnType<typeof signal<GovernanceSnapshot | null>>;
   let detailLoading: ReturnType<typeof signal<boolean>>;
   let organization: ReturnType<typeof allowedOrganization>;
+  let download: jest.Mock;
   let load: jest.Mock;
 
   const create = async () => {
     await TestBed.configureTestingModule({
       imports: [GovernanceBypassingItemsReportComponent],
-      providers: [].concat(
-        governancePageProviders({
-          snapshot: data,
-          organization,
-          detailLoading,
-          load,
-        }) as never,
-      ),
+      providers: [
+        { provide: PasswordRepromptService, useValue: passwordRepromptService },
+        { provide: ValidationService, useValue: validationService },
+        { provide: LogService, useValue: mock<LogService>() },
+      ]
+        .concat(
+          governancePageProviders({
+            snapshot: data,
+            organization,
+            detailLoading,
+            load,
+          }) as never,
+        )
+        .concat([{ provide: FileDownloadService, useValue: { download } }] as never),
     })
       .overrideComponent(GovernanceBypassingItemsReportComponent, {
         remove: { imports: [HeaderModule, IconComponent] },
         add: { imports: [StubIconComponent], schemas: [NO_ERRORS_SCHEMA] },
+      })
+      // The real form config reads the organization, collections and cipher; the dialog is a spy.
+      .overrideComponent(GovernanceBypassingItemsReportComponent, {
+        set: { providers: [{ provide: CipherFormConfigService, useValue: formConfigService }] },
       })
       .compileComponents();
     // Overridden rather than provided, since the table toolbar injects its own `DialogService`,
@@ -62,11 +93,25 @@ describe("GovernanceBypassingItemsReportComponent", () => {
   };
 
   beforeEach(() => {
+    formConfigService = mock<CipherFormConfigService>();
+    formConfigService.buildConfig.mockResolvedValue({
+      originalCipher: { reprompt: CipherRepromptType.None },
+    } as unknown as CipherFormConfig);
+    passwordRepromptService = mock<PasswordRepromptService>();
+    passwordRepromptService.showPasswordPrompt.mockResolvedValue(true);
+    validationService = mock<ValidationService>();
+    dialogResult = undefined;
+    openDialog = jest
+      .spyOn(VaultItemDialogComponent, "open")
+      .mockImplementation(() => ({ closed: of(dialogResult) }) as never);
     data = signal<GovernanceSnapshot | null>(snapshot());
     detailLoading = signal(false);
     organization = allowedOrganization();
+    download = jest.fn();
     load = jest.fn().mockResolvedValue(undefined);
   });
+
+  afterEach(() => openDialog.mockRestore());
 
   const root = () => fixture.nativeElement as HTMLElement;
   const text = () => (root().textContent ?? "").replace(/\s+/g, " ");
@@ -105,6 +150,11 @@ describe("GovernanceBypassingItemsReportComponent", () => {
     expect(text()).toContain("pamGovernanceUnknownItemRef 7a2e9a4b");
   });
 
+  it("links each rule to its edit page when the caller can manage access rules", async () => {
+    await create();
+    expect(hrefs()).toContain("/organizations/org-1/pam/access-rules/rule-1?from=coverage");
+  });
+
   it("names the rule without a link when the caller cannot manage access rules", async () => {
     organization.canManageAccessRules = false;
     await create();
@@ -137,8 +187,15 @@ describe("GovernanceBypassingItemsReportComponent", () => {
     expect(table().filtered()).toHaveLength(0);
   });
 
+  const itemId = "5d1c3d57-2a52-4a35-8f52-1d0b4c1e7e20";
   const itemButtons = () =>
     Array.from(root().querySelectorAll<HTMLButtonElement>('[id^="governance_link_item-"]'));
+  const editButton = (id = itemId) =>
+    root().querySelector<HTMLButtonElement>(`#governance_button_edit-item-${id}`);
+  const settle = async () => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
 
   describe("links", () => {
     const folderHrefs = () =>
@@ -179,12 +236,104 @@ describe("GovernanceBypassingItemsReportComponent", () => {
     });
   });
 
+  describe("export", () => {
+    const exportButton = () =>
+      root().querySelector<HTMLButtonElement>("#governance_button_export-bypassing-items");
+    const exported = () => {
+      const [file] = download.mock.calls[0];
+      return {
+        fileName: file.fileName as string,
+        rows: papa.parse<Record<string, string>>(file.blobData as string, {
+          header: true,
+          skipEmptyLines: true,
+        }).data,
+      };
+    };
+    const search = (term: string) => {
+      table()
+        .filterControls()
+        .find((c) => c.key() === "search")
+        ?.setValue(term);
+      fixture.detectChanges();
+    };
+
+    it("writes every row on screen as a governance-prefixed CSV", async () => {
+      await create();
+      exportButton()?.click();
+      await fixture.whenStable();
+
+      expect(download).toHaveBeenCalledTimes(1);
+      const { fileName, rows } = exported();
+      expect(fileName).toMatch(/^bitwarden_pam_governance_bypassing_items.*\.csv$/);
+      expect(Object.keys(rows[0])).toEqual([
+        "pamGovernanceColumnItem",
+        "pamGovernanceColumnGatedIn",
+        "pamGovernanceColumnUngatedIn",
+        "pamGovernanceColumnRule",
+      ]);
+      expect(rows).toHaveLength(2);
+      expect(rows.find((row) => row.pamGovernanceColumnItem === "Prod DB")).toMatchObject({
+        pamGovernanceColumnGatedIn: "Production",
+        pamGovernanceColumnRule: "Production access",
+      });
+    });
+
+    it("labels names the viewer cannot resolve like the page does", async () => {
+      await create();
+      exportButton()?.click();
+      await fixture.whenStable();
+
+      expect(
+        exported().rows.find(
+          (row) => row.pamGovernanceColumnItem === "pamGovernanceUnknownItemRef 7a2e9a4b",
+        ),
+      ).toMatchObject({
+        pamGovernanceColumnRule: "pamGovernanceUnknownRuleRef c8e4a1d2",
+      });
+    });
+
+    it("neutralizes a name a spreadsheet would read as a formula", async () => {
+      await create();
+      exportButton()?.click();
+      await fixture.whenStable();
+
+      expect(
+        exported().rows.find((row) => row.pamGovernanceColumnItem === "Prod DB")
+          ?.pamGovernanceColumnUngatedIn,
+      ).toBe("'=Shared logins");
+    });
+
+    it("writes only the rows the search leaves", async () => {
+      await create();
+      search("prod db");
+      exportButton()?.click();
+      await fixture.whenStable();
+
+      expect(exported().rows.map((row) => row.pamGovernanceColumnItem)).toEqual(["Prod DB"]);
+    });
+
+    it("is disabled while the search leaves no row", async () => {
+      await create();
+      expect(exportButton()?.getAttribute("aria-disabled")).toBeNull();
+      search("zzz");
+      for (let i = 0; i < 3; i++) {
+        fixture.detectChanges();
+        await fixture.whenStable();
+      }
+      expect(exportButton()?.getAttribute("aria-disabled")).toBe("true");
+    });
+  });
+
   it("sets the loading flag on the table while the list is being read", async () => {
     data.set(snapshot({ gatingGaps: { count: 2, rows: null } }));
     detailLoading.set(true);
     await create();
     expect(table().loading()).toBe(true);
     expect(root().querySelector("bit-section")?.getAttribute("aria-busy")).toBe("true");
+    const button = root().querySelector<HTMLButtonElement>(
+      "#governance_button_export-bypassing-items",
+    );
+    expect(button?.getAttribute("aria-disabled")).toBe("true");
   });
 
   it("does not flag the table as loading once the list is read", async () => {
@@ -351,6 +500,131 @@ describe("GovernanceBypassingItemsReportComponent", () => {
       await settle();
       expect(sortedNames()).toEqual(["Zeta open item", "Beta open item", "Alpha protected item"]);
     });
+
+    it("exports only the rows the filters leave, and disables the export when none are left", async () => {
+      await create();
+      await setSearch("rotator");
+      const button = root().querySelector<HTMLButtonElement>(
+        "#governance_button_export-bypassing-items",
+      );
+      button?.click();
+      await fixture.whenStable();
+      const [file] = download.mock.calls[0];
+      const exported = papa.parse<Record<string, string>>(file.blobData as string, {
+        header: true,
+        skipEmptyLines: true,
+      }).data;
+      expect(exported.map((row) => row.pamGovernanceColumnItem)).toEqual([
+        "key vault rotator",
+        "Root rotator",
+      ]);
+
+      await setSearch("zzz");
+      expect(button?.getAttribute("aria-disabled")).toBe("true");
+    });
+
+    it("opens an item only when the vault is open to the caller and the name resolved", async () => {
+      await create();
+      // Eight of the nine names resolved.
+      expect(itemButtons()).toHaveLength(8);
+    });
+
+    it("offers a keyboard-focusable Edit item button that carries the item id", async () => {
+      await create();
+      const edit = editButton("00000000-0000-4000-8000-000000000001");
+      expect(edit).not.toBeNull();
+      expect(edit?.getAttribute("href")).toBeNull();
+      expect(edit?.getAttribute("tabindex")).not.toBe("-1");
+      edit?.focus();
+      expect(document.activeElement).toBe(edit);
+    });
+
+    it("offers no Edit item link for an item with no resolved name", async () => {
+      await create();
+      expect(
+        root().querySelector("#governance_button_edit-item-00000000-0000-4000-8000-000000000007"),
+      ).toBeNull();
+    });
+  });
+
+  describe("opening an item", () => {
+    const click = async (button: HTMLButtonElement | null) => {
+      button?.click();
+      await settle();
+    };
+
+    it("opens the item's name in the dialog in view mode, without navigating", async () => {
+      await create();
+      const navigate = jest.spyOn(TestBed.inject(Router), "navigate");
+      expect(itemButtons().map((b) => b.getAttribute("href"))).toEqual([null]);
+
+      await click(itemButtons()[0]);
+
+      expect(formConfigService.buildConfig).toHaveBeenCalledWith("edit", itemId, 1);
+      expect(openDialog).toHaveBeenCalledTimes(1);
+      expect(openDialog.mock.calls[0][1]).toMatchObject({
+        mode: "view",
+        isAdminConsoleAction: true,
+      });
+      // Only the dialog's own query params are cleaned up; the page is never left.
+      expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({ replaceUrl: true }));
+    });
+
+    it("opens the edit button's dialog in form mode", async () => {
+      await create();
+      await click(editButton());
+      expect(openDialog.mock.calls[0][1]).toMatchObject({
+        mode: "form",
+        isAdminConsoleAction: true,
+      });
+    });
+
+    it("asks for the master password first when the item requires it, and stops if refused", async () => {
+      formConfigService.buildConfig.mockResolvedValue({
+        originalCipher: { reprompt: CipherRepromptType.Password },
+      } as unknown as CipherFormConfig);
+      passwordRepromptService.showPasswordPrompt.mockResolvedValue(false);
+      await create();
+
+      await click(itemButtons()[0]);
+
+      expect(passwordRepromptService.showPasswordPrompt).toHaveBeenCalledTimes(1);
+      expect(openDialog).not.toHaveBeenCalled();
+    });
+
+    it("does not ask for the master password when the item does not require it", async () => {
+      await create();
+      await click(itemButtons()[0]);
+      expect(passwordRepromptService.showPasswordPrompt).not.toHaveBeenCalled();
+      expect(openDialog).toHaveBeenCalled();
+    });
+
+    it("shows the error and opens nothing when the item cannot be read", async () => {
+      formConfigService.buildConfig.mockRejectedValue(new Error("nope"));
+      await create();
+      await click(itemButtons()[0]);
+      expect(validationService.showError).toHaveBeenCalled();
+      expect(openDialog).not.toHaveBeenCalled();
+    });
+
+    it.each([VaultItemDialogResult.Saved, VaultItemDialogResult.Deleted])(
+      "reads the page again after the dialog closes with %s",
+      async (result) => {
+        dialogResult = result;
+        await create();
+        load.mockClear();
+        await click(itemButtons()[0]);
+        expect(load).toHaveBeenCalledWith("org-1");
+      },
+    );
+
+    it("leaves the page as it was when the dialog is closed without a change", async () => {
+      dialogResult = VaultItemDialogResult.PremiumUpgrade;
+      await create();
+      load.mockClear();
+      await click(itemButtons()[0]);
+      expect(load).not.toHaveBeenCalled();
+    });
   });
 
   describe("icons", () => {
@@ -367,6 +641,69 @@ describe("GovernanceBypassingItemsReportComponent", () => {
     it("falls back to the item type's glyph for an item with no copy", async () => {
       await create();
       expect(root().querySelectorAll("bit-cell i.bwi.bwi-globe").length).toBeGreaterThan(0);
+    });
+  });
+
+  describe("row actions", () => {
+    const editButtons = () =>
+      Array.from(
+        root().querySelectorAll<HTMLButtonElement>('[id^="governance_button_edit-item-"]'),
+      );
+
+    it("offers the edit button as the only control in its actions cell", async () => {
+      await create();
+      const cells = Array.from(root().querySelectorAll("bit-cell")).filter((cell) =>
+        cell.querySelector('[id^="governance_button_edit-item-"]'),
+      );
+      expect(cells.length).toBeGreaterThan(0);
+      for (const cell of cells) {
+        expect(cell.querySelectorAll("a, button")).toHaveLength(1);
+      }
+    });
+
+    it("names the edit button for screen readers and shows the pencil", async () => {
+      await create();
+      const edit = editButton();
+      expect(edit?.getAttribute("bitIconButton") ?? edit?.getAttribute("biticonbutton")).toBe(
+        "bwi-pencil-square",
+      );
+      expect(edit?.getAttribute("aria-label")?.trim()).toBe("pamGovernanceEditItem");
+    });
+
+    it("offers no edit button for an item the viewer cannot edit", async () => {
+      const rows = data()?.gatingGaps?.rows ?? [];
+      data.update((value) =>
+        value == null || value.gatingGaps == null
+          ? value
+          : {
+              ...value,
+              gatingGaps: {
+                ...value.gatingGaps,
+                rows: rows.map((r) => ({ ...r, canEdit: false })),
+              },
+            },
+      );
+      await create();
+      expect(editButtons()).toHaveLength(0);
+      expect(itemButtons()).toHaveLength(1);
+    });
+
+    it("has no row menu or add-rule control", async () => {
+      await create();
+      expect(root().querySelector('[id^="governance_button_row-options-"]')).toBeNull();
+      expect(root().querySelector('[id^="governance_button_add-rule-"]')).toBeNull();
+      expect(root().querySelector("[bitmenutriggerfor], .bwi-ellipsis-h")).toBeNull();
+      expect(document.querySelector('[id^="governance_button_add-rule-"]')).toBeNull();
+    });
+
+    it("has no edit buttons when the caller cannot open the vault", async () => {
+      organization.canViewAllCollections = false;
+      await create();
+      const component = fixture.componentInstance as unknown as {
+        displayedColumns: () => string[];
+      };
+      expect(component.displayedColumns()).not.toContain("actions");
+      expect(editButtons()).toHaveLength(0);
     });
   });
 });

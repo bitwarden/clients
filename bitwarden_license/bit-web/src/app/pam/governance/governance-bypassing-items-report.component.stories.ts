@@ -7,6 +7,7 @@ import { expect, findAllByRole, findByPlaceholderText, userEvent, within } from 
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import {
@@ -60,6 +61,7 @@ function story(data: GovernanceSnapshot, options: { loading?: boolean } = {}) {
           useValue: { activeAccount$: new BehaviorSubject({ id: "user-1" }) },
         },
         { provide: ConfigService, useValue: { getFeatureFlag$: () => of(true) } },
+        { provide: FileDownloadService, useValue: { download: (): void => undefined } },
       ],
     }),
   ];

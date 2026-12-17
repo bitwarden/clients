@@ -74,6 +74,7 @@ import {
 import { isGuid } from "@bitwarden/guid";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { accessCoverageRoute } from "../../governance/governance-links";
 import { GovernedCollectionsService } from "../../services/governed-collections.service";
 import { HasUnsavedChangesDialog } from "../../unsaved-changes.guard";
 import { ACCESS_RULE_TEMPLATES } from "../access-rule-templates";
@@ -143,6 +144,12 @@ export class AccessRuleEditComponent implements HasUnsavedChangesDialog {
    * signal; the value is not read.
    */
   protected readonly renaming = this.route.snapshot.queryParams.renaming != null;
+  /**
+   * Set by the Access coverage page's rule links (`?from=coverage`): the breadcrumb leads back there
+   * and cancel, save and delete return there instead of to the list.
+   */
+  protected readonly fromCoverage = this.route.snapshot.queryParams.from === "coverage";
+  protected readonly coverageRoute = accessCoverageRoute(this.organizationId);
 
   protected readonly editing = this.accessRuleId != null;
   protected readonly noDurationCap = NO_DURATION_CAP;
@@ -556,7 +563,7 @@ export class AccessRuleEditComponent implements HasUnsavedChangesDialog {
 
   /** Leaves through the route's guard, which asks before discarding. */
   protected readonly cancel = async (): Promise<void> => {
-    await this.router.navigate([".."], { relativeTo: this.route });
+    await this.leave();
   };
 
   protected readonly remove = async (): Promise<void> => {
@@ -590,6 +597,12 @@ export class AccessRuleEditComponent implements HasUnsavedChangesDialog {
   private navigateToList(): Promise<boolean> {
     // An exit the admin already agreed to; the CanDeactivate guard must not ask a second time.
     this.formGroup.markAsPristine();
-    return this.router.navigate([".."], { relativeTo: this.route });
+    return this.leave();
+  }
+
+  private leave(): Promise<boolean> {
+    return this.fromCoverage
+      ? this.router.navigate(this.coverageRoute)
+      : this.router.navigate([".."], { relativeTo: this.route });
   }
 }
