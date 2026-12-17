@@ -221,7 +221,9 @@ export function findExceedsMax(message: string): ExceedsMax | undefined {
     return undefined;
   }
   const maxSeconds = Number(match[2]);
-  return Number.isSafeInteger(maxSeconds)
-    ? { scope: match[1] === "duration" ? "duration" : "window", maxSeconds }
-    : undefined;
+  if (!Number.isSafeInteger(maxSeconds)) {
+    return undefined;
+  }
+  const scope = match[1] === "duration" ? "duration" : "window";
+  return { scope, maxSeconds };
 }
