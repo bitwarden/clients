@@ -1,13 +1,15 @@
 import type { UserId } from "@bitwarden/common/types/guid";
 import type { AccessRequestView } from "@bitwarden/sdk-internal";
 
-import { isLeaseLive, PamSdkService, sdkIdToString } from "../shared";
+import { describePamError, isLeaseLive, PamSdkService, sdkIdToString, toSdkId } from "../shared";
 
 const HISTORY_PAGE_SIZE = 100;
 const HISTORY_MAX_PAGES = 20;
 
 /** Whether a lease an approver may still end is running. */
 export type ApprovalLeaseLiveness = "live" | "ended";
+
+export type ApprovalVerdict = "approve" | "deny";
 
 /**
  * An access request as the approver sees it: ids, states and timestamps, plus the requester and
@@ -39,6 +41,14 @@ export interface ApprovalRow {
   producedLeaseNotAfter?: string;
 }
 
+/** The partial view `decide` returns: only what the server guarantees. */
+export interface ApprovalDecisionResult {
+  id: string;
+  status: string;
+  resolvedAt?: string;
+  verdict: string;
+}
+
 export interface ManagedLeaseRow {
   leaseId: string;
   requestId: string;
@@ -49,6 +59,23 @@ export interface ManagedLeaseRow {
   leaseStatus: string;
   notAfter?: string;
   liveness: ApprovalLeaseLiveness;
+}
+
+/** The refusals of `decide` and `cancel` that mean someone else got there first. */
+export type ApprovalSettledOutcome = "already-resolved" | "window-ended";
+
+const SETTLED_CODES: ReadonlySet<string> = new Set<ApprovalSettledOutcome>([
+  "already-resolved",
+  "window-ended",
+]);
+
+/**
+ * The non-fatal outcome behind a failure: the request was already resolved (decided by another
+ * approver, withdrawn or retracted) or its window has ended. `undefined` for any other failure.
+ */
+export function settledOutcome(e: unknown): ApprovalSettledOutcome | undefined {
+  const code = describePamError(e).code;
+  return code != null && SETTLED_CODES.has(code) ? (code as ApprovalSettledOutcome) : undefined;
 }
 
 export function toApprovalRow(view: AccessRequestView): ApprovalRow {
@@ -110,7 +137,7 @@ export function deriveManagedLeases(rows: AccessRequestView[], nowMs: number): M
 
 /**
  * The approver's operations. Audience is anyone with Manage on a governed collection, or an
- * admin who can edit all items. This service only reads. It does not gate on a role itself: the CLI refuses
+ * admin who can edit all items. This service does not gate on a role itself: the CLI refuses
  * approval commands before they reach it, from the locally synced organizations and collections
  * (`ApproverPrivilegeService`, applied by the CLI's approver guard). That check is local and
  * fails closed, so a user who has just been granted Manage must `bw sync` before the commands
@@ -159,5 +186,40 @@ export class ApprovalsService {
   async managedLeases(userId: UserId): Promise<ManagedLeaseRow[]> {
     const rows = await this.pamSdk.run(userId, (pam) => pam.approvals().list_approved());
     return deriveManagedLeases(rows, this.now()).filter((l) => l.liveness === "live");
+  }
+
+  /** `decide` returns a partial view, so only the id, status, resolved time and verdict are read. */
+  async decide(
+    userId: UserId,
+    requestId: string,
+    verdict: ApprovalVerdict,
+    comment: string | undefined,
+  ): Promise<ApprovalDecisionResult> {
+    const id = toSdkId<AccessRequestView["id"]>(requestId, "request id");
+    const view = await this.pamSdk.run(userId, (pam) =>
+      pam.approvals().decide(id, { verdict, comment }),
+    );
+    const decided = view.decisions?.[view.decisions.length - 1];
+    return {
+      id: sdkIdToString(view.id),
+      status: view.status,
+      resolvedAt: view.resolvedAt,
+      verdict: view.humanDecision?.verdict ?? decided?.verdict ?? verdict,
+    };
+  }
+
+  /**
+   * Revokes an approved request the requester has not started. The server records it as the
+   * approver's denial, and the reason is shown to the requester.
+   */
+  async withdraw(userId: UserId, requestId: string, reason: string): Promise<void> {
+    const id = toSdkId<AccessRequestView["id"]>(requestId, "request id");
+    await this.pamSdk.run(userId, (pam) => pam.approvals().revoke(id, { reason }));
+  }
+
+  /** Ends a live lease through `leases().end`. The reason goes to the audit trail only. */
+  async revokeLease(userId: UserId, leaseId: string, reason: string | undefined): Promise<void> {
+    const id = toSdkId<NonNullable<AccessRequestView["producedLeaseId"]>>(leaseId, "lease id");
+    await this.pamSdk.run(userId, (pam) => pam.leases().end(id, { reason }));
   }
 }

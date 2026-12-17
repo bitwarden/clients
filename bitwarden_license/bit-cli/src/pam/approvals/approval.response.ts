@@ -1,4 +1,8 @@
-import type { ApprovalRow, ManagedLeaseRow } from "@bitwarden/bit-common/pam/approvals";
+import type {
+  ApprovalDecisionResult,
+  ApprovalRow,
+  ManagedLeaseRow,
+} from "@bitwarden/bit-common/pam/approvals";
 import { sanitizeUntrusted, type PamNames } from "@bitwarden/bit-common/pam/shared";
 
 import { isoDate, PamObject, PamResponse } from "../shared";
@@ -72,6 +76,22 @@ export class ApprovalRowResponse extends PamResponse {
   }
 }
 
+/** The partial view of a decision: id, status, resolved time and verdict, nothing else. */
+export class ApprovalDecisionResponse extends PamResponse {
+  id: string;
+  status: string;
+  resolvedAt?: string;
+  verdict: string;
+
+  constructor(result: ApprovalDecisionResult) {
+    super(PamObject.Approval);
+    this.id = result.id;
+    this.status = result.status;
+    this.resolvedAt = isoDate(result.resolvedAt);
+    this.verdict = result.verdict;
+  }
+}
+
 /** A lease the approver's decisions produced, derived from history rows. */
 export class ManagedLeaseResponse extends PamResponse {
   leaseId: string;
@@ -101,5 +121,16 @@ export class ManagedLeaseResponse extends PamResponse {
     this.leaseStatus = row.leaseStatus;
     this.notAfter = isoDate(row.notAfter);
     this.liveness = row.liveness;
+  }
+}
+
+/** The result of a withdrawal or a lease revocation, which return no view. */
+export class ApprovalActionResponse extends PamResponse {
+  constructor(
+    readonly action: "withdrawn" | "lease-revoked" | "already-resolved" | "window-ended",
+    readonly id: string,
+    readonly message: string,
+  ) {
+    super(PamObject.Approval);
   }
 }
