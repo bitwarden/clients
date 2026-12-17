@@ -163,7 +163,6 @@ export class ApproverInboxService {
     map((requests) => new Set(requests.map((request) => uuidAsString(request.id)))),
   );
 
-  /** Decrypted gated ciphers keyed by id, for row favicons. */
   readonly cipherById$: Observable<Map<string, CipherView>> = this._names$.pipe(
     map((names) => names.cipherById),
   );

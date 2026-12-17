@@ -32,9 +32,7 @@ export type ApprovalRow = {
   /** The requester's name, falling back to email, then blank when the server resolved neither. */
   requester: string;
   requesterEmail: string | null;
-  /** Sort key for the Submitted column. */
   submittedAtMs: number;
-  /** How long the request has been waiting. */
   elapsed: ElapsedLabel;
   reason: string | null;
   duration: string;
@@ -45,7 +43,6 @@ export type ApprovalRow = {
    * can explain why.
    */
   canDecide: boolean;
-  /** Lowercased haystack for the free-text filter. */
   searchText: string;
 };
 

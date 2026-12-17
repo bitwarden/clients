@@ -1,4 +1,4 @@
-import type { AccessRequestView } from "..";
+import type { AccessRequestView } from "../abstractions/access-lease";
 
 type TimeBoundedRequest = Pick<AccessRequestView, "leaseNotAfter">;
 

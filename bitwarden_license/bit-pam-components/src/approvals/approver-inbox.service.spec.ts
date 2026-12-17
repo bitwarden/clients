@@ -2,6 +2,7 @@ import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
 import { Subject, firstValueFrom, of } from "rxjs";
 
+import type { AccessLeaseId, AccessRequestId, AccessRequestView } from "@bitwarden/bit-pam";
 import {
   AccessEventService,
   AccessLeaseSdkService,
@@ -9,7 +10,6 @@ import {
   ApprovalSdkService,
   DECIDE_ACCESS_SERVER_ERRORS,
 } from "@bitwarden/bit-pam";
-import type { AccessLeaseId, AccessRequestId, AccessRequestView } from "@bitwarden/bit-pam";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { UserId } from "@bitwarden/common/types/guid";
 

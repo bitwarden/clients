@@ -3,9 +3,9 @@ import { RouterModule, Routes } from "@angular/router";
 
 import {
   ApproverInboxService,
-  canViewApprovalsGuard,
   AccessNameResolverService,
   MyAccessService,
+  canViewApprovalsGuard,
 } from "@bitwarden/bit-pam-components";
 
 import { AccessRequestRouteComponent } from "./access-request-route/access-request-route.component";

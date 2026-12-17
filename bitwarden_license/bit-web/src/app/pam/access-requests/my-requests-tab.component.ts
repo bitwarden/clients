@@ -29,7 +29,6 @@ import {
   DurationShortPipe,
   RequestedWindowPipe,
   TimestampPipe,
-  announcementHoldMs,
   MyAccessLeaseRow,
   MyAccessRequestRow,
   isRedeemableGrant,
@@ -42,6 +41,7 @@ import {
   buildMyRequestRows,
   myRequestStatus,
   myRequestStatusRank,
+  announcementHoldMs,
 } from "@bitwarden/bit-pam-components";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";

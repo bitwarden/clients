@@ -5,12 +5,12 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CalloutModule } from "@bitwarden/components";
-import { VaultGatedCollectionBanner } from "@bitwarden/web-vault/app/vault/individual-vault/vault-gated-collection-banner.token";
 
 /** Structural, so this needn't import the host's collection model. */
 type BannerCollection = { hasEnabledAccessRule?: boolean };
 
 /**
+ * Structurally satisfies the web vault's and the desktop vault's gated-banner tokens.
  * Notice above the vault's item list while a governed collection is the active filter. Reads the
  * server-derived `hasEnabledAccessRule`, like the sidebar lock, and reuses its tooltip string, so
  * both surfaces describe the restriction the same way.
@@ -21,7 +21,7 @@ type BannerCollection = { hasEnabledAccessRule?: boolean };
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CalloutModule],
 })
-export class GatedCollectionBannerComponent implements VaultGatedCollectionBanner {
+export class GatedCollectionBannerComponent {
   readonly collection = input<BannerCollection | null | undefined>(undefined);
 
   private readonly configService = inject(ConfigService);

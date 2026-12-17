@@ -22,6 +22,8 @@ import {
   durationText,
   exactWindow,
   humanApprover,
+  PAM_OFFLINE_TOOLTIP_KEY,
+  pamFailureMessageKey,
   reasonText,
   relativeStart,
 } from "@bitwarden/bit-pam";
@@ -43,6 +45,7 @@ import {
   StatusLockupComponent,
   SvgComponent,
   ToastService,
+  TooltipDirective,
   TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -52,13 +55,18 @@ import {
   DurationShortPipe,
   RemainingTimePipe,
   TimestampPipe,
+  ApproverActionsService,
+  isLiveManagedLease,
+  isUnstartedApproval,
+  RequestSummaryComponent,
+  SummaryFieldComponent,
+  emptyResolvedNames,
+  organizationNameFor,
+  TerminalStatusBadge,
+  historyDisplayStatus,
+  lapsedGrantBadge,
 } from "../..";
-import { ApproverActionsService } from "../../approvals/approver-actions.service";
-import { isLiveManagedLease, isUnstartedApproval } from "../../approvals/managed-lease-row";
-import { RequestSummaryComponent } from "../../request-summary/request-summary.component";
-import { SummaryFieldComponent } from "../../request-summary/summary-field.component";
-import { emptyResolvedNames, organizationNameFor } from "../access-name-resolver.service";
-import { TerminalStatusBadge, historyDisplayStatus, lapsedGrantBadge } from "../my-access-row";
+import { injectPamOffline } from "../../connectivity/pam-offline";
 
 import { AccessRequestDetailService } from "./access-request-detail.service";
 
@@ -113,6 +121,7 @@ export type AccessRequestDialogParams = {
     RouterModule,
     StatusLockupComponent,
     SvgComponent,
+    TooltipDirective,
     TypographyModule,
     DurationShortPipe,
     RemainingTimePipe,
@@ -150,7 +159,6 @@ export class AccessRequestDialogComponent implements OnInit {
   private readonly managed = toSignal(this.detail.managed$, { initialValue: false });
   private readonly isRequester = computed(() => this.viewer() === "requester");
   private readonly isApprover = computed(() => this.viewer() === "approver");
-  /** An approver looking at a decided request on a collection they manage. */
   private readonly approverManages = computed(() => this.isApprover() && this.managed());
 
   protected readonly cipherName = computed(() => {
@@ -172,10 +180,15 @@ export class AccessRequestDialogComponent implements OnInit {
     return request == null ? null : organizationNameFor(request, this.names());
   });
 
-  /** Ticks every second so the countdowns stay live. */
   protected readonly nowMs = signal(Date.now());
 
-  /** Per-action in-flight flags (prevent double-submit and drive button spinners). */
+  /**
+   * Every footer action needs the server, so each is disabled, with this reason, while offline.
+   * Close stays. The offline notice itself is the host page's, which this dialog sits over.
+   */
+  protected readonly offline = injectPamOffline();
+  protected readonly offlineTooltipKey = PAM_OFFLINE_TOOLTIP_KEY;
+
   protected readonly cancelling = signal(false);
   protected readonly starting = signal(false);
   protected readonly ending = signal(false);
@@ -379,7 +392,6 @@ export class AccessRequestDialogComponent implements OnInit {
     { initialValue: false },
   );
 
-  /** Only while the request is still undecided. */
   protected readonly canCancel = computed(
     () => this.offersActions && this.isRequester() && this.request()?.status === "pending",
   );
@@ -413,7 +425,6 @@ export class AccessRequestDialogComponent implements OnInit {
     () => this.offersActions && this.isApprover() && this.approvalRow() != null,
   );
 
-  /** Whether the viewer may withdraw this approval at all, read-only open or not. */
   private readonly withdrawable = computed(() => {
     const request = this.request();
     return request != null && this.approverManages() && isUnstartedApproval(request);
@@ -452,7 +463,6 @@ export class AccessRequestDialogComponent implements OnInit {
       this.destroyRef.onDestroy(() => clearInterval(intervalId));
     });
 
-    // A 404 is the not-found state; any other load failure toasts.
     this.detail.loadError$
       .pipe(
         filter((e) => e != null),
@@ -462,7 +472,7 @@ export class AccessRequestDialogComponent implements OnInit {
         this.logService.error(e);
         this.toastService.showToast({
           variant: "error",
-          message: this.i18nService.t("pamAccessRequestLoadError"),
+          message: this.i18nService.t(pamFailureMessageKey(e, "pamAccessRequestLoadError")),
         });
       });
   }
@@ -472,7 +482,7 @@ export class AccessRequestDialogComponent implements OnInit {
   }
 
   protected async cancel(): Promise<void> {
-    if (!this.canCancel() || this.cancelling()) {
+    if (!this.canCancel() || this.cancelling() || this.offline()) {
       return;
     }
     this.cancelling.set(true);
@@ -486,7 +496,7 @@ export class AccessRequestDialogComponent implements OnInit {
       this.logService.error(e);
       this.toastService.showToast({
         variant: "error",
-        message: this.i18nService.t("pamMyRequestsCancelError"),
+        message: this.i18nService.t(pamFailureMessageKey(e, "pamMyRequestsCancelError")),
       });
     } finally {
       this.cancelling.set(false);
@@ -494,7 +504,7 @@ export class AccessRequestDialogComponent implements OnInit {
   }
 
   protected async startAccess(): Promise<void> {
-    if (!this.canStart() || this.starting()) {
+    if (!this.canStart() || this.starting() || this.offline()) {
       return;
     }
     this.starting.set(true);
@@ -508,7 +518,7 @@ export class AccessRequestDialogComponent implements OnInit {
       this.logService.error(e);
       this.toastService.showToast({
         variant: "error",
-        message: this.i18nService.t(activateAccessErrorMessageKey(e)),
+        message: this.i18nService.t(pamFailureMessageKey(e, activateAccessErrorMessageKey(e))),
       });
     } finally {
       this.starting.set(false);
@@ -517,14 +527,14 @@ export class AccessRequestDialogComponent implements OnInit {
 
   protected async endLease(): Promise<void> {
     const leaseId = this.request()?.producedLeaseId;
-    if (leaseId == null || !this.canEndLease() || this.ending()) {
+    if (leaseId == null || !this.canEndLease() || this.ending() || this.offline()) {
       return;
     }
     const confirmed = await this.dialogService.openSimpleDialog({
       title: { key: "pamEndLeaseTitle" },
       content: { key: "pamEndLeaseConfirm" },
       acceptButtonText: { key: "pamEndLeaseButton" },
-      type: "warning",
+      type: "danger",
     });
     if (!confirmed) {
       return;
@@ -540,7 +550,7 @@ export class AccessRequestDialogComponent implements OnInit {
       this.logService.error(e);
       this.toastService.showToast({
         variant: "error",
-        message: this.i18nService.t("errorOccurred"),
+        message: this.i18nService.t(pamFailureMessageKey(e, "errorOccurred")),
       });
     } finally {
       this.ending.set(false);
@@ -550,7 +560,7 @@ export class AccessRequestDialogComponent implements OnInit {
   /** Decide through the same dialog, toasts and failure handling as the Approvals inbox. */
   protected async decide(verdict: AccessDecisionVerdict): Promise<void> {
     const row = this.approvalRow();
-    if (row == null || !this.canDecide() || this.deciding()) {
+    if (row == null || !this.canDecide() || this.deciding() || this.offline()) {
       return;
     }
     await this.approverActions.decide(
@@ -565,7 +575,7 @@ export class AccessRequestDialogComponent implements OnInit {
    * note from an earlier Cancel or failed attempt is still there.
    */
   protected withdrawApproval(): void {
-    if (!this.canWithdrawApproval() || this.withdrawing()) {
+    if (!this.canWithdrawApproval() || this.withdrawing() || this.offline()) {
       return;
     }
     this.confirmingWithdraw.set(true);
@@ -577,7 +587,7 @@ export class AccessRequestDialogComponent implements OnInit {
   }
 
   protected async confirmWithdraw(): Promise<void> {
-    if (!this.withdrawReasonGiven() || this.withdrawing()) {
+    if (!this.withdrawReasonGiven() || this.withdrawing() || this.offline()) {
       return;
     }
     const reason = this.withdrawReason.value.trim();
@@ -594,7 +604,7 @@ export class AccessRequestDialogComponent implements OnInit {
 
   protected async revoke(): Promise<void> {
     const leaseId = this.request()?.producedLeaseId;
-    if (leaseId == null || !this.canRevoke() || this.revoking()) {
+    if (leaseId == null || !this.canRevoke() || this.revoking() || this.offline()) {
       return;
     }
     await this.approverActions.revoke(

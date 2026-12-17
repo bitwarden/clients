@@ -35,11 +35,9 @@ type ApproverRowBase = {
   requesterEmail: string | null;
   duration: string;
   exactWindow: string;
-  /** Sort key for the Requested window column. */
   windowStartMs: number;
   /** The window's effective end, which an active lease's extensions move. */
   windowEndMs: number;
-  /** Lowercased haystack for the free-text filter. */
   searchText: string;
 };
 

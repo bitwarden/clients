@@ -6,7 +6,7 @@ import type {
   AccessRequestDecisionView,
   AccessRequestView,
 } from "@bitwarden/bit-pam";
-import type { ResolvedNames } from "@bitwarden/bit-pam-components";
+import { type ResolvedNames } from "@bitwarden/bit-pam-components";
 import { LogoutService } from "@bitwarden/common/auth/logout";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";

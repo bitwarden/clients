@@ -27,12 +27,12 @@ import {
 import {
   AccessBadgeTickerService,
   TimestampPipe,
-  announcementHoldMs,
   HISTORY_STATUS_LABEL_KEYS,
   HistoryResolver,
   HistoryRow,
   HistoryStatus,
   toHistoryRow,
+  announcementHoldMs,
 } from "@bitwarden/bit-pam-components";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";

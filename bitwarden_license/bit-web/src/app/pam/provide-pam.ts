@@ -26,13 +26,13 @@ import {
   ControlledAccessVaultFilterService,
   MyAccessRequestsService,
   MyLeasesService,
-  ZonedPamRevealedCipherService,
   ApprovalPrivilegeService,
   GatedCollectionBannerComponent,
   GovernedCollectionsService,
   GovernedSharedFolderIconComponent,
-  controlledAccessColumn,
   VaultRowLeaseBadgeComponent,
+  controlledAccessColumn,
+  ZonedPamRevealedCipherService,
 } from "@bitwarden/bit-pam-components";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
