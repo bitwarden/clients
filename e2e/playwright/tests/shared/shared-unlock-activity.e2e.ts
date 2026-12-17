@@ -1,5 +1,6 @@
 import { BrowserContext, errors, Page } from "@playwright/test";
 
+import { hasCapability } from "../../src/automation-driver";
 import { lockNow } from "../../src/browser/account-switcher";
 import { expect, reopenPopup, test } from "../../src/browser/fixtures";
 import { account } from "../../src/credentials";
@@ -40,6 +41,14 @@ const OBSERVE_MS = 90_000;
 const ACTIVE_MS = 150_000;
 // How often the user "works" in the web vault while active there.
 const ACTIVE_INTERVAL_MS = 10_000;
+
+// CI drives the deployed usdev web vault, which may predate the activity capability.
+const NO_WEB_ACTIVITY = "The web vault under test has no activity automation capability.";
+
+/** Skips the test unless `web` can read and set activity. */
+async function requireWebActivity(web: Page) {
+  test.skip(!(await hasCapability(web, "activity")), NO_WEB_ACTIVITY);
+}
 
 /** Logs in to the extension and sets its session timeout. */
 async function startExtension(
@@ -103,6 +112,7 @@ test.describe("shared unlock carries activity between web vault and extension", 
   }) => {
     const extension = await startExtension(context, popup, 1);
     const web = await logInToWeb(context, FLAGS);
+    await requireWebActivity(web);
     await extension.popup.close();
 
     // The user keeps working in the web vault for longer than the extension's session timeout.
@@ -124,6 +134,7 @@ test.describe("shared unlock carries activity between web vault and extension", 
   }) => {
     const extension = await startExtension(context, popup, 1);
     const web = await logInToWeb(context, FLAGS);
+    await requireWebActivity(web);
     await setLastActivityForUser(web, account().email, Date.now() - 2 * MINUTE_MS);
 
     const activeAt = Date.now();
@@ -143,6 +154,7 @@ test.describe("shared unlock carries activity between web vault and extension", 
   }) => {
     const extension = await startExtension(context, popup, 1);
     const web = await logInToWeb(context, FLAGS);
+    await requireWebActivity(web);
 
     const idleSince = Date.now() - 2 * MINUTE_MS;
     await setLastActivityForUser(web, account().email, idleSince);
