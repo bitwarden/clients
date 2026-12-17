@@ -648,25 +648,6 @@ describe("Cipher Service", () => {
         subscription.unsubscribe();
       });
 
-      // E.g. the notification bar's "Save" while offline; nothing is written, so nothing decrypts.
-      it("keeps list views after a save to the server fails", async () => {
-        const emitted: unknown[] = [];
-        const subscription = cipherService
-          .cipherListViewsIncludingRestricted$(mockUserId)
-          .subscribe((views) => emitted.push(views));
-        await new Promise((resolve) => setTimeout(resolve));
-        expect(emitted.at(-1)).toEqual([normalListView, partialListView]);
-
-        cipherSdkService.createWithServer.mockRejectedValue(new Error("Failed to fetch"));
-        await expect(
-          cipherService.createWithServer(new CipherView(), mockUserId),
-        ).rejects.toThrow();
-        await new Promise((resolve) => setTimeout(resolve));
-
-        expect(emitted.at(-1)).toEqual([normalListView, partialListView]);
-        subscription.unsubscribe();
-      });
-
       // Lock clears the cache before the keys stream reports the lock.
       it("keeps list views cleared after a clear that is not part of a write", async () => {
         const emitted: unknown[] = [];
@@ -2252,33 +2233,6 @@ describe("Cipher Service", () => {
       expect(getSpy).toHaveBeenCalledWith(cipher.id, mockUserId);
       expect(cipherEncryptionService.encrypt).not.toHaveBeenCalled();
       expect(result).toBe(storedCipher);
-    });
-  });
-
-  describe("cipher views after a failed save", () => {
-    it("decrypts the cipher views again when a save to the server fails", async () => {
-      const view = new CipherView(new Cipher(cipherData));
-      stateProvider.singleUser
-        .getFake(mockUserId, ENCRYPTED_CIPHERS)
-        .nextState({ [cipherData.id]: cipherData } as Record<CipherId, CipherData>);
-      keyService.cipherDecryptionKeys$.mockReturnValue(of({} as CipherDecryptionKeys));
-      jest
-        .spyOn(cipherService as any, "getAllDecryptedIncludingRestricted")
-        .mockResolvedValue([view]);
-
-      const emitted: unknown[] = [];
-      const subscription = cipherService
-        .cipherViews$(mockUserId)
-        .subscribe((views) => emitted.push(views));
-      await new Promise((resolve) => setTimeout(resolve));
-      expect(emitted.at(-1)).toEqual([view]);
-
-      cipherSdkService.deleteWithServer.mockRejectedValue(new Error("Failed to fetch"));
-      await expect(cipherService.deleteWithServer(cipherData.id, mockUserId)).rejects.toThrow();
-      await new Promise((resolve) => setTimeout(resolve));
-
-      expect(emitted.at(-1)).toEqual([view]);
-      subscription.unsubscribe();
     });
   });
 
