@@ -49,12 +49,14 @@ import {
   MessageSender,
 } from "@bitwarden/common/platform/messaging";
 import { ServerNotificationsService } from "@bitwarden/common/platform/server-notifications";
+import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
 import { DialogService, ToastService } from "@bitwarden/components";
 import { DESKTOP_SETTINGS_EXTRAS } from "@bitwarden/desktop/app/accounts/settings-extras.token";
 import { PamNavBadgeService } from "@bitwarden/desktop/app/pam/pam-nav-badge.service";
 import { PAM_DESKTOP_ROUTES } from "@bitwarden/desktop/app/pam/pam-routes.token";
+import { LeasedSshKeyService } from "@bitwarden/desktop/autofill/abstractions/leased-ssh-key.service";
 import { VAULT_GATED_COLLECTION_BANNER } from "@bitwarden/desktop/vault/app/vault-v3/vault-gated-collection-banner.token";
 import { StateProvider } from "@bitwarden/state";
 import { SafeInjectionToken, SafeProvider, safeProvider } from "@bitwarden/ui-common";
@@ -78,6 +80,7 @@ import { PamNotificationStateService } from "./notifications/pam-notification-st
 import { PamNotificationsSettingComponent } from "./notifications/pam-notifications-setting.component";
 import { DesktopGatedCollectionBannerComponent } from "./vault/desktop-gated-collection-banner.component";
 import { DesktopLeasedClipboardService } from "./vault/desktop-leased-clipboard.service";
+import { DesktopLeasedSshKeyService } from "./vault/desktop-leased-ssh-key.service";
 import { DesktopRevealedCipherService } from "./vault/desktop-revealed-cipher.service";
 import { DesktopVaultRowActionsService } from "./vault/desktop-vault-row-actions.service";
 
@@ -291,7 +294,7 @@ export function provideDesktopPam(): SafeProvider[] {
       deps: [MessageListener, PlatformUtilsService, TotpService, LogService],
     }),
     // Replaces the reveal-nothing default, so a live lease shows the item's secrets. One instance
-    // behind both tokens.
+    // behind both tokens, so the SSH agent's leased keys come from the same reveals.
     safeProvider({
       provide: RevealedCipherService,
       useExisting: DesktopRevealedCipherService,
@@ -310,6 +313,24 @@ export function provideDesktopPam(): SafeProvider[] {
         LogService,
         DesktopLeasedClipboardService,
         PamConnectivityService,
+      ],
+    }),
+    // Lets the SSH agent serve a gated item's key while its lease is live. The IPC decision is
+    // written up under "SSH agent and leased keys" in this folder's notes.
+    safeProvider({
+      provide: LeasedSshKeyService,
+      useClass: DesktopLeasedSshKeyService,
+      deps: [
+        DesktopRevealedCipherService,
+        AccessLeaseSdkService,
+        AccessRefreshService,
+        AccessBadgeTickerService,
+        CipherService,
+        ConfigService,
+        OrganizationService,
+        AccountService,
+        AuthService,
+        LogService,
       ],
     }),
     safeProvider({
