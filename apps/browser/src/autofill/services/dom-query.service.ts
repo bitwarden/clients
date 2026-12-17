@@ -160,19 +160,23 @@ export class DomQueryService implements DomQueryServiceInterface {
 
   /** Also collects still-shadow-less hosts, so the caller can re-scan them after hydration. */
   checkForNewShadowRoots = (
-    addedElements?: Element[],
+    addedElements: Element[] = [],
     mutationObserver?: MutationObserver,
+    retryHosts: Element[] = [],
   ): ShadowRootScanResult => {
     const scan: ShadowScanContext = {
       unresolvedHosts: new Set(),
       discoveredRoots: new Set(),
       observer: mutationObserver,
     };
-    // No batch ⇒ short-circuit; never a full-document walk (O(document), re-pierces roots).
-    if (!addedElements?.length) {
-      return { foundNewRoot: false, unresolvedHosts: scan.unresolvedHosts };
-    }
     this.findNewShadowRootInBatch(addedElements, scan);
+    // A hydration retry looks for a root on the host itself. New light DOM has its
+    // own mutation batch; visitShadowHostCandidate descends into any root we find.
+    for (const host of retryHosts) {
+      if (!addedElements.some((element) => element.contains(host))) {
+        this.visitShadowHostCandidate(host, 0, scan);
+      }
+    }
     const foundNewRoot = scan.discoveredRoots.size > 0;
     if (foundNewRoot && !this.pageContainsShadowDom) {
       this.markShadowDomPresent();

@@ -150,15 +150,17 @@ export class ShadowHostHydrationTracker {
         batch.push(element);
       }
     }
+    const retryHosts: Element[] = [];
     for (const host of this.hostsAwaitingShadowRoot.keys()) {
       if (!this.pendingMutationAddedElements.has(host) && host.isConnected) {
-        batch.push(host);
+        retryHosts.push(host);
       }
     }
 
     const { foundNewRoot, unresolvedHosts } = this.domQueryService.checkForNewShadowRoots(
       batch,
       this.mutationObserver,
+      retryHosts,
     );
     if (foundNewRoot) {
       this.requestPageDetailsUpdate();
