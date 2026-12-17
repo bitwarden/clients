@@ -17,6 +17,7 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { DialogService, ToastService } from "@bitwarden/components";
 import { SubscriptionCardActions, SubscriptionPreview } from "@bitwarden/subscription";
 
@@ -66,6 +67,7 @@ class MockAdjustSubscriptionComponent {
   readonly interval = input<unknown>();
   readonly currentSeatCount = input<unknown>();
   readonly maxAutoscaleSeats = input<unknown>();
+  readonly disabled = input<unknown>();
   readonly onAdjusted = output<void>();
 }
 
@@ -78,6 +80,7 @@ class MockSmSubscribeStandaloneComponent {
   readonly plan = input<unknown>();
   readonly organization = input<unknown>();
   readonly customerDiscount = input<unknown>();
+  readonly disabled = input<unknown>();
   readonly onSubscribe = output<void>();
 }
 
@@ -92,6 +95,7 @@ class MockPrivilegedControlsPurchaseComponent {
   readonly customerDiscount = input<unknown>();
   readonly passwordManagerSeats = input<unknown>();
   readonly passwordManagerMaxAutoscaleSeats = input<unknown>();
+  readonly disabled = input<unknown>();
   readonly purchased = output<void>();
 }
 
@@ -103,6 +107,7 @@ class MockPrivilegedControlsPurchaseComponent {
 class MockSmAdjustSubscriptionComponent {
   readonly organizationId = input<unknown>();
   readonly options = input<unknown>();
+  readonly disabled = input<unknown>();
   readonly onAdjusted = output<void>();
 }
 
@@ -114,6 +119,7 @@ class MockSmAdjustSubscriptionComponent {
 class MockPrivilegedControlsAdjustSubscriptionComponent {
   readonly organizationId = input<unknown>();
   readonly options = input<unknown>();
+  readonly disabled = input<unknown>();
   readonly adjusted = output<void>();
 }
 
@@ -223,16 +229,21 @@ describe("OrganizationSubscriptionCloudComponent", () => {
     organization?: Organization;
     subscription?: OrganizationSubscriptionResponse | null;
     hasBillingSyncToken?: boolean;
-    resellerSeatsRemaining?: number | null;
+    resoldOrganizationSeatsRemaining?: number | null;
+    govMode?: boolean;
     detectChanges?: boolean;
   }) => {
+    Object.defineProperty(dataService, "govMode$", {
+      value: of(options?.govMode ?? false),
+      configurable: true,
+    });
     dataService.organization$.mockReturnValue(of(options?.organization ?? buildOrganization()));
     dataService.organizationSubscription$.mockReturnValue(
       of(options?.subscription === undefined ? buildSubscriptionResponse() : options.subscription),
     );
     dataService.hasBillingSyncToken$.mockReturnValue(of(options?.hasBillingSyncToken ?? false));
-    dataService.resellerSeatsRemaining$.mockReturnValue(
-      of(options?.resellerSeatsRemaining ?? null),
+    dataService.resoldOrganizationSeatsRemaining$.mockReturnValue(
+      of(options?.resoldOrganizationSeatsRemaining ?? null),
     );
 
     fixture = TestBed.createComponent(OrganizationSubscriptionCloudComponent);
@@ -279,6 +290,7 @@ describe("OrganizationSubscriptionCloudComponent", () => {
         { provide: DialogService, useValue: mock<DialogService>() },
         { provide: ToastService, useValue: mock<ToastService>() },
         { provide: LogService, useValue: mock<LogService>() },
+        { provide: ValidationService, useValue: mock<ValidationService>() },
         { provide: ApiService, useValue: mock<ApiService>() },
         {
           provide: OrganizationApiServiceAbstraction,
@@ -334,7 +346,7 @@ describe("OrganizationSubscriptionCloudComponent", () => {
     expect(dataService.organization$).toHaveBeenCalledWith("org-123");
     expect(dataService.organizationSubscription$).toHaveBeenCalledWith("org-123");
     expect(dataService.hasBillingSyncToken$).toHaveBeenCalledWith("org-123");
-    expect(dataService.resellerSeatsRemaining$).toHaveBeenCalledWith("org-123");
+    expect(dataService.resoldOrganizationSeatsRemaining$).toHaveBeenCalledWith("org-123");
   });
 
   it("should populate the organization and subscription signals", async () => {
@@ -862,6 +874,216 @@ describe("OrganizationSubscriptionCloudComponent", () => {
         "teams",
         "annualLower",
       );
+    });
+  });
+
+  describe("self-serve blocked", () => {
+    const pendingCancellationSubscription = {
+      cancelled: false,
+      cancelAtEndDate: true,
+      status: "active",
+      cancelledDate: null,
+      periodEndDate: "2026-01-01",
+      items: [],
+    } as any;
+
+    const enableFlags = () =>
+      configService.getFeatureFlag$.mockImplementation(
+        (flag) => of(flag === FeatureFlag.PamBillingSupport || flag === FeatureFlag.Pam) as any,
+      );
+
+    const render = async (options: {
+      subscriptionChangesBlocked: boolean;
+      organization?: Organization;
+      subscription?: Partial<OrganizationSubscriptionResponse>;
+    }) => {
+      createComponent({
+        organization: options.organization ?? buildOrganization({ canEditSubscription: true }),
+        subscription: buildSubscriptionResponse({
+          subscriptionChangesBlocked: options.subscriptionChangesBlocked,
+          ...options.subscription,
+        }),
+        detectChanges: true,
+      });
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+
+    /** Renders an organization that shows the three adjust controls. */
+    const renderAdjustControls = (subscriptionChangesBlocked: boolean) => {
+      enableFlags();
+      return render({
+        subscriptionChangesBlocked,
+        organization: buildOrganization({
+          canEditSubscription: true,
+          useSecretsManager: true,
+          usePam: true,
+        }),
+      });
+    };
+
+    /** Renders an Enterprise organization that shows the subscribe and purchase controls. */
+    const renderPurchaseControls = (subscriptionChangesBlocked: boolean) => {
+      enableFlags();
+      const base = buildSubscriptionResponse();
+      return render({
+        subscriptionChangesBlocked,
+        organization: buildOrganization({
+          canEditSubscription: true,
+          useSecretsManager: false,
+          usePam: false,
+          productTierType: ProductTierType.Enterprise,
+        }),
+        subscription: {
+          planType: PlanType.EnterpriseAnnually,
+          plan: {
+            ...base.plan,
+            productTier: ProductTierType.Enterprise,
+          } as OrganizationSubscriptionResponse["plan"],
+        },
+      });
+    };
+
+    const childDisabled = (type: new (...args: any[]) => { disabled: () => unknown }) =>
+      (
+        fixture.debugElement.query((el) => el.componentInstance instanceof type)
+          .componentInstance as { disabled: () => unknown }
+      ).disabled();
+
+    const buttonByText = (text: string): HTMLButtonElement =>
+      Array.from(fixture.nativeElement.querySelectorAll("button") as HTMLButtonElement[]).find(
+        (button) => button.textContent?.trim() === text,
+      )!;
+
+    const isDisabled = (button: HTMLButtonElement) =>
+      button.getAttribute("aria-disabled") === "true";
+
+    const blockedCallout = (): HTMLElement | null =>
+      fixture.nativeElement.querySelector('[data-testid="subscription-changes-blocked-callout"]');
+
+    it("shows the scheduled-update copy in a warning callout when subscriptionChangesBlocked", async () => {
+      await render({ subscriptionChangesBlocked: true });
+
+      expect(blockedCallout()?.textContent).toContain("subscriptionChangesBlocked");
+    });
+
+    it("replaces the usual subscription copy with the callout when subscriptionChangesBlocked", async () => {
+      await render({ subscriptionChangesBlocked: true });
+
+      expect(fixture.nativeElement.textContent).not.toContain("annualSubscriptionUserSeatsMessage");
+    });
+
+    it("is not blocked when no subscription is loaded", async () => {
+      createComponent({ subscription: null, detectChanges: true });
+      await fixture.whenStable();
+
+      expect(component.subscriptionChangesBlocked()).toBe(false);
+    });
+
+    it("passes disabled to every adjustment control when subscriptionChangesBlocked", async () => {
+      await renderAdjustControls(true);
+
+      expect([
+        childDisabled(MockAdjustSubscriptionComponent),
+        childDisabled(MockSmAdjustSubscriptionComponent),
+        childDisabled(MockPrivilegedControlsAdjustSubscriptionComponent),
+      ]).toEqual([true, true, true]);
+    });
+
+    it("passes disabled to the subscribe and purchase controls when subscriptionChangesBlocked", async () => {
+      await renderPurchaseControls(true);
+
+      expect([
+        childDisabled(MockSmSubscribeStandaloneComponent),
+        childDisabled(MockPrivilegedControlsPurchaseComponent),
+      ]).toEqual([true, true]);
+    });
+
+    it("disables Change plan and storage buttons when subscriptionChangesBlocked", async () => {
+      await render({ subscriptionChangesBlocked: true });
+
+      expect(
+        ["changeBillingPlan", "addStorage", "removeStorage"].map((text) =>
+          isDisabled(buttonByText(text)),
+        ),
+      ).toEqual([true, true, true]);
+    });
+
+    it("leaves Cancel subscription enabled when subscriptionChangesBlocked", async () => {
+      await render({ subscriptionChangesBlocked: true });
+
+      expect(isDisabled(buttonByText("cancelSubscription"))).toBe(false);
+    });
+
+    it("disables the Reinstate call to action when subscriptionChangesBlocked", async () => {
+      dataService.getSubscriptionPreview.mockResolvedValue({
+        ...mockSubscriptionPreview,
+        cancelAt: new Date("2026-01-01"),
+      } as SubscriptionPreview);
+
+      await render({
+        subscriptionChangesBlocked: true,
+        subscription: { subscription: pendingCancellationSubscription },
+      });
+
+      expect(isDisabled(buttonByText("keepSubscription"))).toBe(true);
+    });
+
+    describe("renders as today when subscriptionChangesBlocked is false", () => {
+      it("shows the usual subscription copy", async () => {
+        await render({ subscriptionChangesBlocked: false });
+
+        expect(fixture.nativeElement.textContent).toContain("annualSubscriptionUserSeatsMessage");
+      });
+
+      it("does not show the blocked callout", async () => {
+        await render({ subscriptionChangesBlocked: false });
+
+        expect(blockedCallout()).toBeNull();
+      });
+
+      it("leaves the adjustment controls enabled", async () => {
+        await renderAdjustControls(false);
+
+        expect([
+          childDisabled(MockAdjustSubscriptionComponent),
+          childDisabled(MockSmAdjustSubscriptionComponent),
+          childDisabled(MockPrivilegedControlsAdjustSubscriptionComponent),
+        ]).toEqual([false, false, false]);
+      });
+
+      it("leaves the subscribe and purchase controls enabled", async () => {
+        await renderPurchaseControls(false);
+
+        expect([
+          childDisabled(MockSmSubscribeStandaloneComponent),
+          childDisabled(MockPrivilegedControlsPurchaseComponent),
+        ]).toEqual([false, false]);
+      });
+
+      it("leaves Change plan and storage buttons enabled", async () => {
+        await render({ subscriptionChangesBlocked: false });
+
+        expect(
+          ["changeBillingPlan", "addStorage", "removeStorage"].map((text) =>
+            isDisabled(buttonByText(text)),
+          ),
+        ).toEqual([false, false, false]);
+      });
+
+      it("leaves the Reinstate call to action enabled", async () => {
+        dataService.getSubscriptionPreview.mockResolvedValue({
+          ...mockSubscriptionPreview,
+          cancelAt: new Date("2026-01-01"),
+        } as SubscriptionPreview);
+
+        await render({
+          subscriptionChangesBlocked: false,
+          subscription: { subscription: pendingCancellationSubscription },
+        });
+
+        expect(isDisabled(buttonByText("keepSubscription"))).toBe(false);
+      });
     });
   });
 
@@ -1868,6 +2090,120 @@ describe("OrganizationSubscriptionCloudComponent", () => {
     });
   });
 
+  describe("reinstate", () => {
+    let dialogService: jest.Mocked<DialogService>;
+    let organizationApiService: jest.Mocked<OrganizationApiServiceAbstraction>;
+    let toastService: jest.Mocked<ToastService>;
+    let validationService: jest.Mocked<ValidationService>;
+
+    beforeEach(async () => {
+      dialogService = TestBed.inject(DialogService) as jest.Mocked<DialogService>;
+      organizationApiService = TestBed.inject(
+        OrganizationApiServiceAbstraction,
+      ) as jest.Mocked<OrganizationApiServiceAbstraction>;
+      toastService = TestBed.inject(ToastService) as jest.Mocked<ToastService>;
+      validationService = TestBed.inject(ValidationService) as jest.Mocked<ValidationService>;
+      dialogService.openSimpleDialog.mockResolvedValue(true);
+
+      createComponent({ detectChanges: true });
+      await fixture.whenStable();
+      fixture.detectChanges();
+    });
+
+    it("shows the success toast when the server reinstates the subscription", async () => {
+      organizationApiService.reinstate.mockResolvedValue(undefined);
+
+      await component.reinstate();
+
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "success", message: "subscriptionIsNowActive" }),
+      );
+    });
+
+    it("shows the server's error when the server refuses to reinstate", async () => {
+      const error = new Error("refused");
+      organizationApiService.reinstate.mockRejectedValue(error);
+
+      await component.reinstate();
+
+      expect(validationService.showError).toHaveBeenCalledWith(error);
+    });
+
+    it("does not show the success toast when the server refuses to reinstate", async () => {
+      organizationApiService.reinstate.mockRejectedValue(new Error("refused"));
+
+      await component.reinstate();
+
+      expect(toastService.showToast).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("removeSponsorship", () => {
+    let dialogService: jest.Mocked<DialogService>;
+    let apiService: jest.Mocked<ApiService>;
+    let toastService: jest.Mocked<ToastService>;
+    let validationService: jest.Mocked<ValidationService>;
+
+    const removeSponsorshipButton = (): HTMLButtonElement =>
+      fixture.debugElement
+        .queryAll(By.css("button"))
+        .map((button) => button.nativeElement as HTMLButtonElement)
+        .find((button) => button.textContent?.trim() === "removeSponsorship")!;
+
+    beforeEach(async () => {
+      dialogService = TestBed.inject(DialogService) as jest.Mocked<DialogService>;
+      apiService = TestBed.inject(ApiService) as jest.Mocked<ApiService>;
+      toastService = TestBed.inject(ToastService) as jest.Mocked<ToastService>;
+      validationService = TestBed.inject(ValidationService) as jest.Mocked<ValidationService>;
+      dialogService.openSimpleDialog.mockResolvedValue(true);
+
+      createComponent({
+        organization: buildOrganization({ canEditSubscription: true }),
+        subscription: buildSubscriptionResponse({
+          subscription: { items: [{ sponsoredSubscriptionItem: true }], cancelled: false } as any,
+        }),
+        detectChanges: true,
+      });
+      await fixture.whenStable();
+      fixture.detectChanges();
+    });
+
+    it("shows the success toast when the server removes the sponsorship", async () => {
+      apiService.deleteRemoveSponsorship.mockResolvedValue(undefined);
+
+      await component.removeSponsorship();
+
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "success", message: "removeSponsorshipSuccess" }),
+      );
+    });
+
+    it("rejects with the server's error when the server refuses to remove the sponsorship", async () => {
+      const error = new Error("refused");
+      apiService.deleteRemoveSponsorship.mockRejectedValue(error);
+
+      await expect(component.removeSponsorship()).rejects.toBe(error);
+    });
+
+    it("does not show the success toast when the server refuses to remove the sponsorship", async () => {
+      apiService.deleteRemoveSponsorship.mockRejectedValue(new Error("refused"));
+
+      await expect(component.removeSponsorship()).rejects.toThrow();
+
+      expect(toastService.showToast).not.toHaveBeenCalled();
+    });
+
+    it("shows the server's error when the Remove sponsorship button's request is refused", async () => {
+      const error = new Error("refused");
+      apiService.deleteRemoveSponsorship.mockRejectedValue(error);
+
+      removeSponsorshipButton().click();
+      await fixture.whenStable();
+
+      expect(validationService.showError).toHaveBeenCalledWith(error);
+    });
+  });
+
   describe("upgrade deep link", () => {
     it("does not auto-open the upgrade flow without the upgrade query param", async () => {
       createComponent();
@@ -1997,6 +2333,126 @@ describe("OrganizationSubscriptionCloudComponent", () => {
 
       expect(fixture.nativeElement.textContent).toContain("manageSubscriptionFromThe");
       expect(fixture.nativeElement.textContent).toContain("providerPortal");
+    });
+  });
+  describe("FedRAMP (gov mode)", () => {
+    const buildResoldOwner = () =>
+      buildOrganization({
+        canViewSubscription: false,
+        hasProvider: true,
+        hasReseller: true,
+        isOwner: true,
+        selfHost: true,
+        productTierType: ProductTierType.Enterprise,
+      });
+
+    const renderedText = async (): Promise<string> => {
+      await fixture.whenStable();
+      fixture.detectChanges();
+      return (fixture.nativeElement as HTMLElement).textContent ?? "";
+    };
+
+    it("shows the seats line for a resold organization without a subscription", async () => {
+      createComponent({
+        organization: buildResoldOwner(),
+        subscription: null,
+        resoldOrganizationSeatsRemaining: 9,
+        govMode: true,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).toContain("seatsRemaining");
+      expect(text).not.toContain("billingPlan");
+    });
+
+    it("hides the self-hosting section for a resold organization", async () => {
+      createComponent({
+        organization: buildResoldOwner(),
+        subscription: null,
+        resoldOrganizationSeatsRemaining: 9,
+        govMode: true,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).not.toContain("selfHostingTitleProper");
+      expect(text).not.toContain("downloadLicense");
+      expect(text).not.toContain("setUpBillingSync");
+    });
+
+    it("hides the self-hosting section for a self-serve organization", async () => {
+      createComponent({
+        organization: buildOrganization({
+          selfHost: true,
+          canEditSubscription: true,
+          productTierType: ProductTierType.Enterprise,
+        }),
+        govMode: true,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).not.toContain("selfHostingTitleProper");
+      expect(text).not.toContain("downloadLicense");
+    });
+
+    it("shows the self-hosting section for a self-serve organization outside gov mode", async () => {
+      createComponent({
+        organization: buildOrganization({
+          selfHost: true,
+          canEditSubscription: true,
+          productTierType: ProductTierType.Enterprise,
+        }),
+        govMode: false,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).toContain("selfHostingTitleProper");
+      expect(text).toContain("downloadLicense");
+    });
+
+    it("shows no seats line for a resold organization without a subscription outside gov mode", async () => {
+      createComponent({
+        organization: buildResoldOwner(),
+        subscription: null,
+        resoldOrganizationSeatsRemaining: 9,
+        govMode: false,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).not.toContain("seatsRemaining");
+    });
+
+    it("still shows the self-hosting section outside gov mode", async () => {
+      createComponent({
+        organization: buildResoldOwner(),
+        resoldOrganizationSeatsRemaining: 9,
+        govMode: false,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).toContain("seatsRemaining");
+      expect(text).toContain("selfHostingTitleProper");
+      expect(text).toContain("downloadLicense");
+      expect(text).toContain("setUpBillingSync");
+    });
+
+    it("shows only the headings when the seat count is unavailable in gov mode", async () => {
+      createComponent({
+        organization: buildResoldOwner(),
+        subscription: null,
+        resoldOrganizationSeatsRemaining: null,
+        govMode: true,
+        detectChanges: true,
+      });
+
+      const text = await renderedText();
+      expect(text).toContain("manageSubscription");
+      expect(text).not.toContain("seatsRemaining");
     });
   });
 });
