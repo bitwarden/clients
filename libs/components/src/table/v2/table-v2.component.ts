@@ -419,15 +419,19 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
   /** Selection state, present only when {@link selection} is configured. */
   readonly selectionModel = this._selectionModel.asReadonly();
 
-  /** Multi-select on a paginated table, which adds a menu beside the header checkbox. */
-  protected readonly paginatedSelection = computed(
-    () => !!this.selectionModel()?.multiSelect && !!this.paginator(),
-  );
+  /**
+   * Multi-select on a client-paginated table, which adds a menu beside the header checkbox. A
+   * server-paginated table only holds the current page, so it can't offer select-all.
+   */
+  protected readonly paginatedSelection = computed(() => {
+    const paginator = this.paginator();
+    return !!this.selectionModel()?.multiSelect && !!paginator && !paginator.manual();
+  });
 
   /** Selectable rows across every page, for the header menu's select-all label. */
   protected readonly selectableCount = computed(() => {
     const sel = this.selectionModel();
-    return sel ? this.filtered().filter((row) => sel.isSelectable(row)).length : 0;
+    return sel ? this.sorted().filter((row) => sel.isSelectable(row)).length : 0;
   });
 
   /** Registers a projected filter chip. Called by the chip as it self-registers. */
@@ -816,8 +820,9 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
     sel.select(...sel.selectable());
   }
 
-  protected selectAllFiltered(sel: TableSelectionModel<T>): void {
-    sel.select(...this.filtered());
+  /** In sort order, so a `max` cap keeps the first rows as shown. */
+  protected selectAllPages(sel: TableSelectionModel<T>): void {
+    sel.select(...this.sorted());
   }
 
   /** Registers a column. Called by {@link BitColumnComponent} via DI. */
