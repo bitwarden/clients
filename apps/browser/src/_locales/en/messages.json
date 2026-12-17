@@ -4959,6 +4959,9 @@
   "loginOnTrustedDeviceOrAskAdminToAssignPassword": {
     "message": "You need to log in on a trusted device or ask your administrator to assign you a password."
   },
+    "ssoIdentifier": {
+    "message": "SSO identifier"
+  },
   "ssoIdentifierRequired": {
     "message": "Organization SSO identifier is required."
   },
