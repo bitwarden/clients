@@ -18,25 +18,25 @@ Neither package may import from `bit-web`. `bit-common` uses relative imports wi
 
 ## Groups
 
-Groups land in follow-up PRs; this table lists the planned groups and links are added with each group.
+Groups land in follow-up PRs. A group with a link has landed; the others are planned and are waiting on scope decisions.
 
-| Group        | Directory                      | Notes                                                                    |
-| ------------ | ------------------------------ | ------------------------------------------------------------------------ |
-| `requests`   | [`requests/`](./requests/)     |                                                                          |
-| `leases`     | [`leases/`](./leases/)         | `lease reveal` returns a secret: no serve route.                         |
-| `approvals`  | [`approvals/`](./approvals/)   | Approver commands are not gated on admin rights.                         |
-| `rules`      | [`rules/`](./rules/)           | Reads are not gated on admin rights.                                     |
-| `connectors` | [`connectors/`](./connectors/) | Needs `PamAccessConnector`. `register` returns a secret: no serve route. |
-| `targets`    | [`targets/`](./targets/)       | Needs `PamAccessConnector`.                                              |
-| `rotation`   | [`rotation/`](./rotation/)     | Needs `PamAccessConnector`.                                              |
-| `status`     | [`status/`](./status/)         |                                                                          |
+| Group        | Directory                             | Notes                                                                    |
+| ------------ | ------------------------------------- | ------------------------------------------------------------------------ |
+| `requests`   | [`requests/`](./requests/README.md)   |                                                                          |
+| `leases`     | [`leases/`](./leases/)                | `lease reveal` returns a secret: no serve route.                         |
+| `approvals`  | [`approvals/`](./approvals/README.md) | Approver commands are not gated on admin rights.                         |
+| `rules`      | [`rules/`](./rules/)                  | Reads are not gated on admin rights.                                     |
+| `connectors` | [`connectors/`](./connectors/)        | Needs `PamAccessConnector`. `register` returns a secret: no serve route. |
+| `targets`    | [`targets/`](./targets/)              | Needs `PamAccessConnector`.                                              |
+| `rotation`   | [`rotation/`](./rotation/)            | Needs `PamAccessConnector`.                                              |
+| `status`     | [`status/`](./status/README.md)       |                                                                          |
 
 ## Registering a group
 
 A group never edits a shared file. It fills in two stubs in its own directory:
 
 - `bit-cli/src/pam/<group>/index.ts` exports `register<Group>(pam: Command, container: ServiceContainer): void`. `PamProgram` calls it with the `bw privileged-controls` command. The function builds the group's program and calls `pam.addCommand(...)`.
-- `bit-cli/src/pam/<group>/serve.ts` exports `registerServeRoutes(router: Router, container: ServiceContainer): void`. `BitServeConfigurator.servePam` calls it. It may stay empty.
+- `bit-cli/src/pam/<group>/serve.ts` exports `registerServeRoutes(router: Router, container: ServiceContainer): void`. `BitServeConfigurator` will call it once the first group ships routes. No group has routes yet, and the `serve.ts` stubs do not exist until then.
 
 The names are `registerRequests`, `registerLeases`, `registerApprovals`, `registerRules`, `registerConnectors`, `registerTargets`, `registerRotation`, and `registerStatus`.
 
@@ -126,4 +126,4 @@ Specs run without loading wasm. Use the helpers in `bit-common/src/pam/shared/te
 
 ## SDK pin
 
-`@bitwarden/commercial-sdk-internal` and `@bitwarden/sdk-internal` are pinned to `0.2.0-main.1175`. Use only methods in that version's `bitwarden_wasm_internal.d.ts`. `ApprovalsClient.revoke` and the AD `TargetSystemKind` are not in it and must not be used. Target systems use `entra`, `custom_script` and the manual method.
+The SDK version is the one in the root `package.json` (`@bitwarden/commercial-sdk-internal` and `@bitwarden/sdk-internal`). Use only methods in that version's `bitwarden_wasm_internal.d.ts`, and check the spec's types after every SDK bump, since a changed client signature (for example `ApprovalsClient.list_history`, now paged) fails the group's spec, not the build. The AD `TargetSystemKind` is not in the pinned version and must not be used.
