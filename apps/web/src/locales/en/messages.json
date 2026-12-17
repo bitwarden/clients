@@ -1912,6 +1912,21 @@
   "selectRow": {
     "message": "Select row"
   },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAllRowsCount": {
+    "message": "Select all $COUNT$ rows",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "42"
+      }
+    }
+  },
   "showingItemRange": {
     "message": "Showing $START$ - $END$ of $TOTAL$",
     "placeholders": {

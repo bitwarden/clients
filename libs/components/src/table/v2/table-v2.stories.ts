@@ -1250,6 +1250,10 @@ export default {
               filterResults: (count) => `${count} results`,
               selectAllRows: "Select all rows",
               selectRow: "Select row",
+              selectionOptions: "Selection options",
+              selectCurrentPage: "Select current page",
+              selectAllRowsCount: (count) => `Select all ${count} rows`,
+              deselectAll: "Deselect all",
               showingItemRange: (start, end, total) => `Showing ${start} - ${end} of ${total}`,
               rowsPerPage: "Rows per page",
               rowsPerPageOption: (count) => `${count} rows per page`,
@@ -2430,8 +2434,9 @@ export const Pagination: Story = {
 };
 
 /**
- * With a paginator, select-all takes only the current page. Selections on other pages are kept, so
- * the bar's count is the total across pages.
+ * With a paginator, the header checkbox selects the current page, and the chevron beside it opens a
+ * menu to select the current page, select every row across pages, or deselect all. Selections on
+ * other pages are kept, so the bar's count is the total.
  */
 export const PaginatedSelection: Story = {
   render: () => ({
@@ -2461,8 +2466,7 @@ export const PaginatedSelection: Story = {
     `,
   }),
   play: async ({ canvas }) => {
-    const selectAll = await canvas.findByRole("checkbox", { name: "Select all rows" });
-    await userEvent.click(selectAll);
+    await userEvent.click(await canvas.findByRole("button", { name: "Selection options" }));
   },
 };
 

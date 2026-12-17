@@ -458,9 +458,11 @@ selected rows:
 </bit-table-v2>
 ```
 
-The header checkbox selects the currently filtered rows (only the current page when paginated), and
-selected rows pick up a soft background. Pass a **stable** config reference — a field or getter, not
-an inline object literal — so selection isn't rebuilt on every change.
+The header checkbox selects the filtered rows on screen (the current page when paginated), and
+selected rows pick up a soft background. When paginated, a chevron beside it opens a menu to select
+the current page, select every filtered row across pages, or deselect all. Pass a **stable** config
+reference — a field or getter, not an inline object literal — so selection isn't rebuilt on every
+change.
 
 ### Selecting a subset of rows
 
