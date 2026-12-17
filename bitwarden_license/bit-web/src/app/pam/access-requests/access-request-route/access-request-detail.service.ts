@@ -233,22 +233,43 @@ export class AccessRequestDetailService {
     await this.fetch(id);
   }
 
+  /** Counts fetches, so a response that arrives after a newer fetch began can be discarded. */
+  private fetchSeq = 0;
+
   private async fetch(id: AccessRequestId): Promise<void> {
+    const seq = ++this.fetchSeq;
+    const superseded = () => seq !== this.fetchSeq;
+    // Another request's data must not outlive a route change: if this load fails, the dialog would
+    // keep showing the previous request, with live actions, under the error toast. A re-fetch of
+    // the same request keeps its data so a refresh doesn't flicker.
+    const current = this._request$.value;
+    if (current != null && uuidAsString(current.id) !== (id as unknown as string)) {
+      this._request$.next(null);
+      this._names$.next(emptyResolvedNames());
+    }
     this._loading$.next(true);
     this._loadError$.next(null);
     this._notFound$.next(false);
     try {
       const request = await this.requestsApi.getAccessRequest(id);
+      if (superseded()) {
+        return;
+      }
       this._request$.next(request);
-      this._names$.next(
-        await this.nameResolver.resolveNames([
-          {
-            cipherId: uuidAsString(request.cipherId),
-            collectionId: uuidAsString(request.collectionId),
-          },
-        ]),
-      );
+      const names = await this.nameResolver.resolveNames([
+        {
+          cipherId: uuidAsString(request.cipherId),
+          collectionId: uuidAsString(request.collectionId),
+        },
+      ]);
+      if (superseded()) {
+        return;
+      }
+      this._names$.next(names);
     } catch (e) {
+      if (superseded()) {
+        return;
+      }
       // A 404 means missing or not visible, not an error.
       if (this.isRequestNotFoundError(e)) {
         this._request$.next(null);
@@ -257,7 +278,9 @@ export class AccessRequestDetailService {
         this._loadError$.next(e);
       }
     } finally {
-      this._loading$.next(false);
+      if (!superseded()) {
+        this._loading$.next(false);
+      }
     }
   }
 

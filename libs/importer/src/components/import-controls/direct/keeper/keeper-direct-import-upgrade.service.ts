@@ -1,5 +1,6 @@
 import { Injectable, inject } from "@angular/core";
 
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 
 import { ClientOptions, KeeperRegion, Ui, Vault } from "../../../../importers/keeper/access";
@@ -12,6 +13,7 @@ import {
  *  login prompts render in the import card rather than in the legacy dialog. */
 @Injectable({ providedIn: "root" })
 export class KeeperDirectImportUpgradeService {
+  private readonly configService = inject(ConfigService);
   private readonly logService = inject(LogService);
 
   async handleImport(
@@ -21,6 +23,8 @@ export class KeeperDirectImportUpgradeService {
   ): Promise<KeeperDirectImportResult> {
     const options: ClientOptions = { ui, region, accountDeviceApproval: true };
     const vault = await Vault.open(email, options);
-    return new KeeperDirectImporter(this.logService).convertVaultToImportResult(vault);
+    return new KeeperDirectImporter(this.configService, this.logService).convertVaultToImportResult(
+      vault,
+    );
   }
 }

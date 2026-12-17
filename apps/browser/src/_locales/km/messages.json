@@ -13,8 +13,8 @@
     "message": "Bitwarden Password Manager Beta",
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
-  "extDesc": {
-    "message": "នៅផ្ទះ នៅកន្លែងធ្វើការ ឬពេលធ្វើដំណើរ Bitwarden ការពារពាក្យសម្ងាត់ សោចូល និងព័ត៌មានសំខាន់ៗរបស់អ្នកយ៉ាងងាយស្រួល",
+  "extDescV2": {
+    "message": "Securely store, share, and autofill passwords and passkeys anywhere.",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {
@@ -433,9 +433,6 @@
   "folderName": {
     "message": "ឈ្មោះថត"
   },
-  "folderHintText": {
-    "message": "បង្កប់ថតដោយបន្ថែមឈ្មោះថតមេ បន្ទាប់មក “/”។ ឧទាហរណ៍៖ Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "គ្មានថតត្រូវបានបន្ថែម"
-  },
-  "createFoldersToOrganize": {
-    "message": "បង្កើតថតដើម្បីរៀបចំធាតុឃ្លាំងសម្ងាត់របស់អ្នក"
   },
   "deleteFolderPermanently": {
     "message": "តើអ្នកប្រាកដជាចង់លុបថតនេះជាអចិន្ត្រៃយ៍មែនទេ?"
@@ -703,6 +694,18 @@
   },
   "resetSearch": {
     "message": "កំណត់ការស្វែងរកឡើងវិញ"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "Clear by clicking here or pressing Esc.",
@@ -1859,9 +1862,6 @@
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden សម្រាប់អាជីវកម្មអនុញ្ញាតឱ្យអ្នកចែករំលែកធាតុឃ្លាំងសម្ងាត់របស់អ្នកជាមួយអ្នកផ្សេងដោយប្រើអង្គការ។ ស្វែងយល់បន្ថែមនៅគេហទំព័រ bitwarden.com។"
   },
-  "moveToOrganization": {
-    "message": "ផ្លាស់ទីទៅអង្គការ"
-  },
   "movedItemToOrg": {
     "message": "បានផ្លាស់ទី $ITEMNAME$ ទៅ $ORGNAME$",
     "placeholders": {
@@ -2306,6 +2306,9 @@
   },
   "showInlineMenuLabel": {
     "message": "បង្ហាញសំណើបំពេញដោយស្វ័យប្រវត្តិនៅលើវាលទម្រង់"
+  },
+  "filterInlineMenuByFieldValueLabel": {
+    "message": "Filter suggestions by entered field values"
   },
   "howDoesBitwardenProtectFromPhishing": {
     "message": "តើ Bitwarden ការពារទិន្នន័យរបស់អ្នកពីការបន្លំដូចម្តេច?"
@@ -3063,6 +3066,9 @@
   "selectedLowercase": {
     "message": "បានជ្រើសរើស",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "សកម្មភាពជាក្រុម"
@@ -5235,6 +5241,10 @@
     "message": "ធាតុថ្មី",
     "description": "Button text to display in overlay when there are no matching items"
   },
+  "inlineMenuShowAllItems": {
+    "message": "Show all items",
+    "description": "Button text to display in overlay when suggestions are filtered by the entered field value"
+  },
   "addNewVaultItem": {
     "message": "បន្ថែមធាតុឃ្លាំងសម្ងាត់ថ្មី",
     "description": "Screen reader text (aria-label) for new item button in overlay"
@@ -5992,6 +6002,103 @@
   },
   "filePasswordInvalid": {
     "message": "Enter a valid file password."
+  },
+  "filePasswordInvalidV2": {
+    "message": "Invalid file password."
+  },
+  "importPasteContent": {
+    "message": "Paste content"
+  },
+  "importFileLabel": {
+    "message": "Import file"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "See detailed $NAME$ instructions on our",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "help site"
+  },
+  "importPasteContentRequired": {
+    "message": "Add the text you want to import."
+  },
+  "importFileRequired": {
+    "message": "Select a $TYPES$ file to upload.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is formatted incorrectly. Copy and paste the file data."
+  },
+  "importFileStructureInvalid": {
+    "message": "File formatted incorrectly. Check your file and try again."
+  },
+  "importFileEmpty": {
+    "message": "Import file is empty"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryption key does not match the key used to export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Importing encrypted files is currently not supported."
+  },
+  "importTooMuchData": {
+    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+  },
+  "noSourcesMatch": {
+    "message": "No sources match “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifactor authentication cancelled."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifactor authentication failed."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "No LastPass data found."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Incorrect username or password."
   },
   "filePasswordProtectedSubtitle": {
     "message": "The file uploaded is password protected. Enter the password to continue."
@@ -6781,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "រក្សាទុកធាតុចូលសម្រាប់គេហទំព័រនេះដើម្បីបំពេញដោយស្វ័យប្រវត្តិ"
   },
-  "yourVaultIsEmpty": {
-    "message": "ឃ្លាំងសម្ងាត់របស់អ្នកទទេ"
-  },
   "noItemsMatchSearch": {
     "message": "គ្មានធាតុត្រូវនឹងការស្វែងរករបស់អ្នកទេ"
   },
@@ -7035,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "កម្រង $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "ថតរបស់ខ្ញុំ $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "ថត $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "ម្ចាស់ $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7177,21 +7254,6 @@
   "filters": {
     "message": "តម្រង"
   },
-  "filterVault": {
-    "message": "ចម្រាញ់ឃ្លាំងសម្ងាត់"
-  },
-  "filterApplied": {
-    "message": "បានអនុវត្តតម្រងមួយ"
-  },
-  "filterAppliedPlural": {
-    "message": "បានអនុវត្តតម្រង $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "ព័ត៌មានផ្ទាល់ខ្លួន"
   },
@@ -7219,6 +7281,30 @@
   },
   "authenticatorKey": {
     "message": "សោឧបករណ៍ផ្ទៀងផ្ទាត់"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
   },
   "autofillOptions": {
     "message": "ជម្រើសបំពេញដោយស្វ័យប្រវត្តិ"
@@ -7253,6 +7339,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "បានបន្ថែមគេហទំព័រ"
@@ -7349,14 +7439,8 @@
   "assign": {
     "message": "កំណត់"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "មានតែសមាជិកអង្គការដែលមានសិទ្ធិចូលប្រើកម្រងទាំងនេះទេដែលអាចមើលឃើញធាតុនេះ។"
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "មានតែសមាជិកឃ្លាំងសម្ងាត់ដែលមានសិទ្ធិចូលប្រើថតដែលបានចែករំលែកទាំងនេះទេដែលអាចមើលឃើញធាតុនេះ។"
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "មានតែសមាជិកអង្គការដែលមានសិទ្ធិចូលប្រើកម្រងទាំងនេះទេដែលអាចមើលឃើញធាតុទាំងនេះ។"
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "មានតែសមាជិកឃ្លាំងសម្ងាត់ដែលមានសិទ្ធិចូលប្រើថតដែលបានចែករំលែកទាំងនេះទេដែលអាចមើលឃើញធាតុទាំងនេះ។"
@@ -7459,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "ជ្រើសរើសកម្រងដើម្បីកំណត់"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "ធាតុ 1 នឹងត្រូវបានផ្ទេរជាអចិន្ត្រៃយ៍ទៅអង្គការដែលបានជ្រើសរើស។ អ្នកនឹងលែងជាម្ចាស់ធាតុនេះទៀតទេ។"
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "ធាតុ 1 នឹងត្រូវបានផ្ទេរជាអចិន្ត្រៃយ៍ទៅឃ្លាំងសម្ងាត់ដែលបានជ្រើសរើស។ អ្នកនឹងលែងជាម្ចាស់ធាតុនេះទៀតទេ។"
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "ធាតុ $PERSONAL_ITEMS_COUNT$ នឹងត្រូវបានផ្ទេរជាអចិន្ត្រៃយ៍ទៅអង្គការដែលបានជ្រើសរើស។ អ្នកនឹងលែងជាម្ចាស់ធាតុទាំងនេះទៀតទេ។",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "ធាតុ $PERSONAL_ITEMS_COUNT$ នឹងត្រូវបានផ្ទេរជាអចិន្ត្រៃយ៍ទៅឃ្លាំងសម្ងាត់ដែលបានជ្រើសរើស។ អ្នកនឹងលែងជាម្ចាស់ធាតុទាំងនេះទៀតទេ។",
@@ -7514,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "បានបន្ថែមថតដែលបានចែករំលែកដោយជោគជ័យ"
   },
-  "itemMovedToCollection": {
-    "message": "បានផ្លាស់ទីធាតុទៅកម្រង"
-  },
   "itemAddedToSharedFolder": {
     "message": "បានបន្ថែមធាតុទៅថតដែលបានចែករំលែក"
-  },
-  "itemMovedToCollections": {
-    "message": "បានផ្លាស់ទីធាតុទៅកម្រង"
   },
   "itemAddedToSharedFolders": {
     "message": "បានបន្ថែមធាតុទៅថតដែលបានចែករំលែក"
   },
-  "itemsMovedToCollection": {
-    "message": "បានផ្លាស់ទីធាតុទៅកម្រង"
-  },
   "itemsAddedToSharedFolder": {
     "message": "បានបន្ថែមធាតុទៅថតដែលបានចែករំលែក"
-  },
-  "itemsMovedToCollections": {
-    "message": "បានផ្លាស់ទីធាតុទៅកម្រង"
   },
   "itemsAddedToSharedFolders": {
     "message": "បានបន្ថែមធាតុទៅថតដែលបានចែករំលែក"
@@ -7668,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "គ្មានធាតុក្នុងធុងសំរាមទេ"
-  },
-  "noItemsInTrashDesc": {
-    "message": "ធាតុដែលអ្នកលុបនឹងបង្ហាញនៅទីនេះ ហើយនឹងត្រូវបានលុបជាអចិន្ត្រៃយ៍បន្ទាប់ពី 30 ថ្ងៃ"
   },
   "noItemsInTrashDescription": {
     "message": "ធាតុដែលអ្នកលុបនឹងបង្ហាញនៅទីនេះ ហើយនឹងត្រូវបានលុបជាអចិន្ត្រៃយ៍បន្ទាប់ពី 30 ថ្ងៃ។"
@@ -7944,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "ជម្រើសឃ្លាំងសម្ងាត់"
-  },
-  "emptyVaultDescription": {
-    "message": "ឃ្លាំងសម្ងាត់ការពារច្រើនជាងគ្រាន់តែពាក្យសម្ងាត់របស់អ្នក។ រក្សាទុកការចូល អត្តសញ្ញាណ កាត និងកំណត់ចំណាំដោយសុវត្ថិភាពនៅទីនេះ។"
   },
   "emptyVaultsDescription": {
     "message": "បន្ថែមការចូល អត្តសញ្ញាណ កាត និងធាតុផ្សេងទៀតដើម្បីចាប់ផ្ដើម។"
@@ -9254,6 +9305,19 @@
   "pamUnavailableBannerBody": {
     "message": "This credential's access rule doesn't allow requests from your current network or at this time."
   },
+  "pamSlotTakenHeading": {
+    "message": "Someone else is using this credential",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "You can request access, but it won't reserve this credential for you."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "You can start access once they're done."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "You can request access once they're done."
+  },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Ready to use"
   },
@@ -9472,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9486,5 +9558,51 @@
   },
   "month": {
     "message": "month"
+  },
+  "excludedFromList": {
+    "message": "Excluded from list",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

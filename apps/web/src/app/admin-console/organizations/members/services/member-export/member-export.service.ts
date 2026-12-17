@@ -1,11 +1,10 @@
 import { inject, Injectable } from "@angular/core";
-import * as papa from "papaparse";
 
 import { UserTypePipe } from "@bitwarden/angular/pipes/user-type.pipe";
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { ExportHelper } from "@bitwarden/vault-export-core";
+import { ExportHelper, toSafeCsv } from "@bitwarden/vault-export-core";
 
 import { OrganizationUserView } from "../../../core";
 import { UserStatusPipe } from "../../pipes";
@@ -52,7 +51,7 @@ export class MemberExportService {
         this.i18nService.t("groups"),
       ];
 
-      const csvData = papa.unparse(exportData, {
+      const csvData = toSafeCsv(exportData, {
         columns: headers,
         header: true,
       });

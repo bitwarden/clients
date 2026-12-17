@@ -123,6 +123,18 @@
   "resetSearch": {
     "message": "Resetovat hledání"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Příkaz",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Vymažete klepnutím sem nebo stisknutím klávesy ESC",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -241,21 +253,6 @@
   "addSharedFolder": {
     "message": "Přidat sdílenou složku"
   },
-  "searchSharedFolder": {
-    "message": "Prohledat sdílenou složku"
-  },
-  "searchMyFolder": {
-    "message": "Prohledat Moje složky"
-  },
-  "viewSharedFolderWithName": {
-    "message": "Zobrazit sdílenou složku - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Smazat sdílenou složku"
   },
@@ -286,9 +283,6 @@
   "share": {
     "message": "Sdílet"
   },
-  "moveToOrganization": {
-    "message": "Přesunout do organizace"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ přesunut do $ORGNAME$",
     "placeholders": {
@@ -314,20 +308,23 @@
   "attachments": {
     "message": "Přílohy"
   },
-  "attachmentsNeedFix": {
-    "message": "Tato položka obsahuje staré přílohy, které vyžadují opravu."
+  "attachmentsUpgradeTitle": {
+    "message": "Bezpečně ukládejte citlivé dokumenty"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Nahrajte a připojte své důležité dokumenty k položkám ve svém trezoru."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Pasy a jiné průkazy totožnosti"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digitální účtenky"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Daňové formuláře"
   },
   "viewItem": {
     "message": "Zobrazit položku"
-  },
-  "viewCollectionWithName": {
-    "message": "Zobrazit sbírku - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "Zobrazit přihlášení",
@@ -955,6 +952,30 @@
   "authenticatorKey": {
     "message": "Ověřovací klíč"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden ukládá ověřovací klíče, takže jsou v bezpečí, i když je Vaše zařízení ztraceno nebo odcizeno. S tarifem Premium získáte integrovanou funkci generování kódů TOTP."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Smazat ověřovací klíč"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "Ověřovací klíč bude trvale smazán z Vaší položky přihlášení. Jakmile bude smazán, TOTP kódy již nebudou generovány."
+  },
+  "totpCode": {
+    "message": "TOTP kód"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP kód je neaktivní, dokud nepřidáte ověřovací klíč."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Aktualizujte pro odemknutí generátoru TOTP kódů."
+  },
+  "totpUpgradeTitle": {
+    "message": "Přihlašujte se rychleji pomocí vestavěného generátoru kódů"
+  },
+  "totpUpgradeDescription": {
+    "message": "Předplatné Premium přidává ověřovací kódy TOTP do Vašeho trezoru. Není potřeba žádná samostatná ověřovací aplikace."
+  },
   "autofillOptions": {
     "message": "Volby automatického vyplňování"
   },
@@ -989,6 +1010,10 @@
     "message": "Neplatné párování aplikace",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
+  "unsupportedAppPairing": {
+    "message": "Nepodporované párování aplikace",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
+  },
   "websiteAdded": {
     "message": "Webová stránka přidána"
   },
@@ -1022,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Sbírka $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Moje složka $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Složka $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Vlastník $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1197,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Smazat výběr"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "Vybrané položky a sbírky budou trvale smazány."
   },
   "deleteFolder": {
     "message": "Smazat složku"
@@ -1396,18 +1391,8 @@
     "message": "Na volby generátoru byly uplatněny požadavky podnikových zásad.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Prohledat sbírku"
-  },
   "searchFolder": {
     "message": "Prohledat složku"
-  },
-  "searchFavorites": {
-    "message": "Prohledat Oblíbené"
-  },
-  "searchType": {
-    "message": "Prohledat typy",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Přidat novou přílohu"
@@ -2437,9 +2422,6 @@
   "clearAll": {
     "message": "Vymazat vše"
   },
-  "done": {
-    "message": "Hotovo"
-  },
   "filter": {
     "message": "Filtr"
   },
@@ -2515,6 +2497,9 @@
   "selectedLowercase": {
     "message": "vybráno",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "Nejsou dostupné žádné akce"
   },
   "bulkActionsBar": {
     "message": "Hromadné akce"
@@ -2752,6 +2737,9 @@
   "filePasswordConfirmationMismatch": {
     "message": "\"Heslo souboru\" a \"Potvrzení hesla souboru\" se neshodují."
   },
+  "done": {
+    "message": "Hotovo"
+  },
   "warning": {
     "message": "VAROVÁNÍ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
@@ -2946,27 +2934,6 @@
     "message": "Koš",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Prohledat koš"
-  },
-  "searchArchive": {
-    "message": "Hledat v archivu"
-  },
-  "searchLogin": {
-    "message": "Prohledat přihlášení"
-  },
-  "searchCard": {
-    "message": "Prohledat karty"
-  },
-  "searchIdentity": {
-    "message": "Prohledat identity"
-  },
-  "searchSecureNote": {
-    "message": "Prohledat zabezpečené poznámky"
-  },
-  "searchSshKey": {
-    "message": "Prohledat SSH klíče"
-  },
   "permanentlyDeleteItem": {
     "message": "Trvale smazat položku"
   },
@@ -3000,17 +2967,17 @@
   "deletedCollections": {
     "message": "Byly smazány sbírky"
   },
-  "collectionDeleted": {
-    "message": "Sbírka byla smazána"
+  "itemAddedToFolder": {
+    "message": "Položka byla přidána do složky"
   },
-  "collectionsDeleted": {
-    "message": "Kolekce byly smazány"
+  "itemsAddedToFolder": {
+    "message": "Položky byly přidány do složky"
   },
-  "movedItem": {
-    "message": "Položka byla přesunuta"
+  "itemNowHasNoFolder": {
+    "message": "Položka nyní nemá žádnou složku"
   },
-  "movedItems": {
-    "message": "Položky byly přesunuty"
+  "itemsNowHaveNoFolder": {
+    "message": "Položky nyní nemají žádnou složku"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Po vypršení časového limitu dojde k odhlášení. Přístup k trezoru bude odebrán a pro opětovné přihlášení bude vyžadováno online ověření. Opravdu chcete použít toto nastavení?"
@@ -3691,9 +3658,6 @@
   "options": {
     "message": "Volby"
   },
-  "moreOptions": {
-    "message": "Více voleb"
-  },
   "optionsForItem": {
     "message": "Volby pro $NAME$",
     "placeholders": {
@@ -3725,7 +3689,7 @@
     "message": "Exportování trezoru organizace"
   },
   "exportingIndividualVaultScopeDescription": {
-    "message": "Exportovat se budou jen položky ve vašem individuálním trezoru."
+    "message": "Exportovat se budou jen položky ve Vašem individuálním trezoru."
   },
   "exportingOrganizationVaultScopeDescription": {
     "message": "Exportovat se budou jen položky spojené s trezorem $ORGANIZATION$. Položky v jednotlivých trezorech ne.",
@@ -3879,12 +3843,6 @@
   },
   "allVaults": {
     "message": "Všechny trezory"
-  },
-  "searchOrganization": {
-    "message": "Prohledat organizaci"
-  },
-  "searchMyVault": {
-    "message": "Prohledat můj trezor"
   },
   "forwardedEmail": {
     "message": "Alias přeposílaného e-mailu"
@@ -4992,6 +4950,10 @@
   "chooseFile": {
     "message": "Vybrat soubor"
   },
+  "allFiles": {
+    "message": "Všechny soubory",
+    "description": "Entry in a file picker's file type list that shows every file."
+  },
   "chooseFileSentenceCase": {
     "message": "Vybrat soubor"
   },
@@ -5445,6 +5407,103 @@
   },
   "filePasswordInvalid": {
     "message": "Zadejte platné heslo k souboru."
+  },
+  "filePasswordInvalidV2": {
+    "message": "Neplatné heslo k souboru."
+  },
+  "importPasteContent": {
+    "message": "Vložit obsah"
+  },
+  "importFileLabel": {
+    "message": "Importovat soubor"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Vyberte exportovaný soubor z $VENDOR$ nebo zkopírujte a vložte obsah souboru. Před importem jej analyzujeme a ukážeme Vám náhled.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Podrobné pokyny k $NAME$ najdete na",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "stránce nápovědy"
+  },
+  "importPasteContentRequired": {
+    "message": "Přidejte text, který chcete importovat."
+  },
+  "importFileRequired": {
+    "message": "Vyberte soubor $TYPES$ k nahrání.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Tento typ souboru není podporován. Vyberte soubor $TYPES$.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data mají nesprávný formát. Zkopírujte a vložte data souboru."
+  },
+  "importFileStructureInvalid": {
+    "message": "Nesprávný formát souboru. Zkontrolujte soubor a zkuste to znovu."
+  },
+  "importFileEmpty": {
+    "message": "Soubor k importu je prázdný"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Šifrovací klíč neodpovídá klíči použitému pro export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Import šifrovaných souborů není aktuálně podporován."
+  },
+  "importTooMuchData": {
+    "message": "Tento soubor má příliš mnoho položek k importu najednou. Rozdělte je na menší soubory a zkuste to znovu."
+  },
+  "noSourcesMatch": {
+    "message": "Žádné zdroje neodpovídají \"$VALUE$\"",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Zadejte platné heslo."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Zadejte platné heslo."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Vícefázové ověření zrušeno."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Vícefaktorové ověření se nezdařilo."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Nebyla nalezena žádná data LastPass."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Nesprávné uživatelské jméno nebo heslo."
   },
   "filePasswordProtectedSubtitle": {
     "message": "Nahraný soubor je chráněn heslem. Chcete-li pokračovat, zadejte heslo."
@@ -6338,9 +6397,6 @@
   "folderName": {
     "message": "Název složky"
   },
-  "folderHintText": {
-    "message": "Vnořte složku přidáním názvu nadřazené složky následovaného znakem \"/\". Příklad: Sociální/Fóra"
-  },
   "nestFolderUnder": {
     "message": "Vnořit složku do"
   },
@@ -6481,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "Přiřadit k těmto sbírkám"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Jen členové organizace s přístupem k těmto sbírkám budou moci vidět položku."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Jen členové trezoru s přístupem k těmto sdíleným složkám budou moci vidět položku."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Jen členové organizace s přístupem k těmto sbírkám budou moci vidět položky."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Jen členové trezoru s přístupem k těmto sdíleným složkám budou moci vidět položky."
@@ -6513,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Vyberte sbírky pro přiřazení"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ bude trvale převedeno do vybrané organizace. Tyto položky již nebudete vlastnit.",
@@ -6548,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 položka bude trvale převedena do vybrané organizace. Tuto položku již nebudete vlastnit."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 položka bude trvale převedena do vybraného trezoru. Tuto položku již nebudete vlastnit."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ položek bude trvale převedeno do vybrané organizace. Tyto položky již nebudete vlastnit.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ položek bude trvale převedeno do vybraného trezoru. Tyto položky již nebudete vlastnit.",
@@ -6591,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Sdílené složky byly úspěšně přidány"
   },
-  "itemMovedToCollection": {
-    "message": "Položka byla přesunuta do sbírky"
-  },
   "itemAddedToSharedFolder": {
     "message": "Položka byla přidána do sdílené složky"
-  },
-  "itemMovedToCollections": {
-    "message": "Položka byla přesunuta do sbírek"
   },
   "itemAddedToSharedFolders": {
     "message": "Položka byla přidána do sdílených složek"
   },
-  "itemsMovedToCollection": {
-    "message": "Položky byly přesunuty do sbírky"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Položky byly přidány do sdílené složky"
-  },
-  "itemsMovedToCollections": {
-    "message": "Položky byly přesunuty do sbírek"
   },
   "itemsAddedToSharedFolders": {
     "message": "Položky byly přidány do sdílených složek"
@@ -6745,6 +6768,12 @@
   "archiveVerb": {
     "message": "Archivovat",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Uspořádejte si svůj trezor pomocí funkce Archiv"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Skryjte položky, které nechcete vidět ve výsledcích vyhledávání nebo v návrzích automatického vyplňování, aniž byste o ně navždy přišli."
   },
   "unArchive": {
     "message": "Odebrat z archivu"
@@ -7032,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "Organizace je deaktivována"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "K položkám v deaktivované organizaci nemáte přístup. Požádejte o pomoc vlastníka organizace."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$ % dokončeno",
     "placeholders": {
@@ -7047,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "Žádné položky v koši"
   },
-  "noItemsInTrashDesc": {
-    "message": "Položky, které smažete, se zde zobrazí a budou trvale smazány po 30 dnech"
-  },
   "noItemsInTrashDescription": {
     "message": "Položky, které smažete, se zobrazí zde a budou trvale smazány po 30 dnech."
-  },
-  "noItemsInVault": {
-    "message": "Žádné položky v trezoru"
   },
   "noItemsInMyVault": {
     "message": "Žádné položky v mém trezoru"
@@ -7109,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "Trezor chrání více než jen Vaše hesla. Bezpečně zde uložte zabezpečená přihlášení, ID, karty a poznámky."
-  },
   "emptySharedFolderDescription": {
     "message": "Přidejte položky do této sdílené složky a poté povolte přístup ostatním členům k $VAULT_NAME$.",
     "placeholders": {
@@ -7138,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Chcete-li začít, přidejte přihlašovací údaje, průkazy, karty a další položky."
-  },
-  "emptyFavorites": {
-    "message": "Nemáte oblíbené žádné položky"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Přidejte často používané položky do oblíbených pro rychlý přístup."
   },
   "noSearchResults": {
     "message": "Nebyly vráceny žádné výsledky hledání"
@@ -7321,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "Kontaktní telefon banky"
-  },
-  "searchBankAccount": {
-    "message": "Hledat bankovní účet"
-  },
-  "searchPassport": {
-    "message": "Hledat pasy"
   },
   "copyAccountNumber": {
     "message": "Kopírovat číslo účtu"
@@ -7528,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Smazat sbírku"
-  },
-  "deleteCollectionsCount": {
-    "message": "Smazat $COUNT$ sbírek",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Tato sbírka bude trvale smazána."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Tyto sbírky budou trvale smazány."
   },
   "duplicateAttachmentNameError": {
     "message": "Položky nemohou mít více příloh se stejným názvem souboru"
@@ -7783,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Bezpečně sdílet položky s ostatními"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Přesunutím položky do sbírky ji můžete bezpečně sdílet s ostatními lidmi ve Vaší organizaci."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "Přesunutím položky do sdílené složky ji můžete bezpečně sdílet s ostatními členy trezoru."
   },
@@ -7870,8 +7857,108 @@
     "message": "Můžete zrušit kdykoli",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Sdílená položka byla smazána",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Položka v tomto Send byla smazána, takže odkaz ke sdílení již nefunguje. Tento Send bude za několik minut automaticky odebrán.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Bezpečná platba přes Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Zkopírujte a sdílejte tento Send pro odesílání. Můžou jej zobrazit osoby, které jste zadali, a to po dobu $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Zkopírujte a sdílejte tento odkaz Send. Send bude k dispozici komukoli s odkazem a heslem na dalších $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Zkopírujte a sdílejte tento odkaz Send. Send bude k dispozici komukoli s odkazem na dalších $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send byl úspěšně vytvořen!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hodin",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmingYourUpgrade": {
+    "message": "Potvrzujeme Vaši aktualizaci",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "Ověřujeme Vaši platbu. Pokud byla platba úspěšně zpracována, budou Vám brzy k dispozici funkce Premium, jako $FEATURE$.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Aktualizováno na Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "Ověřovací kódy TOTP",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Odesílejte citlivé soubory bez rizika"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Odesílejte bezpečeně soubory, jako jsou daňová přiznání, smlouvy a doklady totožnosti a vyhněte se rizikovým přílohám v e-mailech."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end šifrování"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Automatické vypršení platnosti odkazů"
+  },
+  "fileSendUnlockSize": {
+    "message": "Odesílejte soubory o velikosti až 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "odesílání souborů",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "přílohy",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archiv",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

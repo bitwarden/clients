@@ -9,7 +9,6 @@ import { of } from "rxjs";
 import { AuditService } from "@bitwarden/common/abstractions/audit.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/spec";
@@ -50,8 +49,6 @@ class MockHeaderComponent {}
 class MockBitContainerComponent {}
 
 describe("ExposedPasswordsReportComponent", () => {
-  const configService = mock<ConfigService>();
-
   let component: ExposedPasswordsReportComponent;
   let fixture: ComponentFixture<ExposedPasswordsReportComponent>;
   let auditService: MockProxy<AuditService>;
@@ -67,7 +64,6 @@ describe("ExposedPasswordsReportComponent", () => {
     auditService = mock<AuditService>();
     organizationService = mock<OrganizationService>();
     organizationService.organizations$.mockReturnValue(of([]));
-    configService.getFeatureFlag$.mockReturnValue(of(false));
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -123,10 +119,6 @@ describe("ExposedPasswordsReportComponent", () => {
         {
           provide: I18nService,
           useValue: mock<I18nService>(),
-        },
-        {
-          provide: ConfigService,
-          useValue: configService,
         },
         {
           provide: CipherFormConfigService,
@@ -192,8 +184,7 @@ describe("ExposedPasswordsReportComponent", () => {
     expect(syncServiceMock.fullSync).toHaveBeenCalledWith(false);
   });
 
-  it("should render the current page breadcrumb when the VFO1 feature flag is enabled", async () => {
-    configService.getFeatureFlag$.mockReturnValue(of(true));
+  it("should render the current page breadcrumb", async () => {
     const i18nService = TestBed.inject(I18nService) as MockProxy<I18nService>;
     i18nService.t.mockImplementation((key) => key);
 

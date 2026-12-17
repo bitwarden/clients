@@ -18,7 +18,7 @@ const INTRO_IMAGE_DARK = "/images/health-tab/health_intro_dark.png";
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  selector: "health-intro",
+  selector: "dirt-health-intro",
   templateUrl: "./health-intro.component.html",
   standalone: true,
   imports: [ButtonModule, TypographyModule, I18nPipe],

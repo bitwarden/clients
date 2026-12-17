@@ -735,6 +735,20 @@ describe("BitTableToolbarComponent filter dialog", () => {
     expect(chips?.querySelector("#bit-table-toolbar_button_clear-all")).not.toBeNull();
   });
 
+  it("describes the trigger with the applied count", () => {
+    const description = () =>
+      document.getElementById(trigger().getAttribute("aria-describedby")!)?.textContent?.trim();
+    expect(description()).toBeUndefined();
+
+    setRowWidth(WIDE);
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector("bit-filter-toggle button") as HTMLButtonElement).click();
+    setRowWidth(NARROW);
+    fixture.detectChanges();
+
+    expect(description()).toBe("1");
+  });
+
   it("raises the model when the trigger is clicked", () => {
     trigger().click();
     fixture.detectChanges();

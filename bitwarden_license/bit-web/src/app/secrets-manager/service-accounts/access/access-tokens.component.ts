@@ -1,27 +1,22 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, OnDestroy, OnInit } from "@angular/core";
+import { Component, OnDestroy, OnInit, inject } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute } from "@angular/router";
-import {
-  combineLatestWith,
-  firstValueFrom,
-  Observable,
-  startWith,
-  Subject,
-  switchMap,
-  takeUntil,
-} from "rxjs";
+import { combineLatestWith, Observable, startWith, Subject, switchMap, takeUntil } from "rxjs";
 
+import { UserVerificationDialogComponent } from "@bitwarden/auth/angular";
 import {
   AccessService,
   AccessTokenView,
   ServiceAccountService,
   ServiceAccountView,
 } from "@bitwarden/bit-sm";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { DialogService, ToastService } from "@bitwarden/components";
-import { openUserVerificationPrompt } from "@bitwarden/web-vault/app/auth/shared/components/user-verification";
 
 import { AccessTokenCreateDialogComponent } from "./dialogs/access-token-create-dialog.component";
 
@@ -33,6 +28,12 @@ import { AccessTokenCreateDialogComponent } from "./dialogs/access-token-create-
   standalone: false,
 })
 export class AccessTokenComponent implements OnInit, OnDestroy {
+  // remove when SmTableV2 flag is removed
+  protected readonly tableV2Enabled = toSignal(
+    inject(ConfigService).getFeatureFlag$(FeatureFlag.SmTableV2),
+    { initialValue: false },
+  );
+
   accessTokens$: Observable<AccessTokenView[]>;
 
   private destroy$ = new Subject<void>();
@@ -112,19 +113,20 @@ export class AccessTokenComponent implements OnInit, OnDestroy {
     );
   }
 
-  private verifyUser() {
-    const ref = openUserVerificationPrompt(this.dialogService, {
-      data: {
-        confirmDescription: "revokeAccessTokenDesc",
-        confirmButtonText: "revokeAccessToken",
-        modalTitle: "revokeAccessToken",
+  private async verifyUser(): Promise<boolean> {
+    const result = await UserVerificationDialogComponent.open(this.dialogService, {
+      title: "revokeAccessToken",
+      bodyText: "revokeAccessTokenDesc",
+      confirmButtonOptions: {
+        text: "revokeAccessToken",
+        type: "danger",
       },
     });
 
-    if (ref == null) {
-      return;
+    if (result.userAction === "cancel") {
+      return false;
     }
 
-    return firstValueFrom(ref.closed);
+    return result.verificationSuccess;
   }
 }

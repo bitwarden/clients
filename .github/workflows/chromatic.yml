@@ -64,7 +64,7 @@ jobs:
 
       - name: Get changed files
         id: get-changed-files
-        uses: dorny/paths-filter@fbd0ab8f3e69293af611ebaee6363fc25e6d187d # v4.0.1
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
           filters: |
             storyFiles:
@@ -149,7 +149,7 @@ jobs:
           echo "node_version=$NODE_VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ steps.retrieve-node-version.outputs.node_version }}
         if: needs.check-run-mode.outputs.mode == 'build'
@@ -190,7 +190,7 @@ jobs:
 
       - name: Publish to Chromatic for Autofill
         id: publish-chromatic-autofill
-        uses: chromaui/action@94713c544284a14195de3b50ef24301579f1877e # v18.0.1
+        uses: chromaui/action@be7717762c5efa8c59c1e51b7ee173ae9968aa73 # v18.15.5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           projectToken: ${{ steps.get-kv-secrets.outputs.CHROMATIC-PROJECT-TOKEN-AUTOFILL }}
@@ -209,7 +209,7 @@ jobs:
         run: npm run build-storybook:ci
 
       - name: Publish to Chromatic for CL
-        uses: chromaui/action@94713c544284a14195de3b50ef24301579f1877e # v18.0.1
+        uses: chromaui/action@be7717762c5efa8c59c1e51b7ee173ae9968aa73 # v18.15.5
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           projectToken: ${{ steps.get-kv-secrets.outputs.CHROMATIC-PROJECT-TOKEN }}
@@ -220,5 +220,11 @@ jobs:
             libs/components/**/*.scss
             libs/components/**/*.css
             libs/components/tailwind.config*.js
+          # preview.tsx imports these. test-locales forbids changing existing strings, so only a new key with
+          # different text in a higher-precedence catalog changes a story without retesting it.
+          untraced: |
+            apps/web/src/locales/en/messages.json
+            apps/browser/src/_locales/en/messages.json
+            apps/desktop/src/locales/en/messages.json
           # Rather than use an `if` check on the whole publish step, we need to tell Chromatic to skip so that any Chromatic-spawned actions are properly skipped
           skip: ${{ needs.check-run-mode.outputs.mode == 'skip' }}
