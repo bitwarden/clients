@@ -32,6 +32,7 @@ const routes: Routes = [
       { path: "access-rules", component: StoryContentComponent },
       { path: "audit", component: StoryContentComponent },
       { path: "rotation", component: StoryContentComponent },
+      { path: "access-coverage", component: StoryContentComponent },
     ],
   },
 ];
@@ -57,18 +58,21 @@ function organization(
   } as Organization;
 }
 
-function featureFlags(options: { rotationEnabled?: boolean } = {}) {
-  const { rotationEnabled = false } = options;
+function featureFlags(
+  options: { rotationEnabled?: boolean; accessCoverageEnabled?: boolean } = {},
+) {
+  const { rotationEnabled = false, accessCoverageEnabled = false } = options;
   return moduleMetadata({
     providers: [
       {
         provide: ConfigService,
         useValue: {
-          getFeatureFlag$: (flag: FeatureFlag) =>
-            of(
-              flag === FeatureFlag.Pam ||
-                (rotationEnabled && flag === FeatureFlag.PamAccessConnector),
-            ),
+          getFeatureFlag$: (flag: FeatureFlag) => {
+            const isPam = flag === FeatureFlag.Pam;
+            const isRotation = rotationEnabled && flag === FeatureFlag.PamAccessConnector;
+            const isCoverage = accessCoverageEnabled && flag === FeatureFlag.PamGovernance;
+            return of(isPam || isRotation || isCoverage);
+          },
         },
       },
     ],
@@ -92,6 +96,7 @@ export default {
               pamAccessRules: "Access rules",
               pamAuditLog: "Audit log",
               pamRotation: "Rotation",
+              pamGovernanceAccessCoverage: "Coverage",
               submenu: "submenu",
               toggleCollapse: "toggle collapse",
               toggleSideNavigation: "Toggle side navigation",
@@ -148,4 +153,15 @@ export const AccessRulesOnly: Story = {
 export const RuleAuthorWithoutRotation: Story = {
   decorators: [featureFlags({ rotationEnabled: true })],
   args: { organization: organization(true, true, false) },
+};
+
+export const WithAccessCoverage: Story = {
+  decorators: [featureFlags({ accessCoverageEnabled: true })],
+  args: {
+    organization: {
+      ...organization(true, true),
+      canAccessReports: true,
+      isProviderUser: false,
+    } as Organization,
+  },
 };

@@ -60,6 +60,12 @@ requester's leasing flow, and the approver's inbox. Gated behind `FeatureFlag.Pa
   dialog, the privilege check, and the route guard.
 - `request-summary/`, the item and "Request details" cards shared by the decide dialog
   and the `/pam/requests/:id` dialog.
+- `governance/`, the Coverage page at `access-coverage`: a single top-level page under Privileged
+  Controls, behind `FeatureFlag.PamGovernance` and `governanceAccess` (`usePam` + `canAccessReports` +
+  not a provider; `canManageAccessRules` is deliberately not a proxy). A metric is shown only when it
+  is computed over the whole organization, else not at all, and nothing on the page says what is
+  hidden. The server returns ids only, so names are resolved locally in `GovernanceService`. See
+  `governance/README.md`.
 - `access-audit/`, the Admin Console's PAM audit log at `audit`: the page, the event
   drawer, and export. It reads over HTTP through `AuditApiService` (see "SDK-first").
 - `rotation/`, the Admin Console's rotation pages at `rotation` (access connectors and
@@ -368,6 +374,7 @@ bind `NoopRevealedCipherService`, and `provide-pam.ts` overrides it with `PamRev
 `canAccessFeature(FeatureFlag.Pam)`; `access-rules` additionally requires
 `organizationPermissionsGuard((org) => org.canManageAccessRules)`, `audit`
 `organizationPermissionsGuard((org) => org.usePam && org.canAccessEventLogs && !org.isProviderUser)`,
+`access-coverage` both `canAccessFeature(FeatureFlag.PamGovernance)` and `organizationPermissionsGuard(governanceAccess)`,
 and `rotation` both `canAccessFeature(FeatureFlag.PamAccessConnector)` and
 `organizationPermissionsGuard((org) => org.canManageRotation)`.
 

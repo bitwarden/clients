@@ -35,3 +35,15 @@ export type GatingGapRow = {
   ungatedCollections: NamedRef[];
   rules: NamedRef[];
 };
+
+export type GatingGaps = {
+  /** From `summary`, equal to the full list's size. */
+  count: number;
+  /** `null` until the page reads them, and when the list could not be completed. */
+  rows: GatingGapRow[] | null;
+};
+
+export type GovernanceSnapshot = {
+  organizationId: string;
+  gatingGaps: GatingGaps | null;
+};

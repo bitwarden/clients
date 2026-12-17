@@ -36,6 +36,25 @@ describe("pamLandingRoute", () => {
     expect(pamLandingRoute(member({ manageRotation: true }))).toBe("rotation");
   });
 
+  it("lands a member who can only read the coverage page on it", () => {
+    expect(pamLandingRoute(member({ accessReports: true }))).toBe("access-coverage");
+  });
+
+  it("lands a provider user who could read reports nowhere on the coverage page", () => {
+    const provider = buildTestOrganization({
+      id: "org-id",
+      enabled: true,
+      usePam: true,
+      type: OrganizationUserType.Owner,
+      isProviderUser: true,
+    });
+    expect(pamLandingRoute(provider)).toBeUndefined();
+  });
+
+  it("prefers every other section over the coverage page", () => {
+    expect(pamLandingRoute(member({ accessReports: true, manageRotation: true }))).toBe("rotation");
+  });
+
   it("prefers the rules list when a member holds more than one", () => {
     expect(pamLandingRoute(member({ manageAccessRules: true, manageRotation: true }))).toBe(
       "access-rules",
@@ -54,7 +73,7 @@ describe("pamLandingRoute", () => {
     expect(pamLandingRoute(provider)).toBeUndefined();
   });
 
-  it("lands a member holding none of the three nowhere", () => {
+  it("lands a member holding none of the four nowhere", () => {
     expect(pamLandingRoute(member({}))).toBeUndefined();
   });
 });

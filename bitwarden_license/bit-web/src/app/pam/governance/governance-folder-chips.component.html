@@ -1,0 +1,50 @@
+<ng-template #chip let-item>
+  @if (item.target; as target) {
+    <a
+      bit-chip-action
+      variant="subtle"
+      [startIcon]="icon()"
+      [label]="item.label"
+      [routerLink]="target.route"
+      [queryParams]="target.queryParams"
+    ></a>
+  } @else {
+    <span bitBadge variant="subtle" [startIcon]="icon()">{{ item.label }}</span>
+  }
+</ng-template>
+
+@if (first(); as firstChip) {
+  <div class="tw-flex tw-flex-wrap tw-items-center tw-gap-1">
+    <ng-container *ngTemplateOutlet="chip; context: { $implicit: firstChip }" />
+    @if (rest().length > 0) {
+      <button
+        type="button"
+        bit-chip-action
+        variant="subtle"
+        [id]="triggerId()"
+        [label]="'pamGovernanceMoreChip' | i18n: rest().length"
+        [attr.aria-label]="
+          variant() === 'reachable'
+            ? ('pamGovernanceMoreReachableSharedFolder' | i18n: rest().length)
+            : ('pamGovernanceMoreProtectedSharedFolder' | i18n: rest().length)
+        "
+        [bitPopoverTriggerFor]="morePopover"
+      ></button>
+      <bit-popover
+        #morePopover
+        [title]="
+          (variant() === 'reachable' ? 'pamGovernanceReachableThrough' : 'pamGovernanceProtectedIn')
+            | i18n
+        "
+      >
+        <ul class="tw-m-0 tw-flex tw-list-none tw-flex-col tw-items-start tw-gap-2 tw-p-0">
+          @for (item of rest(); track item.ref.id) {
+            <li class="tw-max-w-full">
+              <ng-container *ngTemplateOutlet="chip; context: { $implicit: item }" />
+            </li>
+          }
+        </ul>
+      </bit-popover>
+    }
+  </div>
+}

@@ -65,7 +65,8 @@ export class AccessNameResolverService {
       return emptyResolvedNames();
     }
     const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
-    const cipherIds = [...new Set(refs.map((ref) => ref.cipherId))];
+    // A ref may name only a collection (an empty cipher id) or only a cipher.
+    const cipherIds = [...new Set(refs.map((ref) => ref.cipherId))].filter((id) => id !== "");
     // Organizations are keyed off the caller's whole membership; a ref carries no organization id.
     const [cipherViews, collections, organizations] = await Promise.all([
       this.cipherService.getAllDecryptedForIdsIncludingRestricted(userId, cipherIds),
