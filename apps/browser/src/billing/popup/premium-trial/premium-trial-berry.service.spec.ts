@@ -48,6 +48,7 @@ describe("PremiumTrialBerryService", () => {
     sendFiles: false,
     fileAttachments: false,
     archive: false,
+    verificationCodes: false,
   };
 
   let trial$: BehaviorSubject<PremiumTrial | null>;
