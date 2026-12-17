@@ -4,11 +4,13 @@ import type {
   AccessRequestView,
   AccessRequestHistoryPage,
   ApprovalsClient,
+  LeasesClient,
 } from "@bitwarden/sdk-internal";
 
+import { PamInputError } from "../shared";
 import { createPamSdkTestKit, PAM_TEST_USER_ID } from "../shared/testing/pam-test-helpers";
 
-import { ApprovalsService, deriveManagedLeases } from "./approvals.service";
+import { ApprovalsService, deriveManagedLeases, settledOutcome } from "./approvals.service";
 
 const NOW = Date.parse("2026-06-01T12:00:00Z");
 const ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -41,15 +43,26 @@ function historyPage(
   return { requests, total, requesters: [], collectionIds: [] };
 }
 
+function apiError(status: number, message: string) {
+  const e = new Error(
+    `error in response: status code ${status}: {"message":"${message}"}`,
+  ) as Error & { variant: string };
+  e.name = "ApprovalError";
+  e.variant = "Api";
+  return e;
+}
+
 describe("ApprovalsService", () => {
   let kit: ReturnType<typeof createPamSdkTestKit>;
   const approvals = mock<ApprovalsClient>();
+  const leases = mock<LeasesClient>();
   let service: ApprovalsService;
 
   beforeEach(() => {
     jest.resetAllMocks();
     kit = createPamSdkTestKit();
     kit.pam.approvals.mockReturnValue(approvals);
+    kit.pam.leases.mockReturnValue(leases);
     service = new ApprovalsService(kit.pamSdkService, () => NOW);
   });
 
@@ -91,6 +104,43 @@ describe("ApprovalsService", () => {
   it("returns an empty inbox for a non-approver", async () => {
     approvals.list_inbox.mockResolvedValue([]);
     expect(await service.inbox(PAM_TEST_USER_ID)).toEqual([]);
+  });
+
+  it("sends the verdict and comment, and reads back only the partial view", async () => {
+    approvals.decide.mockResolvedValue(
+      view({
+        status: "approved",
+        resolvedAt: "2026-06-01T12:00:00Z",
+        humanDecision: { verdict: "approve" } as never,
+      }),
+    );
+    const result = await service.decide(PAM_TEST_USER_ID, ID, "approve", "ok");
+    expect(approvals.decide).toHaveBeenCalledWith(ID, { verdict: "approve", comment: "ok" });
+    expect(result).toEqual({
+      id: ID,
+      status: "approved",
+      resolvedAt: "2026-06-01T12:00:00Z",
+      verdict: "approve",
+    });
+  });
+
+  it("rejects a malformed request id before calling the SDK", async () => {
+    await expect(service.decide(PAM_TEST_USER_ID, "nope", "approve", undefined)).rejects.toThrow(
+      PamInputError,
+    );
+    expect(approvals.decide).not.toHaveBeenCalled();
+  });
+
+  it("withdraws an approval through approvals().revoke with the reason", async () => {
+    approvals.revoke.mockResolvedValue(undefined);
+    await service.withdraw(PAM_TEST_USER_ID, ID, "no longer needed");
+    expect(approvals.revoke).toHaveBeenCalledWith(ID, { reason: "no longer needed" });
+  });
+
+  it("ends a lease through leases().end with the reason", async () => {
+    leases.end.mockResolvedValue(undefined);
+    await service.revokeLease(PAM_TEST_USER_ID, LEASE, "done");
+    expect(leases.end).toHaveBeenCalledWith(LEASE, { reason: "done" });
   });
 
   it("walks the history a page at a time until every row is read", async () => {
@@ -145,5 +195,24 @@ describe("ApprovalsService", () => {
       NOW,
     );
     expect(lease.liveness).toBe("ended");
+  });
+});
+
+describe("settledOutcome", () => {
+  it("recognises an already-resolved conflict", () => {
+    expect(settledOutcome(apiError(409, "This request has already been resolved."))).toBe(
+      "already-resolved",
+    );
+  });
+
+  it("recognises a window that ended", () => {
+    expect(settledOutcome(apiError(409, "This request's window has already ended."))).toBe(
+      "window-ended",
+    );
+  });
+
+  it("does not treat other failures as settled", () => {
+    expect(settledOutcome(apiError(403, "Nope"))).toBeUndefined();
+    expect(settledOutcome(new Error("boom"))).toBeUndefined();
   });
 });

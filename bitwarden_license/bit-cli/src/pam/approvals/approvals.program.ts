@@ -8,15 +8,26 @@ import { ListResponse } from "@bitwarden/cli/models/response/list.response";
 import {
   addNamesOption,
   addPamHelp,
+  addReasonOptions,
+  addYesOption,
   createPamNameResolver,
   createPamSdkService,
   PamBaseProgram,
   PamContext,
+  parseIdOption,
   PamNamesOptions,
+  PamTextOptions,
+  PamYesOptions,
+  requireYes,
 } from "../shared";
 
+import { decideRequest, revokeLease, withdrawRequest } from "./approval-actions";
 import { ApprovalRowResponse, ManagedLeaseResponse } from "./approval.response";
 import { refuseNonApprover } from "./approver-guard";
+
+type CommentOptions = { comment?: string };
+type WithdrawOptions = PamYesOptions & PamTextOptions;
+type RevokeOptions = PamYesOptions & { reason?: string };
 
 /**
  * `bw privileged-controls approval`: the approver's side of Privileged Controls. Follows the web: an approver is
@@ -28,9 +39,13 @@ import { refuseNonApprover } from "./approver-guard";
 export class ApprovalsProgram extends PamBaseProgram {
   command(): Command {
     return new Command("approval")
-      .description("Review the access requests you can decide, and the leases you manage.")
+      .description("Review and decide access requests, and end the leases you approved.")
       .addCommand(this.inboxCommand())
       .addCommand(this.historyCommand())
+      .addCommand(this.approveCommand())
+      .addCommand(this.denyCommand())
+      .addCommand(this.withdrawCommand())
+      .addCommand(this.revokeLeaseCommand())
       .addCommand(this.managedLeasesCommand());
   }
 
@@ -91,6 +106,96 @@ export class ApprovalsProgram extends PamBaseProgram {
       });
     addNamesOption(command);
     return addPamHelp(command, { examples: ["bw privileged-controls approval history"] });
+  }
+
+  private approveCommand(): Command {
+    const command = new Command("approve")
+      .description("Approve a pending access request.")
+      .argument("<requestId>", "The access request id")
+      .option("--comment <text>", "An optional note shown to the requester.")
+      .action(async (requestId: string, options: CommentOptions) => {
+        await this.runApprover(async (ctx) => {
+          const id = parseIdOption(requestId, "request id");
+          return await decideRequest(this.service(), ctx.userId, id, "approve", options.comment);
+        });
+      });
+    return addPamHelp(command, {
+      notes: [
+        "You cannot approve your own request; the server refuses it.",
+        "If another approver decided first, or the window ended, this prints a notice and exits 0.",
+      ],
+      examples: [
+        "bw privileged-controls approval approve <requestId>",
+        'bw privileged-controls approval approve <requestId> --comment "ok"',
+      ],
+    });
+  }
+
+  private denyCommand(): Command {
+    const command = new Command("deny")
+      .description("Deny a pending access request. A comment is required.")
+      .argument("<requestId>", "The access request id")
+      .option("--comment <text>", "Why the request is denied (required, not blank).")
+      .action(async (requestId: string, options: CommentOptions) => {
+        await this.runApprover(async (ctx) => {
+          const id = parseIdOption(requestId, "request id");
+          return await decideRequest(this.service(), ctx.userId, id, "deny", options.comment);
+        });
+      });
+    return addPamHelp(command, {
+      notes: ["You cannot deny your own request; the server refuses it."],
+      examples: ['bw privileged-controls approval deny <requestId> --comment "not needed"'],
+    });
+  }
+
+  private withdrawCommand(): Command {
+    const command = new Command("withdraw")
+      .description("Withdraw an approval before the requester starts the access.")
+      .argument("<requestId>", "The access request id")
+      .action(async (requestId: string, options: WithdrawOptions) => {
+        await this.runApprover(async (ctx) => {
+          const id = parseIdOption(requestId, "request id");
+          const refusal = requireYes(options, "withdraw this approval");
+          if (refusal != null) {
+            return refusal;
+          }
+          return await withdrawRequest(this.service(), ctx.userId, id, options);
+        });
+      });
+    addYesOption(command);
+    addReasonOptions(command);
+    return addPamHelp(command, {
+      notes: [
+        "Only an approved request that has not been started can be withdrawn.",
+        "A reason is required. The server records the withdrawal as your denial and shows the reason to the requester.",
+        "Prefer --reasonfile or --reasonstdin to keep the reason out of shell history.",
+      ],
+      examples: [
+        'bw privileged-controls approval withdraw <requestId> --reason "Access no longer needed" --yes',
+      ],
+    });
+  }
+
+  private revokeLeaseCommand(): Command {
+    const command = new Command("revoke-lease")
+      .description("End a live lease early.")
+      .argument("<leaseId>", "The lease id")
+      .option("--reason <text>", "An optional note for the audit trail.")
+      .action(async (leaseId: string, options: RevokeOptions) => {
+        await this.runApprover(async (ctx) => {
+          const id = parseIdOption(leaseId, "lease id");
+          const refusal = requireYes(options, "end this lease now");
+          if (refusal != null) {
+            return refusal;
+          }
+          return await revokeLease(this.service(), ctx.userId, id, options.reason);
+        });
+      });
+    addYesOption(command);
+    return addPamHelp(command, {
+      notes: ["Find lease ids with `bw privileged-controls approval managed-leases`."],
+      examples: ["bw privileged-controls approval revoke-lease <leaseId> --yes"],
+    });
   }
 
   private managedLeasesCommand(): Command {

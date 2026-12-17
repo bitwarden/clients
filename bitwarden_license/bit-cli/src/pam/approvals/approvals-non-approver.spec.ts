@@ -22,6 +22,8 @@ import type { ServiceContainer } from "../../service-container";
 
 import { ApprovalsProgram } from "./approvals.program";
 
+const ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+
 describe("approvals for a non-approver", () => {
   const configService = mock<ConfigService>();
   const organizationService = mock<OrganizationService>();
@@ -34,6 +36,10 @@ describe("approvals for a non-approver", () => {
   const commands: [string, string[]][] = [
     ["inbox", ["inbox"]],
     ["history", ["history"]],
+    ["approve", ["approve", ID]],
+    ["deny", ["deny", ID, "--comment", "no"]],
+    ["withdraw", ["withdraw", ID, "--reason", "no", "--yes"]],
+    ["revoke-lease", ["revoke-lease", ID, "--yes"]],
     ["managed-leases", ["managed-leases"]],
   ];
 
@@ -78,7 +84,9 @@ describe("approvals for a non-approver", () => {
       .mockImplementation(((r: Response) => {
         printed.push(r);
       }) as never);
-    serviceCalls = (["inbox", "history", "managedLeases"] as const).map((name) =>
+    serviceCalls = (
+      ["inbox", "history", "decide", "withdraw", "revokeLease", "managedLeases"] as const
+    ).map((name) =>
       jest.spyOn(ApprovalsService.prototype, name as never).mockRejectedValue(new Error("sdk")),
     );
   });
@@ -131,6 +139,74 @@ describe("approvals for a non-approver", () => {
     await run(["managed-leases"]);
 
     expect(managed).toHaveBeenCalled();
+    expect(printed[0].success).toBe(true);
+  });
+
+  it("an approver's approve sends the verdict", async () => {
+    useApprover(true);
+    const decide = jest
+      .spyOn(ApprovalsService.prototype, "decide")
+      .mockResolvedValue({ id: ID, status: "approved", verdict: "approve" });
+
+    await run(["approve", ID, "--comment", "ok"]);
+
+    expect(decide).toHaveBeenCalledWith(expect.anything(), ID, "approve", "ok");
+    expect(printed[0].success).toBe(true);
+  });
+
+  it("deny without a comment is refused before any SDK call", async () => {
+    useApprover(true);
+
+    await run(["deny", ID]);
+
+    expect(printed[0].success).toBe(false);
+    for (const call of serviceCalls) {
+      expect(call).not.toHaveBeenCalled();
+    }
+  });
+
+  it.each([
+    ["withdraw", ["withdraw", ID, "--reason", "no"]],
+    ["revoke-lease", ["revoke-lease", ID]],
+  ])("%s without --yes is refused before any SDK call", async (_name, args) => {
+    useApprover(true);
+
+    await run(args);
+
+    expect(printed[0].success).toBe(false);
+    for (const call of serviceCalls) {
+      expect(call).not.toHaveBeenCalled();
+    }
+  });
+
+  it("withdraw without a reason is refused before any SDK call", async () => {
+    useApprover(true);
+
+    await run(["withdraw", ID, "--yes"]);
+
+    expect(printed[0].success).toBe(false);
+    for (const call of serviceCalls) {
+      expect(call).not.toHaveBeenCalled();
+    }
+  });
+
+  it("withdraw sends the reason through the service", async () => {
+    useApprover(true);
+    const withdraw = jest.spyOn(ApprovalsService.prototype, "withdraw").mockResolvedValue();
+
+    await run(["withdraw", ID, "--reason", "changed", "--yes"]);
+
+    expect(withdraw).toHaveBeenCalledWith(expect.anything(), ID, "changed");
+    expect(printed[0].success).toBe(true);
+  });
+
+  it("revoke-lease ends the lease with the reason", async () => {
+    useApprover(true);
+    const revoke = jest.spyOn(ApprovalsService.prototype, "revokeLease").mockResolvedValue();
+
+    await run(["revoke-lease", ID, "--reason", "done", "--yes"]);
+
+    expect(revoke).toHaveBeenCalledWith(expect.anything(), ID, "done");
     expect(printed[0].success).toBe(true);
   });
 });

@@ -50,9 +50,17 @@ describe("PamProgram", () => {
     );
   });
 
-  it("mounts the approval group with its read-only verbs", () => {
+  it("mounts the approval group with its verbs", () => {
     const approval = register().commands.find((c) => c.name() === "approval") as Command;
 
-    expect(approval.commands.map((c) => c.name())).toEqual(["inbox", "history", "managed-leases"]);
+    expect(approval.commands.map((c) => c.name())).toEqual([
+      "inbox",
+      "history",
+      "approve",
+      "deny",
+      "withdraw",
+      "revoke-lease",
+      "managed-leases",
+    ]);
   });
 });
