@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CardComponent, SkeletonComponent } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
@@ -8,9 +9,9 @@ import { GovernanceTileComponent } from "./governance-tile.component";
 
 /** Skeleton bar widths for the label, the value and the caption of each loading card. */
 const LOADING_CARDS = [
-  { label: "tw-w-24", value: "tw-w-16", caption: "tw-w-40" },
-  { label: "tw-w-36", value: "tw-w-20", caption: "tw-w-32" },
-  { label: "tw-w-28", value: "tw-w-20", caption: "tw-w-32" },
+  { label: "tw-w-40", value: "tw-w-24", caption: "tw-w-48" },
+  { label: "tw-w-40", value: "tw-w-24", caption: "tw-w-48" },
+  { label: "tw-w-40", value: "tw-w-24", caption: "tw-w-48" },
 ] as const;
 
 /**
@@ -30,6 +31,22 @@ export class GovernanceCoverageSummaryComponent {
   readonly loading = input(false);
 
   protected readonly loadingCards = LOADING_CARDS;
+
+  private readonly i18nService = inject(I18nService);
+
+  /** What the gaps are spread across, or that there are none. Nothing while the list is unavailable. */
+  protected readonly gapsCaption = computed<string | null>(() => {
+    const { gaps, gapFolders } = this.summary();
+    if (gaps === 0) {
+      return this.i18nService.t("pamGovernanceCoverageGapsNoneCaption");
+    }
+    if (gapFolders == null || gapFolders === 0) {
+      return null;
+    }
+    return gapFolders === 1
+      ? this.i18nService.t("pamGovernanceCoverageGapsCaptionOneSharedFolder")
+      : this.i18nService.t("pamGovernanceCoverageGapsCaptionSharedFolderRevised", gapFolders);
+  });
 
   protected readonly anyShown = computed(() => {
     const { gaps, folders, items } = this.summary();

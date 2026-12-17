@@ -70,6 +70,8 @@ export class GovernanceService {
 
   readonly snapshot = signal<GovernanceSnapshot | null>(null);
   readonly detailLoading = signal(false);
+  /** The latest read failed outright, as opposed to the server withholding the list. */
+  readonly loadFailed = signal(false);
 
   private organizationId: OrganizationId | null = null;
   private listening = false;
@@ -102,6 +104,7 @@ export class GovernanceService {
       }
       if (base == null) {
         this.snapshot.set(null);
+        this.loadFailed.set(false);
         return;
       }
       const gaps = await this.data.gatingGaps(organizationId);
@@ -110,10 +113,12 @@ export class GovernanceService {
         return;
       }
       this.snapshot.set(named);
+      this.loadFailed.set(false);
     } catch {
       // Dropped on purpose: errors may carry names, which must not be logged.
       if (latest()) {
         this.snapshot.set(null);
+        this.loadFailed.set(true);
       }
     } finally {
       if (latest()) {

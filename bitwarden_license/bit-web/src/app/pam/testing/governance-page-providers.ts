@@ -25,6 +25,7 @@ export function governancePageProviders(options: {
   organization: TestOrganization;
   load?: jest.Mock;
   detailLoading?: WritableSignal<boolean>;
+  loadFailed?: WritableSignal<boolean>;
   /** The query string the page was opened with, such as a preselected filter. */
   queryParams?: Record<string, string>;
 }) {
@@ -45,6 +46,7 @@ export function governancePageProviders(options: {
         snapshot: options.snapshot,
         load: options.load ?? jest.fn().mockResolvedValue(undefined),
         detailLoading: options.detailLoading ?? signal(false),
+        loadFailed: options.loadFailed ?? signal(false),
       },
     },
     {

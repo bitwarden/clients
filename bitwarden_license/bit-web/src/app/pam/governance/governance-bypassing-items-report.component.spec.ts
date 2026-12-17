@@ -53,6 +53,7 @@ describe("GovernanceBypassingItemsReportComponent", () => {
   let fixture: ComponentFixture<GovernanceBypassingItemsReportComponent>;
   let data: ReturnType<typeof signal<GovernanceSnapshot | null>>;
   let detailLoading: ReturnType<typeof signal<boolean>>;
+  let loadFailed: ReturnType<typeof signal<boolean>>;
   let organization: ReturnType<typeof allowedOrganization>;
   let download: jest.Mock;
   let load: jest.Mock;
@@ -70,6 +71,7 @@ describe("GovernanceBypassingItemsReportComponent", () => {
             snapshot: data,
             organization,
             detailLoading,
+            loadFailed,
             load,
           }) as never,
         )
@@ -108,6 +110,7 @@ describe("GovernanceBypassingItemsReportComponent", () => {
       .mockImplementation(() => ({ closed: of(dialogResult) }) as never);
     data = signal<GovernanceSnapshot | null>(snapshot());
     detailLoading = signal(false);
+    loadFailed = signal(false);
     organization = allowedOrganization();
     download = jest.fn();
     load = jest.fn().mockResolvedValue(undefined);
@@ -132,7 +135,7 @@ describe("GovernanceBypassingItemsReportComponent", () => {
     await create();
     expect(text()).not.toContain("pamGovernanceAccessCoverage");
     const h2 = Array.from(root().querySelectorAll("h2")).map((h) => h.textContent?.trim());
-    expect(h2).toContain("pamGovernanceCoverageGaps");
+    expect(h2).toContain("pamGovernanceCoverageGapsRevised");
     expect(text()).toContain("pamGovernanceCoverageGapsDescriptionSharedFolder");
   });
 
@@ -143,8 +146,8 @@ describe("GovernanceBypassingItemsReportComponent", () => {
     expect(text()).toContain("Prod DB");
     expect(text()).toContain("Production");
     expect(text()).toContain("=Shared logins");
-    expect(text()).toContain("pamGovernanceColumnGatedIn");
-    expect(text()).toContain("pamGovernanceColumnUngatedIn");
+    expect(text()).toContain("pamGovernanceColumnGatedInRevised");
+    expect(text()).toContain("pamGovernanceColumnUngatedInRevised");
   });
 
   it("labels a name the viewer cannot resolve with the first group of its id", async () => {
@@ -152,15 +155,22 @@ describe("GovernanceBypassingItemsReportComponent", () => {
     expect(text()).toContain("pamGovernanceUnknownItemRef 7a2e9a4b");
   });
 
-  it("links each rule to its edit page when the caller can manage access rules", async () => {
+  it("labels the export button for assistive technology as a CSV export", async () => {
     await create();
-    expect(hrefs()).toContain("/organizations/org-1/pam/access-rules/rule-1?from=coverage");
+    expect(
+      root().querySelector("#governance_button_export-bypassing-items")?.getAttribute("aria-label"),
+    ).toContain("pamGovernanceExportCsvLabel");
   });
 
-  it("names the rule without a link when the caller cannot manage access rules", async () => {
-    organization.canManageAccessRules = false;
+  it("shows no illustration in the all-caught-up state", async () => {
+    data.set(snapshot({ gatingGaps: { count: 0, rows: [] } }));
     await create();
-    expect(text()).toContain("Production access");
+    expect(root().querySelector("bit-status-lockup bit-svg")).toBeNull();
+  });
+
+  it("has no Rule column", async () => {
+    await create();
+    expect(text()).not.toContain("pamGovernanceColumnRule");
     expect(hrefs()).not.toContain("/organizations/org-1/pam/access-rules/rule-1?from=coverage");
   });
 
@@ -266,17 +276,15 @@ describe("GovernanceBypassingItemsReportComponent", () => {
 
       expect(download).toHaveBeenCalledTimes(1);
       const { fileName, rows } = exported();
-      expect(fileName).toMatch(/^bitwarden_pam_governance_bypassing_items.*\.csv$/);
+      expect(fileName).toMatch(/^bitwarden_pam_coverage_gaps.*\.csv$/);
       expect(Object.keys(rows[0])).toEqual([
         "pamGovernanceColumnItem",
-        "pamGovernanceColumnGatedIn",
-        "pamGovernanceColumnUngatedIn",
-        "pamGovernanceColumnRule",
+        "pamGovernanceColumnGatedInRevised",
+        "pamGovernanceColumnUngatedInRevised",
       ]);
       expect(rows).toHaveLength(2);
       expect(rows.find((row) => row.pamGovernanceColumnItem === "Prod DB")).toMatchObject({
-        pamGovernanceColumnGatedIn: "Production",
-        pamGovernanceColumnRule: "Production access",
+        pamGovernanceColumnGatedInRevised: "Production",
       });
     });
 
@@ -290,7 +298,7 @@ describe("GovernanceBypassingItemsReportComponent", () => {
           (row) => row.pamGovernanceColumnItem === "pamGovernanceUnknownItemRef 7a2e9a4b",
         ),
       ).toMatchObject({
-        pamGovernanceColumnRule: "pamGovernanceUnknownRuleRef c8e4a1d2",
+        pamGovernanceColumnGatedInRevised: "pamGovernanceUnknownSharedFolderRef 0b6f8f0e",
       });
     });
 
@@ -301,7 +309,7 @@ describe("GovernanceBypassingItemsReportComponent", () => {
 
       expect(
         exported().rows.find((row) => row.pamGovernanceColumnItem === "Prod DB")
-          ?.pamGovernanceColumnUngatedIn,
+          ?.pamGovernanceColumnUngatedInRevised,
       ).toBe("'=Shared logins");
     });
 
@@ -350,7 +358,7 @@ describe("GovernanceBypassingItemsReportComponent", () => {
   it("shows one empty state, and no table or explanation, when the list is hidden", async () => {
     data.set(allHiddenSnapshot());
     await create();
-    expect(text()).toContain("pamGovernanceScanFailedTitle");
+    expect(text()).toContain("pamGovernanceScanFailedTitleRevised");
     expect(table()).toBeUndefined();
     expect(root().querySelector("app-governance-coverage-summary")).toBeNull();
     expect(text()).not.toMatch(/\d/);
@@ -359,11 +367,48 @@ describe("GovernanceBypassingItemsReportComponent", () => {
   it("shows the unavailable state when the rows are null and nothing is loading", async () => {
     data.set(gatingGapsUnavailableSnapshot());
     await create();
-    expect(text()).toContain("pamGovernanceScanFailedTitle");
-    expect(text()).toContain("pamGovernanceScanFailedDescription");
+    expect(text()).toContain("pamGovernanceScanFailedTitleRevised");
+    expect(text()).toContain("pamGovernanceScanFailedDescriptionRevised");
     expect(table()).toBeUndefined();
     // The export lives in the table's toolbar, so with no table there is nothing to export.
     expect(root().querySelector("#governance_button_export-bypassing-items")).toBeNull();
+  });
+
+  it("shows skeleton bars in place of the heading and description while the list loads", async () => {
+    data.set(snapshot({ gatingGaps: { count: 2, rows: null } }));
+    detailLoading.set(true);
+    await create();
+    expect(root().querySelector('[data-testid="governance-heading-skeleton"]')).not.toBeNull();
+    expect(text()).not.toContain("pamGovernanceCoverageGapsRevised");
+  });
+
+  it("keeps the toolbar and header and shows an error in the table when the read failed", async () => {
+    data.set(null);
+    loadFailed.set(true);
+    await create();
+    expect(text()).toContain("pamGovernanceScanFailedTitleRevised");
+    expect(table()).toBeDefined();
+    expect(root().querySelector("#governance_input_search-items")).not.toBeNull();
+    expect(root().querySelector("#governance_button_export-bypassing-items")).not.toBeNull();
+    expect(root().querySelector("app-governance-coverage-summary")).toBeNull();
+    expect(text()).not.toContain("pamGovernanceCoverageGapsRevised");
+  });
+
+  it("reads the page again from the error state's try again button", async () => {
+    data.set(null);
+    loadFailed.set(true);
+    await create();
+    root().querySelector<HTMLButtonElement>("#governance_button_refresh")?.click();
+    await fixture.whenStable();
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows the login username under the item name", async () => {
+    await create();
+    const subtitle = root().querySelector(
+      '[data-testid="governance_text_item-subtitle-5d1c3d57-2a52-4a35-8f52-1d0b4c1e7e20"]',
+    );
+    expect(subtitle?.textContent?.trim()).toBe("svc-prod-db");
   });
 
   it("reads the page again from the unavailable state's refresh button", async () => {
@@ -438,11 +483,11 @@ describe("GovernanceBypassingItemsReportComponent", () => {
     it("says no item matches the live query, and clears it", async () => {
       await create();
       await setSearch("zzz");
-      expect(text()).toContain("pamGovernanceNoItemsMatchQuery zzz");
+      expect(text()).toContain("pamGovernanceNoItemsMatchQueryRevised zzz");
       root().querySelector<HTMLButtonElement>("#governance_button_clear-search")?.click();
       await settle();
       expect(itemsOnScreen()).toHaveLength(9);
-      expect(text()).not.toContain("pamGovernanceNoItemsMatchQuery");
+      expect(text()).not.toContain("pamGovernanceNoItemsMatchQueryRevised");
     });
 
     it("says no item matches the filters, and clears the filters and the search", async () => {
@@ -459,14 +504,6 @@ describe("GovernanceBypassingItemsReportComponent", () => {
       data.set(snapshot({ gatingGaps: { count: 0, rows: [] } }));
       await create();
       expect(text()).toContain("pamGovernanceAllCaughtUpTitle");
-      expect(hrefs()).toContain("/organizations/org-1/pam/access-rules");
-    });
-
-    it("offers no access rules link in the all-caught-up state to a caller who cannot open it", async () => {
-      organization.canManageAccessRules = false;
-      data.set(snapshot({ gatingGaps: { count: 0, rows: [] } }));
-      await create();
-      expect(text()).toContain("pamGovernanceAllCaughtUpTitle");
       expect(root().querySelector("#governance_link_view-access-rules")).toBeNull();
     });
 
@@ -475,6 +512,9 @@ describe("GovernanceBypassingItemsReportComponent", () => {
       await create();
       expect(text()).toContain("pamGovernanceNoRulesTitle");
       expect(root().querySelector("#governance_link_create-access-rule")).not.toBeNull();
+      expect(
+        root().querySelector("#governance_link_create-access-rule")?.getAttribute("href"),
+      ).toContain("access-rules/new?from=coverage");
       expect(root().querySelector("app-governance-coverage-summary")).toBeNull();
     });
 

@@ -8,6 +8,8 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
+import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
+import { PasswordRepromptService } from "@bitwarden/vault";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import {
@@ -27,7 +29,10 @@ import type { GovernanceSnapshot } from "./governance";
 import { GovernanceBypassingItemsReportComponent } from "./governance-bypassing-items-report.component";
 import { GovernanceService } from "./governance.service";
 
-function story(data: GovernanceSnapshot, options: { loading?: boolean } = {}) {
+function story(
+  data: GovernanceSnapshot | null,
+  options: { loading?: boolean; failed?: boolean } = {},
+) {
   return [
     moduleMetadata({
       imports: [GovernanceBypassingItemsReportComponent],
@@ -37,6 +42,7 @@ function story(data: GovernanceSnapshot, options: { loading?: boolean } = {}) {
           useValue: {
             snapshot: signal(data),
             detailLoading: signal(options.loading ?? false),
+            loadFailed: signal(options.failed ?? false),
             load: async (): Promise<void> => undefined,
           },
         },
@@ -63,6 +69,9 @@ function story(data: GovernanceSnapshot, options: { loading?: boolean } = {}) {
         },
         { provide: ConfigService, useValue: { getFeatureFlag$: () => of(true) } },
         { provide: FileDownloadService, useValue: { download: (): void => undefined } },
+        // Only read when an item opens, which no story does.
+        { provide: PasswordRepromptService, useValue: { showPasswordPrompt: async () => true } },
+        { provide: ValidationService, useValue: { showError: (): void => undefined } },
       ],
     }),
   ];
@@ -113,6 +122,12 @@ export const BypassingItems: Story = {
 export const BypassingItemsLoading: Story = {
   ...bypassingItems,
   decorators: story(snapshot({ gatingGaps: { count: 2, rows: null } }), { loading: true }),
+};
+
+/** The read failed: the toolbar and header stay and the table body carries the error. */
+export const BypassingItemsError: Story = {
+  ...bypassingItems,
+  decorators: story(null, { failed: true }),
 };
 
 /** No access rule exists yet, so there is nothing to cover. */

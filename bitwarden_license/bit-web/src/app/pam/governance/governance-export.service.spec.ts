@@ -46,9 +46,8 @@ describe("GovernanceExportService", () => {
       expect(parse(csv)).toEqual([
         {
           pamGovernanceColumnItem: "Prod DB",
-          pamGovernanceColumnGatedIn: "Production; Staging",
-          pamGovernanceColumnUngatedIn: "'=Shared logins",
-          pamGovernanceColumnRule: "Production access; Staging access",
+          pamGovernanceColumnGatedInRevised: "Production; Staging",
+          pamGovernanceColumnUngatedInRevised: "'=Shared logins",
         },
       ]);
     });
@@ -65,16 +64,13 @@ describe("GovernanceExportService", () => {
 
       expect(rows[1]).toEqual({
         pamGovernanceColumnItem: "pamGovernanceUnknownItemRef 7a2e9a4b",
-        pamGovernanceColumnGatedIn: "pamGovernanceUnknownSharedFolderRef 0b6f8f0e",
-        pamGovernanceColumnUngatedIn: "pamGovernanceUnknownSharedFolderRef 9c0d1e2f",
-        pamGovernanceColumnRule: "pamGovernanceUnknownRuleRef c8e4a1d2",
+        pamGovernanceColumnGatedInRevised: "pamGovernanceUnknownSharedFolderRef 0b6f8f0e",
+        pamGovernanceColumnUngatedInRevised: "pamGovernanceUnknownSharedFolderRef 9c0d1e2f",
       });
     });
 
-    it("names the file with the governance prefix", () => {
-      expect(service.getBypassingItemsFileName()).toMatch(
-        /^bitwarden_pam_governance_bypassing_items.*\.csv$/,
-      );
+    it("names the file with the coverage gaps prefix", () => {
+      expect(service.getBypassingItemsFileName()).toMatch(/^bitwarden_pam_coverage_gaps.*\.csv$/);
     });
   });
 });

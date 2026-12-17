@@ -1,38 +1,36 @@
 @if (loading()) {
-  <section class="tw-mb-6">
+  <section class="tw-mb-4">
     <h2 class="tw-sr-only">{{ "pamGovernanceCoverageSummary" | i18n }}</h2>
     <span role="status" class="tw-sr-only">{{ "pamGovernanceScanning" | i18n }}</span>
     <div class="tw-grid tw-grid-cols-1 md:tw-grid-cols-3 tw-gap-4" aria-hidden="true">
       @for (card of loadingCards; track $index) {
-        <bit-card class="tw-flex tw-flex-col tw-gap-2" data-testid="governance-summary-skeleton">
-          <bit-skeleton class="tw-h-3" [class]="card.label" />
+        <bit-card class="tw-flex tw-flex-col tw-gap-3.5" data-testid="governance-summary-skeleton">
+          <bit-skeleton class="tw-h-4" [class]="card.label" />
           <bit-skeleton class="tw-h-8" [class]="card.value" />
-          <bit-skeleton class="tw-h-3" [class]="card.caption" />
+          <bit-skeleton class="tw-h-3.5" [class]="card.caption" />
         </bit-card>
       }
     </div>
   </section>
 } @else if (anyShown()) {
-  <section class="tw-mb-6">
+  <section class="tw-mb-4">
     <h2 class="tw-sr-only">{{ "pamGovernanceCoverageSummary" | i18n }}</h2>
     <div class="tw-grid tw-grid-cols-1 md:tw-grid-cols-3 tw-gap-4">
       @let gaps = summary().gaps;
       @if (gaps != null) {
         <app-governance-tile
-          icon="bwi-exclamation-triangle"
-          [label]="'pamGovernanceCoverageGapsLabel' | i18n"
+          [label]="'pamGovernanceCoverageGapsLabelRevised' | i18n"
           [value]="gaps"
-          [caption]="'pamGovernanceCoverageGapsCaptionSharedFolder' | i18n"
+          [caption]="gapsCaption()"
         />
       }
       @let folders = summary().folders;
       @if (folders != null) {
         <app-governance-tile
-          [icon]="'bwi-shared-folder'"
           [label]="'pamGovernanceCoverageFoldersLabelSharedFolder' | i18n"
           [value]="folders.percent + '%'"
           [caption]="
-            'pamGovernanceCoverageOfTotalFoldersSharedFolder'
+            'pamGovernanceCoverageOfTotalFoldersSharedFolderRevised'
               | i18n: folders.covered : folders.total
           "
         />
@@ -40,10 +38,9 @@
       @let items = summary().items;
       @if (items != null) {
         <app-governance-tile
-          icon="bwi-globe"
           [label]="'pamGovernanceCoverageItemsLabel' | i18n"
           [value]="items.percent + '%'"
-          [caption]="'pamGovernanceCoverageOfTotalItems' | i18n: items.covered : items.total"
+          [caption]="'pamGovernanceCoverageOfTotalItemsRevised' | i18n: items.covered : items.total"
         />
       }
     </div>

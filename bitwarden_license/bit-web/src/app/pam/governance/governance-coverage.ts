@@ -27,6 +27,8 @@ export function coverageStat(covered: number, total: number): CoverageStat | nul
 
 export type CoverageSummary = {
   gaps: number | null;
+  /** Distinct shared folders the gap items are accessible in; `null` while the list is unavailable. */
+  gapFolders: number | null;
   folders: CoverageStat | null;
   items: CoverageStat | null;
 };
@@ -35,13 +37,27 @@ export function buildCoverageSummary(snapshot: GovernanceSnapshot): CoverageSumm
   const { collections, items } = snapshot.coverage;
   return {
     gaps: snapshot.gatingGaps?.count ?? null,
+    gapFolders: countGapFolders(snapshot.gatingGaps?.rows ?? null),
     folders: collections == null ? null : coverageStat(collections.governed, collections.total),
     items: items == null ? null : coverageStat(items.governed, items.total),
   };
 }
 
+function countGapFolders(rows: GatingGapRow[] | null): number | null {
+  if (rows == null) {
+    return null;
+  }
+  const folderIds = new Set<string>();
+  for (const row of rows) {
+    for (const ref of row.ungatedCollections) {
+      folderIds.add(ref.id);
+    }
+  }
+  return folderIds.size;
+}
+
 export type CoverageViewState =
-  "ready" | "no-rules" | "no-gaps" | "no-search" | "no-filter" | "unavailable";
+  "ready" | "error" | "no-rules" | "no-gaps" | "no-search" | "no-filter" | "unavailable";
 
 export function deriveCoverageState(input: {
   rows: GatingGapRow[] | null;
@@ -49,8 +65,13 @@ export function deriveCoverageState(input: {
   search: string;
   selectedFolderIds: ReadonlySet<string>;
   rulesTotal: number | null;
+  /** The read failed, as opposed to the list being withheld. Keeps the toolbar and header. */
+  failed?: boolean;
 }): CoverageViewState {
-  const { rows, filteredCount, search, selectedFolderIds, rulesTotal } = input;
+  const { rows, filteredCount, search, selectedFolderIds, rulesTotal, failed } = input;
+  if (failed === true && rows == null) {
+    return "error";
+  }
   if (rows == null) {
     return "unavailable";
   }

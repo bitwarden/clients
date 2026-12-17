@@ -7,10 +7,12 @@ import type { GatingGapRow, GovernanceSnapshot, NamedRef } from "../governance/g
 export const FIXTURE_NOW = new Date("2026-06-30T12:00:00.000Z");
 
 /** The viewer's decrypted copy of a login, which is all the vault icon reads. */
-export const loginIconView = (uri: string): CipherViewLike =>
+export const loginIconView = (uri: string, subTitle?: string): CipherViewLike =>
   ({
     id: "icon",
     name: "Login",
+    subTitle,
+    subtitle: subTitle,
     type: { login: { uris: [{ uri }] } },
   }) as unknown as CipherViewLike;
 
@@ -19,7 +21,7 @@ export const gatingGapRows = (): GatingGapRow[] => [
     cipherId: "5d1c3d57-2a52-4a35-8f52-1d0b4c1e7e20",
     cipherName: "Prod DB",
     type: CipherType.Login,
-    iconCipher: loginIconView("https://db.example.com"),
+    iconCipher: loginIconView("https://db.example.com", "svc-prod-db"),
     canEdit: true,
     gatedCollections: [{ id: "col-1", name: "Production" }],
     ungatedCollections: [{ id: "col-8", name: "=Shared logins" }],
@@ -62,7 +64,13 @@ const gapRow = (
   cipherId: `00000000-0000-4000-8000-00000000000${n}`,
   cipherName,
   type: cipherName == null ? null : CipherType.Login,
-  iconCipher: null,
+  iconCipher:
+    cipherName == null
+      ? null
+      : loginIconView(
+          `https://app-${n}.example.com`,
+          `svc-${cipherName.toLowerCase().replace(/\W+/g, "-")}`,
+        ),
   canEdit: cipherName != null,
   gatedCollections: gated,
   ungatedCollections: ungated,
