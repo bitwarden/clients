@@ -1,4 +1,16 @@
-import { concat, defer, distinctUntilChanged, map, Observable, of, switchMap, timer } from "rxjs";
+import {
+  concat,
+  defer,
+  distinctUntilChanged,
+  ignoreElements,
+  map,
+  Observable,
+  of,
+  repeat,
+  switchMap,
+  takeWhile,
+  timer,
+} from "rxjs";
 
 import { BILLING_DISK, StateProvider, UserKeyDefinition } from "@bitwarden/state";
 
@@ -175,8 +187,11 @@ export class DefaultBillingAccountProfileStateService implements BillingAccountP
 
       return concat(
         of({ endDate, status: PremiumTrialStatus.Active, daysRemaining, lengthDays }),
-        timer(msUntilRecheck).pipe(switchMap(() => this.trialUntil$(endDate, lengthDays))),
+        timer(msUntilRecheck).pipe(ignoreElements()),
       );
-    });
+    }).pipe(
+      repeat(),
+      takeWhile((trial) => trial.status === PremiumTrialStatus.Active, true),
+    );
   }
 }
