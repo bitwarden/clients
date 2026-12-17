@@ -5,6 +5,7 @@ import { BaseProgram } from "@bitwarden/cli/base-program";
 import { ServiceContainer } from "../service-container";
 
 import { registerApprovals } from "./approvals";
+import { registerConnectors } from "./connectors";
 import { registerRequests } from "./requests";
 import { registerRules } from "./rules";
 import { registerStatus } from "./status";
@@ -27,7 +28,7 @@ export class PamProgram extends BaseProgram {
     const pam = new Command("privileged-controls")
       .alias("pc")
       .description(
-        "Manage Privileged Controls: access requests, leases, approvals and access rules.",
+        "Manage Privileged Controls: access requests, leases, approvals, access rules and access connectors.",
       );
 
     for (const registerGroup of groupRegistrations) {
@@ -44,5 +45,6 @@ const groupRegistrations: GroupRegistration[] = [
   registerRequests,
   registerApprovals,
   registerRules,
+  registerConnectors,
   registerStatus,
 ];

@@ -20,16 +20,16 @@ Neither package may import from `bit-web`. `bit-common` uses relative imports wi
 
 Groups land in follow-up PRs. A group with a link has landed; the others are planned and are waiting on scope decisions.
 
-| Group        | Directory                             | Notes                                                                    |
-| ------------ | ------------------------------------- | ------------------------------------------------------------------------ |
-| `requests`   | [`requests/`](./requests/README.md)   |                                                                          |
-| `leases`     | [`leases/`](./leases/)                | `lease reveal` returns a secret: no serve route.                         |
-| `approvals`  | [`approvals/`](./approvals/README.md) | Approver commands are not gated on admin rights.                         |
-| `rules`      | [`rules/`](./rules/README.md)         | Reads are not gated on admin rights.                                     |
-| `connectors` | [`connectors/`](./connectors/)        | Needs `PamAccessConnector`. `register` returns a secret: no serve route. |
-| `targets`    | [`targets/`](./targets/)              | Needs `PamAccessConnector`.                                              |
-| `rotation`   | [`rotation/`](./rotation/)            | Needs `PamAccessConnector`.                                              |
-| `status`     | [`status/`](./status/README.md)       |                                                                          |
+| Group        | Directory                               | Notes                                                                    |
+| ------------ | --------------------------------------- | ------------------------------------------------------------------------ |
+| `requests`   | [`requests/`](./requests/README.md)     |                                                                          |
+| `leases`     | [`leases/`](./leases/)                  | `lease reveal` returns a secret: no serve route.                         |
+| `approvals`  | [`approvals/`](./approvals/README.md)   | Approver commands are not gated on admin rights.                         |
+| `rules`      | [`rules/`](./rules/README.md)           | Reads are not gated on admin rights.                                     |
+| `connectors` | [`connectors/`](./connectors/README.md) | Needs `PamAccessConnector`. `register` returns a secret: no serve route. |
+| `targets`    | [`targets/`](./targets/)                | Needs `PamAccessConnector`.                                              |
+| `rotation`   | [`rotation/`](./rotation/)              | Needs `PamAccessConnector`.                                              |
+| `status`     | [`status/`](./status/README.md)         |                                                                          |
 
 ## Registering a group
 
