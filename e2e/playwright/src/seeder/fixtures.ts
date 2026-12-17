@@ -16,7 +16,7 @@ type SeederFixtures = {
 
 /**
  * Tags the context's requests to the vault with the play id, so a server tracking play ids
- * (see e2e/README.md) records what the client creates, such as an account registered through
+ * (see e2e/playwright/README.md) records what the client creates, such as an account registered through
  * the UI, and `play.clean` deletes it. Routing disables the context's HTTP cache, which a
  * fresh context has nothing in anyway.
  */
@@ -36,7 +36,7 @@ const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 function seedingUnavailable(): string | undefined {
   // CI drives a deployed vault with no SeederApi in reach.
   if (!hasSeederAccount()) {
-    return "No SeederApi account configured, see e2e/README.md.";
+    return "No SeederApi account configured, see e2e/playwright/README.md.";
   }
 
   // A local SeederApi writes to the local database, where a deployed vault never looks.

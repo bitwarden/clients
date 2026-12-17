@@ -433,9 +433,6 @@
   "folderName": {
     "message": "نام پوشه"
   },
-  "folderHintText": {
-    "message": "برای تو در تو کردن یک پوشه، نام پوشه والد را وارد کرده و سپس یک “/” اضافه کنید. مثال: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "هیچ پوشه‌ای اضافه نشد"
-  },
-  "createFoldersToOrganize": {
-    "message": "برای سامان‌دهی موردهای گاوصندوق خود پوشه ایجاد کنید"
   },
   "deleteFolderPermanently": {
     "message": "آیا مطمئنید می‌خواهید این پوشه را برای همیشه پاک کنید؟"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden for Business به شما اجازه می‌دهد تا با استفاده از یک سازمان، موارد گاوصندوق خود را با دیگران به اشتراک بگذارید. در وب سایت bitwarden.com بیشتر بیاموزید."
-  },
-  "moveToOrganization": {
-    "message": "انتقال به سازمان"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ منتقل شد به $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "یک مورد ورود برای این وب‌سایت ذخیره کنید تا به‌صورت خودکار پر شود"
   },
-  "yourVaultIsEmpty": {
-    "message": "گاوصندوق‌تان خالی است"
-  },
   "noItemsMatchSearch": {
     "message": "موردی با جستجوی شما مطابقت نداشت"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "مجموعه $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "پوشه من $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "پوشه $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "مالک $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "فیلترها"
-  },
-  "filterVault": {
-    "message": "فیلتر گاوصندوق"
-  },
-  "filterApplied": {
-    "message": "یک فیلتر اعمال شده است"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ فیلتر اعمال شده است",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "جزئیات شخصی"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "اختصاص بدهید"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "فقط اعضای سازمانی که به این مجموعه‌ها دسترسی دارند قادر به مشاهده این مورد خواهند بود."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "فقط اعضای گاوصندوق که به این پوشه‌های مشترک دسترسی دارند، می‌توانند این مورد را ببینند."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "فقط اعضای سازمانی که به این مجموعه‌ها دسترسی دارند قادر به مشاهده این موارد خواهند بود."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "فقط اعضای گاوصندوق که به این پوشه‌های مشترک دسترسی دارند، می‌توانند این موارد را ببینند."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "مجموعه‌ها را برای اختصاص انتخاب کنید"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "۱ مورد به طور دائمی به سازمان انتخاب شده منتقل خواهد شد. شما دیگر مالک این مورد نخواهید بود."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "۱ مورد به طور دائمی به گاوصندوق انتخاب شده منتقل خواهد شد. شما دیگر مالک این مورد نخواهید بود."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ مورد به طور دائمی به سازمان انتخاب شده منتقل خواهند شد. شما دیگر مالک این موارد نخواهید بود.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ مورد به طور دائمی به گاوصندوق انتخاب شده منتقل خواهند شد. شما دیگر مالک این موارد نخواهید بود.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "پوشه‌های مشترک با موفقیت اضافه شدند"
   },
-  "itemMovedToCollection": {
-    "message": "مورد به مجموعه منتقل شد"
-  },
   "itemAddedToSharedFolder": {
     "message": "مورد به پوشه مشترک اضافه شد"
-  },
-  "itemMovedToCollections": {
-    "message": "مورد به مجموعه‌ها منتقل شد"
   },
   "itemAddedToSharedFolders": {
     "message": "مورد به پوشه‌های مشترک اضافه شد"
   },
-  "itemsMovedToCollection": {
-    "message": "موارد به مجموعه منتقل شد"
-  },
   "itemsAddedToSharedFolder": {
     "message": "موارد به پوشه مشترک اضافه شد"
-  },
-  "itemsMovedToCollections": {
-    "message": "موارد به مجموعه‌ها منتقل شد"
   },
   "itemsAddedToSharedFolders": {
     "message": "موارد به پوشه های مشترک اضافه شد"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "موردی در سطل زباله نیست"
-  },
-  "noItemsInTrashDesc": {
-    "message": "مواردی که حذف می‌کنید اینجا نمایش داده می‌شوند و پس از ۳۰ روز به طور دائمی حذف خواهند شد"
   },
   "noItemsInTrashDescription": {
     "message": "مواردی که حذف می‌کنید اینجا نمایش داده می‌شوند و پس از ۳۰ روز برای همیشه حذف می‌شوند."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "گزینه‌های گاوصندوق"
-  },
-  "emptyVaultDescription": {
-    "message": "گاوصندوق تنها کلمات عبور را محافظت نمی‌کند. ورودهای امن، شناسه‌ها، کارت‌ها و یادداشت‌ها را نیز به صورت امن در اینجا ذخیره کنید."
   },
   "emptyVaultsDescription": {
     "message": "برای شروع، ورودها، شناسه‌ها، کارت‌ها و موارد دیگر را اضافه کنید."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

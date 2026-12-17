@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Име на папката"
   },
-  "folderHintText": {
-    "message": "Можете да вложите една папка в друга като въведете името на горната папка, а след това „/“. Пример: Социални/Форуми"
-  },
   "nestFolderUnder": {
     "message": "Влагане на папката под"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Няма добавени папки"
-  },
-  "createFoldersToOrganize": {
-    "message": "Създавайте папки, за да организирате елементите в трезора си"
   },
   "deleteFolderPermanently": {
     "message": "Наистина ли искате да изтриете тази папка окончателно?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Битуорден за бизнеса позволява да споделяте части от трезора си чрез използването на организация. Научете повече в уеб сайта bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Преместване в организация"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ се премести в $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Запазване на елемент за вписване за този уеб сайт, за авт. попълване"
   },
-  "yourVaultIsEmpty": {
-    "message": "Трезорът е празен"
-  },
   "noItemsMatchSearch": {
     "message": "Няма елементи, отговарящи на търсенето"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Колекция $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Моята папка $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Папка $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Собственик $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Филтри"
-  },
-  "filterVault": {
-    "message": "Филтриране на трезора"
-  },
-  "filterApplied": {
-    "message": "Приложен е един филтър"
-  },
-  "filterAppliedPlural": {
-    "message": "Приложени са $COUNT$ филтри",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Лични данни"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Свързване"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Само членовете на организацията, които имат достъп до тези колекции, ще могат да виждат елемента."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Само членовете на трезора, които имат достъп до тези споделени папки, ще могат да виждат елемента."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Само членовете на организацията, които имат достъп до тези колекции, ще могат да виждат елементите."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Само членовете на трезора, които имат достъп до тези споделени папки, ще могат да виждат елементите."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Изберете колекции за свързване"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 елемент ще бъде преместен завинаги в избраната организация. Вече няма да притежавате този елемент."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 елемент ще бъде преместен завинаги в избрания трезор. Вече няма да притежавате този елемент."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ елемента ще бъдат преместени завинаги в избраната организация. Вече няма да притежавате тези елементи.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ елемента ще бъдат преместени завинаги в избрания трезор. Вече няма да притежавате тези елементи.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Споделените папки са добавени успешно"
   },
-  "itemMovedToCollection": {
-    "message": "Елементът е преместен в колекция"
-  },
   "itemAddedToSharedFolder": {
     "message": "Елементът е добавен към споделена папка"
-  },
-  "itemMovedToCollections": {
-    "message": "Елементът е преместен в колекции"
   },
   "itemAddedToSharedFolders": {
     "message": "Елементът е добавен към споделени папки"
   },
-  "itemsMovedToCollection": {
-    "message": "Елементите са преместени в колекция"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Елементите са добавени към споделена папка"
-  },
-  "itemsMovedToCollections": {
-    "message": "Елементите са преместени в колекции"
   },
   "itemsAddedToSharedFolders": {
     "message": "Елементите са добавени към споделени папки"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Няма елементи в кошчето"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Елементите, които изтривате, ще бъдат премествани тук и изтривани окончателно след 30 дни"
   },
   "noItemsInTrashDescription": {
     "message": "Елементите, които изтривате, ще бъдат премествани тук и изтривани окончателно след 30 дни."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Настройки на трезора"
-  },
-  "emptyVaultDescription": {
-    "message": "Трезорът може да пази не само паролите Ви. Съхранявайте защитени данни за вход, идентификационни данни, карти и бележки."
   },
   "emptyVaultsDescription": {
     "message": "За да започнете, добавете данни за вписване, идентичности, карти и други елементи."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Заявен е достъп"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Споделеният елемент е изтрит",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Елементът в това Изпращане е бил изтрит, така че връзката за споделяне вече не работи. Това Изпращане ще бъде премахнато автоматично след няколко минути.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Можете да се откажете по всяко време",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Изключено от списъка",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Елементът е възстановен в списъка",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Възникна грешка. Опитайте възстановяването отново.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Потвърждаване на надграждането Ви",

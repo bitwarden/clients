@@ -84,8 +84,8 @@ export class CipherService implements CipherServiceAbstraction {
    */
   private clearCipherViewsForUser$: Subject<UserId> = new Subject<UserId>();
 
-  /** Emits a user whose views were cleared for a write that then failed. */
-  private readonly decryptAgain$ = new Subject<UserId>();
+  /** Decrypts a user's views again when no encrypted state change will, e.g. after a failed write. */
+  private redecryptCipherViewsForUser$: Subject<UserId> = new Subject<UserId>();
 
   constructor(
     private keyService: KeyService,
@@ -126,7 +126,7 @@ export class CipherService implements CipherServiceAbstraction {
         this.encryptedCiphersState(userId).state$,
         this.localData$(userId),
         this.keyService.cipherDecryptionKeys$(userId),
-        this.decryptAgainFor$(userId),
+        this.redecryptTrigger$(userId),
       ]).pipe(
         filter(([ciphers, _, keys]) => ciphers != null && keys != null), // Skip if ciphers haven't been loaded yor synced yet
         switchMap(() => this.getAllDecryptedIncludingRestricted(userId)),
@@ -165,7 +165,7 @@ export class CipherService implements CipherServiceAbstraction {
     const decrypted$ = combineLatest([
       this.encryptedCiphersState(userId).state$,
       this.keyService.cipherDecryptionKeys$(userId, true),
-      this.decryptAgainFor$(userId),
+      this.redecryptTrigger$(userId),
     ]).pipe(
       filter(([cipherDataState, keys]) => cipherDataState != null && keys != null),
       map(([cipherDataState]) =>
@@ -286,6 +286,28 @@ export class CipherService implements CipherServiceAbstraction {
     );
   }
 
+  private redecryptTrigger$(userId: UserId): Observable<void> {
+    return this.redecryptCipherViewsForUser$.pipe(
+      filter((id) => id === userId),
+      map((): void => undefined),
+      startWith(undefined),
+    );
+  }
+
+  /**
+   * Clears the decrypted views before an SDK write. A failed write leaves encrypted state unchanged,
+   * so decrypt again rather than leave the views null.
+   */
+  private async writeWithServer<T>(userId: UserId, write: () => Promise<T>): Promise<T> {
+    await this.clearCache(userId);
+    try {
+      return await write();
+    } catch (e) {
+      this.redecryptCipherViewsForUser$.next(userId);
+      throw e;
+    }
+  }
+
   async clearCache(userId?: UserId): Promise<void> {
     const activeUserId = await firstValueFrom(this.stateProvider.activeUserId$);
     userId ??= activeUserId;
@@ -295,29 +317,6 @@ export class CipherService implements CipherServiceAbstraction {
     // which would leave the views null until the ciphers change again.
     this.clearCipherViewsForUser$.next(userId);
     await this.clearDecryptedCiphersState(userId);
-  }
-
-  /**
-   * Clears the cache, then runs a server write that updates the stored ciphers. When the write
-   * throws, nothing is stored, so the views are decrypted again from the unchanged ciphers.
-   */
-  private async writeWithServer<T>(userId: UserId, write: () => Promise<T>): Promise<T> {
-    await this.clearCache(userId);
-
-    try {
-      return await write();
-    } catch (error) {
-      this.decryptAgain$.next(userId);
-      throw error;
-    }
-  }
-
-  /** Emits once, then each time a write for the user fails after clearing its views. */
-  private decryptAgainFor$(userId: UserId): Observable<UserId | null> {
-    return this.decryptAgain$.pipe(
-      filter((failedUserId) => failedUserId === userId),
-      startWith(null),
-    );
   }
 
   /**
