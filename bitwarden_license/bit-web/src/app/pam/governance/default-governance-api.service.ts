@@ -4,10 +4,15 @@ import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 
-import { GovernanceApiService, GovernancePageRequest } from "./governance-api.service";
+import {
+  GovernanceApiRange,
+  GovernanceApiService,
+  GovernancePageRequest,
+} from "./governance-api.service";
 import {
   GovernanceGatingGapResponse,
   GovernancePageResponse,
+  GovernanceSummaryResponse,
 } from "./responses/governance.response";
 
 /** See {@link GovernanceApiService} for why this speaks HTTP rather than SDK. */
@@ -16,6 +21,15 @@ export class DefaultGovernanceApiService implements GovernanceApiService {
     private apiService: ApiService,
     private accountService: AccountService,
   ) {}
+
+  async getSummary(
+    organizationId: string,
+    range: GovernanceApiRange = {},
+  ): Promise<GovernanceSummaryResponse> {
+    return new GovernanceSummaryResponse(
+      await this.get(organizationId, "summary", rangeQuery(range)),
+    );
+  }
 
   async listGatingGaps(
     organizationId: string,
@@ -40,6 +54,17 @@ export class DefaultGovernanceApiService implements GovernanceApiService {
       true,
     );
   }
+}
+
+function rangeQuery(range: GovernanceApiRange): URLSearchParams {
+  const params = new URLSearchParams();
+  if (range.start != null) {
+    params.append("start", range.start.toISOString());
+  }
+  if (range.end != null) {
+    params.append("end", range.end.toISOString());
+  }
+  return params;
 }
 
 function appendPage(params: URLSearchParams, page: GovernancePageRequest): void {

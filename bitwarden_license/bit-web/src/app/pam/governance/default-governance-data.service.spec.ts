@@ -2,7 +2,7 @@ import { mock } from "jest-mock-extended";
 
 import { OrganizationId } from "@bitwarden/common/types/guid";
 
-import { gapRowJson, gapsPageJson } from "../testing/governance-api-fixtures";
+import { gapRowJson, gapsPageJson, summaryJson } from "../testing/governance-api-fixtures";
 
 import {
   DefaultGovernanceDataService,
@@ -12,6 +12,7 @@ import { GovernanceApiService } from "./governance-api.service";
 import {
   GovernanceGatingGapResponse,
   GovernancePageResponse,
+  GovernanceSummaryResponse,
 } from "./responses/governance.response";
 
 const ORG = "org-1" as OrganizationId;
@@ -31,7 +32,27 @@ describe("DefaultGovernanceDataService", () => {
 
   beforeEach(() => {
     api = mock<GovernanceApiService>();
+    api.getSummary.mockResolvedValue(new GovernanceSummaryResponse(summaryJson()));
     service = new DefaultGovernanceDataService(api);
+  });
+
+  describe("snapshot", () => {
+    it("builds the snapshot from the summary", async () => {
+      const s = await service.snapshot(ORG);
+
+      expect(s?.coverage.collections?.total).toBe(42);
+      expect(api.getSummary).toHaveBeenCalledWith(ORG);
+    });
+
+    it.each([403, 404])("is null for a %s summary, so the page can hide itself", async (status) => {
+      api.getSummary.mockRejectedValue({ statusCode: status });
+      expect(await service.snapshot(ORG)).toBeNull();
+    });
+
+    it("rejects for any other summary failure", async () => {
+      api.getSummary.mockRejectedValue({ statusCode: 500 });
+      await expect(service.snapshot(ORG)).rejects.toEqual({ statusCode: 500 });
+    });
   });
 
   describe("gatingGaps", () => {

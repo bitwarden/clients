@@ -23,8 +23,10 @@ import {
 import { HeaderModule } from "@bitwarden/web-vault/app/layouts/header/header.module";
 
 import {
+  allHiddenSnapshot,
   coverageGapsSnapshot,
   gatingGapsUnavailableSnapshot,
+  noRulesSnapshot,
   snapshot,
 } from "../testing/governance-fixtures";
 import { allowedOrganization, governancePageProviders } from "../testing/governance-page-providers";
@@ -120,7 +122,7 @@ describe("GovernanceBypassingItemsReportComponent", () => {
       ?.componentInstance as BitTableV2Component<GatingGapRow, never>;
   const hrefs = () => Array.from(root().querySelectorAll("a")).map((a) => a.getAttribute("href"));
 
-  it("loads the list of items when it opens", async () => {
+  it("loads the summary and the list of items when it opens", async () => {
     await create();
     expect(load).toHaveBeenCalledTimes(1);
     expect(load).toHaveBeenCalledWith("org-1");
@@ -330,6 +332,9 @@ describe("GovernanceBypassingItemsReportComponent", () => {
     await create();
     expect(table().loading()).toBe(true);
     expect(root().querySelector("bit-section")?.getAttribute("aria-busy")).toBe("true");
+    expect(root().querySelectorAll('[role="status"]')).toHaveLength(1);
+    expect(root().querySelector('[role="status"]')?.textContent).toContain("pamGovernanceScanning");
+    expect(root().querySelectorAll('[data-testid="governance-summary-skeleton"]')).toHaveLength(3);
     const button = root().querySelector<HTMLButtonElement>(
       "#governance_button_export-bypassing-items",
     );
@@ -343,10 +348,11 @@ describe("GovernanceBypassingItemsReportComponent", () => {
   });
 
   it("shows one empty state, and no table or explanation, when the list is hidden", async () => {
-    data.set(snapshot({ gatingGaps: null }));
+    data.set(allHiddenSnapshot());
     await create();
     expect(text()).toContain("pamGovernanceScanFailedTitle");
     expect(table()).toBeUndefined();
+    expect(root().querySelector("app-governance-coverage-summary")).toBeNull();
     expect(text()).not.toMatch(/\d/);
   });
 
@@ -464,6 +470,39 @@ describe("GovernanceBypassingItemsReportComponent", () => {
       expect(root().querySelector("#governance_link_view-access-rules")).toBeNull();
     });
 
+    it("says no rule exists only when the organization has no access rule", async () => {
+      data.set(noRulesSnapshot());
+      await create();
+      expect(text()).toContain("pamGovernanceNoRulesTitle");
+      expect(root().querySelector("#governance_link_create-access-rule")).not.toBeNull();
+      expect(root().querySelector("app-governance-coverage-summary")).toBeNull();
+    });
+
+    it("has no create button in the no-rules state for a caller who cannot manage rules", async () => {
+      organization.canManageAccessRules = false;
+      data.set(noRulesSnapshot());
+      await create();
+      expect(text()).toContain("pamGovernanceNoRulesTitle");
+      expect(root().querySelector("#governance_link_create-access-rule")).toBeNull();
+    });
+
+    it("does not say no rule exists when the rule count is hidden", async () => {
+      const base = coverageGapsSnapshot();
+      data.set({
+        ...base,
+        coverage: { ...base.coverage, rules: null },
+        gatingGaps: { count: 0, rows: [] },
+      });
+      await create();
+      expect(text()).not.toContain("pamGovernanceNoRulesTitle");
+      expect(text()).toContain("pamGovernanceAllCaughtUpTitle");
+    });
+
+    it("shows the summary strip, and not for a hidden metric", async () => {
+      await create();
+      expect(root().querySelector("app-governance-coverage-summary")).not.toBeNull();
+    });
+
     it("orders the items alphabetically by default", async () => {
       await create();
       // Every fixture row is protected in at least one folder, so the order is alphabetical, and
@@ -544,6 +583,17 @@ describe("GovernanceBypassingItemsReportComponent", () => {
       expect(
         root().querySelector("#governance_button_edit-item-00000000-0000-4000-8000-000000000007"),
       ).toBeNull();
+    });
+
+    it("hides the summary figures it was given as null", async () => {
+      const base = coverageGapsSnapshot();
+      data.set({ ...base, coverage: { ...base.coverage, collections: null, items: null } });
+      await create();
+      const component = fixture.componentInstance as unknown as {
+        summary: () => { folders: unknown; items: unknown };
+      };
+      expect(component.summary().folders).toBeNull();
+      expect(component.summary().items).toBeNull();
     });
   });
 

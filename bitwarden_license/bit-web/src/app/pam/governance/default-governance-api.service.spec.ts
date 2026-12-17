@@ -3,7 +3,7 @@ import { of } from "rxjs";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 
-import { gapRowJson, gapsPageJson } from "../testing/governance-api-fixtures";
+import { gapRowJson, gapsPageJson, summaryJson } from "../testing/governance-api-fixtures";
 
 import { DefaultGovernanceApiService } from "./default-governance-api.service";
 
@@ -22,6 +22,32 @@ describe("DefaultGovernanceApiService", () => {
   });
 
   const path = () => apiService.send.mock.calls[0][1] as string;
+  const query = () => new URLSearchParams(path().split("?")[1] ?? "");
+
+  it("reads the summary authenticated for the active account, with no query for no range", async () => {
+    apiService.send.mockResolvedValue(summaryJson());
+
+    const summary = await service.getSummary(ORG);
+
+    expect(apiService.send).toHaveBeenCalledWith(
+      "GET",
+      `/organizations/${ORG}/pam/governance/summary`,
+      null,
+      "user-1",
+      true,
+    );
+    expect(summary.gatingGaps.count).toBe(7);
+  });
+
+  it("sends the range as ISO timestamps", async () => {
+    apiService.send.mockResolvedValue(summaryJson());
+    await service.getSummary(ORG, {
+      start: new Date("2026-10-04T12:00:00Z"),
+      end: new Date("2026-11-03T12:00:00Z"),
+    });
+    expect(query().get("start")).toBe("2026-10-04T12:00:00.000Z");
+    expect(query().get("end")).toBe("2026-11-03T12:00:00.000Z");
+  });
 
   it("reads gating gaps with no range, since the route takes none", async () => {
     apiService.send.mockResolvedValue(gapsPageJson([gapRowJson("c1")]));
@@ -35,6 +61,6 @@ describe("DefaultGovernanceApiService", () => {
 
   it("lets a refusal reach the caller", async () => {
     apiService.send.mockRejectedValue({ statusCode: 403 });
-    await expect(service.listGatingGaps(ORG)).rejects.toEqual({ statusCode: 403 });
+    await expect(service.getSummary(ORG)).rejects.toEqual({ statusCode: 403 });
   });
 });

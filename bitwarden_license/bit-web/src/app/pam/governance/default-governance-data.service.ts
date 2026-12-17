@@ -1,12 +1,13 @@
 import type { OrganizationId } from "@bitwarden/common/types/guid";
 
-import type { GatingGapRow } from "./governance";
+import type { GatingGapRow, GovernanceSnapshot } from "./governance";
 import { GovernanceApiService } from "./governance-api.service";
-import { buildGatingGapRows } from "./governance-builders";
+import { buildGatingGapRows, buildSnapshot } from "./governance-builders";
 import { GovernanceDataService } from "./governance-data.service";
 import type {
   GovernanceGatingGapResponse,
   GovernancePageResponse,
+  GovernanceSummaryResponse,
 } from "./responses/governance.response";
 
 /** Rows per request: the server's maximum, so the cap below is a cap on requests, not on rows. */
@@ -17,6 +18,10 @@ export const GOVERNANCE_PAGE_SIZE = 500;
  * as incomplete and its metric is hidden, never shown from the pages read so far.
  */
 export const GOVERNANCE_PAGE_CAP = 20;
+
+function statusOf(error: unknown): number | undefined {
+  return (error as { statusCode?: number } | null)?.statusCode;
+}
 
 /**
  * The server pages gating gaps by offset and recomputes the list for every page, so a change
@@ -48,6 +53,20 @@ function isConsistentGapList(
 export class DefaultGovernanceDataService extends GovernanceDataService {
   constructor(private readonly api: GovernanceApiService) {
     super();
+  }
+
+  async snapshot(organizationId: OrganizationId): Promise<GovernanceSnapshot | null> {
+    let summary: GovernanceSummaryResponse;
+    try {
+      summary = await this.api.getSummary(organizationId);
+    } catch (error) {
+      const status = statusOf(error);
+      if (status === 403 || status === 404) {
+        return null;
+      }
+      throw error;
+    }
+    return buildSnapshot({ organizationId, summary });
   }
 
   async gatingGaps(organizationId: OrganizationId): Promise<GatingGapRow[] | null> {

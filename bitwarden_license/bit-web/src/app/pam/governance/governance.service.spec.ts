@@ -14,13 +14,16 @@ import {
   AccessNameResolverService,
   emptyResolvedNames,
 } from "../access-requests/access-name-resolver.service";
-import { gatingGapRows } from "../testing/governance-fixtures";
+import { allHiddenSnapshot, gatingGapRows, snapshot } from "../testing/governance-fixtures";
 
 import type { GatingGapRow, NamedRef } from "./governance";
 import { GovernanceDataService } from "./governance-data.service";
 import { GovernanceService } from "./governance.service";
 
 const ORG_ID = "org-1" as OrganizationId;
+
+/** What the data service returns: the server's shape, every name still `null`. */
+const unnamedSnapshot = () => snapshot({ gatingGaps: { count: 2, rows: null } });
 
 const unnamedGaps = (): GatingGapRow[] =>
   gatingGapRows().map((row): GatingGapRow => ({
@@ -72,7 +75,7 @@ describe("GovernanceService", () => {
   });
 
   it("starts without a snapshot, then holds the one that was read", async () => {
-    data.gatingGaps.mockResolvedValue(unnamedGaps());
+    data.snapshot.mockResolvedValue(snapshot());
     expect(service.snapshot()).toBeNull();
 
     await service.load(ORG_ID);
@@ -84,6 +87,7 @@ describe("GovernanceService", () => {
   describe("what the item dialog and its icon need", () => {
     const PROD_DB = "5d1c3d57-2a52-4a35-8f52-1d0b4c1e7e20";
     const read = async (view: { edit: boolean } | null) => {
+      data.snapshot.mockResolvedValue(unnamedSnapshot());
       data.gatingGaps.mockResolvedValue(unnamedGaps());
       const names = emptyResolvedNames();
       if (view != null) {
@@ -123,7 +127,8 @@ describe("GovernanceService", () => {
     });
   });
 
-  it("reads the gating-gap list and names it locally", async () => {
+  it("reads the summary and the gating-gap list together, and names them locally", async () => {
+    data.snapshot.mockResolvedValue(unnamedSnapshot());
     data.gatingGaps.mockResolvedValue(unnamedGaps());
     const names = emptyResolvedNames();
     names.cipherNameById.set("5d1c3d57-2a52-4a35-8f52-1d0b4c1e7e20", "Prod DB");
@@ -141,7 +146,7 @@ describe("GovernanceService", () => {
   });
 
   it("is loading the list until the first read finishes", async () => {
-    data.gatingGaps.mockResolvedValue(unnamedGaps());
+    data.snapshot.mockResolvedValue(unnamedSnapshot());
 
     const pending = service.load(ORG_ID);
     expect(service.detailLoading()).toBe(true);
@@ -150,8 +155,8 @@ describe("GovernanceService", () => {
     expect(service.detailLoading()).toBe(false);
   });
 
-  it("holds no snapshot when the read throws", async () => {
-    data.gatingGaps.mockRejectedValue(new Error("boom"));
+  it("holds no snapshot when the server reports no governance for the organization", async () => {
+    data.snapshot.mockResolvedValue(null);
 
     await service.load(ORG_ID);
 
@@ -159,7 +164,25 @@ describe("GovernanceService", () => {
     expect(service.detailLoading()).toBe(false);
   });
 
+  it("holds no snapshot when the read throws", async () => {
+    data.snapshot.mockRejectedValue(new Error("boom"));
+
+    await service.load(ORG_ID);
+
+    expect(service.snapshot()).toBeNull();
+    expect(service.detailLoading()).toBe(false);
+  });
+
+  it("keeps a snapshot with every metric hidden", async () => {
+    data.snapshot.mockResolvedValue(allHiddenSnapshot());
+
+    await service.load(ORG_ID);
+
+    expect(service.snapshot()).not.toBeNull();
+  });
+
   it("leaves unresolved names null so the page can show its fallback label", async () => {
+    data.snapshot.mockResolvedValue(unnamedSnapshot());
     data.gatingGaps.mockResolvedValue(unnamedGaps());
     rules.listAccessRules.mockRejectedValue({ statusCode: 403 });
 
@@ -173,6 +196,7 @@ describe("GovernanceService", () => {
   });
 
   it("names collections the viewer is not a member of when they can view all of them", async () => {
+    data.snapshot.mockResolvedValue(unnamedSnapshot());
     data.gatingGaps.mockResolvedValue(unnamedGaps());
     organizationService.organizations$.mockReturnValue(
       of([{ id: ORG_ID, canViewAllCollections: true }] as unknown as Organization[]),
@@ -187,7 +211,8 @@ describe("GovernanceService", () => {
     expect(gap?.ungatedCollections[0].name).toBe("Shared logins");
   });
 
-  it("takes the gap count from the whole list once read", async () => {
+  it("takes the gap count from the whole list once read, so the summary and table agree", async () => {
+    data.snapshot.mockResolvedValue(snapshot({ gatingGaps: { count: 3, rows: null } }));
     data.gatingGaps.mockResolvedValue([]);
     await service.load(ORG_ID);
     expect(service.snapshot()?.gatingGaps).toEqual({ count: 0, rows: [] });
@@ -197,32 +222,36 @@ describe("GovernanceService", () => {
     expect(service.snapshot()?.gatingGaps?.count).toBe(unnamedGaps().length);
   });
 
-  it("hides a list that could not be completed", async () => {
+  it("hides a list that could not be completed, and keeps the summary", async () => {
+    data.snapshot.mockResolvedValue(unnamedSnapshot());
+
     await service.load(ORG_ID);
 
-    expect(service.snapshot()).not.toBeNull();
-    expect(service.snapshot()?.gatingGaps).toBeNull();
+    expect(service.snapshot()?.gatingGaps?.rows).toBeNull();
+    expect(service.snapshot()?.gatingGaps?.count).toBe(2);
   });
 
   it("does not let an older read that finishes last replace a newer snapshot", async () => {
-    let finishStale!: (value: GatingGapRow[]) => void;
-    data.gatingGaps.mockReturnValueOnce(new Promise((resolve) => (finishStale = resolve)));
+    let finishStale!: (value: ReturnType<typeof snapshot>) => void;
+    data.snapshot.mockReturnValueOnce(new Promise((resolve) => (finishStale = resolve)));
+    data.snapshot.mockResolvedValue(unnamedSnapshot());
     data.gatingGaps.mockResolvedValue(unnamedGaps());
 
     const stale = service.load(ORG_ID);
     await service.load(ORG_ID);
     expect(service.snapshot()?.gatingGaps?.rows).toHaveLength(unnamedGaps().length);
 
-    finishStale([]);
+    finishStale(snapshot({ organizationId: "stale" }));
     await stale;
 
+    expect(service.snapshot()?.organizationId).not.toBe("stale");
     expect(service.snapshot()?.gatingGaps?.rows).toHaveLength(unnamedGaps().length);
   });
 
   it("does not let an older read that fails clear a newer snapshot", async () => {
     let failStale!: (reason: unknown) => void;
-    data.gatingGaps.mockReturnValueOnce(new Promise((_, reject) => (failStale = reject)));
-    data.gatingGaps.mockResolvedValue(unnamedGaps());
+    data.snapshot.mockReturnValueOnce(new Promise((_, reject) => (failStale = reject)));
+    data.snapshot.mockResolvedValue(unnamedSnapshot());
 
     const stale = service.load(ORG_ID);
     await service.load(ORG_ID);
@@ -233,6 +262,7 @@ describe("GovernanceService", () => {
   });
 
   it("keeps the snapshot when names cannot be resolved", async () => {
+    data.snapshot.mockResolvedValue(unnamedSnapshot());
     data.gatingGaps.mockResolvedValue(unnamedGaps());
     resolver.resolveNames.mockRejectedValue(new Error("nope"));
     rules.listAccessRules.mockRejectedValue(new Error("nope"));
@@ -243,34 +273,36 @@ describe("GovernanceService", () => {
   });
 
   it("re-reads after a push, debounced", fakeAsync(() => {
-    data.gatingGaps.mockResolvedValue(unnamedGaps());
+    data.snapshot.mockResolvedValue(snapshot());
     void service.load(ORG_ID);
     tick();
-    data.gatingGaps.mockClear();
+    data.snapshot.mockClear();
 
     accessChanged$.next();
     tick(1500);
 
-    expect(data.gatingGaps).toHaveBeenCalledTimes(1);
+    expect(data.snapshot).toHaveBeenCalledTimes(1);
   }));
 
   it("runs refreshes one at a time, in order", fakeAsync(() => {
-    const first = new Promise<GatingGapRow[]>((resolve) => setTimeout(() => resolve([]), 5000));
-    data.gatingGaps.mockResolvedValueOnce(unnamedGaps());
+    const first = new Promise<ReturnType<typeof snapshot>>((resolve) =>
+      setTimeout(() => resolve(snapshot({ organizationId: "first" })), 5000),
+    );
+    data.snapshot.mockResolvedValueOnce(snapshot());
     void service.load(ORG_ID);
     tick();
-    data.gatingGaps.mockReturnValueOnce(first);
-    data.gatingGaps.mockResolvedValueOnce(unnamedGaps().slice(0, 1));
+    data.snapshot.mockReturnValueOnce(first);
+    data.snapshot.mockResolvedValueOnce(snapshot({ organizationId: "second" }));
 
     accessChanged$.next();
     tick(1100);
     accessChanged$.next();
     tick(1100);
     // The second read has not started while the first is outstanding.
-    expect(data.gatingGaps).toHaveBeenCalledTimes(2);
+    expect(data.snapshot).toHaveBeenCalledTimes(2);
 
     tick(5000);
-    expect(data.gatingGaps).toHaveBeenCalledTimes(3);
-    expect(service.snapshot()?.gatingGaps?.count).toBe(1);
+    expect(data.snapshot).toHaveBeenCalledTimes(3);
+    expect(service.snapshot()?.organizationId).toBe("second");
   }));
 });

@@ -3,6 +3,9 @@ import type { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-l
 
 import type { GatingGapRow, GovernanceSnapshot, NamedRef } from "../governance/governance";
 
+/** Every fixture is stamped from this instant, so specs and stories never read the clock. */
+export const FIXTURE_NOW = new Date("2026-06-30T12:00:00.000Z");
+
 /** The viewer's decrypted copy of a login, which is all the vault icon reads. */
 export const loginIconView = (uri: string): CipherViewLike =>
   ({
@@ -94,14 +97,41 @@ export const coverageGapRows = (): GatingGapRow[] => [
 export function snapshot(overrides: Partial<GovernanceSnapshot> = {}): GovernanceSnapshot {
   return {
     organizationId: "org-1",
+    generatedAt: FIXTURE_NOW.toISOString(),
+    coverage: {
+      collections: { total: 10, governed: 6, ungoverned: 4, coveredOnlyByDisabledRule: 1 },
+      items: { total: 120, governed: 90, ungoverned: 30 },
+      rules: { total: 5, enabled: 4, disabled: 1, enabledWithoutCollections: 0 },
+      sensitive: { total: 8, ungoverned: 3 },
+    },
     gatingGaps: { count: 2, rows: gatingGapRows() },
     ...overrides,
   };
 }
 
+/** A viewer for whom nothing could be computed. */
+export function allHiddenSnapshot(): GovernanceSnapshot {
+  return snapshot({
+    coverage: { collections: null, rules: null, items: null, sensitive: null },
+    gatingGaps: null,
+  });
+}
+
 /** Nine items bypass a rule: the coverage view with a populated table. */
 export const coverageGapsSnapshot = (): GovernanceSnapshot =>
   snapshot({ gatingGaps: { count: 9, rows: coverageGapRows() } });
+
+/** No access rule exists, so there is nothing to cover yet. */
+export const noRulesSnapshot = (): GovernanceSnapshot => {
+  const base = snapshot();
+  return snapshot({
+    coverage: {
+      ...base.coverage,
+      rules: { total: 0, enabled: 0, disabled: 0, enabledWithoutCollections: 0 },
+    },
+    gatingGaps: { count: 0, rows: [] },
+  });
+};
 
 /** The gating-gap list could not be completed, so its rows are unavailable. */
 export const gatingGapsUnavailableSnapshot = (): GovernanceSnapshot =>

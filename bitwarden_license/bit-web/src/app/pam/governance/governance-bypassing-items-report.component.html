@@ -3,6 +3,14 @@
 </app-header>
 
 <bit-section [attr.aria-busy]="loadingRows()">
+  @if (showSummary()) {
+    <app-governance-coverage-summary
+      class="tw-mb-6 tw-block"
+      [summary]="summary()"
+      [loading]="loadingRows()"
+    />
+  }
+
   @if (showTable()) {
     <bit-section-header class="tw-mb-1 !tw-px-0">
       <h2 bitTypography="h3">{{ "pamGovernanceCoverageGaps" | i18n }}</h2>
@@ -70,6 +78,26 @@
       </bit-table-toolbar>
       <div slot="empty">
         @switch (viewState()) {
+          @case ("no-rules") {
+            <bit-status-lockup>
+              <bit-svg slot="graphic" [content]="noResultsSvg" />
+              <span slot="title">{{ "pamGovernanceNoRulesTitle" | i18n }}</span>
+              <span slot="description">{{
+                "pamGovernanceNoRulesDescriptionSharedFolder" | i18n
+              }}</span>
+              @if (links()?.accessRules; as accessRules) {
+                <a
+                  slot="button"
+                  bitButton
+                  buttonType="primary"
+                  id="governance_link_create-access-rule"
+                  [routerLink]="accessRules"
+                >
+                  {{ "pamGovernanceCreateRule" | i18n }}
+                </a>
+              }
+            </bit-status-lockup>
+          }
           @case ("no-gaps") {
             <bit-status-lockup>
               <bit-svg slot="graphic" [content]="partySvg" />

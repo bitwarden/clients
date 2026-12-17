@@ -1,10 +1,19 @@
-import { coverageGapRows } from "../testing/governance-fixtures";
+import {
+  allHiddenSnapshot,
+  coverageGapRows,
+  coverageGapsSnapshot,
+  gatingGapsUnavailableSnapshot,
+  noRulesSnapshot,
+  snapshot,
+} from "../testing/governance-fixtures";
 
 import type { GatingGapRow, NamedRef } from "./governance";
 import {
   CoverageLabels,
+  buildCoverageSummary,
   buildFolderOptions,
   compareCoverageRows,
+  coverageStat,
   deriveCoverageState,
   filterCoverageRows,
   splitFolders,
@@ -18,6 +27,54 @@ const labels: CoverageLabels = {
 const noFolders: ReadonlySet<string> = new Set();
 const names = (rows: GatingGapRow[]) => rows.map((r) => labels.item(r));
 
+describe("coverageStat", () => {
+  test.each([
+    [0, 0, null],
+    [0, -1, null],
+    [1, 3, { covered: 1, total: 3, percent: 33 }],
+    [2, 3, { covered: 2, total: 3, percent: 67 }],
+    [4, 8, { covered: 4, total: 8, percent: 50 }],
+    [47, 56, { covered: 47, total: 56, percent: 84 }],
+    [56, 56, { covered: 56, total: 56, percent: 100 }],
+    [0, 5, { covered: 0, total: 5, percent: 0 }],
+  ])("coverageStat(%p, %p) is %p", (covered, total, expected) => {
+    expect(coverageStat(covered, total)).toEqual(expected);
+  });
+});
+
+describe("buildCoverageSummary", () => {
+  it("derives every figure when all are present", () => {
+    expect(buildCoverageSummary(snapshot())).toEqual({
+      gaps: 2,
+      folders: { covered: 6, total: 10, percent: 60 },
+      items: { covered: 90, total: 120, percent: 75 },
+    });
+  });
+
+  it("hides only the figures the server withheld", () => {
+    const base = snapshot();
+    const summary = buildCoverageSummary(
+      snapshot({ coverage: { ...base.coverage, collections: null }, gatingGaps: null }),
+    );
+
+    expect(summary.gaps).toBeNull();
+    expect(summary.folders).toBeNull();
+    expect(summary.items).toEqual({ covered: 90, total: 120, percent: 75 });
+  });
+
+  it("hides every figure, with no zero substituted, when nothing was computed", () => {
+    expect(buildCoverageSummary(allHiddenSnapshot())).toEqual({
+      gaps: null,
+      folders: null,
+      items: null,
+    });
+  });
+
+  it("keeps a real zero count of gaps", () => {
+    expect(buildCoverageSummary(snapshot({ gatingGaps: { count: 0, rows: [] } })).gaps).toBe(0);
+  });
+});
+
 describe("deriveCoverageState", () => {
   const rows = coverageGapRows();
   const base = {
@@ -25,10 +82,14 @@ describe("deriveCoverageState", () => {
     filteredCount: rows.length,
     search: "",
     selectedFolderIds: noFolders,
+    rulesTotal: 3 as number | null,
   };
 
   test.each([
     ["rows are unavailable", { rows: null }, "unavailable"],
+    ["unavailable wins over no rules", { rows: null, rulesTotal: 0 }, "unavailable"],
+    ["the organization has no rules", { rulesTotal: 0 }, "no-rules"],
+    ["the rule count is hidden", { rulesTotal: null }, "ready"],
     ["there are no gaps and no filters", { rows: [], filteredCount: 0 }, "no-gaps"],
     ["a blank search is not a filter", { rows: [], filteredCount: 0, search: "   " }, "no-gaps"],
     ["a search matches nothing", { filteredCount: 0, search: "zzz" }, "no-search"],
@@ -45,6 +106,21 @@ describe("deriveCoverageState", () => {
     ["rows are shown", {}, "ready"],
   ])("when %s the state is %s", (_name, override, expected) => {
     expect(deriveCoverageState({ ...base, ...override })).toBe(expected);
+  });
+
+  it("derives no-rules from the snapshot and ready from the populated one", () => {
+    const state = (s: ReturnType<typeof snapshot>) =>
+      deriveCoverageState({
+        rows: s.gatingGaps?.rows ?? null,
+        filteredCount: s.gatingGaps?.rows?.length ?? 0,
+        search: "",
+        selectedFolderIds: noFolders,
+        rulesTotal: s.coverage.rules?.total ?? null,
+      });
+
+    expect(state(noRulesSnapshot())).toBe("no-rules");
+    expect(state(gatingGapsUnavailableSnapshot())).toBe("unavailable");
+    expect(state(coverageGapsSnapshot())).toBe("ready");
   });
 });
 
