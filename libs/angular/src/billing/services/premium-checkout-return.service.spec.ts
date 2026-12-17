@@ -23,6 +23,8 @@ const deferred = <T>() => {
   return { promise, resolve };
 };
 
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
 describe("PremiumCheckoutReturnService", () => {
   const userId = "user-1" as UserId;
   const featureNameKey = "totpFeatureName";
@@ -39,6 +41,12 @@ describe("PremiumCheckoutReturnService", () => {
   let premium$: BehaviorSubject<boolean>;
   let closed$: Subject<unknown>;
   let pendingState: PremiumCheckoutPending | null;
+
+  const closeSurface = async (): Promise<void> => {
+    closed$.next(undefined);
+    closed$.complete();
+    await flush();
+  };
 
   beforeEach(() => {
     pendingState = null;
@@ -165,7 +173,7 @@ describe("PremiumCheckoutReturnService", () => {
       expect(dialogService.open).not.toHaveBeenCalled();
     });
 
-    it("syncs once, clears, then opens the processing surface when Premium is still not reflected", async () => {
+    it("syncs once, then opens the processing surface without clearing when Premium is still not reflected", async () => {
       await service.handleReturn(userId);
 
       expect(syncService.fullSync).toHaveBeenCalledTimes(1);
@@ -175,18 +183,15 @@ describe("PremiumCheckoutReturnService", () => {
         PremiumCheckoutProcessingComponent,
         expect.objectContaining({ data: { featureNameKey } }),
       );
-      expect(
-        premiumCheckoutPendingService.clearCheckoutPending.mock.invocationCallOrder[0],
-      ).toBeLessThan(dialogService.open.mock.invocationCallOrder[0]);
+      expect(premiumCheckoutPendingService.clearCheckoutPending).not.toHaveBeenCalled();
       expect(toastService.showToast).not.toHaveBeenCalled();
     });
 
-    it("still clears and opens the processing surface when the sync fails", async () => {
+    it("still opens the processing surface when the sync fails", async () => {
       syncService.fullSync.mockResolvedValue(false);
 
       await service.handleReturn(userId);
 
-      expect(premiumCheckoutPendingService.clearCheckoutPending).toHaveBeenCalledWith(userId);
       expect(dialogService.open).toHaveBeenCalledTimes(1);
       expect(toastService.showToast).not.toHaveBeenCalled();
     });
@@ -196,8 +201,13 @@ describe("PremiumCheckoutReturnService", () => {
         await service.handleReturn(userId);
       });
 
-      it("shows the toast and closes the surface when Premium arrives for the handled user", () => {
+      it("keeps the pending checkout", () => {
+        expect(pendingState).toEqual({ featureNameKey });
+      });
+
+      it("shows the toast, closes the surface and clears when Premium arrives for the handled user", async () => {
         premium$.next(true);
+        await flush();
 
         expect(billingAccountProfileStateService.hasPremiumFromAnySource$).toHaveBeenLastCalledWith(
           userId,
@@ -205,13 +215,17 @@ describe("PremiumCheckoutReturnService", () => {
         expect(toastService.showToast).toHaveBeenCalledTimes(1);
         expect(toastService.showToast).toHaveBeenCalledWith(upgradedToast);
         expect(dialogRef.close).toHaveBeenCalledTimes(1);
+        expect(premiumCheckoutPendingService.clearCheckoutPending).toHaveBeenCalledWith(userId);
+        expect(dialogRef.close.mock.invocationCallOrder[0]).toBeLessThan(
+          premiumCheckoutPendingService.clearCheckoutPending.mock.invocationCallOrder[0],
+        );
       });
 
-      it("shows no toast when the user dismisses it before Premium arrives", () => {
-        closed$.next(undefined);
-        closed$.complete();
+      it("clears and shows no toast when the user dismisses it before Premium arrives", async () => {
+        await closeSurface();
         premium$.next(true);
 
+        expect(premiumCheckoutPendingService.clearCheckoutPending).toHaveBeenCalledWith(userId);
         expect(toastService.showToast).not.toHaveBeenCalled();
         expect(dialogRef.close).not.toHaveBeenCalled();
       });
@@ -233,7 +247,7 @@ describe("PremiumCheckoutReturnService", () => {
       expect(dialogService.open).toHaveBeenCalledTimes(1);
     });
 
-    it("does nothing on a later return once the surface has opened", async () => {
+    it("does nothing on a later return while the surface is open", async () => {
       pendingState = { featureNameKey };
 
       await service.handleReturn(userId);
@@ -241,6 +255,29 @@ describe("PremiumCheckoutReturnService", () => {
 
       expect(syncService.fullSync).toHaveBeenCalledTimes(1);
       expect(dialogService.open).toHaveBeenCalledTimes(1);
+    });
+
+    it("handles a later checkout once the surface has closed", async () => {
+      pendingState = { featureNameKey };
+      await service.handleReturn(userId);
+      await closeSurface();
+
+      pendingState = { featureNameKey };
+      await service.handleReturn(userId);
+
+      expect(syncService.fullSync).toHaveBeenCalledTimes(2);
+      expect(dialogService.open).toHaveBeenCalledTimes(2);
+    });
+
+    it("syncs again and reopens the surface when the popup reopens before the surface was closed", async () => {
+      pendingState = { featureNameKey };
+      await service.handleReturn(userId);
+
+      const reopened = TestBed.runInInjectionContext(() => new PremiumCheckoutReturnService());
+      await reopened.handleReturn(userId);
+
+      expect(syncService.fullSync).toHaveBeenCalledTimes(2);
+      expect(dialogService.open).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -258,200 +295,40 @@ describe("PremiumCheckoutReturnService", () => {
       expect(toastService.showToast).toHaveBeenCalledTimes(1);
     });
 
-    it("keeps the pending checkout when clearing fails, so the next return syncs again and opens the surface", async () => {
+    it("rejects without the toast when clearing fails, so the next return syncs again and shows it", async () => {
       const error = new Error("state write failed");
       pendingState = { featureNameKey };
+      premium$.next(true);
       premiumCheckoutPendingService.clearCheckoutPending.mockRejectedValueOnce(error);
 
       await expect(service.handleReturn(userId)).rejects.toBe(error);
 
-      expect(dialogService.open).not.toHaveBeenCalled();
       expect(toastService.showToast).not.toHaveBeenCalled();
 
       await service.handleReturn(userId);
 
       expect(syncService.fullSync).toHaveBeenCalledTimes(2);
-      expect(dialogService.open).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe("resolvePendingReturn", () => {
-    it("resolves false and does nothing when no checkout is pending and no return is running", async () => {
-      await expect(service.resolvePendingReturn(userId)).resolves.toBe(false);
-
-      expect(syncService.fullSync).not.toHaveBeenCalled();
-      expect(dialogService.open).not.toHaveBeenCalled();
+      expect(toastService.showToast).toHaveBeenCalledTimes(1);
     });
 
-    it("handles the pending return and resolves true when the user is still free", async () => {
+    it("logs when clearing fails as the surface closes, so the next return syncs again and reopens it", async () => {
+      const error = new Error("state write failed");
       pendingState = { featureNameKey };
+      premiumCheckoutPendingService.clearCheckoutPending.mockRejectedValueOnce(error);
+      await service.handleReturn(userId);
 
-      await expect(service.resolvePendingReturn(userId)).resolves.toBe(true);
+      await closeSurface();
 
-      expect(syncService.fullSync).toHaveBeenCalledTimes(1);
-      expect(syncService.fullSync).toHaveBeenCalledWith(true);
-      expect(premiumCheckoutPendingService.clearCheckoutPending).toHaveBeenCalledWith(userId);
-      expect(dialogService.open).toHaveBeenCalledTimes(1);
-      expect(dialogService.open).toHaveBeenCalledWith(
-        PremiumCheckoutProcessingComponent,
-        expect.objectContaining({ data: { featureNameKey } }),
+      expect(logService.error).toHaveBeenCalledTimes(1);
+      expect(logService.error).toHaveBeenCalledWith(
+        "Failed to clear the pending premium checkout",
+        error,
       );
-    });
 
-    it("resolves true without syncing again while a return is reconciling", async () => {
-      pendingState = { featureNameKey };
-      const sync = deferred<boolean>();
-      syncService.fullSync.mockReturnValueOnce(sync.promise);
-
-      const first = service.handleReturn(userId);
-      await new Promise((resolve) => setTimeout(resolve, 0));
-
-      await expect(service.resolvePendingReturn(userId)).resolves.toBe(true);
-
-      sync.resolve(true);
-      await first;
-
-      expect(syncService.fullSync).toHaveBeenCalledTimes(1);
-      expect(dialogService.open).toHaveBeenCalledTimes(1);
-    });
-
-    it("resolves false while a return that found nothing pending is running", async () => {
-      const read = deferred<PremiumCheckoutPending | null>();
-      premiumCheckoutPendingService.getCheckoutPending.mockReturnValueOnce(read.promise);
-
-      const first = service.handleReturn(userId);
-
-      await expect(service.resolvePendingReturn(userId)).resolves.toBe(false);
-
-      read.resolve(null);
-      await first;
-
-      expect(syncService.fullSync).not.toHaveBeenCalled();
-      expect(dialogService.open).not.toHaveBeenCalled();
-    });
-
-    it("resolves true while the processing surface is open and false once it closes", async () => {
-      pendingState = { featureNameKey };
       await service.handleReturn(userId);
 
-      expect(pendingState).toBeNull();
-      await expect(service.resolvePendingReturn(userId)).resolves.toBe(true);
-
-      closed$.next(undefined);
-      closed$.complete();
-
-      await expect(service.resolvePendingReturn(userId)).resolves.toBe(false);
-      expect(syncService.fullSync).toHaveBeenCalledTimes(1);
-    });
-
-    it("resolves false once the processing surface closes itself because Premium arrived", async () => {
-      pendingState = { featureNameKey };
-      await service.handleReturn(userId);
-
-      premium$.next(true);
-
-      expect(dialogRef.close).toHaveBeenCalledTimes(1);
-      await expect(service.resolvePendingReturn(userId)).resolves.toBe(false);
-    });
-
-    it("resolves true when a running return has not read the pending checkout yet", async () => {
-      pendingState = { featureNameKey };
-      const read = deferred<PremiumCheckoutPending | null>();
-      premiumCheckoutPendingService.getCheckoutPending.mockReturnValueOnce(read.promise);
-
-      const first = service.handleReturn(userId);
-
-      await expect(service.resolvePendingReturn(userId)).resolves.toBe(true);
-      expect(dialogService.open).not.toHaveBeenCalled();
-
-      read.resolve(pendingState);
-      await first;
-
-      expect(syncService.fullSync).toHaveBeenCalledTimes(1);
-      expect(dialogService.open).toHaveBeenCalledTimes(1);
-    });
-
-    describe("a pending checkout without a feature name", () => {
-      beforeEach(() => {
-        pendingState = {};
-      });
-
-      it("resolves false and leaves the pending checkout for the next return", async () => {
-        await expect(service.resolvePendingReturn(userId)).resolves.toBe(false);
-
-        expect(syncService.fullSync).not.toHaveBeenCalled();
-        expect(premiumCheckoutPendingService.clearCheckoutPending).not.toHaveBeenCalled();
-        expect(dialogService.open).not.toHaveBeenCalled();
-      });
-
-      it("resolves false while a return is reconciling it", async () => {
-        const sync = deferred<boolean>();
-        syncService.fullSync.mockReturnValueOnce(sync.promise);
-
-        const first = service.handleReturn(userId);
-        await new Promise((resolve) => setTimeout(resolve, 0));
-
-        await expect(service.resolvePendingReturn(userId)).resolves.toBe(false);
-
-        sync.resolve(true);
-        await first;
-
-        expect(syncService.fullSync).toHaveBeenCalledTimes(1);
-        expect(dialogService.open).not.toHaveBeenCalled();
-      });
-    });
-
-    describe("when a step throws", () => {
-      const expectLogged = (error: Error) => {
-        expect(logService.error).toHaveBeenCalledTimes(1);
-        expect(logService.error).toHaveBeenCalledWith(
-          "Failed to resolve the pending premium checkout return",
-          error,
-        );
-      };
-
-      it("logs and resolves false when reading the pending checkout fails", async () => {
-        const error = new Error("state read failed");
-        premiumCheckoutPendingService.getCheckoutPending.mockRejectedValueOnce(error);
-
-        await expect(service.resolvePendingReturn(userId)).resolves.toBe(false);
-
-        expectLogged(error);
-        expect(syncService.fullSync).not.toHaveBeenCalled();
-        expect(dialogService.open).not.toHaveBeenCalled();
-      });
-
-      it("logs and resolves false when the sync throws, then handles the return on the next call", async () => {
-        const error = new Error("sync failed");
-        pendingState = { featureNameKey };
-        syncService.fullSync.mockRejectedValueOnce(error);
-
-        await expect(service.resolvePendingReturn(userId)).resolves.toBe(false);
-
-        expectLogged(error);
-        expect(dialogService.open).not.toHaveBeenCalled();
-
-        await expect(service.resolvePendingReturn(userId)).resolves.toBe(true);
-
-        expect(syncService.fullSync).toHaveBeenCalledTimes(2);
-        expect(dialogService.open).toHaveBeenCalledTimes(1);
-      });
-
-      it("logs and resolves false when clearing fails, then handles the return on the next call", async () => {
-        const error = new Error("state write failed");
-        pendingState = { featureNameKey };
-        premiumCheckoutPendingService.clearCheckoutPending.mockRejectedValueOnce(error);
-
-        await expect(service.resolvePendingReturn(userId)).resolves.toBe(false);
-
-        expectLogged(error);
-        expect(dialogService.open).not.toHaveBeenCalled();
-
-        await expect(service.resolvePendingReturn(userId)).resolves.toBe(true);
-
-        expect(syncService.fullSync).toHaveBeenCalledTimes(2);
-        expect(dialogService.open).toHaveBeenCalledTimes(1);
-      });
+      expect(syncService.fullSync).toHaveBeenCalledTimes(2);
+      expect(dialogService.open).toHaveBeenCalledTimes(2);
     });
   });
 });

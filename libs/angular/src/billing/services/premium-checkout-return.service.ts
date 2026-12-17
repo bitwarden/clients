@@ -23,67 +23,51 @@ export class PremiumCheckoutReturnService {
   private readonly toastService = inject(ToastService);
 
   private handling = false;
-  private reconciling = false;
-  private processingOpen = false;
-
-  async resolvePendingReturn(userId: UserId): Promise<boolean> {
-    if (this.reconciling || this.processingOpen) {
-      return true;
-    }
-    try {
-      const pending = await this.premiumCheckoutPendingService.getCheckoutPending(userId);
-      if (pending?.featureNameKey == null) {
-        return false;
-      }
-      await this.handleReturn(userId);
-      return true;
-    } catch (e) {
-      this.logService.error("Failed to resolve the pending premium checkout return", e);
-      return false;
-    }
-  }
 
   async handleReturn(userId: UserId): Promise<void> {
     if (this.handling) {
       return;
     }
     this.handling = true;
+    let processingSurfaceOpened = false;
     try {
-      await this.reconcile(userId);
+      processingSurfaceOpened = await this.reconcile(userId);
     } finally {
-      this.handling = false;
-      this.reconciling = false;
+      if (!processingSurfaceOpened) {
+        this.handling = false;
+      }
     }
   }
 
-  private async reconcile(userId: UserId): Promise<void> {
+  private async reconcile(userId: UserId): Promise<boolean> {
     const pending = await this.premiumCheckoutPendingService.getCheckoutPending(userId);
     if (pending == null) {
-      return;
+      return false;
     }
-    this.reconciling = pending.featureNameKey != null;
 
     // Sync even if Premium is already reflected; desktop only refreshes its app menu after a sync.
     await this.syncService.fullSync(true);
-    await this.premiumCheckoutPendingService.clearCheckoutPending(userId);
 
     const featureNameKey = pending.featureNameKey;
     if (featureNameKey == null) {
-      return;
+      await this.premiumCheckoutPendingService.clearCheckoutPending(userId);
+      return false;
     }
     if (await this.hasPremium(userId)) {
+      await this.premiumCheckoutPendingService.clearCheckoutPending(userId);
       this.showUpgradedToast();
-      return;
+      return false;
     }
     this.openProcessingSurface(userId, featureNameKey);
+    return true;
   }
 
   private openProcessingSurface(userId: UserId, featureNameKey: string): void {
     const dialogRef = PremiumCheckoutProcessingComponent.open(this.dialogService, {
       featureNameKey,
     });
-    this.processingOpen = true;
-    dialogRef.closed.pipe(finalize(() => (this.processingOpen = false))).subscribe();
+    // Cleared on close, not before: the record keeps upgrade nudges closed while the surface is open.
+    dialogRef.closed.pipe(finalize(() => void this.finishReturn(userId))).subscribe();
     this.billingAccountProfileStateService
       .hasPremiumFromAnySource$(userId)
       .pipe(
@@ -98,6 +82,16 @@ export class PremiumCheckoutReturnService {
           void dialogRef.close();
         }),
       );
+  }
+
+  private async finishReturn(userId: UserId): Promise<void> {
+    try {
+      await this.premiumCheckoutPendingService.clearCheckoutPending(userId);
+    } catch (e) {
+      this.logService.error("Failed to clear the pending premium checkout", e);
+    } finally {
+      this.handling = false;
+    }
   }
 
   private hasPremium(userId: UserId): Promise<boolean> {

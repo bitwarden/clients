@@ -48,7 +48,6 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
   let toastService: MockProxy<ToastService>;
   let i18nService: MockProxy<I18nService>;
   let logService: MockProxy<LogService>;
-  let premiumCheckoutReturnService: MockProxy<PremiumCheckoutReturnService>;
 
   let activeAccount$: BehaviorSubject<Account | null>;
   let environment: MockProxy<Environment>;
@@ -88,8 +87,6 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
     toastService = mock<ToastService>();
     i18nService = mock<I18nService>();
     logService = mock<LogService>();
-    premiumCheckoutReturnService = mock<PremiumCheckoutReturnService>();
-    premiumCheckoutReturnService.resolvePendingReturn.mockResolvedValue(false);
 
     activeAccount$ = new BehaviorSubject<Account | null>(account);
     accountService.activeAccount$ = activeAccount$;
@@ -108,6 +105,7 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
       new PremiumCheckoutSessionResponse({ CheckoutSessionUrl: checkoutSessionUrl }),
     );
     premiumCheckoutPendingService.markCheckoutLaunched.mockResolvedValue();
+    premiumCheckoutPendingService.getCheckoutPending.mockResolvedValue(null);
     i18nService.t.mockImplementation((key: string) => key);
 
     openSpy = jest.spyOn(PremiumUpgradeNudgeComponent, "open").mockReturnValue(mock());
@@ -130,12 +128,7 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
       { provide: LogService, useValue: logService },
     ];
 
-    TestBed.configureTestingModule({
-      providers: [
-        ...sharedProviders,
-        { provide: PremiumCheckoutReturnService, useValue: premiumCheckoutReturnService },
-      ],
-    });
+    TestBed.configureTestingModule({ providers: sharedProviders });
 
     service = TestBed.inject(ExternalCheckoutPremiumUpgradeNudgeService);
   });
@@ -153,22 +146,23 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
       expect(billingAccountProfileStateService.hasPremiumFromAnySource$).toHaveBeenCalledWith(
         userId,
       );
-      expect(premiumCheckoutReturnService.resolvePendingReturn).not.toHaveBeenCalled();
       expect(openSpy).not.toHaveBeenCalled();
     });
 
     it("resolves false and opens the nudge with the given options for a free user", async () => {
       await expect(service.hasPremiumOrShowUpgradeNudge(options)).resolves.toBe(false);
 
-      expect(premiumCheckoutReturnService.resolvePendingReturn).toHaveBeenCalledWith(userId);
+      expect(premiumCheckoutPendingService.getCheckoutPending).toHaveBeenCalledWith(userId);
       expect(openSpy).toHaveBeenCalledTimes(1);
       expect(openSpy.mock.calls[0][0]).toBe(dialogService);
       expect(openedData().options).toBe(options);
     });
 
-    describe("when the checkout return flow owns the screen", () => {
+    describe("when a checkout with a feature name is pending", () => {
       beforeEach(() => {
-        premiumCheckoutReturnService.resolvePendingReturn.mockResolvedValue(true);
+        premiumCheckoutPendingService.getCheckoutPending.mockResolvedValue({
+          featureNameKey: "authenticatorFeature",
+        });
       });
 
       it.each([ClientType.Browser, ClientType.Desktop])(
@@ -178,22 +172,45 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
 
           await expect(service.hasPremiumOrShowUpgradeNudge(options)).resolves.toBe(false);
 
-          expect(premiumCheckoutReturnService.resolvePendingReturn).toHaveBeenCalledWith(userId);
           expect(openSpy).not.toHaveBeenCalled();
           expect(dialogService.open).not.toHaveBeenCalled();
         },
       );
 
-      it("resolves true and opens no nudge when Premium is reflected after the return", async () => {
-        billingAccountProfileStateService.hasPremiumFromAnySource$
-          .mockReturnValueOnce(of(false))
-          .mockReturnValueOnce(of(true));
+      it("resolves true and opens no nudge when Premium is reflected", async () => {
+        billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(true));
 
         await expect(service.hasPremiumOrShowUpgradeNudge(options)).resolves.toBe(true);
 
-        expect(billingAccountProfileStateService.hasPremiumFromAnySource$).toHaveBeenCalledTimes(2);
         expect(openSpy).not.toHaveBeenCalled();
       });
+    });
+
+    it("opens the nudge when the pending checkout has no feature name", async () => {
+      premiumCheckoutPendingService.getCheckoutPending.mockResolvedValue({});
+
+      await expect(service.hasPremiumOrShowUpgradeNudge(options)).resolves.toBe(false);
+
+      expect(openSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("reads the pending checkout before Premium", async () => {
+      await service.hasPremiumOrShowUpgradeNudge(options);
+
+      expect(
+        premiumCheckoutPendingService.getCheckoutPending.mock.invocationCallOrder[0],
+      ).toBeLessThan(
+        billingAccountProfileStateService.hasPremiumFromAnySource$.mock.invocationCallOrder[0],
+      );
+    });
+
+    it("rejects and opens nothing when the pending checkout read errors", async () => {
+      const error = new Error("state read failed");
+      premiumCheckoutPendingService.getCheckoutPending.mockRejectedValue(error);
+
+      await expect(service.hasPremiumOrShowUpgradeNudge(options)).rejects.toBe(error);
+
+      expect(openSpy).not.toHaveBeenCalled();
     });
 
     it("rejects and opens nothing when the premium read errors", async () => {
@@ -297,8 +314,10 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
       expect(closed$.observed).toBe(false);
     });
 
-    it("is not called or observed when the checkout return flow holds the nudge back", async () => {
-      premiumCheckoutReturnService.resolvePendingReturn.mockResolvedValue(true);
+    it("is not called or observed when a pending checkout holds the nudge back", async () => {
+      premiumCheckoutPendingService.getCheckoutPending.mockResolvedValue({
+        featureNameKey: "authenticatorFeature",
+      });
 
       await expect(service.hasPremiumOrShowUpgradeNudge(options, onDismissed)).resolves.toBe(false);
       await closeNudge();
@@ -507,10 +526,8 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
     let syncService: MockProxy<SyncService>;
     let returnService: PremiumCheckoutReturnService;
     let pendingState: PremiumCheckoutPending | null;
-    let resolveSync!: (value: boolean) => void;
     let premium$: BehaviorSubject<boolean>;
-
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+    let processingClosed$: Subject<unknown>;
 
     beforeEach(() => {
       pendingState = { featureNameKey };
@@ -522,14 +539,11 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
       });
 
       syncService = mock<SyncService>();
-      syncService.fullSync.mockReturnValue(
-        new Promise<boolean>((resolve) => {
-          resolveSync = resolve;
-        }),
-      );
+      syncService.fullSync.mockResolvedValue(true);
 
+      processingClosed$ = new Subject<unknown>();
       const dialogRef = mock<DialogRef>();
-      Object.defineProperty(dialogRef, "closed", { value: new Subject<unknown>() });
+      Object.defineProperty(dialogRef, "closed", { value: processingClosed$ });
       dialogService.open.mockReturnValue(dialogRef);
 
       TestBed.resetTestingModule();
@@ -547,7 +561,6 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
 
     const expectOnlyProcessingSurface = () => {
       expect(openSpy).not.toHaveBeenCalled();
-      expect(syncService.fullSync).toHaveBeenCalledTimes(1);
       expect(dialogService.open).toHaveBeenCalledTimes(1);
       expect(dialogService.open).toHaveBeenCalledWith(
         PremiumCheckoutProcessingComponent,
@@ -555,98 +568,42 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
       );
     };
 
-    it("opens only the processing surface when the return starts before the nudge", async () => {
-      const handled = returnService.handleReturn(userId);
-      await flush();
-      const nudged = service.hasPremiumOrShowUpgradeNudge(options);
-      await flush();
-
-      resolveSync(true);
-      await handled;
-
-      await expect(nudged).resolves.toBe(false);
-      expectOnlyProcessingSurface();
-    });
-
     it("opens only the processing surface when the nudge starts before the return", async () => {
       const nudged = service.hasPremiumOrShowUpgradeNudge(options);
-      await flush();
-      const handled = returnService.handleReturn(userId);
-      await flush();
-
-      resolveSync(true);
-      await handled;
+      await returnService.handleReturn(userId);
 
       await expect(nudged).resolves.toBe(false);
       expectOnlyProcessingSurface();
     });
 
-    it("opens only the processing surface when the nudge starts while the return is still reading the pending checkout", async () => {
-      let resolveRead!: (value: PremiumCheckoutPending | null) => void;
-      premiumCheckoutPendingService.getCheckoutPending.mockReturnValueOnce(
-        new Promise<PremiumCheckoutPending | null>((resolve) => {
-          resolveRead = resolve;
-        }),
-      );
+    it("opens only the processing surface when the nudge starts while it is open", async () => {
+      await returnService.handleReturn(userId);
 
-      const handled = returnService.handleReturn(userId);
-      const nudged = service.hasPremiumOrShowUpgradeNudge(options);
-
-      await expect(nudged).resolves.toBe(false);
-      expect(openSpy).not.toHaveBeenCalled();
-
-      resolveRead(pendingState);
-      await flush();
-      resolveSync(true);
-      await handled;
-
+      await expect(service.hasPremiumOrShowUpgradeNudge(options)).resolves.toBe(false);
       expectOnlyProcessingSurface();
     });
 
-    it("resolves true with the toast and no surface when the return brings Premium", async () => {
-      const nudged = service.hasPremiumOrShowUpgradeNudge(options);
-      await flush();
+    it("opens the nudge once the processing surface has been closed", async () => {
+      await returnService.handleReturn(userId);
+      processingClosed$.next(undefined);
+      processingClosed$.complete();
+      await new Promise((resolve) => setTimeout(resolve, 0));
 
-      premium$.next(true);
-      resolveSync(true);
+      await expect(service.hasPremiumOrShowUpgradeNudge(options)).resolves.toBe(false);
 
-      await expect(nudged).resolves.toBe(true);
-      expect(openSpy).not.toHaveBeenCalled();
-      expect(dialogService.open).not.toHaveBeenCalled();
-      expect(toastService.showToast).toHaveBeenCalledTimes(1);
-      expect(toastService.showToast).toHaveBeenCalledWith({
-        variant: "success",
-        message: "upgradedToPremium",
+      expect(openSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("resolves true and opens nothing once the return's sync has brought Premium", async () => {
+      syncService.fullSync.mockImplementation(async () => {
+        premium$.next(true);
+        return true;
       });
-    });
+      await returnService.handleReturn(userId);
 
-    it("opens the nudge when nothing is pending while the return is still reading", async () => {
-      pendingState = null;
-      let resolveRead!: (value: PremiumCheckoutPending | null) => void;
-      premiumCheckoutPendingService.getCheckoutPending.mockReturnValueOnce(
-        new Promise<PremiumCheckoutPending | null>((resolve) => {
-          resolveRead = resolve;
-        }),
-      );
+      await expect(service.hasPremiumOrShowUpgradeNudge(options)).resolves.toBe(true);
 
-      const handled = returnService.handleReturn(userId);
-
-      await expect(service.hasPremiumOrShowUpgradeNudge(options)).resolves.toBe(false);
-
-      resolveRead(null);
-      await handled;
-
-      expect(openSpy).toHaveBeenCalledTimes(1);
-      expect(syncService.fullSync).not.toHaveBeenCalled();
-      expect(dialogService.open).not.toHaveBeenCalled();
-    });
-
-    it("opens the nudge when the pending checkout has no feature name", async () => {
-      pendingState = {};
-
-      await expect(service.hasPremiumOrShowUpgradeNudge(options)).resolves.toBe(false);
-
-      expect(openSpy).toHaveBeenCalledTimes(1);
+      expect(openSpy).not.toHaveBeenCalled();
       expect(dialogService.open).not.toHaveBeenCalled();
     });
   });
