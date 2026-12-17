@@ -53,6 +53,7 @@ describe("PremiumTrialTourService", () => {
       sendFiles: features.includes(SendFiles),
       fileAttachments: false,
       archive: false,
+      verificationCodes: false,
     });
 
   beforeEach(() => {
@@ -64,6 +65,7 @@ describe("PremiumTrialTourService", () => {
       sendFiles: false,
       fileAttachments: false,
       archive: false,
+      verificationCodes: false,
     });
     stateProvider = new FakeStateProvider(mockAccountServiceWith(userId));
 
