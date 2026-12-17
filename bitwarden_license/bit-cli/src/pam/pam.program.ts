@@ -4,6 +4,7 @@ import { BaseProgram } from "@bitwarden/cli/base-program";
 
 import { ServiceContainer } from "../service-container";
 
+import { registerApprovals } from "./approvals";
 import { registerRequests } from "./requests";
 import { registerStatus } from "./status";
 
@@ -36,4 +37,8 @@ export class PamProgram extends BaseProgram {
 
 type GroupRegistration = (pam: Command, serviceContainer: ServiceContainer) => void;
 
-const groupRegistrations: GroupRegistration[] = [registerRequests, registerStatus];
+const groupRegistrations: GroupRegistration[] = [
+  registerRequests,
+  registerApprovals,
+  registerStatus,
+];
