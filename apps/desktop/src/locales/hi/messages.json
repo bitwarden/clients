@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "साझा फ़ोल्डर जोड़ें"
   },
-  "searchSharedFolder": {
-    "message": "साझा फ़ोल्डर खोजें"
-  },
-  "searchMyFolder": {
-    "message": "मेरे फ़ोल्डर खोजें"
-  },
-  "viewSharedFolderWithName": {
-    "message": "साझा फ़ोल्डर देखें - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "साझा फ़ोल्डर हटाएं"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "साझा करें"
   },
-  "moveToOrganization": {
-    "message": "संगठन में ले जाएँ"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ को $ORGNAME$ में ले जाया गया",
     "placeholders": {
@@ -326,9 +308,6 @@
   "attachments": {
     "message": "अटैचमेंट"
   },
-  "attachmentsNeedFix": {
-    "message": "इस आइटम में पुराने फ़ाइल अटैचमेंट हैं जिन्हें ठीक करने की आवश्यकता है।"
-  },
   "attachmentsUpgradeTitle": {
     "message": "Store sensitive documents safely"
   },
@@ -346,15 +325,6 @@
   },
   "viewItem": {
     "message": "आइटम देखें"
-  },
-  "viewCollectionWithName": {
-    "message": "संग्रह देखें - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "लॉगिन देखें",
@@ -1077,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "संग्रह $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "मेरा फ़ोल्डर $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "फ़ोल्डर $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "स्वामी $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1252,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "चयन हटाएं"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "चयनित आइटम और संग्रह स्थायी रूप से हटा दिए जाएंगे।"
   },
   "deleteFolder": {
     "message": "फ़ोल्डर हटाएं"
@@ -1451,18 +1391,8 @@
     "message": "एंटरप्राइज़ नीति आवश्यकताएँ आपके जनरेटर विकल्पों पर लागू की गई हैं।",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "संग्रह खोजें"
-  },
   "searchFolder": {
     "message": "फ़ोल्डर खोजें"
-  },
-  "searchFavorites": {
-    "message": "पसंदीदा खोजें"
-  },
-  "searchType": {
-    "message": "प्रकार खोजें",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "नया अटैचमेंट जोड़ें"
@@ -3004,27 +2934,6 @@
     "message": "रीसायकल बिन",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "रीसायकल बिन खोजें"
-  },
-  "searchArchive": {
-    "message": "संग्रह खोजें"
-  },
-  "searchLogin": {
-    "message": "लॉगिन खोजें"
-  },
-  "searchCard": {
-    "message": "कार्ड खोजें"
-  },
-  "searchIdentity": {
-    "message": "पहचान खोजें"
-  },
-  "searchSecureNote": {
-    "message": "सुरक्षित नोट खोजें"
-  },
-  "searchSshKey": {
-    "message": "SSH कुंजी खोजें"
-  },
   "permanentlyDeleteItem": {
     "message": "आइटम को स्थायी रूप से हटाएं"
   },
@@ -3057,12 +2966,6 @@
   },
   "deletedCollections": {
     "message": "हटाए गए संग्रह"
-  },
-  "collectionDeleted": {
-    "message": "संग्रह हटा दिया गया"
-  },
-  "collectionsDeleted": {
-    "message": "संग्रह हटा दिए गए"
   },
   "itemAddedToFolder": {
     "message": "Item added to folder"
@@ -3755,9 +3658,6 @@
   "options": {
     "message": "विकल्प"
   },
-  "moreOptions": {
-    "message": "अधिक विकल्प"
-  },
   "optionsForItem": {
     "message": "$NAME$ के लिए विकल्प",
     "placeholders": {
@@ -3943,12 +3843,6 @@
   },
   "allVaults": {
     "message": "सभी वॉल्ट"
-  },
-  "searchOrganization": {
-    "message": "संगठन खोजें"
-  },
-  "searchMyVault": {
-    "message": "मेरा वॉल्ट खोजें"
   },
   "forwardedEmail": {
     "message": "अग्रेषित ईमेल उपनाम"
@@ -5055,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "फ़ाइल चुनें"
+  },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "फ़ाइल चुनें"
@@ -6499,9 +6397,6 @@
   "folderName": {
     "message": "फ़ोल्डर का नाम"
   },
-  "folderHintText": {
-    "message": "पैरेंट फ़ोल्डर का नाम जोड़कर और उसके बाद “/” लगाकर एक फ़ोल्डर नेस्ट करें। उदाहरण: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -6642,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "इन संग्रहों को असाइन करें"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "केवल इन संग्रहों तक पहुँच वाले संगठन के सदस्य ही आइटम देख पाएंगे।"
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "केवल इन साझा फ़ोल्डरों तक पहुँच वाले वॉल्ट सदस्य ही आइटम देख पाएंगे।"
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "केवल इन संग्रहों तक पहुँच वाले संगठन के सदस्य ही आइटम देख पाएंगे।"
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "केवल इन साझा फ़ोल्डरों तक पहुँच वाले वॉल्ट सदस्य ही आइटम देख पाएंगे।"
@@ -6674,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "असाइन करने के लिए संग्रह चुनें"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ स्थायी रूप से चयनित संगठन को हस्तांतरित कर दिए जाएंगे। आप इन आइटम के स्वामी नहीं रहेंगे।",
@@ -6709,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 आइटम स्थायी रूप से चयनित संगठन को हस्तांतरित कर दिया जाएगा। आप इस आइटम के स्वामी नहीं रहेंगे।"
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 आइटम स्थायी रूप से चयनित वॉल्ट को हस्तांतरित कर दिया जाएगा। आप इस आइटम के स्वामी नहीं रहेंगे।"
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ आइटम स्थायी रूप से चयनित संगठन को हस्तांतरित कर दिए जाएंगे। आप इन आइटम के स्वामी नहीं रहेंगे।",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ आइटम स्थायी रूप से चयनित वॉल्ट को हस्तांतरित कर दिए जाएंगे। आप इन आइटम के स्वामी नहीं रहेंगे।",
@@ -6752,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "साझा फ़ोल्डर सफलतापूर्वक जोड़े गए"
   },
-  "itemMovedToCollection": {
-    "message": "आइटम संग्रह में ले जाया गया"
-  },
   "itemAddedToSharedFolder": {
     "message": "आइटम साझा फ़ोल्डर में जोड़ा गया"
-  },
-  "itemMovedToCollections": {
-    "message": "आइटम संग्रहों में ले जाया गया"
   },
   "itemAddedToSharedFolders": {
     "message": "आइटम साझा फ़ोल्डरों में जोड़ा गया"
   },
-  "itemsMovedToCollection": {
-    "message": "आइटम संग्रह में ले जाए गए"
-  },
   "itemsAddedToSharedFolder": {
     "message": "आइटम साझा फ़ोल्डर में जोड़े गए"
-  },
-  "itemsMovedToCollections": {
-    "message": "आइटम संग्रहों में ले जाए गए"
   },
   "itemsAddedToSharedFolders": {
     "message": "आइटम साझा फ़ोल्डरों में जोड़े गए"
@@ -7199,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "संगठन निलंबित है"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "निलंबित संगठनों में आइटम एक्सेस नहीं किए जा सकते। सहायता के लिए अपने संगठन के स्वामी से संपर्क करें।"
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% पूर्ण",
     "placeholders": {
@@ -7214,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "रीसायकल बिन में कोई आइटम नहीं"
   },
-  "noItemsInTrashDesc": {
-    "message": "आपके द्वारा हटाए गए आइटम यहाँ दिखाई देंगे और 30 दिनों के बाद स्थायी रूप से हटा दिए जाएंगे"
-  },
   "noItemsInTrashDescription": {
     "message": "आपके द्वारा हटाए गए आइटम यहाँ दिखाई देंगे और 30 दिनों के बाद स्थायी रूप से हटा दिए जाएंगे।"
-  },
-  "noItemsInVault": {
-    "message": "वॉल्ट में कोई आइटम नहीं"
   },
   "noItemsInMyVault": {
     "message": "मेरे वॉल्ट में कोई आइटम नहीं"
@@ -7276,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "वॉल्ट केवल आपके पासवर्ड की रक्षा नहीं करता है। सुरक्षित लॉगिन, ID, कार्ड और नोट्स यहाँ सुरक्षित रूप से संग्रहीत करें।"
-  },
   "emptySharedFolderDescription": {
     "message": "इस साझा फ़ोल्डर में आइटम जोड़ें, फिर अन्य $VAULT_NAME$ सदस्यों को पहुँच दें।",
     "placeholders": {
@@ -7305,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "शुरू करने के लिए लॉगिन, ID, कार्ड और अन्य आइटम जोड़ें।"
-  },
-  "emptyFavorites": {
-    "message": "आपने किसी भी आइटम को पसंदीदा नहीं बनाया है"
-  },
-  "emptyFavoritesDesc": {
-    "message": "त्वरित पहुँच के लिए अक्सर उपयोग किए जाने वाले आइटम को पसंदीदा में जोड़ें।"
   },
   "noSearchResults": {
     "message": "कोई खोज परिणाम नहीं लौटाए गए"
@@ -7488,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "बैंक संपर्क फ़ोन"
-  },
-  "searchBankAccount": {
-    "message": "बैंक खाता खोजें"
-  },
-  "searchPassport": {
-    "message": "पासपोर्ट खोजें"
   },
   "copyAccountNumber": {
     "message": "खाता संख्या कॉपी करें"
@@ -7695,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "संग्रह हटाएं"
-  },
-  "deleteCollectionsCount": {
-    "message": "$COUNT$ संग्रह हटाएं",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "यह संग्रह स्थायी रूप से हटा दिया जाएगा।"
-  },
-  "deleteCollectionsDesc": {
-    "message": "ये संग्रह स्थायी रूप से हटा दिए जाएंगे।"
   },
   "duplicateAttachmentNameError": {
     "message": "आइटम में एक ही फ़ाइल नाम के साथ कई अटैचमेंट नहीं हो सकते"
@@ -7950,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Safely share items with others"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "By moving an item into a collection, you can securely share it with other people in your organization."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "By moving an item into a shared folder, you can securely share it with other vault members."
   },
@@ -8037,9 +7857,60 @@
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

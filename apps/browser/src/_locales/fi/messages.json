@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Kansion nimi"
   },
-  "folderHintText": {
-    "message": "Luo alikansio lisäämällä olemassa olevan kansion nimi \"/\"-merkin edelle. Esim: Some/Foorumit."
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Kansioita ei ole lisätty"
-  },
-  "createFoldersToOrganize": {
-    "message": "Järjestä holvisi kohteita luomalla kansioita"
   },
   "deleteFolderPermanently": {
     "message": "Haluatko varmasti poistaa kansion pysyvästi?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden for Business mahdollistaa holvisi sisällön jakamisen organisaation avulla. Lue lisää osoitteesta bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Siirrä organisaatiolle"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ siirrettiin organisaatioon $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Tallenna tälle sivustolle automaattisesti täytettävä kirjautumistieto."
   },
-  "yourVaultIsEmpty": {
-    "message": "Holvisi on tyhjä"
-  },
   "noItemsMatchSearch": {
     "message": "Mikään kohde ei vastaa hakuasi"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Kokoelma $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Oma kansio $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Kansio $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Omistaja $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Suodattimet"
-  },
-  "filterVault": {
-    "message": "Suodata holvi"
-  },
-  "filterApplied": {
-    "message": "Yksi suodatin käytössä"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ suodatinta käytössä",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Henkilökohtaiset tiedot"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Määritä"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Vain näiden kokoelmien käyttöoikeuden omaavat organisaation jäsenet voivat nähdä kohteen."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Vain ne holvin jäsenet, joilla on pääsy näihin jaettuihin kansioihin, voivat nähdä kohteen."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Vain näiden kokoelmien käyttöoikeuden omaavat organisaation jäsenet voivat nähdä kohteet."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Vain ne holvin jäsenet, joilla on pääsy näihin jaettuihin kansioihin, voivat nähdä kohteet."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Valitse määritettävät kokoelmat"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 kohde siirretään pysyvästi valitulle organisaatiolle, jonka jälkeen et enää omista sitä."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 kohde siirretään pysyvästi valittuun holviin. Et enää omista tätä kohdetta."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ kohdetta siirretään pysyvästi valitulle organisaatiolle, jonka jälkeen et enää omista niitä.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ kohdetta siirretään pysyvästi valittuun holviin. Et enää omista näitä kohteita.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Jaetut kansiot lisätty onnistuneesti"
   },
-  "itemMovedToCollection": {
-    "message": "Kohde siirretty kokoelmaan"
-  },
   "itemAddedToSharedFolder": {
     "message": "Kohde lisätty jaettuun kansioon"
-  },
-  "itemMovedToCollections": {
-    "message": "Kohde siirretty kokoelmiin"
   },
   "itemAddedToSharedFolders": {
     "message": "Kohde lisätty jaettuihin kansioihin"
   },
-  "itemsMovedToCollection": {
-    "message": "Kohteet siirretty kokoelmaan"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Kohteet lisätty jaettuun kansioon"
-  },
-  "itemsMovedToCollections": {
-    "message": "Kohteet siirretty kokoelmiin"
   },
   "itemsAddedToSharedFolders": {
     "message": "Kohteet lisätty jaettuihin kansioihin"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Roskakorissa ei ole kohteita"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Poistamasi kohteet näkyvät täällä ja poistetaan pysyvästi 30 päivän kuluttua."
   },
   "noItemsInTrashDescription": {
     "message": "Poistamasi kohteet näkyvät täällä, ja ne poistetaan pysyvästi 30 päivän kuluttua."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Holvin asetukset"
-  },
-  "emptyVaultDescription": {
-    "message": "Holvi suojaa muutakin kuin salasanojasi. Säilytä kirjautumsitietojen lisäksi kortteja, muistiinpanoja ja henkilötietoja turvallisesti."
   },
   "emptyVaultsDescription": {
     "message": "Aloita lisäämällä kirjautumisia, henkilötunnuksia, kortteja ja muita kohteita."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",
