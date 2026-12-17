@@ -6,7 +6,7 @@ import { NudgesService, NudgeType } from "@bitwarden/angular/vault";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import { DialogService } from "@bitwarden/components";
-import { VaultItemsTransferService } from "@bitwarden/vault";
+import { CoachmarkService, VaultItemsTransferService } from "@bitwarden/vault";
 
 import {
   FillAssistDefaultOnDialogComponent,
@@ -22,6 +22,7 @@ export class FillAssistDefaultOnDialogService {
   private readonly domainSettingsService = inject(DomainSettingsService);
   private readonly vaultItemsTransferService = inject(VaultItemsTransferService);
   private readonly nudgesService = inject(NudgesService);
+  private readonly coachmarkService = inject(CoachmarkService);
   private readonly dialogService = inject(DialogService);
   private readonly router = inject(Router);
 
@@ -52,6 +53,13 @@ export class FillAssistDefaultOnDialogService {
       this.vaultItemsTransferService.userMigrationInfo$(userId),
     );
     if (migrationInfo.requiresMigration) {
+      return true;
+    }
+
+    // Defer while a coachmark tour runs. The Explore path on the VFO1 new-
+    // experience dialog dismisses the Vfo1NewExperience nudge before its
+    // walkthrough tour starts, so the nudge check alone does not cover it.
+    if (this.coachmarkService.isRunning()) {
       return true;
     }
 

@@ -7,7 +7,7 @@ import { NudgesService, NudgeType } from "@bitwarden/angular/vault";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import { DialogRef, DialogService } from "@bitwarden/components";
-import { UserMigrationInfo, VaultItemsTransferService } from "@bitwarden/vault";
+import { CoachmarkService, UserMigrationInfo, VaultItemsTransferService } from "@bitwarden/vault";
 
 import {
   FillAssistDefaultOnDialogComponent,
@@ -44,6 +44,8 @@ describe("FillAssistDefaultOnDialogService", () => {
   let nudgesService: MockProxy<NudgesService>;
   let dialogService: MockProxy<DialogService>;
   let router: MockProxy<Router>;
+  let coachmarkService: MockProxy<CoachmarkService>;
+  let coachmarkIsRunning: jest.Mock;
   let shouldShow$: Subject<void>;
   let openSpy: jest.SpyInstance;
 
@@ -71,6 +73,12 @@ describe("FillAssistDefaultOnDialogService", () => {
     nudgesService = mock<NudgesService>();
     dialogService = mock<DialogService>();
     router = mock<Router>();
+    coachmarkService = mock<CoachmarkService>();
+    coachmarkIsRunning = jest.fn().mockReturnValue(false);
+    Object.defineProperty(coachmarkService, "isRunning", {
+      value: coachmarkIsRunning,
+      configurable: true,
+    });
 
     shouldShow$ = new Subject<void>();
     Object.defineProperty(domainSettingsService, "defaultOnNotificationShouldShow$", {
@@ -86,6 +94,7 @@ describe("FillAssistDefaultOnDialogService", () => {
         { provide: NudgesService, useValue: nudgesService },
         { provide: DialogService, useValue: dialogService },
         { provide: Router, useValue: router },
+        { provide: CoachmarkService, useValue: coachmarkService },
       ],
     }).compileComponents();
 
@@ -146,6 +155,20 @@ describe("FillAssistDefaultOnDialogService", () => {
       nudgesService.showNudgeSpotlight$.mockImplementation((nudge: NudgeType) =>
         nudge === NudgeType.Vfo1NewExperience ? of(true) : of(false),
       );
+
+      const pending = firstValueFrom(service.conditionallyOpen$(userId));
+      shouldShow$.next();
+      await pending;
+
+      expect(domainSettingsService.markDefaultOnNotificationShown).not.toHaveBeenCalled();
+      expect(openSpy).not.toHaveBeenCalled();
+    });
+
+    it("defers when a coachmark tour is running", async () => {
+      // The Explore path on the new-experience dialog dismisses the VFO1
+      // nudge before starting the walkthrough, so the nudge check alone
+      // would let this dialog open over the first coachmark.
+      coachmarkIsRunning.mockReturnValue(true);
 
       const pending = firstValueFrom(service.conditionallyOpen$(userId));
       shouldShow$.next();
