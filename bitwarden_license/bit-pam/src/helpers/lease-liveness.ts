@@ -67,6 +67,7 @@ export function lapse$(
 export function rereadOnLapse<T extends CipherAccessStateView | null | undefined>(
   read$: () => Observable<T>,
   ticks$: Observable<number>,
+  nowMs: () => number = Date.now,
 ): Observable<T> {
-  return rereadAt<T>(read$, nextRereadMs, ticks$);
+  return rereadAt<T>(read$, nextRereadMs, ticks$, nowMs);
 }
