@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, RouterOutlet, Routes, withHashLocation } from "@angular/router";
 import {
   applicationConfig,
@@ -22,14 +21,11 @@ import { LogoutService } from "@bitwarden/common/auth/logout";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderService } from "@bitwarden/common/provider";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { DialogService } from "@bitwarden/components";
 import { LockService } from "@bitwarden/unlock";
-
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
 
 import { PoliciesComponent } from "./policies.component";
 import { RequireSsoPolicy } from "./policy-edit-definitions/require-sso.component";
@@ -79,10 +75,6 @@ const mockProviderService = {
 const mockSyncService = {
   fullSync: () => Promise.resolve(true),
   getLastSync: () => Promise.resolve(new Date()),
-};
-
-const mockPlatformUtilsService = {
-  isSelfHost: () => false,
 };
 
 const mockBillingAccountProfileStateService = {
@@ -170,12 +162,10 @@ export default {
     }),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         provideRouter(routes, withHashLocation()),
         { provide: OrganizationService, useValue: makeOrganizationService(mockOrganization()) },
         { provide: ProviderService, useValue: mockProviderService },
         { provide: SyncService, useValue: mockSyncService },
-        { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
         { provide: AccountService, useValue: mockAccountService },
         { provide: PolicyService, useValue: mockPolicyService },
         {

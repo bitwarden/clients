@@ -1,6 +1,5 @@
 import { DialogRef } from "@angular/cdk/dialog";
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
 import {
@@ -13,7 +12,6 @@ import { EnvironmentService } from "@bitwarden/common/platform/abstractions/envi
 import { Guid, UserId } from "@bitwarden/common/types/guid";
 import { DIALOG_DATA } from "@bitwarden/components";
 
-import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
 import { BulkActionResult } from "../../services/member-actions/member-actions.types";
 
@@ -63,9 +61,6 @@ export default {
         { provide: DialogRef, useValue: mockDialogRef },
         { provide: EnvironmentService, useValue: mockEnvironmentService },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta;

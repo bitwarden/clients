@@ -1,25 +1,22 @@
 import { ScrollingModule } from "@angular/cdk/scrolling";
-import { ChangeDetectionStrategy, Component, importProvidersFrom } from "@angular/core";
+import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import {
   DialogService,
   IconModule,
   ScrollLayoutDirective,
   ScrollLayoutHostDirective,
-  ToastService,
 } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
 import { InternalGroupApiService } from "../core";
 import { GroupDetailsView } from "../core/views/group-details.view";
 import { SharedOrganizationModule } from "../shared";
@@ -85,9 +82,6 @@ const mockDialogService = {
   openSimpleDialog: () => Promise.resolve(false),
 };
 
-const mockToastService = { showToast: () => {} };
-const mockLogService = { error: () => {} };
-
 const mockActivatedRoute = {
   params: of({ organizationId: ORG_ID }),
   queryParams: of({}),
@@ -123,12 +117,7 @@ export default {
         { provide: KeyService, useValue: mockKeyService },
         { provide: AccountService, useValue: mockAccountService },
         { provide: DialogService, useValue: mockDialogService },
-        { provide: ToastService, useValue: mockToastService },
-        { provide: LogService, useValue: mockLogService },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta;

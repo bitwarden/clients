@@ -1,23 +1,16 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { BehaviorSubject, of } from "rxjs";
 
 import { OrganizationDomainsService } from "@bitwarden/common/admin-console/abstractions/organization-domain/organization-domains.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { DefaultServerSettingsService } from "@bitwarden/common/platform/services/default-server-settings.service";
 import { UserId } from "@bitwarden/common/types/guid";
-import { ToastService } from "@bitwarden/components";
 import {
   OrganizationInviteLinkService,
   OrganizationInviteLinkView,
 } from "@bitwarden/organization-invite-link";
-
-import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 
 import { ByLinkTabComponent } from "./by-link-tab.component";
 
@@ -40,22 +33,9 @@ const mockAccountService = {
   activeAccount$: of({ id: "user-1" as UserId, email: "test@example.com" }),
 };
 
-const mockPlatformUtilsService = {
-  copyToClipboard: () => {},
-  isSelfHost: () => false,
-};
-
-const mockToastService = {
-  showToast: () => {},
-};
-
 const mockEventCollectionService = {
   collect: () => Promise.resolve(),
   collectMany: () => Promise.resolve(),
-};
-
-const mockLogService = {
-  error: () => {},
 };
 
 const mockServerSettingsService = {
@@ -93,15 +73,9 @@ export default {
       imports: [ByLinkTabComponent],
       providers: [
         { provide: AccountService, useValue: mockAccountService },
-        { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
-        { provide: ToastService, useValue: mockToastService },
         { provide: EventCollectionService, useValue: mockEventCollectionService },
-        { provide: LogService, useValue: mockLogService },
         { provide: DefaultServerSettingsService, useValue: mockServerSettingsService },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta<StoryArgs>;
@@ -145,10 +119,6 @@ const makeRender =
             useValue: {
               getFeatureFlag$: () => of(args.autoConfirmEnabled),
             },
-          },
-          {
-            provide: ValidationService,
-            useValue: { showError: () => {} },
           },
           {
             provide: OrganizationDomainsService,

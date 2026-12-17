@@ -1,5 +1,4 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
 import {
@@ -15,8 +14,6 @@ import { DIALOG_DATA } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
-
-import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 
 import { BulkConfirmDialogComponent } from "./bulk-confirm-dialog.component";
 import { BulkUserDetails } from "./bulk-status.component";
@@ -102,9 +99,6 @@ export default {
         { provide: OrganizationUserApiService, useValue: mockOrganizationUserApiService },
         { provide: OrganizationUserService, useValue: mockOrganizationUserService },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta;

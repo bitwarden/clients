@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, RouterOutlet, Routes, withHashLocation } from "@angular/router";
 import {
   applicationConfig,
@@ -30,9 +29,6 @@ import { OrganizationMetadataServiceAbstraction } from "@bitwarden/common/billin
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderService } from "@bitwarden/common/provider";
 import { Guid, OrganizationId, UserId } from "@bitwarden/common/types/guid";
@@ -40,13 +36,11 @@ import {
   DialogService,
   LayoutComponent,
   StorybookGlobalStateProvider,
-  ToastService,
 } from "@bitwarden/components";
 import { GlobalStateProvider } from "@bitwarden/state";
 import { LockService } from "@bitwarden/unlock";
 import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
 
-import { PreloadedEnglishI18nModule } from "../../../../core/tests";
 import { OrganizationUserView } from "../../core/views/organization-user.view";
 import { MemberActionsService } from "../services/member-actions/member-actions.service";
 import { MemberDialogManagerService } from "../services/member-dialog-manager/member-dialog-manager.service";
@@ -333,10 +327,6 @@ const mockSyncService = {
   getLastSync: () => Promise.resolve(new Date()),
 };
 
-const mockPlatformUtilsService = {
-  isSelfHost: () => false,
-};
-
 const mockVaultTimeoutSettingsService = {
   availableVaultTimeoutActions$: () => of([]),
 };
@@ -393,17 +383,6 @@ const mockDialogService = {
   openSimpleDialog: () => Promise.resolve(false),
 };
 
-const mockToastService = {
-  showToast: () => {},
-};
-
-const mockLogService = {
-  error: () => {},
-  info: () => {},
-  warning: () => {},
-  debug: () => {},
-};
-
 const mockMemberActionsService = {
   isProcessing: () => false,
   removeUser: () => Promise.resolve({ success: true }),
@@ -428,10 +407,6 @@ const mockMemberDialogManagerService = {
 
 const mockMemberExportService = {
   getMemberExport: () => ({ success: true }),
-};
-
-const mockValidationService = {
-  showError: () => {},
 };
 
 const mockBillingConstraintService = {
@@ -488,25 +463,20 @@ export default {
           useValue: mockOrganizationMetadataService,
         },
         { provide: DialogService, useValue: mockDialogService },
-        { provide: ToastService, useValue: mockToastService },
-        { provide: LogService, useValue: mockLogService },
         { provide: MemberActionsService, useValue: mockMemberActionsService },
         { provide: MemberDialogManagerService, useValue: mockMemberDialogManagerService },
         { provide: BillingConstraintService, useValue: mockBillingConstraintService },
         { provide: MemberExportService, useValue: mockMemberExportService },
-        { provide: ValidationService, useValue: mockValidationService },
         { provide: NeedsConfirmationCountService, useValue: { update: () => {} } },
       ],
     }),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         provideRouter(routes, withHashLocation()),
         { provide: GlobalStateProvider, useClass: StorybookGlobalStateProvider },
         { provide: OrganizationService, useValue: makeOrganizationService(mockOrganization()) },
         { provide: ProviderService, useValue: mockProviderService },
         { provide: SyncService, useValue: mockSyncService },
-        { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
         { provide: AccountService, useValue: mockAccountService },
         { provide: PolicyService, useValue: makePolicyService(true) },
         { provide: ConfigService, useValue: mockConfigService },

@@ -1,11 +1,8 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 
 import { OrganizationUserStatusType } from "@bitwarden/common/admin-console/enums";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { DIALOG_DATA } from "@bitwarden/components";
 
-import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
 
 import { BulkStatusComponent } from "./bulk-status.component";
@@ -31,20 +28,12 @@ const mockUsers = [
   },
 ] as OrganizationUserView[];
 
-const mockLogService = {
-  error: () => {},
-};
-
 export default {
   title: "Admin Console/Organizations/Members/Bulk Actions/Bulk Status Dialog",
   component: BulkStatusComponent,
   decorators: [
     moduleMetadata({
       imports: [BulkStatusComponent],
-      providers: [{ provide: LogService, useValue: mockLogService }],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta;

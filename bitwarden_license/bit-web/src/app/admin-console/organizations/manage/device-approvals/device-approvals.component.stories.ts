@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { ActivatedRoute, convertToParamMap } from "@angular/router";
 import {
   applicationConfig,
@@ -16,15 +15,11 @@ import { PendingAuthRequestView } from "@bitwarden/bit-common/admin-console/auth
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
-import { LayoutComponent, StorybookGlobalStateProvider, ToastService } from "@bitwarden/components";
+import { LayoutComponent, StorybookGlobalStateProvider } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { GlobalStateProvider } from "@bitwarden/state";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { DeviceApprovalsComponent } from "./device-approvals.component";
 
@@ -78,10 +73,6 @@ function storyProviders(pendingRequests: PendingAuthRequestView[]) {
         useValue: {},
       },
       {
-        provide: ToastService,
-        useValue: { showToast: action("ToastService.showToast") },
-      },
-      {
         provide: ApiService,
         useValue: {
           send: async (): Promise<{ Data: unknown[]; ContinuationToken: null }> => ({
@@ -101,21 +92,12 @@ function storyProviders(pendingRequests: PendingAuthRequestView[]) {
           }),
         },
       },
-      {
-        provide: LogService,
-        useValue: { error: action("LogService.error") },
-      },
-      {
-        provide: ValidationService,
-        useValue: { showError: action("ValidationService.showError") },
-      },
     ],
   });
 }
 
 const rootProviders = applicationConfig({
   providers: [
-    importProvidersFrom(PreloadedEnglishI18nModule),
     {
       provide: ActivatedRoute,
       useValue: {
@@ -129,10 +111,6 @@ const rootProviders = applicationConfig({
       useValue: {
         activeAccount$: of({ id: "user-1", email: "user@example.com", emailVerified: true }),
       },
-    },
-    {
-      provide: PlatformUtilsService,
-      useValue: { isSelfHost: () => false, copyToClipboard: () => {} },
     },
     {
       provide: ConfigService,

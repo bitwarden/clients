@@ -1,10 +1,7 @@
-import { importProvidersFrom } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 
 import { CheckboxModule, FormFieldModule } from "@bitwarden/components";
-
-import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 
 import { NestedCheckboxComponent } from "./nested-checkbox.component";
 
@@ -13,9 +10,6 @@ export default {
   decorators: [
     moduleMetadata({
       imports: [NestedCheckboxComponent, ReactiveFormsModule, CheckboxModule, FormFieldModule],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta;

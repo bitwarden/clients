@@ -1,5 +1,4 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 import { getByText, userEvent } from "storybook/test";
 
@@ -16,14 +15,10 @@ import { OrganizationMetadataServiceAbstraction } from "@bitwarden/common/billin
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { ProblemDetailsErrorResponse } from "@bitwarden/common/models/response/problem-details-error.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
-import { DIALOG_DATA, DialogRef, DialogService, ToastService } from "@bitwarden/components";
+import { DIALOG_DATA, DialogRef, DialogService } from "@bitwarden/components";
 import { BillingConstraintService } from "@bitwarden/web-vault/app/billing/members/billing-constraint/billing-constraint.service";
 
-import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 import {
   GroupApiService,
   GroupView,
@@ -127,10 +122,6 @@ const mockDialogService = {
   openSimpleDialog: () => Promise.resolve(true),
 };
 
-const mockToastService = {
-  showToast: () => {},
-};
-
 const mockGroupApiService = {
   getAllDetails: () => Promise.resolve([]),
   getAll: () =>
@@ -177,18 +168,6 @@ const mockOrganizationMetadataService = {
   refreshMetadataCache: () => {},
 };
 
-const mockValidationService: Partial<ValidationService> = {
-  showError: () => [],
-};
-
-const mockLogService: Partial<LogService> = {
-  error: () => {},
-};
-
-const mockPlatformUtilsService: Partial<PlatformUtilsService> = {
-  copyToClipboard: () => {},
-};
-
 function makeConfigService() {
   return {
     getFeatureFlag: () => Promise.resolve(false),
@@ -202,7 +181,6 @@ const sharedDecorators = [
       { provide: DialogRef, useValue: mockDialogRef },
       { provide: DialogService, useValue: mockDialogService },
       { provide: AccountService, useValue: mockAccountService },
-      { provide: ToastService, useValue: mockToastService },
       { provide: GroupApiService, useValue: mockGroupApiService },
       { provide: UserAdminService, useValue: mockUserAdminService },
       { provide: CollectionAdminService, useValue: mockCollectionAdminService },
@@ -219,13 +197,7 @@ const sharedDecorators = [
         provide: BillingConstraintService,
         useValue: mockBillingConstraintService,
       },
-      { provide: ValidationService, useValue: mockValidationService },
-      { provide: LogService, useValue: mockLogService },
-      { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
     ],
-  }),
-  applicationConfig({
-    providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
   }),
 ];
 

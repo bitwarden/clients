@@ -1,5 +1,4 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 
 import { OrganizationUserApiService } from "@bitwarden/admin-console/common";
 import {
@@ -9,9 +8,8 @@ import {
 } from "@bitwarden/common/admin-console/enums";
 import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
 import { Guid, UserId } from "@bitwarden/common/types/guid";
-import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
+import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
 
-import { PreloadedEnglishI18nModule } from "../../../../../core/tests";
 import { OrganizationUserView } from "../../../core/views/organization-user.view";
 
 import { BulkEnableSecretsManagerDialogComponent } from "./bulk-enable-sm-dialog.component";
@@ -45,10 +43,6 @@ const mockOrganizationUserApiService = {
   putOrganizationUserBulkEnableSecretsManager: () => Promise.resolve(),
 };
 
-const mockToastService = {
-  showToast: () => {},
-};
-
 const mockDialogRef = {
   close: () => {},
 };
@@ -61,16 +55,12 @@ export default {
       imports: [BulkEnableSecretsManagerDialogComponent],
       providers: [
         { provide: OrganizationUserApiService, useValue: mockOrganizationUserApiService },
-        { provide: ToastService, useValue: mockToastService },
         { provide: DialogRef, useValue: mockDialogRef },
         {
           provide: DIALOG_DATA,
           useValue: { orgId: "org-1", users: mockUsers },
         },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta;

@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { ActivatedRoute, provideRouter } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -11,10 +10,8 @@ import { PolicyService } from "@bitwarden/common/admin-console/abstractions/poli
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { UserId } from "@bitwarden/common/types/guid";
-import { DialogService, ToastService } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
+import { DialogService } from "@bitwarden/components";
 
 import { DomainVerificationComponent } from "./domain-verification.component";
 
@@ -100,18 +97,10 @@ export default {
             openSimpleDialog: async () => true,
           },
         },
-        {
-          provide: ValidationService,
-          useValue: { showError: action("ValidationService.showError") },
-        },
-        {
-          provide: ToastService,
-          useValue: { showToast: action("ToastService.showToast") },
-        },
       ],
     }),
     applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule), provideRouter([])],
+      providers: [provideRouter([])],
     }),
   ],
 } satisfies Meta<DomainVerificationComponent>;

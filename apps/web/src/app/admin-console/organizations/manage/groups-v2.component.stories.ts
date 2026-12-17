@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, importProvidersFrom } from "@angular/core";
+import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { provideRouter, Routes, RouterOutlet, withHashLocation } from "@angular/router";
 import { applicationConfig, Decorator, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
@@ -9,17 +9,14 @@ import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import {
   IconModule,
   ScrollLayoutDirective,
   ScrollLayoutHostDirective,
-  ToastService,
 } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
 import { InternalGroupApiService } from "../core";
 import { GroupDetailsView } from "../core/views/group-details.view";
 import { SharedOrganizationModule } from "../shared";
@@ -84,9 +81,6 @@ const mockOrganizationService = {
   organizations$: () => of([{ id: ORG_ID, name: "Acme Inc" }]),
 };
 
-const mockToastService = { showToast: () => {} };
-const mockLogService = { error: () => {} };
-
 const routes: Routes = [
   {
     path: "organizations/:organizationId/groups",
@@ -130,15 +124,10 @@ export default {
         { provide: KeyService, useValue: mockKeyService },
         { provide: AccountService, useValue: mockAccountService },
         { provide: OrganizationService, useValue: mockOrganizationService },
-        { provide: ToastService, useValue: mockToastService },
-        { provide: LogService, useValue: mockLogService },
       ],
     }),
     applicationConfig({
-      providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        provideRouter(routes, withHashLocation()),
-      ],
+      providers: [provideRouter(routes, withHashLocation())],
     }),
     atUrl(`/organizations/${ORG_ID}/groups`),
   ],

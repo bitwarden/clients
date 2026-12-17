@@ -1,6 +1,5 @@
-import { importProvidersFrom } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 import { action } from "storybook/actions";
 
@@ -17,13 +16,9 @@ import { PreValidateSponsorshipResponse } from "@bitwarden/common/admin-console/
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import { DialogService, ToastService } from "@bitwarden/components";
-
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
+import { DialogService } from "@bitwarden/components";
 
 import { FamiliesForEnterpriseSetupComponent } from "./families-for-enterprise-setup.component";
 
@@ -89,24 +84,8 @@ function storyProviders(
         useValue: { getFeatureFlag$: () => of(false) },
       },
       {
-        provide: ValidationService,
-        useValue: { showError: action("ValidationService.showError") },
-      },
-      {
         provide: DialogService,
         useValue: { open: action("DialogService.open") },
-      },
-      {
-        provide: ToastService,
-        useValue: { showToast: action("ToastService.showToast") },
-      },
-      {
-        provide: LogService,
-        useValue: {
-          info: action("LogService.info"),
-          warning: action("LogService.warning"),
-          error: action("LogService.error"),
-        },
       },
     ],
   });
@@ -115,11 +94,7 @@ function storyProviders(
 export default {
   title: "Admin Console/Organizations/Sponsorships/Families For Enterprise Setup",
   component: FamiliesForEnterpriseSetupComponent,
-  decorators: [
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
-    }),
-  ],
+  decorators: [],
 } satisfies Meta<FamiliesForEnterpriseSetupComponent>;
 
 type Story = StoryObj<FamiliesForEnterpriseSetupComponent>;

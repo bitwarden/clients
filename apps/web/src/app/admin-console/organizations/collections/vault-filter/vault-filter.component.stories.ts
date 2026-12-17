@@ -1,4 +1,4 @@
-import { importProvidersFrom, signal } from "@angular/core";
+import { signal } from "@angular/core";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
@@ -15,8 +15,6 @@ import {
   VaultFilterServiceAbstraction,
   CoachmarkService,
 } from "@bitwarden/vault";
-
-import { PreloadedEnglishI18nModule } from "../../../../core/tests";
 
 import { VaultFilterComponent } from "./vault-filter.component";
 
@@ -133,7 +131,6 @@ export default {
     }),
     applicationConfig({
       providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
         { provide: CoachmarkService, useValue: mockCoachmarkService },
         { provide: AccountService, useValue: mockAccountService },
       ],
