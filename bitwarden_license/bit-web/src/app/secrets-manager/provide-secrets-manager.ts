@@ -8,6 +8,7 @@ import {
   SecretVersionService,
   ServiceAccountEventLogApiService,
   ServiceAccountService,
+  TrustPolicyService,
 } from "@bitwarden/bit-sm";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -53,6 +54,10 @@ export function provideSecretsManager(): SafeProvider[] {
         AccountService,
         LogService,
       ],
+    }),
+    safeProvider({
+      provide: TrustPolicyService,
+      deps: [ApiService, EncryptService, KeyService, AccountService, LogService],
     }),
     safeProvider({
       provide: ServiceAccountEventLogApiService,
