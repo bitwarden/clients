@@ -3454,8 +3454,8 @@
   "confirmNewMasterPass": {
     "message": "Confirm new master password"
   },
-  "encKeySettings": {
-    "message": "Encryption key settings"
+  "masterPasswordSecurity": {
+    "message": "Master password security"
   },
   "kdfIterations": {
     "message": "KDF iterations"
@@ -11534,6 +11534,42 @@
   },
   "keys": {
     "message": "Keys"
+  },
+  "keysDesc": {
+    "message": "Your account holds these keys to protect your vault and share data securely."
+  },
+  "signatureKeys": {
+    "message": "Signature keys"
+  },
+  "signatureKeysDesc": {
+    "message": "This key type is used for verifying your identity, and your other keys to organizations and other users."
+  },
+  "publicKeyEncryptionKeys": {
+    "message": "Public key encryption keys"
+  },
+  "publicKeyEncryptionKeysDesc": {
+    "message": "This key type is used for receiving shared secrets."
+  },
+  "symmetricKeys": {
+    "message": "Symmetric keys"
+  },
+  "symmetricKeysDesc": {
+    "message": "This key type is used for encrypting your vault data."
+  },
+  "userSigningKey": {
+    "message": "User signing key"
+  },
+  "userPrivateKey": {
+    "message": "User private key"
+  },
+  "userEncryptionKey": {
+    "message": "User encryption key"
+  },
+  "keyId": {
+    "message": "Key ID"
+  },
+  "noKeysOfType": {
+    "message": "Your account has no keys of this type."
   },
   "billingHistory": {
     "message": "Billing history"

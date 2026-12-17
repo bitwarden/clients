@@ -1,12 +1,4 @@
 <div class="tw-grid tw-gap-16 tw-mt-6">
-  @if (showChangeKdf$ | async) {
-    <app-change-kdf></app-change-kdf>
-  }
-
-  @if (showKeyRotation$ | async) {
-    <app-user-key-rotation></app-user-key-rotation>
-  }
-
   <div>
     <h2 bitTypography="h2">{{ "apiKey" | i18n }}</h2>
     <p bitTypography="body1">
@@ -21,4 +13,6 @@
       </button>
     </div>
   </div>
+
+  <key-management-security-keys-settings></key-management-security-keys-settings>
 </div>

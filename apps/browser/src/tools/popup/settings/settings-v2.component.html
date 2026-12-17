@@ -29,6 +29,15 @@
         <i slot="end" class="bwi bwi-angle-right" aria-hidden="true"></i>
       </a>
     </bit-item>
+    @if (showKeysLink) {
+      <bit-item>
+        <a bit-item-content routerLink="/keys" [truncate]="false">
+          <i slot="start" class="bwi bwi-key" aria-hidden="true"></i>
+          {{ "keys" | i18n }}
+          <i slot="end" class="bwi bwi-angle-right" aria-hidden="true"></i>
+        </a>
+      </bit-item>
+    }
     <bit-item>
       <a bit-item-content routerLink="/autofill" [truncate]="false">
         <i slot="start" class="bwi bwi-check-circle" aria-hidden="true"></i>

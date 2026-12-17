@@ -17,3 +17,4 @@ export { SessionTimeoutSettingsComponentService } from "./session-timeout/servic
 export { SessionTimeoutInputComponent } from "./session-timeout/components/session-timeout-input.component";
 export { KeyRotationDialogComponent } from "./key-rotation/key-rotation-dialog.component";
 export { KeyManagementUiModule } from "./key-management-ui.module";
+export { SecurityKeysSettingsComponent } from "./security-keys/security-keys-settings.component";

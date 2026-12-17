@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 
 import { ButtonModule, DialogService } from "@bitwarden/components";
-import { KeyRotationDialogComponent } from "@bitwarden/key-management-ui";
 import { I18nPipe } from "@bitwarden/ui-common";
+
+import { KeyRotationDialogComponent } from "./key-rotation-dialog.component";
 
 @Component({
   selector: "app-user-key-rotation",
