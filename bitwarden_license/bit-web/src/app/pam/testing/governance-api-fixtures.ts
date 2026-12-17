@@ -41,29 +41,6 @@ export function summaryJson(overrides: Json = {}): Json {
   };
 }
 
-export const coveragePageJson = (
-  data: Json[],
-  continuationToken: string | null = null,
-  extra: Json = {},
-): Json => ({
-  object: "list",
-  data,
-  continuationToken,
-  totalCount: data.length,
-  credentialAccessIncluded: true,
-  ...extra,
-});
-
-export const coverageRowJson = (collectionId: string, overrides: Json = {}): Json => ({
-  object: "governanceCollectionCoverage",
-  collectionId,
-  itemCount: 12,
-  governed: false,
-  coveredOnlyByDisabledRule: false,
-  sensitiveItemCount: 3,
-  ...overrides,
-});
-
 export const gapRowJson = (cipherId: string, overrides: Json = {}): Json => ({
   object: "governanceGatingGap",
   cipherId,
@@ -83,34 +60,4 @@ export const gapsPageJson = (
   data,
   continuationToken,
   totalCount,
-});
-
-export const activityJson = (): Json => ({
-  object: "governanceActivity",
-  bucket: "day",
-  window: { start: "2026-11-01T12:00:00Z", end: "2026-11-03T12:00:00Z" },
-  data: [
-    { date: "2026-11-01", requested: 3, approved: 2, denied: 1, expired: 0, canceled: 1 },
-    { date: "2026-11-02", requested: 0, approved: 0, denied: 0, expired: 0, canceled: 0 },
-    { date: "2026-11-03", requested: 5, approved: 4, denied: 0, expired: 1, canceled: 0 },
-  ],
-});
-
-export const ruleChangeJson = (kind: string, date: string, ruleId = "rule-1"): Json => ({
-  object: "governanceRuleChange",
-  ruleId,
-  kind,
-  date,
-});
-
-export const ruleChangesPageJson = (
-  data: Json[],
-  continuationToken: string | null = null,
-  truncated = false,
-): Json => ({
-  object: "list",
-  data,
-  continuationToken,
-  totalCount: data.length,
-  truncated,
 });

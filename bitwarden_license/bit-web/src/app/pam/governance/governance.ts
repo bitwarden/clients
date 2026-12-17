@@ -63,8 +63,6 @@ export type GatingGaps = {
   rows: GatingGapRow[] | null;
 };
 
-export type GovernanceRange = { start: Date; end: Date };
-
 export type GovernanceSnapshot = {
   organizationId: string;
   generatedAt: string;
