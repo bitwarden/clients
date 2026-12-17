@@ -53,7 +53,13 @@
       }
       @if (!isLocked && allows(RestrictedCipherAction.Share)) {
         <a bitMenuItem *appShareLinkMenuItem="cipher; let share = share" (click)="share()">
-          {{ "shareViaLink" | i18n }}
+          <div class="tw-flex tw-flex-nowrap tw-items-center tw-gap-2">
+            {{ "shareViaLink" | i18n }}
+            <!-- Shown only to users without Premium, whose click opens the upgrade modal -->
+            <div aria-hidden="true">
+              <app-premium-badge></app-premium-badge>
+            </div>
+          </div>
         </a>
       }
       @if (canArchive$ | async) {
