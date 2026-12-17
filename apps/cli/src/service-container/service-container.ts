@@ -612,6 +612,7 @@ export class ServiceContainer {
       this.accountCryptographicStateService,
       this.biometricsService,
       this.sdkService,
+      this.v2UpgradeTokenStateService,
     );
 
     this.autoUnlockService = new DefaultAutoUnlockService(
@@ -735,7 +736,7 @@ export class ServiceContainer {
 
     this.sendDecryptionService = new SendDecryptionService(
       this.sdkService,
-      this.legacyCompatKeyService,
+      this.keyGenerationService,
     );
 
     this.sendService = new SendService(

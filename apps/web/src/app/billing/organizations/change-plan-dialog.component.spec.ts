@@ -2,6 +2,7 @@ import { TestBed } from "@angular/core/testing";
 import { ReactiveFormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { mock } from "jest-mock-extended";
+import { BehaviorSubject } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization-api.service.abstraction";
@@ -10,7 +11,9 @@ import { PolicyService } from "@bitwarden/common/admin-console/abstractions/poli
 import { OrganizationUpgradeRequest } from "@bitwarden/common/admin-console/models/request/organization-upgrade.request";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { PlanType, ProductTierType } from "@bitwarden/common/billing/enums";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
@@ -31,11 +34,19 @@ describe("ChangePlanDialogComponent (additional service accounts)", () => {
   let component: ChangePlanDialogComponent;
   let vfo1Enabled: jest.Mock<boolean, []>;
   let invoicePreviewService: jest.Mocked<InvoicePreviewService>;
+  let featureBasedUpgradePaths$: BehaviorSubject<boolean>;
 
   beforeEach(() => {
     vfo1Enabled = jest.fn<boolean, []>().mockReturnValue(false);
 
     invoicePreviewService = mock<InvoicePreviewService>();
+    featureBasedUpgradePaths$ = new BehaviorSubject(false);
+    const configService = mock<ConfigService>();
+    configService.getFeatureFlag$.mockImplementation((flag) =>
+      flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths
+        ? featureBasedUpgradePaths$
+        : new BehaviorSubject(false),
+    );
 
     TestBed.configureTestingModule({
       imports: [ReactiveFormsModule],
@@ -63,10 +74,23 @@ describe("ChangePlanDialogComponent (additional service accounts)", () => {
         { provide: OrganizationWarningsService, useValue: mock<OrganizationWarningsService>() },
         { provide: Vfo1TerminologyService, useValue: { enabled: vfo1Enabled } },
         { provide: InvoicePreviewService, useValue: invoicePreviewService },
+        { provide: ConfigService, useValue: configService },
       ],
     });
 
     component = TestBed.inject(ChangePlanDialogComponent);
+  });
+
+  describe("premiumAccountsKey", () => {
+    it("is 'premiumAccounts' with the feature-based upgrade paths flag off", () => {
+      expect(component["premiumAccountsKey"]()).toBe("premiumAccounts");
+    });
+
+    it("is 'premiumAccountsV2' with the flag on", () => {
+      featureBasedUpgradePaths$.next(true);
+
+      expect(component["premiumAccountsKey"]()).toBe("premiumAccountsV2");
+    });
   });
 
   describe("get additionalServiceAccount", () => {

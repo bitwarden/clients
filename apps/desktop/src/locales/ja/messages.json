@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "共有フォルダーを追加"
   },
-  "searchSharedFolder": {
-    "message": "共有フォルダーを検索"
-  },
-  "searchMyFolder": {
-    "message": "マイフォルダーを検索"
-  },
-  "viewSharedFolderWithName": {
-    "message": "共有フォルダーを表示 - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "共有フォルダーを削除"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "共有"
   },
-  "moveToOrganization": {
-    "message": "組織に移動"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ を $ORGNAME$ に移動しました",
     "placeholders": {
@@ -326,20 +308,23 @@
   "attachments": {
     "message": "添付ファイル"
   },
-  "attachmentsNeedFix": {
-    "message": "このアイテムは添付ファイルが古いため修正する必要があります。"
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Upload and attach your important documents to items in your vault."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passports and other IDs"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digital receipts"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Tax forms"
   },
   "viewItem": {
     "message": "アイテムの表示"
-  },
-  "viewCollectionWithName": {
-    "message": "コレクションを表示 - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "ログインを表示",
@@ -967,6 +952,30 @@
   "authenticatorKey": {
     "message": "認証キー"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "自動入力のオプション"
   },
@@ -1001,6 +1010,10 @@
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
+  },
   "websiteAdded": {
     "message": "ウェブサイトを追加しました"
   },
@@ -1034,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "コレクション $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "マイフォルダー $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "フォルダー $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "所有者 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1209,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "選択箇所を削除"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "選択したアイテムとコレクションは完全に削除されます。"
   },
   "deleteFolder": {
     "message": "フォルダーの削除"
@@ -1408,18 +1391,8 @@
     "message": "生成オプションにエンタープライズポリシー要件を適用しました",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "コレクションの検索"
-  },
   "searchFolder": {
     "message": "フォルダーの検索"
-  },
-  "searchFavorites": {
-    "message": "お気に入りの検索"
-  },
-  "searchType": {
-    "message": "検索の種類",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "添付ファイルの追加"
@@ -2449,9 +2422,6 @@
   "clearAll": {
     "message": "すべてクリア"
   },
-  "done": {
-    "message": "完了"
-  },
   "filter": {
     "message": "フィルター"
   },
@@ -2527,6 +2497,9 @@
   "selectedLowercase": {
     "message": "選択済み",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "一括操作"
@@ -2764,6 +2737,9 @@
   "filePasswordConfirmationMismatch": {
     "message": "「ファイルパスワード」と「ファイルパスワードの確認」が一致しません。"
   },
+  "done": {
+    "message": "完了"
+  },
   "warning": {
     "message": "警告",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
@@ -2958,27 +2934,6 @@
     "message": "ごみ箱",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "ごみ箱を検索"
-  },
-  "searchArchive": {
-    "message": "アーカイブを検索"
-  },
-  "searchLogin": {
-    "message": "ログインを検索"
-  },
-  "searchCard": {
-    "message": "カードを検索"
-  },
-  "searchIdentity": {
-    "message": "ID を検索"
-  },
-  "searchSecureNote": {
-    "message": "セキュアメモを検索"
-  },
-  "searchSshKey": {
-    "message": "SSH キーを検索"
-  },
   "permanentlyDeleteItem": {
     "message": "アイテムを完全に削除"
   },
@@ -3012,17 +2967,17 @@
   "deletedCollections": {
     "message": "削除されたコレクション"
   },
-  "collectionDeleted": {
-    "message": "コレクションを削除しました"
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "collectionsDeleted": {
-    "message": "コレクションを削除しました"
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
   },
-  "movedItem": {
-    "message": "アイテムを移動しました"
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
   },
-  "movedItems": {
-    "message": "アイテムを移動しました"
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "ログアウトすると保管庫へのすべてのアクセスが制限され、タイムアウト期間後にオンライン認証が必要になります。 この設定を使用してもよろしいですか？"
@@ -3703,9 +3658,6 @@
   "options": {
     "message": "オプション"
   },
-  "moreOptions": {
-    "message": "その他のオプション"
-  },
   "optionsForItem": {
     "message": "$NAME$ のオプション",
     "placeholders": {
@@ -3891,12 +3843,6 @@
   },
   "allVaults": {
     "message": "すべての保管庫"
-  },
-  "searchOrganization": {
-    "message": "組織の検索"
-  },
-  "searchMyVault": {
-    "message": "自分の保管庫内を検索"
   },
   "forwardedEmail": {
     "message": "転送されたメールエイリアス"
@@ -5003,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "ファイルを選択"
+  },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "ファイルを選択"
@@ -6447,9 +6397,6 @@
   "folderName": {
     "message": "フォルダー名"
   },
-  "folderHintText": {
-    "message": "親フォルダーの名前の後に「/」を追加するとフォルダをネストします。例: ソーシャル/フォーラム"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -6590,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "これらのコレクションに割り当てる"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "これらのコレクションにアクセスできる組織メンバーのみがアイテムを見ることができます。"
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "これらの共有フォルダーにアクセスできる保管庫メンバーのみがこのアイテムを表示できます。"
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "これらのコレクションにアクセスできる組織メンバーのみがアイテムを見ることができます。"
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "これらの共有フォルダーにアクセスできる保管庫メンバーのみがこれらのアイテムを表示できます。"
@@ -6622,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "割り当てるコレクションを選択"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ は選択した組織に恒久的に移行されます。これらのアイテムはあなたの所有ではなくなります。",
@@ -6657,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 個のアイテムが選択した組織に完全に転送されます。このアイテムの所有権はなくなります。"
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 個のアイテムが選択した保管庫に完全に転送されます。このアイテムの所有権はなくなります。"
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ 個のアイテムは選択した組織に恒久的に移行されます。これらのアイテムはあなたの所有ではなくなります。",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ 個のアイテムが選択した保管庫に完全に転送されます。これらのアイテムの所有権はなくなります。",
@@ -6700,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "共有フォルダーを正常に追加しました"
   },
-  "itemMovedToCollection": {
-    "message": "アイテムをコレクションに移動しました"
-  },
   "itemAddedToSharedFolder": {
     "message": "アイテムを共有フォルダーに追加しました"
-  },
-  "itemMovedToCollections": {
-    "message": "アイテムをコレクションに移動しました"
   },
   "itemAddedToSharedFolders": {
     "message": "アイテムを共有フォルダーに追加しました"
   },
-  "itemsMovedToCollection": {
-    "message": "アイテムをコレクションに移動しました"
-  },
   "itemsAddedToSharedFolder": {
     "message": "アイテムを共有フォルダーに追加しました"
-  },
-  "itemsMovedToCollections": {
-    "message": "アイテムをコレクションに移動しました"
   },
   "itemsAddedToSharedFolders": {
     "message": "アイテムを共有フォルダーに追加しました"
@@ -7147,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "組織は無効です"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "無効な組織のアイテムにアクセスすることはできません。組織の所有者に連絡してください。"
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% 完了",
     "placeholders": {
@@ -7162,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "ゴミ箱にアイテムがありません"
   },
-  "noItemsInTrashDesc": {
-    "message": "削除したアイテムはここに表示され、30 日後に完全に削除されます"
-  },
   "noItemsInTrashDescription": {
     "message": "削除したアイテムはここに表示され、30 日後に完全に削除されます。"
-  },
-  "noItemsInVault": {
-    "message": "保管庫にアイテムがありません"
   },
   "noItemsInMyVault": {
     "message": "マイ保管庫にアイテムがありません"
@@ -7224,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "保管庫はパスワードだけではなく、ログイン情報、ID、カード、メモを安全に保管できます。"
-  },
   "emptySharedFolderDescription": {
     "message": "この共有フォルダーにアイテムを追加し、他の $VAULT_NAME$ メンバーにアクセス権を付与します。",
     "placeholders": {
@@ -7253,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "ログイン、ID、カード、その他のアイテムを追加して開始します。"
-  },
-  "emptyFavorites": {
-    "message": "お気に入りに登録したアイテムはありません"
-  },
-  "emptyFavoritesDesc": {
-    "message": "よく使用するアイテムをお気に入りに追加すると、すぐにアクセスできます。"
   },
   "noSearchResults": {
     "message": "検索結果が返されませんでした"
@@ -7436,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "銀行の連絡先"
-  },
-  "searchBankAccount": {
-    "message": "銀行口座を検索"
-  },
-  "searchPassport": {
-    "message": "パスポートを検索"
   },
   "copyAccountNumber": {
     "message": "口座番号をコピー"
@@ -7643,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "コレクションを削除"
-  },
-  "deleteCollectionsCount": {
-    "message": "$COUNT$ 個のコレクションを削除",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "このコレクションは完全に削除されます。"
-  },
-  "deleteCollectionsDesc": {
-    "message": "これらのコレクションは完全に削除されます。"
   },
   "duplicateAttachmentNameError": {
     "message": "アイテムは同じファイル名の複数の添付ファイルを持つことはできません"
@@ -7898,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Safely share items with others"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "By moving an item into a collection, you can securely share it with other people in your organization."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "By moving an item into a shared folder, you can securely share it with other vault members."
   },
@@ -7985,8 +7857,108 @@
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

@@ -87,9 +87,8 @@ type Story = StoryObj<HealthOverviewComponent>;
 export const Premium: Story = {};
 
 /**
- * Free: the categories are locked and an upgrade button closes out the card.
- * This is the story that shows the button sharing the categories' card rather
- * than sitting on the page background.
+ * Free: the categories are locked and a plain full-width upgrade button sits
+ * below them, outside the list rows (no row border or background).
  */
 export const FreeUser: Story = {
   args: {

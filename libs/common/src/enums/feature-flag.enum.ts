@@ -60,6 +60,7 @@ export enum FeatureFlag {
   EnableAccountEncryptionV2KeyConnectorRegistration = "enable-account-encryption-v2-key-connector-registration",
   ForceUpgradeV2Encryption = "force-upgrade-v2-encryption",
   P384Passkeys = "p384-passkeys",
+  P521Passkeys = "p521-passkeys",
 
   /* Tools */
   ImportUpgrade = "pm-35053-import-upgrade",
@@ -100,6 +101,7 @@ export enum FeatureFlag {
   /* Secrets Manager */
   SecretVersioning = "sm-1587-secrets-versioning",
   SmCli = "sm-2107-cli",
+  SmTableV2 = "sm-2034-table-v-2",
 
   /* PAM */
   Pam = "pm-37044-pam-v-0",
@@ -198,6 +200,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.ForceUpgradeV2Encryption]: FALSE,
   [FeatureFlag.EnableAccountEncryptionV2KeyConnectorRegistration]: FALSE,
   [FeatureFlag.P384Passkeys]: FALSE,
+  [FeatureFlag.P521Passkeys]: FALSE,
 
   /* Platform */
   [FeatureFlag.FedRampGovRegion]: FALSE,
@@ -209,6 +212,7 @@ export const DefaultFeatureFlagValue = {
   /* Secrets Manager */
   [FeatureFlag.SecretVersioning]: FALSE,
   [FeatureFlag.SmCli]: FALSE,
+  [FeatureFlag.SmTableV2]: FALSE,
 
   /* PAM */
   [FeatureFlag.Pam]: FALSE,
