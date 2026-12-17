@@ -9,13 +9,13 @@ import {
   AccessRequestView,
   ApprovalSdkService,
 } from "@bitwarden/bit-pam";
-import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-
 import {
   AccessNameResolverService,
   ResolvedNames,
   emptyResolvedNames,
-} from "./access-name-resolver.service";
+} from "@bitwarden/bit-pam-components";
+import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
+
 import { HistoryPageService } from "./history-page.service";
 
 function request(overrides: Record<string, unknown> = {}): AccessRequestView {

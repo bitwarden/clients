@@ -19,8 +19,13 @@ import {
   ApprovalSdkService,
   isActionableRequest,
   rereadAt,
+  isActionableInboxRequest,
 } from "@bitwarden/bit-pam";
-import { AccessBadgeTickerService, MyAccessRequestsService } from "@bitwarden/bit-pam-components";
+import {
+  AccessBadgeTickerService,
+  MyAccessRequestsService,
+  ApprovalPrivilegeService,
+} from "@bitwarden/bit-pam-components";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
@@ -29,9 +34,6 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { PamNavBadgeService } from "@bitwarden/web-vault/app/pam/pam-nav-badge.service";
-
-import { ApprovalPrivilegeService } from "../approvals/approval-privilege.service";
-import { isActionableInboxRequest } from "../approvals/inbox-request-filter";
 
 /**
  * Unions the caller's own actionable requests with their approver inbox by id, so a request on both
