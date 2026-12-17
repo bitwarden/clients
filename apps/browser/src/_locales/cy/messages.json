@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Enw'r ffolder"
   },
-  "folderHintText": {
-    "message": "Gallwch nythu ffolder drwy ychwanegu enw ffolder arall wedi'i olynu gan \"/\". Enghraifft: Cymdeithasol/Fforymau"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Dim ffolderi wedi'u hychwanegu"
-  },
-  "createFoldersToOrganize": {
-    "message": "Crëwch ffolderi i drefnu eich eitemau cist"
   },
   "deleteFolderPermanently": {
     "message": "Ydych chi'n siŵr eich bod am ddileu'r ffolder hwn yn barhaol?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Mae Bitwarden ar gyfer Busnes yn gadael i chi rannu eitemau eich cist ag eraill trwy ddefnyddio sefydliad. Dysgwch fwy ar wefan bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Symud i sefydliad"
   },
   "movedItemToOrg": {
     "message": "Symudwyd $ITEMNAME$ i $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Cadwch eitem fewngofnodi i'w llewni'n awtomatig ar y wefan hon"
   },
-  "yourVaultIsEmpty": {
-    "message": "Mae eich cist yn wag"
-  },
   "noItemsMatchSearch": {
     "message": "Nid oes eitemau yn cyfateb i'ch chwiliad"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Casgliad $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Fy ffolder $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Ffolder $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Perchennog $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Hidlwyr"
-  },
-  "filterVault": {
-    "message": "Hidlo'r gell"
-  },
-  "filterApplied": {
-    "message": "Un hidlydd wedi'i gymhwyso"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ hidlydd wedi'u cymhwyso",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Manylion personol"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Neilltuo"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Dim ond aelodau o'r sefydliad sydd â mynediad at y casgliadau hyn fydd yn gallu gweld yr eitem."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Dim ond aelodau cist sydd â mynediad at y ffolderi a rennir hyn fydd yn gallu gweld yr eitem."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Dim ond aelodau o'r sefydliad sydd â mynediad at y casgliadau hyn fydd yn gallu gweld yr eitemau."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Dim ond aelodau cist sydd â mynediad at y ffolderi a rennir hyn fydd yn gallu gweld yr eitemau."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Dewiswch gasgliadau i'w neilltuo"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "Bydd 1 eitem yn cael ei throsglwyddo'n barhaol i'r sefydliad a ddewiswyd. Ni fyddwch bellach yn berchen ar yr eitem hon."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "Bydd 1 eitem yn cael ei throsglwyddo'n barhaol i'r gist a ddewiswyd. Ni fyddwch bellach yn berchen ar yr eitem hon."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "Bydd $PERSONAL_ITEMS_COUNT$ eitem yn cael eu trosglwyddo'n barhaol i'r sefydliad a ddewiswyd. Ni fyddwch bellach yn berchen ar yr eitemau hyn.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "Bydd $PERSONAL_ITEMS_COUNT$ eitem yn cael eu trosglwyddo'n barhaol i'r gist a ddewiswyd. Ni fyddwch bellach yn berchen ar yr eitemau hyn.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Ffolderi a rennir wedi'u hychwanegu'n llwyddiannus"
   },
-  "itemMovedToCollection": {
-    "message": "Eitem wedi'i symud i gasgliad"
-  },
   "itemAddedToSharedFolder": {
     "message": "Eitem wedi'i hychwanegu at ffolder a rennir"
-  },
-  "itemMovedToCollections": {
-    "message": "Eitem wedi'i symud i gasgliadau"
   },
   "itemAddedToSharedFolders": {
     "message": "Eitem wedi'i hychwanegu at ffolderi a rennir"
   },
-  "itemsMovedToCollection": {
-    "message": "Eitemau wedi'u symud i gasgliad"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Eitemau wedi'u hychwanegu at ffolder a rennir"
-  },
-  "itemsMovedToCollections": {
-    "message": "Eitemau wedi'u symud i gasgliadau"
   },
   "itemsAddedToSharedFolders": {
     "message": "Eitemau wedi'u hychwanegu at ffolderi a rennir"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Dim eitemau yn y bin"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Bydd eitemau a ddilewch yn ymddangos yma ac yn cael eu dileu'n barhaol ar ôl 30 diwrnod"
   },
   "noItemsInTrashDescription": {
     "message": "Bydd eitemau a ddilewch yn ymddangos yma ac yn cael eu dileu'n barhaol ar ôl 30 diwrnod."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Dewisiadau'r gell"
-  },
-  "emptyVaultDescription": {
-    "message": "Mae'r gist yn diogelu mwy na'ch cyfrineiriau yn unig. Storiwch fewngofnodiadau diogel, IDau, cardiau a nodiadau'n ddiogel yma."
   },
   "emptyVaultsDescription": {
     "message": "Ychwanegwch fewngofnodiadau, IDau, cardiau, ac eitemau eraill i gychwyn."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",
