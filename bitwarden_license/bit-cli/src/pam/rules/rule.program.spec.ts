@@ -250,6 +250,96 @@ describe("RuleProgram", () => {
     });
   });
 
+  describe("reads and plain writes", () => {
+    const RULE_ID = "44444444-4444-4444-8444-444444444444";
+    const C1 = "33333333-3333-4333-8333-333333333333";
+    const view = (enabled = true) =>
+      ({
+        id: RULE_ID,
+        organizationId: PAM_TEST_ORGANIZATION_ID,
+        name: "Prod\u001b[31m rule",
+        enabled,
+        conditions: [{ kind: "human_approval" }, { kind: "ip_allowlist", cidrs: ["10.0.0.0/8"] }],
+        singleActiveLease: true,
+        allowsExtensions: false,
+        collections: [C1],
+      }) as never;
+    const json = () => JSON.parse(stdout.mock.calls.join("")).data;
+
+    beforeEach(() => {
+      process.env.BW_RESPONSE = "true";
+    });
+
+    afterEach(() => {
+      delete process.env.BW_RESPONSE;
+    });
+
+    it("lists rules as flat pam-rule objects for a plain member", async () => {
+      const list = jest.spyOn(AccessRulesService.prototype, "list").mockResolvedValue([view()]);
+      await run("list", ...org);
+      expect(list).toHaveBeenCalledWith(expect.anything(), PAM_TEST_ORGANIZATION_ID);
+      expect(json().data[0]).toMatchObject({
+        object: "pam-rule",
+        id: RULE_ID,
+        enabled: true,
+        requiresHumanApproval: true,
+        ipAllowlist: ["10.0.0.0/8"],
+        collectionIds: [C1],
+      });
+      expect(json().data[0].name).not.toContain("\u001b");
+      expect(process.exitCode).not.toBe(1);
+    });
+
+    it("gets one rule", async () => {
+      const get = jest.spyOn(AccessRulesService.prototype, "get").mockResolvedValue(view());
+      await run("get", RULE_ID, ...org);
+      expect(get).toHaveBeenCalledWith(expect.anything(), PAM_TEST_ORGANIZATION_ID, RULE_ID);
+      expect(json()).toMatchObject({ object: "pam-rule", id: RULE_ID, singleActiveLease: true });
+    });
+
+    it("creates a rule from inline JSON and prints it", async () => {
+      organization = pamTestOrganization({ type: OrganizationUserType.Admin });
+      const create = jest.spyOn(AccessRulesService.prototype, "create").mockResolvedValue(view());
+      await run(
+        "create",
+        JSON.stringify({
+          name: "r",
+          enabled: true,
+          conditions: [{ kind: "human_approval" }],
+          singleActiveLease: false,
+          allowsExtensions: false,
+          collections: [C1],
+        }),
+        ...org,
+      );
+      expect(create).toHaveBeenCalledWith(
+        expect.anything(),
+        PAM_TEST_ORGANIZATION_ID,
+        expect.objectContaining({ name: "r" }),
+      );
+      expect(json()).toMatchObject({ object: "pam-rule", id: RULE_ID });
+      expect(process.exitCode).not.toBe(1);
+    });
+
+    it("refuses to create from malformed JSON and writes nothing", async () => {
+      organization = pamTestOrganization({ type: OrganizationUserType.Admin });
+      const create = jest.spyOn(AccessRulesService.prototype, "create");
+      await run("create", "{not json", ...org);
+      expect(create).not.toHaveBeenCalled();
+      expect(process.exitCode).toBe(1);
+    });
+
+    it("enables a rule", async () => {
+      organization = pamTestOrganization({ type: OrganizationUserType.Admin });
+      const enable = jest
+        .spyOn(AccessRulesService.prototype, "enable")
+        .mockResolvedValue(view(true));
+      await run("enable", RULE_ID, ...org);
+      expect(enable).toHaveBeenCalledWith(expect.anything(), PAM_TEST_ORGANIZATION_ID, RULE_ID);
+      expect(json()).toMatchObject({ object: "pam-rule", enabled: true });
+    });
+  });
+
   it("requires --organizationid", async () => {
     await expect(run("list")).rejects.toThrow();
   });
