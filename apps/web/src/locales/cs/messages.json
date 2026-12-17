@@ -633,6 +633,30 @@
   "authenticatorKey": {
     "message": "Ověřovací klíč"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden ukládá ověřovací klíče, takže jsou v bezpečí, i když je Vaše zařízení ztraceno nebo odcizeno. S tarifem Premium získáte integrovanou funkci generování kódů TOTP."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Smazat ověřovací klíč"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "Ověřovací klíč bude trvale smazán z Vaší položky přihlášení. Jakmile bude smazán, TOTP kódy již nebudou generovány."
+  },
+  "totpCode": {
+    "message": "TOTP kód"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP kód je neaktivní, dokud nepřidáte ověřovací klíč."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Aktualizujte pro odemknutí generátoru TOTP kódů."
+  },
+  "totpUpgradeTitle": {
+    "message": "Přihlašujte se rychleji pomocí vestavěného generátoru kódů"
+  },
+  "totpUpgradeDescription": {
+    "message": "Předplatné Premium přidává ověřovací kódy TOTP do Vašeho trezoru. Není potřeba žádná samostatná ověřovací aplikace."
+  },
   "autofillOptions": {
     "message": "Volby automatického vyplňování"
   },
@@ -649,18 +673,27 @@
       }
     }
   },
-  "appUri": {
-    "message": "Aplikace (URI)"
+  "desktopApp": {
+    "message": "Aplikace pro počítač",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
-  "appUriCount": {
-    "message": "Aplikace (URI) $COUNT$",
-    "description": "Label for an input field that contains an app URI. The input field is part of a list of fields, and the count indicates the position of the field in the list.",
+  "desktopAppCount": {
+    "message": "Aplikace pro počítač $COUNT$",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "2"
       }
     }
+  },
+  "invalidAppPairing": {
+    "message": "Neplatné párování aplikace",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Nepodporované párování aplikace",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Webová stránka přidána"
@@ -670,9 +703,6 @@
   },
   "addWebsiteOrApp": {
     "message": "Přidat web nebo aplikaci"
-  },
-  "app": {
-    "message": "Aplikace"
   },
   "deleteWebsite": {
     "message": "Smazat webovou stránku"
@@ -943,8 +973,28 @@
   "folderName": {
     "message": "Název složky"
   },
-  "folderHintText": {
-    "message": "Vnořte složku přidáním názvu nadřazené složky následovaného znakem \"/\". Příklad: Sociální/Fóra"
+  "nestFolderUnder": {
+    "message": "Vnořit složku do"
+  },
+  "nestFolderUnderNone": {
+    "message": "Žádná",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "/ není povoleno v názvech složek. Odeberte jej."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "Chcete-li vnořit složku, vyberte její nadřazenou složku v poli \"Vnořit složku do\". K názvu již nemusíte přidávat lomítko."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (Smazáno)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
   },
   "deleteFolderPermanently": {
     "message": "Opravdu chcete trvale smazat tuto složku?"
@@ -1079,6 +1129,18 @@
   },
   "resetSearch": {
     "message": "Resetovat hledání"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Příkaz",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "Vymažete klepnutím sem nebo stisknutím klávesy ESC",
@@ -1470,6 +1532,21 @@
   "attachments": {
     "message": "Přílohy"
   },
+  "attachmentsUpgradeTitle": {
+    "message": "Bezpečně ukládejte citlivé dokumenty"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Nahrajte a připojte své důležité dokumenty k položkám ve svém trezoru."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Pasy a jiné průkazy totožnosti"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digitální účtenky"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Daňové formuláře"
+  },
   "select": {
     "message": "Vybrat"
   },
@@ -1629,7 +1706,7 @@
     "description": "Header for view note item type"
   },
   "create": {
-    "message": "Vytořit",
+    "message": "Vytvořit",
     "description": "for adding new items"
   },
   "new": {
@@ -1657,9 +1734,6 @@
   },
   "share": {
     "message": "Sdílet"
-  },
-  "moveToOrganization": {
-    "message": "Přesunout do organizace"
   },
   "valueCopied": {
     "message": "$VALUE$ zkopírováno",
@@ -1802,9 +1876,6 @@
   "me": {
     "message": "Já"
   },
-  "myItems": {
-    "message": "Moje položky"
-  },
   "myItemsV2": {
     "message": "Moje položky"
   },
@@ -1878,6 +1949,10 @@
         "example": "12"
       }
     }
+  },
+  "itemSingular": {
+    "message": "1 položka",
+    "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "clearAll": {
     "message": "Vymazat vše"
@@ -2100,9 +2175,6 @@
   "deleteSelection": {
     "message": "Smazat výběr"
   },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "Vybrané položky a sbírky budou trvale smazány."
-  },
   "deleteFolder": {
     "message": "Smazat složku"
   },
@@ -2142,11 +2214,17 @@
   "deletedItems": {
     "message": "Položky byly přesunuty do koše"
   },
-  "movedItem": {
-    "message": "Položka byla přesunuta"
+  "itemAddedToFolder": {
+    "message": "Položka byla přidána do složky"
   },
-  "movedItems": {
-    "message": "Položky byly přesunuty"
+  "itemsAddedToFolder": {
+    "message": "Položky byly přidány do složky"
+  },
+  "itemNowHasNoFolder": {
+    "message": "Položka nyní nemá žádnou složku"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "Položky nyní nemají žádnou složku"
   },
   "overwritePasswordConfirmation": {
     "message": "Opravdu chcete přepsat aktuální heslo?"
@@ -2702,9 +2780,6 @@
   "noPermissionToViewAllCollectionItems": {
     "message": "Nemáte oprávnění k zobrazení všech položek v této sbírce."
   },
-  "youDoNotHavePermissions": {
-    "message": "Nemáte oprávnění k této sbírce"
-  },
   "youDoNotHavePermissionsSharedFolder": {
     "message": "Nemáte oprávnění k této sdílené složce",
     "description": "VFO1 terminology feature flag variant of youDoNotHavePermissions"
@@ -2761,9 +2836,6 @@
   },
   "newOrganization": {
     "message": "Nová organizace"
-  },
-  "newVault": {
-    "message": "Nový trezor"
   },
   "addPlan": {
     "message": "Přidat plán"
@@ -2928,35 +3000,8 @@
       }
     }
   },
-  "deleteSelectedCollectionsDesc": {
-    "message": "$COUNT$ sbírek bude trvale smazáno.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "150"
-      }
-    }
-  },
   "deleteSelectedConfirmation": {
     "message": "Opravdu chcete pokračovat?"
-  },
-  "deleteCollection": {
-    "message": "Smazat sbírku"
-  },
-  "deleteCollectionsCount": {
-    "message": "Smazat $COUNT$ sbírek",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Tato sbírka bude trvale smazána."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Tyto sbírky budou trvale smazány."
   },
   "moveSelectedItemsDesc": {
     "message": "Vyberte složku, do které chcete přidat $COUNT$ vybraných položek.",
@@ -3067,6 +3112,103 @@
   },
   "filePasswordInvalid": {
     "message": "Zadejte platné heslo k souboru."
+  },
+  "filePasswordInvalidV2": {
+    "message": "Neplatné heslo k souboru."
+  },
+  "importPasteContent": {
+    "message": "Vložit obsah"
+  },
+  "importFileLabel": {
+    "message": "Importovat soubor"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Vyberte exportovaný soubor z $VENDOR$ nebo zkopírujte a vložte obsah souboru. Před importem jej analyzujeme a ukážeme Vám náhled.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Podrobné pokyny k $NAME$ najdete na",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "stránce nápovědy"
+  },
+  "importPasteContentRequired": {
+    "message": "Přidejte text, který chcete importovat."
+  },
+  "importFileRequired": {
+    "message": "Vyberte soubor $TYPES$ k nahrání.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Tento typ souboru není podporován. Vyberte soubor $TYPES$.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data mají nesprávný formát. Zkopírujte a vložte data souboru."
+  },
+  "importFileStructureInvalid": {
+    "message": "Nesprávný formát souboru. Zkontrolujte soubor a zkuste to znovu."
+  },
+  "importFileEmpty": {
+    "message": "Soubor k importu je prázdný"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Šifrovací klíč neodpovídá klíči použitému pro export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Import šifrovaných souborů není aktuálně podporován."
+  },
+  "importTooMuchData": {
+    "message": "Tento soubor má příliš mnoho položek k importu najednou. Rozdělte je na menší soubory a zkuste to znovu."
+  },
+  "noSourcesMatch": {
+    "message": "Žádné zdroje neodpovídají \"$VALUE$\"",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Zadejte platné heslo."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Zadejte platné heslo."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Vícefázové ověření zrušeno."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Vícefaktorové ověření se nezdařilo."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Nebyla nalezena žádná data LastPass."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Nesprávné uživatelské jméno nebo heslo."
   },
   "filePasswordProtectedSubtitle": {
     "message": "Nahraný soubor je chráněn heslem. Chcete-li pokračovat, zadejte heslo."
@@ -3487,6 +3629,42 @@
         "example": "2"
       }
     }
+  },
+  "importSuccessful": {
+    "message": "Import byl úspěšný"
+  },
+  "importConfirmationBody": {
+    "message": "Do Bitwardenu jste úspěšně importovali $AMOUNT$ položek.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "Do Bitwardenu jste úspěšně importovali 1 položku."
+  },
+  "importConfirmationTipLabel": {
+    "message": "Tip:"
+  },
+  "importDeleteFileTip": {
+    "message": "Nezapomeňte smazat $FILENAME$. Obsahuje citlivá data a může být nešifrovaný.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Nezapomeňte smazat soubor s importem. Obsahuje citlivá data a může být nešifrovaný."
+  },
+  "importingTitle": {
+    "message": "Importování"
+  },
+  "importingDescription": {
+    "message": "Tento proces může trvat několik minut."
   },
   "dataExportSuccess": {
     "message": "Data byla úspěšně exportována"
@@ -4353,6 +4531,12 @@
   "twoStepLoginDesc": {
     "message": "Zabezpečte svůj účet vyžadováním dodatečného kroku při přihlašování."
   },
+  "twoFactorUpgradeTitle": {
+    "message": "Přihlásit se pomocí oblíbeného poskytovatele 2FA"
+  },
+  "twoFactorUpgradeDescription": {
+    "message": "Připojte kód z YubiKey nebo Duo pro ochranu Vašeho trezoru. Bez klíče se do něj nikdo nedostane."
+  },
   "twoStepLoginTeamsDesc": {
     "message": "Povolí dvoufázové přihlášení pro Vaši organizaci."
   },
@@ -4374,9 +4558,6 @@
   },
   "restrictedItemTypePolicy": {
     "message": "Odebrat typ položky karty"
-  },
-  "restrictedItemTypePolicyDescV2": {
-    "message": "Nedovolí členům vytvářet a ukládat položky týkající se platebních karet do svých trezorů. Pokud bude tato zásada zapnuta, stávající karty budou automaticky skryty."
   },
   "restrictedItemTypePolicyDescVfo1": {
     "message": "Nedovolí členům vytvářet a ukládat položky týkající se platebních karet. Pokud bude tato zásada zapnuta, stávající karty budou automaticky skryty.",
@@ -4671,9 +4852,23 @@
     "message": "Klepnutím na níže uvedená hlášení zajistěte odstranění nedostatků v zabezpečení svých online účtů.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
-  "orgsReportsDesc": {
-    "message": "Klepnutím na níže uvedená hlášení zajistěte odstranění nedostatků v účtech Vaší organizace.",
-    "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
+  "reportsUpgradeTitle": {
+    "message": "Najít a opravit bezpečnostní rizika v hlášení"
+  },
+  "reportsUpgradeDescription": {
+    "message": "Hlášení o stavu provádějí kontrolu všech položek ve Vašem úložišti a označují, co je třeba opravit."
+  },
+  "reportsUnlockWeakReusedExposed": {
+    "message": "Slabá, znovu použitá a nechráněná hesla"
+  },
+  "reportsUnlockUnsecureWebsites": {
+    "message": "Nezabezpečené webové stránky"
+  },
+  "reportsUnlockInactive2fa": {
+    "message": "Neaktivní dvoufázové přihlášení"
+  },
+  "reportsRunReport": {
+    "message": "Spustit hlášení"
   },
   "orgsReportsDescV2": {
     "message": "Klepnutím na níže uvedená hlášení zajistěte odstranění nedostatků v trezoru Vaší organizace.",
@@ -4989,6 +5184,9 @@
   },
   "premiumUpdated": {
     "message": "Aktualizovali jste na Premium."
+  },
+  "upgradedToPremium": {
+    "message": "Aktualizováno na Premium"
   },
   "premiumUpgradeUnlockFeatures": {
     "message": "Aktualizujte svůj účet na členství Premium a odemkněte další skvělé funkce."
@@ -5520,12 +5718,6 @@
   "accountEmailMustBeVerified": {
     "message": "E-mailová adresa Vašeho účtu musí být ověřena."
   },
-  "newOrganizationDesc": {
-    "message": "Organizace umožňují sdílení položek Vašeho trezoru s ostatními uživateli a také správu uživatelů jako členů rodiny, malého týmu nebo velké organizace."
-  },
-  "generalInformation": {
-    "message": "Obecné informace"
-  },
   "organizationName": {
     "message": "Název organizace"
   },
@@ -5717,42 +5909,42 @@
       }
     }
   },
-  "trialThankYou": {
-    "message": "Děkujeme za registraci do Bitwardenu s plánem $PLAN$!",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "trialSecretsManagerThankYou": {
-    "message": "Děkujeme za registraci do Správce tajných klíčů Bitwarden s plánem $PLAN$!",
+    "message": "Děkujeme za registraci do Bitwarden Secrets Manager s plánem $PLAN$!",
     "placeholders": {
       "plan": {
         "content": "$1",
         "example": "Teams"
       }
     }
-  },
-  "trialPaidInfoMessageSpecificTrialLength": {
-    "message": "Vaše zkušební verze $PLAN$ $TRIAL_LENGTH$ bude po $TRIAL_LENGTH$ dnech překlopena do placeného předplatného.",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      },
-      "trial_length": {
-        "content": "$2",
-        "example": "7"
-      }
-    }
-  },
-  "trialConfirmationEmail": {
-    "message": "Odeslali jsme potvrzovací e-mail na fakturační e-mail "
   },
   "trialIncludesPrivilegedControls": {
     "message": "Vaše zkušební verze zahrnuje Privileged Controls."
+  },
+  "trialPrivilegedControlsThroughSales": {
+    "message": "Privileged Controls je dostupný přes prodejní tým Bitwardenu a není součástí této organizace."
+  },
+  "contactSales": {
+    "message": "Kontaktovat prodejní tým"
+  },
+  "privilegedControlsAddThroughSales": {
+    "message": "Privileged Controls je dostupný přes prodejní tým Bitwardenu. Kontaktujte prodejní tým pro jeho přidání do Vaší organizace."
+  },
+  "privilegedControlsChangeThroughSales": {
+    "message": "Pro změnu počtu uživatelů Provoleged Controls kontaktujte prodejní tým."
+  },
+  "privilegedControlsSeatsInUse": {
+    "message": "Používá se $OCCUPIED$ z $TOTAL$ počtu uživatelů",
+    "placeholders": {
+      "occupied": {
+        "content": "$1",
+        "example": "7"
+      },
+      "total": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
   },
   "monthly": {
     "message": "Měsíčně"
@@ -5771,6 +5963,12 @@
   },
   "organizationReadyToGo": {
     "message": "Vaše nová organizace je připravena!"
+  },
+  "trialStarted": {
+    "message": "Zkušební doba začala"
+  },
+  "trialActive": {
+    "message": "Vaše bezplatné zkušební období je nyní aktivní."
   },
   "organizationUpgraded": {
     "message": "Organizace byla aktualizována"
@@ -5828,6 +6026,12 @@
   },
   "addGroup": {
     "message": "Přidat skupinu"
+  },
+  "addGroupsToUseThisFilter": {
+    "message": "Přidejte skupiny pro použití tohoto filtru."
+  },
+  "addSharedFoldersToUseThisFilter": {
+    "message": "Přidejte sdílené složky pro použití tohoto filtru."
   },
   "editGroup": {
     "message": "Upravit skupinu"
@@ -5916,9 +6120,6 @@
   "ssoExternalIdDesc": {
     "message": "Externí SSO ID je nešifrovaná reference mezi Bitwardenem a Vaším nastaveným poskytovatelem SSO."
   },
-  "nestCollectionUnder": {
-    "message": "Vnořit sbírku pod"
-  },
   "nestSharedFolderUnder": {
     "message": "Vnořit sdílenou složku do",
     "description": "VFO1 terminology feature flag variant of nestCollectionUnder"
@@ -5935,15 +6136,9 @@
   "editCollection": {
     "message": "Upravit sbírku"
   },
-  "viewCollection": {
-    "message": "Zobrazit sbírku"
-  },
   "viewSharedFolder": {
     "message": "Zobrazit sdílenou složku",
     "description": "VFO1 terminology feature flag variant of viewCollection"
-  },
-  "collectionInfo": {
-    "message": "Informace o sbírce"
   },
   "deleteCollectionConfirmation": {
     "message": "Opravdu chcete smazat tuto sbírku?"
@@ -5954,6 +6149,9 @@
   },
   "editMember": {
     "message": "Upravit člena"
+  },
+  "viewMember": {
+    "message": "Zobrazit člena"
   },
   "fieldOnTabRequiresAttention": {
     "message": "Pole na kartě '$TAB$' vyžaduje Vaši pozornost.",
@@ -5966,9 +6164,6 @@
   },
   "invite": {
     "message": "Pozvat"
-  },
-  "inviteUserDesc": {
-    "message": "Pozvěte nového uživatele do Vaší organizace zadáním e-mailové adresy jeho účtu na Bitwardenu. Pokud ještě nemá účet na Bitwardenu, bude vyzván k vytvoření nového účtu."
   },
   "inviteUserDescription": {
     "message": "Pozvěte nové uživatele do Vaší organizace zadáním jejich e-mailové adresy níže."
@@ -6032,15 +6227,6 @@
   "owner": {
     "message": "Vlastník"
   },
-  "ownerAriaLabel": {
-    "message": "Vlastník $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
-      }
-    }
-  },
   "vaultAriaLabel": {
     "message": "Trezor $NAME$",
     "placeholders": {
@@ -6062,14 +6248,8 @@
   "adminDesc": {
     "message": "Spravuje přístup v organizaci, všechny sbírky, členy, hlášení a nastavení zabezpečení."
   },
-  "adminRoleDesc": {
-    "message": "Spravuje všechny sbírky, členy, hlášení a nastavení zabezpečení."
-  },
   "user": {
     "message": "Uživatel"
-  },
-  "userDesc": {
-    "message": "Přistupuje k přiřazeným sbírkám a přidává položky."
   },
   "all": {
     "message": "Vše"
@@ -6120,7 +6300,7 @@
     "message": "Webový trezor Bitwardenu"
   },
   "bitSecretsManager": {
-    "message": "Správce tajných klíčů Bitwarden"
+    "message": "Bitwarden Secrets Manager"
   },
   "loggedIn": {
     "message": "Přihlášen"
@@ -6507,15 +6687,6 @@
       }
     }
   },
-  "viewCollectionWithName": {
-    "message": "Zobrazit sbírku - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
-  },
   "editItemWithName": {
     "message": "Byla upravena položka $NAME$.",
     "placeholders": {
@@ -6705,6 +6876,15 @@
       }
     }
   },
+  "addedSharedFolderId": {
+    "message": "Sdílená složka byla přidána: $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "Server Passwords"
+      }
+    }
+  },
   "createdSharedFolderId": {
     "message": "Vytvořena sdílená složka $ID$.",
     "placeholders": {
@@ -6733,15 +6913,6 @@
       }
     },
     "description": "VFO1 terminology feature flag variant of editedCollectionId"
-  },
-  "deletedCollections": {
-    "message": "Byly smazány sbírky."
-  },
-  "collectionDeleted": {
-    "message": "Sbírka byla smazána"
-  },
-  "collectionsDeleted": {
-    "message": "Sbírky byly smazány"
   },
   "deletedCollectionId": {
     "message": "Byla smazána sbírka $ID$.",
@@ -7009,15 +7180,6 @@
       }
     }
   },
-  "editedCollectionsForItem": {
-    "message": "Byly upraveny sbírky pro položku $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Google"
-      }
-    }
-  },
   "editedSharedFoldersForItem": {
     "message": "Upravena sdílená složka pro položku $ID$.",
     "placeholders": {
@@ -7140,8 +7302,8 @@
       }
     }
   },
-  "removedOrganizationId": {
-    "message": "Byla odebrána organizace $ID$.",
+  "unlinkedOrganizationId": {
+    "message": "Byla odpojena organizace $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7149,8 +7311,8 @@
       }
     }
   },
-  "removedOrganizationIdWithName": {
-    "message": "Byl odebrán trezor $ID$ z $ORGNAME$.",
+  "unlinkedOrganizationIdWithName": {
+    "message": "Byl odpojen trezor $ID$ z $ORGNAME$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7177,6 +7339,59 @@
       "id": {
         "content": "$1",
         "example": "Google"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "acceptedInvitationUserId": {
+    "message": "Uživatel $ID$ přijal pozvánku.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdName": {
+    "message": "Byl upraven název organizace $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdNameWithName": {
+    "message": "Byl upraven název organizace $ORGNAME$ ($ID$).",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "changedSeatsForOrganizationId": {
+    "message": "Byli změněni uživatelé pro organizaci $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "changedSeatsForOrganizationIdWithName": {
+    "message": "Byli změněni uživatelé pro organizaci $ORGNAME$ ($ID$).",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
       },
       "orgname": {
         "content": "$2",
@@ -7313,9 +7528,6 @@
   },
   "groupAccess": {
     "message": "Přístup skupiny"
-  },
-  "groupAccessUserDesc": {
-    "message": "Udělí členům přístup ke sbírkám přidáním do 1 nebo více skupin."
   },
   "invitedUsers": {
     "message": "Uživatelé byli pozváni"
@@ -7594,17 +7806,11 @@
   "openOrgInviteAcceptResetPasswordKeyRequired": {
     "message": "Něco se pokazilo. Prosíme, aktualizujte stránku a zkuste to znovu."
   },
-  "openOrgInviteAcceptSingleOrgOtherOrg": {
-    "message": "Organizace, ve které jste již členem, jen umožňuje, aby její členové patřili do jedné organizace."
-  },
   "openOrgInviteAcceptSingleOrgErrorOtherOrg": {
     "message": "Organizace, ve které jste již členem, jen umožňuje, aby její členové měli přístup k jednomu sdílenému trezoru."
   },
   "openOrgInviteAcceptSingleOrgErrorTargetOrg": {
     "message": "Organizace, do které se snažíte vstoupit, jen umožňuje, aby její členové měli přístup k jednomu asdílenému terzoru."
-  },
-  "openOrgInviteAcceptSingleOrgTargetOrg": {
-    "message": "Organizace, do které se snažíte vstoupit, umožňuje svým členům být členy jen jedné organizace."
   },
   "openOrgInviteAcceptTwoFactorRequired": {
     "message": "Musíte nastavit dvoufázové přihlášení, abyste se mohli připojit k této organizaci."
@@ -7819,10 +8025,22 @@
     "message": "Nastavte limit počtu uživatelů pro Vaše předplatné. Jakmile tohoto limitu dosáhnete, nebudete moci pozvat nové členy."
   },
   "limitSmSubscriptionDesc": {
-    "message": "Nastavte limit počtu uživatelů pro předplatné do Správce tajných klíčů. Jakmile tohoto limitu dosáhnete, nebudete moci pozvat nové členy."
+    "message": "Nastavte limit počtu uživatelů pro předplatné do Secrets Manager. Jakmile tohoto limitu dosáhnete, nebudete moci pozvat nové členy."
   },
   "limitPrivilegedControlsSubscriptionDesc": {
     "message": "Nastavte limit počtu licencí pro své předplatné služby Privileged Controls. Jakmile bude tento limit vyčerpán, nebudete moci členům udělovat přístup k službě Privileged Controls."
+  },
+  "removePrivilegedControls": {
+    "message": "Odebrat Privileged Controls",
+    "description": "Label of the danger button on the organization subscription page and title of its confirmation dialog, both for removing the Privileged Controls subscription. 'Privileged Controls' is a product name and should not be translated."
+  },
+  "removePrivilegedControlsConfirmation": {
+    "message": "Každý uživatel ve Vaší organizaci ztratí přístup k Privileged Controls. Opravdu chcete pokračovat?",
+    "description": "Body of the warning dialog shown before the Privileged Controls subscription is removed from the organization. 'Privileged Controls' is a product name and should not be translated."
+  },
+  "privilegedControlsRemoved": {
+    "message": "Privileged Controls byly odebrány",
+    "description": "Success toast shown after the Privileged Controls subscription has been removed from the organization. 'Privileged Controls' is a product name and should not be translated."
   },
   "maximumSeatsCount": {
     "message": "Maximálně $COUNT$ uživatelů",
@@ -7870,7 +8088,7 @@
     "message": "Předplatné bylo aktualizováno"
   },
   "subscribedToSecretsManager": {
-    "message": "Předplatné bylo aktualizováno. Nyní máte přístup ke Správci tajných klíčů."
+    "message": "Předplatné bylo aktualizováno. Nyní máte přístup k Secrets Manager."
   },
   "additionalOptions": {
     "message": "Další volby"
@@ -8202,8 +8420,8 @@
   "acceptInviteWithMasterPassword": {
     "message": "Chcete-li dokončit přijetí této pozvánky, přihlaste se pomocí hlavního hesla."
   },
-  "ssoLoginRequiresInviteAcceptance": {
-    "message": "Nemůžete se přihlásit pomocí SSO, dokud nepřijmete pozvánku do $ORGANIZATION_NAME$.",
+  "checkYourEmailToFinishJoiningOrg": {
+    "message": "Pro dokončení připojení k $ORGANIZATION_NAME$ zkontrolujte svůj e-mail.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8211,8 +8429,11 @@
       }
     }
   },
-  "ssoStagedOrgUserDirectInviteEmailSent": {
-    "message": "Pro dokončení připojení k $ORGANIZATION_NAME$ zkontrolujte svůj e-mail.",
+  "couldntCompleteLogin": {
+    "message": "Nelze dokončit přihlášení"
+  },
+  "ssoOrgInviteRequiredContactAdmin": {
+    "message": "Musíte být pozváni do $ORGANIZATION_NAME$, abyste se mohli připojit a zobrazit její trezor Bitwarden. Pro pomoc kontaktujte správce.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8320,6 +8541,9 @@
     "message": "vybráno",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
+  "noActionsAvailable": {
+    "message": "Nejsou dostupné žádné akce"
+  },
   "recommended": {
     "message": "Doporučeno"
   },
@@ -8336,6 +8560,37 @@
   "good": {
     "message": "Dobré",
     "description": "ex. A good password. Scale: Very Weak -> Weak -> Good -> Strong"
+  },
+  "reused": {
+    "message": "Znovu použito",
+    "description": "ex. A password that is reused across multiple logins."
+  },
+  "exposed": {
+    "message": "Uniklé",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "changePassword": {
+    "message": "Změnit heslo"
+  },
+  "passwordExposedInDataBreach": {
+    "message": "Heslo uniklo při úniku dat.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "Heslo je příliš krátké nebo jednoduché.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "Heslo bylo znovu použito pro několik přihlášení.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "Zranitelné",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "Vaše organizace Vás požádala o změnu tohoto hesla.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
     "message": "Slabé",
@@ -8434,6 +8689,9 @@
   },
   "viewApiKey": {
     "message": "Zobrazit klíč API"
+  },
+  "copyApiKey": {
+    "message": "Kopírovat klíč API"
   },
   "rotateApiKey": {
     "message": "Měnit klíč API"
@@ -8765,18 +9023,12 @@
   "singleOrgPolicyDescListVfo1": {
     "message": "Členové se nemohou připojit k dalším trezorům organizace."
   },
-  "singleOrgPolicyDescV2": {
-    "message": "Členové této organizace se nemohou stát členy jiných organizací. Stávajícím členům, kteří jsou členy jiných organizací, bude po aktivaci této zásady odebrán přístup. Tato zásada se nevztahuje na vlastníky a správce."
-  },
   "singleOrgPolicyDescV2Vfo1": {
     "message": "Členové se nemohou stát členy jiných organizací. Stávajícím členům, kteří jsou členy jiných organizací, bude po aktivaci této zásady odebrán přístup. Tato zásada se nevztahuje na vlastníky a správce.",
     "description": "VFO1 terminology variant of 'singleOrgPolicyDescV2'"
   },
   "singleOrgBlockCreateMessage": {
     "message": "Vaše aktuální organizace má pravidla, která Vám nedovolují připojit se k více než jedné organizaci. Obraťte se na správce organizace nebo se zaregistrujte z jiného účtu na Bitwardenu."
-  },
-  "singleOrgPolicyMemberWarning": {
-    "message": "Nevyhovující členové budou zařazeni do statusu odvolaných členů, dokud neopustí všechny ostatní organizace. Správci jsou osvobozeni a mohou obnovit členy, jakmile je splněna podmínka shody."
   },
   "requireSso": {
     "message": "Vyžadovat ověření jednotného přihlášení"
@@ -8788,9 +9040,6 @@
   "requireSsoPolicyDescListV2Vfo1": {
     "message": "Vyžadovat, aby se všichni členové přihlašovali pomocí SSO.",
     "description": "'SSO' is an abbreviation of 'single sign-on'."
-  },
-  "requireSsoPolicyTitle": {
-    "message": "Vyžadovat jednotné přihlášení (SSO)"
   },
   "requireSsoPolicyDescV2": {
     "message": "Vyžaduje, aby se členové přihlašovali pomocí SSO. Tato zásada se nebude vztahovat na vlastníky a správce."
@@ -8804,9 +9053,6 @@
   "requireSsoPolicyReqV2Vfo1": {
     "message": "Než tuto zásadu povolíte, musíte nejprve povolit zásadu členství pro jednu organizaci.",
     "description": "VFO1 terminology variant of 'requireSsoPolicyReqV2'"
-  },
-  "requireSingleOrganizationPolicy": {
-    "message": "Než tuto zásadu povolíte, musíte nejprve povolit zásadu pro jednu organizaci."
   },
   "requireSingleOrganizationPolicyVfo1": {
     "message": "Než tuto zásadu povolíte, musíte nejprve povolit zásadu členství pro jednu organizaci.",
@@ -8923,6 +9169,10 @@
     "message": "Opravdu chcete tento Send trvale smazat?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "deleteSendConfirmation": {
+    "message": "Opravdu chcete smazat tento Send?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "deletionDate": {
     "message": "Datum smazání"
   },
@@ -8966,14 +9216,34 @@
     "message": "Kopírovat odkaz pro Send",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "removeAuth": {
+    "message": "Odebrat heslo nebo ověření e-mailu"
+  },
+  "removedAuth": {
+    "message": "Heslo nebo ověření e-mailu bylo odebráno"
+  },
+  "removeAuthConfirmation": {
+    "message": "Opravdu chcete odebrat požadavek na heslo nebo ověření e-mailu z tohoto Send?"
+  },
   "removePassword": {
     "message": "Odebrat heslo"
+  },
+  "removeEmailVerification": {
+    "message": "Odebrat ověření e-mailu"
   },
   "removedPassword": {
     "message": "Heslo bylo odebráno"
   },
-  "removePasswordConfirmation": {
-    "message": "Opravdu chcete odebrat heslo?"
+  "removedEmailVerification": {
+    "message": "Ověření e-mailu bylo odebráno"
+  },
+  "removeSendPasswordConfirmation": {
+    "message": "Opravdu chcete odebrat požadavek na heslo z tohoto Send?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "removeSendEmailVerificationConfirmation": {
+    "message": "Opravdu chcete odebrat požadavek na ověření e-mailu z tohoto Send?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "allSends": {
     "message": "Všechny Sends"
@@ -9071,6 +9341,12 @@
   },
   "addEmergencyContact": {
     "message": "Přidat nouzový kontakt"
+  },
+  "emergencyContactUpgradeTitle": {
+    "message": "Přidat důvěryhodný kontakt jako zálohu"
+  },
+  "emergencyContactUpgradeDescription": {
+    "message": "Určete důvěryhodnou osobu, která bude mít přístup do Vašeho trezoru v případě, že se zamknete mimo trezor."
   },
   "designatedEmergencyContacts": {
     "message": "Označen jako nouzový kontakt"
@@ -9199,15 +9475,9 @@
       }
     }
   },
-  "centralizeDataOwnership": {
-    "message": "Centralizovat vlastnictví organizace"
-  },
   "centralizeDataOwnershipVfo1": {
     "message": "Centralizované vlastnictví organizace",
     "description": "VFO1 terminology variant of 'centralizeDataOwnership'"
-  },
-  "centralizeDataOwnershipDesc": {
-    "message": "Všechny položky uživatele budou vlastněny a spravovány organizací. Správci a vlastníci jsou osvobozeni. "
   },
   "centralizeDataOwnershipDescListVfo1": {
     "message": "Všechny položky členů budou vlastněny a spravovány organizací."
@@ -9244,15 +9514,9 @@
     "message": "Všechny položky členů budou ve vlastnictví a správě organizace. Tato zásada se nevztahuje na vlastníky a správce. ",
     "description": "Replaces centralizeDataOwnershipDescV2 to avoid duplicating the 'Learn more about' text already present in the adjacent centralizeDataOwnershipContentAnchor link"
   },
-  "centralizeDataOwnershipBenefit3V2": {
-    "message": "Všem uživatelům poskytněte vyhrazený prostor \"Moje položky\" pro správu jejich vlastních přihlašovacích údajů."
-  },
   "centralizeDataOwnershipBenefit3Vfo1": {
     "message": "Všem uživatelům poskytněte vyhrazený prostor \"Moje položky\" pro správu jejich vlastních přihlašovacích údajů.",
     "description": "VFO1 terminology variant of 'centralizeDataOwnershipBenefit3V2'"
-  },
-  "promptUsersToMoveItemsV2": {
-    "message": "Vyzvat uživatele k přesunutí jejich položek trezoru do organizace"
   },
   "promptUsersToMoveItemsVfo1": {
     "message": "Vyzvat uživatele k přesunutí jejich položek v trezoru do organizace",
@@ -9298,10 +9562,6 @@
   "automaticUserConfirmation": {
     "message": "Automatické potvrzení uživatele"
   },
-  "autoConfirmDescription": {
-    "message": "Noví uživatelé pozvaní do organizace budou automaticky potvrzeni při odemknutí zařízení správce.",
-    "description": "This is the description of the policy as it appears in the 'Policies' page"
-  },
   "autoConfirmDescriptionVfo1": {
     "message": "Noví uživatelé pozvaní do trezoru organizace budou automaticky potvrzeni při odemknutí zařízení správce.",
     "description": "VFO1 terminology variant of 'autoConfirmDescription', shown in the policies list"
@@ -9323,10 +9583,6 @@
   "autoConfirmExtensionOpened": {
     "message": "Rozšíření prohlížeče Bitwarden bylo úspěšně otevřeno. Nyní můžete aktivovat automatické potvrzení uživatele."
   },
-  "autoConfirmPolicyEditDescription": {
-    "message": "Noví uživatelé pozvaní do organizace budou automaticky potvrzeni při odemknutí zařízení správce. Před zapnutím této zásady zkontrolujte a odsouhlaste následující: ",
-    "description": "This is the description of the policy as it appears inside the policy edit dialog"
-  },
   "autoConfirmPolicyEditDescriptionVfo1": {
     "message": "Noví uživatelé pozvaní do trezoru organizace budou automaticky potvrzeni při odemknutí zařízení správce. Před zapnutím této zásady zkontrolujte a odsouhlaste následující: ",
     "description": "VFO1 terminology variant of 'autoConfirmPolicyEditDescription'"
@@ -9341,22 +9597,13 @@
     "message": "Více o rizicích",
     "description": "The is the link copy for the first check box option in the edit policy dialog"
   },
-  "autoConfirmSingleOrgRequired": {
-    "message": "Vyžadují se jednotné zásady organizace. "
-  },
   "autoConfirmSingleOrgRequiredVfo1": {
     "message": "Vyžadují se jednotné zásady trezoru organizace. ",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequired'"
   },
-  "autoConfirmSingleOrgRequiredDesc": {
-    "message": "Pro aktivaci této automatizace musí všichni členové patřit pouze do této organizace."
-  },
   "autoConfirmSingleOrgRequiredDescVfo1": {
     "message": "Pro aktivaci této automatizace musí všichni členové patřit jen do trezoru této organizace.",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequiredDesc'"
-  },
-  "autoConfirmSingleOrgExemption": {
-    "message": "Jednotné zásady organizace se budou vztahovat na všechny role. "
   },
   "autoConfirmSingleOrgExemptionVfo1": {
     "message": "Jednotné zásady trezoru organizace se budou vztahovat na všechny role. ",
@@ -9424,6 +9671,24 @@
       }
     }
   },
+  "sentInviteReminderToUserId": {
+    "message": "Odesláno připomenutí pozvánky uživateli $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "resentInviteToUserId": {
+    "message": "Znovu odesláno pozvání uživateli $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
   "system": {
     "message": "Systém"
   },
@@ -9459,6 +9724,39 @@
   },
   "desktopAppAutofillPolicyDrawerDesc": {
     "message": "Zapne automatické vyplňování pro stolní počítače jako výchozí nastavení pro všechny členy. Můžete nastavit klávesovou zkratku a zvolit, zda musí členové provést potvrzení před vyplněním. Tato funkce je v beta verzi."
+  },
+  "keyboardShortcut": {
+    "message": "Klávesová zkratka"
+  },
+  "appAutofillShortcut": {
+    "message": "Zkratka automatického vyplňování aplikace"
+  },
+  "appAutofillShortcutDesc": {
+    "message": "Členové mohou tuto klávesovou zkratku kdykoli změnit."
+  },
+  "autotypeDefaultShortcutDesc": {
+    "message": "Použije výchozí zkratku Bitwardenu: $SHORTCUT$",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1",
+        "example": "Ctrl + Alt + B"
+      }
+    }
+  },
+  "autotypeCustomShortcutDesc": {
+    "message": "Zadejte vlastní zkratku."
+  },
+  "defaultKeyboardShortcutPolicyHint": {
+    "message": "Zahrňte Ctrl, Alt, nebo Win a alespoň 1 písmeno."
+  },
+  "alwaysAskBeforeFilling": {
+    "message": "Vždy se zeptat před vyplněním"
+  },
+  "alwaysAskBeforeFillingDesc": {
+    "message": "Vždy zobrazí členům výzvu k potvrzení, když je zadána zkratka pro desktopovou aplikaci."
+  },
+  "invalidShortcut": {
+    "message": "Neplatná zkratka"
   },
   "disableSend": {
     "message": "Odebrat Send"
@@ -9738,7 +10036,7 @@
     "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Learn more, see how it works, **or** try it now.'"
   },
   "developmentDevOpsAndITTeamsChooseBWSecret": {
-    "message": "Vývojáři i IT týmy si vybírají Správce tajných klíčů Bitwarden pro bezpečnou správu a nasazení do jejich své infrastruktury a tajných klíčů."
+    "message": "Vývojáři i IT týmy si vybírají Bitwarden Secrets Manager pro bezpečnou správu a nasazení do jejich své infrastruktury a tajných klíčů."
   },
   "centralizeSecretsManagement": {
     "message": "Centralizujte správu tajných klíčů."
@@ -9774,28 +10072,28 @@
     "message": "Přidat poznámku"
   },
   "bitwardenSecretsManager": {
-    "message": "Správce tajných klíčů Bitwarden"
+    "message": "Bitwarden Secrets Manager"
   },
   "moreProductsFromBitwarden": {
     "message": "Více produktů od Bitwardenu"
   },
   "requestAccessToSecretsManager": {
-    "message": "Požádat o přístup ke Správci tajných klíčů"
+    "message": "Požádat o přístup do Secrets Manager"
   },
   "youNeedApprovalFromYourAdminToTrySecretsManager": {
-    "message": "Potřebujete schválení správce, abyste mohli vyzkoušet Správce tajných klíčů."
+    "message": "Potřebujete schválení správce, abyste mohli vyzkoušet Secrets Manager."
   },
   "smAccessRequestEmailSent": {
-    "message": "Žádost o přístup ke Správci tajných klíčů byla odeslána e-mailem správcům."
+    "message": "Žádost o přístup do Secrets Manager byla odeslána e-mailem správcům."
   },
   "requestAccessSMDefaultEmailContent": {
-    "message": "Zdravím,\n\nžádám o předplatné Správce tajných klíčů Bitwarden pro náš tým. Vaše podpora by pro nás znamenala mnoho!\n\nSprávce tajných klíčů Bitwarden je end-to-end řešení pro správu šifrovaných tajných klíčů pro bezpečné ukládání, sdílení a nasazení strojových pověření, jako jsou klíče API, databázová hesla a ověřovací certifikáty.\n\nSprávce klíčů nám pomůže:\n\n- zlepšit zabezpečení\n- zjednodušit provoz\n- zabránit nákladným únikům tajných klíčů\n\nChcete-li požádat o bezplatnou zkušební verzi pro náš tým, obraťte se na společnost Bitwarden.\n\nDěkujeme Vám za pomoc!"
+    "message": "Zdravím,\n\nžádám o předplatné Bitwarden Secrets Manager pro náš tým. Vaše podpora by pro nás znamenala mnoho!\n\nBitwarden Secrets Manager je end-to-end řešení pro správu šifrovaných tajných klíčů pro bezpečné ukládání, sdílení a nasazení strojových pověření, jako jsou klíče API, databázová hesla a ověřovací certifikáty.\n\nSecrets Manager nám pomůže:\n\n- zlepšit zabezpečení\n- zjednodušit provoz\n- zabránit nákladným únikům tajných klíčů\n\nChcete-li požádat o bezplatnou zkušební verzi pro náš tým, obraťte se na společnost Bitwarden.\n\nDěkujeme Vám za pomoc!"
   },
   "giveMembersAccess": {
     "message": "Umožnit členům přístup:"
   },
   "viewAndSelectTheMembers": {
-    "message": "zobrazit a vybrat členy, kterým chcete povolit přístup do Správce tajných klíčů."
+    "message": "zobrazit a vybrat členy, kterým chcete povolit přístup do Secrets Manager."
   },
   "openYourOrganizations": {
     "message": "Otevřít"
@@ -10016,9 +10314,6 @@
   "accountRecoverySingleOrgRequirementDesc": {
     "message": "Před aktivací této zásady musí být povolena jednotná pravidla organizace."
   },
-  "accountRecoveryPolicySingleOrgReqV2": {
-    "message": "Než tuto zásadu povolíte, musíte nejprve povolit zásadu pro jednu organizaci."
-  },
   "accountRecoveryPolicySingleOrgReqV2Vfo1": {
     "message": "Než tuto zásadu povolíte, musíte nejprve povolit zásadu členství pro jednu organizaci.",
     "description": "VFO1 terminology variant of 'accountRecoveryPolicySingleOrgReqV2'"
@@ -10117,7 +10412,7 @@
     }
   },
   "reinviteSuccessToast": {
-    "message": "1 pozvánka odeslána"
+    "message": "1 pozvánka byla odeslána"
   },
   "bulkReinviteSentToast": {
     "message": "$COUNT$ pozvánek odesláno",
@@ -10531,9 +10826,6 @@
   "disableExport": {
     "message": "Odebrat export"
   },
-  "disablePersonalVaultExportDescriptionV2": {
-    "message": "Neumožní členům exportovat data z jejich individuálních úložišť. Tato zásada se nevztahuje na vlastníky a správce."
-  },
   "disablePersonalVaultExportDescriptionVfo1": {
     "message": "Neumožní členům exportovat data z jejich trtezoru. Tato zásada se nevztahuje na vlastníky a správce.",
     "description": "VFO1 terminology variant of 'disablePersonalVaultExportDescriptionV2'"
@@ -10550,9 +10842,6 @@
   },
   "enableAutofillOnPageLoad": {
     "message": "Povolit automatické vyplňování při načítání stránky"
-  },
-  "activateAutofillPolicyDescription": {
-    "message": "Aktivuje automatické vyplnění při načítání stránky pro rozšíření prohlížeče pro všechny existující i nové členy."
   },
   "activateAutofillPolicyDescriptionListVfo1": {
     "message": "V rozšíření prohlížeče pro všechny členy povolí nastavení automatického vyplňování při načtení stránky."
@@ -10776,9 +11065,6 @@
   "redeem": {
     "message": "Uplatnit"
   },
-  "sponsoredFamiliesSelectOffer": {
-    "message": "Vyberte organizaci, kterou chcete sponzorovat"
-  },
   "selectAFamilyVault": {
     "message": "Vyberte rodinný trezor"
   },
@@ -10790,9 +11076,6 @@
   },
   "sponsoredFamiliesLeaveCopy": {
     "message": "Pokud odeberete nabídku nebo budete odebráni ze sponzorské organizace, Vaše sponzorství rodiny vyprší k dalšímu datu obnovy."
-  },
-  "acceptBitwardenFamiliesHelp": {
-    "message": "Přijmout nabídku pro existující organizaci nebo vytvořit novou organizaci rodin."
   },
   "acceptSponsoredFamiliesPlanHelp": {
     "message": "$ORGANIZATION$ Vám sponzorovala bezplatný tarif Bitwarden Families! Tento bezplatný tarif můžete použít pro stávající rodinný trezor nebo si vytvořit nový.",
@@ -10822,9 +11105,6 @@
         "example": "You must have at least one existing Families organization."
       }
     }
-  },
-  "sponsoredFamiliesOffer": {
-    "message": "Přijmout Bitwarden pro rodinu zdarma"
   },
   "acceptSponsoredFamiliesPlan": {
     "message": "Přijmout sponzorovaný plán Families"
@@ -11006,9 +11286,6 @@
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "Nabídka sponzorství vypršela. Vytvořenou organizaci můžete smazat, abyste se vyhnuli poplatku na konci 7denní zkušební doby. V opačném případě můžete tuto výzvu zavřít, abyste si organizaci ponechali a převzali odpovědnost za vyúčtování."
-  },
-  "newFamiliesOrganization": {
-    "message": "Nová organizace Families"
   },
   "createVault": {
     "message": "Vytvořit trezor"
@@ -11250,6 +11527,9 @@
   },
   "masterPassword": {
     "message": "Hlavní heslo"
+  },
+  "passkeys": {
+    "message": "Přístupové klíče"
   },
   "security": {
     "message": "Zabezpečení"
@@ -12446,20 +12726,11 @@
   "groupInfo": {
     "message": "Informace o skupině"
   },
-  "editGroupMembersDesc": {
-    "message": "Udělí členům přístup k přiřazeným sbírkám skupiny."
-  },
   "editGroupMembersDescSharedFolders": {
     "message": "Udělí členům přístup k přiřazeným sdíleným složkám skupiny."
   },
-  "editGroupCollectionsDesc": {
-    "message": "Udělí členům přístup ke sbírkám přidáním do této skupiny."
-  },
   "editGroupSharedFoldersDesc": {
     "message": "Udělí členům přístup ke sdíleným složkám přidáním do této skupiny."
-  },
-  "restrictedCollectionAssignmentDesc": {
-    "message": "Můžete přiřadit jen Vámi spravované sbírky."
   },
   "restrictedSharedFolderAssignmentDesc": {
     "message": "Můžete přiřadit jen Vámi spravované sdílené složky."
@@ -12497,9 +12768,6 @@
   "noSharedFolder": {
     "message": "Žádná sdílená složka",
     "description": "VFO1 terminology feature flag variant of noCollection"
-  },
-  "noCollectionsAdded": {
-    "message": "Nebyly přidány žádné sbírky"
   },
   "noSharedFoldersAdded": {
     "message": "Nebyly přidány žádné sdílené složky"
@@ -12706,6 +12974,18 @@
   "needsConfirmation": {
     "message": "Vyžaduje potvrzení"
   },
+  "membersNeedConfirmation": {
+    "message": "$COUNT$ členů potřebuje potvrzení",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "memberNeedsConfirmation": {
+    "message": "1 člen potřebuje potvrzení"
+  },
   "memberRole": {
     "message": "Role člena"
   },
@@ -12824,7 +13104,7 @@
     "message": "Exportování tajných dat organizace"
   },
   "exportingOrganizationSecretDataDescription": {
-    "message": "Exportována budou jen data Správce tajných klíčů přidružená k položce $ORGANIZATION$. Položky v ostatních produktech a položky z jiných organizací nebudou zahrnuty.",
+    "message": "Exportována budou jen data Secrets Manager přidružená k položce $ORGANIZATION$. Položky v ostatních produktech a položky z jiných organizací nebudou zahrnuty.",
     "placeholders": {
       "ORGANIZATION": {
         "content": "$1",
@@ -12932,19 +13212,102 @@
     "message": "Skupina/Uživatel"
   },
   "secretsManager": {
-    "message": "Správce tajných klíčů"
+    "message": "Secrets Manager"
   },
   "secretsManagerAccessDescription": {
-    "message": "Aktivuje přístup uživatele ke Správci tajných klíčů."
+    "message": "Aktivuje přístup uživatele do Secrets Manager."
   },
   "grantSecretsManager": {
-    "message": "Udělit přístup ke Správci tajných klíčů"
+    "message": "Udělit přístup do Secrets Manager"
   },
   "userAccessSecretsManagerGA": {
-    "message": "Tento uživatel může přistupovat ke Správci tajných klíčů"
+    "message": "Tento uživatel může přistupovat k Secrets Manager"
+  },
+  "products": {
+    "message": "Produkty"
   },
   "privilegedControls": {
     "message": "Privileged Controls",
+    "description": "'Privileged Controls' is a product name and should not be translated."
+  },
+  "privilegedControlsPurchaseDesc": {
+    "message": "S tímto doplňkem pro správce hesel Bitwarden můžete rychle a snadno zabezpečit své privilegované a pro podnikání klíčové účty.",
+    "description": "'Bitwarden Password Manager' is a product name and should not be translated."
+  },
+  "privilegedControlsFeatureCredentialLeasing": {
+    "message": "Pronájem přihlašovacích údajů"
+  },
+  "privilegedControlsFeatureAccessRules": {
+    "message": "Pokročilá přístupová pravidla"
+  },
+  "privilegedControlsFeatureRotation": {
+    "message": "Automatická rotace hesla"
+  },
+  "privilegedControlsFeatureAuditLog": {
+    "message": "Protokoly o auditu připravené v souladu s právními předpisy"
+  },
+  "privilegedControlsFeatureGovernanceDashboard": {
+    "message": "Řídicí panel"
+  },
+  "addPrivilegedControls": {
+    "message": "Přidat Privileged Controls",
+    "description": "'Privileged Controls' is a product name and should not be translated."
+  },
+  "seatLimit": {
+    "message": "Limit uživatelů",
+    "description": "Upper limit of seats to allow through autoscaling"
+  },
+  "whatsIncluded": {
+    "message": "Co je obsaženo"
+  },
+  "pricePerMember": {
+    "message": "$COST$ za uživatele",
+    "placeholders": {
+      "cost": {
+        "content": "$1",
+        "example": "$10.00"
+      }
+    }
+  },
+  "privilegedControlsSeatsAbovePasswordManagerSeats": {
+    "message": "Počet uživatelů nemůže být větší než počet uživatelů ve správci hesel ($COUNT$).",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "50"
+      }
+    }
+  },
+  "privilegedControlsSeatLimitAbovePasswordManagerSeats": {
+    "message": "Limit uživatelů nemůže být větší než počet uživatelů ve správci hesel ($COUNT$).",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "50"
+      }
+    }
+  },
+  "privilegedControlsSeatLimitAbovePasswordManagerSeatLimit": {
+    "message": "Limit uživatelů nemůže být větší než limit uživatelů ve správci hesel ($COUNT$).",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "75"
+      }
+    }
+  },
+  "privilegedControlsSeatLimitDesc": {
+    "message": "Nastavte limit počtu licencí pro své předplatné služby Privileged Controls. Jakmile bude tento limit dosažen, nebudete moci více členům udělovat přístup k službě Privileged Controls.",
+    "description": "'Privileged Controls' is a product name and should not be translated."
+  },
+  "privilegedControlsSeatLimitNotAboveSeats": {
+    "message": "Maximální počet uživatelů musí být větší než počet uživatelů."
+  },
+  "privilegedControlsPurchased": {
+    "message": "Předplatné aktualizováno. Nyní máte Privileged Controls.",
     "description": "'Privileged Controls' is a product name and should not be translated."
   },
   "privilegedControlsAccessDescription": {
@@ -13206,7 +13569,7 @@
     "description": "Link to a downloadable resource. This will be used as part of a larger phrase. Example: Download the Secrets Manager CLI"
   },
   "smCLI": {
-    "message": "CLI Správce tajných klíčů"
+    "message": "CLI Secrets Manager"
   },
   "importSecrets": {
     "message": "Importovat tajné klíče"
@@ -13215,7 +13578,7 @@
     "message": "Začínáme"
   },
   "getStartedWithSecretsManager": {
-    "message": "Začínáme se Správcem tajných klíčů"
+    "message": "Začínáme se Secrets Manager"
   },
   "smOnboardingChecklistSubtitle": {
     "message": "Dokončete tyto kroky a začněte spravovat tajné klíče Vašeho týmu"
@@ -13413,10 +13776,6 @@
     "message": "Při přihlašování pomocí SSO nebudou členové potřebovat hlavní heslo. Hlavní heslo je nahrazeno šifrovacím klíčem uloženým v zařízení, čímž se toto zařízení stane důvěryhodným. Důvěryhodné bude první zařízení, na kterém si člen vytvoří účet a do kterého se přihlásí. Nová",
     "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
-  "memberDecryptionOptionTdeDescLink1": {
-    "message": "zařízení budou muset být schválena",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
   "memberDecryptionOptionTdeDescVfo1Link1": {
     "message": "Jednotný trezor organizace",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Part of the sentence: 'The [single organization vault], [SSO required], and [Account recovery administration] policies will turn on automatically.'"
@@ -13440,26 +13799,6 @@
   "memberDecryptionOptionTdeDescVfo1Part4": {
     "message": "- tyto zásady se zapnou automaticky.",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Closing text after the final policy link."
-  },
-  "memberDecryptionOptionTdeDescPart2": {
-    "message": "stávajícím důvěryhodným zařízením",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink2": {
-    "message": "nebo správcem. Při",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart3": {
-    "message": "použití této možnosti se zapne zásada jednotné organizace, zásada",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink3": {
-    "message": "požadovaného SSO a ",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart4": {
-    "message": "zásada správy obnovení účtu.",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
   "orgPermissionsUpdatedMustSetPassword": {
     "message": "Oprávnění Vaší organizace byla aktualizována. To vyžaduje nastavení hlavního hesla.",
@@ -13494,11 +13833,33 @@
   "recoverAccount": {
     "message": "Obnovit účet"
   },
+  "recover": {
+    "message": "Obnovit",
+    "description": "Button in a member's row that opens the account recovery dialog."
+  },
+  "recoverAccountForMember": {
+    "message": "Obnovit účet pro $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alice Smith"
+      }
+    }
+  },
+  "noActionsForMember": {
+    "message": "Žádné akce pro $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alice Smith"
+      }
+    }
+  },
   "recoverAccountWarning": {
     "message": "Po resetování hesla nebo dvoufázového přihlášení pro tohoto člena, budou informováni o změně a odhlášeni."
   },
-  "accountRecoveryPolicyDescV2": {
-    "message": "Obnoví účty, když je zapomenuto nebo ztraceno hlavní heslo, dvoufázové přihlášení nebo důvěryhodná zařízení."
+  "recoverAccountRemovesFromOtherOrganizations": {
+    "message": "Obnovení tohoto účtu odebere uživatele z jiných organizací, kromě těch, které vlastní."
   },
   "accountRecoveryPolicyWarningV2": {
     "message": "Existující účty s hlavním heslem vyžadují, aby se členové sami přihlásili před tím, než budou moci správci obnovit své účty."
@@ -13522,7 +13883,7 @@
     "message": "Uživatel obnoví své hlavní heslo prostřednictvím obnovy účtu."
   },
   "activatedAccessToSecretsManager": {
-    "message": "Aktivován přístup uživatele ke Správci tajných klíčů",
+    "message": "Aktivován přístup uživatele do Secrets Manager",
     "description": "Confirmation message that one or more users gained access to Secrets Manager"
   },
   "activatedAccessToPrivilegedControls": {
@@ -13533,7 +13894,7 @@
     "message": "Aktivovat přístup"
   },
   "bulkEnableSecretsManagerDescription": {
-    "message": "Udělte následujícím členům přístup ke Správci tajných klíčů. Role udělená ve Správci hesel se bude vztahovat na Správce tajných klíčů.",
+    "message": "Udělte následujícím členům přístup do Secrets Manager. Role udělená ve Správci hesel se bude vztahovat na Secrets Manager.",
     "description": "This description is shown to an admin when they are attempting to add more users to Secrets Manager."
   },
   "bulkEnablePrivilegedControlsDescription": {
@@ -13541,7 +13902,7 @@
     "description": "This description is shown to an admin when they are attempting to grant users access to Privileged Controls. 'Privileged Controls' is a product name and should not be translated."
   },
   "activateSecretsManager": {
-    "message": "Aktivovat Správce tajných klíčů"
+    "message": "Aktivovat Secrets Manager"
   },
   "activatePrivilegedControls": {
     "message": "Aktivovat Privileged Controls",
@@ -13651,7 +14012,7 @@
     }
   },
   "startYour7DayFreeTrialOfBitwardenSecretsManagerFor": {
-    "message": "Začněte 7denní bezplatnou zkušební verzi Správce tajných klíčů Bitwarden pro $ORG$",
+    "message": "Začněte 7denní bezplatnou zkušební verzi Bitwarden Secrets Manager pro $ORG$",
     "placeholders": {
       "org": {
         "content": "$1",
@@ -13698,23 +14059,8 @@
   "inviteUsers": {
     "message": "Pozvat uživatele"
   },
-  "secretsManagerForPlan": {
-    "message": "Správce tajných klíčů pro $PLAN$",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
-  "secretsManagerForPlanDesc": {
-    "message": "Pro inženýrské týmy a týmy DevOps ke správě klíčů v celém životním cyklu vývoje softwaru."
-  },
-  "free2PersonOrganization": {
-    "message": "Zdarma a organizace do 2 osob"
-  },
-  "freePlanWithSharedVault": {
-    "message": "Bezplatný plán se sdíleným trezorem"
+  "secretsManagerPurchaseDesc": {
+    "message": "Umožněte svým technickým a DevOps týmům centrálně ukládat, spravovat a nasazovat tajné údaje v průběhu celého životního cyklu vývoje softwaru."
   },
   "unlimitedSecrets": {
     "message": "Neomezené klíče"
@@ -13749,11 +14095,12 @@
       }
     }
   },
-  "subscribeToSecretsManager": {
-    "message": "Používat Správce tajných klíčů"
+  "addSecretsManager": {
+    "message": "Přidat Secrets Manager",
+    "description": "'Secrets Manager' is a product name and should not be translated."
   },
   "addSecretsManagerUpgradeDesc": {
-    "message": "Přidáním Správce tajných klíčů k aktualizovanému plánu si zachováte přístup ke všem klíčům vytvořeným v předchozím plánu."
+    "message": "Přidáním Secrets Manager k aktualizovanému plánu si zachováte přístup ke všem klíčům vytvořeným v předchozím plánu."
   },
   "additionalServiceAccounts": {
     "message": "Další účty služby"
@@ -13782,32 +14129,17 @@
   "sharedFolderManagement": {
     "message": "Nastavení sdílených složek"
   },
-  "collectionManagementDescription": {
-    "message": "Nastaví chování sbírky pro organizaci"
-  },
   "sharedFolderManagementDescription": {
     "message": "Nastavte, jak se sdílené složky chovají v trezoru organizace."
-  },
-  "learnMoreAboutCollectionManagement": {
-    "message": "Další informace o sbírkách"
   },
   "learnMoreAboutSharedFolderManagement": {
     "message": "Zjistěte více o sdílených složkách"
   },
-  "allowAdminAccessToAllCollectionItemsDescription": {
-    "message": "Povolit vlastníkům a správcům spravovat všechny sbírky a položky z konzole administrace"
-  },
   "allowAdminAccessToAllSharedFoldersDescription": {
     "message": "Povolit vlastníkům a správcům spravovat všechny sdílené složky a položky z konzole administrace"
   },
-  "restrictCollectionCreationDescription": {
-    "message": "Omezí vytváření sbírky na vlastníky a správce"
-  },
   "restrictSharedFolderCreationDescription": {
     "message": "Omezí vytváření sdílené složky na vlastníky a správce"
-  },
-  "restrictCollectionDeletionDescription": {
-    "message": "Omezí vytváření sbírky na vlastníky a správce"
   },
   "restrictSharedFolderDeletionDescription": {
     "message": "Omezí mazání sdílené složky na vlastníky a správce"
@@ -13820,9 +14152,6 @@
     "message": " oprávněním",
     "description": "This will be used as part of a larger sentence, broken up to allow styling of the middle portion. Full sentence: 'Restrict item deletion to members with the [Manage collection] permission'"
   },
-  "updatedCollectionManagement": {
-    "message": "Aktualizované nastavení správy sbírky"
-  },
   "updatedSharedFolderManagement": {
     "message": "Aktualizované nastavení správy sdílené složky"
   },
@@ -13830,7 +14159,7 @@
     "message": "Cena předplatného Správce hesel"
   },
   "secretsManagerPlanPrice": {
-    "message": "Cena předplatného Správce tajných klíčů"
+    "message": "Cena předplatného Secrets Manager"
   },
   "privilegedControlsPlanPrice": {
     "message": "Cena plánu Privileged Controls",
@@ -13857,9 +14186,6 @@
   "loggedInExclamation": {
     "message": "Přihlášeno!"
   },
-  "assignCollectionAccess": {
-    "message": "Přiřadit přístup ke sbírce"
-  },
   "assignSharedFolderAccess": {
     "message": "Přiřadit přístup",
     "description": "VFO1 terminology feature flag variant of assignCollectionAccess"
@@ -13870,15 +14196,9 @@
   "editedCollection": {
     "message": "Upravená sbírka"
   },
-  "collectionEdited": {
-    "message": "Sbírka byla upravena"
-  },
   "sharedFolderEdited": {
     "message": "Sdílená složka byla upravena",
     "description": "VFO1 terminology feature flag variant of collectionEdited"
-  },
-  "collectionsEdited": {
-    "message": "Sbírky byly upraveny"
   },
   "sharedFoldersEdited": {
     "message": "Sdílené složky byly upraveny",
@@ -13912,26 +14232,8 @@
   "passkeyNotCopiedAlert": {
     "message": "Přístupový klíč nebude zkopírován do duplikované položky. Chete pokračovat v duplikování této položky?"
   },
-  "modifiedCollectionManagement": {
-    "message": "Upraveno nastavení správy sbírky $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "modifiedSharedFolderManagement": {
     "message": "Upraveno nastavení sdílené složky $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionCreationEnabled": {
-    "message": "Zapnuto nastavení omezení vytváření sbírky $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -13948,15 +14250,6 @@
       }
     }
   },
-  "limitCollectionCreationDisabled": {
-    "message": "Vypnuto nastavení omezení vytváření sbírky $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderCreationDisabled": {
     "message": "Vypnuto nastavení omezení vytváření sdílené složky $ID$.",
     "placeholders": {
@@ -13966,26 +14259,8 @@
       }
     }
   },
-  "limitCollectionDeletionEnabled": {
-    "message": "Zapnuto nastavení omezení mazání sbírky $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderDeletionEnabled": {
     "message": "Zapnuto nastavení omezení mazání sdílené složky $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionDeletionDisabled": {
-    "message": "Vypnuto nastavení omezení mazání sbírky $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14020,26 +14295,8 @@
       }
     }
   },
-  "allowAdminAccessToAllCollectionItemsEnabled": {
-    "message": "Zapnuto nastavení povolení vlastníkům a správcům spravovat všechny sbírky a položky $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "allowAdminAccessToAllSharedFolderItemsEnabled": {
     "message": "Zapnuto nastavení povolení vlastníkům a správcům spravovat všechny sdílené složky a položky $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "allowAdminAccessToAllCollectionItemsDisabled": {
-    "message": "Vypnuto nastavení povolení vlastníkům a správcům spravovat všechny sbírky a položky $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14107,43 +14364,25 @@
   "collectionAccessRestricted": {
     "message": "Přístup ke sbírce je omezen"
   },
-  "readOnlyCollectionAccess": {
-    "message": "Nemáte přístup ke správě této sbírky."
-  },
   "readOnlySharedFolderAccess": {
     "message": "Nemáte přístup ke správě této sdílené složky.",
     "description": "VFO1 terminology feature flag variant of readOnlyCollectionAccess"
-  },
-  "grantManageCollectionWarningTitle": {
-    "message": "Chybějící oprávnění pro správu sbírky"
   },
   "grantManagePermissionsWarningTitle": {
     "message": "Chybějící oprávnění pro správu",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarningTitle. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
   },
-  "grantManageCollectionWarning": {
-    "message": "Udělte oprávnění \"Spravovat sbírku\" pro úplnou správu sbírky, včetně jejího smazání."
-  },
   "grantManagePermissionsWarning": {
     "message": "Udělte oprávnění pro správu pro úplnou správu sdílené složky, včetně jejího smazání.",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarning. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
-  },
-  "grantCollectionAccess": {
-    "message": "Udělí skupinám nebo členům přístup k této sbírce."
   },
   "grantSharedFolderAccess": {
     "message": "Udělí skupinám nebo členům přístup k této sdílené složce.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccess"
   },
-  "grantCollectionAccessMembersOnly": {
-    "message": "Udělí členům přístup k této sbírce."
-  },
   "grantSharedFolderAccessMembersOnly": {
     "message": "Udělí členům přístup k této sdílené složce.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccessMembersOnly"
-  },
-  "adminCollectionAccess": {
-    "message": "Správci mohou přistupovat ke sbírkám a spravovat je."
   },
   "adminSharedFolderAccess": {
     "message": "Správci mohou přistupovat ke sdíleným složkám a spravovat je.",
@@ -14199,9 +14438,6 @@
   },
   "confirmationDetails": {
     "message": "Detaily potvrzení"
-  },
-  "smFreeTrialThankYou": {
-    "message": "Děkujeme za registraci do Správce tajných klíčů Bitwarden!"
   },
   "smFreeTrialConfirmationEmail": {
     "message": "Potvrzovací e-mail byl odeslán na "
@@ -14346,9 +14582,6 @@
   "restrictedGroupAccess": {
     "message": "Do skupin nemůžete přidat sami sebe."
   },
-  "cannotAddYourselfToCollections": {
-    "message": "Do sbírek nemůžete přidat sami sebe."
-  },
   "assign": {
     "message": "Přiřadit"
   },
@@ -14373,20 +14606,11 @@
   "assignToTheseCollections": {
     "message": "Přiřadit k těmto sbírkám"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Jen členové organizace s přístupem k těmto sbírkám budou moci vidět položku."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Jen členové trezoru s přístupem k těmto sdíleným složkám budou moci vidět položku."
   },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Jen členové organizace s přístupem k těmto sbírkám budou moci vidět položky."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Jen členové trezoru s přístupem k těmto sdíleným složkám budou moci vidět položky."
-  },
-  "selectCollectionsToAssign": {
-    "message": "Vyberte sbírky pro přiřazení"
   },
   "noCollectionsAssigned": {
     "message": "Nebyly přiřazeny žádné sbírky"
@@ -14397,26 +14621,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Sdílené složky byly úspěšně přidány"
   },
-  "itemMovedToCollection": {
-    "message": "Položka byla přesunuta do sbírky"
-  },
   "itemAddedToSharedFolder": {
     "message": "Položka byla přidána do sdílené složky"
-  },
-  "itemMovedToCollections": {
-    "message": "Položka byla přesunuta do sbírek"
   },
   "itemAddedToSharedFolders": {
     "message": "Položka byla přidána do sdílených složek"
   },
-  "itemsMovedToCollection": {
-    "message": "Položky byly přesunuty do sbírky"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Položky byly přidány do sdílené složky"
-  },
-  "itemsMovedToCollections": {
-    "message": "Položky byly přesunuty do sbírek"
   },
   "itemsAddedToSharedFolders": {
     "message": "Položky byly přidány do sdílených složek"
@@ -14646,15 +14858,6 @@
   "smAccessRemovalWarningMaMessage": {
     "message": "Tato akce odebere Váš přístup ke strojovému účtu."
   },
-  "machineAccountsIncluded": {
-    "message": "Zahrnuto $COUNT$ strojových účtů",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "additionalMachineAccountCost": {
     "message": "Pro další strojové účty $COST$ měsíčně",
     "placeholders": {
@@ -14762,13 +14965,13 @@
     "message": "Integrace"
   },
   "integrationsDesc": {
-    "message": "Automaticky synchronizuje tajné klíče se Správce tajných klíčů Bitwarden do služby třetí strany."
+    "message": "Automaticky synchronizuje tajné klíče s Bitwarden Secrets Manager do služby třetí strany."
   },
   "sdks": {
     "message": "SDK"
   },
   "sdksDesc": {
-    "message": "Použije SDK Správce tajných klíčů Bitwarden v následujících programovacích jazycích k vytvoření vlastních aplikací."
+    "message": "Použije SDK Bitwarden Secrets Manager v následujících programovacích jazycích k vytvoření vlastních aplikací."
   },
   "ssoDescStart": {
     "message": "Nastavit",
@@ -14936,30 +15139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Sbírka $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Moje složka $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Složka $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
       }
     }
   },
@@ -15011,20 +15196,11 @@
   "noAccess": {
     "message": "Žádný přístup"
   },
-  "collectionAdminConsoleManaged": {
-    "message": "Tato sbírka je přístupná pouze z konzole správce"
-  },
-  "organizationOptionsMenu": {
-    "message": "Přepnout menu organizace"
-  },
   "vaultOptions": {
     "message": "Volby trezoru"
   },
   "vaultItemSelect": {
     "message": "Vybrat položku trezoru"
-  },
-  "collectionItemSelect": {
-    "message": "Vybrat položku sbírky"
   },
   "manageBillingFromProviderPortalMessage": {
     "message": "Spravovat fakturaci z portálu poskytovatele"
@@ -15042,10 +15218,10 @@
     "message": "Pokračujte v nastavení bezplatného zkušebního období Správce hesel Bitwarden"
   },
   "continueSettingUpSecretsManager": {
-    "message": "Pokračujte v nastavení Správce tajných klíčů Bitwarden"
+    "message": "Pokračujte v nastavení Bitwarden Secrets Manager"
   },
   "continueSettingUpFreeTrialSecretsManager": {
-    "message": "Pokračujte v nastavení bezplatného zkušebního období Správce tajných klíčů Bitwarden"
+    "message": "Pokračujte v nastavení bezplatného zkušebního období Bitwarden Secrets Manager"
   },
   "enterTeamsOrgInfo": {
     "message": "Zadejte informace o Teams Vaší organizace"
@@ -15131,7 +15307,7 @@
     }
   },
   "getSecretsManager": {
-    "message": "Získat správce tajných klíčů"
+    "message": "Získat Secrets Manager"
   },
   "secureYourInfrastructure": {
     "message": "Zabezpečte Vaši infrastrukturu"
@@ -15239,9 +15415,6 @@
   },
   "memberAccessReportDesc": {
     "message": "Ujistěte se, že členové mají přístup k správným údajům a jejich účty jsou bezpečné. Použijte tuto zprávu k získání CSV přístupu členů a konfigurací účtu."
-  },
-  "memberAccessReportPageDesc": {
-    "message": "Audit přístupu členů organizace ke skupinám, sbírkám a položkám sbírek. Export CSV poskytuje podrobný rozpis pro jednotlivé členy, včetně informací o oprávněních ke sbírkám a konfiguracích účtů."
   },
   "memberAccessReportPageDescV3": {
     "message": "Audit přístupu členů ke skupinám, sdíleným složkám a položkám. Export CSV poskytuje podrobný rozpis pro jednotlivé členy, včetně informací o oprávněních ke sbírkám a konfiguracích účtů."
@@ -15358,20 +15531,8 @@
   "selectFolder": {
     "message": "Vybrat složku"
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 položka bude trvale převedena do vybrané organizace. Tuto položku již nebudete vlastnit."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 položka bude trvale převedena do vybraného trezoru. Tuto položku již nebudete vlastnit."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ položek bude trvale převedeno do vybrané organizace. Tyto položky již nebudete vlastnit.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ položek bude trvale převedeno do vybraného trezoru. Tyto položky již nebudete vlastnit.",
@@ -15639,7 +15800,7 @@
     "message": "Aktuální"
   },
   "secretsManagerSubscriptionInfo": {
-    "message": "Vaše předplatné Správce tajných klíčů bude aktualizováno na základě vybraného tarifu"
+    "message": "Vaše předplatné Secrets Manager bude aktualizováno na základě vybraného tarifu"
   },
   "bitwardenPasswordManager": {
     "message": "Správce hesel Bitwarden"
@@ -15729,7 +15890,7 @@
     "message": "Uplatněním domény se zapnou zásady jediné organizace."
   },
   "single-org-revoked-user-warning": {
-    "message": "Nevyhovujícím členům bude členství zrušeno. Správci mohou obnovit členy, jakmile opustí všechny ostatní organizace."
+    "message": "Nevyhovujícím členům bude členství odvoláno. Správci mohou obnovit členy, jakmile opustí všechny ostatní organizace."
   },
   "deleteOrganizationUser": {
     "message": "Smazat $NAME$",
@@ -15740,20 +15901,6 @@
       },
       "description": "Title for the delete organization user dialog"
     }
-  },
-  "deleteOrganizationUserWarningDesc": {
-    "message": "Tímto trvale smažete všechny položky vlastněné $NAME$. Položky sbírky nejsou ovlivněny.",
-    "description": "Warning description for the delete organization user dialog",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "John Doe"
-      }
-    }
-  },
-  "deleteManyOrganizationUsersWarningDesc": {
-    "message": "Tímto trvale smažete všechny položky vlastněné následujícími členy. Položky sbírky nejsou ovlivněny.",
-    "description": "Warning description for the bulk delete organization users dialog"
   },
   "organizationUserDeleted": {
     "message": "$NAME$ - smazán",
@@ -16299,17 +16446,8 @@
   "userkeyRotationDisclaimerTitle": {
     "message": "Nedůvěryhodné šifrovací klíče"
   },
-  "atRiskPassword": {
-    "message": "Zranitelné heslo"
-  },
   "vulnerablePassword": {
     "message": "Zranitelné heslo."
-  },
-  "changeNow": {
-    "message": "Změnit nyní"
-  },
-  "removeUnlockWithPinPolicyTitle": {
-    "message": "Odebrat odemknutí pomocí PIN"
   },
   "removeUnlockWithPinPolicyTitleVfo1": {
     "message": "Odebrat odemknutí pomocí PIN"
@@ -16329,9 +16467,6 @@
   "viewEvents": {
     "message": "Zobrazit události"
   },
-  "cannotCreateCollection": {
-    "message": "Bezplatné organizace mohou mít až 2 sbírky. Chcete-li přidat více sbírek, přejděte na placený tarif."
-  },
   "cannotCreateSharedFolder": {
     "message": "Bezplatné organizace mohou mít až 2 sdílené složky. Chcete-li přidat více sdílených složek, přejděte na placený tarif.",
     "description": "VFO1 terminology feature flag variant of cannotCreateCollection"
@@ -16346,6 +16481,27 @@
   "archiveVerb": {
     "message": "Archivovat",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Uspořádejte si svůj trezor pomocí funkce Archiv"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Skryjte položky, které nechcete vidět ve výsledcích vyhledávání nebo v návrzích automatického vyplňování, aniž byste o ně navždy přišli."
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Odesílejte citlivé soubory bez rizika"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Odesílejte bezpečeně soubory, jako jsou daňová přiznání, smlouvy a doklady totožnosti a vyhněte se rizikovým přílohám v e-mailech."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end šifrování"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Automatické vypršení platnosti odkazů"
+  },
+  "fileSendUnlockSize": {
+    "message": "Odesílejte soubory o velikosti až 500 MB"
   },
   "unArchive": {
     "message": "Odebrat z archivu"
@@ -16411,13 +16567,6 @@
   "archiveItemsPluralDescription": {
     "message": "Jakmile budou tyto položky archivovány, budou vyloučeny z výsledků vyhledávání a z návrhů automatického vyplňování."
   },
-  "archiveBulkItems": {
-    "message": "Archivovat položky",
-    "description": "Verb"
-  },
-  "archiveBulkItemsConfirmDesc": {
-    "message": "Archivované položky jsou vyloučeny z obecných výsledků vyhledávání a z návrhů automatického vyplňování. Jste si jisti, že chcete tyto položky archivovat?"
-  },
   "businessUnit": {
     "message": "Obchodní jednotka"
   },
@@ -16431,9 +16580,16 @@
     "message": "Posílejte citlivé informace bezpečně",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "sendsTitleNoItemsV2": {
+    "message": "Nemáte žádné Send",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "sendsBodyNoItems": {
     "message": "Sdílejte bezpečně soubory a data s kýmkoli na libovolné platformě. Vaše informace zůstanou šifrovány a zároveň omezují expozici.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "Sdílejte bezpečně text nebo soubory s kýmkoli. Vaše informace budou šifrovány."
   },
   "generatorNudgeTitle": {
     "message": "Rychlé vytvoření hesla"
@@ -16806,7 +16962,7 @@
     "message": "Další strojové účty"
   },
   "secretsManagerSeats": {
-    "message": "Uživatelé Správce tajných klíčů"
+    "message": "Uživatelé Secrets Manager"
   },
   "additionalStorage": {
     "message": "Další úložiště"
@@ -16870,15 +17026,6 @@
   },
   "limitedUsersV2": {
     "message": "Pro až $COUNT$ členů",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
-  "limitedCollectionsV2": {
-    "message": "Pro až $COUNT$ sbírek",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -17033,9 +17180,6 @@
   "blockClaimedDomainAccountCreationDescVfo1": {
     "message": "Zabrání vytvoření účtu pro nárokované domény.",
     "description": "VFO1 terminology variant of 'blockClaimedDomainAccountCreationDesc', shown in the policies list"
-  },
-  "blockClaimedDomainAccountCreationDescV2": {
-    "message": "Zabrání členům v tom, aby pomocí Vaší zaregistrované domény zakládali účty Bitwarden mimo Vaši organizaci."
   },
   "blockClaimedDomainAccountCreationDescV2Vfo1": {
     "message": "Zabrání členům v tom, aby pomocí Vaší zaregistrované domény zakládali účty Bitwarden mimo trezor Vaší organizace.",
@@ -17248,7 +17392,7 @@
   "howToManageMyVault": {
     "message": "Jak mohu spravovat svůj trezor?"
   },
-  "transferItemsToOrganizationTitle": {
+  "transferYourItemsToOrganizationTitle": {
     "message": "Přenést položky do $ORGANIZATION$",
     "placeholders": {
       "organization": {
@@ -17257,17 +17401,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$ vyžaduje, aby byly všechny položky vlastněny organizací z důvodu bezpečnosti a shody.",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ nyní vyžaduje, aby všechny položky členů byly ve vlastnictví organizace. Vaše osobní položky budou přesunuty do složky s názvem Moje položky, kterou uvidíte jen Vy.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "Klepněte na tlačítko Přijmout pro převod vlastnictví Vašich položek."
   },
   "openTransferItemsHelpArticle": {
     "message": "Otevřít článek nápovědy o přenosu položek"
@@ -17667,9 +17808,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Bezpečně sdílet položky s ostatními"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Přesunutím položky do sbírky ji můžete bezpečně sdílet s ostatními lidmi ve Vaší organizaci."
-  },
   "coachmarkMonitorSecurityTitle": {
     "message": "Sledovat zabezpečení Vašeho hesla"
   },
@@ -17774,11 +17912,11 @@
   "onePasswordCheckCredentials": {
     "message": "Došlo k chybě. Zkontrolujte Vaše přihlašovací údaje a zkuste to znovu."
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "Je podporováno jen přihlášení s heslem."
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
     "message": "Podporováno je jen přihlášení s heslem. Zkuste to znovu nebo použijte jinou metodu importu."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "Tento účet 1Password používá metodu přihlášení, která není podporována. Zkuste to znovu nebo použijte jinou metodu importu."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Zadejte platnou e-mailovou adresu nebo použijte jinou metodu importu."
@@ -17797,6 +17935,9 @@
   },
   "enterValidSignInAddress": {
     "message": "Zadejte platnou přihlašovací adresu."
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "Najděte to v nouzové sadě 1Password."
   },
   "secretKeyIsRequired": {
     "message": "Tajný klíč je povinný."
@@ -17819,6 +17960,9 @@
   "onePasswordEmailHint": {
     "message": "Zadejte e-mail, který používáte k přihlášení do 1Password"
   },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "Zadejte e-mail, který používáte k přihlášení do 1Password. Podporováno je jen přihlášení s heslem."
+  },
   "secretKey": {
     "message": "Tajný klíč"
   },
@@ -17827,6 +17971,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "Váš účet je zabezpečen tajným klíčem a heslem. Pro pokračování budete muset zadat obojí."
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "Přihlásit se pomocí SSO"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Přepněte na přihlašovací stránku SSO pro dokončení importu do Bitwardenu."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "Přenos šifrovacího klíče"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "Přihlaste se k 1Password a přejděte na čekající přihlášení pro ověření tohoto požadavku."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "Ten kód nefungoval. Zkontrolujte, zda na svém druhém zařízení nemáte nový."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "Přihlašovací stránka SSO byla uzavřena před dokončením přihlášení. Zkuste to znovu a pokračujte v importu."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "Toto zařízení nebylo schváleno na jiném zařízení. Zkuste to znovu nebo použijte jinou metodu importu."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Příliš mnoho nesprávných ověřovacích kódů. Zkuste to znovu nebo použijte jinou metodu importu."
   },
   "keeperEmail": {
     "message": "E-mail Keeper"
@@ -18132,9 +18300,6 @@
   "organizationUserNotificationPolicyDesc": {
     "message": "Vytvořte a spustte vlastní banner, který po přihlášení uvidí všichni členové organizace."
   },
-  "singleOrgPrerequisite": {
-    "message": "Před aktivací této zásady musí být povolena jednotná pravidla organizace."
-  },
   "singleOrgPrerequisiteVfo1": {
     "message": "Před aktivací této zásady musí být povoleno jednotné členství v organizaci."
   },
@@ -18286,7 +18451,7 @@
   "separateDomainsWithComma": {
     "message": "Oddělte domény čárkou"
   },
-  "errorImportingMyItemsMultiCollection": {
+  "errorImportingMyItemsMultiCollectionV2": {
     "message": "Nemůžete importovat položky do Mých položek, které jsou součástí více sbírek"
   },
   "searchDriversLicense": {
@@ -18352,29 +18517,23 @@
   "pamTabHistory": {
     "message": "Historie"
   },
-  "pamAccessRequestsSearchPlaceholder": {
-    "message": "Najít přihlašovací údaje, sbírku, žadatele"
-  },
-  "pamCollectionFilter": {
-    "message": "Sbírka"
-  },
-  "pamMyRequestsGroupExtensions": {
-    "message": "Žádosti o prodloužení"
-  },
-  "pamMyRequestsActiveAccessSection": {
-    "message": "Aktivní přístup"
-  },
-  "pamMyRequestsActiveAccessEmpty": {
-    "message": "Žádný aktivní přístup"
+  "pamMyRequestsLoaded": {
+    "message": "Žádosti byly načteny"
   },
   "pamMyRequestsLoadError": {
     "message": "Vaše žádosti se nepodařilo načíst"
   },
-  "pamMyRequestsPendingSection": {
-    "message": "Čekající"
+  "pamStatusInUse": {
+    "message": "Používá se",
+    "description": "Status filter option on Access requests > My requests, selecting the rows whose access the requester currently holds. The row's own badge counts the time left rather than repeating this word."
   },
-  "pamMyRequestsPendingEmpty": {
-    "message": "Žádné čekající žádosti"
+  "pamStatusEndingSoon": {
+    "message": "Brzy končí",
+    "description": "Status filter option on Access requests > My requests, selecting active access within five minutes of lapsing, the same threshold at which the access badge escalates."
+  },
+  "pamNoSharedFoldersToFilter": {
+    "message": "Žádné sdílené složky k filtrování podle",
+    "description": "Tooltip on the disabled Shared folders filter on Access requests > My requests. Unlike the Status filter, this chip's options come from the rows themselves, so it has nothing to offer when the requester holds no access in any shared folder."
   },
   "pamMyRequestsEmptyTitle": {
     "message": "Nemáte žádné žádosti"
@@ -18409,12 +18568,63 @@
   "pamColumnActions": {
     "message": "Akce"
   },
-  "pamWindowUntil": {
-    "message": "Do $DATE$",
+  "pamWindowOnDay": {
+    "message": "$DAY$, $TIME$",
+    "description": "Puts the day in front of a time, or in front of a whole range, in the Requested window column, for example 'Tomorrow, 9 AM to 1 PM' or 'Aug 25, 8:07 PM'. Only used when the window does not fall on today.",
+    "placeholders": {
+      "day": {
+        "content": "$1",
+        "example": "Tomorrow"
+      },
+      "time": {
+        "content": "$2",
+        "example": "9 AM to 1 PM"
+      }
+    }
+  },
+  "pamWindowRange": {
+    "message": "$START$ do $END$",
+    "description": "The range an access window covers, on the secondary line of the Requested window column on My requests and on Approvals, for example '5:11 PM to 7:11 PM', or 'Sep 30, 4:12 PM to Oct 3, 4:12 PM' when it spans days. The window's length is stated above it.",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "5:11 PM"
+      },
+      "end": {
+        "content": "$2",
+        "example": "7:11 PM"
+      }
+    }
+  },
+  "pamWindowOpenUntil": {
+    "message": "Do $END$",
+    "description": "An access window that has already opened, so only its end is left to state, shown in the Requested window column on My requests and on Approvals. The end is a time alone when it falls today, otherwise a date and time.",
+    "placeholders": {
+      "end": {
+        "content": "$1",
+        "example": "8:07 PM"
+      }
+    }
+  },
+  "pamLeaseExpires": {
+    "message": "Vyprší $DATE$ v $TIME$",
     "placeholders": {
       "date": {
         "content": "$1",
-        "example": "2025-06-15 14:00"
+        "example": "Nov 3, 2026"
+      },
+      "time": {
+        "content": "$2",
+        "example": "4:15 pm"
+      }
+    }
+  },
+  "pamLeaseExpiresToday": {
+    "message": "Vyprší dnes v $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "4:15 pm"
       }
     }
   },
@@ -18449,17 +18659,14 @@
   "pamResolverUnknown": {
     "message": "Neznámý uživatel"
   },
-  "pamInboxInCollection": {
-    "message": "v $COLLECTION$",
+  "pamInboxInSharedFolder": {
+    "message": "v: $COLLECTION$",
     "placeholders": {
       "collection": {
         "content": "$1",
         "example": "Production"
       }
     }
-  },
-  "pamInboxReason": {
-    "message": "Důvod"
   },
   "pamInboxReasonMissing": {
     "message": "Nebyl uveden žádný důvod"
@@ -18470,32 +18677,11 @@
   "pamInboxRequester": {
     "message": "Žadatel"
   },
-  "pamInboxDurationMinutes": {
-    "message": "$MINUTES$ min.",
-    "placeholders": {
-      "minutes": {
-        "content": "$1",
-        "example": "30"
-      }
-    }
-  },
   "pamStartLeaseButton": {
     "message": "Spustit přístup"
   },
   "pamStartLeaseSuccess": {
     "message": "Přístup byl zahájen."
-  },
-  "pamInboxDuration1Hour": {
-    "message": "1 hodina"
-  },
-  "pamInboxDurationHours": {
-    "message": "$HOURS$ hodin",
-    "placeholders": {
-      "hours": {
-        "content": "$1",
-        "example": "4"
-      }
-    }
   },
   "pamInboxStartAsap": {
     "message": "začíná nyní"
@@ -18536,8 +18722,8 @@
   "pamEndLeaseSuccess": {
     "message": "Přístup byl ukončen."
   },
-  "pamExtendLeaseButton": {
-    "message": "Prodloužit"
+  "pamExtendLeaseButtonV2": {
+    "message": "Prodloužit přístup"
   },
   "pamExtendLeaseDialogTitle": {
     "message": "Prodloužit přístup"
@@ -18621,11 +18807,15 @@
     "message": "Aktivní",
     "description": "Controlled access filter option in the vault table: items with an active access session."
   },
+  "pamControlledAccessFilterEndingSoon": {
+    "message": "Brzy končí",
+    "description": "Controlled access filter option in the vault table: items whose access session is about to end."
+  },
   "pamAuditKindAccessEndedByRequester": {
     "message": "Přístup skončil zadavatelem"
   },
-  "pamAuditKindAccessRevoked": {
-    "message": "Přístup byl odvolán"
+  "pamAuditKindAccessRevokedByApprover": {
+    "message": "Přístup byl odvolán schvalovatelem"
   },
   "pamAuditLoadError": {
     "message": "Nelze načíst auditní stopu"
@@ -18648,6 +18838,40 @@
       "days": {
         "content": "$1",
         "example": "90"
+      }
+    }
+  },
+  "pamAuditCustomRange": {
+    "message": "$START$ - $END$",
+    "description": "The custom range in force on the audit log's Time period filter, shown on the filter chip and as the selected option in its menu.",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "Nov 1, 2026"
+      },
+      "end": {
+        "content": "$2",
+        "example": "Nov 4, 2026"
+      }
+    }
+  },
+  "pamAuditCustomRangeFrom": {
+    "message": "Od $START$",
+    "description": "A custom range on the audit log's Time period filter that has a start date but no end date.",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "Nov 1, 2026"
+      }
+    }
+  },
+  "pamAuditCustomRangeUntil": {
+    "message": "Do $END$",
+    "description": "A custom range on the audit log's Time period filter that has an end date but no start date.",
+    "placeholders": {
+      "end": {
+        "content": "$1",
+        "example": "Nov 4, 2026"
       }
     }
   },
@@ -18684,8 +18908,8 @@
   "pamAuditIncomplete": {
     "message": "Nekompletní"
   },
-  "pamAuditIncompleteTooltip": {
-    "message": "Tato akce byla zaznamenána, ale její výsledek nebyl nikdy potvrzen - možná selhal nebo byl přerušen."
+  "pamAuditOutcomeUnconfirmedTooltip": {
+    "message": "Tato akce byla zaznamenána, ale její výsledek nebyl nikdy potvrzen. Možná selhal nebo byl přerušen."
   },
   "pamAuditKindRequestSubmitted": {
     "message": "Vyžádán přístup"
@@ -18705,6 +18929,9 @@
   "pamAuditKindRequestExpiredUnactivated": {
     "message": "Platnost schválení vypršela nevyužita"
   },
+  "pamAuditKindRequestSubmissionRejected": {
+    "message": "Žádost byla zamítnuta"
+  },
   "pamAuditKindAccessActivated": {
     "message": "Přístup byl aktivován"
   },
@@ -18722,6 +18949,12 @@
   },
   "pamAuditKindCredentialAccessDenied": {
     "message": "Přístup k pověření byl zamítnut"
+  },
+  "pamAuditKindCredentialUngated": {
+    "message": "Kontrolovaný přístup byl vynechán"
+  },
+  "pamAuditKindVaultExported": {
+    "message": "Trezor byl exportován"
   },
   "pamAuditKindRuleCreated": {
     "message": "Přístupové pravidlo bylo vytvořeno"
@@ -18753,11 +18986,71 @@
   "pamAccessRequestDetailsTitle": {
     "message": "Podrobnosti žádosti"
   },
+  "pamAccessRequestDetailsHeading": {
+    "message": "Podrobnosti",
+    "description": "Heading over the request's own fields in the access request dialog."
+  },
   "pamAccessRequestLeaseTitle": {
     "message": "Přístup"
   },
   "pamAccessRequestDecisionLogTitle": {
     "message": "Log rozhodnutí"
+  },
+  "pamAccessRequestDecisionHeading": {
+    "message": "Rozhodnutí",
+    "description": "Heading over who decided a request and when, in the access request dialog."
+  },
+  "pamDecisionApprovedBy": {
+    "message": "Schváleno",
+    "description": "Label for who approved an access request."
+  },
+  "pamDecisionDeniedBy": {
+    "message": "Zamítnuto",
+    "description": "Label for who denied an access request."
+  },
+  "pamDecisionRevokedBy": {
+    "message": "Odvoláno",
+    "description": "Label for who revoked an approved access request or withdrew its approval."
+  },
+  "pamDecisionEndedBy": {
+    "message": "Ukončeno",
+    "description": "Label for the requester who ended their own access."
+  },
+  "pamDecisionEmail": {
+    "message": "E-mail",
+    "description": "Label for the deciding approver's email address."
+  },
+  "pamDecisionComment": {
+    "message": "Poznámka k rozhodnutí",
+    "description": "Label for the note an approver left with their decision."
+  },
+  "pamStartSessionButton": {
+    "message": "Zahájit relaci",
+    "description": "Starts the approved access window, on the access request dialog. The tables call the same action 'Start access'."
+  },
+  "pamEndSessionButton": {
+    "message": "Ukončit relaci",
+    "description": "Ends a running access session as the approver, on the access request dialog. The tables call the same action 'Revoke'."
+  },
+  "pamDecisionAutomatic": {
+    "message": "Systém (automaticky)",
+    "description": "Stands in for the approver when an access rule decided a request on its own. Distinct from the audit drawer's 'Access rule' label, which names the field rather than the decider."
+  },
+  "pamSubmitNewRequest": {
+    "message": "Odeslat novou žádost",
+    "description": "Takes a requester back to the item to raise a fresh request, after theirs was denied or expired."
+  },
+  "pamWithdrawReasonLabel": {
+    "message": "Důvod",
+    "description": "Label for the note an approver must give when withdrawing an approval."
+  },
+  "pamWithdrawReasonPlaceholder": {
+    "message": "Zobrazeno žadateli v jeho protokolu rozhodnutí.",
+    "description": "Placeholder for the withdrawal reason field."
+  },
+  "pamWithdrawReasonHint": {
+    "message": "Zachovejte stručnost. Žadatel to přímo čte.",
+    "description": "Hint under the withdrawal reason field."
   },
   "pamAccessRequestNotFound": {
     "message": "Žádost o přístup není dostupná"
@@ -18768,36 +19061,96 @@
   "pamAccessRequestLoadError": {
     "message": "Tuto žádost o přístup nelze načíst."
   },
-  "pamActiveLeaseBannerTitle": {
-    "message": "Máte aktivní přístup k této položce - zbývá $DURATION$",
+  "pamActiveLeaseBannerTitleV2": {
+    "message": "Přístup je aktivní • zbývá $DURATION$",
     "placeholders": {
       "duration": {
         "content": "$1",
-        "example": "23m"
+        "example": "20 days"
       }
     }
   },
-  "pamActiveLeaseBannerEndingSoonTitle": {
-    "message": "Přístup k této položce končí brzy - zbývá $DURATION$",
+  "pamActiveLeaseBannerEndingSoonTitleV2": {
+    "message": "Brzy končí • zbývá $DURATION$",
     "placeholders": {
       "duration": {
         "content": "$1",
-        "example": "4m"
+        "example": "4 minutes"
       }
     }
   },
   "pamPendingRequestBannerHeading": {
     "message": "Žádost o přístup čeká na schválení"
   },
-  "pamApprovedRequestBannerHeading": {
-    "message": "Přístup byl schválen"
+  "pamPendingSubmittedJustNow": {
+    "message": "Právě odesláno"
   },
-  "pamApprovedRequestBannerDuration": {
-    "message": "$DURATION$ přístupu",
+  "pamPendingSubmittedAgo": {
+    "message": "Odesláno $WHEN$",
     "placeholders": {
-      "duration": {
+      "when": {
         "content": "$1",
-        "example": "1 hour"
+        "example": "5 minutes ago"
+      }
+    }
+  },
+  "pamPrivilegedCredentialsHeading": {
+    "message": "Oprávněná pověření"
+  },
+  "pamLicenseNeededTooltip": {
+    "message": "Je nutná licence pro Privileged Controls",
+    "description": "Tooltip on the disabled Request access button of a member without a Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
+  },
+  "pamRequestToUse": {
+    "message": "Žádost o použití"
+  },
+  "pamEndedBannerHeading": {
+    "message": "Váš přístup skončil"
+  },
+  "pamEndedBannerBody": {
+    "message": "Pronájem tohoto pověření vypršel. Toto pověření bude rotováno nyní, když Váš přístup skončil."
+  },
+  "pamUnavailableBannerHeading": {
+    "message": "Aktuálně nemůžete požádat o přístup"
+  },
+  "pamUnavailableBannerBody": {
+    "message": "Toto pravidlo pro přístup neumožňuje žádosti z aktuální sítě nebo v tuto dobu."
+  },
+  "pamSlotTakenHeading": {
+    "message": "Někdo jiný používá tyto přihlašovací údaje",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "Můžete požádat o přístup, ale tyto přihlašovací údaje Vám nebudou vyhrazeny."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "Jakmile budou hotovi, můžete začít s přístupem."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "Jakmile budou hotovi, můžete požádat o přístup."
+  },
+  "pamApprovedRequestBannerHeadingV2": {
+    "message": "Připraveno k použití"
+  },
+  "pamApprovedAccessUntilToday": {
+    "message": "K tomuto pověření můžete přistupovat až do dnešních $TIME$.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "4:45 PM"
+      }
+    }
+  },
+  "pamApprovedAccessUntil": {
+    "message": "K tomuto pověření můžete přistupovat až do $TIME$ $DATE$.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "4:45 PM"
+      },
+      "date": {
+        "content": "$2",
+        "example": "Nov 6, 2026"
       }
     }
   },
@@ -18807,17 +19160,17 @@
   "pamRequestAccessBannerHeading": {
     "message": "Můžete požádat o přístup"
   },
-  "pamUnlicensedBannerHeading": {
-    "message": "Je vyžadována licence pro Privileged Controls",
+  "pamUnlicensedBannerHeadingV2": {
+    "message": "Pro použití této položky potřebujete licenci Privileged Controls",
     "description": "Heading of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
-  },
-  "pamUnlicensedBannerBody": {
-    "message": "Pro zobrazení této položky musíte mít licenci Privileged Controls. Požádejte svého správce, aby aktivoval licenci.",
-    "description": "Body of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamUnlicensedBannerRequestUnavailable": {
     "message": "Žádost o přístup není dostupná, pokud není licence.",
     "description": "Explains to a member without a Privileged Controls license why no request button is offered on a privileged item."
+  },
+  "pamUnlicensedBannerBodyV2": {
+    "message": "Požádejte správce, aby aktivoval licenci.",
+    "description": "Body of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamStartLeaseErrorWindowNotStarted": {
     "message": "Schválené přístupové okno ještě nezačalo."
@@ -18859,8 +19212,8 @@
       }
     }
   },
-  "pamRequestAccessBannerMaxDurationAutomatic": {
-    "message": "Přístup až na $DURATION$, okamžité schválení, pokud splníte podmínky",
+  "pamRequestAccessBannerMaxDurationInstantApproval": {
+    "message": "Přístup až na $DURATION$. Pokud splníte podmínky, získáte okamžité schválení.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -18896,7 +19249,7 @@
     "message": "Tímto se Vaše žádost stáhne ještě předtím, než o ní schvalovatel rozhodne. Novou žádost můžete podat kdykoli."
   },
   "pamCancelRequestApprovedConfirm": {
-    "message": "Tímto se vzdá přístupu, který již byl schválen. Můžete odeslat nový požadavek, ale bude třeba jej znovu schválit."
+    "message": "Tímto se vzdá přístupu, který již byl schválen. Můžete odeslat novou žádost, ale bude třeba ji znovu schválit."
   },
   "pamCancelRequestCanceledToast": {
     "message": "Žádost byla zrušena"
@@ -18904,8 +19257,8 @@
   "pendingStateCancelError": {
     "message": "Nelze zrušit žádost."
   },
-  "requestAccessModalSubmit": {
-    "message": "Žádost o přístup"
+  "requestAccessModalSubmitV2": {
+    "message": "Odeslat žádost"
   },
   "requestAccessModalAutomaticDescription": {
     "message": "Vyberte dobu trvání. Získáte okamžitý přístup na tuto dobu."
@@ -18913,8 +19266,14 @@
   "requestAccessModalHumanDescription": {
     "message": "Vyberte okno a zdůvodněte schvalovateli, proč potřebujete přístup. Bude provedena kontrola a vydáno rozhodnutí."
   },
-  "requestAccessModalDuration": {
-    "message": "Doba trvání"
+  "requestAccessModalDurationV2": {
+    "message": "Na jak dlouho to potřebujete?"
+  },
+  "requestAccessModalDurationHint": {
+    "message": "Po schválení obdržíte oznámení. Váš čas se počítá až poté, co začnete používat tyto přihlašovací údaje."
+  },
+  "requestAccessModalDetailsHeading": {
+    "message": "Podrobnosti žádosti"
   },
   "requestAccessModalStartDate": {
     "message": "Datum začátku"
@@ -18994,20 +19353,20 @@
       }
     }
   },
-  "requestAccessModalReasonRequired": {
-    "message": "Důvod"
-  },
-  "requestAccessModalReasonOptional": {
-    "message": "Důvod (volitelný)"
-  },
-  "requestAccessModalReasonPlaceholder": {
+  "requestAccessModalReasonRequiredV2": {
     "message": "Proč to potřebujete?"
   },
-  "requestAccessModalAutomaticReasonHint": {
-    "message": "Tento důvod je uložen s Vaší žádostí o přístup."
+  "requestAccessModalReasonOptionalV2": {
+    "message": "Proč to potřebujete?"
   },
-  "requestAccessModalHumanReasonHint": {
-    "message": "Schvalovatelé uvidí tento důvod při přezkumu vaší žádosti."
+  "requestAccessModalReasonPlaceholderV2": {
+    "message": "např. čtvrtletní audit, musím spustit několik dotazů jen pro čtení"
+  },
+  "requestAccessModalAutomaticReasonHintV2": {
+    "message": "Viditelné pro Vašeho schvalovatele a uloženo do protokolu auditu."
+  },
+  "requestAccessModalHumanReasonHintV2": {
+    "message": "Viditelné pro Vašeho schvalovatele a uloženo do protokolu auditu."
   },
   "requestAccessModalGenericError": {
     "message": "Nelze požádat o přístup. Zkuste to znovu."
@@ -19015,32 +19374,23 @@
   "requestAccessModalAlreadyActive": {
     "message": "Již máte aktivní přístup k této položce."
   },
-  "requestAccessModalApprovedSuccess": {
-    "message": "Přístup byl schválen - zvolte začátek přísupu pro spuštění."
+  "requestAccessModalApprovedSuccessV2": {
+    "message": "Přístup byl schválen - zvolte \"Spusti přístup\" pro spuštění."
   },
-  "requestAccessModalRequestCreatedSuccess": {
-    "message": "Žádost odeslána - čeká na schválení."
-  },
-  "pamApprovalsActiveAccessEmpty": {
-    "message": "Žádný aktivní přístup"
-  },
-  "pamApprovalsActiveAccessSection": {
-    "message": "Aktivní přístup"
-  },
-  "pamApprovalsCollectionFilter": {
-    "message": "Sbírka"
-  },
-  "pamApprovalsPendingEmpty": {
-    "message": "Žádné žádosti čekající na Vaše rozhodnutí"
-  },
-  "pamApprovalsPendingSection": {
-    "message": "Čeká na schválení"
+  "requestAccessModalRequestCreatedSuccessV2": {
+    "message": "Vyžádán přístup"
   },
   "pamApprovalsRequesterFilter": {
     "message": "Žadatel"
   },
-  "pamApprovalsSearchPlaceholder": {
-    "message": "Najít přihlašovací údaje, sbírku, žadatele"
+  "pamApprovalsApproveRequest": {
+    "message": "Schválit žádost"
+  },
+  "pamApprovalsDenyRequest": {
+    "message": "Odmítnout žádost"
+  },
+  "pamApprovalsRevokeAccess": {
+    "message": "Zrušit přístup"
   },
   "pamDecideAdditionalInformation": {
     "message": "Další informace"
@@ -19080,12 +19430,6 @@
   },
   "pamInboxCommentPlaceholder": {
     "message": "Přidat volitelný komentář"
-  },
-  "pamInboxConfirmApproveButton": {
-    "message": "Schválit žádost"
-  },
-  "pamInboxConfirmDenyButton": {
-    "message": "Odmítnout žádost"
   },
   "pamInboxDecisionFailed": {
     "message": "Nelze zaznamenat rozhodnutí"
@@ -19135,6 +19479,38 @@
   "pamInboxLoadFailed": {
     "message": "Nelze načíst Inbox"
   },
+  "pamHistoryLoadFailed": {
+    "message": "Historii se nepodařilo načíst"
+  },
+  "pamHistoryRequestCount": {
+    "message": "$COUNT$ žádostí",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "0"
+      }
+    }
+  },
+  "pamHistoryRequestCountSingular": {
+    "message": "1 žádost"
+  },
+  "pamHistoryRangeOfTotal": {
+    "message": "$START$-$END$ z $TOTAL$ žádostí",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "1"
+      },
+      "end": {
+        "content": "$2",
+        "example": "10"
+      },
+      "total": {
+        "content": "$3",
+        "example": "42"
+      }
+    }
+  },
   "pamInboxRequestReasonLabel": {
     "message": "Důvod žádosti"
   },
@@ -19153,11 +19529,8 @@
   "pamInboxWithdrawApprovalFailed": {
     "message": "Schválení nelze zrušit"
   },
-  "pamInboxWindow": {
-    "message": "Požadované okno"
-  },
-  "pamApprovalsNoResults": {
-    "message": "Vašim filtrům neodpovídají žádné požadavky na přístup."
+  "pamAccessRequestsNoResults": {
+    "message": "Vašim filtrům neodpovídají žádné žádosti o přístup."
   },
   "pamApprovalsLoaded": {
     "message": "Přístupové požadavky byly načteny"
@@ -19173,6 +19546,20 @@
   },
   "pamInboxRevokeConfirm": {
     "message": "To okamžitě zruší přístup člena. K jeho získání budou potřebovat nové schválení."
+  },
+  "pamWithdrawApprovalConfirmMessage": {
+    "message": "Tímto se ruší schválení pro položku $ITEM$. Přístup se nespustí a $REQUESTER$ bude potřebovat nové schválení, aby jej získal.",
+    "description": "Warning on the withdraw-approval confirmation. The item and requester names render in bold.",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "Prod database"
+      },
+      "requester": {
+        "content": "$2",
+        "example": "devon.ortiz"
+      }
+    }
   },
   "pamWithdrawApprovalWarningOne": {
     "message": "Toto odebere Vaše schválení pro",
@@ -19225,9 +19612,9 @@
   "pamAccessRules": {
     "message": "Pravidla přístupu"
   },
-  "pamCollectionRequiresRequest": {
-    "message": "Položky v této sbírce vyžadují žádost.",
-    "description": "Names the restriction on a collection governed by an access rule. Shared verbatim by the lock indicator in the vault's Filters sidebar and the banner shown when the collection is opened; the two must always say the same thing."
+  "pamSharedFolderRequiresRequest": {
+    "message": "Položky v této sdílené složce vyžadují žádost.",
+    "description": "Names the restriction on a shared folder governed by an access rule: its items cannot be opened until the user requests access and an approver grants it. Shared verbatim by the lock indicator in the vault's Filters sidebar and the callout shown when the shared folder is opened; the two must always say the same thing. 'Shared folder' is the product name for a collection and stays capitalised."
   },
   "pamGatedCollectionBannerName": {
     "message": "Privilegovaný přístup",
@@ -19291,11 +19678,11 @@
   "pamAccessRuleOptionalConditionsHeading": {
     "message": "Volitelné podmínky"
   },
-  "pamAccessRuleCollectionsSelect": {
-    "message": "Vybrat sbírky"
+  "pamAccessRuleSharedFoldersSelect": {
+    "message": "Vybrat sdílené složky"
   },
-  "pamAccessRuleCollectionsHint": {
-    "message": "Toto pravidlo pro přístup bude platit pro všechny vybrané sbírky."
+  "pamAccessRuleSharedFoldersHint": {
+    "message": "Toto pravidlo pro přístup bude platit pro všechny vybrané sdílené složky."
   },
   "pamAccessRuleEventLogNotice": {
     "message": "Všechny žádosti a rozhodnutí jsou zaznamenány."
@@ -19303,8 +19690,8 @@
   "pamAccessRuleViewAuditLog": {
     "message": "Zobrazit log auditu"
   },
-  "pamAccessRuleCollectionsLoadError": {
-    "message": "Nelze načíst sbírky. Aktualizujte stránku a zkuste to znovu."
+  "pamAccessRuleSharedFoldersLoadError": {
+    "message": "Nelze načíst sdílené složky. Aktualizujte stránku a zkuste to znovu."
   },
   "pamAccessRuleDefaultDurationHint": {
     "message": "Tato doba bude v žádostech o přístup předvyplněna."
@@ -19324,41 +19711,11 @@
   "pamAccessRuleMaxDurationLimitHint": {
     "message": "Přístup je omezen na tuto délku, bez ohledu na dobu trvání."
   },
-  "pamAccessRuleDuration15m": {
-    "message": "15 minut"
-  },
-  "pamAccessRuleDuration30m": {
-    "message": "30 minut"
-  },
-  "pamAccessRuleDuration1h": {
-    "message": "1 hodina"
-  },
-  "pamAccessRuleDuration2h": {
-    "message": "2 hodiny"
-  },
-  "pamAccessRuleDuration4h": {
-    "message": "4 hodiny"
-  },
-  "pamAccessRuleDuration8h": {
-    "message": "8 hodin"
-  },
-  "pamAccessRuleDuration1d": {
-    "message": "1 den"
-  },
-  "pamAccessRuleDuration2d": {
-    "message": "2 dny"
-  },
-  "pamAccessRuleDuration7d": {
-    "message": "7 dnů"
-  },
-  "pamAccessRuleDuration30d": {
-    "message": "30 dnů"
-  },
   "pamAccessRuleSingleActiveUser": {
     "message": "V daném okamžiku může mít aktivní přístup jen jeden uživatel"
   },
   "pamAccessRuleSingleActiveAccessHint": {
-    "message": "Ostatní osoby s oprávněním se mohou pokusit navázat připojení, jakmile skončí platnost stávajícího připojení nebo bude zrušeno."
+    "message": "Ostatní osoby s oprávněním se mohou pokusit navázat připojení, jakmile skončí platnost stávajícího připojení nebo bude odvoláno."
   },
   "pamAccessRuleAllowAccessExtensions": {
     "message": "Povolit prodloužení přístupu"
@@ -19381,8 +19738,8 @@
   "pamAccessRuleApprovers": {
     "message": "Schvalovatelé"
   },
-  "pamAccessRuleApproversCollectionManagers": {
-    "message": "Správci sbírek"
+  "pamAccessRuleApproversSharedFolderManagers": {
+    "message": "Manažeři sdílených složek"
   },
   "pamAccessRuleDuplicateName": {
     "message": "$NAME$ (kopie)",
@@ -19407,8 +19764,8 @@
       }
     }
   },
-  "pamAccessRuleCopyCreated": {
-    "message": "Kopie vytvořena. Vyberte sbírky, na které se vztahuje."
+  "pamAccessRuleCopyCreatedSharedFolder": {
+    "message": "Kopie vytvořena. Vyberte sdílené složky, na které se vztahuje."
   },
   "pamAccessRuleCreated": {
     "message": "Přístupové pravidlo bylo vytvořeno."
@@ -19422,8 +19779,8 @@
   "pamAccessRuleDeleteConfirmTitle": {
     "message": "Smazat přístupové pravidlo?"
   },
-  "pamAccessRuleDeleteConfirmDescription": {
-    "message": "Toto trvale odebere toto pravidlo. Uživatelé ve sbírkách, které pravidlo spravuje, získají zpět normální přístup."
+  "pamAccessRuleDeleteConfirmDescriptionSharedFolder": {
+    "message": "Toto trvale odebere toto pravidlo. Uživatelé ve sdílených složkách, které pravidlo spravuje, získají zpět normální přístup."
   },
   "pamAccessRuleDeactivateConfirmTitle": {
     "message": "Deaktivovat přístupové pravidlo"
@@ -19434,17 +19791,20 @@
   "pamAccessRuleSaveErrorGeneric": {
     "message": "Něco se pokazilo. Vaše pravidlo nebylo uloženo, ale Vaše informace jsou stále zde."
   },
+  "pamAccessRuleUnsupportedConditions": {
+    "message": "Toto pravidlo obsahuje podmínku, kterou tato verze Bitwardenu nedokáže upravit, a proto jej zde nelze uložit."
+  },
   "pamAccessRuleNameRequired": {
     "message": "Zadejte název."
   },
   "pamAccessRuleErrorNameTaken": {
     "message": "Tento název již používá jiné pravidlo. Zadejte jiný název."
   },
-  "pamAccessRuleErrorCollectionsGoverned": {
-    "message": "Jedna z těchto sbírek již podléhá jinému přístupovému pravidlu. Vyberte jiné sbírky."
+  "pamAccessRuleErrorSharedFoldersGoverned": {
+    "message": "Jedna z těchto sdílených složek již podléhá jinému přístupovému pravidlu. Vyberte jiné sdílené složky."
   },
-  "pamAccessRuleErrorCollectionsGovernedNamed": {
-    "message": "Na $COLLECTIONS$ se již vztahuje jiné přístupové pravidlo. Vyberte jiné sbírky.",
+  "pamAccessRuleErrorSharedFoldersGovernedNamed": {
+    "message": "Na $COLLECTIONS$ se již vztahuje jiné přístupové pravidlo. Vyberte jiné sdílené složky.",
     "placeholders": {
       "collections": {
         "content": "$1",
@@ -19452,11 +19812,11 @@
       }
     }
   },
-  "pamAccessRuleErrorCollectionsMissing": {
-    "message": "Jedna ze sbírek, které jste vybrali, již neexistuje. Vyberte jinou sbírku."
+  "pamAccessRuleErrorSharedFoldersMissing": {
+    "message": "Jedna z Vámi vybraných sdílených složek již neexistuje. Vyberte jinou sdílenou složku."
   },
-  "pamAccessRuleErrorCollectionsForeign": {
-    "message": "Jedna z Vámi vybraných sbírek nepatří k této organizaci. Vyberte jinou sbírku."
+  "pamAccessRuleErrorSharedFoldersForeign": {
+    "message": "Jedna z Vámi sdílených složek nepatří k této organizaci. Vyberte jinou sdílenou složku."
   },
   "pamAccessRuleErrorExtensionLengthRequired": {
     "message": "Vyberte maximální délku rozšíření nebo vypněte rozšíření."
@@ -19467,8 +19827,8 @@
   "pamNoAccessRulesYetTitle": {
     "message": "Zatím žádná pravidla přístupu"
   },
-  "pamNoAccessRulesYetDescription": {
-    "message": "Vytvořte pravidlo pro přidání další ochrany do citlivých sbírek."
+  "pamNoAccessRulesYetDescriptionSharedFolder": {
+    "message": "Vytvořte pravidlo pro přidání další ochrany do citlivých sdílených složek."
   },
   "pamAccessRuleCreateCustom": {
     "message": "Vytvořit vlastní pravidlo"
@@ -19506,17 +19866,17 @@
   "pamTemplateIpRestrictedName": {
     "message": "Omezený přístup IP"
   },
-  "pamAccessRuleCollectionsColumn": {
-    "message": "Sbírky"
+  "pamAccessRuleSharedFoldersColumn": {
+    "message": "Sdílené složky"
   },
   "pamAccessRuleCollectionsNone": {
     "message": "Nepřiřazeno"
   },
-  "pamAccessRuleCollectionCountSingular": {
-    "message": "1 sbírka"
+  "pamAccessRuleSharedFolderCountSingular": {
+    "message": "1 sdílená složka"
   },
-  "pamAccessRuleCollectionCount": {
-    "message": "$COUNT$ sbírek",
+  "pamAccessRuleSharedFolderCount": {
+    "message": "$COUNT$ sdílených složek",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -19814,7 +20174,7 @@
     "message": "Poměrný poplatek za úložiště"
   },
   "secretsManagerProratedCharge": {
-    "message": "Poměrný poplatek za správce tajných kódů"
+    "message": "Poměrný poplatek za Secrets Manager"
   },
   "privilegedControlsProratedCharge": {
     "message": "Poměrná částka Privileged Controls",
@@ -19857,52 +20217,8 @@
   "resetToDefault": {
     "message": "Obnovit výchozí"
   },
-  "httpAuthenticationSettingLabel": {
-    "message": "Automaticky vyplňovat výzvy k přihlášení do prohlížeče",
-    "description": "Label for the item setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
-  },
-  "httpAuthenticationSettingDescription": {
-    "message": "Reagovat na základní HTTP ověřovací výzvy z webů, které odpovídají této přihlašovací položce."
-  },
-  "openHttpAuthenticationHelpArticleSignpost": {
-    "message": "Otevřít článek nápovědy o automatickém vyplňování přihlašovacích údajů v prohlížeči"
-  },
-  "httpAuthenticationSettingWarning": {
-    "message": "Webové stránky mohou spustit tyto výzvy bez Vašich znalostí, které mohou odhalit Vaše přihlašovací údaje.",
-    "description": "Warning shown beneath the item setting that lets the extension respond to HTTP basic authentication prompts"
-  },
-  "httpAuthenticationSettingRequiresMatchDetectionGuidance": {
-    "message": "Chcete-li použít toto nastavení, vyberte jinou volbu detekce shody než \"Výchozí\" pro každou stránku této přihlašovací položky."
-  },
-  "turnOnHttpAuthenticationTitle": {
-    "message": "Zapnout automatické vyplňování pro výzvy k přihlášení do prohlížeče?"
-  },
-  "turnOnHttpAuthenticationRepromptConflictPrompt": {
-    "message": "U této položky bude vypnuto opakované zadávání hlavního hesla. Obě nastavení nelze mít zapnutá současně."
-  },
-  "turnOnPasswordRepromptTitle": {
-    "message": "Zapnout výzvu k obnovení hlavního hesla?"
-  },
-  "turnOnPasswordRepromptHttpAuthenticationConflictPrompt": {
-    "message": "U této položky bude vypnuto automatické vyplňování při zadávání přihlašovacích údajů v prohlížeči. Obě nastavení nelze mít zapnutá současně."
-  },
-  "useDefaultMatchDetectionTitle": {
-    "message": "Použít výchozí zjišťování shody?"
-  },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "Weby, které používají výchozí detekci shody, nemohou být použity s výzvami k přihlášení do prohlížeče. Automatické vyplňování žádostí o přihlášení do prohlížeče bude pro tuto položku vypnuto."
-  },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "Automatické vyplňování žádostí o přihlášení do prohlížeče vypnuto"
-  },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "Tato položka má zapnutý požadavek na hlavní heslo, takže automatické vyplňování dotazů na přihlášení v prohlížeči bylo vypnuto. Uložte položku pro zachování této změny."
-  },
   "pamRotation": {
     "message": "Rotace"
-  },
-  "pamRotationSubtitle": {
-    "message": "Přidejte spravované přihlašovací údaje a cílové systémy, ve kterých se tyto údaje nacházejí. Poté zaregistrujte přístupové konektory, které budou běžet ve Vaší síti a provádět rotaci. Po dokončení nastavení lze přihlašovací údaje na cílových systémech automaticky obměňovat."
   },
   "pamRotationTabManagedCredentials": {
     "message": "Spravované přihlašovací údaje"
@@ -20041,6 +20357,50 @@
       }
     }
   },
+  "pamRotationScheduleColumnEveryDayUtc": {
+    "message": "Každý den v $TIME$ UTC",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "02:00"
+      }
+    }
+  },
+  "pamRotationScheduleColumnEveryNDaysUtc": {
+    "message": "Každých $COUNT$ dnů v $TIME$ UTC",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "7"
+      },
+      "time": {
+        "content": "$2",
+        "example": "02:00"
+      }
+    }
+  },
+  "pamRotationScheduleColumnEveryMonthUtc": {
+    "message": "Každý den v $TIME$ UTC",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "02:00"
+      }
+    }
+  },
+  "pamRotationScheduleColumnEveryNMonthsUtc": {
+    "message": "Každých $COUNT$ měsíců v $TIME$ UTC",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "time": {
+        "content": "$2",
+        "example": "02:00"
+      }
+    }
+  },
   "pamRotationScheduleTimezoneHint": {
     "message": "Naplánuje běh v UTC, ne v místní časové zóně."
   },
@@ -20074,20 +20434,14 @@
   "pamTargetSystemNew": {
     "message": "Nový cílový systém"
   },
-  "pamTargetSystemSearch": {
-    "message": "Hledat cílové systémy"
-  },
-  "pamTargetSystemMethodColumn": {
-    "message": "Metoda"
-  },
   "pamTargetSystemTypeColumn": {
     "message": "Typ"
   },
-  "pamTargetSystemSessionTerminationColumn": {
-    "message": "Ukončení relace"
+  "pamTargetSystemManagedCredentialsColumn": {
+    "message": "Spravované přihlašovací údaje"
   },
-  "pamTargetSystemSessionTerminationYes": {
-    "message": "Podporováno"
+  "pamTargetSystemNone": {
+    "message": "Žádné"
   },
   "pamTargetSystemSessionTerminationNo": {
     "message": "Nepodporováno"
@@ -20110,11 +20464,11 @@
   "pamTargetSystemTemplateEntraSummary": {
     "message": "Bitwarden automaticky rotuje tajný klíč aplikace Microsoft Entra ID."
   },
+  "pamTargetSystemTemplateActiveDirectorySummary": {
+    "message": "Bitwarden automaticky rotuje heslo k doménovému účtu na serveru Active Directory, který máte spuštěn."
+  },
   "pamTargetSystemTemplateCustomScriptSummaryConnector": {
     "message": "Bitwarden automaticky rotuje přihlašovací údaje spuštěním skriptu na registrovaném přístupovém konektoru."
-  },
-  "pamTargetSystemNoFilterResults": {
-    "message": "Vašim filtrům neodpovídají žádné cílové systémy."
   },
   "pamTargetSystemEditTarget": {
     "message": "Upravit cílový systém"
@@ -20143,6 +20497,12 @@
   "pamTargetSystemAssignConnectorNoOptions": {
     "message": "Všechny aktivní přístupové konektory jsou již přiřazeny k tomuto cílovému systému."
   },
+  "pamTargetSystemAssignConnectorsManualHint": {
+    "message": "Jen pro automatickou rotaci."
+  },
+  "pamTargetSystemDeleteBlockedHint": {
+    "message": "Nejprve odeberte jeho spravované přihlašovací údaje."
+  },
   "pamTargetSystemAssignConnectorManual": {
     "message": "Přístupové konektory lze přiřadit jen k cílovým systémům nastaveným na automatickou rotaci."
   },
@@ -20152,14 +20512,11 @@
   "pamTargetSystemAssignConnectorNone": {
     "message": "Neexistují žádné aktivní přístupové konektory k přiřazení. Zaregistrujte se na záložce Přístupové konektory nebo aktivujte existující."
   },
-  "pamTargetSystemAssignGoToConnectors": {
-    "message": "Přejít na přístupové konektory"
+  "pamTargetSystemDeactivateDialogTitle": {
+    "message": "Deaktivovat cílový systém"
   },
-  "pamTargetSystemDeactivateTitle": {
-    "message": "Deaktivovat cílový systém?"
-  },
-  "pamTargetSystemDeactivateContent": {
-    "message": "Deaktivace tohoto cílového systému zabrání nabízení nových rotací. Nevyřízené úkoly budou nepřípustné. Již probíhající rotace bude pokračovat do dokončení."
+  "pamTargetSystemDeactivateDialogContent": {
+    "message": "Na tomto cílovém systému nebudou spuštěny žádné nové rotace, dokud jej neaktivujete. Probíhající rotace budou ukončeny a čekající budou zachovány."
   },
   "pamTargetSystemDeactivateConfirm": {
     "message": "Deaktivovat"
@@ -20167,32 +20524,29 @@
   "pamTargetSystemDeactivateSuccess": {
     "message": "Cílový systém byl deaktivován."
   },
+  "pamTargetSystemDeactivateFailed": {
+    "message": "Nelze deaktivovat. Zkuste to znovu."
+  },
   "pamTargetSystemActivateSuccess": {
     "message": "Cílový systém byl aktivován."
   },
-  "pamTargetSystemDeleteTitle": {
-    "message": "Smazat cílový systém?"
+  "pamTargetSystemActivateFailed": {
+    "message": "Nepodařilo se aktivovat. Zkuste to znova."
   },
-  "pamTargetSystemDeleteContent": {
-    "message": "Smazání $NAME$ je trvalé. Všechny spravované přihlašovací údaje, které podle něj rotují, musí být nejdříve odebrány.",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Production database"
-      }
-    }
+  "pamTargetSystemDeleteDialogTitle": {
+    "message": "Smazat cílový systém"
   },
-  "pamTargetSystemDeleteContentDeactivateInstead": {
-    "message": "Smazání $NAME$ je trvalé. Všechny spravované přihlašovací údaje, které podle něj rotují, musí být nejdříve odebrány. Chcete-li zastavit rotaci bez ztráty cílového systému, deaktivujte ji. Deaktivace podrží čekající úlohy a může být vrácena zpět.",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Production database"
-      }
-    }
+  "pamTargetSystemDeleteDialogContent": {
+    "message": "Tento cílový systém bude smazán."
+  },
+  "pamTargetSystemDeleteDialogContentDeactivateInstead": {
+    "message": "Tento cílový systém bude smazán. Chcete-li zastavit rotaci, ale ponechat jej, vypněte jej."
   },
   "pamTargetSystemDeleteSuccess": {
     "message": "Cílový systém byl smazán."
+  },
+  "pamTargetSystemDeleteFailed": {
+    "message": "Nebylo možné vymazat."
   },
   "pamTargetSystemMethodAutomatic": {
     "message": "Automaticky"
@@ -20200,17 +20554,15 @@
   "pamTargetSystemMethodManual": {
     "message": "Ručně"
   },
-  "pamTargetSystemMethodAutomaticHint": {
-    "message": "Rotace se spouštějí podle vámi nastaveného plánu, jakmile dokončíte kroky nastavení zobrazené po uložení."
-  },
-  "pamTargetSystemMethodManualHint": {
-    "message": "Nebyla vytvořena žádná rotační úloha. Rotaci přihlašovacích údajů můžete provést ručně a pak ji označte jako rotovanou."
-  },
   "pamTargetSystemTypeEntra": {
     "message": "Entra"
   },
   "pamTargetSystemTypeCustomScript": {
     "message": "Vlastní skript"
+  },
+  "pamTargetSystemTypeActiveDirectory": {
+    "message": "Active Directory",
+    "description": "'Active Directory' is a product name and should not be translated."
   },
   "pamTargetSystemNameWithDetail": {
     "message": "$NAME$ ($DETAIL$)",
@@ -20226,11 +20578,24 @@
       }
     }
   },
+  "pamTargetSystemRemoveConnector": {
+    "message": "Odebrat $NAME$",
+    "description": "Accessible label of the button that removes one access connector from a target system's chosen connectors.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Primary connector"
+      }
+    }
+  },
   "pamTargetSystemStatusActive": {
     "message": "Aktivní"
   },
   "pamTargetSystemStatusInactive": {
     "message": "Neaktivní"
+  },
+  "pamTargetSystemStatusNotConnected": {
+    "message": "Nepřipojeno"
   },
   "pamTargetSystemStatusPendingSeal": {
     "message": "Nastavení nebylo dokončeno"
@@ -20250,17 +20615,8 @@
   "pamTargetSystemMethodLabel": {
     "message": "Metoda rotace"
   },
-  "pamTargetSystemTypeHeading": {
-    "message": "Typ"
-  },
-  "pamTargetSystemTypeLabel": {
-    "message": "Typ"
-  },
   "pamTargetSystemTypeUnverifiedHint": {
     "message": "Integraci tohoto cíle nelze potvrdit. Zvolte ji znovu pro dokončení nastavení."
-  },
-  "pamTargetSystemPolicyManualHint": {
-    "message": "Toto jsou pravidla, která je třeba dodržovat při ručním rotování tohoto přístupového údaje."
   },
   "pamTargetSystemPolicyHeading": {
     "message": "Zásady pro heslo"
@@ -20280,41 +20636,20 @@
   "pamTargetSystemPolicyBelowStrengthFloor": {
     "message": "Tato zásada je příliš slabá. Zvyšte délku nebo zahrňte více typů znaků."
   },
-  "pamTargetSystemPolicyUppercase": {
-    "message": "Zahrnout velká písmena"
-  },
-  "pamTargetSystemPolicyLowercase": {
-    "message": "Zahrnout malá písmena"
-  },
-  "pamTargetSystemPolicyDigits": {
-    "message": "Zahrnout číslice"
-  },
-  "pamTargetSystemPolicySymbols": {
-    "message": "Zahrnout symboly"
-  },
-  "pamTargetSystemSupportsSessionTermination": {
-    "message": "Podporuje ukončení relace"
-  },
-  "pamTargetSystemSupportsSessionTerminationHintConnector": {
-    "message": "Pokud je povoleno, přístupový konektor ukončí aktivní relace po otočení pověření."
-  },
   "pamTargetSystemSessionTerminationSupported": {
     "message": "Podporováno"
   },
-  "pamTargetSystemSessionTerminationNativeHint": {
-    "message": "Nativní integrace vždy ukončí aktivní relace po rotaci přihlašovacích údajů."
+  "pamTargetSystemSessionTerminationUnsupportedHint": {
+    "message": "Tato integrace nemůže ukončit relace, které jsou již otevřené. Rotace důvěryhodných bloků blokuje nové podpisy, ale existující relace pokračují, dokud nevyprší."
   },
-  "pamTargetSystemSessionTerminationUnknown": {
-    "message": "Neznámé"
-  },
-  "pamTargetSystemSessionTerminationUnknownTooltip": {
-    "message": "Nastavení tohoto cílového systému nelze ověřit, takže podpora ukončení relace není známa."
-  },
-  "pamTargetSystemTerminationWithdrawalCredentialWarning": {
-    "message": "Odebrání podpory ukončení relace je zamítnuto, zatímco se na ni spoléhají jakékoli spravované přihlašovací údajes v tomto cílovém systému. Aktualizujte tyto přihlašovací údaje jako první."
+  "pamTargetSystemSessionTerminationRetainedHint": {
+    "message": "Tento cílový systém je zaznamenán jako podpůrné ukončení relace a jeho spravované přihlašovací údaje jej stále mohou používat. Uložení ponechá tento záznam tak, jak je."
   },
   "pamTargetSystemCreated": {
     "message": "Cílový systém byl vytvořen."
+  },
+  "pamTargetSystemCreatedSuccess": {
+    "message": "Cílový systém byl přidán."
   },
   "pamTargetSystemSaved": {
     "message": "Cílový systém byl uložen."
@@ -20327,9 +20662,6 @@
   },
   "pamTargetSystemSetupGuidanceTitle": {
     "message": "Dokončit nastavení rotace"
-  },
-  "pamTargetSystemSetupGuidanceAutomaticConnector": {
-    "message": "Přiřaďte přístupový konektor v níže uvedené části Přiřazené přístupové konektory."
   },
   "pamTargetSystemSetupGuidanceCredential": {
     "message": "Přidejte spravované přihlašovací údaje na záložce Spravované přihlašovací údaje."
@@ -20355,20 +20687,17 @@
   "pamTargetSystemNotFound": {
     "message": "Cílový systém nebyl nalezen."
   },
-  "pamAccessConnectorSearch": {
-    "message": "Hledat přístupové konektory"
-  },
-  "pamAccessConnectorNew": {
-    "message": "Nový přístupový konektor"
-  },
   "pamAccessConnectorRegister": {
     "message": "Zaregistrovat přístupový konektor"
   },
-  "pamAccessConnectorEmptyStateTitle": {
-    "message": "Nebyly zaregistrovány žádné přístupové konektory"
+  "pamAccessConnectorsEmptyTitle": {
+    "message": "Zatím žádné přístupové konektory"
   },
-  "pamAccessConnectorEmptyStateDescription": {
-    "message": "Zaregistrujte přístupový konektor, abyste mohli začít rotovat přihlašovací údaje."
+  "pamAccessConnectorsEmptyDescription": {
+    "message": "Přistupuje ke konektorům běžícím uvnitř Vaší sítě a mění hesla na Vašich cílových systémech. Pro spuštění nějaký zaregistrujte."
+  },
+  "pamAccessConnectorTargetSystems": {
+    "message": "Cílové systémy"
   },
   "pamAccessConnectorConnection": {
     "message": "Připojení"
@@ -20385,14 +20714,14 @@
   "pamAccessConnectorDisconnected": {
     "message": "Odpojeno"
   },
-  "pamAccessConnectorAssignTargetDisabled": {
-    "message": "Cílové systémy mohou být přiřazeny jen pokud je aktivní přístupový konektor."
+  "pamAccessConnectorAssignTargetSystemsDisabled": {
+    "message": "Aktivujte tento přístupový konektor pro přiřazení cílových systémů."
   },
-  "pamAccessConnectorViewDetails": {
-    "message": "Zobrazit podrobnosti"
+  "pamAccessConnectorEdit": {
+    "message": "Upravit přístupový konektor"
   },
-  "pamAccessConnectorAssignTargets": {
-    "message": "Přiřadit cíle"
+  "pamAccessConnectorAssignTargetSystems": {
+    "message": "Přiřadit cílové systémy"
   },
   "pamAccessConnectorDeleteAccessConnector": {
     "message": "Smazat přístupový konektor"
@@ -20406,8 +20735,8 @@
   "pamAccessConnectorAssignSelectLabel": {
     "message": "Přiřadit cílové systémy"
   },
-  "pamAccessConnectorAssignSelectHint": {
-    "message": "Přiřazeny mohou být jen cílové systémy nastavené na automatickou rotaci."
+  "pamAccessConnectorTargetSystemsHint": {
+    "message": "Vyberte cílové systémy, na kterých může tento přístupový konektor rotovat hesla. Mohou být přiřazeny jen cílové systémy, které používají automatickou rotaci."
   },
   "pamAccessConnectorAssignNoOptions": {
     "message": "K tomuto přístupovému konektoru jsou již přiřazeny všechny automatické cílové systémy."
@@ -20439,77 +20768,62 @@
       }
     }
   },
-  "pamAccessConnectorUnassignConfirmTitle": {
-    "message": "Odebrat přiřazení?"
-  },
-  "pamAccessConnectorUnassignConfirmContent": {
-    "message": "Odebrat $NAME$ z tohoto přístupového konektoru? Aktivní úlohy rotace, které si tento přístupový konektor vyhradil, budou pokračovat až do dokončení.",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Production database"
-      }
-    }
-  },
-  "pamAccessConnectorUnassigned": {
-    "message": "Cílový systém byl odebrán."
-  },
   "pamAccessConnectorDeactivate": {
     "message": "Deaktivovat"
   },
   "pamAccessConnectorActivate": {
     "message": "Aktivovat"
   },
-  "pamAccessConnectorDeactivateConfirmTitle": {
-    "message": "Deaktivovat přístupový konektor?"
+  "pamAccessConnectorDeactivateDialogTitle": {
+    "message": "Deaktivovat přístupový konektor"
   },
-  "pamAccessConnectorDeactivateConfirmContent": {
-    "message": "Deaktivovat $NAME$? Přestane nárokovat nové rotační úlohy a jakékoliv úlohy, které právě běží, jsou uvolněny. Můžete jej znovu aktivovat později.",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "On-prem production server"
-      }
-    }
+  "pamAccessConnectorDeactivateDialogContent": {
+    "message": "Tento přístupový konektor nepřijímá nové rotace. Probíhající rotace jsou ukončeny."
   },
   "pamAccessConnectorDeactivated": {
     "message": "Přístupový konektor byl deaktivován."
   },
+  "pamAccessConnectorDeactivateFailed": {
+    "message": "Nelze deaktivovat. Zkuste to znovu."
+  },
   "pamAccessConnectorActivated": {
     "message": "Přístupový konektor byl aktivován."
   },
-  "pamAccessConnectorDeleteConfirmTitle": {
-    "message": "Smazat přístupový konektor?"
+  "pamAccessConnectorDeleteDialogTitle": {
+    "message": "Smazat přístupový konektor"
   },
-  "pamAccessConnectorDeleteConfirmContent": {
-    "message": "Smazání $NAME$ je nevratné a zneplatní jeho přihlašovací údaje. Tento přístupový konektor uchovával organizační klíč v paměti. Pokud máte podezření na narušení bezpečnosti, proveďte jako nápravné opatření rotaci klíče organizace. Probíhající úlohy rotace budou ukončeny. Zaregistrujte nový přístupový konektor, abyste mohli v rotaci pokračovat.",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "On-prem production server"
-      }
-    }
+  "pamAccessConnectorDeleteDialogContent": {
+    "message": "Jeho token přestane fungovat a probíhající rotace budou zrušeny. Tento krok nelze vrátit zpět."
   },
   "pamAccessConnectorDeleted": {
     "message": "Přístupový konektor byl smazán."
   },
+  "pamAccessConnectorDeleteFailed": {
+    "message": "Nebylo možné smazat. Zkuste to znovu."
+  },
   "pamAccessConnectorSaved": {
     "message": "Přístupový konektor byl uložen."
+  },
+  "pamAccessConnectorSaveFailed": {
+    "message": "Přístupový konektor nebyl uložen. Zkuste to znovu."
+  },
+  "pamAccessConnectorSaveFailedCallout": {
+    "message": "Přístupový konektor nebyl uložen. Zkontrolujte připojení, a poté znovu vyberte Uložit."
   },
   "pamAccessConnectorRegisterTitle": {
     "message": "Zaregistrovat přístupový konektor"
   },
-  "pamAccessConnectorNamePlaceholder": {
-    "message": "např. Výrobní server On-prem"
+  "pamAccessConnectorRegisterDescription": {
+    "message": "Získáte token, který je třeba přidat do nastavení přístupového konektoru. Zobrazí se jen jednou."
   },
-  "pamAccessConnectorNameHint": {
-    "message": "Popisný název pro identifikaci tohoto přístupového konektoru. Max 200 znaků."
+  "pamAccessConnectorNameRecognizableHint": {
+    "message": "Použijte název, který Váš tým pozná, například \"Východní datové centrum\"."
   },
   "pamAccessConnectorRegistered": {
     "message": "Přístupový konektor byl zaregistrován."
   },
-  "pamAccessConnectorNoResults": {
-    "message": "Vašim filtrům neodpovídají žádné přístupové konektory."
+  "pamAccessConnectorRegisterFailed": {
+    "message": "Přístupový konektor nebyl zaregistrován. Zkuste to znovu."
   },
   "pamAccessConnectorDetailTitle": {
     "message": "Přístupový konektor"
@@ -20520,38 +20834,38 @@
   "pamAccessConnectorTabConfiguration": {
     "message": "Nastavení"
   },
-  "pamAccessConnectorTabHistory": {
-    "message": "Historie"
+  "pamAccessConnectorTabRotationHistory": {
+    "message": "Historie rotace"
   },
-  "pamAccessConnectorActivityEmpty": {
-    "message": "Zatím žádná aktivita rotace."
+  "pamAccessConnectorRotationHeading": {
+    "message": "Rotace"
   },
-  "pamAccessConnectorActiveHint": {
-    "message": "Je-li přístupový konektor neaktivní, nepřijímá nové úlohy rotace a všechny úlohy, které právě zpracovává, jsou uvolněny."
+  "pamAccessConnectorTargetSystemsPlaceholder": {
+    "message": "Vyberte cílové systémy"
+  },
+  "pamAccessConnectorDisconnectedCallout": {
+    "message": "Tento přístupový konektor není připojen, takže nemůže rotovat hesla. Zkontrolujte, zda je spuštěn na svém počítači a že se může připojit k Bitwardenu."
+  },
+  "pamAccessConnectorNeverConnectedCallout": {
+    "message": "Dokončete nastavení. Přidejte token a podrobnosti připojení každého cílového systému do nastavení přístupového konektoru a poté ho spusťte."
   },
   "pamAccessConnectorTokenTitle": {
     "message": "Token přístupového konektoru"
   },
-  "pamAccessConnectorTokenWarningTitle": {
-    "message": "Uložit tento token nyní"
+  "pamAccessConnectorTokenShownOnceWarning": {
+    "message": "Zkopírujte tento token nyní, protože jej po zavření znovu neuvidíte."
   },
-  "pamAccessConnectorTokenWarningBody": {
-    "message": "Tento token se zobrazí jen jednou a později jej již nelze znovu získat. Zkopírujte jej a předávejte mimo systém operátorovi, který bude tento přístupový konektor provozovat, a poté jej vložte do souboru nastavení konektoru. Pokud dojde ke ztrátě tokenu, smažte tento přístupový konektor a zaregistrujte nový."
+  "pamAccessConnectorTokenConfigurationHint": {
+    "message": "Přidejte jej do nastavení přístupového konektoru a připojte jej."
   },
-  "pamAccessConnectorTokenLabel": {
-    "message": "Token přístupového konektoru"
-  },
-  "pamAccessConnectorTokenHint": {
-    "message": "Tento token se znovu nezobrazí."
+  "pamAccessConnectorTokenStored": {
+    "message": "Tento token jsem bezpečně uložil"
   },
   "pamAccessConnectorTokenCopy": {
     "message": "Kopírovat token"
   },
-  "pamAccessConnectorTokenCopied": {
-    "message": "Token přístupového konektoru byl zkopírován."
-  },
-  "pamRotationConfigNew": {
-    "message": "Nové spravované přihlašovací údaje"
+  "pamTokenCopied": {
+    "message": "Token byl zkopírován."
   },
   "pamRotationConfigSearch": {
     "message": "Prohledat spravované přihlašovací údaje"
@@ -20559,8 +20873,23 @@
   "pamRotationConfigEmptyState": {
     "message": "Nebyly nastaveny žádné přihlašovací údaje"
   },
+  "pamRotationConfigEmptyTitle": {
+    "message": "Zatím žádné spravované přihlašovací údaje"
+  },
   "pamRotationConfigEmptyStateDescription": {
     "message": "Přidá spravované přihlašovací údaje, aby se začaly automaticky rotovat."
+  },
+  "pamRotationConfigEmptyDescription": {
+    "message": "Spravované přihlašovací údaje Vám pomohou změnit hesla podle plánu nebo při ukončení přístupu."
+  },
+  "pamTargetSystemCredentialsEmptyDescription": {
+    "message": "Spravované přihlašovací údaje na tomto cílovém systému se zobrazí zde."
+  },
+  "pamRotationConfigEmptyStateGetStarted": {
+    "message": "Spravované přihlašovací údaje Vám pomohou změnit hesla podle plánu nebo při ukončení přístupu. Chcete-li začít, přidejte přístupový konektor a cílový systém."
+  },
+  "pamRotationConfigAddAccessConnectorCta": {
+    "message": "Přidat přístupový konektor"
   },
   "pamRotationListLoadErrorTitle": {
     "message": "Načtení se nezdařilo"
@@ -20568,14 +20897,8 @@
   "pamRotationListLoadErrorDescription": {
     "message": "Zkontrolujte připojení a zkuste to znovu. Pokud problém přetrvává, obnovte stránku."
   },
-  "pamRotationConfigNoTargetSystems": {
-    "message": "Nastavte cílový systém před tím, než budete moci rotovat přihlašovací údaje. Cílový systém definuje, kde je pověření a jak ho Bitwarden rotuje."
-  },
   "pamRotationConfigSetUpTargetSystem": {
     "message": "Nastavit cílový systém"
-  },
-  "pamRotationConfigNoResultsFiltered": {
-    "message": "Vašim filtrům neodpovídají žádné spravované přihlašovací údaje."
   },
   "pamRotationConfigColumnCredential": {
     "message": "Přihlašovací údaje"
@@ -20592,9 +20915,6 @@
   "pamRotationConfigColumnRotateOnAccessEnd": {
     "message": "Rotovat po ukončení přístupu"
   },
-  "pamRotationConfigColumnLastRotation": {
-    "message": "Poslední rotace"
-  },
   "pamRotationConfigColumnLastRotated": {
     "message": "Naposledy rotováno"
   },
@@ -20603,6 +20923,270 @@
   },
   "pamRotationConfigStatusPaused": {
     "message": "Pozastaveno"
+  },
+  "pamRotationConfigStatusFailed": {
+    "message": "Selhalo"
+  },
+  "pamRotationConfigStatusNotConnected": {
+    "message": "Nepřipojeno"
+  },
+  "pamRotationConfigStatusManualRotation": {
+    "message": "Ruční rotace"
+  },
+  "pamRotationConfigColumnAccount": {
+    "message": "Účet"
+  },
+  "pamRotationFilterTrigger": {
+    "message": "Spouštěč rotace"
+  },
+  "pamRotationTriggerSchedule": {
+    "message": "Podle plánu"
+  },
+  "pamRotationTriggerAccessEnd": {
+    "message": "Po ukončení přístupu"
+  },
+  "pamRotationTriggerOnDemand": {
+    "message": "Jen na vyžádání"
+  },
+  "pamRotationNextInProgress": {
+    "message": "Probíhá"
+  },
+  "pamRotationNextNone": {
+    "message": "Žádná"
+  },
+  "pamRotationRelativeMinutesAgo": {
+    "message": "Před $COUNT$ min.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeHoursAgo": {
+    "message": "Před $COUNT$ hod.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeDaysAgo": {
+    "message": "Před $COUNT$ dny",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeWeeksAgo": {
+    "message": "Před $COUNT$ týdny",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeMonthsAgo": {
+    "message": "Před $COUNT$ měsíci",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeYesterday": {
+    "message": "Včera"
+  },
+  "pamRotationRelativeInHours": {
+    "message": "Za $COUNT$ hod.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeInWeeks": {
+    "message": "Za $COUNT$ týdnů",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeDueDaysAgo": {
+    "message": "Po termínu spolnění $COUNT$ dnů",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationDetailNone": {
+    "message": "Nic"
+  },
+  "pamRotationDetailCalloutPaused": {
+    "message": "Rotace je pozastavena, takže tyto přihlašovací údaje nebudou rotovat podle plánu nebo po ukončení přístupu."
+  },
+  "pamRotationDetailCalloutRetrying": {
+    "message": "První pokus se nezdařil, a proto se opakuje pokus. Není zapotřebí žádná akce, pokud všechny pokusy selžou."
+  },
+  "pamRotationDetailCalloutNoConnector": {
+    "message": "Tento cílový systém nemá žádný přístupový konektor, takže tyto přihlašovací údaje nemohou rotovat."
+  },
+  "pamRotationDetailCalloutDisconnected": {
+    "message": "Přístupové konektory jsou odpojeny, takže tyto přihlašovací údaje nemohou rotovat."
+  },
+  "pamRotationDetailCalloutTimedOut": {
+    "message": "Poslední rotace nebyla ukončena za čas. Vyberte \"$ACTION$\" a zkuste to znovu.",
+    "placeholders": {
+      "action": {
+        "content": "$1",
+        "example": "Rotate now"
+      }
+    }
+  },
+  "pamRotationDetailCalloutDue": {
+    "message": "Tyto přihlašovací údaje se měly rotovat $AGE$. Změňte své heslo, aktualizujte položku trezoru a označte ji jako rotovanou.",
+    "placeholders": {
+      "age": {
+        "content": "$1",
+        "example": "3 days ago"
+      }
+    }
+  },
+  "pamRotationDetailViewConnectors": {
+    "message": "Zobrazit přístupové konektory"
+  },
+  "pamRotationDetailConnectorsLabel": {
+    "message": "Přístupové konektory pro tento cílový systém"
+  },
+  "pamRotationDetailConnectorsHint": {
+    "message": "Všechny přihlašovací údaje v tomto cílovém systému je využívají."
+  },
+  "pamRotationDetailUsernameHintEntra": {
+    "message": "Přihlašovací jméno účtu, například name@company.onmicrosoft.com."
+  },
+  "pamRotationDetailUsernameHintCustomScript": {
+    "message": "Hodnota, kterou Váš skript používá k identifikaci účtu, například jeho uživatelské jméno."
+  },
+  "pamRotationDetailUsernameHintManual": {
+    "message": "Uživatelské jméno účtu na cílovém systému pro Vaše záznamy. Bitwarden jej nepoužívá k rotaci."
+  },
+  "pamRotationDetailUsernameHintDefault": {
+    "message": "Uživatelské jméno účtu na cílovém systému, zadané přesně tak, jak jej systém očekává."
+  },
+  "pamRotationDetailNextDue": {
+    "message": "Termín $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Oct 1, 2026"
+      }
+    }
+  },
+  "pamRotationDetailDueSchedule": {
+    "message": "Po termínu"
+  },
+  "pamRotationHistoryColumnRotationTrigger": {
+    "message": "Spouštěč rotace"
+  },
+  "pamRotationHistoryRetrySucceeded": {
+    "message": "První pokus selhal; pokus byl úspěšný."
+  },
+  "pamRotationHistoryColumnRotationStarted": {
+    "message": "Rotace byla spuštěna"
+  },
+  "pamRotationHistoryColumnFinalResult": {
+    "message": "Konečný výsledek"
+  },
+  "pamRotationHistoryAttemptFailed": {
+    "message": "Pokus $NUMBER$ se nezdařil.",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "pamRotationHistoryNoConnectorPickedUp": {
+    "message": "Tuto rotaci nezískal žádný přístupový konektor."
+  },
+  "pamRotationHistorySessionsEnded": {
+    "message": "Relace byly ukončeny"
+  },
+  "pamRotationHistorySessionsNotEnded": {
+    "message": "Nelze ukončit relace"
+  },
+  "pamRotationDetailsDrawerTitle": {
+    "message": "Detaily rotace"
+  },
+  "pamRotationAttemptResultFailed": {
+    "message": "Selhalo"
+  },
+  "pamRotationAttemptResultSucceeded": {
+    "message": "Proběhlo úspěšně"
+  },
+  "pamRotationAttemptCauseTargetUnreachable": {
+    "message": "Cílový systém nereagoval."
+  },
+  "pamRotationConfigRotateNowInProgress": {
+    "message": "Probíhá rotace."
+  },
+  "pamRotationConfigRotateNowPaused": {
+    "message": "Pokračovat v rotaci a rotovat nyní."
+  },
+  "pamRotationConfigRotateNowNotConnected": {
+    "message": "Není připojen žádný přístupový konektor"
+  },
+  "pamRotationConfigRemoveLockedReason": {
+    "message": "Dostupné po skončení rotace."
+  },
+  "pamRotationConfigEditSettings": {
+    "message": "Upravit nastavení rotace"
+  },
+  "pamRotationConfigViewHistory": {
+    "message": "Zobrazit historii rotace"
+  },
+  "pamRotationConfigRotateNowStarted": {
+    "message": "Rotace byla spuštěna."
+  },
+  "pamRotationConfigRotateNowFailed": {
+    "message": "Rotace se nespustila. Zkuste to znovu."
+  },
+  "pamRotationConfigMarkedRotated": {
+    "message": "Označeno jako rotované."
+  },
+  "pamRotationConfigMarkRotatedFailed": {
+    "message": "Nelze označit jako rotované. Zkuste to znovu."
+  },
+  "pamRotationConfigPauseWhileRotatingSuccess": {
+    "message": "Rotace byla pozastavena. Probíhající rotace bude ukončena."
+  },
+  "pamRotationConfigPauseContent": {
+    "message": "Tyto přihlašovací údaje nebudou rotovat podle plánu nebo po ukončení přístupu. Probíhající rotace bude dokončena."
+  },
+  "pamRotationConfigMarkRotatedContent": {
+    "message": "Toto proveďte až po změně hesla v cílovém systému a aktualizaci položky v trezoru."
+  },
+  "pamRotationSubtitleManage": {
+    "message": "Spravujte rotaci pověření napříč cílovými systémy pomocí přístupových konektorů běžících uvnitř Vaší sítě."
+  },
+  "pamRotationAddManagedCredential": {
+    "message": "Spravovaný přihlašovací údaj"
+  },
+  "pamRotationAddTargetSystem": {
+    "message": "Cílový systém"
+  },
+  "pamRotationAddAccessConnector": {
+    "message": "Přístupový konektor"
   },
   "pamRotationConfigRotatingBadge": {
     "message": "Rotace"
@@ -20613,12 +21197,6 @@
   "pamRotationConfigRotateNow": {
     "message": "Rotovat nyní"
   },
-  "pamRotationConfigRotateNowUnavailableTitle": {
-    "message": "V tuto chvíli nelze provést rotaci. Cílový systém je neaktivní, nebo je rotace pozastavena či již probíhá."
-  },
-  "pamRotationConfigRotateNowSuccess": {
-    "message": "Rotace byla zadána."
-  },
   "pamRotationConfigMarkRotated": {
     "message": "Označit jako rotované"
   },
@@ -20627,15 +21205,6 @@
   },
   "pamRotationConfigMarkRotatedTitle": {
     "message": "Označit jako rotované"
-  },
-  "pamRotationConfigRecordManualContent": {
-    "message": "Tím se zaznamená, že došlo k rotaci přihlašovacích údajů mimo Bitwarden, a resetuje se plán. Ruční rotace se projeví v logu auditu."
-  },
-  "pamRotationConfigRecordManualConfirm": {
-    "message": "Rotace záznamu"
-  },
-  "pamRotationConfigRecordManualSuccess": {
-    "message": "Byla zaznamenána ruční rotace."
   },
   "pamRotationConfigEditCredential": {
     "message": "Upravit přihlašovací údaje"
@@ -20649,6 +21218,9 @@
   "pamRotationConfigPauseSuccess": {
     "message": "Rotace byla pozastavena."
   },
+  "pamRotationConfigPauseFailed": {
+    "message": "Rotace nebyla pozastavena. Zkuste to znovu."
+  },
   "pamRotationConfigResumeRotation": {
     "message": "Pokračovat v rotaci"
   },
@@ -20658,8 +21230,14 @@
   "pamRotationConfigDeleteConfirmTitle": {
     "message": "Odebrat spravované přihlašovací údaje"
   },
+  "pamRotationConfigRemoveConfirmTitle": {
+    "message": "Odebrat z rotace"
+  },
   "pamRotationConfigDeleteConfirmContent": {
     "message": "Tím se zruší správa rotace pro tyto přístupové údaje. Položka zůstane ve Vašem trezoru a historie rotace hesla zůstane v logu auditu."
+  },
+  "pamRotationConfigRemoveConfirmContent": {
+    "message": "Tyto přihlašovací údaje a jejich nastavení budou odebrány ze spravovaných přihlašovacích údajů. Položka trezoru se nezmění a její historie zůstane v protokolu auditu."
   },
   "pamRotationConfigDeleteLockedTitle": {
     "message": "Nelze odebrat, dokud probíhá rotace. Vyčistí se, když aktuální úloha skončí nebo vyprší."
@@ -20667,26 +21245,32 @@
   "pamRotationConfigDeleteSuccess": {
     "message": "Spravované přihlašovací údaje byly odebrány."
   },
+  "pamRotationConfigRemoveSuccess": {
+    "message": "Odebráno z rotace."
+  },
+  "pamRotationConfigRemoveFailed": {
+    "message": "Nelze odebrat z rotace. Zkuste to znovu."
+  },
   "pamRotationConfigNeverRotated": {
     "message": "Nikdy"
+  },
+  "pamRotationConfigHistoryEmptyTitle": {
+    "message": "Zatím žádné rotace"
+  },
+  "pamRotationConfigAddEmptyCta": {
+    "message": "Přidat spravované přihlašovací údaje"
+  },
+  "pamRotationConfigRotateNowConfirmContent": {
+    "message": "Rotací těchto přihlašovacích údajů bude odhlášen každý, kdo stále používá aktuální heslo."
   },
   "pamRotationConfigHistoryEmpty": {
     "message": "Zatím nebyly spuštěny žádné rotace."
   },
-  "pamRotationConfigRemoveLockedContentConnector": {
-    "message": "V současné době probíhá úloha rotace. Tyto přihlašovací údaje můžete z rotace odebrat, jakmile ji konektor pro přístup dokončí, nebo jakmile vyprší časový limit. Pozastavení zastaví jen nové úlohy; již spuštěnou úlohu nezruší."
+  "pamRotationConfigHistoryEmptyState": {
+    "message": "Zde se objeví rotace pro tyto přihlašovací údaje."
   },
   "pamRotationConfigCreateHeading": {
     "message": "Podrobnosti o přihlašovacích údajích"
-  },
-  "pamRotationConfigDetailsHeading": {
-    "message": "Podrobnosti"
-  },
-  "pamRotationConfigSettingsHeading": {
-    "message": "Nastavení rotace"
-  },
-  "pamRotationConfigAccountHeading": {
-    "message": "Účet"
   },
   "pamRotationConfigTabConfiguration": {
     "message": "Nastavení"
@@ -20694,32 +21278,11 @@
   "pamRotationConfigTabHistory": {
     "message": "Historie"
   },
-  "pamRotationConfigCipher": {
-    "message": "Přihlašovací údaje"
-  },
-  "pamRotationConfigCipherPlaceholder": {
-    "message": "Vyberte přihlašovací údaje"
-  },
-  "pamRotationConfigCipherHint": {
-    "message": "Vyberte položku trezoru, jejíž heslo bude rotováno."
-  },
   "pamRotationConfigTargetSystem": {
     "message": "Cílový systém"
   },
   "pamRotationConfigTargetSystemPlaceholder": {
     "message": "Vybrat cílový systém"
-  },
-  "pamRotationConfigAccountIdentity": {
-    "message": "Identita účtu"
-  },
-  "pamRotationConfigAccountIdentityHintConnector": {
-    "message": "Účet pro rotaci v cílovém systému, např. UPN, SQL přihlášení nebo argument skriptu. Předává se konektoru pro přístup v nezměněné podobě."
-  },
-  "pamRotationConfigTerminateSessions": {
-    "message": "Ukončit aktivní relace po rotaci"
-  },
-  "pamRotationConfigTerminateSessionsHint": {
-    "message": "Vyžaduje, aby cílový systém podporoval ukončení relace."
   },
   "pamRotationConfigTerminationUnknownHint": {
     "message": "Nebylo možné ověřit, zda tento cílový systém podporuje ukončení relace."
@@ -20727,20 +21290,8 @@
   "pamRotationConfigRotateOnAccessEnd": {
     "message": "Rotovat po skončení přístupu"
   },
-  "pamRotationConfigRotateWhenAccessEndsHint": {
-    "message": "Automaticky rotovat tyto přihlašovací údaje po ukončení přístupu k PAM."
-  },
-  "pamRotationConfigCreated": {
-    "message": "Spravované přihlašovací údaje byly vytvořeny."
-  },
   "pamRotationConfigSaved": {
     "message": "Spravované přihlašovací údaje byly uloženy."
-  },
-  "pamRotationConfigAccountLockedTitle": {
-    "message": "Nastavení není dostupné"
-  },
-  "pamRotationConfigAccountLockedContent": {
-    "message": "Změny nelze uložit, dokud probíhá úloha rotace. Uložit je budete moci znovu, jakmile úloha skončí nebo vyprší časový limit."
   },
   "pamRotationConfigIntegrityCheckFailedTitle": {
     "message": "Kontrola integrity se nezdařila"
@@ -20781,9 +21332,6 @@
   "pamRotationJobStatusPending": {
     "message": "Čekající"
   },
-  "pamRotationJobStatusClaimed": {
-    "message": "Uplatněno"
-  },
   "pamRotationJobStatusSucceeded": {
     "message": "Proběhlo úspěšně"
   },
@@ -20793,14 +21341,11 @@
   "pamRotationJobStatusTimedOut": {
     "message": "Vypršel časový limit"
   },
+  "pamRotationJobStatusRetrying": {
+    "message": "Opakování pokusu"
+  },
   "pamRotationJobStatusUnknown": {
     "message": "Neznámé"
-  },
-  "pamRotationAssignmentPendingAssign": {
-    "message": "Čekající přiřazení"
-  },
-  "pamRotationAssignmentPendingUnassign": {
-    "message": "Čekající na odebrání"
   },
   "pamRotationAttemptStatusExecuting": {
     "message": "Provádění"
@@ -20865,15 +21410,6 @@
   "pamRotationFailureCauseTargetUnreachable": {
     "message": "Přístupovému konektoru se nepodařilo dosáhnout cílového systému. Zkontrolujte adresu cílového systému a zda se konektor může dostat do sítě a pak znovu proveďte rotaci."
   },
-  "pamRotationFailureReportedDetail": {
-    "message": "Nahlášeno přístupovým konektorem: $REASON$",
-    "placeholders": {
-      "reason": {
-        "content": "$1",
-        "example": "target_rejected: LDAP result code 50"
-      }
-    }
-  },
   "pamRotationHistoryCaption": {
     "message": "Úlohy rotace, nejnovější první"
   },
@@ -20888,15 +21424,6 @@
   },
   "pamRotationHistoryAttemptsCaption": {
     "message": "Pokusy, nejstarší první"
-  },
-  "pamRotationHistoryAttemptsAllAlike": {
-    "message": "Každý pokus skončil stejným způsobem."
-  },
-  "pamRotationJobDrawerTitle": {
-    "message": "Úloha rotace"
-  },
-  "pamRotationHistoryFailureHeading": {
-    "message": "Proč se nezdařilo"
   },
   "pamRotationDurationSeconds": {
     "message": "$SECONDS$ s",
@@ -21035,9 +21562,19 @@
   "pamAuditAccessConnector": {
     "message": "Přístupový konektor"
   },
-  "pamAccessConnectorAssignmentCountSingular": {
-    "message": "$COUNT$ cíl",
-    "description": "Count of target systems assigned to an access connector. Activating the count reveals their names.",
+  "pamAuditRestricted": {
+    "message": "Omezeno",
+    "description": "Shown in an audit log cell when the event names an item or shared folder that is not in the viewer's vault, so its name cannot be read."
+  },
+  "pamAuditRestrictedItemTooltip": {
+    "message": "Nemáte přístup k této položce."
+  },
+  "pamAuditRestrictedSharedFolderTooltip": {
+    "message": "Nemáte přístup k této sdílené složce."
+  },
+  "pamAccessConnectorTargetSystemCountSingular": {
+    "message": "$COUNT$ cílový systém",
+    "description": "Count of target systems assigned to an access connector, in the access connectors table.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21045,9 +21582,9 @@
       }
     }
   },
-  "pamAccessConnectorAssignmentCount": {
-    "message": "$COUNT$ cílů",
-    "description": "Count of target systems assigned to an access connector. Activating the count reveals their names.",
+  "pamAccessConnectorTargetSystemCount": {
+    "message": "$COUNT$ cílových systémů",
+    "description": "Count of target systems assigned to an access connector, in the access connectors table.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21057,7 +21594,7 @@
   },
   "pamAccessConnectorAssignmentsNone": {
     "message": "Žádný",
-    "description": "Shown in the assigned targets column when an access connector has no target systems assigned."
+    "description": "Shown in the target systems column when an access connector has no target systems assigned."
   },
   "pamRotationConfigNoActiveTargetSystems": {
     "message": "Žádné aktivní cílové systémy k výběru."
@@ -21071,14 +21608,182 @@
   "pamTargetSystemConnectorAssignmentsLoadError": {
     "message": "Nelze načíst přístupové konektory pro tento cílový systém."
   },
-  "pamTargetSystemDeleteAssignedConnectorsContent": {
-    "message": "Smazání $NAME$ je trvalé. Všechny spravované přihlašovací údaje, které podle něj rotují, musí být nejdříve odebrány; přiřazení přístupového konektoru je také odebráno.",
+  "pamTargetSystemDeleteDialogAssignedConnectorsContent": {
+    "message": "Tento cílový systém a přiřazení jeho přístupového konektoru budou smazány."
+  },
+  "pamTargetSystemDeleteDialogAssignedConnectorsContentDeactivateInstead": {
+    "message": "Tento cílový systém a přiřazení jeho přístupového konektoru budou smazány. Chcete-li zastavit rotaci, ale funkci ponechat, raději jej deaktivujte."
+  },
+  "pamRotationConfigVaultItem": {
+    "message": "Položka v trezoru"
+  },
+  "pamRotationConfigCredentialName": {
+    "message": "Název přihlašovacích údajů"
+  },
+  "pamRotationConfigCredentialPlaceholder": {
+    "message": "Vyberte přihlašovací údaje"
+  },
+  "pamRotationConfigCredentialHint": {
+    "message": "Přihlašovací údaje, které jsou již v rotaci, nejsou uvedeny."
+  },
+  "pamRotationConfigTargetSystemHint": {
+    "message": "Přihlašovací údaje žijí v cílovém systému."
+  },
+  "pamRotationConfigTargetManual": {
+    "message": "Ručně"
+  },
+  "pamRotationConfigTargetNoConnector": {
+    "message": "Není připojen žádný přístupový konektor"
+  },
+  "pamRotationConfigCalloutTargetManual": {
+    "message": "Tento cílový systém používá ruční rotace. Změňte heslo pro tento přihlašovací údaj a poté jej označte jako rotovaný."
+  },
+  "pamRotationConfigCalloutTargetNotConnected": {
+    "message": "Tento cílový systém nemá připojený přístupový konektor, takže tyto přihlašovací údaje ještě nerotují. Stále jej můžete uložit."
+  },
+  "pamRotationConfigAccountId": {
+    "message": "ID účtu"
+  },
+  "pamRotationConfigAccountIdPlaceholder": {
+    "message": "Zadejte ID"
+  },
+  "pamRotationConfigUsernameHint": {
+    "message": "Uživatelské jméno na cílovém systému, například name@company.com."
+  },
+  "pamRotationConfigTriggersHeading": {
+    "message": "Spouštěče rotace"
+  },
+  "pamRotationConfigAfterRotationHeading": {
+    "message": "Po rotaci"
+  },
+  "pamRotationConfigScheduleLabel": {
+    "message": "Plán"
+  },
+  "pamRotationConfigRotateOnAccessEndHintAdd": {
+    "message": "Změní heslo, když někdo ukončí přístup, takže staré heslo přestane fungovat."
+  },
+  "pamRotationConfigAutomaticOnly": {
+    "message": "Dostupné jen pro automatickou rotaci."
+  },
+  "pamRotationConfigEndSessions": {
+    "message": "Ukončit aktivní relace"
+  },
+  "pamRotationConfigEndSessionsHint": {
+    "message": "Po každé rotaci odhlásí kohokoli, kdo stále používá staré heslo. Pokud se to nepodaří, rotace se stále počítá."
+  },
+  "pamRotationConfigEndSessionsAvailableOnce": {
+    "message": "Dostupné jakmile vyberete cílový systém, který jej podporuje."
+  },
+  "pamRotationConfigAddedSuccess": {
+    "message": "Spravované přihlašovací údaje byly přidány."
+  },
+  "pamTargetSystemAddedSuccess": {
+    "message": "Cílový systém byl přidán."
+  },
+  "pamTargetSystemNameHelp": {
+    "message": "Použijte název, který bude rozpoznán, např. \"Entra ID produkce\". Zobrazí se to, ať už si jako cílový systém vyberete cokoli."
+  },
+  "pamTargetSystemMethodAutomaticDescription": {
+    "message": "Přístupový konektor pro Vás mění hesla v tomto cílovém systému."
+  },
+  "pamTargetSystemMethodManualDescription": {
+    "message": "V tomto cílovém systému si sami změníte hesla, poté je označte jako rotované."
+  },
+  "pamTargetSystemSystemTypeLabel": {
+    "message": "Typ systému"
+  },
+  "pamTargetSystemSystemTypeHint": {
+    "message": "Řekne přístupovému konektoru, jak změnit hesla v tomto systému."
+  },
+  "pamTargetSystemEndingSessions": {
+    "message": "Ukončování relací"
+  },
+  "pamTargetSystemEndingSessionsEntraHint": {
+    "message": "Entra může po rotaci ukončit aktivní relace."
+  },
+  "pamTargetSystemSignsOutSessionsHint": {
+    "message": "Spravované přihlašovací údaje mohou po rotaci odhlásit aktivní relace. Toto zapněte jen pokud skript zvládne ukončené operace."
+  },
+  "pamTargetSystemSignsOutSessionsWithdrawnHint": {
+    "message": "Spravované přihlašovací údaje nastavené, aby odhlásily aktivní relace, se po uložení zastaví."
+  },
+  "pamTargetSystemEndingSessionsUnsetHint": {
+    "message": "Zobrazí se, jakmile vyberete typ systému."
+  },
+  "pamTargetSystemSystemTypePlaceholder": {
+    "message": "Vyberte typ systému"
+  },
+  "pamTargetSystemAccessConnectorsPlaceholder": {
+    "message": "Vyberte přístupové konektory"
+  },
+  "pamTargetSystemAccessConnectors": {
+    "message": "Přístupové konektory"
+  },
+  "pamTargetSystemAccessConnectorFilter": {
+    "message": "Přístupový konektor"
+  },
+  "pamTargetSystemAccessConnectorsHint": {
+    "message": "Vyberte přístupové konektory, které mohou rotovat hesla v tomto cílovém systému. Vyberte více než jeden pro zálohu."
+  },
+  "pamTargetSystemCalloutNoConnectorConnected": {
+    "message": "Není připojen žádný z vybraných přístupových konektorů, takže tento cílový systém ještě nemůže rotovst. Stále můžete uložit."
+  },
+  "pamTargetSystemCalloutNoConnectorConnectedEditing": {
+    "message": "Není připojen žádný z vybraných přístupových konektorů, takže tento cílový systém ještě nemůže rotovst."
+  },
+  "pamTargetSystemAutomaticRotationHeading": {
+    "message": "Automatická rotace"
+  },
+  "pamTargetSystemTabConfiguration": {
+    "message": "Nastavení"
+  },
+  "pamTargetSystemInactiveCallout": {
+    "message": "Tento cílový systém je neaktivní, takže na něm nezačínají nové rotace. Chcete-li je znovu spustit, klepněte na tlačítko Aktivovat."
+  },
+  "pamTargetSystemCalloutNoneAssigned": {
+    "message": "Nejsou přiřazeny žádné přístupové konektory, proto vyberte alespoň jeden, než může tento cílový systém rotovat."
+  },
+  "pamTargetSystemEndingSessionsCustomScriptSupportedHint": {
+    "message": "Tento typ systému po rotaci může odhlásit aktivní relace."
+  },
+  "pamTargetSystemRemoveLastConnectorTitle": {
+    "message": "Odebrat poslední přístupový konektor"
+  },
+  "pamTargetSystemRemoveLastConnectorConfirm": {
+    "message": "Odebrat přístupový konektor"
+  },
+  "pamTargetSystemRemoveLastConnectorContentNone": {
+    "message": "Tento cílový systém nebude moci rotovat, dokud nebude přiřazen další přístupový konektor."
+  },
+  "pamTargetSystemRemoveLastConnectorContentOne": {
+    "message": "1 spravovaný přihlašovací údaj na tomto cílovém systému přestane rotovat, dokud nebude přiřazen jiný přístupový konektor."
+  },
+  "pamTargetSystemRemoveLastConnectorContent": {
+    "message": "$COUNT$ spravovaných přihlašovacích údajů na tomto cílovém systému přestane rotovat, dokud nebude přiřazen jiný přístupový konektor.",
     "placeholders": {
-      "name": {
+      "count": {
         "content": "$1",
-        "example": "Production database"
+        "example": "8"
       }
     }
+  },
+  "pamTargetSystemCalloutNoConnectorsExist": {
+    "message": "Zatím nejsou žádné přístupové konektory. Spouští se ve Vaší síti a rotují hesla pro tento cílový systém. Uložte nyní a poté přidejte jeden z karty \"Přístupové konektory\"."
+  },
+  "pamTargetSystemPolicyCharacters": {
+    "message": "Znaky, které se mají zahrnout"
+  },
+  "pamTargetSystemPolicyUppercaseLetters": {
+    "message": "Velká písmena"
+  },
+  "pamTargetSystemPolicyLowercaseLetters": {
+    "message": "Malá písmena"
+  },
+  "pamTargetSystemPolicyDigitsOption": {
+    "message": "Číslice"
+  },
+  "pamTargetSystemPolicySymbolsOption": {
+    "message": "Symboly"
   },
   "pamEventRequestedAccess": {
     "message": "Požadován privilegovaný přístup k položce $ITEM$ (žádost $ID$).",
@@ -21197,6 +21902,15 @@
       }
     }
   },
+  "pamEventRejectedAccessRequestSubmission": {
+    "message": "Žádost o privilegovaný přístup k položce $ITEM$ byla zamítnuta pravidlem přístupu.",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
   "pamEventCreatedAccessRule": {
     "message": "Vytvořeno pravidlo privilegovaného přístupu."
   },
@@ -21221,6 +21935,580 @@
       "item": {
         "content": "$1",
         "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Sdílená položka byla smazána",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Položka v tomto Send byla smazána, takže odkaz ke sdílení již nefunguje. Tento Send bude za několik minut automaticky odebrán.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "cancelAnytime": {
+    "message": "Můžete zrušit kdykoli",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "resendInvite": {
+    "message": "Znovu odeslat pozvánku",
+    "description": "Bulk action that sends a new invite email to every selected invited member"
+  },
+  "inviteSentToast": {
+    "message": "1 pozvánka byla odeslána"
+  },
+  "invitesSentToast": {
+    "message": "$COUNT$ pozvánek odesláno",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteDidNotSendTitle": {
+    "message": "1 pozvánka nebyla odeslána"
+  },
+  "invitesDidNotSendTitle": {
+    "message": "$COUNT$ pozvánek nebylo odesláno",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRestoredToast": {
+    "message": "1 člen byl obnoven"
+  },
+  "membersRestoredToast": {
+    "message": "$COUNT$ členů bylo obnoveno",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccessNotRestoredTitle": {
+    "message": "Přístup 1 člena nebyl obnoven"
+  },
+  "membersAccessNotRestoredTitle": {
+    "message": "Přístup $COUNT$ členů nebyl obnoven",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "addToSecretsManager": {
+    "message": "Přidat do Secrets Manager",
+    "description": "Bulk action that gives the selected members access to Secrets Manager"
+  },
+  "addToPrivilegedControls": {
+    "message": "Přidat do Privileged Controls",
+    "description": "Bulk action that gives the selected members access to Privileged Controls"
+  },
+  "removeFromOrg": {
+    "message": "Odebrat z organizace",
+    "description": "Bulk action that removes the selected members from the organization"
+  },
+  "confirmMemberTitle": {
+    "message": "Potvrdit 1 člena",
+    "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
+  },
+  "confirmMembersTitle": {
+    "message": "Potvrdit $COUNT$ členů",
+    "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "fingerprintEnsureIntegrityVerifyEach": {
+    "message": "Pro zajištění integrity Vašich šifrovacích klíčů ověřte před pokračováním frázi otisku prstu každého uživatele.",
+    "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
+  },
+  "confirmMembers": {
+    "message": "Potvrdit uživatele",
+    "description": "Button that confirms every member listed in the fingerprint phrase dialog"
+  },
+  "noPublicKeyAvailable": {
+    "message": "Není dostupný žádný veřejný klíč",
+    "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
+  },
+  "memberConfirmedToast": {
+    "message": "1 člen byl potvrzen"
+  },
+  "membersConfirmedToast": {
+    "message": "$COUNT$ členů bylo potvrzeno",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedTitle": {
+    "message": "1 člen nebyl potvrzen"
+  },
+  "membersNotConfirmedTitle": {
+    "message": "$COUNT$ členů nebylo potvrzeno",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeAccessForMemberTitle": {
+    "message": "Odvolat přístup pro 1 člena"
+  },
+  "revokeAccessForMembersTitle": {
+    "message": "Odvolat přístup pro $COUNT$ členů",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberCountTitle": {
+    "message": "Odebrat 1 člena"
+  },
+  "removeMembersCountTitle": {
+    "message": "Odebrat $COUNT$ členů",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "deleteMemberAccountCountTitle": {
+    "message": "Smazat 1 účet člena"
+  },
+  "deleteMemberAccountsCountTitle": {
+    "message": "Smazat $COUNT$ účtů členů",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberConfirmBody": {
+    "message": "Jakmile odvoláte tohoto člena, již nebude mít přístup k $ORGANIZATION$. Jeho přístup můžete kdykoli obnovit.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "revokeMembersConfirmBody": {
+    "message": "Jakmile odvoláte tyto členy, již nebudou mít přístup k $ORGANIZATION$. Jejich přístup můžete kdykoli obnovit.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMemberConfirmBody": {
+    "message": "Jakmile odeberte tohoto člena, jeho data nebudou smazána, ale již nebude mít přístup k $ORGANIZATION$. Aby byl přidán zpět do Vaší organizace, musí být znovu pozván.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMembersConfirmBody": {
+    "message": "Jakmile odeberte tyto členy, jejich data nebudou smazána, ale již nebudou mít přístup k $ORGANIZATION$. Aby byli přidáni zpět do Vaší organizace, musí být znovu pozváni.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "deleteMemberAccountConfirmBody": {
+    "message": "Právě mažete účet tohoto člena v Bitwardenu včetně všech položek v jeho osobním trezoru. Tuto akci nelze vrátit zpět."
+  },
+  "deleteMemberAccountsConfirmBody": {
+    "message": "Právě mažete účty $COUNT$ členů v Bitwardenu včetně všech položek v jejich osobních trezorech. Tuto akci nelze vrátit zpět.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberNoMasterPasswordWarning": {
+    "message": "1 člen nemá hlavní heslo. Jakmile bude jeho přístup odvolán, nebude mít přístup ke svému účtu Bitwarden, dokud si nejprve nenastaví hlavní heslo."
+  },
+  "revokeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ členů nemá hlavní heslo. Jakmile bude jejich přístup odvolán, nebudou mít přístup ke svým účtům Bitwarden, dokud si nejprve nenastaví hlavní hesla.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberNoMasterPasswordWarning": {
+    "message": "1 člen nemá hlavní heslo. Po jeho odebrání nebude mít přístup ke svému účtu Bitwarden, dokud si nejprve nenastaví hlavní heslo."
+  },
+  "removeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ členů nemá hlavní heslo. Po jejich odebrání nebudou mít přístup ke svému účtu Bitwarden, dokud si nejprve nenastaví hlavní hesla.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeThisMembersAccessTitle": {
+    "message": "Odvolat přístup tohoto člena"
+  },
+  "revokeThisMemberNoMasterPasswordWarning": {
+    "message": "Tento člen nemá hlavní heslo. Jakmile bude jeho přístup odvolán, nebude mít přístup ke svému účtu Bitwarden, dokud si nejprve nenastaví hlavní heslo."
+  },
+  "removeThisMemberNoMasterPasswordWarning": {
+    "message": "Tento člen nemá hlavní heslo. Po jeho odebrání nebude mít přístup ke svému účtu Bitwarden, dokud si nejprve nenastaví hlavní heslo."
+  },
+  "deleteMemberAccountTitle": {
+    "message": "Smazat účet člena"
+  },
+  "viewEventLogs": {
+    "message": "Zobrazit protokoly událostí"
+  },
+  "excludedCantRevokeSelf": {
+    "message": "Jste vyloučeni, protože nemůžete odvolat sami sebe."
+  },
+  "excludedCantRemoveSelf": {
+    "message": "Jste vyloučeni, protože nemůžete odebrat sami sebe."
+  },
+  "excludedCantDeleteSelf": {
+    "message": "Jste vyloučeni, protože nemůžete smazat sami sebe."
+  },
+  "memberRevokedToast": {
+    "message": "1 člen byl odvolán"
+  },
+  "membersRevokedToast": {
+    "message": "$COUNT$ členů bylo odvoláno",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRevokedTitle": {
+    "message": "1 člen nebyl odvolán"
+  },
+  "membersNotRevokedTitle": {
+    "message": "$COUNT$ členů nebylo odvoláno",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRemovedFromOrgToast": {
+    "message": "1 člen byl odebrán z organizace"
+  },
+  "membersRemovedFromOrgToast": {
+    "message": "$COUNT$ členů byl odebráno z organizace",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRemovedTitle": {
+    "message": "1 člen nebyl odebrán"
+  },
+  "membersNotRemovedTitle": {
+    "message": "$COUNT$ členů nebylo odebráno",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccountDeletedToast": {
+    "message": "1 účet člena byl smazán"
+  },
+  "memberAccountsDeletedToast": {
+    "message": "$COUNT$ účtů členů bylo smazáno",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteSent": {
+    "message": "Pozvánka byla odeslána",
+    "description": "Toast after an invite is sent to one member from their row on the Members page"
+  },
+  "memberConfirmed": {
+    "message": "Člen byl potvrzen",
+    "description": "Toast after one member is confirmed from their row on the Members page"
+  },
+  "memberRevoked": {
+    "message": "Člen byl odvolán",
+    "description": "Toast after one member's access is revoked on the Members page"
+  },
+  "memberRestored": {
+    "message": "Člen byl obnoven",
+    "description": "Toast after one member's access is restored on the Members page"
+  },
+  "memberRemovedFromOrg": {
+    "message": "Člen byl odebrán z organizace",
+    "description": "Toast after one member is removed from the organization on the Members page"
+  },
+  "memberAccountDeleted": {
+    "message": "Účet člena byl smazán",
+    "description": "Toast after one member's account is deleted on the Members page"
+  },
+  "memberEdited": {
+    "message": "Člen byl upraven",
+    "description": "Toast after a member's details are saved on the Members page"
+  },
+  "memberAccountRecovered": {
+    "message": "Účet člena byl obnoven",
+    "description": "Toast after an admin recovers a member's account on the Members page"
+  },
+  "memberNotDeletedTitle": {
+    "message": "1 člen nebyl smazán"
+  },
+  "membersNotDeletedTitle": {
+    "message": "$COUNT$ členů nebylo smazáno",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "addMemberToProductTitle": {
+    "message": "Přidat 1 člena do $PRODUCT$",
+    "description": "Title of the dialog that lists the member being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductTitle": {
+    "message": "Přidat $COUNT$ členů do $PRODUCT$",
+    "description": "Title of the dialog that lists the members being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMemberToProductDesc": {
+    "message": "Udělit 1 členovi přístup k $PRODUCT$. Role, kterou má v Password Manageru, se bude vztahovat i na $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductDesc": {
+    "message": "Udělit $COUNT$ členům přístup k $PRODUCT$. Role, kterou mají v Password Manageru, se bude vztahovat i na $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembers": {
+    "message": "Přidat členy",
+    "description": "Button that adds the listed members to a product"
+  },
+  "memberAddedToProductToast": {
+    "message": "Do $PRODUCT$ byl přidán 1 člen",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersAddedToProductToast": {
+    "message": "Do $PRODUCT$ bylo přidáno $COUNT$ členů",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "memberNotAddedToProductTitle": {
+    "message": "Do $PRODUCT$ nebyl přidán 1 člen",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersNotAddedToProductTitle": {
+    "message": "Do $PRODUCT$ nebylo přidáno $COUNT$ členů",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "reason": {
+    "message": "Důvod",
+    "description": "Column header for why a bulk action failed for a member"
+  },
+  "inviteDidNotSendCount": {
+    "message": "1 pozvánka nebyla odeslána",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send"
+  },
+  "invitesDidNotSendCount": {
+    "message": "$COUNT$ pozvánek nebylo odesláno",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteSentCount": {
+    "message": "1 pozvánka byla odeslána",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent"
+  },
+  "invitesSentCount": {
+    "message": "$COUNT$ pozvánek bylo odesláno",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedCount": {
+    "message": "1 člen nebyl potvrzen",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed"
+  },
+  "membersNotConfirmedCount": {
+    "message": "$COUNT$ členů nebylo potvrzeno",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberConfirmedCount": {
+    "message": "1 člen byl potvrzen",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed"
+  },
+  "membersConfirmedCount": {
+    "message": "$COUNT$ členů bylo potvrzeno",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRestoredCount": {
+    "message": "1 člen nebyl obnoven",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore"
+  },
+  "membersNotRestoredCount": {
+    "message": "$COUNT$ členů nebylo obnoveno",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRestoredCount": {
+    "message": "1 člen byl obnoven",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored"
+  },
+  "membersRestoredCount": {
+    "message": "$COUNT$ členů bylo obnoveno",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotAddedCount": {
+    "message": "1 člen nebyl přidán",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product"
+  },
+  "membersNotAddedCount": {
+    "message": "$COUNT$ členů nebylo přidáno",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAddedCount": {
+    "message": "1 člen byl přidán",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product"
+  },
+  "membersAddedCount": {
+    "message": "$COUNT$ členů bylo přidáno",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
       }
     }
   }

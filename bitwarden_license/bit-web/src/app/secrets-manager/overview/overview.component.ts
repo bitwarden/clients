@@ -1,6 +1,7 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, OnDestroy, OnInit } from "@angular/core";
+import { Component, OnDestroy, OnInit, inject } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router } from "@angular/router";
 import {
   map,
@@ -17,21 +18,29 @@ import {
 } from "rxjs";
 
 import {
+  CountService,
+  OrganizationCounts,
+  ProjectListView,
+  ProjectService,
+  SecretListView,
+  SecretService,
+  ServiceAccountService,
+} from "@bitwarden/bit-sm";
+import {
   getOrganizationById,
   OrganizationService,
 } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { CenterPositionStrategy, DialogService } from "@bitwarden/components";
 
-import { OrganizationCounts } from "../models/view/counts.view";
-import { ProjectListView } from "../models/view/project-list.view";
-import { SecretListView } from "../models/view/secret-list.view";
 import {
   ProjectDeleteDialogComponent,
   ProjectDeleteOperation,
@@ -40,7 +49,6 @@ import {
   ProjectDialogComponent,
   ProjectOperation,
 } from "../projects/dialog/project-dialog.component";
-import { ProjectService } from "../projects/project.service";
 import {
   SecretDeleteDialogComponent,
   SecretDeleteOperation,
@@ -55,13 +63,10 @@ import {
   SecretViewDialogComponent,
   SecretViewDialogParams,
 } from "../secrets/dialog/secret-view-dialog.component";
-import { SecretService } from "../secrets/secret.service";
 import {
   ServiceAccountDialogComponent,
   ServiceAccountOperation,
 } from "../service-accounts/dialog/service-account-dialog.component";
-import { ServiceAccountService } from "../service-accounts/service-account.service";
-import { CountService } from "../shared/counts/count.service";
 import { SecretsListComponent } from "../shared/secrets-list.component";
 
 import { SMOnboardingTasks, SMOnboardingTasksService } from "./sm-onboarding-tasks.service";
@@ -85,6 +90,12 @@ type OrganizationTasks = {
   standalone: false,
 })
 export class OverviewComponent implements OnInit, OnDestroy {
+  // remove when SmTableV2 flag is removed
+  protected readonly tableV2Enabled = toSignal(
+    inject(ConfigService).getFeatureFlag$(FeatureFlag.SmTableV2),
+    { initialValue: false },
+  );
+
   private destroy$: Subject<void> = new Subject<void>();
   private tableSize = 10;
   private organizationId: OrganizationId;

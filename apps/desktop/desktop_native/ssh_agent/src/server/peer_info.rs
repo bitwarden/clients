@@ -97,7 +97,7 @@ fn pid_executable_path(pid: i32) -> Result<String, String> {
 }
 
 fn peer_info_from_sysinfo(pid: u32) -> Result<PeerInfo, String> {
-    let mut system = System::new();
+    let mut system = System::new().map_err(|e| e.to_string())?;
     system.refresh_processes(
         sysinfo::ProcessesToUpdate::Some(&[Pid::from_u32(pid)]),
         true,

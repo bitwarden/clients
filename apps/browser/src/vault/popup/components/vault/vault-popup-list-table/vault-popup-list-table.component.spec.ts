@@ -119,7 +119,6 @@ describe("VaultPopupListTableComponent", () => {
   const loading$ = new BehaviorSubject<boolean>(false);
   const searchText = signal("");
   const hasSearchText$ = new BehaviorSubject<boolean>(false);
-  const showDeactivatedOrg$ = new BehaviorSubject<boolean>(false);
   const emptyVault$ = new BehaviorSubject<boolean>(false);
   const hasFilterApplied$ = new BehaviorSubject<boolean>(false);
   const autofillAllowed$ = new BehaviorSubject<boolean>(true);
@@ -149,7 +148,6 @@ describe("VaultPopupListTableComponent", () => {
     loading$: loading$.asObservable(),
     searchText,
     hasSearchText$: hasSearchText$.asObservable(),
-    showDeactivatedOrg$: showDeactivatedOrg$.asObservable(),
     emptyVault$: emptyVault$.asObservable(),
     hasFilterApplied$: hasFilterApplied$.asObservable(),
     applyScopedFilter: jest.fn(),
@@ -259,7 +257,6 @@ describe("VaultPopupListTableComponent", () => {
     loading$.next(false);
     searchText.set("");
     hasSearchText$.next(false);
-    showDeactivatedOrg$.next(false);
     hasFilterApplied$.next(false);
     autofillAllowed$.next(true);
     compactModeEnabled$.next(false);
@@ -899,6 +896,39 @@ describe("VaultPopupListTableComponent", () => {
 
       expect(noFolderOption?.value()).toBe(NO_FOLDER);
       expect(noFolderOption?.count()).toBe(1);
+    });
+
+    it("counts each folder with its subtree, against the other chips", () => {
+      const parent = { id: "f-1", name: "Parent" } as FolderView;
+      const child = { id: "f-2", name: "Parent/Child" } as FolderView;
+      cipherTypes$.next([
+        { value: CipherType.Login, label: "Login" },
+        { value: CipherType.Card, label: "Card" },
+      ]);
+      folders$.next([
+        { value: parent, label: "Parent", children: [{ value: child, label: "Child" }] },
+      ]);
+      filteredCiphers$.next([
+        makeCipher({ id: "a", folderId: "f-1" }),
+        makeCipher({ id: "b", folderId: "f-2" }),
+        makeCipher({ id: "c", folderId: "f-2", type: CipherType.Card }),
+        makeCipher({ id: "d" }),
+      ]);
+      fixture.nativeElement.style.height = "600px";
+      fixture.detectChanges();
+      const folderCounts = () =>
+        Object.fromEntries(
+          ((chipFor("folder") as FilterMenuComponent)["allOptions"]() as FilterOptionRow[]).map(
+            (option) => [option.value(), option.count()],
+          ),
+        );
+
+      expect(folderCounts()).toEqual({ "f-1": 3, "f-2": 2 });
+
+      (chipFor("cipherType") as FilterMenuComponent).setValue(CipherType.Login);
+      fixture.detectChanges();
+
+      expect(folderCounts()).toEqual({ "f-1": 2, "f-2": 1 });
     });
 
     it("flattens nested folder options into one option per node", () => {

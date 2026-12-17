@@ -28,6 +28,10 @@ export type {
   AccessPreCheckView,
   AccessRequestCreateRequest,
   AccessRequestDecisionView,
+  AccessRequestHistoryPage,
+  AccessRequestHistoryQuery,
+  AccessRequestHistoryRequester,
+  AccessRequestHistoryStatus,
   AccessRequestId,
   AccessRequestResultView,
   AccessRequestStatus,
@@ -56,13 +60,19 @@ export { conflictingCollectionIds } from "./helpers/collection-conflicts";
 export { filterRulesToToggle } from "./helpers/filter-rules-to-toggle";
 export { approvalMethodLabelKeys } from "./helpers/approval-method";
 export {
+  badgesFromMyRequests,
+  listedBadgeFor,
+  nextRequestListChangeMs,
+} from "./helpers/request-list-badges";
+export {
   AccessRuleStatusFilter,
   AccessRuleFilter,
   accessRuleMatchesFilter,
 } from "./helpers/access-rule-table";
 export { formatRelativeTime } from "./date/relative-time";
 export { formatRemaining, formatRemainingLong } from "./date/format-remaining";
-export { liveActiveLease, rereadOnLapse } from "./helpers/lease-liveness";
+export { lapse$, liveActiveLease, rereadOnLapse } from "./helpers/lease-liveness";
+export { rereadAt } from "./helpers/reread-at";
 export { findHumanDecision, humanApprover } from "./helpers/find-human-decision";
 export { requestedWindowSeconds } from "./helpers/requested-window";
 export { isActionableRequest } from "./helpers/actionable-requests";
@@ -86,7 +96,9 @@ export {
   snapToNearestDuration,
   snapToNearestAccessRuleDuration,
   pickDurationUnit,
+  maxRequestDurationSeconds,
   requestDurationOptions,
+  withStoredDurations,
 } from "./helpers/lease-window.utils";
 export type { RequestDurationOption } from "./helpers/lease-window.utils";
 export {
@@ -134,3 +146,7 @@ export { DefaultAccessEventService } from "./services/default-access-event.servi
 export { DefaultAccessRefreshService } from "./services/default-access-refresh.service";
 export { DefaultLeasingErrorService } from "./services/default-leasing-error.service";
 export { callerOrganizations$, unlicensedForPam } from "./services/pam-membership";
+export { requestLeaseRefresh } from "./leased-ciphers/lease-messages";
+export { LEASED_CIPHERS } from "./leased-ciphers/leased-cipher.state";
+export { PamLeaseRefreshService } from "./leased-ciphers/pam-lease-refresh.service";
+export { PamRevealedCipherService } from "./leased-ciphers/pam-revealed-cipher.service";

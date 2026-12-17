@@ -8,16 +8,21 @@ import {
   LeasingErrorService,
   AccessLeasesSdkService,
   AccessRequestsSdkService,
+  DefaultAccessRefreshService,
   DefaultLeasingErrorService,
+  requestLeaseRefresh,
 } from "@bitwarden/bit-pam";
 import {
   CipherViewBannerComponent,
   ItemDetailsStateBadgeComponent,
+  AccessBadgeTickerService,
   AccessRequestCancelService,
   controlledAccessItemFilter,
   ControlledAccessVaultFilterService,
+  MyAccessRequestsService,
   MyLeasesService,
   CIPHER_VIEW_BANNER_LAYOUT,
+  ZonedPamRevealedCipherService,
 } from "@bitwarden/bit-pam-components";
 import { FillCipherPolicy } from "@bitwarden/browser/autofill/services/abstractions/fill-cipher-policy";
 import { VAULT_ROW_ICON } from "@bitwarden/browser/vault/popup/components/vault/vault-row-slots/vault-row-icon.token";
@@ -40,12 +45,9 @@ import {
   VAULT_ROW_ACTIONS,
 } from "@bitwarden/vault";
 
-import { requestLeaseRefresh } from "../lease-messages";
 import { PamFillCipherPolicy } from "../pam-fill-cipher-policy";
 
 import { BrowserAccessEventService } from "./browser-access-event.service";
-import { BrowserAccessRefreshService } from "./browser-access-refresh.service";
-import { PopupRevealedCipherService } from "./popup-revealed-cipher.service";
 import { BrowserVaultRowAccessService } from "./vault-row-access/browser-vault-row-access.service";
 import { VaultRowAccessIconComponent } from "./vault-row-access/vault-row-access-icon.component";
 
@@ -54,7 +56,7 @@ export function providePam(): SafeProvider[] {
   return [
     safeProvider({
       provide: RevealedCipherService,
-      useClass: PopupRevealedCipherService,
+      useClass: ZonedPamRevealedCipherService,
       deps: [StateProvider, AuthService, CipherService, MessageSender, LogService, NgZone],
     }),
     safeProvider({
@@ -98,7 +100,7 @@ export function providePam(): SafeProvider[] {
     }),
     safeProvider({
       provide: AccessRefreshService,
-      useClass: BrowserAccessRefreshService,
+      useClass: DefaultAccessRefreshService,
       deps: [AccessEventService, AccountService, MessageSender],
     }),
     safeProvider({
@@ -126,7 +128,18 @@ export function providePam(): SafeProvider[] {
       provide: CIPHER_VIEW_BANNER_LAYOUT,
       useValue: "popup",
     }),
-    // One per-row state read per list, shared by every option's count and the selection.
+    // One read of the caller's requests behind every chip option's count and the selection.
+    safeProvider({
+      provide: MyAccessRequestsService,
+      useClass: MyAccessRequestsService,
+      deps: [
+        AccessRequestSdkService,
+        AccessRefreshService,
+        AccountService,
+        AccessBadgeTickerService,
+        LogService,
+      ],
+    }),
     safeProvider({
       provide: ControlledAccessVaultFilterService,
       useClass: ControlledAccessVaultFilterService,

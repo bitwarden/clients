@@ -48,7 +48,6 @@ opts in with, and `vaultScopeOf()`, which resolves an activated route to a scope
 {
   path: ":vaultId",
   canActivate: [
-    canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault", false),
     vaultScopeGuard,
     vaultFilterRestoreGuard,
   ],
@@ -97,10 +96,8 @@ link that carried the params itself would restore for one of these and not the r
 Register the guard after `vaultFilterLegacyRedirectGuard`. The legacy rewrite produces namespaced
 params, which take precedence over the memory.
 
-Register the guard only where the VFO1 vault renders. The web vault's `""` route declares it under
-`featureFlaggedRoute`'s `flaggedRouteOptions`; each `:vaultId` route runs `canAccessFeature` first
-in `canActivate`. Angular runs `canActivate` in order, so the flag is decided before the guard runs
-and the guard does not check the flag itself.
+Register the guard only on routes that render the vault: the web vault's `""` route and each
+`:vaultId` route.
 
 The guard awaits the read. The memory is on disk, so the first vault navigation of a session has not
 loaded it yet — and a bookmark or the post-unlock landing is exactly that arrival. A synchronous
@@ -143,7 +140,7 @@ sessions, so a clear on lock would leave nothing to restore.
 Vault filters used to live in un-namespaced params (`?type=login&folderId=…&vaultId=…`), and
 bookmarks, emails, and links from other clients still carry that form.
 [`vault-filter-legacy-redirect.guard.ts`](./vault-filter-legacy-redirect.guard.ts) rewrites them and
-redirects when `FeatureFlag.VFO1Foundation` is on:
+redirects:
 
 ```
 ?type=login&folderId=abc     →    ?vault.type=1&vault.folder=abc
@@ -151,10 +148,6 @@ redirects when `FeatureFlag.VFO1Foundation` is on:
 
 The guard passes through params it does not own (`cipherId`, `action`, …). It leaves a `type` it
 cannot translate — `trash`, `archive` — in place, so the legacy filter can still apply it.
-
-This guard checks the flag itself, unlike `vaultFilterRestoreGuard`. Desktop registers it on a plain
-`/vault` route rather than a `featureFlaggedRoute`, and the web vault registers it on the unflagged
-route as well as the flagged one, so no route decides the flag for it.
 
 ## Files
 

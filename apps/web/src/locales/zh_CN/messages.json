@@ -633,6 +633,30 @@
   "authenticatorKey": {
     "message": "验证器密钥"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden 存储验证器密钥，即使您的设备丢失或被盗，这些密钥依然安全。使用高级版，您即可获得内置的 TOTP 代码生成功能。"
+  },
+  "deleteAuthenticatorKey": {
+    "message": "删除验证器密钥"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "验证器密钥将从您的登录项目中永久删除。删除后，将不再生成 TOTP 代码。"
+  },
+  "totpCode": {
+    "message": "TOTP 代码"
+  },
+  "totpCodeInactive": {
+    "message": "在您添加验证器密钥之前，TOTP 代码处于未激活状态。"
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "升级以解锁内置的 TOTP 代码功能。"
+  },
+  "totpUpgradeTitle": {
+    "message": "使用内置代码快速登录"
+  },
+  "totpUpgradeDescription": {
+    "message": "高级版支持为您的密码库中的登录添加 TOTP 验证码，而无需单独的验证器 App。"
+  },
   "autofillOptions": {
     "message": "自动填充选项"
   },
@@ -649,18 +673,27 @@
       }
     }
   },
-  "appUri": {
-    "message": "App (URI)"
+  "desktopApp": {
+    "message": "桌面 App",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
-  "appUriCount": {
-    "message": "App (URI) $COUNT$",
-    "description": "Label for an input field that contains an app URI. The input field is part of a list of fields, and the count indicates the position of the field in the list.",
+  "desktopAppCount": {
+    "message": "桌面 App $COUNT$",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "2"
       }
     }
+  },
+  "invalidAppPairing": {
+    "message": "无效的 App 配对",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "不受支持的 App 配对",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "网站已添加"
@@ -670,9 +703,6 @@
   },
   "addWebsiteOrApp": {
     "message": "添加网站或 App"
-  },
-  "app": {
-    "message": "App"
   },
   "deleteWebsite": {
     "message": "删除网站"
@@ -943,8 +973,28 @@
   "folderName": {
     "message": "文件夹名称"
   },
-  "folderHintText": {
-    "message": "通过在父文件夹名后面添加「/」来嵌套文件夹。示例：Social/Forums"
+  "nestFolderUnder": {
+    "message": "嵌套至文件夹"
+  },
+  "nestFolderUnderNone": {
+    "message": "无",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "文件夹名称中不允许包含 /。请移除 /。"
+  },
+  "folderNestingCalloutDesc": {
+    "message": "要嵌套文件夹，请在「嵌套至文件夹」字段中选择其父文件夹。您无需再在名称中添加斜杠。"
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$（已删除）",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
   },
   "deleteFolderPermanently": {
     "message": "确定要永久删除此文件夹吗？"
@@ -1080,6 +1130,18 @@
   "resetSearch": {
     "message": "重置搜索"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "命令",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "点击此处或按 Esc 键清除。",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -1184,7 +1246,7 @@
     "message": "集合"
   },
   "controlledAccess": {
-    "message": "受控访问"
+    "message": "受控的访问权限"
   },
   "firstName": {
     "message": "名字"
@@ -1470,6 +1532,21 @@
   "attachments": {
     "message": "附件"
   },
+  "attachmentsUpgradeTitle": {
+    "message": "安全地存储敏感文档"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "上传并附加重要文档到您的密码库中的项目上。"
+  },
+  "attachmentsUnlockIds": {
+    "message": "护照和其他 ID"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "电子收据"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "税务文件"
+  },
   "select": {
     "message": "选择"
   },
@@ -1658,9 +1735,6 @@
   "share": {
     "message": "共享"
   },
-  "moveToOrganization": {
-    "message": "移动到组织"
-  },
   "valueCopied": {
     "message": "$VALUE$ 已复制",
     "description": "Value has been copied to the clipboard.",
@@ -1802,9 +1876,6 @@
   "me": {
     "message": "我"
   },
-  "myItems": {
-    "message": "我的项目"
-  },
   "myItemsV2": {
     "message": "我的项目"
   },
@@ -1878,6 +1949,10 @@
         "example": "12"
       }
     }
+  },
+  "itemSingular": {
+    "message": "1 个项目",
+    "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "clearAll": {
     "message": "清除全部"
@@ -2007,7 +2082,7 @@
     "message": "粘贴导出的内容。"
   },
   "fileTypeNotSupported": {
-    "message": "不支持此文件类型。请选择 $TYPES$ 类型的文件。",
+    "message": "不支持此文件类型。请选择 $TYPES$ 文件。",
     "placeholders": {
       "types": {
         "content": "$1",
@@ -2100,9 +2175,6 @@
   "deleteSelection": {
     "message": "删除所选"
   },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "所选项目和集合将被永久删除。"
-  },
   "deleteFolder": {
     "message": "删除文件夹"
   },
@@ -2142,11 +2214,17 @@
   "deletedItems": {
     "message": "项目已发送到回收站"
   },
-  "movedItem": {
-    "message": "项目已移动"
+  "itemAddedToFolder": {
+    "message": "项目已添加到文件夹"
   },
-  "movedItems": {
-    "message": "项目已移动"
+  "itemsAddedToFolder": {
+    "message": "项目已添加到文件夹"
+  },
+  "itemNowHasNoFolder": {
+    "message": "项目目前没有文件夹"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "项目目前没有文件夹"
   },
   "overwritePasswordConfirmation": {
     "message": "确定要覆盖当前密码吗？"
@@ -2209,7 +2287,7 @@
     "message": "已注销"
   },
   "loggedOutDesc": {
-    "message": "您已注销您的账户。"
+    "message": "您已被注销您的账户。"
   },
   "loginExpired": {
     "message": "您的登录会话已过期。"
@@ -2702,9 +2780,6 @@
   "noPermissionToViewAllCollectionItems": {
     "message": "您没有查看此集合中的所有项目的权限。"
   },
-  "youDoNotHavePermissions": {
-    "message": "您没有此集合的权限"
-  },
   "youDoNotHavePermissionsSharedFolder": {
     "message": "您没有此共享文件夹的权限",
     "description": "VFO1 terminology feature flag variant of youDoNotHavePermissions"
@@ -2761,9 +2836,6 @@
   },
   "newOrganization": {
     "message": "新增组织"
-  },
-  "newVault": {
-    "message": "新增密码库"
   },
   "addPlan": {
     "message": "添加方案"
@@ -2928,35 +3000,8 @@
       }
     }
   },
-  "deleteSelectedCollectionsDesc": {
-    "message": "$COUNT$ 个集合将被永久删除。",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "150"
-      }
-    }
-  },
   "deleteSelectedConfirmation": {
     "message": "确定要继续吗？"
-  },
-  "deleteCollection": {
-    "message": "删除集合"
-  },
-  "deleteCollectionsCount": {
-    "message": "删除 $COUNT$ 个集合",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "此集合将被永久删除。"
-  },
-  "deleteCollectionsDesc": {
-    "message": "这些集合将被永久删除。"
   },
   "moveSelectedItemsDesc": {
     "message": "选择一个您想要将这 $COUNT$ 个所选项目添加到的文件夹。",
@@ -3067,6 +3112,103 @@
   },
   "filePasswordInvalid": {
     "message": "请输入有效的文件密码。"
+  },
+  "filePasswordInvalidV2": {
+    "message": "无效的文件密码。"
+  },
+  "importPasteContent": {
+    "message": "粘贴内容"
+  },
+  "importFileLabel": {
+    "message": "导入文件"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "选择从 $VENDOR$ 导出的文件，或复制并粘贴文件内容。我们将对其解析并在导入前为您展示预览。",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "有关 $NAME$ 的详细说明，请参阅我们的",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "帮助网站"
+  },
+  "importPasteContentRequired": {
+    "message": "添加您想要导入的文本。"
+  },
+  "importFileRequired": {
+    "message": "选择要上传的 $TYPES$ 文件。",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "不支持此文件类型。请选择 $TYPES$ 文件。",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "数据格式不正确。请复制并粘贴文件数据。"
+  },
+  "importFileStructureInvalid": {
+    "message": "文件格式不正确。请检查您的文件然后重试。"
+  },
+  "importFileEmpty": {
+    "message": "导入文件为空"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "加密密钥与用于导出的密钥不匹配。"
+  },
+  "unsupportedEncryptedImport": {
+    "message": "当前不支持导入加密文件。"
+  },
+  "importTooMuchData": {
+    "message": "此文件包含的项目过多，无法一次性导入。请将其拆分为较小的文件，然后重试。"
+  },
+  "noSourcesMatch": {
+    "message": "没有匹配「$VALUE$」的源",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "请输入有效的密码。"
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "请输入有效的密码。"
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "多重身份验证已取消。"
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "多重身份验证失败。"
+  },
+  "noLastPassDataFoundV2": {
+    "message": "未找到 LastPass 数据。"
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "用户名或密码不正确。"
   },
   "filePasswordProtectedSubtitle": {
     "message": "上传的文件受密码保护。请输入密码以继续。"
@@ -3373,7 +3515,7 @@
     "message": "继续下面的操作以关闭从新设备登录 Bitwarden 时发送验证电子邮件的功能。"
   },
   "turnOnNewDeviceLoginProtectionModalDesc": {
-    "message": "继续下面的操作以启用从新设备登录 Bitwarden 时发送验证电子邮件的功能。"
+    "message": "继续下面的操作以开启从新设备登录 Bitwarden 时发送验证电子邮件的功能。"
   },
   "turnOffNewDeviceLoginProtectionWarning": {
     "message": "关闭新设备登录保护后，拥有您的主密码的任何人都可以从任意设备访问您的账户。要在无需验证电子邮件的情况下保护您的账户，请设置两步登录。"
@@ -3487,6 +3629,42 @@
         "example": "2"
       }
     }
+  },
+  "importSuccessful": {
+    "message": "导入成功"
+  },
+  "importConfirmationBody": {
+    "message": "您已成功将 $AMOUNT$ 个项目导入 Bitwarden。",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "您已成功将 1 个项目导入 Bitwarden。"
+  },
+  "importConfirmationTipLabel": {
+    "message": "提示："
+  },
+  "importDeleteFileTip": {
+    "message": "不要忘记删除 $FILENAME$。该文件包含敏感数据，且可能未经加密。",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "不要忘记删除导入文件。该文件包含敏感数据，且可能未经加密。"
+  },
+  "importingTitle": {
+    "message": "正在导入"
+  },
+  "importingDescription": {
+    "message": "此过程可能需要几分钟时间。"
   },
   "dataExportSuccess": {
     "message": "数据导出成功"
@@ -4353,6 +4531,12 @@
   "twoStepLoginDesc": {
     "message": "在登录时要求执行额外的步骤来保护您的账户。"
   },
+  "twoFactorUpgradeTitle": {
+    "message": "使用您喜欢的 2FA 提供程序登录"
+  },
+  "twoFactorUpgradeDescription": {
+    "message": "关联 YubiKey 或 Duo 代码以保护您的密码库。没有密钥，任何人都无法访问您的密码库。"
+  },
   "twoStepLoginTeamsDesc": {
     "message": "为您的组织启用两步登录。"
   },
@@ -4370,13 +4554,10 @@
     "message": "如果您已设置 SSO 或计划设置 SSO，两步登录可能已经通过您的身份提供程序强制实施了。"
   },
   "twoStepLoginRecoveryWarning": {
-    "message": "启用两步登录可能会将您永久锁定在 Bitwarden 账户之外。当您无法使用常规的两步登录提供程序（例如您丢失了设备）时，可以使用恢复代码访问您的账户。如果您失去对您账户的访问，Bitwarden 支持也无法帮助您。我们建议您写下或打印恢复代码，并将其妥善保管。"
+    "message": "设置两步登录可能会将您永久锁定在您的 Bitwarden 账户之外。当您无法使用常规的两步登录提供程序时（例如设备丢失），可以使用恢复代码访问您的账户。如果您失去对您账户的访问权限，Bitwarden 支持也无法帮助您。我们建议您写下或打印恢复代码，然后将其保存在安全的地方。"
   },
   "restrictedItemTypePolicy": {
     "message": "禁用支付卡项目类型"
-  },
-  "restrictedItemTypePolicyDescV2": {
-    "message": "不允许成员在他们的密码库中创建和存储信用卡项目。开启此策略后，现有的支付卡将被自动隐藏。"
   },
   "restrictedItemTypePolicyDescVfo1": {
     "message": "不允许成员创建和存储信用卡项目。开启此策略后，现有的支付卡将被自动隐藏。",
@@ -4392,7 +4573,7 @@
     "message": "由 1 个或多个组织设置的策略阻止您将支付卡导入您的密码库。"
   },
   "yourSingleUseRecoveryCode": {
-    "message": "当您无法访问两步登录提供程序时，您的一次性恢复代码可用于关闭两步登录。Bitwarden 建议您写下恢复代码，并将其妥善保管。"
+    "message": "当您无法访问两步登录提供程序时，您的一次性恢复代码可用于停用两步登录。Bitwarden 建议您写下恢复代码，然后将其保存在安全的地方。"
   },
   "viewRecoveryCode": {
     "message": "查看恢复代码"
@@ -4671,9 +4852,23 @@
     "message": "点击下面的报告，识别并消除您的在线账户中的安全漏洞。",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
-  "orgsReportsDesc": {
-    "message": "点击下面的报告，识别并消除您的组织账户中的安全漏洞。",
-    "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
+  "reportsUpgradeTitle": {
+    "message": "通过报告查找并修复安全风险"
+  },
+  "reportsUpgradeDescription": {
+    "message": "健康报告可以扫描您的密码库中的每一个项目，并标记出需要修复的项目。"
+  },
+  "reportsUnlockWeakReusedExposed": {
+    "message": "弱的、重复使用的和暴露的或密码"
+  },
+  "reportsUnlockUnsecureWebsites": {
+    "message": "不安全的网站"
+  },
+  "reportsUnlockInactive2fa": {
+    "message": "未激活两步登录"
+  },
+  "reportsRunReport": {
+    "message": "运行报告"
   },
   "orgsReportsDescV2": {
     "message": "点击下面的报告，识别并消除您的组织密码库中的安全漏洞。",
@@ -4806,7 +5001,7 @@
     "message": "暴露次数"
   },
   "exposedXTimes": {
-    "message": "已暴露 $COUNT$ 次",
+    "message": "暴露了 $COUNT$ 次",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -4990,6 +5185,9 @@
   "premiumUpdated": {
     "message": "您已升级为高级版。"
   },
+  "upgradedToPremium": {
+    "message": "已升级为高级版"
+  },
   "premiumUpgradeUnlockFeatures": {
     "message": "将您的账户升级为高级版成员资格，并解锁一些强大的附加功能。"
   },
@@ -5167,13 +5365,13 @@
     "message": "恢复订阅"
   },
   "keepSubscription": {
-    "message": "保持订阅"
+    "message": "保留订阅"
   },
   "subscriptionPastDueWillPauseSoon": {
-    "message": "您的订阅已过期，即将暂停。"
+    "message": "您的订阅逾期未支付，即将暂停。"
   },
   "subscriptionPastDuePaused": {
-    "message": "您的订阅已过期，且已暂停。"
+    "message": "您的订阅逾期未支付，且已暂停。"
   },
   "reinstateConfirmation": {
     "message": "确定要移除待取消的请求并恢复订阅吗？"
@@ -5520,12 +5718,6 @@
   "accountEmailMustBeVerified": {
     "message": "必须验证您的账户电子邮箱地址。"
   },
-  "newOrganizationDesc": {
-    "message": "组织允许您与他人共享您的密码库的部分内容，以及管理特定实体（例如家庭、小型团队或大型公司）的相关用户。"
-  },
-  "generalInformation": {
-    "message": "常规信息"
-  },
   "organizationName": {
     "message": "组织名称"
   },
@@ -5717,15 +5909,6 @@
       }
     }
   },
-  "trialThankYou": {
-    "message": "感谢您注册 $PLAN$ Bitwarden！",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "trialSecretsManagerThankYou": {
     "message": "感谢您注册 $PLAN$ Bitwarden Secrets Manager！",
     "placeholders": {
@@ -5735,24 +5918,33 @@
       }
     }
   },
-  "trialPaidInfoMessageSpecificTrialLength": {
-    "message": "您的 $TRIAL_LENGTH$ 天免费试用 $PLAN$ 方案将于 $TRIAL_LENGTH$ 天后转换为付费版订阅。",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      },
-      "trial_length": {
-        "content": "$2",
-        "example": "7"
-      }
-    }
-  },
-  "trialConfirmationEmail": {
-    "message": "我们已经发送了一封确认电子邮件到您团队的计费电子邮箱 "
-  },
   "trialIncludesPrivilegedControls": {
     "message": "您的试用包含 Privileged Controls。"
+  },
+  "trialPrivilegedControlsThroughSales": {
+    "message": "Privileged Controls 可通过 Bitwarden 销售团队获取，且此组织未包含此功能。"
+  },
+  "contactSales": {
+    "message": "联系销售团队"
+  },
+  "privilegedControlsAddThroughSales": {
+    "message": "Privileged Controls 可通过 Bitwarden 销售团队获取。请联系销售团队将其添加到您的组织中。"
+  },
+  "privilegedControlsChangeThroughSales": {
+    "message": "要更改您的 Privileged Controls 席位，请联系销售团队。"
+  },
+  "privilegedControlsSeatsInUse": {
+    "message": "$OCCUPIED$ / $TOTAL$ 个席位已使用",
+    "placeholders": {
+      "occupied": {
+        "content": "$1",
+        "example": "7"
+      },
+      "total": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
   },
   "monthly": {
     "message": "按月"
@@ -5771,6 +5963,12 @@
   },
   "organizationReadyToGo": {
     "message": "您的新组织已准备就绪！"
+  },
+  "trialStarted": {
+    "message": "试用已开始"
+  },
+  "trialActive": {
+    "message": "您的免费试用现已激活。"
   },
   "organizationUpgraded": {
     "message": "组织已升级"
@@ -5828,6 +6026,12 @@
   },
   "addGroup": {
     "message": "添加群组"
+  },
+  "addGroupsToUseThisFilter": {
+    "message": "添加群组以使用此筛选。"
+  },
+  "addSharedFoldersToUseThisFilter": {
+    "message": "添加共享文件夹以使用此筛选。"
   },
   "editGroup": {
     "message": "编辑群组"
@@ -5916,11 +6120,8 @@
   "ssoExternalIdDesc": {
     "message": "SSO 外部 ID 是 Bitwarden 与您配置的 SSO 提供程序之间的未经加密的参考。"
   },
-  "nestCollectionUnder": {
-    "message": "嵌套于集合下"
-  },
   "nestSharedFolderUnder": {
-    "message": "嵌套于共享文件夹下",
+    "message": "嵌套至共享文件夹",
     "description": "VFO1 terminology feature flag variant of nestCollectionUnder"
   },
   "accessControl": {
@@ -5935,15 +6136,9 @@
   "editCollection": {
     "message": "编辑集合"
   },
-  "viewCollection": {
-    "message": "查看集合"
-  },
   "viewSharedFolder": {
     "message": "查看共享文件夹",
     "description": "VFO1 terminology feature flag variant of viewCollection"
-  },
-  "collectionInfo": {
-    "message": "集合信息"
   },
   "deleteCollectionConfirmation": {
     "message": "确定要删除此集合吗？"
@@ -5955,8 +6150,11 @@
   "editMember": {
     "message": "编辑成员"
   },
+  "viewMember": {
+    "message": "查看成员"
+  },
   "fieldOnTabRequiresAttention": {
-    "message": "「$TAB$」选项卡上的字段需要您注意。",
+    "message": "「$TAB$」选项卡中的字段需要您注意。",
     "placeholders": {
       "tab": {
         "content": "$1",
@@ -5966,9 +6164,6 @@
   },
   "invite": {
     "message": "邀请"
-  },
-  "inviteUserDesc": {
-    "message": "在下面输入他们的 Bitwarden 账户电子邮箱地址，以邀请新用户加入您的组织。如果他们还没有 Bitwarden 账户，将提示他们创建一个新账户。"
   },
   "inviteUserDescription": {
     "message": "在下面输入他们的电子邮箱地址，以邀请新用户加入您的组织。"
@@ -6000,10 +6195,10 @@
     }
   },
   "inviteSingleEmailDesc": {
-    "message": "您还剩余 1 个邀请。"
+    "message": "您还剩余 1 份邀请。"
   },
   "inviteZeroEmailDesc": {
-    "message": "您还剩余 0 个邀请。"
+    "message": "您还剩余 0 份邀请。"
   },
   "inviteMultipleEmailsNoSeatLimit": {
     "message": "一次最多输入 $BATCHLIMIT$ 个电子邮箱，使用逗号分隔。",
@@ -6032,15 +6227,6 @@
   "owner": {
     "message": "所有者"
   },
-  "ownerAriaLabel": {
-    "message": "所有者 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
-      }
-    }
-  },
   "vaultAriaLabel": {
     "message": "密码库 $NAME$",
     "placeholders": {
@@ -6062,14 +6248,8 @@
   "adminDesc": {
     "message": "管理组织的访问权限、所有集合、成员、报告，以及安全设置"
   },
-  "adminRoleDesc": {
-    "message": "管理所有集合、成员、报告，以及安全设置"
-  },
   "user": {
     "message": "用户"
-  },
-  "userDesc": {
-    "message": "访问并将项目添加到已分配的集合"
   },
   "all": {
     "message": "全部"
@@ -6507,15 +6687,6 @@
       }
     }
   },
-  "viewCollectionWithName": {
-    "message": "查看集合 - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
-  },
   "editItemWithName": {
     "message": "编辑项目 - $NAME$",
     "placeholders": {
@@ -6705,6 +6876,15 @@
       }
     }
   },
+  "addedSharedFolderId": {
+    "message": "共享文件夹 $ID$ 已添加。",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "Server Passwords"
+      }
+    }
+  },
   "createdSharedFolderId": {
     "message": "创建了共享文件夹 $ID$。",
     "placeholders": {
@@ -6733,15 +6913,6 @@
       }
     },
     "description": "VFO1 terminology feature flag variant of editedCollectionId"
-  },
-  "deletedCollections": {
-    "message": "删除了集合"
-  },
-  "collectionDeleted": {
-    "message": "集合已删除"
-  },
-  "collectionsDeleted": {
-    "message": "集合已删除"
   },
   "deletedCollectionId": {
     "message": "删除了集合 $ID$。",
@@ -6872,7 +7043,7 @@
     "message": "一个或多个电子邮箱属于已被撤销的成员。恢复其访问权限以便重新邀请。"
   },
   "revocationReasonNotLogged": {
-    "message": "未记录任何理由"
+    "message": "未记录任何原因"
   },
   "revocationReasonManual": {
     "message": "被管理员撤销"
@@ -6891,7 +7062,7 @@
     "description": "Status filter option for revoked members whose access an admin revoked."
   },
   "revocationReasonNotRecorded": {
-    "message": "未记录任何理由",
+    "message": "未记录任何原因",
     "description": "Status filter option for revoked members with no revocation reason on record."
   },
   "revokedUserIdTwoFactorNonCompliance": {
@@ -7002,15 +7173,6 @@
   },
   "deletedAttachmentForItem": {
     "message": "删除了项目 $ID$ 的附件。",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Google"
-      }
-    }
-  },
-  "editedCollectionsForItem": {
-    "message": "编辑了项目 $ID$ 的集合。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7140,8 +7302,8 @@
       }
     }
   },
-  "removedOrganizationId": {
-    "message": "移除了组织 $ID$。",
+  "unlinkedOrganizationId": {
+    "message": "取消链接组织 $ID$。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7149,8 +7311,8 @@
       }
     }
   },
-  "removedOrganizationIdWithName": {
-    "message": "移除了 $ORGNAME$ 密码库 $ID$。",
+  "unlinkedOrganizationIdWithName": {
+    "message": "取消链接 $ORGNAME$ 密码库 $ID$。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7177,6 +7339,59 @@
       "id": {
         "content": "$1",
         "example": "Google"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "acceptedInvitationUserId": {
+    "message": "用户 $ID$ 接受了邀请。",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdName": {
+    "message": "编辑了组织 $ID$ 的名称。",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdNameWithName": {
+    "message": "编辑了组织 $ORGNAME$ ($ID$) 的名称。",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "changedSeatsForOrganizationId": {
+    "message": "更改了组织 $ID$ 的席位。",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "changedSeatsForOrganizationIdWithName": {
+    "message": "更改了组织 $ORGNAME$ ($ID$) 的席位。",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
       },
       "orgname": {
         "content": "$2",
@@ -7313,9 +7528,6 @@
   },
   "groupAccess": {
     "message": "群组权限"
-  },
-  "groupAccessUserDesc": {
-    "message": "通过将集合添加到 1 个或多个群组，授予成员对集合的访问权限。"
   },
   "invitedUsers": {
     "message": "用户已邀请"
@@ -7505,7 +7717,7 @@
     "message": "点击这里添加付款方式。"
   },
   "freeTrialSalesAssistedContactRep": {
-    "message": "请联系您的 Bitwarden 销售代表设置计费方式。"
+    "message": "请联系您的 Bitwarden 销售团队设置计费方式。"
   },
   "joinOrganization": {
     "message": "加入组织"
@@ -7594,17 +7806,11 @@
   "openOrgInviteAcceptResetPasswordKeyRequired": {
     "message": "出错了，请重新加载页面以重试。"
   },
-  "openOrgInviteAcceptSingleOrgOtherOrg": {
-    "message": "您已加入的组织只允许其成员属于一个组织。"
-  },
   "openOrgInviteAcceptSingleOrgErrorOtherOrg": {
     "message": "您已加入的组织只允许其成员访问一个共享的密码库。"
   },
   "openOrgInviteAcceptSingleOrgErrorTargetOrg": {
     "message": "您尝试加入的组织只允许其成员访问一个共享的密码库。"
-  },
-  "openOrgInviteAcceptSingleOrgTargetOrg": {
-    "message": "您尝试加入的组织只允许其成员属于一个组织。"
   },
   "openOrgInviteAcceptTwoFactorRequired": {
     "message": "您必须设置两步登录才能加入这个组织。"
@@ -7823,6 +8029,18 @@
   },
   "limitPrivilegedControlsSubscriptionDesc": {
     "message": "为您的 Privileged Controls 订阅设置一个席位限制。达到此限制后，您将无法授予成员 Privileged Controls 访问权限。"
+  },
+  "removePrivilegedControls": {
+    "message": "移除 Privileged Controls",
+    "description": "Label of the danger button on the organization subscription page and title of its confirmation dialog, both for removing the Privileged Controls subscription. 'Privileged Controls' is a product name and should not be translated."
+  },
+  "removePrivilegedControlsConfirmation": {
+    "message": "您组织中的每个用户都将失去对 Privileged Controls 的访问权限。确定要继续吗？",
+    "description": "Body of the warning dialog shown before the Privileged Controls subscription is removed from the organization. 'Privileged Controls' is a product name and should not be translated."
+  },
+  "privilegedControlsRemoved": {
+    "message": "Privileged Controls 已移除",
+    "description": "Success toast shown after the Privileged Controls subscription has been removed from the organization. 'Privileged Controls' is a product name and should not be translated."
   },
   "maximumSeatsCount": {
     "message": "最多 $COUNT$ 个席位",
@@ -8152,7 +8370,7 @@
     "message": "设置您允许的域名"
   },
   "setYourAllowedDomainsCoachMarkBody": {
-    "message": "添加允许的电子邮箱域名（例如 acme.com），这样只有电子邮箱地址匹配的用户才能使用此邀请链接。您可以随时更新此设置。"
+    "message": "添加允许的电子邮箱域名（例如：acme.com），这样只有电子邮箱地址匹配的用户才能使用此邀请链接。您可以随时更新此设置。"
   },
   "tourPreviewExampleDomainsNotice": {
     "message": "您当前处于导览预览模式，因此这些域名仅为示例。"
@@ -8202,8 +8420,8 @@
   "acceptInviteWithMasterPassword": {
     "message": "要完成接受此邀请，请使用您的主密码登录。"
   },
-  "ssoLoginRequiresInviteAcceptance": {
-    "message": "在接受加入 $ORGANIZATION_NAME$ 的邀请之前，您无法使用 SSO 登录。",
+  "checkYourEmailToFinishJoiningOrg": {
+    "message": "检查您的电子邮箱以完成加入 $ORGANIZATION_NAME$ 的流程。",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8211,8 +8429,11 @@
       }
     }
   },
-  "ssoStagedOrgUserDirectInviteEmailSent": {
-    "message": "检查您的电子邮箱以完成加入 $ORGANIZATION_NAME$ 的流程。",
+  "couldntCompleteLogin": {
+    "message": "无法完成登录"
+  },
+  "ssoOrgInviteRequiredContactAdmin": {
+    "message": "您需要获得邀请才能加入 $ORGANIZATION_NAME$ 并查看其 Bitwarden 密码库。请联系您的管理员寻求帮助。",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8320,6 +8541,9 @@
     "message": "已选择",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
+  "noActionsAvailable": {
+    "message": "没有可用的操作"
+  },
   "recommended": {
     "message": "推荐"
   },
@@ -8336,6 +8560,37 @@
   "good": {
     "message": "良",
     "description": "ex. A good password. Scale: Very Weak -> Weak -> Good -> Strong"
+  },
+  "reused": {
+    "message": "重复使用",
+    "description": "ex. A password that is reused across multiple logins."
+  },
+  "exposed": {
+    "message": "暴露",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "changePassword": {
+    "message": "更改密码"
+  },
+  "passwordExposedInDataBreach": {
+    "message": "密码在数据泄露中暴露。",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "密码太短或太简单。",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "密码在多个登录中重复使用。",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "存在风险",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "您的组织要求您更改此密码。",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
     "message": "弱",
@@ -8361,7 +8616,7 @@
     "message": "确定要轮换您的账户加密密钥吗？"
   },
   "attachmentsNeedFix": {
-    "message": "此项目有需要修复的旧文件附件。"
+    "message": "此项目包含需要修复的旧文件附件。"
   },
   "attachmentFixDescription": {
     "message": "此附件使用了过时的加密方式。选择「修复」以下载、重新加密然后重新上传此附件。"
@@ -8434,6 +8689,9 @@
   },
   "viewApiKey": {
     "message": "查看 API 密钥"
+  },
+  "copyApiKey": {
+    "message": "复制 API 密钥"
   },
   "rotateApiKey": {
     "message": "轮换 API 密钥"
@@ -8658,7 +8916,7 @@
     "message": "隐藏密码"
   },
   "countryPostalCodeRequiredDesc": {
-    "message": "我们仅使用此信息来计算营业税和财务报告。"
+    "message": "我们仅将此信息用于计算营业税和编制财务报告。"
   },
   "includeVAT": {
     "message": "包括 VAT/GST 信息（可选）"
@@ -8747,7 +9005,7 @@
     "message": "取消链接 SSO"
   },
   "unlinkSsoConfirmation": {
-    "message": "确定要取消该组织的 SSO 链接吗？"
+    "message": "确定要为此组织取消链接 SSO 吗？"
   },
   "linkSso": {
     "message": "链接 SSO"
@@ -8765,18 +9023,12 @@
   "singleOrgPolicyDescListVfo1": {
     "message": "成员不能加入其他组织密码库。"
   },
-  "singleOrgPolicyDescV2": {
-    "message": "本组织成员不能加入其他组织。启用此策略后，属于其他组织的现有成员将被撤销其访问权限。所有者和管理员不受此策略的约束。"
-  },
   "singleOrgPolicyDescV2Vfo1": {
     "message": "成员不能加入其他组织密码库。启用此策略后，属于其他组织的现有成员将被撤销其访问权限。所有者和管理员不受此策略的约束。",
     "description": "VFO1 terminology variant of 'singleOrgPolicyDescV2'"
   },
   "singleOrgBlockCreateMessage": {
     "message": "您当前的组织策略禁止您加入多个组织。请联系您的组织管理员，或从其他 Bitwarden 账户注册。"
-  },
-  "singleOrgPolicyMemberWarning": {
-    "message": "不符合要求的成员将被置于「已撤销」状态，直到他们退出所有其他组织，管理员不受此约束。达到要求后，管理员可以恢复他们的成员资格。"
   },
   "requireSso": {
     "message": "要求单点登录 (SSO) 身份验证"
@@ -8788,9 +9040,6 @@
   "requireSsoPolicyDescListV2Vfo1": {
     "message": "要求成员使用 SSO 登录。",
     "description": "'SSO' is an abbreviation of 'single sign-on'."
-  },
-  "requireSsoPolicyTitle": {
-    "message": "要求单点登录 (SSO)"
   },
   "requireSsoPolicyDescV2": {
     "message": "要求成员使用 SSO 登录。所有者和管理员不受此策略的约束。"
@@ -8804,9 +9053,6 @@
   "requireSsoPolicyReqV2Vfo1": {
     "message": "必须先启用「单一组织成员资格」策略，然后才能启用此策略。",
     "description": "VFO1 terminology variant of 'requireSsoPolicyReqV2'"
-  },
-  "requireSingleOrganizationPolicy": {
-    "message": "必须先启用「单一组织」策略，然后才能启用此策略。"
   },
   "requireSingleOrganizationPolicyVfo1": {
     "message": "必须先启用「单一组织成员资格」策略，然后才能启用此策略。",
@@ -8923,6 +9169,10 @@
     "message": "确定要永久删除此 Send 吗？",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "deleteSendConfirmation": {
+    "message": "确定要删除此 Send 吗？",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "deletionDate": {
     "message": "删除日期"
   },
@@ -8966,14 +9216,34 @@
     "message": "复制 Send 链接",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "removeAuth": {
+    "message": "移除密码或电子邮箱验证"
+  },
+  "removedAuth": {
+    "message": "密码或电子邮箱验证已移除"
+  },
+  "removeAuthConfirmation": {
+    "message": "确定要从此 Send 中移除密码或电子邮箱验证要求吗？"
+  },
   "removePassword": {
     "message": "移除密码"
+  },
+  "removeEmailVerification": {
+    "message": "移除电子邮箱验证"
   },
   "removedPassword": {
     "message": "密码已移除"
   },
-  "removePasswordConfirmation": {
-    "message": "确定要移除此密码吗？"
+  "removedEmailVerification": {
+    "message": "电子邮箱验证已移除"
+  },
+  "removeSendPasswordConfirmation": {
+    "message": "确定要从此 Send 中移除密码要求吗？",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "removeSendEmailVerificationConfirmation": {
+    "message": "确定要从此 Send 中移除电子邮箱验证要求吗？",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "allSends": {
     "message": "所有 Send"
@@ -9072,6 +9342,12 @@
   "addEmergencyContact": {
     "message": "添加紧急联系人"
   },
+  "emergencyContactUpgradeTitle": {
+    "message": "添加可信任的联系人作为备份"
+  },
+  "emergencyContactUpgradeDescription": {
+    "message": "指定受信任的人以在您被锁定的紧急情况下访问您的密码库。"
+  },
   "designatedEmergencyContacts": {
     "message": "被指定为紧急联系人"
   },
@@ -9094,7 +9370,7 @@
     "message": "紧急访问已批准"
   },
   "viewDesc": {
-    "message": "可以查看您的密码库中的所有项目。"
+    "message": "可以查看您拥有的密码库中的所有项目。"
   },
   "takeover": {
     "message": "接管"
@@ -9199,15 +9475,9 @@
       }
     }
   },
-  "centralizeDataOwnership": {
-    "message": "集中化组织所有权"
-  },
   "centralizeDataOwnershipVfo1": {
     "message": "集中化组织所有权",
     "description": "VFO1 terminology variant of 'centralizeDataOwnership'"
-  },
-  "centralizeDataOwnershipDesc": {
-    "message": "所有成员项目都将由组织拥有和管理。管理员和所有者不受此策略的约束。"
   },
   "centralizeDataOwnershipDescListVfo1": {
     "message": "所有成员项目都将由组织拥有和管理。"
@@ -9244,15 +9514,9 @@
     "message": "所有成员项目都将由组织拥有和管理。所有者和管理员不受此策略的约束。",
     "description": "Replaces centralizeDataOwnershipDescV2 to avoid duplicating the 'Learn more about' text already present in the adjacent centralizeDataOwnershipContentAnchor link"
   },
-  "centralizeDataOwnershipBenefit3V2": {
-    "message": "为所有用户提供一个专用的「我的项目」空间，用于管理他们自己的登录。"
-  },
   "centralizeDataOwnershipBenefit3Vfo1": {
     "message": "为所有用户提供一个专用的「我的项目」空间，用于管理他们自己的登录。",
     "description": "VFO1 terminology variant of 'centralizeDataOwnershipBenefit3V2'"
-  },
-  "promptUsersToMoveItemsV2": {
-    "message": "提示用户将他们的密码库项目移动到组织"
   },
   "promptUsersToMoveItemsVfo1": {
     "message": "提示用户将他们的「我的密码库」项目移动到组织",
@@ -9298,10 +9562,6 @@
   "automaticUserConfirmation": {
     "message": "自动用户确认"
   },
-  "autoConfirmDescription": {
-    "message": "当管理员的设备解锁时，邀请加入组织的新用户将被自动确认。",
-    "description": "This is the description of the policy as it appears in the 'Policies' page"
-  },
   "autoConfirmDescriptionVfo1": {
     "message": "当管理员的设备解锁时，邀请加入组织密码库的新用户将被自动确认。",
     "description": "VFO1 terminology variant of 'autoConfirmDescription', shown in the policies list"
@@ -9323,10 +9583,6 @@
   "autoConfirmExtensionOpened": {
     "message": "成功打开 Bitwarden 浏览器扩展。您现在可以激活自动用户确认设置了。"
   },
-  "autoConfirmPolicyEditDescription": {
-    "message": "当管理员的设备解锁时，邀请加入组织的新用户将被自动确认。开启此策略前，请审阅并同意以下内容：",
-    "description": "This is the description of the policy as it appears inside the policy edit dialog"
-  },
   "autoConfirmPolicyEditDescriptionVfo1": {
     "message": "当管理员的设备解锁时，邀请加入组织密码库的新用户将被自动确认。开启此策略前，请审阅并同意以下内容：",
     "description": "VFO1 terminology variant of 'autoConfirmPolicyEditDescription'"
@@ -9341,22 +9597,13 @@
     "message": "了解此风险",
     "description": "The is the link copy for the first check box option in the edit policy dialog"
   },
-  "autoConfirmSingleOrgRequired": {
-    "message": "要求单一组织策略。"
-  },
   "autoConfirmSingleOrgRequiredVfo1": {
     "message": "要求单一组织密码库策略。",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequired'"
   },
-  "autoConfirmSingleOrgRequiredDesc": {
-    "message": "所有成员必须仅属于此组织才能激活此自动化功能。"
-  },
   "autoConfirmSingleOrgRequiredDescVfo1": {
     "message": "所有成员必须仅属于此组织密码库才能激活此自动化功能。",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequiredDesc'"
-  },
-  "autoConfirmSingleOrgExemption": {
-    "message": "单一组织策略将扩展到所有角色。"
   },
   "autoConfirmSingleOrgExemptionVfo1": {
     "message": "单一组织密码库策略将扩展到所有角色。",
@@ -9408,15 +9655,33 @@
     }
   },
   "inviteLinkEventConfirmEnabled": {
-    "message": "「要求管理员批准邀请链接」已禁用",
+    "message": "「邀请链接需要管理员批准」已禁用",
     "description": "Confirmation turned on. The disable and enable look backward because the text is user-friendly, while the boolean is system-friendly."
   },
   "inviteLinkEventConfirmDisabled": {
-    "message": "「要求管理员批准邀请链接」已启用",
+    "message": "「邀请链接需要管理员批准」已启用",
     "description": "Confirmation turned off. The disable and enable look backward because the text is user-friendly, while the boolean is system-friendly."
   },
   "inviteLinkEventMemberConfirmed": {
     "message": "成员 $ID$ 已通过邀请链接完成确认",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "sentInviteReminderToUserId": {
+    "message": "向用户 $ID$ 发送了邀请提醒。",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "resentInviteToUserId": {
+    "message": "向用户 $ID$ 重新发送了邀请。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -9459,6 +9724,39 @@
   },
   "desktopAppAutofillPolicyDrawerDesc": {
     "message": "默认为所有成员开启桌面 App 自动填充。您可以设置键盘快捷键，并选择成员是否必须先确认才能填充。此功能处于 Beta 阶段。"
+  },
+  "keyboardShortcut": {
+    "message": "键盘快捷键"
+  },
+  "appAutofillShortcut": {
+    "message": "App 自动填充快捷键"
+  },
+  "appAutofillShortcutDesc": {
+    "message": "成员可以随时更改此键盘快捷键。"
+  },
+  "autotypeDefaultShortcutDesc": {
+    "message": "使用 Bitwarden 默认快捷键：$SHORTCUT$。",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1",
+        "example": "Ctrl + Alt + B"
+      }
+    }
+  },
+  "autotypeCustomShortcutDesc": {
+    "message": "输入您自己的自定义快捷键。"
+  },
+  "defaultKeyboardShortcutPolicyHint": {
+    "message": "包含 Ctrl、Alt 或 Win 键，以及至少一个字母键。"
+  },
+  "alwaysAskBeforeFilling": {
+    "message": "填充前始终询问"
+  },
+  "alwaysAskBeforeFillingDesc": {
+    "message": "输入桌面快捷键时，始终向成员显示确认提示。"
+  },
+  "invalidShortcut": {
+    "message": "无效的快捷键"
   },
   "disableSend": {
     "message": "禁用 Send"
@@ -9777,7 +10075,7 @@
     "message": "Bitwarden Secrets Manager"
   },
   "moreProductsFromBitwarden": {
-    "message": "更多来自 Bitwarden 的产品"
+    "message": "Bitwarden 的更多产品"
   },
   "requestAccessToSecretsManager": {
     "message": "请求访问 Secrets Manager"
@@ -9963,7 +10261,7 @@
     }
   },
   "eventAdminChangedUserEmail": {
-    "message": "更新了 $ID$ 电子邮箱地址。",
+    "message": "更新了 $ID$ 的电子邮箱地址。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -10015,9 +10313,6 @@
   },
   "accountRecoverySingleOrgRequirementDesc": {
     "message": "必须先开启「单一组织」企业策略，然后才能激活此策略。"
-  },
-  "accountRecoveryPolicySingleOrgReqV2": {
-    "message": "必须先启用「单一组织」策略，然后才能启用此策略。"
   },
   "accountRecoveryPolicySingleOrgReqV2Vfo1": {
     "message": "必须先启用「单一组织成员资格」策略，然后才能启用此策略。",
@@ -10531,9 +10826,6 @@
   "disableExport": {
     "message": "禁用导出"
   },
-  "disablePersonalVaultExportDescriptionV2": {
-    "message": "不允许成员从他们的个人密码库导出数据。所有者和管理员不受此策略的约束。"
-  },
   "disablePersonalVaultExportDescriptionVfo1": {
     "message": "不允许成员导出他们的密码库数据。所有者和管理员不受此策略的约束。",
     "description": "VFO1 terminology variant of 'disablePersonalVaultExportDescriptionV2'"
@@ -10550,9 +10842,6 @@
   },
   "enableAutofillOnPageLoad": {
     "message": "启用页面加载时自动填充"
-  },
-  "activateAutofillPolicyDescription": {
-    "message": "为所有现有成员和新成员激活浏览器扩展上的页面加载时自动填充设置。"
   },
   "activateAutofillPolicyDescriptionListVfo1": {
     "message": "为所有成员启用浏览器扩展中的页面加载时自动填充设置。"
@@ -10776,9 +11065,6 @@
   "redeem": {
     "message": "兑换"
   },
-  "sponsoredFamiliesSelectOffer": {
-    "message": "选择您希望被赞助的组织"
-  },
   "selectAFamilyVault": {
     "message": "选择一个家庭密码库"
   },
@@ -10790,9 +11076,6 @@
   },
   "sponsoredFamiliesLeaveCopy": {
     "message": "如果您移除邀请或您被移出赞助组织，您的家庭版赞助将在下一次续费日期到期。"
-  },
-  "acceptBitwardenFamiliesHelp": {
-    "message": "接受现有组织的邀请或创建一个新的家庭版组织。"
   },
   "acceptSponsoredFamiliesPlanHelp": {
     "message": "$ORGANIZATION$ 已为您赞助了一个免费的 Bitwarden 家庭版方案！您可以将您获赠的方案应用于现有的家庭密码库，也可以创建一个新的家庭密码库。",
@@ -10822,9 +11105,6 @@
         "example": "You must have at least one existing Families organization."
       }
     }
-  },
-  "sponsoredFamiliesOffer": {
-    "message": "接受免费的 Bitwarden 家庭版"
   },
   "acceptSponsoredFamiliesPlan": {
     "message": "接受赞助的家庭版方案"
@@ -11006,9 +11286,6 @@
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "赞助邀请已过期，您可以删除您创建的组织，以避免 7 天试用期结束时收取费用。您也可以关闭这个提示，以保留此组织并承担计费责任。"
-  },
-  "newFamiliesOrganization": {
-    "message": "新增家庭版组织"
   },
   "createVault": {
     "message": "创建密码库"
@@ -11250,6 +11527,9 @@
   },
   "masterPassword": {
     "message": "主密码"
+  },
+  "passkeys": {
+    "message": "通行密钥"
   },
   "security": {
     "message": "安全"
@@ -12132,14 +12412,14 @@
     "description": "Empty state to indicate that there are no secrets to display."
   },
   "secretsNoItemsMessage": {
-    "message": "要开始使用，请添加一个新的机密或导入机密。",
+    "message": "要开始使用，请添加新的机密或导入机密。",
     "description": "Message to encourage the user to start adding secrets."
   },
   "secretsTrashNoItemsMessage": {
     "message": "回收站中没有机密。"
   },
   "serviceAccountsNoItemsMessage": {
-    "message": "创建一个新的服务账户以开始使用自动机密访问。",
+    "message": "创建新的服务账户以开始使用自动机密访问。",
     "description": "Message to encourage the user to start creating service accounts."
   },
   "serviceAccountsNoItemsTitle": {
@@ -12331,7 +12611,7 @@
     "description": "Empty state to be displayed when there are no projects to display in the list."
   },
   "projectsNoItemsMessage": {
-    "message": "添加一个新工程以开始使用组织机密。",
+    "message": "添加新工程以开始使用组织机密。",
     "description": "Message to be displayed when there are no projects to display in the list."
   },
   "smConfirmationRequired": {
@@ -12370,7 +12650,7 @@
     "description": "Title to be displayed when there are no access tokens to display in the list."
   },
   "accessTokensNoItemsDesc": {
-    "message": "要开始使用，请创建一个访问令牌",
+    "message": "要开始使用，请创建访问令牌",
     "description": "Message to be displayed when there are no access tokens to display in the list."
   },
   "downloadAccessToken": {
@@ -12446,20 +12726,11 @@
   "groupInfo": {
     "message": "群组信息"
   },
-  "editGroupMembersDesc": {
-    "message": "授予成员对该群组已分配的集合的访问权限。"
-  },
   "editGroupMembersDescSharedFolders": {
     "message": "授予成员对该群组已分配的共享文件夹的访问权限。"
   },
-  "editGroupCollectionsDesc": {
-    "message": "通过将集合添加到此群组来授予对集合的访问权限。"
-  },
   "editGroupSharedFoldersDesc": {
     "message": "通过将共享文件夹添加到此群组来授予对共享文件夹的访问权限。"
-  },
-  "restrictedCollectionAssignmentDesc": {
-    "message": "您只能分配您管理的集合。"
   },
   "restrictedSharedFolderAssignmentDesc": {
     "message": "您只能分配您管理的共享文件夹。"
@@ -12497,9 +12768,6 @@
   "noSharedFolder": {
     "message": "没有共享文件夹",
     "description": "VFO1 terminology feature flag variant of noCollection"
-  },
-  "noCollectionsAdded": {
-    "message": "未添加任何集合"
   },
   "noSharedFoldersAdded": {
     "message": "未添加任何共享文件夹"
@@ -12540,7 +12808,7 @@
     }
   },
   "pinnedEmptyStatePrefix": {
-    "message": "在此密码库中找到一个共享文件夹，然后从选项菜单选择",
+    "message": "在此密码库中找到某个共享文件夹，然后从选项菜单选择",
     "description": "First part of the hint shown in an empty Pinned section. 'Pin to sidebar' is shown in bold after it, followed by the pinnedEmptyStateSuffix string."
   },
   "pinnedEmptyStateSuffix": {
@@ -12706,6 +12974,18 @@
   "needsConfirmation": {
     "message": "需要确认"
   },
+  "membersNeedConfirmation": {
+    "message": "$COUNT$ 位成员需要确认",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "memberNeedsConfirmation": {
+    "message": "1 位成员需要确认"
+  },
   "memberRole": {
     "message": "成员角色"
   },
@@ -12749,7 +13029,7 @@
     "message": "更多设置"
   },
   "moreFromBitwarden": {
-    "message": "更多来自 Bitwarden 的产品"
+    "message": "Bitwarden 的更多产品"
   },
   "switchProducts": {
     "message": "切换产品"
@@ -12943,8 +13223,91 @@
   "userAccessSecretsManagerGA": {
     "message": "此用户可以访问 Secrets Manager"
   },
+  "products": {
+    "message": "产品"
+  },
   "privilegedControls": {
     "message": "Privileged Controls",
+    "description": "'Privileged Controls' is a product name and should not be translated."
+  },
+  "privilegedControlsPurchaseDesc": {
+    "message": "借助 Bitwarden Password Manager 的此附加组件，快速、轻松地保护您的特权账户和业务关键账户。",
+    "description": "'Bitwarden Password Manager' is a product name and should not be translated."
+  },
+  "privilegedControlsFeatureCredentialLeasing": {
+    "message": "凭据租约"
+  },
+  "privilegedControlsFeatureAccessRules": {
+    "message": "高级访问规则"
+  },
+  "privilegedControlsFeatureRotation": {
+    "message": "自动密码轮换"
+  },
+  "privilegedControlsFeatureAuditLog": {
+    "message": "满足合规要求的审计日志"
+  },
+  "privilegedControlsFeatureGovernanceDashboard": {
+    "message": "治理仪表板"
+  },
+  "addPrivilegedControls": {
+    "message": "添加 Privileged Controls",
+    "description": "'Privileged Controls' is a product name and should not be translated."
+  },
+  "seatLimit": {
+    "message": "席位限制",
+    "description": "Upper limit of seats to allow through autoscaling"
+  },
+  "whatsIncluded": {
+    "message": "包含的内容"
+  },
+  "pricePerMember": {
+    "message": "每成员 $COST$",
+    "placeholders": {
+      "cost": {
+        "content": "$1",
+        "example": "$10.00"
+      }
+    }
+  },
+  "privilegedControlsSeatsAbovePasswordManagerSeats": {
+    "message": "席位不能超过您的 Password Manager 席位 ($COUNT$)。",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "50"
+      }
+    }
+  },
+  "privilegedControlsSeatLimitAbovePasswordManagerSeats": {
+    "message": "席位限制不能超过您的 Password Manager 席位 ($COUNT$)。",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "50"
+      }
+    }
+  },
+  "privilegedControlsSeatLimitAbovePasswordManagerSeatLimit": {
+    "message": "席位限制不能超过您的 Password Manager 席位限制 ($COUNT$)。",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "75"
+      }
+    }
+  },
+  "privilegedControlsSeatLimitDesc": {
+    "message": "为您的 Privileged Controls 订阅设置一个席位限制。达到此限制后，您将无法授予更多成员对 Privileged Controls 的访问权限。",
+    "description": "'Privileged Controls' is a product name and should not be translated."
+  },
+  "privilegedControlsSeatLimitNotAboveSeats": {
+    "message": "席位限制必须大于席位数目。"
+  },
+  "privilegedControlsPurchased": {
+    "message": "订阅已更新。您现在拥有 Privileged Controls 了。",
     "description": "'Privileged Controls' is a product name and should not be translated."
   },
   "privilegedControlsAccessDescription": {
@@ -13186,7 +13549,7 @@
     "message": "用户退出了网络钓鱼警告页面"
   },
   "phishingBlockerBypassed": {
-    "message": "用户忽略了网络钓鱼警告"
+    "message": "用户绕过了网络钓鱼警告"
   },
   "sdk": {
     "message": "SDK",
@@ -13413,10 +13776,6 @@
     "message": "使用 SSO 登录时，成员无需主密码。主密码将被存储在设备上的加密密钥所取代，从而使该设备成为受信任设备。成员创建账户并登录的第一个设备将受到信任。新设备需要由现有受信任设备或管理员批准。",
     "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
-  "memberDecryptionOptionTdeDescLink1": {
-    "message": "单一组织",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
   "memberDecryptionOptionTdeDescVfo1Link1": {
     "message": "单一组织密码库",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Part of the sentence: 'The [single organization vault], [SSO required], and [Account recovery administration] policies will turn on automatically.'"
@@ -13440,26 +13799,6 @@
   "memberDecryptionOptionTdeDescVfo1Part4": {
     "message": "策略将自动开启。",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Closing text after the final policy link."
-  },
-  "memberDecryptionOptionTdeDescPart2": {
-    "message": "策略，",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink2": {
-    "message": "要求 SSO",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart3": {
-    "message": "策略，以及",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink3": {
-    "message": "账户恢复管理",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart4": {
-    "message": "策略将在使用此选项时开启。",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
   "orgPermissionsUpdatedMustSetPassword": {
     "message": "您的组织权限已更新，要求您设置主密码。",
@@ -13494,11 +13833,33 @@
   "recoverAccount": {
     "message": "恢复账户"
   },
+  "recover": {
+    "message": "恢复",
+    "description": "Button in a member's row that opens the account recovery dialog."
+  },
+  "recoverAccountForMember": {
+    "message": "恢复 $NAME$ 的账户",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alice Smith"
+      }
+    }
+  },
+  "noActionsForMember": {
+    "message": "$NAME$ 没有操作",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alice Smith"
+      }
+    }
+  },
   "recoverAccountWarning": {
     "message": "当您重置此成员的密码或两步登录时，他们将收到关于此更改的通知并被注销。"
   },
-  "accountRecoveryPolicyDescV2": {
-    "message": "当主密码、两步登录或受信任设备被遗忘或丢失时恢复账户。"
+  "recoverAccountRemovesFromOtherOrganizations": {
+    "message": "恢复此账户会将用户从其所属的其他组织中移除，但用户作为唯一所有者的组织除外。"
   },
   "accountRecoveryPolicyWarningV2": {
     "message": "对于具有主密码的现有账户，需要成员自行注册后，管理员才可以恢复他们的账户。"
@@ -13698,23 +14059,8 @@
   "inviteUsers": {
     "message": "邀请用户"
   },
-  "secretsManagerForPlan": {
-    "message": "$PLAN$ Secrets Manager",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
-  "secretsManagerForPlanDesc": {
-    "message": "供工程和 DevOps 团队在整个软件开发生命周期中管理机密。"
-  },
-  "free2PersonOrganization": {
-    "message": "免费的 2 人组织"
-  },
-  "freePlanWithSharedVault": {
-    "message": "带有共享密码库的免费版方案"
+  "secretsManagerPurchaseDesc": {
+    "message": "让您的工程和 DevOps 团队能够在整个软件开发生命周期内集中存储、管理和部署机密。"
   },
   "unlimitedSecrets": {
     "message": "不限数量的机密"
@@ -13749,8 +14095,9 @@
       }
     }
   },
-  "subscribeToSecretsManager": {
-    "message": "订阅 Secrets Manager"
+  "addSecretsManager": {
+    "message": "添加 Secrets Manager",
+    "description": "'Secrets Manager' is a product name and should not be translated."
   },
   "addSecretsManagerUpgradeDesc": {
     "message": "将 Secrets Manager 添加到升级后的方案中，以保留对使用之前的方案创建的所有机密的访问权限。"
@@ -13782,32 +14129,17 @@
   "sharedFolderManagement": {
     "message": "共享文件夹设置"
   },
-  "collectionManagementDescription": {
-    "message": "配置组织的集合行为"
-  },
   "sharedFolderManagementDescription": {
     "message": "配置共享文件夹在组织密码库中的行为。"
-  },
-  "learnMoreAboutCollectionManagement": {
-    "message": "进一步了解集合"
   },
   "learnMoreAboutSharedFolderManagement": {
     "message": "进一步了解共享文件夹"
   },
-  "allowAdminAccessToAllCollectionItemsDescription": {
-    "message": "允许所有者和管理员从 Admin Console 管理所有集合和项目"
-  },
   "allowAdminAccessToAllSharedFoldersDescription": {
     "message": "允许所有者和管理员从 Admin Console 管理所有共享文件夹和项目"
   },
-  "restrictCollectionCreationDescription": {
-    "message": "限制为仅所有者和管理员可以创建集合"
-  },
   "restrictSharedFolderCreationDescription": {
     "message": "限制为仅所有者和管理员可以创建共享文件夹"
-  },
-  "restrictCollectionDeletionDescription": {
-    "message": "限制为仅所有者和管理员可以删除集合"
   },
   "restrictSharedFolderDeletionDescription": {
     "message": "限制为仅所有者和管理员可以删除共享文件夹"
@@ -13819,9 +14151,6 @@
   "restrictItemDeletionDescriptionEnd": {
     "message": "权限",
     "description": "This will be used as part of a larger sentence, broken up to allow styling of the middle portion. Full sentence: 'Restrict item deletion to members with the [Manage collection] permission'"
-  },
-  "updatedCollectionManagement": {
-    "message": "更新了集合管理设置"
   },
   "updatedSharedFolderManagement": {
     "message": "更新了共享文件夹管理设置"
@@ -13857,9 +14186,6 @@
   "loggedInExclamation": {
     "message": "已登录！"
   },
-  "assignCollectionAccess": {
-    "message": "分配集合访问权限"
-  },
   "assignSharedFolderAccess": {
     "message": "分配访问权限",
     "description": "VFO1 terminology feature flag variant of assignCollectionAccess"
@@ -13870,15 +14196,9 @@
   "editedCollection": {
     "message": "编辑了集合"
   },
-  "collectionEdited": {
-    "message": "集合已编辑"
-  },
   "sharedFolderEdited": {
     "message": "共享文件夹已编辑",
     "description": "VFO1 terminology feature flag variant of collectionEdited"
-  },
-  "collectionsEdited": {
-    "message": "集合已编辑"
   },
   "sharedFoldersEdited": {
     "message": "共享文件夹已编辑",
@@ -13912,26 +14232,8 @@
   "passkeyNotCopiedAlert": {
     "message": "通行密钥将不会被复制到克隆的项目。要继续克隆这个项目吗？"
   },
-  "modifiedCollectionManagement": {
-    "message": "修改了集合管理设置 $ID$。",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "modifiedSharedFolderManagement": {
     "message": "修改了共享文件夹管理设置 $ID$。",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionCreationEnabled": {
-    "message": "开启了限制集合创建设置 $ID$。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -13948,15 +14250,6 @@
       }
     }
   },
-  "limitCollectionCreationDisabled": {
-    "message": "关闭了限制集合创建设置 $ID$。",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderCreationDisabled": {
     "message": "关闭了限制共享文件夹创建设置 $ID$。",
     "placeholders": {
@@ -13966,26 +14259,8 @@
       }
     }
   },
-  "limitCollectionDeletionEnabled": {
-    "message": "开启了限制集合删除设置 $ID$。",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderDeletionEnabled": {
     "message": "开启了限制共享文件夹删除设置 $ID$。",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionDeletionDisabled": {
-    "message": "关闭了限制集合删除设置 $ID$。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14020,26 +14295,8 @@
       }
     }
   },
-  "allowAdminAccessToAllCollectionItemsEnabled": {
-    "message": "开启了允许所有者和管理员管理所有集合和项目设置 $ID$。",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "allowAdminAccessToAllSharedFolderItemsEnabled": {
     "message": "开启了允许所有者和管理员管理所有共享文件夹和项目设置 $ID$。",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "allowAdminAccessToAllCollectionItemsDisabled": {
-    "message": "关闭了允许所有者和管理员管理所有集合和项目设置 $ID$。",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14107,43 +14364,25 @@
   "collectionAccessRestricted": {
     "message": "集合访问权限受限"
   },
-  "readOnlyCollectionAccess": {
-    "message": "您没有管理此集合的权限。"
-  },
   "readOnlySharedFolderAccess": {
     "message": "您没有管理此共享文件夹的权限。",
     "description": "VFO1 terminology feature flag variant of readOnlyCollectionAccess"
-  },
-  "grantManageCollectionWarningTitle": {
-    "message": "缺少「管理集合」权限"
   },
   "grantManagePermissionsWarningTitle": {
     "message": "缺少「管理」权限",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarningTitle. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
   },
-  "grantManageCollectionWarning": {
-    "message": "授予「管理集合」权限以允许完整的集合管理，包括删除集合。"
-  },
   "grantManagePermissionsWarning": {
     "message": "授予「管理」权限以允许完整的共享文件夹管理，包括删除共享文件夹。",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarning. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
-  },
-  "grantCollectionAccess": {
-    "message": "授予群组或成员对此集合的访问权限。"
   },
   "grantSharedFolderAccess": {
     "message": "授予群组或成员对此共享文件夹的访问权限。",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccess"
   },
-  "grantCollectionAccessMembersOnly": {
-    "message": "授予成员对此集合的访问权限。"
-  },
   "grantSharedFolderAccessMembersOnly": {
     "message": "授予成员对此共享文件夹的访问权限。",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccessMembersOnly"
-  },
-  "adminCollectionAccess": {
-    "message": "管理员可以访问和管理集合。"
   },
   "adminSharedFolderAccess": {
     "message": "管理员可以访问和管理共享文件夹。",
@@ -14199,9 +14438,6 @@
   },
   "confirmationDetails": {
     "message": "确认详细信息"
-  },
-  "smFreeTrialThankYou": {
-    "message": "感谢您注册 Bitwarden Secrets Manager！"
   },
   "smFreeTrialConfirmationEmail": {
     "message": "我们已经发送了一封确认电子邮件到 "
@@ -14346,9 +14582,6 @@
   "restrictedGroupAccess": {
     "message": "您不能将自己添加到群组。"
   },
-  "cannotAddYourselfToCollections": {
-    "message": "您不能将自己添加到集合。"
-  },
   "assign": {
     "message": "分配"
   },
@@ -14373,20 +14606,11 @@
   "assignToTheseCollections": {
     "message": "分配到这些集合"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "只有拥有这些集合访问权限的组织成员才能看到此项目。"
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "只有拥有这些共享文件夹访问权限的密码库成员才能看到此项目。"
   },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "只有拥有这些集合访问权限的组织成员才能看到这些项目。"
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "只有拥有这些共享文件夹访问权限的密码库成员才能看到这些项目。"
-  },
-  "selectCollectionsToAssign": {
-    "message": "选择要分配的集合"
   },
   "noCollectionsAssigned": {
     "message": "未分配任何集合"
@@ -14397,26 +14621,14 @@
   "successfullyAddedSharedFolders": {
     "message": "成功添加了共享文件夹"
   },
-  "itemMovedToCollection": {
-    "message": "项目已移动到集合"
-  },
   "itemAddedToSharedFolder": {
     "message": "项目已添加到共享文件夹"
-  },
-  "itemMovedToCollections": {
-    "message": "项目已移动到集合"
   },
   "itemAddedToSharedFolders": {
     "message": "项目已添加到共享文件夹"
   },
-  "itemsMovedToCollection": {
-    "message": "项目已移动到集合"
-  },
   "itemsAddedToSharedFolder": {
     "message": "项目已添加到共享文件夹"
-  },
-  "itemsMovedToCollections": {
-    "message": "项目已移动到集合"
   },
   "itemsAddedToSharedFolders": {
     "message": "项目已添加到共享文件夹"
@@ -14465,7 +14677,7 @@
     "message": "剩余"
   },
   "unlinkOrganization": {
-    "message": "脱离组织"
+    "message": "取消链接组织"
   },
   "manageSeats": {
     "message": "管理席位"
@@ -14553,7 +14765,7 @@
     "description": "Title for creating a new machine account."
   },
   "machineAccountsNoItemsMessage": {
-    "message": "创建一个新的机器账户以开始使用自动机密访问。",
+    "message": "创建新的机器账户以开始使用自动机密访问。",
     "description": "Message to encourage the user to start creating machine accounts."
   },
   "machineAccountsNoItemsTitle": {
@@ -14645,15 +14857,6 @@
   },
   "smAccessRemovalWarningMaMessage": {
     "message": "此操作将移除您对此机器账户的访问权限。"
-  },
-  "machineAccountsIncluded": {
-    "message": "包含 $COUNT$ 个机器账户",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "additionalMachineAccountCost": {
     "message": "附加机器账户 $COST$ /月",
@@ -14936,30 +15139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "集合 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "我的文件夹 $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "文件夹 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
       }
     }
   },
@@ -15011,20 +15196,11 @@
   "noAccess": {
     "message": "无访问权限"
   },
-  "collectionAdminConsoleManaged": {
-    "message": "此集合只能从 Admin Console 访问"
-  },
-  "organizationOptionsMenu": {
-    "message": "切换组织菜单"
-  },
   "vaultOptions": {
     "message": "密码库选项"
   },
   "vaultItemSelect": {
     "message": "选择密码库项目"
-  },
-  "collectionItemSelect": {
-    "message": "选择集合项目"
   },
   "manageBillingFromProviderPortalMessage": {
     "message": "从提供商门户管理计费"
@@ -15240,9 +15416,6 @@
   "memberAccessReportDesc": {
     "message": "确保成员拥有对合适的凭据的访问权限，以及他们的账户是安全的。使用此报告获取包含成员访问权限和账户配置的 CSV 文件 。"
   },
-  "memberAccessReportPageDesc": {
-    "message": "审计组织成员在群组、集合和集合项目中的访问权限。CSV 导出文件提供了每位成员的详细信息，包括集合权限和账户配置信息。"
-  },
   "memberAccessReportPageDescV3": {
     "message": "审计成员在群组、共享文件夹和项目中的访问权限。CSV 导出文件提供了每位成员的详细信息，包括权限和账户配置信息。"
   },
@@ -15358,20 +15531,8 @@
   "selectFolder": {
     "message": "选择文件夹"
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 个项目将永久转移到所选组织。您将不再拥有该项目。"
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 个项目将永久转移到所选密码库。您将不再拥有该项目。"
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ 个项目将永久转移到所选组织。您将不再拥有这些项目。",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ 个项目将永久转移到所选密码库。您将不再拥有这些项目。",
@@ -15543,7 +15704,7 @@
     "message": "适用于大型组织的高级功能"
   },
   "teamsPlanUpgradeMessage": {
-    "message": "为成长中的团队提供弹性保护"
+    "message": "适用于成长中的团队的弹性保护"
   },
   "teamsInviteMessage": {
     "message": "邀请不限数量的成员"
@@ -15740,20 +15901,6 @@
       },
       "description": "Title for the delete organization user dialog"
     }
-  },
-  "deleteOrganizationUserWarningDesc": {
-    "message": "这将永久删除 $NAME$ 拥有的所有项目。集合中的项目不受影响。",
-    "description": "Warning description for the delete organization user dialog",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "John Doe"
-      }
-    }
-  },
-  "deleteManyOrganizationUsersWarningDesc": {
-    "message": "这将永久删除以下成员拥有的所有项目。集合中的项目不受影响。",
-    "description": "Warning description for the bulk delete organization users dialog"
   },
   "organizationUserDeleted": {
     "message": "删除了 $NAME$",
@@ -16299,17 +16446,8 @@
   "userkeyRotationDisclaimerTitle": {
     "message": "未信任的加密密钥"
   },
-  "atRiskPassword": {
-    "message": "存在风险的密码"
-  },
   "vulnerablePassword": {
     "message": "易受攻击的密码。"
-  },
-  "changeNow": {
-    "message": "立即更改"
-  },
-  "removeUnlockWithPinPolicyTitle": {
-    "message": "禁用 PIN 码解锁"
   },
   "removeUnlockWithPinPolicyTitleVfo1": {
     "message": "禁用 PIN 码解锁"
@@ -16329,9 +16467,6 @@
   "viewEvents": {
     "message": "查看事件"
   },
-  "cannotCreateCollection": {
-    "message": "免费版组织最多拥有 2 个集合。请升级到付费版方案以添加更多集合。"
-  },
   "cannotCreateSharedFolder": {
     "message": "免费版组织最多拥有 2 个共享文件夹。请升级到付费版方案以添加更多共享文件夹。",
     "description": "VFO1 terminology feature flag variant of cannotCreateCollection"
@@ -16346,6 +16481,27 @@
   "archiveVerb": {
     "message": "归档",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "使用归档整理您的密码库"
+  },
+  "archiveUpgradeDescription": {
+    "message": "将您不希望在搜索结果或自动填充建议中看到的项目隐藏起来，而不会永久丢失它们。"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "无风险地发送敏感文件"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "安全地发送纳税申报表、合同和 ID 等文件 — 避免使用有风险的电子邮件附件。"
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "端到端加密"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "链接自动过期"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send 文件最大 500 MB"
   },
   "unArchive": {
     "message": "取消归档"
@@ -16411,13 +16567,6 @@
   "archiveItemsPluralDescription": {
     "message": "归档后，这些项目将被排除在搜索结果和自动填充建议之外。"
   },
-  "archiveBulkItems": {
-    "message": "归档项目",
-    "description": "Verb"
-  },
-  "archiveBulkItemsConfirmDesc": {
-    "message": "已归档的项目将被排除在一般搜索结果和自动填充建议之外。确定要归档这些项目吗？"
-  },
   "businessUnit": {
     "message": "业务单元"
   },
@@ -16431,15 +16580,22 @@
     "message": "安全地发送敏感信息",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "sendsTitleNoItemsV2": {
+    "message": "您没有 Send",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "sendsBodyNoItems": {
     "message": "在任何平台上与任何人安全地分享文件和数据。您的信息将在限制暴露的同时保持端到端加密。",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "与任何人安全地分享文本和文件。您的信息将经过端到端加密。"
   },
   "generatorNudgeTitle": {
     "message": "快速创建密码"
   },
   "generatorNudgeBodyOne": {
-    "message": "一键创建强大且唯一的密码",
+    "message": "一键轻松创建强大且唯一的密码",
     "description": "Two part message",
     "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
@@ -16785,7 +16941,7 @@
     "message": "使用银行账户付款仅对美国用户开放。您将被要求验证您的银行账户。我们将在 1-2 个工作日内进行一笔小额转账。验证银行账户失败将会错过支付，您的订阅将暂停。"
   },
   "verifyBankAccountWithStripe": {
-    "message": "我们已向您的银行账户做了一笔小额转账，可能需要 1-2 个工作日到账。请在到账后验证您的银行账户。验证银行账户失败将会错过支付，您的订阅将暂停。"
+    "message": "我们已向您的银行账户存入了一笔小额转账，可能需要 1-2 个工作日到账。请在到账后验证您的银行账户。验证银行账户失败将会错过支付，您的订阅将暂停。"
   },
   "verifyNow": {
     "message": "立即验证。"
@@ -16842,7 +16998,7 @@
     "message": "自定义方案"
   },
   "planDescCustom": {
-    "message": "Bitwarden 适用于各种规模的企业，为密码和敏感信息提供安全保障。若您属于大型企业，请联系销售人员获取报价。"
+    "message": "Bitwarden 适用于各种规模的企业，为密码和敏感信息提供安全保障。如果您属于大型企业，请联系销售团队获取报价。"
   },
   "builtInAuthenticator": {
     "message": "内置身份验证器"
@@ -16870,15 +17026,6 @@
   },
   "limitedUsersV2": {
     "message": "最多 $COUNT$ 位成员",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
-  "limitedCollectionsV2": {
-    "message": "最多 $COUNT$ 个集合",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -17033,9 +17180,6 @@
   "blockClaimedDomainAccountCreationDescVfo1": {
     "message": "禁止从已声明的域名创建账户。",
     "description": "VFO1 terminology variant of 'blockClaimedDomainAccountCreationDesc', shown in the policies list"
-  },
-  "blockClaimedDomainAccountCreationDescV2": {
-    "message": "阻止成员使用已声明的域名在组织外部创建 Bitwarden 账户。"
   },
   "blockClaimedDomainAccountCreationDescV2Vfo1": {
     "message": "阻止成员使用已声明的域名在组织密码库外部创建 Bitwarden 账户。",
@@ -17248,8 +17392,8 @@
   "howToManageMyVault": {
     "message": "我该如何管理我的密码库？"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "转移项目到 $ORGANIZATION$",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "将您的项目转移到 $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -17257,17 +17401,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "为确保安全性和合规性，$ORGANIZATION$ 要求所有项目由组织拥有。",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ 现在要求所有成员项目归组织拥有。您的个人项目将移动到名为「我的项目」的文件夹中，此文件夹仅您本人可见。",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "点击「接受」以转移您的项目的所有权。"
   },
   "openTransferItemsHelpArticle": {
     "message": "打开有关转移项目的帮助文章"
@@ -17667,9 +17808,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "安全地与他人共享项目"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "通过将项目移动到集合，您可以与组织中的其他人安全地共享该项目。"
-  },
   "coachmarkMonitorSecurityTitle": {
     "message": "监测您的密码安全性"
   },
@@ -17774,11 +17912,11 @@
   "onePasswordCheckCredentials": {
     "message": "发生错误。请检查您的凭据，然后重试。"
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "仅支持使用密码登录。"
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
-    "message": "仅支持使用密码登录。请重试或使用其他导入方式。"
+    "message": "仅支持密码方式登录。请重试或使用其他导入方式。"
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "此 1Password 账户所使用的登录方式不受支持。请重试或使用其他导入方式。"
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "请输入有效的电子邮箱地址或使用其他导入方式。"
@@ -17797,6 +17935,9 @@
   },
   "enterValidSignInAddress": {
     "message": "请输入有效的登录地址。"
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "可以在您的 1Password Emergency Kit 中找到此信息。"
   },
   "secretKeyIsRequired": {
     "message": "必须填写安全密钥。"
@@ -17819,6 +17960,9 @@
   "onePasswordEmailHint": {
     "message": "输入您用于登录 1Password 的电子邮箱"
   },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "输入您用于登录 1Password 的电子邮箱。仅支持密码方式登录。"
+  },
   "secretKey": {
     "message": "安全密钥"
   },
@@ -17827,6 +17971,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "您的账户受安全密钥和密码保护。您需要同时输入两者才能继续。"
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "使用 SSO 登录"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "切换到 SSO 登录页面，以完成导入到 Bitwarden 的操作。"
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "加密密钥传输"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "登录 1Password，然后导航至 Pending Sign-ins 页面验证此请求。"
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "此代码无效。请在您的其他设备上查看新的代码。"
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "SSO 登录页面在您完成登录前已关闭。请重试以继续导入。"
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "此设备在您的其他设备上未被批准。请重试或使用其他导入方式。"
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "验证码错误次数过多。请重试或使用其他导入方式。"
   },
   "keeperEmail": {
     "message": "Keeper 电子邮箱"
@@ -18132,9 +18300,6 @@
   "organizationUserNotificationPolicyDesc": {
     "message": "创建并发布自定义通知横幅，所有组织成员在登录后都会在其密码库页面看到该通知横幅。"
   },
-  "singleOrgPrerequisite": {
-    "message": "必须先开启「单一组织」策略，然后才能激活此策略。"
-  },
   "singleOrgPrerequisiteVfo1": {
     "message": "必须先开启「单一组织成员资格」策略，然后才能激活此策略。"
   },
@@ -18218,7 +18383,7 @@
     "message": "始终向接收者显示成员的电子邮箱地址"
   },
   "sendAccessOptionAnyoneWithAPassword": {
-    "message": "由成员设置的密码"
+    "message": "由成员设置的密码验证"
   },
   "enforceDeletionDate": {
     "message": "强制删除日期"
@@ -18286,8 +18451,8 @@
   "separateDomainsWithComma": {
     "message": "使用逗号分隔域名"
   },
-  "errorImportingMyItemsMultiCollection": {
-    "message": "您不能将属于多个集合的项目导入到「我的项目」"
+  "errorImportingMyItemsMultiCollectionV2": {
+    "message": "您不能将属于多个集合的项目导入「我的项目」"
   },
   "searchDriversLicense": {
     "message": "搜索驾驶证"
@@ -18341,7 +18506,7 @@
     "message": "访问请求"
   },
   "pamAccessRequestsSubtitle": {
-    "message": "批准、监测和审计您的凭据的限时访问权限。"
+    "message": "审批、监测和审计您的凭据的限时访问权限。"
   },
   "pamTabApprovals": {
     "message": "批准"
@@ -18352,29 +18517,23 @@
   "pamTabHistory": {
     "message": "历史记录"
   },
-  "pamAccessRequestsSearchPlaceholder": {
-    "message": "搜索凭据、集合、请求者"
-  },
-  "pamCollectionFilter": {
-    "message": "集合"
-  },
-  "pamMyRequestsGroupExtensions": {
-    "message": "延期请求"
-  },
-  "pamMyRequestsActiveAccessSection": {
-    "message": "活动访问权限"
-  },
-  "pamMyRequestsActiveAccessEmpty": {
-    "message": "无活动访问权限"
+  "pamMyRequestsLoaded": {
+    "message": "请求已加载"
   },
   "pamMyRequestsLoadError": {
     "message": "无法加载您的请求"
   },
-  "pamMyRequestsPendingSection": {
-    "message": "待处理"
+  "pamStatusInUse": {
+    "message": "使用中",
+    "description": "Status filter option on Access requests > My requests, selecting the rows whose access the requester currently holds. The row's own badge counts the time left rather than repeating this word."
   },
-  "pamMyRequestsPendingEmpty": {
-    "message": "没有待处理的请求"
+  "pamStatusEndingSoon": {
+    "message": "即将结束",
+    "description": "Status filter option on Access requests > My requests, selecting active access within five minutes of lapsing, the same threshold at which the access badge escalates."
+  },
+  "pamNoSharedFoldersToFilter": {
+    "message": "没有可供筛选的共享文件夹",
+    "description": "Tooltip on the disabled Shared folders filter on Access requests > My requests. Unlike the Status filter, this chip's options come from the rows themselves, so it has nothing to offer when the requester holds no access in any shared folder."
   },
   "pamMyRequestsEmptyTitle": {
     "message": "您没有任何请求"
@@ -18409,12 +18568,63 @@
   "pamColumnActions": {
     "message": "操作"
   },
-  "pamWindowUntil": {
-    "message": "截止到 $DATE$",
+  "pamWindowOnDay": {
+    "message": "$DAY$，$TIME$",
+    "description": "Puts the day in front of a time, or in front of a whole range, in the Requested window column, for example 'Tomorrow, 9 AM to 1 PM' or 'Aug 25, 8:07 PM'. Only used when the window does not fall on today.",
+    "placeholders": {
+      "day": {
+        "content": "$1",
+        "example": "Tomorrow"
+      },
+      "time": {
+        "content": "$2",
+        "example": "9 AM to 1 PM"
+      }
+    }
+  },
+  "pamWindowRange": {
+    "message": "$START$ 至 $END$",
+    "description": "The range an access window covers, on the secondary line of the Requested window column on My requests and on Approvals, for example '5:11 PM to 7:11 PM', or 'Sep 30, 4:12 PM to Oct 3, 4:12 PM' when it spans days. The window's length is stated above it.",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "5:11 PM"
+      },
+      "end": {
+        "content": "$2",
+        "example": "7:11 PM"
+      }
+    }
+  },
+  "pamWindowOpenUntil": {
+    "message": "截止到 $END$",
+    "description": "An access window that has already opened, so only its end is left to state, shown in the Requested window column on My requests and on Approvals. The end is a time alone when it falls today, otherwise a date and time.",
+    "placeholders": {
+      "end": {
+        "content": "$1",
+        "example": "8:07 PM"
+      }
+    }
+  },
+  "pamLeaseExpires": {
+    "message": "$DATE$ $TIME$ 到期",
     "placeholders": {
       "date": {
         "content": "$1",
-        "example": "2025-06-15 14:00"
+        "example": "Nov 3, 2026"
+      },
+      "time": {
+        "content": "$2",
+        "example": "4:15 pm"
+      }
+    }
+  },
+  "pamLeaseExpiresToday": {
+    "message": "今天 $TIME$ 到期",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "4:15 pm"
       }
     }
   },
@@ -18432,7 +18642,7 @@
     }
   },
   "pamActivateWithin": {
-    "message": "Activate within $REMAINING$",
+    "message": "在 $REMAINING$ 内激活",
     "placeholders": {
       "remaining": {
         "content": "$1",
@@ -18449,8 +18659,8 @@
   "pamResolverUnknown": {
     "message": "未知用户"
   },
-  "pamInboxInCollection": {
-    "message": "in $COLLECTION$",
+  "pamInboxInSharedFolder": {
+    "message": "$COLLECTION$ 中",
     "placeholders": {
       "collection": {
         "content": "$1",
@@ -18458,11 +18668,8 @@
       }
     }
   },
-  "pamInboxReason": {
-    "message": "理由"
-  },
   "pamInboxReasonMissing": {
-    "message": "未提供任何理由"
+    "message": "未提供任何原因"
   },
   "pamAccessRequestedLabel": {
     "message": "已请求访问权限"
@@ -18470,32 +18677,11 @@
   "pamInboxRequester": {
     "message": "请求者"
   },
-  "pamInboxDurationMinutes": {
-    "message": "$MINUTES$ 分钟",
-    "placeholders": {
-      "minutes": {
-        "content": "$1",
-        "example": "30"
-      }
-    }
-  },
   "pamStartLeaseButton": {
     "message": "发起访问"
   },
   "pamStartLeaseSuccess": {
     "message": "访问已发起。"
-  },
-  "pamInboxDuration1Hour": {
-    "message": "1 小时"
-  },
-  "pamInboxDurationHours": {
-    "message": "$HOURS$ 小时",
-    "placeholders": {
-      "hours": {
-        "content": "$1",
-        "example": "4"
-      }
-    }
   },
   "pamInboxStartAsap": {
     "message": "现在开始"
@@ -18536,8 +18722,8 @@
   "pamEndLeaseSuccess": {
     "message": "访问已结束。"
   },
-  "pamExtendLeaseButton": {
-    "message": "延期"
+  "pamExtendLeaseButtonV2": {
+    "message": "延期访问权限"
   },
   "pamExtendLeaseDialogTitle": {
     "message": "延期访问权限"
@@ -18555,7 +18741,7 @@
     "message": "无法延期访问权限。"
   },
   "pamExtendLeaseEnded": {
-    "message": "您的访问权限已在延期前结束。请求已移至历史记录。"
+    "message": "您的访问已在延期前结束。请求已记录在您的历史记录中。"
   },
   "pamStatusApproved": {
     "message": "已批准"
@@ -18618,14 +18804,18 @@
     "message": "会话已结束"
   },
   "pamControlledAccessFilterActive": {
-    "message": "Active",
+    "message": "活动",
     "description": "Controlled access filter option in the vault table: items with an active access session."
+  },
+  "pamControlledAccessFilterEndingSoon": {
+    "message": "即将结束",
+    "description": "Controlled access filter option in the vault table: items whose access session is about to end."
   },
   "pamAuditKindAccessEndedByRequester": {
     "message": "访问被请求者结束"
   },
-  "pamAuditKindAccessRevoked": {
-    "message": "访问已撤销"
+  "pamAuditKindAccessRevokedByApprover": {
+    "message": "访问权限被审批人撤销"
   },
   "pamAuditLoadError": {
     "message": "无法加载审计轨迹"
@@ -18643,11 +18833,45 @@
     "message": "没有匹配当前筛选的事件。"
   },
   "pamAuditRangeOutsideHistory": {
-    "message": "选择过去 $DAYS$ 天内的一个日期。",
+    "message": "选择一个过去 $DAYS$ 天内的日期。",
     "placeholders": {
       "days": {
         "content": "$1",
         "example": "90"
+      }
+    }
+  },
+  "pamAuditCustomRange": {
+    "message": "$START$ – $END$",
+    "description": "The custom range in force on the audit log's Time period filter, shown on the filter chip and as the selected option in its menu.",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "Nov 1, 2026"
+      },
+      "end": {
+        "content": "$2",
+        "example": "Nov 4, 2026"
+      }
+    }
+  },
+  "pamAuditCustomRangeFrom": {
+    "message": "从 $START$ 起",
+    "description": "A custom range on the audit log's Time period filter that has a start date but no end date.",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "Nov 1, 2026"
+      }
+    }
+  },
+  "pamAuditCustomRangeUntil": {
+    "message": "截止到 $END$",
+    "description": "A custom range on the audit log's Time period filter that has an end date but no start date.",
+    "placeholders": {
+      "end": {
+        "content": "$1",
+        "example": "Nov 4, 2026"
       }
     }
   },
@@ -18684,8 +18908,8 @@
   "pamAuditIncomplete": {
     "message": "未完成"
   },
-  "pamAuditIncompleteTooltip": {
-    "message": "此操作已记录，但其结果从未得到确认 — 操作可能失败或被中断。"
+  "pamAuditOutcomeUnconfirmedTooltip": {
+    "message": "此操作已被记录，但其结果始终未获确认。它可能已失败或被中断。"
   },
   "pamAuditKindRequestSubmitted": {
     "message": "已请求访问权限"
@@ -18705,6 +18929,9 @@
   "pamAuditKindRequestExpiredUnactivated": {
     "message": "由于未使用，批准已过期"
   },
+  "pamAuditKindRequestSubmissionRejected": {
+    "message": "请求被拒绝"
+  },
   "pamAuditKindAccessActivated": {
     "message": "访问权限已激活"
   },
@@ -18723,6 +18950,12 @@
   "pamAuditKindCredentialAccessDenied": {
     "message": "凭据访问被拒绝"
   },
+  "pamAuditKindCredentialUngated": {
+    "message": "受控的访问权限被绕过"
+  },
+  "pamAuditKindVaultExported": {
+    "message": "密码库已导出"
+  },
   "pamAuditKindRuleCreated": {
     "message": "访问规则已创建"
   },
@@ -18736,10 +18969,10 @@
     "message": "紧急停止机制被触发"
   },
   "pamAuditKindAccessFreezeEnabled": {
-    "message": "Access freeze enabled"
+    "message": "访问冻结已启用"
   },
   "pamAuditKindAccessFreezeLifted": {
-    "message": "Access freeze lifted"
+    "message": "访问冻结已解除"
   },
   "pamAuditKindUnknown": {
     "message": "未知事件"
@@ -18753,11 +18986,71 @@
   "pamAccessRequestDetailsTitle": {
     "message": "请求详细信息"
   },
+  "pamAccessRequestDetailsHeading": {
+    "message": "详细信息",
+    "description": "Heading over the request's own fields in the access request dialog."
+  },
   "pamAccessRequestLeaseTitle": {
     "message": "访问权限"
   },
   "pamAccessRequestDecisionLogTitle": {
     "message": "决策日志"
+  },
+  "pamAccessRequestDecisionHeading": {
+    "message": "决策",
+    "description": "Heading over who decided a request and when, in the access request dialog."
+  },
+  "pamDecisionApprovedBy": {
+    "message": "批准人",
+    "description": "Label for who approved an access request."
+  },
+  "pamDecisionDeniedBy": {
+    "message": "拒绝人",
+    "description": "Label for who denied an access request."
+  },
+  "pamDecisionRevokedBy": {
+    "message": "撤销人",
+    "description": "Label for who revoked an approved access request or withdrew its approval."
+  },
+  "pamDecisionEndedBy": {
+    "message": "结束人",
+    "description": "Label for the requester who ended their own access."
+  },
+  "pamDecisionEmail": {
+    "message": "电子邮箱",
+    "description": "Label for the deciding approver's email address."
+  },
+  "pamDecisionComment": {
+    "message": "决策意见",
+    "description": "Label for the note an approver left with their decision."
+  },
+  "pamStartSessionButton": {
+    "message": "启动会话",
+    "description": "Starts the approved access window, on the access request dialog. The tables call the same action 'Start access'."
+  },
+  "pamEndSessionButton": {
+    "message": "结束会话",
+    "description": "Ends a running access session as the approver, on the access request dialog. The tables call the same action 'Revoke'."
+  },
+  "pamDecisionAutomatic": {
+    "message": "系统（自动）",
+    "description": "Stands in for the approver when an access rule decided a request on its own. Distinct from the audit drawer's 'Access rule' label, which names the field rather than the decider."
+  },
+  "pamSubmitNewRequest": {
+    "message": "提交新请求",
+    "description": "Takes a requester back to the item to raise a fresh request, after theirs was denied or expired."
+  },
+  "pamWithdrawReasonLabel": {
+    "message": "理由",
+    "description": "Label for the note an approver must give when withdrawing an approval."
+  },
+  "pamWithdrawReasonPlaceholder": {
+    "message": "在请求者的决策日志中向其展示。",
+    "description": "Placeholder for the withdrawal reason field."
+  },
+  "pamWithdrawReasonHint": {
+    "message": "请简明扼要。请求者会直接阅读此内容。",
+    "description": "Hint under the withdrawal reason field."
   },
   "pamAccessRequestNotFound": {
     "message": "访问请求不可用"
@@ -18768,36 +19061,96 @@
   "pamAccessRequestLoadError": {
     "message": "无法加载此访问请求。"
   },
-  "pamActiveLeaseBannerTitle": {
-    "message": "您拥有此项目的活动访问权限 — 剩余 $DURATION$",
+  "pamActiveLeaseBannerTitleV2": {
+    "message": "访问权限有效 • 剩余 $DURATION$",
     "placeholders": {
       "duration": {
         "content": "$1",
-        "example": "23m"
+        "example": "20 days"
       }
     }
   },
-  "pamActiveLeaseBannerEndingSoonTitle": {
-    "message": "对此项目的访问权限即将结束 — 剩余 $DURATION$",
+  "pamActiveLeaseBannerEndingSoonTitleV2": {
+    "message": "即将结束 • 剩余 $DURATION$",
     "placeholders": {
       "duration": {
         "content": "$1",
-        "example": "4m"
+        "example": "4 minutes"
       }
     }
   },
   "pamPendingRequestBannerHeading": {
     "message": "访问请求待批准"
   },
-  "pamApprovedRequestBannerHeading": {
-    "message": "访问权限已批准"
+  "pamPendingSubmittedJustNow": {
+    "message": "刚刚提交"
   },
-  "pamApprovedRequestBannerDuration": {
-    "message": "访问权限的时长为 $DURATION$",
+  "pamPendingSubmittedAgo": {
+    "message": "$WHEN$ 提交",
     "placeholders": {
-      "duration": {
+      "when": {
         "content": "$1",
-        "example": "1 hour"
+        "example": "5 minutes ago"
+      }
+    }
+  },
+  "pamPrivilegedCredentialsHeading": {
+    "message": "特权凭据"
+  },
+  "pamLicenseNeededTooltip": {
+    "message": "需要 Privileged Controls 许可证",
+    "description": "Tooltip on the disabled Request access button of a member without a Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
+  },
+  "pamRequestToUse": {
+    "message": "请求使用"
+  },
+  "pamEndedBannerHeading": {
+    "message": "您的访问已结束"
+  },
+  "pamEndedBannerBody": {
+    "message": "此凭据的租约已过期。您的访问结束后此凭据将被立即轮换。"
+  },
+  "pamUnavailableBannerHeading": {
+    "message": "您现在不能请求访问权限"
+  },
+  "pamUnavailableBannerBody": {
+    "message": "此凭据的访问规则不允许来自您当前网络的请求，或不允许当前时间的请求。"
+  },
+  "pamSlotTakenHeading": {
+    "message": "其他人正在使用此凭据",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "您可以请求访问权限，但这并不会为您保留此凭据。"
+  },
+  "pamSlotTakenStartBody": {
+    "message": "他们完成后，您可以发起访问。"
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "他们完成后，您可以请求访问权限。"
+  },
+  "pamApprovedRequestBannerHeadingV2": {
+    "message": "已就绪"
+  },
+  "pamApprovedAccessUntilToday": {
+    "message": "您可以在今天 $TIME$ 之前访问此凭据。",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "4:45 PM"
+      }
+    }
+  },
+  "pamApprovedAccessUntil": {
+    "message": "您可以在 $DATE$ $TIME$ 之前访问此凭据。",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "4:45 PM"
+      },
+      "date": {
+        "content": "$2",
+        "example": "Nov 6, 2026"
       }
     }
   },
@@ -18807,17 +19160,17 @@
   "pamRequestAccessBannerHeading": {
     "message": "您可以请求访问权限"
   },
-  "pamUnlicensedBannerHeading": {
-    "message": "需要 Privileged Controls 许可证",
+  "pamUnlicensedBannerHeadingV2": {
+    "message": "您需要 Privileged Controls 许可证才能使用此项目",
     "description": "Heading of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
-  },
-  "pamUnlicensedBannerBody": {
-    "message": "您需要 Privileged Controls 许可证才能查看此项目。请联系管理员激活您的许可证。",
-    "description": "Body of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamUnlicensedBannerRequestUnavailable": {
     "message": "无许可证时，无法请求访问权限。",
     "description": "Explains to a member without a Privileged Controls license why no request button is offered on a privileged item."
+  },
+  "pamUnlicensedBannerBodyV2": {
+    "message": "联系管理员激活您的许可证。",
+    "description": "Body of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamStartLeaseErrorWindowNotStarted": {
     "message": "已批准的访问时间段尚未开始。"
@@ -18835,7 +19188,7 @@
     "message": "此请求的访问权限已被使用，已不再有效。"
   },
   "pamStartLeaseErrorSingleActiveAccess": {
-    "message": "同一时间只能有一名用户拥有此项目的活动访问权限。请在当前访问结束后重试。"
+    "message": "同一时间只能有一名用户拥有此项目的有效访问权限。请在当前访问结束后重试。"
   },
   "pamStartLeaseErrorNetworkNotPermitted": {
     "message": "不允许从您的当前网络访问此项目。"
@@ -18851,7 +19204,7 @@
     "description": "Toast shown when starting or extending privileged access fails because the member has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamRequestAccessBannerMaxDuration": {
-    "message": "访问权限最多 $DURATION$",
+    "message": "访问时长最多 $DURATION$",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -18859,8 +19212,8 @@
       }
     }
   },
-  "pamRequestAccessBannerMaxDurationAutomatic": {
-    "message": "访问权限最多 $DURATION$，符合条件即可即时获批",
+  "pamRequestAccessBannerMaxDurationInstantApproval": {
+    "message": "访问时长最多 $DURATION$。若符合条件，您将获得即时批准。",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -18904,8 +19257,8 @@
   "pendingStateCancelError": {
     "message": "无法取消请求。"
   },
-  "requestAccessModalSubmit": {
-    "message": "请求访问权限"
+  "requestAccessModalSubmitV2": {
+    "message": "发送请求"
   },
   "requestAccessModalAutomaticDescription": {
     "message": "请选择持续时间。您将立即获得相应长度的访问权限。"
@@ -18913,8 +19266,14 @@
   "requestAccessModalHumanDescription": {
     "message": "选择一个时间段并告诉审批人您需要访问权限的理由。他们将进行审查和作出决策。"
   },
-  "requestAccessModalDuration": {
-    "message": "持续时间"
+  "requestAccessModalDurationV2": {
+    "message": "您需要多长时间？"
+  },
+  "requestAccessModalDurationHint": {
+    "message": "批准后，您将收到通知。当您开始使用此凭据时，才会开始倒计时。"
+  },
+  "requestAccessModalDetailsHeading": {
+    "message": "请求详细信息"
   },
   "requestAccessModalStartDate": {
     "message": "开始日期"
@@ -18966,7 +19325,7 @@
     }
   },
   "requestAccessModalWindowSummary": {
-    "message": "访问权限的请求时长为 $DURATION$：$START$ – $END$",
+    "message": "请求的访问时长为 $DURATION$：$START$ – $END$",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -18994,53 +19353,44 @@
       }
     }
   },
-  "requestAccessModalReasonRequired": {
-    "message": "理由"
+  "requestAccessModalReasonRequiredV2": {
+    "message": "您为什么需要它？"
   },
-  "requestAccessModalReasonOptional": {
-    "message": "理由（可选）"
+  "requestAccessModalReasonOptionalV2": {
+    "message": "您为什么需要它？"
   },
-  "requestAccessModalReasonPlaceholder": {
-    "message": "您为什么需要访问权限？"
+  "requestAccessModalReasonPlaceholderV2": {
+    "message": "例如：季度审计，需要运行一些只读查询"
   },
-  "requestAccessModalAutomaticReasonHint": {
-    "message": "此理由已与您的访问请求一起保存。"
+  "requestAccessModalAutomaticReasonHintV2": {
+    "message": "对您的审批人可见并会保存到审计日志中。"
   },
-  "requestAccessModalHumanReasonHint": {
-    "message": "审批人在审查您的请求时将会看到此理由。"
+  "requestAccessModalHumanReasonHintV2": {
+    "message": "对您的审批人可见并会保存到审计日志中。"
   },
   "requestAccessModalGenericError": {
     "message": "无法请求访问权限。请重试。"
   },
   "requestAccessModalAlreadyActive": {
-    "message": "您已经拥有此项目的活动访问权限。"
+    "message": "您已经拥有此项目的有效访问权限。"
   },
-  "requestAccessModalApprovedSuccess": {
-    "message": "访问权限已批准 — 选择「发起访问」以开始。"
+  "requestAccessModalApprovedSuccessV2": {
+    "message": "访问已批准。选择「发起访问」以开始。"
   },
-  "requestAccessModalRequestCreatedSuccess": {
-    "message": "请求已提交 — 等待批准。"
-  },
-  "pamApprovalsActiveAccessEmpty": {
-    "message": "无活动访问权限"
-  },
-  "pamApprovalsActiveAccessSection": {
-    "message": "活动访问权限"
-  },
-  "pamApprovalsCollectionFilter": {
-    "message": "集合"
-  },
-  "pamApprovalsPendingEmpty": {
-    "message": "没有等待您决策的请求"
-  },
-  "pamApprovalsPendingSection": {
-    "message": "待批准"
+  "requestAccessModalRequestCreatedSuccessV2": {
+    "message": "已请求访问权限"
   },
   "pamApprovalsRequesterFilter": {
     "message": "请求者"
   },
-  "pamApprovalsSearchPlaceholder": {
-    "message": "搜索凭据、集合、请求者"
+  "pamApprovalsApproveRequest": {
+    "message": "批准请求"
+  },
+  "pamApprovalsDenyRequest": {
+    "message": "拒绝请求"
+  },
+  "pamApprovalsRevokeAccess": {
+    "message": "撤销访问权限"
   },
   "pamDecideAdditionalInformation": {
     "message": "附加信息"
@@ -19076,16 +19426,10 @@
     "message": "您不能批准您自己的请求。"
   },
   "pamInboxCommentLabel": {
-    "message": "Comment"
+    "message": "注释"
   },
   "pamInboxCommentPlaceholder": {
-    "message": "添加可选的评论"
-  },
-  "pamInboxConfirmApproveButton": {
-    "message": "批准请求"
-  },
-  "pamInboxConfirmDenyButton": {
-    "message": "拒绝请求"
+    "message": "添加可选的注释"
   },
   "pamInboxDecisionFailed": {
     "message": "无法记录决策"
@@ -19109,7 +19453,7 @@
     "message": "您已经拥有此项目待处理的请求。"
   },
   "pamInboxElapsedDays": {
-    "message": "$DAYS$d 前",
+    "message": "$DAYS$d 天前",
     "placeholders": {
       "days": {
         "content": "$1",
@@ -19118,7 +19462,7 @@
     }
   },
   "pamInboxElapsedWeeks": {
-    "message": "$WEEKS$w 前",
+    "message": "$WEEKS$ 周前",
     "placeholders": {
       "weeks": {
         "content": "$1",
@@ -19130,10 +19474,42 @@
     "message": "没有等待您决策的请求。"
   },
   "pamInboxEmptyTitle": {
-    "message": "Inbox zero"
+    "message": "收件箱为空"
   },
   "pamInboxLoadFailed": {
     "message": "无法加载收件箱"
+  },
+  "pamHistoryLoadFailed": {
+    "message": "无法加载历史记录"
+  },
+  "pamHistoryRequestCount": {
+    "message": "$COUNT$ 个请求",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "0"
+      }
+    }
+  },
+  "pamHistoryRequestCountSingular": {
+    "message": "1 个请求"
+  },
+  "pamHistoryRangeOfTotal": {
+    "message": "$START$–$END$ / $TOTAL$ 个请求",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "1"
+      },
+      "end": {
+        "content": "$2",
+        "example": "10"
+      },
+      "total": {
+        "content": "$3",
+        "example": "42"
+      }
+    }
   },
   "pamInboxRequestReasonLabel": {
     "message": "请求的理由"
@@ -19153,10 +19529,7 @@
   "pamInboxWithdrawApprovalFailed": {
     "message": "无法撤回批准"
   },
-  "pamInboxWindow": {
-    "message": "已请求的时间段"
-  },
-  "pamApprovalsNoResults": {
+  "pamAccessRequestsNoResults": {
     "message": "没有匹配您的筛选的访问请求。"
   },
   "pamApprovalsLoaded": {
@@ -19172,18 +19545,32 @@
     "message": "执行相关操作后，围绕请求和批准的活动将显示在这里。"
   },
   "pamInboxRevokeConfirm": {
-    "message": "这将立即撤销成员的访问权限。他们需要新的批准才能重新获取访问权限。"
+    "message": "这将立即撤销成员的访问权限。他们需要新的批准才能重新获得访问权限。"
+  },
+  "pamWithdrawApprovalConfirmMessage": {
+    "message": "这将撤销您对 $ITEM$ 的批准。访问不会开始，并且 $REQUESTER$ 需要新的批准才能获得访问权限。",
+    "description": "Warning on the withdraw-approval confirmation. The item and requester names render in bold.",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "Prod database"
+      },
+      "requester": {
+        "content": "$2",
+        "example": "devon.ortiz"
+      }
+    }
   },
   "pamWithdrawApprovalWarningOne": {
-    "message": "This withdraws your approval for",
+    "message": "这将撤销您对其的批准",
     "description": "This is in multiple parts to allow for bold text in the middle of the sentence. The item name follows part one and the requester's name follows part two."
   },
   "pamWithdrawApprovalWarningTwo": {
-    "message": ". Access won't start, and",
+    "message": "。访问不会开始，并且",
     "description": "This is in multiple parts to allow for bold text in the middle of the sentence. The item name follows part one and the requester's name follows part two."
   },
   "pamWithdrawApprovalWarningThree": {
-    "message": "will need a new approval to get it.",
+    "message": "需要新的批准才能获得访问权限。",
     "description": "This is in multiple parts to allow for bold text in the middle of the sentence. The item name follows part one and the requester's name follows part two."
   },
   "pamWithdrawApprovalReasonLabel": {
@@ -19202,7 +19589,7 @@
     "message": "此处项目的访问权限受控制于"
   },
   "pamInboxElapsedHours": {
-    "message": "$HOURS$h 前",
+    "message": "$HOURS$ 小时前",
     "placeholders": {
       "hours": {
         "content": "$1",
@@ -19214,7 +19601,7 @@
     "message": "刚刚"
   },
   "pamInboxElapsedMinutes": {
-    "message": "$MINUTES$m 前",
+    "message": "$MINUTES$ 分钟前",
     "placeholders": {
       "minutes": {
         "content": "$1",
@@ -19225,9 +19612,9 @@
   "pamAccessRules": {
     "message": "访问规则"
   },
-  "pamCollectionRequiresRequest": {
-    "message": "Items in this collection require a request.",
-    "description": "Names the restriction on a collection governed by an access rule. Shared verbatim by the lock indicator in the vault's Filters sidebar and the banner shown when the collection is opened; the two must always say the same thing."
+  "pamSharedFolderRequiresRequest": {
+    "message": "此共享文件夹中的项目需要请求。",
+    "description": "Names the restriction on a shared folder governed by an access rule: its items cannot be opened until the user requests access and an approver grants it. Shared verbatim by the lock indicator in the vault's Filters sidebar and the callout shown when the shared folder is opened; the two must always say the same thing. 'Shared folder' is the product name for a collection and stays capitalised."
   },
   "pamGatedCollectionBannerName": {
     "message": "特权访问权限",
@@ -19244,7 +19631,7 @@
     "message": "失效"
   },
   "pamAccessRuleActiveHint": {
-    "message": "不活动后，该规则将不再限制访问权限。"
+    "message": "失效后，该规则将不再限制访问权限。"
   },
   "pamAccessRuleActivate": {
     "message": "激活规则"
@@ -19262,7 +19649,7 @@
     "message": "未找到访问规则。"
   },
   "pamAccessRulesSubheading": {
-    "message": "设置规则来控制谁可以在何种条件下以及多长时间内请求访对敏感凭据的访问权限。"
+    "message": "设置规则来控制谁可以在何种条件下以及多长时间内请求对敏感凭据的访问权限。"
   },
   "pamAccessRuleCreate": {
     "message": "创建访问规则"
@@ -19291,11 +19678,11 @@
   "pamAccessRuleOptionalConditionsHeading": {
     "message": "可选条件"
   },
-  "pamAccessRuleCollectionsSelect": {
-    "message": "选择集合"
+  "pamAccessRuleSharedFoldersSelect": {
+    "message": "选择共享文件夹"
   },
-  "pamAccessRuleCollectionsHint": {
-    "message": "此访问规则将适用于所有选定的集合。"
+  "pamAccessRuleSharedFoldersHint": {
+    "message": "此访问规则将应用到所有选定的共享文件夹。"
   },
   "pamAccessRuleEventLogNotice": {
     "message": "所有请求和决策均会被记录。"
@@ -19303,8 +19690,8 @@
   "pamAccessRuleViewAuditLog": {
     "message": "查看审计日志"
   },
-  "pamAccessRuleCollectionsLoadError": {
-    "message": "无法加载集合。请刷新页面以重试。"
+  "pamAccessRuleSharedFoldersLoadError": {
+    "message": "无法加载共享文件夹。请刷新页面以重试。"
   },
   "pamAccessRuleDefaultDurationHint": {
     "message": "此持续时间将预先填入到访问请求中。"
@@ -19324,53 +19711,23 @@
   "pamAccessRuleMaxDurationLimitHint": {
     "message": "无论请求的持续时间为何，访问权限均被限制为此长度。"
   },
-  "pamAccessRuleDuration15m": {
-    "message": "15 分钟"
-  },
-  "pamAccessRuleDuration30m": {
-    "message": "30 分钟"
-  },
-  "pamAccessRuleDuration1h": {
-    "message": "1 小时"
-  },
-  "pamAccessRuleDuration2h": {
-    "message": "2 小时"
-  },
-  "pamAccessRuleDuration4h": {
-    "message": "4 小时"
-  },
-  "pamAccessRuleDuration8h": {
-    "message": "8 小时"
-  },
-  "pamAccessRuleDuration1d": {
-    "message": "1 天"
-  },
-  "pamAccessRuleDuration2d": {
-    "message": "2 天"
-  },
-  "pamAccessRuleDuration7d": {
-    "message": "7 天"
-  },
-  "pamAccessRuleDuration30d": {
-    "message": "30 天"
-  },
   "pamAccessRuleSingleActiveUser": {
-    "message": "同一时间只能有一名用户拥有活动访问权限"
+    "message": "同一时间只能有一名用户拥有有效访问权限"
   },
   "pamAccessRuleSingleActiveAccessHint": {
     "message": "获得批准的其他人员可以在当前访问结束或被撤销后尝试发起访问。"
   },
   "pamAccessRuleAllowAccessExtensions": {
-    "message": "允许访问扩展"
+    "message": "允许访问权限延期"
   },
   "pamAccessRuleAllowAccessExtensionsHint": {
-    "message": "成员可以在无需重新审批的情况下，将活动访问权限延期一次，最多不超过下方的最大长度。"
+    "message": "成员可以在无需重新审批的情况下，将有效访问权限延期一次，最多不超过下方的最大长度。"
   },
   "pamAccessRuleMaxExtensionLength": {
     "message": "最大延期长度"
   },
   "pamAccessRuleMaxExtensionLengthHint": {
-    "message": "单次延期允许持续的最长时间。"
+    "message": "单次延期允许的最长时间。"
   },
   "pamAccessRuleConditionHumanApproval": {
     "message": "人工批准"
@@ -19381,8 +19738,8 @@
   "pamAccessRuleApprovers": {
     "message": "审批人"
   },
-  "pamAccessRuleApproversCollectionManagers": {
-    "message": "集合管理员"
+  "pamAccessRuleApproversSharedFolderManagers": {
+    "message": "共享文件夹管理员"
   },
   "pamAccessRuleDuplicateName": {
     "message": "$NAME$（副本）",
@@ -19407,8 +19764,8 @@
       }
     }
   },
-  "pamAccessRuleCopyCreated": {
-    "message": "副本已创建。请选择要将其应用到的集合。"
+  "pamAccessRuleCopyCreatedSharedFolder": {
+    "message": "副本已创建。请选择其适用的共享文件夹。"
   },
   "pamAccessRuleCreated": {
     "message": "访问规则已创建。"
@@ -19422,8 +19779,8 @@
   "pamAccessRuleDeleteConfirmTitle": {
     "message": "删除访问规则吗？"
   },
-  "pamAccessRuleDeleteConfirmDescription": {
-    "message": "这将永久移除此规则。受其管理的集合中的用户将恢复普通访问权限。"
+  "pamAccessRuleDeleteConfirmDescriptionSharedFolder": {
+    "message": "这将永久移除此规则。受其管理的共享文件夹中的用户将恢复常规访问权限。"
   },
   "pamAccessRuleDeactivateConfirmTitle": {
     "message": "停用访问规则"
@@ -19434,17 +19791,20 @@
   "pamAccessRuleSaveErrorGeneric": {
     "message": "出错了。您的规则未能保存，但您的信息仍保留在此。"
   },
+  "pamAccessRuleUnsupportedConditions": {
+    "message": "此规则包含一个条件，即此版本的 Bitwarden 无法编辑，因此无法在此处保存。"
+  },
   "pamAccessRuleNameRequired": {
     "message": "输入名称。"
   },
   "pamAccessRuleErrorNameTaken": {
     "message": "其他规则已使用了此名称。请输入其他名称。"
   },
-  "pamAccessRuleErrorCollectionsGoverned": {
-    "message": "其他访问规则已覆盖其中一个集合。请选择其他集合。"
+  "pamAccessRuleErrorSharedFoldersGoverned": {
+    "message": "其他访问规则已涵盖其中一个共享文件夹。请选择其他共享文件夹。"
   },
-  "pamAccessRuleErrorCollectionsGovernedNamed": {
-    "message": "其他访问规则已覆盖 $COLLECTIONS$。请选择其他集合。",
+  "pamAccessRuleErrorSharedFoldersGovernedNamed": {
+    "message": "其他访问规则已涵盖 $COLLECTIONS$。请选择其他共享文件夹。",
     "placeholders": {
       "collections": {
         "content": "$1",
@@ -19452,11 +19812,11 @@
       }
     }
   },
-  "pamAccessRuleErrorCollectionsMissing": {
-    "message": "您所选的其中一个集合已不存在。请选择其他合集。"
+  "pamAccessRuleErrorSharedFoldersMissing": {
+    "message": "您选择的其中一个共享文件夹已不存在。请选择其他共享文件夹。"
   },
-  "pamAccessRuleErrorCollectionsForeign": {
-    "message": "您所选的其中一个集合不属于此组织。请选择其他合集。"
+  "pamAccessRuleErrorSharedFoldersForeign": {
+    "message": "您选择的其中一个共享文件夹不属于此组织。请选择其他共享文件夹。"
   },
   "pamAccessRuleErrorExtensionLengthRequired": {
     "message": "选择最大延期长度，或关闭延期。"
@@ -19467,8 +19827,8 @@
   "pamNoAccessRulesYetTitle": {
     "message": "尚无访问规则"
   },
-  "pamNoAccessRulesYetDescription": {
-    "message": "创建规则，为敏感的集合添加额外的保护。"
+  "pamNoAccessRulesYetDescriptionSharedFolder": {
+    "message": "创建规则来为敏感共享文件夹增加额外的保护。"
   },
   "pamAccessRuleCreateCustom": {
     "message": "创建自定义规则"
@@ -19506,17 +19866,17 @@
   "pamTemplateIpRestrictedName": {
     "message": "IP 限制的访问"
   },
-  "pamAccessRuleCollectionsColumn": {
-    "message": "集合"
+  "pamAccessRuleSharedFoldersColumn": {
+    "message": "共享文件夹"
   },
   "pamAccessRuleCollectionsNone": {
     "message": "未分配"
   },
-  "pamAccessRuleCollectionCountSingular": {
-    "message": "1 个集合"
+  "pamAccessRuleSharedFolderCountSingular": {
+    "message": "1 个共享文件夹"
   },
-  "pamAccessRuleCollectionCount": {
-    "message": "$COUNT$ 个集合",
+  "pamAccessRuleSharedFolderCount": {
+    "message": "$COUNT$ 个共享文件夹",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -19796,7 +20156,7 @@
     "message": "保留并重新激活"
   },
   "subscriptionIsNowActive": {
-    "message": "订阅已激活"
+    "message": "订阅现已激活"
   },
   "undoCancellationRequestConfirmation": {
     "message": "这将撤销您的取消请求并重新激活您的订阅。"
@@ -19833,11 +20193,11 @@
     "message": "无法确定项目 ID"
   },
   "newExperienceDialogTitle": {
-    "message": "Bitwarden 拥有一个新的外观",
+    "message": "Bitwarden 焕然一新",
     "description": "Title of the dialog that introduces the redesigned vault to existing users."
   },
   "newExperienceDialogDesc": {
-    "message": "体验更佳，安全如初。我们根据您们的反馈重新设计了 Bitwarden 密码库，让查找更便捷，操作更符合您的预期。",
+    "message": "体验更加出色，安全依旧如初。根据您们的反馈重新设计了 Bitwarden 密码库，让功能更容易查找，操作更符合您的预期。",
     "description": "Body copy of the dialog that introduces the redesigned vault to existing users."
   },
   "newExperienceDialogImgAlt": {
@@ -19845,7 +20205,7 @@
     "description": "Alt text for the screenshot shown in the dialog that introduces the redesigned vault."
   },
   "exploreTheNewVault": {
-    "message": "探索新的密码库",
+    "message": "探索新版密码库",
     "description": "Button that closes the dialog introducing the redesigned vault."
   },
   "customizeYourView": {
@@ -19855,54 +20215,10 @@
     "message": "显示列"
   },
   "resetToDefault": {
-    "message": "恢复默认设置"
-  },
-  "httpAuthenticationSettingLabel": {
-    "message": "浏览器登录自动填充提示",
-    "description": "Label for the item setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
-  },
-  "httpAuthenticationSettingDescription": {
-    "message": "响应匹配此登录项目的网站的基本 HTTP 身份验证提示。"
-  },
-  "openHttpAuthenticationHelpArticleSignpost": {
-    "message": "打开浏览器登录自动填充提示帮助文章"
-  },
-  "httpAuthenticationSettingWarning": {
-    "message": "网站可能在您不知情的情况下触发此类提示，这可能会暴露您的凭据。",
-    "description": "Warning shown beneath the item setting that lets the extension respond to HTTP basic authentication prompts"
-  },
-  "httpAuthenticationSettingRequiresMatchDetectionGuidance": {
-    "message": "要使用此设置，请为此登录项目的每个网站选择「默认」以外的匹配检测选项。"
-  },
-  "turnOnHttpAuthenticationTitle": {
-    "message": "开启浏览器登录自动填充提示吗？"
-  },
-  "turnOnHttpAuthenticationRepromptConflictPrompt": {
-    "message": "此项目的主密码二次验证将被关闭。这两项设置无法同时开启。"
-  },
-  "turnOnPasswordRepromptTitle": {
-    "message": "开启主密码二次验证吗？"
-  },
-  "turnOnPasswordRepromptHttpAuthenticationConflictPrompt": {
-    "message": "此项目的浏览器登录自动填充提示将被关闭。这两项设置无法同时开启。"
-  },
-  "useDefaultMatchDetectionTitle": {
-    "message": "使用默认匹配检测吗？"
-  },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "使用默认匹配检测的网站无法使用浏览器登录提示。此项目的浏览器登录自动填充提示将被关闭。"
-  },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "浏览器登录自动填充提示已关闭"
-  },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "此项目已开启主密码二次验证，因此浏览器登录自动填充提示功能被关闭。请保存此条目以保留此更改。"
+    "message": "重置为默认设置"
   },
   "pamRotation": {
     "message": "轮换"
-  },
-  "pamRotationSubtitle": {
-    "message": "添加托管凭据以及凭据所在的目标系统。然后，注册访问连接器，使其在您的网络内部运行并执行轮换操作。完成配置后，即可自动在目标系统上轮换凭据。"
   },
   "pamRotationTabManagedCredentials": {
     "message": "托管凭据"
@@ -20041,6 +20357,50 @@
       }
     }
   },
+  "pamRotationScheduleColumnEveryDayUtc": {
+    "message": "每天 UTC 时间 $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "02:00"
+      }
+    }
+  },
+  "pamRotationScheduleColumnEveryNDaysUtc": {
+    "message": "每 $COUNT$ 天 UTC 时间 $TIME$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "7"
+      },
+      "time": {
+        "content": "$2",
+        "example": "02:00"
+      }
+    }
+  },
+  "pamRotationScheduleColumnEveryMonthUtc": {
+    "message": "每月 UTC 时间 $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "02:00"
+      }
+    }
+  },
+  "pamRotationScheduleColumnEveryNMonthsUtc": {
+    "message": "每 $COUNT$ 个月 UTC 时间 $TIME$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "time": {
+        "content": "$2",
+        "example": "02:00"
+      }
+    }
+  },
   "pamRotationScheduleTimezoneHint": {
     "message": "计划任务按 UTC 时间运行，而非您的本地时区。"
   },
@@ -20074,20 +20434,14 @@
   "pamTargetSystemNew": {
     "message": "新增目标系统"
   },
-  "pamTargetSystemSearch": {
-    "message": "搜索目标系统"
-  },
-  "pamTargetSystemMethodColumn": {
-    "message": "方式"
-  },
   "pamTargetSystemTypeColumn": {
     "message": "类型"
   },
-  "pamTargetSystemSessionTerminationColumn": {
-    "message": "会话终止"
+  "pamTargetSystemManagedCredentialsColumn": {
+    "message": "托管凭据"
   },
-  "pamTargetSystemSessionTerminationYes": {
-    "message": "支持"
+  "pamTargetSystemNone": {
+    "message": "无"
   },
   "pamTargetSystemSessionTerminationNo": {
     "message": "不支持"
@@ -20110,11 +20464,11 @@
   "pamTargetSystemTemplateEntraSummary": {
     "message": "Bitwarden 自动轮换 Microsoft Entra ID 应用程序机密。"
   },
+  "pamTargetSystemTemplateActiveDirectorySummary": {
+    "message": "Bitwarden 自动轮换您运行的 Active Directory 服务器上的域账户密码。"
+  },
   "pamTargetSystemTemplateCustomScriptSummaryConnector": {
     "message": "Bitwarden 通过在已注册的访问连接器上运行您的脚本来自动轮换凭据。"
-  },
-  "pamTargetSystemNoFilterResults": {
-    "message": "没有匹配您的筛选的目标系统。"
   },
   "pamTargetSystemEditTarget": {
     "message": "编辑目标系统"
@@ -20143,6 +20497,12 @@
   "pamTargetSystemAssignConnectorNoOptions": {
     "message": "所有活动的访问连接器已分配到此目标系统。"
   },
+  "pamTargetSystemAssignConnectorsManualHint": {
+    "message": "仅适用于自动轮换。"
+  },
+  "pamTargetSystemDeleteBlockedHint": {
+    "message": "请先移除其托管凭据。"
+  },
   "pamTargetSystemAssignConnectorManual": {
     "message": "访问连接器只能分配给已设置为自动轮换的目标系统。"
   },
@@ -20152,14 +20512,11 @@
   "pamTargetSystemAssignConnectorNone": {
     "message": "没有可分配的活动访问连接器。请在「访问连接器」选项卡中注册一个，或激活一个现有的访问连接器。"
   },
-  "pamTargetSystemAssignGoToConnectors": {
-    "message": "转到访问连接器"
+  "pamTargetSystemDeactivateDialogTitle": {
+    "message": "停用目标系统"
   },
-  "pamTargetSystemDeactivateTitle": {
-    "message": "停用目标系统吗？"
-  },
-  "pamTargetSystemDeactivateContent": {
-    "message": "停用此目标系统将停止提供新的轮换。待处理的作业将被挂起，且无法被认领。已在进行中的轮换将继续执行直至完成。"
+  "pamTargetSystemDeactivateDialogContent": {
+    "message": "在您激活之前，不会从此目标系统启动新的轮换。正在进行的轮换将继续完成，待处理的轮换将保留。"
   },
   "pamTargetSystemDeactivateConfirm": {
     "message": "停用"
@@ -20167,32 +20524,29 @@
   "pamTargetSystemDeactivateSuccess": {
     "message": "目标系统已停用。"
   },
+  "pamTargetSystemDeactivateFailed": {
+    "message": "无法停用。请重试。"
+  },
   "pamTargetSystemActivateSuccess": {
     "message": "目标系统已激活。"
   },
-  "pamTargetSystemDeleteTitle": {
-    "message": "删除目标系统吗？"
+  "pamTargetSystemActivateFailed": {
+    "message": "无法激活。请重试。"
   },
-  "pamTargetSystemDeleteContent": {
-    "message": "删除 $NAME$ 是永久性操作。必须先移除所有针对其执行轮换的托管凭据。",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Production database"
-      }
-    }
+  "pamTargetSystemDeleteDialogTitle": {
+    "message": "删除目标系统"
   },
-  "pamTargetSystemDeleteContentDeactivateInstead": {
-    "message": "删除 $NAME$ 是永久性操作。必须先移除所有针对其执行轮换的托管凭据。要停止轮换而不失去目标系统，请改为停用。停用将保留待处理的作业，且可以撤销。",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Production database"
-      }
-    }
+  "pamTargetSystemDeleteDialogContent": {
+    "message": "此目标系统将被删除。"
+  },
+  "pamTargetSystemDeleteDialogContentDeactivateInstead": {
+    "message": "此目标系统将被删除。要停止轮换但保留它，请改为停用。"
   },
   "pamTargetSystemDeleteSuccess": {
     "message": "目标系统已删除。"
+  },
+  "pamTargetSystemDeleteFailed": {
+    "message": "无法删除。请重试。"
   },
   "pamTargetSystemMethodAutomatic": {
     "message": "自动"
@@ -20200,17 +20554,15 @@
   "pamTargetSystemMethodManual": {
     "message": "手动"
   },
-  "pamTargetSystemMethodAutomaticHint": {
-    "message": "完成保存后显示的设置步骤后，轮换就会按照您设置的计划任务运行。"
-  },
-  "pamTargetSystemMethodManualHint": {
-    "message": "未创建任何轮换作业。您可以手动轮换凭据，然后将其标记为已轮换。"
-  },
   "pamTargetSystemTypeEntra": {
     "message": "Entra"
   },
   "pamTargetSystemTypeCustomScript": {
     "message": "自定义脚本"
+  },
+  "pamTargetSystemTypeActiveDirectory": {
+    "message": "Active Directory",
+    "description": "'Active Directory' is a product name and should not be translated."
   },
   "pamTargetSystemNameWithDetail": {
     "message": "$NAME$ ($DETAIL$)",
@@ -20226,11 +20578,24 @@
       }
     }
   },
+  "pamTargetSystemRemoveConnector": {
+    "message": "移除 $NAME$",
+    "description": "Accessible label of the button that removes one access connector from a target system's chosen connectors.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Primary connector"
+      }
+    }
+  },
   "pamTargetSystemStatusActive": {
-    "message": "Active"
+    "message": "活动"
   },
   "pamTargetSystemStatusInactive": {
-    "message": "Inactive"
+    "message": "非活动"
+  },
+  "pamTargetSystemStatusNotConnected": {
+    "message": "未连接"
   },
   "pamTargetSystemStatusPendingSeal": {
     "message": "设置未完成"
@@ -20250,17 +20615,8 @@
   "pamTargetSystemMethodLabel": {
     "message": "轮换方式"
   },
-  "pamTargetSystemTypeHeading": {
-    "message": "类型"
-  },
-  "pamTargetSystemTypeLabel": {
-    "message": "类型"
-  },
   "pamTargetSystemTypeUnverifiedHint": {
     "message": "无法确认此目标的集成。请再次选择以完成设置。"
-  },
-  "pamTargetSystemPolicyManualHint": {
-    "message": "这些是您手动轮换此凭证时应遵循的规则。"
   },
   "pamTargetSystemPolicyHeading": {
     "message": "密码策略"
@@ -20278,67 +20634,43 @@
     "message": "包含至少一个字符类型。"
   },
   "pamTargetSystemPolicyBelowStrengthFloor": {
-    "message": "此策略过于薄弱。请增加长度或包含更多字符类型。"
-  },
-  "pamTargetSystemPolicyUppercase": {
-    "message": "包含大写字母"
-  },
-  "pamTargetSystemPolicyLowercase": {
-    "message": "包含小写字母"
-  },
-  "pamTargetSystemPolicyDigits": {
-    "message": "包含数字"
-  },
-  "pamTargetSystemPolicySymbols": {
-    "message": "包含符号"
-  },
-  "pamTargetSystemSupportsSessionTermination": {
-    "message": "支持会话终止"
-  },
-  "pamTargetSystemSupportsSessionTerminationHintConnector": {
-    "message": "启用后，访问连接器将在凭据轮换后终止活动会话。"
+    "message": "此策略过于简单。请增加长度或包含更多字符类型。"
   },
   "pamTargetSystemSessionTerminationSupported": {
     "message": "支持"
   },
-  "pamTargetSystemSessionTerminationNativeHint": {
-    "message": "凭据轮换后，原生集成始终会终止活动会话。"
+  "pamTargetSystemSessionTerminationUnsupportedHint": {
+    "message": "此集成无法结束已打开的会话。轮换凭据会阻止新的登录，但现有会话会一直持续直至其过期。"
   },
-  "pamTargetSystemSessionTerminationUnknown": {
-    "message": "未知"
-  },
-  "pamTargetSystemSessionTerminationUnknownTooltip": {
-    "message": "无法验证此目标系统的设置，因此无法确定其是否支持会话终止。"
-  },
-  "pamTargetSystemTerminationWithdrawalCredentialWarning": {
-    "message": "若目标系统上有任何托管凭据仍依赖于「会话终止」功能，则无法禁用会话终止支持。请先更新这些凭据。"
+  "pamTargetSystemSessionTerminationRetainedHint": {
+    "message": "此目标系统已记录为支持会话终止，其托管凭据仍可使用它。保存后，该标记将保持不变。"
   },
   "pamTargetSystemCreated": {
     "message": "目标系统已创建。"
+  },
+  "pamTargetSystemCreatedSuccess": {
+    "message": "目标系统已添加。"
   },
   "pamTargetSystemSaved": {
     "message": "目标系统已保存。"
   },
   "pamTargetSystemSavedNotReread": {
-    "message": "目标系统已保存。但保存的值无法读取，因此此页面可能已经过时。"
+    "message": "目标系统已保存。但保存的值无法读取，此页面可能已经过时。"
   },
   "pamTargetSystemCreatePartialFailure": {
     "message": "目标系统已创建，但设置未能完成。请再次保存以完成安全设置。"
   },
   "pamTargetSystemSetupGuidanceTitle": {
-    "message": "Finish setting up rotation"
-  },
-  "pamTargetSystemSetupGuidanceAutomaticConnector": {
-    "message": "在下面的已分配访问连接器部分分配一个访问连接器。"
+    "message": "完成轮换设置"
   },
   "pamTargetSystemSetupGuidanceCredential": {
-    "message": "在托管凭据选项卡上添加一个托管凭据。"
+    "message": "在「托管凭据」选项卡中添加托管凭据。"
   },
   "pamTargetSystemSetupIncompleteTitle": {
     "message": "设置未完成"
   },
   "pamTargetSystemSetupIncompleteContent": {
-    "message": "此目标系统已创建，但其安全设置尚未完成。请保存以完成设置或删除它。"
+    "message": "此目标系统已创建，但其安全设置尚未完成。请保存以完成设置，或删除它。"
   },
   "pamTargetSystemIntegrityCheckFailedTitle": {
     "message": "完整性检查失败"
@@ -20355,26 +20687,23 @@
   "pamTargetSystemNotFound": {
     "message": "未找到目标系统。"
   },
-  "pamAccessConnectorSearch": {
-    "message": "搜索访问连接器"
-  },
-  "pamAccessConnectorNew": {
-    "message": "新增访问连接器"
-  },
   "pamAccessConnectorRegister": {
     "message": "注册访问连接器"
   },
-  "pamAccessConnectorEmptyStateTitle": {
-    "message": "未注册任何访问连接器"
+  "pamAccessConnectorsEmptyTitle": {
+    "message": "尚无访问连接器"
   },
-  "pamAccessConnectorEmptyStateDescription": {
-    "message": "注册一个访问连接器以开始轮换凭据。"
+  "pamAccessConnectorsEmptyDescription": {
+    "message": "访问连接器运行在您的网络内部，并更改目标系统上的密码。注册访问连接器以开始使用。"
+  },
+  "pamAccessConnectorTargetSystems": {
+    "message": "目标系统"
   },
   "pamAccessConnectorConnection": {
     "message": "连接"
   },
   "pamAccessConnectorLastSeen": {
-    "message": "Last seen"
+    "message": "上次出现"
   },
   "pamAccessConnectorAssignments": {
     "message": "分配的目标"
@@ -20385,14 +20714,14 @@
   "pamAccessConnectorDisconnected": {
     "message": "已断开连接"
   },
-  "pamAccessConnectorAssignTargetDisabled": {
-    "message": "仅当访问连接器处于活动状态时，才能分配目标系统。"
+  "pamAccessConnectorAssignTargetSystemsDisabled": {
+    "message": "激活此访问连接器以分配目标系统。"
   },
-  "pamAccessConnectorViewDetails": {
-    "message": "查看详情"
+  "pamAccessConnectorEdit": {
+    "message": "编辑访问连接器"
   },
-  "pamAccessConnectorAssignTargets": {
-    "message": "分配目标"
+  "pamAccessConnectorAssignTargetSystems": {
+    "message": "分配目标系统"
   },
   "pamAccessConnectorDeleteAccessConnector": {
     "message": "删除访问连接器"
@@ -20406,8 +20735,8 @@
   "pamAccessConnectorAssignSelectLabel": {
     "message": "分配目标系统"
   },
-  "pamAccessConnectorAssignSelectHint": {
-    "message": "仅可以分配已设置为自动轮换的目标系统。"
+  "pamAccessConnectorTargetSystemsHint": {
+    "message": "选择访问连接器可以轮换其密码的目标系统。仅可分配使用自动轮换的目标系统。"
   },
   "pamAccessConnectorAssignNoOptions": {
     "message": "所有自动目标系统已分配到此访问连接器。"
@@ -20439,77 +20768,62 @@
       }
     }
   },
-  "pamAccessConnectorUnassignConfirmTitle": {
-    "message": "移除分配吗？"
-  },
-  "pamAccessConnectorUnassignConfirmContent": {
-    "message": "要从此访问连接器中移除 $NAME$ 吗？由此访问连接器认领的活动轮换作业将继续执行直至完成。",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Production database"
-      }
-    }
-  },
-  "pamAccessConnectorUnassigned": {
-    "message": "目标系统已移除。"
-  },
   "pamAccessConnectorDeactivate": {
     "message": "停用"
   },
   "pamAccessConnectorActivate": {
     "message": "激活"
   },
-  "pamAccessConnectorDeactivateConfirmTitle": {
-    "message": "停用访问连接器吗？"
+  "pamAccessConnectorDeactivateDialogTitle": {
+    "message": "停用访问连接器"
   },
-  "pamAccessConnectorDeactivateConfirmContent": {
-    "message": "停用 $NAME$ 吗？停用后，它将不再认领新的轮换作业，并且当前正在运行的作业也将被释放。您可以在以后重新激活它。",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "On-prem production server"
-      }
-    }
+  "pamAccessConnectorDeactivateDialogContent": {
+    "message": "此访问连接器将不再接收新的轮换。正在进行的轮换将被释放。"
   },
   "pamAccessConnectorDeactivated": {
     "message": "访问连接器已停用。"
   },
+  "pamAccessConnectorDeactivateFailed": {
+    "message": "无法停用。请重试。"
+  },
   "pamAccessConnectorActivated": {
     "message": "访问连接器已激活。"
   },
-  "pamAccessConnectorDeleteConfirmTitle": {
-    "message": "删除访问连接器吗？"
+  "pamAccessConnectorDeleteDialogTitle": {
+    "message": "删除访问连接器"
   },
-  "pamAccessConnectorDeleteConfirmContent": {
-    "message": "删除 $NAME$ 是永久性操作，且会使其凭据失效。此访问连接器曾在内存中保存了组织密钥。如果您怀疑遭到泄漏，请轮换组织密钥来采取补救措施。正在运行的轮换作业将被释放。请注册一个新的访问连接器，以恢复轮换。",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "On-prem production server"
-      }
-    }
+  "pamAccessConnectorDeleteDialogContent": {
+    "message": "其令牌将失效，正在进行的轮换将被释放。此操作无法撤销。"
   },
   "pamAccessConnectorDeleted": {
     "message": "访问连接器已删除。"
   },
+  "pamAccessConnectorDeleteFailed": {
+    "message": "无法删除。请重试。"
+  },
   "pamAccessConnectorSaved": {
     "message": "访问连接器已保存。"
+  },
+  "pamAccessConnectorSaveFailed": {
+    "message": "访问连接器未保存。请重试。"
+  },
+  "pamAccessConnectorSaveFailedCallout": {
+    "message": "访问连接器未保存。请检查您的连接，然后再次选择「保存」。"
   },
   "pamAccessConnectorRegisterTitle": {
     "message": "注册访问连接器"
   },
-  "pamAccessConnectorNamePlaceholder": {
-    "message": "例如：On-prem 生产服务器"
+  "pamAccessConnectorRegisterDescription": {
+    "message": "您将获得一个令牌，用于添加到访问连接器的配置中。此令牌仅显示一次。"
   },
-  "pamAccessConnectorNameHint": {
-    "message": "用于识别此访问连接器的描述性名称。最多 200 个字符。"
+  "pamAccessConnectorNameRecognizableHint": {
+    "message": "使用团队容易识别的名称，例如：East datacenter。"
   },
   "pamAccessConnectorRegistered": {
     "message": "访问连接器已注册。"
   },
-  "pamAccessConnectorNoResults": {
-    "message": "没有匹配您的筛选的访问连接器。"
+  "pamAccessConnectorRegisterFailed": {
+    "message": "访问连接器未注册。请重试。"
   },
   "pamAccessConnectorDetailTitle": {
     "message": "访问连接器"
@@ -20520,38 +20834,38 @@
   "pamAccessConnectorTabConfiguration": {
     "message": "配置"
   },
-  "pamAccessConnectorTabHistory": {
-    "message": "历史记录"
+  "pamAccessConnectorTabRotationHistory": {
+    "message": "轮换历史记录"
   },
-  "pamAccessConnectorActivityEmpty": {
-    "message": "尚无轮换活动。"
+  "pamAccessConnectorRotationHeading": {
+    "message": "轮换"
   },
-  "pamAccessConnectorActiveHint": {
-    "message": "不活动后，访问连接器将不再认领新的轮换作业，并且当前正在运行的作业也将被释放。"
+  "pamAccessConnectorTargetSystemsPlaceholder": {
+    "message": "选择目标系统"
+  },
+  "pamAccessConnectorDisconnectedCallout": {
+    "message": "此访问连接器未连接，因此无法轮换密码。请检查它是否正在所在的机器上运行，以及是否能够连接到 Bitwarden。"
+  },
+  "pamAccessConnectorNeverConnectedCallout": {
+    "message": "完成设置。将令牌和每个目标系统的连接详细信息添加到此访问连接器配置中，然后启动它。"
   },
   "pamAccessConnectorTokenTitle": {
     "message": "访问连接器令牌"
   },
-  "pamAccessConnectorTokenWarningTitle": {
-    "message": "立即保存此令牌"
+  "pamAccessConnectorTokenShownOnceWarning": {
+    "message": "立即复制此令牌，关闭后将无法再次查看。"
   },
-  "pamAccessConnectorTokenWarningBody": {
-    "message": "此令牌只显示一次，并且以后无法再次获取。复制它并通过其他安全渠道将其提供给负责运行此访问连接器的操作人员，然后将其粘贴到连接器的配置文件中。如果令牌丢失，请删除此访问连接器然后重新注册一个。"
+  "pamAccessConnectorTokenConfigurationHint": {
+    "message": "将其添加到访问连接器配置以连接它。"
   },
-  "pamAccessConnectorTokenLabel": {
-    "message": "访问连接器令牌"
-  },
-  "pamAccessConnectorTokenHint": {
-    "message": "此令牌将不再显示。"
+  "pamAccessConnectorTokenStored": {
+    "message": "我安全地存储了此令牌"
   },
   "pamAccessConnectorTokenCopy": {
     "message": "复制令牌"
   },
-  "pamAccessConnectorTokenCopied": {
-    "message": "访问连接器令牌已复制。"
-  },
-  "pamRotationConfigNew": {
-    "message": "新增托管凭据"
+  "pamTokenCopied": {
+    "message": "令牌已复制。"
   },
   "pamRotationConfigSearch": {
     "message": "搜索托管凭据"
@@ -20559,8 +20873,23 @@
   "pamRotationConfigEmptyState": {
     "message": "未配置任何托管凭据"
   },
+  "pamRotationConfigEmptyTitle": {
+    "message": "尚无托管凭据"
+  },
   "pamRotationConfigEmptyStateDescription": {
     "message": "添加托管凭据，以开始自动轮换。"
+  },
+  "pamRotationConfigEmptyDescription": {
+    "message": "托管凭据帮助您按计划或在某人访问结束时更改密码。"
+  },
+  "pamTargetSystemCredentialsEmptyDescription": {
+    "message": "此目标系统中的管理凭据将显示在此处。"
+  },
+  "pamRotationConfigEmptyStateGetStarted": {
+    "message": "托管凭据帮助您按计划或在某人访问结束时更改密码。要开始使用，请添加访问连接器和目标系统。"
+  },
+  "pamRotationConfigAddAccessConnectorCta": {
+    "message": "添加访问连接器"
   },
   "pamRotationListLoadErrorTitle": {
     "message": "无法加载"
@@ -20568,14 +20897,8 @@
   "pamRotationListLoadErrorDescription": {
     "message": "请检查您的连接，然后重试。如果问题依仍然存在，请刷新页面。"
   },
-  "pamRotationConfigNoTargetSystems": {
-    "message": "Set up a target system before you can rotate credentials. A target system defines where a credential lives and how Bitwarden rotates it."
-  },
   "pamRotationConfigSetUpTargetSystem": {
     "message": "设置目标系统"
-  },
-  "pamRotationConfigNoResultsFiltered": {
-    "message": "没有匹配您的筛选的托管凭据。"
   },
   "pamRotationConfigColumnCredential": {
     "message": "凭据"
@@ -20590,52 +20913,298 @@
     "message": "计划任务"
   },
   "pamRotationConfigColumnRotateOnAccessEnd": {
-    "message": "Rotate on access end"
-  },
-  "pamRotationConfigColumnLastRotation": {
-    "message": "Last rotation"
+    "message": "访问结束时轮换"
   },
   "pamRotationConfigColumnLastRotated": {
-    "message": "Last rotated"
+    "message": "上次轮换"
   },
   "pamRotationConfigColumnNextRotation": {
-    "message": "Next rotation"
+    "message": "下一次轮换"
   },
   "pamRotationConfigStatusPaused": {
     "message": "已暂停"
+  },
+  "pamRotationConfigStatusFailed": {
+    "message": "失败"
+  },
+  "pamRotationConfigStatusNotConnected": {
+    "message": "未连接"
+  },
+  "pamRotationConfigStatusManualRotation": {
+    "message": "手动轮换"
+  },
+  "pamRotationConfigColumnAccount": {
+    "message": "账户"
+  },
+  "pamRotationFilterTrigger": {
+    "message": "轮换触发器"
+  },
+  "pamRotationTriggerSchedule": {
+    "message": "按计划"
+  },
+  "pamRotationTriggerAccessEnd": {
+    "message": "访问结束时"
+  },
+  "pamRotationTriggerOnDemand": {
+    "message": "仅在需要时"
+  },
+  "pamRotationNextInProgress": {
+    "message": "进行中"
+  },
+  "pamRotationNextNone": {
+    "message": "无"
+  },
+  "pamRotationRelativeMinutesAgo": {
+    "message": "$COUNT$ 个月前",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeHoursAgo": {
+    "message": "$COUNT$ 小时前",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeDaysAgo": {
+    "message": "$COUNT$ 天前",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeWeeksAgo": {
+    "message": "$COUNT$ 周前",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeMonthsAgo": {
+    "message": "$COUNT$ 个月前",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeYesterday": {
+    "message": "昨天"
+  },
+  "pamRotationRelativeInHours": {
+    "message": "$COUNT$ 小时后",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeInWeeks": {
+    "message": "$COUNT$ 周后",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeDueDaysAgo": {
+    "message": "$COUNT$ 天前到期",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationDetailNone": {
+    "message": "无"
+  },
+  "pamRotationDetailCalloutPaused": {
+    "message": "轮换已暂停，因此此凭据不会按计划轮换，也不会在某人访问结束时轮换。"
+  },
+  "pamRotationDetailCalloutRetrying": {
+    "message": "第一次尝试失败，Bitwarden 正在重试。无需任何操作，除非所有尝试失败。"
+  },
+  "pamRotationDetailCalloutNoConnector": {
+    "message": "此目标系统没有访问连接器，因此此凭据无法轮换。"
+  },
+  "pamRotationDetailCalloutDisconnected": {
+    "message": "访问连接器已断开连接，此凭据无法轮换。"
+  },
+  "pamRotationDetailCalloutTimedOut": {
+    "message": "上次轮换未及时完成。请选择 $ACTION$ 以重试。",
+    "placeholders": {
+      "action": {
+        "content": "$1",
+        "example": "Rotate now"
+      }
+    }
+  },
+  "pamRotationDetailCalloutDue": {
+    "message": "此凭据已于 $AGE$ 到期。请更改其密码、更新密码库项目，然后将其标记为已轮换。",
+    "placeholders": {
+      "age": {
+        "content": "$1",
+        "example": "3 days ago"
+      }
+    }
+  },
+  "pamRotationDetailViewConnectors": {
+    "message": "查看访问连接器"
+  },
+  "pamRotationDetailConnectorsLabel": {
+    "message": "适用于此目标系统的访问连接器"
+  },
+  "pamRotationDetailConnectorsHint": {
+    "message": "此目标系统中的每个凭据都会使用它们。"
+  },
+  "pamRotationDetailUsernameHintEntra": {
+    "message": "账户的登录名称，例如 name@company.onmicrosoft.com。"
+  },
+  "pamRotationDetailUsernameHintCustomScript": {
+    "message": "您的脚本用来识别账户的值，例如它的用户名。"
+  },
+  "pamRotationDetailUsernameHintManual": {
+    "message": "目标系统中的账户用户名用于您的记录。Bitwarden 不会使用它进行轮换。"
+  },
+  "pamRotationDetailUsernameHintDefault": {
+    "message": "目标系统中的账户用户名，必须与系统预期的完全一致。"
+  },
+  "pamRotationDetailNextDue": {
+    "message": "到期时间 $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Oct 1, 2026"
+      }
+    }
+  },
+  "pamRotationDetailDueSchedule": {
+    "message": "计划任务到期"
+  },
+  "pamRotationHistoryColumnRotationTrigger": {
+    "message": "轮换触发器"
+  },
+  "pamRotationHistoryRetrySucceeded": {
+    "message": "第一次尝试失败；重试成功。"
+  },
+  "pamRotationHistoryColumnRotationStarted": {
+    "message": "轮换已启动"
+  },
+  "pamRotationHistoryColumnFinalResult": {
+    "message": "最终结果"
+  },
+  "pamRotationHistoryAttemptFailed": {
+    "message": "第 $NUMBER$ 次尝试失败。",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "pamRotationHistoryNoConnectorPickedUp": {
+    "message": "没有访问连接器接手此轮换。"
+  },
+  "pamRotationHistorySessionsEnded": {
+    "message": "会话已结束"
+  },
+  "pamRotationHistorySessionsNotEnded": {
+    "message": "无法结束会话"
+  },
+  "pamRotationDetailsDrawerTitle": {
+    "message": "轮换详细信息"
+  },
+  "pamRotationAttemptResultFailed": {
+    "message": "失败"
+  },
+  "pamRotationAttemptResultSucceeded": {
+    "message": "成功"
+  },
+  "pamRotationAttemptCauseTargetUnreachable": {
+    "message": "目标系统没有响应。"
+  },
+  "pamRotationConfigRotateNowInProgress": {
+    "message": "轮换正在进行中。"
+  },
+  "pamRotationConfigRotateNowPaused": {
+    "message": "恢复轮换以立即轮换。"
+  },
+  "pamRotationConfigRotateNowNotConnected": {
+    "message": "未连接任何访问连接器"
+  },
+  "pamRotationConfigRemoveLockedReason": {
+    "message": "轮换完成后可用。"
+  },
+  "pamRotationConfigEditSettings": {
+    "message": "编辑轮换设置"
+  },
+  "pamRotationConfigViewHistory": {
+    "message": "查看轮换历史记录"
+  },
+  "pamRotationConfigRotateNowStarted": {
+    "message": "轮换已启动。"
+  },
+  "pamRotationConfigRotateNowFailed": {
+    "message": "轮换未启动。请重试。"
+  },
+  "pamRotationConfigMarkedRotated": {
+    "message": "标记为已轮换。"
+  },
+  "pamRotationConfigMarkRotatedFailed": {
+    "message": "无法标记为已轮换。请重试。"
+  },
+  "pamRotationConfigPauseWhileRotatingSuccess": {
+    "message": "轮换已暂停。正在进行的轮换将继续完成。"
+  },
+  "pamRotationConfigPauseContent": {
+    "message": "此凭据不会按计划轮换，也不会在某人访问结束时轮换。正在进行的轮换将继续完成。"
+  },
+  "pamRotationConfigMarkRotatedContent": {
+    "message": "仅在您更改了目标系统中的密码并更新了密码库项目后才执行此操作。"
+  },
+  "pamRotationSubtitleManage": {
+    "message": "使用运行在您的网络内部的访问连接器，跨目标系统管理凭据轮换。"
+  },
+  "pamRotationAddManagedCredential": {
+    "message": "托管凭据"
+  },
+  "pamRotationAddTargetSystem": {
+    "message": "目标系统"
+  },
+  "pamRotationAddAccessConnector": {
+    "message": "访问连接器"
   },
   "pamRotationConfigRotatingBadge": {
     "message": "正在轮换"
   },
   "pamRotationConfigRotationDueBadge": {
-    "message": "轮换截止时间"
+    "message": "需要轮换"
   },
   "pamRotationConfigRotateNow": {
     "message": "立即轮换"
-  },
-  "pamRotationConfigRotateNowUnavailableTitle": {
-    "message": "当前无法轮换。目标系统处于非活动状态，或者轮换已暂停或正在进行中。"
-  },
-  "pamRotationConfigRotateNowSuccess": {
-    "message": "轮换已下发。"
   },
   "pamRotationConfigMarkRotated": {
     "message": "标记为已轮换"
   },
   "pamRotationConfigRecordManualDisabledTitle": {
-    "message": "Nothing to mark yet. This becomes available when the next manual rotation is due."
+    "message": "没有可标记的内容。下一次需要手动轮换时，此功能将可用。"
   },
   "pamRotationConfigMarkRotatedTitle": {
     "message": "标记为已轮换"
-  },
-  "pamRotationConfigRecordManualContent": {
-    "message": "此记录表明凭据是在 Bitwarden 之外轮换的，并重置了计划任务。审计日志将体现此次手动轮换操作。"
-  },
-  "pamRotationConfigRecordManualConfirm": {
-    "message": "记录轮换"
-  },
-  "pamRotationConfigRecordManualSuccess": {
-    "message": "手动轮换已记录。"
   },
   "pamRotationConfigEditCredential": {
     "message": "编辑凭据"
@@ -20649,6 +21218,9 @@
   "pamRotationConfigPauseSuccess": {
     "message": "轮换已暂停。"
   },
+  "pamRotationConfigPauseFailed": {
+    "message": "轮换未暂停。请重试。"
+  },
   "pamRotationConfigResumeRotation": {
     "message": "恢复轮换"
   },
@@ -20656,10 +21228,16 @@
     "message": "轮换已恢复。"
   },
   "pamRotationConfigDeleteConfirmTitle": {
-    "message": "删除托管凭据"
+    "message": "移除托管凭据"
+  },
+  "pamRotationConfigRemoveConfirmTitle": {
+    "message": "从轮换中移除"
   },
   "pamRotationConfigDeleteConfirmContent": {
     "message": "这将移除对此凭据的轮换管理。项目会保留在您的密码库中，轮换历史记录也会留存在审计日志中。"
+  },
+  "pamRotationConfigRemoveConfirmContent": {
+    "message": "此凭据及其设置将从托管凭据中移除。不会更改密码库项目，其历史记录也会留存在审计日志中。"
   },
   "pamRotationConfigDeleteLockedTitle": {
     "message": "轮转进行期间，无法移除。当前作业完成或超时后，此限制将自动解除。"
@@ -20667,26 +21245,32 @@
   "pamRotationConfigDeleteSuccess": {
     "message": "托管凭据已移除。"
   },
+  "pamRotationConfigRemoveSuccess": {
+    "message": "已从轮换中移除。"
+  },
+  "pamRotationConfigRemoveFailed": {
+    "message": "无法从轮换中移除。请重试。"
+  },
   "pamRotationConfigNeverRotated": {
     "message": "从不"
+  },
+  "pamRotationConfigHistoryEmptyTitle": {
+    "message": "尚无轮换"
+  },
+  "pamRotationConfigAddEmptyCta": {
+    "message": "添加托管凭据"
+  },
+  "pamRotationConfigRotateNowConfirmContent": {
+    "message": "轮换此凭据还会使所有仍在使用当前密码的所有人退出。"
   },
   "pamRotationConfigHistoryEmpty": {
     "message": "尚未运行任何轮换。"
   },
-  "pamRotationConfigRemoveLockedContentConnector": {
-    "message": "轮换作业当前正在进行中。待访问连接器完成该作业或作业超时后，您即可将此凭据从轮换中移除。暂停仅会停止启动新的作业，不会取消已在运行的作业。"
+  "pamRotationConfigHistoryEmptyState": {
+    "message": "此凭证的轮换将显示在此处。"
   },
   "pamRotationConfigCreateHeading": {
     "message": "凭据详细信息"
-  },
-  "pamRotationConfigDetailsHeading": {
-    "message": "详细信息"
-  },
-  "pamRotationConfigSettingsHeading": {
-    "message": "轮换设置"
-  },
-  "pamRotationConfigAccountHeading": {
-    "message": "账户"
   },
   "pamRotationConfigTabConfiguration": {
     "message": "配置"
@@ -20694,53 +21278,20 @@
   "pamRotationConfigTabHistory": {
     "message": "历史记录"
   },
-  "pamRotationConfigCipher": {
-    "message": "凭据"
-  },
-  "pamRotationConfigCipherPlaceholder": {
-    "message": "选择凭据"
-  },
-  "pamRotationConfigCipherHint": {
-    "message": "选择其密码将被轮换的密码库项目。"
-  },
   "pamRotationConfigTargetSystem": {
     "message": "目标系统"
   },
   "pamRotationConfigTargetSystemPlaceholder": {
     "message": "选择目标系统"
   },
-  "pamRotationConfigAccountIdentity": {
-    "message": "账户标识"
-  },
-  "pamRotationConfigAccountIdentityHintConnector": {
-    "message": "要在目标系统中轮换的账户，例如 UPN、SQL 登录或脚本参数。该值将原样传递给访问连接器。"
-  },
-  "pamRotationConfigTerminateSessions": {
-    "message": "轮换后终止活动会话"
-  },
-  "pamRotationConfigTerminateSessionsHint": {
-    "message": "需要目标系统支持会话终止。"
-  },
   "pamRotationConfigTerminationUnknownHint": {
-    "message": "无法验证此目标系统是否支持会话终止。"
+    "message": "无法验证此目标系统是否支持会话终止功能。"
   },
   "pamRotationConfigRotateOnAccessEnd": {
     "message": "访问结束时轮换"
   },
-  "pamRotationConfigRotateWhenAccessEndsHint": {
-    "message": "当 PAM 访问结束时自动轮换此凭据。"
-  },
-  "pamRotationConfigCreated": {
-    "message": "托管凭据已创建。"
-  },
   "pamRotationConfigSaved": {
     "message": "托管凭据已保存。"
-  },
-  "pamRotationConfigAccountLockedTitle": {
-    "message": "设置不可用"
-  },
-  "pamRotationConfigAccountLockedContent": {
-    "message": "轮换作业进行期间，无法保存更改。作业完成或超时后，您即可再次保存。"
   },
   "pamRotationConfigIntegrityCheckFailedTitle": {
     "message": "完整性检查失败"
@@ -20749,7 +21300,7 @@
     "message": "无法验证此托管凭据的设置。请保存以重新确保其安全。"
   },
   "pamRotationConfigTerminationUnsupported": {
-    "message": "此目标系统未确认其支持终止会话。请取消勾选「终止会话」选项，或先更新目标系统。"
+    "message": "此目标系统未确认其支持会话终止功能。请取消勾选「终止会话」选项，或先更新目标系统。"
   },
   "pamRotationConfigTargetSealInvalid": {
     "message": "无法验证所选目标系统的设置。请在保存前修复目标系统。"
@@ -20781,9 +21332,6 @@
   "pamRotationJobStatusPending": {
     "message": "待处理"
   },
-  "pamRotationJobStatusClaimed": {
-    "message": "已认领"
-  },
   "pamRotationJobStatusSucceeded": {
     "message": "成功"
   },
@@ -20793,14 +21341,11 @@
   "pamRotationJobStatusTimedOut": {
     "message": "超时"
   },
+  "pamRotationJobStatusRetrying": {
+    "message": "正在重试"
+  },
   "pamRotationJobStatusUnknown": {
     "message": "未知"
-  },
-  "pamRotationAssignmentPendingAssign": {
-    "message": "待分配"
-  },
-  "pamRotationAssignmentPendingUnassign": {
-    "message": "待移除"
   },
   "pamRotationAttemptStatusExecuting": {
     "message": "执行中"
@@ -20818,16 +21363,16 @@
     "message": "未知"
   },
   "pamRotationAttemptInProgress": {
-    "message": "In progress"
+    "message": "进行中"
   },
   "pamRotationAttemptStarted": {
-    "message": "Started"
+    "message": "已启动"
   },
   "pamRotationSyncStateTargetUnchanged": {
-    "message": "Target unchanged"
+    "message": "目标未更改"
   },
   "pamRotationSyncStateTargetUpdated": {
-    "message": "Target updated"
+    "message": "目标已更新"
   },
   "pamRotationSyncStateIndeterminate": {
     "message": "不确定"
@@ -20865,17 +21410,8 @@
   "pamRotationFailureCauseTargetUnreachable": {
     "message": "访问连接器无法连接到目标系统。请检查目标系统的地址，并确认连接器能够通过网络连接到该系统，然后重新执行轮换。"
   },
-  "pamRotationFailureReportedDetail": {
-    "message": "访问连接器报告：$REASON$",
-    "placeholders": {
-      "reason": {
-        "content": "$1",
-        "example": "target_rejected: LDAP result code 50"
-      }
-    }
-  },
   "pamRotationHistoryCaption": {
-    "message": "轮换作业，最新的在前"
+    "message": "轮换作业（最新的在前）"
   },
   "pamRotationHistoryDurationLabel": {
     "message": "持续时间"
@@ -20887,16 +21423,7 @@
     "message": "结果"
   },
   "pamRotationHistoryAttemptsCaption": {
-    "message": "Attempts, oldest first"
-  },
-  "pamRotationHistoryAttemptsAllAlike": {
-    "message": "Every attempt ended the same way."
-  },
-  "pamRotationJobDrawerTitle": {
-    "message": "轮换作业"
-  },
-  "pamRotationHistoryFailureHeading": {
-    "message": "失败原因"
+    "message": "尝试记录（最早的在前）"
   },
   "pamRotationDurationSeconds": {
     "message": "$SECONDS$s",
@@ -20982,7 +21509,7 @@
     "message": "轮换报告被拒绝"
   },
   "pamAuditKindManualRotationDue": {
-    "message": "Manual rotation due"
+    "message": "需要手动轮换"
   },
   "pamAuditKindManualRotationRecorded": {
     "message": "手动轮换已记录"
@@ -21035,9 +21562,19 @@
   "pamAuditAccessConnector": {
     "message": "访问连接器"
   },
-  "pamAccessConnectorAssignmentCountSingular": {
-    "message": "$COUNT$ 个目标",
-    "description": "Count of target systems assigned to an access connector. Activating the count reveals their names.",
+  "pamAuditRestricted": {
+    "message": "受限",
+    "description": "Shown in an audit log cell when the event names an item or shared folder that is not in the viewer's vault, so its name cannot be read."
+  },
+  "pamAuditRestrictedItemTooltip": {
+    "message": "您没有此项目的访问权限。"
+  },
+  "pamAuditRestrictedSharedFolderTooltip": {
+    "message": "您没有此共享文件夹的访问权限。"
+  },
+  "pamAccessConnectorTargetSystemCountSingular": {
+    "message": "$COUNT$ 个目标系统",
+    "description": "Count of target systems assigned to an access connector, in the access connectors table.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21045,9 +21582,9 @@
       }
     }
   },
-  "pamAccessConnectorAssignmentCount": {
-    "message": "$COUNT$ 个目标",
-    "description": "Count of target systems assigned to an access connector. Activating the count reveals their names.",
+  "pamAccessConnectorTargetSystemCount": {
+    "message": "$COUNT$ 个目标系统",
+    "description": "Count of target systems assigned to an access connector, in the access connectors table.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21057,7 +21594,7 @@
   },
   "pamAccessConnectorAssignmentsNone": {
     "message": "无",
-    "description": "Shown in the assigned targets column when an access connector has no target systems assigned."
+    "description": "Shown in the target systems column when an access connector has no target systems assigned."
   },
   "pamRotationConfigNoActiveTargetSystems": {
     "message": "没有可供选择的活动目标系统。"
@@ -21071,14 +21608,182 @@
   "pamTargetSystemConnectorAssignmentsLoadError": {
     "message": "无法加载此目标系统的访问连接器。"
   },
-  "pamTargetSystemDeleteAssignedConnectorsContent": {
-    "message": "删除 $NAME$ 是永久性操作。必须先移除所有针对其执行轮换的托管凭据，同时，与其关联的访问连接器分配也将一并被移除。",
+  "pamTargetSystemDeleteDialogAssignedConnectorsContent": {
+    "message": "此目标系统及其访问连接器分配关系将被删除。"
+  },
+  "pamTargetSystemDeleteDialogAssignedConnectorsContentDeactivateInstead": {
+    "message": "此目标系统及其访问连接器分配关系将被删除。要停止轮换但保留它，请改为停用。"
+  },
+  "pamRotationConfigVaultItem": {
+    "message": "密码库项目"
+  },
+  "pamRotationConfigCredentialName": {
+    "message": "凭据名称"
+  },
+  "pamRotationConfigCredentialPlaceholder": {
+    "message": "选择凭据"
+  },
+  "pamRotationConfigCredentialHint": {
+    "message": "已在轮换中的凭据未列出。"
+  },
+  "pamRotationConfigTargetSystemHint": {
+    "message": "凭据存在于目标系统中。"
+  },
+  "pamRotationConfigTargetManual": {
+    "message": "手动"
+  },
+  "pamRotationConfigTargetNoConnector": {
+    "message": "没有已连接的访问连接器"
+  },
+  "pamRotationConfigCalloutTargetManual": {
+    "message": "此目标系统使用手动轮换。您需要自行更改此凭据的密码，然后将其标记为已轮换。"
+  },
+  "pamRotationConfigCalloutTargetNotConnected": {
+    "message": "此目标系统没有已连接的访问连接器，因此此凭据不会轮换。您仍然可以保存它。"
+  },
+  "pamRotationConfigAccountId": {
+    "message": "账户 ID"
+  },
+  "pamRotationConfigAccountIdPlaceholder": {
+    "message": "输入 ID"
+  },
+  "pamRotationConfigUsernameHint": {
+    "message": "目标系统中的用户名，例如 name@company.com。"
+  },
+  "pamRotationConfigTriggersHeading": {
+    "message": "轮换触发器"
+  },
+  "pamRotationConfigAfterRotationHeading": {
+    "message": "轮换后"
+  },
+  "pamRotationConfigScheduleLabel": {
+    "message": "计划任务"
+  },
+  "pamRotationConfigRotateOnAccessEndHintAdd": {
+    "message": "当某人访问结束时更改密码，以使旧密码失效。"
+  },
+  "pamRotationConfigAutomaticOnly": {
+    "message": "仅适用于自动轮换。"
+  },
+  "pamRotationConfigEndSessions": {
+    "message": "结束活动会话"
+  },
+  "pamRotationConfigEndSessionsHint": {
+    "message": "每次轮换后，都会使仍在使用旧密码的所有人注销。如果此操作失败，轮换仍会被视为成功。"
+  },
+  "pamRotationConfigEndSessionsAvailableOnce": {
+    "message": "选择支持它的目标系统后可用。"
+  },
+  "pamRotationConfigAddedSuccess": {
+    "message": "托管凭据已添加。"
+  },
+  "pamTargetSystemAddedSuccess": {
+    "message": "目标系统已添加。"
+  },
+  "pamTargetSystemNameHelp": {
+    "message": "使用团队容易识别的名称，例如：Entra ID 生产环境。每当您选择目标系统时，都会显示此名称。"
+  },
+  "pamTargetSystemMethodAutomaticDescription": {
+    "message": "访问连接器负责为您更改此目标系统中的密码。"
+  },
+  "pamTargetSystemMethodManualDescription": {
+    "message": "您需要自行更改此目标系统中的密码，然后将其标记为已轮换。"
+  },
+  "pamTargetSystemSystemTypeLabel": {
+    "message": "系统类型"
+  },
+  "pamTargetSystemSystemTypeHint": {
+    "message": "告诉访问连接器如何更改此系统中的密码。"
+  },
+  "pamTargetSystemEndingSessions": {
+    "message": "正在结束会话"
+  },
+  "pamTargetSystemEndingSessionsEntraHint": {
+    "message": "Entra 可以在轮换后注销活动会话。"
+  },
+  "pamTargetSystemSignsOutSessionsHint": {
+    "message": "托管凭据可以在轮换后注销活动会话。仅当脚本能够处理终止操作时，才应开启此功能。"
+  },
+  "pamTargetSystemSignsOutSessionsWithdrawnHint": {
+    "message": "设置为注销活动会话的托管凭据，在您保存后将停止生效。"
+  },
+  "pamTargetSystemEndingSessionsUnsetHint": {
+    "message": "选择系统类型后显示。"
+  },
+  "pamTargetSystemSystemTypePlaceholder": {
+    "message": "选择系统类型"
+  },
+  "pamTargetSystemAccessConnectorsPlaceholder": {
+    "message": "选择访问连接器"
+  },
+  "pamTargetSystemAccessConnectors": {
+    "message": "访问连接器"
+  },
+  "pamTargetSystemAccessConnectorFilter": {
+    "message": "访问连接器"
+  },
+  "pamTargetSystemAccessConnectorsHint": {
+    "message": "选择可以轮换此目标系统中的密码的访问连接器。选择多个以提供备用。"
+  },
+  "pamTargetSystemCalloutNoConnectorConnected": {
+    "message": "所选的访问连接器均未连接，因此此目标系统无法轮换。您仍然可以保存。"
+  },
+  "pamTargetSystemCalloutNoConnectorConnectedEditing": {
+    "message": "所选的访问连接器均未连接，因此此目标系统无法轮换。"
+  },
+  "pamTargetSystemAutomaticRotationHeading": {
+    "message": "自动轮换"
+  },
+  "pamTargetSystemTabConfiguration": {
+    "message": "配置"
+  },
+  "pamTargetSystemInactiveCallout": {
+    "message": "此目标系统处于非活动状态，因此不会在其上启动新的轮换。选择「激活」以重新启动它们。"
+  },
+  "pamTargetSystemCalloutNoneAssigned": {
+    "message": "未分配任何访问连接器，请在此目标系统可以轮换之前至少选择一个访问连接器。"
+  },
+  "pamTargetSystemEndingSessionsCustomScriptSupportedHint": {
+    "message": "此系统类型可以在轮换后注销活动会话。"
+  },
+  "pamTargetSystemRemoveLastConnectorTitle": {
+    "message": "移除最后一个访问连接器"
+  },
+  "pamTargetSystemRemoveLastConnectorConfirm": {
+    "message": "移除访问连接器"
+  },
+  "pamTargetSystemRemoveLastConnectorContentNone": {
+    "message": "在分配其他访问连接器之前，此目标系统将无法轮换。"
+  },
+  "pamTargetSystemRemoveLastConnectorContentOne": {
+    "message": "在分配其他访问连接器之前，此目标系统中的 1 个托管凭据将停止轮换。"
+  },
+  "pamTargetSystemRemoveLastConnectorContent": {
+    "message": "在分配其他访问连接器之前，此目标系统中的 $COUNT$ 个托管凭据将停止轮换。",
     "placeholders": {
-      "name": {
+      "count": {
         "content": "$1",
-        "example": "Production database"
+        "example": "8"
       }
     }
+  },
+  "pamTargetSystemCalloutNoConnectorsExist": {
+    "message": "尚无访问连接器。它们运行在您的网络中并负责为此目标系统轮换密码。立即保存，然后从「访问连接器」选项卡中添加一个。"
+  },
+  "pamTargetSystemPolicyCharacters": {
+    "message": "要包含的字符"
+  },
+  "pamTargetSystemPolicyUppercaseLetters": {
+    "message": "大写字母"
+  },
+  "pamTargetSystemPolicyLowercaseLetters": {
+    "message": "小写字母"
+  },
+  "pamTargetSystemPolicyDigitsOption": {
+    "message": "数字"
+  },
+  "pamTargetSystemPolicySymbolsOption": {
+    "message": "符号"
   },
   "pamEventRequestedAccess": {
     "message": "请求了对项目 $ITEM$ 的特权访问权限（请求 $ID$）。",
@@ -21197,6 +21902,15 @@
       }
     }
   },
+  "pamEventRejectedAccessRequestSubmission": {
+    "message": "对项目 $ITEM$ 的特权访问请求被其访问规则拒绝。",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
   "pamEventCreatedAccessRule": {
     "message": "创建了特权访问规则。"
   },
@@ -21221,6 +21935,580 @@
       "item": {
         "content": "$1",
         "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "共享项目已删除",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "此 Send 中的项目已被删除，因此共享链接不再有效。此 Send 将在几分钟后被自动移除。",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "cancelAnytime": {
+    "message": "随时取消",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "resendInvite": {
+    "message": "重新发送邀请",
+    "description": "Bulk action that sends a new invite email to every selected invited member"
+  },
+  "inviteSentToast": {
+    "message": "1 份邀请已发送"
+  },
+  "invitesSentToast": {
+    "message": "$COUNT$ 份邀请已发送",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteDidNotSendTitle": {
+    "message": "1 份邀请未发送"
+  },
+  "invitesDidNotSendTitle": {
+    "message": "$COUNT$ 份邀请未发送",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRestoredToast": {
+    "message": "1 位成员被恢复"
+  },
+  "membersRestoredToast": {
+    "message": "$COUNT$ 位成员被恢复",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccessNotRestoredTitle": {
+    "message": "1 位成员的访问权限未被恢复"
+  },
+  "membersAccessNotRestoredTitle": {
+    "message": "$COUNT$ 位成员的访问权限未被恢复",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "addToSecretsManager": {
+    "message": "添加到 Secrets Manager",
+    "description": "Bulk action that gives the selected members access to Secrets Manager"
+  },
+  "addToPrivilegedControls": {
+    "message": "添加到 Privileged Controls",
+    "description": "Bulk action that gives the selected members access to Privileged Controls"
+  },
+  "removeFromOrg": {
+    "message": "从组织中移除",
+    "description": "Bulk action that removes the selected members from the organization"
+  },
+  "confirmMemberTitle": {
+    "message": "确认 1 位成员",
+    "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
+  },
+  "confirmMembersTitle": {
+    "message": "确认 $COUNT$ 位成员",
+    "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "fingerprintEnsureIntegrityVerifyEach": {
+    "message": "为确保加密密钥的完整性，继续之前请先验证每位用户的唯一指纹短语。",
+    "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
+  },
+  "confirmMembers": {
+    "message": "确认成员",
+    "description": "Button that confirms every member listed in the fingerprint phrase dialog"
+  },
+  "noPublicKeyAvailable": {
+    "message": "没有可用的公钥",
+    "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
+  },
+  "memberConfirmedToast": {
+    "message": "1 位成员被确认"
+  },
+  "membersConfirmedToast": {
+    "message": "$COUNT$ 位成员被确认",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedTitle": {
+    "message": "1 位成员未被确认"
+  },
+  "membersNotConfirmedTitle": {
+    "message": "$COUNT$ 位成员未被确认",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeAccessForMemberTitle": {
+    "message": "撤销 1 位成员的访问权限"
+  },
+  "revokeAccessForMembersTitle": {
+    "message": "撤销 $COUNT$ 位成员的访问权限",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberCountTitle": {
+    "message": "移除 1 位成员"
+  },
+  "removeMembersCountTitle": {
+    "message": "移除 $COUNT$ 位成员",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "deleteMemberAccountCountTitle": {
+    "message": "删除 1 位成员账户"
+  },
+  "deleteMemberAccountsCountTitle": {
+    "message": "删除 $COUNT$ 位成员账户",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberConfirmBody": {
+    "message": "撤销此成员后，他们将不再拥有 $ORGANIZATION$ 的访问权限。您可以随时恢复其访问权限。",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "revokeMembersConfirmBody": {
+    "message": "撤销这些成员后，他们将不再拥有 $ORGANIZATION$ 的访问权限。您可以随时恢复其访问权限。",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMemberConfirmBody": {
+    "message": "移除此成员后，其数据不会被删除，但他们将不再拥有 $ORGANIZATION$ 的访问权限。要将其重新添加回您的组织，必须再次邀请他们。",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMembersConfirmBody": {
+    "message": "移除这些成员后，其数据不会被删除，但他们将不再拥有 $ORGANIZATION$ 的访问权限。要将其重新添加回您的组织，必须再次邀请他们。",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "deleteMemberAccountConfirmBody": {
+    "message": "您正在删除此成员的 Bitwarden 账户，包括其个人密码库中的所有项目。此操作无法撤消。"
+  },
+  "deleteMemberAccountsConfirmBody": {
+    "message": "您正在删除 $COUNT$ 位成员的 Bitwarden 账户，包括其个人密码库中的所有项目。此操作无法撤消。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberNoMasterPasswordWarning": {
+    "message": "1 位成员没有主密码。撤销后，他们将被锁定在其 Bitwarden 账户之外，除非先设置主密码。"
+  },
+  "revokeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ 位成员没有主密码。撤销后，他们将被锁定在其 Bitwarden 账户之外，除非先设置主密码。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberNoMasterPasswordWarning": {
+    "message": "有 1 位成员没有主密码。移除后，他们将被锁定在其 Bitwarden 账户之外，除非先设置主密码。"
+  },
+  "removeMembersNoMasterPasswordWarning": {
+    "message": "有 $COUNT$ 位成员没有主密码。移除后，他们将被锁定在其 Bitwarden 账户之外，除非先设置主密码。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeThisMembersAccessTitle": {
+    "message": "撤销此成员的访问权限"
+  },
+  "revokeThisMemberNoMasterPasswordWarning": {
+    "message": "此成员没有主密码。撤销后，他们将被锁定在其 Bitwarden 账户之外，除非先设置主密码。"
+  },
+  "removeThisMemberNoMasterPasswordWarning": {
+    "message": "此成员没有主密码。移除后，他们将被锁定在其 Bitwarden 账户之外，除非先设置主密码。"
+  },
+  "deleteMemberAccountTitle": {
+    "message": "删除成员账户"
+  },
+  "viewEventLogs": {
+    "message": "查看事件日志"
+  },
+  "excludedCantRevokeSelf": {
+    "message": "您被排除在外，因为您不能撤销您自己。"
+  },
+  "excludedCantRemoveSelf": {
+    "message": "您被排除在外，因为您不能移除您自己。"
+  },
+  "excludedCantDeleteSelf": {
+    "message": "您被排除在外，因为您不能删除您自己。"
+  },
+  "memberRevokedToast": {
+    "message": "1 位成员被撤销"
+  },
+  "membersRevokedToast": {
+    "message": "$COUNT$ 位成员被撤销",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRevokedTitle": {
+    "message": "1 位成员未被撤销"
+  },
+  "membersNotRevokedTitle": {
+    "message": "$COUNT$ 位成员未被撤销",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRemovedFromOrgToast": {
+    "message": "1 位成员从组织中被移除"
+  },
+  "membersRemovedFromOrgToast": {
+    "message": "$COUNT$ 位成员从组织中被移除",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRemovedTitle": {
+    "message": "1 位成员未被移除"
+  },
+  "membersNotRemovedTitle": {
+    "message": "$COUNT$ 位成员未被移除",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccountDeletedToast": {
+    "message": "1 位成员账户被删除"
+  },
+  "memberAccountsDeletedToast": {
+    "message": "$COUNT$ 位成员账户被删除",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteSent": {
+    "message": "邀请已发送",
+    "description": "Toast after an invite is sent to one member from their row on the Members page"
+  },
+  "memberConfirmed": {
+    "message": "成员已确认",
+    "description": "Toast after one member is confirmed from their row on the Members page"
+  },
+  "memberRevoked": {
+    "message": "成员已撤销",
+    "description": "Toast after one member's access is revoked on the Members page"
+  },
+  "memberRestored": {
+    "message": "成员已恢复",
+    "description": "Toast after one member's access is restored on the Members page"
+  },
+  "memberRemovedFromOrg": {
+    "message": "成员已从组织移除",
+    "description": "Toast after one member is removed from the organization on the Members page"
+  },
+  "memberAccountDeleted": {
+    "message": "成员账户已删除",
+    "description": "Toast after one member's account is deleted on the Members page"
+  },
+  "memberEdited": {
+    "message": "成员已编辑",
+    "description": "Toast after a member's details are saved on the Members page"
+  },
+  "memberAccountRecovered": {
+    "message": "成员账户已恢复",
+    "description": "Toast after an admin recovers a member's account on the Members page"
+  },
+  "memberNotDeletedTitle": {
+    "message": "1 位成员未被删除"
+  },
+  "membersNotDeletedTitle": {
+    "message": "$COUNT$ 位成员未被删除",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "addMemberToProductTitle": {
+    "message": "将 1 位成员添加到 $PRODUCT$",
+    "description": "Title of the dialog that lists the member being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductTitle": {
+    "message": "将 $COUNT$ 位成员添加到 $PRODUCT$",
+    "description": "Title of the dialog that lists the members being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMemberToProductDesc": {
+    "message": "授予 1 位成员对 $PRODUCT$ 的访问权限。他们在 Password Manager 中所拥有的角色将同样适用于 $PRODUCT$。",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductDesc": {
+    "message": "授予 $COUNT$ 位成员对 $PRODUCT$ 的访问权限。他们在 Password Manager 中所拥有的角色将同样适用于 $PRODUCT$。",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembers": {
+    "message": "添加成员",
+    "description": "Button that adds the listed members to a product"
+  },
+  "memberAddedToProductToast": {
+    "message": "1 位成员被添加到 $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersAddedToProductToast": {
+    "message": "$COUNT$ 位成员被添加到 $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "memberNotAddedToProductTitle": {
+    "message": "1 位成员未被添加到 $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersNotAddedToProductTitle": {
+    "message": "$COUNT$ 位成员未被添加到 $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "reason": {
+    "message": "原因",
+    "description": "Column header for why a bulk action failed for a member"
+  },
+  "inviteDidNotSendCount": {
+    "message": "1 份邀请未发送",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send"
+  },
+  "invitesDidNotSendCount": {
+    "message": "$COUNT$ 份邀请未发送",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteSentCount": {
+    "message": "1 份邀请已发送",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent"
+  },
+  "invitesSentCount": {
+    "message": "$COUNT$ 份邀请已发送",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedCount": {
+    "message": "1 位成员未被确认",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed"
+  },
+  "membersNotConfirmedCount": {
+    "message": "$COUNT$ 位成员未被确认",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberConfirmedCount": {
+    "message": "1 位成员被确认",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed"
+  },
+  "membersConfirmedCount": {
+    "message": "$COUNT$ 位成员被确认",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRestoredCount": {
+    "message": "1 位成员未被恢复",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore"
+  },
+  "membersNotRestoredCount": {
+    "message": "$COUNT$ 位成员未被恢复",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRestoredCount": {
+    "message": "1 位成员被恢复",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored"
+  },
+  "membersRestoredCount": {
+    "message": "$COUNT$ 位成员被恢复",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotAddedCount": {
+    "message": "1 位成员未被添加",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product"
+  },
+  "membersNotAddedCount": {
+    "message": "$COUNT$ 位成员未被添加",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAddedCount": {
+    "message": "1 位成员被添加",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product"
+  },
+  "membersAddedCount": {
+    "message": "$COUNT$ 位成员被添加",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
       }
     }
   }

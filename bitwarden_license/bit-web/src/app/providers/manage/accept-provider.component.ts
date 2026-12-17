@@ -1,5 +1,4 @@
-import { CommonModule } from "@angular/common";
-import { Component } from "@angular/core";
+import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { ActivatedRoute, Params, Router, RouterLink } from "@angular/router";
 
 import { BitwardenLogo } from "@bitwarden/assets/svg";
@@ -8,34 +7,33 @@ import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ProviderUserAcceptRequest } from "@bitwarden/common/provider";
-import { ButtonModule, SvgModule, TypographyModule } from "@bitwarden/components";
+import { ButtonModule, IconComponent, SvgModule, TypographyModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { BaseAcceptComponent } from "@bitwarden/web-vault/app/common/base.accept.component";
 
-// FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
-// eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   selector: "app-accept-provider",
   templateUrl: "accept-provider.component.html",
-  imports: [CommonModule, RouterLink, SvgModule, TypographyModule, ButtonModule, I18nPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink, SvgModule, TypographyModule, ButtonModule, IconComponent, I18nPipe],
 })
 export class AcceptProviderComponent extends BaseAcceptComponent {
-  protected logo = BitwardenLogo;
-  providerName?: string;
-  providerId?: string;
-  providerUserId?: string;
-  providerInviteToken?: string;
+  protected readonly logo = BitwardenLogo;
+  protected readonly providerName = signal<string | undefined>(undefined);
+  private readonly providerId = signal<string | undefined>(undefined);
+  private readonly providerUserId = signal<string | undefined>(undefined);
+  private readonly providerInviteToken = signal<string | undefined>(undefined);
 
-  failedMessage = "providerInviteAcceptFailed";
+  readonly failedMessage = "providerInviteAcceptFailed";
 
-  requiredParameters = ["providerId", "providerUserId", "token"];
+  readonly requiredParameters = ["providerId", "providerUserId", "token"];
 
   constructor(
     router: Router,
     i18nService: I18nService,
     route: ActivatedRoute,
     authService: AuthService,
-    private apiService: ApiService,
+    private readonly apiService: ApiService,
     platformUtilService: PlatformUtilsService,
   ) {
     super(router, platformUtilService, i18nService, route, authService);
@@ -62,10 +60,10 @@ export class AcceptProviderComponent extends BaseAcceptComponent {
   }
 
   async unauthedHandler(qParams: Params) {
-    this.providerName = qParams.providerName;
-    this.providerId = qParams.providerId;
-    this.providerUserId = qParams.providerUserId;
-    this.providerInviteToken = qParams.token;
+    this.providerName.set(qParams.providerName);
+    this.providerId.set(qParams.providerId);
+    this.providerUserId.set(qParams.providerUserId);
+    this.providerInviteToken.set(qParams.token);
   }
 
   async register() {
@@ -74,8 +72,8 @@ export class AcceptProviderComponent extends BaseAcceptComponent {
     await this.router.navigate(["/finish-signup"], {
       queryParams: {
         email: this.email,
-        providerUserId: this.providerUserId,
-        providerInviteToken: this.providerInviteToken,
+        providerUserId: this.providerUserId(),
+        providerInviteToken: this.providerInviteToken(),
       },
     });
   }

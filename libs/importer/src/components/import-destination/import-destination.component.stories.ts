@@ -5,6 +5,7 @@ import {
   CollectionTypes,
   CollectionView,
 } from "@bitwarden/common/admin-console/models/collections";
+import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -26,6 +27,7 @@ import {
   ImportStagingServiceAbstraction,
   ImportUpgradeServiceAbstraction,
 } from "../../services";
+import { DialogImportOutcomePresenter, ImportOutcomePresenter } from "../import-confirmation";
 
 import { ImportDestinationComponent } from "./import-destination.component";
 
@@ -123,9 +125,14 @@ export default {
         { provide: ImportStagingServiceAbstraction, useValue: stagingService },
         { provide: ImportUpgradeServiceAbstraction, useValue: importService },
         {
+          provide: AccountService,
+          useValue: { activeAccount$: of({ id: "storybook-user" }) } as Partial<AccountService>,
+        },
+        {
           provide: DialogService,
           useValue: { openSimpleDialog: async () => true, open: () => ({ closed: of(undefined) }) },
         },
+        { provide: ImportOutcomePresenter, useClass: DialogImportOutcomePresenter },
         { provide: ToastService, useValue: { showToast: () => {} } },
         { provide: SyncService, useValue: { fullSync: async () => true } },
         { provide: LogService, useValue: { error: () => {} } },
@@ -151,10 +158,10 @@ export default {
               importSharedFolderHint:
                 "Move everything to a parent folder, the nested folder structure will be maintained.",
               importSharedFolderRequired: "A shared folder is required.",
+              importUnassignedItemsRequireSharedFolder:
+                "File contains unassigned items. To continue, move your file into a shared folder.",
               importIntoOrganization: (org?: string) => `Items will be imported into ${org}.`,
               importMoveAllItemsIntoSharedFolder: "Move all items into a shared folder",
-              importNoSharedFoldersForOrg: (org?: string) =>
-                `Items can't be imported into ${org} without a shared folder, and you don't manage any in it. Choose another location.`,
               importItemsCount: (count?: string) => `Import ${count} items`,
               importItemsSingular: "Import 1 item",
               importVerb: "Import",

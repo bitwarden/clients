@@ -1,7 +1,9 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
@@ -38,8 +40,18 @@ export class BitwardenPasswordProtectedImporter
     private keyGenerationService: KeyGenerationService,
     accountService: AccountService,
     private promptForPassword_callback: () => Promise<string>,
+    configService: ConfigService,
+    logService: LogService,
   ) {
-    super(keyService, encryptService, i18nService, cipherService, accountService);
+    super(
+      keyService,
+      encryptService,
+      i18nService,
+      cipherService,
+      accountService,
+      configService,
+      logService,
+    );
   }
 
   async parse(data: string): Promise<ImportResult> {

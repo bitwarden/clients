@@ -123,6 +123,18 @@
   "resetSearch": {
     "message": "Aramayı sıfırla"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Buraya tıklayarak veya Esc tuşuna basarak temizleyin.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -241,21 +253,6 @@
   "addSharedFolder": {
     "message": "Paylaşılan klasör ekle"
   },
-  "searchSharedFolder": {
-    "message": "Paylaşılan klasörde ara"
-  },
-  "searchMyFolder": {
-    "message": "Klasörlerimde ara"
-  },
-  "viewSharedFolderWithName": {
-    "message": "Paylaşılan klasörü görüntüle - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Paylaşılan klasörü sil"
   },
@@ -286,9 +283,6 @@
   "share": {
     "message": "Paylaş"
   },
-  "moveToOrganization": {
-    "message": "Kuruluşa taşı"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ $ORGNAME$ kuruluşuna taşındı",
     "placeholders": {
@@ -314,20 +308,23 @@
   "attachments": {
     "message": "Ekler"
   },
-  "attachmentsNeedFix": {
-    "message": "Bu kayıtta düzeltilmesi gereken eski dosya ekleri bulunuyor."
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Upload and attach your important documents to items in your vault."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passports and other IDs"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digital receipts"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Tax forms"
   },
   "viewItem": {
     "message": "Kaydı göster"
-  },
-  "viewCollectionWithName": {
-    "message": "Koleksiyonu görüntüle - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "Hesabı göster",
@@ -955,6 +952,30 @@
   "authenticatorKey": {
     "message": "Kimlik doğrulama anahtarı"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "Otomatik doldurma seçenekleri"
   },
@@ -971,18 +992,27 @@
       }
     }
   },
-  "appUri": {
-    "message": "Uygulama (URI)"
+  "desktopApp": {
+    "message": "Masaüstü uygulaması",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
-  "appUriCount": {
-    "message": "Uygulama (URI) $COUNT$",
-    "description": "Label for an input field that contains an app URI. The input field is part of a list of fields, and the count indicates the position of the field in the list.",
+  "desktopAppCount": {
+    "message": "Masaüstü uygulaması $COUNT$",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "2"
       }
     }
+  },
+  "invalidAppPairing": {
+    "message": "Invalid app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Web sitesi eklendi"
@@ -992,9 +1022,6 @@
   },
   "addWebsiteOrApp": {
     "message": "Web sitesi veya uygulama ekle"
-  },
-  "app": {
-    "message": "Uygulama"
   },
   "deleteWebsite": {
     "message": "Web sitesini sil"
@@ -1020,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "$NAME$ koleksiyonu",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "$NAME$ klasörüm",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "$NAME$ klasörü",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Sahibi $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1195,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Seçimi sil"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "Bu koleksiyonlar kalıcı olarak silinecektir."
   },
   "deleteFolder": {
     "message": "Klasörü sil"
@@ -1394,18 +1391,8 @@
     "message": "Üreteç seçeneklerinize kurumsal ilke gereksinimleri uygulandı.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Koleksiyonda ara"
-  },
   "searchFolder": {
     "message": "Klasörde ara"
-  },
-  "searchFavorites": {
-    "message": "Favorilerde ara"
-  },
-  "searchType": {
-    "message": "Arama türü",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Yeni dosya ekle"
@@ -2000,17 +1987,8 @@
   "syncNow": {
     "message": "Şimdi eşitle"
   },
-  "changeMasterPass": {
-    "message": "Ana parolayı değiştir"
-  },
   "changeMasterPassword": {
     "message": "Ana parolayı değiştir"
-  },
-  "continueToWebApp": {
-    "message": "Web uygulamasına devam edilsin mi?"
-  },
-  "changeMasterPasswordOnWebConfirmation": {
-    "message": "Ana parolanızı Bitwarden web uygulamasında değiştirebilirsiniz."
   },
   "fingerprintPhrase": {
     "message": "Parmak izi ifadesi",
@@ -2434,14 +2412,15 @@
       }
     }
   },
+  "itemSingular": {
+    "message": "1 kayıt",
+    "description": "Count of exactly one item, e.g. on a folder card holding a single item."
+  },
   "all": {
     "message": "Tümü"
   },
   "clearAll": {
     "message": "Tümünü temizle"
-  },
-  "done": {
-    "message": "Tamam"
   },
   "filter": {
     "message": "Filtre"
@@ -2518,6 +2497,9 @@
   "selectedLowercase": {
     "message": "seçili",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "Toplu işlemler"
@@ -2755,6 +2737,9 @@
   "filePasswordConfirmationMismatch": {
     "message": "“Dosya parolası” ile “Dosya parolasını onaylayın” eşleşmiyor."
   },
+  "done": {
+    "message": "Tamam"
+  },
   "warning": {
     "message": "UYARI",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
@@ -2949,27 +2934,6 @@
     "message": "Çöp kutusu",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Çöp kutusunda ara"
-  },
-  "searchArchive": {
-    "message": "Arşivde ara"
-  },
-  "searchLogin": {
-    "message": "Hesaplarda ara"
-  },
-  "searchCard": {
-    "message": "Kartlarda ara"
-  },
-  "searchIdentity": {
-    "message": "Kimliklerde ara"
-  },
-  "searchSecureNote": {
-    "message": "Güvenli notlarda ara"
-  },
-  "searchSshKey": {
-    "message": "SSH anahtarlarında ara"
-  },
   "permanentlyDeleteItem": {
     "message": "Kaydı kalıcı olarak sil"
   },
@@ -3003,17 +2967,17 @@
   "deletedCollections": {
     "message": "Silinmiş koleksiyonlar"
   },
-  "collectionDeleted": {
-    "message": "Koleksiyon silindi"
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "collectionsDeleted": {
-    "message": "Koleksiyonlar silindi"
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
   },
-  "movedItem": {
-    "message": "Kayıt taşındı"
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
   },
-  "movedItems": {
-    "message": "Kayıtlar taşındı"
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Oturumu kapatmak kasanıza olan tüm erişiminizi kaldırır ve zaman aşımından sonra çevrimiçi kimlik doğrulaması gerektirir. Bu ayarı kullanmak istediğinizden emin misiniz?"
@@ -3375,6 +3339,10 @@
   "custom": {
     "message": "Özel"
   },
+  "deleteSend": {
+    "message": "Delete Send",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "deleteSendConfirmation": {
     "message": "Bu Send'i silmek istediğinizden emin misiniz?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
@@ -3404,14 +3372,34 @@
   "disabled": {
     "message": "Devre dışı"
   },
+  "removeAuth": {
+    "message": "Parolayı veya e-posta doğrulamasını kaldır"
+  },
+  "removedAuth": {
+    "message": "Parola veya e-posta doğrulaması kaldırıldı"
+  },
+  "removeAuthConfirmation": {
+    "message": "Bu Send'den parola veya e-posta doğrulaması gereksinimini kaldırmak istediğinizden emin misiniz?"
+  },
   "removePassword": {
     "message": "Parolayı kaldır"
+  },
+  "removeEmailVerification": {
+    "message": "E-posta doğrulamasını kaldır"
   },
   "removedPassword": {
     "message": "Parola kaldırıldı"
   },
-  "removePasswordConfirmation": {
-    "message": "Parolayı kaldırmak istediğinizden emin misiniz?"
+  "removedEmailVerification": {
+    "message": "E-posta doğrulaması kaldırıldı"
+  },
+  "removeSendPasswordConfirmation": {
+    "message": "Bu Send'den parola gereksinimini kaldırmak istediğinizden emin misiniz?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "removeSendEmailVerificationConfirmation": {
+    "message": "Bu Send'den e-posta doğrulaması gereksinimini kaldırmak istediğinizden emin misiniz?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "maxAccessCountReached": {
     "message": "Maksimum erişim sayısına ulaşıldı"
@@ -3670,9 +3658,6 @@
   "options": {
     "message": "Seçenekler"
   },
-  "moreOptions": {
-    "message": "Diğer seçenekler"
-  },
   "optionsForItem": {
     "message": "$NAME$ seçenekleri",
     "placeholders": {
@@ -3858,12 +3843,6 @@
   },
   "allVaults": {
     "message": "Tüm kasalar"
-  },
-  "searchOrganization": {
-    "message": "Kuruluşta ara"
-  },
-  "searchMyVault": {
-    "message": "Kasamda ara"
   },
   "forwardedEmail": {
     "message": "İletilen e-posta maskesi"
@@ -4596,6 +4575,42 @@
       }
     }
   },
+  "importSuccessful": {
+    "message": "Import successful"
+  },
+  "importConfirmationBody": {
+    "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "You’ve successfully imported 1 item into Bitwarden."
+  },
+  "importConfirmationTipLabel": {
+    "message": "Tip:"
+  },
+  "importDeleteFileTip": {
+    "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
+  },
+  "importingTitle": {
+    "message": "Importing"
+  },
+  "importingDescription": {
+    "message": "This process may take a few minutes."
+  },
   "total": {
     "message": "Toplam"
   },
@@ -4934,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "Dosya seçin"
+  },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "Dosya seç"
@@ -5389,6 +5408,103 @@
   "filePasswordInvalid": {
     "message": "Geçerli bir dosya parolası girin."
   },
+  "filePasswordInvalidV2": {
+    "message": "Invalid file password."
+  },
+  "importPasteContent": {
+    "message": "Paste content"
+  },
+  "importFileLabel": {
+    "message": "Import file"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "See detailed $NAME$ instructions on our",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "help site"
+  },
+  "importPasteContentRequired": {
+    "message": "Add the text you want to import."
+  },
+  "importFileRequired": {
+    "message": "Select a $TYPES$ file to upload.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is formatted incorrectly. Copy and paste the file data."
+  },
+  "importFileStructureInvalid": {
+    "message": "File formatted incorrectly. Check your file and try again."
+  },
+  "importFileEmpty": {
+    "message": "Import file is empty"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryption key does not match the key used to export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Importing encrypted files is currently not supported."
+  },
+  "importTooMuchData": {
+    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+  },
+  "noSourcesMatch": {
+    "message": "No sources match “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifactor authentication cancelled."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifactor authentication failed."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "No LastPass data found."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Incorrect username or password."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "Yüklenen dosya parola korumalıdır. Devam etmek için parolayı girin."
   },
@@ -5629,11 +5745,11 @@
   "onePasswordCheckCredentials": {
     "message": "Bir hata oluştu. Kimlik bilgilerinizi kontrol edip yeniden deneyin."
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "Yalnızca parolayla giriş destekleniyor."
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
     "message": "Yalnızca parolayla giriş destekleniyor. Yeniden deneyin veya farklı bir içe aktarma yöntemi kullanın."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Geçerli bir e-posta adresi girin veya farklı bir içe aktarma yöntemi kullanın."
@@ -5652,6 +5768,9 @@
   },
   "enterValidSignInAddress": {
     "message": "Geçerli bir giriş adresi girin."
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "Find this in your 1Password Emergency Kit."
   },
   "secretKeyIsRequired": {
     "message": "Gizli anahtar gereklidir."
@@ -5674,6 +5793,9 @@
   "onePasswordEmailHint": {
     "message": "1Password'e giriş yapmak için kullandığınız e-posta adresini girin"
   },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
+  },
   "secretKey": {
     "message": "Gizli anahtar"
   },
@@ -5682,6 +5804,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "Hesabınız bir Gizli Anahtar ve parola ile korunuyor. Devam etmek için ikisini de girmeniz gerekecek."
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "Log in with SSO"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "Encryption key transfer"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "That code didn't work. Check your other device for a new one."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "This device was not approved on your other device. Try again or use a different import method."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Too many incorrect verification codes. Try again or use a different import method."
   },
   "keeperEmail": {
     "message": "Keeper e-postası"
@@ -6221,9 +6367,6 @@
   "vulnerablePassword": {
     "message": "Güvensiz parola."
   },
-  "changeNow": {
-    "message": "Şimdi değiştir"
-  },
   "missingPermissions": {
     "message": "Bu eylemi gerçekleştirmek için gereken izinlere sahip değilsiniz."
   },
@@ -6254,11 +6397,35 @@
   "folderName": {
     "message": "Klasör adı"
   },
-  "folderHintText": {
-    "message": "Üst klasörün adının sonuna “/” ekleyerek klasörleri iç içe koyabilirsiniz. Örnek: Sosyal/Forumlar"
+  "nestFolderUnder": {
+    "message": "Nest folder under"
+  },
+  "nestFolderUnderNone": {
+    "message": "None",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "/ is not allowed in folder names. Remove the /."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (Deleted)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
   },
   "sendsTitleNoItems": {
     "message": "Hassas bilgileri güvenle paylaşın",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsTitleNoItemsV2": {
+    "message": "You have no Sends",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoSearchResults": {
@@ -6267,6 +6434,9 @@
   "sendsBodyNoItems": {
     "message": "Dosyaları ve verileri istediğiniz kişilerle, istediğiniz platformda paylaşın. Bilgileriniz başkalarının eline geçmemesi için uçtan şifrelenecektir.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "Share text or files securely with anyone. Your information will be end-to-end encrypted."
   },
   "sendsBodyNoSearchResults": {
     "message": "Filtreleri temizleyin veya başka bir arama yapmayı deneyin"
@@ -6358,20 +6528,17 @@
   "itemLower": {
     "message": "kayıt"
   },
+  "itemUpper": {
+    "message": "Item"
+  },
   "itemsLower": {
     "message": "kayıtlar"
   },
   "assignToTheseCollections": {
     "message": "Bu koleksiyonlara ata"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Yalnızca bu koleksiyonlara erişimi olan kuruluş üyeleri kayıtı görebilecektir."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Bu paylaşılan klasörlere erişimi olan kasa üyeleri kaydı görebilir."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Yalnızca bu koleksiyonlara erişimi olan kuruluş üyeleri kayıtları görebilecektir."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Bu paylaşılan klasörlere erişimi olan kasa üyeleri kayıtları görebilir."
@@ -6396,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Atanacak koleksiyonları seçin"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ kayıt kalıcı olarak seçilen kuruluşa aktarılacaktır. Artık bu kayıtlara sahip olmayacaksınız.",
@@ -6431,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 kayıt kalıcı olarak seçilen kuruluşa aktarılacaktır. Artık bu kayıta sahip olmayacaksınız."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 kayıt seçilen kasaya kalıcı olarak aktarılacak. Bu kaydın sahibi artık siz olmayacaksınız."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ öğe seçilen kuruluşa kalıcı olarak aktarılacak. Bu öğelerin sahibi artık siz olmayacaksınız.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ öğe seçilen kasaya kalıcı olarak aktarılacak. Bu öğelerin sahibi artık siz olmayacaksınız.",
@@ -6474,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Paylaşılan klasörler başarıyla eklendi"
   },
-  "itemMovedToCollection": {
-    "message": "Kayıt koleksiyona taşındı"
-  },
   "itemAddedToSharedFolder": {
     "message": "Kayıt paylaşılan klasöre eklendi"
-  },
-  "itemMovedToCollections": {
-    "message": "Kayıt koleksiyonlara taşındı"
   },
   "itemAddedToSharedFolders": {
     "message": "Kayıt paylaşılan klasörlere eklendi"
   },
-  "itemsMovedToCollection": {
-    "message": "Kayıtlar koleksiyona taşındı"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Kayıtlar paylaşılan klasöre eklendi"
-  },
-  "itemsMovedToCollections": {
-    "message": "Kayıtlar koleksiyonlara taşındı"
   },
   "itemsAddedToSharedFolders": {
     "message": "Kayıtlar paylaşılan klasörlere eklendi"
@@ -6628,6 +6768,12 @@
   "archiveVerb": {
     "message": "Arşivle",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
   },
   "unArchive": {
     "message": "Arşivden çıkar"
@@ -6885,8 +7031,8 @@
   "howToManageMyVault": {
     "message": "Kasamı nasıl yönetebilirim?"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "Kayıtları $ORGANIZATION$ kuruluşuna aktar",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "Transfer your items to $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -6894,17 +7040,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$ güvenlik ve uyumluluk için tüm kayıtların kuruluşa ait olmasını şart koşmaktadır.",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ now requires all member items to be owned by the organization. Your personal items will move to a folder called My items that only you can see.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "Kayıtlarınızın sahipliğini devretmek için kabul et seçeneğine tıklayın."
   },
   "openTransferItemsHelpArticle": {
     "message": "Kayıtların aktarılmasıyla ilgili yardım makalesini açın"
@@ -6918,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "Kuruluş askıya alındı"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "Askıya alınmış kuruluşlardaki kayıtlara erişilemez. Destek almak için kuruluş sahibinizle iletişime geçin."
-  },
   "percentageCompleted": {
     "message": "%$PERCENT$ tamamlandı",
     "placeholders": {
@@ -6933,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "Çöp kutusunda hiç kayıt yok"
   },
-  "noItemsInTrashDesc": {
-    "message": "Sildiğiniz kayıtlar burada görünecek ve 30 gün sonra kalıcı olarak silinecektir"
-  },
   "noItemsInTrashDescription": {
     "message": "Sildiğiniz kayıtlar burada görünür ve 30 gün sonra kalıcı olarak silinir."
-  },
-  "noItemsInVault": {
-    "message": "Kasada hiç kayıt yok"
   },
   "noItemsInMyVault": {
     "message": "Kasamda kayıt yok"
@@ -6995,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "Kasanız sadece parolalarınız için değil. Hesaplarınızı, kimliklerinizi, kredi kartlarınızı ve notlarınızı da güvenle burada depolayabilirsiniz."
-  },
   "emptySharedFolderDescription": {
     "message": "Bu paylaşılan klasöre öğeler ekleyin, ardından diğer $VAULT_NAME$ üyelerine erişim verin.",
     "placeholders": {
@@ -7024,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Başlamak için hesaplar, kimlikler, kartlar ve diğer kayıtları ekleyin."
-  },
-  "emptyFavorites": {
-    "message": "Henüz hiçbir kaydı favorilere eklemediniz"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Sık kullandığınız kayıtları hızlı erişim için favorilere ekleyin."
   },
   "noSearchResults": {
     "message": "Hiçbir sonuç bulunamadı"
@@ -7208,12 +7333,6 @@
   "bankContactPhone": {
     "message": "Banka telefonu"
   },
-  "searchBankAccount": {
-    "message": "Banka hesabı ara"
-  },
-  "searchPassport": {
-    "message": "Pasaport ara"
-  },
   "copyAccountNumber": {
     "message": "Hesap numarasını kopyala"
   },
@@ -7352,8 +7471,8 @@
   "makeACopy": {
     "message": "Kopya oluştur"
   },
-  "errorImportingMyItemsMultiCollection": {
-    "message": "Birden fazla koleksiyonun parçası olan kayıtlar Kayıtlarım içerisine içe aktarılamaz"
+  "errorImportingMyItemsMultiCollectionV2": {
+    "message": "Birden fazla koleksiyonda bulunan kayıtları Kayıtlarım'a içe aktaramazsınız"
   },
   "driversLicenseDetails": {
     "message": "Ehliyet bilgileri"
@@ -7414,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Koleksiyonu sil"
-  },
-  "deleteCollectionsCount": {
-    "message": "$COUNT$ koleksiyonu sil",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Bu koleksiyon kalıcı olarak silinecektir."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Bu koleksiyonlar kalıcı olarak silinecektir."
   },
   "duplicateAttachmentNameError": {
     "message": "Aynı dosya adına sahip birden fazla ek olamaz"
@@ -7669,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Kayıtları başkalarıyla güvenle paylaşın"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Bir kaydı bir koleksiyona taşıyarak kuruluşunuzdaki diğer kişilerle güvenle paylaşabilirsiniz."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "Bir kaydı paylaşılan bir klasöre taşıyarak diğer kasa üyeleriyle güvenle paylaşabilirsiniz."
   },
@@ -7718,45 +7819,146 @@
       }
     }
   },
-  "httpAuthenticationSettingLabel": {
-    "message": "Tarayıcının oturum açma isteklerini otomatik doldur",
-    "description": "Label for the item setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
+  "reused": {
+    "message": "Reused",
+    "description": "ex. A password that is reused across multiple logins."
   },
-  "httpAuthenticationSettingDescription": {
-    "message": "Bu hesap kaydıyla eşleşen web sitelerinden gelen temel HTTP kimlik doğrulama istemlerine yanıt ver."
+  "exposed": {
+    "message": "Exposed",
+    "description": "ex. A password that has been exposed in a data breach."
   },
-  "openHttpAuthenticationHelpArticleSignpost": {
-    "message": "Tarayıcı giriş istemlerini otomatik doldurma ile ilgili yardım makalesini aç"
+  "changePassword": {
+    "message": "Change password"
   },
-  "httpAuthenticationSettingWarning": {
-    "message": "Web siteleri bu istemleri sizin haberiniz olmadan tetikleyebilir ve bu da kimlik bilgilerinizi açığa çıkarabilir.",
-    "description": "Warning shown beneath the item setting that lets the extension respond to HTTP basic authentication prompts"
+  "passwordExposedInDataBreach": {
+    "message": "Password exposed in data breach.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
   },
-  "httpAuthenticationSettingRequiresMatchDetectionGuidance": {
-    "message": "Bu ayarı kullanmak için bu hesap kaydının her web sitesi için \"Varsayılan\" dışında bir eşleşme algılama seçeneği belirleyin."
+  "passwordTooShortOrSimple": {
+    "message": "Password is too short or simple.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
   },
-  "turnOnHttpAuthenticationTitle": {
-    "message": "Tarayıcı giriş istemleri için otomatik doldurma açılsın mı?"
+  "passwordReusedForSeveralLogins": {
+    "message": "Password reused for several logins.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
   },
-  "turnOnHttpAuthenticationRepromptConflictPrompt": {
-    "message": "Bu kayıt için ana parolayı yeniden sorma kapatılacak. İki ayar aynı anda açık olamaz."
+  "passwordAtRisk": {
+    "message": "At risk",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
-  "turnOnPasswordRepromptTitle": {
-    "message": "Ana parolayı yeniden sorma açılsın mı?"
+  "passwordFlaggedByOrganization": {
+    "message": "Your organization asked you to change this password.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
-  "turnOnPasswordRepromptHttpAuthenticationConflictPrompt": {
-    "message": "Bu kayıt için tarayıcı giriş istemlerinde otomatik doldurma kapatılacak. İki ayar aynı anda açık olamaz."
+  "item": {
+    "message": "Item"
   },
-  "useDefaultMatchDetectionTitle": {
-    "message": "Varsayılan eşleşme algılama kullanılsın mı?"
+  "cancelAnytime": {
+    "message": "Cancel anytime",
+    "description": "Reassurance under the Premium upgrade button"
   },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "Varsayılan eşleşme algılamayı kullanan web siteleri tarayıcı giriş istemleriyle kullanılamaz. Bu kayıt için tarayıcı giriş istemlerinde otomatik doldurma kapatılacak."
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
   },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "Tarayıcı giriş istemleri için otomatik doldurma kapatıldı"
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "Bu kayıtta ana parolayı yeniden sorma açık olduğundan tarayıcı giriş istemleri için otomatik doldurma kapatıldı. Bu değişikliği korumak için kaydı kaydedin."
+  "secureCheckoutViaStripe": {
+    "message": "Secure checkout via Stripe",
+    "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

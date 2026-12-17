@@ -26,7 +26,9 @@ import {
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { WINDOW } from "@bitwarden/angular/services/injection-tokens";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
+import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
+import { OrganizationData } from "@bitwarden/common/admin-console/models/data/organization.data";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
@@ -95,6 +97,18 @@ import { VaultPopupTourService } from "../../../services/vault-popup-tour.servic
 import { PopupCipherViewLike } from "../../../views/popup-cipher.view";
 
 import { VaultPopupListTableComponent } from "./vault-popup-list-table.component";
+
+function buildTestOrganization(
+  def: Partial<Omit<Organization, "permissions" | "id">> & {
+    id?: string;
+    permissions?: Partial<PermissionsApi>;
+  } = {},
+): Organization {
+  const { permissions, ...rest } = def;
+  const org = Object.assign(new Organization(new OrganizationData({} as any, {} as any)), rest);
+  org.permissions = Object.assign(new PermissionsApi(), permissions ?? {});
+  return org;
+}
 
 // Real `CipherView` instances rather than hand-mocked shapes: the row reads derived values (e.g. the
 // `subTitle` getter that surfaces a login's username) straight off the model, so building the actual
@@ -213,9 +227,10 @@ const inOrganization = (
   cipher.organizationId = organizationId;
   cipher.collectionIds = collectionNames.map(() => crypto.randomUUID());
 
-  const organization = new Organization();
-  organization.id = organizationId;
-  organization.productTierType = productTierType;
+  const organization = buildTestOrganization({
+    id: organizationId,
+    productTierType,
+  });
 
   const collections = collectionNames.map(
     (name, i) =>
@@ -269,8 +284,6 @@ type StoryArgs = {
   };
   /** Sections rendered collapsed. Defaults to all expanded. */
   collapsedSections?: VaultSection[];
-  /** VFO1Foundation flag. Off by default, matching the other flags in this stub. */
-  vfo1Enabled?: boolean;
   /** The vault the page is narrowed to. Defaults to All items. */
   scope?: VaultScope;
   /** Shared folder filter options. Defaults to {@link COLLECTION_OPTIONS}. */
@@ -355,7 +368,7 @@ const inSharedFolders = (
   cipher: CipherView,
   folders: typeof SHARED_FOLDER_OPTIONS,
 ): PopupCipherViewLike => {
-  const organization = new Organization();
+  const organization = buildTestOrganization();
   organization.id = "org-engineering" as OrganizationId;
   organization.productTierType = ProductTierType.Enterprise;
 
@@ -485,8 +498,6 @@ const buildProviders = (args: StoryArgs) => {
         searchText,
         hasSearchText$: hasSearchText$.asObservable(),
         hasFilterApplied$: hasFilterApplied$.asObservable(),
-        // No story exercises the suspended-organization notice.
-        showDeactivatedOrg$: of(false),
         // Mirrors the real service: whether the account has any items at all, ignoring search/filters.
         emptyVault$: of(allItems.length === 0),
         applyScopedFilter,
@@ -542,12 +553,9 @@ const buildProviders = (args: StoryArgs) => {
     {
       provide: ConfigService,
       useValue: {
-        getFeatureFlag$: (flag: FeatureFlag) => {
-          if (flag === FeatureFlag.VFO1Foundation) {
-            return of(args.vfo1Enabled ?? false);
-          }
-          return of(false);
-        },
+        // Shared components outside the Vault team's code still read `vfo1-foundation`, so it
+        // reports on, as it is in production.
+        getFeatureFlag$: (flag: FeatureFlag) => of(flag === FeatureFlag.VFO1Foundation),
       },
     },
     {
@@ -789,7 +797,6 @@ export const VaultPage: Story = {
           ...SHARED_FOLDER_CIPHERS,
         ],
         loading: false,
-        vfo1Enabled: true,
         collectionOptions: SHARED_FOLDER_OPTIONS,
       }),
     }),
@@ -825,7 +832,6 @@ export const VaultPageShortScroll: Story = {
         favoriteCiphers: [],
         filteredCiphers: ALL_ITEM_CIPHERS,
         loading: false,
-        vfo1Enabled: true,
       }),
     }),
     moduleMetadata({ imports: [PopupPageComponent, PopupHeaderComponent] }),
@@ -1070,7 +1076,6 @@ export const RestoreScrollPosition: Story = {
           favoriteCiphers: FAVORITE_CIPHERS,
           filteredCiphers: [...AUTOFILL_CIPHERS, ...FAVORITE_CIPHERS, ...ALL_ITEM_CIPHERS],
           loading: false,
-          vfo1Enabled: true,
         }).filter((provider) => !RESTORE_STUBBED.includes((provider as { provide?: any }).provide)),
         {
           provide: VaultPopupLoadingService,

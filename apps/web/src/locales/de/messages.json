@@ -633,6 +633,30 @@
   "authenticatorKey": {
     "message": "Authenticator-Schlüssel"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden speichert Authenticator-Schlüssel, sodass diese auch bei Verlust oder Diebstahl deines Geräts sicher sind. Mit Premium steht dir eine integrierte TOTP-Code-Generierung zu Verfügung."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Authenticator-Schlüssel löschen"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "Der Authenticator-Schlüssel wird dauerhaft aus deinem Zugangsdaten-Eintrag gelöscht. Nach der Löschung werden keine TOTP-Codes mehr generiert."
+  },
+  "totpCode": {
+    "message": "TOTP-Code"
+  },
+  "totpCodeInactive": {
+    "message": "Der TOTP-Code ist inaktiv, bis du einen Authenticator-Schlüssel hinzufügst."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade, um integrierte TOTP-Codes freizuschalten."
+  },
+  "totpUpgradeTitle": {
+    "message": "Schnellere Anmeldung mit eingebauten Codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Mit Premium können TOTP-Verifizierungscodes zu deinen Zugangsdaten hinzugefügt werden. Eine separate Authenticator-App ist nicht erforderlich."
+  },
   "autofillOptions": {
     "message": "Auto-Ausfüllen Optionen"
   },
@@ -649,18 +673,27 @@
       }
     }
   },
-  "appUri": {
-    "message": "App (URI)"
+  "desktopApp": {
+    "message": "Desktop-App",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
-  "appUriCount": {
-    "message": "App (URI) $COUNT$",
-    "description": "Label for an input field that contains an app URI. The input field is part of a list of fields, and the count indicates the position of the field in the list.",
+  "desktopAppCount": {
+    "message": "Desktop-App $COUNT$",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "2"
       }
     }
+  },
+  "invalidAppPairing": {
+    "message": "Ungültige App-Kopplung",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Nicht unterstützte App-Kopplung",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Website hinzugefügt"
@@ -670,9 +703,6 @@
   },
   "addWebsiteOrApp": {
     "message": "Website oder App hinzufügen"
-  },
-  "app": {
-    "message": "App"
   },
   "deleteWebsite": {
     "message": "Website löschen"
@@ -943,8 +973,28 @@
   "folderName": {
     "message": "Ordnername"
   },
-  "folderHintText": {
-    "message": "Verschachtel einen Ordner, indem du den Namen des übergeordneten Ordners hinzufügst, gefolgt von einem „/“. Beispiel: Sozial/Foren"
+  "nestFolderUnder": {
+    "message": "Ordner verschachteln unter"
+  },
+  "nestFolderUnderNone": {
+    "message": "Keinem",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "/ ist in Ordnernamen nicht erlaubt. Entferne den /."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "Um einen Ordner zu verschachteln, wähle dessen übergeordneten Ordner im \"Ordner verschachteln unter\" Feld aus. Du musst dem Namen keinen Schrägstrich mehr hinzufügen."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (Gelöscht)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
   },
   "deleteFolderPermanently": {
     "message": "Bist du sicher, dass du diesen Ordner dauerhaft löschen willst?"
@@ -1079,6 +1129,18 @@
   },
   "resetSearch": {
     "message": "Suche zurücksetzen"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Strg",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Befehl",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "Zum Löschen hier klicken oder die Esc-Taste drücken.",
@@ -1470,6 +1532,21 @@
   "attachments": {
     "message": "Anhänge"
   },
+  "attachmentsUpgradeTitle": {
+    "message": "Bewahre vertrauliche Dokumente sicher auf"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Lade deine wichtigen Dokumente hoch und füge sie den Einträgen in deinem Tresor als Anhang hinzu."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Reisepässe und andere Ausweisdokumente"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digitale Quittungen"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Steuerformulare"
+  },
   "select": {
     "message": "Auswählen"
   },
@@ -1658,9 +1735,6 @@
   "share": {
     "message": "Teilen"
   },
-  "moveToOrganization": {
-    "message": "In Organisation verschieben"
-  },
   "valueCopied": {
     "message": "$VALUE$ kopiert",
     "description": "Value has been copied to the clipboard.",
@@ -1802,9 +1876,6 @@
   "me": {
     "message": "Ich"
   },
-  "myItems": {
-    "message": "Meine Einträge"
-  },
   "myItemsV2": {
     "message": "Meine Einträge"
   },
@@ -1878,6 +1949,10 @@
         "example": "12"
       }
     }
+  },
+  "itemSingular": {
+    "message": "1 Eintrag",
+    "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "clearAll": {
     "message": "Alles löschen"
@@ -2100,9 +2175,6 @@
   "deleteSelection": {
     "message": "Auswahl löschen"
   },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "Die ausgewählten Einträge und Sammlungen werden dauerhaft gelöscht."
-  },
   "deleteFolder": {
     "message": "Ordner löschen"
   },
@@ -2142,11 +2214,17 @@
   "deletedItems": {
     "message": "Einträge in den Papierkorb verschoben"
   },
-  "movedItem": {
-    "message": "Eintrag verschoben"
+  "itemAddedToFolder": {
+    "message": "Eintrag zum Ordner hinzugefügt"
   },
-  "movedItems": {
-    "message": "Einträge verschoben"
+  "itemsAddedToFolder": {
+    "message": "Einträge zum Ordner hinzugefügt"
+  },
+  "itemNowHasNoFolder": {
+    "message": "Der Eintrag hat jetzt keinen Ordner"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "Einträge haben jetzt keinen Ordner"
   },
   "overwritePasswordConfirmation": {
     "message": "Sind Sie sicher, dass Sie das aktuelle Passwort überschreiben möchten?"
@@ -2702,9 +2780,6 @@
   "noPermissionToViewAllCollectionItems": {
     "message": "Du hast nicht die Berechtigung, alle Einträge in dieser Sammlung anzuzeigen."
   },
-  "youDoNotHavePermissions": {
-    "message": "Du hast keine Berechtigung für diese Sammlung"
-  },
   "youDoNotHavePermissionsSharedFolder": {
     "message": "Du hast keine Berechtigung für diesen geteilten Ordner",
     "description": "VFO1 terminology feature flag variant of youDoNotHavePermissions"
@@ -2761,9 +2836,6 @@
   },
   "newOrganization": {
     "message": "Neue Organisation"
-  },
-  "newVault": {
-    "message": "Neuer Tresor"
   },
   "addPlan": {
     "message": "Tarif hinzufügen"
@@ -2928,35 +3000,8 @@
       }
     }
   },
-  "deleteSelectedCollectionsDesc": {
-    "message": "$COUNT$ Sammlung(en) werden dauerhaft gelöscht.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "150"
-      }
-    }
-  },
   "deleteSelectedConfirmation": {
     "message": "Bist du sicher, dass du fortfahren möchtest?"
-  },
-  "deleteCollection": {
-    "message": "Sammlung löschen"
-  },
-  "deleteCollectionsCount": {
-    "message": "$COUNT$ Sammlungen löschen",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Diese Sammlung wird dauerhaft gelöscht."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Diese Sammlungen werden dauerhaft gelöscht."
   },
   "moveSelectedItemsDesc": {
     "message": "Wähle einen Ordner aus, in dem du $COUNT$ ausgewählte(s) Objekt(e) verschieben möchtest.",
@@ -3067,6 +3112,103 @@
   },
   "filePasswordInvalid": {
     "message": "Gib ein gültiges Dateipasswort ein."
+  },
+  "filePasswordInvalidV2": {
+    "message": "Ungültiges Datei-Passwort."
+  },
+  "importPasteContent": {
+    "message": "Inhalt einfügen"
+  },
+  "importFileLabel": {
+    "message": "Datei importieren"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Wähle die Exportdatei von $VENDOR$ aus oder kopiere den Inhalt der Datei und füge ihn ein. Wir werden ihn analysieren und dir vor dem Import eine Vorschau anzeigen.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Ausführliche Anleitungen zu $NAME$ findest du auf unserer",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "Hilfeseite"
+  },
+  "importPasteContentRequired": {
+    "message": "Füge den Text ein, den du importieren möchtest."
+  },
+  "importFileRequired": {
+    "message": "Wähle eine $TYPES$-Datei zum Hochladen aus.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Dieser Dateityp wird nicht unterstützt. Wähle eine $TYPES$-Datei aus.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Die Datei ist falsch formatiert. Kopiere die Daten aus der Datei und füge sie ein."
+  },
+  "importFileStructureInvalid": {
+    "message": "Die Datei ist falsch formatiert. Überprüfe deine Datei und versuche es erneut."
+  },
+  "importFileEmpty": {
+    "message": "Die Importdatei ist leer"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Der Verschlüsselungsschlüssel stimmt nicht mit dem beim Export verwendeten Schlüssel überein."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Der Import verschlüsselter Dateien wird derzeit nicht unterstützt."
+  },
+  "importTooMuchData": {
+    "message": "Diese Datei enthält zu viele Einträge, um sie auf einmal zu importieren. Teile sie in kleinere Dateien auf und versuche es erneut."
+  },
+  "noSourcesMatch": {
+    "message": "Keine Quellen stimmen mit \"$VALUE$\" überein",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Gib ein gültiges Passwort ein."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Gib ein gültiges Passwort ein."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifaktor-Authentifizierung abgebrochen."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifaktor-Authentifizierung fehlgeschlagen."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Keine LastPass-Daten gefunden."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Falscher Benutzername oder Passwort."
   },
   "filePasswordProtectedSubtitle": {
     "message": "Die hochgeladene Datei ist passwortgeschützt. Gib das Passwort ein, um fortzufahren."
@@ -3487,6 +3629,42 @@
         "example": "2"
       }
     }
+  },
+  "importSuccessful": {
+    "message": "Import erfolgreich"
+  },
+  "importConfirmationBody": {
+    "message": "Du hast erfolgreich $AMOUNT$ Einträge in Bitwarden importiert.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "Du hast erfolgreich 1 Eintrag in Bitwarden importiert."
+  },
+  "importConfirmationTipLabel": {
+    "message": "Tipp:"
+  },
+  "importDeleteFileTip": {
+    "message": "Vergiss nicht, $FILENAME$ zu löschen. Sie enthält sensible Daten und ist möglicherweise unverschlüsselt.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Vergiss nicht, deine Importdatei zu löschen. Sie enthält sensible Daten und ist möglicherweise unverschlüsselt."
+  },
+  "importingTitle": {
+    "message": "Wird importiert"
+  },
+  "importingDescription": {
+    "message": "Dieser Prozess kann einige Minuten dauern."
   },
   "dataExportSuccess": {
     "message": "Daten erfolgreich exportiert"
@@ -4353,6 +4531,12 @@
   "twoStepLoginDesc": {
     "message": "Sichern Sie Ihr Konto mit Zwei-Faktor-Authentifizierung."
   },
+  "twoFactorUpgradeTitle": {
+    "message": "Melde dich mit deinem bevorzugten 2FA-Anbieter an"
+  },
+  "twoFactorUpgradeDescription": {
+    "message": "Verbinde einen YubiKey oder einen Duo Code, um deinen Tresor zu schützen. Ohne den Schlüssel kommt niemand hinein."
+  },
   "twoStepLoginTeamsDesc": {
     "message": "Zwei-Faktor-Authentifizierung für deine Organisation aktivieren."
   },
@@ -4374,9 +4558,6 @@
   },
   "restrictedItemTypePolicy": {
     "message": "Karten-Eintragstyp entfernen"
-  },
-  "restrictedItemTypePolicyDescV2": {
-    "message": "Mitgliedern nicht erlauben, Kreditkarten-Einträge in ihren Tresoren anzulegen und zu speichern. Wenn diese Richtlinie aktiviert ist, werden vorhandene Karten automatisch ausgeblendet."
   },
   "restrictedItemTypePolicyDescVfo1": {
     "message": "Mitgliedern nicht erlauben, Kreditkarten-Einträge anzulegen und zu speichern. Wenn diese Richtlinie aktiviert ist, werden vorhandene Karten automatisch ausgeblendet.",
@@ -4671,9 +4852,23 @@
     "message": "Identifiziere und schließe Sicherheitslücken in deinen Online-Konten, indem du auf die Berichte unten klickst.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
-  "orgsReportsDesc": {
-    "message": "Identifiziere und schließe Sicherheitslücken in den Konten deiner Organisation, indem du auf die folgenden Berichte klickst.",
-    "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
+  "reportsUpgradeTitle": {
+    "message": "Sicherheitsrisiken mithilfe von Berichten erkennen und beheben"
+  },
+  "reportsUpgradeDescription": {
+    "message": "Gesundheitsberichte scannen jeden Eintrag in deinem Tresor und markieren, was behoben werden muss."
+  },
+  "reportsUnlockWeakReusedExposed": {
+    "message": "Schwache, wiederverwendete und kompromittierte Passwörter"
+  },
+  "reportsUnlockUnsecureWebsites": {
+    "message": "Ungesicherte Websites"
+  },
+  "reportsUnlockInactive2fa": {
+    "message": "Inaktive Zwei-Faktor-Authentifizierung"
+  },
+  "reportsRunReport": {
+    "message": "Bericht ausführen"
   },
   "orgsReportsDescV2": {
     "message": "Identifiziere und schließe Sicherheitslücken im Tresor deiner Organisation, indem du auf die folgenden Berichte klickst.",
@@ -4989,6 +5184,9 @@
   },
   "premiumUpdated": {
     "message": "Du hast ein Upgrade auf Premium durchgeführt."
+  },
+  "upgradedToPremium": {
+    "message": "Auf Premium upgraden"
   },
   "premiumUpgradeUnlockFeatures": {
     "message": "Upgrade dein Konto auf eine Premium-Mitgliedschaft, um zusätzliche, großartige Funktionen freizuschalten."
@@ -5520,12 +5718,6 @@
   "accountEmailMustBeVerified": {
     "message": "Die E-Mail-Adresse Ihres Kontos muss bestätigt werden."
   },
-  "newOrganizationDesc": {
-    "message": "Organisationen ermöglichen es dir, Teile deines Tresors mit anderen zu teilen und verwandte Benutzer für eine bestimmte Gruppe wie eine Familie, ein kleines Team oder ein großes Unternehmen zu verwalten."
-  },
-  "generalInformation": {
-    "message": "Allgemeine Informationen"
-  },
   "organizationName": {
     "message": "Name der Organisation"
   },
@@ -5717,15 +5909,6 @@
       }
     }
   },
-  "trialThankYou": {
-    "message": "Vielen Dank, dass du dich bei Bitwarden für $PLAN$ angemeldet hast!",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "trialSecretsManagerThankYou": {
     "message": "Danke für die Anmeldung beim Bitwarden Secrets Manager für $PLAN$!",
     "placeholders": {
@@ -5735,24 +5918,33 @@
       }
     }
   },
-  "trialPaidInfoMessageSpecificTrialLength": {
-    "message": "Deine $TRIAL_LENGTH$-tägige kostenlose $PLAN$ Testversion wird nach $TRIAL_LENGTH$ Tagen in ein kostenpflichtiges Abonnement umgewandelt.",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      },
-      "trial_length": {
-        "content": "$2",
-        "example": "7"
-      }
-    }
-  },
-  "trialConfirmationEmail": {
-    "message": "Wir haben eine Bestätigungs-E-Mail an die Rechnungs-E-Mail-Adresse deines Teams gesendet an "
-  },
   "trialIncludesPrivilegedControls": {
     "message": "Deine Testversion beinhaltet Privileged Controls."
+  },
+  "trialPrivilegedControlsThroughSales": {
+    "message": "Privileged Controls ist über das Bitwarden-Vertriebsteam erhältlich und in dieser Organisation nicht enthalten."
+  },
+  "contactSales": {
+    "message": "Vertrieb kontaktieren"
+  },
+  "privilegedControlsAddThroughSales": {
+    "message": "Privileged Controls ist über das Bitwarden-Vertriebsteam erhältlich. Kontaktiere den Vertrieb, um es zu deiner Organisation hinzuzufügen."
+  },
+  "privilegedControlsChangeThroughSales": {
+    "message": "Um deine Privileged Controls-Benutzerplätze zu ändern, kontaktiere den Vertrieb."
+  },
+  "privilegedControlsSeatsInUse": {
+    "message": "$OCCUPIED$ von $TOTAL$ Benutzerplätzen belegt",
+    "placeholders": {
+      "occupied": {
+        "content": "$1",
+        "example": "7"
+      },
+      "total": {
+        "content": "$2",
+        "example": "10"
+      }
+    }
   },
   "monthly": {
     "message": "Monatlich"
@@ -5771,6 +5963,12 @@
   },
   "organizationReadyToGo": {
     "message": "Deine neue Organisation ist einsatzbereit!"
+  },
+  "trialStarted": {
+    "message": "Testversion gestartet"
+  },
+  "trialActive": {
+    "message": "Ihre kostenlose Testversion ist jetzt aktiv."
   },
   "organizationUpgraded": {
     "message": "Organisation geupgraded"
@@ -5828,6 +6026,12 @@
   },
   "addGroup": {
     "message": "Gruppe hinzufügen"
+  },
+  "addGroupsToUseThisFilter": {
+    "message": "Füge Gruppen hinzu, um diesen Filter zu verwenden."
+  },
+  "addSharedFoldersToUseThisFilter": {
+    "message": "Füge geteilte Ordner hinzu, um diesen Filter zu verwenden."
   },
   "editGroup": {
     "message": "Gruppe bearbeiten"
@@ -5916,9 +6120,6 @@
   "ssoExternalIdDesc": {
     "message": "Die externe SSO-ID ist eine unverschlüsselte Referenz zwischen Bitwarden und deinem konfigurierten SSO-Anbieter."
   },
-  "nestCollectionUnder": {
-    "message": "Sammlung verschachteln unter"
-  },
   "nestSharedFolderUnder": {
     "message": "Geteilten Ordner verschachteln unter",
     "description": "VFO1 terminology feature flag variant of nestCollectionUnder"
@@ -5935,15 +6136,9 @@
   "editCollection": {
     "message": "Sammlung bearbeiten"
   },
-  "viewCollection": {
-    "message": "Sammlung anzeigen"
-  },
   "viewSharedFolder": {
     "message": "Geteilten Ordner anzeigen",
     "description": "VFO1 terminology feature flag variant of viewCollection"
-  },
-  "collectionInfo": {
-    "message": "Sammlungsinformationen"
   },
   "deleteCollectionConfirmation": {
     "message": "Möchten Sie diese Sammlung wirklich löschen?"
@@ -5954,6 +6149,9 @@
   },
   "editMember": {
     "message": "Mitglied bearbeiten"
+  },
+  "viewMember": {
+    "message": "Mitglieder anzeigen"
   },
   "fieldOnTabRequiresAttention": {
     "message": "Ein Feld im '$TAB$'-Tab erfordert deine Aufmerksamkeit.",
@@ -5966,9 +6164,6 @@
   },
   "invite": {
     "message": "Einladen"
-  },
-  "inviteUserDesc": {
-    "message": "Lade einen neuen Benutzer zu deinem Anbieter ein, indem du die E-Mail-Adresse seines Bitwarden-Kontos unten einträgst. Falls dieser noch kein Bitwarden-Konto besitzt, wird er/sie zur Erstellung eines neuen Kontos aufgefordert."
   },
   "inviteUserDescription": {
     "message": "Lade neue Benutzer in deine Organisation ein, indem du unten deren E-Mail-Adresse eingibst."
@@ -6032,15 +6227,6 @@
   "owner": {
     "message": "Besitzer"
   },
-  "ownerAriaLabel": {
-    "message": "Eigentümer $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
-      }
-    }
-  },
   "vaultAriaLabel": {
     "message": "Tresor $NAME$",
     "placeholders": {
@@ -6062,14 +6248,8 @@
   "adminDesc": {
     "message": "Kann den Zugriff auf die Organisation, alle Sammlungen, Mitglieder, Berichte und Sicherheitseinstellungen verwalten"
   },
-  "adminRoleDesc": {
-    "message": "Verwalte alle Sammlungen, Mitglieder, Berichte und Sicherheitseinstellungen"
-  },
   "user": {
     "message": "Benutzer"
-  },
-  "userDesc": {
-    "message": "Kann auf Einträge zugewiesener Sammlungen zugreifen und neue hinzufügen"
   },
   "all": {
     "message": "Alle"
@@ -6507,15 +6687,6 @@
       }
     }
   },
-  "viewCollectionWithName": {
-    "message": "Sammlung anzeigen - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
-  },
   "editItemWithName": {
     "message": "Eintrag bearbeiten - $NAME$",
     "placeholders": {
@@ -6705,6 +6876,15 @@
       }
     }
   },
+  "addedSharedFolderId": {
+    "message": "Geteilter Ordner $ID$ hinzugefügt.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "Server Passwords"
+      }
+    }
+  },
   "createdSharedFolderId": {
     "message": "Geteilter Ordner $ID$ erstellt.",
     "placeholders": {
@@ -6733,15 +6913,6 @@
       }
     },
     "description": "VFO1 terminology feature flag variant of editedCollectionId"
-  },
-  "deletedCollections": {
-    "message": "Gelöschte Sammlungen"
-  },
-  "collectionDeleted": {
-    "message": "Sammlung gelöscht"
-  },
-  "collectionsDeleted": {
-    "message": "Sammlungen gelöscht"
   },
   "deletedCollectionId": {
     "message": "Sammlung $ID$ gelöscht.",
@@ -7009,15 +7180,6 @@
       }
     }
   },
-  "editedCollectionsForItem": {
-    "message": "Sammlungen des Eintrags $ID$ bearbeitet.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Google"
-      }
-    }
-  },
   "editedSharedFoldersForItem": {
     "message": "Geteilte Ordner für Eintrag $ID$ bearbeitet.",
     "placeholders": {
@@ -7140,8 +7302,8 @@
       }
     }
   },
-  "removedOrganizationId": {
-    "message": "Organisation $ID$ entfernt.",
+  "unlinkedOrganizationId": {
+    "message": "Die Verknüpfung zur Organisation $ID$ wurde aufgehoben.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7149,8 +7311,8 @@
       }
     }
   },
-  "removedOrganizationIdWithName": {
-    "message": "$ORGNAME$-Tresor $ID$ gelöscht.",
+  "unlinkedOrganizationIdWithName": {
+    "message": "Die Verknüpfung zum Tresor $ID$ von $ORGNAME$ wurde aufgehoben.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7177,6 +7339,59 @@
       "id": {
         "content": "$1",
         "example": "Google"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "acceptedInvitationUserId": {
+    "message": "Der Benutzer $ID$ hat die Einladung akzeptiert.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdName": {
+    "message": "Der Name für die Organisation $ID$ wurde geändert.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdNameWithName": {
+    "message": "Der Name für die Organisation $ORGNAME$ ($ID$) wurde geändert.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "changedSeatsForOrganizationId": {
+    "message": "Die Benutzerplätze für die Organisation $ID$ wurden geändert.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "changedSeatsForOrganizationIdWithName": {
+    "message": "Die Benutzerplätze für die Organisation $ORGNAME$ ($ID$) wurden geändert.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
       },
       "orgname": {
         "content": "$2",
@@ -7313,9 +7528,6 @@
   },
   "groupAccess": {
     "message": "Gruppenzugriff"
-  },
-  "groupAccessUserDesc": {
-    "message": "Gewähren Mitgliedern Zugriff auf Sammlungen, indem du sie zu 1 oder mehr Gruppen hinzufügst."
   },
   "invitedUsers": {
     "message": "Benutzer eingeladen"
@@ -7594,17 +7806,11 @@
   "openOrgInviteAcceptResetPasswordKeyRequired": {
     "message": "Etwas ist schiefgelaufen. Bitte lade die Seite neu, um es erneut zu versuchen."
   },
-  "openOrgInviteAcceptSingleOrgOtherOrg": {
-    "message": "Eine Organisation, der du bereits angehörst, erlaubt es ihren Mitgliedern nur, einer einzigen Organisation anzugehören."
-  },
   "openOrgInviteAcceptSingleOrgErrorOtherOrg": {
     "message": "Die Organisation, der du bereits angehörst, gewährt ihren Mitgliedern nur Zugriff auf einen gemeinsamen Tresor."
   },
   "openOrgInviteAcceptSingleOrgErrorTargetOrg": {
     "message": "Die Organisation, der du beitreten möchtest, gewährt ihren Mitgliedern nur Zugriff auf einen gemeinsamen Tresor."
-  },
-  "openOrgInviteAcceptSingleOrgTargetOrg": {
-    "message": "Die Organisation, der du beitreten möchtest, erlaubt es ihren Mitgliedern nur, einer einzigen Organisation anzugehören."
   },
   "openOrgInviteAcceptTwoFactorRequired": {
     "message": "Du musst die Zwei-Faktor-Authentifizierung einrichten, um dieser Organisation beizutreten."
@@ -7823,6 +8029,18 @@
   },
   "limitPrivilegedControlsSubscriptionDesc": {
     "message": "Lege ein Limit für die Benutzerplätze deines Privileged Controls-Abonnements fest. Sobald dieses Limit erreicht ist, kannst du Mitgliedern keinen Privileged Controls-Zugriff mehr gewähren."
+  },
+  "removePrivilegedControls": {
+    "message": "Privileged Controls entfernen",
+    "description": "Label of the danger button on the organization subscription page and title of its confirmation dialog, both for removing the Privileged Controls subscription. 'Privileged Controls' is a product name and should not be translated."
+  },
+  "removePrivilegedControlsConfirmation": {
+    "message": "Alle Benutzer in deiner Organisation verlieren den Zugriff auf Privileged Controls. Bist du sicher, dass du fortfahren möchtest?",
+    "description": "Body of the warning dialog shown before the Privileged Controls subscription is removed from the organization. 'Privileged Controls' is a product name and should not be translated."
+  },
+  "privilegedControlsRemoved": {
+    "message": "Privileged Controls entfernt",
+    "description": "Success toast shown after the Privileged Controls subscription has been removed from the organization. 'Privileged Controls' is a product name and should not be translated."
   },
   "maximumSeatsCount": {
     "message": "Maximal $COUNT$ Benutzerplätze",
@@ -8202,8 +8420,8 @@
   "acceptInviteWithMasterPassword": {
     "message": "Um diese Einladung anzunehmen, melde dich mit deinem Master-Passwort an."
   },
-  "ssoLoginRequiresInviteAcceptance": {
-    "message": "Du kannst dich erst dann über SSO anmelden, wenn du eine Einladung zur Mitgliedschaft bei $ORGANIZATION_NAME$ angenommen hast.",
+  "checkYourEmailToFinishJoiningOrg": {
+    "message": "Überprüfe deine E-Mails, um die Anmeldung bei $ORGANIZATION_NAME$ abzuschließen.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8211,8 +8429,11 @@
       }
     }
   },
-  "ssoStagedOrgUserDirectInviteEmailSent": {
-    "message": "Überprüfe deine E-Mails, um die Anmeldung bei $ORGANIZATION_NAME$ abzuschließen.",
+  "couldntCompleteLogin": {
+    "message": "Die Anmeldung konnte nicht abgeschlossen werden"
+  },
+  "ssoOrgInviteRequiredContactAdmin": {
+    "message": "Du musst von $ORGANIZATION_NAME$ eingeladen werden, um der Organisation beizutreten und deren Bitwarden-Tresor einsehen zu können. Wende dich an deinen Administrator, wenn du Hilfe benötigst.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8320,6 +8541,9 @@
     "message": "ausgewählt",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
+  "noActionsAvailable": {
+    "message": "Keine Aktionen verfügbar"
+  },
   "recommended": {
     "message": "Empfohlen"
   },
@@ -8336,6 +8560,37 @@
   "good": {
     "message": "Gut",
     "description": "ex. A good password. Scale: Very Weak -> Weak -> Good -> Strong"
+  },
+  "reused": {
+    "message": "Wiederverwendet",
+    "description": "ex. A password that is reused across multiple logins."
+  },
+  "exposed": {
+    "message": "Kompromittiert",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "changePassword": {
+    "message": "Passwort ändern"
+  },
+  "passwordExposedInDataBreach": {
+    "message": "Passwort bei einem Datendiebstahl kompromittiert.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "Passwort zu kurz oder zu einfach.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "Passwort wurde für mehrere Zugangsdaten wiederverwendet.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "Gefährdet",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "Deine Organisation hat dich gebeten, dieses Passwort zu ändern.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
     "message": "Schwach",
@@ -8434,6 +8689,9 @@
   },
   "viewApiKey": {
     "message": "API-Schlüssel anzeigen"
+  },
+  "copyApiKey": {
+    "message": "API-Schlüssel kopieren"
   },
   "rotateApiKey": {
     "message": "API-Schlüssel erneuern"
@@ -8765,18 +9023,12 @@
   "singleOrgPolicyDescListVfo1": {
     "message": "Mitglieder können keinen anderen Organisations-Tresoren beitreten."
   },
-  "singleOrgPolicyDescV2": {
-    "message": "Mitglieder dieser Organisation dürfen keiner anderen Organisation beitreten. Bestehenden Mitgliedern, die anderen Organisationen angehören, wird der Zugriff widerrufen, sobald diese Richtlinie aktiviert wird. Für Eigentümer und Administratoren gilt diese Richtlinie nicht."
-  },
   "singleOrgPolicyDescV2Vfo1": {
     "message": "Mitglieder können keinen anderen Organisationstresoren beitreten. Bestehenden Mitgliedern, die anderen Organisationen angehören, wird der Zugriff entzogen, sobald diese Richtlinie aktiviert wird. Diese Richtlinie gilt nicht für Eigentümer und Administratoren.",
     "description": "VFO1 terminology variant of 'singleOrgPolicyDescV2'"
   },
   "singleOrgBlockCreateMessage": {
     "message": "Deine aktuelle Organisation hat eine Richtlinie, die es dir nicht erlaubt, mehr als einer Organisation beizutreten. Bitte kontaktiere die Administratoren deiner Organisation oder melden dich mit einem anderen Bitwarden-Konto an."
-  },
-  "singleOrgPolicyMemberWarning": {
-    "message": "Nicht-konforme Mitglieder werden in den Widerrufen-Status versetzt, bis sie alle anderen Organisationen verlassen. Administratoren sind ausgenommen und können Mitglieder wieder aufnehmen, sobald die Anforderungen erfüllt sind."
   },
   "requireSso": {
     "message": "Single Sign-on-Authentifizierung erfordern"
@@ -8788,9 +9040,6 @@
   "requireSsoPolicyDescListV2Vfo1": {
     "message": "Von den Mitgliedern verlangen, sich über SSO anzumelden.",
     "description": "'SSO' is an abbreviation of 'single sign-on'."
-  },
-  "requireSsoPolicyTitle": {
-    "message": "Single Sign-On (SSO) verlangen"
   },
   "requireSsoPolicyDescV2": {
     "message": "Von Mitgliedern verlangen, sich über SSO anzumelden. Diese Richtlinie gilt nicht für Eigentümer und Administratoren."
@@ -8804,9 +9053,6 @@
   "requireSsoPolicyReqV2Vfo1": {
     "message": "Du musst die Richtlinie zur Mitgliedschaft in nur einer Organisation aktivieren, bevor du diese aktivieren kannst.",
     "description": "VFO1 terminology variant of 'requireSsoPolicyReqV2'"
-  },
-  "requireSingleOrganizationPolicy": {
-    "message": "Du musst die Richtlinie für eine einzelne Organisation aktivieren, bevor du diese Richtlinie aktivieren kannst."
   },
   "requireSingleOrganizationPolicyVfo1": {
     "message": "Du musst die Richtlinie zur Mitgliedschaft in nur einer Organisation aktivieren, bevor du diese aktivieren kannst.",
@@ -8923,6 +9169,10 @@
     "message": "Bist du sicher, dass du dieses Send dauerhaft löschen möchtest?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "deleteSendConfirmation": {
+    "message": "Bist du sicher, dass du dieses Send löschen möchtest?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "deletionDate": {
     "message": "Löschdatum"
   },
@@ -8966,14 +9216,34 @@
     "message": "Send-Link kopieren",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "removeAuth": {
+    "message": "Passwort oder E-Mail-Verifizierung entfernen"
+  },
+  "removedAuth": {
+    "message": "Passwort oder E-Mail-Verifizierung entfernt"
+  },
+  "removeAuthConfirmation": {
+    "message": "Bist du sicher, dass du die Passwort- oder E-Mail-Verifizierung für dieses Send entfernen möchtest?"
+  },
   "removePassword": {
     "message": "Passwort entfernen"
+  },
+  "removeEmailVerification": {
+    "message": "E-Mail-Verifizierung entfernen"
   },
   "removedPassword": {
     "message": "Passwort entfernt"
   },
-  "removePasswordConfirmation": {
-    "message": "Bist du sicher, dass du das Passwort entfernen möchtest?"
+  "removedEmailVerification": {
+    "message": "E-Mail-Verifizierung entfernt"
+  },
+  "removeSendPasswordConfirmation": {
+    "message": "Bist du sicher, dass du das Passwort für dieses Send entfernen möchtest?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "removeSendEmailVerificationConfirmation": {
+    "message": "Bist du sicher, dass du die E-Mail-Verifizierung für dieses Send entfernen möchtest?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "allSends": {
     "message": "Alle Sends"
@@ -9071,6 +9341,12 @@
   },
   "addEmergencyContact": {
     "message": "Notfallkontakt hinzufügen"
+  },
+  "emergencyContactUpgradeTitle": {
+    "message": "Einen vertrauenswürdigen Kontakt für den Notfall hinzufügen"
+  },
+  "emergencyContactUpgradeDescription": {
+    "message": "Bestimme eine vertrauenswürdige Person, die im Notfall auf deinen Tresor zugreifen kann, wenn du dich ausgesperrt hast."
   },
   "designatedEmergencyContacts": {
     "message": "Als Notfallkontakt benannt"
@@ -9199,15 +9475,9 @@
       }
     }
   },
-  "centralizeDataOwnership": {
-    "message": "Zentralisierung der Eigentumsrechte an Organisationen"
-  },
   "centralizeDataOwnershipVfo1": {
     "message": "Zentralisierte Organisations-Eigentümerschaft",
     "description": "VFO1 terminology variant of 'centralizeDataOwnership'"
-  },
-  "centralizeDataOwnershipDesc": {
-    "message": "Alle Mitgliedereinträge gehen in den Besitz der Organisation über und werden von dieser verwaltet. Administratoren und Eigentümer sind davon ausgenommen. "
   },
   "centralizeDataOwnershipDescListVfo1": {
     "message": "Alle Einträge von Mitgliedern befinden sich im Eigentum der Organisation und werden von ihr verwaltet."
@@ -9244,15 +9514,9 @@
     "message": "Alle Einträge von Mitgliedern sind Eigentum der Organisation und werden von ihr verwaltet. Diese Richtlinie gilt nicht für Eigentümer und Administratoren. ",
     "description": "Replaces centralizeDataOwnershipDescV2 to avoid duplicating the 'Learn more about' text already present in the adjacent centralizeDataOwnershipContentAnchor link"
   },
-  "centralizeDataOwnershipBenefit3V2": {
-    "message": "Allen Benutzern einen eigenen \"Meine Einträge\"-Bereich für die Verwaltung ihrer eigenen Zugangsdaten zur Verfügung stellen."
-  },
   "centralizeDataOwnershipBenefit3Vfo1": {
     "message": "Allen Benutzern einen eigenen \"Meine Einträge\"-Bereich für die Verwaltung ihrer eigenen Zugangsdaten zur Verfügung stellen.",
     "description": "VFO1 terminology variant of 'centralizeDataOwnershipBenefit3V2'"
-  },
-  "promptUsersToMoveItemsV2": {
-    "message": "Benutzer auffordern, ihre Tresor-Einträge in die Organisation zu verschieben"
   },
   "promptUsersToMoveItemsVfo1": {
     "message": "Benutzer auffordern, ihre \"Mein Tresor\"-Einträge in die Organisation zu verschieben",
@@ -9298,10 +9562,6 @@
   "automaticUserConfirmation": {
     "message": "Automatische Benutzerbestätigung"
   },
-  "autoConfirmDescription": {
-    "message": "Neue Benutzer, die in die Organisation eingeladen werden, werden automatisch bestätigt, wenn das Gerät eines Administrators entsperrt wird.",
-    "description": "This is the description of the policy as it appears in the 'Policies' page"
-  },
   "autoConfirmDescriptionVfo1": {
     "message": "Neue Benutzer, die zum Organisationstresor eingeladen werden, werden automatisch bestätigt, wenn das Gerät eines Administrators entsperrt wird.",
     "description": "VFO1 terminology variant of 'autoConfirmDescription', shown in the policies list"
@@ -9323,10 +9583,6 @@
   "autoConfirmExtensionOpened": {
     "message": "Die Bitwarden Browser-Erweiterung wurde erfolgreich geöffnet. Du kannst nun die automatische Benutzerbestätigung aktivieren."
   },
-  "autoConfirmPolicyEditDescription": {
-    "message": "Neue Benutzer, die zur Organisation eingeladen werden, werden automatisch bestätigt, wenn das Gerät eines Administrators entsperrt wird. Bevor du diese Richtlinie aktivierst, lies bitte Folgendes durch und stimme zu: ",
-    "description": "This is the description of the policy as it appears inside the policy edit dialog"
-  },
   "autoConfirmPolicyEditDescriptionVfo1": {
     "message": "Neue Benutzer, die zum Organisationstresor eingeladen werden, werden automatisch bestätigt, wenn das Gerät eines Administrators entsperrt wird. Bevor du diese Richtlinie aktivierst, lies bitte Folgendes durch und stimme zu: ",
     "description": "VFO1 terminology variant of 'autoConfirmPolicyEditDescription'"
@@ -9341,22 +9597,13 @@
     "message": "Erfahre mehr über die Risiken",
     "description": "The is the link copy for the first check box option in the edit policy dialog"
   },
-  "autoConfirmSingleOrgRequired": {
-    "message": "Richtlinie einer einzelnen Organisation erforderlich. "
-  },
   "autoConfirmSingleOrgRequiredVfo1": {
     "message": "Die Richtlinie für einzelne Organisationstresore ist erforderlich. ",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequired'"
   },
-  "autoConfirmSingleOrgRequiredDesc": {
-    "message": "Alle Mitglieder dürfen nur dieser Organisation angehören, um diese Automatisierung zu aktivieren."
-  },
   "autoConfirmSingleOrgRequiredDescVfo1": {
     "message": "Alle Mitglieder dürfen nur diesem Organisationstresor angehören, um diese Automatisierung zu aktivieren.",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequiredDesc'"
-  },
-  "autoConfirmSingleOrgExemption": {
-    "message": "Die Richtlinie für einzelne Organisationen wird für alle Rollen gelten. "
   },
   "autoConfirmSingleOrgExemptionVfo1": {
     "message": "Die Richtlinie für einzelne Organisationstresore gilt für alle Rollen. ",
@@ -9424,6 +9671,24 @@
       }
     }
   },
+  "sentInviteReminderToUserId": {
+    "message": "Einladungserinnerung an Benutzer $ID$ gesendet.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "resentInviteToUserId": {
+    "message": "Einladung erneut an Benutzer $ID$ gesendet.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
   "system": {
     "message": "System"
   },
@@ -9459,6 +9724,39 @@
   },
   "desktopAppAutofillPolicyDrawerDesc": {
     "message": "Aktiviere das automatische Ausfüllen in der Desktop-App standardmäßig für alle Mitglieder. Du kannst ein Tastaturkürzel festlegen und wählen, ob Mitglieder das Ausfüllen vorher bestätigen müssen. Diese Funktion befindet sich in der Beta-Phase."
+  },
+  "keyboardShortcut": {
+    "message": "Tastaturkürzel"
+  },
+  "appAutofillShortcut": {
+    "message": "App-Tastaturkürzel für automatisches Ausfüllen"
+  },
+  "appAutofillShortcutDesc": {
+    "message": "Mitglieder können dieses Tastaturkürzel jederzeit ändern."
+  },
+  "autotypeDefaultShortcutDesc": {
+    "message": "Verwende das Bitwarden-Standardtastaturkürzel: $SHORTCUT$.",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1",
+        "example": "Ctrl + Alt + B"
+      }
+    }
+  },
+  "autotypeCustomShortcutDesc": {
+    "message": "Gib dein eigenes Tastaturkürzel ein."
+  },
+  "defaultKeyboardShortcutPolicyHint": {
+    "message": "Verwende Strg, Alt oder Win und mindestens 1 Buchstaben."
+  },
+  "alwaysAskBeforeFilling": {
+    "message": "Vor dem Ausfüllen immer fragen"
+  },
+  "alwaysAskBeforeFillingDesc": {
+    "message": "Mitgliedern immer eine Bestätigungsabfrage anzeigen, wenn die Desktop-Verknüpfung aufgerufen wird."
+  },
+  "invalidShortcut": {
+    "message": "Ungültiges Tastaturkürzel"
   },
   "disableSend": {
     "message": "Send entfernen"
@@ -10016,9 +10314,6 @@
   "accountRecoverySingleOrgRequirementDesc": {
     "message": "Die Unternehmensrichtlinie für eine einzelne Organisation muss aktiviert sein, bevor diese Richtlinie aktiviert werden kann."
   },
-  "accountRecoveryPolicySingleOrgReqV2": {
-    "message": "Du musst die Richtlinie für eine einzelne Organisation aktivieren, bevor du diese Richtlinie aktivieren kannst."
-  },
   "accountRecoveryPolicySingleOrgReqV2Vfo1": {
     "message": "Du musst die Richtlinie zur Mitgliedschaft in nur einer Organisation aktivieren, bevor du diese aktivieren kannst.",
     "description": "VFO1 terminology variant of 'accountRecoveryPolicySingleOrgReqV2'"
@@ -10531,9 +10826,6 @@
   "disableExport": {
     "message": "Export entfernen"
   },
-  "disablePersonalVaultExportDescriptionV2": {
-    "message": "Mitgliedern nicht erlauben, Daten aus ihren persönlichen Tresoren zu exportieren. Diese Richtlinie gilt nicht für Eigentümer und Administratoren."
-  },
   "disablePersonalVaultExportDescriptionVfo1": {
     "message": "Mitgliedern nicht erlauben, ihre Tresor-Daten zu exportieren. Diese Richtlinie gilt nicht für Eigentümer und Administratoren.",
     "description": "VFO1 terminology variant of 'disablePersonalVaultExportDescriptionV2'"
@@ -10550,9 +10842,6 @@
   },
   "enableAutofillOnPageLoad": {
     "message": "Auto-Ausfüllen beim Laden einer Seite aktivieren"
-  },
-  "activateAutofillPolicyDescription": {
-    "message": "Aktiviere die Einstellung \"Auto-Ausfüllen beim Laden einer Seite\" in der Browser-Erweiterung für alle bestehenden und neuen Mitglieder."
   },
   "activateAutofillPolicyDescriptionListVfo1": {
     "message": "Aktiviere die Einstellung „Auto-Ausfüllen beim Laden der Seite“ in der Browser-Erweiterung für alle Mitglieder."
@@ -10776,9 +11065,6 @@
   "redeem": {
     "message": "Einlösen"
   },
-  "sponsoredFamiliesSelectOffer": {
-    "message": "Wähle die Organisation aus, die du gerne sponsern möchtest"
-  },
   "selectAFamilyVault": {
     "message": "Wähle einen Familientresor aus"
   },
@@ -10790,9 +11076,6 @@
   },
   "sponsoredFamiliesLeaveCopy": {
     "message": "Wenn du ein Angebot entfernst oder von der Sponsoring-Organisation entfernt wirst, verfällt dein Sponsoring am nächsten Verlängerungsdatum."
-  },
-  "acceptBitwardenFamiliesHelp": {
-    "message": "Angebot für eine bestehende Organisation akzeptieren oder eine neue Families-Organisation erstellen."
   },
   "acceptSponsoredFamiliesPlanHelp": {
     "message": "$ORGANIZATION$ hat dir einen kostenlosen Bitwarden-Familien-Tarif gesponsert! Du kannst diesen kostenlosen Tarif für einen bestehenden Familien-Tresor anwenden oder einen neuen erstellen.",
@@ -10822,9 +11105,6 @@
         "example": "You must have at least one existing Families organization."
       }
     }
-  },
-  "sponsoredFamiliesOffer": {
-    "message": "Free Bitwarden Families akzeptieren"
   },
   "acceptSponsoredFamiliesPlan": {
     "message": "Gesponsorten Families-Tarif annehmen"
@@ -11006,9 +11286,6 @@
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "Das Sponsoringangebot ist abgelaufen. Du kannst die Organisation, die du erstellt hast, löschen, um eine Gebühr am Ende deiner 7-Tage-Testversion zu vermeiden. Andernfalls kannst du diese Meldung schließen, um die Organisation zu behalten und die Rechnungsverantwortung zu übernehmen."
-  },
-  "newFamiliesOrganization": {
-    "message": "Neue Families-Organisation"
   },
   "createVault": {
     "message": "Tresor erstellen"
@@ -11250,6 +11527,9 @@
   },
   "masterPassword": {
     "message": "Master-Passwort"
+  },
+  "passkeys": {
+    "message": "Passkeys"
   },
   "security": {
     "message": "Sicherheit"
@@ -12446,20 +12726,11 @@
   "groupInfo": {
     "message": "Gruppeninformationen"
   },
-  "editGroupMembersDesc": {
-    "message": "Gewähre Mitgliedern Zugriff auf die zugewiesenen Sammlungen der Gruppe."
-  },
   "editGroupMembersDescSharedFolders": {
     "message": "Gewähre Mitgliedern Zugriff auf die der Gruppe zugewiesenen geteilten Ordnern."
   },
-  "editGroupCollectionsDesc": {
-    "message": "Gewähre Zugriff auf Sammlungen, indem du diese zu dieser Gruppe hinzufügst."
-  },
   "editGroupSharedFoldersDesc": {
     "message": "Gewähre Zugriff auf geteilte Ordner, indem du diese zu dieser Gruppe hinzufügst."
-  },
-  "restrictedCollectionAssignmentDesc": {
-    "message": "Du kannst nur von dir verwaltete Sammlungen zuweisen."
   },
   "restrictedSharedFolderAssignmentDesc": {
     "message": "Du kannst nur geteilte Ordner zuweisen, die du verwaltest."
@@ -12497,9 +12768,6 @@
   "noSharedFolder": {
     "message": "Kein geteilter Ordner",
     "description": "VFO1 terminology feature flag variant of noCollection"
-  },
-  "noCollectionsAdded": {
-    "message": "Keine Sammlungen hinzugefügt"
   },
   "noSharedFoldersAdded": {
     "message": "Keine geteilten Ordner hinzugefügt"
@@ -12705,6 +12973,18 @@
   },
   "needsConfirmation": {
     "message": "Bestätigung erforderlich"
+  },
+  "membersNeedConfirmation": {
+    "message": "$COUNT$ Mitglieder benötigen eine Bestätigung",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "memberNeedsConfirmation": {
+    "message": "1 Mitglied benötigt eine Bestätigung"
   },
   "memberRole": {
     "message": "Mitgliedsrolle"
@@ -12943,8 +13223,91 @@
   "userAccessSecretsManagerGA": {
     "message": "Dieser Benutzer kann auf Secrets Manager zugreifen."
   },
+  "products": {
+    "message": "Produkte"
+  },
   "privilegedControls": {
     "message": "Privileged Controls",
+    "description": "'Privileged Controls' is a product name and should not be translated."
+  },
+  "privilegedControlsPurchaseDesc": {
+    "message": "Schütze deine berechtigten und geschäftskritischen Konten schnell und einfach mit diesem Add-on für den Bitwarden Passwort-Manager.",
+    "description": "'Bitwarden Password Manager' is a product name and should not be translated."
+  },
+  "privilegedControlsFeatureCredentialLeasing": {
+    "message": "Ausleihen von Zugangsdaten"
+  },
+  "privilegedControlsFeatureAccessRules": {
+    "message": "Erweiterte Zugriffsregeln"
+  },
+  "privilegedControlsFeatureRotation": {
+    "message": "Automatisierte Passworterneuerung"
+  },
+  "privilegedControlsFeatureAuditLog": {
+    "message": "Compliance-taugliche Kontroll-Protokolle"
+  },
+  "privilegedControlsFeatureGovernanceDashboard": {
+    "message": "Governance-Dashboard"
+  },
+  "addPrivilegedControls": {
+    "message": "Privileged Controls hinzufügen",
+    "description": "'Privileged Controls' is a product name and should not be translated."
+  },
+  "seatLimit": {
+    "message": "Benutzerplatz-Limit",
+    "description": "Upper limit of seats to allow through autoscaling"
+  },
+  "whatsIncluded": {
+    "message": "Enthaltene Leistungen"
+  },
+  "pricePerMember": {
+    "message": "$COST$ pro Mitglied",
+    "placeholders": {
+      "cost": {
+        "content": "$1",
+        "example": "$10.00"
+      }
+    }
+  },
+  "privilegedControlsSeatsAbovePasswordManagerSeats": {
+    "message": "Die Benutzerplätze dürfen nicht mehr sein als deine Passwort-Manager-Benutzerplätze ($COUNT$).",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "50"
+      }
+    }
+  },
+  "privilegedControlsSeatLimitAbovePasswordManagerSeats": {
+    "message": "Das Benutzerplatz-Limit darf nicht höher sein als deine Passwort-Manager-Benutzerplätze ($COUNT$).",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "50"
+      }
+    }
+  },
+  "privilegedControlsSeatLimitAbovePasswordManagerSeatLimit": {
+    "message": "Das Benutzerplatz-Limit darf nicht höher sein als dein Passwort-Manager-Benutzerplatz-Limit ($COUNT$).",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "75"
+      }
+    }
+  },
+  "privilegedControlsSeatLimitDesc": {
+    "message": "Lege ein Limit für die Benutzerplätze deines Privileged Controls-Abonnements fest. Sobald dieses Limit erreicht ist, kannst du Mitgliedern keinen Privileged Controls-Zugriff mehr gewähren.",
+    "description": "'Privileged Controls' is a product name and should not be translated."
+  },
+  "privilegedControlsSeatLimitNotAboveSeats": {
+    "message": "Das Benutzerplatz-Limit muss größer als die Anzahl der Benutzerplätze sein."
+  },
+  "privilegedControlsPurchased": {
+    "message": "Abonnement aktualisiert. Du hast jetzt Privileged Controls.",
     "description": "'Privileged Controls' is a product name and should not be translated."
   },
   "privilegedControlsAccessDescription": {
@@ -13413,10 +13776,6 @@
     "message": "Mitglieder benötigen kein Master-Passwort beim Anmelden mit SSO. Das Master-Passwort wird durch einen auf dem Gerät gespeicherten Verschlüsselungsschlüssel ersetzt, wodurch das Gerät vertrauenswürdig ist. Dem erste Gerät, auf das ein Mitglied sein Konto erstellt und sich anmeldet, wird vertraut. Neue Geräte müssen von einem bestehenden vertrauenswürdigen Gerät oder einem Administrator genehmigt werden. Die Richtlinie für eine",
     "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
-  "memberDecryptionOptionTdeDescLink1": {
-    "message": "einzelne Organisation",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
   "memberDecryptionOptionTdeDescVfo1Link1": {
     "message": "Tresor einer einzelnen Organisation",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Part of the sentence: 'The [single organization vault], [SSO required], and [Account recovery administration] policies will turn on automatically.'"
@@ -13440,26 +13799,6 @@
   "memberDecryptionOptionTdeDescVfo1Part4": {
     "message": "-Richtlinien werden automatisch aktiviert.",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Closing text after the final policy link."
-  },
-  "memberDecryptionOptionTdeDescPart2": {
-    "message": ", die Richtlinie zum",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink2": {
-    "message": "Verlangen einer SSO-Authentifizierung",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart3": {
-    "message": "und die Richtlinie für die",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink3": {
-    "message": "Kontowiederherstellungsverwaltung",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart4": {
-    "message": "werden aktiviert, wenn diese Option verwendet wird.",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
   "orgPermissionsUpdatedMustSetPassword": {
     "message": "Deine Organisationsberechtigungen wurden aktualisiert und verlangen, dass du ein Master-Passwort festlegen musst.",
@@ -13494,11 +13833,33 @@
   "recoverAccount": {
     "message": "Konto wiederherstellen"
   },
+  "recover": {
+    "message": "Wiederherstellen",
+    "description": "Button in a member's row that opens the account recovery dialog."
+  },
+  "recoverAccountForMember": {
+    "message": "Konto für $NAME$ wiederherstellen",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alice Smith"
+      }
+    }
+  },
+  "noActionsForMember": {
+    "message": "Keine Aktionen für $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alice Smith"
+      }
+    }
+  },
   "recoverAccountWarning": {
     "message": "Wenn du das Passwort oder die Zwei-Faktor-Authentifizierung für dieses Mitglied zurücksetzt, wird es über die Änderung benachrichtigt und abgemeldet."
   },
-  "accountRecoveryPolicyDescV2": {
-    "message": "Konten wiederherstellen, wenn das Master-Passwort, die Zwei-Faktor-Authentifizierung oder vertrauenswürdige Geräte vergessen wurden oder verloren gegangen sind."
+  "recoverAccountRemovesFromOtherOrganizations": {
+    "message": "Durch die Wiederherstellung dieses Kontos wird der Benutzer aus seinen anderen Organisationen entfernt, mit Ausnahme derjenigen, deren alleiniger Eigentümer er ist."
   },
   "accountRecoveryPolicyWarningV2": {
     "message": "Bei bestehenden Konten mit Master-Passwörtern müssen sich die Mitglieder selbst registrieren, bevor Administratoren ihre Konten wiederherstellen können."
@@ -13698,23 +14059,8 @@
   "inviteUsers": {
     "message": "Benutzer einladen"
   },
-  "secretsManagerForPlan": {
-    "message": "Secrets Manager für $PLAN$",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
-  "secretsManagerForPlanDesc": {
-    "message": "Für Entwicklungs- und DevOps-Teams zur Verwaltung von Geheimnissen während des gesamten Softwareentwicklungszyklus."
-  },
-  "free2PersonOrganization": {
-    "message": "Kostenlose Organisationen mit 2 Personen"
-  },
-  "freePlanWithSharedVault": {
-    "message": "Kostenloser Tarif mit geteiltem Tresor"
+  "secretsManagerPurchaseDesc": {
+    "message": "Ermögliche deinen Engineering- und DevOps-Teams, Geheimnisse im gesamten Softwareentwicklungszyklus zentral zu speichern, zu verwalten und bereitzustellen."
   },
   "unlimitedSecrets": {
     "message": "Unbegrenzte Geheimnisse"
@@ -13749,8 +14095,9 @@
       }
     }
   },
-  "subscribeToSecretsManager": {
-    "message": "Secrets Manager abonnieren"
+  "addSecretsManager": {
+    "message": "Secrets Manager hinzufügen",
+    "description": "'Secrets Manager' is a product name and should not be translated."
   },
   "addSecretsManagerUpgradeDesc": {
     "message": "Füge den Secrets Manager zu deinem aktualisierten Abonnement hinzu, um den Zugriff auf alle Geheimnisse zu erhalten, die mit deinem vorherigen Abonnement erstellt wurden."
@@ -13782,32 +14129,17 @@
   "sharedFolderManagement": {
     "message": "Einstellungen für geteilte Ordner"
   },
-  "collectionManagementDescription": {
-    "message": "Konfiguriere das Sammlungs-Verhalten für die Organisation"
-  },
   "sharedFolderManagementDescription": {
     "message": "Konfiguriere das Verhalten von geteilten Ordnern im Organisations-Tresor."
-  },
-  "learnMoreAboutCollectionManagement": {
-    "message": "Mehr über Sammlungen erfahren"
   },
   "learnMoreAboutSharedFolderManagement": {
     "message": "Mehr über geteilte Ordner erfahren"
   },
-  "allowAdminAccessToAllCollectionItemsDescription": {
-    "message": "Erlaube Besitzern und Administratoren, alle Sammlungen und Einträge über die Admin-Konsole zu verwalten"
-  },
   "allowAdminAccessToAllSharedFoldersDescription": {
     "message": "Eigentümern und Administratoren die Verwaltung aller geteilten Ordner und Einträge über die Administrator-Konsole ermöglichen"
   },
-  "restrictCollectionCreationDescription": {
-    "message": "Beschränke die Erstellung von Sammlungen auf Besitzer und Administratoren"
-  },
   "restrictSharedFolderCreationDescription": {
     "message": "Die Erstellung von geteilten Ordnern auf Eigentümer und Administratoren beschränken"
-  },
-  "restrictCollectionDeletionDescription": {
-    "message": "Beschränke das Löschen von Sammlungen auf Besitzer und Administratoren"
   },
   "restrictSharedFolderDeletionDescription": {
     "message": "Das Löschen von geteilten Ordnern auf Eigentümer und Administratoren beschränken"
@@ -13819,9 +14151,6 @@
   "restrictItemDeletionDescriptionEnd": {
     "message": " Berechtigung",
     "description": "This will be used as part of a larger sentence, broken up to allow styling of the middle portion. Full sentence: 'Restrict item deletion to members with the [Manage collection] permission'"
-  },
-  "updatedCollectionManagement": {
-    "message": "Einstellung für die Verwaltung der Sammlungen aktualisiert"
   },
   "updatedSharedFolderManagement": {
     "message": "Einstellung für die Verwaltung von geteilte Ordner aktualisiert"
@@ -13857,9 +14186,6 @@
   "loggedInExclamation": {
     "message": "Angemeldet!"
   },
-  "assignCollectionAccess": {
-    "message": "Sammlungszugriff zuweisen"
-  },
   "assignSharedFolderAccess": {
     "message": "Zugriff zuweisen",
     "description": "VFO1 terminology feature flag variant of assignCollectionAccess"
@@ -13870,15 +14196,9 @@
   "editedCollection": {
     "message": "Bearbeitete Sammlung"
   },
-  "collectionEdited": {
-    "message": "Sammlung bearbeitet"
-  },
   "sharedFolderEdited": {
     "message": "Freigegebener Ordner bearbeitet",
     "description": "VFO1 terminology feature flag variant of collectionEdited"
-  },
-  "collectionsEdited": {
-    "message": "Sammlungen bearbeitet"
   },
   "sharedFoldersEdited": {
     "message": "Freigegebene Ordner bearbeitet",
@@ -13912,26 +14232,8 @@
   "passkeyNotCopiedAlert": {
     "message": "Der Passkey wird nicht in den duplizierten Eintrag kopiert. Möchtest du mit dem Duplizieren dieses Eintrags fortfahren?"
   },
-  "modifiedCollectionManagement": {
-    "message": "Sammlungsverwaltungs-Einstellung bearbeitet $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "modifiedSharedFolderManagement": {
     "message": "Die Einstellung zur Verwaltung von geteilten Ordnern wurde bearbeitet $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionCreationEnabled": {
-    "message": "Die Einstellung Sammlungs-Erstellung einschränken wurde für $ID$ aktiviert.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -13948,15 +14250,6 @@
       }
     }
   },
-  "limitCollectionCreationDisabled": {
-    "message": "Die Einstellung Sammlungs-Erstellung einschränken wurde für $ID$ deaktiviert.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderCreationDisabled": {
     "message": "Die Einstellung \"Die Erstellung von geteilten Ordnern beschränken\" wurde deaktiviert $ID$.",
     "placeholders": {
@@ -13966,26 +14259,8 @@
       }
     }
   },
-  "limitCollectionDeletionEnabled": {
-    "message": "Die Einstellung Sammlungs-Löschung einschränken wurde für $ID$ aktiviert.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderDeletionEnabled": {
     "message": "Die Einstellung \"Löschen von geteilten Ordnern einschränken\" wurde aktiviert $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionDeletionDisabled": {
-    "message": "Die Einstellung Sammlungs-Löschung einschränken wurde für $ID$ deaktiviert.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14020,26 +14295,8 @@
       }
     }
   },
-  "allowAdminAccessToAllCollectionItemsEnabled": {
-    "message": "Die Einstellung Besitzern und Administratoren erlauben, alle Sammlungen und Einträge zu verwalten wurde für $ID$ aktiviert.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "allowAdminAccessToAllSharedFolderItemsEnabled": {
     "message": "Die Einstellung „Eigentümern und Administratoren die Verwaltung aller geteilten Ordner und Einträge über die Administrator-Konsole ermöglichen“ wurde aktiviert $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "allowAdminAccessToAllCollectionItemsDisabled": {
-    "message": "Die Einstellung Besitzern und Administratoren erlauben, alle Sammlungen und Einträge zu verwalten wurde für $ID$ deaktiviert.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14107,43 +14364,25 @@
   "collectionAccessRestricted": {
     "message": "Zugriff auf Sammlungen ist eingeschränkt"
   },
-  "readOnlyCollectionAccess": {
-    "message": "Du hast keinen Zugriff zur Verwaltung dieser Sammlung."
-  },
   "readOnlySharedFolderAccess": {
     "message": "Du hast keinen Zugriff, um diesen geteilten Ordner zu verwalten.",
     "description": "VFO1 terminology feature flag variant of readOnlyCollectionAccess"
-  },
-  "grantManageCollectionWarningTitle": {
-    "message": "Berechtigungen zur Verwaltung von Sammlungen fehlen"
   },
   "grantManagePermissionsWarningTitle": {
     "message": "Fehlende Verwaltungs-Berechtigung",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarningTitle. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
   },
-  "grantManageCollectionWarning": {
-    "message": "Berechtigungen zur Verwaltung von Sammlungen gewähren, um die vollständige Verwaltung von Sammlungen, einschließlich der Löschung von Sammlungen, zu erlauben."
-  },
   "grantManagePermissionsWarning": {
     "message": "Berechtugung zur Verwaltung gewähren, um die vollständige Verwaltung von geteilten Ordnern einschließlich des Löschens zu ermöglichen.",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarning. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
-  },
-  "grantCollectionAccess": {
-    "message": "Gewähre Gruppen oder Mitgliedern Zugriff auf diese Sammlung."
   },
   "grantSharedFolderAccess": {
     "message": "Gruppen oder Mitgliedern Zugriff auf diesen geteilten Ordner gewähren.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccess"
   },
-  "grantCollectionAccessMembersOnly": {
-    "message": "Gewähre Mitgliedern Zugriff auf diese Sammlung."
-  },
   "grantSharedFolderAccessMembersOnly": {
     "message": "Mitgliedern Zugriff auf diesen geteilten Ordner gewähren.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccessMembersOnly"
-  },
-  "adminCollectionAccess": {
-    "message": "Administratoren können auf Sammlungen zugreifen und diese verwalten."
   },
   "adminSharedFolderAccess": {
     "message": "Administratoren können auf geteilte Ordner zugreifen und diese verwalten.",
@@ -14199,9 +14438,6 @@
   },
   "confirmationDetails": {
     "message": "Details zur Bestätigung"
-  },
-  "smFreeTrialThankYou": {
-    "message": "Vielen Dank, dass du dich für den Bitwarden Secrets Manager angemeldet hast!"
   },
   "smFreeTrialConfirmationEmail": {
     "message": "Wir haben eine Bestätigungs-E-Mail an deine E-Mail-Adresse gesendet an "
@@ -14346,9 +14582,6 @@
   "restrictedGroupAccess": {
     "message": "Du kannst dich nicht selbst zu Gruppen hinzufügen."
   },
-  "cannotAddYourselfToCollections": {
-    "message": "Du kannst dich nicht selbst zu Sammlungen hinzufügen."
-  },
   "assign": {
     "message": "Zuweisen"
   },
@@ -14373,20 +14606,11 @@
   "assignToTheseCollections": {
     "message": "Diesen Sammlungen zuweisen"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Nur Organisationsmitglieder mit Zugriff auf diese Sammlungen können die Einträge sehen."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Nur Organisationsmitglieder mit Zugriff auf diese geteilten Ordner können den Eintrag sehen."
   },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Nur Organisationsmitglieder mit Zugriff auf diese Sammlungen können die Einträge sehen."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Nur Organisationsmitglieder mit Zugriff auf die geteilten Ordner können diese Einträge sehen."
-  },
-  "selectCollectionsToAssign": {
-    "message": "Zu zuweisende Sammlungen auswählen"
   },
   "noCollectionsAssigned": {
     "message": "Es wurden keine Sammlungen zugewiesen"
@@ -14397,26 +14621,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Geteilte Ordner erfolgreich hinzugefügt"
   },
-  "itemMovedToCollection": {
-    "message": "Eintrag in Sammlung verschoben"
-  },
   "itemAddedToSharedFolder": {
     "message": "Eintrag zu geteiltem Ordner hinzugefügt"
-  },
-  "itemMovedToCollections": {
-    "message": "Eintrag in Sammlungen verschoben"
   },
   "itemAddedToSharedFolders": {
     "message": "Eintrag zu geteilten Ordnern hinzugefügt"
   },
-  "itemsMovedToCollection": {
-    "message": "Einträge in Sammlung verschoben"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Einträge zu geteiltem Ordner hinzugefügt"
-  },
-  "itemsMovedToCollections": {
-    "message": "Einträge in Sammlungen verschoben"
   },
   "itemsAddedToSharedFolders": {
     "message": "Einträge zu geteilten Ordnern hinzugefügt"
@@ -14645,15 +14857,6 @@
   },
   "smAccessRemovalWarningMaMessage": {
     "message": "Diese Aktion wird deinen Zugriff auf das Gerätekonto entfernen."
-  },
-  "machineAccountsIncluded": {
-    "message": "$COUNT$ Gerätekonten enthalten",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "additionalMachineAccountCost": {
     "message": "$COST$ pro Monat für zusätzliche Gerätekonten",
@@ -14936,30 +15139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Sammlung $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Mein Ordner $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Ordner $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
       }
     }
   },
@@ -15011,20 +15196,11 @@
   "noAccess": {
     "message": "Kein Zugriff"
   },
-  "collectionAdminConsoleManaged": {
-    "message": "Diese Sammlung ist nur über die Administrator-Konsole zugänglich"
-  },
-  "organizationOptionsMenu": {
-    "message": "Organisationsmenü umschalten"
-  },
   "vaultOptions": {
     "message": "Tresoroptionen"
   },
   "vaultItemSelect": {
     "message": "Tresor-Eintrag auswählen"
-  },
-  "collectionItemSelect": {
-    "message": "Sammlungseintrag auswählen"
   },
   "manageBillingFromProviderPortalMessage": {
     "message": "Rechnungen über das Anbieter-Portal verwalten"
@@ -15240,9 +15416,6 @@
   "memberAccessReportDesc": {
     "message": "Stelle sicher, dass Mitglieder Zugriff auf die richtigen Zugangsdaten haben und ihre Konten sicher sind. Benutze diesen Bericht, um eine CSV-Datei mit Mitgliederzugriffen und Kontokonfigurationen zu erhalten."
   },
-  "memberAccessReportPageDesc": {
-    "message": "Kontrolliere den Zugriff von Organisationsmitgliedern auf Gruppen, Sammlungen und Sammlungseinträgen. Der CSV-Export bietet eine detaillierte Aufschlüsselung pro Mitglied, einschließlich Informationen über Sammlungsberechtigungen und Kontenkonfigurationen."
-  },
   "memberAccessReportPageDescV3": {
     "message": "Überprüfe die Zugriffsrechte der Mitglieder auf Gruppen, geteilte Ordner und Einträge. Der CSV-Export liefert eine detaillierte Aufschlüsselung pro Mitglied, einschließlich Informationen zu Berechtigungen und Kontoeinstellungen."
   },
@@ -15358,20 +15531,8 @@
   "selectFolder": {
     "message": "Ordner auswählen"
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 Eintrag wird dauerhaft an die ausgewählte Organisation übertragen. Du wirst diesen Eintrag nicht mehr besitzen."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 Eintrag wird dauerhaft an den ausgewählten Tresor übertragen. Du wirst diesen Eintrag nicht mehr besitzen."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ werden dauerhaft an die ausgewählte Organisation übertragen. Du wirst diese Einträge nicht mehr besitzen.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ werden dauerhaft an den ausgewählten Tresor übertragen. Du wirst diese Einträge nicht mehr besitzen.",
@@ -15740,20 +15901,6 @@
       },
       "description": "Title for the delete organization user dialog"
     }
-  },
-  "deleteOrganizationUserWarningDesc": {
-    "message": "Dadurch werden dauerhaft alle Einträge im Besitz von $NAME$ gelöscht. Einträge aus Sammlungen sind nicht betroffen.",
-    "description": "Warning description for the delete organization user dialog",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "John Doe"
-      }
-    }
-  },
-  "deleteManyOrganizationUsersWarningDesc": {
-    "message": "Dadurch werden alle Einträge der folgenden Mitglieder dauerhaft gelöscht. Einträge aus Sammlungen sind nicht betroffen.",
-    "description": "Warning description for the bulk delete organization users dialog"
   },
   "organizationUserDeleted": {
     "message": "$NAME$ gelöscht",
@@ -16299,17 +16446,8 @@
   "userkeyRotationDisclaimerTitle": {
     "message": "Nicht vertrauenswürdige Verschlüsselungsschlüssel"
   },
-  "atRiskPassword": {
-    "message": "Gefährdetes Passwort"
-  },
   "vulnerablePassword": {
     "message": "Gefährdetes Passwort."
-  },
-  "changeNow": {
-    "message": "Jetzt ändern"
-  },
-  "removeUnlockWithPinPolicyTitle": {
-    "message": "Entsperren mit PIN entfernen"
   },
   "removeUnlockWithPinPolicyTitleVfo1": {
     "message": "Entsperren mit PIN entfernen"
@@ -16329,9 +16467,6 @@
   "viewEvents": {
     "message": "Ereignisse anzeigen"
   },
-  "cannotCreateCollection": {
-    "message": "Kostenlose Organisationen können bis zu 2 Sammlungen haben. Upgrade auf ein kostenpflichtiges Abo, um mehr Sammlungen hinzuzufügen."
-  },
   "cannotCreateSharedFolder": {
     "message": "Kostenlose Organisationen können bis zu 2 geteilte Ordner haben. Upgrade auf einen kostenpflichtigen Tarif durch, um weitere geteilte Ordner hinzuzufügen.",
     "description": "VFO1 terminology feature flag variant of cannotCreateCollection"
@@ -16346,6 +16481,27 @@
   "archiveVerb": {
     "message": "Archivieren",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Schaffe Ordnung in deinem Tresor mit dem Archiv"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Verberge Einträge, die du nicht in den Suchergebnissen oder den Auto-Ausfüllen-Vorschlägen sehen möchtest, ohne sie dabei endgültig zu verlieren."
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Versende sensible Dateien ohne Risiko"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Versende Dateien wie Steuererklärungen, Verträge und Ausweisdokumente sicher – und verzichte auf riskante E-Mail-Anhänge."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "Ende-zu-Ende-verschlüsselt"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Automatisch ablaufende Links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Dateien bis zu 500 MB senden"
   },
   "unArchive": {
     "message": "Nicht mehr archivieren"
@@ -16411,13 +16567,6 @@
   "archiveItemsPluralDescription": {
     "message": "Nach der Archivierung werden diese Einträge von den Suchergebnissen und Vorschlägen zum automatischen Ausfüllen ausgeschlossen."
   },
-  "archiveBulkItems": {
-    "message": "Einträge archivieren",
-    "description": "Verb"
-  },
-  "archiveBulkItemsConfirmDesc": {
-    "message": "Archivierte Einträge werden von allgemeinen Suchergebnissen und Auto-Ausfüllen-Vorschlägen ausgeschlossen. Bist du sicher, dass du diese Einträge archivieren möchtest?"
-  },
   "businessUnit": {
     "message": "Geschäftsbereich"
   },
@@ -16431,9 +16580,16 @@
     "message": "Sensible Informationen sicher versenden",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "sendsTitleNoItemsV2": {
+    "message": "Du hast keine Sends",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "sendsBodyNoItems": {
     "message": "Teile Dateien und Daten sicher mit jedem auf jeder Plattform. Deine Informationen bleiben Ende-zu-Ende-verschlüsselt, während die Verbreitung begrenzt wird.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "Teile Texte oder Dateien sicher mit anderen. Deine Daten werden Ende-zu-Ende verschlüsselt."
   },
   "generatorNudgeTitle": {
     "message": "Passwörter schnell erstellen"
@@ -16877,15 +17033,6 @@
       }
     }
   },
-  "limitedCollectionsV2": {
-    "message": "Bis zu $COUNT$ Sammlungen",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFoldersV2": {
     "message": "Bis zu $COUNT$ geteilte Ordner",
     "placeholders": {
@@ -17033,9 +17180,6 @@
   "blockClaimedDomainAccountCreationDescVfo1": {
     "message": "Die Kontoerstellung von beanspruchten Domains verhindern.",
     "description": "VFO1 terminology variant of 'blockClaimedDomainAccountCreationDesc', shown in the policies list"
-  },
-  "blockClaimedDomainAccountCreationDescV2": {
-    "message": "Verhindere, dass Mitglieder deine beanspruchte Domain verwenden, um Bitwarden-Konten außerhalb deiner Organisation anzulegen."
   },
   "blockClaimedDomainAccountCreationDescV2Vfo1": {
     "message": "Verhindere, dass Mitglieder deine beanspruchte Domain verwenden, um Bitwarden-Konten außerhalb deines Organisationstresors anzulegen.",
@@ -17248,8 +17392,8 @@
   "howToManageMyVault": {
     "message": "Wie kann ich meinen Tresor verwalten?"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "Einträge zu $ORGANIZATION$ übertragen",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "Übertrage deine Einträge zu $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -17257,17 +17401,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$ verlangt, dass alle Einträge aus Sicherheits- und Compliance-Gründen der Organisation gehören.",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ verlangt nun, dass alle Einträge der Mitglieder im Besitz der Organisation sind. Deine persönlichen Einträge werden in einen Ordner namens „Meine Einträge“ verschoben, den nur du sehen kannst.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "Klicke auf Akzeptieren, um das Eigentum an deinen Einträgen zu übertragen."
   },
   "openTransferItemsHelpArticle": {
     "message": "Hilfe-Artikel über das Übertragen von Einträgen öffnen"
@@ -17667,9 +17808,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Einträge sicher mit anderen teilen"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Wenn du einen Eintrag in eine Sammlung verschiebst, kannst du ihn sicher mit anderen Personen in deiner Organisation teilen."
-  },
   "coachmarkMonitorSecurityTitle": {
     "message": "Überwache deine Passwort-Sicherheit"
   },
@@ -17774,11 +17912,11 @@
   "onePasswordCheckCredentials": {
     "message": "Es ist ein Fehler aufgetreten. Überprüfe deine Zugangsdaten und versuche es erneut."
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "Nur die Anmeldung mit Passwort wird unterstützt."
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
     "message": "Nur die Anmeldung mit Passwort wird unterstützt. Versuche es erneut oder verwende eine andere Importmethode."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "Dieses 1Password-Konto verwendet eine Anmeldemethode, die nicht unterstützt wird. Versuche es erneut oder verwende eine andere Importmethode."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Gib eine gültige E-Mail-Adresse ein oder verwende eine andere Importmethode."
@@ -17797,6 +17935,9 @@
   },
   "enterValidSignInAddress": {
     "message": "Gib eine gültige Anmeldeadresse ein."
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "Das findest du in deinem 1Password-Notfall-Kit."
   },
   "secretKeyIsRequired": {
     "message": "Ein geheimer Schlüssel ist erforderlich."
@@ -17819,6 +17960,9 @@
   "onePasswordEmailHint": {
     "message": "Gib die E-Mail-Adresse ein, mit der du dich bei 1Password anmeldest"
   },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "Gib die E-Mail-Adresse ein, mit der du dich bei 1Password anmeldest. Es wird nur die Anmeldung mit Passwort unterstützt."
+  },
   "secretKey": {
     "message": "Geheimer Schlüssel"
   },
@@ -17827,6 +17971,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "Dein Konto ist durch einen geheimen Schlüssel und ein Passwort geschützt. Du musst beides eingeben, um fortzufahren."
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "Mit SSO anmelden"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Wechsel zur SSO-Anmeldeseite, um den Import in Bitwarden abzuschließen."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "Übertragung des Verschlüsselungsschlüssels"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "Melde dich bei 1Password an und gehe zu \"Ausstehende Anmeldungen\", um diese Anfrage zu verifizieren."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "Dieser Code hat nicht funktioniert. Schau auf deinem anderen Gerät nach, ob dort ein neuer Code verfügbar ist."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "Die SSO-Anmeldeseite wurde geschlossen, bevor du die Anmeldung abgeschlossen hattest. Versuche es erneut, um den Import fortzusetzen."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "Dieses Gerät wurde auf deinem anderen Gerät nicht autorisiert. Versuche es erneut oder verwende eine andere Importmethode."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Zu viele falsche Verifizierungscodes. Bitte versuche es erneut oder verwende eine andere Importmethode."
   },
   "keeperEmail": {
     "message": "Keeper E-Mail-Adresse"
@@ -18132,9 +18300,6 @@
   "organizationUserNotificationPolicyDesc": {
     "message": "Erstelle und veröffentliche ein individuelles Banner, das alle Mitglieder der Organisation nach der Anmeldung auf ihrer Tresor-Seite sehen."
   },
-  "singleOrgPrerequisite": {
-    "message": "Die Richtlinie für eine einzelne Organisation muss aktiviert sein, bevor diese Richtlinie aktiviert werden kann."
-  },
   "singleOrgPrerequisiteVfo1": {
     "message": "Die Richtlinie zur Mitgliedschaft in nur einer Organisation muss aktiviert sein, bevor diese Richtlinie aktiviert werden kann."
   },
@@ -18286,8 +18451,8 @@
   "separateDomainsWithComma": {
     "message": "Trenne Domains mit einem Komma"
   },
-  "errorImportingMyItemsMultiCollection": {
-    "message": "Du kannst keine Einträge in \"Meine Einträge\" importieren, die Teil mehrerer Sammlungen sind"
+  "errorImportingMyItemsMultiCollectionV2": {
+    "message": "Du kannst keine Einträge in \"Meine Einträge\" importieren, die zu mehreren Sammlungen gehören"
   },
   "searchDriversLicense": {
     "message": "Führerscheine suchen"
@@ -18352,29 +18517,23 @@
   "pamTabHistory": {
     "message": "Verlauf"
   },
-  "pamAccessRequestsSearchPlaceholder": {
-    "message": "Zugangsdaten, Sammlung und Anfrage suchen"
-  },
-  "pamCollectionFilter": {
-    "message": "Sammlung"
-  },
-  "pamMyRequestsGroupExtensions": {
-    "message": "Anfragen zur Verlängerung"
-  },
-  "pamMyRequestsActiveAccessSection": {
-    "message": "Aktiver Zugriff"
-  },
-  "pamMyRequestsActiveAccessEmpty": {
-    "message": "Kein aktiver Zugriff"
+  "pamMyRequestsLoaded": {
+    "message": "Anfragen geladen"
   },
   "pamMyRequestsLoadError": {
     "message": "Deine Anfragen konnte nicht geladen werden"
   },
-  "pamMyRequestsPendingSection": {
-    "message": "Ausstehend"
+  "pamStatusInUse": {
+    "message": "In Verwendung",
+    "description": "Status filter option on Access requests > My requests, selecting the rows whose access the requester currently holds. The row's own badge counts the time left rather than repeating this word."
   },
-  "pamMyRequestsPendingEmpty": {
-    "message": "Keine ausstehenden Anfragen"
+  "pamStatusEndingSoon": {
+    "message": "Endet bald",
+    "description": "Status filter option on Access requests > My requests, selecting active access within five minutes of lapsing, the same threshold at which the access badge escalates."
+  },
+  "pamNoSharedFoldersToFilter": {
+    "message": "Keine geteilten Ordner zum Filtern",
+    "description": "Tooltip on the disabled Shared folders filter on Access requests > My requests. Unlike the Status filter, this chip's options come from the rows themselves, so it has nothing to offer when the requester holds no access in any shared folder."
   },
   "pamMyRequestsEmptyTitle": {
     "message": "Du hast keine Anfragen"
@@ -18409,12 +18568,63 @@
   "pamColumnActions": {
     "message": "Aktionen"
   },
-  "pamWindowUntil": {
-    "message": "Bis $DATE$",
+  "pamWindowOnDay": {
+    "message": "$DAY$, $TIME$",
+    "description": "Puts the day in front of a time, or in front of a whole range, in the Requested window column, for example 'Tomorrow, 9 AM to 1 PM' or 'Aug 25, 8:07 PM'. Only used when the window does not fall on today.",
+    "placeholders": {
+      "day": {
+        "content": "$1",
+        "example": "Tomorrow"
+      },
+      "time": {
+        "content": "$2",
+        "example": "9 AM to 1 PM"
+      }
+    }
+  },
+  "pamWindowRange": {
+    "message": "$START$ bis $END$",
+    "description": "The range an access window covers, on the secondary line of the Requested window column on My requests and on Approvals, for example '5:11 PM to 7:11 PM', or 'Sep 30, 4:12 PM to Oct 3, 4:12 PM' when it spans days. The window's length is stated above it.",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "5:11 PM"
+      },
+      "end": {
+        "content": "$2",
+        "example": "7:11 PM"
+      }
+    }
+  },
+  "pamWindowOpenUntil": {
+    "message": "Bis $END$",
+    "description": "An access window that has already opened, so only its end is left to state, shown in the Requested window column on My requests and on Approvals. The end is a time alone when it falls today, otherwise a date and time.",
+    "placeholders": {
+      "end": {
+        "content": "$1",
+        "example": "8:07 PM"
+      }
+    }
+  },
+  "pamLeaseExpires": {
+    "message": "Läuft am $DATE$ um $TIME$ ab",
     "placeholders": {
       "date": {
         "content": "$1",
-        "example": "2025-06-15 14:00"
+        "example": "Nov 3, 2026"
+      },
+      "time": {
+        "content": "$2",
+        "example": "4:15 pm"
+      }
+    }
+  },
+  "pamLeaseExpiresToday": {
+    "message": "Läuft heute um $TIME$ ab",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "4:15 pm"
       }
     }
   },
@@ -18449,7 +18659,7 @@
   "pamResolverUnknown": {
     "message": "Unbekannter Benutzer"
   },
-  "pamInboxInCollection": {
+  "pamInboxInSharedFolder": {
     "message": "in $COLLECTION$",
     "placeholders": {
       "collection": {
@@ -18457,9 +18667,6 @@
         "example": "Production"
       }
     }
-  },
-  "pamInboxReason": {
-    "message": "Begründung"
   },
   "pamInboxReasonMissing": {
     "message": "Kein Grund angegeben"
@@ -18470,32 +18677,11 @@
   "pamInboxRequester": {
     "message": "Anfrager"
   },
-  "pamInboxDurationMinutes": {
-    "message": "$MINUTES$ min",
-    "placeholders": {
-      "minutes": {
-        "content": "$1",
-        "example": "30"
-      }
-    }
-  },
   "pamStartLeaseButton": {
     "message": "Zugriff starten"
   },
   "pamStartLeaseSuccess": {
     "message": "Zugriff gestartet."
-  },
-  "pamInboxDuration1Hour": {
-    "message": "1 Stunde"
-  },
-  "pamInboxDurationHours": {
-    "message": "$HOURS$ Stunden",
-    "placeholders": {
-      "hours": {
-        "content": "$1",
-        "example": "4"
-      }
-    }
   },
   "pamInboxStartAsap": {
     "message": "ab sofort"
@@ -18536,8 +18722,8 @@
   "pamEndLeaseSuccess": {
     "message": "Zugriff beendet."
   },
-  "pamExtendLeaseButton": {
-    "message": "Verlängern"
+  "pamExtendLeaseButtonV2": {
+    "message": "Zugriff verlängern"
   },
   "pamExtendLeaseDialogTitle": {
     "message": "Zugriff verlängern"
@@ -18621,11 +18807,15 @@
     "message": "Aktiv",
     "description": "Controlled access filter option in the vault table: items with an active access session."
   },
+  "pamControlledAccessFilterEndingSoon": {
+    "message": "Endet bald",
+    "description": "Controlled access filter option in the vault table: items whose access session is about to end."
+  },
   "pamAuditKindAccessEndedByRequester": {
     "message": "Zugriff durch Anfrager beendet"
   },
-  "pamAuditKindAccessRevoked": {
-    "message": "Zugriff widerrufen"
+  "pamAuditKindAccessRevokedByApprover": {
+    "message": "Zugriff durch Genehmiger widerrufen"
   },
   "pamAuditLoadError": {
     "message": "Der Kontroll-Pfad konnte nicht geladen werden"
@@ -18648,6 +18838,40 @@
       "days": {
         "content": "$1",
         "example": "90"
+      }
+    }
+  },
+  "pamAuditCustomRange": {
+    "message": "$START$ bis $END$",
+    "description": "The custom range in force on the audit log's Time period filter, shown on the filter chip and as the selected option in its menu.",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "Nov 1, 2026"
+      },
+      "end": {
+        "content": "$2",
+        "example": "Nov 4, 2026"
+      }
+    }
+  },
+  "pamAuditCustomRangeFrom": {
+    "message": "Ab $START$",
+    "description": "A custom range on the audit log's Time period filter that has a start date but no end date.",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "Nov 1, 2026"
+      }
+    }
+  },
+  "pamAuditCustomRangeUntil": {
+    "message": "Bis $END$",
+    "description": "A custom range on the audit log's Time period filter that has an end date but no start date.",
+    "placeholders": {
+      "end": {
+        "content": "$1",
+        "example": "Nov 4, 2026"
       }
     }
   },
@@ -18684,8 +18908,8 @@
   "pamAuditIncomplete": {
     "message": "Unvollständig"
   },
-  "pamAuditIncompleteTooltip": {
-    "message": "Diese Aktion wurde erfasst, ihr Ergebnis wurde jedoch nie bestätigt – möglicherweise ist sie fehlgeschlagen oder wurde unterbrochen."
+  "pamAuditOutcomeUnconfirmedTooltip": {
+    "message": "Diese Aktion wurde aufgezeichnet, ihr Ergebnis aber nie bestätigt. Sie ist möglicherweise fehlgeschlagen oder wurde unterbrochen."
   },
   "pamAuditKindRequestSubmitted": {
     "message": "Zugriff angefragt"
@@ -18705,6 +18929,9 @@
   "pamAuditKindRequestExpiredUnactivated": {
     "message": "Genehmigung ohne Nutzung abgelaufen"
   },
+  "pamAuditKindRequestSubmissionRejected": {
+    "message": "Anfrage abgelehnt"
+  },
   "pamAuditKindAccessActivated": {
     "message": "Zugriff aktiviert"
   },
@@ -18722,6 +18949,12 @@
   },
   "pamAuditKindCredentialAccessDenied": {
     "message": "Zugriff auf Zugangsdaten abgelehnt"
+  },
+  "pamAuditKindCredentialUngated": {
+    "message": "Kontrollierter Zugriff umgangen"
+  },
+  "pamAuditKindVaultExported": {
+    "message": "Tresor exportiert"
   },
   "pamAuditKindRuleCreated": {
     "message": "Zugriffsregel erstellt"
@@ -18753,11 +18986,71 @@
   "pamAccessRequestDetailsTitle": {
     "message": "Anfragedetails"
   },
+  "pamAccessRequestDetailsHeading": {
+    "message": "Details",
+    "description": "Heading over the request's own fields in the access request dialog."
+  },
   "pamAccessRequestLeaseTitle": {
     "message": "Zugriff"
   },
   "pamAccessRequestDecisionLogTitle": {
     "message": "Entscheidungsprotokoll"
+  },
+  "pamAccessRequestDecisionHeading": {
+    "message": "Entscheidung",
+    "description": "Heading over who decided a request and when, in the access request dialog."
+  },
+  "pamDecisionApprovedBy": {
+    "message": "Genehmigt von",
+    "description": "Label for who approved an access request."
+  },
+  "pamDecisionDeniedBy": {
+    "message": "Abgelehnt von",
+    "description": "Label for who denied an access request."
+  },
+  "pamDecisionRevokedBy": {
+    "message": "Widerrufen von",
+    "description": "Label for who revoked an approved access request or withdrew its approval."
+  },
+  "pamDecisionEndedBy": {
+    "message": "Beendet von",
+    "description": "Label for the requester who ended their own access."
+  },
+  "pamDecisionEmail": {
+    "message": "E-Mail",
+    "description": "Label for the deciding approver's email address."
+  },
+  "pamDecisionComment": {
+    "message": "Kommentar zur Entscheidung",
+    "description": "Label for the note an approver left with their decision."
+  },
+  "pamStartSessionButton": {
+    "message": "Sitzung starten",
+    "description": "Starts the approved access window, on the access request dialog. The tables call the same action 'Start access'."
+  },
+  "pamEndSessionButton": {
+    "message": "Sitzung beenden",
+    "description": "Ends a running access session as the approver, on the access request dialog. The tables call the same action 'Revoke'."
+  },
+  "pamDecisionAutomatic": {
+    "message": "System (automatisch)",
+    "description": "Stands in for the approver when an access rule decided a request on its own. Distinct from the audit drawer's 'Access rule' label, which names the field rather than the decider."
+  },
+  "pamSubmitNewRequest": {
+    "message": "Neue Anfrage senden",
+    "description": "Takes a requester back to the item to raise a fresh request, after theirs was denied or expired."
+  },
+  "pamWithdrawReasonLabel": {
+    "message": "Grund",
+    "description": "Label for the note an approver must give when withdrawing an approval."
+  },
+  "pamWithdrawReasonPlaceholder": {
+    "message": "Wird der anfragenden Person in ihrem Entscheidungsprotokoll angezeigt.",
+    "description": "Placeholder for the withdrawal reason field."
+  },
+  "pamWithdrawReasonHint": {
+    "message": "Fasse dich kurz. Die anfragende Person liest das direkt.",
+    "description": "Hint under the withdrawal reason field."
   },
   "pamAccessRequestNotFound": {
     "message": "Zugriffsanfrage nicht verfügbar"
@@ -18768,36 +19061,96 @@
   "pamAccessRequestLoadError": {
     "message": "Diese Zugriffsanfrage konnte nicht geladen werden."
   },
-  "pamActiveLeaseBannerTitle": {
-    "message": "Du hast aktiven Zugriff auf diesen Eintrag – $DURATION$ verbleibend",
+  "pamActiveLeaseBannerTitleV2": {
+    "message": "Zugriff aktiv • noch $DURATION$",
     "placeholders": {
       "duration": {
         "content": "$1",
-        "example": "23m"
+        "example": "20 days"
       }
     }
   },
-  "pamActiveLeaseBannerEndingSoonTitle": {
-    "message": "Der Zugriff auf diesen Eintrag endet bald — $DURATION$ verbleibend",
+  "pamActiveLeaseBannerEndingSoonTitleV2": {
+    "message": "Endet bald • noch $DURATION$",
     "placeholders": {
       "duration": {
         "content": "$1",
-        "example": "4m"
+        "example": "4 minutes"
       }
     }
   },
   "pamPendingRequestBannerHeading": {
     "message": "Zugriffsanfrage wartet auf Genehmigung"
   },
-  "pamApprovedRequestBannerHeading": {
-    "message": "Zugriff genehmigt"
+  "pamPendingSubmittedJustNow": {
+    "message": "Gerade eben gesendet"
   },
-  "pamApprovedRequestBannerDuration": {
-    "message": "$DURATION$ Zugriff",
+  "pamPendingSubmittedAgo": {
+    "message": "Gesendet $WHEN$",
     "placeholders": {
-      "duration": {
+      "when": {
         "content": "$1",
-        "example": "1 hour"
+        "example": "5 minutes ago"
+      }
+    }
+  },
+  "pamPrivilegedCredentialsHeading": {
+    "message": "Berechtigte Zugangsdaten"
+  },
+  "pamLicenseNeededTooltip": {
+    "message": "Privileged Controls-Lizenz erforderlich",
+    "description": "Tooltip on the disabled Request access button of a member without a Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
+  },
+  "pamRequestToUse": {
+    "message": "Nutzung anfragen"
+  },
+  "pamEndedBannerHeading": {
+    "message": "Dein Zugriff ist beendet"
+  },
+  "pamEndedBannerBody": {
+    "message": "Die Leihfrist für diese Zugangsdaten ist abgelaufen. Da dein Zugriff beendet ist, werden diese Zugangsdaten jetzt erneuert."
+  },
+  "pamUnavailableBannerHeading": {
+    "message": "Du kannst gerade keinen Zugriff anfordern"
+  },
+  "pamUnavailableBannerBody": {
+    "message": "Die Zugriffsregel dieser Zugangsdaten erlaubt keine Anfragen aus deinem aktuellen Netzwerk oder zu diesem Zeitpunkt."
+  },
+  "pamSlotTakenHeading": {
+    "message": "Jemand anderes verwendet diese Zugangsdaten",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "Du kannst den Zugriff anfragen, dadurch werden diese Zugangsdaten jedoch nicht für dich reserviert."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "Du kannst mit dem Zugriff starten, sobald die andere Person fertig ist."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "Du kannst den Zugriff anfragen, sobald die andere Person fertig ist."
+  },
+  "pamApprovedRequestBannerHeadingV2": {
+    "message": "Einsatzbereit"
+  },
+  "pamApprovedAccessUntilToday": {
+    "message": "Du kannst bis heute $TIME$ auf diese Zugangsdaten zugreifen.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "4:45 PM"
+      }
+    }
+  },
+  "pamApprovedAccessUntil": {
+    "message": "Du kannst bis $DATE$ um $TIME$ auf diese Zugangsdaten zugreifen.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "4:45 PM"
+      },
+      "date": {
+        "content": "$2",
+        "example": "Nov 6, 2026"
       }
     }
   },
@@ -18807,17 +19160,17 @@
   "pamRequestAccessBannerHeading": {
     "message": "Du kannst Zugriff anfordern"
   },
-  "pamUnlicensedBannerHeading": {
-    "message": "Privileged Controls-Lizenz erforderlich",
+  "pamUnlicensedBannerHeadingV2": {
+    "message": "Du benötigst eine Privileged Controls-Lizenz, um diesen Eintrag zu verwenden",
     "description": "Heading of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
-  },
-  "pamUnlicensedBannerBody": {
-    "message": "Du benötigst eine Privileged Controls-Lizenz, um diesen Eintrag anzuzeigen. Bitte deinen Administrator, deine Lizenz zu aktivieren.",
-    "description": "Body of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamUnlicensedBannerRequestUnavailable": {
     "message": "Zugriffsanfragen sind nicht möglich, solange keine Lizenz vorhanden ist.",
     "description": "Explains to a member without a Privileged Controls license why no request button is offered on a privileged item."
+  },
+  "pamUnlicensedBannerBodyV2": {
+    "message": "Bitte deinen Administrator, deine Lizenz zu aktivieren.",
+    "description": "Body of the message shown on a privileged item to a member who has no Privileged Controls license. 'Privileged Controls' is a product name and should not be translated."
   },
   "pamStartLeaseErrorWindowNotStarted": {
     "message": "Das genehmigte Zugriffsfenster wurde noch nicht gestartet."
@@ -18859,8 +19212,8 @@
       }
     }
   },
-  "pamRequestAccessBannerMaxDurationAutomatic": {
-    "message": "Zugriff für bis zu $DURATION$. Sofortige Genehmigung, sofern du die Bedingungen erfüllst",
+  "pamRequestAccessBannerMaxDurationInstantApproval": {
+    "message": "Zugriff für bis zu $DURATION$. Wenn du die Voraussetzungen erfüllst, erhältst du sofort eine Genehmigung.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -18904,8 +19257,8 @@
   "pendingStateCancelError": {
     "message": "Die Anfrage konnte nicht abgebrochen werden."
   },
-  "requestAccessModalSubmit": {
-    "message": "Zugriff anfragen"
+  "requestAccessModalSubmitV2": {
+    "message": "Anfrage senden"
   },
   "requestAccessModalAutomaticDescription": {
     "message": "Wähle die Dauer aus. Du erhältst sofortigen Zugriff für diesen Zeitraum."
@@ -18913,8 +19266,14 @@
   "requestAccessModalHumanDescription": {
     "message": "Wähle ein Zeitfenster aus und erkläre dem Genehmiger, warum du Zugriff benötigst. Dieser wird deine Anfrage prüfen und eine Entscheidung treffen."
   },
-  "requestAccessModalDuration": {
-    "message": "Dauer"
+  "requestAccessModalDurationV2": {
+    "message": "Wie lange brauchst du ihn?"
+  },
+  "requestAccessModalDurationHint": {
+    "message": "Du erhältst eine Benachrichtigung, sobald die Anfrage genehmigt ist. Deine Zeit läuft erst, wenn du diese Zugangsdaten verwendest."
+  },
+  "requestAccessModalDetailsHeading": {
+    "message": "Anfragedetails"
   },
   "requestAccessModalStartDate": {
     "message": "Startdatum"
@@ -18994,20 +19353,20 @@
       }
     }
   },
-  "requestAccessModalReasonRequired": {
-    "message": "Begründung"
+  "requestAccessModalReasonRequiredV2": {
+    "message": "Warum brauchst du ihn?"
   },
-  "requestAccessModalReasonOptional": {
-    "message": "Grund (optional)"
+  "requestAccessModalReasonOptionalV2": {
+    "message": "Warum brauchst du ihn?"
   },
-  "requestAccessModalReasonPlaceholder": {
-    "message": "Warum benötigst du Zugriff?"
+  "requestAccessModalReasonPlaceholderV2": {
+    "message": "z. B. Quartalsprüfung, einige schreibgeschützte Abfragen ausführen"
   },
-  "requestAccessModalAutomaticReasonHint": {
-    "message": "Dieser Grund wird mit deiner Zugriffsanfrage gespeichert."
+  "requestAccessModalAutomaticReasonHintV2": {
+    "message": "Für die genehmigende Person sichtbar und im Kontroll-Protokoll gespeichert."
   },
-  "requestAccessModalHumanReasonHint": {
-    "message": "Die Genehmiger sehen diesen Grund, wenn sie deine Anfrage prüfen."
+  "requestAccessModalHumanReasonHintV2": {
+    "message": "Für die genehmigende Person sichtbar und im Kontroll-Protokoll gespeichert."
   },
   "requestAccessModalGenericError": {
     "message": "Der Zugriff konnte nicht angefragt werden. Versuche es erneut."
@@ -19015,32 +19374,23 @@
   "requestAccessModalAlreadyActive": {
     "message": "Du hast bereits aktiven Zugriff auf diesen Eintrag."
   },
-  "requestAccessModalApprovedSuccess": {
-    "message": "Zugriff genehmigt — Wähle \"Zugriff starten\", um zu beginnen."
+  "requestAccessModalApprovedSuccessV2": {
+    "message": "Zugriff genehmigt. Wähle Zugriff starten, um zu beginnen."
   },
-  "requestAccessModalRequestCreatedSuccess": {
-    "message": "Anfrage eingereicht — Warten auf Genehmigung."
-  },
-  "pamApprovalsActiveAccessEmpty": {
-    "message": "Kein aktiver Zugriff"
-  },
-  "pamApprovalsActiveAccessSection": {
-    "message": "Aktiver Zugriff"
-  },
-  "pamApprovalsCollectionFilter": {
-    "message": "Sammlung"
-  },
-  "pamApprovalsPendingEmpty": {
-    "message": "Es warten keine Anfragen auf deine Entscheidung"
-  },
-  "pamApprovalsPendingSection": {
-    "message": "Warten auf Genehmigung"
+  "requestAccessModalRequestCreatedSuccessV2": {
+    "message": "Zugriff angefragt"
   },
   "pamApprovalsRequesterFilter": {
     "message": "Anfrager"
   },
-  "pamApprovalsSearchPlaceholder": {
-    "message": "Zugangsdaten, Sammlung und Anfrage suchen"
+  "pamApprovalsApproveRequest": {
+    "message": "Anfrage genehmigen"
+  },
+  "pamApprovalsDenyRequest": {
+    "message": "Anfrage ablehnen"
+  },
+  "pamApprovalsRevokeAccess": {
+    "message": "Zugriff widerrufen"
   },
   "pamDecideAdditionalInformation": {
     "message": "Zusätzliche Informationen"
@@ -19080,12 +19430,6 @@
   },
   "pamInboxCommentPlaceholder": {
     "message": "Optionalen Kommentar hinzufügen"
-  },
-  "pamInboxConfirmApproveButton": {
-    "message": "Anfrage genehmigen"
-  },
-  "pamInboxConfirmDenyButton": {
-    "message": "Anfrage ablehnen"
   },
   "pamInboxDecisionFailed": {
     "message": "Die Entscheidung konnte nicht erfasst werden"
@@ -19135,6 +19479,38 @@
   "pamInboxLoadFailed": {
     "message": "Posteingang konnte nicht geladen werden"
   },
+  "pamHistoryLoadFailed": {
+    "message": "Verlauf konnte nicht geladen werden"
+  },
+  "pamHistoryRequestCount": {
+    "message": "$COUNT$ Anfragen",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "0"
+      }
+    }
+  },
+  "pamHistoryRequestCountSingular": {
+    "message": "1 Anfrage"
+  },
+  "pamHistoryRangeOfTotal": {
+    "message": "$START$–$END$ von $TOTAL$ Anfragen",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "1"
+      },
+      "end": {
+        "content": "$2",
+        "example": "10"
+      },
+      "total": {
+        "content": "$3",
+        "example": "42"
+      }
+    }
+  },
   "pamInboxRequestReasonLabel": {
     "message": "Grund der Anfrage"
   },
@@ -19153,11 +19529,8 @@
   "pamInboxWithdrawApprovalFailed": {
     "message": "Die Genehmigung konnte nicht zurückgezogen werden"
   },
-  "pamInboxWindow": {
-    "message": "Angefragte Frist"
-  },
-  "pamApprovalsNoResults": {
-    "message": "Es wurden keine Zugriffsanfragen gefunden, die deinen Filtern entsprechen."
+  "pamAccessRequestsNoResults": {
+    "message": "Keine Zugriffsanfragen entsprechen deinen Filtern."
   },
   "pamApprovalsLoaded": {
     "message": "Zugriffsanfragen wurden geladen"
@@ -19173,6 +19546,20 @@
   },
   "pamInboxRevokeConfirm": {
     "message": "Dadurch wird der Zugriff des Mitglieds sofort widerrufen. Um ihn wiederzuerlangen, ist eine neue Genehmigung erforderlich."
+  },
+  "pamWithdrawApprovalConfirmMessage": {
+    "message": "Damit ziehst du deine Genehmigung für $ITEM$ zurück. Der Zugriff startet nicht, und $REQUESTER$ benötigt eine neue Genehmigung, um ihn zu erhalten.",
+    "description": "Warning on the withdraw-approval confirmation. The item and requester names render in bold.",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "Prod database"
+      },
+      "requester": {
+        "content": "$2",
+        "example": "devon.ortiz"
+      }
+    }
   },
   "pamWithdrawApprovalWarningOne": {
     "message": "Damit ziehst du deine Genehmigung zurück für",
@@ -19225,9 +19612,9 @@
   "pamAccessRules": {
     "message": "Zugriffsregeln"
   },
-  "pamCollectionRequiresRequest": {
-    "message": "Einträge in dieser Sammlung benötigen eine Anfrage.",
-    "description": "Names the restriction on a collection governed by an access rule. Shared verbatim by the lock indicator in the vault's Filters sidebar and the banner shown when the collection is opened; the two must always say the same thing."
+  "pamSharedFolderRequiresRequest": {
+    "message": "Einträge in diesem geteilten Ordner erfordern eine Anfrage.",
+    "description": "Names the restriction on a shared folder governed by an access rule: its items cannot be opened until the user requests access and an approver grants it. Shared verbatim by the lock indicator in the vault's Filters sidebar and the callout shown when the shared folder is opened; the two must always say the same thing. 'Shared folder' is the product name for a collection and stays capitalised."
   },
   "pamGatedCollectionBannerName": {
     "message": "Berechtigter Zugriff",
@@ -19291,11 +19678,11 @@
   "pamAccessRuleOptionalConditionsHeading": {
     "message": "Optionale Bedingungen"
   },
-  "pamAccessRuleCollectionsSelect": {
-    "message": "Sammlungen auswählen"
+  "pamAccessRuleSharedFoldersSelect": {
+    "message": "Geteilte Ordner auswählen"
   },
-  "pamAccessRuleCollectionsHint": {
-    "message": "Diese Zugriffsregel gilt für alle ausgewählten Sammlungen."
+  "pamAccessRuleSharedFoldersHint": {
+    "message": "Diese Zugriffsregel gilt für alle ausgewählten geteilten Ordner."
   },
   "pamAccessRuleEventLogNotice": {
     "message": "Alle Anfragen und Entscheidungen werden protokolliert."
@@ -19303,8 +19690,8 @@
   "pamAccessRuleViewAuditLog": {
     "message": "Kontroll-Protokoll anzeigen"
   },
-  "pamAccessRuleCollectionsLoadError": {
-    "message": "Sammlungen konnten nicht geladen werden. Lade die Seite neu, um es erneut zu versuchen."
+  "pamAccessRuleSharedFoldersLoadError": {
+    "message": "Geteilte Ordner konnten nicht geladen werden. Aktualisiere die Seite, um es erneut zu versuchen."
   },
   "pamAccessRuleDefaultDurationHint": {
     "message": "Diese Dauer wird in Zugangsanfragen vorab ausgefüllt."
@@ -19323,36 +19710,6 @@
   },
   "pamAccessRuleMaxDurationLimitHint": {
     "message": "Der Zugriff ist auf diese Länge beschränkt, unabhängig davon, welche Dauer angefragt wird."
-  },
-  "pamAccessRuleDuration15m": {
-    "message": "15 Minuten"
-  },
-  "pamAccessRuleDuration30m": {
-    "message": "30 Minuten"
-  },
-  "pamAccessRuleDuration1h": {
-    "message": "1 Stunde"
-  },
-  "pamAccessRuleDuration2h": {
-    "message": "2 Stunden"
-  },
-  "pamAccessRuleDuration4h": {
-    "message": "4 Stunden"
-  },
-  "pamAccessRuleDuration8h": {
-    "message": "8 Stunden"
-  },
-  "pamAccessRuleDuration1d": {
-    "message": "1 Tag"
-  },
-  "pamAccessRuleDuration2d": {
-    "message": "2 Tage"
-  },
-  "pamAccessRuleDuration7d": {
-    "message": "7 Tage"
-  },
-  "pamAccessRuleDuration30d": {
-    "message": "30 Tage"
   },
   "pamAccessRuleSingleActiveUser": {
     "message": "Es kann jeweils nur 1 Benutzer aktiven Zugriff haben"
@@ -19381,8 +19738,8 @@
   "pamAccessRuleApprovers": {
     "message": "Genehmiger"
   },
-  "pamAccessRuleApproversCollectionManagers": {
-    "message": "Sammlungs-Verwalter"
+  "pamAccessRuleApproversSharedFolderManagers": {
+    "message": "Verwalter geteilter Ordner"
   },
   "pamAccessRuleDuplicateName": {
     "message": "$NAME$ (Kopie)",
@@ -19407,8 +19764,8 @@
       }
     }
   },
-  "pamAccessRuleCopyCreated": {
-    "message": "Kopie erstellt. Wähle die Sammlungen aus, für die sie gelten soll."
+  "pamAccessRuleCopyCreatedSharedFolder": {
+    "message": "Kopie erstellt. Wähle die geteilten Ordner aus, für die sie gilt."
   },
   "pamAccessRuleCreated": {
     "message": "Zugriffsregel erstellt."
@@ -19422,8 +19779,8 @@
   "pamAccessRuleDeleteConfirmTitle": {
     "message": "Zugriffsregel löschen?"
   },
-  "pamAccessRuleDeleteConfirmDescription": {
-    "message": "Dadurch wird diese Regel dauerhaft entfernt. Benutzer in den von ihr reglementierten Sammlungen erhalten wieder normalen Zugriff."
+  "pamAccessRuleDeleteConfirmDescriptionSharedFolder": {
+    "message": "Dadurch wird diese Regel dauerhaft entfernt. Benutzer in den geteilten Ordnern, für die sie gilt, erhalten wieder normalen Zugriff."
   },
   "pamAccessRuleDeactivateConfirmTitle": {
     "message": "Zugriffsregel deaktivieren"
@@ -19434,17 +19791,20 @@
   "pamAccessRuleSaveErrorGeneric": {
     "message": "Es ist ein Fehler aufgetreten. Deine Regel wurde nicht gespeichert, aber deine Angaben sind weiterhin vorhanden."
   },
+  "pamAccessRuleUnsupportedConditions": {
+    "message": "Diese Regel enthält eine Bedingung, die in dieser Version von Bitwarden nicht bearbeitet werden kann, sodass sie hier nicht gespeichert werden kann."
+  },
   "pamAccessRuleNameRequired": {
     "message": "Einen Namen eingeben."
   },
   "pamAccessRuleErrorNameTaken": {
     "message": "Eine andere Regel verwendet bereits diesen Namen. Gib einen anderen Namen ein."
   },
-  "pamAccessRuleErrorCollectionsGoverned": {
-    "message": "Für eine dieser Sammlungen gilt bereits eine andere Zugriffsregel. Wähle andere Sammlungen aus."
+  "pamAccessRuleErrorSharedFoldersGoverned": {
+    "message": "Eine andere Zugriffsregel deckt bereits einen dieser geteilten Ordner ab. Wähle andere geteilte Ordner aus."
   },
-  "pamAccessRuleErrorCollectionsGovernedNamed": {
-    "message": "Für $COLLECTIONS$ gilt bereits eine andere Zugriffsregel. Wähle andere Sammlungen aus.",
+  "pamAccessRuleErrorSharedFoldersGovernedNamed": {
+    "message": "Eine andere Zugriffsregel deckt bereits $COLLECTIONS$ ab. Wähle andere geteilte Ordner aus.",
     "placeholders": {
       "collections": {
         "content": "$1",
@@ -19452,11 +19812,11 @@
       }
     }
   },
-  "pamAccessRuleErrorCollectionsMissing": {
-    "message": "Eine der von dir ausgewählten Sammlungen existiert nicht mehr. Wähle eine andere Sammlung aus."
+  "pamAccessRuleErrorSharedFoldersMissing": {
+    "message": "Einer der ausgewählten geteilten Ordner existiert nicht mehr. Wähle einen anderen geteilten Ordner aus."
   },
-  "pamAccessRuleErrorCollectionsForeign": {
-    "message": "Eine der von dir ausgewählten Sammlungen gehört nicht zu dieser Organisation. Wähle eine andere Sammlung aus."
+  "pamAccessRuleErrorSharedFoldersForeign": {
+    "message": "Einer der ausgewählten geteilten Ordner gehört nicht zu dieser Organisation. Wähle einen anderen geteilten Ordner aus."
   },
   "pamAccessRuleErrorExtensionLengthRequired": {
     "message": "Wähle die maximale Verlängerung oder deaktiviere Verlängerungen."
@@ -19467,8 +19827,8 @@
   "pamNoAccessRulesYetTitle": {
     "message": "Noch keine Zugriffsregeln"
   },
-  "pamNoAccessRulesYetDescription": {
-    "message": "Erstelle eine Regel, um sensible Sammlungen zusätzlich zu schützen."
+  "pamNoAccessRulesYetDescriptionSharedFolder": {
+    "message": "Erstelle eine Regel, um sensible geteilte Ordner zusätzlich zu schützen."
   },
   "pamAccessRuleCreateCustom": {
     "message": "Eigene Regel erstellen"
@@ -19506,17 +19866,17 @@
   "pamTemplateIpRestrictedName": {
     "message": "IP-beschränkter Zugriff"
   },
-  "pamAccessRuleCollectionsColumn": {
-    "message": "Sammlungen"
+  "pamAccessRuleSharedFoldersColumn": {
+    "message": "Geteilte Ordner"
   },
   "pamAccessRuleCollectionsNone": {
     "message": "Nicht zugewiesen"
   },
-  "pamAccessRuleCollectionCountSingular": {
-    "message": "1 Sammlung"
+  "pamAccessRuleSharedFolderCountSingular": {
+    "message": "1 geteilter Ordner"
   },
-  "pamAccessRuleCollectionCount": {
-    "message": "$COUNT$ Sammlungen",
+  "pamAccessRuleSharedFolderCount": {
+    "message": "$COUNT$ geteilte Ordner",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -19857,52 +20217,8 @@
   "resetToDefault": {
     "message": "Auf Standard zurücksetzen"
   },
-  "httpAuthenticationSettingLabel": {
-    "message": "Anmelde-Aufforderungen im Browser automatisch ausfüllen",
-    "description": "Label for the item setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
-  },
-  "httpAuthenticationSettingDescription": {
-    "message": "Auf einfache HTTP-Authentifizierungsanfragen von Websites antworten, die mit diesem Zugangsdaten-Eintrag übereinstimmen."
-  },
-  "openHttpAuthenticationHelpArticleSignpost": {
-    "message": "Hilfe-Artikel zum automatischen Ausfüllen von Anmelde-Aufforderungen im Browser öffnen"
-  },
-  "httpAuthenticationSettingWarning": {
-    "message": "Websites können diese Aufforderungen ohne dein Wissen auslösen, wodurch deine Zugangsdaten kompromittiert werden könnten.",
-    "description": "Warning shown beneath the item setting that lets the extension respond to HTTP basic authentication prompts"
-  },
-  "httpAuthenticationSettingRequiresMatchDetectionGuidance": {
-    "message": "Um diese Einstellung zu verwenden, wähle für jede Website dieses Zugangsdaten-Eintrags eine andere Option zur Übereinstimmungserkennung als \"Standard\"."
-  },
-  "turnOnHttpAuthenticationTitle": {
-    "message": "\"Anmelde-Aufforderungen im Browser automatisch ausfüllen\" aktivieren?"
-  },
-  "turnOnHttpAuthenticationRepromptConflictPrompt": {
-    "message": "\"Master-Passwort erneut abfragen\" wird für diesen Eintrag deaktiviert. Beide Einstellungen können nicht gleichzeitig aktiviert sein."
-  },
-  "turnOnPasswordRepromptTitle": {
-    "message": "\"Master-Passwort erneut abfragen\" aktivieren?"
-  },
-  "turnOnPasswordRepromptHttpAuthenticationConflictPrompt": {
-    "message": "\"Anmelde-Aufforderungen im Browser automatisch ausfüllen\" wird für diesen Eintrag deaktiviert. Beide Einstellungen können nicht gleichzeitig aktiviert sein."
-  },
-  "useDefaultMatchDetectionTitle": {
-    "message": "Standard-Übereinstimmungserkennung verwenden?"
-  },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "Websites, die die Standard-Übereinstimmungserkennung verwenden, können nicht mit Anmelde-Aufforderungen des Browsers genutzt werden. \"Anmelde-Aufforderungen im Browser automatisch ausfüllen\" wird für diesen Eintrag deaktiviert."
-  },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "\"Anmelde-Aufforderungen im Browser automatisch ausfüllen\" deaktiviert"
-  },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "Für diesen Eintrag ist die Option \"Master-Passwort erneut abfragen\" aktiviert, daher wurde \"Anmelde-Aufforderungen im Browser automatisch ausfüllen\" deaktiviert. Speicher den Eintrag, um diese Änderung beizubehalten."
-  },
   "pamRotation": {
     "message": "Erneuerung"
-  },
-  "pamRotationSubtitle": {
-    "message": "Füge verwaltete Zugangsdaten sowie die Zielsysteme hinzu, auf denen diese Zugangsdaten gespeichert sind. Registriere anschließend Zugriffsverbinder, die in deinem Netzwerk laufen und die Erneuerung durchführen. Nach der Konfiguration können die Zugangsdaten auf den Zielsystemen automatisch erneuert werden."
   },
   "pamRotationTabManagedCredentials": {
     "message": "Verwaltete Zugangsdaten"
@@ -20041,6 +20357,50 @@
       }
     }
   },
+  "pamRotationScheduleColumnEveryDayUtc": {
+    "message": "Jeden Tag um $TIME$ UTC",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "02:00"
+      }
+    }
+  },
+  "pamRotationScheduleColumnEveryNDaysUtc": {
+    "message": "Alle $COUNT$ Tage um $TIME$ UTC",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "7"
+      },
+      "time": {
+        "content": "$2",
+        "example": "02:00"
+      }
+    }
+  },
+  "pamRotationScheduleColumnEveryMonthUtc": {
+    "message": "Jeden Monat um $TIME$ UTC",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "02:00"
+      }
+    }
+  },
+  "pamRotationScheduleColumnEveryNMonthsUtc": {
+    "message": "Alle $COUNT$ Monate um $TIME$ UTC",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "time": {
+        "content": "$2",
+        "example": "02:00"
+      }
+    }
+  },
   "pamRotationScheduleTimezoneHint": {
     "message": "Die Zeitpläne laufen in UTC, nicht in deiner lokalen Zeitzone."
   },
@@ -20074,20 +20434,14 @@
   "pamTargetSystemNew": {
     "message": "Neues Zielsystem"
   },
-  "pamTargetSystemSearch": {
-    "message": "Zielsysteme suchen"
-  },
-  "pamTargetSystemMethodColumn": {
-    "message": "Methode"
-  },
   "pamTargetSystemTypeColumn": {
     "message": "Typ"
   },
-  "pamTargetSystemSessionTerminationColumn": {
-    "message": "Sitzungsabbruch"
+  "pamTargetSystemManagedCredentialsColumn": {
+    "message": "Verwaltete Zugangsdaten"
   },
-  "pamTargetSystemSessionTerminationYes": {
-    "message": "Unterstützt"
+  "pamTargetSystemNone": {
+    "message": "Keine"
   },
   "pamTargetSystemSessionTerminationNo": {
     "message": "Nicht unterstützt"
@@ -20110,11 +20464,11 @@
   "pamTargetSystemTemplateEntraSummary": {
     "message": "Bitwarden erneuert automatisch das Anwendungsgeheimnis für Microsoft Entra ID."
   },
+  "pamTargetSystemTemplateActiveDirectorySummary": {
+    "message": "Bitwarden erneuert automatisch das Passwort eines Domänenkontos auf einem von dir betriebenen Active Directory-Server."
+  },
   "pamTargetSystemTemplateCustomScriptSummaryConnector": {
     "message": "Bitwarden erneuert die Zugangsdaten automatisch, indem es dein Skript auf einem registrierten Zugriffsverbinder ausführt."
-  },
-  "pamTargetSystemNoFilterResults": {
-    "message": "Keine Zielsysteme entsprechen deinen Filtern."
   },
   "pamTargetSystemEditTarget": {
     "message": "Zielsystem bearbeiten"
@@ -20143,6 +20497,12 @@
   "pamTargetSystemAssignConnectorNoOptions": {
     "message": "Alle aktiven Zugriffsverbinder sind bereits diesem Zielsystem zugewiesen."
   },
+  "pamTargetSystemAssignConnectorsManualHint": {
+    "message": "Nur bei automatischer Erneuerung."
+  },
+  "pamTargetSystemDeleteBlockedHint": {
+    "message": "Entferne zuerst die zugehörigen verwalteten Zugangsdaten."
+  },
   "pamTargetSystemAssignConnectorManual": {
     "message": "Zugriffsverbinder können nur Zielsystemen zugewiesen werden, für die die automatische Erneuerung eingestellt ist."
   },
@@ -20152,14 +20512,11 @@
   "pamTargetSystemAssignConnectorNone": {
     "message": "Es gibt keine aktiven Zugriffsverbinder, die zugewiesen werden können. Registriere einen im Zugriffsverbinder-Tab oder aktiviere einen bereits vorhandenen."
   },
-  "pamTargetSystemAssignGoToConnectors": {
-    "message": "Zu Zugriffsverbindern wechseln"
+  "pamTargetSystemDeactivateDialogTitle": {
+    "message": "Zielsystem deaktivieren"
   },
-  "pamTargetSystemDeactivateTitle": {
-    "message": "Zielsystem deaktivieren?"
-  },
-  "pamTargetSystemDeactivateContent": {
-    "message": "Durch die Deaktivierung dieses Zielsystems werden keine neuen Erneuerungen mehr angeboten. Ausstehende Aufträge werden so behandelt, dass sie nicht mehr beansprucht werden können. Bereits laufende Erneuerungen werden bis zum Abschluss fortgesetzt."
+  "pamTargetSystemDeactivateDialogContent": {
+    "message": "Auf diesem Zielsystem starten keine neuen Erneuerungen, bis du es aktivierst. Laufende Erneuerungen werden abgeschlossen, ausstehende werden zurückgehalten."
   },
   "pamTargetSystemDeactivateConfirm": {
     "message": "Deaktivieren"
@@ -20167,32 +20524,29 @@
   "pamTargetSystemDeactivateSuccess": {
     "message": "Zielsystem deaktiviert."
   },
+  "pamTargetSystemDeactivateFailed": {
+    "message": "Konnte nicht deaktiviert werden. Versuche es erneut."
+  },
   "pamTargetSystemActivateSuccess": {
     "message": "Zielsystem aktiviert."
   },
-  "pamTargetSystemDeleteTitle": {
-    "message": "Zielsystem löschen?"
+  "pamTargetSystemActivateFailed": {
+    "message": "Konnte nicht aktiviert werden. Versuche es erneut."
   },
-  "pamTargetSystemDeleteContent": {
-    "message": "Das Löschen von $NAME$ ist endgültig. Alle verwalteten Zugangsdaten, die im Zusammenhang damit erneuert werden, müssen zuvor entfernt werden. ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Production database"
-      }
-    }
+  "pamTargetSystemDeleteDialogTitle": {
+    "message": "Zielsystem löschen"
   },
-  "pamTargetSystemDeleteContentDeactivateInstead": {
-    "message": "Das Löschen von $NAME$ ist endgültig. Alle verwalteten Zugangsdaten, die im Zusammenhang damit erneuert werden, müssen zuvor entfernt werden. Um die Erneuerung zu beenden, ohne das Zielsystem zu verlieren, deaktiviere es stattdessen. Durch die Deaktivierung werden ausstehende Aufträge angehalten und dieser Vorgang kann rückgängig gemacht werden.",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Production database"
-      }
-    }
+  "pamTargetSystemDeleteDialogContent": {
+    "message": "Dieses Zielsystem wird gelöscht."
+  },
+  "pamTargetSystemDeleteDialogContentDeactivateInstead": {
+    "message": "Dieses Zielsystem wird gelöscht. Um Erneuerungen zu stoppen, es aber zu behalten, deaktiviere es stattdessen."
   },
   "pamTargetSystemDeleteSuccess": {
     "message": "Zielsystem gelöscht."
+  },
+  "pamTargetSystemDeleteFailed": {
+    "message": "Konnte nicht gelöscht werden. Versuche es erneut."
   },
   "pamTargetSystemMethodAutomatic": {
     "message": "Automatisch"
@@ -20200,17 +20554,15 @@
   "pamTargetSystemMethodManual": {
     "message": "Manuell"
   },
-  "pamTargetSystemMethodAutomaticHint": {
-    "message": "Die Erneuerungen werden nach dem von dir festgelegten Zeitplan ausgeführt, sobald du die nach dem Speichern angezeigten Einrichtungsschritte abgeschlossen hast."
-  },
-  "pamTargetSystemMethodManualHint": {
-    "message": "Es wird kein Erneuerungsauftrag erstellt. Du erneuerst die Zugangsdaten manuell und markierst sie anschließend als erneuert."
-  },
   "pamTargetSystemTypeEntra": {
     "message": "Entra"
   },
   "pamTargetSystemTypeCustomScript": {
     "message": "Benutzerdefiniertes Skript"
+  },
+  "pamTargetSystemTypeActiveDirectory": {
+    "message": "Active Directory",
+    "description": "'Active Directory' is a product name and should not be translated."
   },
   "pamTargetSystemNameWithDetail": {
     "message": "$NAME$ ($DETAIL$)",
@@ -20226,11 +20578,24 @@
       }
     }
   },
+  "pamTargetSystemRemoveConnector": {
+    "message": "$NAME$ entfernen",
+    "description": "Accessible label of the button that removes one access connector from a target system's chosen connectors.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Primary connector"
+      }
+    }
+  },
   "pamTargetSystemStatusActive": {
     "message": "Aktiv"
   },
   "pamTargetSystemStatusInactive": {
     "message": "Inaktiv"
+  },
+  "pamTargetSystemStatusNotConnected": {
+    "message": "Nicht verbunden"
   },
   "pamTargetSystemStatusPendingSeal": {
     "message": "Einrichtung unvollständig"
@@ -20250,17 +20615,8 @@
   "pamTargetSystemMethodLabel": {
     "message": "Erneuerungsmethode"
   },
-  "pamTargetSystemTypeHeading": {
-    "message": "Typ"
-  },
-  "pamTargetSystemTypeLabel": {
-    "message": "Typ"
-  },
   "pamTargetSystemTypeUnverifiedHint": {
     "message": "Die Integration dieses Ziels konnte nicht bestätigt werden. Wähle es erneut aus, um die Einrichtung abzuschließen."
-  },
-  "pamTargetSystemPolicyManualHint": {
-    "message": "Dies sind die Regeln, die du beachten musst, wenn du diese Zugangsdaten manuell erneuerst."
   },
   "pamTargetSystemPolicyHeading": {
     "message": "Passwortrichtlinien"
@@ -20280,41 +20636,20 @@
   "pamTargetSystemPolicyBelowStrengthFloor": {
     "message": "Diese Richtlinie ist zu schwach. Erhöhe die Länge oder nehme weitere Zeichentypen mit auf."
   },
-  "pamTargetSystemPolicyUppercase": {
-    "message": "Großbuchstaben einschließen"
-  },
-  "pamTargetSystemPolicyLowercase": {
-    "message": "Kleinbuchstaben einschließen"
-  },
-  "pamTargetSystemPolicyDigits": {
-    "message": "Ziffern einschließen"
-  },
-  "pamTargetSystemPolicySymbols": {
-    "message": "Symbole einschließen"
-  },
-  "pamTargetSystemSupportsSessionTermination": {
-    "message": "Unterstützt Sitzungsabbruch"
-  },
-  "pamTargetSystemSupportsSessionTerminationHintConnector": {
-    "message": "Wenn diese Option aktiviert ist, beendet der Zugriffsverbinder aktive Sitzungen, nachdem Zugangsdaten erneuert wurden."
-  },
   "pamTargetSystemSessionTerminationSupported": {
     "message": "Unterstützt"
   },
-  "pamTargetSystemSessionTerminationNativeHint": {
-    "message": "Native Integrationen beenden aktive Sitzungen immer, nachdem Zugangsdaten erneuert wurden."
+  "pamTargetSystemSessionTerminationUnsupportedHint": {
+    "message": "Diese Integration kann bereits geöffnete Sitzungen nicht beenden. Das Erneuern der Zugangsdaten blockiert neue Anmeldungen, aber bestehende Sitzungen laufen weiter, bis sie ablaufen."
   },
-  "pamTargetSystemSessionTerminationUnknown": {
-    "message": "Unbekannt"
-  },
-  "pamTargetSystemSessionTerminationUnknownTooltip": {
-    "message": "Die Einstellungen dieses Zielsystems konnten nicht verifiziert werden, daher ist nicht bekannt, ob es die Beendigung von Sitzungen unterstützt."
-  },
-  "pamTargetSystemTerminationWithdrawalCredentialWarning": {
-    "message": "Die Entfernung der Unterstützung für die Sitzungsbeendigung wird abgelehnt, solange noch verwaltete Zugangsdaten auf diesem Zielsystem darauf angewiesen sind. Aktualisiere diese Zugangsdaten zunächst."
+  "pamTargetSystemSessionTerminationRetainedHint": {
+    "message": "Für dieses Zielsystem ist hinterlegt, dass es das Beenden von Sitzungen unterstützt, und seine verwalteten Zugangsdaten können das weiterhin nutzen. Speichern ändert diesen Eintrag nicht."
   },
   "pamTargetSystemCreated": {
     "message": "Zielsystem erstellt."
+  },
+  "pamTargetSystemCreatedSuccess": {
+    "message": "Zielsystem hinzugefügt."
   },
   "pamTargetSystemSaved": {
     "message": "Zielsystem gespeichert."
@@ -20327,9 +20662,6 @@
   },
   "pamTargetSystemSetupGuidanceTitle": {
     "message": "Erneuerung-Einrichtung abschließen"
-  },
-  "pamTargetSystemSetupGuidanceAutomaticConnector": {
-    "message": "Weise im „Zugewiesene Zugriffsverbinder“ Abschnitt unten einen Zugriffsverbinder zu."
   },
   "pamTargetSystemSetupGuidanceCredential": {
     "message": "Füge verwaltete Zugangsdaten im \"Verwaltete Zugangsdaten\"-Tab hinzu."
@@ -20355,20 +20687,17 @@
   "pamTargetSystemNotFound": {
     "message": "Zielsystem nicht gefunden."
   },
-  "pamAccessConnectorSearch": {
-    "message": "Zugriffsverbinder suchen"
-  },
-  "pamAccessConnectorNew": {
-    "message": "Neuer Zugriffsverbinder"
-  },
   "pamAccessConnectorRegister": {
     "message": "Zugriffsverbinder registrieren"
   },
-  "pamAccessConnectorEmptyStateTitle": {
-    "message": "Keine Zugriffsverbinder registriert"
+  "pamAccessConnectorsEmptyTitle": {
+    "message": "Noch keine Zugriffsverbinder"
   },
-  "pamAccessConnectorEmptyStateDescription": {
-    "message": "Registriere einen Zugriffsverbinder, um die Erneuerung von Zugangsdaten zu starten."
+  "pamAccessConnectorsEmptyDescription": {
+    "message": "Zugriffsverbinder laufen in deinem Netzwerk und ändern Passwörter auf deinen Zielsystemen. Registriere einen, um loszulegen."
+  },
+  "pamAccessConnectorTargetSystems": {
+    "message": "Zielsysteme"
   },
   "pamAccessConnectorConnection": {
     "message": "Verbindung"
@@ -20385,14 +20714,14 @@
   "pamAccessConnectorDisconnected": {
     "message": "Verbindung getrennt"
   },
-  "pamAccessConnectorAssignTargetDisabled": {
-    "message": "Zielsysteme können nur zugewiesen werden, solange der Zugriffsverbinder aktiv ist."
+  "pamAccessConnectorAssignTargetSystemsDisabled": {
+    "message": "Aktiviere diesen Zugriffsverbinder, um Zielsysteme zuzuweisen."
   },
-  "pamAccessConnectorViewDetails": {
-    "message": "Details anzeigen"
+  "pamAccessConnectorEdit": {
+    "message": "Zugriffsverbinder bearbeiten"
   },
-  "pamAccessConnectorAssignTargets": {
-    "message": "Ziele zuweisen"
+  "pamAccessConnectorAssignTargetSystems": {
+    "message": "Zielsysteme zuweisen"
   },
   "pamAccessConnectorDeleteAccessConnector": {
     "message": "Zugriffsverbinder löschen"
@@ -20406,8 +20735,8 @@
   "pamAccessConnectorAssignSelectLabel": {
     "message": "Zielsysteme zuweisen"
   },
-  "pamAccessConnectorAssignSelectHint": {
-    "message": "Es können nur Zielsysteme zugewiesen werden, für die die automatische Erneuerung aktiviert ist."
+  "pamAccessConnectorTargetSystemsHint": {
+    "message": "Wähle die Zielsysteme, auf denen dieser Zugriffsverbinder Passwörter erneuern kann. Nur Zielsysteme mit automatischer Erneuerung können zugewiesen werden."
   },
   "pamAccessConnectorAssignNoOptions": {
     "message": "Alle automatischen Zielsysteme sind diesem Zugriffsverbinder bereits zugewiesen."
@@ -20439,77 +20768,62 @@
       }
     }
   },
-  "pamAccessConnectorUnassignConfirmTitle": {
-    "message": "Zuweisung entfernen?"
-  },
-  "pamAccessConnectorUnassignConfirmContent": {
-    "message": "Soll $NAME$ von diesem Zugriffsverbinder entfernt werden? Aktive Erneuerungsaufträge, die von diesem Zugriffsverbinder beansprucht werden, werden bis zum Abschluss fortgesetzt.",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Production database"
-      }
-    }
-  },
-  "pamAccessConnectorUnassigned": {
-    "message": "Zielsystem entfernt."
-  },
   "pamAccessConnectorDeactivate": {
     "message": "Deaktivieren"
   },
   "pamAccessConnectorActivate": {
     "message": "Aktivieren"
   },
-  "pamAccessConnectorDeactivateConfirmTitle": {
-    "message": "Zugriffs-Konnektoren deaktivieren?"
+  "pamAccessConnectorDeactivateDialogTitle": {
+    "message": "Zugriffsverbinder deaktivieren"
   },
-  "pamAccessConnectorDeactivateConfirmContent": {
-    "message": "$NAME$ deaktivieren? Dadurch werden keine neuen Erneuerungsaufträge mehr angenommen und alle derzeit laufenden Aufträge werden abgebrochen. Du kannst dies später wieder aktivieren.",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "On-prem production server"
-      }
-    }
+  "pamAccessConnectorDeactivateDialogContent": {
+    "message": "Dieser Zugriffsverbinder übernimmt keine neuen Erneuerungen. Laufende Erneuerungen werden freigegeben."
   },
   "pamAccessConnectorDeactivated": {
     "message": "Zugriffsverbinder deaktiviert."
   },
+  "pamAccessConnectorDeactivateFailed": {
+    "message": "Konnte nicht deaktiviert werden. Versuche es erneut."
+  },
   "pamAccessConnectorActivated": {
     "message": "Zugriffsverbinder aktiviert."
   },
-  "pamAccessConnectorDeleteConfirmTitle": {
-    "message": "Zugriffsverbinder löschen?"
+  "pamAccessConnectorDeleteDialogTitle": {
+    "message": "Zugriffsverbinder löschen"
   },
-  "pamAccessConnectorDeleteConfirmContent": {
-    "message": "Das Löschen von $NAME$ ist endgültig und macht dessen Zugangsdaten ungültig. Dieser Zugriffsverbinder hat den Organisationsschlüssel im Speicher behalten. Wenn du einen Kompromittierungsverdacht vermutest, solltest du als Abhilfemaßnahme den Organisationsschlüssel erneuern. Laufende Erneuerungsaufträge werden abgebrochen. Registriere einen neuen Zugriffsverbinder, um die Erneuerung fortzusetzen.",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "On-prem production server"
-      }
-    }
+  "pamAccessConnectorDeleteDialogContent": {
+    "message": "Sein Token funktioniert nicht mehr und laufende Erneuerungen werden freigegeben. Das kann nicht rückgängig gemacht werden."
   },
   "pamAccessConnectorDeleted": {
     "message": "Zugriffsverbinder gelöscht."
   },
+  "pamAccessConnectorDeleteFailed": {
+    "message": "Konnte nicht gelöscht werden. Versuche es erneut."
+  },
   "pamAccessConnectorSaved": {
     "message": "Zugriffsverbinder gespeichert."
+  },
+  "pamAccessConnectorSaveFailed": {
+    "message": "Zugriffsverbinder wurde nicht gespeichert. Versuche es erneut."
+  },
+  "pamAccessConnectorSaveFailedCallout": {
+    "message": "Zugriffsverbinder wurde nicht gespeichert. Prüfe deine Verbindung und wähle dann erneut Speichern."
   },
   "pamAccessConnectorRegisterTitle": {
     "message": "Zugriffsverbinder registrieren"
   },
-  "pamAccessConnectorNamePlaceholder": {
-    "message": "z.B. On-premise Produktionsserver"
+  "pamAccessConnectorRegisterDescription": {
+    "message": "Du erhältst ein Token, das du zur Konfiguration des Zugriffsverbinders hinzufügst. Es wird nur einmal angezeigt."
   },
-  "pamAccessConnectorNameHint": {
-    "message": "Ein beschreibender Name zur Identifizierung dieses Zugriffsverbinders. Maximal 200 Zeichen."
+  "pamAccessConnectorNameRecognizableHint": {
+    "message": "Verwende einen Namen, den dein Team erkennt, zum Beispiel Rechenzentrum Ost."
   },
   "pamAccessConnectorRegistered": {
     "message": "Zugriffsverbinder registriert."
   },
-  "pamAccessConnectorNoResults": {
-    "message": "Es stimmen keine Zugriffsverbinder mit deinen Filtern überein."
+  "pamAccessConnectorRegisterFailed": {
+    "message": "Zugriffsverbinder wurde nicht registriert. Versuche es erneut."
   },
   "pamAccessConnectorDetailTitle": {
     "message": "Zugriffsverbinder"
@@ -20520,38 +20834,38 @@
   "pamAccessConnectorTabConfiguration": {
     "message": "Konfiguration"
   },
-  "pamAccessConnectorTabHistory": {
-    "message": "Verlauf"
+  "pamAccessConnectorTabRotationHistory": {
+    "message": "Erneuerungsverlauf"
   },
-  "pamAccessConnectorActivityEmpty": {
-    "message": "Bislang keine Erneuerungs-Aktivität."
+  "pamAccessConnectorRotationHeading": {
+    "message": "Erneuerung"
   },
-  "pamAccessConnectorActiveHint": {
-    "message": "Im inaktiven Zustand übernimmt der Zugriffsverbinder keine neuen Erneuerungsaufträge, und alle von ihm ausgeführten Aufträge werden abgebrochen."
+  "pamAccessConnectorTargetSystemsPlaceholder": {
+    "message": "Zielsysteme auswählen"
+  },
+  "pamAccessConnectorDisconnectedCallout": {
+    "message": "Dieser Zugriffsverbinder ist nicht verbunden und kann daher keine Passwörter erneuern. Prüfe, ob er auf seinem Rechner läuft und Bitwarden erreichen kann."
+  },
+  "pamAccessConnectorNeverConnectedCallout": {
+    "message": "Schließe die Einrichtung ab. Füge das Token und die Verbindungsdetails jedes Zielsystems zur Konfiguration dieses Zugriffsverbinders hinzu und starte ihn dann."
   },
   "pamAccessConnectorTokenTitle": {
     "message": "Zugriffsverbinder-Token"
   },
-  "pamAccessConnectorTokenWarningTitle": {
-    "message": "Diesen Token jetzt speichern"
+  "pamAccessConnectorTokenShownOnceWarning": {
+    "message": "Kopiere dieses Token jetzt, da du es nach dem Schließen nicht mehr sehen kannst."
   },
-  "pamAccessConnectorTokenWarningBody": {
-    "message": "Dieser Token wird nur einmal angezeigt und kann später nicht mehr abgerufen werden. Kopiere ihn und übermittel ihn über einem anderen Kanal an den Mitarbeiter, der diesen Zugriffsverbinder betreiben wird, und füge ihn anschließend in die Konfigurationsdatei des Verbinders ein. Sollte der Token verloren gehen, lösche diesen Zugriffsverbinder und registriere einen neuen Token."
+  "pamAccessConnectorTokenConfigurationHint": {
+    "message": "Füge es zur Konfiguration des Zugriffsverbinders hinzu, um ihn zu verbinden."
   },
-  "pamAccessConnectorTokenLabel": {
-    "message": "Zugriffsverbinder-Token"
-  },
-  "pamAccessConnectorTokenHint": {
-    "message": "Dieser Token wird nicht erneut angezeigt."
+  "pamAccessConnectorTokenStored": {
+    "message": "Ich habe dieses Token sicher gespeichert"
   },
   "pamAccessConnectorTokenCopy": {
     "message": "Token kopieren"
   },
-  "pamAccessConnectorTokenCopied": {
-    "message": "Zugriffsverbinder-Token kopiert."
-  },
-  "pamRotationConfigNew": {
-    "message": "Neue verwaltete Zugangsdaten"
+  "pamTokenCopied": {
+    "message": "Token kopiert."
   },
   "pamRotationConfigSearch": {
     "message": "Verwaltete Zugangsdaten suchen"
@@ -20559,8 +20873,23 @@
   "pamRotationConfigEmptyState": {
     "message": "Keine verwalteten Zugangsdaten konfiguriert"
   },
+  "pamRotationConfigEmptyTitle": {
+    "message": "Noch keine verwalteten Zugangsdaten"
+  },
   "pamRotationConfigEmptyStateDescription": {
     "message": "Füge verwaltete Zugangsdaten hinzu, um deren automatische Erneuerung zu starten."
+  },
+  "pamRotationConfigEmptyDescription": {
+    "message": "Verwaltete Zugangsdaten helfen dir, Passwörter nach Zeitplan oder beim Ende eines Zugriffs zu ändern."
+  },
+  "pamTargetSystemCredentialsEmptyDescription": {
+    "message": "Verwaltete Zugangsdaten auf diesem Zielsystem werden hier angezeigt."
+  },
+  "pamRotationConfigEmptyStateGetStarted": {
+    "message": "Verwaltete Zugangsdaten helfen dir, Passwörter nach Zeitplan oder beim Ende eines Zugriffs zu ändern. Füge zum Start einen Zugriffsverbinder und ein Zielsystem hinzu."
+  },
+  "pamRotationConfigAddAccessConnectorCta": {
+    "message": "Zugriffsverbinder hinzufügen"
   },
   "pamRotationListLoadErrorTitle": {
     "message": "Konnte nicht geladen werden"
@@ -20568,14 +20897,8 @@
   "pamRotationListLoadErrorDescription": {
     "message": "Überprüfe deine Internetverbindung und versuche es erneut. Sollte das Problem weiterhin bestehen, aktualisiere die Seite."
   },
-  "pamRotationConfigNoTargetSystems": {
-    "message": "Richte zunächst ein Zielsystem ein, bevor du Zugangsdaten erneuern lassen kannst. Ein Zielsystem legt fest, wo sich Zugangsdaten befinden und wie Bitwarden diese erneuert."
-  },
   "pamRotationConfigSetUpTargetSystem": {
     "message": "Ein Zielsystem einrichten"
-  },
-  "pamRotationConfigNoResultsFiltered": {
-    "message": "Keine verwalteten Zugangsdaten entsprechen deinen Filtern."
   },
   "pamRotationConfigColumnCredential": {
     "message": "Zugangsdaten"
@@ -20592,9 +20915,6 @@
   "pamRotationConfigColumnRotateOnAccessEnd": {
     "message": "Erneuerung beim Ende des Zugriffs"
   },
-  "pamRotationConfigColumnLastRotation": {
-    "message": "Letzte Erneuerung"
-  },
   "pamRotationConfigColumnLastRotated": {
     "message": "Zuletzt erneuert"
   },
@@ -20603,6 +20923,270 @@
   },
   "pamRotationConfigStatusPaused": {
     "message": "Pausiert"
+  },
+  "pamRotationConfigStatusFailed": {
+    "message": "Fehlgeschlagen"
+  },
+  "pamRotationConfigStatusNotConnected": {
+    "message": "Nicht verbunden"
+  },
+  "pamRotationConfigStatusManualRotation": {
+    "message": "Manuelle Erneuerung"
+  },
+  "pamRotationConfigColumnAccount": {
+    "message": "Konto"
+  },
+  "pamRotationFilterTrigger": {
+    "message": "Erneuerungsauslöser"
+  },
+  "pamRotationTriggerSchedule": {
+    "message": "Nach Zeitplan"
+  },
+  "pamRotationTriggerAccessEnd": {
+    "message": "Wenn der Zugriff endet"
+  },
+  "pamRotationTriggerOnDemand": {
+    "message": "Nur auf Anforderung"
+  },
+  "pamRotationNextInProgress": {
+    "message": "Wird ausgeführt"
+  },
+  "pamRotationNextNone": {
+    "message": "Keine"
+  },
+  "pamRotationRelativeMinutesAgo": {
+    "message": "vor $COUNT$ Min.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeHoursAgo": {
+    "message": "vor $COUNT$ Std.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeDaysAgo": {
+    "message": "vor $COUNT$ T.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeWeeksAgo": {
+    "message": "vor $COUNT$ Wo.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeMonthsAgo": {
+    "message": "vor $COUNT$ Mon.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeYesterday": {
+    "message": "Gestern"
+  },
+  "pamRotationRelativeInHours": {
+    "message": "In $COUNT$ Std.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeInWeeks": {
+    "message": "In $COUNT$ Wo.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationRelativeDueDaysAgo": {
+    "message": "Seit $COUNT$ T. fällig",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "pamRotationDetailNone": {
+    "message": "Keine"
+  },
+  "pamRotationDetailCalloutPaused": {
+    "message": "Die Erneuerung ist pausiert, daher werden diese Zugangsdaten weder nach Zeitplan noch beim Ende eines Zugriffs erneuert."
+  },
+  "pamRotationDetailCalloutRetrying": {
+    "message": "Der erste Versuch ist fehlgeschlagen, daher versucht Bitwarden es erneut. Du musst nichts tun, außer alle Versuche schlagen fehl."
+  },
+  "pamRotationDetailCalloutNoConnector": {
+    "message": "Dieses Zielsystem hat keinen Zugriffsverbinder, daher können diese Zugangsdaten nicht erneuert werden."
+  },
+  "pamRotationDetailCalloutDisconnected": {
+    "message": "Die Zugriffsverbinder sind getrennt, daher können diese Zugangsdaten nicht erneuert werden."
+  },
+  "pamRotationDetailCalloutTimedOut": {
+    "message": "Die letzte Erneuerung wurde nicht rechtzeitig abgeschlossen. Wähle $ACTION$, um es erneut zu versuchen.",
+    "placeholders": {
+      "action": {
+        "content": "$1",
+        "example": "Rotate now"
+      }
+    }
+  },
+  "pamRotationDetailCalloutDue": {
+    "message": "Diese Zugangsdaten waren $AGE$ fällig. Ändere das Passwort, aktualisiere den Tresoreintrag und markiere sie dann als erneuert.",
+    "placeholders": {
+      "age": {
+        "content": "$1",
+        "example": "3 days ago"
+      }
+    }
+  },
+  "pamRotationDetailViewConnectors": {
+    "message": "Zugriffsverbinder anzeigen"
+  },
+  "pamRotationDetailConnectorsLabel": {
+    "message": "Zugriffsverbinder für dieses Zielsystem"
+  },
+  "pamRotationDetailConnectorsHint": {
+    "message": "Alle Zugangsdaten auf diesem Zielsystem verwenden diese."
+  },
+  "pamRotationDetailUsernameHintEntra": {
+    "message": "Der Anmeldename des Kontos, zum Beispiel name@company.onmicrosoft.com."
+  },
+  "pamRotationDetailUsernameHintCustomScript": {
+    "message": "Der Wert, mit dem dein Skript das Konto identifiziert, zum Beispiel der Benutzername."
+  },
+  "pamRotationDetailUsernameHintManual": {
+    "message": "Der Benutzername des Kontos auf dem Zielsystem, für deine Unterlagen. Bitwarden verwendet ihn nicht zur Erneuerung."
+  },
+  "pamRotationDetailUsernameHintDefault": {
+    "message": "Der Benutzername des Kontos auf dem Zielsystem, genau so eingegeben, wie das System ihn erwartet."
+  },
+  "pamRotationDetailNextDue": {
+    "message": "Fällig am $DATE$",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Oct 1, 2026"
+      }
+    }
+  },
+  "pamRotationDetailDueSchedule": {
+    "message": "Fälligkeitsplan"
+  },
+  "pamRotationHistoryColumnRotationTrigger": {
+    "message": "Erneuerungsauslöser"
+  },
+  "pamRotationHistoryRetrySucceeded": {
+    "message": "Der erste Versuch ist fehlgeschlagen; der erneute Versuch war erfolgreich."
+  },
+  "pamRotationHistoryColumnRotationStarted": {
+    "message": "Erneuerung gestartet"
+  },
+  "pamRotationHistoryColumnFinalResult": {
+    "message": "Endergebnis"
+  },
+  "pamRotationHistoryAttemptFailed": {
+    "message": "Versuch $NUMBER$ fehlgeschlagen.",
+    "placeholders": {
+      "number": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
+  "pamRotationHistoryNoConnectorPickedUp": {
+    "message": "Kein Zugriffsverbinder hat diese Erneuerung übernommen."
+  },
+  "pamRotationHistorySessionsEnded": {
+    "message": "Sitzungen beendet"
+  },
+  "pamRotationHistorySessionsNotEnded": {
+    "message": "Sitzungen konnten nicht beendet werden"
+  },
+  "pamRotationDetailsDrawerTitle": {
+    "message": "Erneuerungsdetails"
+  },
+  "pamRotationAttemptResultFailed": {
+    "message": "Fehlgeschlagen"
+  },
+  "pamRotationAttemptResultSucceeded": {
+    "message": "Erfolgreich"
+  },
+  "pamRotationAttemptCauseTargetUnreachable": {
+    "message": "Das Zielsystem hat nicht geantwortet."
+  },
+  "pamRotationConfigRotateNowInProgress": {
+    "message": "Eine Erneuerung wird ausgeführt."
+  },
+  "pamRotationConfigRotateNowPaused": {
+    "message": "Setze die Erneuerung fort, um jetzt zu erneuern."
+  },
+  "pamRotationConfigRotateNowNotConnected": {
+    "message": "Kein Zugriffsverbinder ist verbunden"
+  },
+  "pamRotationConfigRemoveLockedReason": {
+    "message": "Verfügbar, wenn die Erneuerung abgeschlossen ist."
+  },
+  "pamRotationConfigEditSettings": {
+    "message": "Erneuerungseinstellungen bearbeiten"
+  },
+  "pamRotationConfigViewHistory": {
+    "message": "Erneuerungsverlauf anzeigen"
+  },
+  "pamRotationConfigRotateNowStarted": {
+    "message": "Erneuerung gestartet."
+  },
+  "pamRotationConfigRotateNowFailed": {
+    "message": "Erneuerung wurde nicht gestartet. Versuche es erneut."
+  },
+  "pamRotationConfigMarkedRotated": {
+    "message": "Als erneuert markiert."
+  },
+  "pamRotationConfigMarkRotatedFailed": {
+    "message": "Konnte nicht als erneuert markiert werden. Versuche es erneut."
+  },
+  "pamRotationConfigPauseWhileRotatingSuccess": {
+    "message": "Erneuerung pausiert. Die laufende Erneuerung wird abgeschlossen."
+  },
+  "pamRotationConfigPauseContent": {
+    "message": "Diese Zugangsdaten werden weder nach Zeitplan noch beim Ende eines Zugriffs erneuert. Eine bereits laufende Erneuerung wird abgeschlossen."
+  },
+  "pamRotationConfigMarkRotatedContent": {
+    "message": "Mach das erst, nachdem du das Passwort auf dem Zielsystem geändert und den Tresoreintrag aktualisiert hast."
+  },
+  "pamRotationSubtitleManage": {
+    "message": "Verwalte die Erneuerung von Zugangsdaten auf Zielsystemen mit Zugriffsverbindern, die in deinem Netzwerk laufen."
+  },
+  "pamRotationAddManagedCredential": {
+    "message": "Verwaltete Zugangsdaten"
+  },
+  "pamRotationAddTargetSystem": {
+    "message": "Zielsystem"
+  },
+  "pamRotationAddAccessConnector": {
+    "message": "Zugriffsverbinder"
   },
   "pamRotationConfigRotatingBadge": {
     "message": "Wird erneuert"
@@ -20613,12 +21197,6 @@
   "pamRotationConfigRotateNow": {
     "message": "Jetzt erneuern"
   },
-  "pamRotationConfigRotateNowUnavailableTitle": {
-    "message": "Eine Erneuerung ist derzeit nicht möglich. Das Zielsystem ist inaktiv oder die Erneuerung ist pausiert oder wird bereits ausgeführt."
-  },
-  "pamRotationConfigRotateNowSuccess": {
-    "message": "Erneuerung ausgelöst."
-  },
   "pamRotationConfigMarkRotated": {
     "message": "Als erneuert markieren"
   },
@@ -20627,15 +21205,6 @@
   },
   "pamRotationConfigMarkRotatedTitle": {
     "message": "Als erneuert markieren"
-  },
-  "pamRotationConfigRecordManualContent": {
-    "message": "Dadurch wird erfasst, dass die Zugangsdaten außerhalb von Bitwarden erneuert wurden und der Zeitplan wird zurückgesetzt. Die manuelle Erneuerung wird im Kontroll-Protokoll vermerkt."
-  },
-  "pamRotationConfigRecordManualConfirm": {
-    "message": "Erneuerung erfassen"
-  },
-  "pamRotationConfigRecordManualSuccess": {
-    "message": "Manuelle Erneuerung erfasst."
   },
   "pamRotationConfigEditCredential": {
     "message": "Zugangsdaten bearbeiten"
@@ -20649,6 +21218,9 @@
   "pamRotationConfigPauseSuccess": {
     "message": "Erneuerung pausiert."
   },
+  "pamRotationConfigPauseFailed": {
+    "message": "Erneuerung wurde nicht pausiert. Versuche es erneut."
+  },
   "pamRotationConfigResumeRotation": {
     "message": "Erneuerung fortsetzen"
   },
@@ -20658,8 +21230,14 @@
   "pamRotationConfigDeleteConfirmTitle": {
     "message": "Verwaltete Zugangsdaten entfernen"
   },
+  "pamRotationConfigRemoveConfirmTitle": {
+    "message": "Nicht mehr erneuern"
+  },
   "pamRotationConfigDeleteConfirmContent": {
     "message": "Dadurch wird die Erneuerungsverwaltung für diese Zugangsdaten deaktiviert. Der Eintrag verbleibt in deinem Tresor und der Erneuerungsverlauf bleibt im Kontroll-Protokoll erhalten."
+  },
+  "pamRotationConfigRemoveConfirmContent": {
+    "message": "Diese Zugangsdaten und ihre Einstellungen werden aus Verwaltete Zugangsdaten entfernt. Der Tresoreintrag ändert sich nicht, und sein Verlauf bleibt im Kontroll-Protokoll."
   },
   "pamRotationConfigDeleteLockedTitle": {
     "message": "Kann nicht entfernt werden, solange eine Erneuerung läuft. Die Meldung verschwindet, sobald der aktuelle Auftrag abgeschlossen ist oder ein Timeout eintritt."
@@ -20667,26 +21245,32 @@
   "pamRotationConfigDeleteSuccess": {
     "message": "Verwaltete Zugangsdaten entfernt."
   },
+  "pamRotationConfigRemoveSuccess": {
+    "message": "Aus der Erneuerung entfernt."
+  },
+  "pamRotationConfigRemoveFailed": {
+    "message": "Konnte nicht aus der Erneuerung entfernt werden. Versuche es erneut."
+  },
   "pamRotationConfigNeverRotated": {
     "message": "Nie"
+  },
+  "pamRotationConfigHistoryEmptyTitle": {
+    "message": "Noch keine Erneuerungen"
+  },
+  "pamRotationConfigAddEmptyCta": {
+    "message": "Verwaltete Zugangsdaten hinzufügen"
+  },
+  "pamRotationConfigRotateNowConfirmContent": {
+    "message": "Wenn du diese Zugangsdaten erneuerst, werden auch alle abgemeldet, die noch das aktuelle Passwort verwenden."
   },
   "pamRotationConfigHistoryEmpty": {
     "message": "Bisher wurden noch keine Erneuerung durchgeführt."
   },
-  "pamRotationConfigRemoveLockedContentConnector": {
-    "message": "Derzeit wird ein Erneuerungsauftrag ausgeführt. Du kannst diese Zugangsdaten von der Erneuerung ausnehmen, sobald der Zugriffsverbinder den Auftrag abgeschlossen hat oder ein Timeout eintritt. Durch das Pausieren werden nur neue Aufträge gestoppt; der bereits laufende Auftrag wird dadurch nicht abgebrochen."
+  "pamRotationConfigHistoryEmptyState": {
+    "message": "Erneuerungen dieser Zugangsdaten werden hier angezeigt."
   },
   "pamRotationConfigCreateHeading": {
     "message": "Angaben zu den Zugangsdaten"
-  },
-  "pamRotationConfigDetailsHeading": {
-    "message": "Details"
-  },
-  "pamRotationConfigSettingsHeading": {
-    "message": "Erneuerungseinstellungen"
-  },
-  "pamRotationConfigAccountHeading": {
-    "message": "Konto"
   },
   "pamRotationConfigTabConfiguration": {
     "message": "Konfiguration"
@@ -20694,32 +21278,11 @@
   "pamRotationConfigTabHistory": {
     "message": "Verlauf"
   },
-  "pamRotationConfigCipher": {
-    "message": "Zugangsdaten"
-  },
-  "pamRotationConfigCipherPlaceholder": {
-    "message": "Zugangsdaten auswählen"
-  },
-  "pamRotationConfigCipherHint": {
-    "message": "Wähle den Tresor-Eintrag aus, dessen Passwort erneuert werden soll."
-  },
   "pamRotationConfigTargetSystem": {
     "message": "Zielsystem"
   },
   "pamRotationConfigTargetSystemPlaceholder": {
     "message": "Wähle ein Zielsystem aus"
-  },
-  "pamRotationConfigAccountIdentity": {
-    "message": "Kontenidentität"
-  },
-  "pamRotationConfigAccountIdentityHintConnector": {
-    "message": "Das Konto, das im Zielsystem erneuert werden soll, z. B. ein UPN, SQL-Zugangsdaten oder ein Skriptargument. Wird unverändert an den Zugriffsverbinder übergeben."
-  },
-  "pamRotationConfigTerminateSessions": {
-    "message": "Aktive Sitzungen nach der Erneuerung beenden"
-  },
-  "pamRotationConfigTerminateSessionsHint": {
-    "message": "Das Zielsystem muss die Beendigung von Sitzungen unterstützen."
   },
   "pamRotationConfigTerminationUnknownHint": {
     "message": "Die Unterstützung der Sitzungsbeendigung durch dieses Zielsystem konnte nicht überprüft werden."
@@ -20727,20 +21290,8 @@
   "pamRotationConfigRotateOnAccessEnd": {
     "message": "Erneuern, sobald der Zugriff darauf endet"
   },
-  "pamRotationConfigRotateWhenAccessEndsHint": {
-    "message": "Diese Zugangsdaten automatisch erneuern, sobald der PAM-Zugriff darauf endet."
-  },
-  "pamRotationConfigCreated": {
-    "message": "Verwaltete Zugangsdaten erstellt."
-  },
   "pamRotationConfigSaved": {
     "message": "Verwaltete Zugangsdaten gespeichert."
-  },
-  "pamRotationConfigAccountLockedTitle": {
-    "message": "Einstellungen nicht verfügbar"
-  },
-  "pamRotationConfigAccountLockedContent": {
-    "message": "Änderungen können nicht gespeichert werden, solange ein Erneuerungsauftrag läuft. Du kannst erneut speichern, sobald der Auftrag abgeschlossen ist oder es einen Timeout gab."
   },
   "pamRotationConfigIntegrityCheckFailedTitle": {
     "message": "Integritätsüberprüfung fehlgeschlagen"
@@ -20781,9 +21332,6 @@
   "pamRotationJobStatusPending": {
     "message": "Ausstehend"
   },
-  "pamRotationJobStatusClaimed": {
-    "message": "Beansprucht"
-  },
   "pamRotationJobStatusSucceeded": {
     "message": "Erfolgreich"
   },
@@ -20793,14 +21341,11 @@
   "pamRotationJobStatusTimedOut": {
     "message": "Timeout"
   },
+  "pamRotationJobStatusRetrying": {
+    "message": "Neuer Versuch"
+  },
   "pamRotationJobStatusUnknown": {
     "message": "Unbekannt"
-  },
-  "pamRotationAssignmentPendingAssign": {
-    "message": "Ausstehende Zuweisung"
-  },
-  "pamRotationAssignmentPendingUnassign": {
-    "message": "Ausstehende Entfernung"
   },
   "pamRotationAttemptStatusExecuting": {
     "message": "Wird ausgeführt"
@@ -20865,15 +21410,6 @@
   "pamRotationFailureCauseTargetUnreachable": {
     "message": "Der Zugriffsverbinder konnte das Zielsystem nicht erreichen. Überprüfe die Adresse des Zielsystems und stelle sicher, dass der Verbinder es über das Netzwerk erreichen kann und versuche es anschließend erneut."
   },
-  "pamRotationFailureReportedDetail": {
-    "message": "Vom Zugriffsverbinder gemeldet: $REASON$",
-    "placeholders": {
-      "reason": {
-        "content": "$1",
-        "example": "target_rejected: LDAP result code 50"
-      }
-    }
-  },
   "pamRotationHistoryCaption": {
     "message": "Erneuerungsaufträge, neueste zuerst"
   },
@@ -20888,15 +21424,6 @@
   },
   "pamRotationHistoryAttemptsCaption": {
     "message": "Versuche, älteste zuerst"
-  },
-  "pamRotationHistoryAttemptsAllAlike": {
-    "message": "Jeder Versuch endete auf dieselbe Weise."
-  },
-  "pamRotationJobDrawerTitle": {
-    "message": "Erneuerungsaufträge"
-  },
-  "pamRotationHistoryFailureHeading": {
-    "message": "Warum es gescheitert ist"
   },
   "pamRotationDurationSeconds": {
     "message": "$SECONDS$s",
@@ -21035,9 +21562,19 @@
   "pamAuditAccessConnector": {
     "message": "Zugriffsverbinder"
   },
-  "pamAccessConnectorAssignmentCountSingular": {
-    "message": "$COUNT$ Ziel",
-    "description": "Count of target systems assigned to an access connector. Activating the count reveals their names.",
+  "pamAuditRestricted": {
+    "message": "Eingeschränkt",
+    "description": "Shown in an audit log cell when the event names an item or shared folder that is not in the viewer's vault, so its name cannot be read."
+  },
+  "pamAuditRestrictedItemTooltip": {
+    "message": "Du hast keinen Zugriff auf diesen Eintrag."
+  },
+  "pamAuditRestrictedSharedFolderTooltip": {
+    "message": "Du hast keinen Zugriff auf diesen geteilten Ordner."
+  },
+  "pamAccessConnectorTargetSystemCountSingular": {
+    "message": "$COUNT$ Zielsystem",
+    "description": "Count of target systems assigned to an access connector, in the access connectors table.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21045,9 +21582,9 @@
       }
     }
   },
-  "pamAccessConnectorAssignmentCount": {
-    "message": "$COUNT$ Ziele",
-    "description": "Count of target systems assigned to an access connector. Activating the count reveals their names.",
+  "pamAccessConnectorTargetSystemCount": {
+    "message": "$COUNT$ Zielsysteme",
+    "description": "Count of target systems assigned to an access connector, in the access connectors table.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21057,7 +21594,7 @@
   },
   "pamAccessConnectorAssignmentsNone": {
     "message": "Keine",
-    "description": "Shown in the assigned targets column when an access connector has no target systems assigned."
+    "description": "Shown in the target systems column when an access connector has no target systems assigned."
   },
   "pamRotationConfigNoActiveTargetSystems": {
     "message": "Keine aktiven Zielsysteme zur Auswahl."
@@ -21071,14 +21608,182 @@
   "pamTargetSystemConnectorAssignmentsLoadError": {
     "message": "Die Zugriffsverbinder für dieses Zielsystem konnten nicht geladen werden."
   },
-  "pamTargetSystemDeleteAssignedConnectorsContent": {
-    "message": "Das Löschen von $NAME$ ist endgültig. Alle verwalteten Zugangsdaten, die im Zusammenhang damit erneuert werden, müssen zuvor entfernt werden. Die Zuweisungen zu Zugriffsverbindern werden dabei ebenfalls entfernt.",
+  "pamTargetSystemDeleteDialogAssignedConnectorsContent": {
+    "message": "Dieses Zielsystem und seine Zugriffsverbinder-Zuweisungen werden gelöscht."
+  },
+  "pamTargetSystemDeleteDialogAssignedConnectorsContentDeactivateInstead": {
+    "message": "Dieses Zielsystem und seine Zugriffsverbinder-Zuweisungen werden gelöscht. Um Erneuerungen zu stoppen, es aber zu behalten, deaktiviere es stattdessen."
+  },
+  "pamRotationConfigVaultItem": {
+    "message": "Tresoreintrag"
+  },
+  "pamRotationConfigCredentialName": {
+    "message": "Name der Zugangsdaten"
+  },
+  "pamRotationConfigCredentialPlaceholder": {
+    "message": "Zugangsdaten auswählen"
+  },
+  "pamRotationConfigCredentialHint": {
+    "message": "Zugangsdaten, die bereits erneuert werden, sind nicht aufgeführt."
+  },
+  "pamRotationConfigTargetSystemHint": {
+    "message": "Die Zugangsdaten befinden sich auf dem Zielsystem."
+  },
+  "pamRotationConfigTargetManual": {
+    "message": "Manuell"
+  },
+  "pamRotationConfigTargetNoConnector": {
+    "message": "Kein verbundener Zugriffsverbinder"
+  },
+  "pamRotationConfigCalloutTargetManual": {
+    "message": "Dieses Zielsystem verwendet manuelle Erneuerung. Du änderst das Passwort dieser Zugangsdaten selbst und markierst sie dann als erneuert."
+  },
+  "pamRotationConfigCalloutTargetNotConnected": {
+    "message": "Dieses Zielsystem hat keinen verbundenen Zugriffsverbinder, daher werden diese Zugangsdaten noch nicht erneuert. Du kannst sie trotzdem speichern."
+  },
+  "pamRotationConfigAccountId": {
+    "message": "Konto-ID"
+  },
+  "pamRotationConfigAccountIdPlaceholder": {
+    "message": "ID eingeben"
+  },
+  "pamRotationConfigUsernameHint": {
+    "message": "Der Benutzername auf dem Zielsystem, zum Beispiel name@company.com."
+  },
+  "pamRotationConfigTriggersHeading": {
+    "message": "Erneuerungsauslöser"
+  },
+  "pamRotationConfigAfterRotationHeading": {
+    "message": "Nach der Erneuerung"
+  },
+  "pamRotationConfigScheduleLabel": {
+    "message": "Zeitplan"
+  },
+  "pamRotationConfigRotateOnAccessEndHintAdd": {
+    "message": "Ändert das Passwort, wenn jemandes Zugriff endet, damit das alte Passwort nicht mehr funktioniert."
+  },
+  "pamRotationConfigAutomaticOnly": {
+    "message": "Nur bei automatischer Erneuerung verfügbar."
+  },
+  "pamRotationConfigEndSessions": {
+    "message": "Aktive Sitzungen beenden"
+  },
+  "pamRotationConfigEndSessionsHint": {
+    "message": "Meldet nach jeder Erneuerung alle ab, die noch das alte Passwort verwenden. Wenn das fehlschlägt, gilt die Erneuerung trotzdem."
+  },
+  "pamRotationConfigEndSessionsAvailableOnce": {
+    "message": "Verfügbar, sobald du ein Zielsystem auswählst, das dies unterstützt."
+  },
+  "pamRotationConfigAddedSuccess": {
+    "message": "Verwaltete Zugangsdaten hinzugefügt."
+  },
+  "pamTargetSystemAddedSuccess": {
+    "message": "Zielsystem hinzugefügt."
+  },
+  "pamTargetSystemNameHelp": {
+    "message": "Verwende einen Namen, den dein Team erkennt, z. B. Entra ID Produktion. Er wird überall angezeigt, wo du ein Zielsystem auswählst."
+  },
+  "pamTargetSystemMethodAutomaticDescription": {
+    "message": "Ein Zugriffsverbinder ändert Passwörter auf diesem Zielsystem für dich."
+  },
+  "pamTargetSystemMethodManualDescription": {
+    "message": "Du änderst Passwörter auf diesem Zielsystem selbst und markierst sie dann als erneuert."
+  },
+  "pamTargetSystemSystemTypeLabel": {
+    "message": "Systemtyp"
+  },
+  "pamTargetSystemSystemTypeHint": {
+    "message": "Teilt dem Zugriffsverbinder mit, wie Passwörter auf diesem System geändert werden."
+  },
+  "pamTargetSystemEndingSessions": {
+    "message": "Sitzungen beenden"
+  },
+  "pamTargetSystemEndingSessionsEntraHint": {
+    "message": "Entra kann aktive Sitzungen nach der Erneuerung abmelden."
+  },
+  "pamTargetSystemSignsOutSessionsHint": {
+    "message": "Verwaltete Zugangsdaten können dann nach der Erneuerung aktive Sitzungen abmelden. Aktiviere diese Option nur, wenn das Skript die Beendigung der Sitzung übernimmt."
+  },
+  "pamTargetSystemSignsOutSessionsWithdrawnHint": {
+    "message": "Verwaltete Zugangsdaten mit Abmelden aktiver Sitzungen wird beendet, sobald du die Änderungen speicherst."
+  },
+  "pamTargetSystemEndingSessionsUnsetHint": {
+    "message": "Wird angezeigt, sobald du einen Systemtyp auswählst."
+  },
+  "pamTargetSystemSystemTypePlaceholder": {
+    "message": "Systemtyp auswählen"
+  },
+  "pamTargetSystemAccessConnectorsPlaceholder": {
+    "message": "Zugriffsverbinder auswählen"
+  },
+  "pamTargetSystemAccessConnectors": {
+    "message": "Zugriffsverbinder"
+  },
+  "pamTargetSystemAccessConnectorFilter": {
+    "message": "Zugriffsverbinder"
+  },
+  "pamTargetSystemAccessConnectorsHint": {
+    "message": "Wähle die Zugriffsverbinder, die Passwörter auf diesem Zielsystem erneuern können. Wähle mehr als einen als Ausfallsicherung."
+  },
+  "pamTargetSystemCalloutNoConnectorConnected": {
+    "message": "Keiner der ausgewählten Zugriffsverbinder ist verbunden, daher kann dieses Zielsystem noch nicht erneuern. Du kannst trotzdem speichern."
+  },
+  "pamTargetSystemCalloutNoConnectorConnectedEditing": {
+    "message": "Keiner der ausgewählten Zugriffsverbinder ist verbunden, daher kann dieses Zielsystem noch nicht erneuern."
+  },
+  "pamTargetSystemAutomaticRotationHeading": {
+    "message": "Automatische Erneuerung"
+  },
+  "pamTargetSystemTabConfiguration": {
+    "message": "Konfiguration"
+  },
+  "pamTargetSystemInactiveCallout": {
+    "message": "Dieses Zielsystem ist inaktiv, daher starten keine neuen Erneuerungen. Wähle Aktivieren, um sie wieder zu starten."
+  },
+  "pamTargetSystemCalloutNoneAssigned": {
+    "message": "Es sind keine Zugriffsverbinder zugewiesen. Wähle mindestens einen, bevor dieses Zielsystem erneuern kann."
+  },
+  "pamTargetSystemEndingSessionsCustomScriptSupportedHint": {
+    "message": "Dieser Systemtyp kann aktive Sitzungen nach der Erneuerung abmelden."
+  },
+  "pamTargetSystemRemoveLastConnectorTitle": {
+    "message": "Letzten Zugriffsverbinder entfernen"
+  },
+  "pamTargetSystemRemoveLastConnectorConfirm": {
+    "message": "Zugriffsverbinder entfernen"
+  },
+  "pamTargetSystemRemoveLastConnectorContentNone": {
+    "message": "Dieses Zielsystem kann erst wieder erneuern, wenn ein anderer Zugriffsverbinder zugewiesen ist."
+  },
+  "pamTargetSystemRemoveLastConnectorContentOne": {
+    "message": "1 verwaltete Zugangsdaten auf diesem Zielsystem werden nicht mehr erneuert, bis ein anderer Zugriffsverbinder zugewiesen ist."
+  },
+  "pamTargetSystemRemoveLastConnectorContent": {
+    "message": "$COUNT$ verwaltete Zugangsdaten auf diesem Zielsystem werden nicht mehr erneuert, bis ein anderer Zugriffsverbinder zugewiesen ist.",
     "placeholders": {
-      "name": {
+      "count": {
         "content": "$1",
-        "example": "Production database"
+        "example": "8"
       }
     }
+  },
+  "pamTargetSystemCalloutNoConnectorsExist": {
+    "message": "Es gibt noch keine Zugriffsverbinder. Sie laufen in deinem Netzwerk und erneuern Passwörter für dieses Zielsystem. Speichere jetzt und füge dann einen im Tab Zugriffsverbinder hinzu."
+  },
+  "pamTargetSystemPolicyCharacters": {
+    "message": "Einzuschließende Zeichen"
+  },
+  "pamTargetSystemPolicyUppercaseLetters": {
+    "message": "Großbuchstaben"
+  },
+  "pamTargetSystemPolicyLowercaseLetters": {
+    "message": "Kleinbuchstaben"
+  },
+  "pamTargetSystemPolicyDigitsOption": {
+    "message": "Ziffern"
+  },
+  "pamTargetSystemPolicySymbolsOption": {
+    "message": "Sonderzeichen"
   },
   "pamEventRequestedAccess": {
     "message": "Berechtigter Zugriff auf den Eintrag $ITEM$ angefragt (Anfrage $ID$).",
@@ -21197,6 +21902,15 @@
       }
     }
   },
+  "pamEventRejectedAccessRequestSubmission": {
+    "message": "Die Anfrage auf berechtigten Zugriff auf den Eintrag $ITEM$ wurde aufgrund der zugehörigen Zugriffsregel abgelehnt.",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
   "pamEventCreatedAccessRule": {
     "message": "Eine Regel zum berechtigten Zugriff wurde erstellt."
   },
@@ -21221,6 +21935,580 @@
       "item": {
         "content": "$1",
         "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Geteilter Eintrag gelöscht",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Der Eintrag in diesem Send wurde gelöscht, daher funktioniert der geteilte Link nicht mehr. Dieses Send wird in wenigen Minuten automatisch entfernt.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "cancelAnytime": {
+    "message": "Jederzeit kündbar",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "resendInvite": {
+    "message": "Einladung erneut versenden",
+    "description": "Bulk action that sends a new invite email to every selected invited member"
+  },
+  "inviteSentToast": {
+    "message": "1 Einladung versendet"
+  },
+  "invitesSentToast": {
+    "message": "$COUNT$ Einladungen versendet",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteDidNotSendTitle": {
+    "message": "1 Einladung wurde nicht versendet"
+  },
+  "invitesDidNotSendTitle": {
+    "message": "$COUNT$ Einladungen wurden nicht versendet",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRestoredToast": {
+    "message": "1 Mitglied wiederhergestellt"
+  },
+  "membersRestoredToast": {
+    "message": "$COUNT$ Mitglieder wiederhergestellt",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccessNotRestoredTitle": {
+    "message": "Der Zugriff für 1 Mitglied wurde nicht wiederhergestellt"
+  },
+  "membersAccessNotRestoredTitle": {
+    "message": "Der Zugriff für $COUNT$ Mitglieder wurde nicht wiederhergestellt",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "addToSecretsManager": {
+    "message": "Zum Secrets Manager hinzufügen",
+    "description": "Bulk action that gives the selected members access to Secrets Manager"
+  },
+  "addToPrivilegedControls": {
+    "message": "Zu Privileged Controls hinzufügen",
+    "description": "Bulk action that gives the selected members access to Privileged Controls"
+  },
+  "removeFromOrg": {
+    "message": "Aus der Organisation entfernen",
+    "description": "Bulk action that removes the selected members from the organization"
+  },
+  "confirmMemberTitle": {
+    "message": "1 Mitglied bestätigen",
+    "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
+  },
+  "confirmMembersTitle": {
+    "message": "$COUNT$ Mitglieder bestätigen",
+    "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "fingerprintEnsureIntegrityVerifyEach": {
+    "message": "Um die Integrität deiner Verschlüsselungsschlüssel zu gewährleisten, überprüfe bitte die individuelle Fingerabdruck-Phrase jedes Benutzers, bevor du fortfährst.",
+    "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
+  },
+  "confirmMembers": {
+    "message": "Mitglieder bestätigen",
+    "description": "Button that confirms every member listed in the fingerprint phrase dialog"
+  },
+  "noPublicKeyAvailable": {
+    "message": "Kein öffentlicher Schlüssel verfügbar",
+    "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
+  },
+  "memberConfirmedToast": {
+    "message": "1 Mitglied bestätigt"
+  },
+  "membersConfirmedToast": {
+    "message": "$COUNT$ Mitglieder bestätigt",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedTitle": {
+    "message": "1 Mitglied wurde nicht bestätigt"
+  },
+  "membersNotConfirmedTitle": {
+    "message": "$COUNT$ Mitglieder wurden nicht bestätigt",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeAccessForMemberTitle": {
+    "message": "Zugriff für 1 Mitglied widerrufen"
+  },
+  "revokeAccessForMembersTitle": {
+    "message": "Zugriff für $COUNT$ Mitglieder widerrufen",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberCountTitle": {
+    "message": "1 Mitglied entfernen"
+  },
+  "removeMembersCountTitle": {
+    "message": "$COUNT$ Mitglieder entfernen",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "deleteMemberAccountCountTitle": {
+    "message": "1 Mitgliedskonto löschen"
+  },
+  "deleteMemberAccountsCountTitle": {
+    "message": "$COUNT$ Mitgliedskonten löschen",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberConfirmBody": {
+    "message": "Sobald du dieses Mitglied widerrufst, hat es keinen Zugriff mehr auf $ORGANIZATION$. Du kannst den Zugriff jederzeit wiederherstellen.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "revokeMembersConfirmBody": {
+    "message": "Sobald du diese Mitglieder widerrufst, haben sie keinen Zugriff mehr auf $ORGANIZATION$. Du kannst ihren Zugriff jederzeit wiederherstellen.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMemberConfirmBody": {
+    "message": "Sobald du dieses Mitglied entfernst, werden dessen Daten zwar nicht gelöscht, es hat jedoch keinen Zugriff mehr auf $ORGANIZATION$. Um wieder zu deiner Organisation hinzugefügt zu werden, muss das Mitglied erneut eingeladen werden.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMembersConfirmBody": {
+    "message": "Sobald du diese Mitglieder entfernst, werden deren Daten zwar nicht gelöscht, sie haben jedoch keinen Zugriff mehr auf $ORGANIZATION$. Um wieder zu deiner Organisation hinzugefügt zu werden, müssen sie erneut eingeladen werden.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "deleteMemberAccountConfirmBody": {
+    "message": "Du löschst das Bitwarden-Konto dieses Mitglieds, einschließlich aller Einträge in dessen persönlichen Tresor. Dieser Vorgang kann nicht rückgängig gemacht werden."
+  },
+  "deleteMemberAccountsConfirmBody": {
+    "message": "Du löschst die Bitwarden-Konten von $COUNT$ Mitgliedern, einschließlich aller Einträge in deren persönlichen Tresoren. Dieser Vorgang kann nicht rückgängig gemacht werden.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberNoMasterPasswordWarning": {
+    "message": "1 Mitglied hat kein Master-Passwort. Nach der Widerrufung wird das Mitglied aus ihrem Bitwarden-Konto ausgesperrt, sofern nicht zuvor ein Master-Passwort festgelegt wurde."
+  },
+  "revokeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ Mitglieder haben kein Master-Passwort. Nach der Widerrufung werden sie aus ihrem Bitwarden-Konto ausgesperrt, sofern nicht zuvor ein Master-Passwort für sie festgelegt wurde.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberNoMasterPasswordWarning": {
+    "message": "1 Mitglied hat kein Master-Passwort. Nach der Entfernung wird dieses Mitglied aus seinem Bitwarden-Konto ausgesperrt, sofern nicht zuvor ein Master-Passwort festgelegt wurde."
+  },
+  "removeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ Mitglieder haben kein Master-Passwort. Nach der Entfernung werden sie aus ihrem Bitwarden-Konto ausgesperrt, sofern nicht zuvor ein Master-Passwort für sie festgelegt wurde.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeThisMembersAccessTitle": {
+    "message": "Zugriff dieses Mitglieds widerrufen"
+  },
+  "revokeThisMemberNoMasterPasswordWarning": {
+    "message": "Dieses Mitglied hat kein Master-Passwort. Nach der Widerrufung wird das Mitglied aus ihrem Bitwarden-Konto ausgesperrt, sofern nicht zuvor ein Master-Passwort festgelegt wurde."
+  },
+  "removeThisMemberNoMasterPasswordWarning": {
+    "message": "Dieses Mitglied hat kein Master-Passwort. Nach der Entfernung wird dieses Mitglied aus seinem Bitwarden-Konto ausgesperrt, sofern nicht zuvor ein Master-Passwort festgelegt wurde."
+  },
+  "deleteMemberAccountTitle": {
+    "message": "Mitgliedskonto löschen"
+  },
+  "viewEventLogs": {
+    "message": "Ereignisprotokolle anzeigen"
+  },
+  "excludedCantRevokeSelf": {
+    "message": "Du bist ausgeschlossen, weil du dich nicht selbst widerrufen kannst."
+  },
+  "excludedCantRemoveSelf": {
+    "message": "Du bist ausgeschlossen, weil du dich nicht selbst entfernen kannst."
+  },
+  "excludedCantDeleteSelf": {
+    "message": "Du bist ausgeschlossen, weil du dich nicht selbst löschen kannst."
+  },
+  "memberRevokedToast": {
+    "message": "1 Mitglied widerrufen"
+  },
+  "membersRevokedToast": {
+    "message": "$COUNT$ Mitglieder widerrufen",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRevokedTitle": {
+    "message": "1 Mitglied wurde nicht widerrufen"
+  },
+  "membersNotRevokedTitle": {
+    "message": "$COUNT$ Mitglieder wurden nicht widerrufen",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRemovedFromOrgToast": {
+    "message": "1 Mitglied aus der Organisation entfernt"
+  },
+  "membersRemovedFromOrgToast": {
+    "message": "$COUNT$ Mitglieder aus der Organisation entfernt",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRemovedTitle": {
+    "message": "1 Mitglied wurde nicht entfernt"
+  },
+  "membersNotRemovedTitle": {
+    "message": "$COUNT$ Mitglieder wurden nicht entfernt",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccountDeletedToast": {
+    "message": "1 Mitgliedskonto gelöscht"
+  },
+  "memberAccountsDeletedToast": {
+    "message": "$COUNT$ Mitgliedskonten gelöscht",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteSent": {
+    "message": "Einladung versendet",
+    "description": "Toast after an invite is sent to one member from their row on the Members page"
+  },
+  "memberConfirmed": {
+    "message": "Mitglied bestätigt",
+    "description": "Toast after one member is confirmed from their row on the Members page"
+  },
+  "memberRevoked": {
+    "message": "Mitglied widerrufen",
+    "description": "Toast after one member's access is revoked on the Members page"
+  },
+  "memberRestored": {
+    "message": "Mitglied wiederhergestellt",
+    "description": "Toast after one member's access is restored on the Members page"
+  },
+  "memberRemovedFromOrg": {
+    "message": "Mitglied aus Organisation entfernt",
+    "description": "Toast after one member is removed from the organization on the Members page"
+  },
+  "memberAccountDeleted": {
+    "message": "Mitgliedskonto gelöscht",
+    "description": "Toast after one member's account is deleted on the Members page"
+  },
+  "memberEdited": {
+    "message": "Mitglied bearbeitet",
+    "description": "Toast after a member's details are saved on the Members page"
+  },
+  "memberAccountRecovered": {
+    "message": "Mitgliedskonto wiederhergestellt",
+    "description": "Toast after an admin recovers a member's account on the Members page"
+  },
+  "memberNotDeletedTitle": {
+    "message": "1 Mitglied wurde nicht gelöscht"
+  },
+  "membersNotDeletedTitle": {
+    "message": "$COUNT$ Mitglieder wurden nicht gelöscht",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "addMemberToProductTitle": {
+    "message": "1 Mitglied zu $PRODUCT$ hinzufügen",
+    "description": "Title of the dialog that lists the member being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductTitle": {
+    "message": "$COUNT$ Mitglieder zu $PRODUCT$ hinzufügen",
+    "description": "Title of the dialog that lists the members being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMemberToProductDesc": {
+    "message": "Gewähre 1 Mitglied Zugriff auf $PRODUCT$. Die Rolle, die es im Password Manager hat, gilt auch für $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductDesc": {
+    "message": "Gewähre $COUNT$ Mitgliedern Zugriff auf $PRODUCT$. Die Rolle, die sie im Password Manager haben, gilt auch für $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembers": {
+    "message": "Mitglieder hinzufügen",
+    "description": "Button that adds the listed members to a product"
+  },
+  "memberAddedToProductToast": {
+    "message": "1 Mitglied zu $PRODUCT$ hinzugefügt",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersAddedToProductToast": {
+    "message": "$COUNT$ Mitglieder zu $PRODUCT$ hinzugefügt",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "memberNotAddedToProductTitle": {
+    "message": "1 Mitglied wurde nicht zu $PRODUCT$ hinzugefügt",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersNotAddedToProductTitle": {
+    "message": "$COUNT$ Mitglieder wurden nicht zu $PRODUCT$ hinzugefügt",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "reason": {
+    "message": "Grund",
+    "description": "Column header for why a bulk action failed for a member"
+  },
+  "inviteDidNotSendCount": {
+    "message": "1 Einladung wurde nicht versendet",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send"
+  },
+  "invitesDidNotSendCount": {
+    "message": "$COUNT$ Einladungen wurden nicht versendet",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteSentCount": {
+    "message": "1 Einladung versendet",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent"
+  },
+  "invitesSentCount": {
+    "message": "$COUNT$ Einladungen versendet",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedCount": {
+    "message": "1 Mitglied wurde nicht bestätigt",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed"
+  },
+  "membersNotConfirmedCount": {
+    "message": "$COUNT$ Mitglieder wurden nicht bestätigt",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberConfirmedCount": {
+    "message": "1 Mitglied bestätigt",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed"
+  },
+  "membersConfirmedCount": {
+    "message": "$COUNT$ Mitglieder bestätigt",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRestoredCount": {
+    "message": "1 Mitglied wurde nicht wiederhergestellt",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore"
+  },
+  "membersNotRestoredCount": {
+    "message": "$COUNT$ Mitglieder wurden nicht wiederhergestellt",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRestoredCount": {
+    "message": "1 Mitglied wiederhergestellt",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored"
+  },
+  "membersRestoredCount": {
+    "message": "$COUNT$ Mitglieder wiederhergestellt",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotAddedCount": {
+    "message": "1 Mitglied wurde nicht hinzugefügt",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product"
+  },
+  "membersNotAddedCount": {
+    "message": "$COUNT$ Mitglieder wurden nicht hinzugefügt",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAddedCount": {
+    "message": "1 Mitglied hinzugefügt",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product"
+  },
+  "membersAddedCount": {
+    "message": "$COUNT$ Mitglieder hinzugefügt",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
       }
     }
   }

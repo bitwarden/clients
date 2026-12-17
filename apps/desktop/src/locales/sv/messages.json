@@ -123,6 +123,18 @@
   "resetSearch": {
     "message": "Nollställ sökning"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Rensa genom att klicka här eller trycka på Esc.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -241,21 +253,6 @@
   "addSharedFolder": {
     "message": "Lägg till delad mapp"
   },
-  "searchSharedFolder": {
-    "message": "Sök delad mapp"
-  },
-  "searchMyFolder": {
-    "message": "Sök i Mina mappar"
-  },
-  "viewSharedFolderWithName": {
-    "message": "Visa delad mapp - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Ta bort delad mapp"
   },
@@ -286,9 +283,6 @@
   "share": {
     "message": "Dela"
   },
-  "moveToOrganization": {
-    "message": "Flytta till organisation"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ flyttades till $ORGNAME$",
     "placeholders": {
@@ -314,20 +308,23 @@
   "attachments": {
     "message": "Bilagor"
   },
-  "attachmentsNeedFix": {
-    "message": "Det här objektet har gamla filbilagor som behöver åtgärdas."
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Upload and attach your important documents to items in your vault."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passports and other IDs"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digital receipts"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Tax forms"
   },
   "viewItem": {
     "message": "Visa objekt"
-  },
-  "viewCollectionWithName": {
-    "message": "Visa samling - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "Visa inloggning",
@@ -955,6 +952,30 @@
   "authenticatorKey": {
     "message": "Autentiseringsnyckel"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "Alternativ för automatisk ifyllning"
   },
@@ -971,18 +992,27 @@
       }
     }
   },
-  "appUri": {
-    "message": "App (URI)"
+  "desktopApp": {
+    "message": "Skrivbordsapp",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
-  "appUriCount": {
-    "message": "App (URI) $COUNT$",
-    "description": "Label for an input field that contains an app URI. The input field is part of a list of fields, and the count indicates the position of the field in the list.",
+  "desktopAppCount": {
+    "message": "Skrivbordsapp $COUNT$",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "2"
       }
     }
+  },
+  "invalidAppPairing": {
+    "message": "Invalid app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Webbplats tillagd"
@@ -992,9 +1022,6 @@
   },
   "addWebsiteOrApp": {
     "message": "Lägg till webbplats eller app"
-  },
-  "app": {
-    "message": "App"
   },
   "deleteWebsite": {
     "message": "Ta bort webbplats"
@@ -1020,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Samling $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Min mapp $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Mapp $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Ägare $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1195,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Ta bort markering"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "De valda objekten och samlingarna tas bort permanent."
   },
   "deleteFolder": {
     "message": "Radera mapp"
@@ -1394,18 +1391,8 @@
     "message": "Företagets policykrav har tillämpats på dina generatoralternativ.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Sök i samling"
-  },
   "searchFolder": {
     "message": "Sök i mapp"
-  },
-  "searchFavorites": {
-    "message": "Sök i favoriter"
-  },
-  "searchType": {
-    "message": "Sök efter typ",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Lägg till ny bilaga"
@@ -2000,17 +1987,8 @@
   "syncNow": {
     "message": "Synkronisera nu"
   },
-  "changeMasterPass": {
-    "message": "Ändra huvudlösenord"
-  },
   "changeMasterPassword": {
     "message": "Ändra huvudlösenord"
-  },
-  "continueToWebApp": {
-    "message": "Fortsätt till webapp?"
-  },
-  "changeMasterPasswordOnWebConfirmation": {
-    "message": "Du kan ändra ditt huvudlösenord i Bitwardens webbapp."
   },
   "fingerprintPhrase": {
     "message": "Fingeravtrycksfras",
@@ -2434,14 +2412,15 @@
       }
     }
   },
+  "itemSingular": {
+    "message": "1 item",
+    "description": "Count of exactly one item, e.g. on a folder card holding a single item."
+  },
   "all": {
     "message": "Alla"
   },
   "clearAll": {
     "message": "Rensa alla"
-  },
-  "done": {
-    "message": "Klar"
   },
   "filter": {
     "message": "Filter"
@@ -2518,6 +2497,9 @@
   "selectedLowercase": {
     "message": "vald",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "Massåtgärder"
@@ -2755,6 +2737,9 @@
   "filePasswordConfirmationMismatch": {
     "message": "”Filens lösenord” och ”Bekräfta filens lösenord” matchar inte."
   },
+  "done": {
+    "message": "Klar"
+  },
   "warning": {
     "message": "VARNING",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
@@ -2949,27 +2934,6 @@
     "message": "Papperskorgen",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Sök i papperskorgen"
-  },
-  "searchArchive": {
-    "message": "Sök i arkiv"
-  },
-  "searchLogin": {
-    "message": "Sök inloggning"
-  },
-  "searchCard": {
-    "message": "Sök kort"
-  },
-  "searchIdentity": {
-    "message": "Sök identitet"
-  },
-  "searchSecureNote": {
-    "message": "Sök säker anteckning"
-  },
-  "searchSshKey": {
-    "message": "Sök SSH-nyckel"
-  },
   "permanentlyDeleteItem": {
     "message": "Radera objekt permanent"
   },
@@ -3003,17 +2967,17 @@
   "deletedCollections": {
     "message": "Borttagna samlingar"
   },
-  "collectionDeleted": {
-    "message": "Samling borttagen"
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "collectionsDeleted": {
-    "message": "Samlingar borttagna"
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
   },
-  "movedItem": {
-    "message": "Objekt flyttat"
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
   },
-  "movedItems": {
-    "message": "Objekt flyttade"
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Genom att logga ut upphör all åtkomst till valvet och onlineautentisering krävs efter att tidsgränsen överskridits. Är du säker på att du vill använda denna inställning?"
@@ -3375,6 +3339,10 @@
   "custom": {
     "message": "Anpassad"
   },
+  "deleteSend": {
+    "message": "Delete Send",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "deleteSendConfirmation": {
     "message": "Är du säker på att du vill radera denna Send?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
@@ -3404,14 +3372,34 @@
   "disabled": {
     "message": "Inaktiverad"
   },
+  "removeAuth": {
+    "message": "Ta bort lösenords- eller e-postverifiering"
+  },
+  "removedAuth": {
+    "message": "Verifiering med lösenord eller e-post har tagits bort"
+  },
+  "removeAuthConfirmation": {
+    "message": "Vill du verkligen ta bort kravet på verifiering med lösenord eller e-post från detta Send?"
+  },
   "removePassword": {
     "message": "Ta bort lösenord"
+  },
+  "removeEmailVerification": {
+    "message": "Ta bort e-postverifiering"
   },
   "removedPassword": {
     "message": "Tog bort lösenord"
   },
-  "removePasswordConfirmation": {
-    "message": "Är du säker på att du vill ta bort lösenordet?"
+  "removedEmailVerification": {
+    "message": "E-postverifieringen har tagits bort"
+  },
+  "removeSendPasswordConfirmation": {
+    "message": "Vill du verkligen ta bort lösenordskravet från detta Send?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "removeSendEmailVerificationConfirmation": {
+    "message": "Vill du verkligen ta bort kravet på e-postverifiering från detta Send?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "maxAccessCountReached": {
     "message": "Det maximala antalet åtkomster har uppnåtts"
@@ -3670,9 +3658,6 @@
   "options": {
     "message": "Alternativ"
   },
-  "moreOptions": {
-    "message": "Fler alternativ"
-  },
   "optionsForItem": {
     "message": "Alternativ för $NAME$",
     "placeholders": {
@@ -3858,12 +3843,6 @@
   },
   "allVaults": {
     "message": "Alla valv"
-  },
-  "searchOrganization": {
-    "message": "Sök i organisation"
-  },
-  "searchMyVault": {
-    "message": "Sök i mitt valv"
   },
   "forwardedEmail": {
     "message": "Vidarebefordrat e-postalias"
@@ -4596,6 +4575,42 @@
       }
     }
   },
+  "importSuccessful": {
+    "message": "Import successful"
+  },
+  "importConfirmationBody": {
+    "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "You’ve successfully imported 1 item into Bitwarden."
+  },
+  "importConfirmationTipLabel": {
+    "message": "Tip:"
+  },
+  "importDeleteFileTip": {
+    "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
+  },
+  "importingTitle": {
+    "message": "Importing"
+  },
+  "importingDescription": {
+    "message": "This process may take a few minutes."
+  },
   "total": {
     "message": "Totalt"
   },
@@ -4772,31 +4787,31 @@
     }
   },
   "selectVault": {
-    "message": "Select vault",
+    "message": "Välj valv",
     "description": "Progress label of the import step where the user picks which vault to import into."
   },
   "selectLocation": {
-    "message": "Select location",
+    "message": "Välj plats",
     "description": "Progress label of the import step where the user picks where to import to. Used instead of 'Select vault' when a My items card is offered."
   },
   "selectAVaultTitle": {
-    "message": "Select a vault"
+    "message": "Välj ett valv"
   },
   "selectALocationTitle": {
-    "message": "Select a location"
+    "message": "Välj en plats"
   },
   "importDestinationDescription": {
-    "message": "Choose where to import these items."
+    "message": "Välj var de här posterna ska importeras."
   },
   "importMyItemsOption": {
-    "message": "My items",
+    "message": "Mina poster",
     "description": "Card title for the user's own collection inside an organization that centralizes ownership."
   },
   "importVisibleOnlyToYou": {
-    "message": "Visible only to you"
+    "message": "Endast synlig för dig"
   },
   "importMyItemsOwnedBy": {
-    "message": "Owned by $ORGANIZATION$, but visible only to you",
+    "message": "Ägs av $ORGANIZATION$, men är endast synlig för dig",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -4805,16 +4820,16 @@
     }
   },
   "importOrganizationVault": {
-    "message": "Organization vault"
+    "message": "Organisationsvalv"
   },
   "importSharedWithOnePerson": {
-    "message": "Shared with one person"
+    "message": "Delat med en person"
   },
   "importFamilyVault": {
-    "message": "Family vault"
+    "message": "Familjevalv"
   },
   "importMoveAllItemsIntoSharedFolderA": {
-    "message": "Move all items into a $ORGANIZATION$ shared folder",
+    "message": "Flytta alla poster till en delad mapp i $ORGANIZATION$",
     "description": "Checkbox label. Used when the organization name starts with a consonant; the 'An' variant is used for vowels.",
     "placeholders": {
       "organization": {
@@ -4824,7 +4839,7 @@
     }
   },
   "importMoveAllItemsIntoSharedFolderAn": {
-    "message": "Move all items into an $ORGANIZATION$ shared folder",
+    "message": "Flytta alla poster till en delad mapp i $ORGANIZATION$",
     "description": "Checkbox label. Used when the organization name starts with a vowel; the 'A' variant is used for consonants.",
     "placeholders": {
       "organization": {
@@ -4834,13 +4849,13 @@
     }
   },
   "importSharedFolderHint": {
-    "message": "Move everything to a parent folder, the nested folder structure will be maintained."
+    "message": "Flytta allt till en överordnad mapp. Den nästlade mappstrukturen behålls."
   },
   "importSharedFolderRequired": {
-    "message": "A shared folder is required."
+    "message": "En delad mapp krävs."
   },
   "importIntoOrganization": {
-    "message": "Items will be imported into $ORGANIZATION$.",
+    "message": "Posterna importeras till $ORGANIZATION$.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -4849,10 +4864,10 @@
     }
   },
   "importMoveAllItemsIntoSharedFolder": {
-    "message": "Move all items into a shared folder"
+    "message": "Flytta alla poster till en delad mapp"
   },
   "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
+    "message": "Det går inte att importera poster till $ORGANIZATION$ utan en delad mapp, och du hanterar ingen sådan där. Välj en annan plats.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -4861,7 +4876,7 @@
     }
   },
   "importItemsCount": {
-    "message": "Import $COUNT$ items",
+    "message": "Importera $COUNT$ poster",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -4870,10 +4885,10 @@
     }
   },
   "importItemsSingular": {
-    "message": "Import 1 item"
+    "message": "Importera 1 post"
   },
   "importToOrganization": {
-    "message": "Import to $ORGANIZATION$",
+    "message": "Importera till $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -4882,10 +4897,10 @@
     }
   },
   "importDataMayBeShared": {
-    "message": "Your data may be shared with members of this organization."
+    "message": "Dina data kan delas med medlemmar i den här organisationen."
   },
   "importItemTypesRestricted": {
-    "message": "$ORGANIZATION$ doesn’t allow you to import $ITEM_TYPES$. If they are in your import, they will be skipped.",
+    "message": "$ORGANIZATION$ tillåter inte att du importerar $ITEM_TYPES$. Om de ingår i importen hoppas de över.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -4898,42 +4913,46 @@
     }
   },
   "importRestrictedTypeLogin": {
-    "message": "logins",
+    "message": "inloggningar",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeSecureNote": {
-    "message": "secure notes",
+    "message": "säkra anteckningar",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeCard": {
-    "message": "cards",
+    "message": "kort",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeIdentity": {
-    "message": "identities",
+    "message": "identiteter",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeSshKey": {
-    "message": "SSH keys",
+    "message": "SSH-nycklar",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeBankAccount": {
-    "message": "bank accounts",
+    "message": "bankkonton",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypeDriversLicense": {
-    "message": "licenses",
+    "message": "körkort",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "importRestrictedTypePassport": {
-    "message": "passports",
+    "message": "pass",
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "goToAccessIntelligence": {
-    "message": "Go to Access Intelligence"
+    "message": "Gå till Access Intelligence"
   },
   "chooseFile": {
     "message": "Välj fil"
+  },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "Välj fil"
@@ -5389,6 +5408,103 @@
   "filePasswordInvalid": {
     "message": "Ange ett giltigt fillösenord."
   },
+  "filePasswordInvalidV2": {
+    "message": "Invalid file password."
+  },
+  "importPasteContent": {
+    "message": "Paste content"
+  },
+  "importFileLabel": {
+    "message": "Import file"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "See detailed $NAME$ instructions on our",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "help site"
+  },
+  "importPasteContentRequired": {
+    "message": "Add the text you want to import."
+  },
+  "importFileRequired": {
+    "message": "Select a $TYPES$ file to upload.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is formatted incorrectly. Copy and paste the file data."
+  },
+  "importFileStructureInvalid": {
+    "message": "File formatted incorrectly. Check your file and try again."
+  },
+  "importFileEmpty": {
+    "message": "Import file is empty"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryption key does not match the key used to export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Importing encrypted files is currently not supported."
+  },
+  "importTooMuchData": {
+    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+  },
+  "noSourcesMatch": {
+    "message": "No sources match “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifactor authentication cancelled."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifactor authentication failed."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "No LastPass data found."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Incorrect username or password."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "Den uppladdade filen är lösenordsskyddad. Ange lösenordet för att fortsätta."
   },
@@ -5629,11 +5745,11 @@
   "onePasswordCheckCredentials": {
     "message": "Ett fel inträffade. Kontrollera dina inloggningsuppgifter och försök igen."
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "Endast inloggning med lösenord stöds."
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
     "message": "Endast inloggning med lösenord stöds. Försök igen eller använd en annan importmetod."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Ange en giltig e-postadress eller använd en annan importmetod."
@@ -5652,6 +5768,9 @@
   },
   "enterValidSignInAddress": {
     "message": "Ange en giltig inloggningsadress."
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "Find this in your 1Password Emergency Kit."
   },
   "secretKeyIsRequired": {
     "message": "Hemlig nyckel krävs."
@@ -5674,6 +5793,9 @@
   "onePasswordEmailHint": {
     "message": "Ange e-postadressen som du använder för att logga in på 1Password"
   },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
+  },
   "secretKey": {
     "message": "Hemlig nyckel"
   },
@@ -5682,6 +5804,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "Ditt konto skyddas med en hemlig nyckel och ett lösenord. Du måste ange båda för att fortsätta."
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "Log in with SSO"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "Encryption key transfer"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "That code didn't work. Check your other device for a new one."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "This device was not approved on your other device. Try again or use a different import method."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Too many incorrect verification codes. Try again or use a different import method."
   },
   "keeperEmail": {
     "message": "Keeper-e-post"
@@ -6221,9 +6367,6 @@
   "vulnerablePassword": {
     "message": "Sårbart lösenord."
   },
-  "changeNow": {
-    "message": "Ändra nu"
-  },
   "missingPermissions": {
     "message": "Du saknar de nödvändiga behörigheterna för att utföra denna åtgärd."
   },
@@ -6254,11 +6397,35 @@
   "folderName": {
     "message": "Mappnamn"
   },
-  "folderHintText": {
-    "message": "Nästla en mapp genom att lägga till namnet på den överordnade mappen följt av \"/\". Exempel: Sociala/Forums"
+  "nestFolderUnder": {
+    "message": "Nest folder under"
+  },
+  "nestFolderUnderNone": {
+    "message": "None",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "/ is not allowed in folder names. Remove the /."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (Deleted)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
   },
   "sendsTitleNoItems": {
     "message": "Skicka känslig information på ett säkert sätt",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsTitleNoItemsV2": {
+    "message": "You have no Sends",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoSearchResults": {
@@ -6267,6 +6434,9 @@
   "sendsBodyNoItems": {
     "message": "Dela filer och data på ett säkert sätt med vem som helst, på vilken plattform som helst. Din information kommer att förbli krypterad från början till slut samtidigt som exponeringen begränsas.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "Share text or files securely with anyone. Your information will be end-to-end encrypted."
   },
   "sendsBodyNoSearchResults": {
     "message": "Töm filtren eller försök med en annan sökterm"
@@ -6358,20 +6528,17 @@
   "itemLower": {
     "message": "objekt"
   },
+  "itemUpper": {
+    "message": "Item"
+  },
   "itemsLower": {
     "message": "objekt"
   },
   "assignToTheseCollections": {
     "message": "Tilldela till dessa samlingar"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Endast organisationsmedlemmar med tillgång till dessa samlingar kan se objektet."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Endast valvmedlemmar med åtkomst till dessa delade mappar kan se objektet."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Endast organisationsmedlemmar med tillgång till dessa samlingar kan se objekten."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Endast valvmedlemmar med åtkomst till dessa delade mappar kan se objekten."
@@ -6396,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Välj samlingar som ska tilldelas"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ kommer att överföras permanent till den valda organisationen. Du kommer inte längre att äga dessa föremål.",
@@ -6431,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 objekt kommer att permanent överföras till den valda organisationen. Du kommer inte längre att äga detta objekt."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 objekt överförs permanent till det valda valvet. Du äger inte längre detta objekt."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ objekt överförs permanent till den valda organisationen. Du äger inte längre dessa objekt.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ objekt överförs permanent till det valda valvet. Du äger inte längre dessa objekt.",
@@ -6474,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Delade mappar har lagts till"
   },
-  "itemMovedToCollection": {
-    "message": "Objekt flyttat till samling"
-  },
   "itemAddedToSharedFolder": {
     "message": "Objekt tillagt i delad mapp"
-  },
-  "itemMovedToCollections": {
-    "message": "Objekt flyttat till samlingar"
   },
   "itemAddedToSharedFolders": {
     "message": "Objekt tillagt i delade mappar"
   },
-  "itemsMovedToCollection": {
-    "message": "Objekt flyttade till samling"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Objekt tillagda i delad mapp"
-  },
-  "itemsMovedToCollections": {
-    "message": "Objekt flyttade till samlingar"
   },
   "itemsAddedToSharedFolders": {
     "message": "Objekt tillagda i delade mappar"
@@ -6628,6 +6768,12 @@
   "archiveVerb": {
     "message": "Arkivera",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
   },
   "unArchive": {
     "message": "Avarkivera"
@@ -6885,8 +7031,8 @@
   "howToManageMyVault": {
     "message": "Hur hanterar jag mitt valv?"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "Överför objekt till $ORGANIZATION$",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "Transfer your items to $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -6894,17 +7040,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$ kräver att alla objekt ägs av organisationen för säkerhet och efterlevnad.",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ now requires all member items to be owned by the organization. Your personal items will move to a folder called My items that only you can see.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "Klicka på acceptera för att överföra ägarskapet för dina objekt."
   },
   "openTransferItemsHelpArticle": {
     "message": "Öppna hjälpartikel om att överföra objekt"
@@ -6918,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "Organisationen är avstängd"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "Det går inte att komma åt objekt i avstängda organisationer. Kontakta din organisationsägare för hjälp."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$ % klart",
     "placeholders": {
@@ -6933,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "Inga objekt i papperskorgen"
   },
-  "noItemsInTrashDesc": {
-    "message": "Objekt som du tar bort kommer att visas här och raderas permanent efter 30 dagar"
-  },
   "noItemsInTrashDescription": {
     "message": "Objekt du tar bort visas här och tas bort permanent efter 30 dagar."
-  },
-  "noItemsInVault": {
-    "message": "Inga objekt i valvet"
   },
   "noItemsInMyVault": {
     "message": "Inga objekt i Mitt valv"
@@ -6995,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "Valvet skyddar mer än bara dina lösenord. Förvara säkra inloggningar, ID-handlingar, kort och anteckningar säkert här."
-  },
   "emptySharedFolderDescription": {
     "message": "Lägg till objekt i den här delade mappen och ge sedan åtkomst till andra medlemmar i $VAULT_NAME$.",
     "placeholders": {
@@ -7024,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Lägg till inloggningar, ID, kort och andra objekt för att komma igång."
-  },
-  "emptyFavorites": {
-    "message": "Du har inga favoritobjekt"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Lägg till ofta använda objekt till favoriter för snabb åtkomst."
   },
   "noSearchResults": {
     "message": "Inga sökresultat returnerades"
@@ -7208,12 +7333,6 @@
   "bankContactPhone": {
     "message": "Bankens kontakttelefon"
   },
-  "searchBankAccount": {
-    "message": "Sök bankkonto"
-  },
-  "searchPassport": {
-    "message": "Sök pass"
-  },
   "copyAccountNumber": {
     "message": "Kopiera kontonummer"
   },
@@ -7352,8 +7471,8 @@
   "makeACopy": {
     "message": "Gör en kopia"
   },
-  "errorImportingMyItemsMultiCollection": {
-    "message": "Du kan inte importera objekt till Mina objekt som ingår i flera samlingar"
+  "errorImportingMyItemsMultiCollectionV2": {
+    "message": "Det går inte att importera poster till Mina poster som ingår i flera samlingar."
   },
   "driversLicenseDetails": {
     "message": "Körkortsuppgifter"
@@ -7414,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Ta bort samling"
-  },
-  "deleteCollectionsCount": {
-    "message": "Ta bort $COUNT$ samlingar",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Den här samlingen tas bort permanent."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Dessa samlingar tas bort permanent."
   },
   "duplicateAttachmentNameError": {
     "message": "Objekt kan inte ha flera bilagor med samma filnamn"
@@ -7669,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Dela objekt säkert med andra"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Genom att flytta ett objekt till en samling kan du dela det säkert med andra personer i organisationen."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "Genom att flytta ett objekt till en delad mapp kan du dela det säkert med andra medlemmar i valvet."
   },
@@ -7718,45 +7819,146 @@
       }
     }
   },
-  "httpAuthenticationSettingLabel": {
-    "message": "Autofyll för webbläsarens inloggningsfrågor",
-    "description": "Label for the item setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
+  "reused": {
+    "message": "Reused",
+    "description": "ex. A password that is reused across multiple logins."
   },
-  "httpAuthenticationSettingDescription": {
-    "message": "Svara på grundläggande HTTP-autentiseringsfrågor från webbplatser som matchar det här inloggningsobjektet."
+  "exposed": {
+    "message": "Exposed",
+    "description": "ex. A password that has been exposed in a data breach."
   },
-  "openHttpAuthenticationHelpArticleSignpost": {
-    "message": "Öppna hjälpartikeln om automatisk ifyllning av webbläsarens inloggningsfrågor"
+  "changePassword": {
+    "message": "Change password"
   },
-  "httpAuthenticationSettingWarning": {
-    "message": "Webbplatser kan utlösa dessa frågor utan din vetskap, vilket kan exponera dina inloggningsuppgifter.",
-    "description": "Warning shown beneath the item setting that lets the extension respond to HTTP basic authentication prompts"
+  "passwordExposedInDataBreach": {
+    "message": "Password exposed in data breach.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
   },
-  "httpAuthenticationSettingRequiresMatchDetectionGuidance": {
-    "message": "Om du vill använda den här inställningen väljer du ett annat matchningsalternativ än ”Standard” för varje webbplats i det här inloggningsobjektet."
+  "passwordTooShortOrSimple": {
+    "message": "Password is too short or simple.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
   },
-  "turnOnHttpAuthenticationTitle": {
-    "message": "Vill du aktivera automatisk ifyllning för webbläsarens inloggningsfrågor?"
+  "passwordReusedForSeveralLogins": {
+    "message": "Password reused for several logins.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
   },
-  "turnOnHttpAuthenticationRepromptConflictPrompt": {
-    "message": "Återfrågan om huvudlösenord stängs av för det här objektet. Båda inställningarna kan inte vara aktiva samtidigt."
+  "passwordAtRisk": {
+    "message": "At risk",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
-  "turnOnPasswordRepromptTitle": {
-    "message": "Vill du aktivera återfrågan om huvudlösenord?"
+  "passwordFlaggedByOrganization": {
+    "message": "Your organization asked you to change this password.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
-  "turnOnPasswordRepromptHttpAuthenticationConflictPrompt": {
-    "message": "Automatisk ifyllning för webbläsarens inloggningsfrågor stängs av för det här objektet. Båda inställningarna kan inte vara aktiva samtidigt."
+  "item": {
+    "message": "Item"
   },
-  "useDefaultMatchDetectionTitle": {
-    "message": "Vill du använda standardmatchning?"
+  "cancelAnytime": {
+    "message": "Cancel anytime",
+    "description": "Reassurance under the Premium upgrade button"
   },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "Webbplatser som använder standardmatchning kan inte användas med webbläsarens inloggningsfrågor. Automatisk ifyllning för webbläsarens inloggningsfrågor stängs av för det här objektet."
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
   },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "Automatisk ifyllning för webbläsarens inloggningsfrågor har stängts av"
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "Återfrågan om huvudlösenord är aktiverad för det här objektet, så automatisk ifyllning för webbläsarens inloggningsfrågor har stängts av. Spara objektet om du vill behålla ändringen."
+  "secureCheckoutViaStripe": {
+    "message": "Secure checkout via Stripe",
+    "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

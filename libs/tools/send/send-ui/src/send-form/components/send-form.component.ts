@@ -1,5 +1,4 @@
-// FIXME: Update this file to be type safe and remove this and next line
-// @ts-strict-ignore
+import { AsyncPipe } from "@angular/common";
 import {
   AfterViewInit,
   Component,
@@ -10,19 +9,25 @@ import {
   output,
   viewChild,
 } from "@angular/core";
-import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule } from "@angular/forms";
+import { combineLatest, map, switchMap } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
+import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
+import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { filterOutNullish } from "@bitwarden/common/vault/utils/observable-utilities";
 import {
   AsyncActionsModule,
   BitSubmitDirective,
   ButtonComponent,
   ButtonModule,
+  CalloutComponent,
   CardComponent,
   CopyClickDirective,
   FormFieldModule,
@@ -34,6 +39,7 @@ import {
 import { I18nPipe } from "@bitwarden/ui-common";
 import { ItemDetailsV2Component } from "@bitwarden/vault";
 
+import { toSendItemVaultViews } from "../../utils/send-item-vault-views";
 import { SendFormConfig } from "../abstractions/send-form-config.service";
 import { SendFormService } from "../abstractions/send-form.service";
 
@@ -59,6 +65,8 @@ import { SendDetailsComponent } from "./send-details/send-details.component";
     ButtonModule,
     CardComponent,
     ItemDetailsV2Component,
+    AsyncPipe,
+    CalloutComponent,
   ],
 })
 export class SendFormComponent implements AfterViewInit {
@@ -78,8 +86,12 @@ export class SendFormComponent implements AfterViewInit {
   protected readonly editing = input<boolean>();
   private readonly environment = toSignal(this.envService.environment$);
   protected readonly sendLink = computed(() => {
+    const env = this.environment();
+    if (!env) {
+      return "";
+    }
     return (
-      this.environment().getSendUrl() +
+      env.getSendUrl() +
       this.sendFormService.originalSendView()?.accessId +
       "/" +
       this.sendFormService.originalSendView()?.urlB64Key
@@ -112,12 +124,38 @@ export class SendFormComponent implements AfterViewInit {
     () => this.sendFormService.originalSendView()?.disabled ?? false,
   );
 
+  /**
+   * Detects whether an item Send's cipher has been deleted, which means that the Send
+   * itself will be deleted the next time the cleanup job runs.
+   */
+  protected itemSendItemDeleted = combineLatest([
+    toObservable(this.sendFormService.originalSendView),
+    this.accountService.activeAccount$.pipe(
+      getUserId,
+      switchMap((userId) => this.cipherService.cipherViews$(userId).pipe(filterOutNullish())),
+    ),
+  ]).pipe(
+    map(([sendView, cipherViews]) => {
+      if (sendView?.type !== SendType.Item || !sendView.data?.metadata?.itemId) {
+        return false;
+      }
+      return !cipherViews?.some((cv) => cv.id === sendView.data?.metadata?.itemId);
+    }),
+  );
+
+  /** Vault view models for the item this Send was created from, used to render its item details. */
+  protected readonly itemViews = computed(() =>
+    toSendItemVaultViews(this.sendFormService.originalSendView()?.data),
+  );
+
   constructor(
     protected sendFormService: SendFormService,
     private toastService: ToastService,
     private i18nService: I18nService,
     private destroyRef: DestroyRef,
     private envService: EnvironmentService,
+    private accountService: AccountService,
+    private cipherService: CipherService,
   ) {
     // We need to reinitialize the form any time the config input changes
     effect(() => {
@@ -162,7 +200,6 @@ export class SendFormComponent implements AfterViewInit {
 
     this.toastService.showToast({
       variant: "success",
-      title: null,
       message: this.i18nService.t("editedItem"),
     });
     this.onSendUpdated.emit(sendView);

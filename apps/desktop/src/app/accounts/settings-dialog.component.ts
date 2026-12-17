@@ -2,13 +2,16 @@
 // @ts-strict-ignore
 import { Component, DestroyRef, OnInit, computed, inject, signal } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
-import { FormBuilder, FormsModule, ReactiveFormsModule } from "@angular/forms";
+import { AbstractControl, FormBuilder, FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { RouterModule } from "@angular/router";
 import { BehaviorSubject, EMPTY, firstValueFrom, from, fromEvent } from "rxjs";
 import { catchError, concatMap, map, switchMap, timeout } from "rxjs/operators";
 
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
-import { AutotypeShortcutComponent } from "@bitwarden/angular/desktop-native/components/autotype-shortcut.component";
+import {
+  AutotypeShortcutComponent,
+  formatAutotypeShortcut,
+} from "@bitwarden/angular/desktop-native/components/autotype-shortcut.component";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
 import { getFirstPolicy } from "@bitwarden/common/admin-console/services/policy/default-policy.service";
@@ -20,9 +23,14 @@ import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/s
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { ClearClipboardDelaySetting } from "@bitwarden/common/autofill/types";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import {
+  PremiumUpgradeNudgeOptions,
+  PremiumUpgradeNudgeService,
+} from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { AutotypeFeatureFlagState } from "@bitwarden/common/desktop-native/enums/autotype-feature-flag-state.enum";
 import { autotypeFeatureFlagState$ } from "@bitwarden/common/desktop-native/services/autotype-feature-flags";
 import { DeviceType } from "@bitwarden/common/enums";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { PinServiceAbstraction } from "@bitwarden/common/key-management/pin/pin.service.abstraction";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -78,6 +86,17 @@ import { DesktopPremiumUpgradePromptService } from "../../billing/services/deskt
 import { DesktopBiometricsService } from "../../key-management/biometrics/desktop.biometrics.service";
 import { DesktopSettingsService } from "../../platform/services/desktop-settings.service";
 import { NativeMessagingManifestService } from "../services/native-messaging-manifest.service";
+
+const AUTOTYPE_NUDGE_OPTIONS: PremiumUpgradeNudgeOptions = {
+  titleKey: "autotypeUpgradeTitle",
+  descriptionKey: "autotypeUpgradeDescription",
+  unlockedFeatureKeys: [
+    "autotypeUnlockConnectApps",
+    "autotypeUnlockFillInstantly",
+    "autotypeUnlockSaveTime",
+  ],
+  checkoutFeatureNameKey: "autotypeFeatureName",
+};
 
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
@@ -143,6 +162,7 @@ export class SettingsDialogComponent implements OnInit {
   private readonly configService = inject(ConfigService);
   private readonly validationService = inject(ValidationService);
   private readonly billingAccountProfileStateService = inject(BillingAccountProfileStateService);
+  private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly vaultCopyButtonsService = inject(VaultCopyButtonsService);
 
@@ -155,6 +175,11 @@ export class SettingsDialogComponent implements OnInit {
   protected readonly isLinux: boolean;
   protected readonly isMac: boolean;
   protected readonly showOpenAtLoginOption: boolean;
+  /**
+   * @deprecated DuckDuckGo dropped support for the integration here
+   * https://github.com/duckduckgo/apple-browsers/pull/7877. We will drop support after a
+   * transition period.
+   */
   protected readonly showDuckDuckGoIntegrationOption: boolean;
   protected readonly runInBackgroundText: string;
   protected readonly runInBackgroundDescText: string;
@@ -162,6 +187,10 @@ export class SettingsDialogComponent implements OnInit {
   protected readonly supportsBiometric = signal(false);
   protected readonly showEnableAutotype = signal(false);
   protected readonly showEnableAutotypeGa = signal(false);
+  protected readonly featureBasedUpgradePaths = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+    { initialValue: false },
+  );
   protected readonly passkeyProviderState = signal<PasskeyProviderState | undefined>(undefined);
   protected readonly showPasskeyProviderSetting = computed(
     () => this.passkeyProviderState()?.registered === true,
@@ -829,6 +858,15 @@ export class SettingsDialogComponent implements OnInit {
     await this.desktopAutotypeService.setAutotypeKeyboardShortcutState(newShortcutArray);
   }
 
+  protected async openAutotypeUpgradeNudge(checkbox: AbstractControl, event: MouseEvent) {
+    // A click on the empty space beside the row's content lands on the row itself.
+    const besideContent = event.target === event.currentTarget;
+    if (!this.featureBasedUpgradePaths() || checkbox.enabled || besideContent) {
+      return;
+    }
+    await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(AUTOTYPE_NUDGE_OPTIONS);
+  }
+
   protected get biometricText() {
     switch (this.platformUtilsService.getDevice()) {
       case DeviceType.MacOsDesktop:
@@ -843,7 +881,7 @@ export class SettingsDialogComponent implements OnInit {
   }
 
   private getFormattedAutotypeShortcutText(shortcut: string[]) {
-    return shortcut ? shortcut.join("+").replace("Super", "Win") : null;
+    return shortcut ? formatAutotypeShortcut(shortcut) : null;
   }
 
   static open(dialogService: DialogService) {

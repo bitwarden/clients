@@ -11,10 +11,10 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { OrganizationUserType } from "@bitwarden/common/admin-console/enums";
 import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
 import { CollectionAdminView } from "@bitwarden/common/admin-console/models/collections";
+import { OrganizationData } from "@bitwarden/common/admin-console/models/data/organization.data";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
@@ -25,7 +25,6 @@ import {
   DialogService,
   ToastService,
 } from "@bitwarden/components";
-import { Vfo1I18nPipe } from "@bitwarden/vault";
 
 import { PreloadedEnglishI18nModule } from "../../../../core/tests";
 import { InternalGroupApiService } from "../../core";
@@ -40,12 +39,24 @@ import {
 } from "./group-add-edit.types";
 import { GroupEditDialogComponent } from "./group-edit-dialog.component";
 
+function buildTestOrganization(
+  def: Partial<Omit<Organization, "permissions" | "id">> & {
+    id?: string;
+    permissions?: Partial<PermissionsApi>;
+  } = {},
+): Organization {
+  const { permissions, ...rest } = def;
+  const org = Object.assign(new Organization(new OrganizationData({} as any, {} as any)), rest);
+  org.permissions = Object.assign(new PermissionsApi(), permissions ?? {});
+  return org;
+}
+
 const ORG_ID = "org-1" as OrganizationId;
 const GROUP_ID = "group-1";
 const USER_ID = "user-1" as UserId;
 
 function mockOrganization(overrides: Partial<Organization> = {}): Organization {
-  return Object.assign(new Organization(), {
+  return buildTestOrganization({
     id: ORG_ID,
     name: "Acme Corp",
     useGroups: true,
@@ -165,7 +176,6 @@ export default {
     moduleMetadata({
       imports: [
         SharedOrganizationModule,
-        Vfo1I18nPipe,
         CopyClickDirective,
         GroupAddDialogComponent,
         GroupEditDialogComponent,
@@ -198,19 +208,8 @@ function makeEditRender(
   params: GroupEditDialogParams,
   org: Organization,
   group: GroupDetailsView,
-  vfo1Enabled = false,
 ): EditStory["render"] {
   return () => ({
-    ...(vfo1Enabled
-      ? {
-          // Vfo1TerminologyService is `providedIn: "root"`, so its ConfigService dependency must
-          // be overridden at the application root rather than in the story's moduleMetadata child
-          // injector, which Vfo1TerminologyService can't see.
-          applicationConfig: {
-            providers: [{ provide: ConfigService, useValue: { getFeatureFlag$: () => of(true) } }],
-          },
-        }
-      : {}),
     moduleMetadata: {
       providers: [
         { provide: DIALOG_DATA, useValue: params },
@@ -248,15 +247,11 @@ export const EditGroupWithExternalId: EditStory = {
   ),
 };
 
-/**
- * Existing group opened directly on the Collections tab, with the VFO1 terminology flag on —
- * tab label, description text, and access-selector copy render "shared folder" terminology.
- */
-export const EditGroupCollectionsTabVfo1Enabled: EditStory = {
+/** Existing group opened directly on the Shared folders tab. */
+export const EditGroupCollectionsTab: EditStory = {
   render: makeEditRender(
     { organizationId: ORG_ID, groupId: GROUP_ID, initialTab: GroupAddEditTabType.Collections },
     mockOrganization(),
     mockGroupDetails,
-    true,
   ),
 };
