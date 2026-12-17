@@ -13540,6 +13540,69 @@
       }
     }
   },
+  "trustPolicyCreatedWithId": {
+    "message": "Created workload identity trust policy for machine account: $SERVICE_ACCOUNT_ID$",
+    "placeholders": {
+      "service_account_id": {
+        "content": "$1",
+        "example": "4d3e1b2c"
+      }
+    }
+  },
+  "trustPolicyUpdatedWithId": {
+    "message": "Updated workload identity trust policy for machine account: $SERVICE_ACCOUNT_ID$",
+    "placeholders": {
+      "service_account_id": {
+        "content": "$1",
+        "example": "4d3e1b2c"
+      }
+    }
+  },
+  "trustPolicyDeletedWithId": {
+    "message": "Deleted workload identity trust policy for machine account: $SERVICE_ACCOUNT_ID$",
+    "placeholders": {
+      "service_account_id": {
+        "content": "$1",
+        "example": "4d3e1b2c"
+      }
+    }
+  },
+  "workloadExchangeSucceededWithId": {
+    "message": "Workload token exchange succeeded for machine account: $SERVICE_ACCOUNT_ID$",
+    "placeholders": {
+      "service_account_id": {
+        "content": "$1",
+        "example": "4d3e1b2c"
+      }
+    }
+  },
+  "workloadExchangeFailedInvalidTokenWithId": {
+    "message": "Workload token exchange failed (invalid token) for machine account: $SERVICE_ACCOUNT_ID$",
+    "placeholders": {
+      "service_account_id": {
+        "content": "$1",
+        "example": "4d3e1b2c"
+      }
+    }
+  },
+  "workloadExchangeFailedNoMatchingPolicyWithId": {
+    "message": "Workload token exchange failed (no matching trust policy) for machine account: $SERVICE_ACCOUNT_ID$",
+    "placeholders": {
+      "service_account_id": {
+        "content": "$1",
+        "example": "4d3e1b2c"
+      }
+    }
+  },
+  "workloadExchangeFailedPolicyDeniedWithId": {
+    "message": "Workload token exchange failed (denied by trust policy) for machine account: $SERVICE_ACCOUNT_ID$",
+    "placeholders": {
+      "service_account_id": {
+        "content": "$1",
+        "example": "4d3e1b2c"
+      }
+    }
+  },
   "serviceAccountDeletedWithId": {
     "message": "Deleted machine account with identifier: $SERVICE_ACCOUNT_ID$",
     "placeholders": {

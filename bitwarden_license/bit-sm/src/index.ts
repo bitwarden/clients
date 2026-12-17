@@ -21,6 +21,8 @@ export * from "./service-accounts/access/access.service";
 export * from "./service-accounts/event-logs/service-account-event-log-api.service";
 export * from "./service-accounts/models/requests/api-key-kind";
 export * from "./service-accounts/models/view/access-token.view";
+export * from "./service-accounts/models/view/trust-policy.view";
+export * from "./service-accounts/trust-policies/trust-policy.service";
 export * from "./service-accounts/service-account.service";
 export * from "./settings/models/error/sm-import-error";
 export * from "./settings/models/error/sm-import-error-line";

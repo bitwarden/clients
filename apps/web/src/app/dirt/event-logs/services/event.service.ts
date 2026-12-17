@@ -1180,6 +1180,76 @@ export class EventService {
           this.formatServiceAccountId(ev, options),
         );
         break;
+      case EventType.ServiceAccount_TrustPolicy_Created:
+        msg = this.i18nService.t(
+          "trustPolicyCreatedWithId",
+          this.formatServiceAccountId(ev, options),
+        );
+        humanReadableMsg = this.i18nService.t(
+          "trustPolicyCreatedWithId",
+          this.formatServiceAccountId(ev, options),
+        );
+        break;
+      case EventType.ServiceAccount_TrustPolicy_Updated:
+        msg = this.i18nService.t(
+          "trustPolicyUpdatedWithId",
+          this.formatServiceAccountId(ev, options),
+        );
+        humanReadableMsg = this.i18nService.t(
+          "trustPolicyUpdatedWithId",
+          this.formatServiceAccountId(ev, options),
+        );
+        break;
+      case EventType.ServiceAccount_TrustPolicy_Deleted:
+        msg = this.i18nService.t(
+          "trustPolicyDeletedWithId",
+          this.formatServiceAccountId(ev, options),
+        );
+        humanReadableMsg = this.i18nService.t(
+          "trustPolicyDeletedWithId",
+          this.formatServiceAccountId(ev, options),
+        );
+        break;
+      case EventType.ServiceAccount_WorkloadExchange_Succeeded:
+        msg = this.i18nService.t(
+          "workloadExchangeSucceededWithId",
+          this.formatServiceAccountId(ev, options),
+        );
+        humanReadableMsg = this.i18nService.t(
+          "workloadExchangeSucceededWithId",
+          this.formatServiceAccountId(ev, options),
+        );
+        break;
+      case EventType.ServiceAccount_WorkloadExchange_Failed_InvalidToken:
+        msg = this.i18nService.t(
+          "workloadExchangeFailedInvalidTokenWithId",
+          this.formatServiceAccountId(ev, options),
+        );
+        humanReadableMsg = this.i18nService.t(
+          "workloadExchangeFailedInvalidTokenWithId",
+          this.formatServiceAccountId(ev, options),
+        );
+        break;
+      case EventType.ServiceAccount_WorkloadExchange_Failed_NoMatchingPolicy:
+        msg = this.i18nService.t(
+          "workloadExchangeFailedNoMatchingPolicyWithId",
+          this.formatServiceAccountId(ev, options),
+        );
+        humanReadableMsg = this.i18nService.t(
+          "workloadExchangeFailedNoMatchingPolicyWithId",
+          this.formatServiceAccountId(ev, options),
+        );
+        break;
+      case EventType.ServiceAccount_WorkloadExchange_Failed_PolicyDenied:
+        msg = this.i18nService.t(
+          "workloadExchangeFailedPolicyDeniedWithId",
+          this.formatServiceAccountId(ev, options),
+        );
+        humanReadableMsg = this.i18nService.t(
+          "workloadExchangeFailedPolicyDeniedWithId",
+          this.formatServiceAccountId(ev, options),
+        );
+        break;
       case EventType.PhishingBlocker_SiteAccessed:
         msg = this.i18nService.t("phishingBlockerSiteAccessed");
         humanReadableMsg = this.i18nService.t("phishingBlockerSiteAccessed");
