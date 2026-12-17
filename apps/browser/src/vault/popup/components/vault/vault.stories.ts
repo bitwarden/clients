@@ -6,6 +6,7 @@ import { applicationConfig, componentWrapperDecorator, Meta, StoryObj } from "@s
 import { BehaviorSubject, of } from "rxjs";
 
 import { CollectionService, OrganizationUserApiService } from "@bitwarden/admin-console/common";
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { WINDOW } from "@bitwarden/angular/services/injection-tokens";
 import { NudgesService, NudgeType, PremiumUpsellService } from "@bitwarden/angular/vault";
 import { AutomaticUserConfirmationService } from "@bitwarden/auto-confirm/angular";
@@ -42,6 +43,7 @@ import {
 } from "@bitwarden/common/types/guid";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { SearchService } from "@bitwarden/common/vault/abstractions/search.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
@@ -628,7 +630,18 @@ const buildProviders = (args: StoryArgs) => {
     },
     {
       provide: BillingAccountProfileStateService,
-      useValue: { hasPremiumFromAnySource$: () => of(false) },
+      useValue: {
+        hasPremiumFromAnySource$: () => of(false),
+        // Read by the trial chip in the header. No trial, so the chip renders nothing.
+        premiumTrial$: () => of(null),
+      },
+    },
+    // The trial chip in the header gets this from the app's root injector.
+    { provide: PremiumUpgradePromptService, useValue: { promptForPremium: async () => {} } },
+    // Opens a dialog when a reverse Premium trial ends; the stories have no trial.
+    {
+      provide: PremiumTrialEndPromptService,
+      useValue: { chipVisible$: () => of(false) },
     },
     // Welcomes a new reverse Premium trial user once; the stories have no trial.
     {

@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, map, of, ReplaySubject, Subject, throwError } from "rxjs";
 
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { AbstractThemingService } from "@bitwarden/angular/platform/services/theming/theming.service.abstraction";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
@@ -19,6 +20,7 @@ import { ThemeTypes } from "@bitwarden/common/platform/enums";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { DialogService } from "@bitwarden/components";
 
@@ -212,6 +214,8 @@ describe("HealthComponent", () => {
     hasPremium$ = new BehaviorSubject<boolean>(true);
     billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
     billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(hasPremium$);
+    // Read by the trial chip in the header. No trial, so the chip renders nothing.
+    billingAccountProfileStateService.premiumTrial$.mockReturnValue(of(null));
 
     dialogService = mock<DialogService>();
 
@@ -240,6 +244,10 @@ describe("HealthComponent", () => {
     await TestBed.configureTestingModule({
       imports: [HealthComponent],
       providers: [
+        // The trial chip in the header gets this from the app's root injector.
+        { provide: PremiumUpgradePromptService, useValue: { promptForPremium: jest.fn() } },
+        // The trial chip in the header asks this whether it has anything to show.
+        { provide: PremiumTrialEndPromptService, useValue: { chipVisible$: () => of(false) } },
         { provide: AccountService, useValue: { activeAccount$ } },
         { provide: HealthAccessService, useValue: healthAccessService },
         { provide: CipherService, useValue: cipherService },

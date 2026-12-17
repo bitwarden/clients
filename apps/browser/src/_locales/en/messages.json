@@ -9572,6 +9572,115 @@
   "month": {
     "message": "month"
   },
+  "premiumTrialDaysRemaining": {
+    "message": "$COUNT$ days",
+    "description": "Shown on a chip. The number of days left in a free trial of Premium.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "25"
+      }
+    }
+  },
+  "premiumTrialOneDayRemaining": {
+    "message": "1 day",
+    "description": "Shown on a chip. One day is left in a free trial of Premium."
+  },
+  "premiumTrialEnded": {
+    "message": "Trial ended",
+    "description": "Shown on a chip after a free trial of Premium has ended."
+  },
+  "premiumTrialChipDaysLabel": {
+    "message": "Premium trial, $COUNT$ days left",
+    "description": "Read by screen readers for the chip that shows the days left in a free trial of Premium.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "25"
+      }
+    }
+  },
+  "premiumTrialChipOneDayLabel": {
+    "message": "Premium trial, 1 day left",
+    "description": "Read by screen readers for the chip when one day is left in a free trial of Premium."
+  },
+  "premiumTrialChipEndedLabel": {
+    "message": "Premium trial ended",
+    "description": "Read by screen readers for the chip after a free trial of Premium has ended."
+  },
+  "premiumTrialHubTitle": {
+    "message": "Bitwarden Premium trial"
+  },
+  "premiumTrialHubSubtitle": {
+    "message": "Day $DAY$ of $TOTAL$ · No payment required",
+    "description": "Shown under the title of the Premium trial hub. DAY is the current day of the trial and TOTAL is its length in days.",
+    "placeholders": {
+      "day": {
+        "content": "$1",
+        "example": "5"
+      },
+      "total": {
+        "content": "$2",
+        "example": "30"
+      }
+    }
+  },
+  "premiumTrialNoPaymentRequired": {
+    "message": "No payment required",
+    "description": "Shown under the title of the Premium trial hub when the day of the trial cannot be worked out."
+  },
+  "premiumTrialTopFeatures": {
+    "message": "Top Premium features"
+  },
+  "premiumTrialHealthReports": {
+    "message": "Health reports",
+    "description": "A feature in a list. 'Health' refers to the health of the user's passwords, not medical health."
+  },
+  "premiumTrialHealthReportsDesc": {
+    "message": "Check for weak, reused, or exposed passwords."
+  },
+  "premiumTrialShareViaLink": {
+    "message": "Share via link"
+  },
+  "premiumTrialShareViaLinkDesc": {
+    "message": "Share an item with anyone for a limited time."
+  },
+  "premiumTrialSendFiles": {
+    "message": "Send files",
+    "description": "A feature in a list. 'Send' is the verb; the feature is Bitwarden Send, used to send files."
+  },
+  "premiumTrialSendFilesDesc": {
+    "message": "Send an uploaded file securely to another person."
+  },
+  "premiumTrialAlsoIncluded": {
+    "message": "Also included in your trial"
+  },
+  "premiumTrialVerificationCodes": {
+    "message": "Verification codes"
+  },
+  "premiumTrialEmergencyAccess": {
+    "message": "Emergency access"
+  },
+  "premiumTrialFileAttachments": {
+    "message": "File attachments"
+  },
+  "premiumTrialArchive": {
+    "message": "Archive",
+    "description": "Noun. The Premium feature that moves items out of the vault without deleting them."
+  },
+  "premiumTrialKeepPremium": {
+    "message": "Keep Premium"
+  },
+  "premiumTrialKeepPremiumPerMonth": {
+    "message": "Keep Premium – $PRICE$ / month",
+    "description": "Button that starts a Premium subscription. PRICE is the monthly price, with its currency symbol.",
+    "placeholders": {
+      "price": {
+        "content": "$1",
+        "example": "$1.65"
+      }
+    }
+  },
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
@@ -9617,6 +9726,144 @@
   "archiveFeatureName": {
     "message": "archive",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "premiumTrialEndedTitle": {
+    "message": "Your Premium trial has ended"
+  },
+  "premiumTrialEndedBody": {
+    "message": "You can still upgrade to keep using the Premium features you love, or downgrade to the Bitwarden Free plan."
+  },
+  "premiumTrialReminderTitle": {
+    "message": "Your Premium trial ends in $DAYS$ days",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "premiumTrialReminderBody": {
+    "message": "Upgrade now to keep using the Premium features you love. If you choose not to, you'll be downgraded to the Free plan."
+  },
+  "premiumTrialAlmostOverTitle": {
+    "message": "Your Premium trial is almost over"
+  },
+  "premiumTrialAlmostOverSubtitle": {
+    "message": "Day $DAY$ of $TOTAL$ · Access to Premium ends in $DAYS$ days",
+    "placeholders": {
+      "day": {
+        "content": "$1",
+        "example": "28"
+      },
+      "total": {
+        "content": "$2",
+        "example": "30"
+      },
+      "days": {
+        "content": "$3",
+        "example": "2"
+      }
+    }
+  },
+  "premiumTrialAlmostOverSubtitleOneDay": {
+    "message": "Day $DAY$ of $TOTAL$ · Your access to Premium features will end in 1 day.",
+    "placeholders": {
+      "day": {
+        "content": "$1",
+        "example": "29"
+      },
+      "total": {
+        "content": "$2",
+        "example": "30"
+      }
+    }
+  },
+  "premiumTrialEndedLoseAccess": {
+    "message": "You'll lose access to"
+  },
+  "premiumTrialEndedDowngrade": {
+    "message": "Downgrade to Free"
+  },
+  "premiumTrialEndedTotpWarning": {
+    "message": "Verification codes for $COUNT$ logins will stop generating",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "premiumTrialEndedTotpWarningOne": {
+    "message": "Verification codes for 1 login will stop generating"
+  },
+  "premiumTrialFreePlanTitle": {
+    "message": "You're on a Free plan now"
+  },
+  "premiumTrialFreePlanBody": {
+    "message": "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off."
+  },
+  "premiumTrialFreePlanHowToUpgrade": {
+    "message": "To upgrade, go to $SETTINGS$ and select $MORE$.",
+    "description": "Tells a user on the Free plan how to upgrade. SETTINGS is the name of the Settings tab and MORE is the name of the More from Bitwarden setting; both are shown in bold.",
+    "placeholders": {
+      "settings": {
+        "content": "$1",
+        "example": "Settings"
+      },
+      "more": {
+        "content": "$2",
+        "example": "More from Bitwarden"
+      }
+    }
+  },
+  "premiumTrialFeatureCompleted": {
+    "message": "Completed",
+    "description": "Shown beside a premium feature the user has already tried during their trial."
+  },
+  "premiumTrialFeaturesComplete": {
+    "message": "$COMPLETED$ of $TOTAL$ complete",
+    "description": "How many of the suggested premium features the user has tried, e.g. '3 of 3 complete'.",
+    "placeholders": {
+      "completed": {
+        "content": "$1",
+        "example": "3"
+      },
+      "total": {
+        "content": "$2",
+        "example": "3"
+      }
+    }
+  },
+  "premiumTrialExploreMore": {
+    "message": "Explore more"
+  },
+  "premiumTrialLearnMoreAbout": {
+    "message": "Learn more about $FEATURE$",
+    "description": "Read by screen readers for a 'Learn more' link beside a premium feature in the trial hub.",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "Emergency access"
+      }
+    }
+  },
+  "premiumTrialFileAttachmentsDesc": {
+    "message": "Attach files like images or notes to any item."
+  },
+  "premiumTrialArchiveDesc": {
+    "message": "Move items out of your vault without deleting them."
+  },
+  "premiumTrialVerificationCodesDesc": {
+    "message": "Store TOTP codes with your logins."
+  },
+  "premiumTrialEmergencyAccessDesc": {
+    "message": "Add a trusted contact as a backup."
+  },
+  "premiumTrialPrioritySupport": {
+    "message": "Priority support"
+  },
+  "premiumTrialPrioritySupportDesc": {
+    "message": "Get faster answers from our team."
   },
   "premiumTrialWelcomeTitle": {
     "message": "Welcome to your free Bitwarden vault"

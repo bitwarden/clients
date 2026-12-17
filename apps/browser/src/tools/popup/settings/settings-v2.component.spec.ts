@@ -5,6 +5,7 @@ import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, firstValueFrom, of, Subject } from "rxjs";
 
 import { PremiumUpgradeDialogComponent } from "@bitwarden/angular/billing/components";
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { NudgesService, NudgeType } from "@bitwarden/angular/vault";
 import { AutomaticUserConfirmationService } from "@bitwarden/auto-confirm";
 import { AutofillBrowserSettingsService } from "@bitwarden/browser/autofill/services/autofill-browser-settings.service";
@@ -16,6 +17,7 @@ import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/s
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DialogService } from "@bitwarden/components";
 import { GlobalStateProvider } from "@bitwarden/state";
 import { FakeGlobalStateProvider } from "@bitwarden/state-test-utils";
@@ -35,7 +37,7 @@ class CurrentAccountStubComponent {}
 describe("SettingsV2Component", () => {
   let account$: BehaviorSubject<Account | null>;
   let mockAccountService: Partial<AccountService>;
-  let mockBillingState: { hasPremiumFromAnySource$: jest.Mock };
+  let mockBillingState: { hasPremiumFromAnySource$: jest.Mock; premiumTrial$: jest.Mock };
   let mockNudges: {
     showNudgeBadge$: jest.Mock;
     dismissNudge: jest.Mock;
@@ -60,6 +62,8 @@ describe("SettingsV2Component", () => {
 
     mockBillingState = {
       hasPremiumFromAnySource$: jest.fn().mockReturnValue(of(false)),
+      // Read by the trial chip in the header. No trial, so the chip renders nothing.
+      premiumTrial$: jest.fn().mockReturnValue(of(null)),
     };
 
     mockNudges = {
@@ -87,6 +91,10 @@ describe("SettingsV2Component", () => {
       providers: [
         { provide: AccountService, useValue: mockAccountService },
         { provide: BillingAccountProfileStateService, useValue: mockBillingState },
+        // The trial chip in the header gets this from the app's root injector.
+        { provide: PremiumUpgradePromptService, useValue: { promptForPremium: jest.fn() } },
+        // The trial chip in the header asks this whether it has anything to show.
+        { provide: PremiumTrialEndPromptService, useValue: { chipVisible$: () => of(false) } },
         { provide: NudgesService, useValue: mockNudges },
         { provide: AutofillBrowserSettingsService, useValue: mockAutofillSettings },
         { provide: AutomaticUserConfirmationService, useValue: mockAutoConfirmService },

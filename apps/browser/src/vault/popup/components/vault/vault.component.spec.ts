@@ -9,6 +9,10 @@ import { BehaviorSubject, Observable, of } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { PremiumUpgradeDialogComponent } from "@bitwarden/angular/billing/components";
+import {
+  PremiumTrialEndPromptService,
+  PremiumTrialChipComponent,
+} from "@bitwarden/angular/billing/components/premium-trial";
 import { NudgeType, NudgesService, PremiumUpsellService } from "@bitwarden/angular/vault";
 import {
   AutoConfirmExtensionSetupDialogComponent,
@@ -109,6 +113,14 @@ class CurrentAccountStubComponent {}
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class PopOutStubComponent {}
+
+@Component({
+  selector: "app-premium-trial-chip",
+  standalone: true,
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class PremiumTrialChipStubComponent {}
 
 @Component({
   selector: "blocked-injection-banner",
@@ -308,6 +320,11 @@ describe("VaultComponent", () => {
       imports: [VaultComponent, RouterTestingModule],
       providers: [
         provideNoopAnimations(),
+        // Opens a dialog when a reverse Premium trial ends; not under test here.
+        {
+          provide: PremiumTrialEndPromptService,
+          useValue: { chipVisible$: () => of(false) },
+        },
         { provide: VaultPopupItemsService, useValue: itemsSvc },
         {
           // Read by the vault switcher; empty organizations keep it hidden by default.
@@ -408,6 +425,7 @@ describe("VaultComponent", () => {
           PopupHeaderComponent,
           CurrentAccountComponent,
           PopOutComponent,
+          PremiumTrialChipComponent,
           BlockedInjectionBanner,
           FillAssistActiveBannerComponent,
           AtRiskPasswordCalloutComponent,
@@ -424,6 +442,7 @@ describe("VaultComponent", () => {
           PopupHeaderStubComponent,
           CurrentAccountStubComponent,
           PopOutStubComponent,
+          PremiumTrialChipStubComponent,
           BlockedInjectionBannerStubComponent,
           FillAssistActiveBannerStubComponent,
           VaultAtRiskCalloutStubComponent,
