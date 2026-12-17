@@ -347,6 +347,41 @@ describe("Cipher Service", () => {
     });
   });
 
+  describe("failed server write", () => {
+    it("decrypts full views again so item views do not stay blank", async () => {
+      stateProvider.singleUser
+        .getFake(mockUserId, ENCRYPTED_CIPHERS)
+        .nextState({ [cipherData.id]: cipherData } as Record<CipherId, CipherData>);
+      keyService.cipherDecryptionKeys$.mockReturnValue(of({} as CipherDecryptionKeys));
+      const view = new CipherView(encryptionContext.cipher);
+      view.id = cipherData.id;
+      const decryptAll = jest
+        .spyOn(cipherService as any, "getAllDecryptedIncludingRestricted")
+        .mockResolvedValue([view]);
+      await cipherService.getAllDecryptedForIdsIncludingRestricted(mockUserId, [view.id]);
+      cipherSdkService.updateWithServer.mockRejectedValue(new Error("server error"));
+
+      await expect(
+        cipherService.updateWithServer(view, mockUserId, undefined, true),
+      ).rejects.toThrow("server error");
+
+      // Without a fresh decrypt this lookup never resolves.
+      await expect(
+        cipherService.getAllDecryptedForIdsIncludingRestricted(mockUserId, [view.id]),
+      ).resolves.toEqual([view]);
+      expect(decryptAll).toHaveBeenCalledTimes(2);
+    });
+
+    it("does not decrypt again after a successful server write", async () => {
+      const redecrypt = jest.spyOn((cipherService as any).redecryptCipherViewsForUser$, "next");
+      cipherSdkService.deleteWithServer.mockResolvedValue(undefined);
+
+      await cipherService.deleteWithServer("id", mockUserId);
+
+      expect(redecrypt).not.toHaveBeenCalled();
+    });
+  });
+
   describe("encrypt", () => {
     let cipherView: CipherView;
 
@@ -543,6 +578,35 @@ describe("Cipher Service", () => {
         stateProvider.singleUser.getFake(mockUserId, LOCAL_DATA_KEY).nextState({});
       });
 
+      it("keeps emitting list views after a decrypt fails as a whole", async () => {
+        // E.g. the vault locks mid-decrypt and `userClient$` completes without a client.
+        jest
+          .spyOn(cipherService as any, "decryptCiphersWithSdk")
+          .mockRejectedValueOnce(new Error("UserNotLoggedInError"))
+          .mockResolvedValue([[normalListView], []]);
+
+        // Long-lived subscriber, like the background's ListViewsAnnouncerService.
+        const emitted: unknown[] = [];
+        const subscription = cipherService
+          .cipherListViewsIncludingRestricted$(mockUserId)
+          .subscribe({
+            next: (views) => emitted.push(views),
+            error: () => emitted.push("errored"),
+          });
+        await new Promise((resolve) => setTimeout(resolve));
+
+        // Unlock or the next sync writes the ciphers again.
+        stateProvider.singleUser
+          .getFake(mockUserId, ENCRYPTED_CIPHERS)
+          .nextState({ [cipherData.id]: cipherData } as Record<CipherId, CipherData>);
+        await new Promise((resolve) => setTimeout(resolve));
+
+        // `null` reads as "not available", like after a cache clear; the CLI falls back on it.
+        expect(emitted).toEqual([null, [normalListView]]);
+        expect(logService.error).toHaveBeenCalled();
+        subscription.unsubscribe();
+      });
+
       it("keeps list views decrypted after a cache clear that finishes late", async () => {
         const emitted: unknown[] = [];
         const subscription = cipherService
@@ -566,6 +630,25 @@ describe("Cipher Service", () => {
         await clearing;
 
         expect(emitted.at(-1)).toEqual([normalListView, partialListView]);
+        subscription.unsubscribe();
+      });
+
+      it("decrypts list views again after a failed server write", async () => {
+        const emitted: unknown[] = [];
+        const subscription = cipherService
+          .cipherListViewsIncludingRestricted$(mockUserId)
+          .subscribe((views) => emitted.push(views));
+        await new Promise((resolve) => setTimeout(resolve));
+        cipherSdkService.deleteWithServer.mockRejectedValue(new Error("server error"));
+
+        await expect(cipherService.deleteWithServer("id", mockUserId)).rejects.toThrow();
+        await new Promise((resolve) => setTimeout(resolve));
+
+        expect(emitted).toEqual([
+          [normalListView, partialListView],
+          null,
+          [normalListView, partialListView],
+        ]);
         subscription.unsubscribe();
       });
     });

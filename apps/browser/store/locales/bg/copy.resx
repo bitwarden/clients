@@ -121,7 +121,7 @@
     <value>Bitwarden — управител на пароли</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
+    <value>Съхранявайте, споделяйте и попълвайте сигурно навсякъде пароли и секретни ключове.</value>
   </data>
   <data name="Description" xml:space="preserve">
     <value>Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.
@@ -160,7 +160,7 @@ For developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI age
 </value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
+    <value>Съхранявайте, споделяйте и попълвайте сигурно навсякъде пароли и секретни ключове.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>Удобен достъп до трезора, който се синхронизира от всички устройства</value>
