@@ -1,0 +1,33 @@
+import { Command, program } from "commander";
+import { mock } from "jest-mock-extended";
+
+import type { ServiceContainer } from "../service-container";
+
+import { PamProgram } from "./pam.program";
+
+describe("PamProgram", () => {
+  const container = mock<ServiceContainer>();
+
+  afterEach(() => {
+    (program.commands as Command[]).splice(0, program.commands.length);
+  });
+
+  function register(): Command {
+    new PamProgram(container).register();
+    return program.commands.find((c) => c.name() === "privileged-controls") as Command;
+  }
+
+  it("adds `privileged-controls` to the root program", () => {
+    new PamProgram(container).register();
+
+    expect(program.commands.map((c) => c.name())).toContain("privileged-controls");
+  });
+
+  it("answers to the short alias `pc`", () => {
+    expect(register().aliases()).toEqual(["pc"]);
+  });
+
+  it("describes the command for --help", () => {
+    expect(register().description()).toContain("Privileged Controls");
+  });
+});
