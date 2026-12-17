@@ -1,10 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
-import { BehaviorSubject } from "rxjs";
 
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import {
   BitIconButtonComponent,
@@ -15,7 +12,6 @@ import {
 import { PopupRouterCacheService } from "../view-cache/popup-router-cache.service";
 
 import { PopupHeaderComponent } from "./popup-header.component";
-import { PopupPageComponent } from "./popup-page.component";
 
 @Component({
   template: `
@@ -78,9 +74,7 @@ class GatedSlotsHostComponent {
 describe("PopupHeaderComponent", () => {
   let fixture: ComponentFixture<TestHostComponent>;
   let scrollable: HTMLElement;
-  const vfo1Enabled = new BehaviorSubject<boolean>(false);
 
-  /** The branded app bar only exists in the v2 template. */
   const appBar = () => fixture.nativeElement.querySelector("[data-testid=app-bar]");
   const titleBar = (): HTMLElement =>
     fixture.nativeElement.querySelector("[data-testid=title-bar]");
@@ -97,13 +91,9 @@ describe("PopupHeaderComponent", () => {
   };
 
   beforeEach(async () => {
-    vfo1Enabled.next(false);
-
     await TestBed.configureTestingModule({
       imports: [TestHostComponent],
       providers: [
-        { provide: ConfigService, useValue: { getFeatureFlag$: () => vfo1Enabled } },
-        { provide: PopupPageComponent, useValue: { isScrolled: signal(false) } },
         { provide: PopupRouterCacheService, useValue: { back: jest.fn() } },
         {
           provide: I18nService,
@@ -119,108 +109,53 @@ describe("PopupHeaderComponent", () => {
     fixture.detectChanges();
   });
 
+  /** The bars are containers, not landmarks. A second `header` would announce a second banner. */
+  it("exposes one banner landmark around both bars", () => {
+    expect(banners()).toHaveLength(1);
+    expect(banners()[0].contains(titleBar())).toBe(true);
+    expect(banners()[0].contains(appBar())).toBe(true);
+  });
+
+  it("renders the logo in the app bar", () => {
+    expect(appBar()).not.toBeNull();
+    expect(appBar().querySelector("bit-svg")).not.toBeNull();
+  });
+
+  it("moves the end slot to the app bar", () => {
+    expect(appBar().contains(slot("end"))).toBe(true);
+    expect(titleBar().contains(slot("end"))).toBe(false);
+  });
+
+  it("renders the title-start, title-end, and title-suffix slots in the title bar", () => {
+    expect(titleBar().contains(slot("title-start"))).toBe(true);
+    expect(titleBar().contains(slot("title-end"))).toBe(true);
+    expect(titleBar().contains(slot("title-suffix"))).toBe(true);
+  });
+
   /**
-   * The bars are containers, not landmarks. A second `header` would announce a second banner, and
-   * moving the landmark onto a bar would lose it entirely in whichever flag state omits that bar.
+   * Both slots have to resolve at once. Relocating `end` with a second
+   * `<ng-content select="[slot=end]">` instead of a template outlet would leave one of them empty.
    */
-  it.each([false, true])(
-    "exposes one banner landmark around both bars (flag on: %s)",
-    (enabled) => {
-      vfo1Enabled.next(enabled);
-      fixture.detectChanges();
-
-      expect(banners()).toHaveLength(1);
-      expect(banners()[0].contains(titleBar())).toBe(true);
-
-      if (enabled) {
-        expect(banners()[0].contains(appBar())).toBe(true);
-      }
-    },
-  );
-
-  it("reads the VFO1 flag", () => {
-    const configService = TestBed.inject(ConfigService);
-    const getFeatureFlag$ = jest.spyOn(configService, "getFeatureFlag$");
-
-    TestBed.createComponent(TestHostComponent).detectChanges();
-
-    expect(getFeatureFlag$).toHaveBeenCalledWith(FeatureFlag.VFO1Foundation);
+  it("renders the end and title-end slots simultaneously", () => {
+    expect(slot("end")).not.toBeNull();
+    expect(slot("title-end")).not.toBeNull();
   });
 
-  describe("when the flag is off", () => {
-    it("renders a single bar with no logo", () => {
-      expect(appBar()).toBeNull();
-      expect(fixture.nativeElement.querySelector("bit-svg")).toBeNull();
-    });
-
-    it("renders the title", () => {
-      expect(fixture.nativeElement.querySelector("h1").textContent).toContain("Send");
-    });
-
-    it("drops title bar content that only the v2 template renders", () => {
-      expect(slot("title-end")).toBeNull();
-    });
-
-    it("renders default content alongside the title", () => {
-      expect(slot("default")).not.toBeNull();
-    });
-
-    it("renders the end slot in the title bar, the only bar there is", () => {
-      expect(titleBar().contains(slot("end"))).toBe(true);
-    });
-
-    it("renders the title-suffix slot, which the flag does not gate", () => {
-      expect(titleBar().contains(slot("title-suffix"))).toBe(true);
-    });
+  it("renders the title instead of default content", () => {
+    expect(fixture.nativeElement.querySelector("h1").textContent).toContain("Send");
+    expect(slot("default")).toBeNull();
   });
 
-  describe("when the flag is on", () => {
-    beforeEach(() => {
-      vfo1Enabled.next(true);
-      fixture.detectChanges();
-    });
+  /**
+   * The app bar owns the branding, so a page that used the default slot to project its own logo
+   * would render it twice. Dropping the slot outright is what keeps that from happening.
+   */
+  it("drops default content even when there is no title", () => {
+    fixture.componentInstance.pageTitle.set("");
+    fixture.detectChanges();
 
-    it("renders the logo in the app bar", () => {
-      expect(appBar()).not.toBeNull();
-      expect(appBar().querySelector("bit-svg")).not.toBeNull();
-    });
-
-    it("moves the end slot to the app bar", () => {
-      expect(appBar().contains(slot("end"))).toBe(true);
-      expect(titleBar().contains(slot("end"))).toBe(false);
-    });
-
-    it("renders the title-start, title-end, and title-suffix slots in the title bar", () => {
-      expect(titleBar().contains(slot("title-start"))).toBe(true);
-      expect(titleBar().contains(slot("title-end"))).toBe(true);
-      expect(titleBar().contains(slot("title-suffix"))).toBe(true);
-    });
-
-    /**
-     * Both slots have to resolve at once. Relocating `end` with a second
-     * `<ng-content select="[slot=end]">` instead of a template outlet would leave one of them empty.
-     */
-    it("renders the end and title-end slots simultaneously", () => {
-      expect(slot("end")).not.toBeNull();
-      expect(slot("title-end")).not.toBeNull();
-    });
-
-    it("renders the title instead of default content", () => {
-      expect(fixture.nativeElement.querySelector("h1").textContent).toContain("Send");
-      expect(slot("default")).toBeNull();
-    });
-
-    /**
-     * The app bar owns the branding, so a page that used the default slot to project its own logo
-     * would render it twice. Dropping the slot outright is what keeps that from happening.
-     */
-    it("drops default content even when there is no title", () => {
-      fixture.componentInstance.pageTitle.set("");
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector("h1")).toBeNull();
-      expect(slot("default")).toBeNull();
-    });
+    expect(fixture.nativeElement.querySelector("h1")).toBeNull();
+    expect(slot("default")).toBeNull();
   });
 
   /**
@@ -231,84 +166,71 @@ describe("PopupHeaderComponent", () => {
   describe("title bar visibility", () => {
     const collapsed = () => titleBar().dataset.state === "collapsed";
 
-    describe("when the flag is on", () => {
-      beforeEach(() => {
-        vfo1Enabled.next(true);
-        fixture.detectChanges();
-      });
-
-      it("shows the title bar before any scrolling", () => {
-        expect(collapsed()).toBe(false);
-      });
-
-      it("hides the title bar when scrolling down", async () => {
-        await scrollTo(200);
-
-        expect(collapsed()).toBe(true);
-      });
-
-      it("keeps the app bar while the title bar collapses", async () => {
-        await scrollTo(200);
-
-        expect(collapsed()).toBe(true);
-        expect(appBar()).not.toBeNull();
-      });
-
-      it("shows the title bar again when scrolling back up", async () => {
-        await scrollTo(200);
-        expect(collapsed()).toBe(true);
-
-        await scrollTo(150);
-
-        expect(collapsed()).toBe(false);
-      });
-
-      it("shows the title bar when there is no scroll host", async () => {
-        TestBed.inject(ScrollLayoutService).scrollableRef.set(null);
-
-        await scrollTo(200);
-
-        expect(collapsed()).toBe(false);
-      });
-
-      describe("a restored scroll position", () => {
-        /** The transition classes are what animate the collapse; without them it arrives collapsed. */
-        const animated = () => titleBar().className.includes("tw-transition-");
-
-        it("collapses the bar", () => {
-          TestBed.inject(ScrollLayoutService).restoredScrolled.set(true);
-          fixture.detectChanges();
-
-          expect(collapsed()).toBe(true);
-        });
-
-        it("arrives collapsed rather than animating into it", () => {
-          TestBed.inject(ScrollLayoutService).restoredScrolled.set(true);
-          fixture.detectChanges();
-
-          expect(collapsed()).toBe(true);
-          expect(animated()).toBe(false);
-        });
-
-        it("animates again once the user takes over the scrolling", async () => {
-          const scrollLayout = TestBed.inject(ScrollLayoutService);
-          scrollLayout.restoredScrolled.set(true);
-          fixture.detectChanges();
-
-          // The position service hands the bar back on the user's first scroll.
-          scrollLayout.restoredScrolled.set(false);
-          await scrollTo(200);
-
-          expect(collapsed()).toBe(true);
-          expect(animated()).toBe(true);
-        });
-      });
+    it("shows the title bar before any scrolling", () => {
+      expect(collapsed()).toBe(false);
     });
 
-    it("does not hide the title bar when the flag is off", async () => {
+    it("hides the title bar when scrolling down", async () => {
+      await scrollTo(200);
+
+      expect(collapsed()).toBe(true);
+    });
+
+    it("keeps the app bar while the title bar collapses", async () => {
+      await scrollTo(200);
+
+      expect(collapsed()).toBe(true);
+      expect(appBar()).not.toBeNull();
+    });
+
+    it("shows the title bar again when scrolling back up", async () => {
+      await scrollTo(200);
+      expect(collapsed()).toBe(true);
+
+      await scrollTo(150);
+
+      expect(collapsed()).toBe(false);
+    });
+
+    it("shows the title bar when there is no scroll host", async () => {
+      TestBed.inject(ScrollLayoutService).scrollableRef.set(null);
+
       await scrollTo(200);
 
       expect(collapsed()).toBe(false);
+    });
+
+    describe("a restored scroll position", () => {
+      /** The transition classes are what animate the collapse; without them it arrives collapsed. */
+      const animated = () => titleBar().className.includes("tw-transition-");
+
+      it("collapses the bar", () => {
+        TestBed.inject(ScrollLayoutService).restoredScrolled.set(true);
+        fixture.detectChanges();
+
+        expect(collapsed()).toBe(true);
+      });
+
+      it("arrives collapsed rather than animating into it", () => {
+        TestBed.inject(ScrollLayoutService).restoredScrolled.set(true);
+        fixture.detectChanges();
+
+        expect(collapsed()).toBe(true);
+        expect(animated()).toBe(false);
+      });
+
+      it("animates again once the user takes over the scrolling", async () => {
+        const scrollLayout = TestBed.inject(ScrollLayoutService);
+        scrollLayout.restoredScrolled.set(true);
+        fixture.detectChanges();
+
+        // The position service hands the bar back on the user's first scroll.
+        scrollLayout.restoredScrolled.set(false);
+        await scrollTo(200);
+
+        expect(collapsed()).toBe(true);
+        expect(animated()).toBe(true);
+      });
     });
   });
 
@@ -316,11 +238,10 @@ describe("PopupHeaderComponent", () => {
    * Regression: one `@if` wrapped both, so neither reached its slot and the two-bar header
    * dropped them.
    */
-  describe("slots gated by a feature flag", () => {
+  describe("conditionally rendered slots", () => {
     let gated: ComponentFixture<GatedSlotsHostComponent>;
 
     beforeEach(() => {
-      vfo1Enabled.next(true);
       gated = TestBed.createComponent(GatedSlotsHostComponent);
       gated.detectChanges();
     });
@@ -346,27 +267,18 @@ describe("PopupHeaderComponent", () => {
   });
 
   describe("back button", () => {
-    it.each([false, true])("is hidden without showBackButton (flag on: %s)", (enabled) => {
-      vfo1Enabled.next(enabled);
-      fixture.detectChanges();
-
+    it("is hidden without showBackButton", () => {
       expect(fixture.nativeElement.querySelector("button[bitIconButton]")).toBeNull();
     });
 
-    it.each([false, true])("is shown with showBackButton (flag on: %s)", (enabled) => {
-      vfo1Enabled.next(enabled);
+    it("is shown with showBackButton", () => {
       fixture.componentInstance.showBackButton.set(true);
       fixture.detectChanges();
 
       expect(fixture.nativeElement.querySelector("button[bitIconButton]")).not.toBeNull();
     });
 
-    /** The one-bar header keeps `main`'s default button; the two-bar header sizes it down. */
-    it.each<[boolean, string]>([
-      [false, "default"],
-      [true, "small"],
-    ])("sizes the button for the bar it sits in (flag on: %s)", (enabled, size) => {
-      vfo1Enabled.next(enabled);
+    it("renders a small button", () => {
       fixture.componentInstance.showBackButton.set(true);
       fixture.detectChanges();
 
@@ -374,7 +286,7 @@ describe("PopupHeaderComponent", () => {
         .query(By.directive(BitIconButtonComponent))
         .injector.get(BitIconButtonComponent);
 
-      expect(button.size()).toBe(size);
+      expect(button.size()).toBe("small");
     });
   });
 
@@ -395,9 +307,8 @@ describe("PopupHeaderComponent", () => {
      */
     const suppressed = () => titleBar().dataset.state === "suppressed";
 
-    describe("when the flag is on", () => {
+    describe("when set", () => {
       beforeEach(() => {
-        vfo1Enabled.next(true);
         fixture.componentInstance.hideTitleBar.set(true);
         fixture.detectChanges();
       });
@@ -438,16 +349,6 @@ describe("PopupHeaderComponent", () => {
 
         expect(suppressed()).toBe(true);
       });
-    });
-
-    it("does nothing when the flag is off", () => {
-      fixture.componentInstance.hideTitleBar.set(true);
-      fixture.componentInstance.showBackButton.set(true);
-      fixture.detectChanges();
-
-      expect(suppressed()).toBe(false);
-      expect(titleBar().contains(backButtons()[0])).toBe(true);
-      expect(backButtonType()).toBe("primaryGhost");
     });
   });
 });

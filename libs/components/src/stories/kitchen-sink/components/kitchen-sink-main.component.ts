@@ -1,9 +1,5 @@
 import { DialogRef } from "@angular/cdk/dialog";
 import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
-
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 
 import { DialogService } from "../../../dialog";
 import { KitchenSinkSharedModule } from "../kitchen-sink-shared.module";
@@ -134,28 +130,15 @@ export class KitchenSinkDialogWithAutofocusComponent {
             </bit-breadcrumb>
           }
         </bit-breadcrumbs>
-        @if (vfo1Enabled()) {
-          <button
-            bitLink
-            [bitPopoverTriggerFor]="myPopover"
-            #triggerRef="popoverTrigger"
-            type="button"
-            aria-label="Popover trigger link"
-          >
-            <bit-icon name="bwi-question-circle" />
-          </button>
-        } @else {
-          <button
-            bitLink
-            [bitPopoverTriggerFor]="myPopover"
-            #triggerRef="popoverTrigger"
-            type="button"
-            aria-label="Popover trigger link"
-            slot="secondary"
-          >
-            <bit-icon name="bwi-question-circle" />
-          </button>
-        }
+        <button
+          bitLink
+          [bitPopoverTriggerFor]="myPopover"
+          #triggerRef="popoverTrigger"
+          type="button"
+          aria-label="Popover trigger link"
+        >
+          <bit-icon name="bwi-question-circle" />
+        </button>
         <bit-search
           [bitPopoverAnchorFor]="tourStep1"
           [popoverOpen]="tourService.tourStep() === 1"
@@ -200,7 +183,6 @@ export class KitchenSinkDialogWithAutofocusComponent {
 export class KitchenSinkMainComponent {
   protected readonly dialogService = inject(DialogService);
   protected readonly tourService = inject(KitchenSinkTourService);
-  protected readonly configService = inject(ConfigService);
 
   protected readonly bannerVisible = signal(true);
 
@@ -220,10 +202,4 @@ export class KitchenSinkMainComponent {
     { icon: "bwi-shared-folder", name: "Password Managers", route: "/" },
     { icon: "bwi-shared-folder", name: "Favorites", route: "/" },
   ];
-
-  // remove when VFO1 flag is removed
-  protected readonly vfo1Enabled = toSignal(
-    this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
 }
