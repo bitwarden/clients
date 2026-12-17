@@ -19,7 +19,11 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { SecurityTaskType, TaskService } from "@bitwarden/common/vault/tasks";
 
 import { CipherFormConfig } from "../abstractions/cipher-form-config.service";
-import { CipherFormService, ServerUnreachableError } from "../abstractions/cipher-form.service";
+import {
+  CipherFormService,
+  SaveCancelledError,
+  ServerUnreachableError,
+} from "../abstractions/cipher-form.service";
 
 /** How long to wait for the server to respond before abandoning a save. */
 export const SERVER_RESPONSE_TIMEOUT_MS = 10_000;
@@ -52,10 +56,18 @@ export class DefaultCipherFormService implements CipherFormService {
     return await this.cipherService.decrypt(cipher, activeUserId);
   }
 
-  async saveCipher(cipher: CipherView, config: CipherFormConfig): Promise<CipherView> {
+  async saveCipher(
+    cipher: CipherView,
+    config: CipherFormConfig,
+    cancelSignal?: AbortSignal,
+  ): Promise<CipherView> {
     const activeUserId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
 
-    await this.assertServerResponds(activeUserId);
+    await this.assertServerResponds(activeUserId, cancelSignal);
+    // The write below cannot be cancelled, so this is the last chance to stop.
+    if (cancelSignal?.aborted) {
+      throw new SaveCancelledError();
+    }
 
     let savedCipher: Cipher;
 
@@ -155,7 +167,7 @@ export class DefaultCipherFormService implements CipherFormService {
    * Only a timeout is treated as unreachable. Any response, or any other failure, lets the save go
    * ahead and report its own error.
    */
-  private async assertServerResponds(userId: UserId): Promise<void> {
+  private async assertServerResponds(userId: UserId, cancelSignal?: AbortSignal): Promise<void> {
     const environment = await firstValueFrom(this.environmentService.getEnvironment$(userId));
     const abortController = new AbortController();
     const request = new Request(`${environment.getApiUrl()}/config`, {
@@ -163,16 +175,19 @@ export class DefaultCipherFormService implements CipherFormService {
       redirect: "manual",
       signal: abortController.signal,
     });
-    const timeout = setTimeout(() => abortController.abort(), SERVER_RESPONSE_TIMEOUT_MS);
+    const abort = () => abortController.abort();
+    const timeout = setTimeout(abort, SERVER_RESPONSE_TIMEOUT_MS);
+    cancelSignal?.addEventListener("abort", abort);
 
     try {
       await this.apiService.nativeFetch(request);
     } catch {
-      if (abortController.signal.aborted) {
+      if (abortController.signal.aborted && !cancelSignal?.aborted) {
         throw new ServerUnreachableError();
       }
     } finally {
       clearTimeout(timeout);
+      cancelSignal?.removeEventListener("abort", abort);
     }
   }
 
