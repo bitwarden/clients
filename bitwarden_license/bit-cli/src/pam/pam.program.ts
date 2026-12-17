@@ -1,0 +1,36 @@
+import { Command, program } from "commander";
+
+import { BaseProgram } from "@bitwarden/cli/base-program";
+
+import { ServiceContainer } from "../service-container";
+
+/**
+ * Defines `bw privileged-controls` and mounts every group on it. A group is mounted by one fixed
+ * `register<Group>(pam, container)` function exported from its `index.ts`, and each group adds its
+ * line to `groupRegistrations` when it lands.
+ */
+export class PamProgram extends BaseProgram {
+  constructor(protected serviceContainer: ServiceContainer) {
+    super(serviceContainer);
+  }
+
+  register() {
+    program.addCommand(this.pamCommand());
+  }
+
+  private pamCommand(): Command {
+    const pam = new Command("privileged-controls")
+      .alias("pc")
+      .description("Manage Privileged Controls: access requests, leases and approvals.");
+
+    for (const registerGroup of groupRegistrations) {
+      registerGroup(pam, this.serviceContainer);
+    }
+
+    return pam;
+  }
+}
+
+type GroupRegistration = (pam: Command, serviceContainer: ServiceContainer) => void;
+
+const groupRegistrations: GroupRegistration[] = [];
