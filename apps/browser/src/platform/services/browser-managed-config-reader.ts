@@ -4,6 +4,14 @@ import { createManagementProfile, ManagedSettingsService } from "@bitwarden/mana
 import { BrowserApi } from "../browser/browser-api";
 
 /**
+ * How long startup waits for the initial managed-storage read before carrying on without it.
+ * Some Chromium builds never answer `chrome.storage.managed.get()` (or answer tens of seconds
+ * late), and startup blocks on this read, so an unresponsive area must not hang the extension.
+ * The read itself is not abandoned: if it eventually answers, its profile is still applied.
+ */
+const INITIAL_READ_TIMEOUT_MS = 5_000;
+
+/**
  * Acquires this extension's Unified Endpoint Management (UEM/MDM) profile from the browser's
  * managed storage area and pushes it into {@link ManagedSettingsService}.
  *
@@ -16,14 +24,17 @@ import { BrowserApi } from "../browser/browser-api";
  * self-hosted infrastructure; only key names and counts are written.
  */
 export class BrowserManagedConfigReader {
+  private readsStarted = 0;
+  private latestReadApplied = 0;
+
   constructor(
     private readonly managedSettingsService: ManagedSettingsService,
     private readonly logService: LogService,
   ) {}
 
   async init(): Promise<void> {
-    await this.read();
-
+    // Subscribe before the initial read so a policy deployed while that read is still
+    // outstanding is not missed.
     BrowserApi.storageChangeListener((_changes, area) => {
       if (area !== "managed") {
         return;
@@ -31,11 +42,35 @@ export class BrowserManagedConfigReader {
 
       void this.read();
     });
+
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const timedOut = await Promise.race([
+      this.read().then(() => false),
+      new Promise<boolean>((resolve) => {
+        timeoutId = setTimeout(() => resolve(true), INITIAL_READ_TIMEOUT_MS);
+      }),
+    ]);
+    clearTimeout(timeoutId);
+
+    if (timedOut) {
+      this.logService.info(
+        `Managed configuration: initial read did not answer within ${INITIAL_READ_TIMEOUT_MS}ms; ` +
+          "continuing startup and applying it if it arrives.",
+      );
+    }
   }
 
   private async read(): Promise<void> {
+    const generation = ++this.readsStarted;
     try {
       const managed = await BrowserApi.getManagedStorage();
+
+      // Reads can overlap (the initial read may still be outstanding when a change triggers
+      // another), and a slow read must not overwrite a profile a newer read already applied.
+      if (generation < this.latestReadApplied) {
+        return;
+      }
+      this.latestReadApplied = generation;
 
       // A browser with no managed storage area can never gain a policy, so there is nothing to
       // clear and nothing that can go stale.
