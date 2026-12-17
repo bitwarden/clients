@@ -1,0 +1,16 @@
+<div class="tw-flex tw-flex-col tw-gap-2" [formGroup]="form">
+  <app-settings-switch-row
+    [setting]="settings.enableSshAgent"
+    formControlName="enableSshAgent"
+    (changed)="saveSshAgent($event)"
+  />
+
+  @if (formValue().enableSshAgent) {
+    <app-settings-select-row
+      [setting]="settings.sshAgentPromptBehavior"
+      indent
+      formControlName="sshAgentPromptBehavior"
+      [items]="sshAgentPromptBehaviorOptions"
+    />
+  }
+</div>

@@ -1,0 +1,7 @@
+<div class="tw-flex tw-flex-col tw-gap-2" [formGroup]="form">
+  <app-settings-switch-row
+    [setting]="settings.hardwareAcceleration"
+    formControlName="hardwareAcceleration"
+    (changed)="saveHardwareAcceleration($event)"
+  />
+</div>
