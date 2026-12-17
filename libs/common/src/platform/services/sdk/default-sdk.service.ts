@@ -58,7 +58,6 @@ import {
 import { compareValues } from "../../misc/compare-values";
 import { Rc } from "../../misc/reference-counting/rc";
 import { StateProvider } from "../../state";
-import { toSdkFeatureFlags } from "../config/default-config.service";
 
 import { initializeClientManagedState } from "./client-managed-state";
 
@@ -156,7 +155,7 @@ export class DefaultSdkService implements SdkService {
 
   async lock(userId: UserId): Promise<void> {}
 
-  logout(userId: UserId): void {}
+  async logout(userId: UserId): Promise<void> {}
 
   async setFlags(userId: UserId, flags: Map<string, boolean>): Promise<void> {}
 
@@ -344,8 +343,8 @@ export class DefaultSdkService implements SdkService {
   }
 
   private async loadFeatureFlags(client: PasswordManagerClient) {
-    const serverConfig = await firstValueFrom(this.configServiceProvider().serverConfig$);
-    await client.platform().load_flags(toSdkFeatureFlags(serverConfig));
+    const flags = await firstValueFrom(this.configServiceProvider().sdkFeatureFlags$);
+    await client.platform().load_flags(flags);
   }
 
   private async toSettings(env: Environment): Promise<ClientSettings> {

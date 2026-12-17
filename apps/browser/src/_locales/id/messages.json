@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Nama folder"
   },
-  "folderHintText": {
-    "message": "Sarangkan sebuah folder dengan menambahkan nama folder induk diikuti dengan sebuah \"/\". Contoh: Sosial/Forum"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Tidak ada folder yang ditambahkan"
-  },
-  "createFoldersToOrganize": {
-    "message": "Buat folder untuk mengorganisasi benda-benda di brankas Anda"
   },
   "deleteFolderPermanently": {
     "message": "Apakah Anda yakin akan menghapus folder ini selamanya?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden untuk Bisnis membolehkan Anda untuk membagikan benda-benda di brankas Anda dengan orang lain dengan menggunakan sebuah organisasi. Pelajari lebih lanjut pada situs web bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Pindah ke Organisasi"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ pindah ke $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Simpan benda login untuk situs ini ke isi otomatis"
   },
-  "yourVaultIsEmpty": {
-    "message": "Brankas Anda kosong"
-  },
   "noItemsMatchSearch": {
     "message": "Tidak ada benda yang cocok dengan pencarian Anda"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Koleksi $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Folder saya $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Folder $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Pemilik $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Penyaring"
-  },
-  "filterVault": {
-    "message": "Penyaring brankas"
-  },
-  "filterApplied": {
-    "message": "Satu saringan diterapkan"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ saringan diterapkan",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Rincian pribadi"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Terapkan"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Hanya anggota organisasi dengan akses ke koleksi berikut yang dapat melihat isinya."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Hanya anggota vault yang memiliki akses ke folder bersama ini yang dapat melihat item tersebut."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Hanya anggota organisasi dengan akses ke koleksi berikut yang dapat melihat isinya."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Hanya anggota vault yang memiliki akses ke folder bersama ini yang dapat melihat item-item tersebut."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Pilih koleksi untuk ditetapkan"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 benda akan dipindahkan selamanya ke organisasi terpilih. Anda tidak akan lagi memiliki benda ini."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 item akan ditransfer secara permanen ke vault yang dipilih. Anda tidak akan lagi memiliki item ini."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ benda akan dipindahkan selamanya ke organisasi terpilih. Anda tidak akan lagi memiliki benda-benda tersebut.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ item akan ditransfer secara permanen ke vault yang dipilih. Anda tidak akan lagi memiliki item-item ini.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Berhasil menambahkan folder bersama"
   },
-  "itemMovedToCollection": {
-    "message": "Item dipindahkan ke koleksi"
-  },
   "itemAddedToSharedFolder": {
     "message": "Item ditambahkan ke folder bersama"
-  },
-  "itemMovedToCollections": {
-    "message": "Item dipindahkan ke koleksi"
   },
   "itemAddedToSharedFolders": {
     "message": "Item ditambahkan ke folder bersama"
   },
-  "itemsMovedToCollection": {
-    "message": "Item dipindahkan ke koleksi"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Item ditambahkan ke folder bersama"
-  },
-  "itemsMovedToCollections": {
-    "message": "Item dipindahkan ke koleksi"
   },
   "itemsAddedToSharedFolders": {
     "message": "Item ditambahkan ke folder bersama"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Tidak ada benda di tempat sampah"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Benda-benda yang Anda hapus akan muncul di sini dan akan dihapus selamanya setelah 30 hari"
   },
   "noItemsInTrashDescription": {
     "message": "Item yang Anda hapus akan muncul di sini dan dihapus secara permanen setelah 30 hari."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Pilihan brankas"
-  },
-  "emptyVaultDescription": {
-    "message": "Brankas melindungi lebih dari kata sandi Anda. Simpan login aman, pengenal, kartu dan catatan secara aman di sini."
   },
   "emptyVaultsDescription": {
     "message": "Tambahkan login, ID, kartu, dan item lainnya untuk memulai."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

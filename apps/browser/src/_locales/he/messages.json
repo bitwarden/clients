@@ -433,9 +433,6 @@
   "folderName": {
     "message": "שם התיקייה"
   },
-  "folderHintText": {
-    "message": "צור תיקייה מקוננת על ידי הוספת שם תיקיית האב ואחריו “/”. דוגמה: חברתי/פורומים"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "לא נוספו תיקיות"
-  },
-  "createFoldersToOrganize": {
-    "message": "צור תיקיות כדי לארגן את פריטי הכספת שלך"
   },
   "deleteFolderPermanently": {
     "message": "האם אתה בטוח שברצונך למחוק תיקייה זו לצמיתות?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden לעסקים מאפשר לך לשתף את פריטי הכספת שלך עם אחרים על ידי שימוש בארגון. למד עוד באתר האינטרנט bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "העבר לארגון"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ הועבר אל $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "שמור פריט כניסה עבור אתר זה כדי למלא אוטומטית"
   },
-  "yourVaultIsEmpty": {
-    "message": "הכספת שלך ריקה"
-  },
   "noItemsMatchSearch": {
     "message": "אין פריטים שתואמים את החיפוש שלך"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "אוסף $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "התיקייה שלי $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "תיקייה $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "בעלים $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "מסננים"
-  },
-  "filterVault": {
-    "message": "מסנן כספת"
-  },
-  "filterApplied": {
-    "message": "מסנן אחד הוחל"
-  },
-  "filterAppliedPlural": {
-    "message": "הוחלו $COUNT$ מסננים",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "פרטים אישיים"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "הקצה"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "רק חברי ארגון עם גישה לאוספים אלה יוכלו לראות את הפריט."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "רק חברי כספת עם גישה לתיקיות משותפות אלה יוכלו לראות את הפריט."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "רק חברי ארגון עם גישה לאוספים אלה יוכלו לראות את הפריטים."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "רק חברי כספת עם גישה לתיקיות משותפות אלה יוכלו לראות את הפריטים."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "בחר אוספים להקצות"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "פריט 1 יועבר לצמיתות לארגון הנבחר. לא תהיה יותר הבעלים של הפריט הזה."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "פריט אחד יועבר לצמיתות לכספת שנבחרה. לא תהיה עוד הבעלים של פריט זה."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ פריטים יועברו לצמיתות לארגון הנבחר. לא תהיה יותר הבעלים של הפריטים האלה.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ פריטים יועברו לצמיתות לכספת שנבחרה. לא תהיה עוד הבעלים של פריטים אלה.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "תיקיות משותפות נוספו בהצלחה"
   },
-  "itemMovedToCollection": {
-    "message": "הפריט הועבר לאוסף"
-  },
   "itemAddedToSharedFolder": {
     "message": "הפריט נוסף לתיקייה משותפת"
-  },
-  "itemMovedToCollections": {
-    "message": "הפריט הועבר לאוספים"
   },
   "itemAddedToSharedFolders": {
     "message": "הפריט נוסף לתיקיות משותפות"
   },
-  "itemsMovedToCollection": {
-    "message": "פריטים הועברו לאוסף"
-  },
   "itemsAddedToSharedFolder": {
     "message": "פריטים נוספו לתיקייה משותפת"
-  },
-  "itemsMovedToCollections": {
-    "message": "פריטים הועברו לאוספים"
   },
   "itemsAddedToSharedFolders": {
     "message": "פריטים נוספו לתיקיות משותפות"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "אין פריטים באשפה"
-  },
-  "noItemsInTrashDesc": {
-    "message": "פריטים שאתה מוחק יופיעו כאן ויימחקו לצמיתות לאחר 30 יום"
   },
   "noItemsInTrashDescription": {
     "message": "פריטים שתמחק יופיעו כאן ויימחקו לצמיתות לאחר 30 יום."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "אפשרויות כספת"
-  },
-  "emptyVaultDescription": {
-    "message": "הכספת מגנה על יותר מרק הסיסמאות שלך. אחסן כניסות מאובטחות, זהויות, כרטיסים והערות באופן מאובטח כאן."
   },
   "emptyVaultsDescription": {
     "message": "הוסף התחברויות, תעודות זהות, כרטיסים ופריטים אחרים כדי להתחיל."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

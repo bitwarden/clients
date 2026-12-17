@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Název složky"
   },
-  "folderHintText": {
-    "message": "Složku vnoříte přidáním názvu nadřazené složky následovaného znakem \"/\". Příklad: Sociální/Fóra"
-  },
   "nestFolderUnder": {
     "message": "Vnořit složku do"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Nebyly přidány žádné složky"
-  },
-  "createFoldersToOrganize": {
-    "message": "Vytvořte složky pro organizaci Vašich položek trezoru"
   },
   "deleteFolderPermanently": {
     "message": "Opravdu chcete tuto složku trvale smazat?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden pro podnikání Vám umožňuje sdílet položky v trezoru s ostatními prostřednictvím organizace. Více informací naleznete na bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Přesunout do organizace"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ přesunut do $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Uložte přihlašovací údaje pro tento web, aby se vyplňovaly automaticky"
   },
-  "yourVaultIsEmpty": {
-    "message": "Váš trezor je prázdný"
-  },
   "noItemsMatchSearch": {
     "message": "Hledání neodpovídají žádné položky"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Sbírka $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Moje složka $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Složka $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Vlastník $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Filtry"
-  },
-  "filterVault": {
-    "message": "Filtrovat trezor"
-  },
-  "filterApplied": {
-    "message": "Byl použit jeden filtr"
-  },
-  "filterAppliedPlural": {
-    "message": "Bylo použito $COUNT$ filtrů",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Osobní údaje"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Přiřadit"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Jen členové organizace s přístupem k těmto sbírkám budou moci vidět položku."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Jen členové trezoru s přístupem k těmto sdíleným složkám budou moci vidět položku."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Jen členové organizace s přístupem k těmto sbírkám budou moci vidět položky."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Jen členové trezoru s přístupem k těmto sdíleným složkám budou moci vidět položky."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Vyberte sbírky pro přiřazení"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 položka bude trvale převedena do vybrané organizace. Tuto položku již nebudete vlastnit."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 položka bude trvale převedena do vybraného trezoru. Tuto položku již nebudete vlastnit."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ položek bude trvale převedeno do vybrané organizace. Tyto položky již nebudete vlastnit.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ položek bude trvale převedeno do vybraného trezoru. Tyto položky již nebudete vlastnit.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Sdílené složky byly úspěšně přidány"
   },
-  "itemMovedToCollection": {
-    "message": "Položka byla přesunuta do sbírky"
-  },
   "itemAddedToSharedFolder": {
     "message": "Položka byla přidána do sdílené složky"
-  },
-  "itemMovedToCollections": {
-    "message": "Položka byla přesunuta do sbírek"
   },
   "itemAddedToSharedFolders": {
     "message": "Položka byla přidána do sdílených složek"
   },
-  "itemsMovedToCollection": {
-    "message": "Položky byly přesunuty do sbírky"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Položky byly přidány do sdílené složky"
-  },
-  "itemsMovedToCollections": {
-    "message": "Položky byly přesunuty do sbírek"
   },
   "itemsAddedToSharedFolders": {
     "message": "Položky byly přidány do sdílených složek"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Žádné položky v koši"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Zde budou zobrazeny položky, které smažete. Po 30 dnech budou smazány trvale."
   },
   "noItemsInTrashDescription": {
     "message": "Položky, které smažete, se zobrazí zde a budou trvale smazány po 30 dnech."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Volby trezoru"
-  },
-  "emptyVaultDescription": {
-    "message": "Trezor chrání více než jen Vaše hesla. Bezpečně zde uložte zabezpečená přihlášení, ID, karty a poznámky."
   },
   "emptyVaultsDescription": {
     "message": "Chcete-li začít, přidejte přihlašovací údaje, průkazy, karty a další položky."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Vyžádán přístup"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Sdílená položka byla smazána",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Položka v tomto Send byla smazána, takže odkaz ke sdílení již nefunguje. Tento Send bude za několik minut automaticky odebrán.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Můžete zrušit kdykoli",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Vyloučeno ze seznamu",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Položka byla obnovena do seznamu",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Došlo k chybě. Zkuste obnovit znovu.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Potvrzujeme Vaši aktualizaci",
