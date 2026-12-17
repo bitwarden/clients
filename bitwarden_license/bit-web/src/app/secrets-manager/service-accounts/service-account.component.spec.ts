@@ -6,6 +6,8 @@ import { of, Subject } from "rxjs";
 import {
   AccessPolicyService,
   AccessService,
+  AccessTokenView,
+  ApiKeyKind,
   CountService,
   ServiceAccountService,
   ServiceAccountView,
@@ -13,6 +15,8 @@ import {
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { DialogService } from "@bitwarden/components";
 
@@ -24,6 +28,10 @@ describe("ServiceAccountComponent", () => {
 
   let fixture: ComponentFixture<ServiceAccountComponent>;
   let organizationService: MockProxy<OrganizationService>;
+  let configService: MockProxy<ConfigService>;
+  let platformUtilsService: MockProxy<PlatformUtilsService>;
+  let accessService: MockProxy<AccessService>;
+  let countService: MockProxy<CountService>;
 
   function createComponent(organizations: Partial<Organization>[]) {
     organizationService.organizations$.mockReturnValue(of(organizations as Organization[]));
@@ -36,6 +44,12 @@ describe("ServiceAccountComponent", () => {
 
   beforeEach(async () => {
     organizationService = mock<OrganizationService>();
+    configService = mock<ConfigService>();
+    configService.getFeatureFlag$.mockReturnValue(of(true));
+    platformUtilsService = mock<PlatformUtilsService>();
+    accessService = mock<AccessService>();
+    countService = mock<CountService>();
+    platformUtilsService.isSelfHost.mockReturnValue(false);
 
     await TestBed.configureTestingModule({
       declarations: [ServiceAccountComponent],
@@ -56,14 +70,66 @@ describe("ServiceAccountComponent", () => {
           }),
         },
         { provide: AccessPolicyService, useValue: mock<AccessPolicyService>() },
-        { provide: AccessService, useValue: mock<AccessService>() },
-        { provide: CountService, useValue: mock<CountService>() },
+        { provide: AccessService, useValue: accessService },
+        { provide: CountService, useValue: countService },
         { provide: DialogService, useValue: mock<DialogService>() },
+        { provide: ConfigService, useValue: configService },
+        { provide: PlatformUtilsService, useValue: platformUtilsService },
       ],
     })
       // The real template pulls in the tab bar and header. Those are not under test here.
       .overrideTemplate(ServiceAccountComponent, "")
       .compileComponents();
+  });
+
+  describe("oidcTabVisible", () => {
+    it("is true on cloud with the flag on", () => {
+      const component = createComponent([{ id: organizationId }]);
+
+      expect(component["oidcTabVisible"]()).toBe(true);
+    });
+
+    it("is false when the flag is off", () => {
+      configService.getFeatureFlag$.mockReturnValue(of(false));
+      const component = createComponent([{ id: organizationId }]);
+
+      expect(component["oidcTabVisible"]()).toBe(false);
+    });
+
+    it("is false on self-hosted", () => {
+      platformUtilsService.isSelfHost.mockReturnValue(true);
+      const component = createComponent([{ id: organizationId }]);
+
+      expect(component["oidcTabVisible"]()).toBe(false);
+    });
+  });
+
+  describe("getCounts", () => {
+    const counts = { projects: 1, people: 2, accessTokens: 5 } as any;
+
+    it("excludes decrypt-only keys from the access token count", async () => {
+      countService.getServiceAccountCounts.mockResolvedValue(counts);
+      accessService.getAccessTokens.mockResolvedValue([
+        { kind: ApiKeyKind.AccessToken } as AccessTokenView,
+        { kind: ApiKeyKind.DecryptOnly } as AccessTokenView,
+        { kind: ApiKeyKind.DecryptOnly } as AccessTokenView,
+      ]);
+      const component = createComponent([{ id: organizationId }]);
+
+      const result = await component["getCounts"](organizationId, "sa-1");
+
+      expect(result.accessTokens).toBe(1);
+      expect(result.projects).toBe(1);
+    });
+
+    it("uses the server count when the flag is off", async () => {
+      configService.getFeatureFlag$.mockReturnValue(of(false));
+      countService.getServiceAccountCounts.mockResolvedValue(counts);
+      const component = createComponent([{ id: organizationId }]);
+
+      expect((await component["getCounts"](organizationId, "sa-1")).accessTokens).toBe(5);
+      expect(accessService.getAccessTokens).not.toHaveBeenCalled();
+    });
   });
 
   describe("useEvents", () => {

@@ -1,0 +1,132 @@
+@if (noAccess()) {
+  <bit-callout type="info" [title]="'oidc' | i18n" data-testid="oidc-no-access">
+    {{ "oidcNoWriteAccess" | i18n }}
+  </bit-callout>
+} @else {
+  @if (hasWriteAccess()) {
+    <bit-callout type="warning" [title]="'oidcWriteAccessWarningTitle' | i18n">
+      {{ "oidcWriteAccessWarning" | i18n }}
+    </bit-callout>
+  }
+
+  <section class="tw-mb-8">
+    <div class="tw-flex tw-items-center tw-justify-between tw-mb-4">
+      <h2 bitTypography="h2" class="tw-mb-0">{{ "trustPolicies" | i18n }}</h2>
+      <button
+        type="button"
+        bitButton
+        buttonType="secondary"
+        startIcon="bwi-plus"
+        (click)="openCreatePolicy()"
+      >
+        {{ "createTrustPolicy" | i18n }}
+      </button>
+    </div>
+
+    @if (lastExchange(); as last) {
+      <p class="tw-mb-4" data-testid="last-exchange">
+        <span class="tw-text-muted">{{ "lastExchange" | i18n }}:</span>
+        @switch (last.state) {
+          @case ("ok") {
+            <span bitBadge variant="success">{{ "lastExchangeOk" | i18n }}</span>
+            {{ last.date | date: "medium" }}
+          }
+          @case ("failed") {
+            <span bitBadge variant="danger">{{ "lastExchangeFailed" | i18n }}</span>
+            {{ last.date | date: "medium" }} - {{ failureReasonKey(last.type) | i18n }}
+          }
+          @default {
+            <span class="tw-text-muted">{{ "lastExchangeNone" | i18n }}</span>
+          }
+        }
+      </p>
+    }
+
+    <bit-table-v2 [tableDef]="policyTable" [displayedColumns]="policyColumns" [loading]="loading()">
+      <bit-column width="minmax(160px, 1fr)">
+        <bit-header-cell>{{ "name" | i18n }}</bit-header-cell>
+        <bit-cell *bitCellDef="policyTable.columns.name; let row">{{ row.name }}</bit-cell>
+      </bit-column>
+      <bit-column width="minmax(240px, 2fr)">
+        <bit-header-cell>{{ "trustPolicyIssuerUrl" | i18n }}</bit-header-cell>
+        <bit-cell *bitCellDef="policyTable.columns.issuerUrl; let row">{{
+          row.issuerUrl
+        }}</bit-cell>
+      </bit-column>
+      <bit-column width="minmax(120px, 1fr)">
+        <bit-header-cell>{{ "trustPolicyNamespace" | i18n }}</bit-header-cell>
+        <bit-cell *bitCellDef="policyTable.columns.namespace; let row">{{
+          row.namespace
+        }}</bit-cell>
+      </bit-column>
+      <bit-column width="minmax(120px, 1fr)">
+        <bit-header-cell>{{ "trustPolicyServiceAccount" | i18n }}</bit-header-cell>
+        <bit-cell *bitCellDef="policyTable.columns.serviceAccount; let row">{{
+          row.serviceAccount
+        }}</bit-cell>
+      </bit-column>
+      <bit-column width="64px">
+        <bit-header-cell
+          ><span class="tw-sr-only">{{ "options" | i18n }}</span></bit-header-cell
+        >
+        <bit-cell *bitCellDef="policyTable.columns.actions; let row">
+          <button
+            type="button"
+            bitIconButton="bwi-trash"
+            buttonType="danger"
+            [label]="'deleteTrustPolicy' | i18n"
+            (click)="deletePolicy(row)"
+          ></button>
+        </bit-cell>
+      </bit-column>
+    </bit-table-v2>
+  </section>
+
+  <section>
+    <div class="tw-flex tw-items-center tw-justify-between tw-mb-4">
+      <h2 bitTypography="h2" class="tw-mb-0">{{ "decryptOnlyKeys" | i18n }}</h2>
+      <button
+        type="button"
+        bitButton
+        buttonType="secondary"
+        startIcon="bwi-plus"
+        (click)="openCreateKey()"
+      >
+        {{ "createDecryptOnlyKey" | i18n }}
+      </button>
+    </div>
+
+    <bit-table-v2 [tableDef]="keyTable" [displayedColumns]="keyColumns" [loading]="loading()">
+      <bit-column width="minmax(160px, 1fr)">
+        <bit-header-cell>{{ "name" | i18n }}</bit-header-cell>
+        <bit-cell *bitCellDef="keyTable.columns.name; let row">{{ row.name }}</bit-cell>
+      </bit-column>
+      <bit-column width="minmax(160px, 1fr)">
+        <bit-header-cell>{{ "expires" | i18n }}</bit-header-cell>
+        <bit-cell *bitCellDef="keyTable.columns.expireAt; let row">{{
+          row.expireAt == null ? ("never" | i18n) : (row.expireAt | date: "medium")
+        }}</bit-cell>
+      </bit-column>
+      <bit-column width="minmax(160px, 1fr)">
+        <bit-header-cell>{{ "dateCreated" | i18n }}</bit-header-cell>
+        <bit-cell *bitCellDef="keyTable.columns.creationDate; let row">{{
+          row.creationDate | date: "medium"
+        }}</bit-cell>
+      </bit-column>
+      <bit-column width="64px">
+        <bit-header-cell
+          ><span class="tw-sr-only">{{ "options" | i18n }}</span></bit-header-cell
+        >
+        <bit-cell *bitCellDef="keyTable.columns.actions; let row">
+          <button
+            type="button"
+            bitIconButton="bwi-trash"
+            buttonType="danger"
+            [label]="'revokeDecryptOnlyKey' | i18n"
+            (click)="revokeKey(row)"
+          ></button>
+        </bit-cell>
+      </bit-column>
+    </bit-table-v2>
+  </section>
+}

@@ -1,6 +1,6 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, inject, OnDestroy, OnInit } from "@angular/core";
+import { Component, computed, inject, OnDestroy, OnInit } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute } from "@angular/router";
 import {
@@ -17,6 +17,7 @@ import {
 import {
   AccessPolicyService,
   AccessService,
+  ApiKeyKind,
   CountService,
   ServiceAccountCounts,
   ServiceAccountService,
@@ -25,6 +26,9 @@ import {
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { getById } from "@bitwarden/common/platform/misc";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { DialogService } from "@bitwarden/components";
@@ -69,6 +73,16 @@ export class ServiceAccountComponent implements OnInit, OnDestroy {
 
   private readonly organizationService = inject(OrganizationService);
   private readonly accountService = inject(AccountService);
+  protected readonly oidcWorkloadIdentityEnabled = toSignal(
+    inject(ConfigService).getFeatureFlag$(FeatureFlag.SmOidcWorkloadIdentity),
+    { initialValue: false },
+  );
+
+  // Cloud only: the trust policy routes do not exist on self-hosted servers.
+  protected readonly oidcTabVisible = computed(
+    () => this.oidcWorkloadIdentityEnabled() && !this.isSelfHosted,
+  );
+  private readonly isSelfHosted = inject(PlatformUtilsService).isSelfHost();
 
   private readonly organizationId$: Observable<OrganizationId> = this.route.params.pipe(
     map((params) => params.organizationId as OrganizationId),
@@ -94,9 +108,7 @@ export class ServiceAccountComponent implements OnInit, OnDestroy {
       this.accessService.accessToken$.pipe(startWith(null)),
       this.onChange$,
     ]).pipe(
-      switchMap(([params, _]) =>
-        this.countService.getServiceAccountCounts(params.serviceAccountId),
-      ),
+      switchMap(([params, _]) => this.getCounts(params.organizationId, params.serviceAccountId)),
     );
 
     combineLatest([this.serviceAccount$, serviceAccountCounts$])
@@ -116,10 +128,38 @@ export class ServiceAccountComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  /** The server count includes decrypt-only keys; the Access tokens tab does not show them. */
+  protected async getCounts(
+    organizationId: string,
+    serviceAccountId: string,
+  ): Promise<ServiceAccountCounts> {
+    const counts = await this.countService.getServiceAccountCounts(serviceAccountId);
+    if (!this.oidcWorkloadIdentityEnabled()) {
+      return counts;
+    }
+    try {
+      const tokens = await this.accessService.getAccessTokens(organizationId, serviceAccountId);
+      return {
+        ...counts,
+        accessTokens: tokens.filter((t) => t.kind !== ApiKeyKind.DecryptOnly).length,
+      };
+    } catch {
+      return counts;
+    }
+  }
+
   protected openNewAccessTokenDialog() {
     AccessTokenCreateDialogComponent.openNewAccessTokenDialog(
       this.dialogService,
       this.serviceAccountView,
+    );
+  }
+
+  protected openNewDecryptOnlyKeyDialog() {
+    AccessTokenCreateDialogComponent.openNewAccessTokenDialog(
+      this.dialogService,
+      this.serviceAccountView,
+      "decryptOnly",
     );
   }
 }
