@@ -43,4 +43,10 @@ describe("PamProgram", () => {
       "cancel",
     ]);
   });
+
+  it("mounts status and collections", () => {
+    expect(register().commands.map((c) => c.name())).toEqual(
+      expect.arrayContaining(["status", "collections"]),
+    );
+  });
 });

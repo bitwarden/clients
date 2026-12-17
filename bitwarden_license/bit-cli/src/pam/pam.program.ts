@@ -5,6 +5,7 @@ import { BaseProgram } from "@bitwarden/cli/base-program";
 import { ServiceContainer } from "../service-container";
 
 import { registerRequests } from "./requests";
+import { registerStatus } from "./status";
 
 /**
  * Defines `bw privileged-controls` and mounts every group on it. A group is mounted by one fixed
@@ -35,4 +36,4 @@ export class PamProgram extends BaseProgram {
 
 type GroupRegistration = (pam: Command, serviceContainer: ServiceContainer) => void;
 
-const groupRegistrations: GroupRegistration[] = [registerRequests];
+const groupRegistrations: GroupRegistration[] = [registerRequests, registerStatus];
