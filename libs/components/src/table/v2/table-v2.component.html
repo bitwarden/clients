@@ -31,7 +31,8 @@
             {{ "selectCurrentPage" | i18n }}
           </button>
           <button type="button" bitMenuItem (click)="selectAllPages(sel)">
-            {{ "selectAllRowsCount" | i18n: selectableCount() }}
+            {{ selectAllLabel() ?? ("selectAll" | i18n) }}
+            <span slot="end">{{ selectableCount() }}</span>
           </button>
           <button type="button" bitMenuItem [disabled]="sel.count() === 0" (click)="sel.clear()">
             {{ "deselectAll" | i18n }}

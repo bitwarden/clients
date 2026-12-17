@@ -1252,7 +1252,7 @@ export default {
               selectRow: "Select row",
               selectionOptions: "Selection options",
               selectCurrentPage: "Select current page",
-              selectAllRowsCount: (count) => `Select all ${count} rows`,
+              selectAll: "Select all",
               deselectAll: "Deselect all",
               showingItemRange: (start, end, total) => `Showing ${start} - ${end} of ${total}`,
               rowsPerPage: "Rows per page",
@@ -2433,11 +2433,7 @@ export const Pagination: Story = {
   },
 };
 
-/**
- * With a paginator, the header checkbox selects the current page, and the chevron beside it opens a
- * menu to select the current page, select every row across pages, or deselect all. Selections on
- * other pages are kept, so the bar's count is the total.
- */
+/** A paginated table's header menu selects the current page, every page, or none. */
 export const PaginatedSelection: Story = {
   render: () => ({
     props: {
@@ -2453,6 +2449,32 @@ export const PaginatedSelection: Story = {
           <bit-bulk-action [action]="noop" icon="bwi-folder" label="Move" />
           <bit-bulk-action [action]="noop" icon="bwi-trash" label="Delete" />
         </bit-bulk-actions-bar>
+        <bit-column>
+          <bit-header-cell>Id</bit-header-cell>
+          <bit-cell *bitCellDef="table.columns.id; let row">{{ row.id }}</bit-cell>
+        </bit-column>
+        <bit-column>
+          <bit-header-cell>Name</bit-header-cell>
+          <bit-cell *bitCellDef="table.columns.name; let row">{{ row.name }}</bit-cell>
+        </bit-column>
+        <bit-table-paginator [pageSize]="5" [pageSizeOptions]="[5, 10, 25]"></bit-table-paginator>
+      </bit-table-v2>
+    `,
+  }),
+  play: async ({ canvas }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "Selection options" }));
+  },
+};
+
+/** A `selectAllLabel` names the rows in the header menu's select-all item. */
+export const SelectAllLabel: Story = {
+  render: () => ({
+    props: {
+      table: paginatedTable,
+      selection: { multiple: true },
+    },
+    template: `
+      <bit-table-v2 [tableDef]="table" [selection]="selection" selectAllLabel="Select all members">
         <bit-column>
           <bit-header-cell>Id</bit-header-cell>
           <bit-cell *bitCellDef="table.columns.id; let row">{{ row.id }}</bit-cell>

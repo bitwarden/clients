@@ -2951,14 +2951,8 @@
   "selectCurrentPage": {
     "message": "Select current page"
   },
-  "selectAllRowsCount": {
-    "message": "Select all $COUNT$ rows",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "42"
-      }
-    }
+  "selectAll": {
+    "message": "Select all"
   },
   "showingItemRange": {
     "message": "Showing $START$ - $END$ of $TOTAL$",

@@ -310,6 +310,12 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
   /** Row selection config. Omit for a non-selectable table (no checkbox column). */
   readonly selection = input<SelectionConfig<T>>();
 
+  /**
+   * Label for the paginated header menu's select-all item, e.g. "Select all members". The row count
+   * shows at the item's end. Defaults to "Select all".
+   */
+  readonly selectAllLabel = input<string>();
+
   /** Emits the selected rows whenever the selection changes. */
   readonly selectedChange = output<readonly T[]>();
 
@@ -428,7 +434,7 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
     return !!this.selectionModel()?.multiSelect && !!paginator && !paginator.manual();
   });
 
-  /** Selectable rows across every page, for the header menu's select-all label. */
+  /** Selectable rows across every page, shown at the end of the header menu's select-all item. */
   protected readonly selectableCount = computed(() => {
     const sel = this.selectionModel();
     return sel ? this.sorted().filter((row) => sel.isSelectable(row)).length : 0;

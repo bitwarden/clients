@@ -469,6 +469,11 @@ current page, select every filtered row across pages, or deselect all.
 
 <Canvas of={stories.PaginatedSelection} />
 
+The select-all item reads "Select all", with the row count at the end. Pass `selectAllLabel` to name
+the rows instead, e.g. "Select all members".
+
+<Canvas of={stories.SelectAllLabel} />
+
 Things to know:
 
 - **Selection persists across pages.** Bulk actions can act on rows that aren't on screen. The bulk
