@@ -9,7 +9,6 @@ import {
   PremiumUpgradeNudgeOptions,
 } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
-import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import {
   AsyncActionsModule,
@@ -36,13 +35,6 @@ const NUDGE_IMAGES: Record<PremiumUpgradeNudgeImage, NudgeImage> = {
     width: 339,
     height: 138,
   },
-};
-
-const splitTitle = (title: string): { head: string; tail: string } => {
-  const lastSpace = title.lastIndexOf(" ");
-  // Scripts written without spaces: the last letter and its combining marks.
-  const tailStart = lastSpace >= 0 ? lastSpace + 1 : title.search(/\P{M}\p{M}*$/u);
-  return { head: title.slice(0, tailStart), tail: title.slice(tailStart) };
 };
 
 export type PremiumUpgradeNudgeDialogData = {
@@ -72,10 +64,8 @@ export class PremiumUpgradeNudgeComponent {
   private readonly dialogRef = inject(DialogRef);
   private readonly subscriptionPricingService = inject(SubscriptionPricingServiceAbstraction);
   private readonly platformUtilsService = inject(PlatformUtilsService);
-  private readonly i18nService = inject(I18nService);
 
   protected readonly options = this.data.options;
-  protected readonly title = splitTitle(this.i18nService.t(this.options.titleKey));
   protected readonly image = this.options.image ? NUDGE_IMAGES[this.options.image] : undefined;
   private readonly clientType = this.platformUtilsService.getClientType();
   protected readonly sheet = this.clientType === ClientType.Browser;
