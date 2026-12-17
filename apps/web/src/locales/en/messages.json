@@ -22621,8 +22621,26 @@
       }
     }
   },
+  "oidc": {
+    "message": "OIDC"
+  },
+  "trustPolicies": {
+    "message": "Trust policies"
+  },
   "createTrustPolicy": {
     "message": "New trust policy"
+  },
+  "deleteTrustPolicy": {
+    "message": "Delete trust policy"
+  },
+  "deleteTrustPolicyDesc": {
+    "message": "Workloads matching this policy can no longer exchange their token for access to this machine account."
+  },
+  "trustPolicyCreated": {
+    "message": "Trust policy created"
+  },
+  "trustPolicyDeleted": {
+    "message": "Trust policy deleted"
   },
   "trustPolicyKubernetesDescription": {
     "message": "Allow a Kubernetes service account to exchange its projected token for access to this machine account."
@@ -22648,7 +22666,46 @@
   "trustPolicyNameInvalid": {
     "message": "Use lowercase letters, numbers, and hyphens only. Do not use a colon."
   },
-  "trustPolicyCreated": {
-    "message": "Trust policy created"
+  "decryptOnlyKeys": {
+    "message": "Decrypt-only keys"
+  },
+  "revokeDecryptOnlyKey": {
+    "message": "Revoke decrypt-only key"
+  },
+  "revokeDecryptOnlyKeyDesc": {
+    "message": "Workloads using this key can no longer decrypt secrets. This can't be undone."
+  },
+  "decryptOnlyKeyRevoked": {
+    "message": "Decrypt-only key revoked"
+  },
+  "lastExchange": {
+    "message": "Last exchange"
+  },
+  "lastExchangeOk": {
+    "message": "OK"
+  },
+  "lastExchangeFailed": {
+    "message": "Failed"
+  },
+  "lastExchangeNone": {
+    "message": "No exchanges in the last 30 days"
+  },
+  "workloadExchangeFailedInvalidToken": {
+    "message": "Invalid token"
+  },
+  "workloadExchangeFailedNoMatchingPolicy": {
+    "message": "No matching trust policy"
+  },
+  "workloadExchangeFailedPolicyDenied": {
+    "message": "Trust policy denied the request"
+  },
+  "oidcWriteAccessWarningTitle": {
+    "message": "This machine account has write access"
+  },
+  "oidcWriteAccessWarning": {
+    "message": "Any workload matching a trust policy can change secrets in the projects this machine account can write to. Review the policies carefully or reduce the account to read access."
+  },
+  "oidcNoWriteAccess": {
+    "message": "You need write access to this machine account to view or manage its trust policies and decrypt-only keys."
   }
 }
