@@ -98,24 +98,36 @@ export class ShareLinkMenuItemDirective {
 
         if (showMenu) {
           this.viewContainerRef.createEmbeddedView(this.templateRef, {
-            share: async () => {
-              const featurebasedUpgrades = await this.configService.getFeatureFlag(
-                FeatureFlag.PM42214_FeatureBasedUpgradePaths,
-              );
-              if (
-                featurebasedUpgrades &&
-                !(await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(
-                  this.shareLinkService.SHARE_UPGRADE_NUDGE_CONFIG,
-                ))
-              ) {
-                return;
-              }
-              await this.shareItemService.share(this.cipher());
-            },
+            share: () => this.share(),
           });
         }
       });
     });
+  }
+
+  /** Opens the share drawer, or the upgrade nudge instead when the user lacks the feature. */
+  private async share(): Promise<void> {
+    if (await this.upgradeNudgeShown()) {
+      return;
+    }
+    await this.shareItemService.share(this.cipher());
+  }
+
+  /**
+   * With feature-based upgrades on, shows the upgrade nudge to a user without the sharing feature.
+   * Returns `true` when the nudge was shown, so the item must not be shared.
+   */
+  private async upgradeNudgeShown(): Promise<boolean> {
+    const featureBasedUpgrades = await this.configService.getFeatureFlag(
+      FeatureFlag.PM42214_FeatureBasedUpgradePaths,
+    );
+    if (!featureBasedUpgrades) {
+      return false;
+    }
+    const hasPremium = await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(
+      this.shareLinkService.SHARE_UPGRADE_NUDGE_CONFIG,
+    );
+    return !hasPremium;
   }
 
   /** Lets the template use `let share = share` without a type assertion. */
