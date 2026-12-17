@@ -92,12 +92,19 @@ export class Fido2AuthenticatorService<
     );
 
     try {
-      // ES384 creation is behind a feature flag. Signing with existing P-384 keys is not.
+      // For additional algorithms, creation is behind a feature flag. Signing with existing keys is not.
       const p384Passkeys = await this.configService.getFeatureFlag(FeatureFlag.P384Passkeys);
+      const p521Passkeys = await this.configService.getFeatureFlag(FeatureFlag.P521Passkeys);
+      const supported: Partial<Record<number, boolean>> = {
+        [Fido2AlgorithmIdentifier.ES256]: true,
+        [Fido2AlgorithmIdentifier.ES384]: p384Passkeys,
+        [Fido2AlgorithmIdentifier.ES512]: p521Passkeys,
+      };
       const offered = params.credTypesAndPubKeyAlgs
         .map((p) => p.alg)
-        .filter((alg) => p384Passkeys || alg !== Fido2AlgorithmIdentifier.ES384);
+        .filter((alg) => supported[alg] === true);
 
+      // Overrides the RP's preference to deprioritize unideal algorithms.
       const algorithm = preferredAlgorithm(offered);
       if (algorithm === undefined) {
         const requestedAlgorithms = params.credTypesAndPubKeyAlgs.map((p) => p.alg).join(", ");

@@ -160,8 +160,8 @@ describe("MainSdkService", () => {
       await expect(service.setOrgKeys(userId, {})).rejects.toThrow(unsupportedMessage);
     });
 
-    it("logout throws", () => {
-      expect(() => service.logout(userId)).toThrow(unsupportedMessage);
+    it("logout rejects", async () => {
+      await expect(service.logout(userId)).rejects.toThrow(unsupportedMessage);
     });
   });
 });

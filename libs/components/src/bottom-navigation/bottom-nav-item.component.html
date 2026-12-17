@@ -1,0 +1,27 @@
+<button
+  class="tw-w-full tw-rounded-md tw-flex tw-flex-col tw-gap-0.5 tw-items-center tw-py-1 tw-px-2 bit-compact:tw-py-1 tw-bg-transparent tw-transition-colors tw-no-underline hover:tw-no-underline hover:tw-text-fg-brand hover:tw-bg-bg-brand-softer focus-visible:tw-ring-2 focus-visible:tw-ring-inset focus-visible:tw-ring-border-focus focus-visible:tw-outline-none focus-visible:tw-text-fg-brand focus-visible:tw-bg-bg-brand-softer [&:hover:not([aria-current=page])_svg_path]:tw-fill-fg-brand [&:focus-visible:not([aria-current=page])_svg_path]:tw-fill-fg-brand"
+  [class.tw-font-semibold]="rla.isActive"
+  [class.tw-text-fg-brand]="rla.isActive"
+  [class.tw-text-fg-body]="!rla.isActive"
+  [routerLink]="route()"
+  [appA11yTitle]="buttonTitle()"
+  routerLinkActive
+  #rla="routerLinkActive"
+  ariaCurrentWhenActive="page"
+  type="button"
+  role="link"
+>
+  <div class="tw-relative">
+    <div class="tw-flex tw-absolute tw-top-0 tw-right-0" [hidden]="!hasBerry()">
+      <ng-content select="bit-berry"></ng-content>
+    </div>
+    <bit-svg
+      [content]="rla.isActive ? iconActive() : icon()"
+      aria-hidden="true"
+      class="tw-leading-3"
+    ></bit-svg>
+  </div>
+  <span #labelText class="tw-text-xs tw-truncate tw-max-w-full">
+    <ng-content></ng-content>
+  </span>
+</button>
