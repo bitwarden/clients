@@ -6,6 +6,7 @@ import { ServiceContainer } from "../service-container";
 
 import { registerApprovals } from "./approvals";
 import { registerRequests } from "./requests";
+import { registerRules } from "./rules";
 import { registerStatus } from "./status";
 
 /**
@@ -25,7 +26,9 @@ export class PamProgram extends BaseProgram {
   private pamCommand(): Command {
     const pam = new Command("privileged-controls")
       .alias("pc")
-      .description("Manage Privileged Controls: access requests, leases and approvals.");
+      .description(
+        "Manage Privileged Controls: access requests, leases, approvals and access rules.",
+      );
 
     for (const registerGroup of groupRegistrations) {
       registerGroup(pam, this.serviceContainer);
@@ -40,5 +43,6 @@ type GroupRegistration = (pam: Command, serviceContainer: ServiceContainer) => v
 const groupRegistrations: GroupRegistration[] = [
   registerRequests,
   registerApprovals,
+  registerRules,
   registerStatus,
 ];
