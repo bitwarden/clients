@@ -634,28 +634,28 @@
     "message": "Ключ аутентификатора"
   },
   "authenticatorKeyDescription": {
-    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+    "message": "Bitwarden хранит ключи аутентификатора, поэтому они остаются в безопасности даже в случае потери или кражи вашего устройства. В рамках тарифного плана Премиум вы получаете встроенную функцию генерации кодов TOTP."
   },
   "deleteAuthenticatorKey": {
-    "message": "Delete authenticator key"
+    "message": "Удалить ключ аутентификатора"
   },
   "deleteAuthenticatorKeyConfirmation": {
-    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+    "message": "Ключ аутентификатора будет окончательно удален из вашего элемента логина. После удаления коды TOTP больше генерироваться не будут."
   },
   "totpCode": {
-    "message": "TOTP code"
+    "message": "Код TOTP"
   },
   "totpCodeInactive": {
-    "message": "TOTP code is inactive until you add an authenticator key."
+    "message": "Код TOTP будет неактивным до тех пор, пока вы не добавите ключ аутентификатора."
   },
   "upgradeToUnlockBuiltInTotpCodes": {
-    "message": "Upgrade to unlock built-in TOTP codes."
+    "message": "Перейдите на другой тарифный план, чтобы разблокировать встроенные коды TOTP."
   },
   "totpUpgradeTitle": {
-    "message": "Log in faster with built-in codes"
+    "message": "Авторизуйтесь быстрее с помощью встроенных кодов"
   },
   "totpUpgradeDescription": {
-    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+    "message": "В версии Премиум коды подтверждения TOTP добавляются к данным логина в вашем хранилище. Отдельное приложение-аутентификатор не требуется."
   },
   "autofillOptions": {
     "message": "Параметры автозаполнения"
@@ -674,7 +674,7 @@
     }
   },
   "desktopApp": {
-    "message": "Приложение для компьютеров",
+    "message": "Приложение для компьютера",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
@@ -692,7 +692,7 @@
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "unsupportedAppPairing": {
-    "message": "Unsupported app pairing",
+    "message": "Сопряжение неподдерживаемого приложения",
     "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
@@ -972,9 +972,6 @@
   },
   "folderName": {
     "message": "Название папки"
-  },
-  "folderHintText": {
-    "message": "Создайте вложенную папку, добавив название родительской папки и символ \"/\". Пример: Сообщества/Форумы"
   },
   "nestFolderUnder": {
     "message": "Создать папку в подкаталоге"
@@ -1536,19 +1533,19 @@
     "message": "Вложения"
   },
   "attachmentsUpgradeTitle": {
-    "message": "Store sensitive documents safely"
+    "message": "Надежно храните конфиденциальные документы"
   },
   "attachmentsUpgradeDescription": {
-    "message": "Upload and attach your important documents to items in your vault."
+    "message": "Загружайте и прикрепляйте важные документы к элементам в вашем хранилище."
   },
   "attachmentsUnlockIds": {
-    "message": "Passports and other IDs"
+    "message": "Паспорта и другие ID"
   },
   "attachmentsUnlockReceipts": {
-    "message": "Digital receipts"
+    "message": "Цифровые чеки"
   },
   "attachmentsUnlockTaxForms": {
-    "message": "Tax forms"
+    "message": "Формы налогов"
   },
   "select": {
     "message": "Выбрать"
@@ -1737,9 +1734,6 @@
   },
   "share": {
     "message": "Поделиться"
-  },
-  "moveToOrganization": {
-    "message": "Переместить в организацию"
   },
   "valueCopied": {
     "message": "$VALUE$ скопирован(о)",
@@ -2181,9 +2175,6 @@
   "deleteSelection": {
     "message": "Удалить выделенное"
   },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "Выбранные элементы и коллекции будут удалены навсегда."
-  },
   "deleteFolder": {
     "message": "Удалить папку"
   },
@@ -2224,16 +2215,16 @@
     "message": "Элементы отправлены в корзину"
   },
   "itemAddedToFolder": {
-    "message": "Item added to folder"
+    "message": "Элемент добавлен в папку"
   },
   "itemsAddedToFolder": {
-    "message": "Items added to folder"
+    "message": "Элементы добавлены в папку"
   },
   "itemNowHasNoFolder": {
-    "message": "Item now has no folder"
+    "message": "У этого элемента сейчас нет папки"
   },
   "itemsNowHaveNoFolder": {
-    "message": "Items now have no folder"
+    "message": "У этих элементов сейчас нет папок"
   },
   "overwritePasswordConfirmation": {
     "message": "Вы хотите перезаписать текущий пароль?"
@@ -2846,9 +2837,6 @@
   "newOrganization": {
     "message": "Новая организация"
   },
-  "newVault": {
-    "message": "Новое хранилище"
-  },
   "addPlan": {
     "message": "Добавить план"
   },
@@ -3012,35 +3000,8 @@
       }
     }
   },
-  "deleteSelectedCollectionsDesc": {
-    "message": "$COUNT$ коллекция(-ий) будут удалены навсегда.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "150"
-      }
-    }
-  },
   "deleteSelectedConfirmation": {
     "message": "Вы действительно хотите продолжить?"
-  },
-  "deleteCollection": {
-    "message": "Удалить коллекцию"
-  },
-  "deleteCollectionsCount": {
-    "message": "Удалить коллекций: $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Эта коллекция будет удалена навсегда."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Эти коллекции будут удалены навсегда."
   },
   "moveSelectedItemsDesc": {
     "message": "Выберите папку, в которую вы хотите добавить выбранные элементы ($COUNT$).",
@@ -4571,10 +4532,10 @@
     "message": "Защитите свою учетную запись, при помощи дополнительного шага при авторизации."
   },
   "twoFactorUpgradeTitle": {
-    "message": "Log in with your favorite 2FA provider"
+    "message": "Авторизуйтесь с помощью вашего любимого сервиса двухфакторной аутентификации"
   },
   "twoFactorUpgradeDescription": {
-    "message": "Connect a YubiKey or Duo code to protect your vault. No one gets in without the key."
+    "message": "Подключите YubiKey или Duo code для защиты вашего хранилища. Без ключа никто не сможет получить к нему доступ."
   },
   "twoStepLoginTeamsDesc": {
     "message": "Включить двухэтапную аутентификацию для вашей организации."
@@ -4890,6 +4851,24 @@
   "reportsDesc": {
     "message": "Выявите и устраните проблемы с безопасностью в ваших онлайн-аккаунтах, перейдя по ссылкам на отчеты ниже.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
+  },
+  "reportsUpgradeTitle": {
+    "message": "Выявление и устранение угроз безопасности с помощью отчетов"
+  },
+  "reportsUpgradeDescription": {
+    "message": "Отчеты о состоянии анализируют каждый элемент в вашем хранилище и указывают, что необходимо исправить."
+  },
+  "reportsUnlockWeakReusedExposed": {
+    "message": "Слабые, повторно используемые и скопрометированные пароли"
+  },
+  "reportsUnlockUnsecureWebsites": {
+    "message": "Небезопасные сайты"
+  },
+  "reportsUnlockInactive2fa": {
+    "message": "Неактивная двухэтапная аутентификация"
+  },
+  "reportsRunReport": {
+    "message": "Запустить отчет"
   },
   "orgsReportsDescV2": {
     "message": "Выявите и устраните проблемы с безопасностью в хранилище вашей организации, просмотрев отчеты ниже.",
@@ -6248,15 +6227,6 @@
   "owner": {
     "message": "Владелец"
   },
-  "ownerAriaLabel": {
-    "message": "Владелец $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
-      }
-    }
-  },
   "vaultAriaLabel": {
     "message": "Хранилище $NAME$",
     "placeholders": {
@@ -6717,15 +6687,6 @@
       }
     }
   },
-  "viewCollectionWithName": {
-    "message": "Просмотр коллекции - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
-  },
   "editItemWithName": {
     "message": "Изменить элемент - $NAME$",
     "placeholders": {
@@ -6952,15 +6913,6 @@
       }
     },
     "description": "VFO1 terminology feature flag variant of editedCollectionId"
-  },
-  "deletedCollections": {
-    "message": "Коллекция удалена"
-  },
-  "collectionDeleted": {
-    "message": "Коллекция удалена"
-  },
-  "collectionsDeleted": {
-    "message": "Коллекции удалены"
   },
   "deletedCollectionId": {
     "message": "Удалена коллекция $ID$.",
@@ -7350,8 +7302,8 @@
       }
     }
   },
-  "removedOrganizationId": {
-    "message": "Удалена организация $ID$.",
+  "unlinkedOrganizationId": {
+    "message": "Несвязанная организация $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7359,8 +7311,8 @@
       }
     }
   },
-  "removedOrganizationIdWithName": {
-    "message": "Удалено хранилище $ORGNAME$ $ID$.",
+  "unlinkedOrganizationIdWithName": {
+    "message": "Связано хранилище $ORGNAME$ $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7387,6 +7339,59 @@
       "id": {
         "content": "$1",
         "example": "Google"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "acceptedInvitationUserId": {
+    "message": "Пользователь $ID$ принял приглашение.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdName": {
+    "message": "Изменена организация $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdNameWithName": {
+    "message": "Изменено название организации $ORGNAME$ ($ID$).",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "changedSeatsForOrganizationId": {
+    "message": "Изменены места организации $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "changedSeatsForOrganizationIdWithName": {
+    "message": "Изменены места организации $ORGNAME$ ($ID$).",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
       },
       "orgname": {
         "content": "$2",
@@ -7801,17 +7806,11 @@
   "openOrgInviteAcceptResetPasswordKeyRequired": {
     "message": "Что-то пошло не так, пожалуйста, перезагрузите страницу, чтобы повторить попытку."
   },
-  "openOrgInviteAcceptSingleOrgOtherOrg": {
-    "message": "Организация, членом которой вы уже являетесь, позволяет своим членам принадлежать только к одной организации."
-  },
   "openOrgInviteAcceptSingleOrgErrorOtherOrg": {
     "message": "Организация, членом которой вы уже являетесь, предоставляет своим пользователям доступ только к одному общему хранилищу."
   },
   "openOrgInviteAcceptSingleOrgErrorTargetOrg": {
     "message": "Организация, в которую вы пытаетесь вступить, предоставляет своим пользователям доступ только к одному общему хранилищу."
-  },
-  "openOrgInviteAcceptSingleOrgTargetOrg": {
-    "message": "Организация, к которой вы пытаетесь присоединиться, позволяет своим членам принадлежать только к одной организации."
   },
   "openOrgInviteAcceptTwoFactorRequired": {
     "message": "Чтобы присоединиться к этой организации, необходимо настроить двухэтапную аутентификацию."
@@ -8543,7 +8542,7 @@
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
   "noActionsAvailable": {
-    "message": "No actions available"
+    "message": "Доступных действий нет"
   },
   "recommended": {
     "message": "Рекомендуется"
@@ -13777,10 +13776,6 @@
     "message": "Пользователям не нужен мастер-пароль при авторизации с помощью SSO. Мастер-пароль будет заменен ключом шифрования, хранящимся на устройстве, что сделает это устройство доверенным. Первое устройство, на котором участник создает аккаунт и авторизуется, будет доверенным. Новые устройства должны быть одобрены существующим доверенным устройством или администратором.",
     "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
-  "memberDecryptionOptionTdeDescLink1": {
-    "message": "одна организация",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
   "memberDecryptionOptionTdeDescVfo1Link1": {
     "message": "единое хранилище организации",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Part of the sentence: 'The [single organization vault], [SSO required], and [Account recovery administration] policies will turn on automatically.'"
@@ -13804,26 +13799,6 @@
   "memberDecryptionOptionTdeDescVfo1Part4": {
     "message": "будут включены автоматически.",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Closing text after the final policy link."
-  },
-  "memberDecryptionOptionTdeDescPart2": {
-    "message": "политика,",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink2": {
-    "message": "Требуется SSO",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart3": {
-    "message": "политика, и",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink3": {
-    "message": "политика администрирования восстановления аккаунтов",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart4": {
-    "message": "будет включена при использовании этой опции.",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
   "orgPermissionsUpdatedMustSetPassword": {
     "message": "Права доступа организации были обновлены, требуется установить мастер-пароль.",
@@ -14631,20 +14606,11 @@
   "assignToTheseCollections": {
     "message": "Назначить этим коллекциям"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Только члены организации, имеющие доступ к этим коллекциям, смогут видеть элементы."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Только пользователи хранилища, имеющие доступ к этим общим папкам, смогут видеть элемент."
   },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Только члены организации, имеющие доступ к этим коллекциям, смогут видеть элементы."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Только пользователи хранилища, имеющие доступ к этим общим папкам, смогут видеть элементы."
-  },
-  "selectCollectionsToAssign": {
-    "message": "Выбрать коллекции для назначения"
   },
   "noCollectionsAssigned": {
     "message": "Коллекции не назначены"
@@ -14655,26 +14621,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Общие папки успешно добавлены"
   },
-  "itemMovedToCollection": {
-    "message": "Элемент перемещен в коллекцию"
-  },
   "itemAddedToSharedFolder": {
     "message": "Элемент добавлен в общую папку"
-  },
-  "itemMovedToCollections": {
-    "message": "Элемент перемещен в коллекции"
   },
   "itemAddedToSharedFolders": {
     "message": "Элемент добавлен в общие папки"
   },
-  "itemsMovedToCollection": {
-    "message": "Элементы перемещены в коллекцию"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Элементы добавлены в общую папку"
-  },
-  "itemsMovedToCollections": {
-    "message": "Элементы перемещены в коллекции"
   },
   "itemsAddedToSharedFolders": {
     "message": "Элементы добавлены в общие папки"
@@ -15185,30 +15139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Коллекция $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Моя папка $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Папка $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
       }
     }
   },
@@ -15260,20 +15196,11 @@
   "noAccess": {
     "message": "Нет доступа"
   },
-  "collectionAdminConsoleManaged": {
-    "message": "Эта коллекция доступна только из консоли администратора"
-  },
-  "organizationOptionsMenu": {
-    "message": "Переключить меню организации"
-  },
   "vaultOptions": {
     "message": "Настройки хранилища"
   },
   "vaultItemSelect": {
     "message": "Выбрать элемент хранилища"
-  },
-  "collectionItemSelect": {
-    "message": "Выбрать элемент коллекции"
   },
   "manageBillingFromProviderPortalMessage": {
     "message": "Управление биллингом на портале провайдера"
@@ -15604,20 +15531,8 @@
   "selectFolder": {
     "message": "Выбрать папку"
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 элемент будет навсегда передан выбранной организации. Вы больше не будете владельцем этих элементов."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 элемент будет навсегда передан выбранному хранилищу. Вы больше не будете владельцем этих элементов."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ элементов будут навсегда переданы выбранной организации. Вы больше не будете владельцем этих элементов.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ элементов будут навсегда переданы выбранному хранилищу. Вы больше не будете владельцем этих элементов.",
@@ -16574,19 +16489,19 @@
     "message": "Скройте из результатов поиска и подсказок автозаполнения все лишнее. Эти элементы не пропадут насовсем."
   },
   "fileSendUpgradeTitle": {
-    "message": "Send sensitive files without the risk"
+    "message": "Отправляйте конфиденциальные файлы без риска"
   },
   "fileSendUpgradeDescription": {
-    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+    "message": "Безопасно отправляйте файлы, такие как налоговые декларации, договоры и удостоверения личности, — и избегайте рискованных вложений в электронных письмах."
   },
   "fileSendUnlockEncrypted": {
-    "message": "End-to-end encrypted"
+    "message": "Сквозное шифрование"
   },
   "fileSendUnlockExpiringLinks": {
-    "message": "Auto-expiring links"
+    "message": "Автоистечение ссылок"
   },
   "fileSendUnlockSize": {
-    "message": "Send files up to 500 MB"
+    "message": "Отправка файлов до 500 МБ"
   },
   "unArchive": {
     "message": "Разархивировать"
@@ -16651,13 +16566,6 @@
   },
   "archiveItemsPluralDescription": {
     "message": "После архивации этот элемент будет исключен из результатов поиска и предложений по автозаполнению."
-  },
-  "archiveBulkItems": {
-    "message": "Архивировать элементы",
-    "description": "Verb"
-  },
-  "archiveBulkItemsConfirmDesc": {
-    "message": "Архивированные элементы исключены из общих результатов поиска и предложений автозаполнения. Вы уверены, что хотите архивировать эти элементы?"
   },
   "businessUnit": {
     "message": "Бизнес-единица"
@@ -17899,9 +17807,6 @@
   },
   "coachmarkShareWithCollectionsTitle": {
     "message": "Безопасно делитесь своими элементами"
-  },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Переместив элемент в коллекцию, вы можете безопасно поделиться им с другими людьми в вашей организации."
   },
   "coachmarkMonitorSecurityTitle": {
     "message": "Контролируйте безопасность своего пароля"
@@ -19887,7 +19792,7 @@
     "message": "Произошла ошибка. Ваше правило не было сохранено, но ваша информация осталась."
   },
   "pamAccessRuleUnsupportedConditions": {
-    "message": "This rule has a condition this version of Bitwarden can't edit, so it can't be saved here."
+    "message": "У этого правила есть условие, которое в данной версии Bitwarden изменить нельзя, поэтому его нельзя сохранить здесь."
   },
   "pamAccessRuleNameRequired": {
     "message": "Введите название."
@@ -21657,6 +21562,16 @@
   "pamAuditAccessConnector": {
     "message": "Коннектор доступа"
   },
+  "pamAuditRestricted": {
+    "message": "Ограничено",
+    "description": "Shown in an audit log cell when the event names an item or shared folder that is not in the viewer's vault, so its name cannot be read."
+  },
+  "pamAuditRestrictedItemTooltip": {
+    "message": "У вас нет доступа к этому элементу."
+  },
+  "pamAuditRestrictedSharedFolderTooltip": {
+    "message": "У вас нет доступа к этой общей папке."
+  },
   "pamAccessConnectorTargetSystemCountSingular": {
     "message": "Целевых систем: $COUNT$",
     "description": "Count of target systems assigned to an access connector, in the access connectors table.",
@@ -22023,6 +21938,14 @@
       }
     }
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Общий элемент удален",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Элемент в этой Send был удален, поэтому ссылка общего доступа больше не работает. Эта Send будет удалена автоматически через несколько минут.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Отменить в любое время",
     "description": "Reassurance under the Premium upgrade button"
@@ -22142,10 +22065,10 @@
     }
   },
   "revokeAccessForMemberTitle": {
-    "message": "Revoke access for 1 member"
+    "message": "Аннулировать доступ для 1 участника"
   },
   "revokeAccessForMembersTitle": {
-    "message": "Revoke access for $COUNT$ members",
+    "message": "Аннулировать доступ для $COUNT$ участников",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22154,10 +22077,10 @@
     }
   },
   "removeMemberCountTitle": {
-    "message": "Remove 1 member"
+    "message": "Удалить 1 участника"
   },
   "removeMembersCountTitle": {
-    "message": "Remove $COUNT$ members",
+    "message": "Удалить $COUNT$ участников",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22166,10 +22089,10 @@
     }
   },
   "deleteMemberAccountCountTitle": {
-    "message": "Delete 1 member account"
+    "message": "Удалить аккаунт 1 участника"
   },
   "deleteMemberAccountsCountTitle": {
-    "message": "Delete $COUNT$ member accounts",
+    "message": "Удалить аккаунты $COUNT$ участников",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22178,7 +22101,7 @@
     }
   },
   "revokeMemberConfirmBody": {
-    "message": "Once you revoke this member, they'll no longer have access to $ORGANIZATION$. You can restore their access anytime.",
+    "message": "Как только вы аннулируете доступ этого участника, он больше не будет иметь доступа к $ORGANIZATION$. Вы всегда сможете восстановить его доступ.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -22187,7 +22110,7 @@
     }
   },
   "revokeMembersConfirmBody": {
-    "message": "Once you revoke these members, they'll no longer have access to $ORGANIZATION$. You can restore their access anytime.",
+    "message": "Как только вы аннулируете доступ этих участников, они больше не будут иметь доступа к $ORGANIZATION$. Вы всегда сможете восстановить их доступ.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -22196,7 +22119,7 @@
     }
   },
   "removeMemberConfirmBody": {
-    "message": "Once you remove this member, their data will not be deleted, but they'll no longer have access to $ORGANIZATION$. To be added back to your organization, they must be invited again.",
+    "message": "После удаления этого участника его данные сохранятся, но он потеряет доступ к $ORGANIZATION$. Чтобы вернуть его в вашу организацию, необходимо повторно пригласить его.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -22205,7 +22128,7 @@
     }
   },
   "removeMembersConfirmBody": {
-    "message": "Once you remove these members, their data will not be deleted, but they'll no longer have access to $ORGANIZATION$. To be added back to your organization, they must be invited again.",
+    "message": "После удаления этих участников их данные сохранятся, но они потеряют доступ к $ORGANIZATION$. Чтобы вернуть их в вашу организацию, необходимо повторно пригласить их.",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -22214,10 +22137,10 @@
     }
   },
   "deleteMemberAccountConfirmBody": {
-    "message": "You are deleting this member's Bitwarden account including all items in their personal vault. This cannot be undone."
+    "message": "Вы удаляете аккаунт этого пользователя в Bitwarden, включая все элементы из его личного хранилища. Это действие нельзя отменить."
   },
   "deleteMemberAccountsConfirmBody": {
-    "message": "You are deleting the Bitwarden accounts of $COUNT$ members including all items in their personal vaults. This cannot be undone.",
+    "message": "Вы удаляете аккаунты Bitwarden для $COUNT$ пользователей, включая все элементы в их личных хранилищах. Это действие нельзя отменить.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22226,10 +22149,10 @@
     }
   },
   "revokeMemberNoMasterPasswordWarning": {
-    "message": "1 member doesn't have a master password. Once revoked, they'll be locked out of their Bitwarden account unless a master password is set first."
+    "message": "У одного из пользователей отсутствует мастер-пароль. После аннулирования доступа ему будет закрыт доступ к аккаунту Bitwarden, если он предварительно не установит мастер-пароль."
   },
   "revokeMembersNoMasterPasswordWarning": {
-    "message": "$COUNT$ members don't have master passwords. Once revoked, they'll be locked out of their Bitwarden account unless master passwords are set for them first.",
+    "message": "$COUNT$ пользователей не имеют мастер-паролей. После отзыва доступа они не смогут войти в свои аккаунты Bitwarden, если для них предварительно не будут заданы мастер-пароли.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22238,10 +22161,10 @@
     }
   },
   "removeMemberNoMasterPasswordWarning": {
-    "message": "1 member doesn't have a master password. After removal, they'll be locked out of their Bitwarden account unless a master password is set first."
+    "message": "У одного пользователя отсутствует мастер-пароль. После удаления ему будет закрыт доступ к аккаунту Bitwarden, если предварительно не установить мастер-пароль."
   },
   "removeMembersNoMasterPasswordWarning": {
-    "message": "$COUNT$ members don't have master passwords. After removal, they'll be locked out of their Bitwarden account unless master passwords are set for them first.",
+    "message": "У $COUNT$ пользователей нет мастер-паролей. После удаления они не смогут войти в свои аккаунты Bitwarden, если для них предварительно не будут заданы мастер-пароли.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22249,20 +22172,35 @@
       }
     }
   },
+  "revokeThisMembersAccessTitle": {
+    "message": "Аннулировать доступ этого участника"
+  },
+  "revokeThisMemberNoMasterPasswordWarning": {
+    "message": "У этого пользователя отсутствует мастер-пароль. После аннулирования доступа ему будет закрыт доступ к аккаунту Bitwarden, если он предварительно не установит мастер-пароль."
+  },
+  "removeThisMemberNoMasterPasswordWarning": {
+    "message": "У этого пользователя отсутствует мастер-пароль. После удаления ему будет закрыт доступ к аккаунту Bitwarden, если предварительно не установить мастер-пароль."
+  },
+  "deleteMemberAccountTitle": {
+    "message": "Удалить аккаунт участника"
+  },
+  "viewEventLogs": {
+    "message": "Просмотр журнала событий"
+  },
   "excludedCantRevokeSelf": {
-    "message": "You are excluded because you can't revoke yourself."
+    "message": "Вы исключены, поскольку не можете самостоятельно отозвать свое согласие."
   },
   "excludedCantRemoveSelf": {
-    "message": "You are excluded because you can't remove yourself."
+    "message": "Вы исключены, поскольку не можете удалить самого себя."
   },
   "excludedCantDeleteSelf": {
-    "message": "You are excluded because you can't delete yourself."
+    "message": "Вы исключены, поскольку не можете удалить самого себя."
   },
   "memberRevokedToast": {
-    "message": "1 member revoked"
+    "message": "1 пользователь аннулирован"
   },
   "membersRevokedToast": {
-    "message": "$COUNT$ members revoked",
+    "message": "$COUNT$ пользователей аннулированы",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22271,10 +22209,10 @@
     }
   },
   "memberNotRevokedTitle": {
-    "message": "1 member wasn't revoked"
+    "message": "1 пользователь не отозван"
   },
   "membersNotRevokedTitle": {
-    "message": "$COUNT$ members weren't revoked",
+    "message": "$COUNT$ пользователей не отозваны",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22283,10 +22221,10 @@
     }
   },
   "memberRemovedFromOrgToast": {
-    "message": "1 member removed from org"
+    "message": "1 участник исключен из организации"
   },
   "membersRemovedFromOrgToast": {
-    "message": "$COUNT$ members removed from org",
+    "message": "$COUNT$ участников исключены из организации",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22295,10 +22233,10 @@
     }
   },
   "memberNotRemovedTitle": {
-    "message": "1 member wasn't removed"
+    "message": "1 пользователь не удален"
   },
   "membersNotRemovedTitle": {
-    "message": "$COUNT$ members weren't removed",
+    "message": "$COUNT$ пользователей не удалены",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22307,10 +22245,10 @@
     }
   },
   "memberAccountDeletedToast": {
-    "message": "1 member account deleted"
+    "message": "1 аккаунт участника удален"
   },
   "memberAccountsDeletedToast": {
-    "message": "$COUNT$ member accounts deleted",
+    "message": "$COUNT$ аккаунтов участников удалены",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22318,11 +22256,43 @@
       }
     }
   },
+  "inviteSent": {
+    "message": "Приглашение отправлено",
+    "description": "Toast after an invite is sent to one member from their row on the Members page"
+  },
+  "memberConfirmed": {
+    "message": "Пользователь подтвержден",
+    "description": "Toast after one member is confirmed from their row on the Members page"
+  },
+  "memberRevoked": {
+    "message": "Пользователь аннулирован",
+    "description": "Toast after one member's access is revoked on the Members page"
+  },
+  "memberRestored": {
+    "message": "Пользователь восстановлен",
+    "description": "Toast after one member's access is restored on the Members page"
+  },
+  "memberRemovedFromOrg": {
+    "message": "Пользователь исключен из организации",
+    "description": "Toast after one member is removed from the organization on the Members page"
+  },
+  "memberAccountDeleted": {
+    "message": "Аккаунт пользователя удален",
+    "description": "Toast after one member's account is deleted on the Members page"
+  },
+  "memberEdited": {
+    "message": "Пользователь изменен",
+    "description": "Toast after a member's details are saved on the Members page"
+  },
+  "memberAccountRecovered": {
+    "message": "Аккаунт пользователя восстановлен",
+    "description": "Toast after an admin recovers a member's account on the Members page"
+  },
   "memberNotDeletedTitle": {
-    "message": "1 member wasn't deleted"
+    "message": "1 пользователь не удален"
   },
   "membersNotDeletedTitle": {
-    "message": "$COUNT$ members weren't deleted",
+    "message": "$COUNT$ пользователей не удалены",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22331,7 +22301,7 @@
     }
   },
   "addMemberToProductTitle": {
-    "message": "Add 1 member to $PRODUCT$",
+    "message": "Добавить 1 участника к $PRODUCT$",
     "description": "Title of the dialog that lists the member being added to a product, such as Secrets Manager",
     "placeholders": {
       "product": {
@@ -22341,7 +22311,7 @@
     }
   },
   "addMembersToProductTitle": {
-    "message": "Add $COUNT$ members to $PRODUCT$",
+    "message": "Добавить $COUNT$ участников в $PRODUCT$",
     "description": "Title of the dialog that lists the members being added to a product, such as Secrets Manager",
     "placeholders": {
       "count": {
@@ -22355,7 +22325,7 @@
     }
   },
   "addMemberToProductDesc": {
-    "message": "Give 1 member access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "message": "Предоставьте одному участнику доступ к $PRODUCT$. Роль, присвоенная ему в Password Manager, будет применяться и к $PRODUCT$.",
     "description": "'Password Manager' is a product name and should not be translated.",
     "placeholders": {
       "product": {
@@ -22365,7 +22335,7 @@
     }
   },
   "addMembersToProductDesc": {
-    "message": "Give $COUNT$ members access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "message": "Предоставьте $COUNT$ пользователям доступ к $PRODUCT$. Роль, присвоенная им в Password Manager, будет применяться и к $PRODUCT$.",
     "description": "'Password Manager' is a product name and should not be translated.",
     "placeholders": {
       "count": {
@@ -22379,11 +22349,11 @@
     }
   },
   "addMembers": {
-    "message": "Add members",
+    "message": "Добавить участников",
     "description": "Button that adds the listed members to a product"
   },
   "memberAddedToProductToast": {
-    "message": "1 member added to $PRODUCT$",
+    "message": "1 участник добавлен в $PRODUCT$",
     "placeholders": {
       "product": {
         "content": "$1",
@@ -22392,7 +22362,7 @@
     }
   },
   "membersAddedToProductToast": {
-    "message": "$COUNT$ members added to $PRODUCT$",
+    "message": "$COUNT$ участников добавлены в $PRODUCT$",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22405,7 +22375,7 @@
     }
   },
   "memberNotAddedToProductTitle": {
-    "message": "1 member wasn't added to $PRODUCT$",
+    "message": "1 участник не был добавлен в $PRODUCT$",
     "placeholders": {
       "product": {
         "content": "$1",
@@ -22414,7 +22384,7 @@
     }
   },
   "membersNotAddedToProductTitle": {
-    "message": "$COUNT$ members weren't added to $PRODUCT$",
+    "message": "$COUNT$ участников не были добавлены в $PRODUCT$",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22427,15 +22397,15 @@
     }
   },
   "reason": {
-    "message": "Reason",
+    "message": "Причина",
     "description": "Column header for why a bulk action failed for a member"
   },
   "inviteDidNotSendCount": {
-    "message": "1 invite didn't send",
+    "message": "Не отправлено 1 приглашение",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send"
   },
   "invitesDidNotSendCount": {
-    "message": "$COUNT$ invites didn't send",
+    "message": "Не отправлено $COUNT$ приглашений",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send",
     "placeholders": {
       "count": {
@@ -22445,11 +22415,11 @@
     }
   },
   "inviteSentCount": {
-    "message": "1 invite sent",
+    "message": "Отправлено 1 приглашение",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent"
   },
   "invitesSentCount": {
-    "message": "$COUNT$ invites sent",
+    "message": "Отправлено $COUNT$ приглашений",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent",
     "placeholders": {
       "count": {
@@ -22459,11 +22429,11 @@
     }
   },
   "memberNotConfirmedCount": {
-    "message": "1 member wasn't confirmed",
+    "message": "1 пользователь не подтвержден",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed"
   },
   "membersNotConfirmedCount": {
-    "message": "$COUNT$ members weren't confirmed",
+    "message": "$COUNT$ пользователей не подтверждены",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed",
     "placeholders": {
       "count": {
@@ -22473,11 +22443,11 @@
     }
   },
   "memberConfirmedCount": {
-    "message": "1 member confirmed",
+    "message": "1 пользователь подтвержден",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed"
   },
   "membersConfirmedCount": {
-    "message": "$COUNT$ members confirmed",
+    "message": "$COUNT$ пользователей подтверждены",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed",
     "placeholders": {
       "count": {
@@ -22487,11 +22457,11 @@
     }
   },
   "memberNotRestoredCount": {
-    "message": "1 member wasn't restored",
+    "message": "1 пользователь не восстановлен",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore"
   },
   "membersNotRestoredCount": {
-    "message": "$COUNT$ members weren't restored",
+    "message": "$COUNT$ пользователей не восстановлены",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore",
     "placeholders": {
       "count": {
@@ -22501,11 +22471,11 @@
     }
   },
   "memberRestoredCount": {
-    "message": "1 member restored",
+    "message": "1 пользователь восстановлен",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored"
   },
   "membersRestoredCount": {
-    "message": "$COUNT$ members restored",
+    "message": "$COUNT$ пользователей восстановлены",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored",
     "placeholders": {
       "count": {
@@ -22515,11 +22485,11 @@
     }
   },
   "memberNotAddedCount": {
-    "message": "1 member wasn't added",
+    "message": "1 пользователь не добавлен",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product"
   },
   "membersNotAddedCount": {
-    "message": "$COUNT$ members weren't added",
+    "message": "$COUNT$ пользователей не добавлены",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product",
     "placeholders": {
       "count": {
@@ -22529,11 +22499,11 @@
     }
   },
   "memberAddedCount": {
-    "message": "1 member added",
+    "message": "1 пользователь добавлен",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product"
   },
   "membersAddedCount": {
-    "message": "$COUNT$ members added",
+    "message": "$COUNT$ пользователей добавлены",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product",
     "placeholders": {
       "count": {

@@ -28,7 +28,6 @@ import { KeyGenerationService } from "../abstractions/key-generation.service";
 import { EncString } from "../models/enc-string";
 import { KdfConfig } from "../models/kdf-config";
 import { SymmetricCryptoKey } from "../models/symmetric-crypto-key";
-import { CsprngArray } from "../types/csprng";
 
 import { DefaultLegacyCompatKeyService } from "./legacy-compat-key.service";
 
@@ -100,19 +99,6 @@ describe("legacyCompatKeyService", () => {
       expect(PureCrypto.make_aes256_cbc_hmac_key).toHaveBeenCalled();
       expect(result[0]).toBe(mockUserKey);
       expect(result[1]).toBe(mockEncryptedUserKey);
-    });
-  });
-
-  describe("makeSendKey", () => {
-    const mockRandomBytes = new Uint8Array(16) as CsprngArray;
-    it("calls keyGenerationService with expected hard coded parameters", async () => {
-      await legacyCompatKeyService.makeSendKey(mockRandomBytes);
-
-      expect(keyGenerationService.deriveKeyFromMaterial).toHaveBeenCalledWith(
-        mockRandomBytes,
-        "bitwarden-send",
-        "send",
-      );
     });
   });
 

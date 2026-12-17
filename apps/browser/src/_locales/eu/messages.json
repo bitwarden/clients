@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Karpetaren izena"
   },
-  "folderHintText": {
-    "message": "Habiaratu karpeta bat guraso karpetaren izena eta gero “/” gehituz. Adibidea: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Ez da karpetarik gehitu"
-  },
-  "createFoldersToOrganize": {
-    "message": "Sortu karpetak zure kutxako elementuak antolatzeko"
   },
   "deleteFolderPermanently": {
     "message": "Ziur zaude karpeta hau behin betiko ezabatu nahi duzula?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden Enpresentzat-ek zure kutxako elementuak beste batzuekin partekatzeko aukera ematen dizu erakunde bat erabiliz. Ikasi gehiago bitwarden.com webgunean."
-  },
-  "moveToOrganization": {
-    "message": "Mugitu erakundera"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ $ORGNAME$-ra mugituta",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Gorde saio-hasierako elementu bat gune honetarako autobetetzeko"
   },
-  "yourVaultIsEmpty": {
-    "message": "Zure kutxa hutsik dago"
-  },
   "noItemsMatchSearch": {
     "message": "Ez dago elementurik zure bilaketarekin bat datorrenik"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Bilduma $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Nire karpeta $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Karpeta $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Jabea $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Iragazkiak"
-  },
-  "filterVault": {
-    "message": "Iragazi kutxa gotorra"
-  },
-  "filterApplied": {
-    "message": "Iragazki bat aplikatuta"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ iragazki aplikatuta",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Xehetasun pertsonalak"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Esleitu"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Bilduma hauetarako sarbidea duten erakunde-kideek soilik ikusi ahal izango dute elementua."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Kutxa-kideek, partekatutako karpeta hauetarako sarbidea dutenek, soilik ikusi ahal izango dute elementua."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Bilduma hauetarako sarbidea duten erakunde-kideek soilik ikusi ahal izango dituzte elementuak."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Kutxa-kideek, partekatutako karpeta hauetarako sarbidea dutenek, soilik ikusi ahal izango dituzte elementuak."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Hautatu esleitzeko bildumak"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "Elementu 1 behin betiko transferituko da hautatutako erakundera. Jada ez zara elementu honen jabea izango."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "Elementu 1 behin betiko transferituko da hautatutako kutxara. Jada ez zara elementu honen jabea izango."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ elementu behin betiko transferituko dira hautatutako erakundera. Jada ez zara elementu hauen jabea izango.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ elementu behin betiko transferituko dira hautatutako kutxara. Jada ez zara elementu hauen jabea izango.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Partekatutako karpetak arrakastaz gehitu dira"
   },
-  "itemMovedToCollection": {
-    "message": "Elementua bildumara mugituta"
-  },
   "itemAddedToSharedFolder": {
     "message": "Elementua partekatutako karpetara gehituta"
-  },
-  "itemMovedToCollections": {
-    "message": "Elementua bildumetara mugituta"
   },
   "itemAddedToSharedFolders": {
     "message": "Elementua partekatutako karpetetara gehituta"
   },
-  "itemsMovedToCollection": {
-    "message": "Elementuak bildumara mugituta"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Elementuak partekatutako karpetara gehituta"
-  },
-  "itemsMovedToCollections": {
-    "message": "Elementuak bildumetara mugituta"
   },
   "itemsAddedToSharedFolders": {
     "message": "Elementuak partekatutako karpetetara gehituta"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Ez dago elementurik zakarrontzian"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Ezabatzen dituzun elementuak hemen agertuko dira eta 30 egun ondoren behin betiko ezabatuko dira"
   },
   "noItemsInTrashDescription": {
     "message": "Ezabatzen dituzun elementuak hemen agertuko dira eta 30 egun ondoren behin betiko ezabatuko dira."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Kutxa aukerak"
-  },
-  "emptyVaultDescription": {
-    "message": "Kutxak zure pasahitzak baino gehiago babesten ditu. Gorde saio-hasiera seguruak, IDak, txartelak eta oharrak modu seguruan hemen."
   },
   "emptyVaultsDescription": {
     "message": "Gehitu saio-hasierak, IDak, txartelak eta beste elementu batzuk hasteko."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

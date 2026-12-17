@@ -433,9 +433,6 @@
   "folderName": {
     "message": "ឈ្មោះថត"
   },
-  "folderHintText": {
-    "message": "បង្កប់ថតដោយបន្ថែមឈ្មោះថតមេ បន្ទាប់មក “/”។ ឧទាហរណ៍៖ Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "គ្មានថតត្រូវបានបន្ថែម"
-  },
-  "createFoldersToOrganize": {
-    "message": "បង្កើតថតដើម្បីរៀបចំធាតុឃ្លាំងសម្ងាត់របស់អ្នក"
   },
   "deleteFolderPermanently": {
     "message": "តើអ្នកប្រាកដជាចង់លុបថតនេះជាអចិន្ត្រៃយ៍មែនទេ?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden សម្រាប់អាជីវកម្មអនុញ្ញាតឱ្យអ្នកចែករំលែកធាតុឃ្លាំងសម្ងាត់របស់អ្នកជាមួយអ្នកផ្សេងដោយប្រើអង្គការ។ ស្វែងយល់បន្ថែមនៅគេហទំព័រ bitwarden.com។"
-  },
-  "moveToOrganization": {
-    "message": "ផ្លាស់ទីទៅអង្គការ"
   },
   "movedItemToOrg": {
     "message": "បានផ្លាស់ទី $ITEMNAME$ ទៅ $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "រក្សាទុកធាតុចូលសម្រាប់គេហទំព័រនេះដើម្បីបំពេញដោយស្វ័យប្រវត្តិ"
   },
-  "yourVaultIsEmpty": {
-    "message": "ឃ្លាំងសម្ងាត់របស់អ្នកទទេ"
-  },
   "noItemsMatchSearch": {
     "message": "គ្មានធាតុត្រូវនឹងការស្វែងរករបស់អ្នកទេ"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "កម្រង $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "ថតរបស់ខ្ញុំ $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "ថត $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "ម្ចាស់ $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "តម្រង"
-  },
-  "filterVault": {
-    "message": "ចម្រាញ់ឃ្លាំងសម្ងាត់"
-  },
-  "filterApplied": {
-    "message": "បានអនុវត្តតម្រងមួយ"
-  },
-  "filterAppliedPlural": {
-    "message": "បានអនុវត្តតម្រង $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "ព័ត៌មានផ្ទាល់ខ្លួន"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "កំណត់"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "មានតែសមាជិកអង្គការដែលមានសិទ្ធិចូលប្រើកម្រងទាំងនេះទេដែលអាចមើលឃើញធាតុនេះ។"
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "មានតែសមាជិកឃ្លាំងសម្ងាត់ដែលមានសិទ្ធិចូលប្រើថតដែលបានចែករំលែកទាំងនេះទេដែលអាចមើលឃើញធាតុនេះ។"
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "មានតែសមាជិកអង្គការដែលមានសិទ្ធិចូលប្រើកម្រងទាំងនេះទេដែលអាចមើលឃើញធាតុទាំងនេះ។"
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "មានតែសមាជិកឃ្លាំងសម្ងាត់ដែលមានសិទ្ធិចូលប្រើថតដែលបានចែករំលែកទាំងនេះទេដែលអាចមើលឃើញធាតុទាំងនេះ។"
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "ជ្រើសរើសកម្រងដើម្បីកំណត់"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "ធាតុ 1 នឹងត្រូវបានផ្ទេរជាអចិន្ត្រៃយ៍ទៅអង្គការដែលបានជ្រើសរើស។ អ្នកនឹងលែងជាម្ចាស់ធាតុនេះទៀតទេ។"
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "ធាតុ 1 នឹងត្រូវបានផ្ទេរជាអចិន្ត្រៃយ៍ទៅឃ្លាំងសម្ងាត់ដែលបានជ្រើសរើស។ អ្នកនឹងលែងជាម្ចាស់ធាតុនេះទៀតទេ។"
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "ធាតុ $PERSONAL_ITEMS_COUNT$ នឹងត្រូវបានផ្ទេរជាអចិន្ត្រៃយ៍ទៅអង្គការដែលបានជ្រើសរើស។ អ្នកនឹងលែងជាម្ចាស់ធាតុទាំងនេះទៀតទេ។",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "ធាតុ $PERSONAL_ITEMS_COUNT$ នឹងត្រូវបានផ្ទេរជាអចិន្ត្រៃយ៍ទៅឃ្លាំងសម្ងាត់ដែលបានជ្រើសរើស។ អ្នកនឹងលែងជាម្ចាស់ធាតុទាំងនេះទៀតទេ។",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "បានបន្ថែមថតដែលបានចែករំលែកដោយជោគជ័យ"
   },
-  "itemMovedToCollection": {
-    "message": "បានផ្លាស់ទីធាតុទៅកម្រង"
-  },
   "itemAddedToSharedFolder": {
     "message": "បានបន្ថែមធាតុទៅថតដែលបានចែករំលែក"
-  },
-  "itemMovedToCollections": {
-    "message": "បានផ្លាស់ទីធាតុទៅកម្រង"
   },
   "itemAddedToSharedFolders": {
     "message": "បានបន្ថែមធាតុទៅថតដែលបានចែករំលែក"
   },
-  "itemsMovedToCollection": {
-    "message": "បានផ្លាស់ទីធាតុទៅកម្រង"
-  },
   "itemsAddedToSharedFolder": {
     "message": "បានបន្ថែមធាតុទៅថតដែលបានចែករំលែក"
-  },
-  "itemsMovedToCollections": {
-    "message": "បានផ្លាស់ទីធាតុទៅកម្រង"
   },
   "itemsAddedToSharedFolders": {
     "message": "បានបន្ថែមធាតុទៅថតដែលបានចែករំលែក"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "គ្មានធាតុក្នុងធុងសំរាមទេ"
-  },
-  "noItemsInTrashDesc": {
-    "message": "ធាតុដែលអ្នកលុបនឹងបង្ហាញនៅទីនេះ ហើយនឹងត្រូវបានលុបជាអចិន្ត្រៃយ៍បន្ទាប់ពី 30 ថ្ងៃ"
   },
   "noItemsInTrashDescription": {
     "message": "ធាតុដែលអ្នកលុបនឹងបង្ហាញនៅទីនេះ ហើយនឹងត្រូវបានលុបជាអចិន្ត្រៃយ៍បន្ទាប់ពី 30 ថ្ងៃ។"
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "ជម្រើសឃ្លាំងសម្ងាត់"
-  },
-  "emptyVaultDescription": {
-    "message": "ឃ្លាំងសម្ងាត់ការពារច្រើនជាងគ្រាន់តែពាក្យសម្ងាត់របស់អ្នក។ រក្សាទុកការចូល អត្តសញ្ញាណ កាត និងកំណត់ចំណាំដោយសុវត្ថិភាពនៅទីនេះ។"
   },
   "emptyVaultsDescription": {
     "message": "បន្ថែមការចូល អត្តសញ្ញាណ កាត និងធាតុផ្សេងទៀតដើម្បីចាប់ផ្ដើម។"
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",
