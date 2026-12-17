@@ -8,7 +8,7 @@ export function pamLandingRoute(organization: Organization): string | undefined 
   if (organization.canManageAccessRules) {
     return "access-rules";
   }
-  if (organization.usePam && organization.canAccessEventLogs) {
+  if (organization.usePam && organization.canAccessEventLogs && !organization.isProviderUser) {
     return "audit";
   }
   if (organization.canManageRotation) {

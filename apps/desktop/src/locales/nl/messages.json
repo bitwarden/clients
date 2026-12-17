@@ -329,6 +329,21 @@
   "attachmentsNeedFix": {
     "message": "Dit item heeft oude bestandsbijlagen die aangepast moeten worden."
   },
+  "attachmentsUpgradeTitle": {
+    "message": "Gevoelige documenten veilig opslaan"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Belangrijke documenten aan items in je kluis uploaden en toevoegen."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Paspoorten en andere ID's"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digitale ontvangstbewijzen"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Belastingformulieren"
+  },
   "viewItem": {
     "message": "Item weergeven"
   },
@@ -967,6 +982,30 @@
   "authenticatorKey": {
     "message": "Authenticatiesleutel"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden slaat authenticatorsleutels op, zodat ze zijn veilig zijn, zelfs als je apparaat verloren of gestolen is. Met Premium, krijg je ingebouwde TOTP-codegeneratie."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Authenticatiesleutel verwijderen"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "De authenticatiesleutel wordt permanent uit je inlogitem verwijderd. Zodra het verwijderd is, genereren TOTP-codes niet meer."
+  },
+  "totpCode": {
+    "message": "TOTP-code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP-code is inactief totdat je een authenticatiesleutel toevoegt."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade om ingebouwde TOTP-codes te ontgrendelen."
+  },
+  "totpUpgradeTitle": {
+    "message": "Sneller inloggen met ingebouwde codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium voegt TOTP-verificatiecodes toe aan logins in uw kluis. Geen aparte authenticatie-app nodig."
+  },
   "autofillOptions": {
     "message": "Instellingen automatisch invullen"
   },
@@ -1000,6 +1039,10 @@
   "invalidAppPairing": {
     "message": "Ongeldige app-pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Niet-ondersteunde app-koppeling",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Website toegevoegd"
@@ -2449,9 +2492,6 @@
   "clearAll": {
     "message": "Alles wissen"
   },
-  "done": {
-    "message": "Klaar"
-  },
   "filter": {
     "message": "Filter"
   },
@@ -2527,6 +2567,9 @@
   "selectedLowercase": {
     "message": "geselecteerd",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "Geen acties beschikbaar"
   },
   "bulkActionsBar": {
     "message": "Bulkacties"
@@ -2763,6 +2806,9 @@
   },
   "filePasswordConfirmationMismatch": {
     "message": "\"Bestandswachtwoord\" en \"Bestandswachtwoord bevestigen\" komen niet overeen."
+  },
+  "done": {
+    "message": "Klaar"
   },
   "warning": {
     "message": "WAARSCHUWING",
@@ -3018,11 +3064,17 @@
   "collectionsDeleted": {
     "message": "Collecties verwijderd"
   },
-  "movedItem": {
-    "message": "Item verplaatst"
+  "itemAddedToFolder": {
+    "message": "Item toegevoegd aan map"
   },
-  "movedItems": {
-    "message": "Items verplaatst"
+  "itemsAddedToFolder": {
+    "message": "Item toegevoegd aan map"
+  },
+  "itemNowHasNoFolder": {
+    "message": "Item heeft nu geen map"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "Items hebben nu geen map"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Uitloggen ontneemt je de toegang tot je kluis en vereist online authenticatie na een periode van time-out. Weet je zeker dat je deze instelling wilt gebruiken?"
@@ -7988,5 +8040,54 @@
   "secureCheckoutViaStripe": {
     "message": "Veilig afrekenen via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Je upgrade bevestigen",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We bevestigen je betaling. Als het is gelukt, zijn Premium-functies zoals $FEATURE$ binnenkort beschikbaar.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Naar Premium opgewaardeerd",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP-verificatiecodes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Gevoelige bestanden verzenden zonder risico"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Verstuur bestanden zoals belastingaangiftes, contracten en ID's veilig - en sla de riskante e-mailbijlagen over."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end versleuteld"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Automatisch verlopende koppelingen"
+  },
+  "fileSendUnlockSize": {
+    "message": "Verstuur bestanden tot 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "Bestand-Sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "bijlagen",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archiveren",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

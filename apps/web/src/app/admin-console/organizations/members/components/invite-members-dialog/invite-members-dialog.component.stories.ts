@@ -291,6 +291,7 @@ const makeRender =
           provide: ConfigService,
           useValue: {
             getFeatureFlag$: (flag: FeatureFlag) => of(flag === FeatureFlag.InviteLinkAutoConfirm),
+            getFeatureFlag: () => Promise.resolve(false),
           },
         },
         {

@@ -48,6 +48,11 @@ export type PremiumTrial = {
   lengthDays: number | null;
 };
 
+/**
+ * The reminder is shown once, the first time the app is opened with this many days or fewer left.
+ */
+export const PREMIUM_TRIAL_REMINDER_DAYS = 5;
+
 export abstract class BillingAccountProfileStateService {
   /**
    * Emits `true` when the user's account has been granted premium from any of the
