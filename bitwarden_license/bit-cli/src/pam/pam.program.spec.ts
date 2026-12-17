@@ -30,4 +30,17 @@ describe("PamProgram", () => {
   it("describes the command for --help", () => {
     expect(register().description()).toContain("Privileged Controls");
   });
+
+  it("mounts the request group with its verbs", () => {
+    const request = register().commands.find((c) => c.name() === "request") as Command;
+
+    expect(request.commands.map((c) => c.name())).toEqual([
+      "status",
+      "create",
+      "list",
+      "get",
+      "activate",
+      "cancel",
+    ]);
+  });
 });
