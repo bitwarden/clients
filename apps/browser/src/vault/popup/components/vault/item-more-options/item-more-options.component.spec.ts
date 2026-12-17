@@ -10,6 +10,8 @@ import { CollectionService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
+import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import {
   UriMatchStrategy,
   UriMatchStrategySetting,
@@ -100,9 +102,19 @@ describe("ItemMoreOptionsComponent", () => {
     edit: true,
   } as any;
 
+  /** Whether the feature-based upgrade paths flag is on. */
+  let featureBasedUpgrades = false;
+  /** Whether the row's item can be shared via link. */
+  let cipherCanBeShared = false;
+  /** Whether the user has Premium. */
+  let hasPremium = true;
+
   beforeEach(waitForAsync(async () => {
     jest.clearAllMocks();
     rowActions = [];
+    featureBasedUpgrades = false;
+    cipherCanBeShared = false;
+    hasPremium = true;
     await setup();
   }));
 
@@ -147,12 +159,23 @@ describe("ItemMoreOptionsComponent", () => {
         },
         {
           provide: ConfigService,
-          useValue: { getFeatureFlag$: () => of(false) },
+          useValue: {
+            getFeatureFlag$: () => of(featureBasedUpgrades),
+            getFeatureFlag: () => Promise.resolve(featureBasedUpgrades),
+          },
         },
         {
           provide: ShareLinkService,
-          useValue: { cipherCanBeShared$: () => of(false) },
+          useValue: {
+            cipherCanBeShared$: () => of(cipherCanBeShared),
+            userCanShare: () => hasPremium,
+          },
         },
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: { hasPremiumFromAnySource$: () => of(hasPremium) },
+        },
+        { provide: PremiumUpgradeNudgeService, useValue: mock<PremiumUpgradeNudgeService>() },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     });
@@ -591,6 +614,53 @@ describe("ItemMoreOptionsComponent", () => {
       fixture.detectChanges();
 
       expect(menuTrigger()).not.toBeNull();
+    });
+  });
+
+  describe("Share via link", () => {
+    let overlayContainer: OverlayContainer;
+
+    async function rebuild() {
+      TestBed.resetTestingModule();
+      await setup();
+      overlayContainer = TestBed.inject(OverlayContainer);
+    }
+
+    /** Opens the menu and returns its Share via link item once the badge has settled. */
+    async function shareMenuItem(): Promise<HTMLElement | undefined> {
+      fixture.detectChanges();
+      fixture.nativeElement.querySelector('button[biticonbutton="bwi-ellipsis-v"]')!.click();
+      fixture.detectChanges();
+      // The badge decides whether the user has Premium asynchronously.
+      await fixture.whenStable();
+      fixture.detectChanges();
+      return Array.from(
+        overlayContainer.getContainerElement().querySelectorAll<HTMLElement>("[bitmenuitem]"),
+      ).find((item) => item.textContent?.includes("shareViaLink"));
+    }
+
+    beforeEach(() => {
+      featureBasedUpgrades = true;
+      cipherCanBeShared = true;
+    });
+
+    afterEach(() => {
+      overlayContainer?.ngOnDestroy();
+    });
+
+    it("shows a Premium badge to a user without Premium", async () => {
+      hasPremium = false;
+      await rebuild();
+
+      expect((await shareMenuItem())?.querySelector("app-premium-pill")).not.toBeNull();
+    });
+
+    it("shows no Premium badge to a Premium user", async () => {
+      await rebuild();
+
+      const item = await shareMenuItem();
+      expect(item).toBeDefined();
+      expect(item?.querySelector("app-premium-pill")).toBeNull();
     });
   });
 
