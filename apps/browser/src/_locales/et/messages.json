@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Kausta nimi"
   },
-  "folderHintText": {
-    "message": "Kausta teise kasuta panemiseks lisa sihtkausta nimi, millele järgneb \"/\". Näiteks: Sotsiaalmeedia/Foorumid"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Ei lisanud ühtegi kausta"
-  },
-  "createFoldersToOrganize": {
-    "message": "Loo kaustasid, et oma hoidla kirjeid organiseerida"
   },
   "deleteFolderPermanently": {
     "message": "Kas sa oled kindel, et soovid selle kausta jäädavalt kustutada?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden for Business võimaldab sul oma hoidla kirjeid teistega jagada, kasutades organisatsiooni. Lisateave veebisaidil bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Teisalda organisatsiooni"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ teisaldati $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Automaatseks täitmiseks salvesta kirje selle saidi jaoks"
   },
-  "yourVaultIsEmpty": {
-    "message": "Sinu hoidla on tühi"
-  },
   "noItemsMatchSearch": {
     "message": "Ükski kirje ei vasta sinu otsingule"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Kogu $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Minu kaust $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Kaust $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Omanik $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Filtrid"
-  },
-  "filterVault": {
-    "message": "Filtreeri hoidlat"
-  },
-  "filterApplied": {
-    "message": "Üks filter rakendatud"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ filtrit rakendatud",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Isiklikud andmed"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Määra"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Ainult organisatsiooni liikmed, kellel on juurdepääs nendele kogudele, saavad seda kirjet näha."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Ainult hoidla liikmed, kellel on juurdepääs nendele jagatud kaustadele, saavad seda kirjet näha."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Ainult organisatsiooni liikmed, kellel on juurdepääs nendele kogudele, saavad neid kirjeid näha."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Ainult hoidla liikmed, kellel on juurdepääs nendele jagatud kaustadele, saavad neid kirjeid näha."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Vali määratavad kogud"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 kirje antakse jäädavalt üle valitud organisatsioonile. Sa ei ole enam selle kirje omanik."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 kirje antakse jäädavalt üle valitud hoidlale. Sa ei ole enam selle kirje omanik."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ kirjet antakse jäädavalt üle valitud organisatsioonile. Sa ei ole enam nende kirjete omanik.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ kirjet antakse jäädavalt üle valitud hoidlale. Sa ei ole enam nende kirjete omanik.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Jagatud kaustad on edukalt lisatud"
   },
-  "itemMovedToCollection": {
-    "message": "Kirje teisaldatud kogusse"
-  },
   "itemAddedToSharedFolder": {
     "message": "Kirje lisatud jagatud kausta"
-  },
-  "itemMovedToCollections": {
-    "message": "Kirje teisaldatud kogudesse"
   },
   "itemAddedToSharedFolders": {
     "message": "Kirje lisatud jagatud kaustadesse"
   },
-  "itemsMovedToCollection": {
-    "message": "Kirjed teisaldatud kogusse"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Kirjed lisatud jagatud kausta"
-  },
-  "itemsMovedToCollections": {
-    "message": "Kirjed teisaldatud kogudesse"
   },
   "itemsAddedToSharedFolders": {
     "message": "Kirjed lisatud jagatud kaustadesse"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Prügikastis pole kirjeid"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Kustutatud kirjeid kuvatakse siin ja kustutatakse jäädavalt 30 päeva pärast"
   },
   "noItemsInTrashDescription": {
     "message": "Kustutatud kirjeid kuvatakse siin ja kustutatakse jäädavalt 30 päeva pärast."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Hoidla valikud"
-  },
-  "emptyVaultDescription": {
-    "message": "Hoidla kaitseb enamat kui lihtsalt sinu paroole. Hoia siin turvaliselt sisselogimisandmeid, identiteete, pangakaarte ja märkmeid."
   },
   "emptyVaultsDescription": {
     "message": "Alustamiseks lisa sisselogimisandmeid, identiteete, pangakaarte ja muid kirjeid."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 import { OrganizationUserApiService } from "@bitwarden/admin-console/common";
 import { OrganizationApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization-api.service.abstraction";
@@ -13,6 +13,7 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationSubscriptionResponse } from "@bitwarden/common/billing/models/response/organization-subscription.response";
+import { GovModeService } from "@bitwarden/common/platform/abstractions/gov-mode.service";
 import { ProviderType } from "@bitwarden/common/provider";
 import { buildTestOrganization } from "@bitwarden/common/spec";
 import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
@@ -29,9 +30,13 @@ describe("OrganizationSubscriptionDataService", () => {
   let orgUserApiService: jest.Mocked<OrganizationUserApiService>;
   let previewService: jest.Mocked<SubscriptionPreviewService>;
   let accountService: jest.Mocked<AccountService>;
+  let govModeService: jest.Mocked<GovModeService>;
 
   beforeEach(() => {
-    const activeAccountSubject = new BehaviorSubject<any>({ profile: { id: "user-123" } });
+    const activeAccountSubject = new BehaviorSubject<any>({
+      id: "user-123",
+      profile: { id: "user-123" },
+    });
 
     const accountServiceMock = mock<AccountService>();
     Object.defineProperty(accountServiceMock, "activeAccount$", {
@@ -44,6 +49,8 @@ describe("OrganizationSubscriptionDataService", () => {
     orgApiService = mock<OrganizationApiServiceAbstraction>();
     orgUserApiService = mock<OrganizationUserApiService>();
     previewService = mock<SubscriptionPreviewService>();
+    govModeService = mock<GovModeService>();
+    govModeService.isGovMode$.mockReturnValue(of(false));
 
     TestBed.configureTestingModule({
       providers: [
@@ -53,6 +60,7 @@ describe("OrganizationSubscriptionDataService", () => {
         { provide: OrganizationUserApiService, useValue: orgUserApiService },
         { provide: SubscriptionPreviewService, useValue: previewService },
         { provide: AccountService, useValue: accountService },
+        { provide: GovModeService, useValue: govModeService },
       ],
     });
 
@@ -160,6 +168,37 @@ describe("OrganizationSubscriptionDataService", () => {
       });
     });
 
+    it("returns null without fetching the subscription in gov mode", (done) => {
+      govModeService.isGovMode$.mockReturnValue(of(true));
+      const mockOrg = createOrganization({ isOwner: true, hasReseller: true });
+      orgService.organizations$.mockImplementation((_userId: any) =>
+        new BehaviorSubject([mockOrg]).asObservable(),
+      );
+
+      service.organizationSubscription$("org-123").subscribe((sub) => {
+        expect(sub).toBeNull();
+        expect(orgApiService.getSubscription).not.toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it("still fetches the subscription for a resold organization owner outside gov mode", (done) => {
+      govModeService.isGovMode$.mockReturnValue(of(false));
+      const mockOrg = createOrganization({ isOwner: true, hasReseller: true });
+      orgService.organizations$.mockImplementation((_userId: any) =>
+        new BehaviorSubject([mockOrg]).asObservable(),
+      );
+      orgApiService.getSubscription.mockResolvedValue({
+        id: "sub-123",
+      } as OrganizationSubscriptionResponse);
+
+      service.organizationSubscription$("org-123").subscribe((sub) => {
+        expect(sub?.id).toBe("sub-123");
+        expect(orgApiService.getSubscription).toHaveBeenCalledWith("org-123");
+        done();
+      });
+    });
+
     it("fetches the subscription for a resold organization owner", (done) => {
       const mockOrg = createOrganization({ isOwner: true, hasReseller: true });
       const mockSubscription: OrganizationSubscriptionResponse = {
@@ -245,7 +284,19 @@ describe("OrganizationSubscriptionDataService", () => {
     });
   });
 
-  describe("resellerSeatsRemaining$", () => {
+  describe("govMode$", () => {
+    it("emits the active user's gov mode", (done) => {
+      govModeService.isGovMode$.mockReturnValue(of(true));
+
+      service.govMode$.subscribe((govMode) => {
+        expect(govMode).toBe(true);
+        expect(govModeService.isGovMode$).toHaveBeenCalledWith("user-123");
+        done();
+      });
+    });
+  });
+
+  describe("resoldOrganizationSeatsRemaining$", () => {
     it("should calculate remaining seats for reseller org", (done) => {
       const mockOrg: Organization = { id: "org-123", hasReseller: true, seats: 50 } as Organization;
       const mockUsers = {
@@ -262,7 +313,7 @@ describe("OrganizationSubscriptionDataService", () => {
       );
       orgUserApiService.getAllUsers.mockResolvedValue(mockUsers as any);
 
-      service.resellerSeatsRemaining$("org-123").subscribe((remaining) => {
+      service.resoldOrganizationSeatsRemaining$("org-123").subscribe((remaining) => {
         expect(remaining).toBe(47); // 50 - 3 active users
         expect(orgUserApiService.getAllUsers).toHaveBeenCalledWith("org-123");
         done();
@@ -275,7 +326,7 @@ describe("OrganizationSubscriptionDataService", () => {
         new BehaviorSubject([mockOrg]).asObservable(),
       );
 
-      service.resellerSeatsRemaining$("org-123").subscribe((remaining) => {
+      service.resoldOrganizationSeatsRemaining$("org-123").subscribe((remaining) => {
         expect(remaining).toBeNull();
         expect(orgUserApiService.getAllUsers).not.toHaveBeenCalled();
         done();
@@ -287,7 +338,7 @@ describe("OrganizationSubscriptionDataService", () => {
         new BehaviorSubject([]).asObservable(),
       );
 
-      service.resellerSeatsRemaining$("org-123").subscribe((remaining) => {
+      service.resoldOrganizationSeatsRemaining$("org-123").subscribe((remaining) => {
         expect(remaining).toBeNull();
         expect(orgUserApiService.getAllUsers).not.toHaveBeenCalled();
         done();
@@ -301,7 +352,7 @@ describe("OrganizationSubscriptionDataService", () => {
       );
       orgUserApiService.getAllUsers.mockRejectedValue(new Error("unavailable"));
 
-      service.resellerSeatsRemaining$("org-123").subscribe((remaining) => {
+      service.resoldOrganizationSeatsRemaining$("org-123").subscribe((remaining) => {
         expect(remaining).toBeNull();
         done();
       });
