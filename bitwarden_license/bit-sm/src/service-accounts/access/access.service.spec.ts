@@ -83,7 +83,7 @@ describe("AccessService", () => {
   const view = () => {
     const v = new AccessTokenView();
     v.name = "key name";
-    v.expireAt = null;
+    v.expireAt = undefined;
     return v;
   };
 

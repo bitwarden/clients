@@ -3,10 +3,10 @@ import { EncString } from "@bitwarden/legacy-crypto";
 
 export class TrustPolicyCreateRequest {
   /** Encrypted with the organization key. */
-  name: EncString;
-  issuerUrl: string;
+  name!: EncString;
+  issuerUrl!: string;
   /** Only "kubernetes" is supported. */
-  template: string;
-  namespace: string;
-  serviceAccount: string;
+  template!: string;
+  namespace!: string;
+  serviceAccount!: string;
 }

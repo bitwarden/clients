@@ -49,7 +49,7 @@ export class TrustPolicyDialogComponent {
   private readonly i18nService = inject(I18nService);
   private readonly toastService = inject(ToastService);
 
-  protected readonly formGroup = inject(FormBuilder).group({
+  protected readonly formGroup = inject(FormBuilder).nonNullable.group({
     name: ["", [Validators.required, Validators.maxLength(500)]],
     issuerUrl: [
       "",
