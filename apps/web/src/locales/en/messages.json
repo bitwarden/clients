@@ -22552,6 +22552,15 @@
   "pamGovernanceColumnItem": {
     "message": "Item"
   },
+  "pamGovernanceViewRuleFor": {
+    "message": "View rule $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Prod databases"
+      }
+    }
+  },
   "pamGovernanceAccessCoverage": {
     "message": "Coverage"
   },
@@ -22648,6 +22657,10 @@
   "pamGovernanceSearchItemsAndFoldersSharedFolder": {
     "message": "Search items and shared folders"
   },
+  "pamGovernanceEditItem": {
+    "message": "Edit item",
+    "description": "Accessible name of the row action that opens the item for editing"
+  },
   "pamGovernanceAllCaughtUpTitle": {
     "message": "You're all caught up",
     "description": "Title of the empty state shown when no item bypasses an access rule"
@@ -22684,6 +22697,10 @@
   "pamGovernanceBypassingSubtitle": {
     "message": "See which items can be opened without a request, and why.",
     "description": "Subtitle of the Coverage report"
+  },
+  "pamGovernanceExportCsv": {
+    "message": "Export CSV",
+    "description": "Table toolbar button that downloads the rows in the table as a CSV file"
   },
   "pamGovernanceScanFailedTitle": {
     "message": "Items couldn't be scanned",

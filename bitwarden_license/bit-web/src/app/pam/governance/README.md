@@ -49,6 +49,8 @@ order); the page only wires it to signals.
 - A shared folder is a link only when `governance-links.ts` says the viewer can open it, and plain text
   otherwise.
 - Empty states are derived, not stored: `no-gaps`, `no-search`, `no-filter` and `unavailable`.
+- Items open in the vault item dialog (view, or edit when the viewer may edit), and a rule links to its edit page with `?from=coverage` so Back returns here.
+- Export: one button writes the rows on screen as CSV, every field quoted and formula characters escaped by `toSafeCsv`.
 
 ## Not done
 
