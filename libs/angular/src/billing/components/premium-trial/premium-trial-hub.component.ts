@@ -33,7 +33,7 @@ import {
   PremiumTrialHubFeatures,
   PremiumTrialTopFeature,
 } from "./premium-trial-hub-features";
-import { injectKeepPremiumLabel } from "./premium-trial-upgrade-label";
+import { injectKeepPremiumIcon, injectKeepPremiumLabel } from "./premium-trial-upgrade-label";
 
 /** With this many days or fewer left, the hub says the trial is almost over. */
 export const PREMIUM_TRIAL_ALMOST_OVER_DAYS = 2;
@@ -168,6 +168,7 @@ export class PremiumTrialHubComponent {
       : this.i18nService.t("premiumTrialAlmostOverSubtitle", day, lengthDays, trial.daysRemaining);
   });
 
+  protected readonly keepPremiumIcon = injectKeepPremiumIcon();
   protected readonly keepPremiumLabel = injectKeepPremiumLabel();
 
   static open(dialogService: DialogService) {

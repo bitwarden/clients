@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Nome cartella"
   },
-  "folderHintText": {
-    "message": "Annida una cartella aggiungendo il nome della cartella superiore seguito da un “/”. Esempio: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Nessuna cartella aggiunta"
-  },
-  "createFoldersToOrganize": {
-    "message": "Crea cartelle per organizzare gli elementi della cassaforte"
   },
   "deleteFolderPermanently": {
     "message": "Sei sicuro di voler eliminare definitivamente questo cartella?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden for Business ti consente di condividere gli elementi della tua cassaforte con altri usando un'organizzazione. Scopri di più su bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Sposta in organizzazione"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ spostato in $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Salva un elemento di accesso per questo sito da riempire automaticamente"
   },
-  "yourVaultIsEmpty": {
-    "message": "La tua cassaforte è vuota"
-  },
   "noItemsMatchSearch": {
     "message": "Nessun risultato corrisponde alla tua ricerca"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Collezione $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "La mia cartella $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Cartella $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Proprietario $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Filtri"
-  },
-  "filterVault": {
-    "message": "Filtra cassaforte"
-  },
-  "filterApplied": {
-    "message": "Un filtro applicato"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ filtri applicati",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Dati personali"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Assegna"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Solo i membri dell'organizzazione con accesso a queste raccolte saranno in grado di vedere l'elemento."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Solo i membri della cassaforte con accesso a queste cartelle condivise potranno vedere l'elemento."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Solo i membri dell'organizzazione con accesso a queste raccolte saranno in grado di vedere gli elementi."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Solo i membri della cassaforte con accesso a queste cartelle condivise potranno vedere gli elementi."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Seleziona le raccolte da assegnare"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 elemento verrà trasferito definitivamente all'organizzazione selezionata. Non possiederai più questo elemento."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 elemento verrà trasferito definitivamente nella cassaforte selezionata. Non sarai più il proprietario di questo elemento."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ verranno trasferiti definitivamente all'organizzazione selezionata. Non possiederai più questi elementi.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ elementi verranno trasferiti definitivamente nella cassaforte selezionata. Non sarai più il proprietario di questi elementi.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Cartelle condivise aggiunte correttamente"
   },
-  "itemMovedToCollection": {
-    "message": "Elemento spostato nella collezione"
-  },
   "itemAddedToSharedFolder": {
     "message": "Elemento aggiunto alla cartella condivisa"
-  },
-  "itemMovedToCollections": {
-    "message": "Elemento spostato nelle collezioni"
   },
   "itemAddedToSharedFolders": {
     "message": "Elemento aggiunto alle cartelle condivise"
   },
-  "itemsMovedToCollection": {
-    "message": "Elementi spostati nella collezione"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Elementi aggiunti alla cartella condivisa"
-  },
-  "itemsMovedToCollections": {
-    "message": "Elementi spostati nelle collezioni"
   },
   "itemsAddedToSharedFolders": {
     "message": "Elementi aggiunti alle cartelle condivise"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Nessun elemento nel cestino"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Gli elementi cancellati appariranno qui e saranno eliminati definitivamente dopo 30 giorni"
   },
   "noItemsInTrashDescription": {
     "message": "Gli elementi che elimini appariranno qui e verranno eliminati definitivamente dopo 30 giorni."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Opzioni cassaforte"
-  },
-  "emptyVaultDescription": {
-    "message": "La cassaforte protegge e tiene al sicuro non solo le password, ma anche le passkey, i nomi utente, le identità, le carte e le note."
   },
   "emptyVaultsDescription": {
     "message": "Aggiungi accessi, ID, carte e altri elementi per iniziare."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

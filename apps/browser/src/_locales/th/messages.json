@@ -433,9 +433,6 @@
   "folderName": {
     "message": "ชื่อโฟลเดอร์"
   },
-  "folderHintText": {
-    "message": "ซ้อนโฟลเดอร์โดยการใส่ชื่อโฟลเดอร์หลักตามด้วยเครื่องหมาย “/” ตัวอย่าง: โซเชียล/ฟอรัม"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "ยังไม่ได้เพิ่มโฟลเดอร์"
-  },
-  "createFoldersToOrganize": {
-    "message": "สร้างโฟลเดอร์เพื่อจัดระเบียบรายการในตู้นิรภัย"
   },
   "deleteFolderPermanently": {
     "message": "ยืนยันที่จะลบโฟลเดอร์นี้ถาวรหรือไม่"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden สำหรับธุรกิจช่วยให้คุณแชร์รายการในตู้นิรภัยกับผู้อื่นโดยใช้องค์กร เรียนรู้เพิ่มเติมที่เว็บไซต์ bitwarden.com"
-  },
-  "moveToOrganization": {
-    "message": "ย้ายไปที่องค์กร"
   },
   "movedItemToOrg": {
     "message": "ย้าย $ITEMNAME$ ไปที่ $ORGNAME$ แล้ว",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "บันทึกข้อมูลเข้าสู่ระบบสำหรับไซต์นี้เพื่อป้อนอัตโนมัติ"
   },
-  "yourVaultIsEmpty": {
-    "message": "ตู้นิรภัยของคุณว่างเปล่า"
-  },
   "noItemsMatchSearch": {
     "message": "ไม่พบรายการที่ตรงกับการค้นหา"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "คอลเลกชัน $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "โฟลเดอร์ของฉัน $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "โฟลเดอร์ $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "เจ้าของ $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "ตัวกรอง"
-  },
-  "filterVault": {
-    "message": "กรองตู้นิรภัย"
-  },
-  "filterApplied": {
-    "message": "ใช้ตัวกรอง 1 รายการ"
-  },
-  "filterAppliedPlural": {
-    "message": "ใช้ตัวกรอง $COUNT$ รายการ",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "ข้อมูลส่วนตัว"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "มอบหมาย"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "เฉพาะสมาชิกองค์กรที่มีสิทธิ์เข้าถึงคอลเลกชันเหล่านี้เท่านั้นที่จะเห็นรายการนี้"
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "เฉพาะสมาชิกคลังรหัสที่สามารถเข้าถึงโฟลเดอร์ที่แชร์เหล่านี้เท่านั้นที่จะเห็นรายการนี้"
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "เฉพาะสมาชิกองค์กรที่มีสิทธิ์เข้าถึงคอลเลกชันเหล่านี้เท่านั้นที่จะเห็นรายการเหล่านี้"
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "เฉพาะสมาชิกคลังรหัสที่สามารถเข้าถึงโฟลเดอร์ที่แชร์เหล่านี้เท่านั้นที่จะเห็นรายการเหล่านี้"
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "เลือกคอลเลกชันที่จะมอบหมาย"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 รายการจะถูกโอนย้ายไปยังองค์กรที่เลือกอย่างถาวร คุณจะไม่ได้เป็นเจ้าของรายการนี้อีกต่อไป"
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 รายการจะถูกโอนอย่างถาวรไปยังคลังรหัสที่เลือก คุณจะไม่เป็นเจ้าของรายการนี้อีกต่อไป"
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ รายการจะถูกโอนย้ายไปยังองค์กรที่เลือกอย่างถาวร คุณจะไม่ได้เป็นเจ้าของรายการเหล่านี้อีกต่อไป",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ รายการจะถูกโอนอย่างถาวรไปยังคลังรหัสที่เลือก คุณจะไม่เป็นเจ้าของรายการเหล่านี้ อีกต่อไป",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "เพิ่มโฟลเดอร์ที่แชร์สำเร็จ"
   },
-  "itemMovedToCollection": {
-    "message": "ย้ายรายการไปยังคอลเลกชันแล้ว"
-  },
   "itemAddedToSharedFolder": {
     "message": "เพิ่มรายการไปยังโฟลเดอร์ที่แชร์แล้ว"
-  },
-  "itemMovedToCollections": {
-    "message": "ย้ายรายการไปยังคอลเลกชันแล้ว"
   },
   "itemAddedToSharedFolders": {
     "message": "เพิ่มรายการไปยังโฟลเดอร์ที่แชร์แล้ว"
   },
-  "itemsMovedToCollection": {
-    "message": "ย้ายรายการไปยังคอลเลกชันแล้ว"
-  },
   "itemsAddedToSharedFolder": {
     "message": "เพิ่มรายการไปยังโฟลเดอร์ที่แชร์แล้ว"
-  },
-  "itemsMovedToCollections": {
-    "message": "ย้ายรายการไปยังคอลเลกชันแล้ว"
   },
   "itemsAddedToSharedFolders": {
     "message": "เพิ่มรายการไปยังโฟลเดอร์ที่แชร์แล้ว"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "ไม่มีรายการในถังขยะ"
-  },
-  "noItemsInTrashDesc": {
-    "message": "รายการที่คุณลบจะปรากฏที่นี่และจะถูกลบถาวรหลังจาก 30 วัน"
   },
   "noItemsInTrashDescription": {
     "message": "รายการที่คุณลบจะปรากฏที่นี่และจะถูกลบอย่างถาวรหลังจาก 30 วัน"
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "ตัวเลือกตู้นิรภัย"
-  },
-  "emptyVaultDescription": {
-    "message": "ตู้นิรภัยปกป้องมากกว่าแค่รหัสผ่าน จัดเก็บข้อมูลเข้าสู่ระบบ เอกสารระบุตัวตน บัตร และโน้ตอย่างปลอดภัยที่นี่"
   },
   "emptyVaultsDescription": {
     "message": "เพิ่มการเข้าสู่ระบบ ID บัตร และรายการอื่น ๆ เพื่อเริ่มต้น"
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

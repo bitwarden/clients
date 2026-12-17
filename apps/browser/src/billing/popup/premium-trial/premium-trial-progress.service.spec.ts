@@ -50,6 +50,7 @@ describe("PremiumTrialProgressService", () => {
     sendFiles: false,
     fileAttachments: false,
     archive: false,
+    verificationCodes: false,
   };
   const remembered = () => stateProvider.getUser(userId, PREMIUM_TRIAL_FEATURES_TRIED);
 
@@ -166,6 +167,7 @@ describe("PremiumTrialProgressService", () => {
       sendFiles: true,
       fileAttachments: false,
       archive: false,
+      verificationCodes: false,
     });
     expect(emissions.at(-1)).toEqual({ ...nothingTried, shareViaLink: true, sendFiles: true });
   });
@@ -210,6 +212,43 @@ describe("PremiumTrialProgressService", () => {
     ciphers$.next(items({}, { archivedDate: "2026-12-01T00:00:00Z" }));
 
     expect(await firstValueFrom(sut.progress$(userId))).toEqual({ ...nothingTried, archive: true });
+  });
+
+  it("counts verification codes as tried when an item has an authenticator key", async () => {
+    ciphers$.next(items({ login: { totp: "2.encrypted" } as CipherData["login"] }));
+
+    expect(await firstValueFrom(sut.progress$(userId))).toEqual({
+      ...nothingTried,
+      verificationCodes: true,
+    });
+  });
+
+  it("does not count a login without an authenticator key", async () => {
+    ciphers$.next(items({ login: { username: "user" } as CipherData["login"] }));
+
+    expect((await firstValueFrom(sut.progress$(userId))).verificationCodes).toBe(false);
+  });
+
+  it("does not count an authenticator key on an organization's item", async () => {
+    ciphers$.next(
+      items({
+        organizationId: "organization-1",
+        login: { totp: "2.encrypted" } as CipherData["login"],
+      }),
+    );
+
+    expect((await firstValueFrom(sut.progress$(userId))).verificationCodes).toBe(false);
+  });
+
+  it("remembers verification codes after the item is deleted", async () => {
+    const emissions = watch();
+    ciphers$.next(items({ login: { totp: "2.encrypted" } as CipherData["login"] }));
+    await settle();
+
+    ciphers$.next({});
+    await settle();
+
+    expect(emissions.at(-1)).toEqual({ ...nothingTried, verificationCodes: true });
   });
 
   it("remembers file attachments and archive after the item is restored or deleted", async () => {
@@ -260,6 +299,7 @@ describe("PremiumTrialProgressService", () => {
     expect(await firstValueFrom(remembered().state$)).toEqual({
       fileAttachments: false,
       archive: false,
+      verificationCodes: false,
       ...expected,
     });
     expect(emissions.at(-1)).toEqual({ ...nothingTried, ...expected });
@@ -348,6 +388,7 @@ describe("PremiumTrialProgressService", () => {
       sendFiles: true,
       fileAttachments: false,
       archive: false,
+      verificationCodes: false,
     });
   });
 
