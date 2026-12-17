@@ -79,6 +79,21 @@ gating it.
 If the desktop app is installed in a non-standard location, set
 `BITWARDEN_DESKTOP_PROXY_PATH` to the path of its `desktop_proxy` executable.
 
+### Privileged Controls (commercial builds only)
+
+The commercial CLI adds the `bw privileged-controls` commands, also available as `bw pc`, for Privileged Controls: access requests and approvals. They are not in the open-source build, and need the Privileged Controls license and feature flags to be turned on for your organization.
+
+```bash
+bw privileged-controls --help
+bw pc --help
+```
+
+Each group of commands has its own documentation. The conventions they share, including output, exit codes and secret handling, are in the [overview](../../bitwarden_license/bit-cli/src/pam/README.md).
+
+- [Requests](../../bitwarden_license/bit-cli/src/pam/requests/README.md)
+- [Approvals](../../bitwarden_license/bit-cli/src/pam/approvals/README.md)
+- [Status](../../bitwarden_license/bit-cli/src/pam/status/README.md)
+
 ### Help Center
 
 We provide detailed documentation and examples for using the CLI in our help center at https://help.bitwarden.com/article/cli/.
