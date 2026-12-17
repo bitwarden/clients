@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Numele folderului"
   },
-  "folderHintText": {
-    "message": "Grupează un folder prin adăugarea numelui folderului părinte urmat de \"/\" Exemplu: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Niciun dosar adăugat"
-  },
-  "createFoldersToOrganize": {
-    "message": "Creați dosare pentru a vă organiza elementele din seif"
   },
   "deleteFolderPermanently": {
     "message": "Ești sigur că dorești să ștergi permanent acest fișier?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden for Business vă permite să partajați elementele din seif cu alții folosind o organizație. Aflați mai multe pe site-ul bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Mutare la organizație"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ mutat la $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Salvați un element de autentificare pentru acest site pentru a completa automat"
   },
-  "yourVaultIsEmpty": {
-    "message": "Seiful dvs. este gol"
-  },
   "noItemsMatchSearch": {
     "message": "Niciun element nu corespunde căutării dvs."
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Colecție $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Dosarul meu $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Dosar $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Proprietar $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Filtre"
-  },
-  "filterVault": {
-    "message": "Filtrați seiful"
-  },
-  "filterApplied": {
-    "message": "Un filtru aplicat"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ filtre aplicate",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Detalii personale"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Atribuiți"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Doar membrii organizației cu acces la aceste colecții vor putea vedea elementul."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Doar membrii seifului cu acces la aceste dosare partajate vor putea vedea elementul."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Doar membrii organizației cu acces la aceste colecții vor putea vedea elementele."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Doar membrii seifului cu acces la aceste dosare partajate vor putea vedea elementele."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Selectați colecțiile de atribuit"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 element va fi transferat permanent organizației selectate. Nu veți mai deține acest element."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 element va fi transferat permanent în seiful selectat. Nu veți mai deține acest element."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ elemente vor fi transferate permanent organizației selectate. Nu veți mai deține aceste elemente.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ elemente vor fi transferate permanent în seiful selectat. Nu veți mai deține aceste elemente.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Dosare partajate adăugate cu succes"
   },
-  "itemMovedToCollection": {
-    "message": "Element mutat în colecție"
-  },
   "itemAddedToSharedFolder": {
     "message": "Element adăugat în dosarul partajat"
-  },
-  "itemMovedToCollections": {
-    "message": "Element mutat în colecții"
   },
   "itemAddedToSharedFolders": {
     "message": "Element adăugat în dosarele partajate"
   },
-  "itemsMovedToCollection": {
-    "message": "Elemente mutate în colecție"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Elemente adăugate în dosarul partajat"
-  },
-  "itemsMovedToCollections": {
-    "message": "Elemente mutate în colecții"
   },
   "itemsAddedToSharedFolders": {
     "message": "Elemente adăugate în dosarele partajate"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Niciun element în coș"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Elementele pe care le ștergeți vor apărea aici și vor fi șterse permanent după 30 de zile"
   },
   "noItemsInTrashDescription": {
     "message": "Elementele pe care le ștergeți vor apărea aici și vor fi șterse permanent după 30 de zile."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Opțiuni seif"
-  },
-  "emptyVaultDescription": {
-    "message": "Seiful protejează mai mult decât parolele dvs. Stocați aici în siguranță autentificări, ID-uri, carduri și note."
   },
   "emptyVaultsDescription": {
     "message": "Adăugați autentificări, ID-uri, carduri și alte elemente pentru a începe."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

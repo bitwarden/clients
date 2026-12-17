@@ -1,13 +1,5 @@
-<bit-dialog [title]="title()">
+<bit-dialog [title]="title()" [subtitle]="subtitle() ?? undefined">
   <div bitDialogContent>
-    <!-- On its own line under the title, as designed. The dialog's subtitle input renders inline. -->
-    <p
-      bitTypography="body2"
-      class="-tw-mt-3 tw-mb-4 tw-text-muted"
-      data-testid="premium-trial-hub-day"
-    >
-      {{ subtitle() }}
-    </p>
     <h3 bitTypography="h6" class="tw-mb-2">{{ "premiumTrialTopFeatures" | i18n }}</h3>
     <bit-item-group class="tw-block tw-mb-6">
       @for (feature of topFeatures(); track feature.titleKey) {

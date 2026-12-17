@@ -433,9 +433,6 @@
   "folderName": {
     "message": "ফোল্ডারের নাম"
   },
-  "folderHintText": {
-    "message": "প্যারেন্ট ফোল্ডারের নামের পরে “/” যোগ করে একটি ফোল্ডার নেস্ট করুন। উদাহরণ: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "কোনো ফোল্ডার যোগ করা হয়নি"
-  },
-  "createFoldersToOrganize": {
-    "message": "আপনার ভল্ট আইটেম সংগঠিত করতে ফোল্ডার তৈরি করুন"
   },
   "deleteFolderPermanently": {
     "message": "আপনি কি নিশ্চিতভাবে এই ফোল্ডারটি স্থায়ীভাবে মুছে ফেলতে চান?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden for Business আপনাকে একটি সংস্থা ব্যবহার করে আপনার ভল্ট আইটেম অন্যদের সাথে শেয়ার করতে দেয়। bitwarden.com ওয়েবসাইটে আরও জানুন।"
-  },
-  "moveToOrganization": {
-    "message": "সংস্থায় সরান"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ $ORGNAME$ এ সরানো হয়েছে",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "অটোফিল করতে এই সাইটের জন্য একটি লগইন আইটেম সংরক্ষণ করুন"
   },
-  "yourVaultIsEmpty": {
-    "message": "আপনার ভল্ট খালি"
-  },
   "noItemsMatchSearch": {
     "message": "আপনার অনুসন্ধানের সাথে কোনো আইটেম মেলে না"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "সংগ্রহ $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "আমার ফোল্ডার $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "ফোল্ডার $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "মালিক $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "ফিল্টার"
-  },
-  "filterVault": {
-    "message": "ভল্ট ফিল্টার করুন"
-  },
-  "filterApplied": {
-    "message": "একটি ফিল্টার প্রয়োগ করা হয়েছে"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ ফিল্টার প্রয়োগ করা হয়েছে",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "ব্যক্তিগত বিবরণ"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "বরাদ্দ করুন"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "এই সংগ্রহগুলিতে অ্যাক্সেস আছে এমন সংস্থা সদস্যরাই আইটেমটি দেখতে পারবেন।"
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "এই শেয়ার করা ফোল্ডারগুলিতে অ্যাক্সেস আছে এমন ভল্ট সদস্যরাই আইটেমটি দেখতে পারবেন।"
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "এই সংগ্রহগুলিতে অ্যাক্সেস আছে এমন সংস্থা সদস্যরাই আইটেমগুলি দেখতে পারবেন।"
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "এই শেয়ার করা ফোল্ডারগুলিতে অ্যাক্সেস আছে এমন ভল্ট সদস্যরাই আইটেমগুলি দেখতে পারবেন।"
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "বরাদ্দ করার জন্য সংগ্রহ নির্বাচন করুন"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 আইটেম স্থায়ীভাবে নির্বাচিত সংস্থায় হস্তান্তর করা হবে। আপনি আর এই আইটেমের মালিক থাকবেন না।"
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 আইটেম স্থায়ীভাবে নির্বাচিত ভল্টে হস্তান্তর করা হবে। আপনি আর এই আইটেমের মালিক থাকবেন না।"
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ আইটেম স্থায়ীভাবে নির্বাচিত সংস্থায় হস্তান্তর করা হবে। আপনি আর এই আইটেমগুলির মালিক থাকবেন না।",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ আইটেম স্থায়ীভাবে নির্বাচিত ভল্টে হস্তান্তর করা হবে। আপনি আর এই আইটেমগুলির মালিক থাকবেন না।",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "সফলভাবে শেয়ার করা ফোল্ডার যোগ করা হয়েছে"
   },
-  "itemMovedToCollection": {
-    "message": "আইটেম সংগ্রহে সরানো হয়েছে"
-  },
   "itemAddedToSharedFolder": {
     "message": "আইটেম শেয়ার করা ফোল্ডারে যোগ করা হয়েছে"
-  },
-  "itemMovedToCollections": {
-    "message": "আইটেম সংগ্রহে সরানো হয়েছে"
   },
   "itemAddedToSharedFolders": {
     "message": "আইটেম শেয়ার করা ফোল্ডারে যোগ করা হয়েছে"
   },
-  "itemsMovedToCollection": {
-    "message": "আইটেম সংগ্রহে সরানো হয়েছে"
-  },
   "itemsAddedToSharedFolder": {
     "message": "আইটেম শেয়ার করা ফোল্ডারে যোগ করা হয়েছে"
-  },
-  "itemsMovedToCollections": {
-    "message": "আইটেম সংগ্রহে সরানো হয়েছে"
   },
   "itemsAddedToSharedFolders": {
     "message": "আইটেম শেয়ার করা ফোল্ডারে যোগ করা হয়েছে"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "ট্র্যাশে কোনো আইটেম নেই"
-  },
-  "noItemsInTrashDesc": {
-    "message": "আপনি যে আইটেমগুলি মুছে ফেলেন তা এখানে উপস্থিত হবে এবং 30 দিন পরে স্থায়ীভাবে মুছে ফেলা হবে"
   },
   "noItemsInTrashDescription": {
     "message": "আপনি যে আইটেমগুলি মুছে ফেলেন তা এখানে উপস্থিত হবে এবং 30 দিন পরে স্থায়ীভাবে মুছে ফেলা হবে।"
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "ভল্ট বিকল্প"
-  },
-  "emptyVaultDescription": {
-    "message": "ভল্ট শুধু আপনার পাসওয়ার্ডের চেয়ে বেশি সুরক্ষা করে। এখানে নিরাপদে লগইন, আইডি, কার্ড এবং নোট সংরক্ষণ করুন।"
   },
   "emptyVaultsDescription": {
     "message": "শুরু করতে লগইন, ID, কার্ড এবং অন্যান্য আইটেম যোগ করুন।"
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluded from list",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",
