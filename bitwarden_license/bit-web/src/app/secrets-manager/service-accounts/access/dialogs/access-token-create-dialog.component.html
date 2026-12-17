@@ -1,9 +1,12 @@
-<form [formGroup]="formGroup" [bitSubmit]="submit" bit-dialog dialogSize="default">
+<form
+  [formGroup]="formGroup"
+  [bitSubmit]="submit"
+  bit-dialog
+  [subtitle]="data.serviceAccountView.name"
+  dialogSize="default"
+>
   <ng-container bitDialogTitle>
     <span>{{ "createAccessToken" | i18n }}</span>
-    <span class="tw-text-sm tw-normal-case tw-text-muted">
-      {{ data.serviceAccountView.name }}
-    </span>
   </ng-container>
 
   <div bitDialogContent>
