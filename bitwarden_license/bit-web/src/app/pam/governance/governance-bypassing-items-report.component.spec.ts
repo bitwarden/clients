@@ -152,15 +152,22 @@ describe("GovernanceBypassingItemsReportComponent", () => {
     expect(text()).toContain("pamGovernanceUnknownItemRef 7a2e9a4b");
   });
 
-  it("links each rule to its edit page when the caller can manage access rules", async () => {
+  it("labels the export button for assistive technology as a CSV export", async () => {
     await create();
-    expect(hrefs()).toContain("/organizations/org-1/pam/access-rules/rule-1?from=coverage");
+    expect(
+      root().querySelector("#governance_button_export-bypassing-items")?.getAttribute("aria-label"),
+    ).toContain("pamGovernanceExportCsvLabel");
   });
 
-  it("names the rule without a link when the caller cannot manage access rules", async () => {
-    organization.canManageAccessRules = false;
+  it("shows no illustration in the all-caught-up state", async () => {
+    data.set(snapshot({ gatingGaps: { count: 0, rows: [] } }));
     await create();
-    expect(text()).toContain("Production access");
+    expect(root().querySelector("bit-status-lockup bit-svg")).toBeNull();
+  });
+
+  it("has no Rule column", async () => {
+    await create();
+    expect(text()).not.toContain("pamGovernanceColumnRule");
     expect(hrefs()).not.toContain("/organizations/org-1/pam/access-rules/rule-1?from=coverage");
   });
 
@@ -266,17 +273,15 @@ describe("GovernanceBypassingItemsReportComponent", () => {
 
       expect(download).toHaveBeenCalledTimes(1);
       const { fileName, rows } = exported();
-      expect(fileName).toMatch(/^bitwarden_pam_governance_bypassing_items.*\.csv$/);
+      expect(fileName).toMatch(/^bitwarden_pam_coverage_gaps.*\.csv$/);
       expect(Object.keys(rows[0])).toEqual([
         "pamGovernanceColumnItem",
         "pamGovernanceColumnGatedIn",
         "pamGovernanceColumnUngatedIn",
-        "pamGovernanceColumnRule",
       ]);
       expect(rows).toHaveLength(2);
       expect(rows.find((row) => row.pamGovernanceColumnItem === "Prod DB")).toMatchObject({
         pamGovernanceColumnGatedIn: "Production",
-        pamGovernanceColumnRule: "Production access",
       });
     });
 
@@ -290,7 +295,7 @@ describe("GovernanceBypassingItemsReportComponent", () => {
           (row) => row.pamGovernanceColumnItem === "pamGovernanceUnknownItemRef 7a2e9a4b",
         ),
       ).toMatchObject({
-        pamGovernanceColumnRule: "pamGovernanceUnknownRuleRef c8e4a1d2",
+        pamGovernanceColumnGatedIn: "pamGovernanceUnknownSharedFolderRef 0b6f8f0e",
       });
     });
 
@@ -456,14 +461,6 @@ describe("GovernanceBypassingItemsReportComponent", () => {
     });
 
     it("says every item is covered when no item bypasses a rule", async () => {
-      data.set(snapshot({ gatingGaps: { count: 0, rows: [] } }));
-      await create();
-      expect(text()).toContain("pamGovernanceAllCaughtUpTitle");
-      expect(hrefs()).toContain("/organizations/org-1/pam/access-rules");
-    });
-
-    it("offers no access rules link in the all-caught-up state to a caller who cannot open it", async () => {
-      organization.canManageAccessRules = false;
       data.set(snapshot({ gatingGaps: { count: 0, rows: [] } }));
       await create();
       expect(text()).toContain("pamGovernanceAllCaughtUpTitle");

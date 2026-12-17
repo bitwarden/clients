@@ -5,19 +5,21 @@
 <bit-section [attr.aria-busy]="loadingRows()">
   @if (showSummary()) {
     <app-governance-coverage-summary
-      class="tw-mb-6 tw-block"
+      class="tw-mb-4 tw-block"
       [summary]="summary()"
       [loading]="loadingRows()"
     />
   }
 
   @if (showTable()) {
-    <bit-section-header class="tw-mb-1 !tw-px-0">
-      <h2 bitTypography="h3">{{ "pamGovernanceCoverageGaps" | i18n }}</h2>
-    </bit-section-header>
-    <p bitTypography="body1" class="tw-text-muted tw-mb-4">
-      {{ "pamGovernanceCoverageGapsDescriptionSharedFolder" | i18n }}
-    </p>
+    <div class="tw-mb-4 tw-flex tw-flex-col tw-gap-1">
+      <h2 bitTypography="h5" class="tw-m-0 tw-text-fg-heading">
+        {{ "pamGovernanceCoverageGaps" | i18n }}
+      </h2>
+      <p bitTypography="body2" class="tw-m-0 tw-text-fg-body">
+        {{ "pamGovernanceCoverageGapsDescriptionSharedFolder" | i18n }}
+      </p>
+    </div>
 
     <bit-table-v2
       [tableDef]="table"
@@ -26,50 +28,43 @@
     >
       <bit-table-toolbar>
         <bit-search
-          class="tw-flex-1"
+          class="tw-w-full md:tw-max-w-sm"
           id="governance_input_search-items"
           [attr.aria-label]="'pamGovernanceSearchLabel' | i18n"
           [placeholder]="'pamGovernanceSearchItemsAndFoldersSharedFolder' | i18n"
         />
-        @if (reachableOptions().length > 0 || protectedOptions().length > 0) {
-          <bit-filter-menu
-            key="shared-folders"
-            multiple
-            [placeholderText]="'pamGovernanceFilterFoldersSharedFolder' | i18n"
-          >
-            @if (reachableOptions().length > 0) {
-              <bit-filter-section
-                [label]="'pamGovernanceFilterReachableSection' | i18n"
-                collapsible
-              >
-                @for (option of reachableOptions(); track option.id) {
-                  <bit-filter-option [value]="option.id" [iconTile]="reachableTile">{{
-                    option.label
-                  }}</bit-filter-option>
-                }
-              </bit-filter-section>
-            }
-            @if (protectedOptions().length > 0) {
-              <bit-filter-section
-                [label]="'pamGovernanceFilterProtectedSection' | i18n"
-                collapsible
-              >
-                @for (option of protectedOptions(); track option.id) {
-                  <bit-filter-option [value]="option.id" [iconTile]="protectedTile">{{
-                    option.label
-                  }}</bit-filter-option>
-                }
-              </bit-filter-section>
-            }
-          </bit-filter-menu>
-        }
+        <bit-filter-menu
+          key="shared-folders"
+          multiple
+          [placeholderText]="'pamGovernanceFilterFoldersSharedFolder' | i18n"
+        >
+          @if (reachableOptions().length > 0) {
+            <bit-filter-section [label]="'pamGovernanceFilterReachableSection' | i18n" collapsible>
+              @for (option of reachableOptions(); track option.id) {
+                <bit-filter-option [value]="option.id" [iconTile]="reachableTile">{{
+                  option.label
+                }}</bit-filter-option>
+              }
+            </bit-filter-section>
+          }
+          @if (protectedOptions().length > 0) {
+            <bit-filter-section [label]="'pamGovernanceFilterProtectedSection' | i18n" collapsible>
+              @for (option of protectedOptions(); track option.id) {
+                <bit-filter-option [value]="option.id" [iconTile]="protectedTile">{{
+                  option.label
+                }}</bit-filter-option>
+              }
+            </bit-filter-section>
+          }
+        </bit-filter-menu>
         <button
           slot="end"
           type="button"
           bitButton
-          buttonType="secondary"
-          startIcon="bwi-download"
+          buttonType="primary"
+          endIcon="bwi-upload"
           id="governance_button_export-bypassing-items"
+          [attr.aria-label]="'pamGovernanceExportCsvLabel' | i18n"
           [bitAction]="exportCsv"
           [disabled]="exportDisabled()"
         >
@@ -80,7 +75,6 @@
         @switch (viewState()) {
           @case ("no-rules") {
             <bit-status-lockup>
-              <bit-svg slot="graphic" [content]="noResultsSvg" />
               <span slot="title">{{ "pamGovernanceNoRulesTitle" | i18n }}</span>
               <span slot="description">{{
                 "pamGovernanceNoRulesDescriptionSharedFolder" | i18n
@@ -100,27 +94,14 @@
           }
           @case ("no-gaps") {
             <bit-status-lockup>
-              <bit-svg slot="graphic" [content]="partySvg" />
               <span slot="title">{{ "pamGovernanceAllCaughtUpTitle" | i18n }}</span>
               <span slot="description">{{
                 "pamGovernanceAllCaughtUpDescriptionSharedFolder" | i18n
               }}</span>
-              @if (links()?.accessRules; as accessRules) {
-                <a
-                  slot="button"
-                  bitButton
-                  buttonType="secondary"
-                  id="governance_link_view-access-rules"
-                  [routerLink]="accessRules"
-                >
-                  {{ "pamGovernanceViewAccessRules" | i18n }}
-                </a>
-              }
             </bit-status-lockup>
           }
           @case ("no-search") {
             <bit-status-lockup>
-              <bit-svg slot="graphic" [content]="noResultsSvg" />
               <span slot="title">{{
                 "pamGovernanceNoItemsMatchQuery" | i18n: search().trim()
               }}</span>
@@ -129,7 +110,6 @@
                 type="button"
                 bitButton
                 buttonType="secondary"
-                startIcon="bwi-clear"
                 id="governance_button_clear-search"
                 (click)="clearSearch()"
               >
@@ -139,14 +119,12 @@
           }
           @case ("no-filter") {
             <bit-status-lockup>
-              <bit-svg slot="graphic" [content]="noResultsSvg" />
               <span slot="title">{{ "pamGovernanceNoItemsMatchFilters" | i18n }}</span>
               <button
                 slot="button"
                 type="button"
                 bitButton
                 buttonType="secondary"
-                startIcon="bwi-clear"
                 id="governance_button_clear-filters"
                 (click)="clearAllFilters()"
               >
@@ -212,29 +190,6 @@
           />
         </bit-cell>
       </bit-column>
-      <bit-column width="minmax(200px, 1fr)">
-        <bit-header-cell>{{ "pamGovernanceColumnRule" | i18n }}</bit-header-cell>
-        <bit-cell *bitCellDef="table.columns.rules; let row" [truncate]="false">
-          <ul class="tw-m-0 tw-list-none tw-p-0">
-            @for (ref of row.rules; track ref.id) {
-              <li>
-                @if (links()?.accessRule(ref.id); as target) {
-                  <a
-                    bitLink
-                    [routerLink]="target"
-                    [queryParams]="accessRuleQueryParams"
-                    [attr.aria-label]="'pamGovernanceViewRuleFor' | i18n: ruleLabel(ref)"
-                  >
-                    {{ ruleLabel(ref) }}
-                  </a>
-                } @else {
-                  {{ ruleLabel(ref) }}
-                }
-              </li>
-            }
-          </ul>
-        </bit-cell>
-      </bit-column>
       <bit-column width="64px">
         <bit-header-cell>
           <span class="tw-sr-only">{{ "pamGovernanceEditItem" | i18n }}</span>
@@ -255,7 +210,7 @@
     </bit-table-v2>
   } @else {
     <bit-status-lockup>
-      <bit-svg slot="graphic" [content]="accountWarningSvg" />
+      <bit-svg slot="graphic" [content]="reportBreachSvg" />
       <span slot="title">{{ "pamGovernanceScanFailedTitle" | i18n }}</span>
       <span slot="description">{{ "pamGovernanceScanFailedDescription" | i18n }}</span>
       <button
@@ -263,11 +218,10 @@
         type="button"
         bitButton
         buttonType="primary"
-        startIcon="bwi-refresh"
         id="governance_button_refresh"
         [bitAction]="refresh"
       >
-        {{ "refresh" | i18n }}
+        {{ "tryAgain" | i18n }}
       </button>
     </bit-status-lockup>
   }

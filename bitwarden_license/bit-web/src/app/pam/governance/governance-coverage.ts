@@ -27,6 +27,8 @@ export function coverageStat(covered: number, total: number): CoverageStat | nul
 
 export type CoverageSummary = {
   gaps: number | null;
+  /** Distinct shared folders the gap items are accessible in; `null` while the list is unavailable. */
+  gapFolders: number | null;
   folders: CoverageStat | null;
   items: CoverageStat | null;
 };
@@ -35,9 +37,17 @@ export function buildCoverageSummary(snapshot: GovernanceSnapshot): CoverageSumm
   const { collections, items } = snapshot.coverage;
   return {
     gaps: snapshot.gatingGaps?.count ?? null,
+    gapFolders: countGapFolders(snapshot.gatingGaps?.rows ?? null),
     folders: collections == null ? null : coverageStat(collections.governed, collections.total),
     items: items == null ? null : coverageStat(items.governed, items.total),
   };
+}
+
+function countGapFolders(rows: GatingGapRow[] | null): number | null {
+  if (rows == null) {
+    return null;
+  }
+  return new Set(rows.flatMap((row) => row.ungatedCollections.map((ref) => ref.id))).size;
 }
 
 export type CoverageViewState =

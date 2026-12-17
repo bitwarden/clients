@@ -46,6 +46,7 @@ describe("buildCoverageSummary", () => {
   it("derives every figure when all are present", () => {
     expect(buildCoverageSummary(snapshot())).toEqual({
       gaps: 2,
+      gapFolders: 2,
       folders: { covered: 6, total: 10, percent: 60 },
       items: { covered: 90, total: 120, percent: 75 },
     });
@@ -65,6 +66,7 @@ describe("buildCoverageSummary", () => {
   it("hides every figure, with no zero substituted, when nothing was computed", () => {
     expect(buildCoverageSummary(allHiddenSnapshot())).toEqual({
       gaps: null,
+      gapFolders: null,
       folders: null,
       items: null,
     });

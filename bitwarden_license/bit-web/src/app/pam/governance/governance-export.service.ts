@@ -6,7 +6,7 @@ import { ExportHelper, toSafeCsv } from "@bitwarden/vault-export-core";
 import type { GatingGapRow, NamedRef } from "./governance";
 import { shortId } from "./governance-labels";
 
-const BYPASSING_ITEMS_PREFIX = "pam_governance_bypassing_items";
+const BYPASSING_ITEMS_PREFIX = "pam_coverage_gaps";
 
 /**
  * Builds the Access coverage CSV in memory from the data already on screen. Names are decrypted
@@ -23,7 +23,6 @@ export class GovernanceExportService {
       item: t("pamGovernanceColumnItem"),
       protectedIn: t("pamGovernanceColumnGatedIn"),
       notProtectedIn: t("pamGovernanceColumnUngatedIn"),
-      rule: t("pamGovernanceColumnRule"),
     };
     return toSafeCsv(
       rows.map((row) => ({
@@ -36,7 +35,6 @@ export class GovernanceExportService {
         [columns.notProtectedIn]: row.ungatedCollections
           .map((ref) => this.collectionLabel(ref))
           .join("; "),
-        [columns.rule]: row.rules.map((ref) => this.ruleLabel(ref)).join("; "),
       })),
       // Fixed column order, whichever keys a row happens to carry.
       { columns: Object.values(columns) },
@@ -50,9 +48,5 @@ export class GovernanceExportService {
   /** Names the viewer cannot resolve export as the same stable label the page shows. */
   private collectionLabel(ref: NamedRef): string {
     return ref.name ?? this.i18nService.t("pamGovernanceUnknownSharedFolderRef", shortId(ref.id));
-  }
-
-  private ruleLabel(ref: NamedRef): string {
-    return ref.name ?? this.i18nService.t("pamGovernanceUnknownRuleRef", shortId(ref.id));
   }
 }

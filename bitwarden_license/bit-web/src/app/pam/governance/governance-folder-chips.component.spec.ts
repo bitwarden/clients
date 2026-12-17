@@ -21,10 +21,11 @@ describe("GovernanceFolderChipsComponent", () => {
           provide: I18nService,
           useValue: new I18nMockService({
             pamGovernanceMoreChip: "+__$1__",
-            pamGovernanceMoreReachableSharedFolder: "__$1__ more reachable shared folders",
-            pamGovernanceMoreProtectedSharedFolder: "__$1__ more protected shared folders",
-            pamGovernanceReachableThrough: "Reachable through",
-            pamGovernanceProtectedIn: "Protected in",
+            pamGovernanceMoreReachableSharedFolder: "__$1__ more accessible shared folders",
+            pamGovernanceMoreProtectedSharedFolder: "__$1__ more controlled shared folders",
+            pamGovernanceNone: "None",
+            pamGovernanceReachableThrough: "Accessible in",
+            pamGovernanceProtectedIn: "Controlled in",
             close: "Close",
           }),
         },
@@ -43,10 +44,11 @@ describe("GovernanceFolderChipsComponent", () => {
   const trigger = () => root().querySelector<HTMLButtonElement>("button[bit-chip-action]");
   const overlay = () => document.querySelector(".cdk-overlay-container")?.textContent ?? "";
 
-  it("renders nothing for an empty list", () => {
+  it("renders a dash with screen reader text for an empty list", () => {
     set([]);
-    expect(root().textContent?.trim()).toBe("");
-    expect(root().querySelector("a, button, span")).toBeNull();
+    expect(root().querySelector("a, button")).toBeNull();
+    expect(root().querySelector("[aria-hidden='true']")?.textContent).toContain("\u2014");
+    expect(root().querySelector(".tw-sr-only")?.textContent).toContain("None");
   });
 
   it("renders the first folder and no +N for a single folder", () => {
@@ -61,7 +63,7 @@ describe("GovernanceFolderChipsComponent", () => {
     expect(root().textContent).toContain("Folder a");
     expect(root().textContent).not.toContain("Folder b");
     expect(button.textContent).toContain("+2");
-    expect(button.getAttribute("aria-label")).toBe("2 more reachable shared folders");
+    expect(button.getAttribute("aria-label")).toBe("2 more accessible shared folders");
     expect(button.getAttribute("aria-label")).toContain(
       button.textContent!.replace("+", "").trim(),
     );
@@ -71,7 +73,7 @@ describe("GovernanceFolderChipsComponent", () => {
   it("words the accessible name for protected folders", () => {
     fixture.componentRef.setInput("variant", "protected");
     set([REF("a"), REF("b")]);
-    expect(trigger()!.getAttribute("aria-label")).toBe("1 more protected shared folders");
+    expect(trigger()!.getAttribute("aria-label")).toBe("1 more controlled shared folders");
   });
 
   it("gives the trigger an id from the row label", () => {
@@ -112,7 +114,7 @@ describe("GovernanceFolderChipsComponent", () => {
     await fixture.whenStable();
 
     expect(button.getAttribute("aria-expanded")).toBe("true");
-    expect(overlay()).toContain("Reachable through");
+    expect(overlay()).toContain("Accessible in");
     expect(overlay()).toContain("Folder b");
     expect(overlay()).toContain("Folder c");
     expect(overlay()).not.toContain("Folder a");

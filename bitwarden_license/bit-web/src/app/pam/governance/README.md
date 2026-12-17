@@ -42,17 +42,39 @@ first load and from live pushes can overlap; only the latest one started writes 
 Pure logic lives in `governance-coverage.ts` (view state, search and folder filtering, folder options, sort
 order); the page only wires it to signals.
 
-- Toolbar: `bit-search` over item and shared-folder labels, and a `bit-filter-menu` of shared folders in a
-  "Reachable" and a "Protected" section. An item matches when it sits in any selected folder.
-- Columns: Item, "No enabled rule in", "Enabled rule in" and the governing rules. Folders render through
-  `app-governance-folder-chips`: the first as a chip, the rest behind a "+N" popover. Items sort with
-  protected ones first, then alphabetically.
-- A shared folder is a link only when `governance-links.ts` says the viewer can open it, and plain text
-  otherwise.
-- Empty states are derived, not stored: `no-rules` (the organization has no access rule), `no-gaps`, `no-search`, `no-filter` and `unavailable`.
-- Summary strip (`app-governance-coverage-summary`): coverage gaps, shared folders covered and items covered, each an `app-governance-tile`. A card exists only for a non-null metric.
+- Summary strip (`app-governance-coverage-summary`): coverage gaps, shared folders covered and items
+  covered, each a `app-governance-tile` under an `sr-only` "Summary" heading. A card exists only for a
+  non-null metric: no zero, dash, note or tooltip stands in for a hidden one, and with every metric
+  null nothing renders, heading included. A gap count of 0 is a computed value and shows as 0.
+  Percentages come from the covered and total counts. While the list loads the strip shows three
+  skeleton cards and a status line.
+- Toolbar: `bit-search` over item and shared-folder labels, and a `bit-filter-menu` of shared folders
+  in an "Accessible in" and a "Controlled in" section. An item matches the filter when it sits in any selected
+  folder.
+- Columns: Item, "Accessible in" (`ungatedCollections`) and "Controlled in" (`gatedCollections`). The same two
+  names are the popover titles, and an empty cell shows a dash. Folders render through `app-governance-folder-chips`: the first folder as
+  a chip, the rest behind a "+N" button that opens a popover. The button's accessible name carries the
+  visible "+N". Items sort with protected ones first, then alphabetically; reversing the direction
+  inverts both.
+- Links: an item or folder is a link only when `governance-links.ts` says the viewer can open it, and
+  plain text otherwise, never a dead anchor.
+- Empty states are derived, not stored: `no-rules` from `rules.total === 0` (absent when that metric is
+  null), `no-gaps`, `no-search`, `no-filter`, and `unavailable` when the list is withheld. The
+  unavailable state does not say why.
+- The data has no username (the server returns ids and numbers, and the name is resolved locally), so
+  the Item cell is an icon tile and the name only; the design's username line is a deliberate omission.
+- Deliberate differences from the prototype design: the summary cards reuse `app-governance-tile`, so
+  they carry an icon and the tile label typography; the page keeps its "Rules" column; the
+  actions column is 64px and holds one control per row, an edit-item link that is always visible (not
+  only on row hover) so it stays reachable by keyboard and touch. The scan-failed state is the one empty state and does not say what is hidden beyond
+  the failed scan.
+
 - Items open in the vault item dialog (view, or edit when the viewer may edit), and a rule links to its edit page with `?from=coverage` so Back returns here.
-- Export: one button writes the rows on screen as CSV, every field quoted and formula characters escaped by `toSafeCsv`.
+
+## Export
+
+One Export button writes the rows on screen (after search and filters) as CSV, with every field quoted and
+formula characters escaped by `toSafeCsv` (`GovernanceExportService.getBypassingItemsCsv`).
 
 ## Not done
 

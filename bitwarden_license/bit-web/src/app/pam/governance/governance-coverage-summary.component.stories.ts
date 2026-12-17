@@ -20,14 +20,14 @@ export default {
             new I18nMockService({
               pamGovernanceCoverageSummary: "Summary",
               pamGovernanceScanning: "Scanning items.",
-              pamGovernanceCoverageGapsLabel: "Items with coverage gaps",
-              pamGovernanceCoverageGapsCaptionSharedFolder: "Can be opened without a request",
+              pamGovernanceCoverageGapsLabel: "Coverage gaps",
+              pamGovernanceCoverageGapsCaptionSharedFolder: "Across __$1__ shared folders",
+              pamGovernanceCoverageGapsCaptionOneSharedFolder: "Across 1 shared folder",
+              pamGovernanceCoverageGapsNoneCaption: "All items are covered",
               pamGovernanceCoverageFoldersLabelSharedFolder: "Shared folders covered",
-              pamGovernanceCoverageOfTotalFoldersSharedFolder:
-                "__$1__ of __$2__ shared folders have an enabled access rule",
+              pamGovernanceCoverageOfTotalFoldersSharedFolder: "__$1__ of __$2__ shared folders",
               pamGovernanceCoverageItemsLabel: "Items covered",
-              pamGovernanceCoverageOfTotalItems:
-                "__$1__ of __$2__ items have an enabled access rule",
+              pamGovernanceCoverageOfTotalItems: "__$1__ of __$2__ items",
             }),
         },
       ],
@@ -38,7 +38,12 @@ export default {
   ],
   args: {
     loading: false,
-    summary: { gaps: 9, folders: coverageStat(4, 8), items: coverageStat(47, 56) },
+    summary: {
+      gaps: 9,
+      gapFolders: 4,
+      folders: coverageStat(4, 8),
+      items: coverageStat(47, 56),
+    },
   },
 } as Meta<GovernanceCoverageSummaryComponent>;
 
@@ -50,15 +55,17 @@ export const Loading: Story = { args: { loading: true } };
 
 /** Zero is a computed figure, so it shows. */
 export const NoGaps: Story = {
-  args: { summary: { gaps: 0, folders: coverageStat(8, 8), items: coverageStat(56, 56) } },
+  args: {
+    summary: { gaps: 0, gapFolders: 0, folders: coverageStat(8, 8), items: coverageStat(56, 56) },
+  },
 };
 
 /** Metrics that are not computed over the whole organization leave no card and no trace. */
 export const SomeHidden: Story = {
-  args: { summary: { gaps: 9, folders: null, items: coverageStat(47, 56) } },
+  args: { summary: { gaps: 9, gapFolders: 4, folders: null, items: coverageStat(47, 56) } },
 };
 
 /** With every metric hidden nothing renders, heading included. */
 export const AllHidden: Story = {
-  args: { summary: { gaps: null, folders: null, items: null } },
+  args: { summary: { gaps: null, gapFolders: null, folders: null, items: null } },
 };

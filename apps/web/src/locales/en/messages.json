@@ -22546,35 +22546,23 @@
       }
     }
   },
-  "pamGovernanceColumnRule": {
-    "message": "Rule"
-  },
   "pamGovernanceColumnItem": {
     "message": "Item"
-  },
-  "pamGovernanceViewRuleFor": {
-    "message": "View rule $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Prod databases"
-      }
-    }
   },
   "pamGovernanceAccessCoverage": {
     "message": "Coverage"
   },
   "pamGovernanceCoverageGaps": {
-    "message": "Items with coverage gaps"
+    "message": "Coverage gaps"
   },
   "pamGovernanceCoverageGapsDescriptionSharedFolder": {
     "message": "These items can be opened without a request through at least one shared folder that has no enabled access rule."
   },
   "pamGovernanceColumnGatedIn": {
-    "message": "Enabled rule in"
+    "message": "Controlled in"
   },
   "pamGovernanceColumnUngatedIn": {
-    "message": "No enabled rule in"
+    "message": "Accessible in"
   },
   "pamGovernanceUnknownItemRef": {
     "message": "Unknown item ($ID$)",
@@ -22608,11 +22596,24 @@
     "description": "Screen reader heading above the coverage summary figures"
   },
   "pamGovernanceCoverageGapsLabel": {
-    "message": "Items with coverage gaps",
+    "message": "Coverage gaps",
     "description": "Label of the figure counting items that can be opened without a request through a shared folder that has no enabled access rule"
   },
   "pamGovernanceCoverageGapsCaptionSharedFolder": {
-    "message": "Can be opened without a request"
+    "message": "Across $COUNT$ shared folders",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "pamGovernanceCoverageGapsCaptionOneSharedFolder": {
+    "message": "Across 1 shared folder"
+  },
+  "pamGovernanceCoverageGapsNoneCaption": {
+    "message": "All items are covered",
+    "description": "Caption under the coverage gaps figure when no item has a coverage gap"
   },
   "pamGovernanceCoverageFoldersLabelSharedFolder": {
     "message": "Shared folders covered"
@@ -22622,7 +22623,7 @@
     "description": "Label of the figure showing the percentage of items that have an enabled access rule"
   },
   "pamGovernanceCoverageOfTotalFoldersSharedFolder": {
-    "message": "$COVERED$ of $TOTAL$ shared folders have an enabled access rule",
+    "message": "$COVERED$ of $TOTAL$ shared folders",
     "placeholders": {
       "covered": {
         "content": "$1",
@@ -22635,7 +22636,7 @@
     }
   },
   "pamGovernanceCoverageOfTotalItems": {
-    "message": "$COVERED$ of $TOTAL$ items have an enabled access rule",
+    "message": "$COVERED$ of $TOTAL$ items",
     "placeholders": {
       "covered": {
         "content": "$1",
@@ -22646,18 +22647,18 @@
         "example": "56"
       }
     },
-    "description": "Caption under the items covered figure, for example 47 of 56 items have an enabled access rule"
+    "description": "Caption under the items covered figure, for example 47 of 56 items"
   },
   "pamGovernanceReachableThrough": {
-    "message": "Reachable through",
+    "message": "Accessible in",
     "description": "Column heading and popover title for the collections an item can be reached through without a request"
   },
   "pamGovernanceProtectedIn": {
-    "message": "Protected in",
+    "message": "Controlled in",
     "description": "Column heading and popover title for the collections that an access rule protects an item in"
   },
   "pamGovernanceMoreReachableSharedFolder": {
-    "message": "$COUNT$ more reachable shared folders",
+    "message": "$COUNT$ more accessible shared folders",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22666,7 +22667,7 @@
     }
   },
   "pamGovernanceMoreProtectedSharedFolder": {
-    "message": "$COUNT$ more protected shared folders",
+    "message": "$COUNT$ more controlled shared folders",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22688,11 +22689,11 @@
     "message": "Shared folders"
   },
   "pamGovernanceFilterReachableSection": {
-    "message": "Reachable",
+    "message": "Accessible in",
     "description": "Filter menu section listing collections that are not protected"
   },
   "pamGovernanceFilterProtectedSection": {
-    "message": "Protected",
+    "message": "Controlled in",
     "description": "Filter menu section listing collections that an access rule protects"
   },
   "pamGovernanceSearchLabel": {
@@ -22711,7 +22712,7 @@
     "description": "Title of the empty state shown when the organization has no access rules"
   },
   "pamGovernanceNoRulesDescriptionSharedFolder": {
-    "message": "An item is covered when its shared folder has an enabled access rule. Create an access rule to see your coverage."
+    "message": "Access rules help you control who can request access to sensitive credentials."
   },
   "pamGovernanceCreateRule": {
     "message": "Create access rule",
@@ -22722,11 +22723,7 @@
     "description": "Title of the empty state shown when no item bypasses an access rule"
   },
   "pamGovernanceAllCaughtUpDescriptionSharedFolder": {
-    "message": "No items can be opened without a request. Every shared folder they're in has an enabled access rule."
-  },
-  "pamGovernanceViewAccessRules": {
-    "message": "View access rules",
-    "description": "Button that goes to the list of access rules"
+    "message": "New coverage gaps will show up here."
   },
   "pamGovernanceNoItemsMatchQuery": {
     "message": "No items match \"$QUERY$\"",
@@ -22755,19 +22752,27 @@
     "description": "Screen reader status announced while the items report is being read"
   },
   "pamGovernanceBypassingSubtitle": {
-    "message": "See which items can be opened without a request, and why.",
+    "message": "Review access rule coverage across shared folders and items, and close any gaps.",
     "description": "Subtitle of the Coverage report"
   },
+  "pamGovernanceExportCsvLabel": {
+    "message": "Export coverage gaps as CSV",
+    "description": "Accessible name of the table toolbar button that downloads the rows in the table as a CSV file"
+  },
+  "pamGovernanceNone": {
+    "message": "None",
+    "description": "Screen reader text shown in place of a dash when an item has no shared folders in a column"
+  },
   "pamGovernanceExportCsv": {
-    "message": "Export CSV",
+    "message": "Export",
     "description": "Table toolbar button that downloads the rows in the table as a CSV file"
   },
   "pamGovernanceScanFailedTitle": {
-    "message": "Items couldn't be scanned",
+    "message": "Coverage couldn't load",
     "description": "Title of the error state shown when the items report could not be loaded"
   },
   "pamGovernanceScanFailedDescription": {
-    "message": "An error occurred while scanning items. Refresh the page to try again.",
+    "message": "An error occurred. Please try again.",
     "description": "Description of the error state shown when the items report could not be loaded"
   }
 }
