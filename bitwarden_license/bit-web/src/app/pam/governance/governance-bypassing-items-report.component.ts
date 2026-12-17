@@ -63,11 +63,14 @@ import type { GatingGapRow, NamedRef } from "./governance";
 import { injectGovernanceContext } from "./governance-context";
 import {
   CoverageLabels,
+  CoverageSummary,
+  buildCoverageSummary,
   buildFolderOptions,
   compareCoverageRows,
   deriveCoverageState,
   filterCoverageRows,
 } from "./governance-coverage";
+import { GovernanceCoverageSummaryComponent } from "./governance-coverage-summary.component";
 import { GovernanceExportService } from "./governance-export.service";
 import { GovernanceFolderChipsComponent } from "./governance-folder-chips.component";
 import { shortId } from "./governance-labels";
@@ -105,6 +108,7 @@ const FALLBACK_TYPE_ICON = "bwi-globe";
     BitTableV2Component,
     ButtonModule,
     FilterMenuModule,
+    GovernanceCoverageSummaryComponent,
     GovernanceFolderChipsComponent,
     HeaderModule,
     I18nPipe,
@@ -203,17 +207,37 @@ export class GovernanceBypassingItemsReportComponent implements OnInit {
     ),
   );
 
+  /** Every metric hidden until the snapshot is there, which is what the skeleton cards need. */
+  protected readonly summary = computed<CoverageSummary>(() => {
+    const snapshot = this.governance.snapshot();
+    return snapshot == null
+      ? { gaps: null, folders: null, items: null }
+      : buildCoverageSummary(snapshot);
+  });
+
   protected readonly viewState = computed(() =>
     deriveCoverageState({
       rows: this.rows(),
       filteredCount: this.filteredRows().length,
       search: this.search(),
       selectedFolderIds: this.selectedFolderIds(),
+      rulesTotal: this.governance.snapshot()?.coverage.rules?.total ?? null,
     }),
   );
 
   /** The table shows while the list is read and whenever there is a list; otherwise one empty state. */
   protected readonly showTable = computed(() => this.loadingRows() || this.rows() != null);
+
+  /**
+   * The summary strip shows its skeleton cards while the list is read, since the state is
+   * `unavailable` until the rows arrive. After that it has nothing to say before any rule exists
+   * or while the list is hidden.
+   */
+  protected readonly showSummary = computed(() => {
+    const viewStateHasSummary =
+      this.viewState() !== "no-rules" && this.viewState() !== "unavailable";
+    return this.loadingRows() || viewStateHasSummary;
+  });
 
   private readonly folderOptions = computed(() =>
     buildFolderOptions(this.rows() ?? [], this.labels),

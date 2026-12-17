@@ -21,6 +21,7 @@ Under `organizations/{orgId}/pam/governance`, authorized by AccessReports.
 | Route         | Used for                                 | Hides the metric when                                             |
 | ------------- | ---------------------------------------- | ----------------------------------------------------------------- |
 | `gating-gaps` | the gating-gaps table (paged to the end) | the cap is hit, a read fails, or the pages are not one whole list |
+| `summary`     | coverage figures, rule total             | the read fails (a 403 or 404 is the `unavailable` state)          |
 
 `GOVERNANCE_PAGE_CAP` is 20 pages of 500.
 
@@ -48,7 +49,8 @@ order); the page only wires it to signals.
   protected ones first, then alphabetically.
 - A shared folder is a link only when `governance-links.ts` says the viewer can open it, and plain text
   otherwise.
-- Empty states are derived, not stored: `no-gaps`, `no-search`, `no-filter` and `unavailable`.
+- Empty states are derived, not stored: `no-rules` (the organization has no access rule), `no-gaps`, `no-search`, `no-filter` and `unavailable`.
+- Summary strip (`app-governance-coverage-summary`): coverage gaps, shared folders covered and items covered, each an `app-governance-tile`. A card exists only for a non-null metric.
 - Items open in the vault item dialog (view, or edit when the viewer may edit), and a rule links to its edit page with `?from=coverage` so Back returns here.
 - Export: one button writes the rows on screen as CSV, every field quoted and formula characters escaped by `toSafeCsv`.
 

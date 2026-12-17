@@ -14,6 +14,7 @@ import {
   coverageGapRows,
   coverageGapsSnapshot,
   gatingGapsUnavailableSnapshot,
+  noRulesSnapshot,
   snapshot,
 } from "../testing/governance-fixtures";
 import {
@@ -114,7 +115,13 @@ export const BypassingItemsLoading: Story = {
   decorators: story(snapshot({ gatingGaps: { count: 2, rows: null } }), { loading: true }),
 };
 
-/** Every item is covered: there are no gaps. */
+/** No access rule exists yet, so there is nothing to cover. */
+export const BypassingItemsNoRules: Story = {
+  ...bypassingItems,
+  decorators: story(noRulesSnapshot()),
+};
+
+/** Every item is covered: there are no gaps and the summary still shows. */
 export const BypassingItemsNone: Story = {
   ...bypassingItems,
   decorators: story(snapshot({ gatingGaps: { count: 0, rows: [] } })),

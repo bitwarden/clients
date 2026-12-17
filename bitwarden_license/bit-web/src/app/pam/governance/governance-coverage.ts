@@ -1,4 +1,4 @@
-import type { GatingGapRow, NamedRef } from "./governance";
+import type { GatingGapRow, GovernanceSnapshot, NamedRef } from "./governance";
 
 /**
  * Pure logic behind the coverage view of the bypassing-items report: summary figures, the view
@@ -15,17 +15,47 @@ export type CoverageLabels = {
   folder: (ref: NamedRef) => string;
 };
 
-export type CoverageViewState = "ready" | "no-gaps" | "no-search" | "no-filter" | "unavailable";
+export type CoverageStat = { covered: number; total: number; percent: number };
+
+/** `null` when there is nothing to cover, so no percentage is made up from an empty total. */
+export function coverageStat(covered: number, total: number): CoverageStat | null {
+  if (total <= 0) {
+    return null;
+  }
+  return { covered, total, percent: Math.round((covered / total) * 100) };
+}
+
+export type CoverageSummary = {
+  gaps: number | null;
+  folders: CoverageStat | null;
+  items: CoverageStat | null;
+};
+
+export function buildCoverageSummary(snapshot: GovernanceSnapshot): CoverageSummary {
+  const { collections, items } = snapshot.coverage;
+  return {
+    gaps: snapshot.gatingGaps?.count ?? null,
+    folders: collections == null ? null : coverageStat(collections.governed, collections.total),
+    items: items == null ? null : coverageStat(items.governed, items.total),
+  };
+}
+
+export type CoverageViewState =
+  "ready" | "no-rules" | "no-gaps" | "no-search" | "no-filter" | "unavailable";
 
 export function deriveCoverageState(input: {
   rows: GatingGapRow[] | null;
   filteredCount: number;
   search: string;
   selectedFolderIds: ReadonlySet<string>;
+  rulesTotal: number | null;
 }): CoverageViewState {
-  const { rows, filteredCount, search, selectedFolderIds } = input;
+  const { rows, filteredCount, search, selectedFolderIds, rulesTotal } = input;
   if (rows == null) {
     return "unavailable";
+  }
+  if (rulesTotal === 0) {
+    return "no-rules";
   }
   const searching = search.trim() !== "";
   const filtering = selectedFolderIds.size > 0;

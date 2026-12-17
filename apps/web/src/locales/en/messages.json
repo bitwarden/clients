@@ -22603,6 +22603,51 @@
       }
     }
   },
+  "pamGovernanceCoverageSummary": {
+    "message": "Summary",
+    "description": "Screen reader heading above the coverage summary figures"
+  },
+  "pamGovernanceCoverageGapsLabel": {
+    "message": "Items with coverage gaps",
+    "description": "Label of the figure counting items that can be opened without a request through a shared folder that has no enabled access rule"
+  },
+  "pamGovernanceCoverageGapsCaptionSharedFolder": {
+    "message": "Can be opened without a request"
+  },
+  "pamGovernanceCoverageFoldersLabelSharedFolder": {
+    "message": "Shared folders covered"
+  },
+  "pamGovernanceCoverageItemsLabel": {
+    "message": "Items covered",
+    "description": "Label of the figure showing the percentage of items that have an enabled access rule"
+  },
+  "pamGovernanceCoverageOfTotalFoldersSharedFolder": {
+    "message": "$COVERED$ of $TOTAL$ shared folders have an enabled access rule",
+    "placeholders": {
+      "covered": {
+        "content": "$1",
+        "example": "4"
+      },
+      "total": {
+        "content": "$2",
+        "example": "8"
+      }
+    }
+  },
+  "pamGovernanceCoverageOfTotalItems": {
+    "message": "$COVERED$ of $TOTAL$ items have an enabled access rule",
+    "placeholders": {
+      "covered": {
+        "content": "$1",
+        "example": "47"
+      },
+      "total": {
+        "content": "$2",
+        "example": "56"
+      }
+    },
+    "description": "Caption under the items covered figure, for example 47 of 56 items have an enabled access rule"
+  },
   "pamGovernanceReachableThrough": {
     "message": "Reachable through",
     "description": "Column heading and popover title for the collections an item can be reached through without a request"
@@ -22661,6 +22706,17 @@
     "message": "Edit item",
     "description": "Accessible name of the row action that opens the item for editing"
   },
+  "pamGovernanceNoRulesTitle": {
+    "message": "No access rules yet",
+    "description": "Title of the empty state shown when the organization has no access rules"
+  },
+  "pamGovernanceNoRulesDescriptionSharedFolder": {
+    "message": "An item is covered when its shared folder has an enabled access rule. Create an access rule to see your coverage."
+  },
+  "pamGovernanceCreateRule": {
+    "message": "Create access rule",
+    "description": "Button that opens the Access rules page to create an access rule"
+  },
   "pamGovernanceAllCaughtUpTitle": {
     "message": "You're all caught up",
     "description": "Title of the empty state shown when no item bypasses an access rule"
@@ -22693,6 +22749,10 @@
   "pamGovernanceClearAll": {
     "message": "Clear all",
     "description": "Button that clears the search text and the selected filters"
+  },
+  "pamGovernanceScanning": {
+    "message": "Scanning items.",
+    "description": "Screen reader status announced while the items report is being read"
   },
   "pamGovernanceBypassingSubtitle": {
     "message": "See which items can be opened without a request, and why.",

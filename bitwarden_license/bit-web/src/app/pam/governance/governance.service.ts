@@ -96,14 +96,15 @@ export class GovernanceService {
     const sequence = ++this.readSequence;
     const latest = () => sequence === this.readSequence;
     try {
-      const gaps = await this.data.gatingGaps(organizationId);
+      const base = await this.data.snapshot(organizationId);
       if (!latest()) {
         return;
       }
-      const base: GovernanceSnapshot = {
-        organizationId,
-        gatingGaps: gaps == null ? null : { count: gaps.length, rows: null },
-      };
+      if (base == null) {
+        this.snapshot.set(null);
+        return;
+      }
+      const gaps = await this.data.gatingGaps(organizationId);
       const named = await this.withNames(base, gaps);
       if (!latest()) {
         return;

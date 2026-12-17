@@ -12,6 +12,26 @@
 import type { CipherType } from "@bitwarden/common/vault/enums";
 import type { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 
+/** Every figure comes from `summary`, so each part is `null` only when the server withheld it. */
+export type CoverageData = {
+  collections: {
+    total: number;
+    governed: number;
+    ungoverned: number;
+    /** Ungoverned collections that a disabled rule lists, so nothing is enforced on them. */
+    coveredOnlyByDisabledRule: number;
+  } | null;
+  rules: {
+    total: number;
+    enabled: number;
+    disabled: number;
+    enabledWithoutCollections: number;
+  } | null;
+  items: { total: number; governed: number; ungoverned: number } | null;
+  /** Hidden unless the server read the whole credential-access trail for the window. */
+  sensitive: { total: number; ungoverned: number } | null;
+};
+
 /** A collection or rule as the gating-gap table shows it: its id, and its name if resolvable. */
 export type NamedRef = { id: string; name: string | null };
 
@@ -45,5 +65,7 @@ export type GatingGaps = {
 
 export type GovernanceSnapshot = {
   organizationId: string;
+  generatedAt: string;
+  coverage: CoverageData;
   gatingGaps: GatingGaps | null;
 };
