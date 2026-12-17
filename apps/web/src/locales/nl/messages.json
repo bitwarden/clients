@@ -973,9 +973,6 @@
   "folderName": {
     "message": "Mapnaam"
   },
-  "folderHintText": {
-    "message": "Je kunt een map onderbrengen door het toevoegen van de naam van de bovenliggende map gevolgd door een \"/\". Voorbeeld: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest gedeelde map onder"
   },
@@ -1738,9 +1735,6 @@
   "share": {
     "message": "Delen"
   },
-  "moveToOrganization": {
-    "message": "Naar organisatie verplaatsen"
-  },
   "valueCopied": {
     "message": "$VALUE$ gekopieerd",
     "description": "Value has been copied to the clipboard.",
@@ -2180,9 +2174,6 @@
   },
   "deleteSelection": {
     "message": "Delete selection"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "The selected items and collections will be permanently deleted."
   },
   "deleteFolder": {
     "message": "Map verwijderen"
@@ -2846,9 +2837,6 @@
   "newOrganization": {
     "message": "Nieuwe organisatie"
   },
-  "newVault": {
-    "message": "Nieuwe kluis"
-  },
   "addPlan": {
     "message": "Abonnement toevoegen"
   },
@@ -3012,35 +3000,8 @@
       }
     }
   },
-  "deleteSelectedCollectionsDesc": {
-    "message": "$COUNT$ collectie(s) permanent verwijderen.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "150"
-      }
-    }
-  },
   "deleteSelectedConfirmation": {
     "message": "Weet je zeker dat je wilt doorgaan?"
-  },
-  "deleteCollection": {
-    "message": "Delete collection"
-  },
-  "deleteCollectionsCount": {
-    "message": "Delete $COUNT$ collections",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "This collection will be permanently deleted."
-  },
-  "deleteCollectionsDesc": {
-    "message": "These collections will be permanently deleted."
   },
   "moveSelectedItemsDesc": {
     "message": "Kies een map waaraan je de $COUNT$ geselecteerde item(s) wilt toevoegen.",
@@ -4891,6 +4852,24 @@
     "message": "Identificeer en sluit beveiligingsgaten in je online accounts door op één van de onderstaande rapporten te klikken.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
+  "reportsUpgradeTitle": {
+    "message": "Find and fix security risks with reports"
+  },
+  "reportsUpgradeDescription": {
+    "message": "Health reports scan every item in your vault and flag what to fix."
+  },
+  "reportsUnlockWeakReusedExposed": {
+    "message": "Weak, reused, and exposed passwords"
+  },
+  "reportsUnlockUnsecureWebsites": {
+    "message": "Unsecure websites"
+  },
+  "reportsUnlockInactive2fa": {
+    "message": "Inactive two-step login"
+  },
+  "reportsRunReport": {
+    "message": "Run report"
+  },
   "orgsReportsDescV2": {
     "message": "Identify and close security gaps in your organization vault by clicking the reports below.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
@@ -6248,15 +6227,6 @@
   "owner": {
     "message": "Eigenaar"
   },
-  "ownerAriaLabel": {
-    "message": "Eigenaar $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
-      }
-    }
-  },
   "vaultAriaLabel": {
     "message": "Kluis $NAME$",
     "placeholders": {
@@ -6717,15 +6687,6 @@
       }
     }
   },
-  "viewCollectionWithName": {
-    "message": "Collectie weergeven - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
-  },
   "editItemWithName": {
     "message": "Item bewerken - $NAME$",
     "placeholders": {
@@ -6952,15 +6913,6 @@
       }
     },
     "description": "VFO1 terminology feature flag variant of editedCollectionId"
-  },
-  "deletedCollections": {
-    "message": "Verwijderde collecties"
-  },
-  "collectionDeleted": {
-    "message": "Collection deleted"
-  },
-  "collectionsDeleted": {
-    "message": "Collections deleted"
   },
   "deletedCollectionId": {
     "message": "Verzameling verwijderd $ID$.",
@@ -7350,8 +7302,8 @@
       }
     }
   },
-  "removedOrganizationId": {
-    "message": "Organisatie $ID$ verwijderd.",
+  "unlinkedOrganizationId": {
+    "message": "Organisatie $ID$ ontkoppeld.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7359,8 +7311,8 @@
       }
     }
   },
-  "removedOrganizationIdWithName": {
-    "message": "$ORGNAME$ kluis $ID$ verwijderd.",
+  "unlinkedOrganizationIdWithName": {
+    "message": "Kluis $ID$ $ORGNAME$ ontkoppeld.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7387,6 +7339,59 @@
       "id": {
         "content": "$1",
         "example": "Google"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "acceptedInvitationUserId": {
+    "message": "Gebruiker $ID$ heeft uitnodiging geaccepteerd.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdName": {
+    "message": "Organisatienaam $ID$ bewerkt.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdNameWithName": {
+    "message": "Organisatienaam $ORGNAME$ ($ID$) bewerkt.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "changedSeatsForOrganizationId": {
+    "message": "Plaatsen gewijzigd voor organisatie $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "changedSeatsForOrganizationIdWithName": {
+    "message": "Plaatsen gewijzigd voor organisatie $ORGNAME$ ($ID$).",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
       },
       "orgname": {
         "content": "$2",
@@ -7801,17 +7806,11 @@
   "openOrgInviteAcceptResetPasswordKeyRequired": {
     "message": "Er is iets misgegaan, vernieuw de pagina en probeer opnieuw."
   },
-  "openOrgInviteAcceptSingleOrgOtherOrg": {
-    "message": "Een organisatie je al lid van bent, staat haar leden slechts toe tot één organisatie te behoren."
-  },
   "openOrgInviteAcceptSingleOrgErrorOtherOrg": {
     "message": "The organization you are already a member of only allows its members to access one shared vault."
   },
   "openOrgInviteAcceptSingleOrgErrorTargetOrg": {
     "message": "The organization you are trying to join only allows its members to access one shared vault."
-  },
-  "openOrgInviteAcceptSingleOrgTargetOrg": {
-    "message": "De organisatie waar je je probeert aan te sluiten laat haar leden slechts tot één organisatie behoren."
   },
   "openOrgInviteAcceptTwoFactorRequired": {
     "message": "Je moet tweestapsaanmelding instellen om lid te worden van deze organisatie."
@@ -13777,10 +13776,6 @@
     "message": "Leden hebben geen hoofdwachtwoord nodig bij het inloggen met SSO. Het hoofdwachtwoord wordt vervangen door een encryptiesleutel die is opgeslagen op het apparaat, waardoor het apparaat is vertrouwd. Het eerste apparaat waarop een lid zijn/haar account aanmaakt en mee inlogt wordt vertrouwd. Nieuwe apparaten moeten worden goedgekeurd door een bestaand vertrouwde apparaat of door een beheerder. De",
     "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
-  "memberDecryptionOptionTdeDescLink1": {
-    "message": "enkele organisatie",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
   "memberDecryptionOptionTdeDescVfo1Link1": {
     "message": "enkele organisatiekluis",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Part of the sentence: 'The [single organization vault], [SSO required], and [Account recovery administration] policies will turn on automatically.'"
@@ -13804,26 +13799,6 @@
   "memberDecryptionOptionTdeDescVfo1Part4": {
     "message": "beleid zal automatisch worden ingeschakeld.",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Closing text after the final policy link."
-  },
-  "memberDecryptionOptionTdeDescPart2": {
-    "message": "beleid,",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink2": {
-    "message": "SSO vereist",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart3": {
-    "message": "beleid en",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink3": {
-    "message": "accountherstel-administratie",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart4": {
-    "message": "beleid zal worden ingeschakeld wanneer deze optie wordt gebruikt.",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
   "orgPermissionsUpdatedMustSetPassword": {
     "message": "De organisatierechten zijn bijgewerkt, je moet een hoofdwachtwoord instellen.",
@@ -14631,20 +14606,11 @@
   "assignToTheseCollections": {
     "message": "Aan deze collecties toewijzen"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Alleen organisatieleden met toegang tot deze collecties kunnen de items zien."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Alleen kluisleden met toegang tot deze gedeelde mappen kunnen het item zien."
   },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Alleen organisatieleden met toegang tot deze collecties kunnen de items zien."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Alleen kluisleden met toegang tot deze gedeelde mappen kunnen de items zien."
-  },
-  "selectCollectionsToAssign": {
-    "message": "Collecties voor toewijzen selecteren"
   },
   "noCollectionsAssigned": {
     "message": "Er zijn geen collecties toegewezen"
@@ -14655,26 +14621,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Succesvol gedeelde mappen toegevoegd"
   },
-  "itemMovedToCollection": {
-    "message": "Item naar collectie verplaatst"
-  },
   "itemAddedToSharedFolder": {
     "message": "Item aan gedeelde map toegevoegd"
-  },
-  "itemMovedToCollections": {
-    "message": "Item naar collecties verplaatst"
   },
   "itemAddedToSharedFolders": {
     "message": "Item aan gedeelde mappen toegevoegd"
   },
-  "itemsMovedToCollection": {
-    "message": "Items naar collectie verplaatst"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Items aan gedeelde map toegevoegd"
-  },
-  "itemsMovedToCollections": {
-    "message": "Items naar collecties verplaatst"
   },
   "itemsAddedToSharedFolders": {
     "message": "Items aan gedeelde mappen toegevoegd"
@@ -15185,30 +15139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Collectie $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Mijn map $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Map $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
       }
     }
   },
@@ -15260,20 +15196,11 @@
   "noAccess": {
     "message": "Geen toegang"
   },
-  "collectionAdminConsoleManaged": {
-    "message": "Deze collectie is alleen toegankelijk vanaf de admin console"
-  },
-  "organizationOptionsMenu": {
-    "message": "Organisatiemenu togglen"
-  },
   "vaultOptions": {
     "message": "Kluis-instellingen"
   },
   "vaultItemSelect": {
     "message": "Kluisitem selecteren"
-  },
-  "collectionItemSelect": {
-    "message": "Verzamelitem selecteren"
   },
   "manageBillingFromProviderPortalMessage": {
     "message": "Facturering beheren vanuit het aanbiederportaal"
@@ -15604,20 +15531,8 @@
   "selectFolder": {
     "message": "Map selecteren"
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 item wordt permanent overgedragen aan de geselecteerde organisatie. Je bent niet langer de eigenaar van dit item."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 item wordt permanent overgedragen aan de geselecteerde kluis. Je bent niet langer de eigenaar van dit item."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ items worden permanent overgedragen aan de geselecteerde organisatie. Je bent niet langer de eigenaar van deze items.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ items worden permanent overgedragen aan de geselecteerde kluis. Je bent niet langer de eigenaar van deze items.",
@@ -16651,13 +16566,6 @@
   },
   "archiveItemsPluralDescription": {
     "message": "Eenmaal gearchiveerd worden deze items uitgesloten van zoekresultaten en suggesties voor automatisch invullen."
-  },
-  "archiveBulkItems": {
-    "message": "Items archiveren",
-    "description": "Verb"
-  },
-  "archiveBulkItemsConfirmDesc": {
-    "message": "Gearchiveerde items worden uitgesloten van algemene zoekresultaten en automatische invulsuggesties. Weet je zeker dat je deze items wilt archiveren?"
   },
   "businessUnit": {
     "message": "Bedrijfseenheid"
@@ -17899,9 +17807,6 @@
   },
   "coachmarkShareWithCollectionsTitle": {
     "message": "Items veilig met anderen delen"
-  },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Door een item naar een collectie te verplaatsen, kun je het veilig delen met andere mensen in je organisatie."
   },
   "coachmarkMonitorSecurityTitle": {
     "message": "De beveiliging van je wachtwoord controleren"
@@ -21657,6 +21562,16 @@
   "pamAuditAccessConnector": {
     "message": "Toegangsconnector"
   },
+  "pamAuditRestricted": {
+    "message": "Restricted",
+    "description": "Shown in an audit log cell when the event names an item or shared folder that is not in the viewer's vault, so its name cannot be read."
+  },
+  "pamAuditRestrictedItemTooltip": {
+    "message": "You don't have access to this item."
+  },
+  "pamAuditRestrictedSharedFolderTooltip": {
+    "message": "You don't have access to this shared folder."
+  },
   "pamAccessConnectorTargetSystemCountSingular": {
     "message": "$COUNT$ target system",
     "description": "Count of target systems assigned to an access connector, in the access connectors table.",
@@ -22023,6 +21938,14 @@
       }
     }
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Gedeeld item verwijderd",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Het item in deze Send is verwijderd, dus de deel-link werkt niet meer. Deze Send zal over een paar minuten automatisch worden verwijderd.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Op elk moment opzeggen",
     "description": "Reassurance under the Premium upgrade button"
@@ -22249,6 +22172,21 @@
       }
     }
   },
+  "revokeThisMembersAccessTitle": {
+    "message": "Toegang van dit lid intrekken"
+  },
+  "revokeThisMemberNoMasterPasswordWarning": {
+    "message": "Dit lid heeft geen hoofdwachtwoord. Eenmaal ingetrokken, worden zij uit hun Bitwarden-account buitengesloten, tenzij eerst een hoofdwachtwoord is ingesteld."
+  },
+  "removeThisMemberNoMasterPasswordWarning": {
+    "message": "Dit lid heeft geen hoofdwachtwoord. Eenmaal verwijderd, worden zij uit hun Bitwarden-account buitengesloten, tenzij eerst een hoofdwachtwoord is ingesteld."
+  },
+  "deleteMemberAccountTitle": {
+    "message": "Lidaccount verwijderen"
+  },
+  "viewEventLogs": {
+    "message": "Evenementenlogboek weergeven"
+  },
   "excludedCantRevokeSelf": {
     "message": "Je bent uitgesloten omdat je jezelf niet kunt intrekken."
   },
@@ -22317,6 +22255,38 @@
         "example": "12"
       }
     }
+  },
+  "inviteSent": {
+    "message": "Invite sent",
+    "description": "Toast after an invite is sent to one member from their row on the Members page"
+  },
+  "memberConfirmed": {
+    "message": "Member confirmed",
+    "description": "Toast after one member is confirmed from their row on the Members page"
+  },
+  "memberRevoked": {
+    "message": "Member revoked",
+    "description": "Toast after one member's access is revoked on the Members page"
+  },
+  "memberRestored": {
+    "message": "Member restored",
+    "description": "Toast after one member's access is restored on the Members page"
+  },
+  "memberRemovedFromOrg": {
+    "message": "Member removed from org",
+    "description": "Toast after one member is removed from the organization on the Members page"
+  },
+  "memberAccountDeleted": {
+    "message": "Member account deleted",
+    "description": "Toast after one member's account is deleted on the Members page"
+  },
+  "memberEdited": {
+    "message": "Member edited",
+    "description": "Toast after a member's details are saved on the Members page"
+  },
+  "memberAccountRecovered": {
+    "message": "Member account recovered",
+    "description": "Toast after an admin recovers a member's account on the Members page"
   },
   "memberNotDeletedTitle": {
     "message": "1 lid is niet verwijderd"

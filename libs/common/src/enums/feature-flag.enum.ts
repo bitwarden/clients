@@ -102,6 +102,7 @@ export enum FeatureFlag {
   SecretVersioning = "sm-1587-secrets-versioning",
   SmCli = "sm-2107-cli",
   Sm2060MachineAccountAuditLogs = "sm-2060-machine-account-audit-logs",
+  SmTableV2 = "sm-2034-table-v-2",
 
   /* PAM */
   Pam = "pm-37044-pam-v-0",
@@ -213,6 +214,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.SecretVersioning]: FALSE,
   [FeatureFlag.SmCli]: FALSE,
   [FeatureFlag.Sm2060MachineAccountAuditLogs]: FALSE,
+  [FeatureFlag.SmTableV2]: FALSE,
 
   /* PAM */
   [FeatureFlag.Pam]: FALSE,

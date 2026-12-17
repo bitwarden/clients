@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "Pridať zdieľaný priečinok"
   },
-  "searchSharedFolder": {
-    "message": "Hľadať v zdieľanom priečinku"
-  },
-  "searchMyFolder": {
-    "message": "Hľadať v mojich priečinkoch"
-  },
-  "viewSharedFolderWithName": {
-    "message": "Zobraziť zdieľaný priečinok – $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Odstrániť zdieľaný priečinok"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "Zdieľať"
   },
-  "moveToOrganization": {
-    "message": "Presunúť do organizácie"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ presunuté do $ORGNAME$",
     "placeholders": {
@@ -326,9 +308,6 @@
   "attachments": {
     "message": "Prílohy"
   },
-  "attachmentsNeedFix": {
-    "message": "Táto položka má staré prílohy, ktoré je potrebné opraviť."
-  },
   "attachmentsUpgradeTitle": {
     "message": "Uchovávajte citlivé dokumenty bezpečne"
   },
@@ -346,15 +325,6 @@
   },
   "viewItem": {
     "message": "Zobraziť položku"
-  },
-  "viewCollectionWithName": {
-    "message": "Zobraziť zbierku - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "Zobraziť prihlásenie",
@@ -1077,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Zbierka $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Môj priečinok $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Priečinok $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Vlastník $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1252,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Odstrániť výber"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "Vybrané položky a zbierky budú natrvalo odstránené."
   },
   "deleteFolder": {
     "message": "Odstrániť priečinok"
@@ -1451,18 +1391,8 @@
     "message": "Na nastavenie generátora boli uplatnené požiadavky pravidiel spoločnosti.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Hľadať v zbierke"
-  },
   "searchFolder": {
     "message": "Hľadať v priečinku"
-  },
-  "searchFavorites": {
-    "message": "Hľadať v obľúbených"
-  },
-  "searchType": {
-    "message": "Typ vyhľadávania",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Pridať novú prílohu"
@@ -3004,27 +2934,6 @@
     "message": "Kôš",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Hľadať v koši"
-  },
-  "searchArchive": {
-    "message": "Prehľadať archív"
-  },
-  "searchLogin": {
-    "message": "Hľadať prihlásenia"
-  },
-  "searchCard": {
-    "message": "Hľadať karty"
-  },
-  "searchIdentity": {
-    "message": "Hľadať identity"
-  },
-  "searchSecureNote": {
-    "message": "Hľadať zabezpečené poznámky"
-  },
-  "searchSshKey": {
-    "message": "Hľadať kľúč SSH"
-  },
   "permanentlyDeleteItem": {
     "message": "Natrvalo odstrániť položku"
   },
@@ -3057,12 +2966,6 @@
   },
   "deletedCollections": {
     "message": "Odstránené zbierky"
-  },
-  "collectionDeleted": {
-    "message": "Zbierka bola odstránená"
-  },
-  "collectionsDeleted": {
-    "message": "Zbierky boli odstránené"
   },
   "itemAddedToFolder": {
     "message": "Položka bola pridaná do priečinka"
@@ -3755,9 +3658,6 @@
   "options": {
     "message": "Možnosti"
   },
-  "moreOptions": {
-    "message": "Ďalšie možnosti"
-  },
   "optionsForItem": {
     "message": "Možnosti pre $NAME$",
     "placeholders": {
@@ -3943,12 +3843,6 @@
   },
   "allVaults": {
     "message": "Všetky trezory"
-  },
-  "searchOrganization": {
-    "message": "Vyhľadať organizáciu"
-  },
-  "searchMyVault": {
-    "message": "Prehľadávať môj trezor"
   },
   "forwardedEmail": {
     "message": "Alias presmerovaného e-mailu"
@@ -5055,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "Vybrať súbor"
+  },
+  "allFiles": {
+    "message": "Všetky súbory",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "Vybrať súbor"
@@ -6499,9 +6397,6 @@
   "folderName": {
     "message": "Názov priečinka"
   },
-  "folderHintText": {
-    "message": "Vnorte priečinok pridaním názvu nadradeného priečinka a znaku \"/\". Príklad: Sociálne siete/Fóra"
-  },
   "nestFolderUnder": {
     "message": "Vnoriť priečinok do"
   },
@@ -6642,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "Priradiť k týmto zbierkam"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Položku si budú môcť pozrieť len členovia organizácie s prístupom k týmto zbierkam."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Položku si budú môcť pozrieť len členovia trezora s prístupom k týmto zdieľaným priečinkom."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Položky si budú môcť pozrieť len členovia organizácie s prístupom k týmto zbierkam."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Položky si budú môcť pozrieť len členovia trezora s prístupom k týmto zdieľaným priečinkom."
@@ -6674,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Vyberte zbierky na priradenie"
   },
   "personalItemsTransferWarning": {
     "message": "Do vybranej organizácie sa natrvalo presunú $PERSONAL_ITEMS_COUNT$. Tieto položky už nebudete vlastniť.",
@@ -6709,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "Položka sa natrvalo presunie do vybranej organizácie. Už ju nebudete vlastniť."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "Položka sa natrvalo presunie do vybraného trezora. Už ju nebudete vlastniť."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "Položky ($PERSONAL_ITEMS_COUNT$) budú natrvalo prevedené na vybranú organizáciu. Tieto položky už nebudú vo vašom vlastníctve.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "Položky ($PERSONAL_ITEMS_COUNT$) budú natrvalo prevedené na vybraný trezor. Tieto položky už nebudú vo vašom vlastníctve.",
@@ -6752,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Zdieľané priečinky boli úspešne pridané"
   },
-  "itemMovedToCollection": {
-    "message": "Položka bola presunutá do zbierky"
-  },
   "itemAddedToSharedFolder": {
     "message": "Položka bola pridaná do zdieľaného priečinka"
-  },
-  "itemMovedToCollections": {
-    "message": "Položka bola presunutá do zbierok"
   },
   "itemAddedToSharedFolders": {
     "message": "Položka bola pridaná do zdieľaných priečinkov"
   },
-  "itemsMovedToCollection": {
-    "message": "Položky blli presunuté do zbierky"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Položky pridané do zdieľaného priečinka"
-  },
-  "itemsMovedToCollections": {
-    "message": "Položky boli presunuté do zbierok"
   },
   "itemsAddedToSharedFolders": {
     "message": "Položky pridané do zdieľaných priečinkov"
@@ -7199,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "Organizácia je pozastavená"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "K položkám v pozastavenej organizácii nie je možné pristupovať. Požiadajte o pomoc vlastníka organizácie."
-  },
   "percentageCompleted": {
     "message": "Hotovo $PERCENT$%",
     "placeholders": {
@@ -7214,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "V koši nie sú žiadne položky"
   },
-  "noItemsInTrashDesc": {
-    "message": "Položky, ktoré odstránite, sa zobrazia tu a po 30 dňoch sa odstránia natrvalo"
-  },
   "noItemsInTrashDescription": {
     "message": "Položky, ktoré odstránite, sa zobrazia tu a po 30 dňoch sa odstránia natrvalo."
-  },
-  "noItemsInVault": {
-    "message": "V trezore nie sú žiadne položky"
   },
   "noItemsInMyVault": {
     "message": "Môj trezor je prázdny"
@@ -7276,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "Trezor chráni viac ako len heslá. Môžete tu bezpečne ukladať prihlasovacie údaje, identifikačné údaje, karty a poznámky."
-  },
   "emptySharedFolderDescription": {
     "message": "Pridajte položky do tohto zdieľaného priečinka a potom poskytnite prístup ďalším členom $VAULT_NAME$.",
     "placeholders": {
@@ -7305,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Ak chcete začať, pridajte prihlasovacie údaje, preukazy, karty a ďalšie položky."
-  },
-  "emptyFavorites": {
-    "message": "Nemáte žiadne obľúbené položky"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Pre rýchly prístup pridajte položky medzi obľúbené."
   },
   "noSearchResults": {
     "message": "Nenašli sa žiadne výsledky vyhľadávania"
@@ -7488,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "Kontaktný telefón banky"
-  },
-  "searchBankAccount": {
-    "message": "Vyhľadať bankový účet"
-  },
-  "searchPassport": {
-    "message": "Vyhľadať pasy"
   },
   "copyAccountNumber": {
     "message": "Kopírovať číslo účtu"
@@ -7695,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Odstrániť zbierku"
-  },
-  "deleteCollectionsCount": {
-    "message": "Odstrániť zbierky ($COUNT$)",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Táto zbierka bude natrvalo odstránená."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Tieto zbierky budú natrvalo odstránené."
   },
   "duplicateAttachmentNameError": {
     "message": "Položky nemôžu mať viacero príloh s rovnakým názvom súboru"
@@ -7950,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Zdieľajte bezpečne položky s ostatnými"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Presunutím položky do zbierky ju môžete bezpečne zdieľať s ostatnými ľuďmi vo vašej organizácii."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "Presunutím položky do zdieľaného priečinka ju môžete bezpečne zdieľať s ostatnými členmi trezora."
   },
@@ -8037,9 +7857,60 @@
     "message": "Možnosť zrušiť kedykoľvek",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Zdieľaná položka bola odstránená",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Položka v tomto Sende bola odstránená, takže odkaz na zdieľanie už nefunguje. Tento Send bude automaticky odstránený o niekoľko minút.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Bezpečná platba cez službu Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Skopírujte a zdieľajte tento odkaz na Send. Zobraziť ho môžu ľudia, ktorých ste vybrali, počas nasledujúcich $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Skopírujte a zdieľajte tento odkaz na Send. Send bude dostupný každému, kto má odkaz a heslo od vás, počas nasledujúcich $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Skopírujte a zdieľajte tento odkaz na Send. Send bude dostupný každému, kto má odkaz, počas nasledujúceho obdobia: $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send bol úspešne vytvorený!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hod.",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
   },
   "confirmingYourUpgrade": {
     "message": "Potvrdenie upgradu",
