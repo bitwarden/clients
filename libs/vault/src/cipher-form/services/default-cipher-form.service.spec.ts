@@ -59,7 +59,10 @@ describe("DefaultCipherFormService", () => {
     cipherServiceMock.encrypt.mockResolvedValue({} as EncryptionContext);
     apiServiceMock.nativeFetch.mockReset().mockResolvedValue({} as Response);
     environmentServiceMock.getEnvironment$.mockReturnValue(
-      of({ getApiUrl: () => "https://vault.example.com/api" } as Environment),
+      of({
+        getApiUrl: () => "https://vault.example.com/api",
+        hasBaseUrl: () => true,
+      } as Environment),
     );
 
     testBed = TestBed.configureTestingModule({
@@ -118,8 +121,18 @@ describe("DefaultCipherFormService", () => {
       expect(cipherServiceMock.createWithServer).not.toHaveBeenCalled();
     });
 
-    it("lets the save report its own error when the check fails before the timeout", async () => {
+    it("sends nothing when the connection fails immediately", async () => {
       apiServiceMock.nativeFetch.mockRejectedValue(new TypeError("Failed to fetch"));
+
+      await expect(service.saveCipher(new CipherView(), config)).rejects.toThrow(
+        ServerUnreachableError,
+      );
+
+      expect(cipherServiceMock.createWithServer).not.toHaveBeenCalled();
+    });
+
+    it("lets the save report its own error when the server responds with an error", async () => {
+      apiServiceMock.nativeFetch.mockResolvedValue({ ok: false, status: 500 } as Response);
       cipherServiceMock.createWithServer.mockRejectedValue(new Error("save failed"));
 
       await expect(service.saveCipher(new CipherView(), config)).rejects.toThrow("save failed");

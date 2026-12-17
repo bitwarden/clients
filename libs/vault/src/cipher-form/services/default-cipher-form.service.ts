@@ -161,17 +161,19 @@ export class DefaultCipherFormService implements CipherFormService {
 
   /**
    * Requests to an unreachable server (e.g. self-hosted behind a disconnected VPN) can hang for
-   * minutes. The SDK cannot cancel a write, and one abandoned midway could still complete later and
-   * duplicate the item on retry, so check that the server responds before sending anything.
+   * minutes, or fail with a technical error. The SDK cannot cancel a write, and one abandoned midway
+   * could still complete later and duplicate the item on retry, so check that the server responds
+   * before sending anything.
    *
-   * Only a timeout is treated as unreachable. Any response, or any other failure, lets the save go
-   * ahead and report its own error.
+   * Any response counts, whatever its status: the save then goes ahead and reports its own error.
    */
   private async assertServerResponds(userId: UserId, cancelSignal?: AbortSignal): Promise<void> {
     const environment = await firstValueFrom(this.environmentService.getEnvironment$(userId));
     const abortController = new AbortController();
     const request = new Request(`${environment.getApiUrl()}/config`, {
       cache: "no-store",
+      // As for other requests, since a proxy in front of a self-hosted server may need cookies
+      credentials: environment.hasBaseUrl() ? "include" : undefined,
       redirect: "manual",
       signal: abortController.signal,
     });
@@ -182,7 +184,7 @@ export class DefaultCipherFormService implements CipherFormService {
     try {
       await this.apiService.nativeFetch(request);
     } catch {
-      if (abortController.signal.aborted && !cancelSignal?.aborted) {
+      if (!cancelSignal?.aborted) {
         throw new ServerUnreachableError();
       }
     } finally {

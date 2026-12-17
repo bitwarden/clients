@@ -30,25 +30,35 @@ import { DefaultCipherFormService } from "../services/default-cipher-form.servic
 import { CipherFormComponent } from "./cipher-form.component";
 
 /**
- * A server behind a VPN. While disconnected, requests hang instead of failing, and complete once
- * the connection is back unless they were aborted.
+ * A server behind a VPN. While disconnected, requests hang and complete once the connection is back
+ * unless they were aborted. While unresolvable, they fail immediately.
  */
 class FakeServer {
   savedItems: string[] = [];
   private connected = true;
+  private resolvable = true;
   private pending = new Set<() => void>();
 
   disconnect() {
     this.connected = false;
   }
 
+  /** The host name no longer resolves, as when the VPN also provides DNS. */
+  stopResolving() {
+    this.resolvable = false;
+  }
+
   reconnect() {
     this.connected = true;
+    this.resolvable = true;
     this.pending.forEach((complete) => complete());
     this.pending.clear();
   }
 
   request<T>(handle: () => T, signal?: AbortSignal): Promise<T> {
+    if (!this.resolvable) {
+      return Promise.reject(new TypeError("Failed to fetch"));
+    }
     return new Promise((resolve, reject) => {
       const complete = () => resolve(handle());
       if (this.connected) {
@@ -132,7 +142,10 @@ describe("CipherFormComponent with an unreachable server", () => {
 
     const environmentService = mock<EnvironmentService>();
     environmentService.getEnvironment$.mockReturnValue(
-      of({ getApiUrl: () => "https://vault.example.com/api" } as Environment),
+      of({
+        getApiUrl: () => "https://vault.example.com/api",
+        hasBaseUrl: () => true,
+      } as Environment),
     );
 
     const cipherArchiveService = mock<CipherArchiveService>();
@@ -203,6 +216,24 @@ describe("CipherFormComponent with an unreachable server", () => {
     clickSave(form);
     await flush();
 
+    expect(server.savedItems).toEqual(["My item"]);
+  });
+
+  it("shows the same error when the connection fails immediately", async () => {
+    server.stopResolving();
+    const form = await openForm("My item");
+    clickSave(form);
+    await flush();
+
+    expect(showToast).toHaveBeenCalledWith({
+      variant: "error",
+      message: "serverUnreachableItemNotSaved",
+    });
+    expect(saveLoading(form)).toBe(false);
+
+    server.reconnect();
+    clickSave(form);
+    await flush();
     expect(server.savedItems).toEqual(["My item"]);
   });
 
