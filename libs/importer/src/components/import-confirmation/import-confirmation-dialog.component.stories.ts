@@ -31,7 +31,7 @@ const withData = (data: ImportConfirmationDialogData) =>
   });
 
 export default {
-  title: "Tools/Import/Confirmation dialog",
+  title: "Import/Confirmation dialog",
   component: ImportConfirmationDialogComponent,
   decorators: [
     moduleMetadata({

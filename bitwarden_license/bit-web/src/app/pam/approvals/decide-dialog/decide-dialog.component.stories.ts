@@ -60,7 +60,7 @@ function withParams(params: DecideDialogParams) {
 }
 
 export default {
-  title: "Web/PAM/Decide Dialog",
+  title: "Decide Dialog",
   component: DecideDialogComponent,
   decorators: [
     applicationConfig({

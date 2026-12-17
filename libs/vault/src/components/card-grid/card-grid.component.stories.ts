@@ -136,7 +136,7 @@ const LONG_NAME_FOLDERS = childFolders([
 ]);
 
 export default {
-  title: "Vault/Card Grid",
+  title: "Card Grid",
   component: CardGridComponent,
   decorators: [
     moduleMetadata({

@@ -111,7 +111,7 @@ function makeGroupService(groups: GroupDetailsView[]) {
 }
 
 export default {
-  title: "Admin Console/Organizations/Groups/Groups List V2",
+  title: "Organizations/Groups/Groups List V2",
   component: GroupsV2Component,
   decorators: [
     moduleMetadata({

@@ -7,7 +7,7 @@ import { VaultCarouselSlideComponent } from "./carousel-slide/carousel-slide.com
 import { VaultCarouselComponent } from "./carousel.component";
 
 export default {
-  title: "Vault/Carousel",
+  title: "Carousel",
   component: VaultCarouselComponent,
   decorators: [
     moduleMetadata({

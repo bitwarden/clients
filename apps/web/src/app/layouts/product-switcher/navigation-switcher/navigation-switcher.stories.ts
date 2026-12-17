@@ -199,7 +199,7 @@ const translations: Record<string, string> = {
 };
 
 export default {
-  title: "Web/Navigation Product Switcher",
+  title: "Navigation Product Switcher",
   decorators: [
     positionFixedWrapperDecorator(),
     moduleMetadata({

@@ -42,7 +42,7 @@ type StoryArgs = {
 };
 
 export default {
-  title: "Browser/DIRT/Phishing Warning",
+  title: "Phishing Warning",
   component: PhishingWarningComponent,
   decorators: [
     moduleMetadata({

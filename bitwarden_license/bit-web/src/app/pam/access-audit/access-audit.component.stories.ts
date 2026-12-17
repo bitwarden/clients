@@ -506,7 +506,7 @@ function audit(
 }
 
 export default {
-  title: "Web/PAM/Access Audit",
+  title: "Access Audit",
   component: AccessAuditComponent,
   beforeEach: startClockAtStoryNow,
   decorators: [

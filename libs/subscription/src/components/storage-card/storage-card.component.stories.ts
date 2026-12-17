@@ -13,7 +13,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
 import { Storage, StorageCardComponent } from "../..";
 
 export default {
-  title: "Billing/Storage Card",
+  title: "Storage Card",
   component: StorageCardComponent,
   description:
     "Displays storage usage with a visual progress bar and action buttons for adding or removing storage.",

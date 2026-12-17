@@ -166,7 +166,7 @@ function pam(
 }
 
 export default {
-  title: "Web/PAM/Cipher View Banner",
+  title: "Cipher View Banner",
   component: CipherViewBannerComponent,
   decorators: [
     applicationConfig({

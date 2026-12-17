@@ -39,7 +39,7 @@ import {
 import { RegistrationStartComponent } from "./registration-start.component";
 
 export default {
-  title: "Auth/Registration/Registration Start",
+  title: "Registration/Registration Start",
   component: RegistrationStartComponent,
 } as Meta;
 

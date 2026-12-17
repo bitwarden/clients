@@ -257,7 +257,7 @@ const autotype: ContentSet = {
 };
 
 export default {
-  title: "Billing/Premium Upgrade Nudge",
+  title: "Premium Upgrade Nudge",
   component: PremiumUpgradeNudgeComponent,
   decorators: [
     moduleMetadata({

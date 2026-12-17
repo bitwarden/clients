@@ -9,7 +9,7 @@ import { actionsData, itemsFactory } from "./storybook-utils";
  * Displays the Access Selector in a dialog.
  */
 export default {
-  title: "Admin Console/Organizations/Access Selector/Dialog",
+  title: "Organizations/Access Selector/Dialog",
   decorators: baseComponentDefinition.decorators,
 } as Meta;
 

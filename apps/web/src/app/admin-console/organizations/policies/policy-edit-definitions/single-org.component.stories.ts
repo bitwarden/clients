@@ -6,7 +6,7 @@ import { SingleOrgPolicy } from "./single-org.component";
 
 export default {
   ...policyDrawerMeta(new SingleOrgPolicy()),
-  title: "Admin Console/Organizations/Policies/Single Organization",
+  title: "Organizations/Policies/Single Organization",
 };
 
 type Story = StoryObj<PolicyDialogStoryArgs>;

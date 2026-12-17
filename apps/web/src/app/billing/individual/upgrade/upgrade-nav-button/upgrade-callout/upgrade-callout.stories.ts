@@ -7,7 +7,7 @@ import { UpgradeFlowService } from "@bitwarden/web-vault/app/billing/individual/
 import { UpgradeCalloutComponent } from "@bitwarden/web-vault/app/billing/individual/upgrade/upgrade-nav-button/upgrade-callout/upgrade-callout.component";
 
 export default {
-  title: "Billing/Upgrade Callout",
+  title: "Upgrade Callout",
   component: UpgradeCalloutComponent,
   decorators: [
     moduleMetadata({

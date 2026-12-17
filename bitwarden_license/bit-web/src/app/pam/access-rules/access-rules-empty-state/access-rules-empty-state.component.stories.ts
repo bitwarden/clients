@@ -7,7 +7,7 @@ import { I18nMockService } from "@bitwarden/components";
 import { AccessRulesEmptyStateComponent } from "./access-rules-empty-state.component";
 
 export default {
-  title: "Web/PAM/Access Rules Empty State",
+  title: "Access Rules Empty State",
   component: AccessRulesEmptyStateComponent,
   decorators: [
     moduleMetadata({

@@ -25,7 +25,7 @@ import { ReportVariant } from "../models/report-variant";
 import { ReportCardComponent } from "./report-card.component";
 
 export default {
-  title: "Web/Reports/Card",
+  title: "Reports/Card",
   component: ReportCardComponent,
   decorators: [
     moduleMetadata({

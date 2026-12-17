@@ -59,7 +59,7 @@ const mockSsoResponse = new OrganizationSsoResponse({
 });
 
 export default {
-  title: "Admin Console/Auth/SSO Settings",
+  title: "SSO Settings",
   component: SsoManageComponent,
   decorators: [
     moduleMetadata({

@@ -34,7 +34,7 @@ function withParams(params: AssignTargetDialogParams) {
 }
 
 export default {
-  title: "Web/PAM/Rotation/Assign Target Dialog",
+  title: "Rotation/Assign Target Dialog",
   component: AssignTargetDialogComponent,
   decorators: [
     applicationConfig({

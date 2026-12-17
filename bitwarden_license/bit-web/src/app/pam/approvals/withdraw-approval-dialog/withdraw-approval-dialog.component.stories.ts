@@ -30,7 +30,7 @@ function withParams(data: WithdrawApprovalDialogParams) {
 }
 
 export default {
-  title: "Web/PAM/Withdraw Approval Dialog",
+  title: "Withdraw Approval Dialog",
   component: WithdrawApprovalDialogComponent,
   decorators: [
     applicationConfig({

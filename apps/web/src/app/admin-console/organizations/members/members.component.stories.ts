@@ -274,7 +274,7 @@ const atUrl =
   };
 
 export default {
-  title: "Admin Console/Organizations/Members/Members",
+  title: "Organizations/Members/Members",
   component: MembersComponent,
   render: () => ({ template: `<router-outlet></router-outlet>` }),
   decorators: [

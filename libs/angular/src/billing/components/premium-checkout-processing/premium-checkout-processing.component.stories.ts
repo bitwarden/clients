@@ -59,7 +59,7 @@ const processingStory = ({
 const dark = (story: Story): Story => ({ ...story, globals: { theme: "dark" } });
 
 export default {
-  title: "Billing/Premium Checkout Processing",
+  title: "Premium Checkout Processing",
   component: PremiumCheckoutProcessingComponent,
   parameters: {
     design: {

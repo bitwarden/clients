@@ -9,7 +9,7 @@ import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests"
 import { ManageClientNameDialogComponent } from "./manage-client-name-dialog.component";
 
 export default {
-  title: "Admin Console/Providers/Clients/Manage Client Name Dialog",
+  title: "Clients/Manage Client Name Dialog",
   component: ManageClientNameDialogComponent,
   decorators: [
     moduleMetadata({

@@ -69,7 +69,7 @@ const atPopoutUrl =
   };
 
 export default {
-  title: "Browser/Autofill/HTTP Authentication Popout",
+  title: "HTTP Authentication Popout",
   component: HttpAuthenticationComponent,
   render: () => ({ template: `<router-outlet></router-outlet>` }),
   decorators: [

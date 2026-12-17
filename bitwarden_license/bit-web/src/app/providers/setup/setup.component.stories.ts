@@ -54,7 +54,7 @@ const mockStripeService: Partial<StripeService> = {
 };
 
 export default {
-  title: "Admin Console/Providers/Setup/Setup",
+  title: "Setup/Setup",
   component: SetupComponent,
   decorators: [
     moduleMetadata({

@@ -149,7 +149,7 @@ function makePolicyApiService(policies: PolicyResponse[]) {
 }
 
 export default {
-  title: "Admin Console/Organizations/Policies/Policies",
+  title: "Organizations/Policies/Policies",
   component: PoliciesComponent,
   render: () => ({ template: `<router-outlet></router-outlet>` }),
   decorators: [

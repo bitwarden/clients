@@ -81,7 +81,7 @@ const organizationOnlyCiphers = ciphers.filter((c) => c.organizationId != undefi
 const deletedOrganizationOnlyCiphers = deletedCiphers.filter((c) => c.organizationId != undefined);
 
 export default {
-  title: "Web/Vault/Items",
+  title: "Items",
   component: VaultItemsComponent,
   decorators: [
     componentWrapperDecorator((story) => `<bit-layout>${story}</bit-layout>`),

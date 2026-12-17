@@ -6,7 +6,7 @@ import { PasswordGeneratorPolicy } from "./password-generator.component";
 
 export default {
   ...policyDrawerMeta(new PasswordGeneratorPolicy()),
-  title: "Admin Console/Organizations/Policies/Password Generator",
+  title: "Organizations/Policies/Password Generator",
 };
 
 type Story = StoryObj<PolicyDialogStoryArgs>;

@@ -63,7 +63,7 @@ function shell(options: ShellOptions = {}) {
 }
 
 export default {
-  title: "Web/PAM/Access Requests/Shell",
+  title: "Access Requests/Shell",
   component: AccessRequestsComponent,
   decorators: [
     applicationConfig({

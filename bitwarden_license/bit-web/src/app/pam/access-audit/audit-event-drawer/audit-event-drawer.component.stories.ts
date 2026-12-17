@@ -126,7 +126,7 @@ function params(row: AuditRow, linked: boolean, permitted = linked): AuditEventD
 }
 
 export default {
-  title: "Web/PAM/Access Audit/Event Drawer",
+  title: "Access Audit/Event Drawer",
   component: AuditEventDrawerComponent,
   decorators: [
     moduleMetadata({

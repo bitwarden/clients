@@ -116,7 +116,7 @@ const atUrl =
   };
 
 export default {
-  title: "Web/PAM/Access Rule Edit",
+  title: "Access Rule Edit",
   component: AccessRuleEditComponent,
   render: () => ({ template: `<router-outlet></router-outlet>` }),
   decorators: [

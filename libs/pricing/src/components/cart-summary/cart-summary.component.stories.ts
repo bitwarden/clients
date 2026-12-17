@@ -9,7 +9,7 @@ import { CartSummaryComponent, DiscountTypes } from "../..";
 import { Cart } from "../../types/cart";
 
 export default {
-  title: "Billing/Cart Summary",
+  title: "Cart Summary",
   component: CartSummaryComponent,
   description: "A summary of the items in the cart, including pricing details.",
   decorators: [

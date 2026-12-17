@@ -70,7 +70,7 @@ type StoryArgs = {
 };
 
 export default {
-  title: "Admin Console/Organizations/Members/Invite Members Dialog/By Link Tab",
+  title: "Organizations/Members/Invite Members Dialog/By Link Tab",
   component: ByLinkTabComponent,
   args: {
     verifiedDomains: "",

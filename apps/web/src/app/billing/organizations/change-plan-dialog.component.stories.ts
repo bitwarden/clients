@@ -216,7 +216,7 @@ const mockInvoicePreviewService: Partial<InvoicePreviewService> = {
 };
 
 export default {
-  title: "Billing/Organizations/Change Plan Dialog",
+  title: "Organizations/Change Plan Dialog",
   component: ChangePlanDialogComponent,
   decorators: [
     moduleMetadata({

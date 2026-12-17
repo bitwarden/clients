@@ -17,7 +17,7 @@ import { SubscriptionPreview } from "../../types/subscription-preview";
 import { SubscriptionCardComponent } from "./subscription-card.component";
 
 export default {
-  title: "Billing/Subscription Card",
+  title: "Subscription Card",
   component: SubscriptionCardComponent,
   description:
     "Displays subscription status, payment details, and action prompts based on subscription state.",

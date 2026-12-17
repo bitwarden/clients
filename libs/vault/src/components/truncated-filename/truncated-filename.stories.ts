@@ -5,7 +5,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { TruncatedFilenameComponent } from "./truncated-filename.component";
 
 export default {
-  title: "Vault/Truncated Filename",
+  title: "Truncated Filename",
   component: TruncatedFilenameComponent,
   decorators: [
     moduleMetadata({

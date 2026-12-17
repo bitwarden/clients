@@ -149,7 +149,7 @@ const connectorTemplate = `
 `;
 
 export default {
-  title: "Web/PAM/Rotation/Assignment Picker",
+  title: "Rotation/Assignment Picker",
   component: AssignmentPickerComponent,
   decorators: [
     moduleMetadata({

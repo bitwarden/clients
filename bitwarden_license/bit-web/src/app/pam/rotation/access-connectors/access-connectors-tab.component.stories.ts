@@ -145,7 +145,7 @@ const routes: Routes = [
 ];
 
 export default {
-  title: "Web/PAM/Rotation/Access Connectors Tab",
+  title: "Rotation/Access Connectors Tab",
   component: AccessConnectorsTabComponent,
   render: () => ({ template: `<router-outlet></router-outlet>` }),
   // The last-seen labels are relative to `Date.now()`, so the clock starts where the dates do.

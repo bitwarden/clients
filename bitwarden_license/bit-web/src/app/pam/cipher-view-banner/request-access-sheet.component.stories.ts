@@ -43,7 +43,7 @@ function preCheck(options: {
 }
 
 export default {
-  title: "Web/PAM/Request Access Sheet",
+  title: "Request Access Sheet",
   component: RequestAccessSheetComponent,
   beforeEach: startClockAtStoryNow,
   decorators: [

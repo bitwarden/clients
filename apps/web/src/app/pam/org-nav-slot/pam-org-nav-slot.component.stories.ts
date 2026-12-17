@@ -76,7 +76,7 @@ function featureFlags(options: { rotationEnabled?: boolean } = {}) {
 }
 
 export default {
-  title: "Web/PAM/Org Nav Slot",
+  title: "Org Nav Slot",
   component: PamOrgNavSlotComponent,
   decorators: [
     atUrl("/pam/access-rules"),

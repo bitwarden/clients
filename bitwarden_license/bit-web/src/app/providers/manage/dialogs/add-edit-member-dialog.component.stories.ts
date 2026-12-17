@@ -75,7 +75,7 @@ function storyMeta(dialogParams: AddEditMemberDialogParams) {
 }
 
 export default {
-  title: "Admin Console/Providers/Manage/Dialogs/Add Edit Member Dialog",
+  title: "Manage/Dialogs/Add Edit Member Dialog",
   component: AddEditMemberDialogComponent,
   decorators: [
     applicationConfig({

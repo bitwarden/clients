@@ -64,7 +64,7 @@ const mockPremiumTierNoPricingData: PersonalSubscriptionPricingTier = {
 };
 
 export default {
-  title: "Billing/Premium Upgrade Dialog",
+  title: "Premium Upgrade Dialog",
   component: PremiumUpgradeDialogComponent,
   description: "A dialog for upgrading to Premium subscription",
   decorators: [

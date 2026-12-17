@@ -25,7 +25,7 @@ const mockOrganizationId = "org-123" as OrganizationId;
 class StubHeaderComponent {}
 
 export default {
-  title: "Admin Console/Organizations/Reports/Reports Home",
+  title: "Organizations/Reports/Reports Home",
   component: ReportsHomeComponent,
   decorators: [
     moduleMetadata({

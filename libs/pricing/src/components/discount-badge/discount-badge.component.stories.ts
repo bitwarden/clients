@@ -6,7 +6,7 @@ import { BadgeModule } from "@bitwarden/components";
 import { Discount, DiscountBadgeComponent, DiscountTypes } from "../..";
 
 export default {
-  title: "Billing/Discount Badge",
+  title: "Discount Badge",
   component: DiscountBadgeComponent,
   description: "A badge component that displays discount information (percentage or fixed amount).",
   decorators: [

@@ -757,7 +757,7 @@ const buildProviders = (args: StoryArgs) => {
 };
 
 export default {
-  title: "Browser/Vault/VaultPopupListTable",
+  title: "VaultPopupListTable",
   component: VaultPopupListTableComponent,
 } as Meta<VaultPopupListTableComponent>;
 

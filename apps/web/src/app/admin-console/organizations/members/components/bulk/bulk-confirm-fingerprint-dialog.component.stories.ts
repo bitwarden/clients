@@ -52,7 +52,7 @@ const withRows = (dialogRows: BulkConfirmFingerprintRow[]) => ({
 });
 
 export default {
-  title: "Admin Console/Organizations/Members/Bulk Actions/Bulk Confirm Fingerprint Dialog",
+  title: "Organizations/Members/Bulk Actions/Bulk Confirm Fingerprint Dialog",
   component: BulkConfirmFingerprintDialogComponent,
   decorators: [
     moduleMetadata({

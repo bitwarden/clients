@@ -9,7 +9,7 @@ import { AutomaticAppLoginPolicy } from "./automatic-app-login.component";
 
 export default {
   ...policyDrawerMeta(new AutomaticAppLoginPolicy()),
-  title: "Admin Console/Organizations/Policies/Automatic App Login",
+  title: "Organizations/Policies/Automatic App Login",
 } satisfies Meta<PolicyDialogStoryArgs>;
 
 type Story = StoryObj<PolicyDialogStoryArgs>;

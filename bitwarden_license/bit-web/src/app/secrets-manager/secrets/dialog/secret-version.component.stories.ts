@@ -89,7 +89,7 @@ function storyProviders(
 }
 
 export default {
-  title: "Web/Secrets Manager/Secret Version Dialog",
+  title: "Secret Version Dialog",
   component: SecretVersionDialogComponent,
   decorators: [
     applicationConfig({

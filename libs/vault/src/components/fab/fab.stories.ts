@@ -5,7 +5,7 @@ import { formatArgsForCodeSnippet } from "@bitwarden/storybook";
 import { VaultFabComponent } from "./fab.component";
 
 export default {
-  title: "Vault/FAB",
+  title: "FAB",
   component: VaultFabComponent,
   args: {
     vaultFab: "bwi-plus",

@@ -9,7 +9,7 @@ import { BlockClaimedDomainAccountCreationPolicy } from "./block-claimed-domain-
 
 export default {
   ...policyDrawerMeta(new BlockClaimedDomainAccountCreationPolicy()),
-  title: "Admin Console/Organizations/Policies/Block Claimed Domain Account Creation",
+  title: "Organizations/Policies/Block Claimed Domain Account Creation",
 } satisfies Meta<PolicyDrawerStoryArgs>;
 
 type Story = StoryObj<PolicyDrawerStoryArgs>;

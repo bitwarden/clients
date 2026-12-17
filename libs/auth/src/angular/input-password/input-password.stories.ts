@@ -26,7 +26,7 @@ import { DEFAULT_KDF_CONFIG } from "@bitwarden/legacy-crypto";
 import { InputPasswordComponent, InputPasswordFlow } from "./input-password.component";
 
 export default {
-  title: "Auth/Input Password",
+  title: "Input Password",
   component: InputPasswordComponent,
   decorators: [
     applicationConfig({

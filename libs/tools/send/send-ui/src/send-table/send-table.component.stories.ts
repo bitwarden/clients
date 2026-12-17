@@ -66,7 +66,7 @@ dataSource.data = [
 ];
 
 export default {
-  title: "Tools/Sends/Send Table",
+  title: "Sends/Send Table",
   component: SendTableComponent,
   decorators: [
     moduleMetadata({

@@ -401,7 +401,7 @@ const rootProviders = [
 ];
 
 export default {
-  title: "Admin Console/Organizations/Collections/Vault",
+  title: "Organizations/Collections/Vault",
   component: VaultComponent,
   decorators: [
     atUrl(`/organizations/${organization.id}/vault?collectionId=col-1`),

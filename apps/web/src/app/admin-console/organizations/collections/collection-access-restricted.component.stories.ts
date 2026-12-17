@@ -6,7 +6,7 @@ import { PreloadedEnglishI18nModule } from "../../../core/tests";
 import { CollectionAccessRestrictedComponent } from "./collection-access-restricted.component";
 
 export default {
-  title: "Admin Console/Organizations/Collections/Collection Access Restricted",
+  title: "Organizations/Collections/Collection Access Restricted",
   component: CollectionAccessRestrictedComponent,
   decorators: [
     moduleMetadata({

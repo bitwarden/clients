@@ -171,7 +171,7 @@ const sharedProviders = [
 ];
 
 export default {
-  title: "Admin Console/Organizations/Groups/Group Add-Edit Dialog",
+  title: "Organizations/Groups/Group Add-Edit Dialog",
   decorators: [
     moduleMetadata({
       imports: [

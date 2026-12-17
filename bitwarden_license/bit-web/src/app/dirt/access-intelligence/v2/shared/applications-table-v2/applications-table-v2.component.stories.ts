@@ -66,7 +66,7 @@ const createSampleData = (): ApplicationTableRowV2[] => [
 ];
 
 export default {
-  title: "DIRT/Access Intelligence/Applications Table",
+  title: "Access Intelligence/Applications Table",
   component: ApplicationsTableV2Component,
   decorators: [
     componentWrapperDecorator(

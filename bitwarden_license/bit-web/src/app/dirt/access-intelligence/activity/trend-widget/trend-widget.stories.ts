@@ -20,7 +20,7 @@ import { TrendWidgetComponent } from "./trend-widget.component";
 const theme$ = new BehaviorSubject<Theme>(ThemeTypes.Light);
 
 export default {
-  title: "DIRT/Access Intelligence/Trend Widget",
+  title: "Access Intelligence/Trend Widget",
   component: TrendWidgetComponent,
   decorators: [
     themeToolbarDecorator(theme$),

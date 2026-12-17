@@ -418,7 +418,7 @@ function decoratorsFor(
 }
 
 export default {
-  title: "Tools/Import/Controls",
+  title: "Import/Controls",
   component: ImportControlsComponent,
 } as Meta<ImportControlsComponent>;
 

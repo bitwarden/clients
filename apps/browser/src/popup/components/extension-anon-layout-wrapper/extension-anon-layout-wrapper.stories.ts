@@ -41,7 +41,7 @@ import {
 } from "./extension-anon-layout-wrapper.component";
 
 export default {
-  title: "Browser/Extension Anon Layout Wrapper",
+  title: "Extension Anon Layout Wrapper",
   component: ExtensionAnonLayoutWrapperComponent,
 } as Meta;
 

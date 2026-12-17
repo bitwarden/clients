@@ -118,7 +118,7 @@ const mockOrganizationApiService = {
 };
 
 export default {
-  title: "Admin Console/Organizations/Settings/Account",
+  title: "Organizations/Settings/Account",
   component: AccountComponent,
   decorators: [
     moduleMetadata({

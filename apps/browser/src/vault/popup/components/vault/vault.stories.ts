@@ -874,7 +874,7 @@ const buildProviders = (args: StoryArgs) => {
 };
 
 export default {
-  title: "Browser/Vault/VaultComponent",
+  title: "VaultComponent",
   component: VaultComponent,
 } as Meta<VaultComponent>;
 

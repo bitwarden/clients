@@ -14,7 +14,7 @@ function expiringIn(ms: number): AccessBadgeState {
 }
 
 export default {
-  title: "Web/PAM/Access State Badge",
+  title: "Access State Badge",
   component: AccessStateBadgeComponent,
   decorators: [
     moduleMetadata({

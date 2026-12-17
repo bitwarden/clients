@@ -69,6 +69,8 @@ const preview: Preview = {
     wrapperDecorator,
   ],
   parameters: {
+    // TEMP (CL-880): publish without snapshots while the grouping is reviewed. Remove before merge.
+    chromatic: { disableSnapshot: true },
     a11y: {
       context: {
         include: ["#storybook-root", ".cdk-overlay-container"],

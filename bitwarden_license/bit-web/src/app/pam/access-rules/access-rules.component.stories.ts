@@ -102,7 +102,7 @@ function pamApi(listAccessRules: () => Promise<AccessRuleView[]>): Partial<Acces
 }
 
 export default {
-  title: "Web/PAM/Access Rules",
+  title: "Access Rules",
   component: AccessRulesComponent,
   beforeEach: startClockAtStoryNow,
   decorators: [

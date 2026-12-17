@@ -27,7 +27,7 @@ function storyProviders(authStatus: AuthenticationStatus) {
 }
 
 export default {
-  title: "Admin Console/Providers/Setup/Setup Provider",
+  title: "Setup/Setup Provider",
   component: SetupProviderComponent,
   render: () => ({ template: `<router-outlet></router-outlet>` }),
   decorators: [

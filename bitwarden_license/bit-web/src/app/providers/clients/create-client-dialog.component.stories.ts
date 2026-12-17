@@ -64,7 +64,7 @@ function storyProviders(discountPercentage: number | null) {
 }
 
 export default {
-  title: "Admin Console/Providers/Clients/Create Client Dialog",
+  title: "Clients/Create Client Dialog",
   component: CreateClientDialogComponent,
   decorators: [
     moduleMetadata({

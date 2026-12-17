@@ -75,7 +75,7 @@ function pam(
 }
 
 export default {
-  title: "Web/PAM/Vault Row Lease Badge",
+  title: "Vault Row Lease Badge",
   component: VaultRowLeaseBadgeComponent,
   decorators: [
     applicationConfig({

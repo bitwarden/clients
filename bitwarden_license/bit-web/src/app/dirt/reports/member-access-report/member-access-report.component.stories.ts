@@ -114,7 +114,7 @@ class MockPlatformUtilsService implements Partial<PlatformUtilsService> {
 }
 
 export default {
-  title: "DIRT/Reports/Member Access Report",
+  title: "Reports/Member Access Report",
   component: MemberAccessReportComponent,
   decorators: [
     componentWrapperDecorator(

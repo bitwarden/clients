@@ -33,7 +33,7 @@ function storyProviders(addableOrganizations: AddableOrganizationResponse[]) {
 }
 
 export default {
-  title: "Admin Console/Providers/Clients/Add Existing Organization Dialog",
+  title: "Clients/Add Existing Organization Dialog",
   component: AddExistingOrganizationDialogComponent,
   decorators: [
     moduleMetadata({

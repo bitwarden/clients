@@ -116,7 +116,7 @@ const render: StoryObj<StoryArgs>["render"] = (args) => ({
 });
 
 export default {
-  title: "Admin Console/Organizations/Collections/Vault Filter",
+  title: "Organizations/Collections/Vault Filter",
   component: VaultFilterComponent,
   args: {
     activeFilter: new VaultFilter(),

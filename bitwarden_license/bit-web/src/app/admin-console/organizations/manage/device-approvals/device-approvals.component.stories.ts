@@ -145,7 +145,7 @@ const rootProviders = applicationConfig({
 });
 
 export default {
-  title: "Admin Console/Organizations/Manage/Device Approvals",
+  title: "Organizations/Manage/Device Approvals",
   component: DeviceApprovalsComponent,
   decorators: [
     componentWrapperDecorator(

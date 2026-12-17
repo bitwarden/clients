@@ -24,7 +24,7 @@ const mockOnboardingService = {
 const mockOrganizationId = "story-org-id" as OrganizationId;
 
 export default {
-  title: "DIRT/Access Intelligence/New Admin Welcome Dialog",
+  title: "Access Intelligence/New Admin Welcome Dialog",
   component: NewAdminWelcomeDialogComponent,
   decorators: [
     applicationConfig({

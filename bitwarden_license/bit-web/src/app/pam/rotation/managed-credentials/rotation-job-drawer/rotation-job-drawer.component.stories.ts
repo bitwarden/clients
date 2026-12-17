@@ -200,7 +200,7 @@ function withParams(job: JobView, showCredential = true) {
 }
 
 export default {
-  title: "Web/PAM/Rotation/Job Drawer",
+  title: "Rotation/Job Drawer",
   component: RotationJobDrawerComponent,
   decorators: [
     applicationConfig({
