@@ -47,7 +47,13 @@ function countGapFolders(rows: GatingGapRow[] | null): number | null {
   if (rows == null) {
     return null;
   }
-  return new Set(rows.flatMap((row) => row.ungatedCollections.map((ref) => ref.id))).size;
+  const folderIds = new Set<string>();
+  for (const row of rows) {
+    for (const ref of row.ungatedCollections) {
+      folderIds.add(ref.id);
+    }
+  }
+  return folderIds.size;
 }
 
 export type CoverageViewState =

@@ -21,8 +21,8 @@ export class GovernanceExportService {
     const t = (key: string) => this.i18nService.t(key);
     const columns = {
       item: t("pamGovernanceColumnItem"),
-      protectedIn: t("pamGovernanceColumnGatedIn"),
-      notProtectedIn: t("pamGovernanceColumnUngatedIn"),
+      protectedIn: t("pamGovernanceColumnGatedInRevised"),
+      notProtectedIn: t("pamGovernanceColumnUngatedInRevised"),
     };
     return toSafeCsv(
       rows.map((row) => ({

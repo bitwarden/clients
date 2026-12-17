@@ -25,16 +25,18 @@
         [label]="'pamGovernanceMoreChip' | i18n: rest().length"
         [attr.aria-label]="
           variant() === 'reachable'
-            ? ('pamGovernanceMoreReachableSharedFolder' | i18n: rest().length)
-            : ('pamGovernanceMoreProtectedSharedFolder' | i18n: rest().length)
+            ? ('pamGovernanceMoreReachableSharedFolderRevised' | i18n: rest().length)
+            : ('pamGovernanceMoreProtectedSharedFolderRevised' | i18n: rest().length)
         "
         [bitPopoverTriggerFor]="morePopover"
       ></button>
       <bit-popover
         #morePopover
         [title]="
-          (variant() === 'reachable' ? 'pamGovernanceReachableThrough' : 'pamGovernanceProtectedIn')
-            | i18n
+          (variant() === 'reachable'
+            ? 'pamGovernanceReachableThroughRevised'
+            : 'pamGovernanceProtectedInRevised'
+          ) | i18n
         "
       >
         <ul class="tw-m-0 tw-flex tw-list-none tw-flex-col tw-items-start tw-gap-2 tw-p-0">

@@ -29,11 +29,13 @@ export default {
           useFactory: () =>
             new I18nMockService({
               pamGovernanceMoreChip: "+__$1__",
-              pamGovernanceMoreReachableSharedFolder: "__$1__ more accessible shared folders",
-              pamGovernanceMoreProtectedSharedFolder: "__$1__ more controlled shared folders",
+              pamGovernanceMoreReachableSharedFolderRevised:
+                "__$1__ more accessible shared folders",
+              pamGovernanceMoreProtectedSharedFolderRevised:
+                "__$1__ more controlled shared folders",
               pamGovernanceNone: "None",
-              pamGovernanceReachableThrough: "Accessible in",
-              pamGovernanceProtectedIn: "Controlled in",
+              pamGovernanceReachableThroughRevised: "Accessible in",
+              pamGovernanceProtectedInRevised: "Controlled in",
               close: "Close",
             }),
         },

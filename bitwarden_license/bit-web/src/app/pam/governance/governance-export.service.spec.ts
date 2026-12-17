@@ -46,8 +46,8 @@ describe("GovernanceExportService", () => {
       expect(parse(csv)).toEqual([
         {
           pamGovernanceColumnItem: "Prod DB",
-          pamGovernanceColumnGatedIn: "Production; Staging",
-          pamGovernanceColumnUngatedIn: "'=Shared logins",
+          pamGovernanceColumnGatedInRevised: "Production; Staging",
+          pamGovernanceColumnUngatedInRevised: "'=Shared logins",
         },
       ]);
     });
@@ -64,8 +64,8 @@ describe("GovernanceExportService", () => {
 
       expect(rows[1]).toEqual({
         pamGovernanceColumnItem: "pamGovernanceUnknownItemRef 7a2e9a4b",
-        pamGovernanceColumnGatedIn: "pamGovernanceUnknownSharedFolderRef 0b6f8f0e",
-        pamGovernanceColumnUngatedIn: "pamGovernanceUnknownSharedFolderRef 9c0d1e2f",
+        pamGovernanceColumnGatedInRevised: "pamGovernanceUnknownSharedFolderRef 0b6f8f0e",
+        pamGovernanceColumnUngatedInRevised: "pamGovernanceUnknownSharedFolderRef 9c0d1e2f",
       });
     });
 

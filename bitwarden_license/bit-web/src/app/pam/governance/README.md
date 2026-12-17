@@ -63,8 +63,7 @@ order); the page only wires it to signals.
   unavailable state does not say why.
 - The server returns no username. The Item cell shows the viewer's own decrypted copy's subtitle (the login username) under the name, and nothing for an item the viewer holds no copy of.
 - A failed read (as opposed to a withheld list) sets `GovernanceService.loadFailed`; the page then keeps the toolbar and table header and shows the error in the table body.
-- Deliberate differences from the prototype design: the summary cards reuse `app-governance-tile`, so
-  they carry an icon and the tile label typography; the page keeps its "Rules" column; the
+- Deliberate differences from the prototype design: the summary cards reuse `app-governance-tile` and carry no icon; the page has no Rule column; the
   actions column is 64px and holds one control per row, an edit-item link that is always visible (not
   only on row hover) so it stays reachable by keyboard and touch. The scan-failed state is the one empty state and does not say what is hidden beyond
   the failed scan.

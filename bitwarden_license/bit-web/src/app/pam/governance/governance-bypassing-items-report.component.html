@@ -1,5 +1,5 @@
 <app-header [title]="'pamGovernanceAccessCoverage' | i18n">
-  <span slot="subtitle">{{ "pamGovernanceBypassingSubtitle" | i18n }}</span>
+  <span slot="subtitle">{{ "pamGovernanceBypassingSubtitleRevised" | i18n }}</span>
 </app-header>
 
 <bit-section [attr.aria-busy]="loadingRows()">
@@ -20,7 +20,7 @@
     } @else if (viewState() !== "error") {
       <div class="tw-mb-4 tw-flex tw-flex-col tw-gap-1">
         <h2 bitTypography="h5" class="tw-m-0 tw-text-fg-heading">
-          {{ "pamGovernanceCoverageGaps" | i18n }}
+          {{ "pamGovernanceCoverageGapsRevised" | i18n }}
         </h2>
         <p bitTypography="body2" class="tw-m-0 tw-text-fg-body">
           {{ "pamGovernanceCoverageGapsDescriptionSharedFolder" | i18n }}
@@ -46,7 +46,10 @@
           [placeholderText]="'pamGovernanceFilterFoldersSharedFolder' | i18n"
         >
           @if (reachableOptions().length > 0) {
-            <bit-filter-section [label]="'pamGovernanceFilterReachableSection' | i18n" collapsible>
+            <bit-filter-section
+              [label]="'pamGovernanceFilterReachableSectionRevised' | i18n"
+              collapsible
+            >
               @for (option of reachableOptions(); track option.id) {
                 <bit-filter-option [value]="option.id" [iconTile]="reachableTile">{{
                   option.label
@@ -55,7 +58,10 @@
             </bit-filter-section>
           }
           @if (protectedOptions().length > 0) {
-            <bit-filter-section [label]="'pamGovernanceFilterProtectedSection' | i18n" collapsible>
+            <bit-filter-section
+              [label]="'pamGovernanceFilterProtectedSectionRevised' | i18n"
+              collapsible
+            >
               @for (option of protectedOptions(); track option.id) {
                 <bit-filter-option [value]="option.id" [iconTile]="protectedTile">{{
                   option.label
@@ -75,7 +81,7 @@
           [bitAction]="exportCsv"
           [disabled]="exportDisabled()"
         >
-          {{ "pamGovernanceExportCsv" | i18n }}
+          {{ "pamGovernanceExportCsvRevised" | i18n }}
         </button>
       </bit-table-toolbar>
       <div slot="empty">
@@ -83,8 +89,10 @@
           @case ("error") {
             <bit-status-lockup>
               <bit-svg slot="graphic" [content]="reportBreachSvg" />
-              <span slot="title">{{ "pamGovernanceScanFailedTitle" | i18n }}</span>
-              <span slot="description">{{ "pamGovernanceScanFailedDescription" | i18n }}</span>
+              <span slot="title">{{ "pamGovernanceScanFailedTitleRevised" | i18n }}</span>
+              <span slot="description">{{
+                "pamGovernanceScanFailedDescriptionRevised" | i18n
+              }}</span>
               <button
                 slot="button"
                 type="button"
@@ -101,7 +109,7 @@
             <bit-status-lockup>
               <span slot="title">{{ "pamGovernanceNoRulesTitle" | i18n }}</span>
               <span slot="description">{{
-                "pamGovernanceNoRulesDescriptionSharedFolder" | i18n
+                "pamGovernanceNoRulesDescriptionSharedFolderRevised" | i18n
               }}</span>
               @if (links()?.createAccessRule; as createAccessRule) {
                 <a
@@ -121,14 +129,14 @@
             <bit-status-lockup>
               <span slot="title">{{ "pamGovernanceAllCaughtUpTitle" | i18n }}</span>
               <span slot="description">{{
-                "pamGovernanceAllCaughtUpDescriptionSharedFolder" | i18n
+                "pamGovernanceAllCaughtUpDescriptionSharedFolderRevised" | i18n
               }}</span>
             </bit-status-lockup>
           }
           @case ("no-search") {
             <bit-status-lockup>
               <span slot="title">{{
-                "pamGovernanceNoItemsMatchQuery" | i18n: search().trim()
+                "pamGovernanceNoItemsMatchQueryRevised" | i18n: search().trim()
               }}</span>
               <button
                 slot="button"
@@ -202,7 +210,7 @@
         </bit-cell>
       </bit-column>
       <bit-column width="minmax(240px, 1fr)">
-        <bit-header-cell>{{ "pamGovernanceColumnUngatedIn" | i18n }}</bit-header-cell>
+        <bit-header-cell>{{ "pamGovernanceColumnUngatedInRevised" | i18n }}</bit-header-cell>
         <bit-cell *bitCellDef="table.columns.ungatedCollections; let row" [truncate]="false">
           <app-governance-folder-chips
             [folders]="row.ungatedCollections"
@@ -214,7 +222,7 @@
         </bit-cell>
       </bit-column>
       <bit-column width="minmax(240px, 1fr)">
-        <bit-header-cell>{{ "pamGovernanceColumnGatedIn" | i18n }}</bit-header-cell>
+        <bit-header-cell>{{ "pamGovernanceColumnGatedInRevised" | i18n }}</bit-header-cell>
         <bit-cell *bitCellDef="table.columns.gatedCollections; let row" [truncate]="false">
           <app-governance-folder-chips
             [folders]="row.gatedCollections"
@@ -246,8 +254,8 @@
   } @else {
     <bit-status-lockup>
       <bit-svg slot="graphic" [content]="reportBreachSvg" />
-      <span slot="title">{{ "pamGovernanceScanFailedTitle" | i18n }}</span>
-      <span slot="description">{{ "pamGovernanceScanFailedDescription" | i18n }}</span>
+      <span slot="title">{{ "pamGovernanceScanFailedTitleRevised" | i18n }}</span>
+      <span slot="description">{{ "pamGovernanceScanFailedDescriptionRevised" | i18n }}</span>
       <button
         slot="button"
         type="button"

@@ -19,7 +19,7 @@
       @let gaps = summary().gaps;
       @if (gaps != null) {
         <app-governance-tile
-          [label]="'pamGovernanceCoverageGapsLabel' | i18n"
+          [label]="'pamGovernanceCoverageGapsLabelRevised' | i18n"
           [value]="gaps"
           [caption]="gapsCaption()"
         />
@@ -30,7 +30,7 @@
           [label]="'pamGovernanceCoverageFoldersLabelSharedFolder' | i18n"
           [value]="folders.percent + '%'"
           [caption]="
-            'pamGovernanceCoverageOfTotalFoldersSharedFolder'
+            'pamGovernanceCoverageOfTotalFoldersSharedFolderRevised'
               | i18n: folders.covered : folders.total
           "
         />
@@ -40,7 +40,7 @@
         <app-governance-tile
           [label]="'pamGovernanceCoverageItemsLabel' | i18n"
           [value]="items.percent + '%'"
-          [caption]="'pamGovernanceCoverageOfTotalItems' | i18n: items.covered : items.total"
+          [caption]="'pamGovernanceCoverageOfTotalItemsRevised' | i18n: items.covered : items.total"
         />
       }
     </div>

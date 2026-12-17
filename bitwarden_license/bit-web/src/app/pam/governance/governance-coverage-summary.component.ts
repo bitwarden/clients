@@ -45,7 +45,7 @@ export class GovernanceCoverageSummaryComponent {
     }
     return gapFolders === 1
       ? this.i18nService.t("pamGovernanceCoverageGapsCaptionOneSharedFolder")
-      : this.i18nService.t("pamGovernanceCoverageGapsCaptionSharedFolder", gapFolders);
+      : this.i18nService.t("pamGovernanceCoverageGapsCaptionSharedFolderRevised", gapFolders);
   });
 
   protected readonly anyShown = computed(() => {
