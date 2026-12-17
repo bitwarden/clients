@@ -472,6 +472,9 @@ describe("GovernanceBypassingItemsReportComponent", () => {
       await create();
       expect(text()).toContain("pamGovernanceNoRulesTitle");
       expect(root().querySelector("#governance_link_create-access-rule")).not.toBeNull();
+      expect(
+        root().querySelector("#governance_link_create-access-rule")?.getAttribute("href"),
+      ).toContain("access-rules/new?from=coverage");
       expect(root().querySelector("app-governance-coverage-summary")).toBeNull();
     });
 

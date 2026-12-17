@@ -16,6 +16,8 @@ export function accessCoverageRoute(organizationId: string): string[] {
  */
 export type GovernanceLinks = {
   accessRules: string[] | null;
+  /** The create form; the page links here with `ACCESS_RULE_FROM_COVERAGE_PARAMS` to return after. */
+  createAccessRule: string[] | null;
   accessRule: (ruleId: string) => string[] | null;
   /**
    * The organization vault, for a caller who can see every shared folder. An item opens there with
@@ -32,6 +34,7 @@ export function governanceLinks(
     : null;
   return {
     accessRules,
+    createAccessRule: accessRules == null ? null : [...accessRules, "new"],
     accessRule: (ruleId) => (accessRules == null ? null : [...accessRules, ruleId]),
     // The vault's own route guard reads `canViewAllCollections`, which this page's access does not imply.
     vault: org.canViewAllCollections ? ["/organizations", org.id, "vault"] : null,

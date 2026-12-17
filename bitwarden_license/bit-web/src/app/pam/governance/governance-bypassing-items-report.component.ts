@@ -73,6 +73,7 @@ import { GovernanceCoverageSummaryComponent } from "./governance-coverage-summar
 import { GovernanceExportService } from "./governance-export.service";
 import { GovernanceFolderChipsComponent } from "./governance-folder-chips.component";
 import { shortId } from "./governance-labels";
+import { ACCESS_RULE_FROM_COVERAGE_PARAMS } from "./governance-links";
 import { GovernanceService } from "./governance.service";
 
 /** The key under which the table adopts the toolbar's search box in its filter values. */
@@ -148,6 +149,7 @@ export class GovernanceBypassingItemsReportComponent implements OnInit {
   private readonly openingItem = signal(false);
 
   protected readonly links = this.context.links;
+  protected readonly fromCoverageParams = ACCESS_RULE_FROM_COVERAGE_PARAMS;
 
   protected readonly reportBreachSvg = ReportBreach;
 

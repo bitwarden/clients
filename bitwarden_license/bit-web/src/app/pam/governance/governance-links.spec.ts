@@ -15,6 +15,13 @@ describe("governanceLinks", () => {
     const links = governanceLinks(org());
 
     expect(links.accessRules).toEqual(["/organizations", "org-1", "pam", "access-rules"]);
+    expect(links.createAccessRule).toEqual([
+      "/organizations",
+      "org-1",
+      "pam",
+      "access-rules",
+      "new",
+    ]);
     expect(links.accessRule("r1")).toEqual([
       "/organizations",
       "org-1",
@@ -32,6 +39,7 @@ describe("governanceLinks", () => {
   it("hides access-rule links without canManageAccessRules", () => {
     const links = governanceLinks(org({ canManageAccessRules: false }));
     expect(links.accessRules).toBeNull();
+    expect(links.createAccessRule).toBeNull();
     expect(links.accessRule("r1")).toBeNull();
   });
 });

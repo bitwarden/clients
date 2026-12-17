@@ -79,13 +79,14 @@
               <span slot="description">{{
                 "pamGovernanceNoRulesDescriptionSharedFolder" | i18n
               }}</span>
-              @if (links()?.accessRules; as accessRules) {
+              @if (links()?.createAccessRule; as createAccessRule) {
                 <a
                   slot="button"
                   bitButton
                   buttonType="primary"
                   id="governance_link_create-access-rule"
-                  [routerLink]="accessRules"
+                  [routerLink]="createAccessRule"
+                  [queryParams]="fromCoverageParams"
                 >
                   {{ "pamGovernanceCreateRule" | i18n }}
                 </a>
