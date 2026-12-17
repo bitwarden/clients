@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { switchMap } from "rxjs";
 
@@ -38,11 +38,15 @@ export class ShareButtonComponent {
   /** The dialog this button sits in, when it sits in one. */
   private readonly hostDialog = inject(DialogRef, { optional: true });
 
-  protected readonly canShare = toSignal(
+  private readonly canShareCipher = toSignal(
     toObservable(this.cipher).pipe(
       switchMap((cipher) => this.shareLinkService.cipherCanBeShared$(cipher)),
     ),
     { initialValue: false },
+  );
+
+  protected readonly showButton = computed(
+    () => this.shareLinkService.userCanShare() && this.canShareCipher(),
   );
 
   protected async share(): Promise<void> {

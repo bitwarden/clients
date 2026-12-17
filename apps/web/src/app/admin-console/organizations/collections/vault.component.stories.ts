@@ -21,6 +21,7 @@ import { LogoutService } from "@bitwarden/common/auth/logout";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/billing-api.service.abstraction";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -393,6 +394,12 @@ const rootProviders = [
   { provide: ShareLinkService, useValue: mockShareLinkService },
   { provide: TotpService, useValue: {} },
   { provide: EventCollectionService, useValue: {} },
+  {
+    provide: PremiumUpgradeNudgeService,
+    useValue: {
+      hasPremiumOrShowUpgradeNudge: async () => true,
+    },
+  },
 ];
 
 export default {

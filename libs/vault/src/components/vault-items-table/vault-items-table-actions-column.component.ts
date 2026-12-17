@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  viewChild,
+} from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { firstValueFrom } from "rxjs";
 
@@ -29,14 +36,16 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
-import { ARCHIVE_NUDGE_OPTIONS } from "../../premium-upgrade-nudge-options";
 import { VaultItemCopyActionsComponent } from "../item-copy-actions/item-copy-actions.component";
 
 import {
   DEFAULT_COPY_PRESENTATION,
   VaultItemsTableCopyPresentation,
 } from "./vault-items-table-copy-presentation";
-import { VaultItemsTableRowAction } from "./vault-items-table-row-action";
+import {
+  VaultItemsTableRowAction,
+  VaultItemsTableRowActionPremiumConfig,
+} from "./vault-items-table-row-action";
 import { VaultItemsTableRowContextMenuDirective } from "./vault-items-table-row-context-menu.directive";
 import type { VaultItemsTableColumn } from "./vault-items-table.component";
 
@@ -89,6 +98,8 @@ export class VaultItemsTableActionsColumnComponent<C extends CipherViewLike> {
   /** How the built-in Copy quick action presents itself. */
   readonly copyPresentation = input<VaultItemsTableCopyPresentation>(DEFAULT_COPY_PRESENTATION);
 
+  readonly premiumBadge = viewChild(PremiumBadgeComponent);
+
   protected readonly CipherViewLikeUtils = CipherViewLikeUtils;
 
   protected readonly featureBasedUpgradePaths = toSignal(
@@ -139,8 +150,16 @@ export class VaultItemsTableActionsColumnComponent<C extends CipherViewLike> {
     void action.run(item);
   }
 
-  protected async onArchiveUpgrade(): Promise<void> {
-    await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(ARCHIVE_NUDGE_OPTIONS);
+  protected async handleUpgrade(
+    premiumConfig: VaultItemsTableRowActionPremiumConfig<C>,
+    event: Event,
+  ): Promise<void> {
+    if (this.featureBasedUpgradePaths()) {
+      event.preventDefault();
+      await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(premiumConfig.nudgeConfig);
+    } else {
+      await this.premiumBadge()?.promptForPremium(event);
+    }
   }
 
   /**

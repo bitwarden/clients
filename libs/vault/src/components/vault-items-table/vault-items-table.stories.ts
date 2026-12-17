@@ -429,7 +429,13 @@ const rowActions: VaultItemsTableRowAction<CipherView>[] = [
     label: "Archive",
     icon: "bwi-archive",
     // Archive is a premium feature, so a free user gets the Upgrade badge rather than the action.
-    premiumGated: () => true,
+    premiumConfig: {
+      isGated: () => true,
+      nudgeConfig: {
+        titleKey: "archiveUpgradeTitle",
+        descriptionKey: "archiveUpgradeDescription",
+      },
+    },
     run: () => {},
   },
   {
@@ -681,6 +687,10 @@ export default {
               emptyMyItems: "No items in My items",
               emptyMyItemsDescription:
                 "My items is your private space for storing items that stay owned by $VAULT_NAME$ but aren't visible to other members.",
+              // Feature-based upgrade nudge configuration
+              archiveUpgradeTitle: "Declutter your vault with Archive",
+              archiveUpgradeDescription:
+                "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever.",
             }),
         },
         // In-memory column preferences, so Customize toggles persist for the session.

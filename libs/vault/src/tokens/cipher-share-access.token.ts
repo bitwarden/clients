@@ -1,3 +1,6 @@
+import { Signal } from "@angular/core";
+
+import { PremiumUpgradeNudgeOptions } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { SafeInjectionToken } from "@bitwarden/ui-common";
 
@@ -15,6 +18,12 @@ export interface CipherShareAccess {
 
   /** Opens the client's share flow for the item. */
   share(cipher: CipherViewLike): Promise<void>;
+
+  /** A signal indicating whether the user has access to the Share feature */
+  userCanShare: Signal<boolean>;
+
+  /** Configuration for the upgrade flow when feature-based upgrades are enabled */
+  SHARE_UPGRADE_NUDGE_CONFIG: PremiumUpgradeNudgeOptions;
 }
 
 /**
