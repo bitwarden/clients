@@ -22620,5 +22620,35 @@
         "example": "12"
       }
     }
+  },
+  "createTrustPolicy": {
+    "message": "New trust policy"
+  },
+  "trustPolicyKubernetesDescription": {
+    "message": "Allow a Kubernetes service account to exchange its projected token for access to this machine account."
+  },
+  "trustPolicyIssuerUrl": {
+    "message": "Issuer URL"
+  },
+  "trustPolicyIssuerUrlHint": {
+    "message": "The cluster's OIDC issuer. Must use https and a host name, not an IP address."
+  },
+  "trustPolicyIssuerUrlInvalid": {
+    "message": "Enter an https URL with a host name, without an IP address, query, fragment, or credentials."
+  },
+  "trustPolicyNamespace": {
+    "message": "Namespace"
+  },
+  "trustPolicyServiceAccount": {
+    "message": "Kubernetes service account"
+  },
+  "trustPolicyServiceAccountHint": {
+    "message": "The name of the service account the workload runs as."
+  },
+  "trustPolicyNameInvalid": {
+    "message": "Use lowercase letters, numbers, and hyphens only. Do not use a colon."
+  },
+  "trustPolicyCreated": {
+    "message": "Trust policy created"
   }
 }
