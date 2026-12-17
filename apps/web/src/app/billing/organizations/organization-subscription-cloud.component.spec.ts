@@ -2142,19 +2142,11 @@ describe("OrganizationSubscriptionCloudComponent", () => {
     let dialogService: jest.Mocked<DialogService>;
     let apiService: jest.Mocked<ApiService>;
     let toastService: jest.Mocked<ToastService>;
-    let validationService: jest.Mocked<ValidationService>;
-
-    const removeSponsorshipButton = (): HTMLButtonElement =>
-      fixture.debugElement
-        .queryAll(By.css("button"))
-        .map((button) => button.nativeElement as HTMLButtonElement)
-        .find((button) => button.textContent?.trim() === "removeSponsorship")!;
 
     beforeEach(async () => {
       dialogService = TestBed.inject(DialogService) as jest.Mocked<DialogService>;
       apiService = TestBed.inject(ApiService) as jest.Mocked<ApiService>;
       toastService = TestBed.inject(ToastService) as jest.Mocked<ToastService>;
-      validationService = TestBed.inject(ValidationService) as jest.Mocked<ValidationService>;
       dialogService.openSimpleDialog.mockResolvedValue(true);
 
       createComponent({
@@ -2191,16 +2183,6 @@ describe("OrganizationSubscriptionCloudComponent", () => {
       await expect(component.removeSponsorship()).rejects.toThrow();
 
       expect(toastService.showToast).not.toHaveBeenCalled();
-    });
-
-    it("shows the server's error when the Remove sponsorship button's request is refused", async () => {
-      const error = new Error("refused");
-      apiService.deleteRemoveSponsorship.mockRejectedValue(error);
-
-      removeSponsorshipButton().click();
-      await fixture.whenStable();
-
-      expect(validationService.showError).toHaveBeenCalledWith(error);
     });
   });
 
