@@ -231,6 +231,14 @@ describe("PremiumTrialHubComponent", () => {
     );
   });
 
+  it("marks Keep Premium with the external link icon, as checkout opens outside the popup", async () => {
+    await render();
+
+    expect(
+      byTestId("premium-trial-hub-keep-premium").nativeElement.querySelector("i.bwi-external-link"),
+    ).not.toBeNull();
+  });
+
   it("still offers the upgrade when the price cannot be loaded", async () => {
     subscriptionPricingService.getPremiumSubscriptionPricingTier$.mockReturnValue(
       throwError(() => new Error("network")),
