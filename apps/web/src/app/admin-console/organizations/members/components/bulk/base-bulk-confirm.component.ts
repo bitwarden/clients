@@ -18,6 +18,7 @@ import {
   LegacyCompatKeyService,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 import { BulkUserDetails } from "./bulk-status.component";
 
@@ -87,7 +88,11 @@ export abstract class BaseBulkConfirmComponent implements OnInit {
           continue;
         }
 
-        const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(key, publicKey);
+        const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(
+          key,
+          publicKey,
+          this.sharedKeyNamespace,
+        );
 
         if (encryptedKey.encryptedString == null) {
           throw new Error("Key not found.");
@@ -115,6 +120,8 @@ export abstract class BaseBulkConfirmComponent implements OnInit {
     }
   };
 
+  /** The purpose the key returned by {@link getCryptoKey} is shared with the confirmed members for. */
+  protected abstract readonly sharedKeyNamespace: UnsignedSharedKeyNamespace;
   protected abstract getCryptoKey(): Promise<SymmetricCryptoKey>;
   protected abstract getPublicKeys(): Promise<
     ListResponse<OrganizationUserBulkPublicKeyResponse | ProviderUserBulkPublicKeyResponse>
