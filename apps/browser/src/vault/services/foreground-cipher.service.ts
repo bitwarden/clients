@@ -1,4 +1,4 @@
-import { filter, map, startWith, Subject, switchMap } from "rxjs";
+import { filter, map, merge, startWith, Subject, switchMap } from "rxjs";
 
 import { MessageListener } from "@bitwarden/common/platform/messaging";
 import { UserId } from "@bitwarden/common/types/guid";
@@ -19,6 +19,7 @@ export const CIPHER_LIST_VIEWS_CHANGED = "cipherListViewsChanged";
  */
 export class ForegroundCipherService extends CipherService {
   private readonly clearListViews$ = new Subject<UserId | null>();
+  private readonly refetchListViews$ = new Subject<UserId>();
 
   constructor(
     private readonly messageListener: MessageListener,
@@ -31,8 +32,14 @@ export class ForegroundCipherService extends CipherService {
   // never asks before the background caught up with a change.
   override cipherListViewsIncludingRestricted$ = perUserCache$(
     (userId: UserId) =>
-      this.messageListener.allMessages$.pipe(
-        filter((message) => message.command === CIPHER_LIST_VIEWS_CHANGED),
+      merge(
+        this.messageListener.allMessages$.pipe(
+          filter((message) => message.command === CIPHER_LIST_VIEWS_CHANGED),
+        ),
+        // A write that clears and then fails changes nothing in the background, so no
+        // announcement follows.
+        this.refetchListViews$.pipe(filter((failedUserId) => failedUserId === userId)),
+      ).pipe(
         startWith(null),
         switchMap(() =>
           BrowserApi.sendMessageWithResponse<{ result: CipherListView[] }>(GET_CIPHER_LIST_VIEWS, {
@@ -46,9 +53,15 @@ export class ForegroundCipherService extends CipherService {
     this.clearListViews$,
   );
 
-  /** Drops the popup's copy of the list views too, e.g. on lock. */
+  /** Drops the popup's copy of the list views too. */
   override async clearCache(userId?: UserId): Promise<void> {
-    await super.clearCache(userId);
     this.clearListViews$.next(userId ?? null);
+    await super.clearCache(userId);
+  }
+
+  /** Fetches the list views again, which the base clear before the write dropped. */
+  protected override onWriteFailed(userId: UserId): void {
+    super.onWriteFailed(userId);
+    this.refetchListViews$.next(userId);
   }
 }
