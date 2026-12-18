@@ -4,8 +4,8 @@ import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { combineLatest, distinctUntilChanged, map, shareReplay } from "rxjs";
 
-import { PremiumTrialChipComponent } from "@bitwarden/angular/billing/components/premium-trial";
 import { NoResults, NoSendsIcon } from "@bitwarden/assets/svg";
+import { PremiumTrialChipComponent } from "@bitwarden/browser/billing/popup/premium-trial/premium-trial-chip.component";
 import { BrowserPremiumUpgradePromptService } from "@bitwarden/browser/billing/popup/services/browser-premium-upgrade-prompt.service";
 import { VaultLoadingSkeletonComponent } from "@bitwarden/browser/vault/popup/components/vault-loading-skeleton/vault-loading-skeleton.component";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";

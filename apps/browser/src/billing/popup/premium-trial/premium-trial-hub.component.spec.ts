@@ -15,6 +15,11 @@ import { provideRouter, Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of, Subject, throwError } from "rxjs";
 
+import {
+  PremiumTrialHubFeatures,
+  PremiumTrialTopFeature,
+  PremiumTrialTopFeatures,
+} from "@bitwarden/angular/billing/components/premium-trial";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   BillingAccountProfileStateService,
@@ -31,11 +36,6 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DialogRef, DialogService } from "@bitwarden/components";
 
-import {
-  PremiumTrialHubFeatures,
-  PremiumTrialTopFeature,
-  PremiumTrialTopFeatures,
-} from "./premium-trial-hub-features";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
 describe("PremiumTrialHubComponent", () => {

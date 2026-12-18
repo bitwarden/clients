@@ -2,6 +2,10 @@ import { provideRouter, withHashLocation } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { Observable, of, throwError } from "rxjs";
 
+import {
+  PremiumTrialHubFeatures,
+  PremiumTrialTopFeatures,
+} from "@bitwarden/angular/billing/components/premium-trial";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   BillingAccountProfileStateService,
@@ -16,7 +20,6 @@ import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstraction
 import { DialogRef, DialogService, I18nMockService } from "@bitwarden/components";
 
 import { PremiumTrialChipComponent } from "./premium-trial-chip.component";
-import { PremiumTrialHubFeatures, PremiumTrialTopFeatures } from "./premium-trial-hub-features";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
 // A fixed date keeps the stories identical from one run to the next.

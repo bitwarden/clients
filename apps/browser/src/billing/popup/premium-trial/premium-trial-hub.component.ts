@@ -4,6 +4,10 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { catchError, map, of, switchMap } from "rxjs";
 
+import {
+  PremiumTrialHubFeatures,
+  PremiumTrialTopFeature,
+} from "@bitwarden/angular/billing/components/premium-trial";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   BillingAccountProfileStateService,
@@ -25,7 +29,6 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
-import { PremiumTrialHubFeatures, PremiumTrialTopFeature } from "./premium-trial-hub-features";
 
 /**
  * Explains a reverse Premium trial to the user who is in one: which day they are on, the premium

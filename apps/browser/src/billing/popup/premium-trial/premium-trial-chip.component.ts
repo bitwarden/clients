@@ -18,9 +18,9 @@ import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
  * Renders nothing for anyone else: users who were not given a trial, and users who have premium
  * personally or from an organization.
  *
- * Shared by the browser extension, web vault and desktop app. The host app must provide
- * `PremiumUpgradePromptService` and `PremiumTrialHubFeatures` in its root injector: the chip is
- * constructed wherever it is placed, and the hub it opens is created outside the chip.
+ * The extension's popup must provide `PremiumUpgradePromptService` and `PremiumTrialHubFeatures` in
+ * its root injector: the chip is constructed wherever it is placed, and the hub it opens is
+ * created outside the chip.
  */
 @Component({
   selector: "app-premium-trial-chip",
