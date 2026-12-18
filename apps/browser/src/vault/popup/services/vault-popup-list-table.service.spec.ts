@@ -12,6 +12,8 @@ import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-l
 import { DialogService } from "@bitwarden/components";
 import {
   DecryptionFailureDialogComponent,
+  PASSKEY_FILTER,
+  type PasskeyFilterValue,
   PasswordRepromptService,
   VaultScopeType,
 } from "@bitwarden/vault";
@@ -48,6 +50,7 @@ describe("VaultPopupListTableService", () => {
   /** The chip selection, as the table's `filterValues` reports it. */
   const selectedFilters$ = new BehaviorSubject<{
     cipherType: CipherType | null;
+    passkey?: PasskeyFilterValue | null;
     organization: string[];
     collection: string[];
     folder: string[];
@@ -390,6 +393,54 @@ describe("VaultPopupListTableService", () => {
         });
 
         expect(await firstValueFrom(service.itemCount$)).toBe(3);
+      });
+
+      describe("Passkeys", () => {
+        const select = (passkey: PasskeyFilterValue | null, cipherType: CipherType | null = null) =>
+          selectedFilters$.next({
+            cipherType,
+            passkey,
+            organization: [],
+            collection: [],
+            folder: [],
+          });
+
+        beforeEach(() => {
+          filteredCiphers$.next([
+            makeCipher({ id: "login", name: "Login", type: CipherType.Login }),
+            makeCipher({
+              id: "passkey",
+              name: "Passkey",
+              type: CipherType.Login,
+              login: { fido2Credentials: [{}] },
+            } as Partial<PopupCipherViewLike>),
+            makeCipher({ id: "card", name: "Card", type: CipherType.Card }),
+          ]);
+        });
+
+        it("counts only logins with a passkey for Has passkey", async () => {
+          select(PASSKEY_FILTER.has);
+
+          expect(await firstValueFrom(service.itemCount$)).toBe(1);
+        });
+
+        it("counts only logins without a passkey for No passkey", async () => {
+          select(PASSKEY_FILTER.none);
+
+          expect(await firstValueFrom(service.itemCount$)).toBe(1);
+        });
+
+        it("counts nothing for Type: Card with Has passkey", async () => {
+          select(PASSKEY_FILTER.has, CipherType.Card);
+
+          expect(await firstValueFrom(service.itemCount$)).toBe(0);
+        });
+
+        it("counts every item for Any", async () => {
+          select(null);
+
+          expect(await firstValueFrom(service.itemCount$)).toBe(3);
+        });
       });
     });
 

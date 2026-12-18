@@ -69,6 +69,8 @@ import {
   CoachmarkService,
   MY_VAULT,
   orgIconTile,
+  PASSKEY_FILTER,
+  type PasskeyFilterValue,
   PasswordRepromptService,
   personalIconTile,
   VAULT_BASE_ROUTE,
@@ -289,6 +291,7 @@ type StoryArgs = {
   /** Filters to restore into the chips on story load — ids, matching what `restoreFilters$` emits. */
   appliedFilters?: {
     cipherType?: CipherType | null;
+    passkey?: PasskeyFilterValue | null;
     organization?: string[];
     collection?: string[];
     folder?: string[];
@@ -486,6 +489,7 @@ const buildProviders = (args: StoryArgs) => {
         suspended$: () => of(false),
         selectedFilters$: of({
           cipherType: null,
+          passkey: null,
           organization: [] as string[],
           collection: [] as string[],
           folder: [] as string[],
@@ -644,6 +648,10 @@ const buildProviders = (args: StoryArgs) => {
           // Toolbar filter chips (and the responsive filter dialog they collapse into)
           all: "All",
           type: "Type",
+          passkeys: "Passkeys",
+          any: "Any",
+          hasPasskey: "Has passkey",
+          noPasskey: "No passkey",
           vault: "Vault",
           vaults: "Vaults",
           collection: "Collection",
@@ -985,6 +993,25 @@ export const ActiveFilters: Story = {
       viewports: [PopupWidthOptions.narrow, PopupWidthOptions.default, 1280],
     },
   },
+};
+
+// Has passkey is selected, so the list narrows to logins with a passkey and the Passkeys chip
+// reads "Passkeys: Has passkey" with its clear button.
+export const PasskeyFilter: Story = {
+  decorators: [
+    applicationConfig({
+      providers: buildProviders({
+        autoFillCiphers: [],
+        favoriteCiphers: [],
+        filteredCiphers: ALL_ITEM_CIPHERS,
+        loading: false,
+        appliedFilters: { passkey: PASSKEY_FILTER.has },
+      }),
+    }),
+  ],
+  render: () => ({
+    template: `<div class="tw-flex tw-flex-col" style="height: 500px"><app-vault-popup-list-table></app-vault-popup-list-table></div>`,
+  }),
 };
 
 // Both collapsible sections start closed, so only their headers render. The autofill section isn't

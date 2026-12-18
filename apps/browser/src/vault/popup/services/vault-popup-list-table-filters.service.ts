@@ -55,6 +55,8 @@ import {
   MY_VAULT,
   NO_FOLDER,
   orgIconTile,
+  PASSKEY_FILTER,
+  type PasskeyFilterValue,
   personalIconTile,
   scopeKey,
   type VaultScope,
@@ -65,6 +67,8 @@ interface CachedTableFilterState {
   collectionIds?: string[];
   folderIds?: string[];
   cipherType?: CipherType | null;
+  /** The Passkeys chip's selection. Unset means Any. */
+  passkey?: PasskeyFilterValue | null;
   /** Selected option IDs of each contributed chip (`VAULT_ITEM_FILTER`), keyed by its `key`. */
   contributedFilterIds?: Record<string, string[]>;
 }
@@ -274,7 +278,8 @@ export class VaultPopupListTableFiltersService {
       filters.collectionIds?.length ||
       filters.folderIds?.length ||
       Object.values(filters.contributedFilterIds ?? {}).some((ids) => ids.length) ||
-      filters.cipherType != null
+      filters.cipherType != null ||
+      filters.passkey != null
     );
   });
 
@@ -310,6 +315,7 @@ export class VaultPopupListTableFiltersService {
       const filters = this.cachedFilters();
       return {
         cipherType: filters.cipherType ?? null,
+        passkey: filters.passkey ?? null,
         organization: filters.organizationIds ?? [],
         collection: filters.collectionIds ?? [],
         folder: filters.folderIds ?? [],
@@ -345,6 +351,7 @@ export class VaultPopupListTableFiltersService {
    */
   saveFilters(values: {
     cipherType?: CipherType | null;
+    passkey?: PasskeyFilterValue | null;
     organization?: string[];
     collection?: string[];
     folder?: string[];
@@ -364,6 +371,7 @@ export class VaultPopupListTableFiltersService {
         collectionIds: values.collection ?? [],
         folderIds: values.folder ?? [],
         cipherType: values.cipherType ?? null,
+        passkey: values.passkey ?? null,
         contributedFilterIds: values.contributed ?? {},
       },
     }));
@@ -379,6 +387,7 @@ export class VaultPopupListTableFiltersService {
    */
   restoreFilters$(): Observable<{
     cipherType?: CipherType | null;
+    passkey?: PasskeyFilterValue | null;
     organization?: string[];
     collection?: string[];
     folder?: string[];
@@ -398,6 +407,7 @@ export class VaultPopupListTableFiltersService {
         const state = filtersByScope?.[this.activeScopeKey()] ?? {};
         const result: {
           cipherType?: CipherType | null;
+          passkey?: PasskeyFilterValue | null;
           organization?: string[];
           collection?: string[];
           folder?: string[];
@@ -431,6 +441,10 @@ export class VaultPopupListTableFiltersService {
 
         if (state.cipherType != null) {
           result.cipherType = state.cipherType;
+        }
+
+        if (state.passkey != null && Object.values(PASSKEY_FILTER).includes(state.passkey)) {
+          result.passkey = state.passkey;
         }
 
         // Not validated here: the service does not know the options, and the table passes every

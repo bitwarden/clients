@@ -34,9 +34,11 @@ import {
   cipherInScope,
   DecryptionFailureDialogComponent,
   matchesFolder,
+  matchesPasskey,
   matchesSharedFolder,
   matchesType,
   matchesVault,
+  type PasskeyFilterValue,
   PasswordRepromptService,
   type VaultScope,
   VaultScopeType,
@@ -245,6 +247,7 @@ export class VaultPopupListTableService {
         (row) =>
           row._section === "allItems" &&
           matchesType(row.cipher, filters.cipherType) &&
+          matchesPasskey(row.cipher, filters.passkey) &&
           matchesVault(row.cipher, filters.organization) &&
           matchesSharedFolder(row.cipher, filters.collection) &&
           matchesFolder(row.cipher, filters.folder),
@@ -258,6 +261,7 @@ export class VaultPopupListTableService {
   private scopedFilters(
     selected: {
       cipherType: CipherType | null;
+      passkey: PasskeyFilterValue | null;
       organization: string[];
       collection: string[];
       folder: string[];

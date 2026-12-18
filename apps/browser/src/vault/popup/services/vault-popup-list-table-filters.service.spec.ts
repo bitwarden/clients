@@ -27,7 +27,12 @@ import {
   RestrictedItemTypesService,
 } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { StateProvider } from "@bitwarden/state";
-import { ALL_ITEMS_SCOPE, VaultScopeType } from "@bitwarden/vault";
+import {
+  ALL_ITEMS_SCOPE,
+  PASSKEY_FILTER,
+  type PasskeyFilterValue,
+  VaultScopeType,
+} from "@bitwarden/vault";
 
 import { VaultPopupListTableFiltersService } from "./vault-popup-list-table-filters.service";
 
@@ -228,6 +233,67 @@ describe("VaultPopupListTableFiltersService — cipherTypes$", () => {
       expect(await firstValueFrom(service.restoreFilters$())).not.toHaveProperty("contributed");
     });
   });
+
+  describe("Passkeys selection", () => {
+    /** Saves land in state asynchronously, so let them settle before reading back. */
+    const save = async (
+      values: Parameters<VaultPopupListTableFiltersService["saveFilters"]>[0],
+    ) => {
+      service.saveFilters(values);
+      await new Promise((resolve) => setTimeout(resolve));
+    };
+
+    it("persists the selection and reports a filter applied", async () => {
+      await save({ passkey: PASSKEY_FILTER.has });
+
+      expect(service.cachedFilters().passkey).toBe(PASSKEY_FILTER.has);
+      expect(service.hasFilterApplied()).toBe(true);
+    });
+
+    it("reports no filter once cleared back to Any", async () => {
+      await save({ passkey: PASSKEY_FILTER.none });
+      await save({ passkey: null });
+
+      expect(service.cachedFilters().passkey).toBeNull();
+      expect(service.hasFilterApplied()).toBe(false);
+    });
+
+    it("restores the selection alongside Type", async () => {
+      await save({ cipherType: CipherType.Login, passkey: PASSKEY_FILTER.none });
+
+      expect(await firstValueFrom(service.restoreFilters$())).toEqual({
+        cipherType: CipherType.Login,
+        passkey: PASSKEY_FILTER.none,
+      });
+    });
+
+    it("restores nothing for Any", async () => {
+      await save({ passkey: null });
+
+      expect(await firstValueFrom(service.restoreFilters$())).not.toHaveProperty("passkey");
+    });
+
+    it("drops a stored value that is not a Passkeys option", async () => {
+      await save({ passkey: "stale" as PasskeyFilterValue });
+
+      expect(await firstValueFrom(service.restoreFilters$())).not.toHaveProperty("passkey");
+    });
+
+    it("emits the selection from selectedFilters$", async () => {
+      await save({ passkey: PASSKEY_FILTER.has });
+      TestBed.tick();
+
+      expect(await firstValueFrom(service.selectedFilters$)).toMatchObject({
+        passkey: PASSKEY_FILTER.has,
+      });
+    });
+
+    it("emits null from selectedFilters$ while unset", async () => {
+      TestBed.tick();
+
+      expect(await firstValueFrom(service.selectedFilters$)).toMatchObject({ passkey: null });
+    });
+  });
 });
 
 describe("VaultPopupListTableFiltersService — per-vault filters", () => {
@@ -272,6 +338,7 @@ describe("VaultPopupListTableFiltersService — per-vault filters", () => {
       collectionIds: [],
       folderIds: ["folder-1"],
       cipherType: CipherType.Card,
+      passkey: null,
       contributedFilterIds: {},
     });
     expect(service.hasFilterApplied()).toBe(true);
