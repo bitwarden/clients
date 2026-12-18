@@ -1912,6 +1912,12 @@
   "selectRow": {
     "message": "Select row"
   },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
   "showingItemRange": {
     "message": "Showing $START$ - $END$ of $TOTAL$",
     "placeholders": {
@@ -15321,9 +15327,6 @@
   },
   "secureYourInfrastructure": {
     "message": "Secure your infrastructure"
-  },
-  "protectYourFamilyOrBusiness": {
-    "message": "Protect your family or business"
   },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "Close security gaps with monitoring reports"
