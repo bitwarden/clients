@@ -43,6 +43,20 @@
       }
     </bit-filter-menu>
 
+    <bit-filter-menu
+      key="passkey"
+      [placeholderText]="'passkeys' | i18n"
+      [unsetLabel]="'any' | i18n"
+      icon="bwi-passkey"
+    >
+      <bit-filter-option [value]="PASSKEY_FILTER.has">
+        {{ "hasPasskey" | i18n }}
+      </bit-filter-option>
+      <bit-filter-option [value]="PASSKEY_FILTER.none">
+        {{ "noPasskey" | i18n }}
+      </bit-filter-option>
+    </bit-filter-menu>
+
     @if (organizationOptions().length && !vaultSelected()) {
       <bit-filter-menu
         key="organization"

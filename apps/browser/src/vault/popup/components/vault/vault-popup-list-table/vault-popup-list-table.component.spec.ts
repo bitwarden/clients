@@ -49,6 +49,7 @@ import { ShareLinkService } from "@bitwarden/tools-share";
 import {
   CoachmarkService,
   NO_FOLDER,
+  PASSKEY_FILTER,
   PasswordRepromptService,
   VAULT_ITEM_FILTER,
   VaultCopyButtonsService,
@@ -920,6 +921,142 @@ describe("VaultPopupListTableComponent", () => {
         icon.tagName === "I" ? "organization" : icon.getAttribute("name"),
       );
       expect(order).toEqual(["organization", "bwi-passkey", "bwi-paperclip"]);
+    });
+  });
+
+  describe("Passkeys chip", () => {
+    const chipFor = (key: string) =>
+      fixture.debugElement
+        .queryAll(By.directive(FilterMenuComponent))
+        .find((chip) => chip.componentInstance.key() === key)?.componentInstance as
+        FilterMenuComponent | undefined;
+    const passes = (row: any, values: Record<string, unknown>) =>
+      component["filterPredicate"](row, values);
+
+    const login = makeRow("allItems", { id: "login" });
+    const passkey = {
+      cipher: makePasskeyCipher({ id: "passkey" }),
+      _section: "allItems",
+      actions: {},
+    } as any;
+    const card = makeRow("allItems", { id: "card", type: CipherType.Card });
+
+    beforeEach(() => {
+      fixture.detectChanges();
+    });
+
+    it("is a single-select chip reading Passkeys: Any, with the passkey icon", () => {
+      const chip = chipFor("passkey")!;
+
+      expect(chip.placeholderText()).toBe("passkeys");
+      expect(chip.unsetLabel()).toBe("any");
+      expect(chip.icon()).toBe("bwi-passkey");
+      expect(chip.multiple()).toBe(false);
+      expect(chip.value()).toBeFalsy();
+    });
+
+    it("offers Has passkey and No passkey", () => {
+      const options = chipFor("passkey")!["allOptions"]() as FilterOptionRow[];
+
+      expect(options.map((option) => option.value())).toEqual([
+        PASSKEY_FILTER.has,
+        PASSKEY_FILTER.none,
+      ]);
+      expect(options.map((option) => option.label())).toEqual(["hasPasskey", "noPasskey"]);
+    });
+
+    it("is always shown and enabled, even with no logins", () => {
+      filteredCiphers$.next([makeCipher({ id: "card", type: CipherType.Card })]);
+      fixture.detectChanges();
+
+      expect(chipFor("passkey")).toBeDefined();
+      expect(chipFor("passkey")!["disabled"]()).toBe(false);
+    });
+
+    it("sits right after the Type chip", () => {
+      const keys = fixture.debugElement
+        .queryAll(By.directive(FilterMenuComponent))
+        .map((chip) => (chip.componentInstance as FilterMenuComponent).key());
+
+      expect(keys.slice(0, 2)).toEqual(["cipherType", "passkey"]);
+    });
+
+    it("passes every row when unset", () => {
+      expect([login, passkey, card].map((row) => passes(row, {}))).toEqual([true, true, true]);
+      expect([login, passkey, card].map((row) => passes(row, { passkey: null }))).toEqual([
+        true,
+        true,
+        true,
+      ]);
+    });
+
+    it("passes only logins with a passkey for Has passkey", () => {
+      expect(
+        [login, passkey, card].map((row) => passes(row, { passkey: PASSKEY_FILTER.has })),
+      ).toEqual([false, true, false]);
+    });
+
+    it("passes only logins without a passkey for No passkey", () => {
+      expect(
+        [login, passkey, card].map((row) => passes(row, { passkey: PASSKEY_FILTER.none })),
+      ).toEqual([true, false, false]);
+    });
+
+    it("ANDs with Type, so Type: Card with Has passkey passes nothing", () => {
+      expect(
+        [login, passkey, card].map((row) =>
+          passes(row, { cipherType: CipherType.Card, passkey: PASSKEY_FILTER.has }),
+        ),
+      ).toEqual([false, false, false]);
+    });
+
+    it("keeps its selection when Type changes", () => {
+      cipherTypes$.next([
+        { value: CipherType.Login, label: "Login" },
+        { value: CipherType.Card, label: "Card" },
+      ]);
+      fixture.detectChanges();
+
+      chipFor("passkey")!.setValue(PASSKEY_FILTER.has);
+      chipFor("cipherType")!.setValue(CipherType.Card);
+      chipFor("cipherType")!.setValue(CipherType.Login);
+      fixture.detectChanges();
+
+      expect(chipFor("passkey")!.value()).toBe(PASSKEY_FILTER.has);
+      expect(component["tableEl"]()!.filterValues()).toMatchObject({
+        cipherType: CipherType.Login,
+        passkey: PASSKEY_FILTER.has,
+      });
+    });
+
+    it("hands its selection to the empty state", () => {
+      (component as any).tableEl = () => ({
+        filterValues: () => ({ passkey: PASSKEY_FILTER.none }),
+      });
+
+      expect(component["emptyStateFilterValues"]()).toMatchObject({
+        passkey: PASSKEY_FILTER.none,
+      });
+    });
+
+    it("leaves the empty state's passkey unset while the chip reads Any", () => {
+      (component as any).tableEl = () => ({ filterValues: () => ({ passkey: null }) });
+
+      expect(component["emptyStateFilterValues"]().passkey).toBeUndefined();
+    });
+
+    it("reserves its key from contributed filters", async () => {
+      itemFilter = {
+        key: "passkey",
+        label: "Clash",
+        options$: of([]),
+        matches$: () => of(new Map()),
+      };
+      TestBed.resetTestingModule();
+
+      await expect(createFixture()).rejects.toThrow(
+        'VAULT_ITEM_FILTER key "passkey" matches a built-in popup filter key.',
+      );
     });
   });
 

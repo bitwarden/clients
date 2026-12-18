@@ -496,6 +496,7 @@ const buildProviders = (args: StoryArgs) => {
         suspended$: () => of(args.showDeactivatedOrg ?? false),
         selectedFilters$: of({
           cipherType: null,
+          passkey: null,
           organization: [] as string[],
           collection: [] as string[],
           folder: [] as string[],
@@ -740,6 +741,10 @@ const buildProviders = (args: StoryArgs) => {
           searchVault: "Search vault",
           filters: "Filters",
           type: "Type",
+          passkeys: "Passkeys",
+          any: "Any",
+          hasPasskey: "Has passkey",
+          noPasskey: "No passkey",
           vaults: "Vaults",
           sharedFolders: "Shared folders",
           myFolders: "My folders",
