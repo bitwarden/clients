@@ -246,7 +246,18 @@ export class SendTableV2Component {
     this.editSend.emit(send);
   }
 
+  /**
+   * Whether the user may copy a Send's link. Not allowed when the Send doesn't comply with policy.
+   */
+  protected canCopySendLink(send: SendView): boolean {
+    return !send.disabled;
+  }
+
   protected async onCopySendLink(send: SendView): Promise<void> {
+    if (!this.canCopySendLink(send)) {
+      return;
+    }
+
     const env = await firstValueFrom(this.environmentService.environment$);
     const link = env.getSendUrl() + send.accessId + "/" + send.urlB64Key;
     this.platformUtilsService.copyToClipboard(link);

@@ -5,7 +5,10 @@ import { BehaviorSubject, of } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
-import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
+import {
+  Environment,
+  EnvironmentService,
+} from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
@@ -42,6 +45,8 @@ describe("SendTableV2Component", () => {
   let sendApiService: MockProxy<SendApiService>;
   let disableSend$: BehaviorSubject<boolean>;
   let sendAuthRequired$: BehaviorSubject<boolean>;
+  let platformUtilsService: MockProxy<PlatformUtilsService>;
+  let environmentService: MockProxy<EnvironmentService>;
 
   beforeAll(() => {
     // Opening the menu overlay causes JSDOM to parse stylesheets it can't understand; ignore those.
@@ -69,6 +74,12 @@ describe("SendTableV2Component", () => {
     i18nService.t.mockImplementation((key) => key);
     dialogService = mock<DialogService>();
     sendApiService = mock<SendApiService>();
+    platformUtilsService = mock<PlatformUtilsService>();
+    environmentService = mock<EnvironmentService>();
+    Object.defineProperty(environmentService, "environment$", {
+      configurable: true,
+      get: () => of({ getSendUrl: () => "https://send.example/#/" } as Environment),
+    });
 
     // Default to disabled to hide the create dropdown so its own dependencies don't need mocking
     disableSend$ = new BehaviorSubject(true);
@@ -85,7 +96,7 @@ describe("SendTableV2Component", () => {
       providers: [
         { provide: I18nService, useValue: i18nService },
         { provide: DialogService, useValue: dialogService },
-        { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
+        { provide: PlatformUtilsService, useValue: platformUtilsService },
         { provide: SendApiService, useValue: sendApiService },
         { provide: SendPolicyService, useValue: sendPolicyService },
         { provide: AccountService, useValue: accountService },
@@ -93,7 +104,7 @@ describe("SendTableV2Component", () => {
           provide: BillingAccountProfileStateService,
           useValue: mock<BillingAccountProfileStateService>(),
         },
-        { provide: EnvironmentService, useValue: mock<EnvironmentService>() },
+        { provide: EnvironmentService, useValue: environmentService },
         { provide: ToastService, useValue: mock<ToastService>() },
         { provide: ValidationService, useValue: mock<ValidationService>() },
         { provide: LogService, useValue: mock<LogService>() },
@@ -105,6 +116,27 @@ describe("SendTableV2Component", () => {
     fixture.componentRef.setInput("sends", [createSend("1"), createSend("2")]);
     fixture.detectChanges();
   });
+
+  function render(send: SendView, { disableSend = false, sendAuthRequired = false } = {}) {
+    // Keep the create dropdown hidden now that Sends may be enabled
+    fixture.componentRef.setInput("showCreateButtons", false);
+    fixture.componentRef.setInput("sends", [send]);
+    disableSend$.next(disableSend);
+    sendAuthRequired$.next(sendAuthRequired);
+    fixture.detectChanges();
+  }
+
+  /** Opens the row's options menu and returns the text of each menu item. */
+  function openMenuItems(): string[] {
+    const trigger = fixture.debugElement.query(By.directive(MenuTriggerForDirective));
+    (trigger.nativeElement as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    // The menu renders in a CDK overlay outside the fixture's root element.
+    return Array.from(document.querySelectorAll(".bit-menu-panel [bitMenuItem]")).map(
+      (item) => item.textContent?.trim() ?? "",
+    );
+  }
 
   it("should create", () => {
     expect(component).toBeTruthy();
@@ -143,27 +175,6 @@ describe("SendTableV2Component", () => {
   describe("remove authentication", () => {
     const passwordSend = () =>
       createSend("1", { authType: AuthType.Password, password: "hash" } as Partial<SendView>);
-
-    function render(send: SendView, { disableSend = false, sendAuthRequired = false } = {}) {
-      // Keep the create dropdown hidden now that Sends may be enabled
-      fixture.componentRef.setInput("showCreateButtons", false);
-      fixture.componentRef.setInput("sends", [send]);
-      disableSend$.next(disableSend);
-      sendAuthRequired$.next(sendAuthRequired);
-      fixture.detectChanges();
-    }
-
-    /** Opens the row's options menu and returns the text of each menu item. */
-    function openMenuItems(): string[] {
-      const trigger = fixture.debugElement.query(By.directive(MenuTriggerForDirective));
-      (trigger.nativeElement as HTMLButtonElement).click();
-      fixture.detectChanges();
-
-      // The menu renders in a CDK overlay outside the fixture's root element.
-      return Array.from(document.querySelectorAll(".bit-menu-panel [bitMenuItem]")).map(
-        (item) => item.textContent?.trim() ?? "",
-      );
-    }
 
     it("shows the remove option when no policy restricts it", () => {
       render(passwordSend());
@@ -216,6 +227,69 @@ describe("SendTableV2Component", () => {
       await component["onRemoveAuth"](send);
 
       expect(sendApiService.removeAuth).toHaveBeenCalledWith("1");
+    });
+  });
+
+  describe("copy send link", () => {
+    /** Renders the row actions as individual buttons and returns the copy button, if shown. */
+    function expandedCopyButton(send: SendView): HTMLButtonElement | null {
+      fixture.componentRef.setInput("collapseRowActions", false);
+      render(send);
+      return fixture.nativeElement.querySelector("button[bitIconButton='bwi-clone']");
+    }
+
+    it("shows the copy link option for Sends that comply with policy", () => {
+      render(createSend("1"));
+
+      expect(openMenuItems()).toContain("copySendLink");
+    });
+
+    it("hides the copy link option for Sends that don't comply with policy", () => {
+      render(createSend("1", { disabled: true } as Partial<SendView>));
+
+      const items = openMenuItems();
+
+      expect(items).toContain("delete");
+      expect(items).not.toContain("copySendLink");
+    });
+
+    it("shows the copy link button for Sends that comply with policy when actions aren't collapsed", () => {
+      expect(expandedCopyButton(createSend("1"))).not.toBeNull();
+    });
+
+    it("hides the copy link button for Sends that don't comply with policy when actions aren't collapsed", () => {
+      const send = createSend("1", { disabled: true } as Partial<SendView>);
+
+      expect(expandedCopyButton(send)).toBeNull();
+      // The delete button still renders, so the row's actions did load
+      expect(
+        fixture.nativeElement.querySelector("button[bitIconButton='bwi-trash']"),
+      ).not.toBeNull();
+    });
+
+    it("copies the link for Sends that comply with policy", async () => {
+      const send = createSend("1", {
+        accessId: "access-id",
+      } as Partial<SendView>);
+      render(send);
+
+      await component["onCopySendLink"](send);
+
+      expect(platformUtilsService.copyToClipboard).toHaveBeenCalledWith(
+        expect.stringContaining("https://send.example/#/access-id/"),
+      );
+    });
+
+    it("does not copy the link for Sends that don't comply with policy", async () => {
+      const send = createSend("1", {
+        accessId: "access-id",
+        disabled: true,
+      } as Partial<SendView>);
+      render(send);
+
+      await component["onCopySendLink"](send);
+
+      expect(platformUtilsService.copyToClipboard).not.toHaveBeenCalled();
     });
   });
 });

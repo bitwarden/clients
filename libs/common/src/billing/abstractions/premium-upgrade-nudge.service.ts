@@ -19,7 +19,10 @@ export abstract class PremiumUpgradeNudgeService {
    * @param options The options for the premium upgrade nudge.
    * @returns A promise that resolves to true if the user has Premium, false if the nudge is shown.
    */
-  abstract hasPremiumOrShowUpgradeNudge(options: PremiumUpgradeNudgeOptions): Promise<boolean>;
+  abstract hasPremiumOrShowUpgradeNudge(
+    options: PremiumUpgradeNudgeOptions,
+    onDismissed?: () => void,
+  ): Promise<boolean>;
 
   /**
    * Starts the Premium upgrade straight away, without showing the nudge first. For a surface

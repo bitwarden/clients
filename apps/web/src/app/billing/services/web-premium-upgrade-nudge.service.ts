@@ -33,10 +33,7 @@ export class WebPremiumUpgradeNudgeService implements PremiumUpgradeNudgeService
   private readonly subscriptionPageRoute = "settings/subscription/premium";
 
   async hasPremiumOrShowUpgradeNudge(options: PremiumUpgradeNudgeOptions): Promise<boolean> {
-    const account = await firstValueFrom(this.accountService.activeAccount$);
-    if (account == null) {
-      throw new Error("Null or undefined account");
-    }
+    const account = await this.activeAccount();
     const hasPremium = await firstValueFrom(
       this.billingAccountProfileStateService.hasPremiumFromAnySource$(account.id),
     );
@@ -49,12 +46,20 @@ export class WebPremiumUpgradeNudgeService implements PremiumUpgradeNudgeService
     return false;
   }
 
+  async openPremiumCheckout(): Promise<void> {
+    await this.upgrade(await this.activeAccount());
+  }
+
   async upgradeToPremium(): Promise<void> {
+    await this.openPremiumCheckout();
+  }
+
+  private async activeAccount(): Promise<Account> {
     const account = await firstValueFrom(this.accountService.activeAccount$);
     if (account == null) {
       throw new Error("Null or undefined account");
     }
-    await this.upgrade(account);
+    return account;
   }
 
   private async upgrade(account: Account): Promise<void> {
