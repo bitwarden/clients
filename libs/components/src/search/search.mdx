@@ -20,6 +20,20 @@ import { SearchModule } from "@bitwarden/components";
 
 <Canvas of={stories.Default} />
 
+## Combobox
+
+To suggest results as the user types, render a listbox and pass its id to `ariaControls`. The input
+becomes an ARIA combobox that controls the listbox. Bind `ariaExpanded` to whether the listbox is
+shown, and `ariaActiveDescendant` to the id of the highlighted option.
+
+`bit-search` doesn't render or filter the results, and doesn't handle the list's keys. Listen to
+`keydown` on `bit-search` for the arrow keys, Enter and Escape, following the
+[combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/).
+Esc still clears a field that has text and stops there; it reaches your handler once the field is
+empty.
+
+<Canvas of={stories.Combobox} />
+
 ## Keyboard shortcuts
 
 Shortcuts are opt-in. Set `useKeyShortcuts` and the field claims ⌘/Ctrl+F, renders a hint badge, and

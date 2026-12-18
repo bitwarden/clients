@@ -22,6 +22,11 @@
     [attr.autocomplete]="autocomplete()"
     (blur)="onTouch()"
     [attr.aria-keyshortcuts]="useKeyShortcuts() && !disabled() ? 'Control+f Meta+f' : null"
+    [attr.role]="isCombobox() ? 'combobox' : null"
+    [attr.aria-autocomplete]="isCombobox() ? 'list' : null"
+    [attr.aria-controls]="isCombobox() ? ariaControls() : null"
+    [attr.aria-expanded]="isCombobox() ? ariaExpanded() : null"
+    [attr.aria-activedescendant]="activeDescendant()"
   />
   @if (useKeyShortcuts() && !disabled() && !searchText()) {
     <span

@@ -1,7 +1,9 @@
 import { hasModifierKey } from "@angular/cdk/keycodes";
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   ElementRef,
   input,
@@ -91,6 +93,28 @@ export class SearchComponent implements ControlValueAccessor, FocusableElement {
    * regardless. The shortcut is suppressed behind an open dialog unless this search is inside it.
    */
   readonly useKeyShortcuts = input<boolean>(false);
+
+  /**
+   * The id of a listbox the consumer renders for this search. Setting it makes the input an ARIA
+   * combobox (`role="combobox"`, `aria-autocomplete="list"`) that controls that listbox. The consumer
+   * owns the listbox and its keyboard handling; key events from the input bubble to the
+   * `bit-search` host.
+   */
+  readonly ariaControls = input<string>();
+
+  /** `aria-expanded` for the combobox: whether the listbox is shown. Ignored without `ariaControls`. */
+  readonly ariaExpanded = input(false, { transform: booleanAttribute });
+
+  /**
+   * The id of the active option in the listbox, rendered as `aria-activedescendant` while the
+   * combobox is expanded. Ignored without `ariaControls`.
+   */
+  readonly ariaActiveDescendant = input<string>();
+
+  protected readonly isCombobox = computed(() => !!this.ariaControls());
+  protected readonly activeDescendant = computed(() =>
+    this.isCombobox() && this.ariaExpanded() ? this.ariaActiveDescendant() : undefined,
+  );
 
   constructor() {
     injectKeyboardShortcut({
