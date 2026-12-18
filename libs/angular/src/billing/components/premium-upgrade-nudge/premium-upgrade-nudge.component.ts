@@ -19,6 +19,8 @@ import {
   DialogRef,
   DialogService,
   IconModule,
+  IconTileComponent,
+  IconTileVariant,
   TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -53,6 +55,7 @@ export type PremiumUpgradeNudgeDialogData = {
     ButtonModule,
     DialogModule,
     IconModule,
+    IconTileComponent,
     TypographyModule,
     I18nPipe,
     DarkImageSourceDirective,
@@ -66,6 +69,7 @@ export class PremiumUpgradeNudgeComponent {
   private readonly platformUtilsService = inject(PlatformUtilsService);
 
   protected readonly options = this.data.options;
+  protected readonly premiumTileVariant: IconTileVariant = "purple";
   protected readonly image = this.options.image ? NUDGE_IMAGES[this.options.image] : undefined;
   private readonly clientType = this.platformUtilsService.getClientType();
   protected readonly sheet = this.clientType === ClientType.Browser;

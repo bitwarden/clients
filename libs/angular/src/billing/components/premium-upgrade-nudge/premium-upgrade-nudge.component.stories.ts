@@ -139,6 +139,16 @@ const fileSendExtension: ContentSet = {
   },
 };
 
+const longTitle: ContentSet = {
+  options: { titleKey: "longTitleNudgeTitle", descriptionKey: "longTitleNudgeDescription" },
+  messages: {
+    longTitleNudgeTitle:
+      "Send sensitive files like tax returns, contracts, and IDs securely without the risk of email attachments",
+    longTitleNudgeDescription:
+      "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments.",
+  },
+};
+
 const fileSendWebDesktop: ContentSet = {
   options: {
     titleKey: "fileSendNudgeTitle",
@@ -309,6 +319,7 @@ export const FileSendExtension = nudgeStory({
   content: fileSendExtension,
   client: ClientType.Browser,
 });
+export const FileSendExtensionDark = dark(FileSendExtension);
 export const FileSendExtensionSelfHosted = nudgeStory({
   content: fileSendExtension,
   client: ClientType.Browser,
@@ -316,6 +327,7 @@ export const FileSendExtensionSelfHosted = nudgeStory({
 });
 
 export const FileSendWeb = nudgeStory({ content: fileSendWebDesktop, client: ClientType.Web });
+export const FileSendWebDark = dark(FileSendWeb);
 export const FileSendWebSelfHosted = nudgeStory({
   content: fileSendWebDesktop,
   client: ClientType.Web,
@@ -326,6 +338,7 @@ export const FileSendDesktop = nudgeStory({
   content: fileSendWebDesktop,
   client: ClientType.Desktop,
 });
+export const FileSendDesktopDark = dark(FileSendDesktop);
 export const FileSendDesktopSelfHosted = nudgeStory({
   content: fileSendWebDesktop,
   client: ClientType.Desktop,
@@ -421,3 +434,6 @@ export const PremiumReportsSelfHosted = nudgeStory({
   client: ClientType.Web,
   selfHosted: true,
 });
+
+export const LongTitleWeb = nudgeStory({ content: longTitle, client: ClientType.Web });
+export const LongTitleExtension = nudgeStory({ content: longTitle, client: ClientType.Browser });
