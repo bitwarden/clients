@@ -48,24 +48,25 @@
           </button>
         </div>
       } @else {
-        @if (importedKeySummary(); as summary) {
+        @if (importedKeyAccepted()) {
           <bit-callout
             type="success"
             [title]="'sshKeyImportedTitle' | i18n"
             data-testid="import-success"
           >
-            <span class="tw-block tw-truncate" data-testid="import-summary">{{ summary }}</span>
-            <button
-              slot="end"
-              type="button"
-              bitButton
-              buttonType="secondary"
-              data-testid="replace-key"
-              (click)="onReplaceKeyClicked()"
-            >
-              {{ "sshKeyReplace" | i18n }}
-            </button>
+            {{ "sshKeyImportedMessage" | i18n }}
           </bit-callout>
+          <button
+            type="button"
+            bitLink
+            linkType="primary"
+            startIcon="bwi-refresh"
+            class="tw-mb-4"
+            data-testid="replace-key"
+            (click)="onReplaceKeyClicked()"
+          >
+            {{ "sshKeyReplace" | i18n }}
+          </button>
         } @else {
           @let importErrorText = importErrorMessage();
           @if (importFailure(); as failure) {

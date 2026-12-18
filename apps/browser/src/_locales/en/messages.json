@@ -8165,23 +8165,17 @@
     "message": "Key imported",
     "description": "Title of the result card shown after an SSH key is imported, also announced to screen readers"
   },
+  "sshKeyImportedMessage": {
+    "message": "Review the key details below, then save the item.",
+    "description": "Body of the result card shown after an SSH key is imported, pointing to the key fields displayed below it"
+  },
   "sshKeyReplace": {
     "message": "Replace key",
-    "description": "Button on the result card that discards the imported SSH key so another one can be imported"
+    "description": "Link button below the result card that discards the imported SSH key so another one can be imported"
   },
   "sshKeyImportedTypeEd25519": {
     "message": "Ed25519",
-    "description": "Name of the Ed25519 SSH key type, shown in the summary of an imported key"
-  },
-  "sshKeyImportedTypeRsa": {
-    "message": "RSA $BITS$-bit",
-    "description": "Name of the RSA SSH key type with its size, shown in the summary of an imported key",
-    "placeholders": {
-      "bits": {
-        "content": "$1",
-        "example": "3072"
-      }
-    }
+    "description": "Name of the Ed25519 SSH key type, used to announce a generated Ed25519 key"
   },
   "sshKeyImportFailedTitle": {
     "message": "Key couldn't be imported",

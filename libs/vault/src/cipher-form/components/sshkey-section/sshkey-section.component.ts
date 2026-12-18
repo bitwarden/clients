@@ -31,7 +31,6 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
-import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { SshKeyData } from "@bitwarden/common/vault/models/data/ssh-key.data";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { SshKeyView } from "@bitwarden/common/vault/models/view/ssh-key.view";
@@ -133,50 +132,12 @@ const POST_QUANTUM_OPTION: KeyAlgorithmOption = {
   hintKey: "sshKeyTypeMlDsa44Ed25519Hint",
 };
 
-const IMPORTED_KEY_TYPE_LABEL_KEYS: Record<string, string> = {
-  "ssh-ed25519": "sshKeyImportedTypeEd25519",
-  "ecdsa-sha2-nistp256": "sshKeyTypeEcdsaP256",
-  "ecdsa-sha2-nistp384": "sshKeyTypeEcdsaP384",
-  "ecdsa-sha2-nistp521": "sshKeyTypeEcdsaP521",
-  "ssh-mldsa44-ed25519": "sshKeyTypeMlDsa44Ed25519",
-};
-
-const MAX_FINGERPRINT_SUMMARY_LENGTH = 20;
-
-const rsaModulusBits = (publicKeyBlob: string): number | null => {
-  const blob = Utils.fromB64ToArray(publicKeyBlob);
-  const view = new DataView(blob.buffer, blob.byteOffset, blob.byteLength);
-  let offset = 0;
-  const readField = (): Uint8Array | null => {
-    if (offset + 4 > blob.length) {
-      return null;
-    }
-    const start = offset + 4;
-    offset = start + view.getUint32(offset);
-    return offset > blob.length ? null : blob.subarray(start, offset);
-  };
-
-  readField();
-  readField();
-  const modulus = readField();
-  const firstSignificant = modulus?.findIndex((byte) => byte !== 0) ?? -1;
-  if (modulus == null || firstSignificant === -1) {
-    return null;
-  }
-  return (modulus.length - firstSignificant - 1) * 8 + 32 - Math.clz32(modulus[firstSignificant]);
-};
-
 /**
  * Required check that reports no invalid field to the form's "fields need attention" toast,
  * because the import area already shows its own message.
  */
 const importedKeyRequired: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
   control.value ? null : { required: true, fieldCount: 0 };
-
-const truncateFingerprint = (fingerprint: string) =>
-  fingerprint.length > MAX_FINGERPRINT_SUMMARY_LENGTH
-    ? `${fingerprint.slice(0, MAX_FINGERPRINT_SUMMARY_LENGTH - 1)}…`
-    : fingerprint;
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -234,7 +195,8 @@ export class SshKeySectionComponent implements OnInit, OnDestroy {
 
   readonly keyImported = signal(false);
 
-  readonly importedKeySummary = signal<string | null>(null);
+  /** True while the imported key is accepted, so the success callout shows instead of the drop zone */
+  readonly importedKeyAccepted = signal(false);
 
   readonly importError = signal<string | null>(null);
 
@@ -361,7 +323,7 @@ export class SshKeySectionComponent implements OnInit, OnDestroy {
     if (mode === "import") {
       // Drop the generated key so a key that was never imported can't be saved by accident
       this.keyImported.set(false);
-      this.importedKeySummary.set(null);
+      this.importedKeyAccepted.set(false);
       this.sshKeyForm.patchValue({ privateKey: "", publicKey: "", keyFingerprint: "" });
       privateKey.setValidators([importedKeyRequired, this.privateKeyFitsServerLimit]);
     } else {
@@ -532,28 +494,12 @@ export class SshKeySectionComponent implements OnInit, OnDestroy {
     privateKey.updateValueAndValidity();
     if (privateKey.hasError("privateKeyTooLarge")) {
       privateKey.markAsTouched();
-      this.importedKeySummary.set(null);
+      this.importedKeyAccepted.set(false);
       this.statusMessage.set("");
       return;
     }
-    this.importedKeySummary.set(this.summarizeKey(key.publicKey, key.keyFingerprint));
+    this.importedKeyAccepted.set(true);
     this.statusMessage.set(this.i18nService.t("sshKeyImportedTitle"));
-  }
-
-  private summarizeKey(publicKey: string, fingerprint: string): string {
-    const typeLabel = this.keyTypeLabel(publicKey);
-    const shortFingerprint = truncateFingerprint(fingerprint);
-    return typeLabel == null ? shortFingerprint : `${typeLabel} · ${shortFingerprint}`;
-  }
-
-  private keyTypeLabel(publicKey: string): string | null {
-    const [type, blob] = publicKey.trim().split(/\s+/);
-    if (type === "ssh-rsa") {
-      const bits = rsaModulusBits(blob ?? "");
-      return bits == null ? null : this.i18nService.t("sshKeyImportedTypeRsa", String(bits));
-    }
-    const labelKey = IMPORTED_KEY_TYPE_LABEL_KEYS[type];
-    return labelKey == null ? null : this.i18nService.t(labelKey);
   }
 
   /** Drops the imported key so a failed or cancelled import cannot leave stale data to save */
@@ -563,7 +509,7 @@ export class SshKeySectionComponent implements OnInit, OnDestroy {
 
   private resetKeyFields() {
     this.keyImported.set(false);
-    this.importedKeySummary.set(null);
+    this.importedKeyAccepted.set(false);
     this.statusMessage.set("");
     this.sshKeyForm.patchValue({ privateKey: "", publicKey: "", keyFingerprint: "" });
     this.sshKeyForm.controls.privateKey.updateValueAndValidity();
@@ -618,7 +564,7 @@ export class SshKeySectionComponent implements OnInit, OnDestroy {
       }
       const sshKey = generate_ssh_key(this.sshKeyForm.controls.keyAlgorithm.value);
       this.keyImported.set(false);
-      this.importedKeySummary.set(null);
+      this.importedKeyAccepted.set(false);
       this.sshKeyForm.patchValue({
         privateKey: sshKey.privateKey,
         publicKey: sshKey.publicKey,

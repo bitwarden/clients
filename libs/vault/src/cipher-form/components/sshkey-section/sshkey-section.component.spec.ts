@@ -623,7 +623,7 @@ describe("SshKeySectionComponent", () => {
       await component.setKeyMode("generate");
 
       expect(component.keyImported()).toBe(false);
-      expect(component.importedKeySummary()).toBeNull();
+      expect(component.importedKeyAccepted()).toBe(false);
       expect(component.sshKeyForm.value.privateKey).toBe("");
     });
 
@@ -869,7 +869,7 @@ describe("SshKeySectionComponent", () => {
         fixture.detectChanges();
       });
 
-      it("replaces the drop zone with a success card that shows the key type and fingerprint", async () => {
+      it("replaces the drop zone with a success callout without repeating the key details", async () => {
         sshImportPromptService.importSshKey.mockResolvedValue(ED25519_KEY);
 
         await importFile();
@@ -877,9 +877,9 @@ describe("SshKeySectionComponent", () => {
         const card = query("import-success");
         expect(card).not.toBeNull();
         expect(card.nativeElement.textContent).toContain("sshKeyImportedTitle");
-        expect(query("import-summary").nativeElement.textContent.trim()).toBe(
-          "sshKeyImportedTypeEd25519 · SHA256:abcdefghijkl…",
-        );
+        expect(card.nativeElement.textContent).toContain("sshKeyImportedMessage");
+        expect(card.nativeElement.textContent).not.toContain("SHA256:");
+        expect(query("replace-key")).not.toBeNull();
         expect(query("import-dropzone")).toBeNull();
         expect(query("choose-file")).toBeNull();
         expect(query("import-privateKey")).toBeNull();
@@ -887,59 +887,6 @@ describe("SshKeySectionComponent", () => {
         expect(fixture.debugElement.query(By.css("#privateKey"))).not.toBeNull();
         expect(fixture.debugElement.query(By.css("#publicKey"))).not.toBeNull();
         expect(fixture.debugElement.query(By.css("#keyFingerprint"))).not.toBeNull();
-      });
-
-      it.each([
-        ["ecdsa-sha2-nistp256 AAAA", "sshKeyTypeEcdsaP256"],
-        ["ecdsa-sha2-nistp384 AAAA", "sshKeyTypeEcdsaP384"],
-        ["ecdsa-sha2-nistp521 AAAA", "sshKeyTypeEcdsaP521"],
-        ["ssh-mldsa44-ed25519 AAAA", "sshKeyTypeMlDsa44Ed25519"],
-      ])("labels a %s public key with the %s key type label", async (publicKey, label) => {
-        sshImportPromptService.importSshKey.mockResolvedValue({
-          ...ED25519_KEY,
-          publicKey,
-          keyFingerprint: "SHA256:short",
-        });
-
-        await importFile();
-
-        expect(query("import-summary").nativeElement.textContent.trim()).toBe(
-          `${label} · SHA256:short`,
-        );
-      });
-
-      it("labels an RSA public key with its modulus size", async () => {
-        const field = (bytes: number[]) => [0, 0, bytes.length >> 8, bytes.length & 0xff, ...bytes];
-        const modulus = [0, 0x80, ...new Array(383).fill(1)];
-        const blob = [
-          ...field([...Buffer.from("ssh-rsa")]),
-          ...field([1, 0, 1]),
-          ...field(modulus),
-        ];
-        sshImportPromptService.importSshKey.mockResolvedValue({
-          ...ED25519_KEY,
-          publicKey: `ssh-rsa ${Buffer.from(blob).toString("base64")}`,
-          keyFingerprint: "SHA256:short",
-        });
-
-        await importFile();
-
-        expect(mockI18nService.t).toHaveBeenCalledWith("sshKeyImportedTypeRsa", "3072");
-        expect(query("import-summary").nativeElement.textContent.trim()).toBe(
-          "sshKeyImportedTypeRsa · SHA256:short",
-        );
-      });
-
-      it("shows only the fingerprint when the key type is unknown", async () => {
-        sshImportPromptService.importSshKey.mockResolvedValue({
-          ...ED25519_KEY,
-          publicKey: "ssh-unknown AAAA",
-          keyFingerprint: "SHA256:short",
-        });
-
-        await importFile();
-
-        expect(query("import-summary").nativeElement.textContent.trim()).toBe("SHA256:short");
       });
 
       it("returns to the empty drop zone and clears the key when Replace key is selected", async () => {
