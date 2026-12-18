@@ -1,4 +1,4 @@
-import { SettingsSearchEntry } from "./settings-search.registry";
+import { SettingsSearchEntry } from "./settings-search-entry";
 
 /** How strongly a result matched; lower ranks sort first. */
 const SettingsSearchRank = Object.freeze({
@@ -50,8 +50,8 @@ export function searchSettings(
 
     const normalizedLabel = normalizeSettingsSearchText(label);
     // Labels and keywords are deliberate search surface; descriptions are prose that mention
-    // other features (e.g. "Recommended when using the SSH agent"), so they match weakest. Page and
-    // group names are left out, since words like "settings" would match every row.
+    // other features (e.g. "Recommended when using the SSH agent"), so they match weakest. Page
+    // names are left out, since a word like "general" would match every row on its page.
     const primaryHaystack = [
       normalizedLabel,
       ...(entry.keywords ?? []).map((key) => normalizeSettingsSearchText(translate(key))),
@@ -87,7 +87,7 @@ export function searchSettings(
     matches.push({ entry, rank, label, descriptionOnlyTokens });
   }
 
-  // Array.prototype.sort is stable, so equal ranks keep registry order.
+  // Array.prototype.sort is stable, so equal ranks keep the order of `entries`.
   return matches
     .sort((a, b) => a.rank - b.rank || a.descriptionOnlyTokens - b.descriptionOnlyTokens)
     .map(({ entry, label }) => ({ entry, label }));

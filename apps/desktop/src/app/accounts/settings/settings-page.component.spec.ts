@@ -12,9 +12,9 @@ import { DesktopHeaderComponent } from "../../layout/header/desktop-header.compo
 
 import { SettingsSection } from "./definitions/setting-definition";
 import { SettingsStateService } from "./definitions/settings-state.service";
+import { SettingsSearchEntry } from "./search/settings-search-entry";
 import { SettingsSearchRefresh } from "./search/settings-search-refresh";
 import { SettingsSearchComponent } from "./search/settings-search.component";
-import { SettingsSearchEntry } from "./search/settings-search.registry";
 import { SettingsPageComponent } from "./settings-page.component";
 import { SettingsPage } from "./settings-pages";
 

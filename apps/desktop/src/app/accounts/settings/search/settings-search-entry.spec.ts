@@ -3,7 +3,7 @@ import { SettingsSection } from "../definitions/setting-definition";
 import { SETTINGS_PAGES } from "../settings-pages";
 
 import { searchSettings } from "./search-settings";
-import { settingsSearchEntry } from "./settings-search.registry";
+import { settingsSearchEntry } from "./settings-search-entry";
 
 const messages: Record<string, unknown> = enMessages;
 
@@ -15,7 +15,7 @@ const SETTINGS_SEARCH_ENTRIES = SETTINGS_PAGES.flatMap((page) =>
   ),
 );
 
-describe("settings search registry", () => {
+describe("settings search entries", () => {
   const section: SettingsSection = {
     id: "test",
     headingKey: "testHeader",

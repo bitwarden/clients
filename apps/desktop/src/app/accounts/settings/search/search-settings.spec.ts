@@ -1,5 +1,5 @@
 import { normalizeSettingsSearchText, searchSettings } from "./search-settings";
-import { SettingsSearchEntry } from "./settings-search.registry";
+import { SettingsSearchEntry } from "./settings-search-entry";
 
 const TRANSLATIONS: Record<string, string> = {
   themeLabel: "Theme",
@@ -106,7 +106,7 @@ describe("searchSettings", () => {
     expect(ids(searchSettings(entries, "theme dark", tr))).toEqual(["language", "theme"]);
   });
 
-  it("keeps registry order for equal ranks (stable)", () => {
+  it("keeps the order of the entries for equal ranks (stable)", () => {
     const results = searchSettings(ENTRIES, "change", translate);
     expect(ids(results)).toEqual(["language", "theme"]);
     const reversed = searchSettings([...ENTRIES].reverse(), "change", translate);

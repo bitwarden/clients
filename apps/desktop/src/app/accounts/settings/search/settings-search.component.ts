@@ -20,7 +20,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
 import { SettingsPageId, getSettingsPage } from "../settings-pages";
 
 import { normalizeSettingsSearchText, searchSettings } from "./search-settings";
-import { SettingsSearchEntry } from "./settings-search.registry";
+import { SettingsSearchEntry } from "./settings-search-entry";
 
 let nextId = 0;
 

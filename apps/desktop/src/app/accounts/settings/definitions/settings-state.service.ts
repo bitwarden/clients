@@ -2,7 +2,7 @@ import { Injectable, computed, inject } from "@angular/core";
 
 import { SafeInjectionToken } from "@bitwarden/ui-common";
 
-import { SettingsSearchEntry, settingsSearchEntry } from "../search/settings-search.registry";
+import { SettingsSearchEntry, settingsSearchEntry } from "../search/settings-search-entry";
 import { SettingsPage } from "../settings-pages";
 
 import { SettingDeclaration } from "./setting-definition";

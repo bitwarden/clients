@@ -4,8 +4,8 @@ import { Route, Router, provideRouter } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 
 import { SETTINGS_ROW_WAIT_MS } from "./search/reveal-settings-row";
+import { SettingsSearchEntry } from "./search/settings-search-entry";
 import { SettingsSearchSelection } from "./search/settings-search.component";
-import { SettingsSearchEntry } from "./search/settings-search.registry";
 import { SettingsLayoutComponent } from "./settings-layout.component";
 import { SETTINGS_ROUTES } from "./settings.routes";
 

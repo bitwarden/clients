@@ -3,8 +3,8 @@ import { mock } from "jest-mock-extended";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 
+import { SettingsSearchEntry } from "./settings-search-entry";
 import { SettingsSearchComponent, SettingsSearchSelection } from "./settings-search.component";
-import { SettingsSearchEntry } from "./settings-search.registry";
 
 const TRANSLATIONS: Record<string, string> = {
   general: "General",
