@@ -36,6 +36,7 @@ import {
 import { IconComponent } from "../icon";
 import { BitIconButtonComponent } from "../icon-button";
 import { BitKbdComponent } from "../kbd";
+import { DropdownPanelDirective } from "../shared/dropdown-panel.directive";
 import { FocusableElement } from "../shared/focusable-element";
 import { injectKeyboardShortcut } from "../utils/keyboard-shortcut";
 
@@ -77,6 +78,7 @@ let nextId = 0;
     I18nPipe,
     BitIconButtonComponent,
     BitKbdComponent,
+    DropdownPanelDirective,
   ],
 })
 export class SearchComponent implements ControlValueAccessor, FocusableElement, SearchOptionParent {
