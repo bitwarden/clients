@@ -25,6 +25,7 @@ import { SearchService } from "@bitwarden/common/vault/abstractions/search.servi
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { AttachmentView } from "@bitwarden/common/vault/models/view/attachment.view";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
+import { Fido2CredentialView } from "@bitwarden/common/vault/models/view/fido2-credential.view";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
 import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
@@ -55,7 +56,11 @@ import {
   VaultItemsTableCopyPresentation,
 } from "./vault-items-table-copy-presentation";
 import { VaultItemsTableRowAction } from "./vault-items-table-row-action";
-import { VaultItemsTableComponent, VaultItemsTableFilters } from "./vault-items-table.component";
+import {
+  PASSKEY_TYPE_FILTER,
+  VaultItemsTableComponent,
+  VaultItemsTableFilters,
+} from "./vault-items-table.component";
 
 /**
  * Renders whatever `LayoutFooterService` is holding. `<bit-vault-batch-action>` hands its bar to
@@ -187,6 +192,8 @@ type CipherFixture = {
   collectionIds?: string[];
   favorite?: boolean;
   attachments?: number;
+  /** Gives a login a passkey. Without a `password` too, the item is a standalone passkey. */
+  passkey?: boolean;
 };
 
 function cipher(fixture: CipherFixture): CipherView {
@@ -213,6 +220,7 @@ function cipher(fixture: CipherFixture): CipherView {
     view.login.username = fixture.username ?? "";
     view.login.password = fixture.password ?? "";
     view.login.totp = fixture.totp ?? "";
+    view.login.fido2Credentials = fixture.passkey ? [new Fido2CredentialView()] : [];
     if (fixture.uri) {
       const uri = new LoginUriView();
       uri.uri = fixture.uri;
@@ -226,7 +234,8 @@ function cipher(fixture: CipherFixture): CipherView {
 /**
  * A cross-section of the states the table has to render: individual-vault and organization-owned
  * items, single and multiple shared folders, filed and unfiled, favorited, with an attachment,
- * and a spread of cipher types (which drives how many quick copy actions a row reveals).
+ * with a passkey (alongside a password, and standalone), and a spread of cipher types (which
+ * drives how many quick copy actions a row reveals).
  */
 const ciphers = [
   {
@@ -247,6 +256,10 @@ const ciphers = [
     organizationId: "org-1",
     collectionIds: ["col-1", "col-3"],
     folderId: "folder-1",
+    // A password and a passkey, with every other indicator: favorite, business, passkey, attachment.
+    passkey: true,
+    attachments: 1,
+    favorite: true,
   },
   {
     id: "3",
@@ -292,6 +305,14 @@ const ciphers = [
     type: CipherType.SecureNote,
     favorite: true,
     attachments: 2,
+  },
+  {
+    id: "9",
+    name: "GitHub",
+    username: "derekfinnegan@gmail.com",
+    uri: "https://github.com",
+    // A standalone passkey: no password.
+    passkey: true,
   },
 ].map(cipher);
 
@@ -591,6 +612,7 @@ export default {
               typeBankAccount: "Bank account",
               typeDriversLicense: "License",
               typePassport: "Passport",
+              typePasskey: "Passkey",
               // Columns and rows
               name: "Name",
               organization: "Organization",
@@ -892,6 +914,16 @@ export const FilteredToZero: Story = {
  */
 export const FilteredToZeroByChip: Story = {
   args: { initialFilterValues: { sharedFolder: ["col-4"] } },
+};
+
+/**
+ * Passkey nests under Login in the Type chip. Selecting Login selects Passkey with it and shows
+ * every login; selecting Passkey on its own, as here, narrows the table to logins that have a
+ * passkey — both those with a password too, and standalone passkeys. Each such row carries the
+ * passkey icon after the business icon and before the attachment icon.
+ */
+export const FilteredToPasskeys: Story = {
+  args: { initialFilterValues: { type: [PASSKEY_TYPE_FILTER] } },
 };
 
 /**

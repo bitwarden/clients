@@ -328,7 +328,7 @@ export class VaultPopupListTableComponent {
 
     return {
       search: this.hasSearchText() ? values?.search : undefined,
-      type: values?.cipherType ?? undefined,
+      type: values?.cipherType == null ? undefined : [values.cipherType],
       vault: values?.organization,
       sharedFolder: values?.collection,
       folder: values?.folder,

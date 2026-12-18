@@ -143,8 +143,10 @@ bookmarks, emails, and links from other clients still carry that form.
 redirects:
 
 ```
-?type=login&folderId=abc     →    ?vault.type=1&vault.folder=abc
+?type=login&folderId=abc     →    ?vault.type=1&vault.type=passkey&vault.folder=abc
 ```
+
+A legacy Login filter also selects its Passkey option, so the restored chip reads as every login.
 
 The guard passes through params it does not own (`cipherId`, `action`, …). It leaves a `type` it
 cannot translate — `trash`, `archive` — in place, so the legacy filter can still apply it.

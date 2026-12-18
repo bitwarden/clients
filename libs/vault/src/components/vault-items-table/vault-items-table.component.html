@@ -28,13 +28,9 @@
       [key]="filterKeys.type"
       [placeholderText]="'type' | i18n"
       [unsetLabel]="'all' | i18n"
-    >
-      @for (cipherType of availableCipherTypes(); track cipherType) {
-        <bit-filter-option [value]="cipherType">
-          {{ cipherTypeLabel(cipherType) | i18n }}
-        </bit-filter-option>
-      }
-    </bit-filter-menu>
+      multiple
+      [options]="typeOptions()"
+    ></bit-filter-menu>
 
     <bit-filter-divider></bit-filter-divider>
 
@@ -162,6 +158,13 @@
         } @else {
           <span class="tw-truncate">{{ row.name }}</span>
         }
+        @if (row.favorite) {
+          <bit-icon
+            name="bwi-star-f"
+            class="tw-shrink-0 tw-text-primary-600"
+            [ariaLabel]="'favorite' | i18n"
+          />
+        }
         @if (row.organizationId) {
           <bit-icon
             name="bwi-business"
@@ -169,18 +172,18 @@
             [ariaLabel]="'organization' | i18n"
           />
         }
+        @if (CipherViewLikeUtils.hasFido2Credentials(row)) {
+          <bit-icon
+            name="bwi-passkey"
+            class="tw-shrink-0 tw-text-muted"
+            [ariaLabel]="'typePasskey' | i18n"
+          />
+        }
         @if (CipherViewLikeUtils.hasAttachments(row)) {
           <bit-icon
             name="bwi-paperclip"
             class="tw-shrink-0 tw-text-muted"
             [ariaLabel]="'attachments' | i18n"
-          />
-        }
-        @if (row.favorite) {
-          <bit-icon
-            name="bwi-star-f"
-            class="tw-shrink-0 tw-text-primary-600"
-            [ariaLabel]="'favorite' | i18n"
           />
         }
       </span>

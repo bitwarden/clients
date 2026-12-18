@@ -32,7 +32,9 @@ import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.servi
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { SearchService } from "@bitwarden/common/vault/abstractions/search.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
+import { AttachmentView } from "@bitwarden/common/vault/models/view/attachment.view";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
+import { Fido2CredentialView } from "@bitwarden/common/vault/models/view/fido2-credential.view";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
@@ -73,6 +75,7 @@ import { CoachmarkService } from "../coachmark/coachmark.service";
 
 import {
   MAX_SELECTION_COUNT,
+  PASSKEY_TYPE_FILTER,
   VaultItemsTableColumn,
   VaultItemsTableComponent,
   VaultItemsTableFilters,
@@ -518,15 +521,15 @@ describe("VaultItemsTableComponent", () => {
     it("filters by cipher type for a CipherView", () => {
       const cipher = cipherView({ type: CipherType.Card });
 
-      expect(applyFilter(cipher, { type: CipherType.Card })).toBe(true);
-      expect(applyFilter(cipher, { type: CipherType.Login })).toBe(false);
+      expect(applyFilter(cipher, { type: [CipherType.Card] })).toBe(true);
+      expect(applyFilter(cipher, { type: [CipherType.Login] })).toBe(false);
     });
 
     it("filters by cipher type for a CipherListView, whose type is shaped differently", () => {
       const cipher = cipherListView();
 
-      expect(applyFilter(cipher, { type: CipherType.Login })).toBe(true);
-      expect(applyFilter(cipher, { type: CipherType.Card })).toBe(false);
+      expect(applyFilter(cipher, { type: [CipherType.Login] })).toBe(true);
+      expect(applyFilter(cipher, { type: [CipherType.Card] })).toBe(false);
     });
 
     it("filters to favorites only when the toggle is on", () => {
@@ -654,8 +657,8 @@ describe("VaultItemsTableComponent", () => {
     it("requires every active filter to match", () => {
       const cipher = cipherView({ name: "Amazon", type: CipherType.Login, favorite: false });
 
-      expect(applyFilter(cipher, { type: CipherType.Login, favorites: false })).toBe(true);
-      expect(applyFilter(cipher, { type: CipherType.Login, favorites: true })).toBe(false);
+      expect(applyFilter(cipher, { type: [CipherType.Login], favorites: false })).toBe(true);
+      expect(applyFilter(cipher, { type: [CipherType.Login], favorites: true })).toBe(false);
     });
 
     it("normalizes branded CipherListView ids before comparing", () => {
@@ -713,9 +716,9 @@ describe("VaultItemsTableComponent", () => {
       ];
       fixture.componentRef.setInput("ciphers", ciphers);
       fixture.detectChanges();
-      filterControl("type").setValue(CipherType.Login);
+      filterControl("type").setValue([CipherType.Login]);
       const byPredicate = (key: string, value: unknown) =>
-        ciphers.filter((cipher) => applyFilter(cipher, { type: CipherType.Login, [key]: value }))
+        ciphers.filter((cipher) => applyFilter(cipher, { type: [CipherType.Login], [key]: value }))
           .length;
 
       const sharedFolders = [null, ["eng"], ["fin"], ["eng", "fin"], ["legal"]];
@@ -844,7 +847,7 @@ describe("VaultItemsTableComponent", () => {
       ]);
 
       search("amazon");
-      filterControl("type").setValue(CipherType.Card);
+      filterControl("type").setValue([CipherType.Card]);
       fixture.detectChanges();
 
       expect(filteredNames()).toEqual(["Amazon card"]);
@@ -925,10 +928,274 @@ describe("VaultItemsTableComponent", () => {
       // Selecting "Login" must not strip "Card" out of the menu — that would trap the
       // user on "Login" with no way back. availableCipherTypes is derived from the
       // unfiltered `ciphers()` input, not from the table's filtered rows.
-      filterControl("type").setValue(CipherType.Login);
+      filterControl("type").setValue([CipherType.Login]);
       fixture.detectChanges();
 
       expect(component["availableCipherTypes"]()).toEqual([CipherType.Login, CipherType.Card]);
+    });
+  });
+
+  describe("passkeys", () => {
+    /** A login with a password and, optionally, a passkey. */
+    function login(
+      name: string,
+      { password, passkey }: { password?: string; passkey: boolean },
+      overrides: Partial<CipherView> = {},
+    ): CipherView {
+      const loginView = new LoginView();
+      loginView.password = password;
+      loginView.fido2Credentials = passkey ? [new Fido2CredentialView()] : [];
+      return cipherView({ id: name, name, type: CipherType.Login, login: loginView, ...overrides });
+    }
+
+    const ROWS = () => [
+      login("Password and passkey", { password: "hunter2", passkey: true }),
+      login("Standalone passkey", { passkey: true }),
+      login("Password only", { password: "hunter2", passkey: false }),
+      cipherView({ id: "card", name: "Card", type: CipherType.Card }),
+      cipherView({ id: "note", name: "Note", type: CipherType.SecureNote }),
+    ];
+
+    function withRows(rows: CipherViewLike[] = ROWS()): void {
+      fixture.componentRef.setInput("ciphers", rows);
+      fixture.detectChanges();
+    }
+
+    /** The Type chip's options, read from the chip's own tree. */
+    /** The surviving rows' names, order-free — row order is the table's concern, not the filter's. */
+    function filteredSet(): string[] {
+      return [...filteredNames()].sort();
+    }
+
+    function typeOptions(): FilterOptionRow[] {
+      return filterMenu("type")["allOptions"]() as FilterOptionRow[];
+    }
+
+    function typeOption(value: unknown): FilterOptionRow {
+      const option = typeOptions().find((o) => o.value() === value);
+      if (!option) {
+        throw new Error(`No Type option for ${String(value)}`);
+      }
+      return option;
+    }
+
+    describe("Type chip options", () => {
+      it("nests Passkey under Login, labelled typePasskey", () => {
+        withRows();
+
+        const passkey = typeOption(CipherType.Login).children();
+        expect(passkey.map((o) => o.value())).toEqual([PASSKEY_TYPE_FILTER]);
+        expect(passkey.map((o) => o.label())).toEqual(["typePasskey"]);
+      });
+
+      it("nests nothing under the other types", () => {
+        withRows();
+
+        expect(typeOption(CipherType.Card).children()).toEqual([]);
+        expect(typeOption(CipherType.SecureNote).children()).toEqual([]);
+      });
+
+      it("offers no Passkey option when the vault has no logins", () => {
+        withRows([cipherView({ id: "card", name: "Card", type: CipherType.Card })]);
+
+        expect(typeOptions().map((o) => o.value())).toEqual([CipherType.Card]);
+      });
+
+      it("keeps the type labels and the All unset label", () => {
+        withRows();
+
+        expect(typeOption(CipherType.Login).label()).toBe("typeLogin");
+        expect(filterMenu("type").unsetLabel()).toBe("all");
+        expect(filterMenu("type").multiple()).toBe(true);
+      });
+    });
+
+    describe("filtering", () => {
+      it("shows every login when Login is clicked, which selects Passkey with it", () => {
+        withRows();
+
+        filterMenu("type")["toggleOption"](typeOption(CipherType.Login));
+        fixture.detectChanges();
+
+        expect(filterControl("type").value()).toEqual([CipherType.Login, PASSKEY_TYPE_FILTER]);
+        expect(filteredSet()).toEqual(
+          ["Password and passkey", "Standalone passkey", "Password only"].sort(),
+        );
+      });
+
+      it("shows only logins with a passkey when Passkey alone is selected", () => {
+        withRows();
+
+        filterMenu("type")["toggleOption"](typeOption(PASSKEY_TYPE_FILTER));
+        fixture.detectChanges();
+
+        expect(filterControl("type").value()).toEqual([PASSKEY_TYPE_FILTER]);
+        expect(filteredSet()).toEqual(["Password and passkey", "Standalone passkey"].sort());
+      });
+
+      it("shows cards and logins with a passkey for Card + Passkey", () => {
+        withRows();
+
+        filterControl("type").setValue([CipherType.Card, PASSKEY_TYPE_FILTER]);
+        fixture.detectChanges();
+
+        expect(filteredSet()).toEqual(
+          ["Password and passkey", "Standalone passkey", "Card"].sort(),
+        );
+      });
+
+      it("filters a CipherListView by its passkey count", () => {
+        const withPasskey = cipherListView({
+          id: "a",
+          name: "List passkey",
+          type: { login: { fido2Credentials: [{}], hasTotp: false, totp: undefined } },
+        } as never);
+        const withoutPasskey = cipherListView({ id: "b", name: "List login" } as never);
+
+        expect(applyFilter(withPasskey, { type: [PASSKEY_TYPE_FILTER] })).toBe(true);
+        expect(applyFilter(withoutPasskey, { type: [PASSKEY_TYPE_FILTER] })).toBe(false);
+      });
+    });
+
+    describe("option counts", () => {
+      it("counts each Type option as the predicate filters it", () => {
+        const rows = ROWS();
+        withRows(rows);
+        const pinned = [
+          [CipherType.Login, PASSKEY_TYPE_FILTER],
+          [PASSKEY_TYPE_FILTER],
+          [CipherType.Card],
+          [CipherType.SecureNote],
+        ];
+
+        expect(bitTable().optionCounts("type", pinned)).toEqual([3, 2, 1, 1]);
+        expect(bitTable().optionCounts("type", pinned)).toEqual(
+          pinned.map((type) => rows.filter((row) => applyFilter(row, { type })).length),
+        );
+      });
+
+      it("counts the Login and Passkey rows from their subtrees", () => {
+        withRows();
+
+        const counts = filterMenu("type").optionCounts();
+        expect(counts.get(typeOption(CipherType.Login))).toBe(3);
+        expect(counts.get(typeOption(PASSKEY_TYPE_FILTER))).toBe(2);
+        expect(counts.get(typeOption(CipherType.Card))).toBe(1);
+      });
+
+      it("counts Passkey against the other active filters", () => {
+        withRows([
+          login("Favorite passkey", { passkey: true }, { favorite: true }),
+          login("Other passkey", { passkey: true }),
+        ]);
+
+        filterControl("favorites").setValue(true);
+        fixture.detectChanges();
+
+        expect(filterMenu("type").optionCounts().get(typeOption(PASSKEY_TYPE_FILTER))).toBe(1);
+      });
+    });
+
+    describe("restoring from the URL", () => {
+      it("restores a saved single-type link (?vault.type=1) as every login", async () => {
+        await TestBed.inject(Router).navigateByUrl("/?vault.type=1");
+        withRows();
+
+        expect(filterControl("type").value()).toEqual([CipherType.Login]);
+        expect(filteredSet()).toEqual(
+          ["Password and passkey", "Standalone passkey", "Password only"].sort(),
+        );
+      });
+
+      it("restores another single type (?vault.type=3)", async () => {
+        await TestBed.inject(Router).navigateByUrl("/?vault.type=3");
+        withRows();
+
+        expect(filteredSet()).toEqual(["Card"].sort());
+      });
+
+      it("restores Login with its Passkey child fully selected", async () => {
+        await TestBed.inject(Router).navigateByUrl("/?vault.type=1&vault.type=passkey");
+        withRows();
+
+        expect(filterControl("type").value()).toEqual([CipherType.Login, PASSKEY_TYPE_FILTER]);
+        expect(filterMenu("type")["optionSelected"](typeOption(CipherType.Login))).toBe(true);
+        expect(filteredSet()).toEqual(
+          ["Password and passkey", "Standalone passkey", "Password only"].sort(),
+        );
+      });
+
+      it("restores Passkey alone", async () => {
+        await TestBed.inject(Router).navigateByUrl("/?vault.type=passkey");
+        withRows();
+
+        expect(filterControl("type").value()).toEqual([PASSKEY_TYPE_FILTER]);
+        expect(filteredSet()).toEqual(["Password and passkey", "Standalone passkey"].sort());
+      });
+    });
+
+    describe("row icon", () => {
+      /** The glyphs of the labelled icons in the named row's name cell, in DOM order. */
+      function rowIcons(name: string): string[] {
+        const row = (
+          Array.from(fixture.nativeElement.querySelectorAll("bit-row")) as HTMLElement[]
+        ).find((el) => el.textContent?.includes(name));
+        if (!row) {
+          throw new Error(`No row named ${name}`);
+        }
+        const nameCell = row.querySelector("bit-cell")!;
+        return Array.from(nameCell.querySelectorAll("bit-icon[aria-label]")).map(
+          (icon) => Array.from(icon.classList).find((c) => c.startsWith("bwi-")) ?? "",
+        );
+      }
+
+      it("shows the passkey icon, labelled, on a login with a passkey", () => {
+        withRows([login("Password and passkey", { password: "hunter2", passkey: true })]);
+
+        const icon = fixture.nativeElement.querySelector("bit-icon.bwi-passkey") as HTMLElement;
+        expect(icon).not.toBeNull();
+        expect(icon.getAttribute("aria-label")).toBe("typePasskey");
+        expect(icon.getAttribute("role")).toBe("img");
+        expect(icon.classList).toContain("tw-text-muted");
+      });
+
+      it("shows the passkey icon on a standalone passkey", () => {
+        withRows([login("Standalone passkey", { passkey: true })]);
+
+        expect(fixture.nativeElement.querySelector("bit-icon.bwi-passkey")).not.toBeNull();
+      });
+
+      it("shows no passkey icon on items without one", () => {
+        withRows([
+          login("Password only", { password: "hunter2", passkey: false }),
+          cipherView({ id: "card", name: "Card", type: CipherType.Card }),
+        ]);
+
+        expect(fixture.nativeElement.querySelector("bit-row")).not.toBeNull();
+        expect(fixture.nativeElement.querySelector("bit-icon.bwi-passkey")).toBeNull();
+      });
+
+      it("orders the icons favorite, business, passkey, attachment", () => {
+        const attachment = new AttachmentView();
+        withRows([
+          login(
+            "Everything",
+            { password: "hunter2", passkey: true },
+            {
+              organizationId: "org-1" as never,
+              favorite: true,
+              attachments: [attachment],
+            },
+          ),
+        ]);
+
+        expect(rowIcons("Everything")).toEqual([
+          "bwi-star-f",
+          "bwi-business",
+          "bwi-passkey",
+          "bwi-paperclip",
+        ]);
+      });
     });
   });
 
@@ -1770,11 +2037,11 @@ describe("VaultItemsTableComponent", () => {
       fixture.detectChanges();
 
       filterControl("search").setValue("amazon");
-      filterControl("type").setValue(CipherType.Login);
+      filterControl("type").setValue([CipherType.Login]);
       component["filterTo"](bitTable(), "folder", { id: "folder-1", label: "Work" });
 
       expect(filterControl("search").value()).toBe("amazon");
-      expect(filterControl("type").value()).toBe(CipherType.Login);
+      expect(filterControl("type").value()).toEqual([CipherType.Login]);
     });
 
     /**
@@ -2280,7 +2547,7 @@ describe("VaultItemsTableComponent", () => {
       fixture.componentRef.setInput("ciphers", [cipherView({ type: CipherType.Login })]);
       fixture.detectChanges();
 
-      filterControl("type").setValue(CipherType.Card);
+      filterControl("type").setValue([CipherType.Card]);
       fixture.detectChanges();
 
       expect(fixture.nativeElement.textContent).toContain("noItemsMatchSelectedFilters");
@@ -2310,7 +2577,7 @@ describe("VaultItemsTableComponent", () => {
       fixture.componentRef.setInput("ciphers", [cipherView({ type: CipherType.Login })]);
       fixture.detectChanges();
 
-      filterControl("type").setValue(CipherType.Card);
+      filterControl("type").setValue([CipherType.Card]);
       fixture.detectChanges();
 
       actionButton().nativeElement.click();
@@ -2326,7 +2593,7 @@ describe("VaultItemsTableComponent", () => {
       fixture.componentRef.setInput("ciphers", [cipherView({ type: CipherType.Login })]);
       fixture.detectChanges();
 
-      filterControl("type").setValue(CipherType.Login);
+      filterControl("type").setValue([CipherType.Login]);
       filterControl("search").setValue("amazon");
       fixture.detectChanges();
 
@@ -2586,7 +2853,7 @@ describe("VaultItemsTableComponent", () => {
       ]);
       fixture.detectChanges();
 
-      filterControl("type").setValue(CipherType.Card);
+      filterControl("type").setValue([CipherType.Card]);
       fixture.detectChanges();
 
       selectionModel().toggleAll();

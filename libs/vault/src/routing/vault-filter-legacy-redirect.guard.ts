@@ -6,6 +6,7 @@ import { CipherType } from "@bitwarden/common/vault/enums";
 import { isGuid } from "@bitwarden/guid";
 
 import {
+  typeSubsetsOf,
   VAULT_FILTER_KEYS,
   VAULT_FILTER_NAMESPACE,
   VAULT_RESERVED_FILTER_KEYS,
@@ -31,6 +32,17 @@ const LEGACY_TYPE_MAP: Record<string, CipherType> = {
   bankAccount: CipherType.BankAccount,
   passport: CipherType.Passport,
 };
+
+/**
+ * The Type chip's `vault.type` param for a legacy type. A legacy type filter meant every cipher of
+ * the type, so a type with nested subsets (Login, with Passkey) maps to the selection a click on
+ * it makes: the type and its subsets. Mapping it to the type alone would filter the same rows
+ * but restore the option as only partly selected.
+ */
+function typeParam(type: CipherType): string | string[] {
+  const subsets = typeSubsetsOf(type).map((subset) => subset.value);
+  return subsets.length > 0 ? [String(type), ...subsets] : String(type);
+}
 
 /**
  * The legacy `?type=` values that are now side-nav scopes rather than table filters. These
@@ -86,15 +98,15 @@ function extractLegacyParams(params: ParamMap, contributedKey: string | undefine
 function buildRedirectPatch(
   legacy: ReturnType<typeof extractLegacyParams>,
   contributedKey: string | undefined,
-): Record<string, string> {
+): Record<string, string | string[]> {
   const ns = VAULT_FILTER_NAMESPACE;
   const keys = VAULT_FILTER_KEYS;
-  const patch: Record<string, string> = {};
+  const patch: Record<string, string | string[]> = {};
 
   if (legacy.type === "favorites") {
     patch[`${ns}.${keys.favorites}`] = "true";
   } else if (legacy.type != null && LEGACY_TYPE_MAP[legacy.type] != null) {
-    patch[`${ns}.${keys.type}`] = String(LEGACY_TYPE_MAP[legacy.type]);
+    patch[`${ns}.${keys.type}`] = typeParam(LEGACY_TYPE_MAP[legacy.type]);
   }
 
   if (legacy.folderId != null) {
