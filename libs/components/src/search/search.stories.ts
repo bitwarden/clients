@@ -243,7 +243,7 @@ class ComboboxSearchStoryComponent {
   });
   protected readonly expanded = computed(() => this.open() && this.results().length > 0);
   protected readonly activeId = computed(() =>
-    this.active() >= 0 ? this.optionId(this.active()) : undefined,
+    this.expanded() && this.active() >= 0 ? this.optionId(this.active()) : undefined,
   );
 
   protected optionId(index: number) {

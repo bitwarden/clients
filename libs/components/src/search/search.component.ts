@@ -106,15 +106,12 @@ export class SearchComponent implements ControlValueAccessor, FocusableElement {
   readonly ariaExpanded = input(false, { transform: booleanAttribute });
 
   /**
-   * The id of the active option in the listbox, rendered as `aria-activedescendant` while the
-   * combobox is expanded. Ignored without `ariaControls`.
+   * `aria-activedescendant` for the combobox: the id of the active option in the listbox. Leave it
+   * unset while the listbox is hidden. Ignored without `ariaControls`.
    */
   readonly ariaActiveDescendant = input<string>();
 
   protected readonly isCombobox = computed(() => !!this.ariaControls());
-  protected readonly activeDescendant = computed(() =>
-    this.isCombobox() && this.ariaExpanded() ? this.ariaActiveDescendant() : undefined,
-  );
 
   constructor() {
     injectKeyboardShortcut({

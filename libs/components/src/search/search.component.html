@@ -26,7 +26,7 @@
     [attr.aria-autocomplete]="isCombobox() ? 'list' : null"
     [attr.aria-controls]="isCombobox() ? ariaControls() : null"
     [attr.aria-expanded]="isCombobox() ? ariaExpanded() : null"
-    [attr.aria-activedescendant]="activeDescendant()"
+    [attr.aria-activedescendant]="isCombobox() ? ariaActiveDescendant() : null"
   />
   @if (useKeyShortcuts() && !disabled() && !searchText()) {
     <span
