@@ -1,0 +1,11 @@
+<div class="tw-flex tw-flex-col tw-gap-2">
+  <app-settings-select-row
+    [setting]="settings.clearClipboard"
+    [control]="form.controls.clearClipboard"
+    [items]="clearClipboardOptions"
+  />
+  <app-settings-switch-row
+    [setting]="settings.minimizeOnCopyToClipboard"
+    [control]="form.controls.minimizeOnCopyToClipboard"
+  />
+</div>

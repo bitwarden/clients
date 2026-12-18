@@ -1,0 +1,13 @@
+<div class="tw-flex tw-flex-col tw-gap-2">
+  <app-settings-switch-row
+    [setting]="settings.enableSshAgent"
+    [control]="form.controls.enableSshAgent"
+  />
+
+  <app-settings-select-row
+    [setting]="settings.sshAgentPromptBehavior"
+    indent
+    [control]="form.controls.sshAgentPromptBehavior"
+    [items]="sshAgentPromptBehaviorOptions"
+  />
+</div>
