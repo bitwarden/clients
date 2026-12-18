@@ -46,7 +46,7 @@ Check the conversation context for a completed `/e2e-dotnet-automate-plan` outpu
 
 ### Step 1: Create/Update Page Objects (if needed)
 
-Invoke `e2e-dotnet-page-object-maintenance` skill (auto-detects platform) only if the plan identifies missing page objects.
+Invoke `e2e-dotnet-page-object-maintenance` skill (auto-detects platform) for each page object the plan marks **Missing** (create it) or **Needs elements** (add the named elements). Skip rows marked **Exists**.
 
 **Before creating**: Search `e2e/dotnet/Bitwarden.{Platform}/PageObjects/**/*.cs` for existing page objects (verify plan assessment is still accurate). `{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. So `Bitwarden.{Platform}` is e.g. `Bitwarden.Desktop` and `Bitwarden.{Platform}.Tests` is `Bitwarden.Desktop.Tests`. CLI has no page objects. Skip this step for CLI.
 
@@ -61,7 +61,7 @@ Invoke `e2e-dotnet-test-writing` skill (auto-detects platform) with:
 - Proposed test method name from the plan
 - Clear instruction: "Add test method" or "Create new test class"
 
-**Before adding to an existing class, check its class-level `[RequiresCapability(...)]`** (see `e2e/dotnet/.claude/skills/e2e-dotnet-test-writing/references/test-examples.md`). If it doesn't fit the new test, stop and ask the user with `AskUserQuestion` before changing the approved test class. Propose a new class name and path derived from the sibling classes in the same test project, and only create it once the user agrees.
+**Before adding to an existing class, check its class-level `[RequiresCapability(...)]` and those of any base fixture it inherits** (follow the `: BaseType` chain, the attribute is `Inherited`) (see `e2e/dotnet/.claude/skills/e2e-dotnet-test-writing/references/test-examples.md`). If it doesn't fit the new test, stop and ask the user with `AskUserQuestion` before changing the approved test class. Propose a new class name and path derived from the sibling classes in the same test project, and only create it once the user agrees.
 
 ### Step 3: Build Validation
 
@@ -85,6 +85,7 @@ Use `TaskCreate`/`TaskUpdate` to track execution progress:
 1. Create/update page objects (if needed)
 2. Add test method to test class
 3. Build and validate compilation
+4. Run the new test and record the result
 
 ## Error Handling
 
@@ -101,4 +102,6 @@ Provide user with:
 2. **Files Changed**: List of files created or modified with paths
 3. **Test Location**: File path and line number of new test method
 4. **Build Result**: Compilation pass/fail status
-5. **Recommendations**: Next steps (run test locally, add to CI, etc.)
+5. **Run Result**: Passed, failed, or not run, with the reason when failed or not run
+6. **Possible Product Bugs**: Failures left unfixed because the test still matches intended behavior (or "None")
+7. **Recommendations**: Next steps (add to CI, etc.)

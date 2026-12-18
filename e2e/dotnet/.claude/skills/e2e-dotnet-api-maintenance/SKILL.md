@@ -16,7 +16,7 @@ allowed-tools:
 
 # API Maintenance
 
-Writes under `e2e/dotnet/Bitwarden.API/` and `e2e/dotnet/Bitwarden.API.Admin/` only. Search first per `e2e/dotnet/.claude/rules/e2e-dotnet-03-search-first.md` and confirm the wrapper is missing. Every wrapper mirrors server source in the `server` repo cloned next to `clients` (e.g. `../server` from the clients repo root) (`util/Seeder/` for scenes and queries, `src/Api/` and `src/Identity/` for controllers and models): read it first, never guess request or response shapes. If a new wrapper has no matching server scene, query, or endpoint, stop and report it. When the server removed a scene, query, or endpoint, delete its wrapper and any models left unused. The build shows remaining callers.
+Writes under `e2e/dotnet/Bitwarden.API/` and `e2e/dotnet/Bitwarden.API.Admin/` only. Search first per `e2e/dotnet/.claude/rules/e2e-dotnet-03-search-first.md` and confirm the wrapper is missing. Every wrapper mirrors server source in the `server` repo cloned next to `clients` (e.g. `../server` from the clients repo root) (`util/Seeder/` for scenes and queries, `src/Api/` and `src/Identity/` for controllers and models): read it first, never guess request or response shapes. If a new wrapper has no matching server scene, query, or endpoint, stop and report it. When the server removed a scene, query, or endpoint, delete its wrapper and any models left unused. Don't edit test projects from this skill. List the remaining callers from the build errors and hand them to `e2e-dotnet-test-writing` or `e2e-dotnet-maintain-execute`, or report them.
 
 ## Seeder
 

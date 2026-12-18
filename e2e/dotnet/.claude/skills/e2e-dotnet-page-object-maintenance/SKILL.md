@@ -6,7 +6,6 @@ allowed-tools:
   - Read
   - Glob
   - Grep
-  - Agent
   - Write(**/Bitwarden.*/PageObjects/**)
   - Edit(**/Bitwarden.*/PageObjects/**)
   - Bash(dotnet build *)
@@ -42,9 +41,8 @@ The suite now lives in `clients`, so prefer adding a `data-testid` to the app te
 
 ## Method Naming
 
-- **Click**: `ClickSaveButton()`, `SelectOption()`
-- **Fill**: `EnterEmail()`, `SetPassword()`
-- **Verify**: `IsItemVisible()`, `HasErrorMessage()`
+- **Actions**: name the user's goal, e.g. `SubmitNewLoginItem()`, `SearchVaultFor(name)`, `LogIn(password)`
+- **State checks**: name what is true, e.g. `ItemExists(name)`, `IsPolicyEnabled(type)`
 - **User intent**: prefer names that describe what the user attempts (`AttemptToGoToVault`) over mechanics
 
 Method names should mirror the vocabulary tests use, so a grep for one finds the other. See `e2e/dotnet/.claude/rules/e2e-dotnet-01-code-style.md` for naming conventions and method-size guidance.

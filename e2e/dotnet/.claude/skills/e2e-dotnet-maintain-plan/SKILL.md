@@ -157,11 +157,10 @@ Use `TaskCreate`/`TaskUpdate` to track analysis progress:
 
 #### Page Objects Affected
 
-| File                                   | Change Type     | Risk Level | Details                             |
-| -------------------------------------- | --------------- | ---------- | ----------------------------------- |
-| `Bitwarden.Web/PageObjects/Foo.cs`     | Selector Update | High       | Button ID changed from X to Y       |
-| `Bitwarden.Web/PageObjects/Bar.cs`     | New Elements    | Low        | Add selectors for new modal buttons |
-| `Bitwarden.API/Controllers/BazTest.cs` | Model Update    | Medium     | Request model added new field       |
+| File                               | Change Type     | Risk Level | Details                             |
+| ---------------------------------- | --------------- | ---------- | ----------------------------------- |
+| `Bitwarden.Web/PageObjects/Foo.cs` | Selector Update | High       | Button ID changed from X to Y       |
+| `Bitwarden.Web/PageObjects/Bar.cs` | New Elements    | Low        | Add selectors for new modal buttons |
 
 #### Tests Affected
 
@@ -169,6 +168,12 @@ Use `TaskCreate`/`TaskUpdate` to track analysis progress:
 | -------------------------------------- | ---------------- | ---------- | ------------------------------------ |
 | `Bitwarden.Web.Tests/VaultTests.cs`    | Update Logic     | High       | Workflow changed, assertions invalid |
 | `Bitwarden.Web.Tests/SettingsTests.cs` | Selector Updates | Medium     | Page object changes will propagate   |
+
+#### Seeder/API Wrapper Changes
+
+| Wrapper         | File                                   | Change       | Reason                        |
+| --------------- | -------------------------------------- | ------------ | ----------------------------- |
+| `BazController` | `Bitwarden.API/Controllers/BazTest.cs` | Model update | Request model added new field |
 
 #### Possible Product Bugs
 

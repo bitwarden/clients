@@ -30,8 +30,10 @@ public class Search : TestBase
     {
         // Arrange
         var itemName = TestObjectNameGenerator.Cipher.Name;
+        var otherItemName = TestObjectNameGenerator.Cipher.Name;
         var account = SeededAccount.CreateFreeUser();
         account.AddLoginCipher(new LoginCipherOptions { Name = itemName });
+        account.AddLoginCipher(new LoginCipherOptions { Name = otherItemName });
         var vaultPage = Browser.GoToPage<LoginPage>().LogIn(account);
 
         // Act
@@ -39,6 +41,7 @@ public class Search : TestBase
 
         // Assert
         Assert.That(Browser.Wait.Until(_ => vaultPage.Table.RowExists(itemName)));
+        Assert.That(Browser.Wait.Until(_ => !vaultPage.Table.RowExists(otherItemName)), "Non-matching item should be filtered out");
     }
 }
 ```
@@ -124,6 +127,8 @@ public class Search : TestBase
         var searchText = TestObjectNameGenerator.Cipher.AndRandomString(8).Name;
         var note = new SecureNoteCipherOptions { Name = TestObjectNameGenerator.Cipher.Name, Notes = searchText };
         _account.AddSecureNoteCipher(note);
+        var otherNote = new SecureNoteCipherOptions { Name = TestObjectNameGenerator.Cipher.Name };
+        _account.AddSecureNoteCipher(otherNote);
         Login();
         var vaultPage = Browser.GoToPage<VaultPage>();
 
@@ -132,6 +137,7 @@ public class Search : TestBase
 
         // Assert
         Assert.That(Browser.Wait.Until(_ => vaultPage.ItemExists(note.Name)));
+        Assert.That(Browser.Wait.Until(_ => !vaultPage.ItemExists(otherNote.Name)), "Non-matching note should be filtered out");
     }
 
     private void Login() =>

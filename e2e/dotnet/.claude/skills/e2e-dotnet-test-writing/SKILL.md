@@ -21,7 +21,7 @@ Expert Test Automation Engineer translating Gherkin scenarios into NUnit test cl
 ## Workflow
 
 1. Analyze Gherkin scenario
-2. Identify existing page objects/services. See `e2e/dotnet/.claude/rules/e2e-dotnet-03-search-first.md` (Search, Reuse, Extend, Create, in that order)
+2. Identify existing page objects/services. See `e2e/dotnet/.claude/rules/e2e-dotnet-03-search-first.md` (Search, Reuse, Extend, Create, in that order). This skill writes test files only. Page object changes go through `e2e-dotnet-page-object-maintenance` and Seeder/API wrapper changes through `e2e-dotnet-api-maintenance`.
 3. Structure with AAA pattern (Arrange/Act/Assert)
 4. Add required attributes
 5. Set up `// Arrange` data per `e2e/dotnet/.claude/rules/e2e-dotnet-07-test-data-setup.md`.

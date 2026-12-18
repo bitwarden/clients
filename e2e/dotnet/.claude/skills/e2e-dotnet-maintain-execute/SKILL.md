@@ -40,6 +40,8 @@ Check the conversation context for a completed `/e2e-dotnet-maintain-plan` outpu
 - Impact analysis (UI, server, functional changes)
 - Page objects affected (with file paths, change types, risk levels)
 - Tests affected (with file paths and change details)
+- Seeder/API Wrapper Changes (if any)
+- Possible Product Bugs (if any)
 - Coverage gaps (if any)
 
 **If no plan is found**: Inform the user and suggest running `/e2e-dotnet-maintain-plan` first.
@@ -70,7 +72,7 @@ Never edit a test to make failing product code pass. Changing an assertion, expe
 
 ### Step 3: Update Seeder Wrappers (if needed)
 
-Invoke `e2e-dotnet-api-maintenance` skill for each Seeder wrapper finding in `e2e/dotnet/Bitwarden.API` from the plan.
+Invoke `e2e-dotnet-api-maintenance` skill for each row in the plan's "Seeder/API Wrapper Changes" section.
 
 ### Step 4: Build Validation
 
@@ -105,7 +107,7 @@ Use `TaskCreate`/`TaskUpdate` to track execution progress:
 
 ## Output
 
-**If no updates were needed**: Report only that the plan was executed and no test automation changes were required.
+**If no updates were needed**: Report that the plan was executed and no test automation changes were required, and carry forward the plan's Possible Product Bugs (or "None").
 
 **If updates were made**, provide:
 
