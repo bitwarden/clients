@@ -35,6 +35,9 @@ describe("AutofillInlineMenuContainer", () => {
       expect(autofillInlineMenuContainer["defaultIframeAttributes"].src).toBe(message.iframeUrl);
       expect(autofillInlineMenuContainer["defaultIframeAttributes"].title).toBe(message.pageTitle);
       expect(autofillInlineMenuContainer["portName"]).toBe(message.portName);
+      expect(autofillInlineMenuContainer["inlineMenuPageIframe"].getAttribute("allow")).toBe(
+        "focus-without-user-activation",
+      );
     });
 
     it("sets up a onLoad listener on the iframe that sets up the background port message listener", async () => {
