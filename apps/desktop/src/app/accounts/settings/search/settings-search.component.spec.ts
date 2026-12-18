@@ -190,7 +190,15 @@ describe("SettingsSearchComponent", () => {
     expect(selected).toEqual([]);
   });
 
-  it("resets the active option when the results shrink, so Enter selects the first result", () => {
+  it("selects nothing on Enter until an option is active", () => {
+    type("device");
+
+    expect(press("Enter").defaultPrevented).toBe(true);
+    expect(selected).toEqual([]);
+    expect(options()).toHaveLength(3);
+  });
+
+  it("resets the active option when the results shrink, so Enter selects nothing", () => {
     type("look");
     press("ArrowDown");
     press("ArrowDown");
@@ -204,7 +212,19 @@ describe("SettingsSearchComponent", () => {
     expect(input().getAttribute("aria-activedescendant")).toBeNull();
     press("Enter");
 
-    expect(selected).toEqual([{ entry: ENTRIES[0], viaKeyboard: true }]);
+    expect(selected).toEqual([]);
+  });
+
+  it("ignores keys pressed with a modifier", () => {
+    type("device");
+
+    const arrow = press("ArrowDown", { altKey: true });
+    const enter = press("Enter", { metaKey: true });
+
+    expect(arrow.defaultPrevented).toBe(false);
+    expect(enter.defaultPrevented).toBe(false);
+    expect(input().hasAttribute("aria-activedescendant")).toBe(false);
+    expect(selected).toEqual([]);
   });
 
   it("ignores keys while an input method is composing text", () => {
@@ -228,17 +248,42 @@ describe("SettingsSearchComponent", () => {
     expect(selected[0].viaKeyboard).toBe(false);
   });
 
-  it("clears the query on Escape and stops propagation", () => {
+  it("closes the list on Escape, then clears the query, stopping propagation each time", () => {
+    type("theme");
+    press("ArrowDown");
     const outer = jest.fn();
     fixture.nativeElement.addEventListener("keydown", outer);
-    type("theme");
 
-    const event = press("Escape");
+    const close = press("Escape");
 
-    expect(event.defaultPrevented).toBe(true);
-    expect(outer).not.toHaveBeenCalled();
+    expect(close.defaultPrevented).toBe(true);
+    expect(input().value).toBe("theme");
+    expect(panel().hidden).toBe(true);
+    expect(input().getAttribute("aria-expanded")).toBe("false");
+    expect(input().hasAttribute("aria-activedescendant")).toBe(false);
+
+    const clear = press("Escape");
+
+    expect(clear.defaultPrevented).toBe(true);
     expect(input().value).toBe("");
     expect(options()).toHaveLength(0);
+    expect(outer).not.toHaveBeenCalled();
+  });
+
+  it("clears the query on Escape when nothing matches", () => {
+    type("zzz");
+
+    expect(press("Escape").defaultPrevented).toBe(true);
+    expect(input().value).toBe("");
+  });
+
+  it("keeps focus in the field when the results panel is pressed", () => {
+    type("theme");
+    const mousedown = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+
+    panel().dispatchEvent(mousedown);
+
+    expect(mousedown.defaultPrevented).toBe(true);
   });
 
   it("lets Escape propagate when the field is already empty", () => {

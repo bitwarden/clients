@@ -35,12 +35,14 @@
   }
 </div>
 
+<!-- Preventing mousedown keeps focus on the input when an option or the scrollbar is clicked. -->
 <div
   [hidden]="!panelOpen()"
   class="tw-absolute tw-inset-x-0 tw-top-full tw-z-10 tw-mt-1 tw-max-h-80 tw-overflow-y-auto tw-rounded-xl tw-border tw-border-solid tw-border-border-light tw-bg-bg-primary tw-bg-clip-padding tw-p-2 tw-shadow-lg"
   data-testid="settings-search-panel"
+  (mousedown)="$event.preventDefault()"
 >
-  <!-- Panel and options match bit-menu and bitMenuItem. -->
+  <!-- The panel matches bit-menu. -->
   <ul
     role="listbox"
     [id]="listboxId"
@@ -49,19 +51,16 @@
     class="tw-m-0 tw-list-none tw-space-y-1 tw-p-0"
   >
     @for (result of results(); track result.entry.id; let i = $index) {
-      <!-- Options are reached via aria-activedescendant on the input, so the active one is styled
-           through aria-selected rather than focus. mousedown is prevented so focus stays there. -->
       <li
         role="option"
         [id]="optionId(result.entry.id)"
         [attr.aria-selected]="i === activeIndex()"
-        class="tw-flex tw-cursor-pointer tw-flex-col tw-rounded-lg tw-p-2 tw-text-fg-body hover:tw-bg-bg-brand-softer hover:tw-text-fg-heading aria-selected:tw-bg-bg-brand-softer aria-selected:tw-text-fg-heading"
-        (mousedown)="$event.preventDefault()"
+        [class]="optionClasses"
         (click)="select(result.entry)"
       >
-        <span class="tw-text-sm tw-font-medium">{{ result.label }}</span>
+        <span>{{ result.label }}</span>
         <span
-          class="tw-flex tw-items-center tw-gap-1 tw-text-xs tw-text-fg-body-subtle"
+          class="tw-flex tw-items-center tw-gap-1 tw-text-xs tw-font-normal tw-text-fg-body-subtle"
           data-testid="settings-search-breadcrumb"
         >
           {{ "settings" | i18n }}

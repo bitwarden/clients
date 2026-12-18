@@ -1,3 +1,4 @@
+import { hasModifierKey } from "@angular/cdk/keycodes";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,7 +15,13 @@ import {
 } from "@angular/core";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { BitFieldContainerDirective, IconButtonModule, IconModule } from "@bitwarden/components";
+import {
+  BitFieldContainerDirective,
+  IconButtonModule,
+  IconModule,
+  menuItemBaseStyles,
+  menuItemPrimaryStyles,
+} from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { SettingsPageId, getSettingsPage } from "../settings-pages";
@@ -60,6 +67,24 @@ export class SettingsSearchComponent {
 
   private readonly instanceId = nextId++;
   protected readonly listboxId = `settings-search-listbox-${this.instanceId}`;
+
+  /**
+   * `bitMenuItem`'s styles, with its label's type. Focus stays on the input, so the active option
+   * takes the menu item's focus ring and colors through `aria-selected`.
+   */
+  protected readonly optionClasses = [
+    "tw-flex",
+    "tw-flex-col",
+    "tw-text-sm",
+    "tw-font-medium",
+    ...menuItemBaseStyles,
+    ...menuItemPrimaryStyles,
+    "aria-selected:tw-ring-2",
+    "aria-selected:tw-ring-inset",
+    "aria-selected:tw-ring-border-focus",
+    "aria-selected:tw-bg-bg-brand-softer",
+    "aria-selected:tw-text-fg-heading",
+  ];
 
   protected readonly query = signal("");
   private readonly open = signal(false);
@@ -127,7 +152,7 @@ export class SettingsSearchComponent {
 
   protected onKeydown(event: KeyboardEvent) {
     // These keys confirm or cancel the text an input method (IME) is composing.
-    if (event.isComposing) {
+    if (event.isComposing || hasModifierKey(event)) {
       return;
     }
     const count = this.results().length;
@@ -149,14 +174,20 @@ export class SettingsSearchComponent {
       case "Enter": {
         // Always prevent default so Enter never submits an enclosing form.
         event.preventDefault();
-        if (this.expanded()) {
-          const result = this.results()[Math.max(this.activeIndex(), 0)];
-          this.select(result.entry, true);
+        const active = this.expanded() ? this.results()[this.activeIndex()] : undefined;
+        if (active) {
+          this.select(active.entry, true);
         }
         break;
       }
+      // Closes an open list first, then clears the query, then lets the key through.
       case "Escape":
-        if (this.query()) {
+        if (this.expanded()) {
+          event.preventDefault();
+          event.stopPropagation();
+          this.open.set(false);
+          this.activeIndex.set(-1);
+        } else if (this.query()) {
           event.preventDefault();
           event.stopPropagation();
           this.clear();
