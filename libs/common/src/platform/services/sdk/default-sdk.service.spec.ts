@@ -746,7 +746,7 @@ describe("DefaultSdkService", () => {
         expect(unlockClient.unlock).toHaveBeenCalledTimes(1);
       });
 
-      it("succeeds on a client that is already unlocked, and keeps it ready", async () => {
+      it("checks the request again on a client that is already unlocked", async () => {
         await startUnlocked();
         unlockClient.lock.mockClear();
         const tracker = new ObservableTracker(service.cryptoReady$(userId));
@@ -754,8 +754,20 @@ describe("DefaultSdkService", () => {
         const rc = await service.unlock(userId, unlockRequest);
 
         expect(rc).toBe(await firstValueFrom(service.userClient$(userId)));
-        expect(unlockClient.lock).not.toHaveBeenCalled();
-        expect(tracker.emissions).toEqual([true]);
+        expect(unlockClient.lock).toHaveBeenCalledTimes(1);
+        expect(tracker.emissions).toEqual([true, false]);
+      });
+
+      it("rejects a wrong request on a client that is already unlocked, and leaves it locked", async () => {
+        await startUnlocked();
+        const error = unlockError("EncryptionSettings");
+        unlockClient.unlock
+          .mockRejectedValueOnce(unlockError("AlreadyUnlocked"))
+          .mockRejectedValueOnce(error);
+
+        await expect(service.unlock(userId, unlockRequest)).rejects.toBe(error);
+
+        expect(await firstValueFrom(service.cryptoReady$(userId))).toBe(false);
       });
 
       it("rejects with any other unlock error", async () => {

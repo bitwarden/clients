@@ -181,8 +181,8 @@ export abstract class SdkService {
   abstract cryptoReady$(userId: UserId): Observable<boolean>;
 
   /**
-   * Unlock the user's long-lived client. A client that is already unlocked keeps the keys it
-   * holds, and the unlock succeeds.
+   * Unlock the user's long-lived client. The request is checked also when the client already
+   * holds a user key: a wrong PIN or password rejects and leaves the client locked.
    *
    * Returns the unlocked client, or `null` on the short-lived path, where the caller unlocks
    * through the register client.

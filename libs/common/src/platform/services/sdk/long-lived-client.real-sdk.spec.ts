@@ -215,24 +215,36 @@ describe("UserClient with the real SDK", () => {
     expect((await storedUserKey())?.keyB64).toBe(account.userKeyB64);
   });
 
-  it("resolves an unlock of an unlocked client and keeps the key it holds", async () => {
+  it("rejects an unlock of an unlocked client with a different key, and locks the client", async () => {
     await user.unlock(account.unlockRequest(userId));
     const otherKey = PureCrypto.make_user_key_aes256_cbc_hmac();
 
-    await expect(user.unlock(account.unlockRequest(userId, otherKey))).resolves.toBeDefined();
+    await expect(user.unlock(account.unlockRequest(userId, otherKey))).rejects.toMatchObject({
+      variant: "EncryptionSettings",
+    });
 
-    expect(user.kind).toBe("unlocked");
-    expect(await userEncryptionKey()).toBe(account.userKeyB64);
+    expect(user.kind).toBe("locked");
+    expect(await firstValueFrom(user.ready$)).toBe(false);
+    // The failed SDK unlock leaves the other key in the store. The client is locked, so a later
+    // unlock with that key is checked in full and rejected again.
+    expect(await userEncryptionKey()).toBe(Utils.fromBufferToB64(otherKey));
+    await expect(user.unlock(account.unlockRequest(userId, otherKey))).rejects.toMatchObject({
+      variant: "EncryptionSettings",
+    });
+    expect(user.kind).toBe("locked");
   });
 
-  it("resolves an unlock of a ready client and stays ready", async () => {
+  it("unlocks a ready client again with the key it holds, and is ready once the org keys follow", async () => {
     await user.unlock(account.unlockRequest(userId));
     await user.setOrgKeys({ [org.id]: org.sharedKey });
 
     await expect(user.unlock(account.unlockRequest(userId))).resolves.toBeDefined();
 
+    // The held keys were cleared and the request unlocked the client again.
+    expect(user.kind).toBe("unlocked");
+    expect(await firstValueFrom(user.ready$)).toBe(false);
+    await user.setOrgKeys({ [org.id]: org.sharedKey });
     expect(user.kind).toBe("ready");
-    expect(await firstValueFrom(user.ready$)).toBe(true);
     expect(await decryptOrgCollectionName()).toBe("Engineering");
   });
 

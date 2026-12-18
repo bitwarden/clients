@@ -246,32 +246,120 @@ describe("UserClient", () => {
       expect(tracker.emissions).toEqual([false]);
     });
 
-    it("keeps a ready client ready when the SDK reports it already unlocked", async () => {
-      const user = await createReady();
-      const tracker = new ObservableTracker(user.ready$);
+    describe("given the client already holds a user key", () => {
+      const decryptedKeyRequest = (key: string): InitUserCryptoRequest =>
+        ({ method: { decryptedKey: { decrypted_user_key: key } } }) as InitUserCryptoRequest;
 
-      await expect(user.unlock(request)).resolves.toBe(await user.client());
+      it("locks a ready client and unlocks it again with the request", async () => {
+        const user = await createReady();
+        unlockClient.unlock.mockClear();
+        const tracker = new ObservableTracker(user.ready$);
 
-      expect(user.kind).toBe("ready");
-      expect(tracker.emissions).toEqual([true]);
-    });
+        await expect(user.unlock(request)).resolves.toBe(await user.client());
 
-    it("keeps an unlocked client unlocked when the SDK reports it already unlocked", async () => {
-      const user = await createLocked();
-      await user.unlock(request);
+        expect(unlockClient.lock).toHaveBeenCalledTimes(1);
+        expect(unlockClient.unlock).toHaveBeenCalledTimes(2);
+        expect(unlockClient.unlock).toHaveBeenLastCalledWith({ legacy: request });
+        expect(user.kind).toBe("unlocked");
+        expect(tracker.emissions).toEqual([true, false]);
+      });
 
-      await user.unlock(request);
+      it("locks an unlocked client and unlocks it again with the request", async () => {
+        const user = await createLocked();
+        await user.unlock(request);
 
-      expect(user.kind).toBe("unlocked");
-    });
+        await user.unlock(request);
 
-    it("moves a locked client to unlocked when the SDK reports it already unlocked", async () => {
-      const user = await createLocked();
-      unlockClient.unlock.mockRejectedValueOnce(unlockError("AlreadyUnlocked"));
+        expect(unlockClient.lock).toHaveBeenCalledTimes(1);
+        expect(user.kind).toBe("unlocked");
+      });
 
-      await user.unlock(request);
+      it("checks the request on a locked client that holds a user key", async () => {
+        const user = await createLocked();
+        unlockClient.unlock.mockRejectedValueOnce(unlockError("AlreadyUnlocked"));
 
-      expect(user.kind).toBe("unlocked");
+        await user.unlock(request);
+
+        expect(unlockClient.lock).toHaveBeenCalledTimes(1);
+        expect(unlockClient.unlock).toHaveBeenCalledTimes(2);
+        expect(user.kind).toBe("unlocked");
+      });
+
+      it.each(["locked", "unlocked", "ready"] as const)(
+        "rejects a wrong request on a %s client and leaves it locked",
+        async (kind) => {
+          const user = await createLocked();
+          if (kind !== "locked") {
+            await user.unlock(request);
+          }
+          if (kind === "ready") {
+            await user.setOrgKeys({});
+          }
+          const error = unlockError("EncryptionSettings");
+          unlockClient.unlock
+            .mockRejectedValueOnce(unlockError("AlreadyUnlocked"))
+            .mockRejectedValueOnce(error);
+
+          await expect(user.unlock(request)).rejects.toBe(error);
+
+          expect(unlockClient.lock).toHaveBeenCalledTimes(1);
+          expect(user.kind).toBe("locked");
+          await expect(firstValueFrom(user.ready$)).resolves.toBe(false);
+        },
+      );
+
+      it("rejects with AlreadyUnlocked when another unlock sets a key after the lock", async () => {
+        const user = await createReady();
+        const error = unlockError("AlreadyUnlocked");
+        unlockClient.unlock.mockRejectedValueOnce(error).mockRejectedValueOnce(error);
+
+        await expect(user.unlock(request)).rejects.toBe(error);
+
+        expect(user.kind).toBe("locked");
+      });
+
+      it("rejects with UserNotLoggedInError when disposed while the held key is cleared", async () => {
+        const user = await createReady();
+        let finishLock!: () => void;
+        unlockClient.lock.mockReturnValueOnce(new Promise((resolve) => (finishLock = resolve)));
+
+        const unlock = user.unlock(request);
+        await settle();
+        expect(unlockClient.lock).toHaveBeenCalled();
+        user.dispose();
+        finishLock();
+
+        await expect(unlock).rejects.toThrow(UserNotLoggedInError);
+        expect(user.kind).toBe("disposed");
+      });
+
+      it("locks a ready client and unlocks it again with a decrypted key, without reading the held key", async () => {
+        const user = await createReady();
+        const tracker = new ObservableTracker(user.ready$);
+        const keyRequest = decryptedKeyRequest("user-key-b64");
+
+        await user.unlock(keyRequest);
+        await user.setOrgKeys({});
+
+        expect(crypto.get_user_encryption_key).not.toHaveBeenCalled();
+        expect(unlockClient.lock).toHaveBeenCalledTimes(1);
+        expect(unlockClient.unlock).toHaveBeenLastCalledWith({ legacy: keyRequest });
+        expect(user.kind).toBe("ready");
+        expect(tracker.emissions).toEqual([true, false, true]);
+      });
+
+      it("rejects a decrypted key that the SDK does not accept, and leaves the client locked", async () => {
+        const user = await createReady();
+        const error = unlockError("EncryptionSettings");
+        unlockClient.unlock
+          .mockRejectedValueOnce(unlockError("AlreadyUnlocked"))
+          .mockRejectedValueOnce(error);
+
+        await expect(user.unlock(decryptedKeyRequest("other-user-key-b64"))).rejects.toBe(error);
+
+        expect(unlockClient.lock).toHaveBeenCalledTimes(1);
+        expect(user.kind).toBe("locked");
+      });
     });
 
     it("moves a ready client to unlocked when the SDK sets a fresh user key", async () => {

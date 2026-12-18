@@ -196,8 +196,8 @@ export class DefaultSdkService implements SdkService {
 
   /**
    * Unlocks the user crypto of the user's long-lived client and returns that client. Organization
-   * keys follow in {@link setOrgKeys}. A client that is already unlocked keeps the keys it holds,
-   * and the unlock succeeds.
+   * keys follow in {@link setOrgKeys}. The request is checked also when the client already holds a
+   * user key, and a wrong request leaves the client locked. See {@link UserClient.unlock}.
    *
    * The returned {@link Rc} is the one the service keeps for the life of the client, so taking a
    * reference and disposing it never frees the client.

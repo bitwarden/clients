@@ -125,31 +125,40 @@ export class UserClient {
    * Unlocks the user crypto of the client and returns the client. Waits for the client while it
    * is being created.
    *
-   * A client that already holds a user key keeps it, whichever key that is, and the unlock
-   * succeeds. An `unlocked` or `ready` client then stays in its state.
+   * The request always has to prove the user key. The SDK reports `AlreadyUnlocked` for a client
+   * that holds a user key without reading the request, so a held key never makes the unlock
+   * succeed. Instead, the client is locked and the request unlocks it from no keys, in every state
+   * and for every unlock method. If the request is wrong, the client stays `locked`, also when it
+   * was `unlocked` or `ready` before. A correct request on an `unlocked` or `ready` client moves it
+   * to `unlocked`, so `ready$` emits false until the organization keys are applied again.
    *
-   * @throws Any SDK error other than `AlreadyUnlocked`, leaving the state as it was
+   * @throws Any SDK error, for example for a wrong PIN or password. The client is then in the
+   * state it was in, or `locked` if it held a user key.
    */
   async unlock(request: InitUserCryptoRequest): Promise<Rc<PasswordManagerClient>> {
     const client = await this.client();
     this.throwIfDisposed();
-    const from = this.state as ClientState;
+    let from = this.state as ClientState;
 
-    let alreadyUnlocked = false;
     try {
-      using ref = client.take();
-      await ref.value.unlock().unlock({ legacy: request });
+      await sdkUnlock(client, request);
     } catch (e) {
       if (!(isUnlockError(e) && e.variant === "AlreadyUnlocked")) {
         throw e;
       }
-      alreadyUnlocked = true;
+
+      // A disposal during the SDK call must not be replaced by the `locked` state.
+      this.throwIfDisposed();
+      await this.lockClient(client);
+      this.throwIfDisposed();
+      from = this.state as ClientState;
+      // A key that another unlock sets in the meantime makes this fail with `AlreadyUnlocked`
+      // again, and the error is returned to the caller.
+      await sdkUnlock(client, request);
     }
 
     this.throwIfDisposed();
-    // A locked client that reports a user key is treated as unlocked, so that applying the
-    // organization keys can complete it.
-    if (this.state === from && !(alreadyUnlocked && from.kind !== "locked")) {
+    if (this.state === from) {
       this.setState({ kind: "unlocked", client });
     }
     return client;
@@ -293,6 +302,15 @@ export class UserClient {
     this.state = state;
     this.readySubject.next(state.kind === "ready");
   }
+}
+
+/** Unlocks the user crypto of the client with the request. */
+async function sdkUnlock(
+  client: Rc<PasswordManagerClient>,
+  request: InitUserCryptoRequest,
+): Promise<void> {
+  using ref = client.take();
+  await ref.value.unlock().unlock({ legacy: request });
 }
 
 /**
