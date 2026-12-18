@@ -80,12 +80,7 @@
         [title]="'premiumTrialExploreMore' | i18n"
         [open]="true"
       >
-        <!-- One shrinkable column: the accordion's panel is a grid that will not narrow below its
-             content's longest line, which pushes the rows past its border. -->
-        <bit-item-group
-          id="premium-trial-hub-explore-more"
-          class="-tw-mx-4 -tw-my-4 tw-grid tw-grid-cols-1"
-        >
+        <bit-item-group id="premium-trial-hub-explore-more" class="-tw-mx-4 -tw-my-4">
           @for (feature of exploreMoreFeatures(); track feature.titleKey) {
             <bit-item class="!tw-mb-0 !tw-rounded-none !tw-border-x-0 !tw-border-b-0 !tw-border-t">
               @if (feature.route; as route) {
