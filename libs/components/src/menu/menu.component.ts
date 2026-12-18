@@ -11,13 +11,15 @@ import {
   ChangeDetectionStrategy,
 } from "@angular/core";
 
+import { DropdownPanelDirective } from "../shared/dropdown-panel.directive";
+
 import { MenuItemComponent } from "./menu-item.component";
 
 @Component({
   selector: "bit-menu",
   templateUrl: "./menu.component.html",
   exportAs: "menuComponent",
-  imports: [CdkTrapFocus],
+  imports: [CdkTrapFocus, DropdownPanelDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MenuComponent {

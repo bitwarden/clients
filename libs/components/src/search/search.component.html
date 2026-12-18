@@ -62,9 +62,10 @@
     [hidden]="!listboxOpen()"
     (mousedown)="$event.preventDefault()"
   >
-    <!-- Styled like bit-menu; shown only once there is an option or empty-state content in it -->
+    <!-- Shown only once there is an option or empty-state content in it -->
     <div
-      class="tw-hidden has-[[role=option]]:tw-block has-[[slot=empty]]:tw-block tw-max-h-80 tw-overflow-y-auto tw-rounded-xl tw-border tw-border-solid tw-border-border-light tw-bg-bg-primary tw-bg-clip-padding tw-p-2 tw-shadow-lg"
+      bitDropdownPanel
+      class="tw-hidden has-[[role=option]]:tw-block has-[[slot=empty]]:tw-block tw-max-h-80 tw-overflow-y-auto tw-p-2"
     >
       <div
         role="listbox"
