@@ -33,8 +33,11 @@ export class I18nService extends TranslationService implements I18nServiceAbstra
     await this.translationLocaleState.update(() => locale);
   }
 
-  override async init() {
-    const storedLocale = await firstValueFrom(this.translationLocaleState.state$);
+  /**
+   * @param locale Optional locale to initialise with instead of the user's stored locale.
+   */
+  override async init(locale?: string) {
+    const storedLocale = locale ?? (await firstValueFrom(this.translationLocaleState.state$));
     await super.init(storedLocale);
   }
 }

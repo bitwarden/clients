@@ -1,9 +1,10 @@
-import { NgModule, inject } from "@angular/core";
+import { LOCALE_ID, NgModule, inject } from "@angular/core";
 import { RouterModule, Routes } from "@angular/router";
 import { map } from "rxjs";
 
 import { OrganizationUserApiService } from "@bitwarden/admin-console/common";
 import { safeProvider } from "@bitwarden/angular/platform/utils/safe-provider";
+import { LOCALES_DIRECTORY } from "@bitwarden/angular/services/injection-tokens";
 import { componentRouteSwap } from "@bitwarden/angular/utils/component-route-swap";
 import {
   AccessIntelligenceApiService,
@@ -45,8 +46,11 @@ import { AccountService as AccountServiceAbstraction } from "@bitwarden/common/a
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { FileUploadService } from "@bitwarden/common/platform/abstractions/file-upload/file-upload.service";
+import { I18nService as I18nServiceAbstraction } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { GlobalStateProvider } from "@bitwarden/common/platform/state";
 import { PasswordStrengthServiceAbstraction } from "@bitwarden/common/tools/password-strength/password-strength.service.abstraction";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { DialogService } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, KeyGenerationService } from "@bitwarden/legacy-crypto";
@@ -56,6 +60,8 @@ import { organizationPermissionsGuard } from "@bitwarden/web-vault/app/admin-con
 import { AdminTaskService } from "../../vault/services/abstractions/admin-task.abstraction";
 import { DefaultAdminTaskService } from "../../vault/services/default-admin-task.service";
 
+import { EnglishI18nService } from "./english-i18n.service";
+import { AccessIntelligenceCoachmarkService } from "./onboarding/access-intelligence-coachmark.service";
 import { RiskInsightsComponent } from "./risk-insights.component";
 import { DefaultRiskOverTimeService } from "./services/default-risk-over-time.service";
 import { RiskOverTimeService } from "./services/risk-over-time.service";
@@ -64,7 +70,27 @@ import { AccessIntelligencePageComponent } from "./v2/access-intelligence-page/a
 import { AccessSecurityTasksService } from "./v2/services/abstractions/access-security-tasks.service";
 import { DefaultAccessSecurityTasksService } from "./v2/services/implementations/default-access-security-tasks.service";
 
+/**
+ * Access Intelligence is English only. These providers give every component, pipe, service and
+ * dialog created under the route an English I18nService instead of the user's locale.
+ */
+const englishI18nProviders = [
+  safeProvider({
+    provide: I18nServiceAbstraction,
+    useClass: EnglishI18nService,
+    deps: [LOCALES_DIRECTORY, GlobalStateProvider],
+  }),
+  // The Angular date pipe formats with LOCALE_ID, which is otherwise the user's locale.
+  { provide: LOCALE_ID, useValue: "en" },
+  // DialogService resolves dialog content from the injector it was created in. A route-scoped
+  // instance makes dialogs and drawers use the English I18nService above.
+  safeProvider({ provide: DialogService, useClass: DialogService, deps: [] }),
+  // Injects I18nService, so it must be created under the English instance.
+  safeProvider(AccessIntelligenceCoachmarkService),
+];
+
 const v1Providers = [
+  ...englishI18nProviders,
   safeProvider({
     provide: CriticalAppsApiService,
     useClass: CriticalAppsApiService,
@@ -136,6 +162,7 @@ const v1Providers = [
 ];
 
 const v2Providers = [
+  ...englishI18nProviders,
   safeProvider({
     provide: AdminTaskService,
     useExisting: DefaultAdminTaskService,
@@ -208,7 +235,14 @@ const v2Providers = [
 
 const sharedRouteOptions = {
   path: "",
-  canActivate: [organizationPermissionsGuard(canAccessAccessIntelligence)],
+  canActivate: [
+    organizationPermissionsGuard(canAccessAccessIntelligence),
+    // Messages must be loaded before the route renders.
+    () =>
+      inject(I18nServiceAbstraction)
+        .init()
+        .then(() => true),
+  ],
   data: {
     titleId: "accessIntelligence",
   },
