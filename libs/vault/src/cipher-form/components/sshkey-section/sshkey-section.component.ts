@@ -233,14 +233,10 @@ export class SshKeySectionComponent implements OnInit, OnDestroy {
     return this.keyAlgorithmOptions().find((o) => o.value === selected) ?? KEY_ALGORITHM_OPTIONS[0];
   }
 
-  readonly showImport = computed(() => {
-    return (
-      // Web does not support clipboard access
-      this.platformUtilsService.getClientType() !== ClientType.Web &&
-      // null means a new cipher is being created, which always has edit access
-      (this.originalCipherView() == null || this.originalCipherView()!.edit)
-    );
-  });
+  /** Web does not support reading the clipboard */
+  readonly showImportFromClipboard = computed(
+    () => this.platformUtilsService.getClientType() !== ClientType.Web,
+  );
 
   constructor(
     private cipherFormContainer: CipherFormContainer,
@@ -434,6 +430,14 @@ export class SshKeySectionComponent implements OnInit, OnDestroy {
     this.clearImportErrors();
     const key = await this.sshImportPromptService.importSshKey(text, this.onImportFailureFor(id));
     if (this.isStale(id, "import")) {
+      return;
+    }
+    if (
+      key != null &&
+      estimateEncryptedLength(key.privateKey.length) > MAX_ENCRYPTED_PRIVATE_KEY_LENGTH
+    ) {
+      this.clearImportedKey();
+      this.onImportFailureFor(id)(this.i18nService.t("sshKeyTooLargeToSave"));
       return;
     }
     this.applyImportedKey(key);

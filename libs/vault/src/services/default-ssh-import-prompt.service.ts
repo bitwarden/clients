@@ -109,12 +109,6 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
       }
     }
 
-    this.toastService.showToast({
-      variant: "success",
-      title: "",
-      message: this.i18nService.t("sshKeyImported"),
-    });
-
     if (DefaultSshImportPromptService.LEGACY_PEM_HEADER.test(key.trimStart())) {
       this.toastService.showToast({
         variant: "warning",

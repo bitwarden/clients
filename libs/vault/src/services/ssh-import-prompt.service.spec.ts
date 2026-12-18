@@ -192,9 +192,7 @@ describe("SshImportPromptService", () => {
       expect(await sshImportPromptService.importSshKey("ssh_key")).not.toBeNull();
       expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.SSHecdsa);
       expect(logService.error).not.toHaveBeenCalled();
-      expect(toastService.showToast).toHaveBeenCalledWith(
-        expect.objectContaining({ variant: "success" }),
-      );
+      expect(toastService.showToast).not.toHaveBeenCalled();
       expect(i18nService.t).not.toHaveBeenCalledWith("sshKeyTypeUnsupported");
     });
 
@@ -218,9 +216,7 @@ describe("SshImportPromptService", () => {
       expect(await sshImportPromptService.importSshKey("ssh_key")).not.toBeNull();
       expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.PostQuantumSshKeys);
       expect(logService.error).not.toHaveBeenCalled();
-      expect(toastService.showToast).toHaveBeenCalledWith(
-        expect.objectContaining({ variant: "success" }),
-      );
+      expect(toastService.showToast).not.toHaveBeenCalled();
       expect(i18nService.t).not.toHaveBeenCalledWith("sshKeyTypeUnsupported");
     });
 
@@ -241,11 +237,7 @@ describe("SshImportPromptService", () => {
       const result = await sshImportPromptService.importSshKey(key);
 
       expect(result).not.toBeNull();
-      expect(toastService.showToast).toHaveBeenCalledWith({
-        variant: "success",
-        title: "",
-        message: "sshKeyImported",
-      });
+      expect(toastService.showToast).toHaveBeenCalledTimes(1);
       expect(toastService.showToast).toHaveBeenCalledWith({
         variant: "warning",
         title: "",
@@ -253,15 +245,23 @@ describe("SshImportPromptService", () => {
       });
     });
 
+    it("does not show a success toast after importing a key", async () => {
+      const result = await sshImportPromptService.importSshKey(
+        "-----BEGIN OPENSSH PRIVATE KEY-----\nabc\n-----END OPENSSH PRIVATE KEY-----",
+      );
+
+      expect(result).not.toBeNull();
+      expect(toastService.showToast).not.toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "success" }),
+      );
+    });
+
     it("does not warn for an OpenSSH format key", async () => {
       await sshImportPromptService.importSshKey(
         "-----BEGIN OPENSSH PRIVATE KEY-----\nabc\n-----END OPENSSH PRIVATE KEY-----",
       );
 
-      expect(toastService.showToast).toHaveBeenCalledTimes(1);
-      expect(toastService.showToast).not.toHaveBeenCalledWith(
-        expect.objectContaining({ variant: "warning" }),
-      );
+      expect(toastService.showToast).not.toHaveBeenCalled();
     });
 
     it("does not warn when a legacy format key fails to import", async () => {

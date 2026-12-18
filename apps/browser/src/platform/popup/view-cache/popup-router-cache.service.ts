@@ -42,11 +42,15 @@ export class PopupRouterCacheService {
   }
 
   constructor() {
-    // init history with existing state
+    // init history with existing state. A popout opens at its own URL, so replaying the popup's
+    // history would overwrite it and drop its query params.
     this.history$()
       .pipe(first())
       .subscribe(
-        (history) => Array.isArray(history) && history.forEach(({ url }) => this.location.go(url)),
+        (history) =>
+          Array.isArray(history) &&
+          !BrowserPopupUtils.inPopout(window) &&
+          history.forEach(({ url }) => this.location.go(url)),
       );
 
     // update state when route change occurs

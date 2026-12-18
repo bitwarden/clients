@@ -760,9 +760,6 @@
   "importSshKey": {
     "message": "Import"
   },
-  "confirmSshKeyPassword": {
-    "message": "Confirm password"
-  },
   "enterSshKeyPasswordDesc": {
     "message": "Enter the password for the SSH key."
   },
@@ -6473,6 +6470,10 @@
   "sshKeyTooLarge": {
     "message": "This key is too long.",
     "description": "Error shown when an imported SSH key is larger than the vault can store"
+  },
+  "sshKeyTooLargeToSave": {
+    "message": "The key is too large to save",
+    "description": "Message in the import failed callout when an imported SSH key is larger than the vault can store"
   },
   "sshKeyImportRequired": {
     "message": "Import a key to continue.",

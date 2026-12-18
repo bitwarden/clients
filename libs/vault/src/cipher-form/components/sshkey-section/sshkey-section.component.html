@@ -104,16 +104,18 @@
                 >
                   {{ "sshKeyImportFromFile" | i18n }}
                 </button>
-                <button
-                  type="button"
-                  bitButton
-                  buttonType="secondary"
-                  startIcon="bwi-clone"
-                  data-testid="import-privateKey"
-                  (click)="onImportFromClipboardClicked()"
-                >
-                  {{ "sshKeyImportFromClipboard" | i18n }}
-                </button>
+                @if (showImportFromClipboard()) {
+                  <button
+                    type="button"
+                    bitButton
+                    buttonType="secondary"
+                    startIcon="bwi-clone"
+                    data-testid="import-privateKey"
+                    (click)="onImportFromClipboardClicked()"
+                  >
+                    {{ "sshKeyImportFromClipboard" | i18n }}
+                  </button>
+                }
               </div>
               <input #fileInput type="file" class="tw-hidden" (change)="onFileSelected($event)" />
             </div>

@@ -256,46 +256,26 @@ describe("SshKeySectionComponent", () => {
     expect(component.sshKeyForm.get("keyFingerprint")?.value).toBe("genFp");
   });
 
-  it("sets showImport true when not Web and originalCipherView.edit is true", async () => {
-    cipherFormContainer.getInitialCipherView.mockReturnValue({
-      sshKey: { privateKey: "p1", publicKey: "p2", keyFingerprint: "p3" },
-    });
-
-    platformUtilsService.getClientType.mockReturnValue(ClientType.Desktop);
-    fixture.componentRef.setInput("originalCipherView", { edit: true, sshKey: null } as any);
-
-    await component.ngOnInit();
-
-    expect(component.showImport()).toBe(true);
-  });
-
-  it("keeps showImport false when client type is Web", async () => {
-    cipherFormContainer.getInitialCipherView.mockReturnValue({
-      sshKey: { privateKey: "p1", publicKey: "p2", keyFingerprint: "p3" },
-    });
-
-    platformUtilsService.getClientType.mockReturnValue(ClientType.Web);
-    fixture.componentRef.setInput("originalCipherView", { edit: true, sshKey: null } as any);
-
-    await component.ngOnInit();
-
-    expect(component.showImport()).toBe(false);
-  });
-
-  it("renders the clipboard import button in import mode only when showImport is true", async () => {
+  it.each([
+    [ClientType.Desktop, true],
+    [ClientType.Browser, true],
+    [ClientType.Web, false],
+  ])("shows the clipboard import button for client type %s: %s", async (clientType, shown) => {
     cipherFormContainer.getInitialCipherView.mockReturnValue(null);
     (generate_ssh_key as unknown as jest.Mock).mockReturnValue({
       privateKey: "p",
       publicKey: "q",
       fingerprint: "f",
     });
-    platformUtilsService.getClientType.mockReturnValue(ClientType.Desktop);
+    platformUtilsService.getClientType.mockReturnValue(clientType);
 
     await component.ngOnInit();
     await component.setKeyMode("import");
     fixture.detectChanges();
 
-    expect(fixture.debugElement.query(By.css('[data-testid="import-privateKey"]'))).not.toBeNull();
+    expect(component.showImportFromClipboard()).toBe(shown);
+    expect(query("import-privateKey") !== null).toBe(shown);
+    expect(query("choose-file")).not.toBeNull();
   });
 
   it("onImportFromClipboardClicked imports the clipboard text and sets form values", async () => {
@@ -645,7 +625,7 @@ describe("SshKeySectionComponent", () => {
         fingerprint: "genFp",
       });
       cipherFormContainer.getInitialCipherView.mockReturnValue(null);
-      platformUtilsService.getClientType.mockReturnValue(ClientType.Web);
+      platformUtilsService.getClientType.mockReturnValue(ClientType.Desktop);
       await component.ngOnInit();
       fixture.detectChanges();
     });
@@ -830,7 +810,7 @@ describe("SshKeySectionComponent", () => {
       expect(component.sshKeyForm.invalid).toBe(true);
     });
 
-    it("marks an oversized imported key invalid, blocks Save and shows the message once", async () => {
+    it("treats a key too large to save as a failed import and fills nothing", async () => {
       sshImportPromptService.importSshKey.mockResolvedValue({
         privateKey: "a".repeat(3900),
         publicKey: "iPub",
@@ -842,14 +822,31 @@ describe("SshKeySectionComponent", () => {
       await component.onFileSelected({ target: { files: [file], value: "" } } as any);
       fixture.detectChanges();
 
-      const privateKey = component.sshKeyForm.controls.privateKey;
-      expect(component.sshKeyForm.invalid).toBe(true);
-      expect(privateKey.errors?.privateKeyTooLarge).toEqual({ message: "sshKeyTooLarge" });
-      expect(privateKey.touched).toBe(true);
+      expect(component.keyImported()).toBe(false);
+      expect(component.importedKeyAccepted()).toBe(false);
       expect(component.statusMessage()).toBe("");
-      expect(component.showImportRequiredError()).toBe(false);
-      expect(query("import-error")).toBeNull();
+      expect(component.sshKeyForm.value.privateKey).toBe("");
+      expect(component.sshKeyForm.value.publicKey).toBe("");
+      expect(component.sshKeyForm.value.keyFingerprint).toBe("");
       expect(query("import-success")).toBeNull();
+      expectImportFailureCallout("sshKeyTooLargeToSave");
+    });
+
+    it("accepts a key just under the server limit", async () => {
+      sshImportPromptService.importSshKey.mockResolvedValue({
+        privateKey: "a".repeat(3500),
+        publicKey: "iPub",
+        keyFingerprint: "iFp",
+      });
+      await component.setKeyMode("import");
+      const file = { text: () => Promise.resolve("KEY") };
+
+      await component.onFileSelected({ target: { files: [file], value: "" } } as any);
+      fixture.detectChanges();
+
+      expect(component.keyImported()).toBe(true);
+      expect(query("import-failure")).toBeNull();
+      expect(query("import-success")).not.toBeNull();
     });
 
     describe("result card", () => {
