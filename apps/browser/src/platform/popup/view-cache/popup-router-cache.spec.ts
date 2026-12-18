@@ -182,7 +182,7 @@ describe("resetPopupRouteHistory", () => {
 describe("Popup router cache history replay", () => {
   const history = [{ url: "/add-cipher?type=5", options: { resetRouterCacheOnTabChange: false } }];
 
-  const createService = (inPopout: boolean) => {
+  const createService = (inPopout: boolean, openedWith = "") => {
     jest.spyOn(BrowserPopupUtils, "inPopout").mockReturnValue(inPopout);
     const fakeGlobalStateProvider = new FakeGlobalStateProvider();
     fakeGlobalStateProvider.getFake(POPUP_ROUTE_HISTORY_KEY).stateSubject.next(history);
@@ -195,6 +195,7 @@ describe("Popup router cache history replay", () => {
       ],
     });
     const location = TestBed.inject(Location);
+    jest.spyOn(location, "path").mockReturnValue(openedWith);
     const go = jest.spyOn(location, "go").mockImplementation();
     TestBed.inject(PopupRouterCacheService);
     return go;
@@ -203,14 +204,32 @@ describe("Popup router cache history replay", () => {
   afterEach(() => jest.restoreAllMocks());
 
   it("replays the stored history into the location in the popup", () => {
-    const go = createService(false);
+    const go = createService(false, "/add-cipher?type=5&sshKeyMode=import");
 
-    expect(go).toHaveBeenCalledWith("/add-cipher?type=5");
+    expect(go.mock.calls).toEqual([["/add-cipher?type=5"]]);
   });
 
-  it("keeps the URL a popout was opened with instead of replaying the popup history", () => {
-    const go = createService(true);
+  it("replays the stored history in a generic popout so back() has an entry to return to", () => {
+    const go = createService(true, "/add-cipher?type=5");
 
-    expect(go).not.toHaveBeenCalled();
+    expect(go.mock.calls).toEqual([["/add-cipher?type=5"]]);
+  });
+
+  it("replays the history and then restores the URL of the import popout", () => {
+    const openedWith = "/add-cipher?type=5&sshKeyMode=import";
+    const go = createService(true, openedWith);
+
+    expect(go.mock.calls).toEqual([["/add-cipher?type=5"], [openedWith]]);
+  });
+
+  it("back() in a generic popout navigates back through the replayed history", async () => {
+    createService(true, "/add-cipher?type=5");
+    jest.spyOn(BrowserPopupUtils, "inPopup").mockReturnValue(false);
+    const location = TestBed.inject(Location);
+    const back = jest.spyOn(location, "back").mockImplementation();
+
+    await TestBed.inject(PopupRouterCacheService).back();
+
+    expect(back).toHaveBeenCalled();
   });
 });

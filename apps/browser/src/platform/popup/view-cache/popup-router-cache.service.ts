@@ -21,6 +21,9 @@ import {
 } from "../../../platform/services/popup-view-cache-background.service";
 import BrowserPopupUtils from "../../browser/browser-popup-utils";
 
+/** Query param set by the browser file picker popout, see `BrowserFilePickerPopout` */
+const SSH_KEY_MODE_PARAM = "sshKeyMode";
+
 /**
  * Preserves route history when opening and closing the popup
  *
@@ -42,16 +45,22 @@ export class PopupRouterCacheService {
   }
 
   constructor() {
-    // init history with existing state. A popout opens at its own URL, so replaying the popup's
-    // history would overwrite it and drop its query params.
+    // The import popout opens at its own URL, whose `sshKeyMode` query param selects import mode.
+    const importPopoutUrl = this.getImportPopoutUrl();
+
+    // init history with existing state. The import popout's own URL goes last, so its query
+    // param survives the replay while the earlier entries keep `back()` working.
     this.history$()
       .pipe(first())
-      .subscribe(
-        (history) =>
-          Array.isArray(history) &&
-          !BrowserPopupUtils.inPopout(window) &&
-          history.forEach(({ url }) => this.location.go(url)),
-      );
+      .subscribe((history) => {
+        if (!Array.isArray(history)) {
+          return;
+        }
+        history.forEach(({ url }) => this.location.go(url));
+        if (importPopoutUrl != null) {
+          this.location.go(importPopoutUrl);
+        }
+      });
 
     // update state when route change occurs
     this.router.events
@@ -76,6 +85,17 @@ export class PopupRouterCacheService {
         switchMap(({ event, data }) => this.push(event.url, data)),
       )
       .subscribe();
+  }
+
+  /** The URL a popout was opened with when it asks for SSH key import mode, otherwise `null` */
+  private getImportPopoutUrl(): string | null {
+    if (!BrowserPopupUtils.inPopout(window)) {
+      return null;
+    }
+    const url = this.location.path(true);
+    const queryStart = url.indexOf("?");
+    const params = new URLSearchParams(queryStart === -1 ? "" : url.substring(queryStart + 1));
+    return params.get(SSH_KEY_MODE_PARAM) === "import" ? url : null;
   }
 
   history$(): Observable<RouteHistoryCacheState[]> {
