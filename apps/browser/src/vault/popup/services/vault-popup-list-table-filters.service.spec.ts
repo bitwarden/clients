@@ -26,22 +26,12 @@ import {
   RestrictedCipherType,
   RestrictedItemTypesService,
 } from "@bitwarden/common/vault/services/restricted-item-types.service";
-import { StateProvider, UserKeyDefinition, VAULT_TABLE_FILTERS_DISK } from "@bitwarden/state";
-import { ALL_ITEMS_SCOPE, PASSKEY_TYPE_FILTER, scopeKey, VaultScopeType } from "@bitwarden/vault";
+import { StateProvider } from "@bitwarden/state";
+import { ALL_ITEMS_SCOPE, VaultScopeType } from "@bitwarden/vault";
 
 import { VaultPopupListTableFiltersService } from "./vault-popup-list-table-filters.service";
 
 const USER_ID = "userId" as UserId;
-
-/**
- * The service's stored chip state, by the same name, so a test can seed what an older version
- * wrote.
- */
-const STORED_TABLE_FILTERS = UserKeyDefinition.record<Record<string, unknown>>(
-  VAULT_TABLE_FILTERS_DISK,
-  "tableFiltersByScope",
-  { deserializer: (v) => v, clearOn: ["lock", "logout"] },
-);
 const OTHER_USER_ID = "otherUserId" as UserId;
 
 const restricted$ = new BehaviorSubject<RestrictedCipherType[]>([]);
@@ -224,11 +214,11 @@ describe("VaultPopupListTableFiltersService — cipherTypes$", () => {
     });
 
     it("restores the selection under the filter's key", async () => {
-      await save({ contributed: { status: ["pending"] }, cipherType: [CipherType.Login] });
+      await save({ contributed: { status: ["pending"] }, cipherType: CipherType.Login });
 
       expect(await firstValueFrom(service.restoreFilters$())).toMatchObject({
         contributed: { status: ["pending"] },
-        cipherType: [CipherType.Login],
+        cipherType: CipherType.Login,
       });
     });
 
@@ -236,97 +226,6 @@ describe("VaultPopupListTableFiltersService — cipherTypes$", () => {
       await save({ contributed: { status: [] } });
 
       expect(await firstValueFrom(service.restoreFilters$())).not.toHaveProperty("contributed");
-    });
-  });
-
-  describe("Type selection", () => {
-    /** Saves land in state asynchronously, so let them settle before reading back. */
-    const save = async (
-      values: Parameters<VaultPopupListTableFiltersService["saveFilters"]>[0],
-    ) => {
-      service.saveFilters(values);
-      await new Promise((resolve) => setTimeout(resolve));
-    };
-
-    /** Seeds All items' stored state as an older version, or a test, would have written it. */
-    const seed = async (state: Record<string, unknown>) => {
-      await stateProvider
-        .getUser(USER_ID, STORED_TABLE_FILTERS)
-        .update(() => ({ [scopeKey(ALL_ITEMS_SCOPE)]: state }));
-      await new Promise((resolve) => setTimeout(resolve));
-    };
-
-    it("saves the selection as an array and stops writing the legacy single type", async () => {
-      await save({ cipherType: [CipherType.Login, PASSKEY_TYPE_FILTER] });
-
-      expect(service.cachedFilters().cipherTypes).toEqual([CipherType.Login, PASSKEY_TYPE_FILTER]);
-      expect(service.cachedFilters()).not.toHaveProperty("cipherType");
-    });
-
-    it("restores a saved selection, subsets included", async () => {
-      await save({ cipherType: [PASSKEY_TYPE_FILTER] });
-
-      expect(await firstValueFrom(service.restoreFilters$())).toEqual({
-        cipherType: [PASSKEY_TYPE_FILTER],
-      });
-    });
-
-    it("restores a legacy Login as the whole Login subtree", async () => {
-      await seed({ cipherType: CipherType.Login });
-
-      expect(await firstValueFrom(service.restoreFilters$())).toEqual({
-        cipherType: [CipherType.Login, PASSKEY_TYPE_FILTER],
-      });
-    });
-
-    it("restores a legacy type without subsets as the type alone", async () => {
-      await seed({ cipherType: CipherType.Card });
-
-      expect(await firstValueFrom(service.restoreFilters$())).toEqual({
-        cipherType: [CipherType.Card],
-      });
-    });
-
-    it("prefers the saved array over a legacy single type", async () => {
-      await seed({ cipherType: CipherType.Card, cipherTypes: [PASSKEY_TYPE_FILTER] });
-
-      expect(await firstValueFrom(service.restoreFilters$())).toEqual({
-        cipherType: [PASSKEY_TYPE_FILTER],
-      });
-    });
-
-    it("restores nothing for an empty selection", async () => {
-      await save({ cipherType: [] });
-
-      expect(await firstValueFrom(service.restoreFilters$())).not.toHaveProperty("cipherType");
-    });
-
-    it("reports a filter applied for a selection, a legacy type, and not for none", async () => {
-      await save({ cipherType: [] });
-      expect(service.hasFilterApplied()).toBe(false);
-
-      await save({ cipherType: [PASSKEY_TYPE_FILTER] });
-      expect(service.hasFilterApplied()).toBe(true);
-
-      await seed({ cipherType: CipherType.Card });
-      expect(service.hasFilterApplied()).toBe(true);
-    });
-
-    it("emits the selection as an array, mapping a legacy type to its subtree", async () => {
-      /** A `toObservable` stream, which catches up once effects run. */
-      const selectedTypes = async () => {
-        TestBed.tick();
-        return (await firstValueFrom(service.selectedFilters$)).cipherType;
-      };
-
-      await seed({ cipherType: CipherType.Login });
-      expect(await selectedTypes()).toEqual([CipherType.Login, PASSKEY_TYPE_FILTER]);
-
-      await save({ cipherType: [CipherType.Card] });
-      expect(await selectedTypes()).toEqual([CipherType.Card]);
-
-      await save({});
-      expect(await selectedTypes()).toEqual([]);
     });
   });
 });
@@ -352,7 +251,7 @@ describe("VaultPopupListTableFiltersService — per-vault filters", () => {
 
   it("starts each vault with an empty selection", async () => {
     service.setScope(orgA);
-    await save({ cipherType: [CipherType.Card], folder: ["folder-1"] });
+    await save({ cipherType: CipherType.Card, folder: ["folder-1"] });
 
     service.setScope(orgB);
 
@@ -362,9 +261,9 @@ describe("VaultPopupListTableFiltersService — per-vault filters", () => {
 
   it("restores a vault's own selection, including its type, on switching back", async () => {
     service.setScope(orgA);
-    await save({ cipherType: [CipherType.Card], folder: ["folder-1"] });
+    await save({ cipherType: CipherType.Card, folder: ["folder-1"] });
     service.setScope(orgB);
-    await save({ cipherType: [CipherType.Login] });
+    await save({ cipherType: CipherType.Login });
 
     service.setScope(orgA);
 
@@ -372,7 +271,7 @@ describe("VaultPopupListTableFiltersService — per-vault filters", () => {
       organizationIds: [],
       collectionIds: [],
       folderIds: ["folder-1"],
-      cipherTypes: [CipherType.Card],
+      cipherType: CipherType.Card,
       contributedFilterIds: {},
     });
     expect(service.hasFilterApplied()).toBe(true);
@@ -380,58 +279,58 @@ describe("VaultPopupListTableFiltersService — per-vault filters", () => {
 
   it("keys All items, My vault, and an organization apart", async () => {
     service.setScope(ALL_ITEMS_SCOPE);
-    await save({ cipherType: [CipherType.Login] });
+    await save({ cipherType: CipherType.Login });
     service.setScope(myVault);
-    await save({ cipherType: [CipherType.Card] });
+    await save({ cipherType: CipherType.Card });
     service.setScope(orgA);
-    await save({ cipherType: [CipherType.Identity] });
+    await save({ cipherType: CipherType.Identity });
 
     service.setScope(ALL_ITEMS_SCOPE);
-    expect(service.cachedFilters().cipherTypes).toEqual([CipherType.Login]);
+    expect(service.cachedFilters().cipherType).toBe(CipherType.Login);
     service.setScope(myVault);
-    expect(service.cachedFilters().cipherTypes).toEqual([CipherType.Card]);
+    expect(service.cachedFilters().cipherType).toBe(CipherType.Card);
     service.setScope(orgA);
-    expect(service.cachedFilters().cipherTypes).toEqual([CipherType.Identity]);
+    expect(service.cachedFilters().cipherType).toBe(CipherType.Identity);
   });
 
   it("keys a null scope as All items", async () => {
     service.setScope(ALL_ITEMS_SCOPE);
-    await save({ cipherType: [CipherType.Login] });
+    await save({ cipherType: CipherType.Login });
     service.setScope(orgA);
 
     service.setScope(null);
 
-    expect(service.cachedFilters().cipherTypes).toEqual([CipherType.Login]);
+    expect(service.cachedFilters().cipherType).toBe(CipherType.Login);
   });
 
   it("restores the vault in view's selection, dropping folders that no longer exist", async () => {
     folderViews$.next([{ id: "folder-1" } as FolderView]);
     service.setScope(orgA);
-    await save({ cipherType: [CipherType.Card], folder: ["folder-1", "deleted-folder"] });
+    await save({ cipherType: CipherType.Card, folder: ["folder-1", "deleted-folder"] });
     service.setScope(orgB);
-    await save({ cipherType: [CipherType.Login] });
+    await save({ cipherType: CipherType.Login });
 
     service.setScope(orgA);
     const restored = await firstValueFrom(service.restoreFilters$());
 
-    expect(restored).toEqual({ cipherType: [CipherType.Card], folder: ["folder-1"] });
+    expect(restored).toEqual({ cipherType: CipherType.Card, folder: ["folder-1"] });
   });
 
   it("restores each user's own selections when the active account changes", async () => {
     service.setScope(orgA);
-    await save({ cipherType: [CipherType.Card] });
+    await save({ cipherType: CipherType.Card });
 
     await accountService.switchAccount(OTHER_USER_ID);
     await new Promise((resolve) => setTimeout(resolve));
     expect(service.cachedFilters()).toEqual({});
-    await save({ cipherType: [CipherType.Login] });
+    await save({ cipherType: CipherType.Login });
 
     await accountService.switchAccount(USER_ID);
     await new Promise((resolve) => setTimeout(resolve));
-    expect(service.cachedFilters().cipherTypes).toEqual([CipherType.Card]);
+    expect(service.cachedFilters().cipherType).toBe(CipherType.Card);
     await accountService.switchAccount(OTHER_USER_ID);
     await new Promise((resolve) => setTimeout(resolve));
-    expect(service.cachedFilters().cipherTypes).toEqual([CipherType.Login]);
+    expect(service.cachedFilters().cipherType).toBe(CipherType.Login);
   });
 
   it("doesn't read user state when no account is active", async () => {

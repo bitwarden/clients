@@ -76,7 +76,6 @@ import {
   VaultCopyButtonsService,
   VaultNavItemType,
   VaultNavService,
-  type VaultTypeFilterValue,
 } from "@bitwarden/vault";
 
 import AutofillService from "../../../../autofill/services/autofill.service";
@@ -496,7 +495,7 @@ const buildProviders = (args: StoryArgs) => {
         filterDialogOpen: signal(false),
         suspended$: () => of(args.showDeactivatedOrg ?? false),
         selectedFilters$: of({
-          cipherType: [] as VaultTypeFilterValue[],
+          cipherType: null,
           organization: [] as string[],
           collection: [] as string[],
           folder: [] as string[],

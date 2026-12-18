@@ -57,38 +57,16 @@ import {
   orgIconTile,
   personalIconTile,
   scopeKey,
-  typeSubsetsOf,
   type VaultScope,
-  type VaultTypeFilterValue,
 } from "@bitwarden/vault";
 
 interface CachedTableFilterState {
   organizationIds?: string[];
   collectionIds?: string[];
   folderIds?: string[];
-  /** The Type chip's selection: cipher types and/or their subsets (e.g. Passkey). */
-  cipherTypes?: VaultTypeFilterValue[];
-  /**
-   * Legacy single-select Type chip value, written before the chip nested subsets. Read only, via
-   * {@link storedTypeFilter}: no longer written, and gone at the next lock or logout.
-   */
   cipherType?: CipherType | null;
   /** Selected option IDs of each contributed chip (`VAULT_ITEM_FILTER`), keyed by its `key`. */
   contributedFilterIds?: Record<string, string[]>;
-}
-
-/**
- * The Type chip selection stored in `state`. A legacy single type meant every cipher of the type,
- * so it restores with its subsets too; the type alone would show the parent partly selected.
- */
-function storedTypeFilter(state: CachedTableFilterState): VaultTypeFilterValue[] {
-  if (state.cipherTypes?.length) {
-    return state.cipherTypes;
-  }
-  if (state.cipherType != null) {
-    return [state.cipherType, ...typeSubsetsOf(state.cipherType).map((subset) => subset.value)];
-  }
-  return [];
 }
 
 /**
@@ -296,7 +274,6 @@ export class VaultPopupListTableFiltersService {
       filters.collectionIds?.length ||
       filters.folderIds?.length ||
       Object.values(filters.contributedFilterIds ?? {}).some((ids) => ids.length) ||
-      filters.cipherTypes?.length ||
       filters.cipherType != null
     );
   });
@@ -332,7 +309,7 @@ export class VaultPopupListTableFiltersService {
     computed(() => {
       const filters = this.cachedFilters();
       return {
-        cipherType: storedTypeFilter(filters),
+        cipherType: filters.cipherType ?? null,
         organization: filters.organizationIds ?? [],
         collection: filters.collectionIds ?? [],
         folder: filters.folderIds ?? [],
@@ -367,7 +344,7 @@ export class VaultPopupListTableFiltersService {
    * Call this whenever the table's `filterValues` signal emits a new value.
    */
   saveFilters(values: {
-    cipherType?: VaultTypeFilterValue[];
+    cipherType?: CipherType | null;
     organization?: string[];
     collection?: string[];
     folder?: string[];
@@ -386,7 +363,7 @@ export class VaultPopupListTableFiltersService {
         organizationIds: values.organization ?? [],
         collectionIds: values.collection ?? [],
         folderIds: values.folder ?? [],
-        cipherTypes: values.cipherType ?? [],
+        cipherType: values.cipherType ?? null,
         contributedFilterIds: values.contributed ?? {},
       },
     }));
@@ -401,7 +378,7 @@ export class VaultPopupListTableFiltersService {
    * that no longer names a real option (e.g. a deleted folder), and completes.
    */
   restoreFilters$(): Observable<{
-    cipherType?: VaultTypeFilterValue[];
+    cipherType?: CipherType | null;
     organization?: string[];
     collection?: string[];
     folder?: string[];
@@ -420,7 +397,7 @@ export class VaultPopupListTableFiltersService {
       map(([orgOptions, collectionOptions, folderViews, filtersByScope]) => {
         const state = filtersByScope?.[this.activeScopeKey()] ?? {};
         const result: {
-          cipherType?: VaultTypeFilterValue[];
+          cipherType?: CipherType | null;
           organization?: string[];
           collection?: string[];
           folder?: string[];
@@ -452,9 +429,8 @@ export class VaultPopupListTableFiltersService {
           }
         }
 
-        const cipherType = storedTypeFilter(state);
-        if (cipherType.length) {
-          result.cipherType = cipherType;
+        if (state.cipherType != null) {
+          result.cipherType = state.cipherType;
         }
 
         // Not validated here: the service does not know the options, and the table passes every

@@ -35,12 +35,11 @@ import {
   DecryptionFailureDialogComponent,
   matchesFolder,
   matchesSharedFolder,
-  matchesTypes,
+  matchesType,
   matchesVault,
   PasswordRepromptService,
   type VaultScope,
   VaultScopeType,
-  type VaultTypeFilterValue,
 } from "@bitwarden/vault";
 
 import { BrowserApi } from "../../../platform/browser/browser-api";
@@ -245,7 +244,7 @@ export class VaultPopupListTableService {
       return rows.filter(
         (row) =>
           row._section === "allItems" &&
-          matchesTypes(row.cipher, filters.cipherType) &&
+          matchesType(row.cipher, filters.cipherType) &&
           matchesVault(row.cipher, filters.organization) &&
           matchesSharedFolder(row.cipher, filters.collection) &&
           matchesFolder(row.cipher, filters.folder),
@@ -258,7 +257,7 @@ export class VaultPopupListTableService {
    */
   private scopedFilters(
     selected: {
-      cipherType: VaultTypeFilterValue[];
+      cipherType: CipherType | null;
       organization: string[];
       collection: string[];
       folder: string[];

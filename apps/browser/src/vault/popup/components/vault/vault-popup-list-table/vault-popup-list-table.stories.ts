@@ -69,7 +69,6 @@ import {
   CoachmarkService,
   MY_VAULT,
   orgIconTile,
-  PASSKEY_TYPE_FILTER,
   PasswordRepromptService,
   personalIconTile,
   VAULT_BASE_ROUTE,
@@ -79,7 +78,6 @@ import {
   type VaultScope,
   VaultScopeType,
   VaultsNavViewModel,
-  type VaultTypeFilterValue,
 } from "@bitwarden/vault";
 
 import { PopupWidthOptions } from "../../../../../platform/browser/browser-popup-utils";
@@ -290,7 +288,7 @@ type StoryArgs = {
   inSidebar?: boolean;
   /** Filters to restore into the chips on story load — ids, matching what `restoreFilters$` emits. */
   appliedFilters?: {
-    cipherType?: VaultTypeFilterValue[];
+    cipherType?: CipherType | null;
     organization?: string[];
     collection?: string[];
     folder?: string[];
@@ -487,7 +485,7 @@ const buildProviders = (args: StoryArgs) => {
         filterDialogOpen: signal(false),
         suspended$: () => of(false),
         selectedFilters$: of({
-          cipherType: [] as VaultTypeFilterValue[],
+          cipherType: null,
           organization: [] as string[],
           collection: [] as string[],
           folder: [] as string[],
@@ -957,9 +955,9 @@ export const SidebarRefresh: Story = {
   }),
 };
 
-// Filters pre-applied to `filterForm`: Vault renders active with its selection in the chip label,
-// while multi-select Type (Login with its nested Passkey) and My folders show a count berry. Narrow
-// the viewport to see the chip row collapse into the sliders trigger.
+// Filters pre-applied to `filterForm`: Type and Vault render active with their selection in the
+// chip label, while multi-select My folders shows a count berry. Narrow the viewport to see the
+// chip row collapse into the sliders trigger.
 export const ActiveFilters: Story = {
   decorators: [
     applicationConfig({
@@ -969,7 +967,7 @@ export const ActiveFilters: Story = {
         filteredCiphers: [...AUTOFILL_CIPHERS, ...FAVORITE_CIPHERS, ...ALL_ITEM_CIPHERS],
         loading: false,
         appliedFilters: {
-          cipherType: [CipherType.Login, PASSKEY_TYPE_FILTER],
+          cipherType: CipherType.Login,
           organization: [ORGANIZATION_OPTIONS[1].value.id],
           folder: [FOLDER_OPTIONS[0].value.id, FOLDER_OPTIONS[1].value.id],
         },
@@ -987,25 +985,6 @@ export const ActiveFilters: Story = {
       viewports: [PopupWidthOptions.narrow, PopupWidthOptions.default, 1280],
     },
   },
-};
-
-// Only Passkey is selected under Type, so the list narrows to logins with a passkey and the Login
-// parent shows as partly selected when the chip opens.
-export const PasskeyFilter: Story = {
-  decorators: [
-    applicationConfig({
-      providers: buildProviders({
-        autoFillCiphers: [],
-        favoriteCiphers: [],
-        filteredCiphers: ALL_ITEM_CIPHERS,
-        loading: false,
-        appliedFilters: { cipherType: [PASSKEY_TYPE_FILTER] },
-      }),
-    }),
-  ],
-  render: () => ({
-    template: `<div class="tw-flex tw-flex-col" style="height: 500px"><app-vault-popup-list-table></app-vault-popup-list-table></div>`,
-  }),
 };
 
 // Both collapsible sections start closed, so only their headers render. The autofill section isn't
