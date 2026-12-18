@@ -22,17 +22,34 @@ import { SearchModule } from "@bitwarden/components";
 
 ## Combobox
 
-To suggest results as the user types, render a listbox and pass its id to `ariaControls`. The input
-becomes an ARIA combobox that controls the listbox. Bind `ariaExpanded` to whether the listbox is
-shown, and `ariaActiveDescendant` to the id of the highlighted option.
+To suggest results as the user types, set `combobox` and project one `bitSearchOption` element per
+result. Each option's content is your own template; listen to its `selected` output, which emits the
+click or Enter keydown that picked it. Project a `slot="empty"` element to show when nothing
+matches.
 
-`bit-search` doesn't render or filter the results, and doesn't handle the list's keys. Listen to
-`keydown` on `bit-search` for the arrow keys, Enter and Escape, following the
-[combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/).
-Esc still clears a field that has text and stops there; it reaches your handler once the field is
-empty.
+```ts
+@Component({
+  template: `
+    <bit-search combobox autocomplete="off" [(ngModel)]="query">
+      @for (result of results(); track result.id) {
+        <div bitSearchOption (selected)="open(result)">{{ result.name }}</div>
+      }
+      @if (query && !results().length) {
+        <p slot="empty">No results</p>
+      }
+    </bit-search>
+  `,
+})
+```
+
+The panel opens below the field while it has focus and something to show. Filtering stays with you;
+`bit-search` follows the
+[combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/)
+for the rest: ArrowDown and ArrowUp move through the options, Enter selects the active one, and Esc
+closes the list before it clears the field.
 
 <Canvas of={stories.Combobox} />
+<Canvas of={stories.ComboboxNoMatches} />
 
 ## Keyboard shortcuts
 

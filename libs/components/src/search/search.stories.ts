@@ -15,6 +15,7 @@ import { InputModule } from "../input/input.module";
 import { I18nMockService } from "../utils/i18n-mock.service";
 import { KeyboardShortcutService } from "../utils/keyboard-shortcut";
 
+import { SearchOptionDirective } from "./search-option.directive";
 import { SearchComponent } from "./search.component";
 
 export default {
@@ -195,127 +196,80 @@ const FRUITS = ["Apple", "Apricot", "Banana", "Blackberry", "Cherry", "Grape", "
 @Component({
   selector: "bw-combobox-search-story",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SearchComponent, FormsModule],
+  imports: [SearchComponent, SearchOptionDirective, FormsModule],
   template: `
-    <bit-search
-      placeholder="Search fruit"
-      autocomplete="off"
-      ariaControls="search-story-listbox"
-      [ariaExpanded]="expanded()"
-      [ariaActiveDescendant]="activeId()"
-      [ngModel]="query()"
-      (ngModelChange)="onQuery($event)"
-      (keydown)="onKeydown($event)"
-      (focusout)="open.set(false)"
-    />
-    <ul
-      id="search-story-listbox"
-      role="listbox"
-      aria-label="Fruit"
-      [hidden]="!expanded()"
-      class="tw-m-0 tw-mt-1 tw-list-none tw-rounded-lg tw-border tw-border-solid tw-border-border-base tw-bg-bg-primary tw-p-1 tw-shadow-lg"
-    >
-      @for (option of results(); track option; let i = $index) {
-        <!-- Focus stays on the input; mousedown is prevented so clicking an option doesn't blur it. -->
-        <li
-          role="option"
-          [id]="optionId(i)"
-          [attr.aria-selected]="i === active()"
-          [class.tw-bg-bg-brand-softer]="i === active()"
-          class="tw-cursor-pointer tw-rounded-md tw-px-3 tw-py-2 tw-text-fg-heading hover:tw-bg-bg-secondary"
-          (mousedown)="$event.preventDefault()"
-          (click)="choose(option)"
-        >
-          {{ option }}
-        </li>
-      }
-    </ul>
+    <!-- Room for the panel, which overlays what follows the field -->
+    <div class="tw-min-h-64">
+      <bit-search
+        combobox
+        placeholder="Search fruit"
+        autocomplete="off"
+        [ngModel]="query()"
+        (ngModelChange)="query.set($event)"
+      >
+        @for (fruit of results(); track fruit) {
+          <div bitSearchOption (selected)="query.set(fruit)">{{ fruit }}</div>
+        }
+        @if (query() && !results().length) {
+          <p slot="empty" class="tw-m-0 tw-px-3 tw-py-2 tw-text-sm tw-text-fg-body-subtle">
+            No fruit found
+          </p>
+        }
+      </bit-search>
+    </div>
   `,
 })
 class ComboboxSearchStoryComponent {
   protected readonly query = signal("");
-  protected readonly open = signal(false);
-  protected readonly active = signal(-1);
-
   protected readonly results = computed(() => {
     const query = this.query().trim().toLowerCase();
     return query ? FRUITS.filter((fruit) => fruit.toLowerCase().includes(query)) : [];
   });
-  protected readonly expanded = computed(() => this.open() && this.results().length > 0);
-  protected readonly activeId = computed(() =>
-    this.expanded() && this.active() >= 0 ? this.optionId(this.active()) : undefined,
-  );
-
-  protected optionId(index: number) {
-    return `search-story-option-${index}`;
-  }
-
-  protected onQuery(query: string) {
-    this.query.set(query);
-    this.active.set(-1);
-    this.open.set(true);
-  }
-
-  protected choose(option: string) {
-    this.query.set(option);
-    this.open.set(false);
-    this.active.set(-1);
-  }
-
-  protected onKeydown(event: KeyboardEvent) {
-    const count = this.results().length;
-    switch (event.key) {
-      case "ArrowDown":
-      case "ArrowUp": {
-        event.preventDefault();
-        this.open.set(true);
-        if (count > 0) {
-          const step = event.key === "ArrowDown" ? 1 : -1;
-          // With nothing active, Up wraps to the last option and Down starts at the first.
-          const from = this.active() < 0 && step < 0 ? 0 : this.active();
-          this.active.set((from + step + count) % count);
-        }
-        break;
-      }
-      case "Enter":
-        if (this.expanded() && this.active() >= 0) {
-          event.preventDefault();
-          this.choose(this.results()[this.active()]);
-        }
-        break;
-      // Reaches here only once the field is empty; bit-search handles the Escape that clears it.
-      case "Escape":
-        this.open.set(false);
-        this.active.set(-1);
-        break;
-    }
-  }
 }
 
-/**
- * The consumer renders the listbox, filters it and handles the arrow keys, Enter and Escape on the
- * `bit-search` host. `bit-search` only puts the combobox attributes on its input.
- */
-export const Combobox: Story = {
+const comboboxStory: Story = {
   decorators: [moduleMetadata({ imports: [ComboboxSearchStoryComponent] })],
   render: () => ({ template: `<bw-combobox-search-story></bw-combobox-search-story>` }),
+};
+
+/**
+ * The consumer filters and templates the options; `bit-search` shows them below the field and
+ * handles the arrow keys, Enter and Esc.
+ */
+export const Combobox: Story = {
+  ...comboboxStory,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByRole("combobox");
 
     await expect(input).toHaveAttribute("aria-autocomplete", "list");
-    await expect(input).toHaveAttribute("aria-controls", "search-story-listbox");
     await expect(input).toHaveAttribute("aria-expanded", "false");
     await expect(input).not.toHaveAttribute("aria-activedescendant");
 
     await userEvent.type(input, "ap");
     await waitFor(() => expect(input).toHaveAttribute("aria-expanded", "true"));
+    const listbox = canvas.getByRole("listbox");
+    await expect(input).toHaveAttribute("aria-controls", listbox.id);
     await expect(input).not.toHaveAttribute("aria-activedescendant");
 
     await userEvent.keyboard("{ArrowDown}");
 
-    const [first] = within(canvas.getByRole("listbox")).getAllByRole("option");
+    const [first] = within(listbox).getAllByRole("option");
     await waitFor(() => expect(input).toHaveAttribute("aria-activedescendant", first.id));
     await expect(first).toHaveAttribute("aria-selected", "true");
+  },
+};
+
+/** With nothing to suggest, the panel shows the `slot="empty"` content and the list stays collapsed. */
+export const ComboboxNoMatches: Story = {
+  ...comboboxStory,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole("combobox");
+
+    await userEvent.type(input, "kiwi");
+
+    await waitFor(() => expect(canvas.getByText("No fruit found")).toBeVisible());
+    await expect(input).toHaveAttribute("aria-expanded", "false");
   },
 };

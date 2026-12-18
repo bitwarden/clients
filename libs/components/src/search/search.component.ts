@@ -1,18 +1,22 @@
+import { ActiveDescendantKeyManager } from "@angular/cdk/a11y";
 import { hasModifierKey } from "@angular/cdk/keycodes";
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChildren,
   effect,
   ElementRef,
+  inject,
+  Injector,
   input,
   model,
   signal,
   untracked,
   viewChild,
 } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import {
   ControlValueAccessor,
   FormControl,
@@ -20,6 +24,7 @@ import {
   ReactiveFormsModule,
   FormsModule,
 } from "@angular/forms";
+import { map } from "rxjs";
 
 import { isBrowserSafariApi } from "@bitwarden/platform";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -34,6 +39,8 @@ import { BitKbdComponent } from "../kbd";
 import { FocusableElement } from "../shared/focusable-element";
 import { injectKeyboardShortcut } from "../utils/keyboard-shortcut";
 
+import { SearchOptionDirective, SearchOptionParent } from "./search-option.directive";
+
 let nextId = 0;
 
 /**
@@ -43,6 +50,10 @@ let nextId = 0;
   selector: "bit-search",
   templateUrl: "./search.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    "[class.tw-relative]": "combobox()",
+    "[class.tw-block]": "combobox()",
+  },
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -51,6 +62,10 @@ let nextId = 0;
     },
     {
       provide: FocusableElement,
+      useExisting: SearchComponent,
+    },
+    {
+      provide: SearchOptionParent,
       useExisting: SearchComponent,
     },
   ],
@@ -64,7 +79,7 @@ let nextId = 0;
     BitKbdComponent,
   ],
 })
-export class SearchComponent implements ControlValueAccessor, FocusableElement {
+export class SearchComponent implements ControlValueAccessor, FocusableElement, SearchOptionParent {
   private readonly notifyOnChange = signal<((v: string) => void) | undefined>(undefined);
   private readonly notifyOnTouch = signal<(() => void) | undefined>(undefined);
 
@@ -95,23 +110,30 @@ export class SearchComponent implements ControlValueAccessor, FocusableElement {
   readonly useKeyShortcuts = input<boolean>(false);
 
   /**
-   * The id of a listbox the consumer renders for this search. Setting it makes the input an ARIA
-   * combobox (`role="combobox"`, `aria-autocomplete="list"`) that controls that listbox. The consumer
-   * owns the listbox and its keyboard handling; key events from the input bubble to the
-   * `bit-search` host.
+   * Makes the input an ARIA combobox that suggests the `bitSearchOption` elements projected into
+   * this search. They show in a panel below the field while it has focus, and the arrow keys,
+   * Enter and Esc move through, select and close them. Project a `slot="empty"` element to show
+   * when nothing matches.
    */
-  readonly ariaControls = input<string>();
+  readonly combobox = input(false, { transform: booleanAttribute });
 
-  /** `aria-expanded` for the combobox: whether the listbox is shown. Ignored without `ariaControls`. */
-  readonly ariaExpanded = input(false, { transform: booleanAttribute });
+  protected readonly listboxId = `${this.id}-listbox`;
+  protected readonly listboxOpen = signal(false);
 
-  /**
-   * `aria-activedescendant` for the combobox: the id of the active option in the listbox. Leave it
-   * unset while the listbox is hidden. Ignored without `ariaControls`.
-   */
-  readonly ariaActiveDescendant = input<string>();
+  private readonly options = contentChildren(SearchOptionDirective, { descendants: true });
+  private readonly keyManager = new ActiveDescendantKeyManager(
+    this.options,
+    inject(Injector),
+  ).withWrap();
+  private readonly activeOption = toSignal(
+    this.keyManager.change.pipe(map(() => this.keyManager.activeItem ?? undefined)),
+  );
 
-  protected readonly isCombobox = computed(() => !!this.ariaControls());
+  protected readonly expanded = computed(() => this.listboxOpen() && this.options().length > 0);
+  protected readonly activeDescendant = computed(() => {
+    const active = this.activeOption();
+    return this.expanded() && active && this.options().includes(active) ? active.id : undefined;
+  });
 
   constructor() {
     injectKeyboardShortcut({
@@ -147,11 +169,28 @@ export class SearchComponent implements ControlValueAccessor, FocusableElement {
   onChange(searchText: string) {
     this.searchText.set(searchText);
     this.notifyOnChange()?.(searchText);
+    this.listboxOpen.set(true);
+    this.keyManager.setActiveItem(-1);
+  }
+
+  /** @internal */
+  closeListbox() {
+    this.listboxOpen.set(false);
+    this.keyManager.setActiveItem(-1);
+  }
+
+  protected handleBlur() {
+    this.onTouch();
+    this.closeListbox();
   }
 
   // Safari uses type="text", losing the native clear. Stopping propagation keeps Escape one
   // action: an enclosing overlay only closes on a second press, once there's nothing left to clear.
   protected handleInputKeydown(event: KeyboardEvent): void {
+    if (this.combobox() && !event.isComposing && this.handleComboboxKeydown(event)) {
+      return;
+    }
+
     if (event.key !== "Escape" || hasModifierKey(event) || !this.searchText()) {
       return;
     }
@@ -159,6 +198,50 @@ export class SearchComponent implements ControlValueAccessor, FocusableElement {
     event.preventDefault();
     event.stopPropagation();
     this.clearSearch();
+  }
+
+  /** Returns whether the key was handled. Esc closes an open list before it clears the field. */
+  private handleComboboxKeydown(event: KeyboardEvent): boolean {
+    if (hasModifierKey(event)) {
+      return false;
+    }
+
+    switch (event.key) {
+      case "ArrowDown":
+      case "ArrowUp": {
+        event.preventDefault();
+        this.listboxOpen.set(true);
+        const down = event.key === "ArrowDown";
+        // From no active option, Up goes to the last one; the key manager would land one short.
+        if (!this.activeDescendant()) {
+          this.keyManager.setActiveItem(down ? 0 : this.options().length - 1);
+        } else if (down) {
+          this.keyManager.setNextItemActive();
+        } else {
+          this.keyManager.setPreviousItemActive();
+        }
+        return true;
+      }
+      case "Enter": {
+        const active = this.activeDescendant() ? this.activeOption() : undefined;
+        if (!active) {
+          return false;
+        }
+        event.preventDefault();
+        active.select(event);
+        return true;
+      }
+      case "Escape":
+        if (!this.expanded()) {
+          return false;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        this.closeListbox();
+        return true;
+      default:
+        return false;
+    }
   }
 
   // Handle the reset button click
