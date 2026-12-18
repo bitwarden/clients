@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, firstValueFrom, of, Subscription } from "rxjs";
+import { BehaviorSubject, firstValueFrom, of, Subject, Subscription } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
@@ -358,6 +358,33 @@ describe("PremiumTrialEndPromptService", () => {
 
       expect(await sut.promptIfDue(userId)).toBe(false);
       expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+    });
+
+    it("waits for the Free plan confirmation to close before it resolves", async () => {
+      const freePlanClosed = new Subject<void>();
+      dialogService.open.mockImplementation(
+        (component) =>
+          ({
+            closed:
+              component === PremiumTrialFreePlanDialogComponent
+                ? freePlanClosed
+                : of(PremiumTrialEndedResult.DowngradeToFree),
+          }) as DialogRef<unknown>,
+      );
+      trial$.next(endedTrial(1));
+      let resolved = false;
+      const prompted = sut.promptIfDue(userId).then(() => (resolved = true));
+      await settle();
+      await settle();
+
+      expect(opened(PremiumTrialFreePlanDialogComponent)).toBe(1);
+      expect(resolved).toBe(false);
+
+      freePlanClosed.next();
+      freePlanClosed.complete();
+      await prompted;
+
+      expect(resolved).toBe(true);
     });
   });
 

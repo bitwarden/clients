@@ -222,7 +222,7 @@ export class PremiumTrialEndPromptService {
     }
 
     await this.acknowledgedState(userId).update(() => true);
-    PremiumTrialFreePlanDialogComponent.open(this.dialogService);
+    await firstValueFrom(PremiumTrialFreePlanDialogComponent.open(this.dialogService).closed);
   }
 
   private duePrompt$(userId: UserId): Observable<DuePrompt> {
