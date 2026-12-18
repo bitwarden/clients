@@ -1,8 +1,9 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import { Component, OnInit } from "@angular/core";
-import { catchError, from, Observable, of, switchMap } from "rxjs";
+import { catchError, combineLatest, from, map, Observable, of, switchMap } from "rxjs";
 
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
@@ -24,8 +25,9 @@ export class SubscriptionComponent implements OnInit {
     accountService: AccountService,
     subscriptionPreviewService: SubscriptionPreviewService,
     logService: LogService,
+    premiumTrialEndPromptService: PremiumTrialEndPromptService,
   ) {
-    this.showSubscriptionPageLink$ = accountService.activeAccount$.pipe(
+    const hasSubscription$ = accountService.activeAccount$.pipe(
       switchMap((account) => {
         if (!account) {
           return of(false);
@@ -37,6 +39,17 @@ export class SubscriptionComponent implements OnInit {
           }),
         );
       }),
+    );
+
+    // A user in a reverse Premium trial has no subscription, and the page shows the trial.
+    const showsPremiumTrial$ = accountService.activeAccount$.pipe(
+      switchMap((account) =>
+        account ? premiumTrialEndPromptService.chipVisible$(account.id) : of(false),
+      ),
+    );
+
+    this.showSubscriptionPageLink$ = combineLatest([hasSubscription$, showsPremiumTrial$]).pipe(
+      map(([hasSubscription, showsPremiumTrial]) => hasSubscription || showsPremiumTrial),
     );
   }
 
