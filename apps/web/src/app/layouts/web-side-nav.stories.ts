@@ -4,10 +4,7 @@ import { RouterModule } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { Observable, of } from "rxjs";
 
-import {
-  PremiumTrialEndPromptService,
-  PremiumTrialHubFeatures,
-} from "@bitwarden/angular/billing/components/premium-trial";
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { PasswordManagerLogo } from "@bitwarden/assets/svg";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
@@ -29,7 +26,6 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderService } from "@bitwarden/common/provider";
 import { UserId } from "@bitwarden/common/types/guid";
-import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import {
   DialogService,
   I18nMockService,
@@ -58,6 +54,12 @@ const activeTrial = (daysRemaining: number): PremiumTrial => ({
   daysRemaining,
   lengthDays: 30,
 });
+const endedTrial: PremiumTrial = {
+  endDate: END_DATE,
+  status: PremiumTrialStatus.Ended,
+  daysRemaining: 0,
+  lengthDays: 30,
+};
 
 /** Each story provides its own trial in a child injector, so stories stay isolated on the Docs page. */
 const withTrial = (trial: PremiumTrial | null) =>
@@ -71,7 +73,7 @@ const withTrial = (trial: PremiumTrial | null) =>
           hasPremiumFromPaidOrOrganization$: (): Observable<boolean> => of(false),
         },
       },
-      // In production the side nav and the chip ask this service whether the chip has anything to
+      // In production the side nav and the pill ask this service whether the pill has anything to
       // show; here it is visible whenever there is a trial.
       {
         provide: PremiumTrialEndPromptService,
@@ -108,22 +110,19 @@ const translations: Record<string, string> = {
   getApps: "Get the apps",
   lockNow: "Lock now",
   logOut: "Log out",
-  premiumTrialDaysRemaining: "__$1__ days",
-  premiumTrialOneDayRemaining: "1 day",
-  premiumTrialEnded: "Trial ended",
-  premiumTrialChipDaysLabel: "Premium trial, __$1__ days left",
-  premiumTrialChipOneDayLabel: "Premium trial, 1 day left",
-  premiumTrialChipEndedLabel: "Premium trial ended",
+  premiumTrialPillDaysLeft: "Premium trial • __$1__ days left",
+  premiumTrialPillOneDayLeft: "Premium trial • 1 day left",
+  premiumTrialPillEnded: "Premium trial has ended",
 };
 
 export default {
-  title: "Web/Side Nav/Premium Trial Chip",
+  title: "Web/Side Nav/Premium Trial Pill",
   component: WebSideNavComponent,
   parameters: {
     docs: {
       description: {
         component:
-          "The web vault's side navigation with the reverse Premium trial chip. The chip is only added for a user who was given a trial. The side nav has two layouts that render different slots, so the chip goes in the footer of the current layout and the callout slot of the redesigned one.",
+          "The web vault's side navigation with the reverse Premium trial pill. The pill is only added for a user who was given a trial, and leads to the subscription page. The side nav has two layouts that render different slots, so the pill goes in the footer of the current layout and the callout slot of the redesigned one.",
       },
     },
   },
@@ -164,7 +163,7 @@ export default {
         {
           provide: UpgradeFlowService,
           useValue: {
-            // Dismissed, so the stories show the chip on its own.
+            // Dismissed, so the stories show the pill on its own.
             calloutDismissed$: of(true),
             upgrade: () => Promise.resolve(),
             dismissCallout: () => Promise.resolve(),
@@ -192,13 +191,7 @@ export default {
           provide: Vfo1TourCalloutService,
           useValue: { claimsSlot$: () => of(false), show$: () => of(false) },
         },
-        // The chip gets these three from the web vault's root injector in production.
         { provide: DialogService, useValue: { open: (): void => {} } },
-        {
-          provide: PremiumUpgradePromptService,
-          useValue: { promptForPremium: async (): Promise<void> => {} },
-        },
-        { provide: PremiumTrialHubFeatures, useValue: { topFeatures$: () => of([]) } },
       ],
     }),
     applicationConfig({
@@ -228,14 +221,20 @@ export default {
 
 type Story = StoryObj<WebSideNavComponent>;
 
-/** The layout in use today: the chip sits in the footer, below the product switcher. */
+/** The layout in use today: the pill sits in the footer, below the product switcher. */
 export const CurrentLayout: Story = { decorators: [withTrial(activeTrial(25))] };
 
-/** The redesigned layout behind `vfo1-foundation`: the chip sits in the callout slot, above the account row. */
+/** The redesigned layout behind `vfo1-foundation`: the pill sits in the callout slot, above the account row. */
 export const RedesignedLayout: Story = {
   decorators: [withTrial(activeTrial(25))],
   globals: enabledFlags(FeatureFlag.VFO1Foundation),
 };
 
-/** A user without a reverse Premium trial: no chip. */
+/** A user without a reverse Premium trial: no pill. */
 export const NoTrial: Story = { decorators: [withTrial(null)] };
+
+/** The last day uses the singular. */
+export const OneDay: Story = { decorators: [withTrial(activeTrial(1))] };
+
+/** For 7 days after the end date the pill says the trial has ended. */
+export const TrialEnded: Story = { decorators: [withTrial(endedTrial)] };

@@ -561,7 +561,7 @@ const safeProviders: SafeProvider[] = [
     provide: VAULT_NAV_ORGANIZATION_OPTIONS,
     useValue: OrganizationOptionsComponent,
   }),
-  // The trial chip opens the hub outside any page, so the hub's features are provided app-wide.
+  // The trial-ended dialog opens outside any page, so the features it lists are provided app-wide.
   safeProvider({
     provide: PremiumTrialHubFeatures,
     useClass: WebPremiumTrialHubFeatures,

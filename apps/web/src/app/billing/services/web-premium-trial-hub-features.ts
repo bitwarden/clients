@@ -9,7 +9,7 @@ import {
 import { UserId } from "@bitwarden/common/types/guid";
 import { SendPolicyService } from "@bitwarden/send-ui";
 
-/** The trial hub's top features in the web vault. */
+/** The top features the trial-ended dialog lists in the web vault. */
 export class WebPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
   private readonly sendPolicyService = inject(SendPolicyService);
 
@@ -20,7 +20,7 @@ export class WebPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
 
   // The web vault opens one account at a time, and SendPolicyService reads the active account.
   topFeatures$(_userId: UserId): Observable<PremiumTrialTopFeature[]> {
-    // The navigation hides Send when a policy turns it off, so the hub does not offer it either.
+    // The navigation hides Send when a policy turns it off, so the dialog does not list it either.
     return this.sendPolicyService.disableSend$.pipe(
       map((disableSend) =>
         disableSend

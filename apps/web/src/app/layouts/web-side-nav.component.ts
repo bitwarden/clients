@@ -3,7 +3,6 @@ import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core
 import { toSignal } from "@angular/core/rxjs-interop";
 import { switchMap } from "rxjs";
 
-import { PremiumTrialChipComponent } from "@bitwarden/angular/billing/components/premium-trial";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
@@ -16,6 +15,7 @@ import {
 } from "@bitwarden/components";
 import { Vfo1TourCalloutService, VaultTourCalloutComponent } from "@bitwarden/vault";
 
+import { WebPremiumTrialPillComponent } from "../billing/components/web-premium-trial-pill.component";
 import { UpgradeCalloutComponent } from "../billing/individual/upgrade/upgrade-nav-button/upgrade-callout/upgrade-callout.component";
 
 import { AccountMenuComponent } from "./header/account-menu.component";
@@ -29,7 +29,7 @@ import { ProductSwitcherService } from "./product-switcher/shared/product-switch
     AccountMenuComponent,
     AsyncPipe,
     NavigationModule,
-    PremiumTrialChipComponent,
+    WebPremiumTrialPillComponent,
     ProductSwitcherModule,
     UpgradeCalloutComponent,
     VaultTourCalloutComponent,
