@@ -45,7 +45,7 @@
     <ng-template #topFeatureRows let-groupClass>
       <bit-item-group id="premium-trial-hub-top-features" [class]="groupClass">
         @for (feature of topFeatures(); track feature.titleKey) {
-          <bit-item class="!tw-mb-0 !tw-rounded-none !tw-border-x-0 !tw-border-b-0">
+          <bit-item class="!tw-mb-0 !tw-rounded-none !tw-border-x-0 !tw-border-b-0 !tw-border-t">
             @if (feature.completed) {
               <!-- A tried feature is no longer a suggestion, so it is not a button. -->
               <bit-item-content [truncate]="false" [attr.data-testid]="feature.testId">
@@ -87,7 +87,7 @@
           class="-tw-mx-4 -tw-my-4 tw-grid tw-grid-cols-1"
         >
           @for (feature of exploreMoreFeatures(); track feature.titleKey) {
-            <bit-item class="!tw-mb-0 !tw-rounded-none !tw-border-x-0 !tw-border-b-0">
+            <bit-item class="!tw-mb-0 !tw-rounded-none !tw-border-x-0 !tw-border-b-0 !tw-border-t">
               @if (feature.route; as route) {
                 <button
                   type="button"
