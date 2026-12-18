@@ -1,6 +1,7 @@
+import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
-import { RouterModule } from "@angular/router";
+import { Router, RouterModule } from "@angular/router";
 import { mock } from "jest-mock-extended";
 import { BehaviorSubject } from "rxjs";
 
@@ -13,6 +14,9 @@ import { GlobalStateProvider } from "@bitwarden/state";
 
 import { SettingsNavComponent } from "./settings-nav.component";
 import { SETTINGS_PAGES } from "./settings-pages";
+
+@Component({ template: "", changeDetection: ChangeDetectionStrategy.OnPush })
+class EmptyComponent {}
 
 describe("SettingsNavComponent", () => {
   let fixture: ComponentFixture<SettingsNavComponent>;
@@ -31,7 +35,10 @@ describe("SettingsNavComponent", () => {
     i18nService.t.mockImplementation((key: string) => key);
 
     await TestBed.configureTestingModule({
-      imports: [SettingsNavComponent, RouterModule.forRoot([])],
+      imports: [
+        SettingsNavComponent,
+        RouterModule.forRoot([{ path: "settings/:page", component: EmptyComponent }]),
+      ],
       providers: [
         { provide: ConfigService, useValue: configService },
         { provide: I18nService, useValue: i18nService },
@@ -58,10 +65,13 @@ describe("SettingsNavComponent", () => {
       fixture.detectChanges();
     });
 
-    it("links the group to the settings route", () => {
-      const groupLink: HTMLAnchorElement = settingsGroup().nativeElement.querySelector("a");
+    it("opens the group while a settings page is shown", async () => {
+      expect(settingsGroup().componentInstance.open()).toBe(false);
 
-      expect(groupLink.getAttribute("href")).toBe("/settings");
+      await TestBed.inject(Router).navigateByUrl("/settings/general");
+      fixture.detectChanges();
+
+      expect(settingsGroup().componentInstance.open()).toBe(true);
     });
 
     it("lists one child item per settings page, linking to its route", () => {
