@@ -9,10 +9,13 @@ import {
   filter,
   firstValueFrom,
   from,
+  ignoreElements,
   map,
   Observable,
   of,
+  repeat,
   switchMap,
+  takeWhile,
   timer,
 } from "rxjs";
 
@@ -302,13 +305,11 @@ export class PremiumTrialEndPromptService {
       if (msRemaining <= 0) {
         return of(false);
       }
-      return concat(
-        of(true),
-        timer(Math.min(msRemaining, MAX_RECHECK_MS)).pipe(
-          switchMap(() => this.endPending$(trial, acknowledged, firstShown)),
-        ),
-      );
-    });
+      return concat(of(true), timer(Math.min(msRemaining, MAX_RECHECK_MS)).pipe(ignoreElements()));
+    }).pipe(
+      repeat(),
+      takeWhile((pending) => pending, true),
+    );
   }
 
   private acknowledgedState(userId: UserId) {

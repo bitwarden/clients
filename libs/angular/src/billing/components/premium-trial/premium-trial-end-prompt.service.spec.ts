@@ -328,6 +328,26 @@ describe("PremiumTrialEndPromptService", () => {
 
       expect(Math.max(...setIntervalSpy.mock.calls.map(([, ms]) => ms ?? 0))).toBe(HOUR);
     });
+
+    it("keeps the chip through a whole 30-day window, then hides it and stops checking", async () => {
+      trial$.next({ ...endedTrial(0), endDate: new Date(Date.now()) });
+      jest.useFakeTimers();
+      const visible: boolean[] = [];
+      const errors: unknown[] = [];
+      subscription = sut.chipVisible$(userId).subscribe({
+        next: (v) => visible.push(v),
+        error: (e: unknown) => errors.push(e),
+      });
+
+      await jest.advanceTimersByTimeAsync(30 * DAY - HOUR);
+      expect(visible).toEqual([true]);
+
+      await jest.advanceTimersByTimeAsync(2 * HOUR);
+
+      expect(visible).toEqual([true, false]);
+      expect(errors).toEqual([]);
+      expect(jest.getTimerCount()).toBe(0);
+    });
   });
 
   describe("promptIfDue", () => {
