@@ -106,8 +106,8 @@ describe("SettingsSearchComponent", () => {
     expect(el.id).toBe("settings-search_input_query");
 
     const label = fixture.nativeElement.querySelector(`label[for='${el.id}']`) as HTMLElement;
-    expect(label.textContent).toContain("searchSettingsVfo1");
-    expect(listbox().getAttribute("aria-label")).toBe("settingsSearchResultsVfo1");
+    expect(label.textContent).toContain("searchSettings");
+    expect(listbox().getAttribute("aria-label")).toBe("settingsSearchResults");
   });
 
   it("shows nothing until the user types", () => {
@@ -125,13 +125,13 @@ describe("SettingsSearchComponent", () => {
     expect(options()[0].textContent).toContain("Theme");
     const breadcrumb = options()[0].querySelector("[data-testid='settings-search-breadcrumb']");
     expect(breadcrumb?.textContent?.replace(/\s+/g, " ").trim()).toBe("Settings General");
-    expect(status()).toBe("settingsSearchOneResultVfo1");
+    expect(status()).toBe("settingsSearchOneResult");
   });
 
   it("announces the result count", () => {
     type("preference");
     expect(options()).toHaveLength(4);
-    expect(status()).toBe("settingsSearchResultCountVfo1:4");
+    expect(status()).toBe("settingsSearchResultCount:4");
   });
 
   it("shows an empty state when nothing matches", () => {
@@ -140,8 +140,8 @@ describe("SettingsSearchComponent", () => {
     expect(options()).toHaveLength(0);
     expect(input().getAttribute("aria-expanded")).toBe("false");
     expect(listbox().hidden).toBe(true);
-    expect(empty()?.textContent).toContain("settingsSearchNoResultsVfo1");
-    expect(status()).toBe("settingsSearchNoResultsVfo1");
+    expect(empty()?.textContent).toContain("settingsSearchNoResults");
+    expect(status()).toBe("settingsSearchNoResults");
   });
 
   it("moves the active option with ArrowDown/ArrowUp, wrapping, via aria-activedescendant", () => {

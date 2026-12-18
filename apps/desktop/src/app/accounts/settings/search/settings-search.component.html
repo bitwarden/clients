@@ -2,7 +2,7 @@
 <div bitFieldContainer class="tw-relative tw-items-center tw-ps-3 tw-pe-1">
   <!-- Covers the field so clicks anywhere focus the input -->
   <label class="tw-absolute tw-inset-0 tw-cursor-text" for="settings-search_input_query">
-    <span class="tw-sr-only">{{ "searchSettingsVfo1" | i18n }}</span>
+    <span class="tw-sr-only">{{ "searchSettings" | i18n }}</span>
   </label>
   <bit-icon name="bwi-search" />
   <input
@@ -17,7 +17,7 @@
     [attr.aria-controls]="listboxId"
     [attr.aria-expanded]="expanded()"
     [attr.aria-activedescendant]="activeOptionId()"
-    [placeholder]="'searchSettingsVfo1' | i18n"
+    [placeholder]="'searchSettings' | i18n"
     [value]="query()"
     (input)="onInput($event)"
     (focus)="onFocus()"
@@ -43,7 +43,7 @@
   <ul
     role="listbox"
     [id]="listboxId"
-    [attr.aria-label]="'settingsSearchResultsVfo1' | i18n"
+    [attr.aria-label]="'settingsSearchResults' | i18n"
     [hidden]="!expanded()"
     class="tw-m-0 tw-list-none tw-p-0"
   >
@@ -75,7 +75,7 @@
       class="tw-m-0 tw-px-3 tw-py-2 tw-text-sm tw-text-fg-body-subtle"
       data-testid="settings-search-empty"
     >
-      {{ "settingsSearchNoResultsVfo1" | i18n }}
+      {{ "settingsSearchNoResults" | i18n }}
     </p>
   }
 </div>

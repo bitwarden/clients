@@ -88,12 +88,12 @@ export class SettingsSearchComponent {
     }
     const count = this.results().length;
     if (count === 0) {
-      return this.i18nService.t("settingsSearchNoResultsVfo1");
+      return this.i18nService.t("settingsSearchNoResults");
     }
     if (count === 1) {
-      return this.i18nService.t("settingsSearchOneResultVfo1");
+      return this.i18nService.t("settingsSearchOneResult");
     }
-    return this.i18nService.t("settingsSearchResultCountVfo1", count);
+    return this.i18nService.t("settingsSearchResultCount", count);
   });
 
   protected pageLabelKey(pageId: SettingsPageId): string {

@@ -8035,23 +8035,23 @@
   "themeDescVfo1": {
     "message": "Change the app's color theme."
   },
-  "searchSettingsVfo1": {
+  "searchSettings": {
     "message": "Search settings",
     "description": "Accessible label and placeholder of the search field in the header of the desktop Settings pages."
   },
-  "settingsSearchResultsVfo1": {
+  "settingsSearchResults": {
     "message": "Settings search results",
     "description": "Accessible name of the list of matching settings shown under the Settings search field."
   },
-  "settingsSearchNoResultsVfo1": {
+  "settingsSearchNoResults": {
     "message": "No settings found",
     "description": "Empty state shown (and announced to screen readers) when no setting matches the Settings search text."
   },
-  "settingsSearchOneResultVfo1": {
+  "settingsSearchOneResult": {
     "message": "1 setting found",
     "description": "Screen reader announcement when exactly one setting matches the Settings search text."
   },
-  "settingsSearchResultCountVfo1": {
+  "settingsSearchResultCount": {
     "message": "$COUNT$ settings found",
     "description": "Screen reader announcement of how many settings match the Settings search text. Used for 2 or more results.",
     "placeholders": {
@@ -8061,7 +8061,7 @@
       }
     }
   },
-  "settingsSearchKeywordsThemeVfo1": {
+  "settingsSearchKeywordsTheme": {
     "message": "Dark mode, light mode, colors",
     "description": "Comma-separated search synonyms for the theme setting. Not shown in the UI; translate as words a user might type to find this setting."
   }

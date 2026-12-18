@@ -18,7 +18,7 @@ export const APPEARANCE_SETTINGS = {
     id: "theme",
     labelKey: "theme",
     descriptionKey: "themeDescVfo1",
-    keywords: ["settingsSearchKeywordsThemeVfo1"],
+    keywords: ["settingsSearchKeywordsTheme"],
   },
   language: { id: "language", labelKey: "language", descriptionKey: "languageDescVfo1" },
 } satisfies Record<string, SettingDeclaration>;
