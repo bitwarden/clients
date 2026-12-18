@@ -1912,6 +1912,12 @@
   "selectRow": {
     "message": "Избиране на реда"
   },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
   "showingItemRange": {
     "message": "Показани: $START$ – $END$ от $TOTAL$",
     "placeholders": {
@@ -3045,6 +3051,10 @@
   "warning": {
     "message": "Внимание"
   },
+  "info": {
+    "message": "Информация",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Потвърждаване на изнасянето на трезора"
   },
@@ -3882,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "Необходима е споделена папка."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Файлът съдържа неназначени елементи. За да продължите, преместете файла си в споделена папка."
+  },
   "importIntoOrganization": {
     "message": "Елементите ще бъдат внесени в $ORGANIZATION$.",
     "placeholders": {
@@ -3893,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Преместване на всички елементи в споделена папка"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Елементите не могат да бъдат внесени в $ORGANIZATION$ без споделена папка, а Вие не управлявате никакви подобни в организацията. Изберете друго местоположение.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Внасяне на $COUNT$ елемента",
@@ -5689,6 +5693,9 @@
     "message": "Връзка с поддръжката на потребители"
   },
   "contactSupportShort": {
+    "message": "Свържете се с поддръжката"
+  },
+  "contactSupportSentenceCase": {
     "message": "Свържете се с поддръжката"
   },
   "updatedPaymentMethod": {
@@ -12126,6 +12133,15 @@
       }
     }
   },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "Остават само $COUNT$ места. Премахнете някои от е-пощите или се свържете с поддръжката, за да добавите още места.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "fieldsNeedAttention": {
     "message": "$COUNT$ поле(та) по-горе се нуждае/ят от вниманието Ви.",
     "placeholders": {
@@ -15312,9 +15328,6 @@
   "secureYourInfrastructure": {
     "message": "Подсигурете инфраструктурата си"
   },
-  "protectYourFamilyOrBusiness": {
-    "message": "Защитете семейството или бизнеса си"
-  },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "Отстранете пропуските в сигурността с докладите за наблюдение"
   },
@@ -17015,6 +17028,24 @@
   "familiesUnlimitedSharing": {
     "message": "Неограничено споделяне – изберете кой и какво може да вижда"
   },
+  "builtInVerificationCodes": {
+    "message": "Вградени кодове за потвърждаване"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Доклади за да рисковани пароли"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Сигурно съхранение и споделяне на файлове"
+  },
+  "prioritySupport247": {
+    "message": "24-часова приоритетна поддръжка"
+  },
+  "premiumAccountsV2": {
+    "message": "6 платени акаунта"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Неограничено споделяне с членове на семейството"
+  },
   "familiesUnlimitedCollections": {
     "message": "Неограничен брой колекции за семейства"
   },
@@ -17107,6 +17138,9 @@
   },
   "individualUpgradeDescriptionMessage": {
     "message": "Отключете още функционалности свързани със сигурността, с Платения план; или започнете да споделяте данните в трезора си със Семейния план"
+  },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Отключете още функционалности свързани със сигурността, с Платения план; или започнете да споделяте данните в трезора си със Семейния план."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "Цените не включват данък и се заплащат веднъж годишно."
@@ -21949,6 +21983,9 @@
   "cancelAnytime": {
     "message": "Можете да се откажете по всяко време",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "subscriptionChangesBlocked": {
+    "message": "Не можете да управлявате абонамента си, тъй като вече е насрочена актуализация. Ако искате да направите промени, свържете се с поддръжката."
   },
   "resendInvite": {
     "message": "Повторно изпращане на поканата",

@@ -1695,6 +1695,9 @@
   "importSharedFolderRequired": {
     "message": "Απαιτείται κοινόχρηστος φάκελος."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Το αρχείο περιέχει μη συσχετισμένα στοιχεία. Για να συνεχίσετε, μετακινήστε το αρχείο σας σε έναν κοινόχρηστο φάκελο."
+  },
   "importIntoOrganization": {
     "message": "Τα στοιχεία θα εισαχθούν στο $ORGANIZATION$.",
     "placeholders": {
@@ -1706,15 +1709,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Μετακίνηση όλων των στοιχείων σε κοινόχρηστο φάκελο"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Δεν είναι δυνατή η εισαγωγή στοιχείων στο $ORGANIZATION$ χωρίς κοινόχρηστο φάκελο, και δεν διαχειρίζεστε κανέναν εκεί. Επιλέξτε άλλη τοποθεσία.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Εισαγωγή $COUNT$ στοιχείων",
@@ -1821,6 +1815,10 @@
   "warning": {
     "message": "ΠΡΟΕΙΔΟΠΟΙΗΣΗ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
+  },
+  "info": {
+    "message": "Πληροφορίες",
+    "description": "Screen reader label for an informational toast notification"
   },
   "warningCapitalized": {
     "message": "Προειδοποίηση",
@@ -2943,6 +2941,18 @@
   },
   "selectRow": {
     "message": "Επιλογή γραμμής"
+  },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
   },
   "showingItemRange": {
     "message": "Εμφάνιση $START$ - $END$ από $TOTAL$",
@@ -8240,6 +8250,21 @@
   },
   "andMoreFeatures": {
     "message": "Και πολλά άλλα!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Ενσωματωμένοι κωδικοί επαλήθευσης"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Αναφορές για κωδικούς πρόσβασης σε κίνδυνο"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Ασφαλής αποθήκευση και κοινοποίηση αρχείων"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Αξιόπιστες επαφές έκτακτης ανάγκης"
+  },
+  "prioritySupport247": {
+    "message": "Υποστήριξη προτεραιότητας 24/7"
   },
   "advancedOnlineSecurity": {
     "message": "Προηγμένη διαδικτυακή ασφάλεια"

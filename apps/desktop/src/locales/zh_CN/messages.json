@@ -1458,7 +1458,7 @@
     "message": "文件最大为 500 MB。"
   },
   "legacyEncryptionUnsupported": {
-    "message": "旧版加密方式已不再受支持。请联系客服恢复您的账户。"
+    "message": "旧版加密方式已不再受支持。请联系支持恢复您的账户。"
   },
   "editedFolder": {
     "message": "文件夹已保存"
