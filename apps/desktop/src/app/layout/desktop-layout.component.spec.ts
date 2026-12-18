@@ -38,6 +38,7 @@ import {
 } from "@bitwarden/vault";
 
 import { AccountSwitcherV2Component } from "../../auth/components/account-switcher/account-switcher-v2.component";
+import { SettingsNavComponent } from "../accounts/settings/settings-nav.component";
 import { SendFiltersNavComponent } from "../tools/send/send-filters-nav.component";
 
 import { DesktopLayoutComponent } from "./desktop-layout.component";
@@ -50,6 +51,13 @@ import { DesktopSideNavComponent } from "./desktop-side-nav.component";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class MockSendFiltersNavComponent {}
+
+@Component({
+  selector: "app-settings-nav",
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class MockSettingsNavComponent {}
 
 // Mock ResizeObserver
 global.ResizeObserver = class ResizeObserver {
@@ -207,8 +215,8 @@ describe("DesktopLayoutComponent", () => {
       ],
     })
       .overrideComponent(DesktopLayoutComponent, {
-        remove: { imports: [SendFiltersNavComponent] },
-        add: { imports: [MockSendFiltersNavComponent] },
+        remove: { imports: [SendFiltersNavComponent, SettingsNavComponent] },
+        add: { imports: [MockSendFiltersNavComponent, MockSettingsNavComponent] },
       })
       .overrideComponent(DesktopSideNavComponent, {
         remove: { imports: [AccountSwitcherV2Component, VaultTourCalloutComponent] },
@@ -263,6 +271,14 @@ describe("DesktopLayoutComponent", () => {
       "archiveNoun",
       "trash",
     ]);
+  });
+
+  it("places the settings nav after Manage", () => {
+    const settingsNav = fixture.nativeElement.querySelector("app-settings-nav");
+    const manageSection = settingsNav.previousElementSibling as HTMLElement;
+
+    expect(manageSection.tagName.toLowerCase()).toBe("bit-nav-section");
+    expect(manageSection.querySelector("vault-manage-nav")).toBeTruthy();
   });
 
   it("keeps Send in Tools", () => {
