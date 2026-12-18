@@ -1695,6 +1695,9 @@
   "importSharedFolderRequired": {
     "message": "Uma pasta compartilhada é obrigatória."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Os itens serão importados para $ORGANIZATION$.",
     "placeholders": {
@@ -1706,15 +1709,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Mover todos os itens para uma pasta compartilhada"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Não é possível importar itens para $ORGANIZATION$ sem uma pasta compartilhada, e você não gerencia nenhuma nela. Escolha outro local.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Importar $COUNT$ itens",
@@ -1821,6 +1815,10 @@
   "warning": {
     "message": "ALERTA",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
+  },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
   },
   "warningCapitalized": {
     "message": "Atenção",
@@ -2943,6 +2941,18 @@
   },
   "selectRow": {
     "message": "Selecionar linha"
+  },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
   },
   "showingItemRange": {
     "message": "Mostrando $START$ - $END$ de $TOTAL$",
@@ -8240,6 +8250,21 @@
   },
   "andMoreFeatures": {
     "message": "E mais!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "Segurança on-line avançada"

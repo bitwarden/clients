@@ -10,10 +10,6 @@
     </ng-container>
 
     <ng-content></ng-content>
-    @if (!vfo1Enabled()) {
-      <product-switcher></product-switcher>
-      <app-account-menu></app-account-menu>
-    }
 
     <ng-container slot="title-suffix">
       <ng-content select="[slot=title-suffix]"></ng-content>
@@ -21,10 +17,6 @@
 
     <ng-container slot="subtitle">
       <ng-content select="[slot=subtitle]"></ng-content>
-    </ng-container>
-
-    <ng-container slot="secondary">
-      <ng-content select="[slot=secondary]"></ng-content>
     </ng-container>
 
     <ng-container slot="tabs">
