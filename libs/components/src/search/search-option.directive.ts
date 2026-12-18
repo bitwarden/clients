@@ -1,6 +1,8 @@
 import { Highlightable } from "@angular/cdk/a11y";
 import { Directive, ElementRef, inject, output, signal } from "@angular/core";
 
+import { menuItemBaseStyles, menuItemPrimaryStyles } from "../menu/menu-item.component";
+
 let nextId = 0;
 
 /**
@@ -22,9 +24,7 @@ export abstract class SearchOptionParent {
     role: "option",
     "[id]": "id",
     "[attr.aria-selected]": "active()",
-    class:
-      "tw-cursor-pointer tw-rounded-md tw-px-3 tw-py-2 tw-text-fg-heading hover:tw-bg-bg-secondary",
-    "[class.tw-bg-bg-brand-softer]": "active()",
+    "[class]": "classes",
     "(click)": "select($event)",
   },
 })
@@ -38,6 +38,19 @@ export class SearchOptionDirective implements Highlightable {
   /** @internal */
   readonly id = `bit-search-option-${nextId++}`;
   protected readonly active = signal(false);
+
+  // Matches `bitMenuItem` and its label's type. Focus stays on the input, so the active option
+  // takes the menu item's focus colors through `aria-selected`; a variant also outranks the base
+  // `tw-bg-background`.
+  protected readonly classes = [
+    "tw-block",
+    "tw-text-sm",
+    "tw-font-medium",
+    ...menuItemBaseStyles,
+    ...menuItemPrimaryStyles,
+    "aria-selected:tw-bg-bg-brand-softer",
+    "aria-selected:tw-text-fg-heading",
+  ];
 
   /** @internal */
   setActiveStyles() {

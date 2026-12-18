@@ -211,9 +211,7 @@ const FRUITS = ["Apple", "Apricot", "Banana", "Blackberry", "Cherry", "Grape", "
           <div bitSearchOption (selected)="query.set(fruit)">{{ fruit }}</div>
         }
         @if (query() && !results().length) {
-          <p slot="empty" class="tw-m-0 tw-px-3 tw-py-2 tw-text-sm tw-text-fg-body-subtle">
-            No fruit found
-          </p>
+          <p slot="empty" class="tw-m-0 tw-p-2 tw-text-sm tw-text-fg-body-subtle">No fruit found</p>
         }
       </bit-search>
     </div>

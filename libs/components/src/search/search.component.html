@@ -62,11 +62,16 @@
     [hidden]="!listboxOpen()"
     (mousedown)="$event.preventDefault()"
   >
-    <!-- Shown only once there is an option or empty-state content in it -->
+    <!-- Styled like bit-menu; shown only once there is an option or empty-state content in it -->
     <div
-      class="tw-hidden has-[[role=option]]:tw-block has-[[slot=empty]]:tw-block tw-max-h-80 tw-overflow-y-auto tw-rounded-lg tw-border tw-border-solid tw-border-border-base tw-bg-bg-primary tw-p-1 tw-shadow-lg"
+      class="tw-hidden has-[[role=option]]:tw-block has-[[slot=empty]]:tw-block tw-max-h-80 tw-overflow-y-auto tw-rounded-xl tw-border tw-border-solid tw-border-border-light tw-bg-bg-primary tw-bg-clip-padding tw-p-2 tw-shadow-lg"
     >
-      <div role="listbox" [id]="listboxId" [attr.aria-label]="'search' | i18n">
+      <div
+        role="listbox"
+        class="tw-flex tw-flex-col tw-gap-1"
+        [id]="listboxId"
+        [attr.aria-label]="'search' | i18n"
+      >
         <ng-content />
       </div>
       <ng-content select="[slot=empty]" />
