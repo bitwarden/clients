@@ -28,9 +28,27 @@
       [key]="filterKeys.type"
       [placeholderText]="'type' | i18n"
       [unsetLabel]="'all' | i18n"
-      multiple
-      [options]="typeOptions()"
-    ></bit-filter-menu>
+    >
+      @for (cipherType of availableCipherTypes(); track cipherType) {
+        <bit-filter-option [value]="cipherType">
+          {{ cipherTypeLabel(cipherType) | i18n }}
+        </bit-filter-option>
+      }
+    </bit-filter-menu>
+
+    <bit-filter-menu
+      [key]="filterKeys.passkey"
+      [placeholderText]="'passkeys' | i18n"
+      [unsetLabel]="'any' | i18n"
+      icon="bwi-passkey"
+    >
+      <bit-filter-option [value]="PASSKEY_FILTER.has">
+        {{ "hasPasskey" | i18n }}
+      </bit-filter-option>
+      <bit-filter-option [value]="PASSKEY_FILTER.none">
+        {{ "noPasskey" | i18n }}
+      </bit-filter-option>
+    </bit-filter-menu>
 
     <bit-filter-divider></bit-filter-divider>
 

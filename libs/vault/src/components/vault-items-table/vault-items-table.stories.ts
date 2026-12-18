@@ -48,6 +48,7 @@ import { RoutedVaultFilterService } from "../../services/routed-vault-filter.ser
 import { VaultBatchBarService } from "../../services/vault-batch-bar.service";
 import { ASSIGN_COLLECTIONS_DIALOG } from "../../tokens/assign-collections-dialog.token";
 import { BULK_DELETE_DIALOG } from "../../tokens/bulk-delete-dialog.token";
+import { PASSKEY_FILTER } from "../../utils/vault-filter-predicates";
 import { CoachmarkService } from "../coachmark/coachmark.service";
 import { VaultBatchActionComponent } from "../vault-batch-bar/vault-batch-action.component";
 
@@ -56,11 +57,7 @@ import {
   VaultItemsTableCopyPresentation,
 } from "./vault-items-table-copy-presentation";
 import { VaultItemsTableRowAction } from "./vault-items-table-row-action";
-import {
-  PASSKEY_TYPE_FILTER,
-  VaultItemsTableComponent,
-  VaultItemsTableFilters,
-} from "./vault-items-table.component";
+import { VaultItemsTableComponent, VaultItemsTableFilters } from "./vault-items-table.component";
 
 /**
  * Renders whatever `LayoutFooterService` is holding. `<bit-vault-batch-action>` hands its bar to
@@ -613,6 +610,10 @@ export default {
               typeDriversLicense: "License",
               typePassport: "Passport",
               typePasskey: "Passkey",
+              passkeys: "Passkeys",
+              any: "Any",
+              hasPasskey: "Has passkey",
+              noPasskey: "No passkey",
               // Columns and rows
               name: "Name",
               organization: "Organization",
@@ -917,13 +918,18 @@ export const FilteredToZeroByChip: Story = {
 };
 
 /**
- * Passkey nests under Login in the Type chip. Selecting Login selects Passkey with it and shows
- * every login; selecting Passkey on its own, as here, narrows the table to logins that have a
- * passkey — both those with a password too, and standalone passkeys. Each such row carries the
- * passkey icon after the business icon and before the attachment icon.
+ * The Passkeys chip, set to Has passkey: only logins with a passkey stored — both those with a
+ * password too, and standalone passkeys. Each such row carries the passkey icon after the business
+ * icon and before the attachment icon. The chip sits right after Type and combines with it, so
+ * Type: Card with Has passkey is an empty list.
  */
 export const FilteredToPasskeys: Story = {
-  args: { initialFilterValues: { type: [PASSKEY_TYPE_FILTER] } },
+  args: { initialFilterValues: { passkey: PASSKEY_FILTER.has } },
+};
+
+/** The Passkeys chip, set to No passkey: logins without a passkey. Other item types drop out. */
+export const FilteredToNoPasskey: Story = {
+  args: { initialFilterValues: { passkey: PASSKEY_FILTER.none } },
 };
 
 /**

@@ -4,11 +4,6 @@ import {
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 
-import {
-  TYPE_SUBSETS,
-  VaultTypeFilterValue,
-} from "../components/vault-items-table/vault-items-table-filter-keys";
-
 /**
  * Sentinel for the Vault chip's "my vault" option — organizations are identified by id, and the
  * individual vault has none.
@@ -53,42 +48,33 @@ export function matchesType(cipher: CipherViewLike, type: CipherType | null | un
   return type == null || CipherViewLikeUtils.getType(cipher) === type;
 }
 
-/**
- * The Type chip is multi-select: `types` is an array of cipher types and/or
- * {@link TYPE_SUBSETS} values. A cipher matches if its type is selected, or if a selected
- * subset nests under its type and matches it. `undefined` and `[]` both mean "no filter, match
- * everything".
- */
-export function matchesTypes(
-  cipher: CipherViewLike,
-  types: readonly VaultTypeFilterValue[] | undefined,
-): boolean {
-  if (!types || types.length === 0) {
-    return true;
-  }
-  const type = CipherViewLikeUtils.getType(cipher);
-  return (
-    types.includes(type) ||
-    TYPE_SUBSETS.some(
-      (subset) => subset.parent === type && types.includes(subset.value) && subset.matches(cipher),
-    )
-  );
-}
+/** The Passkeys chip's options. Its unset value, "Any", applies no passkey filtering. */
+export const PASSKEY_FILTER = Object.freeze({
+  /** Logins with at least one passkey stored. */
+  has: "has",
+  /** Logins without a passkey. */
+  none: "none",
+} as const);
+
+/** A {@link PASSKEY_FILTER} value. */
+export type PasskeyFilterValue = (typeof PASSKEY_FILTER)[keyof typeof PASSKEY_FILTER];
 
 /**
- * The Type chip values the cipher holds: its type, plus every {@link TYPE_SUBSETS} value that
- * nests under its type and matches it. Must agree with {@link matchesTypes} — `bit-table-v2` counts
- * the chip's options from these.
+ * Whether the cipher matches the Passkeys filter. Both options apply to logins only, so any other
+ * type matches neither — Type: Card with Has passkey is an empty list, as with any other
+ * combination of filters. `null` and `undefined` mean "no filter, match everything".
  */
-export function typeValues(cipher: CipherViewLike): VaultTypeFilterValue[] {
-  const type = CipherViewLikeUtils.getType(cipher);
-  const values: VaultTypeFilterValue[] = [type];
-  for (const subset of TYPE_SUBSETS) {
-    if (subset.parent === type && subset.matches(cipher)) {
-      values.push(subset.value);
-    }
+export function matchesPasskey(
+  cipher: CipherViewLike,
+  passkey: PasskeyFilterValue | null | undefined,
+): boolean {
+  if (passkey == null) {
+    return true;
   }
-  return values;
+  if (CipherViewLikeUtils.getType(cipher) !== CipherType.Login) {
+    return false;
+  }
+  return CipherViewLikeUtils.hasFido2Credentials(cipher) === (passkey === PASSKEY_FILTER.has);
 }
 
 /**

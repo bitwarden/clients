@@ -98,13 +98,14 @@ import {
   matchesFavorite,
   matchesFolder,
   matchesMyItems,
+  matchesPasskey,
   matchesSharedFolder,
-  matchesTypes,
+  matchesType,
   matchesVault,
   MY_VAULT,
   NO_FOLDER,
+  PASSKEY_FILTER,
   sharedFolderValues,
-  typeValues,
 } from "../../utils/vault-filter-predicates";
 import { CoachmarkComponent } from "../coachmark/coachmark.component";
 import { CoachmarkService } from "../coachmark/coachmark.service";
@@ -122,11 +123,9 @@ import {
   VaultItemsTableCopyPresentation,
 } from "./vault-items-table-copy-presentation";
 import {
-  typeSubsetsOf,
   VAULT_FILTER_KEYS,
   VAULT_RESERVED_FILTER_KEYS,
   type VaultItemsTableFilters,
-  type VaultTypeFilterValue,
 } from "./vault-items-table-filter-keys";
 import { VaultItemsTableRowAction } from "./vault-items-table-row-action";
 import { cipherSearchMatches } from "./vault-items-table-search";
@@ -141,15 +140,9 @@ export const VAULT_FILTER_NAMESPACE = "vault";
 export const MAX_SELECTION_COUNT = 500;
 
 export {
-  PASSKEY_TYPE_FILTER,
-  TYPE_SUBSETS,
-  type TypeSubset,
-  type TypeSubsetValue,
-  typeSubsetsOf,
   VAULT_FILTER_KEYS,
   VAULT_RESERVED_FILTER_KEYS,
   type VaultItemsTableFilters,
-  type VaultTypeFilterValue,
 } from "./vault-items-table-filter-keys";
 
 /**
@@ -536,6 +529,7 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
 
   protected readonly CipherViewLikeUtils = CipherViewLikeUtils;
   protected readonly MY_VAULT = MY_VAULT;
+  protected readonly PASSKEY_FILTER = PASSKEY_FILTER;
 
   protected readonly cipherTypeLabel = (type: CipherType) => CIPHER_TYPE_LABELS.get(type) ?? "";
 
@@ -547,23 +541,6 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
     const present = new Set(this.ciphers().map((cipher) => CipherViewLikeUtils.getType(cipher)));
     return this.cipherTypes().filter((type) => present.has(type));
   });
-
-  /**
-   * The Type chip's options: one per {@link availableCipherTypes}, each with its
-   * {@link TYPE_SUBSETS} nested beneath it (Passkey under Login). Selecting a type selects its
-   * subsets with it, which still reads as every cipher of the type; a subset alone narrows
-   * to the ciphers it matches — see {@link matchesTypes}.
-   */
-  protected readonly typeOptions = computed<FilterOptionNode<VaultTypeFilterValue>[]>(() =>
-    this.availableCipherTypes().map((type) => ({
-      value: type,
-      label: this.i18nService.t(this.cipherTypeLabel(type)),
-      options: typeSubsetsOf(type).map((subset) => ({
-        value: subset.value,
-        label: this.i18nService.t(subset.labelKey),
-      })),
-    })),
-  );
 
   /**
    * Whether the Favorites chip has nothing to offer. Derived from the unfiltered `ciphers()`
@@ -1145,7 +1122,8 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
     const myItemsCollectionId = this.defaultCollectionId();
     return (cipher: C, values: VaultItemsTableFilters): boolean =>
       this.matchesSearch(cipher, searchMatches) &&
-      matchesTypes(cipher, values.type) &&
+      matchesType(cipher, values.type) &&
+      matchesPasskey(cipher, values.passkey) &&
       matchesFavorite(cipher, values.favorites) &&
       matchesVault(cipher, values.vault) &&
       matchesMyItems(cipher, values.myItems, myItemsCollectionId) &&
@@ -1159,7 +1137,6 @@ export class VaultItemsTableComponent<C extends CipherViewLike> {
    * chip's matcher in {@link filter}.
    */
   protected readonly optionValues = {
-    [VAULT_FILTER_KEYS.type]: typeValues,
     [VAULT_FILTER_KEYS.sharedFolder]: sharedFolderValues,
     [VAULT_FILTER_KEYS.folder]: folderValues,
   };
