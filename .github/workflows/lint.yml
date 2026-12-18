@@ -18,6 +18,13 @@ on:
   workflow_dispatch:
     inputs: {}
 
+# Cancel superseded runs of a pull request. Every other event gets a group of its
+# own (the run ID), so pushes to main, rc and hotfix branches are never cancelled
+# or queued behind one another.
+concurrency:
+  group: lint-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 defaults:
   run:
     shell: bash
@@ -82,27 +89,61 @@ jobs:
       - name: Run linter
         run: npm run lint
 
+  # The Rust checks only look at desktop_native, so pull requests that don't touch
+  # it skip them. Pushes and manual runs always lint.
+  rust-changes:
+    name: Detect Rust changes
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      rust: ${{ steps.filter.outputs.rust }}
+    steps:
+      - name: Detect changed paths
+        id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@fbd0ab8f3e69293af611ebaee6363fc25e6d187d # v4.0.1
+        with:
+          filters: |
+            rust:
+              - 'apps/desktop/desktop_native/**'
+              - 'scripts/lint-rust.mjs'
+              - 'scripts/rust-toolchain.mjs'
+              - 'scripts/check-no-binstall.mjs'
+              - '.github/workflows/lint.yml'
+
   rust:
     name: Rust ${{ matrix.check.name }} (${{ matrix.os }})
     runs-on: ${{ matrix.os || 'ubuntu-24.04' }}
+    needs: rust-changes
+    if: github.event_name != 'pull_request' || needs.rust-changes.outputs.rust == 'true'
 
     strategy:
       fail-fast: false
       matrix:
-        os:
-          - ubuntu-24.04
-          - macos-26
-          - windows-2022
         # Each check maps to `scripts/lint-rust.mjs --only <name>`. `nightly` pulls
         # in the nightly toolchain (fmt, udeps); `cargo_bin` bootstraps cargo-run-bin
         # and caches the tools it builds (sort, udeps, deny). The RustSec advisory
         # check runs in the separate `rust-advisories` job.
+        #
+        # clippy and udeps compile the workspace, so they see each OS's cfg-gated
+        # code and run on every OS.
+        os:
+          - ubuntu-24.04
+          - macos-26
+          - windows-2022
         check:
-          - { name: fmt, nightly: true }
           - { name: clippy }
-          - { name: sort, cargo_bin: true }
           - { name: udeps, nightly: true, cargo_bin: true }
-          - { name: deny, cargo_bin: true }
+        # fmt, sort and deny give the same answer on every OS, so they run on Linux
+        # only: rustfmt formats every module, including each `cfg_attr(..., path)`
+        # variant, without evaluating cfg; cargo-sort only reads the manifests; and
+        # cargo-deny resolves the graph for all targets (deny.toml sets none).
+        include:
+          - { os: ubuntu-24.04, check: { name: fmt, nightly: true } }
+          - { os: ubuntu-24.04, check: { name: sort, cargo_bin: true } }
+          - { os: ubuntu-24.04, check: { name: deny, cargo_bin: true } }
 
     steps:
       - name: Checkout repo
@@ -183,11 +224,14 @@ jobs:
     runs-on: ubuntu-24.04
     needs:
       - lint
+      - rust-changes
       - rust
     if: always()
     steps:
+      # `rust` is skipped on pull requests that don't touch Rust. A skip caused by a
+      # failed rust-changes job is still caught, because rust-changes must succeed.
       - name: Verify all lint checks passed
-        if: ${{ needs.lint.result != 'success' || needs.rust.result != 'success' }}
+        if: ${{ needs.lint.result != 'success' || needs.rust-changes.result != 'success' || (needs.rust.result != 'success' && needs.rust.result != 'skipped') }}
         run: exit 1
 
   # RustSec advisories can start failing on an unchanged tree when a new advisory

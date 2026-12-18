@@ -1,8 +1,9 @@
 import { mock, MockProxy } from "jest-mock-extended";
-import { of } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 import { LogService } from "@bitwarden/logging";
 
+import { FeatureFlag } from "../../enums/feature-flag.enum";
 import { ConfigService } from "../../platform/abstractions/config/config.service";
 import { EnvironmentService, Region } from "../../platform/abstractions/environment.service";
 import { I18nService } from "../../platform/abstractions/i18n.service";
@@ -287,6 +288,22 @@ describe("DefaultSubscriptionPricingService", () => {
           return "Unlimited sharing for families";
         case "familiesUnlimitedSharedFolders":
           return "Unlimited shared folders for families";
+        case "builtInVerificationCodes":
+          return "Built-in verification codes";
+        case "reportsOnRiskyPasswords":
+          return "Reports on risky passwords";
+        case "secureFileStorageAndSharing":
+          return "Secure file storage and sharing";
+        case "trustedEmergencyContacts":
+          return "Trusted emergency contacts";
+        case "prioritySupport247":
+          return "24/7 priority support";
+        case "premiumAccountsV2":
+          return "6 Premium accounts";
+        case "familiesUnlimitedSharingWithMembers":
+          return "Unlimited sharing with family members";
+        case "familiesUnlimitedCollections":
+          return "Unlimited family collections";
         case "familiesSharedStorage":
           return "Shared storage for families";
         case "limitedUsersV2":
@@ -432,6 +449,72 @@ describe("DefaultSubscriptionPricingService", () => {
         expect(i18nService.t).toHaveBeenCalledWith("familiesUnlimitedSharing");
         expect(i18nService.t).toHaveBeenCalledWith("familiesUnlimitedSharedFolders");
         expect(i18nService.t).toHaveBeenCalledWith("familiesSharedStorage");
+
+        done();
+      });
+    });
+
+    it("re-emits the new feature copy when the flag turns on, without refetching plans", async () => {
+      const flag$ = new BehaviorSubject(false);
+      configService.getFeatureFlag$.mockImplementation((flag) =>
+        flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? flag$ : of(false),
+      );
+      billingApiService.getPlans.mockClear();
+      billingApiService.getPremiumPlan.mockClear();
+      const flaggedService = new DefaultSubscriptionPricingService(
+        billingApiService,
+        configService,
+        i18nService,
+        logService,
+        environmentService,
+      );
+      const premiumKeys: string[][] = [];
+      const subscription = flaggedService
+        .getPersonalSubscriptionPricingTiers$()
+        .subscribe(([premium]) =>
+          premiumKeys.push(premium.passwordManager.features.map((f) => f.key)),
+        );
+
+      await new Promise(process.nextTick);
+      flag$.next(true);
+      await new Promise(process.nextTick);
+      subscription.unsubscribe();
+
+      expect(premiumKeys[0][0]).toBe("builtInAuthenticator");
+      expect(premiumKeys[premiumKeys.length - 1][0]).toBe("builtInVerificationCodes");
+      expect(billingApiService.getPremiumPlan).toHaveBeenCalledTimes(1);
+      expect(billingApiService.getPlans).toHaveBeenCalledTimes(1);
+    });
+
+    it("should return the feature-based upgrade paths feature copy when that flag is on", (done) => {
+      configService.getFeatureFlag$.mockImplementation((flag) =>
+        of(flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+      );
+      const flaggedService = new DefaultSubscriptionPricingService(
+        billingApiService,
+        configService,
+        i18nService,
+        logService,
+        environmentService,
+      );
+
+      flaggedService.getPersonalSubscriptionPricingTiers$().subscribe(([premium, families]) => {
+        expect(premium.passwordManager.features).toEqual([
+          { key: "builtInVerificationCodes", value: "Built-in verification codes" },
+          { key: "reportsOnRiskyPasswords", value: "Reports on risky passwords" },
+          { key: "secureFileStorageAndSharing", value: "Secure file storage and sharing" },
+          { key: "trustedEmergencyContacts", value: "Trusted emergency contacts" },
+          { key: "prioritySupport247", value: "24/7 priority support" },
+        ]);
+        expect(families.passwordManager.features).toEqual([
+          { key: "premiumAccountsV2", value: "6 Premium accounts" },
+          {
+            key: "familiesUnlimitedSharingWithMembers",
+            value: "Unlimited sharing with family members",
+          },
+          { key: "familiesUnlimitedCollections", value: "Unlimited family collections" },
+          { key: "familiesSharedStorage", value: "Shared storage for families" },
+        ]);
 
         done();
       });
