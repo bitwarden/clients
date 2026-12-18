@@ -1,4 +1,3 @@
-import { NgClass } from "@angular/common";
 import { ChangeDetectionStrategy, Component, input, inject } from "@angular/core";
 import { RouterLinkActive, RouterLink } from "@angular/router";
 
@@ -12,16 +11,14 @@ import { SideNavService } from "./side-nav.service";
 @Component({
   selector: "bit-nav-logo",
   templateUrl: "./nav-logo.component.html",
-  imports: [NgClass, RouterLinkActive, RouterLink, SvgComponent],
+  imports: [RouterLinkActive, RouterLink, SvgComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "tw-contents" },
 })
 export class NavLogoComponent {
   protected readonly sideNavService = inject(SideNavService);
 
-  /**
-   * The v2 side nav always displays this logo for the open state, regardless of `openIcon`.
-   */
+  /** Logo displayed when the side nav is open. */
   protected readonly sideNavLogo = flagEnabled("prereleaseBuild") ? SideNavLogoBeta : SideNavLogo;
 
   /**
@@ -32,7 +29,8 @@ export class NavLogoComponent {
   readonly closedIcon = input(BitwardenShield);
 
   /**
-   * Icon that is displayed when the side nav is open
+   * @deprecated No longer rendered — the open side nav always shows the Bitwarden logo. Kept until
+   * consumers stop binding it.
    */
   readonly openIcon = input.required<BitSvg>();
 

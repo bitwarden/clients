@@ -5,7 +5,6 @@ import { map, Observable } from "rxjs";
 
 import {
   MenuModule,
-  NavigationModule,
   IconComponent,
   IconTileVariant,
   SideNavService,
@@ -16,7 +15,6 @@ import {
 import { I18nPipe } from "@bitwarden/ui-common";
 import { CoachmarkComponent, CoachmarkService } from "@bitwarden/vault";
 
-import { UpgradeNavButtonComponent } from "../../../billing/individual/upgrade/upgrade-nav-button/upgrade-nav-button/upgrade-nav-button.component";
 import { ProductSwitcherItem, ProductSwitcherService } from "../shared/product-switcher.service";
 
 @Component({
@@ -27,9 +25,7 @@ import { ProductSwitcherItem, ProductSwitcherService } from "../shared/product-s
     NgTemplateOutlet,
     RouterModule,
     MenuModule,
-    NavigationModule,
     I18nPipe,
-    UpgradeNavButtonComponent,
     IconComponent,
     IconTileComponent,
     PopoverModule,
@@ -45,7 +41,6 @@ export class NavigationProductSwitcherComponent {
 
   protected readonly sideNavOpen = this.sideNavService.open;
   protected readonly sideNavWidthRem = this.sideNavService.widthRem;
-  protected readonly version = this.sideNavService.version;
 
   /** The variant of the side nav this switcher sits in. */
   readonly variant = input<SideNavVariant>("primary");
@@ -55,20 +50,11 @@ export class NavigationProductSwitcherComponent {
     this.variant() === "secondary" ? "gray" : "primary",
   );
 
-  protected readonly shouldShowPremiumUpgradeButton$: Observable<boolean> =
-    this.productSwitcherService.shouldShowPremiumUpgradeButton$;
-
   protected readonly accessibleProducts$: Observable<ProductSwitcherItem[]> =
     this.productSwitcherService.products$.pipe(map((products) => products.bento ?? []));
 
   protected readonly moreProducts$: Observable<ProductSwitcherItem[]> =
-    this.productSwitcherService.products$.pipe(
-      map((products) => products.other ?? []),
-      // Ensure that organizations is displayed first in the other products list
-      // This differs from the order in `ProductSwitcherContentComponent` but matches the intent
-      // from product & design
-      map((products) => products.sort((product) => (product.name === "Organizations" ? -1 : 1))),
-    );
+    this.productSwitcherService.products$.pipe(map((products) => products.other ?? []));
 
   protected readonly activeProduct$: Observable<ProductSwitcherItem | undefined> =
     this.productSwitcherService.products$.pipe(

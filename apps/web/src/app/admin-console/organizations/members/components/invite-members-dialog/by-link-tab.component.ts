@@ -1,5 +1,14 @@
 import { CommonModule } from "@angular/common";
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from "@angular/core";
 import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from "@angular/forms";
 import {
@@ -76,6 +85,12 @@ export class ByLinkTabComponent {
     transform: (value: string) => value as OrganizationId,
   });
 
+  /**
+   * Stops the admin from creating, editing, regenerating or copying a link, for when nobody could
+   * join through it. Deactivating stays allowed: it never adds seats.
+   */
+  readonly disabled = input(false);
+
   private readonly accountService = inject(AccountService);
   private readonly inviteLinkService = inject(OrganizationInviteLinkService);
   private readonly organizationDomainsService = inject(OrganizationDomainsService);
@@ -149,6 +164,11 @@ export class ByLinkTabComponent {
   private readonly prefillAttempted = signal(false);
 
   constructor() {
+    effect(() => {
+      const disabled = this.disabled();
+      untracked(() => this.applyDisabled(disabled));
+    });
+
     this.inviteLink$.pipe(takeUntilDestroyed()).subscribe((inviteLink) => {
       if (inviteLink && !this.form.dirty) {
         this.prefillAttempted.set(true);
@@ -175,6 +195,16 @@ export class ByLinkTabComponent {
         takeUntilDestroyed(),
       )
       .subscribe();
+  }
+
+  private applyDisabled(disabled: boolean): void {
+    if (disabled) {
+      this.form.disable();
+      this.requireAdminConfirmation.disable({ emitEvent: false });
+    } else {
+      this.form.enable();
+      this.requireAdminConfirmation.enable({ emitEvent: false });
+    }
   }
 
   /**
@@ -231,6 +261,10 @@ export class ByLinkTabComponent {
   }
 
   readonly save = async () => {
+    if (this.disabled()) {
+      return;
+    }
+
     this.form.markAllAsTouched();
     // NOTE: this parses domains (not just `Validators.required` on the raw string) so that
     // comma/whitespace-only input (e.g. ",  ,") is treated as empty here, rather than reaching
@@ -266,6 +300,10 @@ export class ByLinkTabComponent {
   };
 
   readonly copyLink = async () => {
+    if (this.disabled()) {
+      return;
+    }
+
     const url = await firstValueFrom(this.inviteLinkUrl$);
     if (url == null) {
       return;
@@ -287,6 +325,10 @@ export class ByLinkTabComponent {
   };
 
   readonly refreshLink = async () => {
+    if (this.disabled()) {
+      return;
+    }
+
     const userId = await firstValueFrom(this.userId$);
     // Regenerating replaces the code and secret but carries the confirmation setting over.
     await this.inviteLinkService.refresh(

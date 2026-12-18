@@ -591,7 +591,7 @@ describe("GroupsV2Component", () => {
       (component as any).confirmDeleteSelected();
       // confirmDeleteSelected fires confirmDelete without awaiting it; let its promise chain
       // (dialog confirm -> delete -> toast) settle before asserting.
-      await new Promise((resolve) => setImmediate(resolve));
+      await new Promise((resolve) => setTimeout(resolve));
 
       expect(mockGroupService.deleteMany).toHaveBeenCalledWith(orgId, ["group-1"]);
     });
