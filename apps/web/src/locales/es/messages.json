@@ -1912,6 +1912,12 @@
   "selectRow": {
     "message": "Seleccionar fila"
   },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
   "showingItemRange": {
     "message": "Mostrando $START$ - $END$ de $TOTAL$",
     "placeholders": {
@@ -3045,6 +3051,10 @@
   "warning": {
     "message": "Advertencia"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Confirmar la exportación de la bóveda"
   },
@@ -3882,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "Se requiere una carpeta compartida."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Los elementos se importarán en $ORGANIZATION$.",
     "placeholders": {
@@ -3893,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Mover todos los elementos a una carpeta compartida"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "No se pueden importar elementos en $ORGANIZATION$ sin una carpeta compartida, y no gestionas ninguna en ella. Elige otra ubicación.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Importar $COUNT$ elementos",
@@ -5690,6 +5694,9 @@
   },
   "contactSupportShort": {
     "message": "Contactar con soporte técnico"
+  },
+  "contactSupportSentenceCase": {
+    "message": "Contact support"
   },
   "updatedPaymentMethod": {
     "message": "Método de pago actualizado."
@@ -12126,6 +12133,15 @@
       }
     }
   },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "Only $COUNT$ seats left. Remove some email addresses, or contact support to add seats.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "fieldsNeedAttention": {
     "message": "$COUNT$ campo(s) anteriores necesitan su atención.",
     "placeholders": {
@@ -15312,9 +15328,6 @@
   "secureYourInfrastructure": {
     "message": "Secure your infrastructure"
   },
-  "protectYourFamilyOrBusiness": {
-    "message": "Protect your family or business"
-  },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "Close security gaps with monitoring reports"
   },
@@ -17015,6 +17028,24 @@
   "familiesUnlimitedSharing": {
     "message": "Unlimited sharing - choose who sees what"
   },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
+  },
+  "premiumAccountsV2": {
+    "message": "6 Premium accounts"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Unlimited sharing with family members"
+  },
   "familiesUnlimitedCollections": {
     "message": "Unlimited family collections"
   },
@@ -17107,6 +17138,9 @@
   },
   "individualUpgradeDescriptionMessage": {
     "message": "Unlock more security features with Premium, or start sharing items with Families"
+  },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Unlock more security features with Premium, or start sharing items with Families."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "Prices exclude tax and are billed annually."
@@ -21949,6 +21983,9 @@
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "subscriptionChangesBlocked": {
+    "message": "You cannot manage your subscription because an update has already been scheduled. To make further changes, contact support."
   },
   "resendInvite": {
     "message": "Resend invite",
