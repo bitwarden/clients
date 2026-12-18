@@ -11,19 +11,19 @@ import { ThemeStateService } from "@bitwarden/common/platform/theming/theme-stat
 import { Option } from "@bitwarden/components";
 
 import { SettingDeclaration } from "../definitions/setting-definition";
-import { SettingsSelectRowComponent } from "../shared/settings-select-row.component";
+import { SettingsSelectComponent } from "../shared/settings-select.component";
 
 export const APPEARANCE_SETTINGS = {
   theme: { id: "theme", labelKey: "theme", descriptionKey: "themeDescVfo1" },
   language: { id: "language", labelKey: "language", descriptionKey: "languageDescVfo1" },
 } satisfies Record<string, SettingDeclaration>;
 
-/** The Appearance card: theme and language. */
+/** The Appearance section: theme and language. */
 @Component({
   selector: "app-appearance-settings-section",
   templateUrl: "appearance-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SettingsSelectRowComponent],
+  imports: [SettingsSelectComponent],
 })
 export class AppearanceSettingsSectionComponent implements OnInit {
   protected readonly settings = APPEARANCE_SETTINGS;

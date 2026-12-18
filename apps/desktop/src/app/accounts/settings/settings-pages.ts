@@ -9,7 +9,7 @@ export interface SettingsPage {
   readonly labelKey: string;
   /** i18n key of the line shown at the top of the page. */
   readonly descriptionKey: string;
-  /** The page's cards, in order. */
+  /** The page's sections, in order. */
   readonly sections: readonly SettingsSection[];
 }
 

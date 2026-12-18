@@ -5,7 +5,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { SettingDeclaration } from "../definitions/setting-definition";
 import { SettingsStateService } from "../definitions/settings-state.service";
 
-/** A setting row's translated text. */
+/** A setting's translated text. */
 export interface SettingText {
   readonly label: Signal<string>;
   readonly description: Signal<string | undefined>;

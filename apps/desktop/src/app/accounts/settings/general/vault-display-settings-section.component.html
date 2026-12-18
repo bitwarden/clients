@@ -1,9 +1,6 @@
 <div class="tw-flex tw-flex-col tw-gap-2">
-  <app-settings-switch-row
-    [setting]="settings.showFavicons"
-    [control]="form.controls.showFavicons"
-  />
-  <app-settings-switch-row
+  <app-settings-switch [setting]="settings.showFavicons" [control]="form.controls.showFavicons" />
+  <app-settings-switch
     [setting]="settings.showQuickCopyActions"
     [control]="form.controls.showQuickCopyActions"
   />

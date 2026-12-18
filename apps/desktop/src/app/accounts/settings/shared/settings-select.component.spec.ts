@@ -11,7 +11,7 @@ import { Option } from "@bitwarden/components";
 import { SettingDeclaration } from "../definitions/setting-definition";
 import { SETTINGS_SECTIONS, SettingsStateService } from "../definitions/settings-state.service";
 
-import { SettingsSelectRowComponent } from "./settings-select-row.component";
+import { SettingsSelectComponent } from "./settings-select.component";
 
 const SETTINGS = {
   fruit: { id: "fruit", labelKey: "fruit", descriptionKey: "pickOne" },
@@ -20,14 +20,14 @@ const SETTINGS = {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SettingsSelectRowComponent],
+  imports: [SettingsSelectComponent],
   template: `
-    <app-settings-select-row
+    <app-settings-select
       [setting]="settings.fruit"
       [control]="form.controls.fruit"
       [items]="items"
     />
-    <app-settings-select-row
+    <app-settings-select
       [setting]="settings.hidden"
       [control]="form.controls.hidden"
       [items]="items"
@@ -46,7 +46,7 @@ class TestHostComponent {
   });
 }
 
-describe("SettingsSelectRowComponent", () => {
+describe("SettingsSelectComponent", () => {
   let fixture: ComponentFixture<TestHostComponent>;
   let host: TestHostComponent;
 
@@ -84,9 +84,9 @@ describe("SettingsSelectRowComponent", () => {
     fixture.detectChanges();
   }
 
-  const row = (): HTMLElement => fixture.nativeElement.querySelector("#settings-row-fruit");
+  const fruitSetting = (): HTMLElement => fixture.nativeElement.querySelector("#setting-fruit");
   const selectedLabel = () =>
-    row().querySelector("[data-testid='bit-select-value']")?.textContent?.trim();
+    fruitSetting().querySelector("[data-testid='bit-select-value']")?.textContent?.trim();
 
   it("shows the bound value", async () => {
     host.form.controls.fruit.setValue("pear");
@@ -97,7 +97,7 @@ describe("SettingsSelectRowComponent", () => {
 
   it("updates the bound control when the user selects an item", async () => {
     const ngSelect: NgSelectComponent = fixture.debugElement
-      .query(By.css("#settings-row-fruit"))
+      .query(By.css("#setting-fruit"))
       .query(By.directive(NgSelectComponent)).componentInstance;
 
     ngSelect.select(ngSelect.itemsList.items.find((item) => item.label === "Pear")!);
@@ -107,12 +107,12 @@ describe("SettingsSelectRowComponent", () => {
   });
 
   it("labels and describes the select with the setting's label and description", () => {
-    const input = row().querySelector<HTMLInputElement>("bit-select input")!;
-    const label = row().querySelector(`label[for='${input.id}']`)!;
+    const input = fruitSetting().querySelector<HTMLInputElement>("bit-select input")!;
+    const label = fruitSetting().querySelector(`label[for='${input.id}']`)!;
     const descriptions = input
       .getAttribute("aria-describedby")!
       .split(" ")
-      .map((id) => row().querySelector(`#${id}`)?.textContent?.trim());
+      .map((id) => fruitSetting().querySelector(`#${id}`)?.textContent?.trim());
 
     expect(label.textContent!.trim()).toBe("fruit");
     expect(descriptions).toContain("pickOne");
@@ -122,13 +122,11 @@ describe("SettingsSelectRowComponent", () => {
     host.form.controls.fruit.disable();
     await settle();
 
-    expect(row().querySelector("bit-select")!.getAttribute("disabled")).not.toBeNull();
+    expect(fruitSetting().querySelector("bit-select")!.getAttribute("disabled")).not.toBeNull();
   });
 
-  it("hides the row while the setting's binding hides it", () => {
-    expect(fixture.nativeElement.querySelector("#settings-row-hidden").classList).toContain(
-      "tw-hidden",
-    );
-    expect(row().classList).not.toContain("tw-hidden");
+  it("hides the setting while the setting's binding hides it", () => {
+    expect(fixture.nativeElement.querySelector("#setting-hidden").classList).toContain("tw-hidden");
+    expect(fruitSetting().classList).not.toContain("tw-hidden");
   });
 });

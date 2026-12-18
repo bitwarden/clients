@@ -1,4 +1,4 @@
-import { Injectable, Injector, computed, inject, runInInjectionContext } from "@angular/core";
+import { Injectable, computed, inject } from "@angular/core";
 
 import { SafeInjectionToken } from "@bitwarden/ui-common";
 
@@ -13,19 +13,16 @@ export const SETTINGS_SECTIONS = new SafeInjectionToken<readonly SettingsSection
 );
 
 /**
- * Supplies each setting's text and whether its row is shown, from the settings' bindings, to the
- * pages and the rows.
+ * Supplies each setting's text and whether it is shown, from the settings' bindings, to the pages
+ * and the components that render the settings.
  */
 @Injectable()
 export class SettingsStateService {
-  private readonly injector = inject(Injector);
   private readonly sections: readonly SettingsSection[] = inject(SETTINGS_SECTIONS);
+  // Field initializers run in the service's injection context, so the setups can call `inject`.
   private readonly bound = this.sections
     .flatMap((section) => section.settings)
-    .map((setting) => ({
-      setting,
-      binding: setting.setup ? runInInjectionContext(this.injector, setting.setup) : {},
-    }));
+    .map((setting) => ({ setting, binding: setting.setup?.() ?? {} }));
 
   /** A setting's label and description keys, with text that depends on the device or state. */
   readonly text = computed((): ((id: string) => SettingDeclaration | undefined) => {

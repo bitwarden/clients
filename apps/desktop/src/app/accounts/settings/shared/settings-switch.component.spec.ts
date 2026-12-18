@@ -9,7 +9,7 @@ import { FormFieldModule } from "@bitwarden/components";
 import { SettingDeclaration } from "../definitions/setting-definition";
 import { SETTINGS_SECTIONS, SettingsStateService } from "../definitions/settings-state.service";
 
-import { SettingsSwitchRowComponent } from "./settings-switch-row.component";
+import { SettingsSwitchComponent } from "./settings-switch.component";
 
 const SETTINGS = {
   declared: { id: "declared", labelKey: "declaredLabel", descriptionKey: "declaredDesc" },
@@ -25,19 +25,19 @@ const SETTINGS = {
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormFieldModule, ReactiveFormsModule, SettingsSwitchRowComponent],
+  imports: [FormFieldModule, ReactiveFormsModule, SettingsSwitchComponent],
   template: `
-    <app-settings-switch-row [setting]="settings.declared" [control]="form.controls.enabled" />
-    <app-settings-switch-row [setting]="settings.overridden" [control]="form.controls.overridden" />
-    <app-settings-switch-row
+    <app-settings-switch [setting]="settings.declared" [control]="form.controls.enabled" />
+    <app-settings-switch [setting]="settings.overridden" [control]="form.controls.overridden" />
+    <app-settings-switch
       [setting]="settings.projected"
       hideDescription
       [control]="form.controls.projected"
     >
       <span slot="label-end">Projected label end</span>
       <bit-hint>Projected hint</bit-hint>
-    </app-settings-switch-row>
-    <app-settings-switch-row [setting]="settings.hidden" [control]="form.controls.hidden" />
+    </app-settings-switch>
+    <app-settings-switch [setting]="settings.hidden" [control]="form.controls.hidden" />
   `,
 })
 class TestHostComponent {
@@ -50,7 +50,7 @@ class TestHostComponent {
   });
 }
 
-describe("SettingsSwitchRowComponent", () => {
+describe("SettingsSwitchComponent", () => {
   let fixture: ComponentFixture<TestHostComponent>;
   let host: TestHostComponent;
 
@@ -84,7 +84,7 @@ describe("SettingsSwitchRowComponent", () => {
 
   const query = <T extends Element>(selector: string): T =>
     fixture.nativeElement.querySelector(selector);
-  const switchInput = () => query<HTMLInputElement>("#settings-row-declared input[role='switch']");
+  const switchInput = () => query<HTMLInputElement>("#setting-declared input[role='switch']");
   const texts = (selector: string) =>
     Array.from(fixture.nativeElement.querySelectorAll(selector), (el: Element) =>
       el.textContent!.trim(),
@@ -115,24 +115,24 @@ describe("SettingsSwitchRowComponent", () => {
     expect(switchInput().getAttribute("aria-disabled")).toBe("true");
   });
 
-  it("gives the row its setting's id and shows the declared label and description", () => {
-    expect(query("#settings-row-declared bit-label").textContent!.trim()).toBe("declaredLabel");
-    expect(texts("#settings-row-declared bit-hint")).toEqual(["declaredDesc"]);
+  it("gives the element its setting's id and shows the declared label and description", () => {
+    expect(query("#setting-declared bit-label").textContent!.trim()).toBe("declaredLabel");
+    expect(texts("#setting-declared bit-hint")).toEqual(["declaredDesc"]);
   });
 
   it("shows the label and description that the setting's binding supplies", () => {
-    expect(query("#settings-row-overridden bit-label").textContent!.trim()).toBe("stateLabel");
-    expect(texts("#settings-row-overridden bit-hint")).toEqual(["stateDesc"]);
+    expect(query("#setting-overridden bit-label").textContent!.trim()).toBe("stateLabel");
+    expect(texts("#setting-overridden bit-hint")).toEqual(["stateDesc"]);
   });
 
   it("shows content after the label, and only the projected hint when the description is hidden", () => {
-    expect(query("#settings-row-projected bit-label").textContent).toContain("projectedLabel");
-    expect(query("#settings-row-projected bit-label").textContent).toContain("Projected label end");
-    expect(texts("#settings-row-projected bit-hint")).toEqual(["Projected hint"]);
+    expect(query("#setting-projected bit-label").textContent).toContain("projectedLabel");
+    expect(query("#setting-projected bit-label").textContent).toContain("Projected label end");
+    expect(texts("#setting-projected bit-hint")).toEqual(["Projected hint"]);
   });
 
-  it("hides the row while the setting's binding hides it", () => {
-    expect(query("#settings-row-hidden").classList).toContain("tw-hidden");
-    expect(query("#settings-row-declared").classList).not.toContain("tw-hidden");
+  it("hides the setting while the setting's binding hides it", () => {
+    expect(query("#setting-hidden").classList).toContain("tw-hidden");
+    expect(query("#setting-declared").classList).not.toContain("tw-hidden");
   });
 });

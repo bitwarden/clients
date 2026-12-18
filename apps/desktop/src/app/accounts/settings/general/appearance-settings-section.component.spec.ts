@@ -6,7 +6,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { ThemeType } from "@bitwarden/common/platform/enums";
 import { ThemeStateService } from "@bitwarden/common/platform/theming/theme-state.service";
 
-import { settingsRowId } from "../definitions/setting-definition";
+import { settingElementId } from "../definitions/setting-definition";
 import { SETTINGS_SECTIONS, SettingsStateService } from "../definitions/settings-state.service";
 
 import { AppearanceSettingsSectionComponent } from "./appearance-settings-section.component";
@@ -56,12 +56,14 @@ describe("AppearanceSettingsSectionComponent", () => {
     fixture.detectChanges();
   }
 
-  it("renders a row for every setting its section declares", async () => {
+  it("renders every setting its section declares", async () => {
     await render();
 
     expect(section.settings.length).toBeGreaterThan(0);
     for (const setting of section.settings) {
-      expect(fixture.nativeElement.querySelector(`#${settingsRowId(setting.id)}`)).not.toBeNull();
+      expect(
+        fixture.nativeElement.querySelector(`#${settingElementId(setting.id)}`),
+      ).not.toBeNull();
     }
   });
 

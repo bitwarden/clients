@@ -17,7 +17,7 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { SettingDeclaration } from "../definitions/setting-definition";
-import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
+import { SettingsSwitchComponent } from "../shared/settings-switch.component";
 
 export const STARTUP_SETTINGS = {
   runInBackground: {
@@ -41,12 +41,12 @@ export const STARTUP_SETTINGS = {
   },
 } satisfies Record<string, SettingDeclaration>;
 
-/** The Startup card: run in the background and open at login. */
+/** The Startup section: run in the background and open at login. */
 @Component({
   selector: "app-startup-settings-section",
   templateUrl: "startup-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SettingsSwitchRowComponent],
+  imports: [SettingsSwitchComponent],
 })
 export class StartupSettingsSectionComponent implements OnInit {
   protected readonly settings = STARTUP_SETTINGS;

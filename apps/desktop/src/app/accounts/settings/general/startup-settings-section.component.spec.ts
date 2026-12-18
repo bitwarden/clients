@@ -8,7 +8,7 @@ import { MessagingService } from "@bitwarden/common/platform/abstractions/messag
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
-import { settingsRowId } from "../definitions/setting-definition";
+import { settingElementId } from "../definitions/setting-definition";
 import { SETTINGS_SECTIONS, SettingsStateService } from "../definitions/settings-state.service";
 
 import { GENERAL_SETTINGS_SECTIONS } from "./general-settings.sections";
@@ -70,12 +70,14 @@ describe("StartupSettingsSectionComponent", () => {
     fixture.detectChanges();
   }
 
-  it("renders a row for every setting its section declares", async () => {
+  it("renders every setting its section declares", async () => {
     await render();
 
     expect(section.settings.length).toBeGreaterThan(0);
     for (const setting of section.settings) {
-      expect(fixture.nativeElement.querySelector(`#${settingsRowId(setting.id)}`)).not.toBeNull();
+      expect(
+        fixture.nativeElement.querySelector(`#${settingElementId(setting.id)}`),
+      ).not.toBeNull();
     }
   });
 

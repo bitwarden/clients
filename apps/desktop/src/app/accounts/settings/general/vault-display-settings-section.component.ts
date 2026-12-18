@@ -9,7 +9,7 @@ import { MessagingService } from "@bitwarden/common/platform/abstractions/messag
 import { VaultCopyButtonsService } from "@bitwarden/vault";
 
 import { SettingDeclaration } from "../definitions/setting-definition";
-import { SettingsSwitchRowComponent } from "../shared/settings-switch-row.component";
+import { SettingsSwitchComponent } from "../shared/settings-switch.component";
 
 export const VAULT_DISPLAY_SETTINGS = {
   showFavicons: {
@@ -24,12 +24,12 @@ export const VAULT_DISPLAY_SETTINGS = {
   },
 } satisfies Record<string, SettingDeclaration>;
 
-/** The Vault display card: website icons and quick copy actions. */
+/** The Vault display section: website icons and quick copy actions. */
 @Component({
   selector: "app-vault-display-settings-section",
   templateUrl: "vault-display-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SettingsSwitchRowComponent],
+  imports: [SettingsSwitchComponent],
 })
 export class VaultDisplaySettingsSectionComponent implements OnInit {
   protected readonly settings = VAULT_DISPLAY_SETTINGS;

@@ -33,13 +33,13 @@ class MockPageComponent {}
 class MockHeaderComponent {}
 
 @Component({
-  template: `<div id="settings-row-first">first</div>`,
+  template: `<div id="setting-first">first</div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class FirstSectionComponent {}
 
 @Component({
-  template: `<div id="settings-row-second">second</div>`,
+  template: `<div id="setting-second">second</div>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class SecondSectionComponent {}
@@ -148,7 +148,7 @@ describe("SettingsPageComponent", () => {
     expect(heading.textContent?.trim()).toBe("firstHeader");
     expect(first.getAttribute("role")).toBe("group");
     expect(first.getAttribute("aria-labelledby")).toBe(heading.id);
-    expect(heading.nextElementSibling?.querySelector("#settings-row-first")).not.toBeNull();
+    expect(heading.nextElementSibling?.querySelector("#setting-first")).not.toBeNull();
   });
 
   it("hides a section, heading included, when none of its settings are shown", () => {
@@ -156,7 +156,7 @@ describe("SettingsPageComponent", () => {
     harness.detectChanges();
 
     expect(section("first")).toBeNull();
-    expect(query("#settings-row-first")).toBeNull();
+    expect(query("#setting-first")).toBeNull();
   });
 
   it("leaves the bottom margin off only the last shown section", () => {

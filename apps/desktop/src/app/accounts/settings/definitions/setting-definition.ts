@@ -1,8 +1,8 @@
 import { Signal, Type } from "@angular/core";
 
-/** What the framework needs to know about a setting while Settings is open. */
+/** The parts of a setting that depend on the platform or state. */
 export interface SettingBinding {
-  /** Whether the setting's row is shown. Shown when omitted. */
+  /** Whether the setting is shown. Defaults to `true`. */
   readonly visible?: Signal<boolean>;
   /**
    * i18n key of a label that depends on the platform or state, e.g. "Unlock with Touch ID" on
@@ -15,21 +15,22 @@ export interface SettingBinding {
 
 /** A setting in a section. The section's component renders it. */
 export interface SettingDeclaration {
-  /** Unique across all settings. The row's DOM id is `settingsRowId(id)`. */
+  /** Unique across all settings. Its DOM id is `settingElementId(id)`. */
   readonly id: string;
-  /** i18n key of the row's label. */
+  /** i18n key of the setting's label. */
   readonly labelKey: string;
-  /** i18n key of the row's description. */
+  /** i18n key of the setting's description. */
   readonly descriptionKey?: string;
   /**
-   * Returns the setting's binding. Runs once in the Settings view's injection context, so
-   * `toSignal` subscriptions end when Settings closes. Must not have side effects, and must catch
-   * errors before `toSignal`, since a signal re-throws them when read.
+   * Returns the setting's binding. Runs in an injection context when Settings opens, so it can
+   * `inject` services, and signals it creates from observables with `toSignal` unsubscribe when
+   * Settings closes. Must not have side effects. Catch observable errors before `toSignal`, since
+   * the signal re-throws them when read.
    */
   readonly setup?: () => SettingBinding;
 }
 
-/** A card on a settings page. */
+/** A group of settings on a settings page, under a heading. */
 export interface SettingsSection {
   readonly id: string;
   /**
@@ -37,12 +38,12 @@ export interface SettingsSection {
    * included, when none of its settings are shown.
    */
   readonly headingKey: string;
-  /** Renders the section's card, giving each setting's row the id `settingsRowId(id)`. */
+  /** Renders the section's settings, giving each the DOM id `settingElementId(id)`. */
   readonly component: Type<unknown>;
   readonly settings: readonly SettingDeclaration[];
 }
 
-/** DOM id of a setting's row. */
-export function settingsRowId(settingId: string): string {
-  return `settings-row-${settingId}`;
+/** DOM id of a rendered setting. */
+export function settingElementId(settingId: string): string {
+  return `setting-${settingId}`;
 }
