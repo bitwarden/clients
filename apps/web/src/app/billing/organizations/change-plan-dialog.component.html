@@ -9,6 +9,9 @@
     {{ dialogHeaderName }}
   </span>
   <div bitDialogContent>
+    @if (subscriptionChangesBlocked) {
+      <app-subscription-changes-blocked-callout />
+    }
     <p>{{ "upgradePlans" | i18n }}</p>
     <div class="tw-mb-3 tw-flex tw-justify-between">
       <span [hidden]="isSubscriptionCanceled" class="tw-text-lg tw-pr-1 tw-font-medium">{{
@@ -17,24 +20,27 @@
       <!-- Discount Badge -->
       <div class="tw-flex tw-items-center tw-gap-2">
         <!-- Plan Interval Toggle -->
-        <div class="tw-inline-block" *ngIf="!isSubscriptionCanceled">
-          <bit-toggle-group
-            [selected]="selectedInterval"
-            (selectedChange)="updateInterval($event)"
-            [label]="'planBillingInterval' | i18n"
-          >
-            <bit-toggle
-              *ngFor="
-                let planInterval of getPlanIntervals();
-                trackBy: optimizedNgForRender;
-                let i = index
-              "
-              [value]="planInterval.value"
+        @if (!isSubscriptionCanceled) {
+          <!-- The toggle group has no disabled input; a disabled fieldset disables its native radios. -->
+          <fieldset class="tw-inline-block" [disabled]="subscriptionChangesBlocked">
+            <bit-toggle-group
+              [selected]="selectedInterval"
+              (selectedChange)="updateInterval($event)"
+              [label]="'planBillingInterval' | i18n"
             >
-              {{ planInterval.name }}
-            </bit-toggle>
-          </bit-toggle-group>
-        </div>
+              <bit-toggle
+                *ngFor="
+                  let planInterval of getPlanIntervals();
+                  trackBy: optimizedNgForRender;
+                  let i = index
+                "
+                [value]="planInterval.value"
+              >
+                {{ planInterval.name }}
+              </bit-toggle>
+            </bit-toggle-group>
+          </fieldset>
+        }
       </div>
     </div>
     <!-- Plan Selection Cards -->
@@ -340,12 +346,14 @@
             @if (paymentMethod.hostedVerificationUrl) {
               <span>- {{ "unverified" | i18n }}</span>
             }
-            <span
-              class="tw-ml-2 tw-text-primary-600 tw-cursor-pointer"
-              (click)="toggleShowPayment()"
-            >
-              {{ "changePaymentMethod" | i18n }}
-            </span>
+            @if (!subscriptionChangesBlocked) {
+              <span
+                class="tw-ml-2 tw-text-primary-600 tw-cursor-pointer"
+                (click)="toggleShowPayment()"
+              >
+                {{ "changePaymentMethod" | i18n }}
+              </span>
+            }
           }
           @case ("card") {
             <p class="tw-flex tw-items-center tw-gap-2">
@@ -357,23 +365,27 @@
               }
               {{ paymentMethod.brand | titlecase }}, *{{ paymentMethod.last4 }},
               {{ paymentMethod.expiration }}
+              @if (!subscriptionChangesBlocked) {
+                <span
+                  class="tw-ml-2 tw-text-primary-600 tw-cursor-pointer"
+                  (click)="toggleShowPayment()"
+                >
+                  {{ "changePaymentMethod" | i18n }}
+                </span>
+              }
+            </p>
+          }
+          @case ("payPal") {
+            <i class="bwi bwi-fw bwi-paypal tw-text-primary-600"></i>
+            {{ paymentMethod.email }}
+            @if (!subscriptionChangesBlocked) {
               <span
                 class="tw-ml-2 tw-text-primary-600 tw-cursor-pointer"
                 (click)="toggleShowPayment()"
               >
                 {{ "changePaymentMethod" | i18n }}
               </span>
-            </p>
-          }
-          @case ("payPal") {
-            <i class="bwi bwi-fw bwi-paypal tw-text-primary-600"></i>
-            {{ paymentMethod.email }}
-            <span
-              class="tw-ml-2 tw-text-primary-600 tw-cursor-pointer"
-              (click)="toggleShowPayment()"
-            >
-              {{ "changePaymentMethod" | i18n }}
-            </span>
+            }
           }
         }
         <!-- FIXME: Empty anchor element needs content or should be removed -->

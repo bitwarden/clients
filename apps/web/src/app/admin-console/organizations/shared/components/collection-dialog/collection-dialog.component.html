@@ -1,10 +1,13 @@
-<form [formGroup]="formGroup" [bitSubmit]="submit" bit-dialog dialogSize="large">
+<form
+  [formGroup]="formGroup"
+  [bitSubmit]="submit"
+  bit-dialog
+  [subtitle]="editMode && !loading() ? collection()?.name : undefined"
+  dialogSize="large"
+>
   <span bitDialogTitle>
     @if (editMode) {
       {{ (dialogReadonly ? "viewSharedFolder" : "editSharedFolder") | i18n }}
-      @if (!loading()) {
-        <span class="tw-text-sm tw-normal-case tw-text-muted">{{ collection()?.name }}</span>
-      }
     }
     @if (!editMode) {
       {{ "addSharedFolder" | i18n }}

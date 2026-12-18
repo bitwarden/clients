@@ -42,6 +42,7 @@ type Callout = Maybe<{
     buttonType: ButtonType;
     action: SubscriptionCardAction;
     endIcon?: BitwardenIcon;
+    disabled?: boolean;
   }[];
 }>;
 
@@ -71,6 +72,9 @@ export class SubscriptionCardComponent {
   readonly subscription = input.required<SubscriptionPreview>();
 
   readonly showUpgradeButton = input<boolean>(false);
+
+  /** When true, the subscription can only be changed through support, so Reinstate is disabled. */
+  readonly subscriptionChangesBlocked = input<boolean>(false);
 
   readonly callToActionClicked = output<SubscriptionCardAction>();
 
@@ -181,6 +185,7 @@ export class SubscriptionCardComponent {
                 buttonType: "unstyled",
                 action: SubscriptionCardActions.ReinstateSubscription,
                 endIcon: "bwi-arrow-right",
+                disabled: this.subscriptionChangesBlocked(),
               },
             ],
           };
