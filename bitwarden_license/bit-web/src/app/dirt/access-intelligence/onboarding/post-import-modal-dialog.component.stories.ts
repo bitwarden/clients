@@ -1,10 +1,7 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { ButtonModule, DialogModule, DialogRef, DIALOG_DATA } from "@bitwarden/components";
-import { LogService } from "@bitwarden/logging";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { AccessIntelligenceCoachmarkService } from "./access-intelligence-coachmark.service";
 import { PostImportModalDialogComponent } from "./post-import-modal-dialog.component";
@@ -16,9 +13,6 @@ export default {
   title: "DIRT/Access Intelligence/Post Import Modal Dialog",
   component: PostImportModalDialogComponent,
   decorators: [
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
-    }),
     moduleMetadata({
       imports: [DialogModule, ButtonModule],
       providers: [
@@ -29,7 +23,6 @@ export default {
           useValue: { setPostImportDialogAcknowledged: async () => {} },
         },
         { provide: AccessIntelligenceCoachmarkService, useValue: { startTour: async () => {} } },
-        { provide: LogService, useValue: { error: () => {}, info: () => {} } },
       ],
     }),
   ],

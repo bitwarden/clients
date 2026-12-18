@@ -261,20 +261,6 @@ export class MockFileDownloadService {
 }
 
 /**
- * Mock LogService for Storybook stories.
- */
-export class MockLogService {
-  error = action("LogService.error");
-}
-
-/**
- * Mock ToastService for Storybook stories.
- */
-export class MockToastService {
-  showToast = action("ToastService.showToast");
-}
-
-/**
  * Mock DialogService for Storybook stories.
  */
 export class MockDialogService {

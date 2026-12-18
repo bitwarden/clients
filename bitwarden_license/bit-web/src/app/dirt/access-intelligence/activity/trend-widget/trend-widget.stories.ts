@@ -1,17 +1,11 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { BehaviorSubject } from "rxjs";
 import { userEvent, within } from "storybook/test";
 
 import { Theme, ThemeTypes } from "@bitwarden/common/platform/enums";
-import { IconButtonModule, ToastService } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
+import { IconButtonModule } from "@bitwarden/components";
 
-import {
-  buildChartThemeProviders,
-  MockToastService,
-  themeToolbarDecorator,
-} from "../../v2/testing";
+import { buildChartThemeProviders, themeToolbarDecorator } from "../../v2/testing";
 import { TimePeriod } from "../period-selector/period-selector.types";
 
 import { TrendWidgetComponent } from "./trend-widget.component";
@@ -26,13 +20,7 @@ export default {
     themeToolbarDecorator(theme$),
     moduleMetadata({
       imports: [IconButtonModule],
-      providers: [
-        ...buildChartThemeProviders(theme$),
-        { provide: ToastService, useClass: MockToastService },
-      ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
+      providers: [...buildChartThemeProviders(theme$)],
     }),
   ],
   args: {

@@ -8,19 +8,16 @@ import { SYSTEM_THEME_OBSERVABLE } from "@bitwarden/angular/services/injection-t
 import { AccessIntelligenceDataService } from "@bitwarden/bit-common/dirt/access-intelligence";
 import { createReport } from "@bitwarden/bit-common/dirt/reports/risk-insights/testing/test-helpers";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { ThemeTypes } from "@bitwarden/common/platform/enums";
 import { ThemeStateService } from "@bitwarden/common/platform/theming/theme-state.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { DialogRef, DialogService, DIALOG_DATA, ToastService } from "@bitwarden/components";
+import { DialogRef, DialogService, DIALOG_DATA } from "@bitwarden/components";
 
 import { AccessSecurityTasksService } from "../../services/abstractions/access-security-tasks.service";
 import {
   MockAccessIntelligenceDataService,
   MockDialogService,
-  MockLogService,
   MockSecurityTasksService,
-  MockToastService,
   createAccessIntelligenceI18nMock,
 } from "../../testing";
 
@@ -44,9 +41,7 @@ export default {
         { provide: AccessIntelligenceDataService, useClass: MockAccessIntelligenceDataService },
         { provide: DialogService, useClass: MockDialogService },
         { provide: I18nService, useFactory: createAccessIntelligenceI18nMock },
-        { provide: LogService, useClass: MockLogService },
         { provide: AccessSecurityTasksService, useClass: MockSecurityTasksService },
-        { provide: ToastService, useClass: MockToastService },
       ],
     }),
     applicationConfig({

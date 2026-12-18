@@ -26,15 +26,12 @@ import {
   BillingApiServiceAbstraction,
 } from "@bitwarden/common/billing/abstractions";
 import { OrganizationMetadataServiceAbstraction } from "@bitwarden/common/billing/abstractions/organization-metadata.service.abstraction";
-import { ClientType } from "@bitwarden/common/enums";
 import {
   VaultTimeoutAction,
   VaultTimeoutSettingsService,
 } from "@bitwarden/common/key-management/vault-timeout";
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { StateService } from "@bitwarden/common/platform/abstractions/state.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderService } from "@bitwarden/common/provider";
@@ -45,7 +42,6 @@ import {
   LayoutComponent,
   ScrollLayoutHostDirective,
   StorybookGlobalStateProvider,
-  ToastService,
 } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
@@ -54,7 +50,6 @@ import { OrganizationUserStatusType } from "@bitwarden/sdk-internal";
 import { GlobalStateProvider } from "@bitwarden/state";
 import { LockService } from "@bitwarden/unlock";
 import { OrganizationUserView } from "@bitwarden/web-vault/app/admin-console/organizations/core";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { MemberAccessReportComponent } from "./member-access-report.component";
 import { MemberAccessReportApiService } from "./services/member-access-report-api.service";
@@ -103,16 +98,6 @@ function createMockMember(index: number): MemberAccessReportViewV2 {
 const mockMemberData: MemberAccessReportViewV2[] = [...Array(5).keys()].map(createMockMember);
 const mockOrganizationId = "org-123" as OrganizationId;
 
-// ============================================================================
-// Mock Service Classes
-// ============================================================================
-
-class MockPlatformUtilsService implements Partial<PlatformUtilsService> {
-  getApplicationVersion = () => Promise.resolve("2024.1.0");
-  getClientType = () => ClientType.Web;
-  isSelfHost = () => false;
-}
-
 export default {
   title: "DIRT/Reports/Member Access Report",
   component: MemberAccessReportComponent,
@@ -130,12 +115,9 @@ export default {
     applicationConfig({
       providers: [
         // I18n and Routing
-        importProvidersFrom(PreloadedEnglishI18nModule),
         importProvidersFrom(RouterModule.forRoot([], { useHash: true })),
 
         // Platform Services
-        { provide: PlatformUtilsService, useClass: MockPlatformUtilsService },
-        { provide: LogService, useValue: { error: () => {}, warning: () => {}, info: () => {} } },
         { provide: MessagingService, useValue: { send: () => {} } },
 
         // Member Access Report Services
@@ -151,7 +133,6 @@ export default {
         // File and Dialog Services
         { provide: FileDownloadService, useValue: { download: () => {} } },
         { provide: DialogService, useValue: { open: () => ({ closed: of(null) }) } },
-        { provide: ToastService, useValue: { showToast: () => {} } },
         {
           provide: UserNamePipe,
           useValue: {

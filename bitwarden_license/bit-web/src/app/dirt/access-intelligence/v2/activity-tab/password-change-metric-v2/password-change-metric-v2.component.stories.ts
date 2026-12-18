@@ -12,13 +12,11 @@ import {
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CipherId, OrganizationId, SecurityTaskId } from "@bitwarden/common/types/guid";
 import { SecurityTask, SecurityTaskStatus, SecurityTaskType } from "@bitwarden/common/vault/tasks";
-import { ToastService } from "@bitwarden/components";
 
 import { AccessSecurityTasksService } from "../../services/abstractions/access-security-tasks.service";
 import {
   MockAccessIntelligenceDataService,
   MockSecurityTasksService,
-  MockToastService,
   createAccessIntelligenceI18nMock,
 } from "../../testing";
 
@@ -45,10 +43,7 @@ export default {
   decorators: [
     moduleMetadata({
       imports: [PasswordChangeMetricV2Component],
-      providers: [
-        { provide: I18nService, useFactory: createAccessIntelligenceI18nMock },
-        { provide: ToastService, useClass: MockToastService },
-      ],
+      providers: [{ provide: I18nService, useFactory: createAccessIntelligenceI18nMock }],
     }),
     applicationConfig({
       providers: [provideRouter([]), provideLocationMocks()],
