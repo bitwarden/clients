@@ -9987,5 +9987,17 @@
         "example": "Archive"
       }
     }
+  },
+  "premiumTrialEmptyVaultTitle": {
+    "message": "Your vault is empty"
+  },
+  "premiumTrialEmptyVaultDescription": {
+    "message": "Add logins, IDs, cards, and other items to get started using Premium features."
+  },
+  "premiumTrialExploreAnytimeTitle": {
+    "message": "Explore Premium anytime"
+  },
+  "premiumTrialExploreAnytimeBody": {
+    "message": "Open your trial anytime from here to see everything that's included."
   }
 }
