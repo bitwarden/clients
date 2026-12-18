@@ -183,7 +183,7 @@ describe("PremiumTrialProgressService", () => {
     );
   });
 
-  it("keeps what another window remembered when it adds to it", async () => {
+  it("adds a newly seen feature to what is remembered", async () => {
     watch();
     await settle();
     await remembered().update(() => ({ shareViaLink: true, sendFiles: false }));
