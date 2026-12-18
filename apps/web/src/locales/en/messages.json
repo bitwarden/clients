@@ -51,8 +51,13 @@
     "message": "Critical"
   },
   "accessIntelligence": {
-    "message": "Access Intelligence",
-    "description": "'Access Intelligence' is a product name and should not be translated."
+    "message": "$PRODUCT_NAME$",
+    "description": "'Access Intelligence' is a product name and should not be translated.",
+    "placeholders": {
+      "product_name": {
+        "content": "Access Intelligence"
+      }
+    }
   },
   "noApplicationsMatchTheseFilters": {
     "message": "No applications match these filters"
@@ -219,22 +224,37 @@
     "message": "Your data is in. Let's put it to work."
   },
   "takeAQuickTourOfAccessIntelligence": {
-    "message": "Take a quick tour of Access Intelligence and see exactly how to turn your org's data into action.",
-    "description": "'Access Intelligence' is a product name and should not be translated."
+    "message": "Take a quick tour of $PRODUCT_NAME$ and see exactly how to turn your org's data into action.",
+    "description": "'Access Intelligence' is a product name and should not be translated.",
+    "placeholders": {
+      "product_name": {
+        "content": "Access Intelligence"
+      }
+    }
   },
   "yourEntireOrgsSecurityInOneView": {
     "message": "Your entire org's security, in one view"
   },
   "accessIntelligenceGivesYouSinglePlace": {
-    "message": "Access Intelligence gives you a single place to see every app, password, and member that's at risk.",
-    "description": "'Access Intelligence' is a product name and should not be translated."
+    "message": "$PRODUCT_NAME$ gives you a single place to see every app, password, and member that's at risk.",
+    "description": "'Access Intelligence' is a product name and should not be translated.",
+    "placeholders": {
+      "product_name": {
+        "content": "Access Intelligence"
+      }
+    }
   },
   "youSetThePrioritiesWeSurfaceTheRisks": {
     "message": "You set the priorities. We surface the risks."
   },
   "youMarkWhichAppsAreMostCritical": {
-    "message": "You mark which apps are most critical, and Access Intelligence automatically identifies the at-risk passwords that need attention first.",
-    "description": "'Access Intelligence' is a product name and should not be translated."
+    "message": "You mark which apps are most critical, and $PRODUCT_NAME$ automatically identifies the at-risk passwords that need attention first.",
+    "description": "'Access Intelligence' is a product name and should not be translated.",
+    "placeholders": {
+      "product_name": {
+        "content": "Access Intelligence"
+      }
+    }
   },
   "trackImprovementsAcrossYourTeam": {
     "message": "Track improvements across your team"
@@ -246,12 +266,22 @@
     "message": "Import your org data to get started"
   },
   "onceItHasTheVaultData": {
-    "message": "Once it has the vault data, Access Intelligence will have everything it needs to report on your org's password health.",
-    "description": "'Access Intelligence' is a product name and should not be translated."
+    "message": "Once it has the vault data, $PRODUCT_NAME$ will have everything it needs to report on your org's password health.",
+    "description": "'Access Intelligence' is a product name and should not be translated.",
+    "placeholders": {
+      "product_name": {
+        "content": "Access Intelligence"
+      }
+    }
   },
   "accessIntelligenceWelcomeTour": {
-    "message": "Access Intelligence welcome tour",
-    "description": "'Access Intelligence' is a product name and should not be translated."
+    "message": "$PRODUCT_NAME$ welcome tour",
+    "description": "'Access Intelligence' is a product name and should not be translated.",
+    "placeholders": {
+      "product_name": {
+        "content": "Access Intelligence"
+      }
+    }
   },
   "startTour": {
     "message": "Start tour"
@@ -260,8 +290,13 @@
     "message": "No data found"
   },
   "noDataInOrgDescription": {
-    "message": "Import your organization's login data to get started with Access Intelligence. Once you do that, you'll be able to:",
-    "description": "'Access Intelligence' is a product name and should not be translated."
+    "message": "Import your organization's login data to get started with $PRODUCT_NAME$. Once you do that, you'll be able to:",
+    "description": "'Access Intelligence' is a product name and should not be translated.",
+    "placeholders": {
+      "product_name": {
+        "content": "Access Intelligence"
+      }
+    }
   },
   "feature1Title": {
     "message": "Mark applications as critical"
@@ -7619,8 +7654,13 @@
     "message": "Update browser"
   },
   "generatingYourAccessIntelligence": {
-    "message": "Generating your Access Intelligence...",
-    "description": "'Access Intelligence' is a product name and should not be translated."
+    "message": "Generating your $PRODUCT_NAME$...",
+    "description": "'Access Intelligence' is a product name and should not be translated.",
+    "placeholders": {
+      "product_name": {
+        "content": "Access Intelligence"
+      }
+    }
   },
   "loadingProgress": {
     "message": "Loading progress"
@@ -7653,8 +7693,13 @@
     "message": "Run report"
   },
   "goToAccessIntelligence": {
-    "message": "Go to Access Intelligence",
-    "description": "'Access Intelligence' is a product name and should not be translated."
+    "message": "Go to $PRODUCT_NAME$",
+    "description": "'Access Intelligence' is a product name and should not be translated.",
+    "placeholders": {
+      "product_name": {
+        "content": "Access Intelligence"
+      }
+    }
   },
   "updateBrowserDesc": {
     "message": "You are using an unsupported web browser. The web vault may not function properly."

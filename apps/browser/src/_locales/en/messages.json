@@ -1786,8 +1786,13 @@
     "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
   },
   "goToAccessIntelligence": {
-    "message": "Go to Access Intelligence",
-    "description": "'Access Intelligence' is a product name and should not be translated."
+    "message": "Go to $PRODUCT_NAME$",
+    "description": "'Access Intelligence' is a product name and should not be translated.",
+    "placeholders": {
+      "product_name": {
+        "content": "Access Intelligence"
+      }
+    }
   },
   "importItems": {
     "message": "Import items"
