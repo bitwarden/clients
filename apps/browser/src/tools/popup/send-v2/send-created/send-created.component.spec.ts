@@ -99,6 +99,7 @@ describe("SendCreatedComponent", () => {
           provide: I18nService,
           useFactory: () => {
             return new I18nMockService({
+              appLogoLabel: "appLogoLabel",
               back: "back",
               loading: "loading",
               copyLink: "copyLink",

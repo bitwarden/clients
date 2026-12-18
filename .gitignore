@@ -67,6 +67,8 @@ apps/**/config/local.json
 .debug/**
 !.debug/**/
 !.debug/**/.gitkeep
+# Backstop: e2e state belongs in the root .debug/, never under e2e/
+e2e/**/.debug/
 
 # Beads / Dolt files (added by bd init)
 .dolt/

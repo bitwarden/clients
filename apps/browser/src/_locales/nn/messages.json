@@ -27,7 +27,7 @@
     "message": "Opprett ein konto"
   },
   "welcomeToBitwarden": {
-    "message": "Welcome to Bitwarden"
+    "message": "Velkomen til Bitwarden"
   },
   "createYourAccountOrLogIn": {
     "message": "Create your account or log in"
@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Namn på mappe"
   },
-  "folderHintText": {
-    "message": "Legg ei mappe inni ei anna ved å skrive namnet på foreldremappa etterfølgt av ein “/”. Døme: Sosialt/Forum"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Ingen mapper er lagde til"
-  },
-  "createFoldersToOrganize": {
-    "message": "Opprett mapper for å organisere kvelvelementa dine"
   },
   "deleteFolderPermanently": {
     "message": "Er du sikker på at du vil slette denne mappa permanent?"
@@ -1704,6 +1695,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -1715,15 +1709,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -1831,6 +1816,10 @@
     "message": "ÅTVARING",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "Åtvaring",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1870,9 +1859,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden for Business lèt deg dele kvelvelementa dine med andre ved hjelp av ein organisasjon. Lær meir på bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Flytt til organisasjon"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ flytta til $ORGNAME$",
@@ -2956,6 +2942,18 @@
   "selectRow": {
     "message": "Vel rad"
   },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
+  },
   "showingItemRange": {
     "message": "Viser $START$ - $END$ av $TOTAL$",
     "placeholders": {
@@ -3078,6 +3076,9 @@
   "selectedLowercase": {
     "message": "vald",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "Massehandlingar"
@@ -6897,9 +6898,6 @@
   "autofillSuggestionsTip": {
     "message": "Lagre eit innloggingselement for denne nettstaden for å autofylle"
   },
-  "yourVaultIsEmpty": {
-    "message": "Kvelven din er tom"
-  },
   "noItemsMatchSearch": {
     "message": "Ingen element samsvarar med søket ditt"
   },
@@ -7151,39 +7149,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Samling $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Mi mappe $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Mappe $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Eigar $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7293,21 +7264,6 @@
   "filters": {
     "message": "Filter"
   },
-  "filterVault": {
-    "message": "Filtrer kvelv"
-  },
-  "filterApplied": {
-    "message": "Eitt filter brukt"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ filter brukte",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "Personlege detaljar"
   },
@@ -7335,6 +7291,30 @@
   },
   "authenticatorKey": {
     "message": "Autentiseringsnøkkel"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
   },
   "autofillOptions": {
     "message": "Autofyllingsval"
@@ -7369,6 +7349,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Nettstad lagt til"
@@ -7465,14 +7449,8 @@
   "assign": {
     "message": "Tildel"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Berre organisasjonsmedlemmar med tilgang til desse samlingane vil kunne sjå elementet."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Berre kvelvmedlemmar med tilgang til desse delte mappene vil kunne sjå elementet."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Berre organisasjonsmedlemmar med tilgang til desse samlingane vil kunne sjå elementa."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Berre kvelvmedlemmar med tilgang til desse delte mappene vil kunne sjå elementa."
@@ -7575,23 +7553,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Vel samlingar å tildele"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 element vil bli permanent overført til den valde organisasjonen. Du vil ikkje lenger eige dette elementet."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 element vil bli permanent overført til den valde kvelven. Du vil ikkje lenger eige dette elementet."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ element vil bli permanent overførte til den valde organisasjonen. Du vil ikkje lenger eige desse elementa.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ element vil bli permanent overførte til den valde kvelven. Du vil ikkje lenger eige desse elementa.",
@@ -7630,26 +7593,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Delte mapper vart lagde til"
   },
-  "itemMovedToCollection": {
-    "message": "Element flytta til samling"
-  },
   "itemAddedToSharedFolder": {
     "message": "Element lagt til i delt mappe"
-  },
-  "itemMovedToCollections": {
-    "message": "Element flytta til samlingar"
   },
   "itemAddedToSharedFolders": {
     "message": "Element lagt til i delte mapper"
   },
-  "itemsMovedToCollection": {
-    "message": "Element flytta til samling"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Element lagt til i delt mappe"
-  },
-  "itemsMovedToCollections": {
-    "message": "Element flytta til samlingar"
   },
   "itemsAddedToSharedFolders": {
     "message": "Element lagt til i delte mapper"
@@ -7784,9 +7735,6 @@
   },
   "noItemsInTrash": {
     "message": "Ingen element i søppel"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Element du slettar vil visast her og bli permanent sletta etter 30 dagar"
   },
   "noItemsInTrashDescription": {
     "message": "Element du slettar vil visast her og bli permanent sletta etter 30 dagar."
@@ -8061,9 +8009,6 @@
   "settingsVaultOptions": {
     "message": "Kvelvval"
   },
-  "emptyVaultDescription": {
-    "message": "Kvelven verner meir enn berre passorda dine. Lagre trygge innloggingar, ID-ar, kort og notat her."
-  },
   "emptyVaultsDescription": {
     "message": "Legg til innloggingar, ID-ar, kort og andre element for å kome i gang."
   },
@@ -8305,6 +8250,21 @@
   },
   "andMoreFeatures": {
     "message": "Og meir!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "Avansert netttryggleik"
@@ -9601,6 +9561,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9615,5 +9583,51 @@
   },
   "month": {
     "message": "month"
+  },
+  "excludedFromList": {
+    "message": "Excluded from list",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

@@ -2,15 +2,14 @@
   [formGroup]="formGroup"
   [bitSubmit]="submit"
   bit-dialog
+  [subtitle]="
+    numCollections + ' ' + ((numCollections == 1 ? 'sharedFolder' : 'sharedFolders') | i18n)
+  "
   [loading]="loading$ | async"
   dialogSize="large"
 >
   <span bitDialogTitle>
     {{ "assignSharedFolderAccess" | i18n }}
-    <span class="tw-text-sm tw-normal-case tw-text-muted">
-      {{ numCollections }}
-      {{ (numCollections == 1 ? "sharedFolder" : "sharedFolders") | i18n }}
-    </span>
   </span>
 
   <div bitDialogContent>

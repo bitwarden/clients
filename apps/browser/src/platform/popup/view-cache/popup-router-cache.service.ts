@@ -82,6 +82,19 @@ export class PopupRouterCacheService {
     return this.state.update(() => state);
   }
 
+  async keepHistoryOnTabChange(): Promise<RouteHistoryCacheState[] | null> {
+    const history = await firstValueFrom(this.history$());
+    const lastRoute = history?.at(-1);
+    if (!lastRoute?.options?.resetRouterCacheOnTabChange) {
+      return null;
+    }
+    await this.setHistory([
+      ...history.slice(0, -1),
+      { ...lastRoute, options: { ...lastRoute.options, resetRouterCacheOnTabChange: false } },
+    ]);
+    return history;
+  }
+
   /** Get the last item from the history stack, or `null` if empty */
   last$(): Observable<RouteHistoryCacheState | null> {
     return this.history$().pipe(

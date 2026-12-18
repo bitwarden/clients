@@ -649,6 +649,11 @@ export default class RuntimeBackground {
             await this.defaultPasswordManagerPromptStateAccessor.markFreshInstallEligible();
           }
 
+          // Silences the fill assist default-on notification for every account
+          // that signs in on this install. A new install has no prior default
+          // to compare against, so the notification would be meaningless.
+          await this.main.domainSettingsService.suppressDefaultOnNotificationForFreshInstall();
+
           if (!(await firstValueFrom(this.browserInitialInstallService.extensionInstalled$))) {
             await this.browserInitialInstallService.displayWelcomePage();
 
@@ -656,9 +661,6 @@ export default class RuntimeBackground {
               AutofillOverlayVisibility.OnFieldFocus,
             );
 
-            if (await this.environmentService.hasManagedEnvironment()) {
-              await this.environmentService.setUrlsToManagedEnvironment();
-            }
             await this.browserInitialInstallService.setExtensionInstalled(true);
           }
         }
