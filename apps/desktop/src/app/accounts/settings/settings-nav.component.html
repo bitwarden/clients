@@ -1,0 +1,7 @@
+@if (enabled()) {
+  <bit-nav-group icon="bwi-cog" [text]="'settings' | i18n" route="settings">
+    @for (page of pages; track page.id) {
+      <bit-nav-item [text]="page.labelKey | i18n" [route]="'settings/' + page.id" />
+    }
+  </bit-nav-group>
+}
