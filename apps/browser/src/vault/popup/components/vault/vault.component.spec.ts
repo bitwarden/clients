@@ -9,6 +9,7 @@ import { BehaviorSubject, Observable, of } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { PremiumUpgradeDialogComponent } from "@bitwarden/angular/billing/components";
+import { PremiumTrialChipComponent } from "@bitwarden/angular/billing/components/premium-trial";
 import { NudgeType, NudgesService, PremiumUpsellService } from "@bitwarden/angular/vault";
 import {
   AutoConfirmExtensionSetupDialogComponent,
@@ -106,6 +107,14 @@ class CurrentAccountStubComponent {}
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class PopOutStubComponent {}
+
+@Component({
+  selector: "app-premium-trial-chip",
+  standalone: true,
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class PremiumTrialChipStubComponent {}
 
 @Component({
   selector: "blocked-injection-banner",
@@ -401,6 +410,7 @@ describe("VaultComponent", () => {
           PopupHeaderComponent,
           CurrentAccountComponent,
           PopOutComponent,
+          PremiumTrialChipComponent,
           BlockedInjectionBanner,
           FillAssistActiveBannerComponent,
           AtRiskPasswordCalloutComponent,
@@ -417,6 +427,7 @@ describe("VaultComponent", () => {
           PopupHeaderStubComponent,
           CurrentAccountStubComponent,
           PopOutStubComponent,
+          PremiumTrialChipStubComponent,
           BlockedInjectionBannerStubComponent,
           FillAssistActiveBannerStubComponent,
           VaultAtRiskCalloutStubComponent,
