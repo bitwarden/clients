@@ -1,0 +1,183 @@
+# Test Examples by Platform
+
+Complete test examples for each platform in the .NET end-to-end suite.
+
+## Capability gating (optional)
+
+`[RequiresCapability(X)]` skips the test unless the target provides `X` (gate on an `InstallType`, `Region`, `Edition`, or `ExternalDependency` value). A target has one `InstallType`, one `Region`, and one `Edition`, so gating on two of any of those (e.g. `Cloud` **and** `SelfHost`) can never match and always ignores the test. `ExternalDependency` flags stack freely.
+
+A **class-level** gate applies to every test in the fixture. When adding a test to an **existing** class, create a new class instead if the fixture's class-level gate (own or inherited from a base fixture) is one the new test doesn't need, or gates a different `InstallType`/`Region`/`Edition` than the test requires. Otherwise the test is silently `Ignored` on non-matching targets (`ExternalDependency` gates stack and never conflict).
+
+```csharp
+[RequiresCapability(InstallType.SelfHost)]        // one InstallType
+[RequiresCapability(Region.EU)]                   // one Region
+[RequiresCapability(Edition.FedRamp)]             // one Edition
+[RequiresCapability(ExternalDependency.Sso)]      // stack any that apply
+[RequiresCapability(ExternalDependency.Billing)]
+```
+
+Members: `e2e/dotnet/Bitwarden.Core/Enums/ConfigurationEnums/Capabilities/{InstallType,Region,Edition,ExternalDependency}.cs`.
+
+## Web
+
+```csharp
+[TestFixture]
+[Category("FreeAccount")]
+public class Search : TestBase
+{
+    [Test, Description("19756"), Category("Regression"), Team(Team.UIFoundations)]
+    public void Search_Item_Using_Entire_Name()
+    {
+        // Arrange
+        var itemName = TestObjectNameGenerator.Cipher.Name;
+        var account = SeededAccount.CreateFreeUser();
+        account.AddLoginCipher(new LoginCipherOptions { Name = itemName });
+        var vaultPage = Browser.GoToPage<LoginPage>().LogIn(account);
+
+        // Act
+        vaultPage.SearchVaultFor(itemName);
+
+        // Assert
+        Assert.That(Browser.Wait.Until(_ => vaultPage.Table.RowExists(itemName)));
+    }
+}
+```
+
+**Navigation**: `Browser.GoToPage<T>()`, `Browser.GoToOrgPage<T>(orgId)`, `Browser.GoToProviderPage<T>(providerId)`
+
+## Desktop
+
+Based on `Bitwarden.Desktop.Tests/FreeAccount/VaultTests/KeyboardShortcuts.cs`:
+
+```csharp
+[TestFixture]
+[Category("FreeAccount")]
+public class KeyboardShortcuts : TestBase
+{
+    private SeededAccount _account;
+
+    [SetUp]
+    public void SeedAccount() => _account = SeededAccount.CreateFreeUser();
+
+    private void Login()
+    {
+        var loginPage = Desktop.GetPage<DesktopLoginPage>();
+        loginPage
+            .SetEnvironment()
+            .SetEnvironmentUrl(DesktopSettings.EnvironmentUrl)
+            .Save();
+        loginPage
+            .ValidateEmail(_account.Email)
+            .LogIn(_account.Password);
+    }
+
+    [Test, Description("8648656")]
+    [Category("Regression")]
+    [Team(Team.UIFoundations)]
+    public void Search_keyboard_shortcut_focuses_the_search_field()
+    {
+        // Arrange
+        Login();
+        var vaultPage = Desktop.GetPage<VaultPage>();
+
+        // Act
+        Desktop.Menu.View.SearchVault();
+
+        // Assert
+        Assert.That(vaultPage.Toolbar.SearchField.IsFocused, Is.True, "Search field should receive focus after the search shortcut.");
+    }
+}
+```
+
+**Navigation**: `Desktop.GetPage<T>()` (no URL navigation, app-based)
+
+## Extension
+
+Based on `Bitwarden.Extension.Tests/FreeAccount/Common/MyVaultTests/Search.cs`:
+
+```csharp
+[Category("FreeAccount")]
+public class Search : TestBase
+{
+    private SeededAccount _account;
+
+    [SetUp]
+    public void SetUp()
+    {
+        Browser = BrowserFactory.CreateBrowser(DirectoryHelper.BuildsDirectory.GetFilePath(_extensionFileName));
+
+        Browser
+            .GoToPage<ExtensionLoginPage>()
+            .SelectEnvironment()
+            .SetEnvironmentUrl(BrowserSettings.EnvironmentUrl)
+            .Save();
+
+        _account = SeededAccount.CreateFreeUser();
+    }
+
+    private void Login() =>
+        Browser
+            .GoToPage<ExtensionLoginPage>()
+            .ValidateEmail(_account.Email)
+            .LogIn(_account.Password);
+
+    [Test, Description("17507")]
+    [Category("Regression")]
+    [Team(Team.Vault)]
+    public void Search_By_Text_Of_Secure_Note()
+    {
+        // Arrange
+        var searchText = TestContext.CurrentContext.Test.Properties.Get("Description").ToString();
+        var note = new SecureNoteCipherOptions { Name = TestObjectNameGenerator.Cipher.Name, Notes = searchText };
+        _account.AddSecureNoteCipher(note);
+        Login();
+        var vaultPage = Browser.GoToPage<VaultPage>();
+
+        // Act
+        vaultPage.VaultSearch(searchText);
+
+        // Assert
+        Assert.That(Browser.Wait.Until(_ => vaultPage.ItemExists(note.Name)));
+    }
+}
+```
+
+**Navigation**: `Browser.GoToPage<T>()` on the extension pages
+
+## CLI
+
+Based on `Bitwarden.CommandLine.Tests/FreeAccount/CRUD.cs`. `FreeAccount_TestBase` seeds `_account` with `SeededAccount.CreateFreeUser()` and logs the CLI in during `[SetUp]`.
+
+```csharp
+[TestFixture]
+[Category("FreeAccount")]
+public class CRUD : FreeAccount_TestBase
+{
+    [Test, Description("17901")]
+    [Category("Smoke")]
+    [Team(Team.Vault)]
+    public async Task Create_Login_Item_Async()
+    {
+        // Arrange
+        var item = new ItemTemplate
+        {
+            Type = 1,
+            Name = TestObjectNameGenerator.Cipher.Name,
+            Login = new LoginTemplate { Username = "test user", Password = "super-secret-password" }
+        };
+
+        // Act
+        var response = await _baseCommand.CreateItemAsync(item);
+
+        // Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.Result.ExitCode, Is.EqualTo(0));
+            Assert.That(response.Object, Is.Not.Null);
+            Assert.That(response.Object.Type, Is.EqualTo(1));
+        });
+    }
+}
+```
+
+**Pattern**: Async tests with `Task` return type, `Assert.Multiple()` for grouped validation
