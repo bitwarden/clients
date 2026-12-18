@@ -171,8 +171,9 @@ export abstract class SdkService {
 
   /**
    * Whether the user's client can decrypt: user crypto initialized **and** organization keys applied.
-   * False from an {@link unlock} of a locked client until {@link setOrgKeys} completes it, and after
-   * {@link lock} or {@link logout}. Always true while the long-lived client rollout is off.
+   * False from an {@link unlock} until {@link setOrgKeys} completes it, also when the client was
+   * already unlocked or ready, and after {@link lock} or {@link logout}. Always true while the
+   * long-lived client rollout is off.
    *
    * The user key appearing in state is not a readiness signal: it is written partway through
    * {@link unlock}, before {@link setOrgKeys} has run.
@@ -181,8 +182,8 @@ export abstract class SdkService {
   abstract cryptoReady$(userId: UserId): Observable<boolean>;
 
   /**
-   * Unlock the user's long-lived client. A client that is already unlocked keeps the keys it
-   * holds, and the unlock succeeds.
+   * Unlock the user's long-lived client. The request is checked also when the client already
+   * holds a user key: a wrong PIN or password rejects and leaves the client locked.
    *
    * Returns the unlocked client, or `null` on the short-lived path, where the caller unlocks
    * through the register client.
