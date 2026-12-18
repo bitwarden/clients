@@ -17,6 +17,7 @@ import {
   LegacyCompatKeyService,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
 import { WebProviderService } from "./web-provider.service";
@@ -160,7 +161,10 @@ describe("WebProviderService", () => {
         activeUserId,
       );
 
-      expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(activeUserId);
+      expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(
+        activeUserId,
+        UnsignedSharedKeyNamespace.OrganizationKey,
+      );
       expect(legacyCompatKeyService.makeKeyPair).toHaveBeenCalledWith(mockOrgKey);
       expect(i18nService.t).toHaveBeenCalledWith("defaultSharedFolder");
       expect(encryptService.encryptString).toHaveBeenCalledWith(

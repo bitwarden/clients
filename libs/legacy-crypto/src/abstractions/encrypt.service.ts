@@ -1,3 +1,5 @@
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
+
 import { EncArrayBuffer } from "../models/enc-array-buffer";
 import { EncString } from "../models/enc-string";
 import { SymmetricCryptoKey } from "../models/symmetric-crypto-key";
@@ -142,10 +144,13 @@ export abstract class EncryptService {
    *
    * @param sharedKey - The symmetric key that is to be shared
    * @param encapsulationKey - The encapsulation key (public key) of the receiver that the key is shared with
+   * @param namespace - The purpose the key is shared for. This is bound to the encapsulated key, so
+   * the same namespace must be passed to {@link decapsulateKeyUnsigned}.
    */
   abstract encapsulateKeyUnsigned(
     sharedKey: SymmetricCryptoKey,
     encapsulationKey: Uint8Array,
+    namespace: UnsignedSharedKeyNamespace,
   ): Promise<EncString>;
   /**
    * Decapsulates a shared symmetric key with an asymmetric private key
@@ -153,12 +158,15 @@ export abstract class EncryptService {
    * @see {@link https://en.wikipedia.org/wiki/Key_encapsulation_mechanism}
    * @param encryptedSharedKey - The encrypted shared symmetric key
    * @param decapsulationKey - The key to decapsulate with (private key)
+   * @param namespace - The purpose the key was shared for. This must match the namespace the key
+   * was encapsulated with in {@link encapsulateKeyUnsigned}.
    * @return The decapsulated symmetric key
    * @throws Error if decapsulation fails
    */
   abstract decapsulateKeyUnsigned(
     encryptedSharedKey: EncString,
     decapsulationKey: Uint8Array,
+    namespace: UnsignedSharedKeyNamespace,
   ): Promise<SymmetricCryptoKey>;
 
   /**

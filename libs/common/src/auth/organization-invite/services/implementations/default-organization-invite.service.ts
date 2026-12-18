@@ -31,6 +31,7 @@ import {
   PasswordManagerClient,
   SealedOpenOrgInvite,
   SealedOpenOrgInviteData,
+  UnsignedSharedKeyNamespace,
 } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
@@ -683,7 +684,10 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
     invite: DirectOrganizationInvite,
     userId: UserId,
   ): Promise<OrganizationUserAcceptInitRequest> {
-    const [encryptedOrgKey, orgKey] = await this.legacyCompatKeyService.makeOrgKey<OrgKey>(userId);
+    const [encryptedOrgKey, orgKey] = await this.legacyCompatKeyService.makeOrgKey<OrgKey>(
+      userId,
+      UnsignedSharedKeyNamespace.OrganizationKey,
+    );
     const [orgPublicKey, encryptedOrgPrivateKey] =
       await this.legacyCompatKeyService.makeKeyPair(orgKey);
     const collection = await this.encryptService.encryptString(
@@ -747,6 +751,7 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
       const orgPublicKeyEncryptedUserKey = await this.encryptService.encapsulateKeyUnsigned(
         userKey,
         orgPublicKey,
+        UnsignedSharedKeyNamespace.AccountRecovery,
       );
       if (orgPublicKeyEncryptedUserKey.encryptedString == null) {
         throw new Error("Failed to encrypt user key for password reset enrollment.");
