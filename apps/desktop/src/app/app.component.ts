@@ -244,7 +244,12 @@ export class AppComponent implements OnInit, OnDestroy {
             }
             break;
           case "openSettings": {
-            SettingsDialogComponent.open(this.dialogService);
+            // TODO: PM-49347 - remove the pm-47260-desktop-settings-pages flag check and legacy dialog, keep only the router navigation
+            if (await this.configService.getFeatureFlag(FeatureFlag.PM47260_DesktopSettingsPages)) {
+              await this.router.navigate(["/settings"]);
+            } else {
+              SettingsDialogComponent.open(this.dialogService);
+            }
             break;
           }
           case "openTroubleshootingDialog":
