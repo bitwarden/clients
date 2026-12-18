@@ -1912,6 +1912,12 @@
   "selectRow": {
     "message": "Selecionar linha"
   },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
   "showingItemRange": {
     "message": "A mostrar $START$ - $END$ de $TOTAL$",
     "placeholders": {
@@ -3045,6 +3051,10 @@
   "warning": {
     "message": "Aviso"
   },
+  "info": {
+    "message": "Informação",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Confirmar a exportação do cofre"
   },
@@ -3882,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "É necessária uma pasta partilhada."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "O ficheiro contém itens não atribuídos. Para continuar, mova-o para uma pasta partilhada."
+  },
   "importIntoOrganization": {
     "message": "Os itens serão importados para $ORGANIZATION$.",
     "placeholders": {
@@ -3893,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Mover todos os itens para uma pasta partilhada"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Não é possível importar itens para $ORGANIZATION$ sem uma pasta partilhada, e não gere nenhuma nessa organização. Escolha outra localização.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Importar $COUNT$ itens",
@@ -5690,6 +5694,9 @@
   },
   "contactSupportShort": {
     "message": "Contactar Apoio ao Cliente"
+  },
+  "contactSupportSentenceCase": {
+    "message": "Contactar o suporte"
   },
   "updatedPaymentMethod": {
     "message": "Método de pagamento atualizado."
@@ -12126,6 +12133,15 @@
       }
     }
   },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "Só tem $COUNT$ lugares disponíveis. Remova alguns endereços de e-mail ou contacte o suporte para adicionar mais lugares.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "fieldsNeedAttention": {
     "message": "$COUNT$ campo(s) acima precisa(m) da sua atenção.",
     "placeholders": {
@@ -15312,9 +15328,6 @@
   "secureYourInfrastructure": {
     "message": "Proteja a sua infraestrutura"
   },
-  "protectYourFamilyOrBusiness": {
-    "message": "Proteja a sua família ou empresa"
-  },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "Colmatar as lacunas de segurança com relatórios de monitorização"
   },
@@ -17015,6 +17028,24 @@
   "familiesUnlimitedSharing": {
     "message": "Partilha ilimitada - escolha quem vê o quê"
   },
+  "builtInVerificationCodes": {
+    "message": "Códigos de verificação integrados"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Relatórios sobre palavras-passe em risco"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Armazenamento e partilha segura de ficheiros"
+  },
+  "prioritySupport247": {
+    "message": "Suporte prioritário 24/7"
+  },
+  "premiumAccountsV2": {
+    "message": "6 contas Premium"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Partilha ilimitada com os membros da família"
+  },
   "familiesUnlimitedCollections": {
     "message": "Coleções familiares ilimitadas"
   },
@@ -17106,7 +17137,10 @@
     "message": "Bem-vindo ao Bitwarden"
   },
   "individualUpgradeDescriptionMessage": {
-    "message": "Desbloqueie mais funcionalidades de segurança com o Premium ou comece a partilhar itens com o Familiar"
+    "message": "Desbloqueie mais funcionalidades de segurança com o Premium ou comece a partilhar itens com o plano Familiar"
+  },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Desbloqueie mais funcionalidades de segurança com o Premium ou comece a partilhar itens com o plano Familiar."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "Os preços não incluem impostos e são cobrados anualmente."
@@ -21949,6 +21983,9 @@
   "cancelAnytime": {
     "message": "Cancele quando quiser",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "subscriptionChangesBlocked": {
+    "message": "Não pode gerir a sua subscrição porque já foi agendada uma atualização. Para efetuar outras alterações, contacte o suporte."
   },
   "resendInvite": {
     "message": "Reenviar convite",
