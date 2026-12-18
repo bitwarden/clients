@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Nome da pasta"
   },
-  "folderHintText": {
-    "message": "Agrupe uma pasta adicionando o nome da pasta mãe seguido de uma \"/\". Exemplo: Social/Fóruns"
-  },
   "nestFolderUnder": {
     "message": "Aninhar pasta em"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Nenhuma pasta adicionada"
-  },
-  "createFoldersToOrganize": {
-    "message": "Crie pastas para organizar os itens do seu cofre"
   },
   "deleteFolderPermanently": {
     "message": "Tem certeza de que deseja apagar esta pasta permanentemente?"
@@ -1870,9 +1861,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "O Bitwarden para Empresas permite que você compartilhe os itens do seu cofre com outras pessoas usando uma organização. Saiba mais no site do bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Mover para organização"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ movido para $ORGNAME$",
@@ -6900,9 +6888,6 @@
   "autofillSuggestionsTip": {
     "message": "Salve uma credencial para este site para preenchê-la"
   },
-  "yourVaultIsEmpty": {
-    "message": "Seu cofre está vazio"
-  },
   "noItemsMatchSearch": {
     "message": "Nenhum item corresponde à sua busca"
   },
@@ -7154,39 +7139,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Coleção $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Minha pasta $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Pasta $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Proprietário $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7295,21 +7253,6 @@
   },
   "filters": {
     "message": "Filtros"
-  },
-  "filterVault": {
-    "message": "Filtrar cofre"
-  },
-  "filterApplied": {
-    "message": "Um filtro aplicado"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ filtros aplicados",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
   },
   "personalDetails": {
     "message": "Detalhes pessoais"
@@ -7496,14 +7439,8 @@
   "assign": {
     "message": "Atribuir"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Apenas membros da organização com acesso a estes conjuntos poderão ver o item."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Somente membros do cofre com acesso a estas pastas compartilhadas poderão ver o item."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Apenas membros da organização com acesso a estes conjuntos poderão ver os itens."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Somente membros do cofre com acesso a estas pastas compartilhadas poderão ver os itens."
@@ -7606,23 +7543,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Selecione conjuntos a atribuir"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 item será transferido permanentemente para a organização selecionada. Você não será mais o proprietário deste item."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 item será permanentemente transferido para o cofre selecionado. Você não será mais o proprietário deste item."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ itens serão transferidos permanentemente para a organização selecionada. Você não será mais o proprietário desses itens.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ itens serão permanentemente transferidos para o cofre selecionado. Você não será mais o proprietário destes itens.",
@@ -7661,26 +7583,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Pastas compartilhadas adicionadas com sucesso"
   },
-  "itemMovedToCollection": {
-    "message": "Item movido para a coleção"
-  },
   "itemAddedToSharedFolder": {
     "message": "Item adicionado à pasta compartilhada"
-  },
-  "itemMovedToCollections": {
-    "message": "Item movido para as coleções"
   },
   "itemAddedToSharedFolders": {
     "message": "Item adicionado às pastas compartilhadas"
   },
-  "itemsMovedToCollection": {
-    "message": "Itens movidos para a coleção"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Itens adicionados à pasta compartilhada"
-  },
-  "itemsMovedToCollections": {
-    "message": "Itens movidos para as coleções"
   },
   "itemsAddedToSharedFolders": {
     "message": "Itens adicionados às pastas compartilhadas"
@@ -7815,9 +7725,6 @@
   },
   "noItemsInTrash": {
     "message": "Nenhum item na lixeira"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Os itens que você apagar aparecerão aqui, e serão apagados permanentemente depois de 30 dias"
   },
   "noItemsInTrashDescription": {
     "message": "Os itens que você excluir aparecerão aqui e serão permanentemente excluídos após 30 dias."
@@ -8091,9 +7998,6 @@
   },
   "settingsVaultOptions": {
     "message": "Opções do cofre"
-  },
-  "emptyVaultDescription": {
-    "message": "O cofre protege mais do que só suas senhas. Armazene credenciais, identidades, cartões e anotações com segurança aqui."
   },
   "emptyVaultsDescription": {
     "message": "Adicione logins, IDs, cartões e outros itens para começar."
@@ -9632,6 +9536,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Acesso solicitado"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancele a qualquer momento",
     "description": "Reassurance under the Premium upgrade button"
@@ -9650,6 +9562,14 @@
   "excludedFromList": {
     "message": "Excluído da lista",
     "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
   "confirmingYourUpgrade": {
     "message": "Confirmando seu upgrade",
