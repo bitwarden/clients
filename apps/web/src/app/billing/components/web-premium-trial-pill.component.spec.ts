@@ -76,6 +76,7 @@ describe("WebPremiumTrialPillComponent", () => {
     await render();
 
     expect(pill().nativeElement.textContent.trim()).toBe("premiumTrialPillDaysLeft|25");
+    expect(fixture.nativeElement.classList).not.toContain("tw-hidden");
   });
 
   it("says one day is left in its own wording", async () => {
