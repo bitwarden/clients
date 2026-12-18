@@ -34,14 +34,10 @@
       key="cipherType"
       [placeholderText]="'type' | i18n"
       [unsetLabel]="'all' | i18n"
+      multiple
       icon="bwi-list"
-    >
-      @for (option of cipherTypeOptions(); track option.value) {
-        <bit-filter-option [value]="option.value" [count]="optionCount('cipherType', option.value)">
-          {{ option.label }}
-        </bit-filter-option>
-      }
-    </bit-filter-menu>
+      [options]="cipherTypeNodes()"
+    ></bit-filter-menu>
 
     @if (organizationOptions().length && !vaultSelected()) {
       <bit-filter-menu
@@ -178,6 +174,13 @@
                   [size]="'small'"
                   [appA11yTitle]="orgIconTooltip(row.cipher)"
                 ></i>
+              }
+              @if (CipherViewLikeUtils.hasFido2Credentials(row.cipher)) {
+                <bit-icon
+                  name="bwi-passkey"
+                  class="bwi-sm"
+                  [appA11yTitle]="'typePasskey' | i18n"
+                ></bit-icon>
               }
               @if (CipherViewLikeUtils.hasAttachments(row.cipher)) {
                 <bit-icon
