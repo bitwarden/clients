@@ -7,20 +7,20 @@ import { ClearClipboardDelaySetting } from "@bitwarden/common/autofill/types";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { HOUR, STORY_NOW } from "@bitwarden/storybook";
 
-import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { SETTINGS_STORY_META, settingsStory, stored } from "../settings-story";
 
-/** Mocks of the services the Vault page's sections use. */
-function vaultProviders() {
+/** The members of the `DesktopSettingsService` mock that the Vault page's sections use. */
+function vaultDesktopSettings() {
   const minimizeOnCopy = stored(false);
+  return { minimizeOnCopy$: minimizeOnCopy.$, setMinimizeOnCopy: minimizeOnCopy.set };
+}
+
+/** Mocks of the other services the Vault page's sections use. */
+function vaultProviders() {
   const clearClipboard = stored<ClearClipboardDelaySetting | null>(
     ClearClipboardDelay.ThirtySeconds,
   );
   return [
-    {
-      provide: DesktopSettingsService,
-      useValue: { minimizeOnCopy$: minimizeOnCopy.$, setMinimizeOnCopy: minimizeOnCopy.set },
-    },
     {
       provide: AutofillSettingsServiceAbstraction,
       useValue: {
@@ -55,4 +55,8 @@ export default {
   },
 } as Meta;
 
-export const Vault: Story = settingsStory({ page: "vault", providers: vaultProviders() });
+export const Vault: Story = settingsStory({
+  page: "vault",
+  desktopSettings: vaultDesktopSettings(),
+  providers: vaultProviders(),
+});

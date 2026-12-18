@@ -23,7 +23,9 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { DialogModule } from "@bitwarden/components";
 
+import { DesktopAutofillService } from "../../../autofill/services/desktop-autofill.service";
 import { DesktopBiometricsService } from "../../../key-management/biometrics/desktop.biometrics.service";
+import { DesktopSettingsService } from "../../../platform/services/desktop-settings.service";
 
 import { SettingsLayoutComponent } from "./settings-layout.component";
 import { SettingsPageId } from "./settings-pages";
@@ -55,7 +57,11 @@ export interface SettingsStoryOptions {
   page: SettingsPageId;
   device?: DeviceType;
   unlock?: Partial<UnlockStoryState>;
-  /** Mocks of the services the page's sections use. */
+  /** Feature flags, on top of the defaults. */
+  flags?: Partial<Record<FeatureFlag, unknown>>;
+  /** Members of the `DesktopSettingsService` mock, which every page's sections share. */
+  desktopSettings?: Record<string, unknown>;
+  /** Mocks of the other services the page's sections use. */
   providers?: Provider[];
 }
 
@@ -69,10 +75,21 @@ export function stored<T>(value: T): { $: BehaviorSubject<T>; set: (next: T) => 
  * The Settings view's routes and the services every page needs: Settings runs each page's setup
  * when it opens, whichever page is shown.
  */
-function baseProviders(page: SettingsPageId, device: DeviceType, unlock: UnlockStoryState) {
+function baseProviders(
+  {
+    page,
+    device = DeviceType.MacOsDesktop,
+    flags: storyFlags,
+    desktopSettings,
+  }: SettingsStoryOptions,
+  unlock: UnlockStoryState,
+) {
   const account = { id: "user-id", email: "user@example.com", name: "Story User" };
   // The Settings view renders in the app shell of the vfo1-foundation flag.
-  const flags: Partial<Record<FeatureFlag, unknown>> = { [FeatureFlag.VFO1Foundation]: true };
+  const flags: Partial<Record<FeatureFlag, unknown>> = {
+    [FeatureFlag.VFO1Foundation]: true,
+    ...storyFlags,
+  };
   const flag = (key: FeatureFlag) => (key in flags ? flags[key] : DefaultFeatureFlagValue[key]);
 
   return [
@@ -126,6 +143,14 @@ function baseProviders(page: SettingsPageId, device: DeviceType, unlock: UnlockS
         hasPersistentKey: async () => false,
       },
     },
+    {
+      provide: DesktopSettingsService,
+      useValue: { sshAgentEnabled$: of(false), ...desktopSettings },
+    },
+    {
+      provide: DesktopAutofillService,
+      useValue: { getPasskeyProviderState: async () => ({ registered: false, enabled: false }) },
+    },
     { provide: PinServiceAbstraction, useValue: { isPinSet: async () => unlock.pinSet } },
     {
       provide: UserVerificationService,
@@ -146,17 +171,12 @@ function baseProviders(page: SettingsPageId, device: DeviceType, unlock: UnlockS
 }
 
 /** A story of the Settings view, open on `page`. */
-export function settingsStory({
-  page,
-  device = DeviceType.MacOsDesktop,
-  unlock = {},
-  providers = [],
-}: SettingsStoryOptions): StoryObj {
-  const unlockState = { ...DEFAULT_UNLOCK_STATE, ...unlock };
+export function settingsStory(options: SettingsStoryOptions): StoryObj {
+  const unlockState = { ...DEFAULT_UNLOCK_STATE, ...options.unlock };
   return {
     decorators: [
       applicationConfig({
-        providers: [...baseProviders(page, device, unlockState), ...providers],
+        providers: [...baseProviders(options, unlockState), ...(options.providers ?? [])],
       }),
     ],
   };

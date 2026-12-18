@@ -1,0 +1,79 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { FormBuilder } from "@angular/forms";
+import { firstValueFrom } from "rxjs";
+import { concatMap, timeout } from "rxjs/operators";
+
+import { DialogService } from "@bitwarden/components";
+
+import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
+import { SettingDeclaration } from "../definitions/setting-definition";
+import { SettingsSwitchComponent } from "../shared/settings-switch.component";
+
+export const PRIVACY_SETTINGS = {
+  allowScreenshots: {
+    id: "allowScreenshots",
+    labelKey: "allowScreenshots",
+    descriptionKey: "allowScreenshotsDescVfo1",
+    keywords: ["settingsSearchKeywordsScreenshots"],
+  },
+} satisfies Record<string, SettingDeclaration>;
+
+/** The Privacy section: whether other apps can capture the window. Hidden on Linux. */
+@Component({
+  selector: "app-privacy-settings-section",
+  templateUrl: "privacy-settings-section.component.html",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [SettingsSwitchComponent],
+})
+export class PrivacySettingsSectionComponent implements OnInit {
+  protected readonly settings = PRIVACY_SETTINGS;
+
+  private readonly desktopSettingsService = inject(DesktopSettingsService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly dialogService = inject(DialogService);
+  private readonly formBuilder = inject(FormBuilder);
+
+  protected readonly form = this.formBuilder.nonNullable.group({ allowScreenshots: false });
+
+  async ngOnInit() {
+    const preventScreenshots = await firstValueFrom(
+      this.desktopSettingsService.preventScreenshots$,
+    );
+    this.form.setValue({ allowScreenshots: !preventScreenshots }, { emitEvent: false });
+
+    this.form.controls.allowScreenshots.valueChanges
+      .pipe(
+        concatMap((allowed) => this.saveAllowScreenshots(allowed)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+  }
+
+  private async saveAllowScreenshots(allowed: boolean) {
+    await this.desktopSettingsService.setPreventScreenshots(!allowed);
+
+    if (!allowed) {
+      const dialogRef = this.dialogService.openSimpleDialogRef({
+        title: { key: "confirmWindowStillVisibleTitle" },
+        content: { key: "confirmWindowStillVisibleContent" },
+        acceptButtonText: { key: "ok" },
+        cancelButtonText: null,
+        type: "info",
+      });
+      let confirmed: boolean;
+      try {
+        confirmed = !!(await firstValueFrom(dialogRef.closed.pipe(timeout(10000))));
+      } catch {
+        confirmed = false;
+      } finally {
+        await dialogRef.close();
+      }
+
+      if (!confirmed) {
+        await this.desktopSettingsService.setPreventScreenshots(false);
+        this.form.controls.allowScreenshots.setValue(true, { emitEvent: false });
+      }
+    }
+  }
+}
