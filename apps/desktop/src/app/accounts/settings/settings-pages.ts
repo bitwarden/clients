@@ -1,7 +1,8 @@
 import { SettingsSection } from "./definitions/setting-definition";
 import { GENERAL_SETTINGS_SECTIONS } from "./general/general-settings.sections";
+import { VAULT_SETTINGS_SECTIONS } from "./vault/vault-settings.sections";
 
-export type SettingsPageId = "general";
+export type SettingsPageId = "vault" | "general";
 
 export interface SettingsPage {
   readonly id: SettingsPageId;
@@ -15,6 +16,12 @@ export interface SettingsPage {
 
 /** Every settings page, in nav order. The path of each page's route is its id. */
 export const SETTINGS_PAGES: readonly SettingsPage[] = [
+  {
+    id: "vault",
+    labelKey: "vault",
+    descriptionKey: "settingsScopeAccountDesc",
+    sections: VAULT_SETTINGS_SECTIONS,
+  },
   {
     id: "general",
     labelKey: "general",

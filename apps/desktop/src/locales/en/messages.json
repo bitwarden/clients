@@ -2854,6 +2854,35 @@
   "settingsScopeDeviceDesc": {
     "message": "These settings apply to all Bitwarden accounts you use in the desktop app."
   },
+  "settingsScopeAccountDesc": {
+    "message": "These settings apply to your account on this device only."
+  },
+  "syncHeader": {
+    "message": "Sync",
+    "description": "Section heading on the vault settings page for syncing the vault."
+  },
+  "syncVaultHeading": {
+    "message": "Vault sync",
+    "description": "Label of the setting with the button and status for syncing the vault with the server."
+  },
+  "lastSyncLabel": {
+    "message": "Last sync: $DATE$",
+    "description": "Shows when the vault last synced successfully.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Jan 15, 2024, 9:30 AM"
+      }
+    }
+  },
+  "clipboardHeader": {
+    "message": "Clipboard",
+    "description": "Section heading on the vault settings page for clipboard options, such as clearing copied values."
+  },
+  "minimizeOnCopyToClipboardDescVfo1": {
+    "message": "Minimize app when copying an item's data to the clipboard.",
+    "description": "Description of the setting that minimizes the app after copying an item's data."
+  },
   "touchIdConsentMessage": {
     "message": "unlock your vault"
   },

@@ -1,0 +1,19 @@
+<app-settings-action
+  #action
+  [setting]="settings.syncVault"
+  [description]="'lastSyncLabel' | i18n: lastSyncText()"
+>
+  <button
+    type="button"
+    id="settings_button_sync-now"
+    bitButton
+    buttonType="secondary"
+    size="small"
+    class="tw-shrink-0 tw-whitespace-nowrap"
+    [attr.aria-describedby]="action.describedBy()"
+    [loading]="syncing()"
+    (click)="syncNow()"
+  >
+    {{ "syncNow" | i18n }}
+  </button>
+</app-settings-action>
