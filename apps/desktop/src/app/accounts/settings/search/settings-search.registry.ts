@@ -6,29 +6,15 @@ export interface SettingsSearchEntry extends SettingDeclaration {
   readonly page: SettingsPageId;
 }
 
-/** A settings section and the page that shows it. */
-export interface SettingsSearchSection extends SettingsSection {
-  readonly page: SettingsPageId;
-}
-
-/**
- * Collects the sections of every page, in page and section order, which with the settings' order is
- * the tiebreak order of search results.
- */
-export function collectSettingsSearch(
-  pages: readonly { readonly id: SettingsPageId; readonly sections: readonly SettingsSection[] }[],
-): SettingsSearchSection[] {
-  return pages.flatMap((page) => page.sections.map((section) => ({ ...section, page: page.id })));
-}
-
-/** The search entry of `setting`, one of `section`'s settings. */
+/** The search entry of `setting`, one of the settings of `section` on page `page`. */
 export function settingsSearchEntry(
-  section: SettingsSearchSection,
+  page: SettingsPageId,
+  section: SettingsSection,
   setting: SettingDeclaration,
 ): SettingsSearchEntry {
   return {
     ...setting,
-    page: section.page,
+    page,
     keywords: [section.headingKey, ...(setting.keywords ?? [])],
   };
 }

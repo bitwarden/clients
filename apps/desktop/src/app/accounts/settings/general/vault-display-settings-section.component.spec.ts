@@ -8,7 +8,7 @@ import { MessagingService } from "@bitwarden/common/platform/abstractions/messag
 import { VaultCopyButtonsService } from "@bitwarden/vault";
 
 import { settingElementId } from "../definitions/setting-definition";
-import { SETTINGS_SECTIONS, SettingsStateService } from "../definitions/settings-state.service";
+import { SETTINGS_STATE_PAGES, SettingsStateService } from "../definitions/settings-state.service";
 
 import { GENERAL_SETTINGS_SECTIONS } from "./general-settings.sections";
 import { VaultDisplaySettingsSectionComponent } from "./vault-display-settings-section.component";
@@ -39,7 +39,7 @@ describe("VaultDisplaySettingsSectionComponent", () => {
       imports: [VaultDisplaySettingsSectionComponent],
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SECTIONS, useValue: [{ ...section, page: "general" }] },
+        { provide: SETTINGS_STATE_PAGES, useValue: [{ id: "general", sections: [section] }] },
         { provide: DomainSettingsService, useValue: domainSettingsService },
         { provide: I18nService, useValue: i18nService },
         { provide: MessagingService, useValue: messagingService },

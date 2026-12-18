@@ -1,19 +1,16 @@
 import { InjectionToken, WritableSignal, inject, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 
-import { SettingsSearchSection } from "../search/settings-search.registry";
-
-import { SettingDeclaration, SettingOverrides } from "./setting-definition";
-import { SETTINGS_SECTIONS, SettingsStateService } from "./settings-state.service";
+import { SettingDeclaration, SettingOverrides, SettingsSection } from "./setting-definition";
+import { SETTINGS_STATE_PAGES, SettingsStateService } from "./settings-state.service";
 
 const SHOW_OPEN_AT_LOGIN = new InjectionToken<WritableSignal<boolean>>("SHOW_OPEN_AT_LOGIN");
 
 function section(
   settings: SettingDeclaration[],
   setup?: () => Record<string, SettingOverrides>,
-): SettingsSearchSection {
+): SettingsSection {
   return {
-    page: "general",
     id: settings.map((setting) => setting.id).join("-"),
     headingKey: "heading",
     component: class {},
@@ -25,11 +22,11 @@ function section(
 describe("SettingsStateService", () => {
   let showOpenAtLogin: WritableSignal<boolean>;
 
-  const create = (sections: SettingsSearchSection[]) => {
+  const create = (sections: SettingsSection[]) => {
     TestBed.configureTestingModule({
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SECTIONS, useValue: sections },
+        { provide: SETTINGS_STATE_PAGES, useValue: [{ id: "general", sections }] },
         { provide: SHOW_OPEN_AT_LOGIN, useValue: showOpenAtLogin },
       ],
     });

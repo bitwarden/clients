@@ -9,7 +9,7 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { settingElementId } from "../definitions/setting-definition";
-import { SETTINGS_SECTIONS, SettingsStateService } from "../definitions/settings-state.service";
+import { SETTINGS_STATE_PAGES, SettingsStateService } from "../definitions/settings-state.service";
 
 import { GENERAL_SETTINGS_SECTIONS } from "./general-settings.sections";
 import { StartupSettingsSectionComponent } from "./startup-settings-section.component";
@@ -49,7 +49,7 @@ describe("StartupSettingsSectionComponent", () => {
       imports: [StartupSettingsSectionComponent],
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SECTIONS, useValue: [{ ...section, page: "general" }] },
+        { provide: SETTINGS_STATE_PAGES, useValue: [{ id: "general", sections: [section] }] },
         { provide: DesktopSettingsService, useValue: desktopSettingsService },
         { provide: I18nService, useValue: i18nService },
         { provide: MessagingService, useValue: messagingService },

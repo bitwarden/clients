@@ -12,7 +12,7 @@ import { ActivatedRoute, Router, RouterOutlet } from "@angular/router";
 import { safeProvider } from "@bitwarden/ui-common";
 
 import { settingElementId } from "./definitions/setting-definition";
-import { SETTINGS_SECTIONS, SettingsStateService } from "./definitions/settings-state.service";
+import { SETTINGS_STATE_PAGES, SettingsStateService } from "./definitions/settings-state.service";
 import {
   SETTINGS_ROW_WAIT_MS,
   clearSettingsRowHighlight,
@@ -21,7 +21,6 @@ import {
 } from "./search/reveal-settings-row";
 import { SettingsSearchRefresh } from "./search/settings-search-refresh";
 import { SettingsSearchSelection } from "./search/settings-search.component";
-import { collectSettingsSearch } from "./search/settings-search.registry";
 import { SettingsPageComponent } from "./settings-page.component";
 import { SETTINGS_PAGES, SETTINGS_PAGE_ROUTE_DATA_KEY, SettingsPage } from "./settings-pages";
 
@@ -35,10 +34,7 @@ import { SETTINGS_PAGES, SETTINGS_PAGE_ROUTE_DATA_KEY, SettingsPage } from "./se
   providers: [
     safeProvider(SettingsSearchRefresh),
     safeProvider(SettingsStateService),
-    safeProvider({
-      provide: SETTINGS_SECTIONS,
-      useValue: collectSettingsSearch(SETTINGS_PAGES),
-    }),
+    safeProvider({ provide: SETTINGS_STATE_PAGES, useValue: SETTINGS_PAGES }),
   ],
   imports: [RouterOutlet],
 })
