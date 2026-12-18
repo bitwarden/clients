@@ -132,13 +132,18 @@ export class UserClient {
    * was `unlocked` or `ready` before. A correct request on an `unlocked` or `ready` client moves it
    * to `unlocked`, so `ready$` emits false until the organization keys are applied again.
    *
+   * A lock that lands while the held keys are cleared or while the request unlocks the client
+   * wins: the unlock rejects and the client stays `locked` with no keys.
+   *
    * @throws Any SDK error, for example for a wrong PIN or password. The client is then in the
    * state it was in, or `locked` if it held a user key.
+   * @throws {SdkClientUnavailableError} with reason `locked` if a lock lands while a held key is
+   * replaced
    */
   async unlock(request: InitUserCryptoRequest): Promise<Rc<PasswordManagerClient>> {
     const client = await this.client();
     this.throwIfDisposed();
-    let from = this.state as ClientState;
+    const from = this.state as ClientState;
 
     try {
       await sdkUnlock(client, request);
@@ -146,21 +151,55 @@ export class UserClient {
       if (!(isUnlockError(e) && e.variant === "AlreadyUnlocked")) {
         throw e;
       }
-
-      // A disposal during the SDK call must not be replaced by the `locked` state.
-      this.throwIfDisposed();
-      await this.lockClient(client);
-      this.throwIfDisposed();
-      from = this.state as ClientState;
-      // A key that another unlock sets in the meantime makes this fail with `AlreadyUnlocked`
-      // again, and the error is returned to the caller.
-      await sdkUnlock(client, request);
+      return await this.unlockFromNoKeys(client, from, request);
     }
 
     this.throwIfDisposed();
     if (this.state === from) {
       this.setState({ kind: "unlocked", client });
     }
+    return client;
+  }
+
+  /**
+   * Clears the keys that the client holds, then unlocks it with the request. A lock or logout that
+   * lands in between wins.
+   *
+   * @param from The state the unlock started from
+   */
+  private async unlockFromNoKeys(
+    client: Rc<PasswordManagerClient>,
+    from: ClientState,
+    request: InitUserCryptoRequest,
+  ): Promise<Rc<PasswordManagerClient>> {
+    this.throwIfDisposed();
+    if (this.state !== from) {
+      // A lock landed during the first SDK call and cleared the keys.
+      throw new SdkClientUnavailableError(this.userId, "locked");
+    }
+
+    // `lockClient` sets the `locked` state before it awaits the SDK, so `cleared` is the state
+    // this unlock set. Any other state later means that another lock landed.
+    const clearing = this.lockClient(client);
+    const cleared = this.state;
+    await clearing;
+    this.throwIfDisposed();
+    if (this.state !== cleared) {
+      throw new SdkClientUnavailableError(this.userId, "locked");
+    }
+
+    // A key that another unlock sets in the meantime makes this fail with `AlreadyUnlocked`
+    // again, and the error is returned to the caller.
+    await sdkUnlock(client, request);
+
+    this.throwIfDisposed();
+    if (this.state !== cleared) {
+      // The lock's SDK call can clear the store before this unlock sets the key, so the key is
+      // cleared again.
+      await this.lockClient(client);
+      throw new SdkClientUnavailableError(this.userId, "locked");
+    }
+    this.setState({ kind: "unlocked", client });
     return client;
   }
 

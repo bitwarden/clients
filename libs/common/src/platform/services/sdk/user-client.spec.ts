@@ -38,6 +38,8 @@ describe("UserClient", () => {
   let crypto!: MockProxy<CryptoClient>;
   let unlockClient!: MockProxy<UnlockClient>;
   let loadFlags!: jest.Mock;
+  /** Whether the mocked SDK client holds a user key. */
+  let holdsUserKey = false;
 
   beforeEach(() => {
     logService = mock<LogService>();
@@ -48,7 +50,7 @@ describe("UserClient", () => {
     client.platform.mockReturnValue({ load_flags: loadFlags } as any);
     // Behaves like the SDK: unlocking a client that holds a user key fails with `AlreadyUnlocked`
     // and leaves the key alone, and locking clears the key.
-    let holdsUserKey = false;
+    holdsUserKey = false;
     unlockClient = mock<UnlockClient>();
     unlockClient.unlock.mockImplementation(async () => {
       if (holdsUserKey) {
@@ -346,6 +348,71 @@ describe("UserClient", () => {
         expect(unlockClient.unlock).toHaveBeenLastCalledWith({ legacy: keyRequest });
         expect(user.kind).toBe("ready");
         expect(tracker.emissions).toEqual([true, false, true]);
+      });
+
+      it("rejects and stays locked with no key when a lock lands during the first SDK call", async () => {
+        const user = await createReady();
+        unlockClient.unlock.mockClear();
+        let finishFirstCall!: () => void;
+        unlockClient.unlock.mockImplementationOnce(async () => {
+          await new Promise<void>((resolve) => (finishFirstCall = resolve));
+          throw unlockError("AlreadyUnlocked");
+        });
+
+        const unlock = user.unlock(request);
+        await settle();
+        await user.lock();
+        finishFirstCall();
+
+        await expect(unlock).rejects.toThrow(SdkClientUnavailableError);
+        expect(unlockClient.unlock).toHaveBeenCalledTimes(1);
+        expect(user.kind).toBe("locked");
+        expect(holdsUserKey).toBe(false);
+      });
+
+      it("rejects and stays locked with no key when a lock lands during the retry", async () => {
+        const user = await createReady();
+        unlockClient.unlock.mockClear();
+        let finishRetry!: () => void;
+        unlockClient.unlock
+          .mockImplementationOnce(async () => {
+            throw unlockError("AlreadyUnlocked");
+          })
+          .mockImplementationOnce(async () => {
+            await new Promise<void>((resolve) => (finishRetry = resolve));
+            // The SDK sets the key after the lock cleared the store.
+            holdsUserKey = true;
+          });
+
+        const unlock = user.unlock(request);
+        await settle();
+        expect(unlockClient.unlock).toHaveBeenCalledTimes(2);
+        await user.lock();
+        finishRetry();
+
+        await expect(unlock).rejects.toThrow(SdkClientUnavailableError);
+        expect(user.kind).toBe("locked");
+        expect(holdsUserKey).toBe(false);
+      });
+
+      it("rejects and stays locked when a lock lands while the held keys are cleared", async () => {
+        const user = await createReady();
+        unlockClient.unlock.mockClear();
+        let finishClear!: () => void;
+        unlockClient.lock.mockImplementationOnce(async () => {
+          await new Promise<void>((resolve) => (finishClear = resolve));
+          holdsUserKey = false;
+        });
+
+        const unlock = user.unlock(request);
+        await settle();
+        await user.lock();
+        finishClear();
+
+        await expect(unlock).rejects.toThrow(SdkClientUnavailableError);
+        expect(unlockClient.unlock).toHaveBeenCalledTimes(1);
+        expect(user.kind).toBe("locked");
+        expect(holdsUserKey).toBe(false);
       });
 
       it("rejects a decrypted key that the SDK does not accept, and leaves the client locked", async () => {
