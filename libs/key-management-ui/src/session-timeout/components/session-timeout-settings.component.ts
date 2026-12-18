@@ -137,6 +137,8 @@ export class SessionTimeoutSettingsComponent implements OnInit {
   );
 
   private userId!: UserId;
+  // Number of timeout changes made in this form that are queued or still being saved
+  private readonly pendingTimeoutSaves$ = new BehaviorSubject<number>(0);
 
   get canLock() {
     return this.availableTimeoutActions().includes(VaultTimeoutAction.Lock);
@@ -167,10 +169,16 @@ export class SessionTimeoutSettingsComponent implements OnInit {
     );
 
     // Sync form with reactive timeout updates to handle race condition where policies
-    // load asynchronously and may override the initially set timeout value
-    this.vaultTimeoutSettingsService
-      .getVaultTimeoutByUserId$(this.userId)
+    // load asynchronously and may override the initially set timeout value.
+    // Updates are held back while changes from this form are being saved, otherwise the
+    // previously saved values overwrite the newer value the user is still editing.
+    combineLatest([
+      this.vaultTimeoutSettingsService.getVaultTimeoutByUserId$(this.userId),
+      this.pendingTimeoutSaves$,
+    ])
       .pipe(
+        filter(([, pendingTimeoutSaves]) => pendingTimeoutSaves === 0),
+        map(([timeout]) => timeout),
         filter((timeout) => this.formGroup.controls.timeout.value !== timeout),
         tap((timeout) =>
           this.logService.debug(
@@ -219,8 +227,13 @@ export class SessionTimeoutSettingsComponent implements OnInit {
         filter((value) => value != null),
         distinctUntilChanged(),
         pairwise(),
+        tap(() => this.pendingTimeoutSaves$.next(this.pendingTimeoutSaves$.value + 1)),
         concatMap(async ([previousValue, newValue]) => {
-          await this.saveTimeout(previousValue, newValue);
+          try {
+            await this.saveTimeout(previousValue, newValue);
+          } finally {
+            this.pendingTimeoutSaves$.next(this.pendingTimeoutSaves$.value - 1);
+          }
         }),
         takeUntilDestroyed(this.destroyRef),
       )

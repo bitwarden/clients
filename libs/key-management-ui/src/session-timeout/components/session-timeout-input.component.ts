@@ -3,6 +3,7 @@
 import { CommonModule } from "@angular/common";
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   inject,
@@ -85,6 +86,7 @@ export class SessionTimeoutInputComponent implements ControlValueAccessor, Valid
   private readonly destroyRef = inject(DestroyRef);
   private readonly sessionTimeoutTypeService = inject(SessionTimeoutTypeService);
   private readonly logService = inject(LogService);
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
 
   readonly availableTimeoutOptions = input.required<VaultTimeoutOption[]>();
 
@@ -174,22 +176,10 @@ export class SessionTimeoutInputComponent implements ControlValueAccessor, Valid
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((value) => {
-        const current = isVaultTimeoutTypeNumeric(value)
-          ? (value as number)
-          : VaultTimeoutNumberType.EightHours;
-
         // This cannot emit an event b/c it would cause form.valueChanges to fire again
         // and we are already handling that above so just silently update
         // custom fields when vaultTimeout changes to a non-custom value
-        this.form.patchValue(
-          {
-            custom: {
-              hours: Math.floor(current / 60),
-              minutes: current % 60,
-            },
-          },
-          { emitEvent: false },
-        );
+        this.form.patchValue({ custom: this.toCustomValue(value) }, { emitEvent: false });
 
         this.form.controls.custom.markAllAsTouched();
       });
@@ -208,6 +198,9 @@ export class SessionTimeoutInputComponent implements ControlValueAccessor, Valid
       return;
     }
 
+    // Values written by the parent form are updated silently. Emitting them would call
+    // onChange and save the (possibly stale) value again, which in turn gets written back here
+    // and makes the input oscillate between values while the user is typing.
     // Normalize the custom numeric value to preset (i.e. 1 minute), otherwise set as custom
     const options = this.availableTimeoutOptions();
     const matchingOption = options.some((opt) => opt.value === value);
@@ -215,24 +208,31 @@ export class SessionTimeoutInputComponent implements ControlValueAccessor, Valid
       this.logService.debug(
         `[SessionTimeoutInputComponent] form control write value as custom ${value}`,
       );
-      this.form.setValue({
-        vaultTimeout: VaultTimeoutStringType.Custom,
-        custom: {
-          hours: Math.floor((value as number) / 60),
-          minutes: (value as number) % 60,
+      this.form.setValue(
+        {
+          vaultTimeout: VaultTimeoutStringType.Custom,
+          custom: this.toCustomValue(value),
         },
-      });
-      return;
+        { emitEvent: false },
+      );
+    } else {
+      this.logService.debug(
+        `[SessionTimeoutInputComponent] form control write value as preset ${value}`,
+      );
+
+      // Also initialize the custom fields, since the vaultTimeout valueChanges subscription
+      // doesn't run for silent updates
+      this.form.setValue(
+        {
+          vaultTimeout: value,
+          custom: this.toCustomValue(value),
+        },
+        { emitEvent: false },
+      );
+      this.form.controls.custom.markAllAsTouched();
     }
 
-    this.logService.debug(
-      `[SessionTimeoutInputComponent] form control write value as preset ${value}`,
-    );
-
-    // For string values (e.g., "onLocked", "never"), set directly
-    this.form.patchValue({
-      vaultTimeout: value,
-    });
+    this.changeDetectorRef.markForCheck();
   }
 
   registerOnChange(onChange: (vaultTimeout: VaultTimeout) => void): void {
@@ -257,6 +257,17 @@ export class SessionTimeoutInputComponent implements ControlValueAccessor, Valid
 
   registerOnValidatorChange(fn: () => void): void {
     this.validatorChange = fn;
+  }
+
+  private toCustomValue(vaultTimeout: VaultTimeout): { hours: number; minutes: number } {
+    const minutes = isVaultTimeoutTypeNumeric(vaultTimeout)
+      ? (vaultTimeout as number)
+      : VaultTimeoutNumberType.EightHours;
+
+    return {
+      hours: Math.floor(minutes / 60),
+      minutes: minutes % 60,
+    };
   }
 
   private getTotalMinutesFromCustomValue(customValue: SessionTimeoutFormValue["custom"]): number {
