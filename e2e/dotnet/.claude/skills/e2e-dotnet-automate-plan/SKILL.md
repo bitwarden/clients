@@ -99,7 +99,7 @@ See `e2e/dotnet/.claude/references/platform-scope.md` for platform detection key
 **CRITICAL**: Before proposing a new test class, search for existing ones:
 
 1. **Identify Feature Area**: From Gherkin scenario (e.g., "Vault", "Settings", "Authentication")
-2. **Search Test Classes**: Use Glob to find `e2e/dotnet/Bitwarden.{Platform}.Tests/**/*.cs`. `{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. So `Bitwarden.{Platform}` is e.g. `Bitwarden.Desktop` and `Bitwarden.{Platform}.Tests` is `Bitwarden.Desktop.Tests`. CLI has no page objects.
+2. **Search Test Classes**: Use Glob to find `**/Bitwarden.{Platform}.Tests/**/*.cs`. `{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. So `Bitwarden.{Platform}` is e.g. `Bitwarden.Desktop` and `Bitwarden.{Platform}.Tests` is `Bitwarden.Desktop.Tests`. CLI has no page objects.
 3. **Read Candidates**: Read test classes that match the feature area
 4. **Check Affinity**: Look for tests with similar:
    - Team attribute `[Team(Team.{TeamName})]`
@@ -117,7 +117,7 @@ See `e2e/dotnet/.claude/references/platform-scope.md` for platform detection key
 Skip for CLI, which has no page objects (tests call `bw` through `Bitwarden.CommandLine/Extensions/CommandExtensions/`).
 
 1. List each page or component the Gherkin steps touch.
-2. Search `e2e/dotnet/Bitwarden.{Platform}/PageObjects/**/*.cs` for each one, and read the matches to see which elements and methods already exist.
+2. Search `**/Bitwarden.{Platform}/PageObjects/**/*.cs` for each one, and read the matches to see which elements and methods already exist.
 3. Mark each as **Exists**, **Needs elements** (name the missing elements), or **Missing**. Don't guess selectors here. `e2e-dotnet-page-object-maintenance` finds them during execution.
 4. Plan the `// Arrange` data per `e2e/dotnet/.claude/rules/e2e-dotnet-07-test-data-setup.md`: the tier, the `Seeded*` helpers to reuse, and any Seeder scene or API controller wrapper that's missing and needs adding.
 
@@ -191,7 +191,7 @@ Use `TaskCreate`/`TaskUpdate` to track analysis progress:
 
 Review the plan above. You can:
 
-- **Accept as-is**: Run `/e2e-dotnet-automate-execute` to generate the code
+- **Accept as-is**: Run `/e2e-dotnet-automate-execute` to generate the code. If Claude was started from the repo root, restart it from `e2e/dotnet/` first
 - **Modify**: Tell me what to change (different test class, different name, etc.) and I'll update the plan
 - **Cancel**: No code will be written
 

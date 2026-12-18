@@ -92,13 +92,13 @@ Grep pattern: "Browser\.Wait\.Until|WaitConditions\."
 ### Find similar page objects
 
 ```
-Glob pattern: "e2e/dotnet/Bitwarden.{Platform}/PageObjects/**/*.cs"
+Glob pattern: "**/Bitwarden.{Platform}/PageObjects/**/*.cs"
 ```
 
 ### Find similar tests
 
 ```
-Glob pattern: "e2e/dotnet/Bitwarden.{Platform}.Tests/**/*Tests.cs"
+Glob pattern: "**/Bitwarden.{Platform}.Tests/**/*Tests.cs"
 ```
 
 ## Anti-Patterns to Avoid

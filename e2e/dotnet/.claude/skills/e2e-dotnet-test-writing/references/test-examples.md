@@ -35,17 +35,18 @@ public class Search : TestBase
         account.AddLoginCipher(new LoginCipherOptions { Name = itemName });
         account.AddLoginCipher(new LoginCipherOptions { Name = otherItemName });
         var vaultPage = Browser.GoToPage<LoginPage>().LogIn(account);
+        // The non-matching item must be listed first, or its absence after the search proves nothing
+        Browser.Wait.Until(_ => vaultPage.Table.RowExists(otherItemName));
 
         // Act
         vaultPage.SearchVaultFor(itemName);
 
         // Assert
-        var matchShown = Browser.Wait.Until(_ => vaultPage.Table.RowExists(itemName));
-        var otherHidden = Browser.Wait.Until(_ => !vaultPage.Table.RowExists(otherItemName));
+        // Is.X.After polls, so each check can fail (asserting on Wait.Until's result can't)
         Assert.Multiple(() =>
         {
-            Assert.That(matchShown, "Matching item should be shown");
-            Assert.That(otherHidden, "Non-matching item should be filtered out");
+            Assert.That(() => vaultPage.Table.RowExists(itemName), Is.True.After(10000, 250), "Matching item should be shown");
+            Assert.That(() => vaultPage.Table.RowExists(otherItemName), Is.False.After(10000, 250), "Non-matching item should be filtered out");
         });
     }
 }
@@ -80,7 +81,7 @@ public class KeyboardShortcuts : TestBase
         Desktop.Menu.View.SearchVault();
 
         // Assert
-        Assert.That(vaultPage.Toolbar.SearchField.IsFocused, Is.True, "Search field should receive focus after the search shortcut.");
+        Assert.That(() => vaultPage.Toolbar.SearchField.IsFocused, Is.True.After(5000, 250), "Search field should receive focus after the search shortcut.");
     }
 
     private void Login()
@@ -136,17 +137,16 @@ public class Search : TestBase
         _account.AddSecureNoteCipher(otherNote);
         Login();
         var vaultPage = Browser.GoToPage<VaultPage>();
+        Browser.Wait.Until(_ => vaultPage.ItemExists(otherNote.Name));
 
         // Act
         vaultPage.VaultSearch(searchText);
 
         // Assert
-        var matchShown = Browser.Wait.Until(_ => vaultPage.ItemExists(note.Name));
-        var otherHidden = Browser.Wait.Until(_ => !vaultPage.ItemExists(otherNote.Name));
         Assert.Multiple(() =>
         {
-            Assert.That(matchShown, "Matching note should be shown");
-            Assert.That(otherHidden, "Non-matching note should be filtered out");
+            Assert.That(() => vaultPage.ItemExists(note.Name), Is.True.After(10000, 250), "Matching note should be shown");
+            Assert.That(() => vaultPage.ItemExists(otherNote.Name), Is.False.After(10000, 250), "Non-matching note should be filtered out");
         });
     }
 

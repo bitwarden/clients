@@ -18,13 +18,13 @@
 Grep pattern: "YourSelectorText|YourMethodName"
 
 # Find similar page objects
-Glob pattern: "e2e/dotnet/Bitwarden.{Platform}/PageObjects/**/*.cs"
+Glob pattern: "**/Bitwarden.{Platform}/PageObjects/**/*.cs"
 
 # Find similar tests
-Glob pattern: "e2e/dotnet/Bitwarden.{Platform}.Tests/**/*Tests.cs"
+Glob pattern: "**/Bitwarden.{Platform}.Tests/**/*Tests.cs"
 
 # Check shared components first
-Glob pattern: "e2e/dotnet/Bitwarden.*/PageObjects/Shared/Components/*.cs"
+Glob pattern: "**/Bitwarden.*/PageObjects/Shared/Components/*.cs"
 ```
 
 ## Check Before Creating

@@ -42,7 +42,7 @@ Parse scenario to identify:
 
 `{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. So `Bitwarden.{Platform}` is e.g. `Bitwarden.Desktop` and `Bitwarden.{Platform}.Tests` is `Bitwarden.Desktop.Tests`. CLI has no page objects.
 
-Search `e2e/dotnet/Bitwarden.{Platform}.Tests/**/*.cs` for existing class matching:
+Search `**/Bitwarden.{Platform}.Tests/**/*.cs` for existing class matching:
 
 - Team attribute
 - Capability gates (`[RequiresCapability(...)]`)
@@ -52,7 +52,7 @@ Search `e2e/dotnet/Bitwarden.{Platform}.Tests/**/*.cs` for existing class matchi
 
 ### 3. Page Objects
 
-Skip for CLI. Search `e2e/dotnet/Bitwarden.{Platform}/PageObjects/**/*.cs` for required page objects. If missing, invoke `e2e-dotnet-page-object-maintenance` skill (auto-detects platform).
+Skip for CLI. Search `**/Bitwarden.{Platform}/PageObjects/**/*.cs` for required page objects. If missing, invoke `e2e-dotnet-page-object-maintenance` skill (auto-detects platform).
 
 ### 4. Write Test
 

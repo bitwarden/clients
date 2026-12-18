@@ -58,7 +58,7 @@ Use `gh pr view <number> --repo <owner/repo>` and `gh pr diff <number> --repo <o
 
 **Server Changes** (Seeder scenes and queries, endpoints, request/response models):
 
-- Identify affected Seeder wrappers and API controllers in `e2e/dotnet/Bitwarden.API`
+- Identify affected Seeder wrappers and API controllers in `e2e/dotnet/Bitwarden.API` and `e2e/dotnet/Bitwarden.API.Admin`
 - Document breaking changes in request/response contracts
 - Note new or removed scenes and endpoints
 
@@ -83,7 +83,7 @@ Use `gh pr view <number> --repo <owner/repo>` and `gh pr diff <number> --repo <o
 - Note gaps in coverage for new features
 - A test change needs a reason tied to the test being wrong (the PR changed intended behavior). If the PR looks like it broke behavior the test correctly checks, list it as a possible product bug, not a test update.
 
-**Bitwarden.API wrappers**:
+**Bitwarden.API and Bitwarden.API.Admin wrappers**:
 
 - List Seeder wrapper and controller files that would need updates
 - Document model changes needed
@@ -202,7 +202,7 @@ List features added that don't have test coverage:
 
 - **Page Objects**: X files to update
 - **Tests**: Y tests to update, Z new tests needed
-- **Bitwarden.API wrappers**: N files to update
+- **Bitwarden.API and Bitwarden.API.Admin wrappers**: N files to update
 
 ### Next Steps
 

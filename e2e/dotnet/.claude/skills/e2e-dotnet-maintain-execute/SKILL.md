@@ -86,7 +86,7 @@ dotnet format
 
 ### Step 5: Run the Affected Tests
 
-Run each test the plan touched with `dotnet test Bitwarden.{Platform}.Tests --filter "Description=<testmo-id>"` from `e2e/dotnet/`. Running needs a configured environment and Seeder settings (see `e2e/dotnet/.claude/references/configuration-decision-rule.md`). If they aren't set up, say the test wasn't run instead of reporting it as passing. Base the "Possible Product Bugs" output only on tests that ran and failed, and list any that weren't run.
+Run each test the plan touched, including every test under the plan's Possible Product Bugs, with `dotnet test Bitwarden.{Platform}.Tests --filter "Description=<testmo-id>"` from `e2e/dotnet/`. Running needs a configured environment and Seeder settings (see `e2e/dotnet/.claude/references/configuration-decision-rule.md`). If they aren't set up, say the test wasn't run instead of reporting it as passing. Report Possible Product Bugs as the plan's entries plus any new failures, and mark each one confirmed (ran and failed) or not run.
 
 If the build fails, analyze errors and fix issues before reporting.
 
@@ -109,7 +109,7 @@ Use `TaskCreate`/`TaskUpdate` to track execution progress:
 
 ## Output
 
-**If no updates were needed**: Report that the plan was executed and no test automation changes were required, and carry forward the plan's Possible Product Bugs (or "None").
+**If no updates were needed**: Report that the plan was executed and no test automation changes were required, and still run and report the plan's Possible Product Bugs as in Step 5 (or "None").
 
 **If updates were made**, provide:
 

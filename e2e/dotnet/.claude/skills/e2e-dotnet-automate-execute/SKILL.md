@@ -48,7 +48,7 @@ Check the conversation context for a completed `/e2e-dotnet-automate-plan` outpu
 
 Invoke `e2e-dotnet-page-object-maintenance` skill (auto-detects platform) for each page object the plan marks **Missing** (create it) or **Needs elements** (add the named elements). Skip rows marked **Exists**.
 
-**Before creating**: Search `e2e/dotnet/Bitwarden.{Platform}/PageObjects/**/*.cs` for existing page objects (verify plan assessment is still accurate). `{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. So `Bitwarden.{Platform}` is e.g. `Bitwarden.Desktop` and `Bitwarden.{Platform}.Tests` is `Bitwarden.Desktop.Tests`. CLI has no page objects. Skip this step for CLI.
+**Before creating**: Search `**/Bitwarden.{Platform}/PageObjects/**/*.cs` for existing page objects (verify plan assessment is still accurate). `{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. So `Bitwarden.{Platform}` is e.g. `Bitwarden.Desktop` and `Bitwarden.{Platform}.Tests` is `Bitwarden.Desktop.Tests`. CLI has no page objects. Skip this step for CLI.
 
 ### Step 1b: Add Seeder/API Wrappers (if needed)
 

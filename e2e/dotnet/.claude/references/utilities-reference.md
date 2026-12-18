@@ -21,7 +21,7 @@ var (filePath, fileName) = FileGenerator.GenerateRandomImageFile();
 // Directory helpers
 DirectoryHelper.DownloadsDirectory.Get()
 DirectoryHelper.DownloadsDirectory.GetFilePath(fileName)
-DirectoryHelper.DownloadsDirectory.FileExists(fileName)
+DirectoryHelper.DownloadsDirectory.SubDirectory().WaitForFile(fileName) // waits for a download; don't poll FileExists
 DirectoryHelper.BuildsDirectory.GetFilePath(fileName)
 DirectoryHelper.OutputDirectory.Get()
 ```

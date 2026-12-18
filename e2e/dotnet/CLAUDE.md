@@ -24,7 +24,7 @@ Run `npm run prettier` from the repo root.
 
 ## Project Structure
 
-Paths are relative to `e2e/dotnet/`. `{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. Tests go in `Bitwarden.{Platform}.Tests/` (e.g. `Bitwarden.Desktop.Tests/`) and page objects in `Bitwarden.{Platform}/PageObjects/`. CLI has no page objects.
+File references in these docs start at the repo root (`e2e/dotnet/...`). If Claude was started in `e2e/dotnet/`, drop that prefix. Glob patterns start with `**/` so they match from either place. `{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. Tests go in `Bitwarden.{Platform}.Tests/` (e.g. `Bitwarden.Desktop.Tests/`) and page objects in `Bitwarden.{Platform}/PageObjects/`. CLI has no page objects.
 
 - **Platform Projects** (`Bitwarden.{Platform}/`): Page objects, components, services
 - **Test Projects** (`Bitwarden.{Platform}.Tests/`): Test classes inheriting TestBase
