@@ -1,6 +1,6 @@
 # Platform Scope Reference
 
-Canonical platform-to-project mappings for the .NET end-to-end suite. Projects live under `e2e/dotnet/`. In globs, `{Platform}` is the project name: Web is `Bitwarden.Web`, Extension is `Bitwarden.Extension`, Desktop is `Bitwarden.Desktop`, CLI is `Bitwarden.CommandLine`. Tests go in `Bitwarden.{Platform}.Tests/` (e.g. `Bitwarden.Desktop.Tests/`) and page objects in `Bitwarden.{Platform}/PageObjects/`. CLI has no page objects.
+Canonical platform-to-project mappings for the .NET end-to-end suite. Projects live under `e2e/dotnet/`. In globs, `{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. Tests go in `Bitwarden.{Platform}.Tests/` (e.g. `Bitwarden.Desktop.Tests/`) and page objects in `Bitwarden.{Platform}/PageObjects/`. CLI has no page objects.
 
 ## Test Projects & Page Objects
 

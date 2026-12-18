@@ -33,4 +33,4 @@ Writes under `e2e/dotnet/Bitwarden.API/` and `e2e/dotnet/Bitwarden.API.Admin/` o
 
 ## Done When
 
-`dotnet build` in `e2e/dotnet/` succeeds. Report each wrapper added with its file path.
+`dotnet build` and `dotnet format` in `e2e/dotnet/` succeed. Report each wrapper added with its file path.

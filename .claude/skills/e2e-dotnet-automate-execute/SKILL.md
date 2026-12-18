@@ -9,7 +9,9 @@ allowed-tools:
     Edit,
     Glob,
     Grep,
-    Bash,
+    Bash(dotnet build *),
+    Bash(dotnet format *),
+    Bash(dotnet test *),
     Skill,
     Task,
     AskUserQuestion,
@@ -46,7 +48,7 @@ Check the conversation context for a completed `/e2e-dotnet-automate-plan` outpu
 
 Invoke `e2e-dotnet-page-object-maintenance` skill (auto-detects platform) only if the plan identifies missing page objects.
 
-**Before creating**: Search `e2e/dotnet/Bitwarden.{Platform}/PageObjects/**/*.cs` for existing page objects (verify plan assessment is still accurate). `{Platform}` is the project name: Web is `Bitwarden.Web`, Extension is `Bitwarden.Extension`, Desktop is `Bitwarden.Desktop`, CLI is `Bitwarden.CommandLine`. CLI has no page objects. Skip this step for CLI.
+**Before creating**: Search `e2e/dotnet/Bitwarden.{Platform}/PageObjects/**/*.cs` for existing page objects (verify plan assessment is still accurate). `{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. So `Bitwarden.{Platform}` is e.g. `Bitwarden.Desktop` and `Bitwarden.{Platform}.Tests` is `Bitwarden.Desktop.Tests`. CLI has no page objects. Skip this step for CLI.
 
 ### Step 2: Add Test Method to Class
 
@@ -59,7 +61,7 @@ Invoke `e2e-dotnet-test-writing` skill (auto-detects platform) with:
 - Proposed test method name from the plan
 - Clear instruction: "Add test method" or "Create new test class"
 
-**Before adding to an existing class, check its class-level `[RequiresCapability(...)]`** and create a new class instead if it doesn't fit the new test (see `.claude/skills/e2e-dotnet-test-writing/references/test-examples.md`). Derive the new class name and path from the sibling classes in the same test project, and state in the final summary that the plan's test-class decision was superseded and why.
+**Before adding to an existing class, check its class-level `[RequiresCapability(...)]`** (see `.claude/skills/e2e-dotnet-test-writing/references/test-examples.md`). If it doesn't fit the new test, stop and ask the user with `AskUserQuestion` before changing the approved test class. Propose a new class name and path derived from the sibling classes in the same test project, and only create it once the user agrees.
 
 ### Step 3: Build Validation
 
@@ -67,9 +69,10 @@ Build the solution from `e2e/dotnet/` to verify generated code compiles:
 
 ```bash
 dotnet build
+dotnet format
 ```
 
-If the build fails, analyze errors and fix issues before reporting.
+If the build fails, analyze errors and fix issues before reporting. Then run the new test with `dotnet test Bitwarden.{Platform}.Tests --filter "Description=<testmo-id>"` from `e2e/dotnet/`. Running needs a configured environment and Seeder settings (see `.claude/references/e2e-dotnet/configuration-decision-rule.md`). If they aren't set up, say the test wasn't run instead of reporting it as passing.
 
 ## Failing Tests
 

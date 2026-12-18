@@ -25,6 +25,8 @@ Expert Test Automation Engineer translating Gherkin scenarios into NUnit test cl
 3. Structure with AAA pattern (Arrange/Act/Assert)
 4. Add required attributes
 5. Set up `// Arrange` data per `.claude/rules/e2e-dotnet-07-test-data-setup.md`.
+6. Run `dotnet build` and `dotnet format` from `e2e/dotnet/` and fix any errors before handing back.
+7. Run the new test with `dotnet test Bitwarden.{Platform}.Tests --filter "Description=<testmo-id>"` from `e2e/dotnet/`. Running needs a configured environment and Seeder settings (see `.claude/references/e2e-dotnet/configuration-decision-rule.md`). If they aren't set up, say the test wasn't run instead of reporting it as passing.
 
 ## Naming & Style
 

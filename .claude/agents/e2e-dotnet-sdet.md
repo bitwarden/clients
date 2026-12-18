@@ -40,7 +40,7 @@ Parse scenario to identify:
 
 ### 2. Find Test Class
 
-`{Platform}` is the project name: Web is `Bitwarden.Web`, Extension is `Bitwarden.Extension`, Desktop is `Bitwarden.Desktop`, CLI is `Bitwarden.CommandLine`. CLI has no page objects.
+`{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. So `Bitwarden.{Platform}` is e.g. `Bitwarden.Desktop` and `Bitwarden.{Platform}.Tests` is `Bitwarden.Desktop.Tests`. CLI has no page objects.
 
 Search `e2e/dotnet/Bitwarden.{Platform}.Tests/**/*.cs` for existing class matching:
 
@@ -64,7 +64,8 @@ Invoke `e2e-dotnet-test-writing` skill (auto-detects platform) with:
 
 **Iteration**:
 
-- Continue the fix, run, ask cycle until test passes or user chooses to stop
+- After each change, run `dotnet build` and `dotnet format` from `e2e/dotnet/`, then run the test with `dotnet test Bitwarden.{Platform}.Tests --filter "Description=<testmo-id>"`. If the environment and Seeder settings aren't configured, say the test wasn't run instead of reporting it as passing.
+- Continue the fix, run, ask cycle until the test passes or the user chooses to stop
 - Never edit a test to make failing product code pass. Changing an assertion, expected value, or wait, or removing a check, needs a stated reason that the test itself is wrong. Otherwise report the failure as a possible product bug.
 
 ## Required Inputs

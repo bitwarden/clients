@@ -9,10 +9,11 @@ allowed-tools:
     Edit,
     Glob,
     Grep,
-    Bash,
+    Bash(dotnet build *),
+    Bash(dotnet format *),
+    Bash(dotnet test *),
     Skill,
     Task,
-    WebFetch,
     AskUserQuestion,
     TaskCreate,
     TaskUpdate,
@@ -77,7 +78,12 @@ Build the solution from `e2e/dotnet/` to verify all changes compile successfully
 
 ```bash
 dotnet build
+dotnet format
 ```
+
+### Step 5: Run the Affected Tests
+
+Run each test the plan touched with `dotnet test Bitwarden.{Platform}.Tests --filter "Description=<testmo-id>"` from `e2e/dotnet/`. Running needs a configured environment and Seeder settings (see `.claude/references/e2e-dotnet/configuration-decision-rule.md`). If they aren't set up, say the test wasn't run instead of reporting it as passing. Base the "Possible Product Bugs" output only on tests that ran and failed, and list any that weren't run.
 
 If the build fails, analyze errors and fix issues before reporting.
 

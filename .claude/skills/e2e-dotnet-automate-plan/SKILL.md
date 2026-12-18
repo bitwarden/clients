@@ -2,8 +2,7 @@
 name: e2e-dotnet-automate-plan
 description: "Analyzes Gherkin scenarios to plan a .NET end-to-end test in `e2e/dotnet/`. Identifies platform, finds existing test classes, discovers locators. Outputs a structured plan for user review before code generation. Applies only to the .NET suite in `e2e/dotnet/`. Playwright tests in `e2e/playwright/` use `writing-end-to-end-tests` instead."
 category: automation
-allowed-tools:
-  [Read, Glob, Grep, Bash, Task, AskUserQuestion, TaskCreate, TaskUpdate, TaskList, TaskGet]
+allowed-tools: [Read, Glob, Grep, Task, AskUserQuestion, TaskCreate, TaskUpdate, TaskList, TaskGet]
 user-invocable: true
 ---
 
@@ -100,7 +99,7 @@ See `.claude/references/e2e-dotnet/platform-scope.md` for platform detection key
 **CRITICAL**: Before proposing a new test class, search for existing ones:
 
 1. **Identify Feature Area**: From Gherkin scenario (e.g., "Vault", "Settings", "Authentication")
-2. **Search Test Classes**: Use Glob to find `e2e/dotnet/Bitwarden.{Platform}.Tests/**/*.cs`. `{Platform}` is the project name: Web is `Bitwarden.Web`, Extension is `Bitwarden.Extension`, Desktop is `Bitwarden.Desktop`, CLI is `Bitwarden.CommandLine`. CLI has no page objects.
+2. **Search Test Classes**: Use Glob to find `e2e/dotnet/Bitwarden.{Platform}.Tests/**/*.cs`. `{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. So `Bitwarden.{Platform}` is e.g. `Bitwarden.Desktop` and `Bitwarden.{Platform}.Tests` is `Bitwarden.Desktop.Tests`. CLI has no page objects.
 3. **Read Candidates**: Read test classes that match the feature area
 4. **Check Affinity**: Look for tests with similar:
    - Team attribute `[Team(Team.{TeamName})]`
@@ -112,6 +111,18 @@ See `.claude/references/e2e-dotnet/platform-scope.md` for platform detection key
 - **Add to existing class** if: Similar team, compatible capability gates (including both ungated), same feature area
 - **Add to existing class with a method-level gate** if: the class is ungated and only the new test needs a capability
 - **Create a new class** if: No matching test class found, the feature area is distinct, **or** the candidate's class-level gate doesn't fit the new test (see `.claude/skills/e2e-dotnet-test-writing/references/test-examples.md`).
+
+### Step 3: Assess Page Objects
+
+Skip for CLI, which has no page objects (tests call `bw` through `Bitwarden.CommandLine/Extensions/CommandExtensions/`).
+
+1. List each page or component the Gherkin steps touch.
+2. Search `e2e/dotnet/Bitwarden.{Platform}/PageObjects/**/*.cs` for each one, and read the matches to see which elements and methods already exist.
+3. Mark each as **Exists**, **Needs elements** (name the missing elements), or **Missing**. Don't guess selectors here. `e2e-dotnet-page-object-maintenance` finds them during execution.
+
+### Step 4: Write the Plan
+
+Fill in every section of the Output Format below from Steps 0 to 3, then stop. Don't write code. The user reviews the plan and runs `/e2e-dotnet-automate-execute`.
 
 ## Task Management
 

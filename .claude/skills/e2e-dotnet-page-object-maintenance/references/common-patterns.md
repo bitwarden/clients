@@ -32,29 +32,21 @@ Browser.Wait.For(30).Until(driver => condition);
 ### Search Command (Run This First!)
 
 ```
-Grep pattern: "Browser\.Wait.*FileExists|DirectoryHelper\.DownloadsDirectory"
+Grep pattern: "WaitForFile|DirectoryHelper\.DownloadsDirectory"
 ```
 
 ### ✅ Correct Pattern - Found in Codebase
 
-**Location**: `e2e/dotnet/Bitwarden.Web.Tests/PremiumAccount/SendTests/Sends.cs:72`
+**Location**: `e2e/dotnet/Bitwarden.Web.Tests/EnterpriseOrg/CollectionPermissions/ItemAccess/LimitItemDeletion/UserEditItemsDeleteRestrictedTests.cs:107`
 
 ```csharp
-// In page object method
-public string DownloadFile()
-{
-    DownloadButton.Click();
+attachment.DownloadAttachment();
 
-    // Use explicit wait - NOT Thread.Sleep()
-    Browser.Wait.Until(_ => DirectoryHelper.DownloadsDirectory.FileExists(fileName));
-
-    return DirectoryHelper.DownloadsDirectory.GetFilePath(fileName);
-}
+// WaitForFile polls until the file lands and fails the test if it never does. No Thread.Sleep().
+var filePath = DirectoryHelper.DownloadsDirectory.SubDirectory().WaitForFile(attachmentFileName);
 ```
 
-**Also see**:
-
-- `e2e/dotnet/Bitwarden.Extension.Tests/PremiumAccount/SendTests/Send.cs:123`
+Give each test's download a unique file name so a file from another test can't satisfy the wait.
 
 ### Pattern Explanation
 
@@ -83,7 +75,7 @@ FileInput.SendKeys(filePath);
 
 ## Search Commands for Pattern Discovery
 
-`{Platform}` is the project name: Web is `Bitwarden.Web`, Extension is `Bitwarden.Extension`, Desktop is `Bitwarden.Desktop`, CLI is `Bitwarden.CommandLine`. CLI has no page objects.
+`{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. So `Bitwarden.{Platform}` is e.g. `Bitwarden.Desktop` and `Bitwarden.{Platform}.Tests` is `Bitwarden.Desktop.Tests`. CLI has no page objects.
 
 ### Find file downloads
 

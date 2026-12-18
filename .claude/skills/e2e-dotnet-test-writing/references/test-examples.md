@@ -59,18 +59,6 @@ public class KeyboardShortcuts : TestBase
     [SetUp]
     public void SeedAccount() => _account = SeededAccount.CreateFreeUser();
 
-    private void Login()
-    {
-        var loginPage = Desktop.GetPage<DesktopLoginPage>();
-        loginPage
-            .SetEnvironment()
-            .SetEnvironmentUrl(DesktopSettings.EnvironmentUrl)
-            .Save();
-        loginPage
-            .ValidateEmail(_account.Email)
-            .LogIn(_account.Password);
-    }
-
     [Test, Description("8648656")]
     [Category("Regression")]
     [Team(Team.UIFoundations)]
@@ -85,6 +73,18 @@ public class KeyboardShortcuts : TestBase
 
         // Assert
         Assert.That(vaultPage.Toolbar.SearchField.IsFocused, Is.True, "Search field should receive focus after the search shortcut.");
+    }
+
+    private void Login()
+    {
+        var loginPage = Desktop.GetPage<DesktopLoginPage>();
+        loginPage
+            .SetEnvironment()
+            .SetEnvironmentUrl(DesktopSettings.EnvironmentUrl)
+            .Save();
+        loginPage
+            .ValidateEmail(_account.Email)
+            .LogIn(_account.Password);
     }
 }
 ```
@@ -115,19 +115,13 @@ public class Search : TestBase
         _account = SeededAccount.CreateFreeUser();
     }
 
-    private void Login() =>
-        Browser
-            .GoToPage<ExtensionLoginPage>()
-            .ValidateEmail(_account.Email)
-            .LogIn(_account.Password);
-
     [Test, Description("17507")]
     [Category("Regression")]
     [Team(Team.Vault)]
     public void Search_By_Text_Of_Secure_Note()
     {
         // Arrange
-        var searchText = TestContext.CurrentContext.Test.Properties.Get("Description").ToString();
+        var searchText = TestObjectNameGenerator.Cipher.AndRandomString(8).Name;
         var note = new SecureNoteCipherOptions { Name = TestObjectNameGenerator.Cipher.Name, Notes = searchText };
         _account.AddSecureNoteCipher(note);
         Login();
@@ -139,6 +133,12 @@ public class Search : TestBase
         // Assert
         Assert.That(Browser.Wait.Until(_ => vaultPage.ItemExists(note.Name)));
     }
+
+    private void Login() =>
+        Browser
+            .GoToPage<ExtensionLoginPage>()
+            .ValidateEmail(_account.Email)
+            .LogIn(_account.Password);
 }
 ```
 

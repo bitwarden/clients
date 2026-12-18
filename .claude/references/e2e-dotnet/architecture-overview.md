@@ -4,7 +4,7 @@ Detailed project structure for the .NET end-to-end suite. Paths are relative to 
 
 ## Project Structure
 
-`{Platform}` is the project name: Web is `Bitwarden.Web`, Extension is `Bitwarden.Extension`, Desktop is `Bitwarden.Desktop`, CLI is `Bitwarden.CommandLine`. CLI has no page objects.
+`{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. So `Bitwarden.{Platform}` is e.g. `Bitwarden.Desktop` and `Bitwarden.{Platform}.Tests` is `Bitwarden.Desktop.Tests`. CLI has no page objects.
 
 - **Platform Projects** (`Bitwarden.{Platform}/`): Page objects, components, services
 - **Test Projects** (`Bitwarden.{Platform}.Tests/`): Test classes inheriting TestBase

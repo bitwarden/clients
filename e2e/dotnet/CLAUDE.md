@@ -24,7 +24,7 @@ Run `npm run prettier` from the repo root.
 
 ## Project Structure
 
-Paths are relative to `e2e/dotnet/`. `{Platform}` is the project name: Web is `Bitwarden.Web`, Extension is `Bitwarden.Extension`, Desktop is `Bitwarden.Desktop`, CLI is `Bitwarden.CommandLine`. Tests go in `Bitwarden.{Platform}.Tests/` (e.g. `Bitwarden.Desktop.Tests/`) and page objects in `Bitwarden.{Platform}/PageObjects/`. CLI has no page objects.
+Paths are relative to `e2e/dotnet/`. `{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. Tests go in `Bitwarden.{Platform}.Tests/` (e.g. `Bitwarden.Desktop.Tests/`) and page objects in `Bitwarden.{Platform}/PageObjects/`. CLI has no page objects.
 
 - **Platform Projects** (`Bitwarden.{Platform}/`): Page objects, components, services
 - **Test Projects** (`Bitwarden.{Platform}.Tests/`): Test classes inheriting TestBase
