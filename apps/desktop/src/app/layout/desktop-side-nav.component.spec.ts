@@ -75,7 +75,6 @@ describe("DesktopSideNavComponent", () => {
     sideNavService = TestBed.inject(SideNavService);
     sideNavService.userCollapsePreference.set("open");
     sideNavService.open.set(true);
-    sideNavService.version.set("default");
 
     fixture = TestBed.createComponent(DesktopSideNavComponent);
     component = fixture.componentInstance;
@@ -104,18 +103,8 @@ describe("DesktopSideNavComponent", () => {
     expect(component.variant()).toBe("secondary");
   });
 
-  // The two versions of the side nav render different slots. A card in the wrong one is not shown.
-  it("puts the trial card in the footer of the current side nav", () => {
-    expect(
-      fixture.nativeElement.querySelector("app-desktop-premium-trial-card[slot=footer]"),
-    ).not.toBeNull();
-    expect(cards()).toHaveLength(1);
-  });
-
-  it("puts the trial card in the callout slot of the redesigned side nav", () => {
-    sideNavService.version.set("vfo1");
-    fixture.detectChanges();
-
+  // The side nav renders only its callout slot at the bottom of the navigation.
+  it("puts the trial card in the callout slot", () => {
     expect(
       fixture.nativeElement.querySelector("[data-footer] app-desktop-premium-trial-card"),
     ).not.toBeNull();

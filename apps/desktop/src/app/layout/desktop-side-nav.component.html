@@ -4,16 +4,8 @@
   <ng-content select="bit-nav-logo" ngProjectAs="bit-nav-logo"></ng-content>
   <ng-content></ng-content>
 
-  <!-- The current side nav has no callout slot; its footer sits in the same place, at the bottom
-  of the navigation. -->
-  @if (sideNavService.version() === "default") {
-    <app-desktop-premium-trial-card slot="footer" class="tw-block tw-px-3 tw-pb-3" />
-  }
-
   <ng-container slot="callout">
-    @if (sideNavService.version() === "vfo1") {
-      <app-desktop-premium-trial-card class="tw-block" />
-    }
+    <app-desktop-premium-trial-card class="tw-block" />
     <vault-tour-callout />
   </ng-container>
 
