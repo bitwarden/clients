@@ -49,10 +49,16 @@
       [unsetLabel]="'any' | i18n"
       icon="bwi-passkey"
     >
-      <bit-filter-option [value]="PASSKEY_FILTER.has">
+      <bit-filter-option
+        [value]="PASSKEY_FILTER.has"
+        [count]="optionCount('passkey', PASSKEY_FILTER.has)"
+      >
         {{ "hasPasskey" | i18n }}
       </bit-filter-option>
-      <bit-filter-option [value]="PASSKEY_FILTER.none">
+      <bit-filter-option
+        [value]="PASSKEY_FILTER.none"
+        [count]="optionCount('passkey', PASSKEY_FILTER.none)"
+      >
         {{ "noPasskey" | i18n }}
       </bit-filter-option>
     </bit-filter-menu>

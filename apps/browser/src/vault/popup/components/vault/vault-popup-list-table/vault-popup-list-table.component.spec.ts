@@ -973,6 +973,49 @@ describe("VaultPopupListTableComponent", () => {
       expect(chipFor("passkey")!["disabled"]()).toBe(false);
     });
 
+    describe("option counts", () => {
+      // A favorite is listed in both the favorites and the all-items sections.
+      beforeEach(() => {
+        const favorite = makePasskeyCipher({ id: "favorite", favorite: true });
+        cipherTypes$.next([
+          { value: CipherType.Login, label: "Login" },
+          { value: CipherType.Card, label: "Card" },
+        ]);
+        favoriteCiphers$.next([favorite]);
+        filteredCiphers$.next([
+          favorite,
+          makePasskeyCipher({ id: "passkey" }),
+          makeCipher({ id: "login" }),
+          makeCipher({
+            id: "card",
+            type: CipherType.Card,
+            card: {},
+          } as Partial<PopupCipherViewLike>),
+        ]);
+        fixture.nativeElement.style.height = "600px";
+        fixture.detectChanges();
+      });
+
+      const passkeyCounts = () =>
+        Object.fromEntries(
+          [...chipFor("passkey")!.optionCounts().entries()].map(([option, count]) => [
+            option.value(),
+            count,
+          ]),
+        );
+
+      it("counts each cipher once, however many sections list it", () => {
+        expect(passkeyCounts()).toEqual({ [PASSKEY_FILTER.has]: 2, [PASSKEY_FILTER.none]: 1 });
+      });
+
+      it("counts against the other chips", () => {
+        chipFor("cipherType")!.setValue(CipherType.Card);
+        fixture.detectChanges();
+
+        expect(passkeyCounts()).toEqual({ [PASSKEY_FILTER.has]: 0, [PASSKEY_FILTER.none]: 0 });
+      });
+    });
+
     it("sits right after the Type chip", () => {
       const keys = fixture.debugElement
         .queryAll(By.directive(FilterMenuComponent))
