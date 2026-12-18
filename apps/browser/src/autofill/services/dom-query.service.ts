@@ -39,6 +39,8 @@ export class DomQueryService implements DomQueryServiceInterface {
   // Stale entries (roots whose hosts left the DOM) are harmless — querying them
   // returns an empty NodeList. Cleared on `resetObservedShadowRoots` (navigation).
   private knownShadowRoots = new Set<ShadowRoot>();
+  // A host keeps its root for its lifetime. A miss can become a hit after hydration.
+  private readonly closedRoots = new WeakMap<Element, ShadowRoot>();
   private isOwnedShadowHost: (host: Element) => boolean = () => false;
   private ignoredTreeWalkerNodes = new Set([
     "svg",
@@ -487,9 +489,9 @@ export class DomQueryService implements DomQueryServiceInterface {
       throw new Error("Max recursion depth reached");
     }
 
-    let shadowRoots = this.queryShadowRoots(root);
-    for (let index = 0; index < shadowRoots.length; index++) {
-      const shadowRoot = shadowRoots[index];
+    const directRoots = this.queryShadowRoots(root);
+    let shadowRoots = directRoots;
+    for (const shadowRoot of directRoots) {
       shadowRoots = shadowRoots.concat(this.recursivelyQueryShadowRoots(shadowRoot, depth + 1));
     }
 
@@ -526,10 +528,7 @@ export class DomQueryService implements DomQueryServiceInterface {
   }
 
   /**
-   * Attempts to get the ShadowRoot of the passed node. If support for the
-   * extension based openOrClosedShadowRoot API is available, it will be used.
-   * Will return null if the node is not an HTMLElement or if the node has
-   * child nodes.
+   * Looks up open or closed roots, excluding the extension's own hosts.
    *
    * @param {Node} node
    */
@@ -559,8 +558,16 @@ export class DomQueryService implements DomQueryServiceInterface {
     // roots — the expensive cross-boundary call — on any host element, since
     // closed roots can be (and are) attached to plain HTML hosts in the wild.
     if ((chrome as any).dom?.openOrClosedShadowRoot) {
+      const known = this.closedRoots.get(node);
+      if (known) {
+        return known;
+      }
       try {
-        return (chrome as any).dom.openOrClosedShadowRoot(node);
+        const root: ShadowRoot | null = (chrome as any).dom.openOrClosedShadowRoot(node);
+        if (root) {
+          this.closedRoots.set(node, root);
+        }
+        return root;
       } catch {
         return null;
       }
