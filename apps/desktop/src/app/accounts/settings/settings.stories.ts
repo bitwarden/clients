@@ -3,7 +3,7 @@ import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { RouterOutlet, provideRouter } from "@angular/router";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 import { BehaviorSubject, of } from "rxjs";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { ClientType, DeviceType } from "@bitwarden/common/enums";
@@ -120,8 +120,8 @@ export default {
     docs: {
       description: {
         component:
-          "The desktop Settings view: the layout with breadcrumbs, and each page's sections. " +
-          "Services are mocked; switches and selects save into in-memory state.",
+          "The desktop Settings view: the header with breadcrumbs and search, and each page's " +
+          "sections. Services are mocked; switches and selects save into in-memory state.",
       },
     },
   },
@@ -136,5 +136,25 @@ export const General: Story = {
     await expect(heading).toHaveTextContent("General");
     await expect(canvas.getByRole("link", { name: "Settings" })).toBeInTheDocument();
     await expect(canvas.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  },
+};
+
+/** Searching for "password" lists the website icons setting, then the quick copy setting. */
+export const Search: Story = {
+  ...settingsStory(),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(
+      await waitFor(() => {
+        const input = canvasElement.querySelector<HTMLInputElement>("#settings-search_input_query");
+        if (input == null) {
+          throw new Error("The search input has not rendered yet");
+        }
+        return input;
+      }),
+      "password",
+    );
+    const options = await canvas.findAllByRole("option");
+    await expect(options).toHaveLength(2);
   },
 };

@@ -6,6 +6,12 @@
       }}</bit-breadcrumb>
       <bit-breadcrumb [route]="[]">{{ page.labelKey | i18n }}</bit-breadcrumb>
     </bit-breadcrumbs>
+    <app-settings-search
+      class="tw-w-44 md:tw-w-80"
+      [entries]="settingsState.entries()"
+      (selected)="searchSelected.emit($event)"
+      (focusin)="searchRefresh.refresh()"
+    />
   </app-header>
 
   <!-- px/-mx keeps overflow-y-auto from clipping the cards' focus ring. -->

@@ -1,6 +1,6 @@
 import { Signal, Type } from "@angular/core";
 
-/** A setting in a section. The section's component renders it. */
+/** A setting in a section, as search finds it. The section's component renders it. */
 export interface SettingDeclaration {
   /** Unique across all settings. Its DOM id is `settingElementId(id)`. */
   readonly id: string;
@@ -8,6 +8,8 @@ export interface SettingDeclaration {
   readonly labelKey: string;
   /** i18n key of the setting's description. */
   readonly descriptionKey?: string;
+  /** i18n keys of extra search terms: alternate labels and localized synonyms. */
+  readonly keywords?: readonly string[];
 }
 
 /** Overrides of a setting's declared fields that depend on the platform or state. */
@@ -27,8 +29,8 @@ export type SettingDeclarations = Readonly<Record<string, SettingDeclaration>>;
 export interface SettingsSection<TSettings extends SettingDeclarations = SettingDeclarations> {
   readonly id: string;
   /**
-   * i18n key of the heading the page draws above the section. The page hides the section, heading
-   * included, when none of its settings are shown.
+   * i18n key of the heading the page draws above the section; also a search term for its settings.
+   * The page hides the section, heading included, when none of its settings are shown.
    */
   readonly headingKey: string;
   /** Renders the section's settings, giving each the DOM id `settingElementId(id)`. */
@@ -39,7 +41,8 @@ export interface SettingsSection<TSettings extends SettingDeclarations = Setting
    * an injection context, when Settings opens, so it can `inject` services. To back one of the
    * `SettingOverrides` signals with an observable, use `toSignal`; its subscription ends when
    * Settings closes. Catch the observable's errors first, since the signal re-throws them when
-   * read. Must not have side effects.
+   * read. Must not have side effects. Inject `SettingsSearchRefresh` to re-read state that has no
+   * observable when the user starts a search.
    */
   readonly setup?: () => { readonly [K in keyof TSettings]?: SettingOverrides };
 }
@@ -59,7 +62,7 @@ export function settingsSection<
   return section;
 }
 
-/** DOM id of a rendered setting. */
+/** DOM id of a rendered setting, which search scrolls to and focuses. */
 export function settingElementId(settingId: string): string {
   return `setting-${settingId}`;
 }
