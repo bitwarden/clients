@@ -49,7 +49,6 @@ import { ShareLinkService } from "@bitwarden/tools-share";
 import {
   CoachmarkService,
   NO_FOLDER,
-  PASSKEY_TYPE_FILTER,
   PasswordRepromptService,
   VAULT_ITEM_FILTER,
   VaultCopyButtonsService,
@@ -58,7 +57,6 @@ import {
   VaultNavService,
   VaultScopeType,
   VaultsNavViewModel,
-  type VaultTypeFilterValue,
 } from "@bitwarden/vault";
 
 import { ImportUpgradeNavigationService } from "../../../../../tools/popup/settings/import/import-upgrade-navigation.service";
@@ -197,7 +195,7 @@ describe("VaultPopupListTableComponent", () => {
     saveFilters: jest.fn(),
     filterDialogOpen: signal(false),
     selectedFilters$: of({
-      cipherType: [] as VaultTypeFilterValue[],
+      cipherType: null,
       organization: [] as string[],
       collection: [] as string[],
       folder: [] as string[],
@@ -794,7 +792,7 @@ describe("VaultPopupListTableComponent", () => {
         expect(
           component["filterPredicate"](rowFor("a"), {
             [FILTER_KEY]: ["pending"],
-            cipherType: [CipherType.Card],
+            cipherType: CipherType.Card,
           }),
         ).toBe(false);
       });
@@ -822,12 +820,12 @@ describe("VaultPopupListTableComponent", () => {
 
       it("drops it when the seam is not provided", async () => {
         vaultPopupListTableFiltersService.restoreFilters$.mockReturnValue(
-          of({ contributed: { [FILTER_KEY]: ["pending"] }, cipherType: [CipherType.Login] }),
+          of({ contributed: { [FILTER_KEY]: ["pending"] }, cipherType: CipherType.Login }),
         );
         TestBed.resetTestingModule();
         await createFixture();
 
-        expect(component["filtersToRestore"]()).toEqual({ cipherType: [CipherType.Login] });
+        expect(component["filtersToRestore"]()).toEqual({ cipherType: CipherType.Login });
       });
     });
   });
@@ -866,65 +864,6 @@ describe("VaultPopupListTableComponent", () => {
       const row = makeRow("autofill", { type: CipherType.Identity });
       expect(component["isCard"](row)).toBe(false);
       expect(component["isIdentity"](row)).toBe(true);
-    });
-  });
-
-  describe("Type chip predicate", () => {
-    const login = { cipher: makeCipher(), _section: "allItems", actions: {} } as any;
-    const passkey = { cipher: makePasskeyCipher(), _section: "allItems", actions: {} } as any;
-    const card = makeRow("allItems", { type: CipherType.Card });
-    const passes = (row: any, cipherType: VaultTypeFilterValue[] | undefined) =>
-      component["filterPredicate"](row, { cipherType });
-
-    it("passes every row with no selection", () => {
-      expect([login, passkey, card].map((row) => passes(row, undefined))).toEqual([
-        true,
-        true,
-        true,
-      ]);
-      expect([login, passkey, card].map((row) => passes(row, []))).toEqual([true, true, true]);
-    });
-
-    it("passes every login for Login, passkey or not", () => {
-      expect([login, passkey, card].map((row) => passes(row, [CipherType.Login]))).toEqual([
-        true,
-        true,
-        false,
-      ]);
-    });
-
-    it("passes only logins with a passkey for Passkey alone", () => {
-      expect([login, passkey, card].map((row) => passes(row, [PASSKEY_TYPE_FILTER]))).toEqual([
-        false,
-        true,
-        false,
-      ]);
-    });
-
-    it("ORs the selected values", () => {
-      expect(
-        [login, passkey, card].map((row) => passes(row, [PASSKEY_TYPE_FILTER, CipherType.Card])),
-      ).toEqual([false, true, true]);
-    });
-  });
-
-  describe("Type selection for the empty state", () => {
-    const withValues = (values: Record<string, unknown>) =>
-      ((component as any).tableEl = () => ({ filterValues: () => values }));
-
-    it("passes the selected values through", () => {
-      withValues({ cipherType: [CipherType.Login, PASSKEY_TYPE_FILTER] });
-
-      expect(component["emptyStateFilterValues"]().type).toEqual([
-        CipherType.Login,
-        PASSKEY_TYPE_FILTER,
-      ]);
-    });
-
-    it("reads an empty selection as unset", () => {
-      withValues({ cipherType: [] });
-
-      expect(component["emptyStateFilterValues"]().type).toBeUndefined();
     });
   });
 
@@ -1049,78 +988,10 @@ describe("VaultPopupListTableComponent", () => {
 
       expect(folderCounts()).toEqual({ "f-1": 3, "f-2": 2 });
 
-      (chipFor("cipherType") as FilterMenuComponent).setValue([
-        CipherType.Login,
-        PASSKEY_TYPE_FILTER,
-      ]);
+      (chipFor("cipherType") as FilterMenuComponent).setValue(CipherType.Login);
       fixture.detectChanges();
 
       expect(folderCounts()).toEqual({ "f-1": 2, "f-2": 1 });
-    });
-
-    describe("Type chip", () => {
-      beforeEach(() => {
-        cipherTypes$.next([
-          { value: CipherType.Login, label: "Login" },
-          { value: CipherType.Card, label: "Card" },
-        ]);
-        folders$.next([{ value: { id: "f-1", name: "Work" } as FolderView, label: "Work" }]);
-        filteredCiphers$.next([
-          makeCipher({ id: "login" }),
-          makePasskeyCipher({ id: "passkey" }),
-          makePasskeyCipher({ id: "filed-passkey", folderId: "f-1" }),
-          makeCipher({ id: "card", type: CipherType.Card }),
-        ]);
-        fixture.nativeElement.style.height = "600px";
-        fixture.detectChanges();
-      });
-
-      it("is multi-select, with Passkey nested under Login and nothing under other types", () => {
-        const chip = chipFor("cipherType") as FilterMenuComponent;
-
-        expect(chip.multiple()).toBe(true);
-        expect(
-          component["cipherTypeNodes"]().map((node) => ({
-            value: node.value,
-            label: node.label,
-            options: node.options?.map((option) => [option.value, option.label]),
-          })),
-        ).toEqual([
-          {
-            value: CipherType.Login,
-            label: "Login",
-            options: [[PASSKEY_TYPE_FILTER, "typePasskey"]],
-          },
-          { value: CipherType.Card, label: "Card", options: [] },
-        ]);
-        expect((chip["allOptions"]() as FilterOptionRow[]).map((o) => o.value())).toEqual([
-          CipherType.Login,
-          PASSKEY_TYPE_FILTER,
-          CipherType.Card,
-        ]);
-      });
-
-      it("counts Login with all its logins and Passkey with only theirs", () => {
-        const counts = Object.fromEntries(
-          ((chipFor("cipherType") as FilterMenuComponent)["allOptions"]() as FilterOptionRow[]).map(
-            (option) => [option.value(), option.count()],
-          ),
-        );
-
-        expect(counts).toEqual({
-          [CipherType.Login]: 3,
-          [PASSKEY_TYPE_FILTER]: 2,
-          [CipherType.Card]: 1,
-        });
-      });
-
-      it("counts against the other chips", () => {
-        (chipFor("folder") as FilterMenuComponent).setValue(["f-1"]);
-        fixture.detectChanges();
-
-        expect(component["cipherTypeNodes"]().map((node) => node.count)).toEqual([1, 0]);
-        expect(component["cipherTypeNodes"]()[0].options?.[0].count).toBe(1);
-      });
     });
 
     it("flattens nested folder options into one option per node", () => {
