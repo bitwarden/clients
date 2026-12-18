@@ -13,7 +13,9 @@ describe("storage card translations", () => {
   let i18nService: TranslationService;
 
   beforeEach(async () => {
-    i18nService = new TranslationService("en", "", () => Promise.resolve(messages));
+    i18nService = new (class extends TranslationService {
+      translationLocale = "en";
+    })("en", "", () => Promise.resolve(messages));
     await i18nService.init("en");
   });
 
