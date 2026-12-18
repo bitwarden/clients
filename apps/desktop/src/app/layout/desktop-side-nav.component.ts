@@ -1,11 +1,11 @@
 import { CommonModule } from "@angular/common";
 import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
 
-import { PremiumTrialChipComponent } from "@bitwarden/angular/billing/components/premium-trial";
 import { NavigationModule, SideNavService, SideNavVariant } from "@bitwarden/components";
 import { VaultTourCalloutComponent } from "@bitwarden/vault";
 
 import { AccountSwitcherV2Component } from "../../auth/components/account-switcher/account-switcher-v2.component";
+import { DesktopPremiumTrialCardComponent } from "../../billing/components/desktop-premium-trial-card.component";
 
 @Component({
   selector: "app-side-nav",
@@ -14,7 +14,7 @@ import { AccountSwitcherV2Component } from "../../auth/components/account-switch
     CommonModule,
     NavigationModule,
     AccountSwitcherV2Component,
-    PremiumTrialChipComponent,
+    DesktopPremiumTrialCardComponent,
     VaultTourCalloutComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

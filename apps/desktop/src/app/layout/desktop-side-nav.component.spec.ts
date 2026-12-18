@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
 import { of } from "rxjs";
 
-import { PremiumTrialChipComponent } from "@bitwarden/angular/billing/components/premium-trial";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { FakeGlobalStateProvider } from "@bitwarden/common/spec";
@@ -12,6 +11,7 @@ import { GlobalStateProvider } from "@bitwarden/state";
 import { VaultTourCalloutComponent } from "@bitwarden/vault";
 
 import { AccountSwitcherV2Component } from "../../auth/components/account-switcher/account-switcher-v2.component";
+import { DesktopPremiumTrialCardComponent } from "../../billing/components/desktop-premium-trial-card.component";
 
 import { DesktopSideNavComponent } from "./desktop-side-nav.component";
 
@@ -36,7 +36,7 @@ describe("DesktopSideNavComponent", () => {
   const fakeGlobalStateProvider = new FakeGlobalStateProvider();
   let sideNavService: SideNavService;
 
-  const chips = () => fixture.nativeElement.querySelectorAll("app-premium-trial-chip");
+  const cards = () => fixture.nativeElement.querySelectorAll("app-desktop-premium-trial-card");
 
   beforeEach(async () => {
     const configService = mock<ConfigService>();
@@ -63,7 +63,7 @@ describe("DesktopSideNavComponent", () => {
         remove: {
           imports: [
             AccountSwitcherV2Component,
-            PremiumTrialChipComponent,
+            DesktopPremiumTrialCardComponent,
             VaultTourCalloutComponent,
           ],
         },
@@ -71,7 +71,7 @@ describe("DesktopSideNavComponent", () => {
       })
       .compileComponents();
 
-    // The side nav only renders the slots the trial chip goes in while it is expanded.
+    // The side nav only renders the slots the trial card goes in while it is expanded.
     sideNavService = TestBed.inject(SideNavService);
     sideNavService.userCollapsePreference.set("open");
     sideNavService.open.set(true);
@@ -104,22 +104,22 @@ describe("DesktopSideNavComponent", () => {
     expect(component.variant()).toBe("secondary");
   });
 
-  // The two versions of the side nav render different slots. A chip in the wrong one is not shown.
-  it("puts the chip in the footer of the current side nav", () => {
+  // The two versions of the side nav render different slots. A card in the wrong one is not shown.
+  it("puts the trial card in the footer of the current side nav", () => {
     expect(
-      fixture.nativeElement.querySelector("app-premium-trial-chip[slot=footer]"),
+      fixture.nativeElement.querySelector("app-desktop-premium-trial-card[slot=footer]"),
     ).not.toBeNull();
-    expect(chips()).toHaveLength(1);
+    expect(cards()).toHaveLength(1);
   });
 
-  it("puts the chip in the callout slot of the redesigned side nav", () => {
+  it("puts the trial card in the callout slot of the redesigned side nav", () => {
     sideNavService.version.set("vfo1");
     fixture.detectChanges();
 
     expect(
-      fixture.nativeElement.querySelector("[data-footer] app-premium-trial-chip"),
+      fixture.nativeElement.querySelector("[data-footer] app-desktop-premium-trial-card"),
     ).not.toBeNull();
-    expect(chips()).toHaveLength(1);
+    expect(cards()).toHaveLength(1);
   });
 
   it.skip("passes variant to bit-side-nav", () => {

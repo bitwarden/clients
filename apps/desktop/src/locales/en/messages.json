@@ -8012,6 +8012,38 @@
       }
     }
   },
+  "premiumTrialCardBody": {
+    "message": "Keep your Premium features for $PRICE$ / month.",
+    "description": "Shown in the side navigation card for a free trial of Premium, above the Keep Premium button.",
+    "placeholders": {
+      "price": {
+        "content": "$1",
+        "example": "$1.65"
+      }
+    }
+  },
+  "premiumTrialCardBodyNoPrice": {
+    "message": "Keep your Premium features.",
+    "description": "Shown in the side navigation card for a free trial of Premium when the price could not be loaded."
+  },
+  "premiumTrialCardDaysLeft": {
+    "message": "Premium trial • $COUNT$ days left",
+    "description": "Title of the side navigation card for a free trial of Premium. The number of days left in the trial.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "25"
+      }
+    }
+  },
+  "premiumTrialCardEnded": {
+    "message": "Premium trial has ended",
+    "description": "Title of the side navigation card after a free trial of Premium has ended."
+  },
+  "premiumTrialCardOneDayLeft": {
+    "message": "Premium trial • 1 day left",
+    "description": "Title of the side navigation card for a free trial of Premium when one day is left."
+  },
   "sendCreatedDescriptionEmail": {
     "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",

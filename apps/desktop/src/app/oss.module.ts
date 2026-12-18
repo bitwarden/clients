@@ -43,7 +43,7 @@ import { ServicesModule } from "./services/services.module";
       provide: PremiumUpgradePromptService,
       useClass: DesktopPremiumUpgradePromptService,
     },
-    // The trial chip opens the hub outside any page, so the hub's features are provided app-wide.
+    // The trial-ended dialog opens outside any page, so the features it lists are provided app-wide.
     {
       provide: PremiumTrialHubFeatures,
       useClass: DesktopPremiumTrialHubFeatures,

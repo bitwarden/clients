@@ -28,14 +28,14 @@ describe("OssModule", () => {
   const classProvidedFor = (token: unknown) =>
     providers.find((p) => p?.provide === token)?.useClass;
 
-  // The trial chip sits in the side navigation, and the trial hub it opens is created outside any
-  // page. Neither can rely on a page-level provider. Without these the chip throws when it is
-  // constructed and the navigation does not render.
-  it("provides the upgrade prompt service app-wide for the trial chip and hub", () => {
+  // The trial card sits in the side navigation, and the trial-ended dialog is created outside any
+  // page. Neither can rely on a page-level provider. Without these the card or dialog throws when
+  // it is constructed.
+  it("provides the upgrade prompt service app-wide for the trial card", () => {
     expect(classProvidedFor(PremiumUpgradePromptService)).toBe(DesktopPremiumUpgradePromptService);
   });
 
-  it("provides the trial hub's features app-wide", () => {
+  it("provides the trial-ended dialog's features app-wide", () => {
     expect(classProvidedFor(PremiumTrialHubFeatures)).toBe(DesktopPremiumTrialHubFeatures);
   });
 });
