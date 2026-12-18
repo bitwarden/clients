@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { of, switchMap } from "rxjs";
+import { firstValueFrom, of, switchMap } from "rxjs";
 
 import {
   injectPremiumMonthlyPrice,
@@ -108,6 +108,13 @@ export class DesktopPremiumTrialCardComponent {
   });
 
   protected async keepPremium(): Promise<void> {
-    await this.premiumUpgradePromptService.promptForPremium();
+    if (this.trial()?.status !== PremiumTrialStatus.Ended) {
+      await this.premiumUpgradePromptService.promptForPremium();
+      return;
+    }
+    const account = await firstValueFrom(this.accountService.activeAccount$);
+    if (account) {
+      await this.premiumTrialEndPromptService.openTrialEnded(account.id);
+    }
   }
 }

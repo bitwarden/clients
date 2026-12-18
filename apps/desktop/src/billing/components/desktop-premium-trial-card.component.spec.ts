@@ -131,6 +131,21 @@ describe("DesktopPremiumTrialCardComponent", () => {
     expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalledTimes(1);
   });
 
+  it("reopens the trial-ended choice when Keep Premium is selected after the trial has ended", async () => {
+    trial$.next(endedTrial);
+    await render();
+
+    fixture.debugElement
+      .query(By.css('[data-testid="premium-trial-card-keep-premium"]'))
+      .nativeElement.click();
+    await fixture.whenStable();
+
+    expect(TestBed.inject(PremiumTrialEndPromptService).openTrialEnded).toHaveBeenCalledWith(
+      "user-1",
+    );
+    expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+  });
+
   it("renders nothing when the card is not to be shown", async () => {
     chipVisible$.next(false);
     await render();
