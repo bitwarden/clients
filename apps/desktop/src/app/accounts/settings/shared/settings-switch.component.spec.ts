@@ -62,6 +62,7 @@ describe("SettingsSwitchComponent", () => {
           useValue: [
             {
               id: "test",
+              page: "general",
               headingKey: "testHeader",
               component: class {},
               settings: SETTINGS,

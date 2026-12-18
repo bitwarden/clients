@@ -39,7 +39,7 @@ describe("VaultDisplaySettingsSectionComponent", () => {
       imports: [VaultDisplaySettingsSectionComponent],
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SECTIONS, useValue: [section] },
+        { provide: SETTINGS_SECTIONS, useValue: [{ ...section, page: "general" }] },
         { provide: DomainSettingsService, useValue: domainSettingsService },
         { provide: I18nService, useValue: i18nService },
         { provide: MessagingService, useValue: messagingService },

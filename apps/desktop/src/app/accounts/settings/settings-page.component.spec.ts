@@ -12,6 +12,9 @@ import { DesktopHeaderComponent } from "../../layout/header/desktop-header.compo
 
 import { SettingsSection } from "./definitions/setting-definition";
 import { SettingsStateService } from "./definitions/settings-state.service";
+import { SettingsSearchRefresh } from "./search/settings-search-refresh";
+import { SettingsSearchComponent } from "./search/settings-search.component";
+import { SettingsSearchEntry } from "./search/settings-search.registry";
 import { SettingsPageComponent } from "./settings-page.component";
 import { SettingsPage } from "./settings-pages";
 
@@ -73,9 +76,11 @@ describe("SettingsPageComponent", () => {
   let harness: RouterTestingHarness;
   let component: SettingsPageComponent;
   const hidden = signal<ReadonlySet<string>>(new Set());
+  const searchRefresh = mock<SettingsSearchRefresh>();
 
   beforeEach(async () => {
     hidden.set(new Set());
+    jest.clearAllMocks();
     const i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key: string) => key);
 
@@ -93,8 +98,10 @@ describe("SettingsPageComponent", () => {
           provide: SettingsStateService,
           useValue: {
             isVisible: computed(() => (id: string) => !hidden().has(id)),
+            entries: signal([]),
           } satisfies Partial<SettingsStateService>,
         },
+        { provide: SettingsSearchRefresh, useValue: searchRefresh },
       ],
     });
     TestBed.overrideComponent(SettingsPageComponent, {
@@ -178,5 +185,29 @@ describe("SettingsPageComponent", () => {
     harness.detectChanges();
 
     expect(section("second")).not.toBeNull();
+  });
+
+  describe("search", () => {
+    const search = () =>
+      harness.routeDebugElement!.query(By.directive(SettingsSearchComponent))
+        .componentInstance as SettingsSearchComponent;
+
+    it("refreshes the search state when the search box gets focus", () => {
+      query<HTMLInputElement>("app-settings-search input")!.dispatchEvent(
+        new FocusEvent("focusin", { bubbles: true }),
+      );
+
+      expect(searchRefresh.refresh).toHaveBeenCalledTimes(1);
+    });
+
+    it("reports the search result the user chooses", () => {
+      const entry: SettingsSearchEntry = { id: "first", page: "general", labelKey: "firstLabel" };
+      const selections: unknown[] = [];
+      component.searchSelected.subscribe((selection) => selections.push(selection));
+
+      search().selected.emit({ entry, viaKeyboard: true });
+
+      expect(selections).toEqual([{ entry, viaKeyboard: true }]);
+    });
   });
 });

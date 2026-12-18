@@ -40,7 +40,7 @@ describe("AppearanceSettingsSectionComponent", () => {
       imports: [AppearanceSettingsSectionComponent],
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SECTIONS, useValue: [section] },
+        { provide: SETTINGS_SECTIONS, useValue: [{ ...section, page: "general" }] },
         { provide: I18nService, useValue: i18nService },
         { provide: ThemeStateService, useValue: themeStateService },
       ],

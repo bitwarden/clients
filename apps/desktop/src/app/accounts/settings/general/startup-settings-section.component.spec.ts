@@ -49,7 +49,7 @@ describe("StartupSettingsSectionComponent", () => {
       imports: [StartupSettingsSectionComponent],
       providers: [
         SettingsStateService,
-        { provide: SETTINGS_SECTIONS, useValue: [section] },
+        { provide: SETTINGS_SECTIONS, useValue: [{ ...section, page: "general" }] },
         { provide: DesktopSettingsService, useValue: desktopSettingsService },
         { provide: I18nService, useValue: i18nService },
         { provide: MessagingService, useValue: messagingService },
