@@ -3,14 +3,20 @@
 import { Injectable } from "@angular/core";
 import { firstValueFrom, map } from "rxjs";
 
-import { OrganizationUserApiService } from "@bitwarden/admin-console/common";
+import {
+  CollectionEncryptionService,
+  OrganizationUserApiService,
+} from "@bitwarden/admin-console/common";
 import {
   OrganizationUserReportDetailsApiService,
   OrganizationUserReportDetailsResponse,
 } from "@bitwarden/bit-common/dirt/reports/risk-insights";
 import {
+  Collection,
   CollectionAccessSelectionView,
   CollectionAdminView,
+  CollectionData,
+  CollectionDetailsResponse,
   CollectionTypes,
 } from "@bitwarden/common/admin-console/models/collections";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -22,7 +28,7 @@ import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.servi
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { DECRYPT_ERROR, EncryptService, EncString } from "@bitwarden/legacy-crypto";
+import { EncryptService, EncString } from "@bitwarden/legacy-crypto";
 import {
   GroupApiService,
   OrganizationUserView,
@@ -78,6 +84,7 @@ export class MemberAccessReportService {
     private cipherService: CipherService,
     private logService: LogService,
     private groupApiService: GroupApiService,
+    private collectionEncryptionService: CollectionEncryptionService,
   ) {}
   /**
    * Transforms user data into a MemberAccessReportView.
@@ -258,31 +265,37 @@ export class MemberAccessReportService {
     organizationId: OrganizationId,
     userId: UserId,
   ): Promise<CollectionAdminView[]> {
-    const [orgKeys, collections] = await Promise.all([
-      firstValueFrom(this.keyService.orgKeys$(userId)),
-      this.reportApiService.getCollectionAssignments(organizationId),
-    ]);
+    const collections = await this.reportApiService.getCollectionAssignments(organizationId);
     // My Items collections never hold report ciphers, so they would only add empty rows
-    const sharedCollections = collections.filter(
-      (c) => c.type !== CollectionTypes.DefaultUserCollection,
+    const shared = collections.filter((c) => c.type !== CollectionTypes.DefaultUserCollection);
+    const byId = new Map(shared.map((c) => [c.id, c]));
+    // The SDK logs each collection that fails to decrypt and returns it with the error name
+    const decrypted = await firstValueFrom(
+      this.collectionEncryptionService.decryptMany(
+        shared.map((c) =>
+          Collection.fromCollectionData(
+            Object.assign(new CollectionData(new CollectionDetailsResponse({})), {
+              id: c.id,
+              organizationId: c.organizationId,
+              name: c.name,
+              type: c.type,
+            }),
+          ),
+        ),
+        userId,
+      ),
     );
-    return Promise.all(
-      sharedCollections.map(async (c) => {
-        let name: string;
-        try {
-          name = await this.encryptService.decryptString(
-            new EncString(c.name),
-            orgKeys[organizationId],
-          );
-        } catch {
-          name = DECRYPT_ERROR;
-        }
-        const view = new CollectionAdminView({ id: c.id, organizationId: c.organizationId, name });
-        view.users = c.users.map((u) => new CollectionAccessSelectionView(u));
-        view.groups = c.groups.map((g) => new CollectionAccessSelectionView(g));
-        return view;
-      }),
-    );
+    return decrypted.map((d) => {
+      const source = byId.get(d.id);
+      const view = new CollectionAdminView({
+        id: d.id,
+        organizationId: d.organizationId,
+        name: d.name,
+      });
+      view.users = source.users.map((u) => new CollectionAccessSelectionView(u));
+      view.groups = source.groups.map((g) => new CollectionAccessSelectionView(g));
+      return view;
+    });
   }
 
   /**

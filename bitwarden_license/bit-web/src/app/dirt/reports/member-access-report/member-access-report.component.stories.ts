@@ -11,6 +11,7 @@ import { BehaviorSubject, of } from "rxjs";
 
 import {
   CollectionAdminService,
+  CollectionEncryptionService,
   OrganizationUserApiService,
 } from "@bitwarden/admin-console/common";
 import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
@@ -177,6 +178,7 @@ export default {
 
         // Admin Console Services
         { provide: CollectionAdminService, useValue: {} },
+        { provide: CollectionEncryptionService, useValue: {} },
         { provide: OrganizationUserApiService, useValue: {} },
         { provide: OrganizationUserReportDetailsApiService, useValue: {} },
         { provide: OrganizationService, useValue: { organizations$: () => of([]) } },

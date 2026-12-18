@@ -2,6 +2,7 @@ import { mock } from "jest-mock-extended";
 import { of } from "rxjs";
 
 import {
+  CollectionEncryptionService,
   OrganizationUserApiService,
   OrganizationUserUserDetailsResponse,
 } from "@bitwarden/admin-console/common";
@@ -13,6 +14,7 @@ import {
   CollectionAdminView,
   CollectionAssignmentsResponse,
   CollectionTypes,
+  CollectionView,
 } from "@bitwarden/common/admin-console/models/collections";
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -50,6 +52,7 @@ describe("MemberAccessReportService", () => {
   const mockCipherService = mock<CipherService>();
   const mockLogService = mock<LogService>();
   const mockGroupApiService = mock<GroupApiService>();
+  const mockCollectionEncryptionService = mock<CollectionEncryptionService>();
   let memberAccessReportService: MemberAccessReportService;
   const i18nMock = mock<I18nService>({
     t(key) {
@@ -66,7 +69,18 @@ describe("MemberAccessReportService", () => {
     );
     // Default: mock groups as empty array (tests can override)
     mockGroupApiService.getAll.mockResolvedValue([]);
-    mockEncryptService.decryptString.mockImplementation(async (s) => s.encryptedString ?? "");
+    mockCollectionEncryptionService.decryptMany.mockImplementation((collections) =>
+      of(
+        collections.map(
+          (c) =>
+            ({
+              id: c.id,
+              organizationId: c.organizationId,
+              name: c.name.encryptedString,
+            }) as unknown as CollectionView,
+        ),
+      ),
+    );
     memberAccessReportService = new MemberAccessReportService(
       reportApiService,
       i18nMock,
@@ -78,6 +92,7 @@ describe("MemberAccessReportService", () => {
       mockCipherService,
       mockLogService,
       mockGroupApiService,
+      mockCollectionEncryptionService,
     );
   });
 
@@ -95,6 +110,7 @@ describe("MemberAccessReportService", () => {
   ): Partial<CollectionAdminView> =>
     ({
       id,
+      organizationId: mockOrganizationId,
       name,
       users,
       groups,
@@ -374,9 +390,10 @@ describe("MemberAccessReportService", () => {
       expect(report[0].collectionsCount).toBe(1);
     });
 
-    it("loads collections from the report-reader endpoint with the org key", async () => {
+    it("loads collections from the report-reader endpoint and decrypts them with the SDK", async () => {
       const response = {
         id: "collection-1",
+        organizationId: mockOrganizationId,
         name: "encrypted-name",
         users: [],
         groups: [],
@@ -390,9 +407,9 @@ describe("MemberAccessReportService", () => {
       await memberAccessReportService.generateMemberAccessReportViewV2(mockOrganizationId, true);
 
       expect(reportApiService.getCollectionAssignments).toHaveBeenCalledWith(mockOrganizationId);
-      expect(mockEncryptService.decryptString).toHaveBeenCalledWith(
-        expect.objectContaining({ encryptedString: "encrypted-name" }),
-        expect.any(SymmetricCryptoKey),
+      expect(mockCollectionEncryptionService.decryptMany).toHaveBeenCalledWith(
+        [expect.objectContaining({ id: "collection-1" })],
+        userId,
       );
     });
 

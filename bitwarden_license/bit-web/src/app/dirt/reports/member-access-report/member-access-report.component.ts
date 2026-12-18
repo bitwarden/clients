@@ -6,7 +6,10 @@ import { FormControl } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
 import { BehaviorSubject, debounceTime, firstValueFrom, lastValueFrom, switchMap } from "rxjs";
 
-import { OrganizationUserApiService } from "@bitwarden/admin-console/common";
+import {
+  CollectionEncryptionService,
+  OrganizationUserApiService,
+} from "@bitwarden/admin-console/common";
 import { safeProvider } from "@bitwarden/angular/platform/utils/safe-provider";
 import { OrganizationUserReportDetailsApiService } from "@bitwarden/bit-common/dirt/reports/risk-insights";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
@@ -70,6 +73,7 @@ import { MemberAccessReportViewV2 } from "./view/member-access-report.view";
         CipherService,
         LogService,
         GroupApiService,
+        CollectionEncryptionService,
       ],
     }),
   ],
