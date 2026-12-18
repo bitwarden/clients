@@ -29,7 +29,6 @@ import {
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
-
 /**
  * Explains a reverse Premium trial to the user who is in one: which day they are on, the premium
  * features worth trying first, what else is included, and how to keep premium.
