@@ -51,6 +51,8 @@ describe("PremiumTrialHubComponent", () => {
   let topFeatures$: BehaviorSubject<PremiumTrialTopFeature[]>;
   /** Undefined stands for a client that supplies no "Explore more" features. */
   let exploreMoreFeatures: PremiumTrialExploreFeature[] | undefined;
+  /** Undefined stands for a client that does not introduce "Explore more" features itself. */
+  let openExploreFeature: jest.Mock | undefined;
 
   const health = PremiumTrialTopFeatures.health(["/health"]);
   const share = PremiumTrialTopFeatures.shareViaLink(["/vault"]);
@@ -93,6 +95,7 @@ describe("PremiumTrialHubComponent", () => {
           useValue: {
             topFeatures$: () => topFeatures$,
             ...(exploreMoreFeatures ? { exploreMoreFeatures$: () => of(exploreMoreFeatures) } : {}),
+            ...(openExploreFeature ? { openExploreFeature } : {}),
           },
         },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
@@ -121,6 +124,7 @@ describe("PremiumTrialHubComponent", () => {
     trial$ = new BehaviorSubject<PremiumTrial | null>(trialWith(26));
     topFeatures$ = new BehaviorSubject<PremiumTrialTopFeature[]>([health, share, send]);
     exploreMoreFeatures = undefined;
+    openExploreFeature = undefined;
     subscriptionPricingService = mock<SubscriptionPricingServiceAbstraction>();
     subscriptionPricingService.getPersonalSubscriptionPricingTiers$.mockReturnValue(
       of([
@@ -508,6 +512,24 @@ describe("PremiumTrialHubComponent", () => {
 
       expect(dialogRef.close).toHaveBeenCalled();
       expect(navigate).toHaveBeenCalledWith(["/archive"]);
+    });
+
+    it("runs a client's introduction to an explore feature after closing and before its route", async () => {
+      const calls: string[] = [];
+      dialogRef.close.mockImplementation(async () => void calls.push("close"));
+      exploreMoreFeatures = [PremiumTrialExploreFeatures.archive(["/vault"])];
+      openExploreFeature = jest.fn(async (): Promise<void> => {
+        calls.push("openExploreFeature");
+      });
+      topFeatures$.next([tried(health), tried(share), tried(send)]);
+      await render();
+      navigate.mockImplementation(async () => calls.push("navigate") > 0);
+
+      byTestId("premium-trial-hub-explore-archive").nativeElement.click();
+      await fixture.whenStable();
+
+      expect(calls).toEqual(["close", "openExploreFeature", "navigate"]);
+      expect(openExploreFeature).toHaveBeenCalledWith(exploreMoreFeatures[0]);
     });
 
     it("shows a tried explore feature as completed, and not as a button", async () => {

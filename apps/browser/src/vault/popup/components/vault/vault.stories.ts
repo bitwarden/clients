@@ -81,6 +81,7 @@ import {
 } from "@bitwarden/vault";
 
 import AutofillService from "../../../../autofill/services/autofill.service";
+import { PremiumTrialTourService } from "../../../../billing/popup/premium-trial/premium-trial-tour.service";
 import { PremiumTrialWelcomeService } from "../../../../billing/popup/premium-trial/premium-trial-welcome.service";
 import { PopupRouterCacheService } from "../../../../platform/popup/view-cache/popup-router-cache.service";
 import { IntroCarouselService } from "../../services/intro-carousel.service";
@@ -493,6 +494,7 @@ const buildProviders = (args: StoryArgs) => {
       useValue: {
         restoreFilters$: () => of({}),
         saveFilters: () => {},
+        clearFiltersRequests: signal(0),
         cachedFilters: signal({}),
         setScope: () => {},
         filterDialogOpen: signal(false),
@@ -647,6 +649,15 @@ const buildProviders = (args: StoryArgs) => {
     {
       provide: PremiumTrialWelcomeService,
       useValue: { conditionallyOpen: async (): Promise<undefined> => undefined },
+    },
+    // Shows the trial tour's coach marks; the stories have no trial, so no stop is ever due.
+    {
+      provide: PremiumTrialTourService,
+      useValue: {
+        start: async (): Promise<void> => {},
+        dueStop$: () => of(null),
+        requested$: of(null),
+      },
     },
     {
       provide: OrganizationService,
