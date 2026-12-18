@@ -18,9 +18,6 @@ export * from "./login-decryption-options/login-decryption-options.component";
 export * from "./login-decryption-options/login-decryption-options.service";
 export * from "./login-decryption-options/default-login-decryption-options.service";
 
-// login via auth request
-export * from "./login-via-auth-request/login-via-auth-request.component";
-
 // password callout
 export * from "./password-callout/password-callout.component";
 

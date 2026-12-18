@@ -14,7 +14,6 @@ import {
 } from "@bitwarden/admin-console/common";
 import {
   InternalUserDecryptionOptionsServiceAbstraction,
-  AuthRequestService,
   DefaultLoginStrategyCacheService,
   LoginStrategyService,
   LoginStrategyServiceAbstraction,
@@ -33,6 +32,7 @@ import { DevicesApiServiceAbstraction } from "@bitwarden/common/auth/abstraction
 import { MasterPasswordApiService as MasterPasswordApiServiceAbstraction } from "@bitwarden/common/auth/abstractions/master-password-api.service.abstraction";
 import {
   AuthRequestApiServiceAbstraction,
+  AuthRequestService,
   DefaultAuthRequestApiService,
 } from "@bitwarden/common/auth/login-via-auth-request";
 import { LogoutService } from "@bitwarden/common/auth/logout";
