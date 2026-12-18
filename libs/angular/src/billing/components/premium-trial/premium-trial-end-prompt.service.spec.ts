@@ -318,6 +318,16 @@ describe("PremiumTrialEndPromptService", () => {
 
       expect(visible).toEqual([true]);
     });
+
+    it("waits no more than an hour between checks of a long window", async () => {
+      trial$.next({ ...endedTrial(0), endDate: new Date(Date.now() - HOUR) });
+      jest.useFakeTimers();
+      const setIntervalSpy = jest.spyOn(global, "setInterval");
+      subscription = sut.chipVisible$(userId).subscribe();
+      await jest.advanceTimersByTimeAsync(0);
+
+      expect(Math.max(...setIntervalSpy.mock.calls.map(([, ms]) => ms ?? 0))).toBe(HOUR);
+    });
   });
 
   describe("promptIfDue", () => {
