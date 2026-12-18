@@ -206,7 +206,10 @@ describe("PAM mount / shared nav link resolution", () => {
       })
       .compileComponents();
 
-    TestBed.inject(SideNavService).open.set(true);
+    // Push mode keeps the navigation below from closing the nav as an overlay.
+    const sideNavService = TestBed.inject(SideNavService);
+    sideNavService.open.set(true);
+    sideNavService.isPushMode.set(true);
 
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl("/pam");

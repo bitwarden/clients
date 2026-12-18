@@ -1209,4 +1209,154 @@ describe("DefaultDomainSettingsService", () => {
       expect(emissions).toEqual([true, false]);
     });
   });
+
+  describe("defaultOnNotificationShouldShow$ gate", () => {
+    beforeEach(() => {
+      accountService.activeAccountSubject.next({ id: mockUserId } as any);
+    });
+
+    const collectEmissions = async (): Promise<void[]> => {
+      const emissions: void[] = [];
+      const sub = domainSettingsService.defaultOnNotificationShouldShow$.subscribe((v) =>
+        emissions.push(v),
+      );
+      // Flush pending microtasks so state writes propagate.
+      await Promise.resolve();
+      await Promise.resolve();
+      sub.unsubscribe();
+      return emissions;
+    };
+
+    it("emits when pristine, no policy, flag true, marker unset, install not suppressed", async () => {
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(true);
+
+      const emissions = await collectEmissions();
+
+      expect(emissions).toHaveLength(1);
+    });
+
+    it("does not emit when the per-user shown marker is already set", async () => {
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(true);
+      await domainSettingsService.markDefaultOnNotificationShown();
+
+      const emissions = await collectEmissions();
+
+      expect(emissions).toHaveLength(0);
+    });
+
+    it("does not emit when the user has explicitly set fill assist (non-pristine)", async () => {
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(true);
+      await domainSettingsService.setEnableFillAssist(true);
+
+      const emissions = await collectEmissions();
+
+      expect(emissions).toHaveLength(0);
+    });
+
+    it("does not emit when a fill assist policy applies (policy, not flag, is the reason resolved is true)", async () => {
+      fillAssistPolicyMock$.next([makeFillAssistPolicy({ rulesUrl: "https://example.com/rules" })]);
+      fillAssistDefaultOnMock$.next(true);
+
+      const emissions = await collectEmissions();
+
+      expect(emissions).toHaveLength(0);
+    });
+
+    it("does not emit when the install is marked as a fresh install", async () => {
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(true);
+      await domainSettingsService.suppressDefaultOnNotificationForFreshInstall();
+
+      const emissions = await collectEmissions();
+
+      expect(emissions).toHaveLength(0);
+    });
+
+    it("does not emit when the FillAssistDefaultOn flag is false", async () => {
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(false);
+
+      const emissions = await collectEmissions();
+
+      expect(emissions).toHaveLength(0);
+    });
+
+    it("stops emitting after the consumer calls markDefaultOnNotificationShown", async () => {
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(true);
+
+      const emissions: void[] = [];
+      const sub = domainSettingsService.defaultOnNotificationShouldShow$.subscribe((v) =>
+        emissions.push(v),
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+      const emissionsBeforeMark = emissions.length;
+
+      await domainSettingsService.markDefaultOnNotificationShown();
+      await Promise.resolve();
+      await Promise.resolve();
+      sub.unsubscribe();
+
+      expect(emissionsBeforeMark).toBe(1);
+      expect(emissions).toHaveLength(1);
+    });
+
+    // Scoping by account (two accounts on one install each get notified
+    // once) is enforced by `FILL_ASSIST_DEFAULT_ON_NOTIFICATION_SHOWN` being
+    // a `UserKeyDefinition` registered via `getActive`. FakeStateProvider
+    // caches a single state per key across users, so a behavioral test
+    // would only exercise the fake, not real isolation. The key definition
+    // is the guarantee.
+  });
+
+  describe("markDefaultOnNotificationShown", () => {
+    beforeEach(() => {
+      accountService.activeAccountSubject.next({ id: mockUserId } as any);
+    });
+
+    // Concurrent calls to `update()` are serialized by the state provider.
+    // FakeStateProvider does not reproduce that serialization, so the
+    // "exactly one caller wins" property is verified here serially (first
+    // returns true, second false) rather than via Promise.all in the fake.
+    it("returns true on first call and false on subsequent calls", async () => {
+      const first = await domainSettingsService.markDefaultOnNotificationShown();
+      const second = await domainSettingsService.markDefaultOnNotificationShown();
+
+      expect(first).toBe(true);
+      expect(second).toBe(false);
+    });
+  });
+
+  describe("suppressDefaultOnNotificationForFreshInstall", () => {
+    beforeEach(() => {
+      accountService.activeAccountSubject.next({ id: mockUserId } as any);
+    });
+
+    it("is idempotent across repeated calls", async () => {
+      await domainSettingsService.suppressDefaultOnNotificationForFreshInstall();
+      await expect(
+        domainSettingsService.suppressDefaultOnNotificationForFreshInstall(),
+      ).resolves.toBeUndefined();
+    });
+
+    it("blocks the observable even when all other gate conditions are met", async () => {
+      await domainSettingsService.suppressDefaultOnNotificationForFreshInstall();
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(true);
+
+      const emissions: void[] = [];
+      const sub = domainSettingsService.defaultOnNotificationShouldShow$.subscribe((v) =>
+        emissions.push(v),
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+      sub.unsubscribe();
+
+      expect(emissions).toHaveLength(0);
+    });
+  });
 });

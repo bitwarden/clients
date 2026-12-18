@@ -652,7 +652,7 @@
     "message": "Upgrade to unlock built-in TOTP codes."
   },
   "totpUpgradeTitle": {
-    "message": "Log in faster with built-in codes"
+    "message": "透過內建代碼加快登入"
   },
   "totpUpgradeDescription": {
     "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
@@ -1539,13 +1539,13 @@
     "message": "Upload and attach your important documents to items in your vault."
   },
   "attachmentsUnlockIds": {
-    "message": "Passports and other IDs"
+    "message": "護照及其他身分證明"
   },
   "attachmentsUnlockReceipts": {
-    "message": "Digital receipts"
+    "message": "電子收據"
   },
   "attachmentsUnlockTaxForms": {
-    "message": "Tax forms"
+    "message": "稅務表單"
   },
   "select": {
     "message": "選擇"
@@ -1912,6 +1912,12 @@
   "selectRow": {
     "message": "選取列"
   },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
   "showingItemRange": {
     "message": "顯示第 $START$ - $END$ 項，共 $TOTAL$ 項",
     "placeholders": {
@@ -2215,16 +2221,16 @@
     "message": "項目已移至垃圾桶"
   },
   "itemAddedToFolder": {
-    "message": "Item added to folder"
+    "message": "已將項目新增至資料夾"
   },
   "itemsAddedToFolder": {
-    "message": "Items added to folder"
+    "message": "已將項目新增至資料夾"
   },
   "itemNowHasNoFolder": {
-    "message": "Item now has no folder"
+    "message": "項目目前尚未有資料夾"
   },
   "itemsNowHaveNoFolder": {
-    "message": "Items now have no folder"
+    "message": "項目目前尚未有資料夾"
   },
   "overwritePasswordConfirmation": {
     "message": "您確定要覆寫目前的密碼嗎？"
@@ -3044,6 +3050,10 @@
   },
   "warning": {
     "message": "警告"
+  },
+  "info": {
+    "message": "資訊",
+    "description": "Screen reader label for an informational toast notification"
   },
   "confirmVaultExport": {
     "message": "確認匯出密碼庫"
@@ -3882,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "項目將被匯入至 $ORGANIZATION$。",
     "placeholders": {
@@ -3893,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "將所有項目移動至一個共享資料夾"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "匯入 $COUNT$ 項項目",
@@ -4535,7 +4539,7 @@
     "message": "Log in with your favorite 2FA provider"
   },
   "twoFactorUpgradeDescription": {
-    "message": "Connect a YubiKey or Duo code to protect your vault. No one gets in without the key."
+    "message": "連接 YubiKey 或 Duo 驗證碼以保護您的密碼庫。只有持金鑰的人才能進入。"
   },
   "twoStepLoginTeamsDesc": {
     "message": "爲您的組織啟用兩步驟登入。"
@@ -5690,6 +5694,9 @@
   },
   "contactSupportShort": {
     "message": "聯絡客服"
+  },
+  "contactSupportSentenceCase": {
+    "message": "Contact support"
   },
   "updatedPaymentMethod": {
     "message": "已更新付款方式。"
@@ -11529,7 +11536,7 @@
     "message": "主密碼"
   },
   "passkeys": {
-    "message": "Passkeys"
+    "message": "通行金鑰"
   },
   "security": {
     "message": "安全"
@@ -12119,6 +12126,15 @@
   },
   "tooManyEmailsForRemainingSeats": {
     "message": "僅剩 $COUNT$ 個席位。請移除一個電子郵件地址，或升級您的方案。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "Only $COUNT$ seats left. Remove some email addresses, or contact support to add seats.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -15312,9 +15328,6 @@
   "secureYourInfrastructure": {
     "message": "保護你的基礎設施"
   },
-  "protectYourFamilyOrBusiness": {
-    "message": "保護你的家庭或企業"
-  },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "透過監控報告以彌補安全漏洞"
   },
@@ -17015,6 +17028,24 @@
   "familiesUnlimitedSharing": {
     "message": "不限分享—自訂誰能看到哪些內容"
   },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
+  },
+  "premiumAccountsV2": {
+    "message": "6 Premium accounts"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Unlimited sharing with family members"
+  },
   "familiesUnlimitedCollections": {
     "message": "不限家庭集合數量"
   },
@@ -17107,6 +17138,9 @@
   },
   "individualUpgradeDescriptionMessage": {
     "message": "升級進階版解鎖更多安全功能，或使用家庭方案開始分享項目"
+  },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Unlock more security features with Premium, or start sharing items with Families."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "價格不含稅，並以年繳計費。"
@@ -21949,6 +21983,9 @@
   "cancelAnytime": {
     "message": "隨時取消",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "subscriptionChangesBlocked": {
+    "message": "You cannot manage your subscription because an update has already been scheduled. To make further changes, contact support."
   },
   "resendInvite": {
     "message": "重新發送邀請",

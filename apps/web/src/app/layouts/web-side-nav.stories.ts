@@ -16,7 +16,6 @@ import {
   PremiumTrial,
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import {
   VaultTimeoutAction,
   VaultTimeoutSettingsService,
@@ -36,7 +35,6 @@ import {
 // eslint-disable-next-line no-restricted-imports
 import { positionFixedWrapperDecorator } from "@bitwarden/components/src/stories/storybook-decorators";
 import { GlobalStateProvider } from "@bitwarden/state";
-import { enabledFlags } from "@bitwarden/storybook";
 import { LockService } from "@bitwarden/unlock";
 import { CoachmarkService, Vfo1TourCalloutService } from "@bitwarden/vault";
 
@@ -122,7 +120,7 @@ export default {
     docs: {
       description: {
         component:
-          "The web vault's side navigation with the reverse Premium trial pill. The pill is only added for a user who was given a trial, and leads to the subscription page. The side nav has two layouts that render different slots, so the pill goes in the footer of the current layout and the callout slot of the redesigned one.",
+          "The web vault's side navigation with the reverse Premium trial pill. The pill is only added for a user who was given a trial, and leads to the subscription page. The pill sits in the side navigation's callout slot, above the account row.",
       },
     },
   },
@@ -221,14 +219,8 @@ export default {
 
 type Story = StoryObj<WebSideNavComponent>;
 
-/** The layout in use today: the pill sits in the footer, below the product switcher. */
-export const CurrentLayout: Story = { decorators: [withTrial(activeTrial(25))] };
-
-/** The redesigned layout behind `vfo1-foundation`: the pill sits in the callout slot, above the account row. */
-export const RedesignedLayout: Story = {
-  decorators: [withTrial(activeTrial(25))],
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
-};
+/** Part-way through the trial. */
+export const TwentyFiveDays: Story = { decorators: [withTrial(activeTrial(25))] };
 
 /** A user without a reverse Premium trial: no pill. */
 export const NoTrial: Story = { decorators: [withTrial(null)] };
