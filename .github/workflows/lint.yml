@@ -89,15 +89,17 @@ jobs:
       - name: Run linter
         run: npm run lint
 
-  # The Rust checks only look at desktop_native, so pull requests that don't touch
-  # it skip them. Pushes and manual runs always lint.
-  rust-changes:
-    name: Detect Rust changes
+  # The Rust checks only look at desktop_native and the .NET checks only look at
+  # e2e/dotnet, so pull requests that don't touch them skip them. Pushes and manual
+  # runs always lint.
+  changes:
+    name: Detect changes
     runs-on: ubuntu-24.04
     permissions:
       contents: read
       pull-requests: read
     outputs:
+      dotnet: ${{ steps.filter.outputs.dotnet }}
       rust: ${{ steps.filter.outputs.rust }}
     steps:
       - name: Detect changed paths
@@ -106,6 +108,9 @@ jobs:
         uses: dorny/paths-filter@fbd0ab8f3e69293af611ebaee6363fc25e6d187d # v4.0.1
         with:
           filters: |
+            dotnet:
+              - 'e2e/dotnet/**'
+              - '.github/workflows/lint.yml'
             rust:
               - 'apps/desktop/desktop_native/**'
               - 'scripts/lint-rust.mjs'
@@ -116,8 +121,8 @@ jobs:
   rust:
     name: Rust ${{ matrix.check.name }} (${{ matrix.os }})
     runs-on: ${{ matrix.os || 'ubuntu-24.04' }}
-    needs: rust-changes
-    if: github.event_name != 'pull_request' || needs.rust-changes.outputs.rust == 'true'
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.rust == 'true'
 
     strategy:
       fail-fast: false
@@ -217,6 +222,42 @@ jobs:
           RUST_NIGHTLY_TOOLCHAIN: ${{ steps.rust-nightly.outputs.name }}
         run: node scripts/lint-rust.mjs --only ${{ matrix.check.name }}
 
+  # Restores, builds and format-checks the .NET end-to-end suite in e2e/dotnet.
+  # Code style, analyzer and warnings-as-errors settings belong in the suite's
+  # Directory.Build.props and .editorconfig rather than in flags here, so a local
+  # build enforces the same rules as this job.
+  dotnet:
+    name: Lint .NET
+    runs-on: ubuntu-24.04
+    needs: changes
+    if: github.event_name != 'pull_request' || needs.changes.outputs.dotnet == 'true'
+    defaults:
+      run:
+        working-directory: e2e/dotnet
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: e2e/dotnet/global.json
+
+      # --locked-mode fails the restore if any packages.lock.json is missing, out of
+      # date, or a package's content hash doesn't match, so only the reviewed
+      # package versions are used. The projects also turn this on when CI=true; the
+      # flag keeps the check here even if a project drops that setting.
+      - name: Restore packages (locked)
+        run: dotnet restore --locked-mode
+
+      - name: Build
+        run: dotnet build --no-restore
+
+      - name: Verify format
+        run: dotnet format --verify-no-changes --no-restore
+
   # Fan-in for every blocking lint job. Branch protection requires the `Lint`
   # check, so every job listed in `needs` blocks merging.
   lint-gate:
@@ -224,14 +265,16 @@ jobs:
     runs-on: ubuntu-24.04
     needs:
       - lint
-      - rust-changes
+      - changes
       - rust
+      - dotnet
     if: always()
     steps:
-      # `rust` is skipped on pull requests that don't touch Rust. A skip caused by a
-      # failed rust-changes job is still caught, because rust-changes must succeed.
+      # `rust` and `dotnet` are skipped on pull requests that don't touch them. A
+      # skip caused by a failed changes job is still caught, because changes must
+      # succeed.
       - name: Verify all lint checks passed
-        if: ${{ needs.lint.result != 'success' || needs.rust-changes.result != 'success' || (needs.rust.result != 'success' && needs.rust.result != 'skipped') }}
+        if: ${{ needs.lint.result != 'success' || needs.changes.result != 'success' || (needs.rust.result != 'success' && needs.rust.result != 'skipped') || (needs.dotnet.result != 'success' && needs.dotnet.result != 'skipped') }}
         run: exit 1
 
   # RustSec advisories can start failing on an unchanged tree when a new advisory
