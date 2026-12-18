@@ -22,10 +22,10 @@ export interface SettingDeclaration {
   /** i18n key of the setting's description. */
   readonly descriptionKey?: string;
   /**
-   * Returns the setting's binding. Runs in an injection context when Settings opens, so it can
-   * `inject` services, and signals it creates from observables with `toSignal` unsubscribe when
-   * Settings closes. Must not have side effects. Catch observable errors before `toSignal`, since
-   * the signal re-throws them when read.
+   * Returns the setting's `SettingBinding`. Runs once, in an injection context, when Settings opens,
+   * so it can `inject` services. To back one of the `SettingBinding` signals with an observable, use
+   * `toSignal`; its subscription ends when Settings closes. Catch the observable's errors first,
+   * since the signal re-throws them when read. Must not have side effects.
    */
   readonly setup?: () => SettingBinding;
 }
