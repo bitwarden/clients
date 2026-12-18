@@ -95,7 +95,7 @@ export class NavGroupComponent extends NavBaseComponent {
   protected readonly sideNavOpen = this.sideNavService.open;
 
   /**
-   * True when the router matches this group's route in vfo1 top-level position.
+   * True when the router matches this group's route in top-level position.
    * Kept separate from `open()` because a group can be open without being the active section
    * and active without being open (e.g. collapsed rail).
    */
@@ -106,16 +106,14 @@ export class NavGroupComponent extends NavBaseComponent {
   });
 
   /**
-   * The collapse toggle sits at the far left (slot=start) for v1 groups at any depth and for v2
-   * nested groups. Only v2 top-level groups place it on the right (slot=end).
+   * The collapse toggle sits at the far left (slot=start) for nested groups. Top-level groups place
+   * it on the right (slot=end).
    */
-  protected readonly toggleInStartSlot = computed(
-    () => this.sideNavService.version() === "default" || this.treeDepth() > 0,
-  );
+  protected readonly toggleInStartSlot = computed(() => this.treeDepth() > 0);
 
-  /** In vfo1, top-level groups suppress their route to avoid navigating on expand. */
+  /** Top-level groups suppress their route to avoid navigating on expand. */
   protected readonly effectiveRoute = computed(() =>
-    this.sideNavService.version() === "vfo1" && this.treeDepth() === 0 ? undefined : this.route(),
+    this.treeDepth() === 0 ? undefined : this.route(),
   );
 
   /** When the side nav is open, the parent nav item should not show active styles when open. */
@@ -176,7 +174,7 @@ export class NavGroupComponent extends NavBaseComponent {
       }
     });
 
-    // In vfo1, effectiveRoute is suppressed to prevent navigation on click, so routerLinkActive
+    // For top-level groups, effectiveRoute is suppressed to prevent navigation on click, so routerLinkActive
     // never fires. Seed open() from the router directly so the group expands on load and stays
     // current across in-app navigations.
     effect(() => {
@@ -184,7 +182,7 @@ export class NavGroupComponent extends NavBaseComponent {
       this.navigationEnd();
 
       const route = this.route();
-      if (this.sideNavService.version() === "vfo1" && this.treeDepth() === 0 && route) {
+      if (this.treeDepth() === 0 && route) {
         const relativeTo = this.relativeTo() ?? this.activatedRoute;
         const urlTree =
           route instanceof UrlTree
