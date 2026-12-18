@@ -131,6 +131,57 @@ describe("SshImportPromptService", () => {
       expect(i18nService.t).toHaveBeenCalledWith("sshKeyTypeUnsupported");
     });
 
+    it("hands a wrong password failure to the caller without a toast or a second prompt", async () => {
+      jest
+        .spyOn(sdkInternal, "import_ssh_key")
+        .mockClear()
+        .mockImplementationOnce(() => {
+          throw { variant: "PasswordRequired" };
+        })
+        .mockImplementationOnce(() => {
+          throw { variant: "WrongPassword" };
+        });
+      i18nService.t.mockImplementation((key) => key);
+      dialogService.open.mockReturnValue({ closed: new BehaviorSubject("password") } as any);
+      const onFailure = jest.fn();
+
+      expect(await sshImportPromptService.importSshKey("ssh_key", onFailure)).toBeNull();
+
+      expect(onFailure).toHaveBeenCalledTimes(1);
+      expect(onFailure).toHaveBeenCalledWith("sshKeyWrongPassword", "wrongPassword");
+      expect(dialogService.open).toHaveBeenCalledTimes(1);
+      expect(toastService.showToast).not.toHaveBeenCalled();
+    });
+
+    it("hands the failure message to the caller when the import fails", async () => {
+      jest.spyOn(sdkInternal, "import_ssh_key").mockImplementationOnce(() => {
+        throw { variant: "UnsupportedKeyType" };
+      });
+      i18nService.t.mockImplementation((key) => key);
+      const onFailure = jest.fn();
+
+      expect(await sshImportPromptService.importSshKey("ssh_key", onFailure)).toBeNull();
+
+      expect(onFailure).toHaveBeenCalledTimes(1);
+      expect(onFailure).toHaveBeenCalledWith("sshKeyTypeUnsupported");
+      expect(toastService.showToast).not.toHaveBeenCalled();
+    });
+
+    it("does not report a failure to the caller when the password prompt is cancelled", async () => {
+      jest
+        .spyOn(sdkInternal, "import_ssh_key")
+        .mockClear()
+        .mockImplementationOnce(() => {
+          throw { variant: "PasswordRequired" };
+        });
+      dialogService.open.mockReturnValue({ closed: new BehaviorSubject("") } as any);
+      const onFailure = jest.fn();
+
+      expect(await sshImportPromptService.importSshKey("ssh_key", onFailure)).toBeNull();
+
+      expect(onFailure).not.toHaveBeenCalled();
+    });
+
     it("blocks ECDSA key import when SSHecdsa flag is disabled", async () => {
       jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(exampleEcdsaKey);
       platformUtilsService.readFromClipboard.mockResolvedValue("ecdsa_key");
@@ -142,7 +193,7 @@ describe("SshImportPromptService", () => {
       expect(toastService.showToast).toHaveBeenCalledWith(
         expect.objectContaining({ variant: "error" }),
       );
-      expect(i18nService.t).toHaveBeenCalledWith("sshKeyTypeUnsupported");
+      expect(i18nService.t).toHaveBeenCalledWith("sshKeyTypeNotAvailable");
     });
 
     it("allows ECDSA key import when SSHecdsa flag is enabled", async () => {

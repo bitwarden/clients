@@ -1122,14 +1122,6 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
       collectionIds,
     };
     await this.openDialog("form", formConfig);
-
-    if (type === CipherType.SshKey) {
-      this.toastService.showToast({
-        variant: "success",
-        title: "",
-        message: this.i18nService.t("sshKeyGenerated"),
-      });
-    }
   }
 
   restore = async (c: CipherViewLike) => {

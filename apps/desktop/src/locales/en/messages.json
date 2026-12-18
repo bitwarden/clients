@@ -745,7 +745,14 @@
     "message": "RSA 4096-Bit"
   },
   "sshKeyGenerated": {
-    "message": "A new SSH key was generated"
+    "message": "New $ALGORITHM$ key generated",
+    "description": "Confirmation shown after an SSH key is generated",
+    "placeholders": {
+      "algorithm": {
+        "content": "$1",
+        "example": "Ed25519"
+      }
+    }
   },
   "sshKeyWrongPassword": {
     "message": "The password you entered is incorrect."
@@ -6334,6 +6341,152 @@
   },
   "invalidSshKey": {
     "message": "The SSH key is invalid"
+  },
+  "sshKeyTypeNotAvailable": {
+    "message": "This SSH key type isn't available in your vault yet",
+    "description": "Error shown when an imported SSH key uses a key type that the vault does not support yet"
+  },
+  "sshKeyType": {
+    "message": "Key type",
+    "description": "Label for the select where the user chooses which type of SSH key to generate"
+  },
+  "sshKeyTypeEd25519": {
+    "message": "Ed25519 (recommended)",
+    "description": "SSH key type option, Ed25519 is the recommended default"
+  },
+  "sshKeyTypeEd25519Hint": {
+    "message": "Works with modern servers and tools.",
+    "description": "Hint under the key type select when Ed25519 is chosen"
+  },
+  "sshKeyTypeRsa3072": {
+    "message": "RSA 3072-bit",
+    "description": "SSH key type option, RSA with a 3072-bit key"
+  },
+  "sshKeyTypeRsa3072Hint": {
+    "message": "Works with most servers. Slower to create than Ed25519.",
+    "description": "Hint under the key type select when RSA 3072-bit is chosen"
+  },
+  "sshKeyTypeRsa4096": {
+    "message": "RSA 4096-bit",
+    "description": "SSH key type option, RSA with a 4096-bit key"
+  },
+  "sshKeyTypeRsa4096Hint": {
+    "message": "Works with older servers. Slower to create than RSA 3072-bit.",
+    "description": "Hint under the key type select when RSA 4096-bit is chosen"
+  },
+  "sshKeyTypeEcdsaP256": {
+    "message": "ECDSA P-256",
+    "description": "SSH key type option, ECDSA using the P-256 curve"
+  },
+  "sshKeyTypeEcdsaP384": {
+    "message": "ECDSA P-384",
+    "description": "SSH key type option, ECDSA using the P-384 curve"
+  },
+  "sshKeyTypeEcdsaP521": {
+    "message": "ECDSA P-521",
+    "description": "SSH key type option, ECDSA using the P-521 curve"
+  },
+  "sshKeyTypeEcdsaP256Hint": {
+    "message": "Works with most servers, but we don't recommend it for new keys. Use Ed25519 or ECDSA P-384 instead.",
+    "description": "Hint under the key type select when ECDSA P-256 is chosen, steering people to other key types"
+  },
+  "sshKeyTypeEcdsaHint": {
+    "message": "Works with most modern servers. Check that your service accepts this key type.",
+    "description": "Hint under the key type select when an ECDSA key type is chosen"
+  },
+  "sshKeyTypeMlDsa44Ed25519": {
+    "message": "Post-quantum hybrid (ML-DSA-44 + Ed25519)",
+    "description": "Experimental SSH key type that combines a post-quantum algorithm with Ed25519"
+  },
+  "sshKeyTypeMlDsa44Ed25519Hint": {
+    "message": "Experimental. Few servers accept post-quantum keys today. Check that your server supports this type first.",
+    "description": "Warning hint under the key type select when the experimental post-quantum key type is chosen"
+  },
+  "sshKeyMode": {
+    "message": "Generate or import a key",
+    "description": "Accessible name for the choice between generating a new SSH key and importing an existing one"
+  },
+  "sshKeyModeGenerate": {
+    "message": "Generate new key",
+    "description": "Option to create a new SSH key"
+  },
+  "sshKeyModeImport": {
+    "message": "Import existing key",
+    "description": "Option to bring in an SSH key that already exists"
+  },
+  "sshKeyRegenerate": {
+    "message": "Regenerate key",
+    "description": "Accessible name of the icon button that creates a new SSH key of the selected type"
+  },
+  "sshKeyImportTitle": {
+    "message": "Import a private key",
+    "description": "Heading of the panel where the user imports an existing SSH private key, by choosing a file, using the clipboard or dropping a file"
+  },
+  "sshKeyImportFromFile": {
+    "message": "Import from file",
+    "description": "Button that imports an SSH private key from a file the user picks"
+  },
+  "sshKeyImportFromClipboard": {
+    "message": "Import from clipboard",
+    "description": "Button that imports an SSH private key from the clipboard"
+  },
+  "sshKeyImportHint": {
+    "message": "Use an OpenSSH or PKCS#8 private key. If the key has a password, you'll be asked for it.",
+    "description": "Hint under the import buttons for an existing SSH private key"
+  },
+  "sshKeyImportedTitle": {
+    "message": "Key imported",
+    "description": "Title of the result card shown after an SSH key is imported, also announced to screen readers"
+  },
+  "sshKeyReplace": {
+    "message": "Replace key",
+    "description": "Button on the result card that discards the imported SSH key so another one can be imported"
+  },
+  "sshKeyImportedTypeEd25519": {
+    "message": "Ed25519",
+    "description": "Name of the Ed25519 SSH key type, shown in the summary of an imported key"
+  },
+  "sshKeyImportedTypeRsa": {
+    "message": "RSA $BITS$-bit",
+    "description": "Name of the RSA SSH key type with its size, shown in the summary of an imported key",
+    "placeholders": {
+      "bits": {
+        "content": "$1",
+        "example": "3072"
+      }
+    }
+  },
+  "sshKeyImportFailedTitle": {
+    "message": "Key couldn't be imported",
+    "description": "Title of the error callout shown when importing an SSH key fails"
+  },
+  "sshKeyReenterPassword": {
+    "message": "Re-enter password",
+    "description": "Button in the error callout that reopens the password prompt after the password for an imported SSH key was wrong"
+  },
+  "sshKeyClipboardUnavailable": {
+    "message": "We couldn't read your clipboard. Allow clipboard access or choose a file instead.",
+    "description": "Error shown when the clipboard cannot be read while importing an SSH key"
+  },
+  "sshKeyOutdatedFormatWarning": {
+    "message": "This key uses an outdated format. Generate a new key if you can.",
+    "description": "Warning shown when an imported SSH key uses an outdated key format"
+  },
+  "sshKeyEmptyFile": {
+    "message": "The selected file is empty.",
+    "description": "Error shown when the file chosen for an SSH key import has no content"
+  },
+  "sshKeyEmptyClipboard": {
+    "message": "Your clipboard is empty.",
+    "description": "Error shown when the clipboard has no content while importing an SSH key"
+  },
+  "sshKeyTooLarge": {
+    "message": "This key is too long.",
+    "description": "Error shown when an imported SSH key is larger than the vault can store"
+  },
+  "sshKeyImportRequired": {
+    "message": "Import a key to continue.",
+    "description": "Error shown in the SSH key import area when Save is selected before a key is imported"
   },
   "sshKeyTypeUnsupported": {
     "message": "The SSH key type is not supported"
