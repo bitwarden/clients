@@ -3,9 +3,11 @@ import { RouterModule, Routes } from "@angular/router";
 
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { hasPremiumPersonallyGuard } from "@bitwarden/web-vault/app/billing/guards/has-premium-personally.guard";
+import { premiumTrialSubscriptionGuard } from "@bitwarden/web-vault/app/billing/guards/premium-trial-subscription.guard";
 import { AccountPaymentDetailsComponent } from "@bitwarden/web-vault/app/billing/individual/payment-details/account-payment-details.component";
 import { SelfHostedPremiumComponent } from "@bitwarden/web-vault/app/billing/individual/premium/self-hosted-premium.component";
 import { CloudHostedAccountSubscriptionComponent } from "@bitwarden/web-vault/app/billing/individual/subscription/cloud-hosted-account-subscription.component";
+import { PremiumTrialSubscriptionComponent } from "@bitwarden/web-vault/app/billing/individual/subscription/premium-trial-subscription.component";
 import { SelfHostedAccountSubscriptionComponent } from "@bitwarden/web-vault/app/billing/individual/subscription/self-hosted-account-subscription.component";
 
 import { BillingHistoryViewComponent } from "./billing-history-view.component";
@@ -22,11 +24,12 @@ const routes: Routes = [
     children: [
       { path: "", pathMatch: "full", redirectTo: "user-subscription" },
       /**
-       * Two-Route Matching Strategy for /user-subscription:
+       * Route Matching Strategy for /user-subscription:
        *
        * 1. Self-Hosted Environment → SelfHostedAccountSubscriptionComponent
        *    (Redirects to /premium if the user lacks a personal premium subscription)
-       * 2. Cloud-Hosted (default) → CloudHostedAccountSubscriptionComponent
+       * 2. Reverse Premium trial, or the days after it ends → PremiumTrialSubscriptionComponent
+       * 3. Cloud-Hosted (default) → CloudHostedAccountSubscriptionComponent
        */
       {
         path: "user-subscription",
@@ -34,6 +37,12 @@ const routes: Routes = [
         data: { titleId: "premiumMembership" },
         canMatch: [isSelfHosted],
         canActivate: [hasPremiumPersonallyGuard],
+      },
+      {
+        path: "user-subscription",
+        component: PremiumTrialSubscriptionComponent,
+        data: { titleId: "premiumTrialSubscriptionCardTitle" },
+        canMatch: [premiumTrialSubscriptionGuard],
       },
       {
         path: "user-subscription",

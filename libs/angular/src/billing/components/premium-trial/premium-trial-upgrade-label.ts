@@ -11,17 +11,15 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { BitwardenIcon } from "@bitwarden/components";
 
 /**
- * The label for a trial's upgrade button: "Keep Premium – $1.65 / month", or "Keep Premium" until
- * the price has loaded or when it cannot be loaded. Call from an injection context.
+ * The monthly price of Premium, such as "$1.65", or null until it has loaded or when it cannot be
+ * loaded. Call from an injection context.
  */
-export function injectKeepPremiumLabel(): Signal<string> {
+export function injectPremiumMonthlyPrice(): Signal<string | null> {
   const subscriptionPricingService = inject(SubscriptionPricingServiceAbstraction);
-  const i18nService = inject(I18nService);
-  const platformUtilsService = inject(PlatformUtilsService);
   const locale = inject(LOCALE_ID);
 
-  // The premium plan is billed yearly; the design quotes it per month. Null until it loads.
-  const monthlyPrice = toSignal(
+  // The premium plan is billed yearly; the design quotes it per month.
+  return toSignal(
     subscriptionPricingService.getPersonalSubscriptionPricingTiers$().pipe(
       map((tiers) => tiers.find((tier) => tier.id === PersonalSubscriptionPricingTierIds.Premium)),
       map((tier) => tier?.passwordManager.annualPrice),
@@ -33,6 +31,16 @@ export function injectKeepPremiumLabel(): Signal<string> {
     ),
     { initialValue: null },
   );
+}
+
+/**
+ * The label for a trial's upgrade button: "Keep Premium – $1.65 / month", or "Keep Premium" until
+ * the price has loaded or when it cannot be loaded. Call from an injection context.
+ */
+export function injectKeepPremiumLabel(): Signal<string> {
+  const i18nService = inject(I18nService);
+  const platformUtilsService = inject(PlatformUtilsService);
+  const monthlyPrice = injectPremiumMonthlyPrice();
 
   return computed(() => {
     const price = monthlyPrice();
