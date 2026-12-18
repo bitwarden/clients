@@ -70,7 +70,7 @@
         role="listbox"
         class="tw-flex tw-flex-col tw-gap-1"
         [id]="listboxId"
-        [attr.aria-label]="'search' | i18n"
+        [attr.aria-label]="placeholder() ?? ('search' | i18n)"
       >
         <ng-content />
       </div>

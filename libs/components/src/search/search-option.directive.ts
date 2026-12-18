@@ -40,14 +40,17 @@ export class SearchOptionDirective implements Highlightable {
   protected readonly active = signal(false);
 
   // Matches `bitMenuItem` and its label's type. Focus stays on the input, so the active option
-  // takes the menu item's focus colors through `aria-selected`; a variant also outranks the base
-  // `tw-bg-background`.
+  // takes the menu item's focus ring and colors through `aria-selected`; a variant also outranks the
+  // base `tw-bg-background`.
   protected readonly classes = [
     "tw-block",
     "tw-text-sm",
     "tw-font-medium",
     ...menuItemBaseStyles,
     ...menuItemPrimaryStyles,
+    "aria-selected:tw-ring-2",
+    "aria-selected:tw-ring-inset",
+    "aria-selected:tw-ring-border-focus",
     "aria-selected:tw-bg-bg-brand-softer",
     "aria-selected:tw-text-fg-heading",
   ];

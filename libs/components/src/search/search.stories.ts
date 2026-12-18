@@ -246,7 +246,7 @@ export const Combobox: Story = {
 
     await userEvent.type(input, "ap");
     await waitFor(() => expect(input).toHaveAttribute("aria-expanded", "true"));
-    const listbox = canvas.getByRole("listbox");
+    const listbox = canvas.getByRole("listbox", { name: "Search fruit" });
     await expect(input).toHaveAttribute("aria-controls", listbox.id);
     await expect(input).not.toHaveAttribute("aria-activedescendant");
 
