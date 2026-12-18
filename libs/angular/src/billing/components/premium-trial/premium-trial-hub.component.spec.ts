@@ -13,7 +13,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { provideRouter, Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, of, throwError } from "rxjs";
+import { BehaviorSubject, of, Subject, throwError } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
@@ -168,6 +168,14 @@ describe("PremiumTrialHubComponent", () => {
     fixture.detectChanges();
 
     expect(dialogRef.close).toHaveBeenCalled();
+  });
+
+  it("stays open while the trial is still loading", async () => {
+    trial$ = new Subject<PremiumTrial | null>() as BehaviorSubject<PremiumTrial | null>;
+
+    await render();
+
+    expect(dialogRef.close).not.toHaveBeenCalled();
   });
 
   it("lists the three top features and what else is included", async () => {
