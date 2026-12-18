@@ -1,19 +1,10 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  OnInit,
-  inject,
-  signal,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormBuilder } from "@angular/forms";
 import { combineLatest, firstValueFrom } from "rxjs";
 import { concatMap } from "rxjs/operators";
 
-import { DeviceType } from "@bitwarden/common/enums";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 
 import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { SettingDeclaration } from "../definitions/setting-definition";
@@ -24,21 +15,8 @@ export const STARTUP_SETTINGS = {
     id: "runInBackground",
     labelKey: "runInBackground",
     descriptionKey: "runInBackgroundDesc",
-    setup: () => ({
-      descriptionKey: signal(
-        inject(PlatformUtilsService).getDevice() === DeviceType.MacOsDesktop
-          ? "runInBackgroundDescMac"
-          : "runInBackgroundDesc",
-      ),
-    }),
   },
-  openAtLogin: {
-    id: "openAtLogin",
-    labelKey: "openAtLogin",
-    descriptionKey: "openAtLoginDesc",
-    // Windows Store builds can't autostart, and a dev build would open an empty window at login.
-    setup: () => ({ visible: signal(!ipc.platform.isWindowsStore && !ipc.platform.isDev) }),
-  },
+  openAtLogin: { id: "openAtLogin", labelKey: "openAtLogin", descriptionKey: "openAtLoginDesc" },
 } satisfies Record<string, SettingDeclaration>;
 
 /** The Startup section: run in the background and open at login. */

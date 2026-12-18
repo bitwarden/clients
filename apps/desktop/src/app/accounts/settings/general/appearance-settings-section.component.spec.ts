@@ -59,8 +59,8 @@ describe("AppearanceSettingsSectionComponent", () => {
   it("renders every setting its section declares", async () => {
     await render();
 
-    expect(section.settings.length).toBeGreaterThan(0);
-    for (const setting of section.settings) {
+    expect(Object.keys(section.settings).length).toBeGreaterThan(0);
+    for (const setting of Object.values(section.settings)) {
       expect(
         fixture.nativeElement.querySelector(`#${settingElementId(setting.id)}`),
       ).not.toBeNull();

@@ -12,7 +12,7 @@ export interface SettingText {
 }
 
 /**
- * The translated label and description of `setting`, using the keys its binding supplies and the
+ * The translated label and description of `setting`, using the keys its overrides supply and the
  * declared keys otherwise. Call it in an injection context, e.g. a field initializer.
  */
 export function settingText(setting: Signal<SettingDeclaration>): SettingText {

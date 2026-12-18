@@ -13,26 +13,30 @@ export const SETTINGS_SECTIONS = new SafeInjectionToken<readonly SettingsSection
 );
 
 /**
- * Supplies each setting's text and whether it is shown, from the settings' bindings, to the pages
+ * Supplies each setting's text and whether it is shown, from the sections' overrides, to the pages
  * and the components that render the settings.
  */
 @Injectable()
 export class SettingsStateService {
   private readonly sections: readonly SettingsSection[] = inject(SETTINGS_SECTIONS);
   // Field initializers run in the service's injection context, so the setups can call `inject`.
-  private readonly bound = this.sections
-    .flatMap((section) => section.settings)
-    .map((setting) => ({ setting, binding: setting.setup?.() ?? {} }));
+  private readonly bound = this.sections.flatMap((section) => {
+    const overrides = section.setup?.() ?? {};
+    return Object.entries(section.settings).map(([key, setting]) => ({
+      setting,
+      overrides: overrides[key] ?? {},
+    }));
+  });
 
   /** A setting's label and description keys, with text that depends on the device or state. */
   readonly text = computed((): ((id: string) => SettingDeclaration | undefined) => {
     const byId = new Map(
-      this.bound.map(({ setting, binding }) => [
+      this.bound.map(({ setting, overrides }) => [
         setting.id,
         {
           ...setting,
-          labelKey: binding.labelKey?.() ?? setting.labelKey,
-          descriptionKey: binding.descriptionKey?.() ?? setting.descriptionKey,
+          labelKey: overrides.labelKey?.() ?? setting.labelKey,
+          descriptionKey: overrides.descriptionKey?.() ?? setting.descriptionKey,
         },
       ]),
     );
@@ -42,7 +46,7 @@ export class SettingsStateService {
   readonly isVisible = computed((): ((id: string) => boolean) => {
     const shown = new Set(
       this.bound
-        .filter(({ binding }) => binding.visible?.() ?? true)
+        .filter(({ overrides }) => overrides.visible?.() ?? true)
         .map(({ setting }) => setting.id),
     );
     return (id) => shown.has(id);

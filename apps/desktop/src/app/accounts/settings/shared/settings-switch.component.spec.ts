@@ -13,14 +13,9 @@ import { SettingsSwitchComponent } from "./settings-switch.component";
 
 const SETTINGS = {
   declared: { id: "declared", labelKey: "declaredLabel", descriptionKey: "declaredDesc" },
-  overridden: {
-    id: "overridden",
-    labelKey: "overriddenLabel",
-    descriptionKey: "overriddenDesc",
-    setup: () => ({ labelKey: signal("stateLabel"), descriptionKey: signal("stateDesc") }),
-  },
+  overridden: { id: "overridden", labelKey: "overriddenLabel", descriptionKey: "overriddenDesc" },
   projected: { id: "projected", labelKey: "projectedLabel", descriptionKey: "projectedDesc" },
-  hidden: { id: "hidden", labelKey: "hiddenLabel", setup: () => ({ visible: signal(false) }) },
+  hidden: { id: "hidden", labelKey: "hiddenLabel" },
 } satisfies Record<string, SettingDeclaration>;
 
 @Component({
@@ -69,7 +64,11 @@ describe("SettingsSwitchComponent", () => {
               id: "test",
               headingKey: "testHeader",
               component: class {},
-              settings: Object.values(SETTINGS),
+              settings: SETTINGS,
+              setup: () => ({
+                overridden: { labelKey: signal("stateLabel"), descriptionKey: signal("stateDesc") },
+                hidden: { visible: signal(false) },
+              }),
             },
           ],
         },
@@ -120,7 +119,7 @@ describe("SettingsSwitchComponent", () => {
     expect(texts("#setting-declared bit-hint")).toEqual(["declaredDesc"]);
   });
 
-  it("shows the label and description that the setting's binding supplies", () => {
+  it("shows the label and description that the setting's overrides supply", () => {
     expect(query("#setting-overridden bit-label").textContent!.trim()).toBe("stateLabel");
     expect(texts("#setting-overridden bit-hint")).toEqual(["stateDesc"]);
   });
@@ -131,7 +130,7 @@ describe("SettingsSwitchComponent", () => {
     expect(texts("#setting-projected bit-hint")).toEqual(["Projected hint"]);
   });
 
-  it("hides the setting while the setting's binding hides it", () => {
+  it("hides the setting while its overrides hide it", () => {
     expect(query("#setting-hidden").classList).toContain("tw-hidden");
     expect(query("#setting-declared").classList).not.toContain("tw-hidden");
   });

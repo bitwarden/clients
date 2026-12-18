@@ -5,9 +5,17 @@ import { SETTINGS_PAGES } from "./settings-pages";
 const messages: Record<string, unknown> = enMessages;
 
 const SECTIONS = SETTINGS_PAGES.flatMap((page) => page.sections);
-const SETTINGS = SECTIONS.flatMap((section) => section.settings);
+const SETTINGS = SECTIONS.flatMap((section) => Object.values(section.settings));
 
 describe("settings pages", () => {
+  it("keys every setting by its id", () => {
+    for (const section of SECTIONS) {
+      for (const [key, setting] of Object.entries(section.settings)) {
+        expect(setting.id).toBe(key);
+      }
+    }
+  });
+
   it("declares every setting once", () => {
     const ids = SETTINGS.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);

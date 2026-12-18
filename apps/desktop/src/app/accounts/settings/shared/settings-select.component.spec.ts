@@ -15,7 +15,7 @@ import { SettingsSelectComponent } from "./settings-select.component";
 
 const SETTINGS = {
   fruit: { id: "fruit", labelKey: "fruit", descriptionKey: "pickOne" },
-  hidden: { id: "hidden", labelKey: "hidden", setup: () => ({ visible: signal(false) }) },
+  hidden: { id: "hidden", labelKey: "hidden" },
 } satisfies Record<string, SettingDeclaration>;
 
 @Component({
@@ -65,7 +65,8 @@ describe("SettingsSelectComponent", () => {
               id: "test",
               headingKey: "testHeader",
               component: class {},
-              settings: Object.values(SETTINGS),
+              settings: SETTINGS,
+              setup: () => ({ hidden: { visible: signal(false) } }),
             },
           ],
         },
@@ -125,7 +126,7 @@ describe("SettingsSelectComponent", () => {
     expect(fruitSetting().querySelector("bit-select")!.getAttribute("disabled")).not.toBeNull();
   });
 
-  it("hides the setting while the setting's binding hides it", () => {
+  it("hides the setting while its overrides hide it", () => {
     expect(fixture.nativeElement.querySelector("#setting-hidden").classList).toContain("tw-hidden");
     expect(fruitSetting().classList).not.toContain("tw-hidden");
   });

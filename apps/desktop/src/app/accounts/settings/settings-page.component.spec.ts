@@ -49,16 +49,16 @@ const mockSections: SettingsSection[] = [
     id: "first",
     headingKey: "firstHeader",
     component: FirstSectionComponent,
-    settings: [{ id: "first", labelKey: "firstLabel" }],
+    settings: { first: { id: "first", labelKey: "firstLabel" } },
   },
   {
     id: "second",
     headingKey: "secondHeader",
     component: SecondSectionComponent,
-    settings: [
-      { id: "second", labelKey: "secondLabel" },
-      { id: "secondChild", labelKey: "secondChildLabel" },
-    ],
+    settings: {
+      second: { id: "second", labelKey: "secondLabel" },
+      secondChild: { id: "secondChild", labelKey: "secondChildLabel" },
+    },
   },
 ];
 

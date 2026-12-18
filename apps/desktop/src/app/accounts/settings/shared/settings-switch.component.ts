@@ -18,8 +18,8 @@ import { settingText } from "./setting-text";
 /**
  * Renders `setting` as a card, with a switch bound to `control` and the setting's label and
  * description. Content with `slot="label-end"` renders after the label, a projected `bit-hint`
- * after the hint, and other projected content below the card. Hidden while the setting's binding
- * hides it.
+ * after the hint, and other projected content below the card. Hidden while its overrides hide
+ * it.
  */
 @Component({
   selector: "app-settings-switch",

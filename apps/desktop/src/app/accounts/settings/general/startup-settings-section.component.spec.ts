@@ -12,10 +12,7 @@ import { settingElementId } from "../definitions/setting-definition";
 import { SETTINGS_SECTIONS, SettingsStateService } from "../definitions/settings-state.service";
 
 import { GENERAL_SETTINGS_SECTIONS } from "./general-settings.sections";
-import {
-  STARTUP_SETTINGS,
-  StartupSettingsSectionComponent,
-} from "./startup-settings-section.component";
+import { StartupSettingsSectionComponent } from "./startup-settings-section.component";
 
 let originalIpc: unknown;
 
@@ -28,11 +25,11 @@ afterEach(() => {
   (global as any).ipc = originalIpc;
 });
 
-describe("StartupSettingsSectionComponent", () => {
-  const section = GENERAL_SETTINGS_SECTIONS.find(
-    (s) => s.component === StartupSettingsSectionComponent,
-  )!;
+const section = GENERAL_SETTINGS_SECTIONS.find(
+  (s) => s.component === StartupSettingsSectionComponent,
+)!;
 
+describe("StartupSettingsSectionComponent", () => {
   let component: StartupSettingsSectionComponent;
   let fixture: ComponentFixture<StartupSettingsSectionComponent>;
 
@@ -73,8 +70,8 @@ describe("StartupSettingsSectionComponent", () => {
   it("renders every setting its section declares", async () => {
     await render();
 
-    expect(section.settings.length).toBeGreaterThan(0);
-    for (const setting of section.settings) {
+    expect(Object.keys(section.settings).length).toBeGreaterThan(0);
+    for (const setting of Object.values(section.settings)) {
       expect(
         fixture.nativeElement.querySelector(`#${settingElementId(setting.id)}`),
       ).not.toBeNull();
@@ -116,7 +113,7 @@ describe("StartupSettingsSectionComponent", () => {
   });
 });
 
-describe("STARTUP_SETTINGS", () => {
+describe("the startup section's overrides", () => {
   let platformUtilsService: MockProxy<PlatformUtilsService>;
 
   beforeEach(() => {
@@ -127,6 +124,8 @@ describe("STARTUP_SETTINGS", () => {
     });
   });
 
+  const overrides = () => TestBed.runInInjectionContext(section.setup!);
+
   it.each([
     [DeviceType.MacOsDesktop, "runInBackgroundDescMac"],
     [DeviceType.WindowsDesktop, "runInBackgroundDesc"],
@@ -134,20 +133,16 @@ describe("STARTUP_SETTINGS", () => {
   ])("describes run in background for device type %s", (device, descriptionKey) => {
     platformUtilsService.getDevice.mockReturnValue(device);
 
-    expect(
-      TestBed.runInInjectionContext(() =>
-        STARTUP_SETTINGS.runInBackground.setup(),
-      ).descriptionKey(),
-    ).toBe(descriptionKey);
+    expect(overrides().runInBackground?.descriptionKey?.()).toBe(descriptionKey);
   });
 
   it("shows open at login in a regular build", () => {
-    expect(STARTUP_SETTINGS.openAtLogin.setup().visible()).toBe(true);
+    expect(overrides().openAtLogin?.visible?.()).toBe(true);
   });
 
   it.each(["isDev", "isWindowsStore"])("hides open at login when %s", (flag) => {
     (global as any).ipc.platform[flag] = true;
 
-    expect(STARTUP_SETTINGS.openAtLogin.setup().visible()).toBe(false);
+    expect(overrides().openAtLogin?.visible?.()).toBe(false);
   });
 });

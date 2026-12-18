@@ -51,7 +51,9 @@ export class SettingsPageComponent {
 
   protected readonly shownSections = computed(() => {
     const isVisible = this.settingsState.isVisible();
-    return this.page.sections.filter((section) => section.settings.some((s) => isVisible(s.id)));
+    return this.page.sections.filter((section) =>
+      Object.values(section.settings).some((s) => isVisible(s.id)),
+    );
   });
 
   /** Moves focus to the page's content. */

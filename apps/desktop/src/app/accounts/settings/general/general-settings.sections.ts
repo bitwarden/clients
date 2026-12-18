@@ -1,9 +1,14 @@
-import { SettingsSection } from "../definitions/setting-definition";
+import { inject, signal } from "@angular/core";
+
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+
+import { SettingsSection, settingsSection } from "../definitions/setting-definition";
 
 import {
   APPEARANCE_SETTINGS,
   AppearanceSettingsSectionComponent,
 } from "./appearance-settings-section.component";
+import { runInBackgroundDescriptionKey, showOpenAtLogin } from "./startup-settings";
 import {
   STARTUP_SETTINGS,
   StartupSettingsSectionComponent,
@@ -14,22 +19,30 @@ import {
 } from "./vault-display-settings-section.component";
 
 export const GENERAL_SETTINGS_SECTIONS: readonly SettingsSection[] = [
-  {
+  settingsSection({
     id: "appearance",
     headingKey: "appearanceHeader",
     component: AppearanceSettingsSectionComponent,
-    settings: Object.values(APPEARANCE_SETTINGS),
-  },
-  {
+    settings: APPEARANCE_SETTINGS,
+  }),
+  settingsSection({
     id: "vaultDisplay",
     headingKey: "vaultDisplayHeader",
     component: VaultDisplaySettingsSectionComponent,
-    settings: Object.values(VAULT_DISPLAY_SETTINGS),
-  },
-  {
+    settings: VAULT_DISPLAY_SETTINGS,
+  }),
+  settingsSection({
     id: "startup",
     headingKey: "startupHeader",
     component: StartupSettingsSectionComponent,
-    settings: Object.values(STARTUP_SETTINGS),
-  },
+    settings: STARTUP_SETTINGS,
+    setup: () => ({
+      runInBackground: {
+        descriptionKey: signal(
+          runInBackgroundDescriptionKey(inject(PlatformUtilsService).getDevice()),
+        ),
+      },
+      openAtLogin: { visible: signal(showOpenAtLogin()) },
+    }),
+  }),
 ];

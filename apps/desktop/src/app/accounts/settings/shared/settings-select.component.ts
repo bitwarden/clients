@@ -18,7 +18,7 @@ import { SettingsSelectCardComponent } from "./settings-select-card.component";
 
 /**
  * Renders `setting` as a card, with its label and description and a select, bound to `control`,
- * that they label and describe. Hidden while the setting's binding hides it.
+ * that they label and describe. Hidden while its overrides hide it.
  */
 @Component({
   selector: "app-settings-select",
