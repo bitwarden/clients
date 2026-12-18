@@ -510,6 +510,21 @@ describe("PremiumTrialHubComponent", () => {
       expect(navigate).toHaveBeenCalledWith(["/archive"]);
     });
 
+    it("shows a tried explore feature as completed, and not as a button", async () => {
+      exploreMoreFeatures = [
+        { ...PremiumTrialExploreFeatures.fileAttachments(["/vault"]), completed: true },
+        PremiumTrialExploreFeatures.archive(["/vault"]),
+      ];
+      topFeatures$.next([tried(health), tried(share), tried(send)]);
+      await render();
+
+      const attachments = byTestId("premium-trial-hub-explore-attachments").nativeElement;
+      expect(attachments.tagName).not.toBe("BUTTON");
+      expect(attachments.textContent).toContain("premiumTrialFeatureCompleted");
+      expect(attachments.textContent).not.toContain("premiumTrialFileAttachmentsDesc");
+      expect(byTestId("premium-trial-hub-explore-archive").nativeElement.tagName).toBe("BUTTON");
+    });
+
     it("links to a help article for an explore feature that cannot be tried here", async () => {
       exploreMoreFeatures = explore;
       topFeatures$.next([tried(health), tried(share), tried(send)]);
