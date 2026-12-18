@@ -1,6 +1,5 @@
-import { importProvidersFrom } from "@angular/core";
 import { Router } from "@angular/router";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
@@ -18,7 +17,7 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
+import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
@@ -26,7 +25,6 @@ import { Cart } from "@bitwarden/pricing";
 import { Vfo1TerminologyService } from "@bitwarden/vault";
 import { SubscriberBillingClient } from "@bitwarden/web-vault/app/billing/clients";
 
-import { PreloadedEnglishI18nModule } from "../../core/tests";
 import { BillingNotificationService } from "../services/billing-notification.service";
 import { InvoicePreviewService } from "../services/invoice-preview.service";
 
@@ -191,7 +189,6 @@ const mockMessagingService = { send: () => {} };
 const mockApiService: Partial<ApiService> = {
   getPlans: () => Promise.resolve({ data: mockPlans } as any),
 };
-const mockToastService = { showToast: () => {} };
 const mockRouter = { navigate: () => Promise.resolve(true) };
 const mockSubscriberBillingClient: Partial<SubscriberBillingClient> = {
   getBillingAddress: () => Promise.resolve({ country: "US", postalCode: "12345" } as any),
@@ -224,7 +221,6 @@ export default {
       providers: [
         { provide: DIALOG_DATA, useValue: mockDialogData },
         { provide: DialogRef, useValue: mockDialogRef },
-        { provide: ToastService, useValue: mockToastService },
         { provide: ApiService, useValue: mockApiService },
         { provide: KeyService, useValue: mockKeyService },
         { provide: LegacyCompatKeyService, useValue: mockLegacyCompatKeyService },
@@ -241,9 +237,6 @@ export default {
         { provide: InvoicePreviewService, useValue: mockInvoicePreviewService },
         { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta;

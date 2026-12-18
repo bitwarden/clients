@@ -1,6 +1,5 @@
-import { importProvidersFrom } from "@angular/core";
 import { Router } from "@angular/router";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
@@ -11,15 +10,11 @@ import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abs
 import { PlanType, ProductTierType } from "@bitwarden/common/billing/enums";
 import { PlanResponse } from "@bitwarden/common/billing/models/response/plan.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import { ToastService } from "@bitwarden/components";
 import { Vfo1TerminologyService } from "@bitwarden/vault";
 import { SubscriberBillingClient } from "@bitwarden/web-vault/app/billing/clients";
 
-import { PreloadedEnglishI18nModule } from "../../core/tests";
 import { PremiumOrgUpgradeService } from "../individual/upgrade/premium-org-upgrade-payment/services/premium-org-upgrade.service";
 import { InvoicePreviewService } from "../services/invoice-preview.service";
 import { SubscriptionDiscountService } from "../services/subscription-discount.service";
@@ -136,12 +131,10 @@ const mockAccountService = {
   activeAccount$: of({ id: "user-1", email: "user@example.com" }),
 };
 const mockPolicyService = { policyAppliesToUser$: () => of(false) };
-const mockPlatformUtilsService = { isSelfHost: () => false };
 const mockRouter = { navigate: () => Promise.resolve(true) };
 const mockSyncService: Partial<SyncService> = { fullSync: () => Promise.resolve(true) };
 const mockMessagingService = { send: () => {} };
 const mockOrganizationApiService: Partial<OrganizationApiServiceAbstraction> = {};
-const mockToastService = { showToast: () => {} };
 const mockApiService: Partial<ApiService> = {
   getPlans: () => Promise.resolve({ data: createMockPlans() } as any),
 };
@@ -164,7 +157,6 @@ const mockSubscriptionDiscountService = {
   refresh: () => {},
 };
 const mockConfigService = { getFeatureFlag$: () => of(false) } as unknown as ConfigService;
-const mockLogService: Partial<LogService> = { error: () => {}, warning: () => {} };
 const mockInvoicePreviewService: Partial<InvoicePreviewService> = {
   previewPremiumOrgUpgradeCart: () => Promise.reject(new Error("not previewed in stories")),
   previewOrganizationCheckoutCart: () => Promise.reject(new Error("not previewed in stories")),
@@ -178,13 +170,11 @@ export default {
       imports: [OrganizationPlansComponent],
       providers: [
         { provide: ApiService, useValue: mockApiService },
-        { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
         { provide: Router, useValue: mockRouter },
         { provide: SyncService, useValue: mockSyncService },
         { provide: PolicyService, useValue: mockPolicyService },
         { provide: MessagingService, useValue: mockMessagingService },
         { provide: OrganizationApiServiceAbstraction, useValue: mockOrganizationApiService },
-        { provide: ToastService, useValue: mockToastService },
         { provide: AccountService, useValue: mockAccountService },
         { provide: SubscriberBillingClient, useValue: mockSubscriberBillingClient },
         {
@@ -194,12 +184,8 @@ export default {
         { provide: PremiumOrgUpgradeService, useValue: mockPremiumOrgUpgradeService },
         { provide: SubscriptionDiscountService, useValue: mockSubscriptionDiscountService },
         { provide: ConfigService, useValue: mockConfigService },
-        { provide: LogService, useValue: mockLogService },
         { provide: InvoicePreviewService, useValue: mockInvoicePreviewService },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta;

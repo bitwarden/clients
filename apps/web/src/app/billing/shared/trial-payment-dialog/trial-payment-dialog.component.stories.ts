@@ -1,5 +1,4 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
@@ -14,9 +13,8 @@ import { PlanType, ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationSubscriptionResponse } from "@bitwarden/common/billing/models/response/organization-subscription.response";
 import { PlanResponse } from "@bitwarden/common/billing/models/response/plan.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
-import { BannerModule, DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
+import { BannerModule, DIALOG_DATA, DialogRef } from "@bitwarden/components";
 import { Cart, CartSummaryComponent } from "@bitwarden/pricing";
 import { Vfo1I18nPipe, Vfo1TerminologyService } from "@bitwarden/vault";
 import { SubscriberBillingClient } from "@bitwarden/web-vault/app/billing/clients";
@@ -25,7 +23,6 @@ import {
   EnterPaymentMethodComponent,
 } from "@bitwarden/web-vault/app/billing/payment/components";
 
-import { PreloadedEnglishI18nModule } from "../../../core/tests";
 import { SharedModule } from "../../../shared";
 import { BraintreeService, StripeService } from "../../services";
 import { BillingNotificationService } from "../../services/billing-notification.service";
@@ -101,12 +98,10 @@ const mockBillingNotificationService: Partial<BillingNotificationService> = {
 const mockApiService: Partial<ApiService> = {
   getPlans: () => Promise.resolve({ data: [] } as any),
 };
-const mockToastService = { showToast: () => {} };
 const mockOrganizationBillingApiService: Partial<OrganizationBillingApiServiceAbstraction> = {};
 const mockSubscriberBillingClient: Partial<SubscriberBillingClient> = {
   getBillingAddress: () => Promise.resolve(null),
 };
-const mockLogService: Partial<LogService> = { warning: () => {}, error: () => {} };
 // Mocked to avoid injecting real Stripe/Braintree scripts and DOM elements into the story preview.
 const mockBraintreeService: Partial<BraintreeService> = {
   loadBraintree: () => {},
@@ -146,7 +141,6 @@ export default {
         { provide: AccountService, useValue: mockAccountService },
         { provide: PlanCardService, useValue: mockPlanCardService },
         { provide: ApiService, useValue: mockApiService },
-        { provide: ToastService, useValue: mockToastService },
         {
           provide: OrganizationBillingApiServiceAbstraction,
           useValue: mockOrganizationBillingApiService,
@@ -156,12 +150,8 @@ export default {
         { provide: BillingNotificationService, useValue: mockBillingNotificationService },
         { provide: BraintreeService, useValue: mockBraintreeService },
         { provide: StripeService, useValue: mockStripeService },
-        { provide: LogService, useValue: mockLogService },
         { provide: ConfigService, useValue: mockConfigService },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } as Meta;
