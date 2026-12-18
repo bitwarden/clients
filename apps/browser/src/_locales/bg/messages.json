@@ -1695,6 +1695,9 @@
   "importSharedFolderRequired": {
     "message": "Необходима е споделена папка."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Файлът съдържа неназначени елементи. За да продължите, преместете файла си в споделена папка."
+  },
   "importIntoOrganization": {
     "message": "Елементите ще бъдат внесени в $ORGANIZATION$.",
     "placeholders": {
@@ -1706,15 +1709,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Преместване на всички елементи в споделена папка"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Елементите не могат да бъдат внесени в $ORGANIZATION$ без споделена папка, а Вие не управлявате никакви подобни в организацията. Изберете друго местоположение.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Внасяне на $COUNT$ елемента",
@@ -1821,6 +1815,10 @@
   "warning": {
     "message": "ВНИМАНИЕ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
+  },
+  "info": {
+    "message": "Информация",
+    "description": "Screen reader label for an informational toast notification"
   },
   "warningCapitalized": {
     "message": "Внимание",
@@ -2943,6 +2941,18 @@
   },
   "selectRow": {
     "message": "Избиране на реда"
+  },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
   },
   "showingItemRange": {
     "message": "Показани: $START$ – $END$ от $TOTAL$",
@@ -8240,6 +8250,21 @@
   },
   "andMoreFeatures": {
     "message": "И още!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Вградени кодове за потвърждаване"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Доклади за да рисковани пароли"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Сигурно съхранение и споделяне на файлове"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Доверени извънредни контакти"
+  },
+  "prioritySupport247": {
+    "message": "24-часова приоритетна поддръжка"
   },
   "advancedOnlineSecurity": {
     "message": "Разширена сигурност в Интернет"
