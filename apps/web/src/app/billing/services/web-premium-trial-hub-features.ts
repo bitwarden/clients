@@ -20,12 +20,10 @@ export class WebPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
 
   // The web vault opens one account at a time, and SendPolicyService reads the active account.
   topFeatures$(_userId: UserId): Observable<PremiumTrialTopFeature[]> {
-    // The navigation hides Send when a policy turns it off, so the dialog does not list it either.
+    // A policy that turns Send off also blocks sharing by link, which creates a Send.
     return this.sendPolicyService.disableSend$.pipe(
       map((disableSend) =>
-        disableSend
-          ? [this.health, this.shareViaLink]
-          : [this.health, this.shareViaLink, this.sendFiles],
+        disableSend ? [this.health] : [this.health, this.shareViaLink, this.sendFiles],
       ),
     );
   }

@@ -32,14 +32,11 @@ describe("WebPremiumTrialHubFeatures", () => {
     ]);
   });
 
-  it("leaves out send files when a policy turns Send off", async () => {
+  it("leaves out share via link and send files when a policy turns Send off", async () => {
     disableSend$.next(true);
 
     const features = await firstValueFrom(sut.topFeatures$(userId));
 
-    expect(features.map((f) => f.testId)).toEqual([
-      "premium-trial-hub-health",
-      "premium-trial-hub-share",
-    ]);
+    expect(features.map((f) => f.testId)).toEqual(["premium-trial-hub-health"]);
   });
 });
