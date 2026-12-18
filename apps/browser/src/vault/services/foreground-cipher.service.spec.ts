@@ -3,6 +3,7 @@ import { firstValueFrom, Subject } from "rxjs";
 
 import { Message, MessageListener } from "@bitwarden/common/platform/messaging";
 import { UserId } from "@bitwarden/common/types/guid";
+import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { CipherService } from "@bitwarden/common/vault/services/cipher.service";
 import { CipherListView } from "@bitwarden/sdk-internal";
 
@@ -90,12 +91,62 @@ describe("ForegroundCipherService", () => {
     service.cipherListViewsIncludingRestricted$(userId).subscribe((views) => emitted.push(views));
     await Promise.resolve();
 
-    jest.spyOn(Object.getPrototypeOf(ForegroundCipherService.prototype), "clearCache");
-    Object.getPrototypeOf(ForegroundCipherService.prototype).clearCache.mockResolvedValue(
-      undefined,
-    );
+    jest.spyOn(CipherService.prototype, "clearCache").mockResolvedValue(undefined);
     await service.clearCache(userId);
+    await Promise.resolve();
 
-    expect(emitted.at(-1)).toBeNull();
+    expect(emitted).toEqual([listViews("first"), null]);
+    expect(sendMessageWithResponse).toHaveBeenCalledTimes(1);
+  });
+
+  // The background announces the new list views after a successful save.
+  it("does not fetch again after a save to the server succeeds", async () => {
+    service.cipherListViewsIncludingRestricted$(userId).subscribe();
+    await Promise.resolve();
+
+    jest.spyOn(CipherService.prototype, "clearCache").mockResolvedValue(undefined);
+    jest.spyOn(service["cipherSdkService"], "createWithServer").mockResolvedValue(new CipherView());
+    await service.createWithServer(new CipherView(), userId);
+    await Promise.resolve();
+
+    expect(sendMessageWithResponse).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps list views the background announces while the base clear runs", async () => {
+    const emitted: (CipherListView[] | null)[] = [];
+    service.cipherListViewsIncludingRestricted$(userId).subscribe((views) => emitted.push(views));
+    await Promise.resolve();
+
+    let finishBaseClear: () => void = () => {};
+    jest
+      .spyOn(CipherService.prototype, "clearCache")
+      .mockReturnValue(new Promise<void>((resolve) => (finishBaseClear = resolve)));
+    const clearing = service.clearCache(userId);
+
+    sendMessageWithResponse.mockResolvedValue({ result: listViews("second") });
+    messages$.next({ command: CIPHER_LIST_VIEWS_CHANGED });
+    await Promise.resolve();
+    await Promise.resolve();
+    finishBaseClear();
+    await clearing;
+
+    expect(emitted.at(-1)).toEqual(listViews("second"));
+  });
+
+  // A failed save writes nothing, so the background never announces new list views.
+  it("keeps the list views after a save to the server fails", async () => {
+    const emitted: (CipherListView[] | null)[] = [];
+    service.cipherListViewsIncludingRestricted$(userId).subscribe((views) => emitted.push(views));
+    await Promise.resolve();
+    expect(emitted.at(-1)).toEqual(listViews("first"));
+
+    jest.spyOn(CipherService.prototype, "clearCache").mockResolvedValue(undefined);
+    jest
+      .spyOn(service["cipherSdkService"], "createWithServer")
+      .mockRejectedValue(new Error("Failed to fetch"));
+    await expect(service.createWithServer(new CipherView(), userId)).rejects.toThrow();
+    await Promise.resolve();
+
+    expect(emitted.at(-1)).toEqual(listViews("first"));
   });
 });
