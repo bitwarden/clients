@@ -61,6 +61,7 @@ export enum FeatureFlag {
   ForceUpgradeV2Encryption = "force-upgrade-v2-encryption",
   P384Passkeys = "p384-passkeys",
   P521Passkeys = "p521-passkeys",
+  MlDsaPasskeys = "ml-dsa-passkeys",
 
   /* Tools */
   ImportUpgrade = "pm-35053-import-upgrade",
@@ -202,6 +203,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.EnableAccountEncryptionV2KeyConnectorRegistration]: FALSE,
   [FeatureFlag.P384Passkeys]: FALSE,
   [FeatureFlag.P521Passkeys]: FALSE,
+  [FeatureFlag.MlDsaPasskeys]: FALSE,
 
   /* Platform */
   [FeatureFlag.FedRampGovRegion]: FALSE,
