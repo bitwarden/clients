@@ -3,7 +3,13 @@ import { CdkVirtualScrollViewport } from "@angular/cdk/scrolling";
 import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
-import { ActivatedRoute, convertToParamMap, provideRouter, Router } from "@angular/router";
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  ParamMap,
+  provideRouter,
+  Router,
+} from "@angular/router";
 import { mockAccountServiceWith } from "@bitwarden/common/../spec/fake-account-service";
 import { FakeStateProvider } from "@bitwarden/common/../spec/fake-state-provider";
 import { mock, MockProxy } from "jest-mock-extended";
@@ -54,6 +60,7 @@ import {
 
 /** A guid, because `parseVaultScope` only reads a `:vaultId` segment that is one. */
 const ORGANIZATION_ID = "aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa" as OrganizationId;
+const OTHER_ORGANIZATION_ID = "bbbbbbbb-2222-4222-8222-bbbbbbbbbbbb" as OrganizationId;
 
 type CollectionOverrides = {
   id?: string;
@@ -180,6 +187,7 @@ describe("SharedFoldersComponent", () => {
   let collections$: BehaviorSubject<CollectionView[]>;
   let ciphers$: BehaviorSubject<CipherView[] | null>;
   let organizations$: BehaviorSubject<Organization[]>;
+  let paramMap$: BehaviorSubject<ParamMap>;
   let collectionDialog: MockProxy<CollectionDialogRef>;
   let bulkDeleteDialog: MockProxy<BulkDeleteDialogRef>;
   let bulkEditAccessDialog: MockProxy<BulkEditCollectionAccessDialogRef>;
@@ -219,6 +227,7 @@ describe("SharedFoldersComponent", () => {
     collections$ = new BehaviorSubject(collections);
     ciphers$ = new BehaviorSubject<CipherView[] | null>(ciphers);
     organizations$ = new BehaviorSubject(organizations);
+    paramMap$ = new BehaviorSubject(convertToParamMap({ vaultId }));
 
     collectionDialog = mock<CollectionDialogRef>();
     bulkDeleteDialog = mock<BulkDeleteDialogRef>();
@@ -241,7 +250,7 @@ describe("SharedFoldersComponent", () => {
         { provide: LogService, useValue: mock<LogService>() },
         {
           provide: ActivatedRoute,
-          useValue: { paramMap: of(convertToParamMap({ vaultId })) },
+          useValue: { paramMap: paramMap$ },
         },
         {
           provide: AccountService,
@@ -343,6 +352,17 @@ describe("SharedFoldersComponent", () => {
 
     it("is focused on render", async () => {
       await render();
+      expect(document.activeElement).toBe(searchInput());
+    });
+
+    it("is refocused on moving to another organization's shared folders", async () => {
+      await render();
+      searchInput().blur();
+      expect(document.activeElement).not.toBe(searchInput());
+
+      paramMap$.next(convertToParamMap({ vaultId: OTHER_ORGANIZATION_ID }));
+      await render();
+
       expect(document.activeElement).toBe(searchInput());
     });
   });
