@@ -156,6 +156,7 @@ import {
   WebCryptoFunctionService,
 } from "@bitwarden/legacy-crypto";
 import { FlightRecorderLogRecorderService } from "@bitwarden/logging-angular";
+import { SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED } from "@bitwarden/send-ui";
 import { SerializedMemoryStorageService } from "@bitwarden/storage-core";
 import {
   CipherShareAccessService,
@@ -867,6 +868,11 @@ const safeProviders: SafeProvider[] = [
     provide: SHARE_ITEM_PRESENTER,
     useExisting: DesktopShareItemPresenter,
     deps: [],
+  }),
+  // Free users see "Specific people" in the Send "Who can view" dropdown with a Premium badge.
+  safeProvider({
+    provide: SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED,
+    useValue: true,
   }),
 ];
 

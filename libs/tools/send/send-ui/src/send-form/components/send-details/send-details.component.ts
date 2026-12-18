@@ -23,6 +23,7 @@ import {
 } from "@angular/forms";
 import { combineLatest, map, startWith, switchMap, tap } from "rxjs";
 
+import { PremiumPillComponent } from "@bitwarden/angular/billing/components/premium-pill";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
@@ -39,6 +40,7 @@ import { WhoCanAccessType } from "@bitwarden/common/tools/models/send-who-can-ac
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
 import { AuthType } from "@bitwarden/common/tools/send/types/auth-type";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
+import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import {
   SectionComponent,
   SectionHeaderComponent,
@@ -57,6 +59,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
 
 import { SendPolicyService } from "../../..";
 import { removeSendAuthI18nKeys } from "../../../send-auth/remove-send-auth-i18n";
+import { SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED } from "../../../send-auth/specific-people-upgrade.token";
 import { SendFormService } from "../../abstractions/send-form.service";
 import { SendOptionsComponent } from "../options/send-options.component";
 
@@ -108,6 +111,7 @@ export class AuthTypeNamePipe implements PipeTransform {
     SelectModule,
     AsyncActionsModule,
     ButtonModule,
+    PremiumPillComponent,
   ],
 })
 export class SendDetailsComponent implements OnInit {
@@ -144,6 +148,22 @@ export class SendDetailsComponent implements OnInit {
 
   private sendPolicyService = inject(SendPolicyService);
   private orgService = inject(OrganizationService);
+  /**
+   * Only needed by clients that opt in to {@link SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED}. Optional
+   * because not every client provides it where the Send form renders (the browser extension's
+   * add/edit Send page doesn't).
+   */
+  private premiumUpgradePromptService = inject(PremiumUpgradePromptService, { optional: true });
+
+  /**
+   * Whether this client shows "Specific people" to free users with a Premium badge, opening the
+   * upgrade dialog when they choose it. See {@link SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED}.
+   */
+  protected readonly specificPeopleUpgradeEnabled =
+    inject(SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED, { optional: true }) ?? false;
+
+  /** `undefined` until the user's Premium status has loaded. */
+  protected readonly hasPremium = toSignal(this.hasPremium$);
 
   private readonly sendAuthRequired = toSignal(this.sendPolicyService.sendAuthRequired$, {
     initialValue: false,
@@ -169,7 +189,7 @@ export class SendDetailsComponent implements OnInit {
        * 3. The Send currently uses the email auth type */
       const originalSendView = this.sendFormService.originalSendView();
       const includeEmail =
-        hasPremium &&
+        (hasPremium || this.specificPeopleUpgradeEnabled) &&
         (whoCanAccess === WhoCanAccessType.SpecificPeople ||
           anyAuthTypeAllowed ||
           originalSendView?.authType === AuthType.Email);
@@ -271,6 +291,10 @@ export class SendDetailsComponent implements OnInit {
         takeUntilDestroyed(),
       )
       .subscribe((type) => {
+        // The Premium check below undoes this choice, so leave the typed password and emails alone.
+        if (this.refusesSpecificPeople(type)) {
+          return;
+        }
         const emailsControl = this.sendDetailsForm.get("emails");
         const passwordControl = this.sendDetailsForm.get("password");
 
@@ -312,6 +336,24 @@ export class SendDetailsComponent implements OnInit {
           this.policyAllowedDomains = null;
         }
         emailsControl.updateValueAndValidity();
+      });
+
+    // "Specific people" is a Premium feature. When a free user picks it, open the upgrade dialog
+    // (the same one as the File Send type) and put the dropdown back to what it was. Never back to
+    // Specific people itself: that would fire this check again, endlessly.
+    let previousAuthType = this.sendFormService.updatedSendView()?.authType ?? AuthType.None;
+    this.sendDetailsForm
+      .get("authType")
+      .valueChanges.pipe(takeUntilDestroyed())
+      .subscribe((type) => {
+        if (this.refusesSpecificPeople(type)) {
+          this.sendDetailsForm
+            .get("authType")
+            .setValue(previousAuthType === AuthType.Email ? AuthType.None : previousAuthType);
+          void this.premiumUpgradePromptService?.promptForPremium();
+          return;
+        }
+        previousAuthType = type;
       });
 
     const emailsControl = this.sendDetailsForm.get("emails");
@@ -383,6 +425,20 @@ export class SendDetailsComponent implements OnInit {
     if (!this.sendFormService.sendFormConfig.areSendsAllowed) {
       this.sendDetailsForm.disable();
     }
+  }
+
+  /**
+   * Whether choosing `type` is a free user picking "Specific people", which is refused with the
+   * upgrade dialog. A Send that already uses Specific people, for example after the owner's Premium
+   * lapsed, keeps it: refilling the form with its saved values isn't a new choice.
+   */
+  private refusesSpecificPeople(type: AuthType): boolean {
+    return (
+      this.specificPeopleUpgradeEnabled &&
+      type === AuthType.Email &&
+      this.hasPremium() === false &&
+      this.sendFormService.originalSendView()?.authType !== AuthType.Email
+    );
   }
 
   private initializeFormFromOriginal(originalSendView: SendView) {

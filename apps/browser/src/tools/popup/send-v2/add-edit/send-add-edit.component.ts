@@ -7,6 +7,7 @@ import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Params, Router } from "@angular/router";
 import { firstValueFrom, map, switchMap } from "rxjs";
 
+import { BrowserPremiumUpgradePromptService } from "@bitwarden/browser/billing/popup/services/browser-premium-upgrade-prompt.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SendDisabledReason } from "@bitwarden/common/tools/models/send-disabled-reason";
 import { WhoCanAccessType } from "@bitwarden/common/tools/models/send-who-can-access-type";
@@ -15,6 +16,7 @@ import { SendApiService } from "@bitwarden/common/tools/send/services/send-api.s
 import { AuthType } from "@bitwarden/common/tools/send/types/auth-type";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { SendId } from "@bitwarden/common/types/guid";
+import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import {
   AsyncActionsModule,
   ButtonComponent,
@@ -35,6 +37,7 @@ import {
   SendFormModule,
   SendFormService,
   SendPolicyService,
+  SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED,
 } from "@bitwarden/send-ui";
 import { I18nPipe } from "@bitwarden/ui-common";
 
@@ -85,6 +88,10 @@ export type AddEditQueryParams = Partial<Record<keyof QueryParams, string>>;
   providers: [
     { provide: SendFormConfigService, useClass: DefaultSendFormConfigService },
     { provide: SendFormGenerationService, useClass: BrowserSendFormGenerationService },
+    // Free users see "Specific people" in "Who can view" with a Premium badge; choosing it opens
+    // the upgrade prompt, which the popup only provides per page.
+    { provide: SEND_SPECIFIC_PEOPLE_UPGRADE_ENABLED, useValue: true },
+    { provide: PremiumUpgradePromptService, useClass: BrowserPremiumUpgradePromptService },
   ],
   imports: [
     CommonModule,

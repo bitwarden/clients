@@ -32,11 +32,15 @@
           ></ng-container>
         </div>
         <div class="tw-flex tw-flex-col tw-min-w-0">
-          <div
-            bitTypography="body2"
-            class="tw-leading-5 tw-flex-1 tw-text-ellipsis tw-overflow-hidden"
-          >
-            {{ item.label }}
+          <div class="tw-flex tw-items-center tw-gap-2 tw-min-w-0">
+            <div bitTypography="body2" class="tw-leading-5 tw-text-ellipsis tw-overflow-hidden">
+              {{ item.label }}
+            </div>
+            @if (item.endContent) {
+              <div class="tw-flex-none tw-flex tw-items-center">
+                <ng-container [ngTemplateOutlet]="item.endContent"></ng-container>
+              </div>
+            }
           </div>
           @if (item.description) {
             <div bitTypography="helper" class="tw-text-fg-body tw-font-normal tw-truncate">
