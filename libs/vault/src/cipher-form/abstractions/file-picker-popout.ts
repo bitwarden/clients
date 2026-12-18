@@ -11,10 +11,16 @@ export interface FilePickerPopout {
    * not open the picker.
    */
   ensureFilePickerAvailable(): Promise<boolean>;
+
+  /** True when this window was opened by {@link ensureFilePickerAvailable} to continue an import. */
+  startsInImportMode(): boolean;
 }
 
 /** Clients without the file picker restriction need no provider, the picker always opens. */
 export const FILE_PICKER_POPOUT = new SafeInjectionToken<FilePickerPopout>("FilePickerPopout", {
   providedIn: "root",
-  factory: () => ({ ensureFilePickerAvailable: () => Promise.resolve(true) }),
+  factory: () => ({
+    ensureFilePickerAvailable: () => Promise.resolve(true),
+    startsInImportMode: () => false,
+  }),
 });

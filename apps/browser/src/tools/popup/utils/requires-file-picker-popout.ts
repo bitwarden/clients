@@ -17,12 +17,10 @@ export function requiresFilePickerPopout(win: Window): boolean {
   const inPopout = BrowserPopupUtils.inPopout(win);
   const inSidebar = BrowserPopupUtils.inSidebar(win);
 
-  // Firefox: needs sidebar OR popout to avoid crash with file picker
   if (deviceType === DeviceType.FirefoxExtension && !inPopout && !inSidebar) {
     return true;
   }
 
-  // Safari: needs popout only (sidebar not available)
   if (deviceType === DeviceType.SafariExtension && !inPopout) {
     return true;
   }

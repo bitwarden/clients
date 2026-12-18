@@ -1,7 +1,18 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import { CommonModule } from "@angular/common";
-import { Component, computed, effect, inject, input, OnInit, signal } from "@angular/core";
+import {
+  ChangeDetectorRef,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  OnDestroy,
+  OnInit,
+  signal,
+} from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import {
   AbstractControl,
@@ -17,6 +28,7 @@ import { ClientType } from "@bitwarden/common/enums";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
@@ -28,8 +40,9 @@ import {
   CalloutModule,
   CardComponent,
   FormFieldModule,
-  IconComponent,
   IconButtonModule,
+  IconComponent,
+  LinkModule,
   SectionHeaderComponent,
   SelectModule,
   ToastService,
@@ -52,6 +65,8 @@ const POST_QUANTUM_KEY_ALGORITHM: KeyAlgorithm = "MlDsa44Ed25519";
 
 const MAX_ENCRYPTED_PRIVATE_KEY_LENGTH = 5000;
 
+const MAX_IMPORT_FILE_BYTES = 64 * 1024;
+
 /**
  * Estimates the length of the AES-CBC-HMAC encrypted string for a plaintext of the given length:
  * "2." + base64(iv) + "|" + base64(padded ciphertext) + "|" + base64(mac).
@@ -64,24 +79,57 @@ const estimateEncryptedLength = (plainLength: number) => {
 interface KeyAlgorithmOption {
   value: KeyAlgorithm;
   labelKey: string;
+  /** Plain algorithm name for screen reader announcements, without label suffixes like "(recommended)" */
+  nameKey: string;
   hintKey: string;
 }
 
 const KEY_ALGORITHM_OPTIONS: KeyAlgorithmOption[] = [
-  { value: "Ed25519", labelKey: "sshKeyTypeEd25519", hintKey: "sshKeyTypeEd25519Hint" },
-  { value: "Rsa3072", labelKey: "sshKeyTypeRsa3072", hintKey: "sshKeyTypeRsa3072Hint" },
-  { value: "Rsa4096", labelKey: "sshKeyTypeRsa4096", hintKey: "sshKeyTypeRsa4096Hint" },
+  {
+    value: "Ed25519",
+    labelKey: "sshKeyTypeEd25519",
+    nameKey: "sshKeyImportedTypeEd25519",
+    hintKey: "sshKeyTypeEd25519Hint",
+  },
+  {
+    value: "Rsa3072",
+    labelKey: "sshKeyTypeRsa3072",
+    nameKey: "sshKeyTypeRsa3072",
+    hintKey: "sshKeyTypeRsa3072Hint",
+  },
+  {
+    value: "Rsa4096",
+    labelKey: "sshKeyTypeRsa4096",
+    nameKey: "sshKeyTypeRsa4096",
+    hintKey: "sshKeyTypeRsa4096Hint",
+  },
 ];
 
 const ECDSA_KEY_ALGORITHM_OPTIONS: KeyAlgorithmOption[] = [
-  { value: "EcdsaP256", labelKey: "sshKeyTypeEcdsaP256", hintKey: "sshKeyTypeEcdsaP256Hint" },
-  { value: "EcdsaP384", labelKey: "sshKeyTypeEcdsaP384", hintKey: "sshKeyTypeEcdsaHint" },
-  { value: "EcdsaP521", labelKey: "sshKeyTypeEcdsaP521", hintKey: "sshKeyTypeEcdsaHint" },
+  {
+    value: "EcdsaP256",
+    labelKey: "sshKeyTypeEcdsaP256",
+    nameKey: "sshKeyTypeEcdsaP256",
+    hintKey: "sshKeyTypeEcdsaP256Hint",
+  },
+  {
+    value: "EcdsaP384",
+    labelKey: "sshKeyTypeEcdsaP384",
+    nameKey: "sshKeyTypeEcdsaP384",
+    hintKey: "sshKeyTypeEcdsaHint",
+  },
+  {
+    value: "EcdsaP521",
+    labelKey: "sshKeyTypeEcdsaP521",
+    nameKey: "sshKeyTypeEcdsaP521",
+    hintKey: "sshKeyTypeEcdsaHint",
+  },
 ];
 
 const POST_QUANTUM_OPTION: KeyAlgorithmOption = {
   value: POST_QUANTUM_KEY_ALGORITHM,
   labelKey: "sshKeyTypeMlDsa44Ed25519",
+  nameKey: "sshKeyTypeMlDsa44Ed25519",
   hintKey: "sshKeyTypeMlDsa44Ed25519Hint",
 };
 
@@ -95,7 +143,6 @@ const IMPORTED_KEY_TYPE_LABEL_KEYS: Record<string, string> = {
 
 const MAX_FINGERPRINT_SUMMARY_LENGTH = 20;
 
-/** Reads the modulus size in bits from the base64 blob of an `ssh-rsa` public key. */
 const rsaModulusBits = (publicKeyBlob: string): number | null => {
   const blob = Utils.fromB64ToArray(publicKeyBlob);
   const view = new DataView(blob.buffer, blob.byteOffset, blob.byteLength);
@@ -109,7 +156,6 @@ const rsaModulusBits = (publicKeyBlob: string): number | null => {
     return offset > blob.length ? null : blob.subarray(start, offset);
   };
 
-  // Fields are the key type, the public exponent and the modulus
   readField();
   readField();
   const modulus = readField();
@@ -146,6 +192,7 @@ const truncateFingerprint = (fingerprint: string) =>
     SectionHeaderComponent,
     IconButtonModule,
     IconComponent,
+    LinkModule,
     ButtonModule,
     CalloutModule,
     ToggleGroupModule,
@@ -153,11 +200,14 @@ const truncateFingerprint = (fingerprint: string) =>
     CommonModule,
   ],
 })
-export class SshKeySectionComponent implements OnInit {
+export class SshKeySectionComponent implements OnInit, OnDestroy {
   readonly originalCipherView = input<CipherView | null>(null);
 
   private readonly filePickerPopout = inject<FilePickerPopout>(FILE_PICKER_POPOUT);
   private readonly i18nService = inject(I18nService);
+  private readonly logService = inject(LogService);
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   private readonly privateKeyFitsServerLimit: ValidatorFn = (
     control: AbstractControl,
@@ -180,25 +230,22 @@ export class SshKeySectionComponent implements OnInit {
     keyMode: ["generate" as KeyMode],
   });
 
-  /** True while a new key is being created, as opposed to viewing an existing key */
   readonly isNewKey = signal(false);
 
-  /** True once a key has been imported in import mode, which reveals the key fields */
   readonly keyImported = signal(false);
 
-  /** Key type and truncated fingerprint shown on the result card, or null when there is no result to show */
   readonly importedKeySummary = signal<string | null>(null);
 
-  /** Inline message for the drop zone, kept until the next import starts or succeeds */
   readonly importError = signal<string | null>(null);
 
-  /** Last failed import, shown in an error callout until the next import starts or succeeds */
-  readonly importFailure = signal<{ message: string; wrongPassword: boolean } | null>(null);
+  readonly importFailure = signal<string | null>(null);
 
-  /** Runs the last import again, so the password prompt can be reopened after a wrong password */
-  private retryImport: (() => Promise<SshKeyData | null>) | null = null;
+  /** Identifies the latest generate or import request, so a slower earlier one can't overwrite newer state */
+  private requestId = 0;
 
-  /** Screen reader announcement for the last generate or import */
+  /** The import currently running, if any, so imports can't overlap */
+  private inFlightImportId: number | null = null;
+
   readonly statusMessage = signal("");
 
   private readonly postQuantumEnabled = toSignal(
@@ -272,12 +319,14 @@ export class SshKeySectionComponent implements OnInit {
     const sshKeyView = hasKey(prefillCipher?.sshKey)
       ? prefillCipher.sshKey
       : this.originalCipherView()?.sshKey;
+    const continueImport =
+      this.filePickerPopout.startsInImportMode() && !hasKey(this.originalCipherView()?.sshKey);
 
-    if (hasKey(sshKeyView)) {
+    if (hasKey(sshKeyView) && !continueImport) {
       this.setInitialValues(sshKeyView);
     } else {
       this.isNewKey.set(true);
-      if (this.sshKeyForm.controls.keyMode.value === "import") {
+      if (continueImport || this.sshKeyForm.controls.keyMode.value === "import") {
         await this.setKeyMode("import");
       } else {
         await this.generateSshKey();
@@ -297,7 +346,14 @@ export class SshKeySectionComponent implements OnInit {
     });
   }
 
+  ngOnDestroy() {
+    this.requestId++;
+    this.inFlightImportId = null;
+  }
+
   async setKeyMode(mode: KeyMode) {
+    this.requestId++;
+    this.inFlightImportId = null;
     this.sshKeyForm.controls.keyMode.setValue(mode);
     this.statusMessage.set("");
     this.clearImportErrors();
@@ -315,41 +371,40 @@ export class SshKeySectionComponent implements OnInit {
     privateKey.updateValueAndValidity();
   }
 
-  async importSshKeyFromClipboard() {
-    this.clearImportErrors();
-    if (this.platformUtilsService.getClientType() === ClientType.Web) {
-      // The web client has no native clipboard reader, so ask the browser (it prompts for permission)
+  async onImportFromClipboardClicked() {
+    const id = this.beginImport();
+    if (id == null) {
+      return;
+    }
+    try {
+      this.clearImportErrors();
       let text: string;
       try {
-        text = await navigator.clipboard.readText();
+        text = await this.platformUtilsService.readFromClipboard();
       } catch {
-        this.reportClipboardUnavailable();
+        if (!this.isStale(id, "import")) {
+          this.reportClipboardUnavailable();
+        }
         return;
       }
-      if (text.trim() === "") {
-        this.reportClipboardUnavailable();
+      if (this.isStale(id, "import")) {
         return;
       }
-      await this.runImport(() =>
-        this.sshImportPromptService.importSshKey(text, this.onImportFailure),
-      );
-      return;
+      if (text == null || text.trim() === "") {
+        this.clearImportedKey();
+        this.onImportFailureFor(id)(this.i18nService.t("sshKeyEmptyClipboard"));
+        return;
+      }
+      await this.importText(text, id);
+    } finally {
+      this.endImport(id);
     }
-    await this.runImport(() =>
-      this.sshImportPromptService.importSshKeyFromClipboard(this.onImportFailure),
-    );
-  }
-
-  /** Reopens the password prompt for the key that failed with a wrong password */
-  async onReenterPasswordClicked() {
-    if (this.retryImport == null) {
-      return;
-    }
-    this.clearImportErrors();
-    this.applyImportedKey(await this.retryImport());
   }
 
   async onChooseFileClicked(fileInput: HTMLInputElement) {
+    if (this.inFlightImportId != null) {
+      return;
+    }
     this.clearImportErrors();
     if (await this.filePickerPopout.ensureFilePickerAvailable()) {
       fileInput.click();
@@ -367,44 +422,103 @@ export class SshKeySectionComponent implements OnInit {
 
   async onFileDropped(event: DragEvent) {
     event.preventDefault();
-    this.clearImportErrors();
     const file = event.dataTransfer?.files?.[0];
     if (file != null) {
       await this.importFromFile(file);
     }
   }
 
-  /** Returns to the empty drop zone and drops the imported key so it can't be saved */
   onReplaceKeyClicked() {
     this.clearImportErrors();
     this.clearImportedKey();
     this.sshKeyForm.controls.privateKey.markAsUntouched();
+    this.focusFirst("choose-file");
   }
 
-  private readonly onImportFailure: SshImportFailureHandler = (message, reason) =>
-    this.importFailure.set({ message, wrongPassword: reason === "wrongPassword" });
+  private onImportFailureFor(id: number): SshImportFailureHandler {
+    return (message) => {
+      if (this.isStale(id, "import")) {
+        return;
+      }
+      this.importFailure.set(message);
+    };
+  }
 
   private clearImportErrors() {
     this.importError.set(null);
     this.importFailure.set(null);
   }
 
-  private async runImport(startImport: () => Promise<SshKeyData | null>) {
-    this.retryImport = startImport;
-    this.applyImportedKey(await startImport());
+  private isStale(id: number, mode: KeyMode) {
+    return id !== this.requestId || this.sshKeyForm.controls.keyMode.value !== mode;
+  }
+
+  private beginImport(): number | null {
+    if (this.inFlightImportId != null) {
+      return null;
+    }
+    const id = ++this.requestId;
+    this.inFlightImportId = id;
+    return id;
+  }
+
+  private endImport(id: number) {
+    if (this.inFlightImportId === id) {
+      this.inFlightImportId = null;
+    }
+  }
+
+  private async importText(text: string, id: number) {
+    this.clearImportErrors();
+    const key = await this.sshImportPromptService.importSshKey(text, this.onImportFailureFor(id));
+    if (this.isStale(id, "import")) {
+      return;
+    }
+    this.applyImportedKey(key);
+    if (key != null) {
+      this.focusFirst("replace-key");
+    }
   }
 
   private async importFromFile(file: File) {
-    this.clearImportErrors();
-    const text = await file.text();
-    await this.runImport(() =>
-      this.sshImportPromptService.importSshKey(text, this.onImportFailure),
-    );
+    const id = this.beginImport();
+    if (id == null) {
+      return;
+    }
+    try {
+      this.clearImportErrors();
+      if (file.size > MAX_IMPORT_FILE_BYTES) {
+        this.clearImportedKey();
+        this.onImportFailureFor(id)(this.i18nService.t("sshKeyTooLarge"));
+        return;
+      }
+      let text: string;
+      try {
+        text = await file.text();
+      } catch {
+        if (!this.isStale(id, "import")) {
+          this.clearImportedKey();
+          this.onImportFailureFor(id)(this.i18nService.t("sshKeyEmptyFile"));
+        }
+        return;
+      }
+      if (this.isStale(id, "import")) {
+        return;
+      }
+      await this.importText(text, id);
+    } finally {
+      this.endImport(id);
+    }
+  }
+
+  private focusFirst(testId: string) {
+    this.changeDetectorRef.detectChanges();
+    this.host.nativeElement.querySelector<HTMLElement>(`[data-testid="${testId}"]`)?.focus();
   }
 
   private applyImportedKey(key: SshKeyData | null) {
     if (key == null) {
-      this.clearImportedKey();
+      this.resetKeyFields();
       return;
     }
     this.sshKeyForm.patchValue({
@@ -442,8 +556,12 @@ export class SshKeySectionComponent implements OnInit {
     return labelKey == null ? null : this.i18nService.t(labelKey);
   }
 
-  /** Drops any previously imported key so a failed or cancelled import can't leave stale data to save */
+  /** Drops the imported key so a failed or cancelled import cannot leave stale data to save */
   private clearImportedKey() {
+    this.resetKeyFields();
+  }
+
+  private resetKeyFields() {
     this.keyImported.set(false);
     this.importedKeySummary.set(null);
     this.statusMessage.set("");
@@ -453,20 +571,18 @@ export class SshKeySectionComponent implements OnInit {
 
   private reportClipboardUnavailable() {
     this.clearImportedKey();
-    const message = this.i18nService.t("sshKeyClipboardUnavailable");
-    this.importError.set(message);
-    this.toastService.showToast({ variant: "error", title: "", message });
+    this.importError.set(this.i18nService.t("sshKeyClipboardUnavailable"));
   }
 
-  /** The message to show in the drop zone: the last failed import, or the prompt to import after Save */
   importErrorMessage(): string | null {
     return (
       this.importError() ??
-      (this.showImportRequiredError() ? this.i18nService.t("sshKeyImportRequired") : null)
+      (this.importFailure() == null && this.showImportRequiredError()
+        ? this.i18nService.t("sshKeyImportRequired")
+        : null)
     );
   }
 
-  /** True when Save was attempted in import mode before a key was imported */
   showImportRequiredError(): boolean {
     const privateKey = this.sshKeyForm.controls.privateKey;
     return (
@@ -477,28 +593,46 @@ export class SshKeySectionComponent implements OnInit {
   }
 
   async onGenerateClicked() {
+    if (this.statusMessage() !== "") {
+      // Clearing the live region first makes a repeated announcement of the same text be read again
+      this.statusMessage.set("");
+      this.changeDetectorRef.detectChanges();
+    }
     if (!(await this.generateSshKey())) {
       return;
     }
     this.statusMessage.set(
       this.i18nService.t(
         "sshKeyGenerated",
-        this.i18nService.t(this.selectedAlgorithmOption().labelKey),
+        this.i18nService.t(this.selectedAlgorithmOption().nameKey),
       ),
     );
   }
 
   private async generateSshKey(): Promise<boolean> {
+    const id = ++this.requestId;
     try {
       await firstValueFrom(this.sdkService.client$);
+      if (this.isStale(id, "generate")) {
+        return false;
+      }
       const sshKey = generate_ssh_key(this.sshKeyForm.controls.keyAlgorithm.value);
+      this.keyImported.set(false);
+      this.importedKeySummary.set(null);
       this.sshKeyForm.patchValue({
         privateKey: sshKey.privateKey,
         publicKey: sshKey.publicKey,
         keyFingerprint: sshKey.fingerprint,
       });
       return true;
-    } catch {
+    } catch (error) {
+      if (this.isStale(id, "generate")) {
+        return false;
+      }
+      this.logService.error("Failed to generate an SSH key", error);
+      if (this.keyImported()) {
+        this.clearImportedKey();
+      }
       this.statusMessage.set("");
       this.toastService.showToast({
         variant: "error",

@@ -6343,7 +6343,7 @@
     "message": "The SSH key is invalid"
   },
   "sshKeyTypeNotAvailable": {
-    "message": "This SSH key type isn't available in your vault yet",
+    "message": "This SSH key type isn't available in your vault yet.",
     "description": "Error shown when an imported SSH key uses a key type that the vault does not support yet"
   },
   "sshKeyType": {
@@ -6416,7 +6416,7 @@
   },
   "sshKeyRegenerate": {
     "message": "Regenerate key",
-    "description": "Accessible name of the icon button that creates a new SSH key of the selected type"
+    "description": "Label of the link button that creates a new SSH key of the selected type"
   },
   "sshKeyImportTitle": {
     "message": "Import a private key",
@@ -6460,10 +6460,6 @@
     "message": "Key couldn't be imported",
     "description": "Title of the error callout shown when importing an SSH key fails"
   },
-  "sshKeyReenterPassword": {
-    "message": "Re-enter password",
-    "description": "Button in the error callout that reopens the password prompt after the password for an imported SSH key was wrong"
-  },
   "sshKeyClipboardUnavailable": {
     "message": "We couldn't read your clipboard. Allow clipboard access or choose a file instead.",
     "description": "Error shown when the clipboard cannot be read while importing an SSH key"
@@ -6490,9 +6486,6 @@
   },
   "sshKeyTypeUnsupported": {
     "message": "The SSH key type is not supported"
-  },
-  "importSshKeyFromClipboard": {
-    "message": "Import key from clipboard"
   },
   "sshKeyImported": {
     "message": "SSH key imported successfully"

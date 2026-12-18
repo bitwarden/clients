@@ -685,14 +685,7 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: SshImportPromptService,
     useClass: DefaultSshImportPromptService,
-    deps: [
-      DialogService,
-      ToastService,
-      PlatformUtilsServiceAbstraction,
-      I18nServiceAbstraction,
-      ConfigService,
-      LogService,
-    ],
+    deps: [DialogService, ToastService, I18nServiceAbstraction, ConfigService, LogService],
   }),
   safeProvider({
     provide: DesktopAutotypeMvpService,

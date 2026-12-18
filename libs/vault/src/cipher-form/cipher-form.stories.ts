@@ -201,7 +201,6 @@ export default {
         {
           provide: SshImportPromptService,
           useValue: {
-            importSshKeyFromClipboard: () => Promise.resolve(new SshKeyData()),
             importSshKey: () => Promise.resolve(new SshKeyData()),
           },
         },

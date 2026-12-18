@@ -5,7 +5,6 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SshKeyApi } from "@bitwarden/common/vault/models/api/ssh-key.api";
 import { SshKeyData } from "@bitwarden/common/vault/models/data/ssh-key.data";
 import { DialogService, ToastService } from "@bitwarden/components";
@@ -32,20 +31,10 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
   constructor(
     private dialogService: DialogService,
     private toastService: ToastService,
-    private platformUtilsService: PlatformUtilsService,
     private i18nService: I18nService,
     private configService: ConfigService,
     private logService: LogService,
   ) {}
-
-  async importSshKeyFromClipboard(onFailure?: SshImportFailureHandler): Promise<SshKeyData | null> {
-    const key = await this.platformUtilsService.readFromClipboard();
-    if (key == null || key.trim() === "") {
-      this.reportImportFailure(onFailure, "Parsing", "clipboard is empty", "sshKeyEmptyClipboard");
-      return null;
-    }
-    return await this.importSshKey(key, onFailure);
-  }
 
   async importSshKey(key: string, onFailure?: SshImportFailureHandler): Promise<SshKeyData | null> {
     if (key == null || key.trim() === "") {
@@ -79,13 +68,7 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
         parsedKey = import_ssh_key(key, password);
       } catch (e) {
         const error = e as SshKeyImportError;
-        if (error.variant === "WrongPassword") {
-          // The caller offers to reopen the prompt, so no toast is shown here
-          this.logService.error("SSH key import failed: WrongPassword");
-          onFailure?.(this.i18nService.t("sshKeyWrongPassword"), "wrongPassword");
-        } else {
-          this.reportImportFailure(onFailure, error.variant);
-        }
+        this.reportImportFailure(onFailure, error.variant);
         return null;
       }
     }
@@ -119,6 +102,7 @@ export class DefaultSshImportPromptService implements SshImportPromptService {
           onFailure,
           "UnsupportedKeyType",
           "Post-quantum key type is disabled by the PostQuantumSshKeys feature flag",
+          "sshKeyTypeNotAvailable",
         );
 
         return null;
