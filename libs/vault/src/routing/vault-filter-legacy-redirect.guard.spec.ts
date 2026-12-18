@@ -12,7 +12,6 @@ import { mock, MockProxy } from "jest-mock-extended";
 import { Unassigned } from "@bitwarden/common/admin-console/models/collections";
 import { CipherType } from "@bitwarden/common/vault/enums";
 
-import { PASSKEY_TYPE_FILTER } from "../components/vault-items-table/vault-items-table-filter-keys";
 import { VAULT_ITEM_FILTER, VaultItemFilter } from "../tokens/vault-item-filter.token";
 
 import { vaultFilterLegacyRedirectGuard } from "./vault-filter-legacy-redirect.guard";
@@ -83,17 +82,8 @@ describe("vaultFilterLegacyRedirectGuard", () => {
     });
 
     describe("type mapping", () => {
-      /** Login also selects its nested Passkey option — the selection a click on Login makes. */
-      const LOGIN_TYPE_PARAM = [String(CipherType.Login), PASSKEY_TYPE_FILTER];
-
-      it("maps ?type=login → ?vault.type=1&vault.type=passkey", async () => {
-        await runGuard(makeRoute({ type: "login" }));
-
-        const [, , queryParams] = jest.mocked(createUrlTreeFromSnapshot).mock.calls[0];
-        expect(queryParams).toEqual(expect.objectContaining({ "vault.type": LOGIN_TYPE_PARAM }));
-      });
-
       const TYPE_CASES: [string, CipherType][] = [
+        ["login", CipherType.Login],
         ["card", CipherType.Card],
         ["identity", CipherType.Identity],
         ["note", CipherType.SecureNote],
@@ -373,10 +363,7 @@ describe("vaultFilterLegacyRedirectGuard", () => {
         await runGuard(makeRoute({ type: "login", controlledAccess: "privileged" }));
 
         const [, , queryParams] = jest.mocked(createUrlTreeFromSnapshot).mock.calls[0];
-        expect(queryParams).toEqual({
-          controlledAccess: "privileged",
-          "vault.type": [String(CipherType.Login), PASSKEY_TYPE_FILTER],
-        });
+        expect(queryParams).toEqual({ controlledAccess: "privileged", "vault.type": "1" });
       });
 
       it("does not map a provider key that is a built-in key", async () => {
@@ -405,7 +392,7 @@ describe("vaultFilterLegacyRedirectGuard", () => {
           expect.objectContaining({
             cipherId: "cipher-abc",
             action: "add",
-            "vault.type": [String(CipherType.Login), PASSKEY_TYPE_FILTER],
+            "vault.type": String(CipherType.Login),
           }),
         );
         expect(queryParams?.["type"]).toBeUndefined();
@@ -444,10 +431,7 @@ describe("vaultFilterLegacyRedirectGuard", () => {
 
         const [, , queryParams] = jest.mocked(createUrlTreeFromSnapshot).mock.calls[0];
         expect(queryParams?.["type"]).toBeUndefined();
-        expect(queryParams?.["vault.type"]).toEqual([
-          String(CipherType.Login),
-          PASSKEY_TYPE_FILTER,
-        ]);
+        expect(queryParams?.["vault.type"]).toBe(String(CipherType.Login));
       });
     });
 
@@ -462,10 +446,7 @@ describe("vaultFilterLegacyRedirectGuard", () => {
         );
 
         const [, , queryParams] = jest.mocked(createUrlTreeFromSnapshot).mock.calls[0];
-        expect(queryParams?.["vault.type"]).toEqual([
-          String(CipherType.Login),
-          PASSKEY_TYPE_FILTER,
-        ]);
+        expect(queryParams?.["vault.type"]).toBe(String(CipherType.Login));
         expect(queryParams?.["vault.folder"]).toBe("folder-1");
         expect(queryParams?.["vault.search"]).toBe("amazon");
       });

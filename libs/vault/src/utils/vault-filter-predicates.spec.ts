@@ -1,24 +1,14 @@
 import { CipherType } from "@bitwarden/common/vault/enums";
-import { CardView } from "@bitwarden/common/vault/models/view/card.view";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { Fido2CredentialView } from "@bitwarden/common/vault/models/view/fido2-credential.view";
-import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
-import { SecureNoteView } from "@bitwarden/common/vault/models/view/secure-note.view";
-
-import {
-  PASSKEY_TYPE_FILTER,
-  TYPE_SUBSETS,
-  typeSubsetsOf,
-  VaultTypeFilterValue,
-} from "../components/vault-items-table/vault-items-table-filter-keys";
 
 import {
   matchesFolder,
   matchesMyItems,
+  matchesPasskey,
   matchesSharedFolder,
-  matchesTypes,
   NO_FOLDER,
-  typeValues,
+  PASSKEY_FILTER,
 } from "./vault-filter-predicates";
 
 const buildCipher = ({
@@ -113,146 +103,41 @@ describe("matchesMyItems", () => {
   });
 });
 
-describe("TYPE_SUBSETS", () => {
-  it("nests Passkey under Login, and nothing under the other types", () => {
-    expect(typeSubsetsOf(CipherType.Login).map((subset) => subset.value)).toEqual([
-      PASSKEY_TYPE_FILTER,
-    ]);
-    expect(typeSubsetsOf(CipherType.Card)).toEqual([]);
-  });
-
-  it("gives every subset its own value", () => {
-    const values = TYPE_SUBSETS.map((subset) => subset.value);
-
-    expect(new Set(values).size).toBe(values.length);
-  });
-
-  // The URL decodes an all-digit param to a number and `true`/`false` to a boolean, so a value of
-  // that shape would come back as something else, or as a cipher type, from a saved link.
-  it.each(TYPE_SUBSETS.map((subset) => [subset.value]))(
-    "uses a value the URL restores as written (%s)",
-    (value) => {
-      expect(value).not.toMatch(/^-?\d+$/);
-      expect(["true", "false"]).not.toContain(value);
-    },
-  );
-});
-
-describe("type filter", () => {
-  const buildLogin = ({ password, passkey }: { password?: string; passkey: boolean }) => {
+describe("matchesPasskey", () => {
+  const login = ({ passkey = false, password }: { passkey?: boolean; password?: string } = {}) => {
     const cipher = new CipherView();
     cipher.type = CipherType.Login;
-    cipher.login = new LoginView();
     cipher.login.password = password;
     cipher.login.fido2Credentials = passkey ? [new Fido2CredentialView()] : [];
     return cipher;
   };
-
-  const buildCard = () => {
+  const card = () => {
     const cipher = new CipherView();
     cipher.type = CipherType.Card;
-    cipher.card = new CardView();
     return cipher;
   };
 
-  const buildNote = () => {
-    const cipher = new CipherView();
-    cipher.type = CipherType.SecureNote;
-    cipher.secureNote = new SecureNoteView();
-    return cipher;
-  };
-
-  const ciphers = {
-    loginWithPasswordAndPasskey: buildLogin({ password: "hunter2", passkey: true }),
-    standalonePasskey: buildLogin({ passkey: true }),
-    loginWithoutPasskey: buildLogin({ password: "hunter2", passkey: false }),
-    card: buildCard(),
-    note: buildNote(),
-  };
-  type CipherKey = keyof typeof ciphers;
-
-  /** The ciphers a selection passes, in the order of {@link ciphers}. */
-  const passing = (selection: VaultTypeFilterValue[] | undefined): CipherKey[] =>
-    (Object.keys(ciphers) as CipherKey[]).filter((key) => matchesTypes(ciphers[key], selection));
-
-  describe("matchesTypes", () => {
-    it.each<[VaultTypeFilterValue[] | undefined]>([[undefined], [[]]])(
-      "matches everything for an unfiltered selection (%p)",
-      (selection) => {
-        expect(passing(selection)).toEqual(Object.keys(ciphers));
-      },
-    );
-
-    it("matches every login for Logins alone, with or without a passkey", () => {
-      expect(passing([CipherType.Login])).toEqual([
-        "loginWithPasswordAndPasskey",
-        "standalonePasskey",
-        "loginWithoutPasskey",
-      ]);
-    });
-
-    it("matches every login for Logins + Passkey, the selection a click on Logins makes", () => {
-      expect(passing([CipherType.Login, PASSKEY_TYPE_FILTER])).toEqual([
-        "loginWithPasswordAndPasskey",
-        "standalonePasskey",
-        "loginWithoutPasskey",
-      ]);
-    });
-
-    it("matches only logins with a passkey for Passkey alone", () => {
-      expect(passing([PASSKEY_TYPE_FILTER])).toEqual([
-        "loginWithPasswordAndPasskey",
-        "standalonePasskey",
-      ]);
-    });
-
-    it("matches cards and logins with a passkey for Card + Passkey", () => {
-      expect(passing([CipherType.Card, PASSKEY_TYPE_FILTER])).toEqual([
-        "loginWithPasswordAndPasskey",
-        "standalonePasskey",
-        "card",
-      ]);
-    });
-
-    it("matches only the selected type for another type", () => {
-      expect(passing([CipherType.SecureNote])).toEqual(["note"]);
-    });
+  it.each([[undefined], [null]])("matches everything when unset (%p)", (selection) => {
+    expect(matchesPasskey(login({ passkey: true }), selection)).toBe(true);
+    expect(matchesPasskey(login(), selection)).toBe(true);
+    expect(matchesPasskey(card(), selection)).toBe(true);
   });
 
-  describe("typeValues", () => {
-    it("holds the type and the passkey value for a login with a password and a passkey", () => {
-      expect(typeValues(ciphers.loginWithPasswordAndPasskey)).toEqual([
-        CipherType.Login,
-        PASSKEY_TYPE_FILTER,
-      ]);
-    });
-
-    it("holds the type and the passkey value for a standalone passkey", () => {
-      expect(typeValues(ciphers.standalonePasskey)).toEqual([
-        CipherType.Login,
-        PASSKEY_TYPE_FILTER,
-      ]);
-    });
-
-    it("holds only the type for a login without a passkey", () => {
-      expect(typeValues(ciphers.loginWithoutPasskey)).toEqual([CipherType.Login]);
-    });
-
-    it("holds only the type for other types", () => {
-      expect(typeValues(ciphers.card)).toEqual([CipherType.Card]);
-      expect(typeValues(ciphers.note)).toEqual([CipherType.SecureNote]);
-    });
-
-    it.each<[string, VaultTypeFilterValue[]]>([
-      ["Logins", [CipherType.Login]],
-      ["Passkey", [PASSKEY_TYPE_FILTER]],
-      ["Logins + Passkey", [CipherType.Login, PASSKEY_TYPE_FILTER]],
-      ["Card + Passkey", [CipherType.Card, PASSKEY_TYPE_FILTER]],
-    ])("agrees with matchesTypes for %s", (_, selection) => {
-      for (const cipher of Object.values(ciphers)) {
-        const holdsSelected = typeValues(cipher).some((value) => selection.includes(value));
-        expect(holdsSelected).toBe(matchesTypes(cipher, selection));
-      }
-    });
+  it("Has passkey matches logins with a passkey, with or without a password", () => {
+    expect(matchesPasskey(login({ passkey: true, password: "pw" }), PASSKEY_FILTER.has)).toBe(true);
+    expect(matchesPasskey(login({ passkey: true }), PASSKEY_FILTER.has)).toBe(true);
+    expect(matchesPasskey(login({ password: "pw" }), PASSKEY_FILTER.has)).toBe(false);
   });
+
+  it("No passkey matches logins without a passkey", () => {
+    expect(matchesPasskey(login({ password: "pw" }), PASSKEY_FILTER.none)).toBe(true);
+    expect(matchesPasskey(login({ passkey: true }), PASSKEY_FILTER.none)).toBe(false);
+  });
+
+  it.each([PASSKEY_FILTER.has, PASSKEY_FILTER.none])(
+    "never matches a cipher that isn't a login (%p)",
+    (selection) => {
+      expect(matchesPasskey(card(), selection)).toBe(false);
+    },
+  );
 });

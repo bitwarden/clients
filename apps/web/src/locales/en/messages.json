@@ -22428,5 +22428,11 @@
         "example": "12"
       }
     }
+  },
+  "hasPasskey": {
+    "message": "Has passkey"
+  },
+  "noPasskey": {
+    "message": "No passkey"
   }
 }
