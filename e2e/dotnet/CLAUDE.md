@@ -37,15 +37,15 @@ Paths are relative to `e2e/dotnet/`. `{Platform}` is the project suffix: `Web`, 
 2. **Atomic Tests**: One behavior per test, independent execution
 3. **Explicit Waits**: Never use `Thread.Sleep()`, use `Browser.Wait.Until()`
 4. **Lazy Elements**: Use expression-bodied properties (`=>`) not field assignments (`=`)
-5. **Deterministic**: No fallback logic, no silent error catching, fail explicitly. Every check must be able to fail: [e2e-dotnet-08-silent-failures.md](../../.claude/rules/e2e-dotnet-08-silent-failures.md)
+5. **Deterministic**: No fallback logic, no silent error catching, fail explicitly. Every check must be able to fail: [e2e-dotnet-08-silent-failures.md](.claude/rules/e2e-dotnet-08-silent-failures.md)
 6. **BiDi over CDP**: Prefer WebDriver BiDi (`Browser.BiDi.*`) over CDP for browser-protocol work
-7. **Seeder First**: `// Arrange` data setup follows [e2e-dotnet-07-test-data-setup.md](../../.claude/rules/e2e-dotnet-07-test-data-setup.md)
+7. **Seeder First**: `// Arrange` data setup follows [e2e-dotnet-07-test-data-setup.md](.claude/rules/e2e-dotnet-07-test-data-setup.md)
 8. **Lowest Tier**: Use the lowest subscription tier sufficient for the feature under test (Free over Premium over Enterprise)
 9. **Tests Guard the Product**: Never edit a test to make failing product code pass. Changing an assertion, expected value, or wait, or removing a check, needs a stated reason that the test itself is wrong. Otherwise report the failure as a possible product bug.
 
 ## Code Review (forward to subagents)
 
-Path-scoped rules don't load from `gh pr diff`. Before reviewing, `Read` every `.claude/rules/e2e-dotnet-*.md` file. Then:
+Reviews of `gh pr diff` output may not load this file or its rule imports. Before reviewing, `Read` every `e2e/dotnet/.claude/rules/*.md` file. Then:
 
 1. Compare test assertions to the Testmo case steps when Testmo tooling is available (e.g. the `bitwarden-testmo-tools` plugin). Otherwise ask the author for the case steps. If neither is possible, say in the review that the Testmo check was not done.
 2. Grep for existing equivalents of new helpers and repeated blocks.
@@ -64,41 +64,43 @@ Preserve existing attributes through refactors. They drive test-tracking and CI 
 
 ## Capability Gating (Optional)
 
-Most tests run on every target and stay ungated. Gate a test **only** when it needs a capability, using `[RequiresCapability(...)]`. Mechanics and valid values: [test-examples.md](../../.claude/skills/e2e-dotnet-test-writing/references/test-examples.md).
+Most tests run on every target and stay ungated. Gate a test **only** when it needs a capability, using `[RequiresCapability(...)]`. Mechanics and valid values: [test-examples.md](.claude/skills/e2e-dotnet-test-writing/references/test-examples.md).
 
 ## Rules
 
-Path-scoped to `e2e/dotnet/`, in `../../.claude/rules/`:
+These load with this file whenever Claude works in `e2e/dotnet/`:
 
-- [01 Code style](../../.claude/rules/e2e-dotnet-01-code-style.md)
-- [02 Test design](../../.claude/rules/e2e-dotnet-02-test-design.md)
-- [03 Search first](../../.claude/rules/e2e-dotnet-03-search-first.md)
-- [04 Element definitions](../../.claude/rules/e2e-dotnet-04-element-definitions.md)
-- [05 Comments](../../.claude/rules/e2e-dotnet-05-comments.md)
-- [06 Protocol preference](../../.claude/rules/e2e-dotnet-06-protocol-preference.md)
-- [07 Test data setup](../../.claude/rules/e2e-dotnet-07-test-data-setup.md)
-- [08 Silent failures](../../.claude/rules/e2e-dotnet-08-silent-failures.md)
-- [09 Waits](../../.claude/rules/e2e-dotnet-09-waits.md)
-- [10 Testmo alignment](../../.claude/rules/e2e-dotnet-10-testmo-alignment.md)
+- 01 Code style: @.claude/rules/e2e-dotnet-01-code-style.md
+- 02 Test design: @.claude/rules/e2e-dotnet-02-test-design.md
+- 03 Search first: @.claude/rules/e2e-dotnet-03-search-first.md
+- 04 Element definitions: @.claude/rules/e2e-dotnet-04-element-definitions.md
+- 05 Comments: @.claude/rules/e2e-dotnet-05-comments.md
+- 06 Protocol preference: @.claude/rules/e2e-dotnet-06-protocol-preference.md
+- 07 Test data setup: @.claude/rules/e2e-dotnet-07-test-data-setup.md
+- 08 Silent failures: @.claude/rules/e2e-dotnet-08-silent-failures.md
+- 09 Waits: @.claude/rules/e2e-dotnet-09-waits.md
+- 10 Testmo alignment: @.claude/rules/e2e-dotnet-10-testmo-alignment.md
 
 ## Skills
 
 `e2e-dotnet-automate-plan` / `e2e-dotnet-automate-execute` (new test from Gherkin), `e2e-dotnet-maintain-plan` / `e2e-dotnet-maintain-execute` (update tests for a product PR), `e2e-dotnet-test-writing`, `e2e-dotnet-page-object-maintenance`, `e2e-dotnet-api-maintenance` (Seeder and API wrappers). Agent: `e2e-dotnet-sdet`.
 
+The skills, rules, references and agent live in `e2e/dotnet/.claude/`. When Claude is started from the repo root, it can use these skills on its own once it works with files here, but typing a `/e2e-dotnet-*` command and the `e2e-dotnet-sdet` agent need Claude started from `e2e/dotnet/`.
+
 ## On-Demand References
 
 Load detailed patterns as needed:
 
-- **Config decision rule**: [configuration-decision-rule.md](../../.claude/references/e2e-dotnet/configuration-decision-rule.md)
-- **Code examples**: [code-examples.md](../../.claude/references/e2e-dotnet/code-examples.md)
-- **Architecture details**: [architecture-overview.md](../../.claude/references/e2e-dotnet/architecture-overview.md)
-- **Utilities**: [utilities-reference.md](../../.claude/references/e2e-dotnet/utilities-reference.md)
-- **Platform mappings**: [platform-scope.md](../../.claude/references/e2e-dotnet/platform-scope.md)
-- **Common patterns**: [common-patterns.md](../../.claude/skills/e2e-dotnet-page-object-maintenance/references/common-patterns.md)
+- **Config decision rule**: [configuration-decision-rule.md](.claude/references/configuration-decision-rule.md)
+- **Code examples**: [code-examples.md](.claude/references/code-examples.md)
+- **Architecture details**: [architecture-overview.md](.claude/references/architecture-overview.md)
+- **Utilities**: [utilities-reference.md](.claude/references/utilities-reference.md)
+- **Platform mappings**: [platform-scope.md](.claude/references/platform-scope.md)
+- **Common patterns**: [common-patterns.md](.claude/skills/e2e-dotnet-page-object-maintenance/references/common-patterns.md)
 
 ## Platform Quick Reference
 
-See [platform-scope.md](../../.claude/references/e2e-dotnet/platform-scope.md) for platform-to-project mappings, navigation patterns, and selector strategies.
+See [platform-scope.md](.claude/references/platform-scope.md) for platform-to-project mappings, navigation patterns, and selector strategies.
 
 ## HTTP Client with Play ID
 

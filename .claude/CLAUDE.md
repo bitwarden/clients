@@ -52,7 +52,7 @@ If any of these fail, fix the underlying issue before reporting the task complet
 There are two separate suites. Use the tooling for the folder you are working in.
 
 - `e2e/playwright/`: Playwright (TypeScript). Use the `writing-end-to-end-tests` skill.
-- `e2e/dotnet/`: .NET (C#, NUnit). See [e2e/dotnet/CLAUDE.md](../e2e/dotnet/CLAUDE.md) and the `e2e-dotnet-*` skills.
+- `e2e/dotnet/`: .NET (C#, NUnit). See [e2e/dotnet/CLAUDE.md](../e2e/dotnet/CLAUDE.md). Its skills, rules and agent live in `e2e/dotnet/.claude/`. Start Claude from `e2e/dotnet/` to use its agent and `/e2e-dotnet-*` slash commands.
 
 Changes only under `e2e/dotnet/` are verified with `dotnet build` and `dotnet format` from `e2e/dotnet/` instead of the npm checks above, plus `npm run prettier` for any Markdown or JSON touched.
 
