@@ -167,12 +167,12 @@ describe("WebVaultPromptService", () => {
       expect(promptIfDue).not.toHaveBeenCalled();
     });
 
-    it("still shows a due trial prompt when suppressOnboardingInterstitials is enabled", async () => {
+    it("does not show a trial prompt when suppressOnboardingInterstitials is enabled", async () => {
       serverSettings$.next(new ServerSettings({ suppressOnboardingInterstitials: true }));
 
       await service.conditionallyPromptUser();
 
-      expect(promptIfDue).toHaveBeenCalledWith(mockUserId);
+      expect(promptIfDue).not.toHaveBeenCalled();
     });
 
     it("skips onboarding prompts but not policy flows while a tour is running", async () => {

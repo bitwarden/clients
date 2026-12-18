@@ -72,9 +72,7 @@ export class WebVaultPromptService {
 
     const serverSettings = await firstValueFrom(this.configService.serverSettings$);
     if (serverSettings?.suppressOnboardingInterstitials) {
-      if (!(await this.conditionallyOpenAutoConfirmDialog())) {
-        await this.premiumTrialEndPromptService.promptIfDue(userId);
-      }
+      await this.conditionallyOpenAutoConfirmDialog();
       return;
     }
 
