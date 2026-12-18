@@ -543,7 +543,7 @@ export const routes: Routes = [
       },
       {
         path: "settings",
-        // TODO: PM-46733 - remove the feature guard and the legacy settings dialog with pm-47260-desktop-settings-pages
+        // TODO: PM-49347 - remove the feature guard and the legacy settings dialog with pm-47260-desktop-settings-pages
         canActivate: [
           canAccessFeature(FeatureFlag.PM47260_DesktopSettingsPages, true, undefined, false),
         ],

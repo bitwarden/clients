@@ -18,7 +18,7 @@ import { SETTINGS_PAGES } from "./settings-pages";
 export class SettingsNavComponent {
   private readonly configService = inject(ConfigService);
 
-  // TODO: PM-46733 - remove the flag check with pm-47260-desktop-settings-pages
+  // TODO: PM-49347 - remove the flag check with pm-47260-desktop-settings-pages
   protected readonly enabled = toSignal(
     this.configService.getFeatureFlag$(FeatureFlag.PM47260_DesktopSettingsPages),
     { initialValue: false },
