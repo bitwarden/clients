@@ -130,7 +130,7 @@ export const NoTrial: ChipStory = { decorators: [withTrial(null)] };
 
 /** The yearly premium price the hub divides by 12. */
 const priceLoads = () =>
-  of([{ id: PersonalSubscriptionPricingTierIds.Premium, passwordManager: { annualPrice: 19.8 } }]);
+  of({ id: PersonalSubscriptionPricingTierIds.Premium, passwordManager: { annualPrice: 19.8 } });
 
 const priceFails = () => throwError(() => new Error("Pricing service unavailable"));
 
@@ -146,7 +146,7 @@ const hubProviders = (
       { provide: BillingAccountProfileStateService, useValue: { premiumTrial$: () => of(trial) } },
       {
         provide: SubscriptionPricingServiceAbstraction,
-        useValue: { getPersonalSubscriptionPricingTiers$: pricingTiers },
+        useValue: { getPremiumSubscriptionPricingTier$: pricingTiers },
       },
       { provide: DialogRef, useValue: { close: async () => {} } },
       {

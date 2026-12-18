@@ -105,13 +105,11 @@ describe("PremiumTrialHubComponent", () => {
     trial$ = new BehaviorSubject<PremiumTrial | null>(trialWith(26));
     topFeatures$ = new BehaviorSubject<PremiumTrialTopFeature[]>([health, share, send]);
     subscriptionPricingService = mock<SubscriptionPricingServiceAbstraction>();
-    subscriptionPricingService.getPersonalSubscriptionPricingTiers$.mockReturnValue(
-      of([
-        {
-          id: PersonalSubscriptionPricingTierIds.Premium,
-          passwordManager: { annualPrice: 19.8 },
-        } as PersonalSubscriptionPricingTier,
-      ]),
+    subscriptionPricingService.getPremiumSubscriptionPricingTier$.mockReturnValue(
+      of({
+        id: PersonalSubscriptionPricingTierIds.Premium,
+        passwordManager: { annualPrice: 19.8 },
+      } as PersonalSubscriptionPricingTier),
     );
     premiumUpgradePromptService = mock<PremiumUpgradePromptService>();
     dialogRef = mock<DialogRef>();
@@ -226,7 +224,7 @@ describe("PremiumTrialHubComponent", () => {
   });
 
   it("still offers the upgrade when the price cannot be loaded", async () => {
-    subscriptionPricingService.getPersonalSubscriptionPricingTiers$.mockReturnValue(
+    subscriptionPricingService.getPremiumSubscriptionPricingTier$.mockReturnValue(
       throwError(() => new Error("network")),
     );
 
@@ -235,6 +233,24 @@ describe("PremiumTrialHubComponent", () => {
     const label = byTestId("premium-trial-hub-keep-premium").nativeElement.textContent;
     expect(label).toContain("premiumTrialKeepPremium");
     expect(label).not.toContain("PerMonth");
+  });
+
+  it("quotes the price when only the Families pricing fails to load", async () => {
+    subscriptionPricingService.getPersonalSubscriptionPricingTiers$.mockReturnValue(
+      throwError(() => new Error("plans")),
+    );
+    subscriptionPricingService.getPremiumSubscriptionPricingTier$.mockReturnValue(
+      of({
+        id: PersonalSubscriptionPricingTierIds.Premium,
+        passwordManager: { annualPrice: 19.8 },
+      } as PersonalSubscriptionPricingTier),
+    );
+
+    await render();
+
+    expect(byTestId("premium-trial-hub-keep-premium").nativeElement.textContent).toContain(
+      "premiumTrialKeepPremiumPerMonth:$1.65",
+    );
   });
 
   it.each([

@@ -10,7 +10,6 @@ import {
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
-import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
@@ -104,9 +103,8 @@ export class PremiumTrialHubComponent {
 
   /** The premium plan is billed yearly; the design quotes it per month. Null until it loads. */
   private readonly monthlyPrice = toSignal(
-    this.subscriptionPricingService.getPersonalSubscriptionPricingTiers$().pipe(
-      map((tiers) => tiers.find((tier) => tier.id === PersonalSubscriptionPricingTierIds.Premium)),
-      map((tier) => tier?.passwordManager.annualPrice),
+    this.subscriptionPricingService.getPremiumSubscriptionPricingTier$().pipe(
+      map((tier) => tier.passwordManager.annualPrice),
       map((annualPrice) =>
         annualPrice == null
           ? null
