@@ -17158,6 +17158,9 @@
     "message": "Upgrade now"
   },
   "getAdvancedOnlineSecurityWithBitwardenPremiumCapitalized": {
+    "message": "Get advanced online security with Bitwarden Premium."
+  },
+  "unlockAdvancedProtectionWithBitwardenPremium": {
     "message": "Unlock advanced protection with Bitwarden Premium."
   },
   "formWillCreateNewFamiliesOrgMessage": {

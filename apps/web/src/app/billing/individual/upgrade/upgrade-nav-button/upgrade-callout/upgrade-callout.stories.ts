@@ -18,7 +18,7 @@ export default {
             return new I18nMockService({
               upgradeYourPlan: "Upgrade your plan",
               upgradeNow: "Upgrade now",
-              getAdvancedOnlineSecurityWithBitwardenPremiumCapitalized:
+              unlockAdvancedProtectionWithBitwardenPremium:
                 "Unlock advanced protection with Bitwarden Premium.",
               close: "Close",
             });
