@@ -11,6 +11,8 @@ export const FeatureFlag = Object.freeze({
   P384Passkeys: "p384-passkeys",
   // Lets the authenticator create ES512 passkeys.
   P521Passkeys: "p521-passkeys",
+  // Lets the authenticator create ML-DSA passkeys.
+  MlDsaPasskeys: "ml-dsa-passkeys",
 } as const);
 export type FeatureFlag = (typeof FeatureFlag)[keyof typeof FeatureFlag];
 
