@@ -15,6 +15,7 @@ import { Account, AccountService } from "@bitwarden/common/auth/abstractions/acc
 import { AvatarService } from "@bitwarden/common/auth/abstractions/avatar.service";
 import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/services/autofill-settings.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
+import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs";
 import { ClientType, DeviceType } from "@bitwarden/common/enums";
 import { UriMatchStrategy } from "@bitwarden/common/models/domain/domain-service";
@@ -165,6 +166,10 @@ describe("CipherFormComponent saved without changes", () => {
         { provide: CipherFormService, useValue: cipherFormService },
         { provide: ToastService, useValue: mock<ToastService>() },
         { provide: AccountService, useValue: accountService },
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: mock<BillingAccountProfileStateService>(),
+        },
         { provide: CipherArchiveService, useValue: cipherArchiveService },
         { provide: AutofillSettingsServiceAbstraction, useValue: autofillSettingsService },
         { provide: DomainSettingsService, useValue: domainSettingsService },
