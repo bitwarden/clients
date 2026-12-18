@@ -50,10 +50,6 @@ export class WebPremiumUpgradeNudgeService implements PremiumUpgradeNudgeService
     await this.upgrade(await this.activeAccount());
   }
 
-  async upgradeToPremium(): Promise<void> {
-    await this.openPremiumCheckout();
-  }
-
   private async activeAccount(): Promise<Account> {
     const account = await firstValueFrom(this.accountService.activeAccount$);
     if (account == null) {

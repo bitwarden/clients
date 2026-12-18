@@ -81,7 +81,7 @@ export class ExternalCheckoutPremiumUpgradeNudgeService implements PremiumUpgrad
     return false;
   }
 
-  async upgradeToPremium(checkoutFeatureNameKey?: string): Promise<void> {
+  async openPremiumCheckout(checkoutFeatureNameKey?: string): Promise<void> {
     const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
     await this.launchCheckout(userId, { featureNameKey: checkoutFeatureNameKey });
   }

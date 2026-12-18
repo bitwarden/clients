@@ -231,7 +231,7 @@ describe("HealthComponent", () => {
 
     premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
     premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(false);
-    premiumUpgradeNudgeService.upgradeToPremium.mockResolvedValue();
+    premiumUpgradeNudgeService.openPremiumCheckout.mockResolvedValue();
 
     // Premium by default, so the existing tests exercise the unlocked experience.
     hasPremium$ = new BehaviorSubject<boolean>(true);
@@ -1016,8 +1016,8 @@ describe("HealthComponent", () => {
         overview()!.upgrade.emit();
         await settle();
 
-        expect(premiumUpgradeNudgeService.upgradeToPremium).toHaveBeenCalledTimes(1);
-        expect(premiumUpgradeNudgeService.upgradeToPremium).toHaveBeenCalledWith(
+        expect(premiumUpgradeNudgeService.openPremiumCheckout).toHaveBeenCalledTimes(1);
+        expect(premiumUpgradeNudgeService.openPremiumCheckout).toHaveBeenCalledWith(
           "healthFeatureName",
         );
         expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).not.toHaveBeenCalled();
@@ -1026,7 +1026,7 @@ describe("HealthComponent", () => {
 
       it("logs when starting the upgrade fails", async () => {
         const error = new Error("no account");
-        premiumUpgradeNudgeService.upgradeToPremium.mockRejectedValue(error);
+        premiumUpgradeNudgeService.openPremiumCheckout.mockRejectedValue(error);
         await initWithReport();
 
         overview()!.upgrade.emit();
@@ -1046,7 +1046,7 @@ describe("HealthComponent", () => {
         await settle();
 
         expect(dialogService.open).toHaveBeenCalledTimes(1);
-        expect(premiumUpgradeNudgeService.upgradeToPremium).not.toHaveBeenCalled();
+        expect(premiumUpgradeNudgeService.openPremiumCheckout).not.toHaveBeenCalled();
       });
     });
   });

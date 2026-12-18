@@ -31,5 +31,5 @@ export abstract class PremiumUpgradeNudgeService {
    * @param checkoutFeatureNameKey The i18n key naming the feature being unlocked, used by the
    * external-checkout service to describe a pending upgrade; web ignores it.
    */
-  abstract upgradeToPremium(checkoutFeatureNameKey?: string): Promise<void>;
+  abstract openPremiumCheckout(checkoutFeatureNameKey?: string): Promise<void>;
 }

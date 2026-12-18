@@ -256,11 +256,11 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
     });
   });
 
-  describe("upgradeToPremium", () => {
+  describe("openPremiumCheckout", () => {
     it("launches checkout and marks it launched with the feature", async () => {
       flags[FeatureFlag.PM34515_BrowserDesktopCheckout] = true;
 
-      await service.upgradeToPremium("authenticatorFeature");
+      await service.openPremiumCheckout("authenticatorFeature");
 
       expect(billingApiService.createPremiumCheckoutSession).toHaveBeenCalledWith({
         platform: "browser",
@@ -274,7 +274,7 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
     it("marks checkout launched with an undefined feature when none is given", async () => {
       flags[FeatureFlag.PM34515_BrowserDesktopCheckout] = true;
 
-      await service.upgradeToPremium();
+      await service.openPremiumCheckout();
 
       expect(premiumCheckoutPendingService.markCheckoutLaunched).toHaveBeenCalledWith(userId, {
         featureNameKey: undefined,
@@ -282,7 +282,7 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
     });
 
     it("launches the web vault subscription page when external checkout is disabled", async () => {
-      await service.upgradeToPremium("authenticatorFeature");
+      await service.openPremiumCheckout("authenticatorFeature");
 
       expect(billingApiService.createPremiumCheckoutSession).not.toHaveBeenCalled();
       expect(platformUtilsService.launchUri).toHaveBeenCalledWith(webVaultSubscriptionUrl);
@@ -291,7 +291,7 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
     it("rejects without launching anything when there is no active account", async () => {
       activeAccount$.next(null);
 
-      await expect(service.upgradeToPremium("authenticatorFeature")).rejects.toThrow(
+      await expect(service.openPremiumCheckout("authenticatorFeature")).rejects.toThrow(
         "Null or undefined account",
       );
 

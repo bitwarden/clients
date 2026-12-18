@@ -216,7 +216,7 @@ export class HealthComponent {
 
     try {
       // Straight to checkout: the locked report already explains what upgrading unlocks.
-      await this.premiumUpgradeNudgeService.upgradeToPremium(HEALTH_CHECKOUT_FEATURE_NAME_KEY);
+      await this.premiumUpgradeNudgeService.openPremiumCheckout(HEALTH_CHECKOUT_FEATURE_NAME_KEY);
     } catch (error: unknown) {
       this.logService.error("Failed to start the Premium upgrade from Health", error);
     }
