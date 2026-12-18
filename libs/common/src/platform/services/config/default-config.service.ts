@@ -32,7 +32,7 @@ import { ConfigService } from "../../abstractions/config/config.service";
 import { ServerConfig } from "../../abstractions/config/server-config";
 import { Environment, EnvironmentService, Region } from "../../abstractions/environment.service";
 import { LogService } from "../../abstractions/log.service";
-import { SdkService } from "../../abstractions/sdk/sdk.service";
+import { SdkClientUnavailableError, SdkService } from "../../abstractions/sdk/sdk.service";
 import { devFlagEnabled, devFlagValue } from "../../misc/flags";
 import { ServerConfigData } from "../../models/data/server-config.data";
 import { ServerSettings } from "../../models/domain/server-settings";
@@ -146,7 +146,7 @@ export class DefaultConfigService implements ConfigService {
               this.environmentService
                 .getEnvironment$(userId)
                 .pipe(distinctUntilChanged(environmentComparer)),
-              this.userConfigFor$(userId),
+              this.userCachedServerConfig$(userId),
             ]).pipe(
               switchMap(([environment, config]) => {
                 if (config == null) {
@@ -210,11 +210,20 @@ export class DefaultConfigService implements ConfigService {
     );
   }
 
+  userCachedSdkFeatureFlags$(userId: UserId): Observable<Map<string, boolean>> {
+    return combineLatest([this.userCachedServerConfig$(userId), this.featureFlagOverrides$]).pipe(
+      map(([config, overrides]) => toSdkFeatureFlags(config, overrides)),
+    );
+  }
+
+  private userCachedServerConfig$(userId: UserId): Observable<ServerConfig | null> {
+    return this.stateProvider.getUser(userId, USER_SERVER_CONFIG).state$;
+  }
+
   userCachedFeatureFlag$<Flag extends FeatureFlag>(key: Flag, userId: UserId) {
-    return combineLatest([
-      this.stateProvider.getUser(userId, USER_SERVER_CONFIG).state$,
-      this.featureFlagOverrides$,
-    ]).pipe(map(([config, overrides]) => this.resolveFlag(config, overrides, key)));
+    return combineLatest([this.userCachedServerConfig$(userId), this.featureFlagOverrides$]).pipe(
+      map(([config, overrides]) => this.resolveFlag(config, overrides, key)),
+    );
   }
 
   async getFeatureFlag<Flag extends FeatureFlag>(key: Flag) {
@@ -307,7 +316,17 @@ export class DefaultConfigService implements ConfigService {
       } else {
         // The SDK client must hold the new flags before anything observing the stored config reacts.
         const overrides = await firstValueFrom(this.featureFlagOverrides$);
-        await this.sdkService.setFlags(userId, toSdkFeatureFlags(newConfig, overrides));
+        try {
+          await this.sdkService.setFlags(userId, toSdkFeatureFlags(newConfig, overrides));
+        } catch (e) {
+          // A client created later loads its flags from the stored config.
+          if (!(e instanceof SdkClientUnavailableError)) {
+            throw e;
+          }
+          this.logService.info(
+            `Feature flags were not applied to the SDK client of user ${userId}: ${e.reason}`,
+          );
+        }
         // update state with new pulled config
         await this.stateProvider.setUserState(USER_SERVER_CONFIG, newConfig, userId);
       }
@@ -323,10 +342,6 @@ export class DefaultConfigService implements ConfigService {
     return this.stateProvider
       .getGlobal(GLOBAL_SERVER_CONFIGURATIONS)
       .state$.pipe(map((configs) => configs?.[apiUrl] ?? null));
-  }
-
-  private userConfigFor$(userId: UserId): Observable<ServerConfig | null> {
-    return this.stateProvider.getUser(userId, USER_SERVER_CONFIG).state$;
   }
 
   private parseBootstrapConfig(response: ServerConfigResponse) {

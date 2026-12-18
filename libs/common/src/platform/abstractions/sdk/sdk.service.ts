@@ -143,6 +143,14 @@ export abstract class SdkService {
   abstract client$: Observable<PasswordManagerClient>;
 
   /**
+   * Starts following the logged-in accounts, so each user on the long-lived path gets a client.
+   * Call once at app startup, after state migrations and before any unlock. Until then, an
+   * {@link unlock} or {@link userClient$} for a logged-in user waits. Calling it again does
+   * nothing.
+   */
+  abstract init(): void;
+
+  /**
    * Retrieve a client initialized for a specific user.
    * This client can be used for operations that require a user context, such as retrieving ciphers
    * and operations involving crypto. It can also be used for operations that don't require a user context.
@@ -163,7 +171,7 @@ export abstract class SdkService {
 
   /**
    * Whether the user's client can decrypt: user crypto initialized **and** organization keys applied.
-   * False from the start of an {@link unlock} until {@link setOrgKeys} completes it, and after
+   * False from an {@link unlock} of a locked client until {@link setOrgKeys} completes it, and after
    * {@link lock} or {@link logout}. Always true while the long-lived client rollout is off.
    *
    * The user key appearing in state is not a readiness signal: it is written partway through
@@ -173,10 +181,11 @@ export abstract class SdkService {
   abstract cryptoReady$(userId: UserId): Observable<boolean>;
 
   /**
-   * Unlock the user's live client.
+   * Unlock the user's long-lived client. A client that is already unlocked keeps the keys it
+   * holds, and the unlock succeeds.
    *
-   * Returns the unlocked client, or `null` when the live client is not used and the caller should
-   * fall back to the register client.
+   * Returns the unlocked client, or `null` on the short-lived path, where the caller unlocks
+   * through the register client.
    *
    * @param userId The user whose client to unlock
    * @param request The data needed to unlock the client
@@ -195,7 +204,8 @@ export abstract class SdkService {
 
   /**
    * Log the user out of the SDK. Once this resolves, the user's client holds none of the user's
-   * keys.
+   * keys. The client stays available to logout cleanup until the user's access token is removed,
+   * which disposes it and completes its `userClient$`.
    * @param userId The user to log out
    */
   abstract logout(userId: UserId): Promise<void>;

@@ -849,6 +849,7 @@ export default class MainBackground {
       this.managedSettingsService,
       this.appIdService,
       this.logService,
+      () => this.tokenService,
     );
 
     this.biometricStateService = new DefaultBiometricStateService(this.stateProvider);
@@ -1937,6 +1938,7 @@ export default class MainBackground {
     const accounts = await firstValueFrom(this.accountService.accounts$);
     const userIds = Object.keys(accounts) as UserId[];
     await this.tokenService.cleanupTokenStorage(userIds);
+    this.sdkService.init();
 
     // Shared unlock starts before auto unlock, so the peer's unlock hook reports the restored unlock.
     await this.ipcContentScriptManagerService.init();
