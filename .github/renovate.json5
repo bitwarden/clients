@@ -1,7 +1,14 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: ["github>bitwarden/renovate-config"], // Extends our default configuration for pinned dependencies
-  enabledManagers: ["cargo", "github-actions", "npm", "custom.regex"],
+  enabledManagers: [
+    "cargo",
+    "dockerfile",
+    "docker-compose",
+    "github-actions",
+    "npm",
+    "custom.regex",
+  ],
   // Don't install dependencies to node_modules. It causes incomplete
   // lockfile updates, and CI already runs npm ci to assert builds
   skipInstalls: true,
@@ -82,6 +89,13 @@
       // Group all Github Action minor updates together to reduce PR noise.
       groupName: "Minor github-actions updates",
       matchManagers: ["github-actions"],
+      matchUpdateTypes: ["minor"],
+    },
+    {
+      // Group all Docker image minor updates together to reduce PR noise. CODEOWNERS
+      // routes Dockerfile and docker-compose.yml changes to AppSec and Build Tooling.
+      groupName: "Minor Docker updates",
+      matchManagers: ["dockerfile", "docker-compose"],
       matchUpdateTypes: ["minor"],
     },
     {
