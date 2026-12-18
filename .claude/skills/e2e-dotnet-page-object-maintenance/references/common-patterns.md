@@ -51,8 +51,7 @@ Give each test's download a unique file name so a file from another test can't s
 ### Pattern Explanation
 
 1. Click download button/link
-2. Use `Browser.Wait.Until()` with lambda checking `DirectoryHelper.DownloadsDirectory.FileExists()`
-3. Return file path using `DirectoryHelper.DownloadsDirectory.GetFilePath()`
+2. Call `DirectoryHelper.DownloadsDirectory.SubDirectory().WaitForFile(fileName)`, which returns the file path and fails the test if the file never arrives
 
 **Never**:
 
@@ -81,7 +80,7 @@ FileInput.SendKeys(filePath);
 
 ```
 Grep pattern: "DownloadButton|Download.*Button|\.Download\(\)"
-Grep pattern: "Browser\.Wait.*FileExists"
+Grep pattern: "WaitForFile\("
 ```
 
 ### Find waits
@@ -108,5 +107,5 @@ Glob pattern: "e2e/dotnet/Bitwarden.{Platform}.Tests/**/*Tests.cs"
 2. ❌ Custom polling loops when explicit waits exist
 3. ❌ Not searching for existing utilities (DirectoryHelper, FileGenerator, etc.)
 4. ❌ Writing custom wait logic instead of using `Browser.Wait.Until()`
-5. ❌ Using `File.Exists()` directly instead of `DirectoryHelper.DownloadsDirectory.FileExists()`
+5. ❌ Polling for a download with `File.Exists()` or `FileExists()` instead of `DirectoryHelper.DownloadsDirectory.SubDirectory().WaitForFile()`
 6. ❌ Implementing features found in existing page objects
