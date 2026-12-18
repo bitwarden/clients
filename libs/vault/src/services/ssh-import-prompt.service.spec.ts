@@ -5,6 +5,7 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SshKeyApi } from "@bitwarden/common/vault/models/api/ssh-key.api";
 import { SshKeyData } from "@bitwarden/common/vault/models/data/ssh-key.data";
 import { DialogService, ToastService } from "@bitwarden/components";
@@ -45,6 +46,7 @@ describe("SshImportPromptService", () => {
 
   let dialogService: MockProxy<DialogService>;
   let toastService: MockProxy<ToastService>;
+  let platformUtilsService: MockProxy<PlatformUtilsService>;
   let i18nService: MockProxy<I18nService>;
   let configService: MockProxy<ConfigService>;
   let logService: MockProxy<LogService>;
@@ -52,6 +54,7 @@ describe("SshImportPromptService", () => {
   beforeEach(() => {
     dialogService = mock<DialogService>();
     toastService = mock<ToastService>();
+    platformUtilsService = mock<PlatformUtilsService>();
     i18nService = mock<I18nService>();
     configService = mock<ConfigService>();
     logService = mock<LogService>();
@@ -61,6 +64,7 @@ describe("SshImportPromptService", () => {
     sshImportPromptService = new DefaultSshImportPromptService(
       dialogService,
       toastService,
+      platformUtilsService,
       i18nService,
       configService,
       logService,
@@ -332,6 +336,130 @@ describe("SshImportPromptService", () => {
         title: "",
         message: "sshKeyWrongPassword",
       });
+    });
+  });
+
+  describe("importSshKeyFromClipboard()", () => {
+    it("imports unencrypted ssh key", async () => {
+      jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(exampleSshKey);
+      platformUtilsService.readFromClipboard.mockResolvedValue("ssh_key");
+      expect(await sshImportPromptService.importSshKeyFromClipboard()).toEqual(exampleSshKeyData);
+    });
+
+    it("requests password for encrypted ssh key", async () => {
+      jest
+        .spyOn(sdkInternal, "import_ssh_key")
+        .mockImplementationOnce(() => {
+          throw { variant: "PasswordRequired" };
+        })
+        .mockImplementationOnce(() => exampleSshKey);
+      dialogService.open.mockReturnValue({ closed: new BehaviorSubject("password") } as any);
+      platformUtilsService.readFromClipboard.mockResolvedValue("ssh_key");
+
+      expect(await sshImportPromptService.importSshKeyFromClipboard()).toEqual(exampleSshKeyData);
+      expect(dialogService.open).toHaveBeenCalled();
+    });
+
+    it("cancels when no password was provided", async () => {
+      jest.spyOn(sdkInternal, "import_ssh_key").mockImplementationOnce(() => {
+        throw { variant: "PasswordRequired" };
+      });
+      dialogService.open.mockReturnValue({ closed: new BehaviorSubject("") } as any);
+      platformUtilsService.readFromClipboard.mockResolvedValue("ssh_key");
+
+      expect(await sshImportPromptService.importSshKeyFromClipboard()).toEqual(null);
+      expect(dialogService.open).toHaveBeenCalled();
+    });
+
+    it("passes through error on no password", async () => {
+      jest.spyOn(sdkInternal, "import_ssh_key").mockImplementationOnce(() => {
+        throw { variant: "UnsupportedKeyType" };
+      });
+      platformUtilsService.readFromClipboard.mockResolvedValue("ssh_key");
+
+      expect(await sshImportPromptService.importSshKeyFromClipboard()).toEqual(null);
+      expect(i18nService.t).toHaveBeenCalledWith("sshKeyTypeUnsupported");
+    });
+
+    it("passes through error with password", async () => {
+      jest
+        .spyOn(sdkInternal, "import_ssh_key")
+        .mockClear()
+        .mockImplementationOnce(() => {
+          throw { variant: "PasswordRequired" };
+        })
+        .mockImplementationOnce(() => {
+          throw { variant: "UnsupportedKeyType" };
+        });
+      platformUtilsService.readFromClipboard.mockResolvedValue("ssh_key");
+      dialogService.open.mockReturnValue({ closed: new BehaviorSubject("password") } as any);
+
+      expect(await sshImportPromptService.importSshKeyFromClipboard()).toEqual(null);
+      expect(i18nService.t).toHaveBeenCalledWith("sshKeyTypeUnsupported");
+    });
+
+    it("blocks ECDSA key import when SSHecdsa flag is disabled", async () => {
+      jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(exampleEcdsaKey);
+      platformUtilsService.readFromClipboard.mockResolvedValue("ecdsa_key");
+      configService.getFeatureFlag.mockResolvedValue(false);
+
+      expect(await sshImportPromptService.importSshKeyFromClipboard()).toBeNull();
+      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.SSHecdsa);
+      expect(logService.error).toHaveBeenCalled();
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "error" }),
+      );
+      expect(i18nService.t).toHaveBeenCalledWith("sshKeyTypeUnsupported");
+    });
+
+    it("allows ECDSA key import when SSHecdsa flag is enabled", async () => {
+      jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(exampleEcdsaKey);
+      platformUtilsService.readFromClipboard.mockResolvedValue("ecdsa_key");
+      configService.getFeatureFlag.mockResolvedValue(true);
+
+      expect(await sshImportPromptService.importSshKeyFromClipboard()).not.toBeNull();
+      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.SSHecdsa);
+      expect(logService.error).not.toHaveBeenCalled();
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "success" }),
+      );
+      expect(i18nService.t).not.toHaveBeenCalledWith("sshKeyTypeUnsupported");
+    });
+
+    it("blocks post-quantum key import when PostQuantumSshKeys flag is disabled", async () => {
+      jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(examplePostQuantumKey);
+      platformUtilsService.readFromClipboard.mockResolvedValue("mldsa_key");
+      configService.getFeatureFlag.mockResolvedValue(false);
+
+      expect(await sshImportPromptService.importSshKeyFromClipboard()).toBeNull();
+      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.PostQuantumSshKeys);
+      expect(logService.error).toHaveBeenCalled();
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "error" }),
+      );
+      expect(i18nService.t).toHaveBeenCalledWith("sshKeyTypeUnsupported");
+    });
+
+    it("allows post-quantum key import when PostQuantumSshKeys flag is enabled", async () => {
+      jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(examplePostQuantumKey);
+      platformUtilsService.readFromClipboard.mockResolvedValue("mldsa_key");
+      configService.getFeatureFlag.mockResolvedValue(true);
+
+      expect(await sshImportPromptService.importSshKeyFromClipboard()).not.toBeNull();
+      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.PostQuantumSshKeys);
+      expect(logService.error).not.toHaveBeenCalled();
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "success" }),
+      );
+      expect(i18nService.t).not.toHaveBeenCalledWith("sshKeyTypeUnsupported");
+    });
+
+    it("does not check SSHecdsa flag for non-ECDSA keys", async () => {
+      jest.spyOn(sdkInternal, "import_ssh_key").mockReturnValue(exampleSshKey);
+      platformUtilsService.readFromClipboard.mockResolvedValue("ssh_key");
+
+      expect(await sshImportPromptService.importSshKeyFromClipboard()).toEqual(exampleSshKeyData);
+      expect(configService.getFeatureFlag).not.toHaveBeenCalled();
     });
   });
 });

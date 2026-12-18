@@ -754,6 +754,9 @@
       }
     }
   },
+  "sshKeyGeneratedToast": {
+    "message": "A new SSH key was generated"
+  },
   "sshKeyWrongPassword": {
     "message": "The password you entered is incorrect."
   },
@@ -6481,6 +6484,9 @@
   },
   "sshKeyTypeUnsupported": {
     "message": "The SSH key type is not supported"
+  },
+  "importSshKeyFromClipboard": {
+    "message": "Import key from clipboard"
   },
   "sshKeyImported": {
     "message": "SSH key imported successfully"

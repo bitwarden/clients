@@ -195,7 +195,7 @@ export class SshKeySectionComponent implements OnInit, OnDestroy {
 
   readonly keyImported = signal(false);
 
-  /** True while the imported key is accepted, so the success callout shows instead of the drop zone */
+  /** Stays false for an imported key the server would reject as too large, so the drop zone remains */
   readonly importedKeyAccepted = signal(false);
 
   readonly importError = signal<string | null>(null);

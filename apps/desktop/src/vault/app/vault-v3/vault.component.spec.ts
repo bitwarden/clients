@@ -4,10 +4,11 @@ import { BehaviorSubject } from "rxjs";
 
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
-import { DialogService } from "@bitwarden/components";
+import { DialogService, ToastService } from "@bitwarden/components";
 import { ALL_ITEMS_SCOPE, MY_ITEMS_ROUTE, VaultScope, VaultScopeType } from "@bitwarden/vault";
 
 import { ImportDesktopComponent } from "../../../app/tools/import/import-desktop.component";
@@ -194,5 +195,46 @@ describe("VaultComponent openDeepLinkedCipher", () => {
     await openDeepLinkedCipher(cipherId);
 
     expect(viewCipher).not.toHaveBeenCalled();
+  });
+});
+
+// `showLegacySshKeyGeneratedToast` uses three services, so it is run on the component's prototype
+// with just those.
+describe("VaultComponent showLegacySshKeyGeneratedToast", () => {
+  const configService = mock<ConfigService>();
+  const toastService = mock<ToastService>();
+  const i18nService = mock<I18nService>();
+
+  const showToast = (sshKeyGeneratorEnabled: boolean) => {
+    configService.getFeatureFlag.mockImplementation((flag) =>
+      Promise.resolve(flag === FeatureFlag.PM48745SshKeyGenerator ? sshKeyGeneratorEnabled : false),
+    );
+    const component = Object.assign(Object.create(VaultComponent.prototype), {
+      configService,
+      toastService,
+      i18nService,
+    }) as unknown as { showLegacySshKeyGeneratedToast(): Promise<void> };
+    return component.showLegacySshKeyGeneratedToast();
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    i18nService.t.mockImplementation((key) => key);
+  });
+
+  it("shows the legacy toast when the SSH key generator flag is off", async () => {
+    await showToast(false);
+
+    expect(toastService.showToast).toHaveBeenCalledWith({
+      variant: "success",
+      title: "",
+      message: "sshKeyGeneratedToast",
+    });
+  });
+
+  it("shows no toast when the SSH key generator flag is on", async () => {
+    await showToast(true);
+
+    expect(toastService.showToast).not.toHaveBeenCalled();
   });
 });
