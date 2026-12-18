@@ -1,15 +1,23 @@
-import { Observable, Subject, Subscription } from "rxjs";
-import { filter, map, skip, take } from "rxjs/operators";
+import { Observable, of, Subject, Subscription } from "rxjs";
+import { distinctUntilChanged, filter, map, switchMap, take } from "rxjs/operators";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
+import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/services/autofill-settings.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { StateProvider } from "@bitwarden/state";
 
 import { BrowserApi } from "../../platform/browser/browser-api";
-import { AutofillerCommand, AutofillLifecycleCommand } from "../enums/autofill-message.enums";
+// Imported from the module's enums to avoid importing content script logic into the background.
+import { Activity, MonitoringCommand, Sensor } from "../content/monitoring/enums";
+import type { LoadVerifiedMessage, MonitorMessage } from "../content/monitoring/types";
 import { AutofillPort } from "../enums/autofill-port.enum";
-import { accountEvents$, AutofillTimings, defaultTimings } from "../lifecycle";
+import {
+  accountEvents$,
+  AutofillTimings,
+  defaultTimings,
+  RecentRemovalEvicted,
+} from "../lifecycle";
 import { CompletionScope, completes, lifecycleCompletions } from "../lifecycle/completion";
 import { FrameRef, MonitoringController } from "../lifecycle/monitoring";
 import { feedTabLifecycles, ReducerSources, signedIn, TabLifecycles } from "../lifecycle/tab";
@@ -46,7 +54,7 @@ export class DefaultAutofillLifecycleService implements AutofillLifecycleService
   /** The subscriptions that `init()` starts. They last until the service is disposed. */
   private readonly subscriptions = new Subscription();
 
-  /** Page transitions reported by page-lifecycle monitors (e.g. the autofiller). */
+  /** Page transitions reported by the navigation sensor. */
   private readonly pageTransition$ = new Subject<Omit<TransitionReport, "userId">>();
 
   /** Each page transition that resolved into a fill opportunity. */
@@ -105,8 +113,14 @@ export class DefaultAutofillLifecycleService implements AutofillLifecycleService
   readonly autoSubmitInvalidated$: Observable<AutoSubmitInvalidated> =
     this.autoSubmitInvalidatedReports$.asObservable();
 
-  readonly monitoring$ = (tabId: number): Observable<boolean> =>
-    this.controller.tabMonitoring$(tabId);
+  readonly monitoring$ = (
+    tabId: number,
+    sensors: readonly [Sensor, ...Sensor[]] = [Sensor.FillTargeting],
+  ): Observable<boolean> =>
+    this.controller.tabSensors$(tabId).pipe(
+      map((enabled) => sensors.every((sensor) => enabled.has(sensor))),
+      distinctUntilChanged(),
+    );
 
   /** Whether `init()` has run. The subscriptions it starts, and the stored buffer, have one owner. */
   private initialized = false;
@@ -120,7 +134,7 @@ export class DefaultAutofillLifecycleService implements AutofillLifecycleService
   /** The lifecycles of all tabs. */
   private readonly lifecycles: TabLifecycles;
 
-  /** Tracks the frames and issues their start and stop commands. */
+  /** Tracks the frames and decides their enabled sets. */
   private readonly controller: MonitoringController;
 
   constructor(
@@ -128,6 +142,7 @@ export class DefaultAutofillLifecycleService implements AutofillLifecycleService
     private logService: LogService,
     private accountService: AccountService,
     private stateProvider: StateProvider,
+    private autofillSettingsService: AutofillSettingsServiceAbstraction,
     private timings: Pick<
       AutofillTimings,
       "settleMs$" | "coolDownMs$" | "transitionMaxAgeMs$"
@@ -153,6 +168,7 @@ export class DefaultAutofillLifecycleService implements AutofillLifecycleService
         ),
         portDisconnected$,
         scriptsReloading$: this.scriptsReloading$,
+        navigationEnabled$: this.navigationEnabled$(),
       },
       (error) => {
         // FIXME: Recover from this failure here, by rebuilding the controller. The recovery is
@@ -160,6 +176,7 @@ export class DefaultAutofillLifecycleService implements AutofillLifecycleService
         // DECISIONS-active-tab-lifecycle.md.
         this.logService.error(error);
       },
+      this.warnOfRecentRemovalEvicted("monitoring controller"),
     );
   }
 
@@ -175,14 +192,13 @@ export class DefaultAutofillLifecycleService implements AutofillLifecycleService
     this.initialized = true;
 
     this.subscriptions.add(
-      this.controller.commands$.subscribe((frame) =>
-        this.sendToFrame(
-          frame,
-          frame.command === "start"
-            ? AutofillLifecycleCommand.start
-            : AutofillLifecycleCommand.stop,
-        ),
-      ),
+      this.controller.commands$.subscribe((frame) => {
+        const message: MonitorMessage = {
+          command: MonitoringCommand.Monitor,
+          sensors: [...frame.sensors],
+        };
+        this.sendToFrame(frame, message);
+      }),
     );
 
     // Completion reads its own subscription of the accounts. It must not share the resolver's: the
@@ -242,23 +258,6 @@ export class DefaultAutofillLifecycleService implements AutofillLifecycleService
         },
       }),
     );
-
-    // When every account is signed out, every tab is frozen and its monitors stop. The autofiller is
-    // not an `AutofillMonitor`, so it does not stop with them. It receives `disable` in every known
-    // frame. The first value is the state at startup, not a change, so an extension that starts
-    // signed out sends no `disable`.
-    //
-    // FIXME: This subscription has no error handler, and a failure ends it. Recover from it here,
-    // by resubscribing with backoff. The recovery is deferred until the plan is complete. See
-    // "Recovery from a failed signal is deferred" in DECISIONS-active-tab-lifecycle.md.
-    this.subscriptions.add(
-      signedIn(this.authService.authStatuses$)
-        .pipe(
-          skip(1),
-          filter((isSignedIn) => !isSignedIn),
-        )
-        .subscribe(() => this.broadcastToInjectedScripts({ command: AutofillerCommand.disable })),
-    );
   }
 
   /**
@@ -295,6 +294,13 @@ export class DefaultAutofillLifecycleService implements AutofillLifecycleService
   reportCommand(tab: chrome.tabs.Tab) {
     if (tab?.id != null) {
       this.lifecycles.command(tab.id);
+    }
+  }
+
+  reportActivity(tab: chrome.tabs.Tab | undefined, activity: Activity) {
+    // Nothing in the lifecycle waits on the user becoming idle, so only an active report matters.
+    if (activity === Activity.Active && tab?.id != null) {
+      this.lifecycles.interact(tab.id);
     }
   }
 
@@ -340,28 +346,36 @@ export class DefaultAutofillLifecycleService implements AutofillLifecycleService
   }
 
   /**
-   * Reports that a frame's scripts have finished injecting. If the frame's tab is in a monitoring
-   * state, the frame starts now. Otherwise it starts when the tab enters one. A frame in a removed
-   * tab is ignored. Call it once for each injection.
+   * Reports that a frame's scripts have finished injecting. The frame is sent its tab's enabled set
+   * now, and again whenever that set changes. A frame in a recently removed tab is sent no enabled set. Call it
+   * once for each injection.
+   *
+   * @param arrivedWithLoad - Whether the scripts arrived with the document's load, rather than
+   * arriving again in a document that had already loaded. Only then is the frame's navigation
+   * sensor sent a load verification, so a re-injection reports no load.
    */
-  startMonitoringFrame(tab: chrome.tabs.Tab, frameId: number) {
+  startMonitoringFrame(tab: chrome.tabs.Tab, frameId: number, arrivedWithLoad: boolean) {
     this.frameInjected$.next({ tab, frameId });
+    if (arrivedWithLoad) {
+      this.sendToFrame({ tab, frameId }, { command: MonitoringCommand.LoadVerified });
+    }
     return Promise.resolve();
   }
 
   /**
    * Reports that the autofill scripts are about to be injected into every frame anew. The scripts
    * in place are replaced, so the service forgets every frame and disconnects every port. It sends
-   * no stop command. A frame injected afterwards starts if its tab is in a monitoring state. Call
-   * it before re-injecting the scripts into open tabs.
+   * no command. A frame injected afterwards is sent its tab's enabled set. Call it before
+   * re-injecting the scripts into open tabs.
    */
   scriptsReloading() {
     this.scriptsReloading$.next();
   }
 
   /**
-   * The signals that drive the tab lifecycles: the browser's tab and window events, a way to read
-   * the browser's windows, and whether any account is signed in.
+   * The signals that drive the tab lifecycles: the browser's tab and window events, the frames whose
+   * scripts finished injecting, a way to read the browser's windows, and whether any account is
+   * signed in.
    */
   private tabSignalSources(): ReducerSources {
     return {
@@ -374,28 +388,46 @@ export class DefaultAutofillLifecycleService implements AutofillLifecycleService
       tabDetached$: tabDetached$(),
       windowFocusChanged$: windowFocusChanged$(),
       windowRemoved$: windowRemoved$(),
+      frameInjected$: this.frameInjected$.pipe(
+        map(({ tab }) => tab.id),
+        filter((tabId): tabId is number => tabId !== undefined),
+      ),
       getWindows: () => BrowserApi.getWindows(),
       onReconcileError: (error) =>
         this.logService.warning(`Autofill could not read the browser's windows: ${error}`),
+      onRecentRemovalEvicted: this.warnOfRecentRemovalEvicted("tab signal reducer"),
     };
   }
 
-  /** Sends a command to every known frame, without waiting for a reply. */
-  private broadcastToInjectedScripts(message: { command: string }) {
-    for (const frame of this.controller.frames()) {
-      this.sendToFrame(frame, message.command);
-    }
+  /**
+   * Whether the navigation sensor may be enabled: the active account's autofill-on-page-load
+   * setting, and `false` while there is no active account. The setting is read from the active
+   * account's state, which waits indefinitely when there is none.
+   */
+  private navigationEnabled$(): Observable<boolean> {
+    return this.accountService.activeAccount$.pipe(
+      switchMap((account) =>
+        account ? this.autofillSettingsService.autofillOnPageLoad$ : of(false),
+      ),
+      distinctUntilChanged(),
+    );
   }
 
   /**
-   * Sends a command to one frame without waiting for a reply. A command that cannot be delivered is
-   * not an error.
+   * Warns that `owner` forgot a removed tab while a late signal for it could still arrive, which
+   * could let that signal act on a tab that is gone. The warning names no page.
    */
-  private sendToFrame({ tab, frameId }: FrameRef, command: string) {
-    BrowserApi.tabSendMessage(
-      tab,
-      { command },
-      frameId !== undefined ? { frameId } : undefined,
-    ).catch((error) => this.logService.error(error));
+  private warnOfRecentRemovalEvicted(owner: string): RecentRemovalEvicted {
+    return (tabId, ageMs) =>
+      this.logService.warning(
+        `Autofill's ${owner} forgot removed tab ${tabId} ${ageMs}ms after its removal.`,
+      );
+  }
+
+  /** Sends a message to one frame without waiting for a reply. */
+  private sendToFrame({ tab, frameId }: FrameRef, message: MonitorMessage | LoadVerifiedMessage) {
+    BrowserApi.tabSendMessage(tab, message, frameId !== undefined ? { frameId } : undefined).catch(
+      (error) => this.logService.error(error),
+    );
   }
 }

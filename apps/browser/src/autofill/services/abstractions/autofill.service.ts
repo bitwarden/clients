@@ -75,8 +75,8 @@ export abstract class AutofillService {
   /** Non-null asserted. */
   injectAutofillScripts!: (
     tab: chrome.tabs.Tab,
-    frameId?: number,
-    triggeringOnPageLoad?: boolean,
+    frameId: number | undefined,
+    arrivedWithLoad: boolean,
   ) => Promise<void>;
   /** Non-null asserted. */
   getFormsWithPasswordFields!: (pageDetails: AutofillPageDetails) => FormData[];

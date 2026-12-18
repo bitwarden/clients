@@ -33,10 +33,10 @@ opportunity, autofill applies its policy before it commits a fill:
 
 - **The autofill-on-page-load setting must be enabled.** It is off by default, and a user who has not
   opted in gets no page-load fill even on a hot, monitored frame. The monitoring lifecycle
-  gates the _autofiller's injection_ on this same setting, but an already-injected autofiller is not
-  re-evaluated when the setting changes — it keeps reporting transitions until the extension logs out or
-  context loss ends it — so this fill-time check, not the injection-time gate, is what enforces the setting when a
-  user toggles it off mid-session.
+  enables the [navigation sensor](./content/monitoring/navigation/model.md) only while this same
+  setting is enabled, but a page transition reported before the setting changed may still be
+  buffered or resolving, so this fill-time check is what enforces the setting at the moment of the
+  fill.
 - **The transition's account must be the active account, and that account must be unlocked.** Each
   transition is attributed to the account that is active when the background receives it. An
   opportunity from one account never fills for another, even when it resolves after a switch. A

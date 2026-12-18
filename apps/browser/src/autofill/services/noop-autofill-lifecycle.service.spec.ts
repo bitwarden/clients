@@ -43,7 +43,7 @@ describe("NoopAutofillLifecycleService", () => {
     ],
     ["reportAutoSubmitFlowComplete", () => service.reportAutoSubmitFlowComplete(1, "example.test")],
     ["reportAutoSubmitInvalidated", () => service.reportAutoSubmitInvalidated(1, "example.test")],
-    ["startMonitoringFrame", () => service.startMonitoringFrame(createChromeTabMock(), 0)],
+    ["startMonitoringFrame", () => service.startMonitoringFrame(createChromeTabMock(), 0, true)],
     ["scriptsReloading", () => service.scriptsReloading()],
     ["reportCommand", () => service.reportCommand(createChromeTabMock())],
   ])("warns when %s is invoked", async (method, invoke) => {
@@ -105,7 +105,7 @@ describe("NoopAutofillLifecycleService", () => {
   it("withholds the tab and frame entirely so no tab data reaches the log", async () => {
     const tab = createChromeTabMock({ id: 8675309, url: "https://secret.example/abc" });
 
-    await service.startMonitoringFrame(tab, 90210);
+    await service.startMonitoringFrame(tab, 90210, true);
 
     // A single string argument — no second arg can smuggle the tab object into
     // the log behind the message.

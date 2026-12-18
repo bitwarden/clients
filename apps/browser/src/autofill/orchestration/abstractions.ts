@@ -14,8 +14,8 @@ import type { FillOptions } from "./workflow";
  * its details, goes through it, so the fills and collects that touch a tab never interleave, and a
  * fill reaches only the tab, document, and account it was requested for.
  *
- * IMPORTANT: Every fill and collect waits for its tab to be in a monitoring state before it touches
- * the page. The wait has no deadline. On a tab that never monitors, a request without a token waits
+ * IMPORTANT: Every fill and collect waits for fill targeting to be in its tab's enabled set before it
+ * touches the page. The wait has no deadline. On a tab that never enables fill targeting, a request without a token waits
  * until the tab is removed, its frame is lost, or the active account locks, logs out, or switches.
  * Pass a `cancellation` to bound it.
  */
@@ -67,16 +67,16 @@ export abstract class AutofillOrchestrator {
 
   /**
    * Collects a tab's page details, for a caller that reads the page without filling it. It waits
-   * for the fills of the tab requested before it, and for the tab to be in a monitoring state; that
-   * wait has no deadline.
+   * for the fills of the tab requested before it, and for fill targeting to be in the tab's enabled
+   * set; that wait has no deadline.
    *
    * @param tab The tab to collect from
    * @param frameId When set, collect only this frame; otherwise every frame
    * @param cancellation Ends the collect. The collect also ends when its tab is removed, its frame
    * is lost, or the active account locks, logs out, or switches.
    * @returns The details of each frame that answered, once their answers settle. Empty when no
-   * frame answers, the tab has no id, the tab's monitoring state is no longer known, or the collect
-   * ends first.
+   * frame answers, the tab has no id, the tab's enabled set is no longer known, or the collect ends
+   * first.
    */
   abstract collectPageDetails(
     tab: chrome.tabs.Tab,
@@ -86,15 +86,15 @@ export abstract class AutofillOrchestrator {
 
   /**
    * Asks a tab, or one of its frames, for its autofill-triage analysis. It waits for the fills of
-   * the tab requested before it, and for the tab to be in a monitoring state; that wait has no
-   * deadline.
+   * the tab requested before it, and for fill targeting to be in the tab's enabled set; that wait has
+   * no deadline.
    *
    * @param tabId The tab to analyze
    * @param frameId When set, analyze only this frame
    * @param cancellation Ends the request. The request also ends when its tab is removed, its frame
    * is lost, or the active account locks, logs out, or switches.
    * @returns The analysis. `undefined` when the tab has no receiver or does not answer, the tab's
-   * monitoring state is no longer known, or the request ends first.
+   * enabled set is no longer known, or the request ends first.
    */
   abstract collectAutofillTriage(
     tabId: number,

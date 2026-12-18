@@ -184,17 +184,15 @@ describe("setupAutofillInitDisconnectAction", () => {
       } as unknown as chrome.runtime.Port;
     });
 
-    setupAutofillInitDisconnectAction(window);
+    setupAutofillInitDisconnectAction(window, { [Symbol.dispose]: jest.fn() });
 
     expect(portConnectSpy).not.toHaveBeenCalled();
   });
 
-  it("destroys the autofill init instance when the port is disconnected", () => {
+  it("disposes the monitor, then destroys and forgets the autofill init instance, when the port is disconnected", () => {
     let port: chrome.runtime.Port;
-    const autofillInitDestroy: CallableFunction = jest.fn();
-    window.bitwardenAutofillInit = {
-      destroy: autofillInitDestroy,
-    } as any;
+    const order: string[] = [];
+    window.bitwardenAutofillInit = { destroy: () => order.push("destroy") } as any;
     jest.spyOn(chrome.runtime, "connect").mockImplementation(() => {
       port = {
         onDisconnect: {
@@ -206,12 +204,12 @@ describe("setupAutofillInitDisconnectAction", () => {
       return port;
     });
 
-    setupAutofillInitDisconnectAction(window);
+    setupAutofillInitDisconnectAction(window, { [Symbol.dispose]: () => order.push("dispose") });
     triggerPortOnDisconnectEvent(port as chrome.runtime.Port);
 
     expect(chrome.runtime.connect).toHaveBeenCalled();
     expect(port.onDisconnect.addListener).toHaveBeenCalled();
-    expect(autofillInitDestroy).toHaveBeenCalled();
+    expect(order).toEqual(["dispose", "destroy"]);
     expect(window.bitwardenAutofillInit).toBeUndefined();
   });
 });

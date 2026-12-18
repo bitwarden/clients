@@ -7,7 +7,7 @@ import { AutofillLifecycleService } from "./abstractions/autofill-lifecycle.serv
 /**
  * Foreground stand-in for the autofill lifecycle. The lifecycle is a
  * background-only responsibility — it owns the injected-script ports,
- * monitoring state, and page-transition buffering, all of which live in the
+ * each frame's enabled set, and page-transition buffering, all of which live in the
  * service worker. The popup builds its own `AutofillService` but never drives
  * the injection paths that touch the lifecycle, so it binds this no-op rather
  * than a second, partially-live `DefaultAutofillLifecycleService`.
@@ -42,6 +42,10 @@ export class NoopAutofillLifecycleService implements AutofillLifecycleService {
 
   reportCommand() {
     this.warnInvoked("reportCommand");
+  }
+
+  reportActivity() {
+    this.warnInvoked("reportActivity");
   }
 
   reportAutomatedLoginStepReady() {

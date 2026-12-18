@@ -1390,6 +1390,7 @@ export default class MainBackground {
       this.logService,
       this.accountService,
       this.stateProvider,
+      this.autofillSettingsService,
     );
     this.autofillService = new AutofillService(
       this.cipherService,

@@ -478,9 +478,9 @@ export class DefaultAutofillOrchestrator implements AutofillOrchestrator {
   }
 
   /**
-   * Waits until the tab is in a monitoring state. Resolves `false` when the token is cancelled first,
-   * or when the monitoring stream completes first, because the lifecycle service was disposed. The
-   * end of the tab reaches the wait through the token.
+   * Waits until fill targeting is in the tab's enabled set. Resolves `false` when the token is
+   * cancelled first, or when the monitoring stream completes first, because the lifecycle service
+   * was disposed. The end of the tab reaches the wait through the token.
    */
   private untilMonitoring(tabId: number, token: CancellationToken): Promise<boolean> {
     return firstValueFrom(

@@ -18,6 +18,7 @@ import { EventSecurity } from "../utils/event-security";
 
 import { AutofillExtensionMessage } from "./abstractions/autofill-init";
 import AutofillInit from "./autofill-init";
+import { AutofillMonitor, Sensor } from "./monitoring";
 
 describe("AutofillInit", () => {
   let domQueryService: MockProxy<DomQueryService>;
@@ -26,6 +27,7 @@ describe("AutofillInit", () => {
   let inlineMenuElements: MockProxy<AutofillInlineMenuContentService>;
   let autofillOverlayContentService: MockProxy<AutofillOverlayContentService>;
   let autofillInit: AutofillInit;
+  let monitor: MockProxy<AutofillMonitor>;
   const originalDocumentReadyState = document.readyState;
   const mockQuerySelectorAll = mockQuerySelectorAllDefinedCall();
   let sendExtensionMessageSpy: jest.SpyInstance;
@@ -41,6 +43,7 @@ describe("AutofillInit", () => {
     overlayNotificationsContentService = mock<OverlayNotificationsContentService>();
     inlineMenuElements = mock<AutofillInlineMenuContentService>();
     autofillOverlayContentService = mock<AutofillOverlayContentService>();
+    monitor = mock<AutofillMonitor>();
     autofillInit = new AutofillInit(
       domQueryService,
       domElementVisibilityService,
@@ -71,7 +74,7 @@ describe("AutofillInit", () => {
     it("registers the always-on extension message listener", () => {
       jest.spyOn(chrome.runtime.onMessage, "addListener");
 
-      autofillInit.init();
+      autofillInit.init(monitor);
 
       expect(chrome.runtime.onMessage.addListener).toHaveBeenCalledWith(
         autofillInit["handleExtensionMessage"],
@@ -81,7 +84,7 @@ describe("AutofillInit", () => {
     it("registers the contextmenu listener", () => {
       jest.spyOn(document, "addEventListener");
 
-      autofillInit.init();
+      autofillInit.init(monitor);
 
       expect(document.addEventListener).toHaveBeenCalledWith(
         "contextmenu",
@@ -92,18 +95,80 @@ describe("AutofillInit", () => {
     it("does not start monitoring", () => {
       jest.spyOn(window, "addEventListener");
 
-      autofillInit.init();
+      autofillInit.init(monitor);
 
       expect(window.addEventListener).not.toHaveBeenCalledWith("load", expect.any(Function));
     });
+
+    it("registers the fill-targeting services, then itself", () => {
+      autofillInit.init(monitor);
+
+      expect(monitor.register.mock.calls).toEqual([
+        [Sensor.FillTargeting, autofillInit["collectAutofillContentService"]],
+        [Sensor.FillTargeting, autofillOverlayContentService],
+        [Sensor.FillTargeting, inlineMenuElements],
+        [Sensor.FillTargeting, autofillInit],
+      ]);
+    });
+
+    it("registers only the services it has", () => {
+      const bareInit = new AutofillInit(domQueryService, domElementVisibilityService);
+
+      bareInit.init(monitor);
+
+      expect(monitor.register.mock.calls).toEqual([
+        [Sensor.FillTargeting, bareInit["collectAutofillContentService"]],
+        [Sensor.FillTargeting, bareInit],
+      ]);
+    });
   });
 
-  describe("startMonitoring", () => {
+  describe("fillTargetingLive", () => {
+    it.each([
+      ["before fill targeting starts", () => {}, false],
+      ["after fill targeting starts", (init: AutofillInit) => init.startFillTargeting(), true],
+      [
+        "after fill targeting stops",
+        (init: AutofillInit) => {
+          init.startFillTargeting();
+          init.stopFillTargeting();
+        },
+        false,
+      ],
+      [
+        "after it is destroyed",
+        (init: AutofillInit) => {
+          init.startFillTargeting();
+          init.destroy();
+        },
+        false,
+      ],
+    ])("is %s: %s", (_, arrange, expected) => {
+      arrange(autofillInit);
+
+      expect(autofillInit.fillTargetingLive).toBe(expected);
+    });
+  });
+
+  describe("startFillTargeting", () => {
+    it("does not start the registered services", () => {
+      const startSpy = jest.spyOn(
+        autofillInit["collectAutofillContentService"],
+        "startFillTargeting",
+      );
+
+      autofillInit.startFillTargeting();
+
+      expect(startSpy).not.toHaveBeenCalled();
+      expect(autofillOverlayContentService.startFillTargeting).not.toHaveBeenCalled();
+      expect(inlineMenuElements.startFillTargeting).not.toHaveBeenCalled();
+    });
+
     it("triggers a collection of page details if the document is in a `complete` ready state", () => {
       jest.useFakeTimers();
       Object.defineProperty(document, "readyState", { value: "complete", writable: true });
 
-      autofillInit.startMonitoring();
+      autofillInit.startFillTargeting();
       jest.advanceTimersByTime(750);
 
       expect(sendExtensionMessageSpy).toHaveBeenCalledWith("bgCollectPageDetails", {
@@ -115,7 +180,7 @@ describe("AutofillInit", () => {
       jest.spyOn(window, "addEventListener");
       Object.defineProperty(document, "readyState", { value: "loading", writable: true });
 
-      autofillInit.startMonitoring();
+      autofillInit.startFillTargeting();
 
       expect(window.addEventListener).toHaveBeenCalledWith("load", expect.any(Function));
     });
@@ -123,8 +188,8 @@ describe("AutofillInit", () => {
     it("is idempotent across repeated calls", () => {
       jest.spyOn(window, "addEventListener");
 
-      autofillInit.startMonitoring();
-      autofillInit.startMonitoring();
+      autofillInit.startFillTargeting();
+      autofillInit.startFillTargeting();
 
       const loadCalls = (window.addEventListener as jest.Mock).mock.calls.filter(
         ([eventName]) => eventName === "load",
@@ -133,12 +198,12 @@ describe("AutofillInit", () => {
     });
   });
 
-  describe("stopMonitoring", () => {
+  describe("stopFillTargeting", () => {
     it("removes the load listener", () => {
       jest.spyOn(window, "removeEventListener");
 
-      autofillInit.startMonitoring();
-      autofillInit.stopMonitoring();
+      autofillInit.startFillTargeting();
+      autofillInit.stopFillTargeting();
 
       expect(window.removeEventListener).toHaveBeenCalledWith("load", expect.any(Function));
     });
@@ -146,9 +211,9 @@ describe("AutofillInit", () => {
     it("is idempotent on repeated stop calls", () => {
       jest.spyOn(window, "removeEventListener");
 
-      autofillInit.startMonitoring();
-      autofillInit.stopMonitoring();
-      autofillInit.stopMonitoring();
+      autofillInit.startFillTargeting();
+      autofillInit.stopFillTargeting();
+      autofillInit.stopFillTargeting();
 
       const loadCalls = (window.removeEventListener as jest.Mock).mock.calls.filter(
         ([eventName]) => eventName === "load",
@@ -187,7 +252,7 @@ describe("AutofillInit", () => {
     const sendResponse = jest.fn();
 
     beforeEach(() => {
-      autofillInit.startMonitoring();
+      autofillInit.startFillTargeting();
       message = {
         command: "collectPageDetails",
         tab: mock<chrome.tabs.Tab>(),
@@ -204,9 +269,9 @@ describe("AutofillInit", () => {
       expect(response).toBe(null);
     });
 
-    describe("monitoring gate", () => {
-      it("drops operational commands when monitoring is stopped", async () => {
-        autofillInit.stopMonitoring();
+    describe("fill-targeting gate", () => {
+      it("drops operational commands when fill targeting is stopped", async () => {
+        autofillInit.stopFillTargeting();
         const getPageDetailsSpy = jest.spyOn(
           autofillInit["collectAutofillContentService"],
           "getPageDetails",
@@ -220,8 +285,8 @@ describe("AutofillInit", () => {
         expect(getPageDetailsSpy).not.toHaveBeenCalled();
       });
 
-      it("routes lifecycle commands while stopped, then routes operational commands again after start", async () => {
-        autofillInit.stopMonitoring();
+      it("routes operational commands again after fill targeting restarts", async () => {
+        autofillInit.stopFillTargeting();
         const getPageDetailsSpy = jest
           .spyOn(autofillInit["collectAutofillContentService"], "getPageDetails")
           .mockResolvedValue({
@@ -233,11 +298,7 @@ describe("AutofillInit", () => {
             collectedTimestamp: 0,
           });
 
-        autofillInit["handleExtensionMessage"](
-          { command: "startAutofillMonitors" } as AutofillExtensionMessage,
-          sender,
-          sendResponse,
-        );
+        autofillInit.startFillTargeting();
         autofillInit["handleExtensionMessage"](
           { ...message, command: "collectPageDetails" },
           sender,
@@ -248,8 +309,8 @@ describe("AutofillInit", () => {
         expect(getPageDetailsSpy).toHaveBeenCalledTimes(1);
       });
 
-      it("drops applyTargetedFields when monitoring is stopped", async () => {
-        autofillInit.stopMonitoring();
+      it("drops applyTargetedFields when fill targeting is stopped", async () => {
+        autofillInit.stopFillTargeting();
         const applyExternalTargetedFieldsSpy = jest.spyOn(
           autofillInit["collectAutofillContentService"],
           "applyExternalTargetedFields",
@@ -270,8 +331,8 @@ describe("AutofillInit", () => {
         expect(applyExternalTargetedFieldsSpy).not.toHaveBeenCalled();
       });
 
-      it("drops runFillAssistHeuristicFallback when monitoring is stopped", async () => {
-        autofillInit.stopMonitoring();
+      it("drops runFillAssistHeuristicFallback when fill targeting is stopped", async () => {
+        autofillInit.stopFillTargeting();
         const handlerSpy = jest.spyOn(
           autofillInit["collectAutofillContentService"],
           "handleRunFillAssistHeuristicFallback",
@@ -286,28 +347,6 @@ describe("AutofillInit", () => {
 
         expect(response).toBe(null);
         expect(handlerSpy).not.toHaveBeenCalled();
-      });
-
-      it("drops operational commands again after stopAutofillMonitors", async () => {
-        const getPageDetailsSpy = jest.spyOn(
-          autofillInit["collectAutofillContentService"],
-          "getPageDetails",
-        );
-
-        autofillInit["handleExtensionMessage"](
-          { command: "stopAutofillMonitors" } as AutofillExtensionMessage,
-          sender,
-          sendResponse,
-        );
-        const response = autofillInit["handleExtensionMessage"](
-          { ...message, command: "collectPageDetails" },
-          sender,
-          sendResponse,
-        );
-        await flushPromises();
-
-        expect(response).toBe(null);
-        expect(getPageDetailsSpy).not.toHaveBeenCalled();
       });
     });
 
@@ -349,7 +388,7 @@ describe("AutofillInit", () => {
 
     describe("extension message handlers", () => {
       beforeEach(() => {
-        autofillInit.init();
+        autofillInit.init(monitor);
       });
 
       it("triggers extension message handlers from the AutofillOverlayContentService", () => {
@@ -514,8 +553,8 @@ describe("AutofillInit", () => {
           });
         });
 
-        describe("when monitoring is stopped", () => {
-          beforeEach(() => autofillInit.stopMonitoring());
+        describe("when fill targeting is stopped", () => {
+          beforeEach(() => autofillInit.stopFillTargeting());
 
           it("still drops the cached targeting rules", () => {
             sendMockExtensionMessage({ command: "clearTargetingRulesCache" });
@@ -735,11 +774,11 @@ describe("AutofillInit", () => {
   });
 
   describe("destroy", () => {
-    it("stops monitoring and clears the LOAD timeout", () => {
+    it("clears the pending page-details collection", () => {
       jest.spyOn(window, "clearTimeout");
 
-      autofillInit.init();
-      autofillInit.startMonitoring();
+      autofillInit.init(monitor);
+      autofillInit.startFillTargeting();
       autofillInit.destroy();
 
       expect(window.clearTimeout).toHaveBeenCalledWith(
@@ -750,8 +789,8 @@ describe("AutofillInit", () => {
     it("removes the LOAD event listener", () => {
       jest.spyOn(window, "removeEventListener");
 
-      autofillInit.init();
-      autofillInit.startMonitoring();
+      autofillInit.init(monitor);
+      autofillInit.startFillTargeting();
       autofillInit.destroy();
 
       expect(window.removeEventListener).toHaveBeenCalledWith(
@@ -768,12 +807,32 @@ describe("AutofillInit", () => {
       );
     });
 
-    it("stops collectAutofillContentService monitoring", () => {
-      jest.spyOn(autofillInit["collectAutofillContentService"], "stopMonitoring");
+    it("destroys the overlay, inline menu, and notifications services", () => {
+      autofillInit.destroy();
+
+      expect(autofillOverlayContentService.destroy).toHaveBeenCalled();
+      expect(inlineMenuElements.destroy).toHaveBeenCalled();
+      expect(overlayNotificationsContentService.destroy).toHaveBeenCalled();
+    });
+
+    it("disposes without the optional services", () => {
+      const bareInit = new AutofillInit(domQueryService, domElementVisibilityService);
+
+      expect(() => bareInit.destroy()).not.toThrow();
+    });
+
+    it("removes the contextmenu listener and forgets the clicked element", () => {
+      jest.spyOn(document, "removeEventListener");
+      autofillInit.init(monitor);
+      autofillInit["lastContextMenuClickedElement"] = document.createElement("input");
 
       autofillInit.destroy();
 
-      expect(autofillInit["collectAutofillContentService"].stopMonitoring).toHaveBeenCalled();
+      expect(document.removeEventListener).toHaveBeenCalledWith(
+        "contextmenu",
+        autofillInit["handleContextMenuClick"],
+      );
+      expect(autofillInit["lastContextMenuClickedElement"]).toBeNull();
     });
   });
 });

@@ -33,6 +33,7 @@ import {
 } from "../autofill/background/abstractions/notification.background";
 import { FillAssistEvent } from "../autofill/background/fill-assist-event";
 import { FillAssistEventReceiver } from "../autofill/background/fill-assist-event-receiver";
+import { Activity, MonitoringCommand } from "../autofill/content/monitoring/enums";
 import { AutofillMessageCommand } from "../autofill/enums/autofill-message.enums";
 import { AutofillOutcome } from "../autofill/enums/autofill-outcome.enum";
 import { AutofillOrchestrator } from "../autofill/orchestration";
@@ -57,6 +58,7 @@ jest.mock("../auth/popup/utils/auth-popout-window");
 
 type RuntimeBackgroundOverrides = {
   main?: MockProxy<MainBackground>;
+  autofillService?: MockProxy<AutofillService>;
   logService?: MockProxy<LogService>;
   /**
    * Left unset rather than mocked, because a bare `mock<AccountService>()` gives
@@ -75,6 +77,7 @@ type RuntimeBackgroundOverrides = {
 
 function createRuntimeBackground({
   main = mock<MainBackground>(),
+  autofillService = mock<AutofillService>(),
   logService = mock<LogService>(),
   accountService = undefined as any,
   environmentService,
@@ -89,7 +92,7 @@ function createRuntimeBackground({
   // Give one a mock as soon as a test needs it.
   return new RuntimeBackground(
     main,
-    mock<AutofillService>(),
+    autofillService,
     mock<BrowserPlatformUtilsService>(),
     undefined as any, // autofillSettingsService
     environmentService as any,
@@ -948,6 +951,45 @@ describe("RuntimeBackground pageTransitionDetected", () => {
   });
 });
 
+describe("RuntimeBackground userActivityChanged", () => {
+  let runtimeBackground: RuntimeBackground;
+  let autofillLifecycleService: MockProxy<AutofillLifecycleService>;
+  const tab = createChromeTabMock({ id: 1 });
+  const sender = { frameId: 3, tab } as chrome.runtime.MessageSender;
+
+  beforeEach(() => {
+    (chrome.runtime as any).onInstalled = { addListener: jest.fn() };
+
+    autofillLifecycleService = mock<AutofillLifecycleService>();
+    runtimeBackground = createRuntimeBackground({ autofillLifecycleService });
+  });
+
+  afterEach(() => {
+    jest.resetAllMocks();
+  });
+
+  it.each([Activity.Active, Activity.Idle])("reports %s for the sender's tab", async (activity) => {
+    await runtimeBackground.processMessageWithSender(
+      { command: MonitoringCommand.ActivityChanged, activity },
+      sender,
+    );
+
+    expect(autofillLifecycleService.reportActivity).toHaveBeenCalledWith(tab, activity);
+  });
+
+  it.each([
+    ["an unknown activity", "busy"],
+    ["no activity", undefined],
+  ])("ignores a report with %s", async (_, activity) => {
+    await runtimeBackground.processMessageWithSender(
+      { command: MonitoringCommand.ActivityChanged, activity },
+      sender,
+    );
+
+    expect(autofillLifecycleService.reportActivity).not.toHaveBeenCalled();
+  });
+});
+
 describe("RuntimeBackground fillAssistEmit", () => {
   let runtimeBackground: RuntimeBackground;
   let fillAssistEventReceiver: MockProxy<FillAssistEventReceiver>;
@@ -1133,4 +1175,31 @@ describe("RuntimeBackground runFillAssistHeuristicFallback", () => {
       runtimeBackground.processMessageWithSender(message, sender),
     ).resolves.not.toThrow();
   });
+});
+
+describe("RuntimeBackground script injection", () => {
+  beforeEach(() => {
+    // The ctor wires an onInstalled listener that the shared chrome mock omits.
+    (chrome.runtime as any).onInstalled = { addListener: jest.fn() };
+  });
+
+  it.each([
+    [{ documentLoading: true }, true],
+    [{ documentLoading: false }, false],
+    [{}, false],
+  ])(
+    "injects for the trigger script's request %j, with the scripts arriving with the load: %s",
+    async (detail, arrivedWithLoad) => {
+      const autofillService = mock<AutofillService>();
+      const runtimeBackground = createRuntimeBackground({ autofillService });
+      const tab = createChromeTabMock();
+
+      await runtimeBackground.processMessageWithSender(
+        { command: "triggerAutofillScriptInjection", ...detail },
+        { tab, frameId: 3 },
+      );
+
+      expect(autofillService.injectAutofillScripts).toHaveBeenCalledWith(tab, 3, arrivedWithLoad);
+    },
+  );
 });

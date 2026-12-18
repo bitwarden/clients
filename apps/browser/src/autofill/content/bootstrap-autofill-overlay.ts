@@ -7,9 +7,16 @@ import { InlineMenuFieldQualificationService } from "../services/inline-menu-fie
 import { setupAutofillInitDisconnectAction } from "../utils";
 
 import AutofillInit from "./autofill-init";
+import { ActivitySensor, AutofillMonitor, NavigationSensor, Sensor } from "./monitoring";
 
 (function (windowContext) {
   if (!windowContext.bitwardenAutofillInit) {
+    // Navigation registers first, so it captures the load transition as close to the scripts'
+    // arrival as it can.
+    const monitor = new AutofillMonitor();
+    monitor.register(Sensor.Navigation, new NavigationSensor());
+    monitor.register(Sensor.Activity, new ActivitySensor());
+
     let inlineMenuContentService: undefined | AutofillInlineMenuContentService;
     let overlayNotificationsContentService: undefined | OverlayNotificationsContentService;
     if (globalThis.self === globalThis.top) {
@@ -34,8 +41,9 @@ import AutofillInit from "./autofill-init";
       inlineMenuContentService,
       overlayNotificationsContentService,
     );
-    setupAutofillInitDisconnectAction(windowContext);
+    setupAutofillInitDisconnectAction(windowContext, monitor);
 
-    windowContext.bitwardenAutofillInit.init();
+    windowContext.bitwardenAutofillInit.init(monitor);
+    monitor.init();
   }
 })(window);

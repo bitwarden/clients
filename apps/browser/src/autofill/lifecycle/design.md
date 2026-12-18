@@ -4,7 +4,7 @@
 
 # Autofill monitoring lifecycle
 
-Bitwarden's autofill content scripts are injected into every page a user visits. They examine form fields, observe DOM mutations, position the inline menu, and surface notifications. That examination is valuable when the user has reason to want it, and inert work otherwise. The autofill monitoring lifecycle governs when monitors are running and signals when a lifecycle transitions.
+Bitwarden's autofill content scripts are injected into every page a user visits. They examine form fields, observe DOM mutations, position the inline menu, and surface notifications. That examination is valuable when the user has reason to want it, and inert work otherwise. The autofill monitoring lifecycle governs which sensors are live in each frame and signals when a lifecycle transitions.
 
 ## Background
 
@@ -19,65 +19,20 @@ These four are out of autofill's control; autofill must align its own behavior w
 
 ## Architecture
 
-Autofill's in-scope concern is the **monitoring lifecycle** — when autofill is actively engaged with a page. This work lives entirely in content scripts and is directed at the page: `AutofillMonitor` implementations examine fields and guard overlay integrity, and a separate page-transition monitor watches for loads and navigations.
+Autofill's in-scope concern is the **monitoring lifecycle** — when autofill is actively engaged with a page. This work lives entirely in content scripts and is directed at the page: each frame observes the page through [sensors](../content/monitoring/model.md), started and stopped by its monitor. Fill targeting examines fields and guards overlay integrity, navigation watches for loads and navigations, and activity watches for user input.
 
-The autofill lifecycle module owns this lifecycle. It starts and stops the content-script monitors as the account lifecycle crosses the logged-in boundary and as the user's active tab changes, and rebuilds them across the extension lifecycle when Manifest V3 restarts. The active-tab transitions it acts on are mediated by gates that impose deliberate entry and exit delays — a structural feature of the design, even as the specific delays remain tuned values outside it. Page-transition reports flow to it, and it reconciles them against the account, extension, and tab lifecycles to decide what they warrant. It does not perform autofill itself: it emits a reconciled event, and the autofill machinery acts on it. The monitors stay simple: they examine and report.
+The autofill lifecycle module owns this lifecycle. It sends each frame its enabled set as the account lifecycle crosses the logged-in boundary, as the user's active tab changes, and as the autofill-on-page-load setting changes, and it sends them again after a Manifest V3 restart. The active-tab transitions it acts on are mediated by gates that impose deliberate entry and exit delays — a structural feature of the design, even as the specific delays remain tuned values outside it. Page-transition and activity reports flow to it, and it reconciles them against the account, extension, and tab lifecycles to decide what they warrant. It does not perform autofill itself: it emits a reconciled event, and the autofill machinery acts on it. The sensors stay simple: they examine and report, and each frame's monitor only brings them into line with the enabled set.
 
-Knowing which frames are live is one of the module's responsibilities. Every injected frame is a content script the module can address, and that knowledge is what protocol commands are sent to and what tells the module when a buffered transition can no longer be honored — when a frame is gone, a transition still waiting on it is dropped.
+Knowing which frames exist is one of the module's responsibilities. Every injected frame is a content script the module can address, and that knowledge is what protocol commands are sent to and what tells the module when a buffered transition can no longer be honored — when a frame is gone, a transition still waiting on it is dropped.
 
 A content script's life has two scopes:
 
-- _Monitoring_ is the active and reversible scope — it gathers indicators of fillable elements on the page and protects the integrity of autofill overlays. Its resources (observers, cached field maps, integrity-check timers) exist only while monitoring is in flight.
+- _Monitoring_ is the active and reversible scope — each sensor runs while it is live in the frame, and discards its sensor-scoped state when it stops. Fill targeting's resources (observers, cached field maps, integrity-check timers) exist only while it is live.
 - _Disposal_ is the terminal scope — it removes injected DOM, nulls iframes, and tears down the rest of the graph.
 
-These scopes are formalized by separate interfaces. The `AutofillMonitor` contract takes the reversible scope; `destroy()`, where present, takes the terminal one. Where both apply to a service, `destroy()` chains through `stopMonitoring()` first, so terminal cleanup always begins from a fully-detached state.
+Monitoring may be entered and exited many times during a single content script's life, absorbing every on-demand toggle. Disposal happens exactly once, at the end, and is irreversible, and it begins by stopping every live sensor. [`content/monitoring/model.md`](../content/monitoring/model.md) defines sensors, the monitor, and both scopes.
 
-Monitoring may be entered and exited many times during a single content script's life, absorbing every on-demand toggle. Disposal happens exactly once, at the end, and is irreversible.
-
-UI concerns are deliberately _outside_ the monitoring scope. They are part of the always-on UI plane, not the examination system. Their interaction with monitoring is one-directional: they read monitoring's caches when monitoring is in flight, and find empty state when it is not. Empty state is a valid outcome at every UI consumer; the absence of monitoring data is itself the gate that keeps the UI inert.
-
-## The `AutofillMonitor` contract
-
-```ts
-interface AutofillMonitor {
-  startMonitoring(): void;
-  stopMonitoring(): void;
-}
-```
-
-The contract describes what implementors must guarantee so that the controller above them can reason about lifecycle correctness without knowing the details of any particular monitor.
-
-### Construction is inert
-
-Constructors do no I/O and attach no listeners to globals. A freshly-constructed monitor produces no observable effects on the page; real work begins only when `startMonitoring()` is called.
-
-Because construction has no side effects, the bootstrap constructs every monitor unconditionally, regardless of the auth state at injection time. A bootstrap injected into a logged-out tab sits in the page without examining anything until a signal arrives to begin.
-
-### Monitoring is reversible and may repeat
-
-`startMonitoring()` and `stopMonitoring()` may each be called many times across a content script's life. `startMonitoring()` begins examination against the page as it is at the moment of the call; `stopMonitoring()` detaches what was attached and discards what was cached.
-
-Both methods are idempotent. A call to either is safe whether the monitor is currently running or not. Idempotency lets the controller call `stopMonitoring()` from any cleanup path — including disposal — without first checking state, and lets the protocol treat lifecycle commands as plain toggles rather than state-aware transitions.
-
-### Monitoring-scoped state is cleared on stop
-
-Any data a monitor caches in service of its examination — field maps, integrity-check state, fill-history bookkeeping — is monitoring-scoped. `stopMonitoring()` clears that state along with detaching observers. A future `startMonitoring()` begins with a clean view of the current page rather than reasoning against stale data left over from a prior session.
-
-Clearing on stop is also what keeps the always-on UI safe while monitoring is stopped. UI handlers that consult monitoring data find empty state and gracefully no-op. There is no in-flight "monitoring is off" flag the UI has to consult; the cache being empty is the signal.
-
-Monitoring-scoped state is not confined to the content script. Wherever it lives, it clears when the monitoring it serves stops. The extension caches of a tab's page details are also monitoring-scoped. They clear when their tab stops monitoring, and the UI finds empty state in the background just as it does in the page. State that belongs to the user's session rather than to one tab's monitoring, such as the focused field or a generated password, is not monitoring-scoped, so stopping monitoring on any tab does not clear it.
-
-### The controller is the sole lifecycle caller
-
-Monitors compose under a controller, one per frame, that owns the content-script services. The controller is the only thing that calls `startMonitoring()` or `stopMonitoring()` on its sub-monitors. Sub-monitors do not call each other; external collaborators do not reach into them.
-
-One owner of lifecycle calls means lifecycle reasoning is local to the controller. The controller decides which transitions are reachable and from where; sub-monitors do not need to coordinate.
-
-### `destroy()` ≡ `stopMonitoring()` + disposal
-
-Services that own both reversible and terminal work expose both methods. The identity holds: `destroy()` calls `stopMonitoring()` first, then performs disposal — UI removal, iframe nulling, terminal tombstones that mark the service unusable.
-
-This composition keeps each scope focused. Anything reversible belongs to monitoring; anything that requires graph-wide teardown belongs to disposal. The two never entangle.
+UI concerns are deliberately _outside_ the monitoring scope. They are part of the always-on UI plane, not the examination system. Their interaction with monitoring is one-directional: they read fill targeting's caches while it is live, and find empty state when it is not. Empty state is a valid outcome at every UI consumer; the absence of fill-targeting data is itself the gate that keeps the UI inert.
 
 ## The tab lifecycle
 
@@ -86,17 +41,17 @@ The browser reports the following facts about attention:
 - which tab is active **in each window**, and
 - which window is focused.
 
-Autofill reads both, and they play different roles. **Monitoring** follows tab attention: a window's active tab is monitored whether or not that window is focused, so alt-tabbing between two windows won't flap monitoring state. **Filling** requires window attention too: a fill lands only on the active tab of the _focused_ window.
+Autofill reads both, and they play different roles. **Fill targeting** follows tab attention: it is live in a window's active tab whether or not that window is focused, so alt-tabbing between two windows won't flap it. **Filling** requires window attention too: a fill lands only on the active tab of the _focused_ window.
 
-Autofill does not act on these raw facts directly. It maintains a state machine over them, using a _thermal_ model to represent monitoring levels. **Frozen** is the state of every tab while the extension is logged out: no tab monitors and no tab fills, whatever its activity. The states below all presuppose that the extension is logged in, and [Event transitions](#event-transitions) defines what moves a tab between them:
+Autofill does not act on these raw facts directly. It maintains a state machine over them, using a _thermal_ model to represent monitoring levels. **Frozen** is the state of every tab while the extension is logged out: no sensor is enabled and no tab fills, whatever its activity. The states below all presuppose that the extension is logged in, and [Event transitions](#event-transitions) defines what moves a tab between them:
 
-- **Cold** — a logged-in tab the user is not working in. Nothing monitors, and the tab holds none of the monitoring-scoped resources `stopMonitoring()` clears. A page transition reported on a cold tab is buffered (see [Buffering transitions](#buffering-transitions)).
-- **Warm-up** — a just-activated tab, settling. It has become its window's active tab but has not yet been active long enough to settle, so it does not monitor.
-- **Warm** — the active tab of an **unfocused** window. It monitors — the user may return to that window — but never fills, because the user is not looking at it.
-- **Hot** — the active tab of the **focused** window. It monitors, and it is the only state that fills, so a fill lands where the user is actually looking.
-- **Cool-down** — a tab that was hot and the user has just left. It keeps monitoring briefly, so a quick return finds monitoring already in flight, but it is no longer hot, so nothing fills there.
+- **Cold** — a logged-in tab the user is not working in. Fill targeting is not live, and the tab holds none of its sensor-scoped state. Once a tab has reached cold by a transition, navigation may be live. A page transition reported on a cold tab is buffered (see [Buffering transitions](#buffering-transitions)).
+- **Warm-up** — a just-activated tab, settling. It has become its window's active tab but has not yet been active long enough to settle, so fill targeting is not live. Activity is live, watching for the user's input, which in the focused window settles the tab to hot at once.
+- **Warm** — the active tab of an **unfocused** window. Fill targeting is live — the user may return to that window — but it never fills, because the user is not looking at it.
+- **Hot** — the active tab of the **focused** window. Fill targeting is live, and it is the only state that fills, so a fill lands where the user is actually looking.
+- **Cool-down** — a tab that was hot and the user has just left. Fill targeting stays live briefly, so a quick return finds it already in flight, but the tab is no longer hot, so nothing fills there.
 
-Monitoring therefore runs while a tab is warm, hot, or cooling down, and only then; a cold or frozen tab is inert. Filling happens only while a tab is hot.
+Fill targeting is therefore live while a tab is warm, hot, or cooling down, and only then. [Triggers](#triggers) gives every state's enabled set. Filling happens only while a tab is hot.
 
 ```mermaid
 stateDiagram-v2
@@ -107,7 +62,7 @@ stateDiagram-v2
     state Thawed {
         [*] --> Cold
         Cold --> WarmUp: activate
-        WarmUp --> Hot: settle (focused) / command
+        WarmUp --> Hot: settle (focused) / interact (focused) / command
         WarmUp --> Warm: settle (unfocused)
         WarmUp --> Cold: deactivate
         Warm --> Hot: focus
@@ -126,19 +81,22 @@ stateDiagram-v2
 
 ### Event transitions
 
-Each label on the diagram is an event. An event asserts one fact about one tab, and autofill derives it from what the browser and account services report:
+Each label on the diagram is an event. An event asserts one fact about one tab, and autofill derives it from what the browser, the account services, and autofill's own sensors report:
 
-| Event                           | Asserts                                                                                | Derived                                                                                                                                                                                         |
-| ------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| login                           | At least one account is signed in, locked or unlocked.                                 | The extension's account statuses. The extension is logged out when every account it lists is logged out, or when no accounts are listed. A locked account is signed in. Delivered to every tab. |
-| logout                          | Every account is signed out, or no accounts are listed                                 | The same reduction, crossing the other way. Delivered to every tab.                                                                                                                             |
-| activate (focused or unfocused) | This tab became its window's active tab.                                               | The browser activating the tab, creating it as its window's active tab, or attaching it to a window as that window's active tab. It carries whether its window is focused at that moment.       |
-| deactivate                      | This tab stopped being its window's active tab.                                        | Every activate delivers a deactivate to the tab its window previously held active. Detaching a tab from its window deactivates it too.                                                          |
-| focus                           | This tab is its window's active tab, and that window became the focused window.        | The browser focusing the tab's window.                                                                                                                                                          |
-| blur                            | This tab is its window's active tab, and that window stopped being the focused window. | The browser focusing a different window, or confirming that no browser window is focused.                                                                                                       |
-| command                         | A user-initiated fill targets this tab.                                                | Every user-initiated fill entry point.                                                                                                                                                          |
-| settle                          | The tab stayed active through the settling interval.                                   | Autofill's own timer.                                                                                                                                                                           |
-| cool-down elapses               | The tab stayed inactive through the cool-down interval.                                | Autofill's own timer.                                                                                                                                                                           |
+| Event                           | Asserts                                                                                | Derived                                                                                                                                                                                                                        |
+| ------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| login                           | At least one account is signed in, locked or unlocked.                                 | The extension's account statuses. The extension is logged out when every account it lists is logged out, or when no accounts are listed. A locked account is signed in. Delivered to every tab.                                |
+| logout                          | Every account is signed out, or no accounts are listed                                 | The same reduction, crossing the other way. Delivered to every tab.                                                                                                                                                            |
+| activate (focused or unfocused) | This tab became its window's active tab.                                               | The browser activating the tab, creating it as its window's active tab, or attaching it to a window as that window's active tab. It carries whether its window is focused at that moment.                                      |
+| deactivate                      | This tab stopped being its window's active tab.                                        | Every activate delivers a deactivate to the tab its window previously held active. Detaching a tab from its window deactivates it too.                                                                                         |
+| focus                           | This tab is its window's active tab, and that window became the focused window.        | The browser focusing the tab's window.                                                                                                                                                                                         |
+| blur                            | This tab is its window's active tab, and that window stopped being the focused window. | The browser focusing a different window, or confirming that no browser window is focused.                                                                                                                                      |
+| command                         | A user-initiated fill targets this tab.                                                | Every user-initiated fill entry point.                                                                                                                                                                                         |
+| interact                        | The user became active in this tab's page.                                             | The [activity sensor](../content/monitoring/activity/model.md) reporting the user active in any frame of the tab. A report that the user became idle produces no event. Every report that the user became active is delivered. |
+| settle                          | The tab stayed active through the settling interval.                                   | Autofill's own timer.                                                                                                                                                                                                          |
+| cool-down elapses               | The tab stayed inactive through the cool-down interval.                                | Autofill's own timer.                                                                                                                                                                                                          |
+
+A tab enters the machine when autofill first hears of it: on its first event, or when a frame of the tab has the autofill scripts injected, whichever comes first. A tab that enters while anyone is signed in reports its entry as a transition from frozen to cold, the _seed_. A tab that enters while everyone is signed out is frozen and reports nothing until login. So a tab opened in the background is known from its page's load, whether or not it is ever activated, and a tab autofill has not heard of has taken no transition.
 
 The browser's raw signals are noisier than the facts the events assert, so delivery follows two rules:
 
@@ -151,7 +109,7 @@ When autofill receives a signal it cannot interpret against what it knows, such 
 
 ### States are virtual
 
-This state machine models browser interaction patterns. Its states do not represent real experiences. They are a way to reason about events significant to the autofill system. Autofill logic must not couple to discreet states. It should, instead, interpret state transitions.
+This state machine models browser interaction patterns. Its states do not represent real experiences. They are a way to reason about events significant to the autofill system. Autofill logic must not couple to discrete states. It should, instead, interpret state transitions.
 
 > [!IMPORTANT]
 > A transition is a momentary fact: it states what changed, and it stays true after the moment passes. A state field offers no such guarantee. A settling tab moves on with no signal to mark its arrival, so a stored state describes the past as readily as the present. Reporting both the state being left and the state being entered is what lets a consumer act on a change without keeping a state of its own.
@@ -160,30 +118,23 @@ A resolved transition leaves the module as a signal that this frame has reached 
 
 ## The page lifecycle
 
-A page-lifecycle monitor watches for the moments a page becomes ready to act on — its load, and the navigations that follow — and reports each as a transition. It does not examine field data and is **not** an `AutofillMonitor`. The autofiller is the monitor of this lifecycle. The browser surfaces no reliable signal for single-page-app navigation, so the autofiller synthesizes these transitions itself: it polls for URL changes, and each change it sees is a transition. Like the tab lifecycle's thermal states, a page transition is a virtual state autofill maintains, not a fact the browser hands it.
+The [navigation sensor](../content/monitoring/navigation/model.md) observes this lifecycle. That model defines a page transition, and what the sensor reports. The browser identifies the document that reports a page transition; the background never identifies it by a URL the page reports. Each transition is also attributed to the account that is active when the background receives it.
 
-The autofiller reports each transition to the autofill lifecycle module with the `pageTransitionDetected` message. That message is the contract between the page-lifecycle monitor and the background, and it asserts one thing: the document that sent it has markedly changed or replaced its content. **A transition belongs to the document that sent it.** The background identifies that document by the identity the browser assigns it, never by a URL the page reports. A URL change is how the autofiller notices a transition; it is not the transition's identity. Each transition is also attributed to the account that is active when the background receives it.
+Reporting is one-directional. The sensor states that a page transition happened; it does not decide whether a fill should follow. That is the background's decision, made at a single evaluation point (see [Buffering transitions](#buffering-transitions)). This keeps the sensor simple and lets new transition producers feed the same point without each re-deriving policy.
 
-Reporting is one-directional. The monitor states that a transition happened; it does not consult monitoring state, settings, or auth status, and it does not decide whether a fill should follow. Those are the background's decisions, made at a single evaluation point (see [Buffering transitions](#buffering-transitions)). This keeps the page-lifecycle monitor simple and lets new transition producers feed the same point without each re-deriving policy.
+The navigation sensor is enabled only while autofill on page load is enabled. A frame whose sensor is never enabled reports no page transitions, so the setting gates page-load reporting without gating injection.
 
-The autofiller's content-script lifecycle is asymmetric in the following respects:
-
-- **Injection-gated start.** A page load injects a fresh autofiller only when the autofill-on-page-load setting is enabled and the vault is unlocked. Locked or logged-out users get no fresh autofiller on a navigation; injection itself is the authorization gate.
-- **Survives lock and account switch.** When a lock or an account switch leaves the extension running, a running autofiller keeps polling through it, and the background keeps admitting its reports (see [Buffering transitions](#buffering-transitions)). When a lock reloads the extension, the reload ends the autofiller's extension context (see terminal teardown, below). Only the extension logging out disables a running autofiller.
-- **Message-driven disable on logout.** When the extension logs out, any running autofiller halts on receipt of the `disable autofiller` message. It stops polling and cancels any pending work through the same cleanup it runs on extension context loss, so disable and context-loss teardown share a single path.
-- **Terminal teardown on context loss.** On extension context loss the autofiller disposes permanently.
-
-No message re-enables an autofiller. Re-enabling happens by re-injection on the next page-load when the user is unlocked. The autofiller's content-script lifecycle, in full: _inject (when unlocked) → report transitions → (disable on logout | dispose on context loss)_.
+The browser runs the page-load trigger once as each document loads, and it reports whether its document is still loading. Some browsers also run it in documents that loaded before the extension was installed or updated; those are not loading. Scripts injected later cannot tell for themselves whether they arrived with the load. The background determines which arrivals came with the document's load and verifies the load to the navigation sensor of each one. Scripts that arrive again report no load.
 
 ### Buffering transitions
 
-Autofill can only fill a frame that is monitoring — monitoring is what makes the page details available to act on. A page-load fill therefore depends on monitoring, and the two are not ordered against each other: injection adds the autofiller, which begins reporting at page load, while the `start monitors` command follows separately. A transition can be reported before monitoring has started on a freshly-injected frame.
+Autofill can only fill a frame whose fill targeting is live — fill targeting is what makes the page details available to act on. A page-load fill therefore depends on it, and the two are not ordered against each other: a frame's enabled set may start navigation before, after, or with fill targeting, and the frames of a tab that reached cold by a transition report page transitions with fill targeting inert.
 
 The background bridges that sequencing gap with a buffer that carries each reported transition through a small state machine, keyed on `(tab, frame)` so simultaneous navigations across many frames advance independently. Only the latest transition per frame is kept; a fresh transition replaces the one before it.
 
-Reconciliation reads the reporting tab's lifecycle state (see [The tab lifecycle](#the-tab-lifecycle)). A reported transition is:
+Reconciliation interprets the reporting tab's transitions (see [The tab lifecycle](#the-tab-lifecycle)). A reported transition is:
 
-- **buffered** while its tab is cold, warming up, or cooling down. A transition reported on such a tab is effectively "paused", and may resume when the user next selects the tab. A buffered transition can outlive active monitoring.
+- **buffered** while its tab is cold, warming up, or cooling down. A transition reported on such a tab is effectively "paused", and may resume when the user next selects the tab. A buffered transition can outlive fill targeting.
 - **resolved** when its tab reaches hot. Resolved transitions leave the buffer as an opportunity for autofill to act on (see [`autofill.design.md`](../autofill.design.md)). A transition reported while its tab is already hot resolves at once.
 - **dropped** when its tab is warm, when its frame is lost, when it outlives its age bound, or when the buffer is cleared (below). Warm is deliberately a drop, not a buffer: a background window's active tab is out of scope for a page-load fill.
 
@@ -196,7 +147,7 @@ The buffer follows the active account, and the scripts that report to it:
 - **When the autofill scripts are reloaded,** the buffer is cleared and admission continues. The scripts that reported are replaced, and the scripts that replace them report afresh.
 
 > [!NOTE]
-> **Buffering tracks the path to hot**, independent of monitoring state. Cold and warm states track the difference: cold does not monitor but buffers (a _page loaded in the background_ waits for its first focus), while warm monitors but drops (_unfocused windows_ never fill).
+> **Buffering tracks the path to hot**, independent of fill targeting. Cold and warm states track the difference: cold has fill targeting inert but buffers (a _page loaded in the background_ waits for its first focus), while warm has fill targeting live but drops (_unfocused windows_ never fill).
 
 A **command** — a user-initiated fill targeting the tab (see [Event transitions](#event-transitions)) — _consumes_ a buffered transition instead of resolving it. The command carries its own fill, so a page-load opportunity for the same tab would trigger a redundant second fill. The command drives the tab to hot early, which drops the pending transition rather than surfacing it.
 
@@ -217,44 +168,52 @@ Completion is a single signal, whatever its cause. [`completion/model.md`](./com
 
 ## The lifecycle protocol
 
-Lifecycle messages flow one-way from the background to content scripts. Each is a messaging contract between the autofill lifecycle module and the content scripts it addresses. Three commands compose the protocol:
+Lifecycle messages flow one-way from the background to content scripts. Each is a messaging contract between the autofill lifecycle module and the content scripts it addresses. Two commands compose the protocol:
 
-- **start monitors** — content scripts begin or resume examination
-- **stop monitors** — content scripts stand down examination
-- **disable autofiller** — running autofillers halt their page-lifecycle reporting
+- **monitor** — carries a frame's [enabled set](../content/monitoring/model.md#concepts): every sensor that should be live in the frame. Each script's monitor starts the registered sensors in the set and stops the rest.
+- **load verified** — the [load verification](../content/monitoring/navigation/model.md#concepts) for a frame whose scripts arrived with the document's load. It is sent once, on injection, and carries nothing else. It is not tab state: only the injection knows it.
 
-The first two are paired and symmetric; the third is asymmetric. All three commands are idempotent at their receivers, so the broadcast layer can fan out without worrying about exact receiver state.
+`monitor` is complete rather than incremental, and idempotent at its receivers, so the broadcast layer can fan out without worrying about exact receiver state. Sensors report back by their own messages; the protocol carries nothing from content scripts to the background.
 
 ### Routing
 
-Knowing which frames are live (above) is what makes routing possible: each injected bootstrap and autofiller is a content script the module can address, from injection until extension context loss. A lifecycle command fans out to the `(tab, frame)` pairs the module has injected into in the tab it concerns, apart from the logout `disable autofiller`, which reaches every pair. A pair is known from its injection, not its connection, so a frame injected while its tab warms up starts when the tab settles, and a frame whose connection is late is still stopped when its tab stops.
+Knowing which frames exist (above) is what makes routing possible: each injected bootstrap is a content script the module can address, from injection until extension context loss. A `monitor` command fans out to every known `(tab, frame)` pair in the tab it concerns. A pair is known from its injection or its first connection, whichever comes first, so a frame injected while its tab warms up receives its tab's enabled set as soon as it is known, and a frame whose connection is late still receives the set its tab has now.
 
-Frame liveness is in-memory background state, so it does not survive a Manifest V3 restart. On restart the background re-injects into every open tab, re-establishing both the connections it tracks and monitoring itself. That rebuild is on the critical path for the page-load fill: because a fill depends on monitoring, a transition reported after a restart cannot be honored until monitoring has been re-established for its frame.
+The known frames are in-memory background state, so they do not survive a Manifest V3 restart. On restart the background re-injects into every open tab, re-establishing both the connections it tracks and each frame's enabled set. Those documents have already loaded, so the re-injected scripts receive no load verification and report no load; only later same-document navigations, and loads of new documents, produce page transitions. A transition reported after a restart cannot be honored until fill targeting is live again in its frame, because a fill depends on fill targeting.
 
-A restart loses more than frame liveness. The gate timers and the monitoring state they compute are in-memory too, so a service worker terminated while a tab is cooling down comes back with no memory of which tabs were monitoring or counting down. Reconstruction is gated the same way steady-state monitoring is: the background re-establishes which tab is active in each window _before_ any reconnection-driven monitor start runs, so monitoring is rebuilt only on tabs the user is viewing. A cool-down lost to termination cannot leave a monitor stranded on a tab the user has left, nor can a reconnecting frame on such a tab resurrect monitoring the lost cool-down would have torn down.
+A restart loses more than the known frames. The gate timers and the enabled sets they decide are in-memory too, so a service worker terminated while a tab is cooling down comes back with no memory of which tabs had fill targeting live or were counting down. Reconstruction rests on the default in [Triggers](#triggers): a tab that has taken no transition has no sensors enabled. A reconnecting frame on such a tab is sent an empty enabled set, which stops anything its document left live, and fill targeting is rebuilt only on tabs whose transitions show the user viewing them. A cool-down lost to termination cannot leave fill targeting stranded on a tab the user has left, nor can a reconnecting frame on such a tab resurrect fill targeting the lost cool-down would have stopped.
 
 ### Gating and delays
 
-Driving monitoring straight off the browser's raw active/inactive signal would churn: standing monitoring down discards the field maps and observer graph it built, and standing it back up rebuilds them from scratch. A user cycling through tabs with ctrl+tab, or flipping to a tab and straight back, would pay that teardown-and-rebuild cost on every flick. Two gates absorb the churn by delaying the state transitions the tab lifecycle triggers, and they are deliberately asymmetric.
+Driving fill targeting straight off the browser's raw active/inactive signal would churn: stopping it discards the field maps and observer graph it built, and starting it again rebuilds them from scratch. A user cycling through tabs with ctrl+tab, or flipping to a tab and straight back, would pay that teardown-and-rebuild cost on every flick. Two gates absorb the churn by delaying the state transitions the tab lifecycle triggers, and they are deliberately asymmetric.
 
-- The **settle** delays _entry_: a newly-active tab begins monitoring only after it has stayed active for a short settling interval (warm-up). A tab merely passed through never settles, so ctrl+tab cycling triggers nothing. Window focus at the moment of the settle picks the destination — the focused window's active tab settles to hot, a background window's active tab to warm.
-- The **cool-down** delays _exit_: a tab the user leaves keeps monitoring for a cool-down interval before it stands down. A flip-back inside that interval finds monitoring still in flight and rebuilds nothing.
+- The **settle** delays _entry_: a newly-active tab starts fill targeting only after it has stayed active for a short settling interval (warm-up). A tab merely passed through never settles, so ctrl+tab cycling triggers nothing. Window focus at the moment of the settle picks the destination — the focused window's active tab settles to hot, a background window's active tab to warm. The user interacting with the page ends the settle early when the tab's window is focused: the tab settles to hot at once. A tab merely passed through receives no input, so this reintroduces no churn, and a user already working in the page has fill targeting live by the time they reach a field. In a window that is not focused, an interaction changes nothing: the tab waits for the settle, and the window gaining focus first only changes where the settle sends it.
+- The **cool-down** delays _exit_: a tab the user leaves keeps fill targeting live for a cool-down interval before it stops. A flip-back inside that interval finds fill targeting still in flight and rebuilds nothing.
 
-The two are asymmetric — a tab inherits the settle delay on the way up and adds the cool-down delay on the way down — so monitoring starts decisively yet lingers cheaply. The settling and cool-down intervals are tuned values, chosen to sit below the time of a deliberate return to a tab; their values are an operational tuning concern, not part of the design.
+The two are asymmetric — a tab inherits the settle delay on the way up and adds the cool-down delay on the way down — so fill targeting starts decisively yet lingers cheaply. The settling and cool-down intervals are tuned values, chosen to sit below the time of a deliberate return to a tab; their values are an operational tuning concern, not part of the design.
 
 ### Triggers
 
-Monitoring commands follow a tab's monitoring state: a `start monitors` reaches a frame only when its tab is monitoring (warm, hot, or cooling down), and a `stop monitors` when its tab leaves those states. Login and a Manifest V3 restart are not distinct triggers — they are the machine driving each window's active tab up to warm or hot, which fires the same "tab enters monitoring" edge. Only the logout `disable autofiller` fans out to every frame.
+A frame's enabled set follows its tab's transitions. Each state a tab enters names the sensors that are live in its frames; a transition that changes the set sends `monitor` with the new one. Login and a Manifest V3 restart are not distinct triggers — they are the machine driving each tab to its state, which fires the same edges.
 
-| Trigger                                                                   | Target                             | Commands sent                                                             |
-| ------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------- |
-| A frame's scripts are injected                                            | One `(tab, frame)`                 | `start monitors` if its tab is already monitoring; otherwise with its tab |
-| Tab enters monitoring (warm-up settles to warm or hot, or is commanded)   | Every known `(tab, frame)` on it   | `start monitors`                                                          |
-| Tab leaves monitoring (cool-down → cold, warm → cold, or logout → frozen) | Every started `(tab, frame)` on it | `stop monitors`                                                           |
-| The extension logs out                                                    | Every connected `(tab, frame)`     | `disable autofiller` (the `stop monitors` is the frozen edge above)       |
+| Tab state               | Enabled set                  |
+| ----------------------- | ---------------------------- |
+| No transition taken     | none                         |
+| Frozen                  | none                         |
+| Cold                    | navigation\*                 |
+| Warm-up                 | activity, navigation\*       |
+| Warm, hot, or cool-down | fill targeting, navigation\* |
 
-Among the protocol's triggers, the unlocked boundary participates only at injection time: it gates whether a fresh navigation gets an autofiller. Crossing it (a lock or an unlock) sends no command, because monitoring rides tab state and a lock does not change tab state. A lock still clears the buffer and completes every lifecycle (see [Buffering transitions](#buffering-transitions) and [Completing a lifecycle](#completing-a-lifecycle)).
+\* `navigation` is enabled only while autofill on page load is enabled. A change of the setting sends `monitor` to every known frame whose set changes.
+
+| Trigger                                            | Target                           | Command sent                                                                                              |
+| -------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| A frame's scripts are injected                     | One `(tab, frame)`               | `monitor` with its tab's enabled set, and `load verified` if the scripts arrived with the document's load |
+| A tab's state changes, and its enabled set with it | Every known `(tab, frame)` on it | `monitor` with the new enabled set                                                                        |
+| Autofill on page load is enabled or disabled       | Every known `(tab, frame)`       | `monitor` with each tab's new enabled set                                                                 |
+
+The extension logging out is the frozen edge above: every tab's enabled set becomes empty. Among the protocol's triggers, the unlocked boundary does not participate: crossing it (a lock or an unlock) sends no command, because the enabled set rides tab state and the setting, and a lock changes neither. A lock still clears the buffer and completes every lifecycle (see [Buffering transitions](#buffering-transitions) and [Completing a lifecycle](#completing-a-lifecycle)).
 
 ## Disposal
 
-The graph-wide disposal path fires exactly once, on extension context loss. It runs `stopMonitoring()` first so disposal always begins from a known, fully-detached state. Then it removes the always-on UI plane's listeners, clears terminal state, and calls `destroy()` on each sub-service for the graph-wide cleanup of UI, iframes, and any other resources that have no place in monitoring's reversible scope.
+The graph-wide disposal path fires exactly once, on extension context loss. It disposes the frame's monitor first, which stops every live sensor and disposes the disposable sensor implementations, so disposal begins from a known state (a sensor whose stop fails is handled as the model's failure semantics describe). Then it tears down the autofill content script's services: it removes the always-on UI plane's listeners, clears terminal state, and destroys the services that own UI and iframes, for the graph-wide cleanup of resources that have no place in monitoring's reversible scope.

@@ -38,6 +38,8 @@ import {
   FillAssistEventReceiver,
   isFillAssistEvent,
 } from "../autofill/background/fill-assist-event-receiver";
+// Imported from the module's enums to avoid importing content script logic into the background.
+import { isActivity, MonitoringCommand } from "../autofill/content/monitoring/enums";
 import { isDefaultPasswordManagerPromptFeatureEnabled } from "../autofill/default-password-manager-prompt-feature.util";
 import { DefaultPasswordManagerPromptStateAccessor } from "../autofill/default-password-manager-prompt-state.accessor";
 import { completePendingDefaultPasswordManagerApply } from "../autofill/default-password-manager-session.util";
@@ -165,7 +167,13 @@ export default class RuntimeBackground {
   async processMessageWithSender(msg: any, sender: chrome.runtime.MessageSender) {
     switch (msg.command) {
       case "triggerAutofillScriptInjection":
-        await this.autofillService.injectAutofillScripts(sender.tab, sender.frameId);
+        // The page-load trigger says whether its document is still loading. A request without that
+        // fact counts as scripts arriving again, so it reports no load.
+        await this.autofillService.injectAutofillScripts(
+          sender.tab,
+          sender.frameId,
+          msg.documentLoading === true,
+        );
         break;
       case "bgCollectPageDetails":
         await this.autofillOrchestrator.collectPageDetails(sender.tab, sender.frameId);
@@ -260,6 +268,14 @@ export default class RuntimeBackground {
           sender.frameId,
           sender.documentId,
         );
+        break;
+      }
+      case MonitoringCommand.ActivityChanged: {
+        // The tab is the browser's word for where the report came from; the message names only
+        // whether the user became active or idle.
+        if (isActivity(msg.activity)) {
+          this.autofillLifecycleService.reportActivity(sender.tab, msg.activity);
+        }
         break;
       }
       case BiometricsCommands.AuthenticateWithBiometrics: {

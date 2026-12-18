@@ -19,7 +19,14 @@ import {
   AutofillExtensionMessageHandlers,
   AutofillInit as AutofillInitInterface,
 } from "./abstractions/autofill-init";
+import { AutofillMonitor, Sensor } from "./monitoring";
 
+/**
+ * Follows the sensor pattern because it contains fill-targeting sensor logic: it implements
+ * `AutofillSensor` for fill targeting, and registers itself with the frame's `AutofillMonitor` after
+ * the fill-targeting services. It is an implementation of the fill-targeting sensor, not itself a
+ * sensor. See `content/monitoring/model.md`.
+ */
 class AutofillInit implements AutofillInitInterface {
   private readonly sendExtensionMessage = sendExtensionMessage;
   private readonly collectAutofillContentService: CollectAutofillContentService;
@@ -42,8 +49,6 @@ class AutofillInit implements AutofillInitInterface {
       this.isMonitoring
         ? this.collectAutofillContentService.handleRunFillAssistHeuristicFallback()
         : undefined,
-    startAutofillMonitors: () => this.startMonitoring(),
-    stopAutofillMonitors: () => this.stopMonitoring(),
   };
 
   /**
@@ -86,43 +91,52 @@ class AutofillInit implements AutofillInitInterface {
   }
 
   /**
-   * Initializes the autofill content script, setting up
-   * the extension message listeners. This method should
-   * be called once when the content script is loaded.
+   * Initializes the autofill content script. It sets up the extension message listeners, then
+   * registers the fill-targeting implementations with `monitor`: the collect, overlay, and inline
+   * menu services, then itself. Registering itself last means the monitor starts it after the
+   * services, so the page-details collection it triggers sees a fully wired-up service graph. Call
+   * it once, when the content script is loaded.
+   *
+   * @param monitor - The frame's monitor.
    */
-  init() {
+  init(monitor: AutofillMonitor) {
     this.setupExtensionMessageListeners();
+    monitor.register(Sensor.FillTargeting, this.collectAutofillContentService);
+    if (this.autofillOverlayContentService) {
+      monitor.register(Sensor.FillTargeting, this.autofillOverlayContentService);
+    }
+    if (this.autofillInlineMenuContentService) {
+      monitor.register(Sensor.FillTargeting, this.autofillInlineMenuContentService);
+    }
+    monitor.register(Sensor.FillTargeting, this);
   }
 
+  /** Whether fill targeting is live in this content script. */
+  get fillTargetingLive(): boolean {
+    return this.isMonitoring;
+  }
+
+  /** The content script captures nothing before fill targeting starts. */
+  fillTargetingRegistered(): void {}
+
   /**
-   * Attaches monitoring-scoped listeners (contextmenu, LOAD) and fans
-   * out to each sub-monitor. Idempotent.
+   * Asks the background to collect the page details once the page has loaded. The monitor has
+   * already started the
+   * services registered before this one. Idempotent.
    */
-  startMonitoring(): void {
+  startFillTargeting(): void {
     if (this.isMonitoring) {
       return;
     }
     this.isMonitoring = true;
-
-    // Start sub-monitors first so any page-details collection triggered
-    // by this controller below sees a fully wired-up service graph.
-    this.collectAutofillContentService.startMonitoring();
-    this.autofillOverlayContentService?.startMonitoring();
-    this.autofillInlineMenuContentService?.startMonitoring();
     this.collectPageDetailsOnLoad();
   }
 
-  /**
-   * Detaches monitoring-scoped listeners, cancels the LOAD timeout,
-   * and fans out to each sub-monitor. Idempotent.
-   */
-  stopMonitoring(): void {
+  /** Cancels a pending page-details collection and its LOAD listener. Idempotent. */
+  stopFillTargeting(): void {
     this.isMonitoring = false;
     this.clearCollectPageDetailsOnLoadTimeout();
     globalThis.removeEventListener(EVENTS.LOAD, this.sendCollectDetailsMessage);
-    this.collectAutofillContentService.stopMonitoring();
-    this.autofillOverlayContentService?.stopMonitoring();
-    this.autofillInlineMenuContentService?.stopMonitoring();
   }
 
   /**
@@ -238,12 +252,12 @@ class AutofillInit implements AutofillInitInterface {
   }
 
   /**
-   * Drops cached targeting rules in this frame and, while monitoring, re-collects page details so
-   * the background's `pageDetailsForTab` is repopulated with the new strategy.
+   * Drops cached targeting rules in this frame and, while fill targeting is live, re-collects page
+   * details so the background's `pageDetailsForTab` is repopulated with the new strategy.
    */
   private handleClearTargetingRulesCache(): void {
-    // The cache clear always runs, so a stopped content script holds nothing stale when monitoring
-    // next starts. Only the re-collection depends on monitoring, and a stopped content script neither
+    // The cache clear always runs, so nothing stale is held when fill targeting next starts. Only
+    // the re-collection depends on fill targeting, and while it is inert the content script neither
     // collects nor responds.
     this.collectAutofillContentService.clearCachedTargetingRules();
     if (this.isMonitoring) {
@@ -336,11 +350,12 @@ class AutofillInit implements AutofillInitInterface {
   }
 
   /**
-   * Handles destroying the autofill init content script. Removes all
-   * listeners, timeouts, and object instances to prevent memory leaks.
+   * Handles destroying the autofill init content script, after the frame's monitor has been
+   * disposed. Removes all listeners, timeouts, and object instances to prevent memory leaks, and
+   * destroys the services' UI.
    */
   destroy() {
-    this.stopMonitoring();
+    this.stopFillTargeting();
     globalThis.document.removeEventListener("contextmenu", this.handleContextMenuClick);
     chrome.runtime.onMessage.removeListener(this.handleExtensionMessage);
     this.lastContextMenuClickedElement = null;

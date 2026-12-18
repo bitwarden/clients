@@ -13,7 +13,6 @@ import { map, pairwise, share, takeUntil } from "rxjs/operators";
 import { AccountInfo, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { UserVerificationService } from "@bitwarden/common/auth/abstractions/user-verification/user-verification.service.abstraction";
-import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import {
   AutofillOverlayVisibility,
   AutofillTargetingRuleTypes,
@@ -250,13 +249,18 @@ export default class AutofillService implements AutofillServiceInterface {
    * is enabled.
    * @param {chrome.tabs.Tab} tab
    * @param {number} frameId
-   * @param {boolean} triggeringOnPageLoad
+   * @param {boolean} arrivedWithLoad - Whether the scripts arrive with the document's load. A
+   * re-injection into documents that have already loaded passes `false`, which also injects the
+   * content message handler. Only arrivals with the load have their load verified, so a
+   * re-injection's navigation sensors report no load.
    */
   async injectAutofillScripts(
     tab: chrome.tabs.Tab,
-    frameId = 0,
-    triggeringOnPageLoad = true,
+    frameId: number | undefined,
+    arrivedWithLoad: boolean,
   ): Promise<void> {
+    // A sender without a frame id is the tab's top frame.
+    const targetFrameId = frameId ?? 0;
     const tabId = tab.id;
     if (tabId === undefined) {
       return;
@@ -264,21 +268,10 @@ export default class AutofillService implements AutofillServiceInterface {
     // Autofill user settings loaded from state can await the active account state indefinitely
     // if not guarded by an active account check (e.g. the user is logged in)
     const activeAccount = await firstValueFrom(this.accountService.activeAccount$);
-    const authStatus = await firstValueFrom(this.authService.activeAccountStatus$);
-    const accountIsUnlocked = authStatus === AuthenticationStatus.Unlocked;
-    let autoFillOnPageLoadIsEnabled = false;
 
     const injectedScripts = [await this.getBootstrapAutofillContentScript(activeAccount)];
 
-    if (activeAccount && accountIsUnlocked) {
-      autoFillOnPageLoadIsEnabled = await this.getAutofillOnPageLoad();
-    }
-
-    if (triggeringOnPageLoad && autoFillOnPageLoadIsEnabled) {
-      injectedScripts.push("autofiller.js");
-    }
-
-    if (!triggeringOnPageLoad) {
+    if (!arrivedWithLoad) {
       await this.scriptInjectorService.inject({
         tabId,
         injectDetails: { file: "content/content-message-handler.js", runAt: "document_start" },
@@ -293,14 +286,14 @@ export default class AutofillService implements AutofillServiceInterface {
         injectDetails: {
           file: `content/${injectedScript}`,
           runAt: "document_start",
-          frame: frameId,
+          frame: targetFrameId,
         },
       });
     }
 
     // Now that this frame's scripts are injected, hand off to the lifecycle
     // service to begin monitoring it (when an account is logged in).
-    await this.autofillLifecycleService.startMonitoringFrame(tab, frameId);
+    await this.autofillLifecycleService.startMonitoringFrame(tab, targetFrameId, arrivedWithLoad);
   }
 
   /**
@@ -430,13 +423,6 @@ export default class AutofillService implements AutofillServiceInterface {
    */
   async getShouldAutoCopyTotp(): Promise<boolean> {
     return await firstValueFrom(this.autofillSettingsService.autoCopyTotp$);
-  }
-
-  /**
-   * Gets the autofill on page load setting from the autofill settings service.
-   */
-  async getAutofillOnPageLoad(): Promise<boolean> {
-    return await firstValueFrom(this.autofillSettingsService.autofillOnPageLoad$);
   }
 
   /**
