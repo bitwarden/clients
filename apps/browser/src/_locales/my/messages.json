@@ -433,9 +433,6 @@
   "folderName": {
     "message": "ဖိုလ်ဒါအမည်"
   },
-  "folderHintText": {
-    "message": "မိခင်ဖိုလ်ဒါအမည်နောက်တွင် “/” ထည့်ခြင်းဖြင့် ဖိုလ်ဒါကို အသိုက်လုပ်ပါ။ ဥပမာ − Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "ဖိုလ်ဒါများ ထည့်မထားပါ"
-  },
-  "createFoldersToOrganize": {
-    "message": "သင့်သေတ္တာအရာများကို စီစဉ်ရန် ဖိုလ်ဒါများ ဖန်တီးပါ"
   },
   "deleteFolderPermanently": {
     "message": "ဤဖိုလ်ဒါကို အပြီးအပိုင်ဖျက်ရန် သေချာပါသလား?"
@@ -1704,6 +1695,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -1715,15 +1709,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -1831,6 +1816,10 @@
     "message": "သတိပေးချက်",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "သတိပေးချက်",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1870,9 +1859,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "စီးပွားရေးအတွက် Bitwarden သည် အဖွဲ့အစည်းတစ်ခုကို အသုံးပြု၍ သင့်သေတ္တာအရာများကို အခြားသူများနှင့် မျှဝေရန် ခွင့်ပြုပါသည်။ bitwarden.com ဝဘ်ဆိုက်တွင် ပိုမိုလေ့လာပါ။"
-  },
-  "moveToOrganization": {
-    "message": "အဖွဲ့အစည်းသို့ ရွှေ့ရန်"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ ကို $ORGNAME$ သို့ ရွှေ့ပြီးပါပြီ",
@@ -2956,6 +2942,18 @@
   "selectRow": {
     "message": "အတန်း ရွေးပါ"
   },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
+  },
   "showingItemRange": {
     "message": "$TOTAL$ အနက် $START$ - $END$ ပြသနေသည်",
     "placeholders": {
@@ -3078,6 +3076,9 @@
   "selectedLowercase": {
     "message": "ရွေးထားသည်",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "အစုလိုက်လုပ်ဆောင်ချက်များ"
@@ -6897,9 +6898,6 @@
   "autofillSuggestionsTip": {
     "message": "အလိုအလျောက်ဖြည့်ရန် ဤဆိုက်အတွက် လော့ဂ်အင်အရာတစ်ခု သိမ်းဆည်းပါ"
   },
-  "yourVaultIsEmpty": {
-    "message": "သင့်သေတ္တာ ဗလာဖြစ်နေသည်"
-  },
   "noItemsMatchSearch": {
     "message": "သင့်ရှာဖွေမှုနှင့် ကိုက်ညီသောအရာများ မရှိပါ"
   },
@@ -7151,39 +7149,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "စုစည်းမှု $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "ကျွန်ုပ်၏ဖိုလ်ဒါ $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "ဖိုလ်ဒါ $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "ပိုင်ရှင် $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7293,21 +7264,6 @@
   "filters": {
     "message": "စစ်ထုတ်မှုများ"
   },
-  "filterVault": {
-    "message": "သေတ္တာ စစ်ထုတ်ရန်"
-  },
-  "filterApplied": {
-    "message": "စစ်ထုတ်မှု ၁ ခု အသုံးပြုထားသည်"
-  },
-  "filterAppliedPlural": {
-    "message": "စစ်ထုတ်မှု $COUNT$ ခု အသုံးပြုထားသည်",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "ကိုယ်ရေးကိုယ်တာအသေးစိတ်"
   },
@@ -7335,6 +7291,30 @@
   },
   "authenticatorKey": {
     "message": "အတည်ပြုကိရိယာသော့"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
   },
   "autofillOptions": {
     "message": "အလိုအလျောက်ဖြည့်ရွေးချယ်စရာများ"
@@ -7369,6 +7349,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "ဝဘ်ဆိုက် ထည့်ပြီးပါပြီ"
@@ -7465,14 +7449,8 @@
   "assign": {
     "message": "သတ်မှတ်ရန်"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "ဤစုစည်းမှုများကို အသုံးပြုခွင့်ရှိသော အဖွဲ့အစည်းအဖွဲ့ဝင်များသာ ဤအရာကို မြင်နိုင်မည်။"
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "ဤမျှဝေထားသောဖိုလ်ဒါများကို အသုံးပြုခွင့်ရှိသော သေတ္တာအဖွဲ့ဝင်များသာ ဤအရာကို မြင်နိုင်မည်။"
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "ဤစုစည်းမှုများကို အသုံးပြုခွင့်ရှိသော အဖွဲ့အစည်းအဖွဲ့ဝင်များသာ ဤအရာများကို မြင်နိုင်မည်။"
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "ဤမျှဝေထားသောဖိုလ်ဒါများကို အသုံးပြုခွင့်ရှိသော သေတ္တာအဖွဲ့ဝင်များသာ ဤအရာများကို မြင်နိုင်မည်။"
@@ -7575,23 +7553,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "သတ်မှတ်ရန် စုစည်းမှုများ ရွေးပါ"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "အရာ ၁ ခုကို ရွေးချယ်ထားသောအဖွဲ့အစည်းသို့ အပြီးအပိုင်လွှဲပြောင်းမည်။ ဤအရာကို သင်ပိုင်ဆိုင်တော့မည် မဟုတ်ပါ။"
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "အရာ ၁ ခုကို ရွေးချယ်ထားသောသေတ္တာသို့ အပြီးအပိုင်လွှဲပြောင်းမည်။ ဤအရာကို သင်ပိုင်ဆိုင်တော့မည် မဟုတ်ပါ။"
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "အရာ $PERSONAL_ITEMS_COUNT$ ခုကို ရွေးချယ်ထားသောအဖွဲ့အစည်းသို့ အပြီးအပိုင်လွှဲပြောင်းမည်။ ဤအရာများကို သင်ပိုင်ဆိုင်တော့မည် မဟုတ်ပါ။",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "အရာ $PERSONAL_ITEMS_COUNT$ ခုကို ရွေးချယ်ထားသောသေတ္တာသို့ အပြီးအပိုင်လွှဲပြောင်းမည်။ ဤအရာများကို သင်ပိုင်ဆိုင်တော့မည် မဟုတ်ပါ။",
@@ -7630,26 +7593,14 @@
   "successfullyAddedSharedFolders": {
     "message": "မျှဝေထားသောဖိုလ်ဒါများ အောင်မြင်စွာထည့်ပြီးပါပြီ"
   },
-  "itemMovedToCollection": {
-    "message": "အရာကို စုစည်းမှုသို့ ရွှေ့ပြီးပါပြီ"
-  },
   "itemAddedToSharedFolder": {
     "message": "အရာကို မျှဝေထားသောဖိုလ်ဒါသို့ ထည့်ပြီးပါပြီ"
-  },
-  "itemMovedToCollections": {
-    "message": "အရာကို စုစည်းမှုများသို့ ရွှေ့ပြီးပါပြီ"
   },
   "itemAddedToSharedFolders": {
     "message": "အရာကို မျှဝေထားသောဖိုလ်ဒါများသို့ ထည့်ပြီးပါပြီ"
   },
-  "itemsMovedToCollection": {
-    "message": "အရာများကို စုစည်းမှုသို့ ရွှေ့ပြီးပါပြီ"
-  },
   "itemsAddedToSharedFolder": {
     "message": "အရာများကို မျှဝေထားသောဖိုလ်ဒါသို့ ထည့်ပြီးပါပြီ"
-  },
-  "itemsMovedToCollections": {
-    "message": "အရာများကို စုစည်းမှုများသို့ ရွှေ့ပြီးပါပြီ"
   },
   "itemsAddedToSharedFolders": {
     "message": "အရာများကို မျှဝေထားသောဖိုလ်ဒါများသို့ ထည့်ပြီးပါပြီ"
@@ -7784,9 +7735,6 @@
   },
   "noItemsInTrash": {
     "message": "အမှိုက်ပုံးတွင် အရာများ မရှိပါ"
-  },
-  "noItemsInTrashDesc": {
-    "message": "သင်ဖျက်လိုက်သောအရာများသည် ဤနေရာတွင် ပေါ်လာမည်ဖြစ်ပြီး ရက် ၃၀ အကြာတွင် အပြီးအပိုင်ဖျက်ခံရမည်"
   },
   "noItemsInTrashDescription": {
     "message": "သင်ဖျက်လိုက်သောအရာများသည် ဤနေရာတွင် ပေါ်လာမည်ဖြစ်ပြီး ရက် ၃၀ အကြာတွင် အပြီးအပိုင်ဖျက်ခံရမည်။"
@@ -8061,9 +8009,6 @@
   "settingsVaultOptions": {
     "message": "သေတ္တာရွေးချယ်စရာများ"
   },
-  "emptyVaultDescription": {
-    "message": "သေတ္တာသည် သင့်စကားဝှက်များကိုသာမက ကာကွယ်ပေးသည်။ လုံခြုံသောလော့ဂ်အင်များ၊ ID များ၊ ကတ်များနှင့် မှတ်စုများကို ဤနေရာတွင် လုံခြုံစွာသိမ်းဆည်းပါ။"
-  },
   "emptyVaultsDescription": {
     "message": "စတင်ရန် လော့ဂ်အင်များ၊ ID များ၊ ကတ်များနှင့် အခြားအရာများကို ထည့်ပါ။"
   },
@@ -8305,6 +8250,21 @@
   },
   "andMoreFeatures": {
     "message": "နှင့် နောက်ထပ်!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "အဆင့်မြင့်အွန်လိုင်းလုံခြုံရေး"
@@ -9601,6 +9561,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9615,5 +9583,51 @@
   },
   "month": {
     "message": "month"
+  },
+  "excludedFromList": {
+    "message": "Excluded from list",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

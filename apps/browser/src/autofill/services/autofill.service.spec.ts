@@ -136,6 +136,10 @@ describe("AutofillService", () => {
     // policyService.policiesByType$; default the mock to an empty stream.
     policyService.policiesByType$.mockReturnValue(of([]));
 
+    // resolvedEnableFillAssist$ also subscribes to configService.getFeatureFlag$
+    // for FillAssistDefaultOn; default to a cold `false` stream.
+    configService.getFeatureFlag$.mockReturnValue(of(false));
+
     // Initialize domainSettingsService BEFORE it's used
     domainSettingsService = new DefaultDomainSettingsService(
       fakeStateProvider,

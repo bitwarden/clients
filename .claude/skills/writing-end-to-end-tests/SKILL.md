@@ -1,15 +1,15 @@
 ---
 name: writing-end-to-end-tests
-description: Write and run Playwright end-to-end tests in `e2e/` for the web vault, browser extension and desktop app. Use only when already working in `e2e/`, not to start a test suite elsewhere.
+description: Write and run Playwright end-to-end tests in `e2e/playwright/` for the web vault, browser extension and desktop app. Use only when already working in `e2e/playwright/`, not to start a test suite elsewhere.
 ---
 
 ## Layout
 
-- Tests: `e2e/tests/<web|browser|desktop|shared>/**/*.e2e.ts`. `shared` holds flows spanning clients.
-- Fixtures: `e2e/src/browser/fixtures.ts` (extension in a persistent Chromium context), `e2e/src/desktop/fixtures.ts` (Electron). Web tests use Playwright's own `page`.
-- Page helpers: `e2e/src/<client>/*.ts` and `e2e/src/*.ts` (e.g. `LoginPage`, `LockScreen`). Reuse one before writing a new one.
-- Client internals (feature flags, lock state, fake biometrics): `automationDriver(page, "<capability>")` in `e2e/src/automation-driver.ts`, backed by `libs/automation-driver`. Prefer it over poking app state through `page.evaluate`.
-- Setup (credentials, builds, local server): `e2e/README.md`.
+- Tests: `e2e/playwright/tests/<web|browser|desktop|shared>/**/*.e2e.ts`. `shared` holds flows spanning clients.
+- Fixtures: `e2e/playwright/src/browser/fixtures.ts` (extension in a persistent Chromium context), `e2e/playwright/src/desktop/fixtures.ts` (Electron). Web tests use Playwright's own `page`.
+- Page helpers: `e2e/playwright/src/<client>/*.ts` and `e2e/playwright/src/*.ts` (e.g. `LoginPage`, `LockScreen`). Reuse one before writing a new one.
+- Client internals (feature flags, lock state, fake biometrics): `automationDriver(page, "<capability>")` in `e2e/playwright/src/automation-driver.ts`, backed by `libs/automation-driver`. Prefer it over poking app state through `page.evaluate`.
+- Setup (credentials, builds, local server): `e2e/playwright/README.md`.
 
 ## Locators
 
@@ -41,6 +41,6 @@ npm run test:e2e:shared
 # other three: xvfb-run -a npm run test:e2e:browser
 ```
 
-- One test: `cd e2e && npx playwright test -c playwright.<suite>.config.ts <path> -g "<title>"`. Rebuild the client first if its code changed.
+- One test: `cd e2e/playwright && npx playwright test -c playwright.<suite>.config.ts <path> -g "<title>"`. Rebuild the client first if its code changed.
 - Bug fix: run the test without the fix too. It must fail there.
-- On failure, read `e2e/test-results/<test>/` (screenshot, `error-context.md`, `trace.zip`) before changing the test. Fix the cause, not the timeout.
+- On failure, read `e2e/playwright/test-results/<test>/` (screenshot, `error-context.md`, `trace.zip`) before changing the test. Fix the cause, not the timeout.

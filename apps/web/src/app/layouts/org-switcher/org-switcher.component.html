@@ -43,15 +43,5 @@
         }
       </bit-nav-item>
     }
-    @if (!hideNewButton() && !vfo1Enabled()) {
-      <bit-nav-item
-        icon="bwi-plus"
-        [text]="'newOrganization' | i18n"
-        route="/create-organization"
-      ></bit-nav-item>
-    }
-    @if (!vfo1Enabled()) {
-      <bit-nav-divider></bit-nav-divider>
-    }
   </bit-nav-group>
 }

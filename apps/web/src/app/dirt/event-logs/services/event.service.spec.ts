@@ -188,6 +188,18 @@ describe("EventService organization name personalization", () => {
   // [EventType, fallbackKey, withNameKey, event response fields]
   const cases: [EventType, string, string, Partial<EventResponse>][] = [
     [
+      EventType.ProviderOrganization_NameChanged,
+      "editedOrganizationIdName",
+      "editedOrganizationIdNameWithName",
+      { providerOrganizationId: "po-1", providerId: "provider-1" },
+    ],
+    [
+      EventType.ProviderOrganization_SeatsChanged,
+      "changedSeatsForOrganizationId",
+      "changedSeatsForOrganizationIdWithName",
+      { providerOrganizationId: "po-1", providerId: "provider-1" },
+    ],
+    [
       EventType.Cipher_Shared,
       "movedItemIdToOrg",
       "movedItemIdToOrgWithName",
@@ -273,8 +285,8 @@ describe("EventService organization name personalization", () => {
     ],
     [
       EventType.ProviderOrganization_Removed,
-      "removedOrganizationId",
-      "removedOrganizationIdWithName",
+      "unlinkedOrganizationId",
+      "unlinkedOrganizationIdWithName",
       { providerOrganizationId: "po-1", providerId: "provider-1" },
     ],
     [
@@ -399,6 +411,35 @@ describe("EventService shortcode escaping", () => {
 
     expect(info.message).toContain("<code>&lt;script&gt;</code>");
     expect(info.message).not.toContain("<code><script></code>");
+  });
+});
+
+describe("EventService provider member events", () => {
+  const i18n = mock<I18nService>();
+  i18n.t.mockImplementation((id: string, p1?: string) => `${id}${p1 ?? ""}`);
+  let sut: EventService;
+
+  beforeEach(() => {
+    const policyService = mock<PolicyService>();
+    policyService.policies$.mockReturnValue(of([]));
+    const accountService = mock<AccountService>();
+    (accountService as any).activeAccount$ = of({ id: "user-id" });
+    sut = new EventService(i18n, policyService, accountService);
+  });
+
+  const providerId = "aaaa1111-2222-3333-4444-555566667777";
+  const providerUserId = "bbbb1111-2222-3333-4444-555566667777";
+
+  it.each([
+    [EventType.ProviderUser_Reinvited, "resentInviteToUserId"],
+    [EventType.ProviderUser_Accepted, "acceptedInvitationUserId"],
+  ])("renders %s with the provider member's short id", async (type, key) => {
+    const info = await sut.getEventInfo({ type, providerId, providerUserId } as EventResponse);
+
+    expect(info.message).toContain(key);
+    expect(info.message).toContain(`href="#/providers/${providerId}/manage/`);
+    expect(info.message).toContain("search=bbbb1111");
+    expect(info.humanReadableMessage).toBe(`${key}bbbb1111`);
   });
 });
 
@@ -536,5 +577,47 @@ describe("EventService invite reminder and resend events", () => {
     expect(info.message).toContain(key);
     expect(info.message).toContain(organizationUserId.substring(0, 8));
     expect(info.humanReadableMessage).toBe(`${key}${organizationUserId.substring(0, 8)}`);
+  });
+});
+
+describe("EventService provider links", () => {
+  let sut: EventService;
+
+  const i18n = mock<I18nService>();
+  i18n.t.mockImplementation((id: string, p1?: string) => `${id}${p1 ?? ""}`);
+
+  beforeEach(() => {
+    const policyService = mock<PolicyService>();
+    policyService.policies$.mockReturnValue(of([]));
+    const accountService = mock<AccountService>();
+    (accountService as any).activeAccount$ = of({ id: "user-id" });
+
+    sut = new EventService(i18n, policyService, accountService);
+  });
+
+  const providerId = "aaaa1111-2222-3333-4444-555566667777";
+  const providerUserId = "bbbb1111-2222-3333-4444-555566667777";
+  const providerOrganizationId = "cccc1111-2222-3333-4444-555566667777";
+
+  it("links a provider member id to the provider members page", async () => {
+    const info = await sut.getEventInfo({
+      type: EventType.ProviderUser_Invited,
+      providerId,
+      providerUserId,
+    } as EventResponse);
+
+    expect(info.message).toContain(
+      `href="#/providers/${providerId}/manage/members?search=bbbb1111&amp;viewEvents=${providerUserId}"`,
+    );
+  });
+
+  it("links a client organization id to the provider clients page", async () => {
+    const info = await sut.getEventInfo({
+      type: EventType.ProviderOrganization_Added,
+      providerId,
+      providerOrganizationId,
+    } as EventResponse);
+
+    expect(info.message).toContain(`href="#/providers/${providerId}/clients?search=cccc1111"`);
   });
 });

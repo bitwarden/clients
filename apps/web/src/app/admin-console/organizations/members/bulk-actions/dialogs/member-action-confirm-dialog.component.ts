@@ -42,17 +42,17 @@ export type MemberActionConfirmParams = {
   selfExcluded: boolean;
   organizationName: string;
   /**
-   * Opened from one member's row menu: uses the single-member copy, and keeps the simple dialog
-   * with the no-master-password warning inline rather than listing the member in a table.
+   * Opened from one member's row menu: uses the single-member copy, and shows the
+   * no-master-password warning inline rather than listing the member in a table.
    */
   single?: boolean;
 };
 
 /**
  * Asks the admin to confirm Revoke, Remove or Delete. Shows the simple dialog unless some members
- * would be locked out for lack of a master password, in which case it lists them in the full
- * dialog. From a row menu ({@link MemberActionConfirmParams.single}) it always shows the simple
- * dialog, with that warning inline. Closes with `true` when the admin confirms.
+ * would be locked out for lack of a master password, in which case it lists them in a large
+ * dialog. From a row menu ({@link MemberActionConfirmParams.single}) it shows that warning inline
+ * in a default-size dialog instead. Closes with `true` when the admin confirms.
  */
 @Component({
   selector: "app-member-action-confirm-dialog",
@@ -99,10 +99,16 @@ export class MemberActionConfirmDialogComponent {
     this.withoutMasterPassword,
   );
 
-  /** Simple layout unless there's a table to show. A single member's warning goes inline. */
-  protected readonly layout = computed<"simple" | "full">(() =>
-    !this.params.single && this.withoutMasterPassword().length > 0 ? "full" : "simple",
-  );
+  /**
+   * Simple layout unless there's a warning: a single member's goes inline in a default-size
+   * dialog, while bulk lists the members in a table in the full one.
+   */
+  protected readonly layout = computed<"simple" | "default" | "full">(() => {
+    if (this.withoutMasterPassword().length === 0) {
+      return "simple";
+    }
+    return this.params.single ? "default" : "full";
+  });
 
   protected readonly title = computed<string>(() => {
     const count = this.params.members.length;

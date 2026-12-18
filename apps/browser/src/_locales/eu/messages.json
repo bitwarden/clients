@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Karpetaren izena"
   },
-  "folderHintText": {
-    "message": "Habiaratu karpeta bat guraso karpetaren izena eta gero “/” gehituz. Adibidea: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Ez da karpetarik gehitu"
-  },
-  "createFoldersToOrganize": {
-    "message": "Sortu karpetak zure kutxako elementuak antolatzeko"
   },
   "deleteFolderPermanently": {
     "message": "Ziur zaude karpeta hau behin betiko ezabatu nahi duzula?"
@@ -1704,6 +1695,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -1715,15 +1709,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -1831,6 +1816,10 @@
     "message": "KONTUZ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "Abisua",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1870,9 +1859,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden Enpresentzat-ek zure kutxako elementuak beste batzuekin partekatzeko aukera ematen dizu erakunde bat erabiliz. Ikasi gehiago bitwarden.com webgunean."
-  },
-  "moveToOrganization": {
-    "message": "Mugitu erakundera"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ $ORGNAME$-ra mugituta",
@@ -2956,6 +2942,18 @@
   "selectRow": {
     "message": "Hautatu errenkada"
   },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
+  },
   "showingItemRange": {
     "message": "$TOTAL$-tik $START$ - $END$ erakusten",
     "placeholders": {
@@ -3078,6 +3076,9 @@
   "selectedLowercase": {
     "message": "hautatuta",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "Ekintza masiboak"
@@ -6897,9 +6898,6 @@
   "autofillSuggestionsTip": {
     "message": "Gorde saio-hasierako elementu bat gune honetarako autobetetzeko"
   },
-  "yourVaultIsEmpty": {
-    "message": "Zure kutxa hutsik dago"
-  },
   "noItemsMatchSearch": {
     "message": "Ez dago elementurik zure bilaketarekin bat datorrenik"
   },
@@ -7151,39 +7149,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Bilduma $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Nire karpeta $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Karpeta $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Jabea $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7293,21 +7264,6 @@
   "filters": {
     "message": "Iragazkiak"
   },
-  "filterVault": {
-    "message": "Iragazi kutxa gotorra"
-  },
-  "filterApplied": {
-    "message": "Iragazki bat aplikatuta"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ iragazki aplikatuta",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "Xehetasun pertsonalak"
   },
@@ -7335,6 +7291,30 @@
   },
   "authenticatorKey": {
     "message": "Autentifikatzaile gakoa"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
   },
   "autofillOptions": {
     "message": "Autobetetzeko aukerak"
@@ -7369,6 +7349,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Webgunea gehitu da"
@@ -7465,14 +7449,8 @@
   "assign": {
     "message": "Esleitu"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Bilduma hauetarako sarbidea duten erakunde-kideek soilik ikusi ahal izango dute elementua."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Kutxa-kideek, partekatutako karpeta hauetarako sarbidea dutenek, soilik ikusi ahal izango dute elementua."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Bilduma hauetarako sarbidea duten erakunde-kideek soilik ikusi ahal izango dituzte elementuak."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Kutxa-kideek, partekatutako karpeta hauetarako sarbidea dutenek, soilik ikusi ahal izango dituzte elementuak."
@@ -7575,23 +7553,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Hautatu esleitzeko bildumak"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "Elementu 1 behin betiko transferituko da hautatutako erakundera. Jada ez zara elementu honen jabea izango."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "Elementu 1 behin betiko transferituko da hautatutako kutxara. Jada ez zara elementu honen jabea izango."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ elementu behin betiko transferituko dira hautatutako erakundera. Jada ez zara elementu hauen jabea izango.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ elementu behin betiko transferituko dira hautatutako kutxara. Jada ez zara elementu hauen jabea izango.",
@@ -7630,26 +7593,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Partekatutako karpetak arrakastaz gehitu dira"
   },
-  "itemMovedToCollection": {
-    "message": "Elementua bildumara mugituta"
-  },
   "itemAddedToSharedFolder": {
     "message": "Elementua partekatutako karpetara gehituta"
-  },
-  "itemMovedToCollections": {
-    "message": "Elementua bildumetara mugituta"
   },
   "itemAddedToSharedFolders": {
     "message": "Elementua partekatutako karpetetara gehituta"
   },
-  "itemsMovedToCollection": {
-    "message": "Elementuak bildumara mugituta"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Elementuak partekatutako karpetara gehituta"
-  },
-  "itemsMovedToCollections": {
-    "message": "Elementuak bildumetara mugituta"
   },
   "itemsAddedToSharedFolders": {
     "message": "Elementuak partekatutako karpetetara gehituta"
@@ -7784,9 +7735,6 @@
   },
   "noItemsInTrash": {
     "message": "Ez dago elementurik zakarrontzian"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Ezabatzen dituzun elementuak hemen agertuko dira eta 30 egun ondoren behin betiko ezabatuko dira"
   },
   "noItemsInTrashDescription": {
     "message": "Ezabatzen dituzun elementuak hemen agertuko dira eta 30 egun ondoren behin betiko ezabatuko dira."
@@ -8061,9 +8009,6 @@
   "settingsVaultOptions": {
     "message": "Kutxa aukerak"
   },
-  "emptyVaultDescription": {
-    "message": "Kutxak zure pasahitzak baino gehiago babesten ditu. Gorde saio-hasiera seguruak, IDak, txartelak eta oharrak modu seguruan hemen."
-  },
   "emptyVaultsDescription": {
     "message": "Gehitu saio-hasierak, IDak, txartelak eta beste elementu batzuk hasteko."
   },
@@ -8305,6 +8250,21 @@
   },
   "andMoreFeatures": {
     "message": "Eta gehiago!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "Lineako segurtasun aurreratua"
@@ -9601,6 +9561,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9615,5 +9583,51 @@
   },
   "month": {
     "message": "month"
+  },
+  "excludedFromList": {
+    "message": "Excluded from list",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

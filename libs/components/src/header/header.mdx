@@ -31,7 +31,7 @@ matches the current URL — that breadcrumb becomes the page's `<h1>` instead, m
 elements, which means `title`, `icon`, and `slot="title-prefix"` don't render in this case.
 `slot="title-suffix"` still renders, after the active breadcrumb.
 
-<Canvas of={stories.WithActiveBreadcrumbVfo1} />
+<Canvas of={stories.WithActiveBreadcrumb} />
 
 Keep passing a real `title` regardless: it is what renders whenever no breadcrumb is active, which
 covers pages with no breadcrumbs, breadcrumbs with no `route` (they render as buttons and never
@@ -61,29 +61,27 @@ Without it the breadcrumbs have no context to register with.
 | `slot="title-suffix"` | content appended inline to the title, typically an icon or icon button |
 | `slot="subtitle"`     | additional page information to complement the page title               |
 | `slot="tabs"`         | a `bit-tab-nav-bar` for navigation within the page                     |
-| `slot="secondary"`    | **Deprecated.** A second row of controls below the default slot        |
 
 ### Default slot
 
 Anything passed to the default slot is placed at the end of the title row: search inputs, primary
 buttons, menus, and any other page-level controls. A gap is applied automatically between children.
 
-<Canvas of={stories.TitleWithPrimaryContentVfo1} />
+<Canvas of={stories.TitleWithPrimaryContent} />
 
 ### Breadcrumbs
 
 Breadcrumbs render above the title. An active breadcrumb also changes what the heading is — see
 [Page heading](#page-heading).
 
-<Canvas of={stories.BreadcrumbsWithPrimaryContentVfo1} />
+<Canvas of={stories.BreadcrumbsWithPrimaryContent} />
 
 ### Prefix
 
 Leading content before the title, in place of the monochrome `icon` input — commonly a
-`bit-icon-tile`, as below. It drops when a breadcrumb is promoted, and only renders while the
-`VFO1Foundation` feature flag is on.
+`bit-icon-tile`, as below. It drops when a breadcrumb is promoted.
 
-<Canvas of={stories.WithPrefixVfo1} />
+<Canvas of={stories.WithPrefix} />
 
 ### Title suffix
 
@@ -91,24 +89,18 @@ The title suffix follows whichever heading is visible: the header's own `<h1>`, 
 breadcrumb. It sits beside the heading rather than inside it, so it isn't part of the heading's
 accessible name. See [Page heading](#page-heading).
 
-<Canvas of={stories.TitleWithSubtitleVfo1} />
+<Canvas of={stories.TitleWithSubtitle} />
 
-<Canvas of={stories.WithActiveBreadcrumbAndTitleSuffixVfo1} />
+<Canvas of={stories.WithActiveBreadcrumbAndTitleSuffix} />
 
 ### Tabs
 
-<Canvas of={stories.WithTabsVfo1} />
+<Canvas of={stories.WithTabs} />
 
-### Secondary slot (deprecated)
+### Migrating from `slot="secondary"`
 
-> **`slot="secondary"` is deprecated.** The header no longer has a second row of controls — put page
-> controls in the default slot instead. Content projected into `slot="secondary"` renders while the
-> `VFO1Foundation` feature flag is off, and is dropped entirely once the flag is on, so migrate any
-> remaining usages rather than leaving them in place.
-
-<Canvas of={stories.WithSecondaryContent} />
-
-To migrate, remove the `slot="secondary"` attribute so the content falls into the default slot:
+The header no longer has a second row of controls, and content projected into `slot="secondary"` is
+not rendered. Remove the `slot="secondary"` attribute so the content falls into the default slot:
 
 ```html
 <!-- Before -->
@@ -121,20 +113,3 @@ To migrate, remove the `slot="secondary"` attribute so the content falls into th
   <button bitButton buttonType="secondary">Edit</button>
 </bit-header>
 ```
-
-While both layouts still need to be supported, branch on the flag rather than moving the content
-outright. Angular matches `slot` at compile time and only looks one level into control flow, so the
-two branches must stay flat — nesting them inside another `@if` sends the content to the default
-slot in both cases:
-
-```html
-@if (canEdit() && vfo1Enabled()) {
-<button bitButton buttonType="secondary" (click)="edit()">Edit</button>
-} @else if (canEdit()) {
-<button bitButton slot="secondary" buttonType="secondary" (click)="edit()">Edit</button>
-}
-```
-
-Remove the `@else if` branch along with the flag. See
-[Feature Flags](?path=/docs/documentation-feature-flags--docs) for previewing stories in either
-state.

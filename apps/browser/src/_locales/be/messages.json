@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Назва папкі"
   },
-  "folderHintText": {
-    "message": "Укладзіце папку, дадаўшы імя бацькоўскай папкі, а затым “/”. Прыклад: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Няма дададзеных папак"
-  },
-  "createFoldersToOrganize": {
-    "message": "Стварайце папкі для арганізацыі элементаў сховішча"
   },
   "deleteFolderPermanently": {
     "message": "Вы ўпэўненыя, што жадаеце назаўсёды выдаліць гэту папку?"
@@ -1704,6 +1695,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -1715,15 +1709,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -1831,6 +1816,10 @@
     "message": "ПАПЯРЭДЖАННЕ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "Папярэджанне",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1870,9 +1859,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden for Business дазваляе дзяліцца элементамі сховішча з іншымі, выкарыстоўваючы арганізацыю. Даведайцеся больш на сайце bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Перамясціць у арганізацыю"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ перамешчана ў $ORGNAME$",
@@ -2956,6 +2942,18 @@
   "selectRow": {
     "message": "Выбраць радок"
   },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
+  },
   "showingItemRange": {
     "message": "Паказана $START$ - $END$ з $TOTAL$",
     "placeholders": {
@@ -3078,6 +3076,9 @@
   "selectedLowercase": {
     "message": "выбрана",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "Масавыя дзеянні"
@@ -6897,9 +6898,6 @@
   "autofillSuggestionsTip": {
     "message": "Захавайце элемент уваходу для гэтага сайта, каб аўтазапаўняць"
   },
-  "yourVaultIsEmpty": {
-    "message": "Ваша сховішча нічога не змяшчае"
-  },
   "noItemsMatchSearch": {
     "message": "Пошук не даў вынікаў"
   },
@@ -7151,39 +7149,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Калекцыя $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Мая папка $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Папка $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Уладальнік $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7293,21 +7264,6 @@
   "filters": {
     "message": "Фільтры"
   },
-  "filterVault": {
-    "message": "Фільтраваць сховішча"
-  },
-  "filterApplied": {
-    "message": "Ужыты адзін фільтр"
-  },
-  "filterAppliedPlural": {
-    "message": "Ужыта $COUNT$ фільтраў",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "Асабістыя даныя"
   },
@@ -7335,6 +7291,30 @@
   },
   "authenticatorKey": {
     "message": "Ключ аўтэнтыфікатара"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
   },
   "autofillOptions": {
     "message": "Параметры аўтазапаўнення"
@@ -7369,6 +7349,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Вэб-сайт дададзены"
@@ -7465,14 +7449,8 @@
   "assign": {
     "message": "Прызначыць"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Толькі члены арганізацыі з доступам да гэтых калекцый змогуць убачыць элемент."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Толькі ўдзельнікі сховішча з доступам да гэтых агульных папак змогуць убачыць элемент."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Толькі члены арганізацыі з доступам да гэтых калекцый змогуць убачыць элементы."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Толькі ўдзельнікі сховішча з доступам да гэтых агульных папак змогуць убачыць элементы."
@@ -7575,23 +7553,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Выберыце калекцыі для прызначэння"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 элемент будзе назаўсёды перанесены ў выбраную арганізацыю. Вы больш не будзеце ўладальнікам гэтага элемента."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 элемент будзе назаўсёды перанесены ў выбранае сховішча. Вы больш не будзеце ўладальнікам гэтага элемента."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ элементаў будуць назаўсёды перанесены ў выбраную арганізацыю. Вы больш не будзеце ўладальнікам гэтых элементаў.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ элементаў будуць назаўсёды перанесены ў выбранае сховішча. Вы больш не будзеце ўладальнікам гэтых элементаў.",
@@ -7630,26 +7593,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Агульныя папкі паспяхова дададзены"
   },
-  "itemMovedToCollection": {
-    "message": "Элемент перамешчаны ў калекцыю"
-  },
   "itemAddedToSharedFolder": {
     "message": "Элемент дададзены ў агульную папку"
-  },
-  "itemMovedToCollections": {
-    "message": "Элемент перамешчаны ў калекцыі"
   },
   "itemAddedToSharedFolders": {
     "message": "Элемент дададзены ў агульныя папкі"
   },
-  "itemsMovedToCollection": {
-    "message": "Элементы перамешчаны ў калекцыю"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Элементы дададзены ў агульную папку"
-  },
-  "itemsMovedToCollections": {
-    "message": "Элементы перамешчаны ў калекцыі"
   },
   "itemsAddedToSharedFolders": {
     "message": "Элементы дададзены ў агульныя папкі"
@@ -7784,9 +7735,6 @@
   },
   "noItemsInTrash": {
     "message": "Няма элементаў у сметніцы"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Элементы, якія вы выдаляеце, з'явяцца тут і будуць назаўсёды выдалены праз 30 дзён"
   },
   "noItemsInTrashDescription": {
     "message": "Элементы, якія вы выдаляеце, з'явяцца тут і будуць назаўсёды выдалены праз 30 дзён."
@@ -8061,9 +8009,6 @@
   "settingsVaultOptions": {
     "message": "Параметры сховішча"
   },
-  "emptyVaultDescription": {
-    "message": "Сховішча абараняе не толькі вашы паролі. Захоўвайце бяспечныя ўваходы, пасведчанні асобы, карты і нататкі тут."
-  },
   "emptyVaultsDescription": {
     "message": "Дадайце ўваходы, пасведчанні асобы, карты і іншыя элементы, каб пачаць."
   },
@@ -8305,6 +8250,21 @@
   },
   "andMoreFeatures": {
     "message": "І многае іншае!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "Пашыраная анлайн-бяспека"
@@ -9601,6 +9561,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9615,5 +9583,51 @@
   },
   "month": {
     "message": "month"
+  },
+  "excludedFromList": {
+    "message": "Excluded from list",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }
