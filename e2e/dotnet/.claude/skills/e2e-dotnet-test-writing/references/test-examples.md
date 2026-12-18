@@ -40,8 +40,13 @@ public class Search : TestBase
         vaultPage.SearchVaultFor(itemName);
 
         // Assert
-        Assert.That(Browser.Wait.Until(_ => vaultPage.Table.RowExists(itemName)));
-        Assert.That(Browser.Wait.Until(_ => !vaultPage.Table.RowExists(otherItemName)), "Non-matching item should be filtered out");
+        var matchShown = Browser.Wait.Until(_ => vaultPage.Table.RowExists(itemName));
+        var otherHidden = Browser.Wait.Until(_ => !vaultPage.Table.RowExists(otherItemName));
+        Assert.Multiple(() =>
+        {
+            Assert.That(matchShown, "Matching item should be shown");
+            Assert.That(otherHidden, "Non-matching item should be filtered out");
+        });
     }
 }
 ```
@@ -136,8 +141,13 @@ public class Search : TestBase
         vaultPage.VaultSearch(searchText);
 
         // Assert
-        Assert.That(Browser.Wait.Until(_ => vaultPage.ItemExists(note.Name)));
-        Assert.That(Browser.Wait.Until(_ => !vaultPage.ItemExists(otherNote.Name)), "Non-matching note should be filtered out");
+        var matchShown = Browser.Wait.Until(_ => vaultPage.ItemExists(note.Name));
+        var otherHidden = Browser.Wait.Until(_ => !vaultPage.ItemExists(otherNote.Name));
+        Assert.Multiple(() =>
+        {
+            Assert.That(matchShown, "Matching note should be shown");
+            Assert.That(otherHidden, "Non-matching note should be filtered out");
+        });
     }
 
     private void Login() =>

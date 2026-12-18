@@ -119,6 +119,7 @@ Skip for CLI, which has no page objects (tests call `bw` through `Bitwarden.Comm
 1. List each page or component the Gherkin steps touch.
 2. Search `e2e/dotnet/Bitwarden.{Platform}/PageObjects/**/*.cs` for each one, and read the matches to see which elements and methods already exist.
 3. Mark each as **Exists**, **Needs elements** (name the missing elements), or **Missing**. Don't guess selectors here. `e2e-dotnet-page-object-maintenance` finds them during execution.
+4. Plan the `// Arrange` data per `e2e/dotnet/.claude/rules/e2e-dotnet-07-test-data-setup.md`: the tier, the `Seeded*` helpers to reuse, and any Seeder scene or API controller wrapper that's missing and needs adding.
 
 ### Step 4: Write the Plan
 
@@ -173,6 +174,12 @@ Use `TaskCreate`/`TaskUpdate` to track analysis progress:
 | `SettingsPage`   | Exists  | Has VaultTimeout elements            |
 | `VaultPage`      | Exists  | No changes needed                    |
 | `NewFeaturePage` | Missing | Needs creation with X, Y, Z elements |
+
+#### Test Data Setup
+
+- **Tier**: Seeder / API / UI (per rule 07)
+- **Reuse**: `Seeded*` helpers and Add* methods the test calls
+- **Wrappers to add**: missing Seeder scenes or API controller methods (or "None")
 
 #### Proposed Test Method
 

@@ -50,6 +50,10 @@ Invoke `e2e-dotnet-page-object-maintenance` skill (auto-detects platform) for ea
 
 **Before creating**: Search `e2e/dotnet/Bitwarden.{Platform}/PageObjects/**/*.cs` for existing page objects (verify plan assessment is still accurate). `{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. So `Bitwarden.{Platform}` is e.g. `Bitwarden.Desktop` and `Bitwarden.{Platform}.Tests` is `Bitwarden.Desktop.Tests`. CLI has no page objects. Skip this step for CLI.
 
+### Step 1b: Add Seeder/API Wrappers (if needed)
+
+Invoke `e2e-dotnet-api-maintenance` for each wrapper the plan's "Test Data Setup" section lists under **Wrappers to add**.
+
 ### Step 2: Add Test Method to Class
 
 Invoke `e2e-dotnet-test-writing` skill (auto-detects platform) with:
@@ -57,7 +61,7 @@ Invoke `e2e-dotnet-test-writing` skill (auto-detects platform) with:
 - Gherkin scenario from the plan
 - Target test class path (existing or new, as decided in the plan)
 - Test case ID, team, category, coverage IDs from the plan
-- Optional capabilities. Have e2e-dotnet-test-writing emit one `[RequiresCapability(...)]` per capability the plan lists, treating a plan Capabilities row of "None" or empty as no attribute, per `e2e/dotnet/.claude/skills/e2e-dotnet-test-writing/references/test-examples.md`
+- Optional capabilities. Have e2e-dotnet-test-writing emit one `[RequiresCapability(...)]` per capability the plan lists, at the class or method level the plan states (method level when adding to an existing class unless the plan says otherwise), treating a plan Capabilities row of "None" or empty as no attribute, per `e2e/dotnet/.claude/skills/e2e-dotnet-test-writing/references/test-examples.md`
 - Proposed test method name from the plan
 - Clear instruction: "Add test method" or "Create new test class"
 
@@ -83,9 +87,10 @@ Never edit a test to make failing product code pass. Changing an assertion, expe
 Use `TaskCreate`/`TaskUpdate` to track execution progress:
 
 1. Create/update page objects (if needed)
-2. Add test method to test class
-3. Build and validate compilation
-4. Run the new test and record the result
+2. Add Seeder/API wrappers (if needed)
+3. Add test method to test class
+4. Build and validate compilation
+5. Run the new test and record the result
 
 ## Error Handling
 

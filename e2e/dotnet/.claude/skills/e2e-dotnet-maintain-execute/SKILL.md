@@ -46,7 +46,11 @@ Check the conversation context for a completed `/e2e-dotnet-maintain-plan` outpu
 
 **If no plan is found**: Inform the user and suggest running `/e2e-dotnet-maintain-plan` first.
 
-### Step 1: Update Page Objects (if needed)
+### Step 1: Update Seeder Wrappers (if needed)
+
+Invoke `e2e-dotnet-api-maintenance` skill for each row in the plan's "Seeder/API Wrapper Changes" section. Do this first so new tests can seed through the new wrappers, and so callers of a removed wrapper are fixed in Step 3.
+
+### Step 2: Update Page Objects (if needed)
 
 For each page object listed in the plan as needing updates:
 
@@ -58,7 +62,7 @@ Invoke `e2e-dotnet-page-object-maintenance` skill (auto-detects platform) to:
 
 **Before modifying**: Re-verify the page object still matches the plan's assessment (files may have changed).
 
-### Step 2: Update Tests (if needed)
+### Step 3: Update Tests (if needed)
 
 For each test file listed in the plan as needing updates:
 
@@ -67,12 +71,9 @@ Invoke `e2e-dotnet-test-writing` skill (auto-detects platform) to:
 - Update test logic where workflows changed
 - Fix assertions for modified behaviors
 - Add new tests for new features (using Testmo ID/metadata from the plan or ask user if not present)
+- Fix callers of any wrapper removed in Step 1
 
 Never edit a test to make failing product code pass. Changing an assertion, expected value, or wait, or removing a check, needs a stated reason that the test itself is wrong (e.g. the PR intentionally changed the behavior). Without one, leave the test as is and report the failure as a possible product bug.
-
-### Step 3: Update Seeder Wrappers (if needed)
-
-Invoke `e2e-dotnet-api-maintenance` skill for each row in the plan's "Seeder/API Wrapper Changes" section.
 
 ### Step 4: Build Validation
 
@@ -93,10 +94,11 @@ If the build fails, analyze errors and fix issues before reporting.
 
 Use `TaskCreate`/`TaskUpdate` to track execution progress:
 
-1. Update page objects (if needed)
-2. Update test methods (if needed)
-3. Update Seeder wrappers (if needed)
+1. Update Seeder wrappers (if needed)
+2. Update page objects (if needed)
+3. Update test methods (if needed)
 4. Build and validate compilation
+5. Run affected tests and record results
 
 ## Error Handling
 
@@ -116,4 +118,5 @@ Use `TaskCreate`/`TaskUpdate` to track execution progress:
 3. **Possible Product Bugs**: Failures left unfixed because the test still matches intended behavior
 4. **Files Changed**: List of files created or modified with paths
 5. **Build Result**: Compilation pass/fail status
-6. **Recommendations**: Additional manual verification needed (only if genuinely necessary)
+6. **Run Result**: Per Testmo ID, passed, failed, or not run, with the reason when failed or not run
+7. **Recommendations**: Additional manual verification needed (only if genuinely necessary)
