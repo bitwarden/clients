@@ -47,6 +47,7 @@ describe("SendTableV2Component", () => {
   let sendAuthRequired$: BehaviorSubject<boolean>;
   let platformUtilsService: MockProxy<PlatformUtilsService>;
   let environmentService: MockProxy<EnvironmentService>;
+  let toastService: MockProxy<ToastService>;
 
   beforeAll(() => {
     // Opening the menu overlay causes JSDOM to parse stylesheets it can't understand; ignore those.
@@ -76,6 +77,7 @@ describe("SendTableV2Component", () => {
     sendApiService = mock<SendApiService>();
     platformUtilsService = mock<PlatformUtilsService>();
     environmentService = mock<EnvironmentService>();
+    toastService = mock<ToastService>();
     Object.defineProperty(environmentService, "environment$", {
       configurable: true,
       get: () => of({ getSendUrl: () => "https://send.example/#/" } as Environment),
@@ -105,7 +107,7 @@ describe("SendTableV2Component", () => {
           useValue: mock<BillingAccountProfileStateService>(),
         },
         { provide: EnvironmentService, useValue: environmentService },
-        { provide: ToastService, useValue: mock<ToastService>() },
+        { provide: ToastService, useValue: toastService },
         { provide: ValidationService, useValue: mock<ValidationService>() },
         { provide: LogService, useValue: mock<LogService>() },
       ],
@@ -228,6 +230,34 @@ describe("SendTableV2Component", () => {
 
       expect(sendApiService.removeAuth).toHaveBeenCalledWith("1");
     });
+
+    it("uses email verification text for email-verified Sends", async () => {
+      const send = createSend("1", { authType: AuthType.Email } as Partial<SendView>);
+      render(send);
+      dialogService.openSimpleDialog.mockResolvedValue(true);
+
+      await component["onRemoveAuth"](send);
+
+      expect(dialogService.openSimpleDialog).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: { key: "removeEmailVerification" },
+          content: { key: "removeSendEmailVerificationConfirmation" },
+        }),
+      );
+      expect(toastService.showToast).toHaveBeenCalledWith(
+        expect.objectContaining({ variant: "success", message: "removedEmailVerification" }),
+      );
+    });
+
+    it("does not remove authentication when the user cancels", async () => {
+      const send = passwordSend();
+      render(send);
+      dialogService.openSimpleDialog.mockResolvedValue(false);
+
+      await component["onRemoveAuth"](send);
+
+      expect(sendApiService.removeAuth).not.toHaveBeenCalled();
+    });
   });
 
   describe("copy send link", () => {
@@ -278,6 +308,10 @@ describe("SendTableV2Component", () => {
       expect(platformUtilsService.copyToClipboard).toHaveBeenCalledWith(
         expect.stringContaining("https://send.example/#/access-id/"),
       );
+      expect(toastService.showToast).toHaveBeenCalledWith({
+        variant: "success",
+        message: "valueCopied",
+      });
     });
 
     it("does not copy the link for Sends that don't comply with policy", async () => {
