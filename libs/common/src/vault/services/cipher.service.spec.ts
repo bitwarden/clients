@@ -1,5 +1,5 @@
 import { mock } from "jest-mock-extended";
-import { Observable, firstValueFrom, of, throwError } from "rxjs";
+import { Observable, Subscription, firstValueFrom, of, throwError } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
@@ -645,6 +645,23 @@ describe("Cipher Service", () => {
           null,
           [normalListView, partialListView],
         ]);
+        subscription.unsubscribe();
+      });
+
+      // Lock clears the cache before the keys stream reports the lock.
+      it("keeps list views cleared after a clear that is not part of a write", async () => {
+        const emitted: unknown[] = [];
+        const subscription = cipherService
+          .cipherListViewsIncludingRestricted$(mockUserId)
+          .subscribe((views) => emitted.push(views));
+        await new Promise((resolve) => setTimeout(resolve));
+        expect(emitted.at(-1)).toEqual([normalListView, partialListView]);
+
+        await cipherService.clearCache(mockUserId);
+        await new Promise((resolve) => setTimeout(resolve));
+
+        expect(emitted.at(-1)).toBeNull();
+        expect(cipherService["decryptCiphersWithSdk"]).toHaveBeenCalledTimes(1);
         subscription.unsubscribe();
       });
     });
@@ -2216,6 +2233,58 @@ describe("Cipher Service", () => {
       expect(getSpy).toHaveBeenCalledWith(cipher.id, mockUserId);
       expect(cipherEncryptionService.encrypt).not.toHaveBeenCalled();
       expect(result).toBe(storedCipher);
+    });
+  });
+
+  // Local writes for one account must not clear another account's decrypted views: nothing would
+  // decrypt them again until that account's ciphers change.
+  describe("cipher views of the active account after a local write for another account", () => {
+    const otherUserId = "OtherUserId" as UserId;
+    const view = new CipherView(new Cipher(cipherData));
+    let decrypt: jest.SpyInstance;
+    let emitted: unknown[];
+    let subscription: Subscription;
+
+    beforeEach(async () => {
+      for (const id of [mockUserId, otherUserId]) {
+        stateProvider.singleUser
+          .getFake(id, ENCRYPTED_CIPHERS)
+          .nextState({ [cipherData.id]: cipherData } as Record<CipherId, CipherData>);
+      }
+      keyService.cipherDecryptionKeys$.mockReturnValue(of({} as CipherDecryptionKeys));
+      decrypt = jest
+        .spyOn(cipherService as any, "getAllDecryptedIncludingRestricted")
+        .mockResolvedValue([view]);
+
+      emitted = [];
+      subscription = cipherService
+        .cipherViews$(mockUserId)
+        .subscribe((views) => emitted.push(views));
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(emitted.at(-1)).toEqual([view]);
+    });
+
+    afterEach(() => {
+      subscription.unsubscribe();
+    });
+
+    it.each([
+      ["delete", () => cipherService.delete(cipherData.id, otherUserId)],
+      ["softDelete", () => cipherService.softDelete(cipherData.id, otherUserId)],
+      [
+        "restore",
+        () =>
+          cipherService.restore(
+            { id: cipherData.id, revisionDate: cipherData.revisionDate },
+            otherUserId,
+          ),
+      ],
+    ])("keeps the views after %s for another account", async (_, write) => {
+      await write();
+      await new Promise((resolve) => setTimeout(resolve));
+
+      expect(emitted.at(-1)).toEqual([view]);
+      expect(decrypt).toHaveBeenCalledTimes(1);
     });
   });
 });
