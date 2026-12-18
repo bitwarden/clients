@@ -22,11 +22,9 @@ export class DesktopPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
 
   // The dialog is opened for the active account, and SendPolicyService reads the active account.
   topFeatures$(_userId: UserId): Observable<PremiumTrialTopFeature[]> {
-    // The navigation hides Send when a policy turns it off, so the dialog does not list it either.
+    // A policy that turns Send off also blocks sharing by link, which creates a Send.
     return this.sendPolicyService.disableSend$.pipe(
-      map((disableSend) =>
-        disableSend ? [this.shareViaLink] : [this.shareViaLink, this.sendFiles],
-      ),
+      map((disableSend) => (disableSend ? [] : [this.shareViaLink, this.sendFiles])),
     );
   }
 }
