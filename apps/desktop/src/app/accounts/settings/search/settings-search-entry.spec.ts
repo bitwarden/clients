@@ -53,7 +53,7 @@ describe("settings search entries", () => {
     it.each([
       ["dark mode", ["theme"]],
       ["background", ["runInBackground", "openAtLogin"]],
-      ["password", ["showFavicons", "showQuickCopyActions"]],
+      ["password", ["showFavicons", "autotype", "autotypeGa", "showQuickCopyActions"]],
     ])("ranks %s with label matches first", (query, expected) => {
       expect(search(query)).toEqual(expected);
     });
