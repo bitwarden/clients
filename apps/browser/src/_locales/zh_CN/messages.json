@@ -1695,6 +1695,9 @@
   "importSharedFolderRequired": {
     "message": "必须选择共享文件夹。"
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "文件包含未分配的项目。要继续，请将文件移动到共享文件夹。"
+  },
   "importIntoOrganization": {
     "message": "项目将被导入到 $ORGANIZATION$。",
     "placeholders": {
@@ -1706,15 +1709,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "将所有项目移动到共享文件夹"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "项目无法导入到没有共享文件夹且您在其中无任何管理权限的 $ORGANIZATION$ 中。请选择其他位置。",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "导入 $COUNT$ 个项目",
@@ -1821,6 +1815,10 @@
   "warning": {
     "message": "警告",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
+  },
+  "info": {
+    "message": "信息",
+    "description": "Screen reader label for an informational toast notification"
   },
   "warningCapitalized": {
     "message": "警告",
@@ -2002,7 +2000,7 @@
     "message": "功能不可用"
   },
   "legacyEncryptionUnsupported": {
-    "message": "旧版加密方式已不再受支持。请联系客服恢复您的账户。"
+    "message": "旧版加密方式已不再受支持。请联系支持恢复您的账户。"
   },
   "premiumMembership": {
     "message": "高级版成员资格"
@@ -2943,6 +2941,18 @@
   },
   "selectRow": {
     "message": "选择行"
+  },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
   },
   "showingItemRange": {
     "message": "显示 $START$ - $END$ / $TOTAL$",
@@ -8240,6 +8250,21 @@
   },
   "andMoreFeatures": {
     "message": "以及更多！"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "高级在线安全防护"

@@ -1695,6 +1695,9 @@
   "importSharedFolderRequired": {
     "message": "É necessária uma pasta partilhada."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "O ficheiro contém itens não atribuídos. Para continuar, mova-o para uma pasta partilhada."
+  },
   "importIntoOrganization": {
     "message": "Os itens serão importados para $ORGANIZATION$.",
     "placeholders": {
@@ -1706,15 +1709,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Mover todos os itens para uma pasta partilhada"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Não é possível importar itens para $ORGANIZATION$ sem uma pasta partilhada, e não gere nenhuma nessa organização. Escolha outra localização.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Importar $COUNT$ itens",
@@ -1821,6 +1815,10 @@
   "warning": {
     "message": "AVISO",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
+  },
+  "info": {
+    "message": "Informação",
+    "description": "Screen reader label for an informational toast notification"
   },
   "warningCapitalized": {
     "message": "Aviso",
@@ -2943,6 +2941,18 @@
   },
   "selectRow": {
     "message": "Selecionar linha"
+  },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
   },
   "showingItemRange": {
     "message": "A mostrar $START$ - $END$ de $TOTAL$",
@@ -8240,6 +8250,21 @@
   },
   "andMoreFeatures": {
     "message": "E muito mais!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Códigos de verificação integrados"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Relatórios sobre palavras-passe em risco"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Armazenamento e partilha segura de ficheiros"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Contactos de emergência de confiança"
+  },
+  "prioritySupport247": {
+    "message": "Suporte prioritário 24/7"
   },
   "advancedOnlineSecurity": {
     "message": "Segurança online avançada"
