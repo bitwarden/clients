@@ -130,6 +130,10 @@ describe("OrganizationAuthRequestService", () => {
 
       expect(result).toHaveLength(1);
       expect(result).toEqual([{ ...pendingAuthRequest, fingerprintPhrase }]);
+      expect(PureCrypto.calculate_fingerprint).toHaveBeenCalledWith(
+        pendingAuthRequest.email,
+        expect.any(Uint8Array),
+      );
       expect(organizationAuthRequestApiService.listPendingRequests).toHaveBeenCalledWith(
         organizationId,
       );
