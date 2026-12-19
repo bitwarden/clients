@@ -850,6 +850,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       domainExclusionsSet = new Set(Object.keys(domainExclusions));
     }
     const passkeysEnabled = await firstValueFrom(this.vaultSettingsService.enablePasskeys$);
+    const isTotpField = this.isTotpFieldForCurrentField();
 
     for (let cipherIndex = 0; cipherIndex < inlineMenuCiphersArray.length; cipherIndex++) {
       const [inlineMenuCipherId, cipher] = inlineMenuCiphersArray[cipherIndex];
@@ -882,6 +883,14 @@ export class OverlayBackground implements OverlayBackgroundInterface {
           break;
       }
       if (!this.focusedFieldMatchesFillType(cipher.type)) {
+        continue;
+      }
+
+      // On a TOTP field the inline menu list only shows ciphers with a TOTP code
+      // (see getFilteredCiphersForTotpField in the list). Exclude logins without one
+      // here as well, so they don't count as populated ciphers and open an empty
+      // "No items to show" menu.
+      if (isTotpField && cipher.type === CipherType.Login && !cipher.login?.totp) {
         continue;
       }
 
