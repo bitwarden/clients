@@ -8,6 +8,7 @@ import { uuidAsString } from "../../platform/abstractions/sdk/sdk.service";
 import { SendView } from "../../tools/send/models/view/send.view";
 import { OrganizationId, UserId } from "../../types/guid";
 import { SearchService as SearchServiceAbstraction } from "../abstractions/search.service";
+import { FieldType } from "../enums/field-type.enum";
 import { CipherViewLike, CipherViewLikeUtils } from "../utils/cipher-view-like-utils";
 
 import { LunrSearchService } from "./lunr-search.service";
@@ -106,68 +107,66 @@ export class SearchService implements SearchServiceAbstraction {
 
   @measured(PERF_TRACK_GROUP, PERF_TRACK)
   searchCiphersBasic<C extends CipherViewLike>(ciphers: C[], query: string) {
-    // Basic search works by splitting the query into parts. Each part must occur somewhere in the vault item.
-    // A vault item consists of targets. A target is extracted from the various information in the vault item, such as name, notes.
+    // Basic search works by splitting the query into parts. Each part must occur somewhere in the vault item:
+    // its name, URI hostnames, subtitle, notes or text custom fields. Order does not matter, so
+    // "mycomp mail" matches "Email Work MyCompany" and "alice archived" matches by username and notes.
     //
-    // For each part in the query, at least one target must contain the part.
-    // If all query parts are found in the vault item target, then the vault item matches the search.
-    //
-    // Example:
-    // {
-    //    name: "Email Work MyCompany",
-    //    username: "alice@mycompany.com",
-    //    notes: "Archived"
-    // }
-    //
-    // Valid queries:
-    // - "email work"
-    // - "alice mycompany"
-    // - "alice archived"
-    // - "work email"
-    // - "mycomp mail" (matches on MyCompany and Email)
-    //
-    // This allows a user to not have to remember the exact order they used when creating the item,
-    // leading to a more consistent search experience.
+    // Matches are ranked so the item the user means comes first: a name equal to or starting with the
+    // query, then every part starting a word of the name, then parts anywhere in the name, then the
+    // hostname, subtitle, and finally notes or fields. The sort is stable, so each rank keeps the
+    // caller's order (by name).
     const terms = normalizeSearchQuery(query.trim().toLowerCase()).split(/\s+/).filter(Boolean);
+    const phrase = terms.join(" ");
+    const ranked: { cipher: C; rank: number }[] = [];
+    for (const cipher of ciphers) {
+      const rank = this.rankCipher(cipher, terms, phrase);
+      if (rank != null) {
+        ranked.push({ cipher, rank });
+      }
+    }
+    return ranked.sort((a, b) => a.rank - b.rank).map((r) => r.cipher);
+  }
 
-    return ciphers.filter((c) => {
-      return terms.every((term) => {
-        if (c.name != null && normalizeSearchQuery(c.name.toLowerCase()).indexOf(term) > -1) {
-          return true;
-        }
-        if (term.length >= 8 && uuidAsString(c.id).startsWith(term)) {
-          return true;
-        }
-        const subtitle = CipherViewLikeUtils.subtitle(c);
-        if (subtitle != null && normalizeSearchQuery(subtitle.toLowerCase()).indexOf(term) > -1) {
-          return true;
-        }
-
-        const login = CipherViewLikeUtils.getLogin(c);
-        if (
-          login &&
-          login.uris?.length &&
-          login.uris?.some((loginUri) => {
-            if (!loginUri?.uri) {
-              return false;
-            }
-            const hostname = CipherViewLikeUtils.getUriHostname(loginUri);
-            if (!hostname) {
-              return false;
-            }
-            return normalizeSearchQuery(hostname.toLowerCase()).indexOf(term) > -1;
-          })
-        ) {
-          return true;
-        }
-
-        const notes = CipherViewLikeUtils.getNotes(c);
-        if (notes && normalizeSearchQuery(notes.toLowerCase()).indexOf(term) > -1) {
-          return true;
-        }
-        return false;
-      });
-    });
+  /** Lower is better; null when a query part matches nothing in the item. */
+  private rankCipher(c: CipherViewLike, terms: string[], phrase: string): number | null {
+    const norm = (s: string | null | undefined) => (s ? normalizeSearchQuery(s.toLowerCase()) : "");
+    const name = norm(c.name);
+    if (name.startsWith(phrase)) {
+      return name === phrase ? 0 : 1;
+    }
+    const nameWords = " " + name.replace(/[^\p{L}\p{N}]+/gu, " ");
+    // Hostnames, subtitle, then notes + text fields (ranks 4, 5, 6); only built when the name misses.
+    let others: string[] | undefined;
+    let worst = 2;
+    for (const term of terms) {
+      let rank = nameWords.includes(" " + term) ? 2 : name.includes(term) ? 3 : -1;
+      if (rank < 0) {
+        others ??= [
+          (CipherViewLikeUtils.getLogin(c)?.uris ?? [])
+            .map((u) => norm(u?.uri ? CipherViewLikeUtils.getUriHostname(u) : null))
+            .join(" "),
+          norm(CipherViewLikeUtils.subtitle(c)),
+          norm(
+            [
+              CipherViewLikeUtils.getNotes(c),
+              ...(CipherViewLikeUtils.getFields(c) ?? [])
+                // Never match hidden values; list views only carry text values, full views carry all.
+                .filter((f) =>
+                  [undefined, FieldType.Text].includes((f as { type?: FieldType }).type),
+                )
+                .map((f) => f.value),
+            ].join(" "),
+          ),
+        ];
+        const i = others.findIndex((target) => target.includes(term));
+        rank = i >= 0 ? 4 + i : term.length >= 8 && uuidAsString(c.id).startsWith(term) ? 6 : -1;
+      }
+      if (rank < 0) {
+        return null;
+      }
+      worst = Math.max(worst, rank);
+    }
+    return worst;
   }
 
   searchSends(sends: SendView[], query: string) {
