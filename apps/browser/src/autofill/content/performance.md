@@ -7,7 +7,7 @@ Lightweight instrumentation for measuring hot paths in autofill content scripts.
 Instrumentation is disabled by default. The extension build pipeline activates it when compiled with `BW_INCLUDE_CONTENT_SCRIPT_MEASUREMENTS=true`. Pair it with one of the per-browser build scripts so the manifest version and target are set:
 
 ```bash
-BW_INCLUDE_CONTENT_SCRIPT_MEASUREMENTS=true npm run build:chrome
+BW_INCLUDE_CONTENT_SCRIPT_MEASUREMENTS=true pnpm run build:chrome
 ```
 
 Production builds do not set this; the flag folds to a literal `false` at compile time, every instrumentation primitive short-circuits, and no buffers are allocated for the content script's lifetime. The build-time gate (instead of a runtime control) closes a side-channel surface that would otherwise let host pages observe autofill timing against their own DOM. See [the design doc](performance.design.md#build-time-activation-gate) for the full rationale.

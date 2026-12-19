@@ -7,8 +7,8 @@
  * - Comments and documentation
  *
  * Usage:
- *   npm run icons:migrate           # Execute migration
- *   npm run icons:migrate -- --dry-run  # Preview changes without modifying files
+ *   pnpm run icons:migrate           # Execute migration
+ *   pnpm run icons:migrate --dry-run  # Preview changes without modifying files
  */
 
 import * as fs from "fs";

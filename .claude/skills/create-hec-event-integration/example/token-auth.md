@@ -112,7 +112,7 @@ it("should work with Blumira service name", () => {
 ## Step 6 — Run unit tests
 
 ```bash
-npx jest bitwarden_license/bit-common/src/dirt/organization-integrations/models/integration-builder.spec.ts
+pnpm exec jest bitwarden_license/bit-common/src/dirt/organization-integrations/models/integration-builder.spec.ts
 ```
 
 Result: **32 tests passed**

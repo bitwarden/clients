@@ -125,7 +125,7 @@ it("should work with <ServiceName> service name", () => {
 Run the unit tests for the spec file and confirm they all pass before finishing:
 
 ```bash
-npx jest bitwarden_license/bit-common/src/dirt/organization-integrations/models/integration-builder.spec.ts
+pnpm exec jest bitwarden_license/bit-common/src/dirt/organization-integrations/models/integration-builder.spec.ts
 ```
 
 All tests must pass. If any fail, fix them before proceeding.

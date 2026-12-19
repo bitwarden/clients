@@ -282,7 +282,7 @@ function copyMacOsAutofillExtension(context) {
   // configuration that leaves it out.
   if (!fse.existsSync(extensionPath)) {
     throw new Error(
-      `Autofill extension not found at ${extensionPath}; macOS builds must include it. Build it first with one of the "build:macos-extension:*" npm scripts.`,
+      `Autofill extension not found at ${extensionPath}; macOS builds must include it. Build it first with one of the "build:macos-extension:*" package.json scripts.`,
     );
   }
   copyMacOsPlugin(context, "Autofill extension", extensionPath);

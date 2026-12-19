@@ -67,8 +67,8 @@ Before handing off to component developer, ensure:
 - [ ] **Service is complete and tested**
   - [ ] Abstract defined with JSDoc
   - [ ] Implementation complete
-  - [ ] Tests passing (`npm run test`)
-  - [ ] Types validated (`npm run test:types`)
+  - [ ] Tests passing (`pnpm run test`)
+  - [ ] Types validated (`pnpm run test:types`)
 
 - [ ] **View models have required methods**
   - [ ] Query methods for component data needs (documented)

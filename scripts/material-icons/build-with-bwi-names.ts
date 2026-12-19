@@ -105,7 +105,7 @@ ${entries.join(",\n")}${legacyEntries.length > 0 ? ",\n" + legacyEntries.join(",
     // Step 4: Compile SCSS to CSS
     // eslint-disable-next-line no-console
     console.log("\nCompiling SCSS to CSS...");
-    execSync(`npx sass ${SCSS_PATH} ${CSS_PATH} --no-source-map`, { stdio: "inherit" });
+    execSync(`pnpm exec sass ${SCSS_PATH} ${CSS_PATH} --no-source-map`, { stdio: "inherit" });
 
     // Step 5: Update TypeScript icon array
     // eslint-disable-next-line no-console

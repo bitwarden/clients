@@ -28,7 +28,7 @@ concurrently(
     },
     {
       name: "Elec",
-      command: `npx wait-on ${outputPath}/main.js ${outputPath}/index.html && npx electron --no-sandbox --inspect=5858 ${args.join(
+      command: `pnpm exec wait-on ${outputPath}/main.js ${outputPath}/index.html && pnpm exec electron --no-sandbox --inspect=5858 ${args.join(
         " ",
       )} ${outputPath} --watch`,
       prefixColor: "green",

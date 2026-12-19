@@ -73,21 +73,35 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          cache: 'npm'
-          cache-dependency-path: '**/package-lock.json'
           node-version: ${{ steps.retrieve-node-version.outputs.node_version }}
 
+      - name: Set up pnpm with Corepack
+        run: corepack enable && corepack prepare --activate
+
+      - name: Get pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-${{ runner.arch }}-
+
       - name: Install Node dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Lint unowned dependencies
-        run: npm run lint:dep-ownership
+        run: pnpm run lint:dep-ownership
 
       - name: Lint sdk-internal versions
-        run: npm run lint:sdk-internal-versions
+        run: pnpm run lint:sdk-internal-versions
 
       - name: Run linter
-        run: npm run lint
+        run: pnpm run lint
 
   # The Rust checks only look at desktop_native, so pull requests that don't touch
   # it skip them. Pushes and manual runs always lint.

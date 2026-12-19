@@ -13,7 +13,7 @@ WebSocket connections (used by the SignalR notification hub) are also gated on t
 ## Quick start
 
 ```bash
-npm run dev:reverse-proxy
+pnpm run dev:reverse-proxy
 ```
 
 Then configure your Bitwarden client (desktop, browser extension, or web vault) to use `https://localhost:8000` as its server URL.
@@ -45,13 +45,13 @@ All options can be set via environment variable or CLI argument. CLI arguments t
 Point at a remote backend:
 
 ```bash
-npm run dev:reverse-proxy -- --backend https://vault.bitwarden.com
+pnpm run dev:reverse-proxy --backend https://vault.bitwarden.com
 ```
 
 Use a different port and cookie TTL:
 
 ```bash
-RPE_PORT=9000 RPE_COOKIE_MAX_AGE=3600 npm run dev:reverse-proxy
+RPE_PORT=9000 RPE_COOKIE_MAX_AGE=3600 pnpm run dev:reverse-proxy
 ```
 
 ## Cookie rotation

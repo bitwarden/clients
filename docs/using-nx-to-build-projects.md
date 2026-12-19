@@ -1,8 +1,8 @@
 # Using Nx to Build Projects
 
-Bitwarden uses [Nx](https://nx.dev/) to make building projects from the monorepo easier. To build, lint, or test a project you'll want to reference the project's `project.json` file for available commands and their names. Then you'll run `npx nx [your_command] [your_project] [your_options]`. Run `npx nx --help` to see available options, there are many.
+Bitwarden uses [Nx](https://nx.dev/) to make building projects from the monorepo easier. To build, lint, or test a project you'll want to reference the project's `project.json` file for available commands and their names. Then you'll run `pnpm exec nx [your_command] [your_project] [your_options]`. Run `pnpm exec nx --help` to see available options, there are many.
 
-Please note: the Nx implementation is a work in progress. CI still uses the old npm builds, and we have many "legacy" libraries that use hacks to get them into the Nx project graph.
+Please note: the Nx implementation is a work in progress. CI still uses the old package.json script builds, and we have many "legacy" libraries that use hacks to get them into the Nx project graph.
 
 ## Quick Start
 
@@ -10,35 +10,35 @@ Please note: the Nx implementation is a work in progress. CI still uses the old 
 
 ```bash
 # Build a project
-npx nx build cli
-npx nx build-native desktop # Some apps have special build commands
-npx nx build state # Modern libs and apps have simple, all lowercase target names
-npx nx build @bitwarden/common # Legacy libs have a special naming convention and include the @bitwarden prefix
+pnpm exec nx build cli
+pnpm exec nx build-native desktop # Some apps have special build commands
+pnpm exec nx build state # Modern libs and apps have simple, all lowercase target names
+pnpm exec nx build @bitwarden/common # Legacy libs have a special naming convention and include the @bitwarden prefix
 
 # Test a project
-npx nx test cli
+pnpm exec nx test cli
 
 # Lint a project
-npx nx lint cli
+pnpm exec nx lint cli
 
 # Serve/watch a project (for projects with serve targets)
-npx nx serve cli
+pnpm exec nx serve cli
 
 # Build all projects that differ from origin/main
 nx affected --target=build --base=origin/main
 
 # Build, lint, and test every project at once
-npx nx run-many --target=build,test,lint --all
+pnpm exec nx run-many --target=build,test,lint --all
 
 # Most projects default to the "oss-dev" build, so if you need the bitwarden license build add a --configuration
-npx nx build cli --configuration=commercial-dev
+pnpm exec nx build cli --configuration=commercial-dev
 
 # If you need a production build drop the "dev" suffix
-npx nx build cli --configuration=oss # or "commercial"
+pnpm exec nx build cli --configuration=oss # or "commercial"
 
 # Configurations can also be passed to run-many
 # For example: to run all Bitwarden licensed builds
-npx nx run-many --target=build,test,lint --all --configuration=commercial
+pnpm exec nx run-many --target=build,test,lint --all --configuration=commercial
 
 # Outputs are distributed in a root level /dist/ folder
 
@@ -50,15 +50,15 @@ node dist/apps/cli/oss-dev/bw.js
 
 ```bash
 # See all projects
-npx nx show projects
+pnpm exec nx show projects
 
 # Run affected projects only (great for local dev and CI)
-npx nx affected:build
-npx nx affected:test
-npx nx affected:lint
+pnpm exec nx affected:build
+pnpm exec nx affected:test
+pnpm exec nx affected:lint
 
 # Show dependency graph
-npx nx dep-graph
+pnpm exec nx dep-graph
 ```
 
 ## Library Projects
@@ -67,9 +67,9 @@ Our libraries use two different Nx integration patterns depending on their migra
 
 ### Legacy Libraries
 
-Most existing libraries use a facade pattern where `project.json` delegates to existing npm scripts. This approach maintains backward compatibility with the build methods we used before introducing Nx. These libraries are considered tech debt and Platform has a focus on updating them. For an example reference `libs/common/project.json`.
+Most existing libraries use a facade pattern where `project.json` delegates to existing package.json scripts. This approach maintains backward compatibility with the build methods we used before introducing Nx. These libraries are considered tech debt and Platform has a focus on updating them. For an example reference `libs/common/project.json`.
 
-These libraries use `nx:run-script` executor to call existing npm scripts:
+These libraries use `nx:run-script` executor to call existing package.json scripts:
 
 ```json
 {
@@ -133,9 +133,9 @@ flowchart TD
     DetermineExecutor -->|nx/eslint:lint| ESLintExecutor[ESLint Executor]
 
     %% Facade Pattern Flow
-    FacadePattern --> ReadPackageJson[The run-script executor finds npm script to run in package.json]
+    FacadePattern --> ReadPackageJson[The run-script executor finds the script to run in package.json]
     ReadPackageJson --> RunNpmScript[Npm script is executed]
-    RunNpmScript --> NpmDelegates{What does the npm script do?}
+    RunNpmScript --> NpmDelegates{What does the package.json script do?}
 
     NpmDelegates -->|TypeScript| TSCompile[TypeScript compiles to JavaScript using tsconfig.json]
     NpmDelegates -->|Webpack| WebpackBuild[Webpack bundles and optimizes code]
@@ -189,17 +189,17 @@ Nx automatically caches build outputs and only rebuilds what changed:
 
 ```bash
 # First run builds everything
-npx nx build cli
+pnpm exec nx build cli
 
 # Second run uses cache (much faster)
-npx nx build cli
+pnpm exec nx build cli
 ```
 
 ### Clearing Cache
 
 ```bash
 # Clear all caches
-npx nx reset
+pnpm exec nx reset
 ```
 
 ## Additional Resources

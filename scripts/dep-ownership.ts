@@ -24,10 +24,13 @@ function hasOwner(packageName: string): boolean {
 const packageJson = JSON.parse(
   fs.readFileSync(path.join(__dirname, "..", "..", "package.json"), "utf8"),
 );
-const npmDependencies = [
-  ...Object.keys(packageJson.dependencies || {}),
-  ...Object.keys(packageJson.devDependencies || {}),
-];
+// Workspace packages (`workspace:` specifiers) are internal, so like Bitwarden Cargo crates they need no owner.
+const npmDependencies = Object.entries<string>({
+  ...packageJson.dependencies,
+  ...packageJson.devDependencies,
+})
+  .filter(([, specifier]) => !specifier.startsWith("workspace:"))
+  .map(([name]) => name);
 
 // Collect Cargo dependencies from workspace Cargo.toml
 const cargoTomlPath = path.join(

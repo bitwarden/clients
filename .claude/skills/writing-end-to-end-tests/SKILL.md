@@ -32,15 +32,15 @@ description: Write and run Playwright end-to-end tests in `e2e/playwright/` for 
 Always run the tests you wrote or touched, and report the result. A test not observed passing is not done.
 
 ```bash
-npm run test:e2e:web
-npm run test:e2e:browser   # builds the extension first
-npm run test:e2e:desktop   # builds desktop first
-npm run test:e2e:shared
+pnpm run test:e2e:web
+pnpm run test:e2e:browser   # builds the extension first
+pnpm run test:e2e:desktop   # builds desktop first
+pnpm run test:e2e:shared
 
 # Only the web suite is headless. On Linux without a display, wrap the
-# other three: xvfb-run -a npm run test:e2e:browser
+# other three: xvfb-run -a pnpm run test:e2e:browser
 ```
 
-- One test: `cd e2e/playwright && npx playwright test -c playwright.<suite>.config.ts <path> -g "<title>"`. Rebuild the client first if its code changed.
+- One test: `cd e2e/playwright && pnpm exec playwright test -c playwright.<suite>.config.ts <path> -g "<title>"`. Rebuild the client first if its code changed.
 - Bug fix: run the test without the fix too. It must fail there.
 - On failure, read `e2e/playwright/test-results/<test>/` (screenshot, `error-context.md`, `trace.zip`) before changing the test. Fix the cause, not the timeout.

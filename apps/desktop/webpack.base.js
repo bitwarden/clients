@@ -67,10 +67,12 @@ module.exports.buildConfig = function buildConfig(params) {
   const commonConfig = {
     resolve: {
       extensions: [".tsx", ".ts", ".js"],
-      symlinks: false,
+      // Follow pnpm symlinks to real paths, and fall back to hierarchical lookup so a package
+      // can resolve its own dependencies, which pnpm keeps next to it rather than at the root.
       modules: [
         path.resolve(__dirname, "../../node_modules"),
         path.resolve(process.cwd(), "node_modules"),
+        "node_modules",
       ],
       alias: params.importAliases,
     },
@@ -79,16 +81,18 @@ module.exports.buildConfig = function buildConfig(params) {
   // Pick up locally linked @bitwarden packages (notably the SDK) on `--watch`:
   //  - unmanagedPaths: content-hash them instead of trusting package.json version,
   //    which a local build never bumps. Mirrors apps/web and apps/browser.
-  //  - poll: resolve.symlinks is false, so the native macOS watcher misses changes
-  //    made at the symlink's real path. Gated on a local symlink since polling has a
-  //    real CPU cost on registry installs.
+  //  - poll: the native macOS watcher can miss changes made in a linked directory outside
+  //    the repository. Gated on a local link since polling has a real CPU cost on
+  //    registry installs.
   const sdkLinkPaths = [
     path.resolve(__dirname, "../../node_modules/@bitwarden/sdk-internal"),
     path.resolve(process.cwd(), "node_modules/@bitwarden/sdk-internal"),
   ];
+  // pnpm installs every package as a symlink into node_modules/.pnpm, so only a link whose
+  // target is outside node_modules is a locally built SDK.
   const isLocalLinkedSdk = sdkLinkPaths.some((p) => {
     try {
-      return fs.lstatSync(p).isSymbolicLink();
+      return !fs.realpathSync(p).split(path.sep).includes("node_modules");
     } catch {
       return false;
     }
@@ -136,7 +140,7 @@ module.exports.buildConfig = function buildConfig(params) {
             loader: "ts-loader",
             options: { configFile: params.main.tsConfig },
           },
-          exclude: /node_modules\/(?!(@bitwarden)\/).*/,
+          exclude: /node_modules\/(?!(\.pnpm|@bitwarden)\/).*/,
         },
         {
           test: /\.node$/,
@@ -237,7 +241,7 @@ module.exports.buildConfig = function buildConfig(params) {
             loader: "ts-loader",
             options: { configFile: params.preload.tsConfig },
           },
-          exclude: /node_modules\/(?!(@bitwarden)\/).*/,
+          exclude: /node_modules\/(?!(\.pnpm|@bitwarden)\/).*/,
         },
       ],
     },

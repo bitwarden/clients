@@ -16,6 +16,18 @@ This repository houses all Bitwarden client applications except the mobile appli
 
 Please refer to the [Clients section](https://contributing.bitwarden.com/getting-started/clients/) of the [Contributing Documentation](https://contributing.bitwarden.com/) for build instructions, recommended tooling, code style tips, and lots of other great information to get you started.
 
+## Package manager
+
+This repository uses [pnpm](https://pnpm.io/), installed through [Corepack](https://github.com/nodejs/corepack). Use the Node.js version in [`.nvmrc`](.nvmrc) (at least the version in `engines.node` in `package.json`), then run:
+
+```bash
+corepack enable
+corepack prepare --activate
+pnpm install --frozen-lockfile
+```
+
+Corepack installs the exact pnpm version pinned in the `packageManager` field of `package.json` and checks its integrity hash. Don't install pnpm globally with npm. Corepack ships with Node.js 24 and earlier; on later versions, install it first with `npm install -g corepack`.
+
 ## Related projects:
 
 - [bitwarden/server](https://github.com/bitwarden/server): The core infrastructure backend (API, database, Docker, etc).

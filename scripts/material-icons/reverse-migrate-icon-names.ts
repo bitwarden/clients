@@ -7,8 +7,8 @@
  * bidirectional support through SCSS/TypeScript mappings.
  *
  * Usage:
- *   npm run icons:reverse-migrate           # Execute reverse migration
- *   npm run icons:reverse-migrate -- --dry-run  # Preview changes without modifying files
+ *   pnpm run icons:reverse-migrate           # Execute reverse migration
+ *   pnpm run icons:reverse-migrate --dry-run  # Preview changes without modifying files
  */
 
 import * as fs from "fs";

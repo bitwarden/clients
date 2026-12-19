@@ -13,4 +13,4 @@ Import from the barrel via the `@bitwarden/bit-sm` path alias (`src/index.ts`); 
 
 ## Running tests
 
-`npm test -- bit-sm`
+`pnpm test bit-sm`

@@ -45,20 +45,20 @@ jobs:
       matrix:
         suite:
           - name: web
-            command: npm run test:e2e:web
+            command: pnpm run test:e2e:web
           # Extensions and the shared suite need a headed Chromium, hence the virtual display.
           - name: browser
-            command: xvfb-run -a npm run test:e2e:browser
+            command: xvfb-run -a pnpm run test:e2e:browser
           # Headless. Uses a copy of Playwright's Firefox patched to drive extension pages.
           - name: browser-firefox
-            command: npm run test:e2e:browser:firefox
+            command: pnpm run test:e2e:browser:firefox
             playwright_browser: firefox
           - name: shared
-            command: xvfb-run -a npm run test:e2e:shared
+            command: xvfb-run -a pnpm run test:e2e:shared
             native: true
           # Electron has no headless mode. The suite builds the Rust native module first.
           - name: desktop
-            command: xvfb-run -a npm run test:e2e:desktop
+            command: xvfb-run -a pnpm run test:e2e:desktop
             native: true
     steps:
       - name: Check out repo
@@ -92,18 +92,32 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          cache: 'npm'
-          cache-dependency-path: '**/package-lock.json'
           node-version: ${{ steps.retrieve-node-version.outputs.node_version }}
 
+      - name: Set up pnpm with Corepack
+        run: corepack enable && corepack prepare --activate
+
+      - name: Get pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-${{ runner.arch }}-
+
       - name: Install Node dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Install Playwright browser
         working-directory: e2e/playwright
         env:
           _BROWSER: ${{ matrix.suite.playwright_browser || 'chromium' }}
-        run: npx playwright install --with-deps "$_BROWSER"
+        run: pnpm exec playwright install --with-deps "$_BROWSER"
 
       - name: Log in to Azure
         uses: bitwarden/gh-actions/azure-login@main
