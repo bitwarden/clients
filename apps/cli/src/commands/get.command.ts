@@ -29,6 +29,7 @@ import { PassportExport } from "@bitwarden/common/models/export/passport.export"
 import { SecureNoteExport } from "@bitwarden/common/models/export/secure-note.export";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { getById } from "@bitwarden/common/platform/misc";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
@@ -46,7 +47,8 @@ import {
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { EncryptService } from "@bitwarden/legacy-crypto";
+import { Fingerprint, PureCrypto } from "@bitwarden/sdk-internal";
 
 import { OrganizationCollectionRequest } from "../admin-console/models/request/organization-collection.request";
 import { CollectionResponse } from "../admin-console/models/response/collection.response";
@@ -71,7 +73,6 @@ export class GetCommand extends DownloadCommand {
     private totpService: TotpService,
     private auditService: AuditService,
     private keyService: KeyService,
-    private legacyCompatKeyService: LegacyCompatKeyService,
     encryptService: EncryptService,
     private searchService: SearchService,
     protected apiService: ApiService,
@@ -680,19 +681,21 @@ export class GetCommand extends DownloadCommand {
   }
 
   private async getFingerprint(id: string) {
-    let fingerprint: string[] = null;
+    let fingerprint: Fingerprint = null;
     if (id === "me") {
       const activeUserId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
       const publicKey = await firstValueFrom(this.keyService.userPublicKey$(activeUserId));
       if (publicKey == null) {
         return Response.error("No public key available for the active user.");
       }
-      fingerprint = await this.legacyCompatKeyService.getFingerprint(activeUserId, publicKey);
+      await SdkLoadService.Ready;
+      fingerprint = PureCrypto.calculate_fingerprint(activeUserId, publicKey);
     } else if (Utils.isGuid(id)) {
       try {
         const response = await this.apiService.getUserPublicKey(id);
         const pubKey = Utils.fromB64ToArray(response.publicKey);
-        fingerprint = await this.legacyCompatKeyService.getFingerprint(id, pubKey);
+        await SdkLoadService.Ready;
+        fingerprint = PureCrypto.calculate_fingerprint(id, pubKey);
       } catch {
         // empty - handled by the null check below
       }
@@ -701,7 +704,7 @@ export class GetCommand extends DownloadCommand {
     if (fingerprint == null) {
       return Response.notFound();
     }
-    const res = new StringResponse(fingerprint.join("-"));
+    const res = new StringResponse(fingerprint);
     return Response.success(res);
   }
 }
