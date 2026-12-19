@@ -293,6 +293,15 @@ describe("VaultPopupListTableFiltersService — per-vault filters", () => {
       expect(service.cachedFilters().cipherType).toBe(CipherType.Card);
     });
 
+    it("empties the search of the vault in view", async () => {
+      service.setScope(orgA);
+      await service.setSearchText("bank");
+
+      await service.clearFilters();
+
+      expect(service.searchText()).toBe("");
+    });
+
     it("counts each request, for a mounted table to act on", async () => {
       const before = service.clearFiltersRequests();
 

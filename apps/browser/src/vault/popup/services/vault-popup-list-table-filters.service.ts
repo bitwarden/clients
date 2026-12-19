@@ -375,9 +375,9 @@ export class VaultPopupListTableFiltersService {
   readonly clearFiltersRequests = this.clearRequests.asReadonly();
 
   /**
-   * Clears the chip selection of the active user's vault in view: the stored entry, and through
-   * {@link clearFiltersRequests} what a mounted table shows. Await it before a navigation that
-   * restores the table.
+   * Clears the search and chip selection of the active user's vault in view: what is stored, and
+   * through {@link clearFiltersRequests} what a mounted table shows. Await it before a navigation
+   * that restores the table.
    */
   async clearFilters(): Promise<void> {
     const userId = this.activeUserId();
@@ -387,9 +387,12 @@ export class VaultPopupListTableFiltersService {
 
     const key = this.activeScopeKey();
     this.clearRequests.update((requests) => requests + 1);
-    await this.stateProvider
-      .getUser(userId, VAULT_TABLE_FILTERS)
-      .update((filtersByScope) => ({ ...filtersByScope, [key]: {} }));
+    await Promise.all([
+      this.setSearchText(""),
+      this.stateProvider
+        .getUser(userId, VAULT_TABLE_FILTERS)
+        .update((filtersByScope) => ({ ...filtersByScope, [key]: {} })),
+    ]);
   }
 
   /**

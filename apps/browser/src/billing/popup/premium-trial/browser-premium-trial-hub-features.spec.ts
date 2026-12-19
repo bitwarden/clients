@@ -4,7 +4,6 @@ import { BehaviorSubject, firstValueFrom } from "rxjs";
 
 import { UserId } from "@bitwarden/common/types/guid";
 
-import { VaultPopupItemsService } from "../../../vault/popup/services/vault-popup-items.service";
 import { VaultPopupListTableFiltersService } from "../../../vault/popup/services/vault-popup-list-table-filters.service";
 
 import { BrowserPremiumTrialHubFeatures } from "./browser-premium-trial-hub-features";
@@ -24,7 +23,6 @@ describe("BrowserPremiumTrialHubFeatures", () => {
   let available$: BehaviorSubject<PremiumTrialTourStop[]>;
   let progress$: BehaviorSubject<PremiumTrialProgress>;
   let premiumTrialTourService: MockProxy<PremiumTrialTourService>;
-  let vaultPopupItemsService: MockProxy<VaultPopupItemsService>;
   let vaultPopupListTableFiltersService: MockProxy<VaultPopupListTableFiltersService>;
   let sut: BrowserPremiumTrialHubFeatures;
 
@@ -41,7 +39,6 @@ describe("BrowserPremiumTrialHubFeatures", () => {
     available$ = new BehaviorSubject<PremiumTrialTourStop[]>([Health, ShareViaLink, SendFiles]);
     progress$ = new BehaviorSubject<PremiumTrialProgress>(nothingTried);
     premiumTrialTourService = mock<PremiumTrialTourService>();
-    vaultPopupItemsService = mock<VaultPopupItemsService>();
     vaultPopupListTableFiltersService = mock<VaultPopupListTableFiltersService>();
     vaultPopupListTableFiltersService.clearFilters.mockResolvedValue();
     TestBed.configureTestingModule({
@@ -52,7 +49,6 @@ describe("BrowserPremiumTrialHubFeatures", () => {
           useValue: { availableFeatures$: () => available$, progress$: () => progress$ },
         },
         { provide: PremiumTrialTourService, useValue: premiumTrialTourService },
-        { provide: VaultPopupItemsService, useValue: vaultPopupItemsService },
         {
           provide: VaultPopupListTableFiltersService,
           useValue: vaultPopupListTableFiltersService,
@@ -145,7 +141,6 @@ describe("BrowserPremiumTrialHubFeatures", () => {
       await sut.openExploreFeature(feature);
 
       // A search or filter with no matches would leave the coach mark no item to point at.
-      expect(vaultPopupItemsService.applyScopedFilter).toHaveBeenCalledWith("");
       expect(vaultPopupListTableFiltersService.clearFilters).toHaveBeenCalled();
       expect(
         vaultPopupListTableFiltersService.clearFilters.mock.invocationCallOrder[0],
@@ -177,7 +172,6 @@ describe("BrowserPremiumTrialHubFeatures", () => {
 
     expect(premiumTrialTourService.request).not.toHaveBeenCalled();
     // Reading about a feature leaves the user's search and filters as they were.
-    expect(vaultPopupItemsService.applyScopedFilter).not.toHaveBeenCalled();
     expect(vaultPopupListTableFiltersService.clearFilters).not.toHaveBeenCalled();
   });
 
