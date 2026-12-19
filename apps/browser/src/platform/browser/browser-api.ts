@@ -138,6 +138,23 @@ export class BrowserApi {
   }
 
   /**
+   * Gets the window the browser considers last focused. In some browsers
+   * (reported on Vivaldi with multiple windows) this can be a window that
+   * has already lost focus, in which case its `focused` flag is `false`
+   * even though another window is focused.
+   */
+  static async getLastFocusedWindow(): Promise<chrome.windows.Window> {
+    return new Promise((resolve) => chrome.windows.getLastFocused({ populate: false }, resolve));
+  }
+
+  /**
+   * Gets all open browser windows without populating their tabs.
+   */
+  static async getAllWindows(): Promise<chrome.windows.Window[]> {
+    return new Promise((resolve) => chrome.windows.getAll({ populate: false }, resolve));
+  }
+
+  /**
    * Gets the window with the given id.
    *
    * @param windowId - The id of the window to get.
@@ -386,6 +403,30 @@ export class BrowserApi {
     options: chrome.tabs.QueryInfo,
   ): Promise<chrome.tabs.Tab> | null {
     if (!BrowserApi.isSafariApi) {
+      const wantsCurrentWindow =
+        options.currentWindow === true || options.windowId === chrome.windows.WINDOW_ID_CURRENT;
+      if (wantsCurrentWindow) {
+        // `currentWindow` follows the browser's last-focused window. When
+        // that window reports itself as unfocused while another window is
+        // focused (reported on Vivaldi with multiple windows), the query
+        // resolves the stale window's tab, so credentials for the wrong
+        // site are offered. Query the actually focused window instead.
+        try {
+          const lastFocused = await BrowserApi.getLastFocusedWindow();
+          if (lastFocused != null && !lastFocused.focused) {
+            const focusedWindow = (await BrowserApi.getAllWindows()).find((w) => w.focused);
+            if (focusedWindow?.id != null) {
+              return await BrowserApi.tabsQueryFirst({
+                ...options,
+                currentWindow: undefined,
+                windowId: focusedWindow.id,
+              });
+            }
+          }
+        } catch {
+          // Fall through to the plain current-window query below.
+        }
+      }
       return await BrowserApi.tabsQueryFirst(options);
     }
 
