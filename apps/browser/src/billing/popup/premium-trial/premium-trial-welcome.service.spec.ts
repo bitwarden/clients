@@ -7,6 +7,8 @@ import {
   PremiumTrial,
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { ServerSettings } from "@bitwarden/common/platform/models/domain/server-settings";
 import { FakeStateProvider, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 import { DialogRef, DialogService } from "@bitwarden/components";
@@ -38,6 +40,7 @@ describe("PremiumTrialWelcomeService", () => {
   };
 
   let trial$: BehaviorSubject<PremiumTrial | null>;
+  let serverSettings$: BehaviorSubject<ServerSettings>;
   let stateProvider: FakeStateProvider;
   let dialogService: MockProxy<DialogService>;
   let sut: PremiumTrialWelcomeService;
@@ -49,6 +52,7 @@ describe("PremiumTrialWelcomeService", () => {
 
   beforeEach(() => {
     trial$ = new BehaviorSubject<PremiumTrial | null>(activeTrial);
+    serverSettings$ = new BehaviorSubject(new ServerSettings());
     stateProvider = new FakeStateProvider(mockAccountServiceWith(userId));
     dialogService = mock<DialogService>();
     dialogClosesWith(undefined);
@@ -59,6 +63,7 @@ describe("PremiumTrialWelcomeService", () => {
           provide: BillingAccountProfileStateService,
           useValue: mock<BillingAccountProfileStateService>({ premiumTrial$: () => trial$ }),
         },
+        { provide: ConfigService, useValue: { serverSettings$ } },
         { provide: DialogService, useValue: dialogService },
         { provide: StateProvider, useValue: stateProvider },
       ],
@@ -131,6 +136,13 @@ describe("PremiumTrialWelcomeService", () => {
     ["has a trial of unknown length", { ...activeTrial, lengthDays: null }],
   ])("does not open the welcome for a user who %s", async (_, trial) => {
     trial$.next(trial);
+
+    expect(await sut.conditionallyOpen(userId)).toBeUndefined();
+    expect(dialogService.open).not.toHaveBeenCalled();
+  });
+
+  it("does not open the welcome when the server suppresses onboarding interstitials", async () => {
+    serverSettings$.next(new ServerSettings({ suppressOnboardingInterstitials: true }));
 
     expect(await sut.conditionallyOpen(userId)).toBeUndefined();
     expect(dialogService.open).not.toHaveBeenCalled();

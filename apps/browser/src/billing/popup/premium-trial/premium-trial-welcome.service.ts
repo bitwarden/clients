@@ -6,6 +6,7 @@ import {
   PREMIUM_TRIAL_REMINDER_DAYS,
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import { DialogService } from "@bitwarden/components";
 import { BILLING_DISK, StateProvider, UserKeyDefinition } from "@bitwarden/state";
@@ -32,6 +33,7 @@ export const PREMIUM_TRIAL_WELCOME_SHOWN = new UserKeyDefinition<boolean>(
 @Injectable({ providedIn: "root" })
 export class PremiumTrialWelcomeService {
   private readonly billingAccountProfileStateService = inject(BillingAccountProfileStateService);
+  private readonly configService = inject(ConfigService);
   private readonly dialogService = inject(DialogService);
   private readonly stateProvider = inject(StateProvider);
 
@@ -43,6 +45,11 @@ export class PremiumTrialWelcomeService {
    * when they closed it without choosing.
    */
   async conditionallyOpen(userId: UserId): Promise<PremiumTrialWelcomeResult | null | undefined> {
+    const serverSettings = await firstValueFrom(this.configService.serverSettings$);
+    if (serverSettings?.suppressOnboardingInterstitials) {
+      return undefined;
+    }
+
     const trial = await firstValueFrom(
       this.billingAccountProfileStateService.premiumTrial$(userId),
     );
