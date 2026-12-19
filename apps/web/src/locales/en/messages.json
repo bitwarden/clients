@@ -50,8 +50,9 @@
   "criticalBadge": {
     "message": "Critical"
   },
-  "accessIntelligence": {
-    "message": "Access Intelligence"
+  "accessIntelligenceV2": {
+    "message": "Access Intelligence",
+    "description": "'Access Intelligence' is a product name and should not be translated."
   },
   "noApplicationsMatchTheseFilters": {
     "message": "No applications match these filters"
@@ -217,20 +218,23 @@
   "yourDataIsInLetsPutItToWork": {
     "message": "Your data is in. Let's put it to work."
   },
-  "takeAQuickTourOfAccessIntelligence": {
-    "message": "Take a quick tour of Access Intelligence and see exactly how to turn your org's data into action."
+  "takeAQuickTourOfAccessIntelligenceV2": {
+    "message": "Take a quick tour of Access Intelligence and see exactly how to turn your org's data into action.",
+    "description": "'Access Intelligence' is a product name and should not be translated."
   },
   "yourEntireOrgsSecurityInOneView": {
     "message": "Your entire org's security, in one view"
   },
-  "accessIntelligenceGivesYouSinglePlace": {
-    "message": "Access Intelligence gives you a single place to see every app, password, and member that's at risk."
+  "accessIntelligenceGivesYouSinglePlaceV2": {
+    "message": "Access Intelligence gives you a single place to see every app, password, and member that's at risk.",
+    "description": "'Access Intelligence' is a product name and should not be translated."
   },
   "youSetThePrioritiesWeSurfaceTheRisks": {
     "message": "You set the priorities. We surface the risks."
   },
-  "youMarkWhichAppsAreMostCritical": {
-    "message": "You mark which apps are most critical, and Access Intelligence automatically identifies the at-risk passwords that need attention first."
+  "youMarkWhichAppsAreMostCriticalV2": {
+    "message": "You mark which apps are most critical, and Access Intelligence automatically identifies the at-risk passwords that need attention first.",
+    "description": "'Access Intelligence' is a product name and should not be translated."
   },
   "trackImprovementsAcrossYourTeam": {
     "message": "Track improvements across your team"
@@ -241,11 +245,13 @@
   "importYourOrgDataToGetStarted": {
     "message": "Import your org data to get started"
   },
-  "onceItHasTheVaultData": {
-    "message": "Once it has the vault data, Access Intelligence will have everything it needs to report on your org's password health."
+  "onceItHasTheVaultDataV2": {
+    "message": "Once it has the vault data, Access Intelligence will have everything it needs to report on your org's password health.",
+    "description": "'Access Intelligence' is a product name and should not be translated."
   },
-  "accessIntelligenceWelcomeTour": {
-    "message": "Access Intelligence welcome tour"
+  "accessIntelligenceWelcomeTourV2": {
+    "message": "Access Intelligence welcome tour",
+    "description": "'Access Intelligence' is a product name and should not be translated."
   },
   "startTour": {
     "message": "Start tour"
@@ -253,8 +259,9 @@
   "noDataInOrgTitle": {
     "message": "No data found"
   },
-  "noDataInOrgDescription": {
-    "message": "Import your organization's login data to get started with Access Intelligence. Once you do that, you'll be able to:"
+  "noDataInOrgDescriptionV2": {
+    "message": "Import your organization's login data to get started with Access Intelligence. Once you do that, you'll be able to:",
+    "description": "'Access Intelligence' is a product name and should not be translated."
   },
   "feature1Title": {
     "message": "Mark applications as critical"
@@ -7611,8 +7618,9 @@
   "updateBrowser": {
     "message": "Update browser"
   },
-  "generatingYourAccessIntelligence": {
-    "message": "Generating your Access Intelligence..."
+  "generatingYourAccessIntelligenceV2": {
+    "message": "Generating your Access Intelligence...",
+    "description": "'Access Intelligence' is a product name and should not be translated."
   },
   "loadingProgress": {
     "message": "Loading progress"
@@ -7644,8 +7652,9 @@
   "riskInsightsRunReport": {
     "message": "Run report"
   },
-  "goToAccessIntelligence": {
-    "message": "Go to Access Intelligence"
+  "goToAccessIntelligenceV2": {
+    "message": "Go to Access Intelligence",
+    "description": "'Access Intelligence' is a product name and should not be translated."
   },
   "updateBrowserDesc": {
     "message": "You are using an unsupported web browser. The web vault may not function properly."

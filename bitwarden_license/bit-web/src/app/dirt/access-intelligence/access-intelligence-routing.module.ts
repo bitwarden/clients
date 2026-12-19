@@ -210,7 +210,7 @@ const sharedRouteOptions = {
   path: "",
   canActivate: [organizationPermissionsGuard(canAccessAccessIntelligence)],
   data: {
-    titleId: "accessIntelligence",
+    titleId: "accessIntelligenceV2",
   },
 };
 
