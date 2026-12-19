@@ -36,10 +36,12 @@ authenticatorData, clientDataJSON, signature) to JSON with base64url encoding.
 4. User interacts with security key
 5. Connector calls `navigator.credentials.get({ publicKey })` and serializes the assertion via `buildDataString()`
 6. Connector builds callback URI via `buildMobileDeeplinkUriFromParam("webauthn")` (`common.ts`): `deeplinkScheme=https` → `https://bitwarden.com/webauthn-callback` (host varies by region: `.eu`, `.pw`); otherwise → `bitwarden://webauthn-callback`
-7. Redirects via `document.location.replace(callbackUri + "?data=" + encodedData)` (`webauthn.ts`); a fallback "Return" button is rendered in case scripted navigation is blocked (`webauthn.ts`)
+7. Renders an enabled "Return" button that navigates to `callbackUri + "?data=" + encodedData`, and redirects automatically via `document.location.replace(...)` unless that redirect is expected to be ignored (`canAutoReturnToApp()`, `webauthn.ts`):
+   - **Custom-scheme callback** (`bitwarden://`): always redirects automatically.
+   - **`https` callback** (App Link): redirects automatically only while the page still has transient user activation (`navigator.userActivation.isActive`), or when the browser doesn't expose `navigator.userActivation`. Some browsers (e.g. Firefox for Android) only open an App Link for a user-initiated navigation, and the user activation from the button click expires a few seconds later (for example, during a slow PIN entry or key touch). In that case the connector skips the redirect and the user clicks "Return", which supplies fresh user activation (PM-45758).
 8. Mobile OS intercepts the URL and returns control to the app
 9. Mobile app receives the WebAuthn assertion data
-10. **Error path:** redirects to `callbackUri + "?error=" + encodedMessage` instead (`webauthn.ts`)
+10. **Error path:** redirects to `callbackUri + "?error=" + encodedMessage` instead, using the same automatic-redirect vs. "Return" button rule as step 7 (`webauthn.ts`)
 
 ### Web Vault / Iframe Callback
 
