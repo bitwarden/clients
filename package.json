@@ -200,7 +200,7 @@
     "big-integer": "1.6.52",
     "braintree-web-drop-in": "1.46.0",
     "buffer": "6.0.3",
-    "bufferutil": "4.1.0",
+    "bufferutil": "4.2.0",
     "chalk": "4.1.2",
     "chart.js": "4.6.1",
     "chartjs-adapter-date-fns": "3.0.0",
