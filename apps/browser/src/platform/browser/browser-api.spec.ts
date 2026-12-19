@@ -601,6 +601,71 @@ describe("BrowserApi", () => {
     });
   });
 
+  describe("isExtensionTabOpen", () => {
+    describe("when MV3 and chrome.runtime.getContexts is available", () => {
+      beforeEach(() => {
+        (chrome.runtime as any).getContexts = jest.fn();
+        jest.spyOn(BrowserApi, "manifestVersion", "get").mockReturnValue(3);
+      });
+
+      afterEach(() => {
+        delete (chrome.runtime as any).getContexts;
+      });
+
+      it("returns true when a uilocation=tab TAB context exists", async () => {
+        (chrome.runtime as any).getContexts.mockResolvedValue([
+          {
+            contextType: "TAB",
+            documentUrl:
+              "chrome-extension://id/popup/index.html?uilocation=tab#/import-source-select",
+          },
+        ]);
+
+        expect(await BrowserApi.isExtensionTabOpen()).toBe(true);
+      });
+
+      it("returns false for the toolbar popup, a popout, or a TAB without uilocation=tab", async () => {
+        (chrome.runtime as any).getContexts.mockResolvedValue([
+          { contextType: "POPUP", documentUrl: "chrome-extension://id/popup/index.html" },
+          {
+            contextType: "TAB",
+            documentUrl: "chrome-extension://id/popup/index.html?uilocation=popout",
+          },
+          { contextType: "TAB", documentUrl: "chrome-extension://id/popup/index.html" },
+        ]);
+
+        expect(await BrowserApi.isExtensionTabOpen()).toBe(false);
+      });
+    });
+
+    describe("when MV2, falls back to getExtensionViews", () => {
+      beforeEach(() => {
+        jest.spyOn(BrowserApi, "manifestVersion", "get").mockReturnValue(2);
+        delete (chrome.runtime as any).getContexts;
+      });
+
+      it("returns true when a uilocation=tab view exists", async () => {
+        chrome.extension.getViews = jest
+          .fn()
+          .mockReturnValue([
+            { location: { href: "chrome-extension://id/popup/index.html?uilocation=tab" } },
+          ]);
+
+        expect(await BrowserApi.isExtensionTabOpen()).toBe(true);
+      });
+
+      it("returns false when only a popout view exists", async () => {
+        chrome.extension.getViews = jest
+          .fn()
+          .mockReturnValue([
+            { location: { href: "chrome-extension://id/popup/index.html?uilocation=popout" } },
+          ]);
+
+        expect(await BrowserApi.isExtensionTabOpen()).toBe(false);
+      });
+    });
+  });
+
   describe("isAnyViewFocused", () => {
     describe("when MV3 and chrome.runtime.getContexts is available", () => {
       beforeEach(() => {
@@ -663,12 +728,185 @@ describe("BrowserApi", () => {
 
         expect(await BrowserApi.isAnyViewFocused()).toBe(false);
       });
+
+      describe("extension tab contexts", () => {
+        const tabContext = {
+          contextType: "TAB",
+          documentUrl:
+            "chrome-extension://id/popup/index.html?uilocation=tab#/import-source-select",
+          tabId: 5,
+          windowId: 1,
+        };
+
+        const mockTabAndWindow = (
+          tab: { active: boolean; windowId: number },
+          win: { state: string; focused: boolean } | undefined,
+        ) => {
+          (chrome.runtime as any).getContexts.mockResolvedValue([tabContext]);
+          chrome.tabs.get = jest.fn().mockResolvedValue(tab);
+          chrome.windows.get = jest.fn().mockImplementation((_id, _opts, cb) => cb(win));
+        };
+
+        beforeEach(() => {
+          (chrome as any).idle = { queryState: jest.fn().mockResolvedValue("active") };
+        });
+
+        afterEach(() => {
+          delete (chrome as any).idle;
+        });
+
+        it("returns true when the tab is selected in a window without OS focus (native file picker)", async () => {
+          mockTabAndWindow({ active: true, windowId: 1 }, { state: "normal", focused: false });
+
+          expect(await BrowserApi.isAnyViewFocused()).toBe(true);
+        });
+
+        it.each(["maximized", "fullscreen"])(
+          "returns true when the selected tab's window is %s",
+          async (state) => {
+            mockTabAndWindow({ active: true, windowId: 1 }, { state, focused: true });
+
+            expect(await BrowserApi.isAnyViewFocused()).toBe(true);
+          },
+        );
+
+        it("returns false when the tab is not the selected tab", async () => {
+          mockTabAndWindow({ active: false, windowId: 1 }, { state: "normal", focused: true });
+
+          expect(await BrowserApi.isAnyViewFocused()).toBe(false);
+        });
+
+        it("returns false when the window is minimized", async () => {
+          mockTabAndWindow({ active: true, windowId: 1 }, { state: "minimized", focused: false });
+
+          expect(await BrowserApi.isAnyViewFocused()).toBe(false);
+        });
+
+        it("returns false when the window no longer resolves", async () => {
+          mockTabAndWindow({ active: true, windowId: 1 }, undefined);
+
+          expect(await BrowserApi.isAnyViewFocused()).toBe(false);
+        });
+
+        it("returns false instead of rejecting when the tab closed mid-check", async () => {
+          mockTabAndWindow({ active: true, windowId: 1 }, { state: "normal", focused: true });
+          chrome.tabs.get = jest.fn().mockRejectedValue(new Error("No tab with id: 5."));
+
+          expect(await BrowserApi.isAnyViewFocused()).toBe(false);
+        });
+
+        it("resolves the window from the tab rather than the context", async () => {
+          mockTabAndWindow({ active: true, windowId: 2 }, { state: "normal", focused: true });
+
+          await BrowserApi.isAnyViewFocused();
+
+          expect(chrome.windows.get).toHaveBeenCalledWith(2, expect.anything(), expect.anything());
+        });
+
+        it("ignores a TAB context that is not an extension tab", async () => {
+          (chrome.runtime as any).getContexts.mockResolvedValue([
+            { ...tabContext, documentUrl: "chrome-extension://id/popup/index.html" },
+          ]);
+          chrome.tabs.get = jest.fn();
+
+          expect(await BrowserApi.isAnyViewFocused()).toBe(false);
+          expect(chrome.tabs.get).not.toHaveBeenCalled();
+        });
+
+        it("returns true when any one of several extension tabs is selected", async () => {
+          (chrome.runtime as any).getContexts.mockResolvedValue([
+            tabContext,
+            { ...tabContext, tabId: 6 },
+          ]);
+          chrome.tabs.get = jest
+            .fn()
+            .mockImplementation(async (id: number) => ({ active: id === 6, windowId: 1 }));
+          chrome.windows.get = jest
+            .fn()
+            .mockImplementation((_id, _opts, cb) => cb({ state: "normal", focused: false }));
+
+          expect(await BrowserApi.isAnyViewFocused()).toBe(true);
+        });
+
+        describe("screen lock", () => {
+          it("returns false when the screen is locked", async () => {
+            mockTabAndWindow({ active: true, windowId: 1 }, { state: "normal", focused: true });
+            (chrome as any).idle.queryState = jest.fn().mockResolvedValue("locked");
+
+            expect(await BrowserApi.isAnyViewFocused()).toBe(false);
+            expect((chrome as any).idle.queryState).toHaveBeenCalledWith(15);
+          });
+
+          it("does not treat an idle (but unlocked) screen as not in use", async () => {
+            mockTabAndWindow({ active: true, windowId: 1 }, { state: "normal", focused: true });
+            (chrome as any).idle.queryState = jest.fn().mockResolvedValue("idle");
+
+            expect(await BrowserApi.isAnyViewFocused()).toBe(true);
+          });
+
+          it("ignores the screen lock when the idle API is unavailable", async () => {
+            mockTabAndWindow({ active: true, windowId: 1 }, { state: "normal", focused: true });
+            delete (chrome as any).idle;
+
+            expect(await BrowserApi.isAnyViewFocused()).toBe(true);
+          });
+
+          it("ignores the screen lock when the idle API fails", async () => {
+            mockTabAndWindow({ active: true, windowId: 1 }, { state: "normal", focused: true });
+            (chrome as any).idle.queryState = jest.fn().mockRejectedValue(new Error("failed"));
+
+            expect(await BrowserApi.isAnyViewFocused()).toBe(true);
+          });
+
+          it("does not apply to the toolbar popup", async () => {
+            (chrome.runtime as any).getContexts.mockResolvedValue([
+              { contextType: "POPUP", documentUrl: "chrome-extension://id/popup/index.html" },
+              tabContext,
+            ]);
+            (chrome as any).idle.queryState = jest.fn().mockResolvedValue("locked");
+
+            expect(await BrowserApi.isAnyViewFocused()).toBe(true);
+          });
+        });
+      });
     });
 
     describe("when MV2, falls back to getExtensionViews", () => {
       beforeEach(() => {
         jest.spyOn(BrowserApi, "manifestVersion", "get").mockReturnValue(2);
         delete (chrome.runtime as any).getContexts;
+      });
+
+      it("returns true for a visible extension tab view even without document focus", async () => {
+        const tabView = {
+          location: { href: "chrome-extension://id/popup/index.html?uilocation=tab" },
+          document: {
+            hasFocus: jest.fn().mockReturnValue(false),
+            visibilityState: "visible",
+          },
+        };
+        chrome.extension.getViews = jest
+          .fn()
+          .mockReturnValueOnce([])
+          .mockReturnValueOnce([tabView]);
+
+        expect(await BrowserApi.isAnyViewFocused()).toBe(true);
+      });
+
+      it("returns false for a hidden extension tab view", async () => {
+        const tabView = {
+          location: { href: "chrome-extension://id/popup/index.html?uilocation=tab" },
+          document: {
+            hasFocus: jest.fn().mockReturnValue(true),
+            visibilityState: "hidden",
+          },
+        };
+        chrome.extension.getViews = jest
+          .fn()
+          .mockReturnValueOnce([])
+          .mockReturnValueOnce([tabView]);
+
+        expect(await BrowserApi.isAnyViewFocused()).toBe(false);
       });
 
       it("ignores getContexts even when available (Firefox MV2 background page bug)", async () => {

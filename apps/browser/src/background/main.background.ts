@@ -432,6 +432,7 @@ import {
   isNotificationsSupported,
 } from "../platform/system-notifications/browser-system-notification.service";
 import { fromChromeRuntimeMessaging } from "../platform/utils/from-chrome-runtime-messaging";
+import { VaultTimeoutNoticeService } from "../tools/services/vault-timeout-notice.service";
 import { ListViewsAnnouncerService } from "../vault/background/list-views-announcer.service";
 import { AtRiskCipherBadgeUpdaterService } from "../vault/services/at-risk-cipher-badge-updater.service";
 
@@ -543,6 +544,7 @@ export default class MainBackground {
   activeUserStateProvider: ActiveUserStateProvider;
   derivedStateProvider: DerivedStateProvider;
   stateProvider: StateProvider;
+  vaultTimeoutNoticeService: VaultTimeoutNoticeService;
   migrationRunner: MigrationRunner;
   taskSchedulerService: BrowserTaskSchedulerService;
   fido2Background: Fido2BackgroundAbstraction;
@@ -780,6 +782,7 @@ export default class MainBackground {
       this.globalStateProvider,
       this.derivedStateProvider,
     );
+    this.vaultTimeoutNoticeService = new VaultTimeoutNoticeService(this.stateProvider);
 
     this.taskSchedulerService = new BackgroundTaskSchedulerService(
       this.logService,
@@ -1642,6 +1645,9 @@ export default class MainBackground {
       this.sdkService,
       this,
     );
+    this.lockService.registerOnLockAction((userId, source) =>
+      this.vaultTimeoutNoticeService.recordLock(userId, source),
+    );
 
     this.vaultTimeoutService = new VaultTimeoutService(
       this.accountService,
@@ -2131,6 +2137,8 @@ export default class MainBackground {
     );
 
     const userBeingLoggedOut = userId ?? activeUserId;
+
+    await this.vaultTimeoutNoticeService.recordLogout(userBeingLoggedOut, logoutReason);
 
     await this.eventUploadService.uploadEvents(userBeingLoggedOut);
 
