@@ -13,6 +13,7 @@ import {
   OnDestroy,
   OnInit,
   signal,
+  AfterViewInit,
 } from "@angular/core";
 import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router } from "@angular/router";
@@ -175,7 +176,7 @@ const NEW_EXPERIENCE_DARK_IMG = "images/new-experience/new-experience.dark.png";
     { provide: BULK_DELETE_DIALOG, useClass: BulkDeleteDialogDesktopAdapter },
   ],
 })
-export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestroy {
+export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestroy, AfterViewInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private i18nService = inject(I18nService);
@@ -672,6 +673,13 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     if (newExperienceResult != null) {
       this.sideNavService.open.set(true);
     }
+  }
+
+  ngAfterViewInit() {
+    setTimeout(() => {
+      const input = document.querySelector<HTMLInputElement>("bit-search input");
+      input?.focus();
+    });
   }
 
   ngOnDestroy() {
