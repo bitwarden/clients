@@ -1,0 +1,35 @@
+# Maintainer: Christopher Pendlebury <chris@christopherpendlebury.com>
+pkgname=bitwarden-cli
+pkgver=2026.11.2
+pkgrel=0
+pkgdesc="Official Bitwarden command-line interface packaged for Nura on ARMv7"
+url="https://github.com/bitwarden/clients"
+arch="noarch"
+license="GPL-3.0-only"
+depends="nodejs>=22"
+makedepends="npm"
+source="package.json
+	package-lock.json
+	bw"
+builddir="$srcdir/$pkgname-$pkgver"
+sha512sums="
+03b2ee046cc204cf59e71b2682dd13bdc6249ea7c034ba6cd4f0e561ef7f6a5391f4b29760276b7e47b5fbe99526f6b4469d9f00405c73110388cafcf4c48f44  package.json
+95248b93daa4973de220945ff092255d181980cc2611e8950408c4c039329c6b8946ef312c9767e3a6be68e5a84bdc7789223625e62ef0be0b5a2fd31404d763  package-lock.json
+58f21a3ac2b7f9b107c3b27761ede7977bc688a2e6996855cc38dd0ece791972b776f5a70dd907df0075287c6e67ce1bc2a363018bc647a2e55b96eb6363d130  bw
+"
+
+prepare() {
+	mkdir -p "$builddir"
+	cp "$srcdir/package.json" "$srcdir/package-lock.json" "$builddir/"
+}
+
+build() {
+	cd "$builddir"
+	npm ci --omit=dev --ignore-scripts
+}
+
+package() {
+	install -d "$pkgdir/usr/lib/bitwarden-cli"
+	cp -a "$builddir/node_modules" "$pkgdir/usr/lib/bitwarden-cli/"
+	install -Dm755 "$srcdir/bw" "$pkgdir/usr/bin/bw"
+}

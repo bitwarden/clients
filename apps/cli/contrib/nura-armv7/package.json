@@ -1,0 +1,10 @@
+{
+  "name": "bitwarden-cli-nura-armv7",
+  "version": "2026.11.2",
+  "private": true,
+  "description": "Packaging wrapper for the official Bitwarden CLI on Nura/ARMv7",
+  "license": "GPL-3.0-only",
+  "dependencies": {
+    "@bitwarden/cli": "2026.11.2"
+  }
+}
