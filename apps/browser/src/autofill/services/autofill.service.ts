@@ -1905,6 +1905,16 @@ export default class AutofillService implements AutofillServiceInterface {
         continue;
       }
 
+      // The label keywords can pick up unrelated text, such as the options of a country
+      // picker next to a phone input, so an explicit `tel` autocomplete value wins.
+      if (
+        !filledFields.phone &&
+        AutofillService.autoCompleteTypeIncludesToken(field.autoCompleteType, "tel")
+      ) {
+        this.makeScriptActionWithValue(fillScript, identity.phone, field, filledFields);
+        continue;
+      }
+
       const keywordsList = this.getIdentityAutofillFieldKeywords(field);
       const keywordsCombined = keywordsList.join(",");
       if (this.shouldMakeIdentityTitleFillScript(filledFields, keywordsCombined)) {
