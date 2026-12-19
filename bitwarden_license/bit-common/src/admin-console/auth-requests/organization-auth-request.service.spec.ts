@@ -137,6 +137,7 @@ describe("OrganizationAuthRequestService", () => {
 
     it("should return empty list if no results and not call keyService", async () => {
       jest.spyOn(organizationAuthRequestApiService, "listPendingRequests");
+      jest.spyOn(PureCrypto, "calculate_fingerprint");
 
       const organizationId = "organizationId";
 
