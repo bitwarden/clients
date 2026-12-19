@@ -27,7 +27,7 @@ import {
 describe("PremiumTrialProgressService", () => {
   const userId = "00000000-0000-0000-0000-000000000001" as UserId;
   const otherUserId = "00000000-0000-0000-0000-000000000002" as UserId;
-  const organizationId = "organization-1" as CipherListView["organizationId"];
+  const organizationId = "organization-1" as unknown as CipherListView["organizationId"];
 
   let sends$: BehaviorSubject<Send[]>;
   let listViews$: BehaviorSubject<CipherListView[] | null>;
