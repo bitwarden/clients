@@ -2,7 +2,6 @@ import { NgModule, inject } from "@angular/core";
 import { RouterModule, Routes } from "@angular/router";
 import { map } from "rxjs";
 
-import { OrganizationUserApiService } from "@bitwarden/admin-console/common";
 import { safeProvider } from "@bitwarden/angular/platform/utils/safe-provider";
 import { componentRouteSwap } from "@bitwarden/angular/utils/component-route-swap";
 import {
@@ -23,7 +22,10 @@ import {
   ReportGenerationService,
   ReportPersistenceService,
 } from "@bitwarden/bit-common/dirt/access-intelligence/services";
-import { CriticalAppsService } from "@bitwarden/bit-common/dirt/reports/risk-insights";
+import {
+  CriticalAppsService,
+  OrganizationUserReportDetailsApiService,
+} from "@bitwarden/bit-common/dirt/reports/risk-insights";
 import {
   AllActivitiesService,
   CriticalAppsApiService,
@@ -177,7 +179,7 @@ const v2Providers = [
     deps: [
       ApiService,
       CipherService,
-      OrganizationUserApiService,
+      OrganizationUserReportDetailsApiService,
       ReportGenerationService,
       ReportPersistenceService,
       LogService,

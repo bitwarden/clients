@@ -13,10 +13,6 @@ import {
   throwError,
 } from "rxjs";
 
-import {
-  OrganizationUserApiService,
-  OrganizationUserUserDetailsResponse,
-} from "@bitwarden/admin-console/common";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import {
   CollectionAccessDetailsResponse,
@@ -30,7 +26,9 @@ import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.servi
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { LogService } from "@bitwarden/logging";
 
+import { OrganizationUserReportDetailsResponse } from "../../../../reports/risk-insights/models/api-models.types";
 import { ReportProgress } from "../../../../reports/risk-insights/models/report-models";
+import { OrganizationUserReportDetailsApiService } from "../../../../reports/risk-insights/services/api/organization-user-report-details-api.service";
 import { AccessReportView } from "../../../models";
 import { measureFlowStep } from "../../../utils/measure-flow-step.operator";
 import { AccessIntelligenceDataService } from "../../abstractions/access-intelligence-data.service";
@@ -70,7 +68,7 @@ export class DefaultAccessIntelligenceDataService extends AccessIntelligenceData
   constructor(
     private apiService: ApiService,
     private cipherService: CipherService,
-    private organizationUserApiService: OrganizationUserApiService,
+    private organizationUserReportDetailsApiService: OrganizationUserReportDetailsApiService,
     private reportGenerationService: ReportGenerationService,
     private reportPersistenceService: ReportPersistenceService,
     private logService: LogService,
@@ -523,16 +521,12 @@ export class DefaultAccessIntelligenceDataService extends AccessIntelligenceData
    */
   private loadOrganizationData$(orgId: OrganizationId): Observable<{
     ciphers: CipherView[];
-    apiUsers: ListResponse<OrganizationUserUserDetailsResponse>;
+    apiUsers: ListResponse<OrganizationUserReportDetailsResponse>;
     collections: ListResponse<CollectionAccessSource>;
   }> {
     return forkJoin({
       ciphers: this.fetchOrgLogins$(orgId, "generate"),
-      apiUsers: from(
-        this.organizationUserApiService.getAllUsers(orgId, {
-          includeGroups: true,
-        }),
-      ).pipe(
+      apiUsers: from(this.organizationUserReportDetailsApiService.getReportDetails(orgId)).pipe(
         measureFlowStep(this.logService, "Load: org members fetched", (apiUsers) => [
           ["orgMemberCount", apiUsers.data.length],
         ]),
@@ -563,7 +557,7 @@ export class DefaultAccessIntelligenceDataService extends AccessIntelligenceData
    * for use by MemberCipherMappingService.
    */
   private transformOrganizationUserData(
-    apiUsers: OrganizationUserUserDetailsResponse[],
+    apiUsers: OrganizationUserReportDetailsResponse[],
     collections: CollectionAccessSource[],
   ): {
     members: OrganizationUserView[];
