@@ -111,6 +111,8 @@ describe("AutofillInlineMenuContainer", () => {
 
       iframe = autofillInlineMenuContainer["inlineMenuPageIframe"];
       jest.spyOn(iframe.contentWindow, "postMessage");
+      iframe.dispatchEvent(new Event("load"));
+      jest.mocked(iframe.contentWindow.postMessage).mockClear();
       port = createPortSpyMock(AutofillOverlayPort.Button);
       autofillInlineMenuContainer["port"] = port;
     });
@@ -168,6 +170,45 @@ describe("AutofillInlineMenuContainer", () => {
         token: expect.any(String),
       });
       expect(iframe.contentWindow.postMessage).toHaveBeenCalledWith(expectedMessage, "*");
+    });
+
+    it("queues parent messages arriving before the iframe loads and flushes them after init", () => {
+      const container = new AutofillInlineMenuContainer();
+      const initMessage = {
+        command: "initAutofillInlineMenuList",
+        iframeUrl,
+        pageTitle,
+        portKey,
+        portName: AutofillOverlayPort.List,
+      };
+      postWindowMessage(initMessage, extensionOrigin);
+
+      const pendingIframe = container["inlineMenuPageIframe"];
+      const postMessageSpy = jest.spyOn(pendingIframe.contentWindow, "postMessage");
+      const updateMessage = {
+        command: "updateAutofillInlineMenuListCiphers",
+        portKey,
+        ciphers: [{ id: "inline-menu-cipher-0" }],
+      };
+
+      postWindowMessage(updateMessage);
+      expect(postMessageSpy).not.toHaveBeenCalled();
+
+      pendingIframe.dispatchEvent(new Event("load"));
+
+      expect(postMessageSpy).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({
+          command: "initAutofillInlineMenuList",
+          token: expect.any(String),
+        }),
+        "*",
+      );
+      expect(postMessageSpy).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({ ...updateMessage, token: expect.any(String) }),
+        "*",
+      );
     });
 
     it("ignores messages from iframe with invalid token", () => {
