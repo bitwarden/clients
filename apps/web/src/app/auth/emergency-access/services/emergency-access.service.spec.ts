@@ -34,7 +34,6 @@ import {
   EncryptService,
   EncString,
   KdfType,
-  LegacyCompatKeyService,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
 import {
@@ -63,7 +62,6 @@ import { EmergencyAccessService } from "./emergency-access.service";
 describe("EmergencyAccessService", () => {
   let emergencyAccessApiService: MockProxy<EmergencyAccessApiService>;
   let keyService: MockProxy<KeyService>;
-  let legacyCompatKeyService: MockProxy<LegacyCompatKeyService>;
   let encryptService: MockProxy<EncryptService>;
   let cipherService: MockProxy<CipherService>;
   let logService: MockProxy<LogService>;
@@ -77,7 +75,6 @@ describe("EmergencyAccessService", () => {
   beforeAll(() => {
     emergencyAccessApiService = mock<EmergencyAccessApiService>();
     keyService = mock<KeyService>();
-    legacyCompatKeyService = mock<LegacyCompatKeyService>();
     encryptService = mock<EncryptService>();
     cipherService = mock<CipherService>();
     logService = mock<LogService>();
@@ -88,7 +85,6 @@ describe("EmergencyAccessService", () => {
     emergencyAccessService = new EmergencyAccessService(
       emergencyAccessApiService,
       keyService,
-      legacyCompatKeyService,
       encryptService,
       cipherService,
       logService,

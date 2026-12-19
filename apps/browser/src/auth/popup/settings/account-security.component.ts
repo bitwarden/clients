@@ -37,6 +37,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import {
   CardComponent,
   CheckboxModule,
@@ -57,8 +58,7 @@ import {
 } from "@bitwarden/components";
 import { KeyService, BiometricStateService } from "@bitwarden/key-management";
 import { SessionTimeoutSettingsComponent } from "@bitwarden/key-management-ui";
-// eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { PureCrypto } from "@bitwarden/sdk-internal";
 import { LockService, LockSource } from "@bitwarden/unlock";
 
 import {
@@ -152,7 +152,6 @@ export class AccountSecurityComponent implements OnInit, OnDestroy {
     private vaultTimeoutSettingsService: VaultTimeoutSettingsService,
     public messagingService: MessagingService,
     private keyService: KeyService,
-    private legacyCompatKeyService: LegacyCompatKeyService,
     private userVerificationService: UserVerificationService,
     private dialogService: DialogService,
     private biometricStateService: BiometricStateService,
@@ -497,7 +496,8 @@ export class AccountSecurityComponent implements OnInit, OnDestroy {
       );
       return;
     }
-    const fingerprint = await this.legacyCompatKeyService.getFingerprint(activeUserId, publicKey);
+    await SdkLoadService.Ready;
+    const fingerprint = PureCrypto.calculate_fingerprint(activeUserId, publicKey);
 
     const dialogRef = FingerprintDialogComponent.open(this.dialogService, {
       fingerprint,

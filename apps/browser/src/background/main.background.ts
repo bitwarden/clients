@@ -1167,7 +1167,6 @@ export default class MainBackground {
       this.appIdService,
       this.masterPasswordService,
       this.keyService,
-      this.legacyCompatKeyService,
       this.encryptService,
       this.apiService,
       this.stateProvider,

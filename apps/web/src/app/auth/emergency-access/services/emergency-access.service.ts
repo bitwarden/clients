@@ -30,13 +30,13 @@ import {
   EncString,
   KdfConfig,
   KdfType,
-  LegacyCompatKeyService,
   PBKDF2KdfConfig,
 } from "@bitwarden/legacy-crypto";
 import {
   EmergencyAccessClient,
   EmergencyAccessId,
   EmergencyAccessType as SdkEmergencyAccessType,
+  PureCrypto,
 } from "@bitwarden/sdk-internal";
 
 import { EmergencyAccessType } from "../enums/emergency-access-type";
@@ -54,7 +54,6 @@ export class EmergencyAccessService {
   constructor(
     private emergencyAccessApiService: EmergencyAccessApiService,
     private keyService: KeyService,
-    private legacyCompatKeyService: LegacyCompatKeyService,
     private encryptService: EncryptService,
     private cipherService: CipherService,
     private logService: LogService,
@@ -233,8 +232,7 @@ export class EmergencyAccessService {
   ): Promise<void> {
     try {
       this.logService.debug(
-        "User's fingerprint: " +
-          (await this.legacyCompatKeyService.getFingerprint(granteeId, publicKey)).join("-"),
+        "User's fingerprint: " + PureCrypto.calculate_fingerprint(granteeId, publicKey),
       );
     } catch {
       // Ignore errors since it's just a debug message
