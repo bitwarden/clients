@@ -13,7 +13,7 @@ import {
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
-import { IconModule, TypographyModule } from "@bitwarden/components";
+import { ButtonModule, IconModule, TypographyModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 /**
@@ -47,18 +47,21 @@ import { I18nPipe } from "@bitwarden/ui-common";
         </p>
         <button
           type="button"
-          class="tw-inline-flex tw-items-center tw-gap-2 tw-self-start tw-rounded-full tw-border tw-border-solid tw-border-border-accent-primary-strong tw-bg-bg-accent-primary-strong tw-px-3 tw-py-1 tw-text-sm tw-font-medium tw-text-fg-contrast hover:tw-bg-bg-accent-primary-stronger"
+          bitButton
+          buttonType="accentPrimary"
+          size="small"
+          endIcon="bwi-arrow-right"
+          class="tw-self-start"
           data-testid="premium-trial-card-keep-premium"
           (click)="keepPremium()"
         >
           {{ "premiumTrialKeepPremium" | i18n }}
-          <bit-icon name="bwi-arrow-right" aria-hidden="true"></bit-icon>
         </button>
       </section>
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IconModule, I18nPipe, TypographyModule],
+  imports: [ButtonModule, IconModule, I18nPipe, TypographyModule],
 })
 export class DesktopPremiumTrialCardComponent {
   private readonly accountService = inject(AccountService);
