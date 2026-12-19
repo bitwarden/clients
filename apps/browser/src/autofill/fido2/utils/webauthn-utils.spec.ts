@@ -59,5 +59,21 @@ describe("WebauthnUtils", () => {
 
       expect(() => assertStructuredCloneable(mapped)).not.toThrow();
     });
+
+    it("forwards the mediation requirement", () => {
+      const options: CredentialCreationOptions = {
+        mediation: "conditional",
+        publicKey: {
+          challenge,
+          rp: { id: "example.com", name: "Example" },
+          user: { id: userId, name: "jdoe", displayName: "J. Doe" },
+          pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+        },
+      };
+
+      const mapped = WebauthnUtils.mapCredentialCreationOptions(options, false);
+
+      expect(mapped.mediation).toBe("conditional");
+    });
   });
 });
