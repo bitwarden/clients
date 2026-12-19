@@ -3,12 +3,15 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { Router, RouterModule } from "@angular/router";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject, of } from "rxjs";
+import { BehaviorSubject, of, Subject } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import { DeviceType } from "@bitwarden/common/enums";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -156,6 +159,11 @@ describe("DesktopLayoutComponent", () => {
       imports: [DesktopLayoutComponent, RouterModule.forRoot([]), NavigationModule],
       providers: [
         { provide: I18nService, useValue: i18nService },
+        // Opens a dialog when a reverse Premium trial ends.
+        {
+          provide: PremiumTrialEndPromptService,
+          useValue: { promptWhenTrialEnds$: new Subject<void>(), chipVisible$: () => of(false) },
+        },
         { provide: GlobalStateProvider, useValue: fakeGlobalStateProvider },
         { provide: DialogService, useValue: mock<DialogService>() },
         { provide: SendPolicyService, useValue: { disableSend$: of(false) } },
@@ -178,9 +186,18 @@ describe("DesktopLayoutComponent", () => {
           }),
         },
         { provide: AccountService, useValue: { activeAccount$: of({ id: userId }) } },
+        // The side nav asks whether the user was given a reverse Premium trial.
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: { premiumTrial$: () => of(null) },
+        },
         { provide: CipherArchiveService, useValue: cipherArchiveService },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
         { provide: PremiumUpgradeNudgeService, useValue: mock<PremiumUpgradeNudgeService>() },
+        {
+          provide: SubscriptionPricingServiceAbstraction,
+          useValue: { getPersonalSubscriptionPricingTiers$: () => of([]) },
+        },
         { provide: PlatformUtilsService, useValue: platformUtilsService },
         {
           provide: CoachmarkService,
@@ -266,6 +283,16 @@ describe("DesktopLayoutComponent", () => {
 
   it("keeps Send in Tools", () => {
     expect(fixture.nativeElement.querySelector("app-send-filters-nav")).toBeTruthy();
+  });
+
+  it("watches for reverse Premium trial prompts until it is destroyed", () => {
+    const prompts$ = TestBed.inject(PremiumTrialEndPromptService)
+      .promptWhenTrialEnds$ as Subject<void>;
+    expect(prompts$.observed).toBe(true);
+
+    fixture.destroy();
+
+    expect(prompts$.observed).toBe(false);
   });
 
   it("rounds the layout on macOS", () => {

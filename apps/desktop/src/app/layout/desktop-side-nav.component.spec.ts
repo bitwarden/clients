@@ -6,11 +6,12 @@ import { of } from "rxjs";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { FakeGlobalStateProvider } from "@bitwarden/common/spec";
-import { NavigationModule } from "@bitwarden/components";
+import { NavigationModule, SideNavService } from "@bitwarden/components";
 import { GlobalStateProvider } from "@bitwarden/state";
 import { VaultTourCalloutComponent } from "@bitwarden/vault";
 
 import { AccountSwitcherV2Component } from "../../auth/components/account-switcher/account-switcher-v2.component";
+import { DesktopPremiumTrialCardComponent } from "../../billing/components/desktop-premium-trial-card.component";
 
 import { DesktopSideNavComponent } from "./desktop-side-nav.component";
 
@@ -33,6 +34,9 @@ describe("DesktopSideNavComponent", () => {
   let fixture: ComponentFixture<DesktopSideNavComponent>;
 
   const fakeGlobalStateProvider = new FakeGlobalStateProvider();
+  let sideNavService: SideNavService;
+
+  const cards = () => fixture.nativeElement.querySelectorAll("app-desktop-premium-trial-card");
 
   beforeEach(async () => {
     const configService = mock<ConfigService>();
@@ -56,10 +60,21 @@ describe("DesktopSideNavComponent", () => {
       ],
     })
       .overrideComponent(DesktopSideNavComponent, {
-        remove: { imports: [AccountSwitcherV2Component, VaultTourCalloutComponent] },
+        remove: {
+          imports: [
+            AccountSwitcherV2Component,
+            DesktopPremiumTrialCardComponent,
+            VaultTourCalloutComponent,
+          ],
+        },
         add: { schemas: [CUSTOM_ELEMENTS_SCHEMA] },
       })
       .compileComponents();
+
+    // The side nav only renders the slots the trial card goes in while it is expanded.
+    sideNavService = TestBed.inject(SideNavService);
+    sideNavService.userCollapsePreference.set("open");
+    sideNavService.open.set(true);
 
     fixture = TestBed.createComponent(DesktopSideNavComponent);
     component = fixture.componentInstance;
@@ -86,6 +101,14 @@ describe("DesktopSideNavComponent", () => {
     fixture.detectChanges();
 
     expect(component.variant()).toBe("secondary");
+  });
+
+  // The side nav renders only its callout slot at the bottom of the navigation.
+  it("puts the trial card in the callout slot", () => {
+    expect(
+      fixture.nativeElement.querySelector("[data-footer] app-desktop-premium-trial-card"),
+    ).not.toBeNull();
+    expect(cards()).toHaveLength(1);
   });
 
   it.skip("passes variant to bit-side-nav", () => {
