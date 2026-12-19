@@ -20,6 +20,7 @@ import {
 } from "@bitwarden/components";
 // eslint-disable-next-line no-restricted-imports
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { I18nPipe } from "@bitwarden/ui-common";
 import {
   EnterBillingAddressComponent,
@@ -140,7 +141,10 @@ export class SetupComponent implements OnInit, OnDestroy {
         return;
       }
       const activeUserId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
-      const providerKey = await this.legacyCompatKeyService.makeOrgKey<ProviderKey>(activeUserId);
+      const providerKey = await this.legacyCompatKeyService.makeOrgKey<ProviderKey>(
+        activeUserId,
+        UnsignedSharedKeyNamespace.ProviderKey,
+      );
       const key = providerKey[0].encryptedString;
 
       const paymentMethod = await this.enterPaymentMethodComponent.tokenize();
