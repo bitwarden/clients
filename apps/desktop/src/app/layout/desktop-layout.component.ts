@@ -44,8 +44,8 @@ export class DesktopLayoutComponent {
   protected readonly logo = PasswordManagerLogo;
 
   /**
-   * Tells the user once when their reverse Premium trial has ended. Subscribed here because this
-   * screen is only shown to a signed-in user with an unlocked vault.
+   * Shows the reverse Premium trial's reminder and trial-ended prompts. Subscribed here because
+   * this screen is only shown to a signed-in user with an unlocked vault.
    */
   private readonly premiumTrialEndPrompt = inject(PremiumTrialEndPromptService)
     .promptWhenTrialEnds$.pipe(takeUntilDestroyed())
