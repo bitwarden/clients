@@ -73,7 +73,7 @@ Any additional context the user provides.
 
 ### Step 0: Collect Required Arguments
 
-**BEFORE starting any work**, verify ALL required arguments are provided:
+**BEFORE starting any work**, check that this session was started from `e2e/dotnet/`. `/e2e-dotnet-automate-execute` reads this plan from the same conversation and only runs in a session started there, so if this session started at the repo root, tell the user to restart Claude from `e2e/dotnet/` and plan there. Then verify ALL required arguments are provided:
 
 1. **Gherkin Test Case** - Must be provided
 2. **Test Case ID** - If missing, ask user for Testmo test case ID
@@ -191,7 +191,7 @@ Use `TaskCreate`/`TaskUpdate` to track analysis progress:
 
 Review the plan above. You can:
 
-- **Accept as-is**: Run `/e2e-dotnet-automate-execute` to generate the code. If Claude was started from the repo root, restart it from `e2e/dotnet/` first
+- **Accept as-is**: Run `/e2e-dotnet-automate-execute` in this session to generate the code
 - **Modify**: Tell me what to change (different test class, different name, etc.) and I'll update the plan
 - **Cancel**: No code will be written
 

@@ -86,7 +86,7 @@ dotnet format
 
 ### Step 5: Run the Affected Tests
 
-Run each test the plan touched, including every test under the plan's Possible Product Bugs, with `dotnet test Bitwarden.{Platform}.Tests --filter "Description=<testmo-id>"` from `e2e/dotnet/`. Running needs a configured environment and Seeder settings (see `e2e/dotnet/.claude/references/configuration-decision-rule.md`). If they aren't set up, say the test wasn't run instead of reporting it as passing. Report Possible Product Bugs as the plan's entries plus any new failures, and mark each one confirmed (ran and failed) or not run.
+Run each test the plan touched, including every test under the plan's Possible Product Bugs, with `dotnet test Bitwarden.{Platform}.Tests --filter "Description=<testmo-id>"` from `e2e/dotnet/`. Running needs a configured environment and Seeder settings (see `e2e/dotnet/.claude/references/configuration-decision-rule.md`). If they aren't set up, say the test wasn't run instead of reporting it as passing. Confirm the output shows the test ran (e.g. `Total tests: 1`). If no test matched the filter, report it as not run, never as passed. Before running, state the target environment and whether it includes the PR's build. If it doesn't, mark each affected test "not run: environment lacks PR". Diagnose and fix failures caused by changes made in Steps 1 to 3 before reporting. Report Possible Product Bugs as the plan's entries plus any new failure whose cause is product behavior, and mark each one confirmed (ran and failed) or not run.
 
 If the build fails, analyze errors and fix issues before reporting.
 

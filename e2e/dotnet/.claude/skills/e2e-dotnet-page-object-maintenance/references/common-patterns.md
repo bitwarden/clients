@@ -27,6 +27,8 @@ Browser.Wait.Until(WaitConditions.PageIsLoaded());
 Browser.Wait.For(30).Until(driver => condition);
 ```
 
+Use `Wait.Until` to wait before acting. To assert an async value, use a polling constraint, e.g. `Assert.That(() => page.Table.RowExists(name), Is.True.After(10000, 250))` (rule 09). Asserting on a `Wait.Until` result can't fail.
+
 ## File Download Pattern
 
 ### Search Command (Run This First!)
@@ -106,6 +108,6 @@ Glob pattern: "**/Bitwarden.{Platform}.Tests/**/*Tests.cs"
 1. ❌ Using `Thread.Sleep()` anywhere
 2. ❌ Custom polling loops when explicit waits exist
 3. ❌ Not searching for existing utilities (DirectoryHelper, FileGenerator, etc.)
-4. ❌ Writing custom wait logic instead of using `Browser.Wait.Until()`
+4. ❌ Hand-rolled polling loops instead of `Wait.Until` or a polling constraint
 5. ❌ Polling for a download with `File.Exists()` or `FileExists()` instead of `DirectoryHelper.DownloadsDirectory.SubDirectory().WaitForFile()`
 6. ❌ Implementing features found in existing page objects

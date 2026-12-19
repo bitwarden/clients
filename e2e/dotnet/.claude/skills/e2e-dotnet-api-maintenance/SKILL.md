@@ -33,4 +33,4 @@ Writes under `e2e/dotnet/Bitwarden.API/` and `e2e/dotnet/Bitwarden.API.Admin/` o
 
 ## Done When
 
-`dotnet build` and `dotnet format` in `e2e/dotnet/` succeed, or, after a removal, the only build errors are in the test-project callers listed for hand-off. Report each wrapper added or removed with its file path.
+`dotnet build` in `e2e/dotnet/`, plus `dotnet format Bitwarden.API` and `dotnet format Bitwarden.API.Admin`, succeed, or, after a removal, the only build errors are in the test-project callers listed for hand-off. Report each wrapper added or removed with its file path.
