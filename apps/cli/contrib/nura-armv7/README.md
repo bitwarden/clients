@@ -38,6 +38,30 @@ The apk was installed and smoke-tested in an Alpine 3.24 x86_64 environment
 (`bw --version`, `bw status`) to validate the package metadata, signature and
 wrapper before device installation.
 
+## Dependency overrides
+
+Bitwarden pins the CLI's npm dependencies exactly. To pick up security fixes
+without modifying the CLI code, `package.json` uses npm `overrides`:
+
+| Package | Forced version |
+| --- | --- |
+| `@koa/router` | 15.7.2 |
+| `form-data` | 4.0.7 |
+| `jsdom` | 30.1.3 |
+| `koa` | 3.3.1 |
+| `multer` | 2.5.0 |
+| `node-forge` | 1.4.5 |
+| `semver` | 7.8.6 |
+| `tldts` | 7.6.9 |
+| `tmp` | 0.2.7 |
+
+`raw-body` is intentionally left at 2.5.3: version 4.0.0 is incompatible with
+`co-body`/`koa-bodyparser`. The affected code is only reachable through
+`bw serve`, which is out of scope on a 1 GB device.
+
+The override set was validated with `npm audit` (0 reported vulnerabilities),
+a Koa JSON body-parsing test, jsdom `DOMParser`, tough-cookie/tldts, and tmp.
+
 ## Build
 
 Requirements: an Alpine 3.24 environment (x86_64 is fine), `abuild` and `npm`.
@@ -88,6 +112,9 @@ payload into `$HOME` and running them with `LD_LIBRARY_PATH`, because the SSH
 account on the tablet does not have passwordless `sudo`. The final row is from
 the installed `/usr/bin/bw` after `apk add`; installation, `bw login` and
 `bw status` were verified on the device.
+
+After the dependency overrides below were added, a user-space `bw status` run
+on the tablet measured 7.47 s and 124,276 kB peak RSS.
 
 ## Memory notes
 
