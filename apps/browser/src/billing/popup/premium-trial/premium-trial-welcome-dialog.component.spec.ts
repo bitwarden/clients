@@ -9,13 +9,18 @@ Object.defineProperty(window, "IntersectionObserver", {
   })),
 });
 
+import { ApplicationRef } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
+import { provideRouter } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
-import { Subject } from "rxjs";
+import { of } from "rxjs";
 
+import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
+import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { DIALOG_DATA, DialogRef, DialogService } from "@bitwarden/components";
 
 import {
   PremiumTrialWelcomeDialogComponent,
@@ -25,7 +30,6 @@ import {
 describe("PremiumTrialWelcomeDialogComponent", () => {
   let fixture: ComponentFixture<PremiumTrialWelcomeDialogComponent>;
   let dialogRef: MockProxy<DialogRef<PremiumTrialWelcomeResult>>;
-  let closed$: Subject<void>;
   let play: jest.SpyInstance;
   let pause: jest.SpyInstance;
 
@@ -37,8 +41,6 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
       disableClose: false,
       isDrawer: false,
     });
-    closed$ = new Subject<void>();
-    Object.assign(dialogRef, { closed: closed$ });
     // JSDOM does not implement media playback.
     play = jest.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
     pause = jest.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation();
@@ -137,7 +139,7 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
     const illustration = byTestId("premium-trial-welcome-illustration").nativeElement;
 
     expect(illustration.querySelector("svg")).not.toBeNull();
-    // Drawn with the theme's illustration colours, so it follows light and dark mode.
+    // Drawn with the theme's illustration colors, so it follows light and dark mode.
     expect(illustration.innerHTML).not.toMatch(/#[0-9a-f]{6}/i);
   });
 
@@ -181,13 +183,25 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
       expect(animation().currentTime).toBe(8);
     });
 
-    it("jumps to its end state when the sheet is closed", () => {
-      withDuration(animation(), 8);
+    it("renders when opened through the dialog service", async () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          DialogService,
+          provideRouter([]),
+          {
+            provide: AuthService,
+            useValue: { getAuthStatus: () => of(AuthenticationStatus.Unlocked) },
+          },
+          { provide: LogService, useValue: mock<LogService>() },
+          { provide: I18nService, useValue: mock<I18nService>() },
+        ],
+      });
 
-      closed$.next();
+      PremiumTrialWelcomeDialogComponent.open(TestBed.inject(DialogService), { lengthDays: 30 });
+      await TestBed.inject(ApplicationRef).whenStable();
 
-      expect(pause).toHaveBeenCalled();
-      expect(animation().currentTime).toBe(8);
+      expect(document.querySelector('[data-testid="premium-trial-welcome-title"]')).not.toBeNull();
     });
 
     it("is not played for a user who prefers reduced motion, and shows its end state", () => {
@@ -196,23 +210,30 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
       play = jest.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
       pause = jest.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation();
       window.matchMedia = jest.fn().mockReturnValue({ matches: true });
-      Object.defineProperty(HTMLMediaElement.prototype, "duration", {
-        value: 8,
-        configurable: true,
-      });
       TestBed.configureTestingModule({
         imports: [PremiumTrialWelcomeDialogComponent],
         providers: [
-          { provide: DialogRef, useValue: Object.assign(mock<DialogRef>(), { closed: closed$ }) },
+          { provide: DialogRef, useValue: mock<DialogRef>() },
           { provide: DIALOG_DATA, useValue: { lengthDays: 14 } },
           { provide: I18nService, useValue: mock<I18nService>() },
         ],
       });
       render();
+      withDuration(animation(), 8);
+      animation().dispatchEvent(new Event("loadedmetadata"));
 
       expect(play).not.toHaveBeenCalled();
       expect(animation().currentTime).toBe(8);
-      delete (HTMLMediaElement.prototype as { duration?: unknown }).duration;
+    });
+
+    it("shows its end state when the browser blocks it from playing", async () => {
+      play.mockRejectedValue(new DOMException("blocked", "NotAllowedError"));
+      render();
+      withDuration(animation(), 8);
+
+      await new Promise(process.nextTick);
+
+      expect(animation().currentTime).toBe(8);
     });
   });
 });

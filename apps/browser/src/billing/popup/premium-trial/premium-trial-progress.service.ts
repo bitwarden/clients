@@ -18,6 +18,11 @@ import { SendService } from "@bitwarden/common/tools/send/services/send.service.
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import {
+  CipherViewLike,
+  CipherViewLikeUtils,
+} from "@bitwarden/common/vault/utils/cipher-view-like-utils";
+import { SendPolicyService } from "@bitwarden/send-ui";
 import { BILLING_DISK, StateProvider, UserKeyDefinition } from "@bitwarden/state";
 
 import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
@@ -81,8 +86,9 @@ export const PREMIUM_TRIAL_FEATURES_TRIED = new UserKeyDefinition<
  * features themselves, and counts a feature tried in another window or on another device once
  * its data has synced.
  *
- * Sends and items are read in their Protected Data form and nothing is decrypted: only the type
- * of each Send, whether an item has attachments, an archived date or an authenticator key.
+ * Sends are read in their Protected Data form, and items from the vault's decrypted list. Only the
+ * type of each Send is read, and whether an item has attachments, an archived date or an
+ * authenticator key. The authenticator key itself stays encrypted.
  */
 @Injectable({ providedIn: "root" })
 export class PremiumTrialProgressService {
@@ -91,23 +97,26 @@ export class PremiumTrialProgressService {
   private readonly configService = inject(ConfigService);
   private readonly healthAccessService = inject(HealthAccessService);
   private readonly logService = inject(LogService);
+  private readonly sendPolicyService = inject(SendPolicyService);
   private readonly sendService = inject(SendService);
   private readonly stateProvider = inject(StateProvider);
 
   /**
    * The top features this user can open, in order. Health and sharing by link each have their own
-   * feature flag, and Health its own organization rules, all separate from the trial. A feature
-   * the user cannot open is not suggested to them.
+   * feature flag, and Health its own organization rules, all separate from the trial. A policy that
+   * turns Send off removes both Send features. A feature the user cannot open is not suggested to
+   * them.
    */
   availableFeatures$(userId: UserId): Observable<PremiumTrialTourStop[]> {
     return combineLatest([
       this.healthAccessService.healthEnabled$(userId),
       this.configService.getFeatureFlag$(FeatureFlag.PM34203TemporaryItemSharing),
+      this.sendPolicyService.disableSend$,
     ]).pipe(
-      map(([healthEnabled, sharingEnabled]) => [
+      map(([healthEnabled, sharingEnabled, disableSend]) => [
         ...(healthEnabled ? [PremiumTrialTourStop.Health] : []),
-        ...(sharingEnabled ? [PremiumTrialTourStop.ShareViaLink] : []),
-        PremiumTrialTourStop.SendFiles,
+        ...(sharingEnabled && !disableSend ? [PremiumTrialTourStop.ShareViaLink] : []),
+        ...(disableSend ? [] : [PremiumTrialTourStop.SendFiles]),
       ]),
     );
   }
@@ -135,21 +144,21 @@ export class PremiumTrialProgressService {
     const sends$ = this.accountService.activeAccount$.pipe(
       switchMap((account) => (account?.id === userId ? this.sendService.sends$ : of([]))),
     );
-    const seen$ = combineLatest([sends$, this.cipherService.ciphers$(userId)]).pipe(
-      map(([sends, ciphers]): PremiumTrialFeaturesTried => {
-        const items = Object.values(ciphers ?? {});
+    const seen$ = combineLatest([sends$, this.cipherService.cipherListViews$(userId)]).pipe(
+      map(([sends, views]): PremiumTrialFeaturesTried => {
+        const items: CipherViewLike[] = views ?? [];
         return {
           shareViaLink: sends.some((send) => send.type === SendType.Item),
           sendFiles: sends.some((send) => send.type === SendType.File),
           // An organization's item may carry someone else's attachment, and its attachments come
           // from the organization's plan. The archived date is each user's own.
           fileAttachments: items.some(
-            (item) => item.organizationId == null && (item.attachments?.length ?? 0) > 0,
+            (item) => item.organizationId == null && CipherViewLikeUtils.hasAttachments(item),
           ),
-          archive: items.some((item) => item.archivedDate != null),
-          // An organization's item gets its codes from the organization's plan.
+          archive: items.some((item) => CipherViewLikeUtils.isArchived(item)),
+          // An organization that provides verification codes gives them without the trial.
           verificationCodes: items.some(
-            (item) => item.organizationId == null && item.login?.totp != null,
+            (item) => !item.organizationUseTotp && !!CipherViewLikeUtils.getLogin(item)?.totp,
           ),
         };
       }),
@@ -189,7 +198,7 @@ export class PremiumTrialProgressService {
   private async remember(userId: UserId, progress: PremiumTrialProgress): Promise<void> {
     try {
       await this.stateProvider.getUser(userId, PREMIUM_TRIAL_FEATURES_TRIED).update(
-        (current) => ({
+        (current): PremiumTrialFeaturesTried => ({
           shareViaLink: (current?.shareViaLink ?? false) || progress.shareViaLink,
           sendFiles: (current?.sendFiles ?? false) || progress.sendFiles,
           fileAttachments: (current?.fileAttachments ?? false) || progress.fileAttachments,

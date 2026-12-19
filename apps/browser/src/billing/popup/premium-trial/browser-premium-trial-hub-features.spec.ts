@@ -175,7 +175,7 @@ describe("BrowserPremiumTrialHubFeatures", () => {
     expect(vaultPopupListTableFiltersService.clearFilters).not.toHaveBeenCalled();
   });
 
-  it("marks file attachments, archive and verification codes completed from the user's progress", async () => {
+  it("starts with no Explore more row completed", async () => {
     expect((await exploreMore()).map((f) => f.completed)).toEqual([
       false,
       false,
@@ -183,9 +183,16 @@ describe("BrowserPremiumTrialHubFeatures", () => {
       undefined,
       undefined,
     ]);
+  });
 
-    progress$.next({ ...nothingTried, archive: true, verificationCodes: true });
+  it.each([
+    ["fileAttachments", "premiumTrialFileAttachments"],
+    ["archive", "premiumTrialArchive"],
+    ["verificationCodes", "premiumTrialVerificationCodes"],
+  ] as const)("marks only the %s row completed once it is tried", async (field, titleKey) => {
+    progress$.next({ ...nothingTried, [field]: true });
 
-    expect((await exploreMore()).slice(0, 3).map((f) => f.completed)).toEqual([false, true, true]);
+    const completed = (await exploreMore()).filter((f) => f.completed);
+    expect(completed.map((f) => f.titleKey)).toEqual([titleKey]);
   });
 });

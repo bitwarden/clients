@@ -544,6 +544,8 @@ describe("PremiumTrialHubComponent", () => {
       expect(attachments.tagName).not.toBe("BUTTON");
       expect(attachments.textContent).toContain("premiumTrialFeatureCompleted");
       expect(attachments.textContent).not.toContain("premiumTrialFileAttachmentsDesc");
+      // A long translated title wraps instead of being cut off.
+      expect(attachments.querySelector(".tw-text-wrap")).not.toBeNull();
       expect(byTestId("premium-trial-hub-explore-archive").nativeElement.tagName).toBe("BUTTON");
     });
 
