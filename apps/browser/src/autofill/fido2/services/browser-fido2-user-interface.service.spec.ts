@@ -6,7 +6,7 @@ import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authenticatio
 
 import { BrowserApi } from "../../../platform/browser/browser-api";
 import BrowserPopupUtils from "../../../platform/browser/browser-popup-utils";
-import { flushPromises } from "../../spec/testing-utils";
+import { flushPromises, triggerWindowOnFocusedChangedEvent } from "../../spec/testing-utils";
 
 import {
   BrowserFido2Message,
@@ -45,6 +45,7 @@ describe("BrowserFido2UserInterfaceSession", () => {
   afterEach(async () => {
     await session.close();
     jest.restoreAllMocks();
+    jest.useRealTimers();
   });
 
   async function pickCredential() {
@@ -80,6 +81,73 @@ describe("BrowserFido2UserInterfaceSession", () => {
     await unlock;
     await flushPromises();
     expect(BrowserApi.focusWindow).toHaveBeenCalledTimes(1);
+  });
+
+  function openLockedPopoutInFront() {
+    authService.getAuthStatus.mockResolvedValueOnce(AuthenticationStatus.Locked);
+    jest
+      .spyOn(BrowserApi, "getWindowById")
+      .mockResolvedValueOnce(mock<chrome.windows.Window>({ focused: false, tabs: [tab] }));
+    return session.ensureUnlockedVault();
+  }
+
+  it("recovers once if the sender regains focus while the lock screen loads", async () => {
+    const unlock = openLockedPopoutInFront();
+    await flushPromises();
+    expect(BrowserApi.focusWindow).not.toHaveBeenCalled();
+
+    triggerWindowOnFocusedChangedEvent(tab.windowId);
+    await flushPromises();
+    expect(BrowserApi.focusWindow).toHaveBeenCalledWith(popout.id);
+
+    triggerWindowOnFocusedChangedEvent(tab.windowId);
+    await flushPromises();
+    expect(BrowserApi.focusWindow).toHaveBeenCalledTimes(1);
+
+    messages.next({ type: BrowserFido2MessageTypes.ConnectResponse, sessionId: session.sessionId });
+    await unlock;
+  });
+
+  it("ignores a pending focus lookup if the user switches apps", async () => {
+    const unlock = openLockedPopoutInFront();
+    await flushPromises();
+    const sender = new Subject<chrome.windows.Window>();
+    jest.spyOn(BrowserApi, "getWindowById").mockReturnValue(firstValueFrom(sender));
+
+    triggerWindowOnFocusedChangedEvent(tab.windowId);
+    triggerWindowOnFocusedChangedEvent(chrome.windows.WINDOW_ID_NONE);
+    sender.next(mock<chrome.windows.Window>({ focused: true, tabs: [tab] }));
+    await flushPromises();
+
+    expect(BrowserApi.focusWindow).not.toHaveBeenCalled();
+    messages.next({ type: BrowserFido2MessageTypes.ConnectResponse, sessionId: session.sessionId });
+    await unlock;
+  });
+
+  it("stops watching focus as soon as the vault unlocks", async () => {
+    const unlock = openLockedPopoutInFront();
+    await flushPromises();
+    messages.next({ type: BrowserFido2MessageTypes.ConnectResponse, sessionId: session.sessionId });
+    await unlock;
+
+    triggerWindowOnFocusedChangedEvent(tab.windowId);
+    await flushPromises();
+    expect(BrowserApi.getWindowById).toHaveBeenCalledTimes(1);
+    expect(BrowserApi.focusWindow).not.toHaveBeenCalled();
+  });
+
+  it("leaves later window switches alone even if the vault stays locked", async () => {
+    jest.useFakeTimers();
+    const unlock = openLockedPopoutInFront();
+    await jest.advanceTimersByTimeAsync(500);
+
+    triggerWindowOnFocusedChangedEvent(tab.windowId);
+    await jest.advanceTimersByTimeAsync(0);
+    expect(BrowserApi.getWindowById).toHaveBeenCalledTimes(1);
+    expect(BrowserApi.focusWindow).not.toHaveBeenCalled();
+
+    messages.next({ type: BrowserFido2MessageTypes.ConnectResponse, sessionId: session.sessionId });
+    await unlock;
   });
 
   it("does not block approval or refocus a session closed during the window lookup", async () => {
