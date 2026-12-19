@@ -16,6 +16,7 @@ import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.serv
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 @Injectable()
 export class WebProviderService {
@@ -63,7 +64,12 @@ export class WebProviderService {
     seats: number,
     activeUserId: UserId,
   ): Promise<void> {
-    const organizationKey = (await this.legacyCompatKeyService.makeOrgKey<OrgKey>(activeUserId))[1];
+    const organizationKey = (
+      await this.legacyCompatKeyService.makeOrgKey<OrgKey>(
+        activeUserId,
+        UnsignedSharedKeyNamespace.OrganizationKey,
+      )
+    )[1];
 
     const [publicKey, encryptedPrivateKey] =
       await this.legacyCompatKeyService.makeKeyPair(organizationKey);

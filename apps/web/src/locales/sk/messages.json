@@ -1912,6 +1912,12 @@
   "selectRow": {
     "message": "Vybrať riadok"
   },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
   "showingItemRange": {
     "message": "Zobrazuje sa $START$ – $END$ z $TOTAL$",
     "placeholders": {
@@ -3045,6 +3051,10 @@
   "warning": {
     "message": "Upozornenie"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Potvrdiť export trezoru"
   },
@@ -3882,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "Vyžaduje sa zdieľaný priečinok."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Položky budú importované do $ORGANIZATION$.",
     "placeholders": {
@@ -3893,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Presunúť všetky položky do zdieľaného priečinka"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Položky nemôžu byť importované do $ORGANIZATION$ bez zdieľaného priečinka a žiadne v ňom nespravujete. Vyberte iné umiestnenie.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Importovať položky ($COUNT$)",
@@ -5690,6 +5694,9 @@
   },
   "contactSupportShort": {
     "message": "Kontaktovať podporu"
+  },
+  "contactSupportSentenceCase": {
+    "message": "Contact support"
   },
   "updatedPaymentMethod": {
     "message": "Aktualizovať spôsob platby."
@@ -12126,6 +12133,15 @@
       }
     }
   },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "Only $COUNT$ seats left. Remove some email addresses, or contact support to add seats.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "fieldsNeedAttention": {
     "message": "Niektoré polia ($COUNT$) vyžadujú vašu pozornosť.",
     "placeholders": {
@@ -15312,9 +15328,6 @@
   "secureYourInfrastructure": {
     "message": "Zabezpečte si infraštruktúru"
   },
-  "protectYourFamilyOrBusiness": {
-    "message": "Chráňte svoju rodinu alebo podnikanie"
-  },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "Close security gaps with monitoring reports"
   },
@@ -17015,6 +17028,24 @@
   "familiesUnlimitedSharing": {
     "message": "Unlimited sharing - choose who sees what"
   },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
+  },
+  "premiumAccountsV2": {
+    "message": "6 Premium accounts"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Unlimited sharing with family members"
+  },
   "familiesUnlimitedCollections": {
     "message": "Unlimited family collections"
   },
@@ -17107,6 +17138,9 @@
   },
   "individualUpgradeDescriptionMessage": {
     "message": "Odomknite ďalšie bezpečnostné funkcie s Prémium, alebo začnite zdieľať položky s predplatným Rodiny"
+  },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Unlock more security features with Premium, or start sharing items with Families."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "Ceny sú uvedené bez dane a účtujú sa ročne."
@@ -21949,6 +21983,9 @@
   "cancelAnytime": {
     "message": "Zrušte kedykoľvek",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "subscriptionChangesBlocked": {
+    "message": "You cannot manage your subscription because an update has already been scheduled. To make further changes, contact support."
   },
   "resendInvite": {
     "message": "Resend invite",

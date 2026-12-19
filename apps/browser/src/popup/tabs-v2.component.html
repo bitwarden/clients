@@ -16,7 +16,7 @@
       {{ "generator" | i18n }}
     </bit-bottom-nav-item>
     @if (sendEnabled()) {
-      <!-- data-nav-page is how the Premium trial tour finds the tab its coach mark points at. -->
+      <!-- data-nav-page gives popovers a stable selector for a tab. -->
       <bit-bottom-nav-item
         route="/tabs/send"
         data-nav-page="/tabs/send"

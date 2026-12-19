@@ -97,10 +97,12 @@
             label="{{ 'options' | i18n }}"
           ></button>
           <bit-menu #sendOptions>
-            <button type="button" bitMenuItem (click)="onCopy(s)">
-              <bit-icon name="bwi-clone" fixedWidth />
-              {{ "copySendLink" | i18n }}
-            </button>
+            @if (!s.disabled) {
+              <button type="button" bitMenuItem (click)="onCopy(s)">
+                <bit-icon name="bwi-clone" fixedWidth />
+                {{ "copySendLink" | i18n }}
+              </button>
+            }
             @if (
               s.authType !== authType.None && !s.disabled && !disableSend() && !sendAuthRequired()
             ) {

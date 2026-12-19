@@ -3,7 +3,7 @@ import { signal } from "@angular/core";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { ActivatedRoute, convertToParamMap, Router } from "@angular/router";
 import { applicationConfig, componentWrapperDecorator, Meta, StoryObj } from "@storybook/angular";
-import { BehaviorSubject, of } from "rxjs";
+import { BehaviorSubject, NEVER, of } from "rxjs";
 
 import { CollectionService, OrganizationUserApiService } from "@bitwarden/admin-console/common";
 import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
@@ -494,7 +494,7 @@ const buildProviders = (args: StoryArgs) => {
       useValue: {
         restoreFilters$: () => of({}),
         saveFilters: () => {},
-        clearFiltersRequests: signal(0),
+        clearRequested$: NEVER,
         cachedFilters: signal({}),
         setScope: () => {},
         filterDialogOpen: signal(false),

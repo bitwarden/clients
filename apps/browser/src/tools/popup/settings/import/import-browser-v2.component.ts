@@ -1,8 +1,11 @@
 import { CommonModule } from "@angular/common";
 import { Component } from "@angular/core";
 import { Router } from "@angular/router";
+import { firstValueFrom } from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
+import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { AsyncActionsModule, ButtonModule, DialogModule } from "@bitwarden/components";
 import {
   DefaultImportMetadataService,
@@ -16,6 +19,7 @@ import {
 } from "@bitwarden/importer-ui";
 import { safeProvider } from "@bitwarden/ui-common";
 
+import { PremiumTrialTourService } from "../../../../billing/popup/premium-trial/premium-trial-tour.service";
 import { PopOutComponent } from "../../../../platform/popup/components/pop-out.component";
 import { PopupFooterComponent } from "../../../../platform/popup/layout/popup-footer.component";
 import { PopupHeaderComponent } from "../../../../platform/popup/layout/popup-header.component";
@@ -57,9 +61,15 @@ export class ImportBrowserV2Component {
   protected disabled = false;
   protected loading = false;
 
-  constructor(private router: Router) {}
+  constructor(
+    private accountService: AccountService,
+    private premiumTrialTourService: PremiumTrialTourService,
+    private router: Router,
+  ) {}
 
   protected async onSuccessfulImport(organizationId: string): Promise<void> {
+    const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+    await this.premiumTrialTourService.start(userId);
     await this.router.navigate(["/vault-settings"]);
   }
 }

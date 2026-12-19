@@ -29,7 +29,6 @@ export const PremiumTrialBerry = Object.freeze({
   Chip: "chip",
   HealthTab: "healthTab",
   SendTab: "sendTab",
-  CreateSend: "createSend",
 } as const);
 export type PremiumTrialBerry = (typeof PremiumTrialBerry)[keyof typeof PremiumTrialBerry];
 
@@ -97,9 +96,7 @@ export class PremiumTrialBerryService {
                 const steps: PremiumTrialBerry[][] = [
                   welcomeShown ? [PremiumTrialBerry.Chip] : [],
                   pointedAt(PremiumTrialTourStop.Health) ? [PremiumTrialBerry.HealthTab] : [],
-                  pointedAt(PremiumTrialTourStop.SendFiles)
-                    ? [PremiumTrialBerry.SendTab, PremiumTrialBerry.CreateSend]
-                    : [],
+                  pointedAt(PremiumTrialTourStop.SendFiles) ? [PremiumTrialBerry.SendTab] : [],
                 ];
                 return steps.map((step) =>
                   step.filter((berry) => !(cleared ?? []).includes(berry)),

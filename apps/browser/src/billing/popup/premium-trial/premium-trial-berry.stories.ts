@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { provideRouter, withHashLocation } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
-import { of } from "rxjs";
 
 import {
   HealthActive,
@@ -13,31 +12,21 @@ import {
   VaultActive,
   VaultInactive,
 } from "@bitwarden/assets/svg";
-import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import {
   BerryComponent,
   BottomNavigationComponent,
   BottomNavItemComponent,
-  ButtonModule,
   I18nMockService,
 } from "@bitwarden/components";
 
-import { PremiumTrialBerryAnchorComponent } from "./premium-trial-berry-anchor.component";
-import { PremiumTrialBerry, PremiumTrialBerryService } from "./premium-trial-berry.service";
-
-/** The two places a dot shows outside the header: on a button, and on the extension's tabs. */
+/** The trial's dots on the extension's tabs. */
 @Component({
   selector: "app-premium-trial-berry-story",
   template: `
     <div
       class="tw-flex tw-w-96 tw-flex-col tw-gap-8 tw-border tw-border-solid tw-border-secondary-300"
     >
-      <div class="tw-flex tw-justify-center tw-p-8">
-        <app-premium-trial-berry-anchor berry="createSend">
-          <button type="button" bitButton buttonType="secondary">Create Send</button>
-        </app-premium-trial-berry-anchor>
-      </div>
       <bit-bottom-navigation>
         @for (tab of tabs; track tab.page) {
           <bit-bottom-nav-item [route]="tab.page" [icon]="tab.icon" [iconActive]="tab.iconActive">
@@ -54,13 +43,7 @@ import { PremiumTrialBerry, PremiumTrialBerryService } from "./premium-trial-ber
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    BerryComponent,
-    BottomNavigationComponent,
-    BottomNavItemComponent,
-    ButtonModule,
-    PremiumTrialBerryAnchorComponent,
-  ],
+  imports: [BerryComponent, BottomNavigationComponent, BottomNavItemComponent],
 })
 class PremiumTrialBerryStoryComponent {
   /** Whether the Health and Send tabs carry the trial's dot. */
@@ -92,16 +75,6 @@ class PremiumTrialBerryStoryComponent {
   ] as const;
 }
 
-const withDots = (...berries: PremiumTrialBerry[]) =>
-  moduleMetadata({
-    providers: [
-      {
-        provide: PremiumTrialBerryService,
-        useValue: { visible$: () => of(new Set(berries)), clear: async (): Promise<void> => {} },
-      },
-    ],
-  });
-
 const meta: Meta<PremiumTrialBerryStoryComponent> = {
   title: "Browser/Billing/Premium Trial/Teal Dots",
   component: PremiumTrialBerryStoryComponent,
@@ -109,7 +82,7 @@ const meta: Meta<PremiumTrialBerryStoryComponent> = {
     docs: {
       description: {
         component:
-          "The teal dots that mark the way back to a feature a reverse Premium trial user was pointed at. On a button the dot is the design system's premium berry with its pulse: 8px of bright teal with a 2px outline and a halo that pulses three times. On a tab it is the same pulsing premium berry, projected into the tab.",
+          "The teal dots that mark the way back to a feature a reverse Premium trial user was pointed at. On a tab the dot is the design system's premium berry with its pulse, projected into the tab: 8px of bright teal with a 2px outline and a halo that pulses three times.",
       },
     },
   },
@@ -117,7 +90,6 @@ const meta: Meta<PremiumTrialBerryStoryComponent> = {
     applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
     moduleMetadata({
       providers: [
-        { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
         {
           provide: I18nService,
           useFactory: () =>
@@ -138,11 +110,8 @@ export default meta;
 
 type Story = StoryObj<PremiumTrialBerryStoryComponent>;
 
-/** The Send coach mark has been shown: dots on the Send tab and on "Create Send". */
-export const Dots: Story = {
-  args: { tabDots: true },
-  decorators: [withDots(PremiumTrialBerry.CreateSend)],
-};
+/** Dots on the Send and Health tabs. */
+export const Dots: Story = { args: { tabDots: true } };
 
-/** Nothing is due: the button and tabs are as they are for any user. */
-export const NoDots: Story = { args: { tabDots: false }, decorators: [withDots()] };
+/** Nothing is due: the tabs are as they are for any user. */
+export const NoDots: Story = { args: { tabDots: false } };

@@ -1,4 +1,3 @@
-import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { ActivatedRoute, Router } from "@angular/router";
 import { mock } from "jest-mock-extended";
@@ -11,7 +10,6 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { DialogRef, DialogService, ToastService } from "@bitwarden/components";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { UpdateLicenseDialogComponent } from "../../shared/update-license-dialog.component";
 import { UpdateLicenseDialogResult } from "../../shared/update-license-types";
@@ -20,7 +18,6 @@ import { SelfHostedPremiumComponent } from "./self-hosted-premium.component";
 
 describe("SelfHostedPremiumComponent", () => {
   const toastService = mock<ToastService>();
-  const vfo1Enabled = signal(false);
 
   function create(featureBasedUpgradePaths: boolean): SelfHostedPremiumComponent {
     const i18nService = mock<I18nService>();
@@ -45,7 +42,6 @@ describe("SelfHostedPremiumComponent", () => {
         { provide: I18nService, useValue: i18nService },
         { provide: Router, useValue: { navigate: jest.fn().mockResolvedValue(true) } },
         { provide: ToastService, useValue: toastService },
-        { provide: Vfo1TerminologyService, useValue: { enabled: vfo1Enabled } },
       ],
     }).overrideComponent(SelfHostedPremiumComponent, { set: { template: "", imports: [] } });
 
@@ -54,7 +50,6 @@ describe("SelfHostedPremiumComponent", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    vfo1Enabled.set(false);
     jest.spyOn(UpdateLicenseDialogComponent, "open").mockReturnValue({
       closed: of(UpdateLicenseDialogResult.Updated),
     } as unknown as DialogRef<UpdateLicenseDialogResult>);
@@ -84,12 +79,6 @@ describe("SelfHostedPremiumComponent", () => {
         "familiesUnlimitedCollections",
         "familiesSharedStorage",
       ]);
-    });
-
-    it("keeps the family collections wording when VFO1 is on", () => {
-      vfo1Enabled.set(true);
-
-      expect(component["familiesFeatures"]()[2]).toBe("familiesUnlimitedCollections");
     });
 
     it("shows 'upgradedToPremium' after a license upload", async () => {
@@ -124,15 +113,9 @@ describe("SelfHostedPremiumComponent", () => {
       expect(component["familiesFeatures"]()).toEqual([
         "premiumAccounts",
         "familiesUnlimitedSharing",
-        "familiesUnlimitedCollections",
+        "familiesUnlimitedSharedFolders",
         "familiesSharedStorage",
       ]);
-    });
-
-    it("lists the original shared folders wording when VFO1 is on", () => {
-      vfo1Enabled.set(true);
-
-      expect(component["familiesFeatures"]()[2]).toBe("familiesUnlimitedSharedFolders");
     });
 
     it("shows 'premiumUpdated' after a license upload", async () => {
