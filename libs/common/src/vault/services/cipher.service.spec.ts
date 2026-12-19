@@ -2128,6 +2128,63 @@ describe("Cipher Service", () => {
     });
   });
 
+  describe("keyboard shortcut rotation for a URL", () => {
+    const url = "https://example.com";
+    const login = (id: string, lastUsedDate: number) =>
+      Object.assign(new CipherView(), { id: id as CipherId, localData: { lastUsedDate } });
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      // Sorted by last use, most recent first: "a", "b", "c".
+      jest
+        .spyOn(cipherService, "getAllDecryptedForUrl")
+        .mockResolvedValue([login("c", 1), login("a", 3), login("b", 2)]);
+      jest.spyOn(cipherService, "localData$").mockReturnValue(of({}));
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    const fillNext = async () => {
+      const cipher = await cipherService.getNextCipherForUrl(url, userId);
+      cipherService.updateLastUsedIndexForUrl(url);
+      return cipher.id;
+    };
+    const fillPrevious = async () => {
+      const cipher = await cipherService.getPreviousCipherForUrl(url, userId);
+      cipherService.updateLastUsedIndexToPreviousForUrl(url);
+      return cipher?.id;
+    };
+
+    it("goes back through the logins the forward rotation filled", async () => {
+      const picked = [await fillNext(), await fillNext(), await fillPrevious(), await fillNext()];
+
+      expect(picked).toEqual(["a", "b", "a", "b"]);
+    });
+
+    it("starts the reverse rotation at the least recently used login", async () => {
+      const picked = [await fillPrevious(), await fillPrevious(), await fillPrevious()];
+
+      expect(picked).toEqual(["c", "b", "a"]);
+    });
+
+    it("restarts the reverse rotation once the rotation expires, like the forward one", async () => {
+      await fillNext();
+      await fillNext();
+
+      jest.advanceTimersByTime(3000);
+
+      expect(await fillPrevious()).toBe("c");
+    });
+
+    it("returns null when no login matches the URL", async () => {
+      jest.spyOn(cipherService, "getAllDecryptedForUrl").mockResolvedValue([]);
+
+      expect(await cipherService.getPreviousCipherForUrl(url, userId)).toBeNull();
+    });
+  });
+
   describe("saveCollectionsWithServerAdmin()", () => {
     const collectionIds = ["col-id-1", "col-id-2"];
     let cipher: Cipher;
