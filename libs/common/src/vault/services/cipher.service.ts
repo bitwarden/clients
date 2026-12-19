@@ -797,7 +797,7 @@ export class CipherService implements CipherServiceAbstraction {
     userId: UserId,
     autofillOnPageLoad = false,
   ): Promise<CipherView> {
-    return this.getCipherForUrl(url, userId, true, false, autofillOnPageLoad);
+    return this.getCipherForUrl(url, userId, "lastUsed", autofillOnPageLoad);
   }
 
   async getLastLaunchedForUrl(
@@ -805,11 +805,15 @@ export class CipherService implements CipherServiceAbstraction {
     userId: UserId,
     autofillOnPageLoad = false,
   ): Promise<CipherView> {
-    return this.getCipherForUrl(url, userId, false, true, autofillOnPageLoad);
+    return this.getCipherForUrl(url, userId, "lastLaunched", autofillOnPageLoad);
   }
 
   async getNextCipherForUrl(url: string, userId: UserId): Promise<CipherView> {
-    return this.getCipherForUrl(url, userId, false, false, false);
+    return this.getCipherForUrl(url, userId, "next", false);
+  }
+
+  async getPreviousCipherForUrl(url: string, userId: UserId): Promise<CipherView> {
+    return this.getCipherForUrl(url, userId, "previous", false);
   }
 
   async getNextCardCipher(userId: UserId): Promise<CipherView> {
@@ -844,6 +848,10 @@ export class CipherService implements CipherServiceAbstraction {
 
   updateLastUsedIndexForUrl(url: string) {
     this.sortedCiphersCache.updateLastUsedIndex(url);
+  }
+
+  updateLastUsedIndexToPreviousForUrl(url: string) {
+    this.sortedCiphersCache.updateLastUsedIndexToPrevious(url);
   }
 
   async updateLastUsedDate(id: string, userId: UserId): Promise<void> {
@@ -1720,8 +1728,7 @@ export class CipherService implements CipherServiceAbstraction {
   private async getCipherForUrl(
     url: string,
     userId: UserId,
-    lastUsed: boolean,
-    lastLaunched: boolean,
+    pick: "lastUsed" | "lastLaunched" | "next" | "previous",
     autofillOnPageLoad: boolean,
   ): Promise<CipherView> {
     const cacheKey = autofillOnPageLoad ? "autofillOnPageLoad-" + url : url;
@@ -1756,12 +1763,15 @@ export class CipherService implements CipherServiceAbstraction {
       this.sortedCiphersCache.addCiphers(cacheKey, ciphers);
     }
 
-    if (lastLaunched) {
-      return this.sortedCiphersCache.getLastLaunched(cacheKey);
-    } else if (lastUsed) {
-      return this.sortedCiphersCache.getLastUsed(cacheKey);
-    } else {
-      return this.sortedCiphersCache.getNext(cacheKey);
+    switch (pick) {
+      case "lastLaunched":
+        return this.sortedCiphersCache.getLastLaunched(cacheKey);
+      case "lastUsed":
+        return this.sortedCiphersCache.getLastUsed(cacheKey);
+      case "next":
+        return this.sortedCiphersCache.getNext(cacheKey);
+      case "previous":
+        return this.sortedCiphersCache.getPrevious(cacheKey);
     }
   }
 
