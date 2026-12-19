@@ -5,6 +5,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 
 import { FormFieldModule } from "../form-field";
 import { MultiSelectComponent } from "../multi-select/multi-select.component";
+import { SwitchComponent } from "../switch/switch.component";
 import { I18nMockService } from "../utils/i18n-mock.service";
 
 import { SelectComponent } from "./select.component";
@@ -15,7 +16,7 @@ export default {
   component: SelectComponent,
   decorators: [
     moduleMetadata({
-      imports: [SelectModule, FormFieldModule],
+      imports: [SelectModule, FormFieldModule, SwitchComponent],
       providers: [
         {
           provide: I18nService,
@@ -93,6 +94,37 @@ export const DisableSearch: Story = {
     const fifty = await screen.findByRole("option", { name: "50 rows" });
     await waitFor(() => expect(combobox).toHaveAttribute("aria-activedescendant", fifty.id));
     await expect(screen.getAllByRole("option")).toHaveLength(4);
+  },
+};
+
+export const Card: Story = {
+  render: (args) => ({
+    props: {
+      ...args,
+    },
+    template: /*html*/ `
+      <div class="tw-flex tw-flex-col tw-gap-2">
+        <bit-select-card icon="bwi-palette">
+          <bit-select [disabled]="disabled" disableSearch>
+            <bit-option value="system" label="System default"></bit-option>
+            <bit-option value="light" label="Light"></bit-option>
+            <bit-option value="dark" label="Dark"></bit-option>
+          </bit-select>
+          <bit-label>Theme</bit-label>
+          <bit-hint>Change the application's color theme</bit-hint>
+        </bit-select-card>
+        <bit-form-control-card icon="bwi-eye">
+          <bit-switch [disabled]="disabled"></bit-switch>
+          <bit-label>Show website icons</bit-label>
+          <bit-hint>Show a recognizable image next to each login</bit-hint>
+        </bit-form-control-card>
+      </div>
+    `,
+  }),
+  args: {},
+  play: async ({ canvasElement }) => {
+    const combobox = within(canvasElement).getByRole("combobox", { name: "Theme" });
+    await expect(combobox).toHaveAccessibleDescription("Change the application's color theme");
   },
 };
 
