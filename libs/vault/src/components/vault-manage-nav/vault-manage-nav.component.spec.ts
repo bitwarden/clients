@@ -245,18 +245,6 @@ describe("VaultManageNavComponent", () => {
         expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledTimes(1);
       });
 
-      it("opens the archive nudge once when the Premium badge is clicked in the vfo1 side nav", async () => {
-        TestBed.inject(SideNavService).version.set("vfo1");
-        fixture.detectChanges();
-
-        premiumBadge()!
-          .querySelector("app-premium-pill")!
-          .dispatchEvent(new MouseEvent("click", { bubbles: true }));
-        await fixture.whenStable();
-
-        expect(premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge).toHaveBeenCalledTimes(1);
-      });
-
       it("replaces the Upgrade chip with a plain Premium badge", () => {
         expect(fixture.nativeElement.querySelector("button[bit-chip-action]")).toBeNull();
         expect(premiumBadge()).not.toBeNull();

@@ -3,6 +3,15 @@ import { provideRouter, withHashLocation } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { Observable, of, throwError } from "rxjs";
 
+import {
+  PremiumTrialEndedDialogComponent,
+  PremiumTrialEndPromptService,
+  PremiumTrialExploreFeatures,
+  PremiumTrialFreePlanDialogComponent,
+  PremiumTrialHubFeatures,
+  PremiumTrialReminderDialogComponent,
+  PremiumTrialTopFeatures,
+} from "@bitwarden/angular/billing/components/premium-trial";
 import { ClientType } from "@bitwarden/client-type";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
@@ -20,16 +29,7 @@ import { CipherType } from "@bitwarden/common/vault/enums";
 import { DIALOG_DATA, DialogRef, DialogService, I18nMockService } from "@bitwarden/components";
 
 import { PremiumTrialChipComponent } from "./premium-trial-chip.component";
-import { PremiumTrialEndPromptService } from "./premium-trial-end-prompt.service";
-import { PremiumTrialEndedDialogComponent } from "./premium-trial-ended-dialog.component";
-import { PremiumTrialFreePlanDialogComponent } from "./premium-trial-free-plan-dialog.component";
-import {
-  PremiumTrialExploreFeatures,
-  PremiumTrialHubFeatures,
-  PremiumTrialTopFeatures,
-} from "./premium-trial-hub-features";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
-import { PremiumTrialReminderDialogComponent } from "./premium-trial-reminder-dialog.component";
 
 // A fixed date keeps the stories identical from one run to the next.
 const END_DATE = new Date("2027-01-31T08:30:00.000Z");
@@ -184,7 +184,7 @@ export const NoTrial: ChipStory = { decorators: [withTrial(null)] };
 
 /** The yearly premium price the hub divides by 12. */
 const priceLoads = () =>
-  of([{ id: PersonalSubscriptionPricingTierIds.Premium, passwordManager: { annualPrice: 19.8 } }]);
+  of({ id: PersonalSubscriptionPricingTierIds.Premium, passwordManager: { annualPrice: 19.8 } });
 
 const priceFails = () => throwError(() => new Error("Pricing service unavailable"));
 
@@ -204,7 +204,7 @@ const hubProviders = (
       { provide: BillingAccountProfileStateService, useValue: { premiumTrial$: () => of(trial) } },
       {
         provide: SubscriptionPricingServiceAbstraction,
-        useValue: { getPersonalSubscriptionPricingTiers$: pricingTiers },
+        useValue: { getPremiumSubscriptionPricingTier$: pricingTiers },
       },
       { provide: DialogRef, useValue: { close: async () => {} } },
       {
@@ -353,7 +353,7 @@ const endedProviders = (loginsWithVerificationCodes: number) =>
     providers: [
       {
         provide: SubscriptionPricingServiceAbstraction,
-        useValue: { getPersonalSubscriptionPricingTiers$: priceLoads },
+        useValue: { getPremiumSubscriptionPricingTier$: priceLoads },
       },
       { provide: DialogRef, useValue: { close: async () => {} } },
       {
@@ -404,7 +404,7 @@ export const TrialReminder: StoryObj<PremiumTrialReminderDialogComponent> = {
       providers: [
         {
           provide: SubscriptionPricingServiceAbstraction,
-          useValue: { getPersonalSubscriptionPricingTiers$: priceLoads },
+          useValue: { getPremiumSubscriptionPricingTier$: priceLoads },
         },
         { provide: DIALOG_DATA, useValue: { daysRemaining: 5 } },
         { provide: DialogRef, useValue: { close: async () => {} } },

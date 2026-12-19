@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/c
 import { toSignal } from "@angular/core/rxjs-interop";
 import { of, switchMap } from "rxjs";
 
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   BillingAccountProfileStateService,
@@ -10,7 +11,6 @@ import {
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { ChipActionComponent, DialogService } from "@bitwarden/components";
 
-import { PremiumTrialEndPromptService } from "./premium-trial-end-prompt.service";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
 /**
@@ -19,9 +19,9 @@ import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
  * user chooses the Free plan. Renders nothing for anyone else: users who were not given a trial,
  * users who have premium personally or from an organization, and users whose trial is behind them.
  *
- * Shared by the browser extension, web vault and desktop app. The host app must provide
- * `PremiumUpgradePromptService` and `PremiumTrialHubFeatures` in its root injector: the chip is
- * constructed wherever it is placed, and the hub it opens is created outside the chip.
+ * The extension's popup must provide `PremiumUpgradePromptService` and `PremiumTrialHubFeatures` in
+ * its root injector: the chip is constructed wherever it is placed, and the hub it opens is
+ * created outside the chip.
  */
 @Component({
   selector: "app-premium-trial-chip",

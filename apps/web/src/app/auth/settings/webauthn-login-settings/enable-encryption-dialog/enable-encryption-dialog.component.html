@@ -2,15 +2,11 @@
   [formGroup]="formGroup"
   [bitSubmit]="submit"
   bit-dialog
+  [subtitle]="credential?.name"
   dialogSize="large"
   [loading]="loading$ | async"
 >
-  <span bitDialogTitle
-    >{{ "enablePasskeyEncryption" | i18n }}
-    <span *ngIf="credential" class="tw-text-sm tw-normal-case tw-text-muted">{{
-      credential.name
-    }}</span>
-  </span>
+  <span bitDialogTitle>{{ "enablePasskeyEncryption" | i18n }} </span>
   <ng-container bitDialogContent>
     <ng-container *ngIf="!credential">
       <bit-icon

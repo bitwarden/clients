@@ -1695,6 +1695,9 @@
   "importSharedFolderRequired": {
     "message": "Vyžaduje sa zdieľaný priečinok."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Súbor obsahuje nepriradené položky. Ak chcete pokračovať, presuňte súbor do zdieľaného priečinka."
+  },
   "importIntoOrganization": {
     "message": "Položky budú importované do $ORGANIZATION$.",
     "placeholders": {
@@ -1706,15 +1709,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Presunúť všetky položky do zdieľaného priečinka"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Položky nemôžu byť importované do $ORGANIZATION$ bez zdieľaného priečinka a žiadne v ňom nespravujete. Vyberte iné umiestnenie.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Importovať položky ($COUNT$).",
@@ -1821,6 +1815,10 @@
   "warning": {
     "message": "UPOZORNENIE",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
+  },
+  "info": {
+    "message": "Informácie",
+    "description": "Screen reader label for an informational toast notification"
   },
   "warningCapitalized": {
     "message": "Upozornenie",
@@ -2943,6 +2941,18 @@
   },
   "selectRow": {
     "message": "Vybrať riadok"
+  },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
   },
   "showingItemRange": {
     "message": "Zobrazuje sa $START$ – $END$ z $TOTAL$",
@@ -8240,6 +8250,21 @@
   },
   "andMoreFeatures": {
     "message": "A ešte viac!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Vstavané overovacie kódy"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reporty o rizikových heslách"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Bezpečné ukladanie a zdieľanie súborov"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Dôveryhodné núdzové kontakty"
+  },
+  "prioritySupport247": {
+    "message": "Prioritná podpora 24/7"
   },
   "advancedOnlineSecurity": {
     "message": "Pokročilá online ochrana"
