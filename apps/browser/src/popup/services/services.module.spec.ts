@@ -2,12 +2,19 @@ import { APP_INITIALIZER, LOCALE_ID } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
 
-import { PremiumTrialHubFeatures } from "@bitwarden/angular/billing/components/premium-trial";
+import {
+  PremiumTrialChipBerry,
+  PremiumTrialHubFeatures,
+} from "@bitwarden/angular/billing/components/premium-trial";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DialogService } from "@bitwarden/components";
 
 import { BrowserPremiumTrialHubFeatures } from "../../billing/popup/premium-trial/browser-premium-trial-hub-features";
+import {
+  BrowserPremiumTrialChipBerry,
+  PremiumTrialBerryService,
+} from "../../billing/popup/premium-trial/premium-trial-berry.service";
 import { PremiumTrialProgressService } from "../../billing/popup/premium-trial/premium-trial-progress.service";
 import { PremiumTrialTourService } from "../../billing/popup/premium-trial/premium-trial-tour.service";
 import { BrowserPremiumUpgradePromptService } from "../../billing/popup/services/browser-premium-upgrade-prompt.service";
@@ -25,6 +32,9 @@ describe("ServicesModule", () => {
     TestBed.overrideProvider(ConfigService, { useValue: mock<ConfigService>() });
     TestBed.overrideProvider(DialogService, { useValue: mock<DialogService>() });
     TestBed.overrideProvider(HealthAccessService, { useValue: mock<HealthAccessService>() });
+    TestBed.overrideProvider(PremiumTrialBerryService, {
+      useValue: mock<PremiumTrialBerryService>(),
+    });
     TestBed.overrideProvider(PremiumTrialProgressService, {
       useValue: mock<PremiumTrialProgressService>(),
     });
@@ -47,5 +57,10 @@ describe("ServicesModule", () => {
 
   it("provides the trial hub's features app-wide", () => {
     expect(TestBed.inject(PremiumTrialHubFeatures)).toBeInstanceOf(BrowserPremiumTrialHubFeatures);
+  });
+
+  it("provides the trial chip's teal dot app-wide", () => {
+    // Optional for the chip, so leaving this out would not throw: the dot would just never show.
+    expect(TestBed.inject(PremiumTrialChipBerry)).toBeInstanceOf(BrowserPremiumTrialChipBerry);
   });
 });
