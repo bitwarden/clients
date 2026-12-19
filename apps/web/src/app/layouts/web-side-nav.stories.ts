@@ -67,7 +67,8 @@ const withTrial = (trial: PremiumTrial | null) =>
         provide: BillingAccountProfileStateService,
         useValue: {
           premiumTrial$: (): Observable<PremiumTrial | null> => of(trial),
-          hasPremiumFromAnySource$: (): Observable<boolean> => of(trial != null),
+          hasPremiumFromAnySource$: (): Observable<boolean> =>
+            of(trial?.status === PremiumTrialStatus.Active),
           hasPremiumFromPaidOrOrganization$: (): Observable<boolean> => of(false),
         },
       },
@@ -77,6 +78,8 @@ const withTrial = (trial: PremiumTrial | null) =>
         provide: PremiumTrialEndPromptService,
         useValue: {
           chipVisible$: (): Observable<boolean> => of(trial != null),
+          trialEndPending$: (): Observable<boolean> =>
+            of(trial?.status === PremiumTrialStatus.Ended),
           openTrialEnded: async (): Promise<void> => {},
         },
       },
@@ -161,8 +164,7 @@ export default {
         {
           provide: UpgradeFlowService,
           useValue: {
-            // Dismissed, so the stories show the pill on its own.
-            calloutDismissed$: of(true),
+            calloutDismissed$: of(false),
             upgrade: () => Promise.resolve(),
             dismissCallout: () => Promise.resolve(),
           },

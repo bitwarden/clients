@@ -2,6 +2,7 @@ import { Injectable } from "@angular/core";
 import { combineLatest, firstValueFrom, timeout, Observable, of } from "rxjs";
 import { filter, switchMap, take, map } from "rxjs/operators";
 
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { PremiumUpsellService } from "@bitwarden/angular/vault";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -44,6 +45,7 @@ export class UnifiedUpgradePromptService {
     private logService: LogService,
     private premiumUpsellService: PremiumUpsellService,
     private configService: ConfigService,
+    private premiumTrialEndPromptService: PremiumTrialEndPromptService,
   ) {}
 
   private shouldShowPrompt$: Observable<boolean> = this.accountService.activeAccount$.pipe(
@@ -61,9 +63,10 @@ export class UnifiedUpgradePromptService {
         this.hasDismissedModal$(account.id),
         this.hasOrganizations(account.id),
         of(this.premiumUpsellService.showUpsell()),
+        this.premiumTrialEndPromptService.trialEndPending$(account.id),
       ]).pipe(
-        map(([hasDismissed, hasOrganizations, hasAgeAndCount]) => {
-          return !hasDismissed && !hasOrganizations && hasAgeAndCount;
+        map(([hasDismissed, hasOrganizations, hasAgeAndCount, trialEndPending]) => {
+          return !hasDismissed && !hasOrganizations && hasAgeAndCount && !trialEndPending;
         }),
       );
     }),

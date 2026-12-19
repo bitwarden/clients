@@ -5,7 +5,6 @@ import { catchError, map, of } from "rxjs";
 
 import { ClientType } from "@bitwarden/client-type";
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
-import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { BitwardenIcon } from "@bitwarden/components";
@@ -20,9 +19,8 @@ export function injectPremiumMonthlyPrice(): Signal<string | null> {
 
   // The premium plan is billed yearly; the design quotes it per month.
   return toSignal(
-    subscriptionPricingService.getPersonalSubscriptionPricingTiers$().pipe(
-      map((tiers) => tiers.find((tier) => tier.id === PersonalSubscriptionPricingTierIds.Premium)),
-      map((tier) => tier?.passwordManager.annualPrice),
+    subscriptionPricingService.getPremiumSubscriptionPricingTier$().pipe(
+      map((tier) => tier.passwordManager.annualPrice),
       map((annualPrice) =>
         annualPrice == null ? null : formatCurrency(annualPrice / 12, locale, "$", "USD", "1.2-2"),
       ),

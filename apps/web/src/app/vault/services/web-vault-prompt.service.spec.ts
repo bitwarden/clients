@@ -50,7 +50,6 @@ describe("WebVaultPromptService", () => {
   const organizations$ = jest.fn().mockReturnValue(of([]));
   const displayUpgradePromptConditionally = jest.fn().mockResolvedValue(false);
   const promptIfDue = jest.fn().mockResolvedValue(false);
-  const trialEndPending$ = jest.fn().mockReturnValue(of(false));
   const enforceOrganizationDataOwnership = jest.fn().mockResolvedValue(undefined);
   const conditionallyShowWelcomeDialog = jest.fn().mockResolvedValue(false);
   const logError = jest.fn();
@@ -81,7 +80,7 @@ describe("WebVaultPromptService", () => {
       providers: [
         WebVaultPromptService,
         { provide: UnifiedUpgradePromptService, useValue: { displayUpgradePromptConditionally } },
-        { provide: PremiumTrialEndPromptService, useValue: { promptIfDue, trialEndPending$ } },
+        { provide: PremiumTrialEndPromptService, useValue: { promptIfDue } },
         { provide: VaultItemsTransferService, useValue: { enforceOrganizationDataOwnership } },
         { provide: PolicyService, useValue: { policies$ } },
         { provide: AccountService, useValue: { activeAccount$ } },
@@ -168,21 +167,12 @@ describe("WebVaultPromptService", () => {
       expect(promptIfDue).not.toHaveBeenCalled();
     });
 
-    it("skips the upgrade prompt while an ended trial is still waiting for a choice", async () => {
-      trialEndPending$.mockReturnValueOnce(of(true));
-
-      await service.conditionallyPromptUser();
-
-      expect(displayUpgradePromptConditionally).not.toHaveBeenCalled();
-      expect(conditionallyPromptUserForExtension).toHaveBeenCalledWith(mockUserId);
-    });
-
-    it("still shows a due trial prompt when suppressOnboardingInterstitials is enabled", async () => {
+    it("does not show a trial prompt when suppressOnboardingInterstitials is enabled", async () => {
       serverSettings$.next(new ServerSettings({ suppressOnboardingInterstitials: true }));
 
       await service.conditionallyPromptUser();
 
-      expect(promptIfDue).toHaveBeenCalledWith(mockUserId);
+      expect(promptIfDue).not.toHaveBeenCalled();
     });
 
     it("skips onboarding prompts but not policy flows while a tour is running", async () => {

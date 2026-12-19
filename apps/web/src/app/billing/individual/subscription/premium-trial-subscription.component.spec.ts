@@ -59,10 +59,11 @@ describe("PremiumTrialSubscriptionComponent", () => {
     billingAccountProfileStateService.premiumTrial$.mockReturnValue(trial$);
 
     const pricing = mock<SubscriptionPricingServiceAbstraction>();
-    (pricing.getPersonalSubscriptionPricingTiers$ as jest.Mock).mockReturnValue(
-      of([
-        { id: PersonalSubscriptionPricingTierIds.Premium, passwordManager: { annualPrice: 19.8 } },
-      ]),
+    (pricing.getPremiumSubscriptionPricingTier$ as jest.Mock).mockReturnValue(
+      of({
+        id: PersonalSubscriptionPricingTierIds.Premium,
+        passwordManager: { annualPrice: 19.8 },
+      }),
     );
 
     const i18nService = mock<I18nService>();

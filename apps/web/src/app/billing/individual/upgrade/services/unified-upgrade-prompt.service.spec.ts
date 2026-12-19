@@ -1,6 +1,7 @@
 import { mock, mockReset } from "jest-mock-extended";
 import { of, BehaviorSubject } from "rxjs";
 
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { PremiumUpsellService } from "@bitwarden/angular/vault";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService, Account } from "@bitwarden/common/auth/abstractions/account.service";
@@ -34,6 +35,7 @@ describe("UnifiedUpgradePromptService", () => {
   const mockLogService = mock<LogService>();
   const mockPremiumUpsellService = mock<PremiumUpsellService>();
   const mockConfigService = mock<ConfigService>();
+  const mockPremiumTrialEndPromptService = mock<PremiumTrialEndPromptService>();
 
   /**
    * Creates a mock DialogRef that implements the required properties for testing
@@ -65,6 +67,7 @@ describe("UnifiedUpgradePromptService", () => {
       mockLogService,
       mockPremiumUpsellService,
       mockConfigService,
+      mockPremiumTrialEndPromptService,
     );
   }
 
@@ -111,6 +114,9 @@ describe("UnifiedUpgradePromptService", () => {
 
       // Default: server settings do not suppress onboarding interstitials
       mockConfigService.serverSettings$ = of(new ServerSettings());
+
+      // Default: no ended trial is waiting for a choice
+      mockPremiumTrialEndPromptService.trialEndPending$.mockReturnValue(of(false));
     });
     it("should subscribe to account observables when checking display conditions", async () => {
       // Arrange
@@ -187,6 +193,22 @@ describe("UnifiedUpgradePromptService", () => {
       // Assert
       expect(result).toEqual(expectedResult);
       expect(mockDialogOpen).toHaveBeenCalled();
+    });
+
+    it("should not show dialog while an ended trial is still waiting for a choice", async () => {
+      // Arrange
+      mockPremiumUpsellService.showUpsell.mockReturnValue(true);
+      mockOrganizationService.memberOrganizations$.mockReturnValue(of([]));
+      mockPlatformUtilsService.isSelfHost.mockReturnValue(false);
+      mockPremiumTrialEndPromptService.trialEndPending$.mockReturnValue(of(true));
+      setupTestService();
+
+      // Act
+      const result = await sut.displayUpgradePromptConditionally();
+
+      // Assert
+      expect(result).toBeNull();
+      expect(mockDialogOpen).not.toHaveBeenCalled();
     });
 
     it("should not show dialog when account is null/undefined", async () => {

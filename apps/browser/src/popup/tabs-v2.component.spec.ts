@@ -36,7 +36,10 @@ describe("TabsV2Component", () => {
           useValue: { showClipboardSettingUpdateNotification$: of(false) },
         },
         { provide: SendPolicyService, useValue: { disableSend$: of(false) } },
-        { provide: HealthAccessService, useValue: { healthNavButton$: () => of(undefined) } },
+        {
+          provide: HealthAccessService,
+          useValue: { healthEnabled$: () => of(false), healthHasBeenOpened$: () => of(true) },
+        },
         {
           provide: VaultPopupListTableFiltersService,
           useValue: {

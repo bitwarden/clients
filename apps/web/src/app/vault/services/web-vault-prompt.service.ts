@@ -72,9 +72,7 @@ export class WebVaultPromptService {
 
     const serverSettings = await firstValueFrom(this.configService.serverSettings$);
     if (serverSettings?.suppressOnboardingInterstitials) {
-      if (!(await this.conditionallyOpenAutoConfirmDialog())) {
-        await this.premiumTrialEndPromptService.promptIfDue(userId);
-      }
+      await this.conditionallyOpenAutoConfirmDialog();
       return;
     }
 
@@ -109,14 +107,7 @@ export class WebVaultPromptService {
       return;
     }
 
-    // A user still choosing what to do about an ended trial is not also shown the general upsell.
-    const trialEndPending = await firstValueFrom(
-      this.premiumTrialEndPromptService.trialEndPending$(userId),
-    );
-    if (
-      !trialEndPending &&
-      (await this.unifiedUpgradePromptService.displayUpgradePromptConditionally())
-    ) {
+    if (await this.unifiedUpgradePromptService.displayUpgradePromptConditionally()) {
       return;
     }
 
