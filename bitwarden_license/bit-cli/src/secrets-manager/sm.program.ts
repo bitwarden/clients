@@ -2,7 +2,6 @@ import { program, Command } from "commander";
 
 import { BaseProgram } from "@bitwarden/cli/base-program";
 import { CliUtils } from "@bitwarden/cli/utils";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 
 import { ServiceContainer } from "../service-container";
 
@@ -71,7 +70,7 @@ export class SmProgram extends BaseProgram {
   }
 
   register() {
-    // Hidden from `bw --help` until the SmCli feature flag is removed.
+    // Kept out of `bw --help`; the command is still available.
     program.addCommand(this.smCommand(), { hidden: true });
   }
 
@@ -80,7 +79,6 @@ export class SmProgram extends BaseProgram {
       .description(
         "Manage Secrets Manager projects, secrets, and machine accounts in an organization.",
       )
-      .hook("preAction", () => this.exitIfFeatureFlagDisabled(FeatureFlag.SmCli))
       .addCommand(this.projectCommand())
       .addCommand(this.secretCommand())
       .addCommand(this.machineAccountCommand())
