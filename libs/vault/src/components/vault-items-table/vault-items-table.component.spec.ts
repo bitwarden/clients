@@ -736,6 +736,13 @@ describe("VaultItemsTableComponent", () => {
    * so what they assert is the behavior a client's own vault search has.
    */
   describe("search", () => {
+    it("is focused on render", async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      const input = fixture.debugElement.query(By.css("bit-search input")).nativeElement;
+      expect(document.activeElement).toBe(input);
+    });
+
     /** A login carrying a URI and a username, the fields only `SearchService` reaches. */
     function loginCipher(overrides: Partial<CipherView> = {}): CipherView {
       const login = new LoginView();
