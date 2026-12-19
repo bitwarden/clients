@@ -12,8 +12,6 @@ import {
   EncString,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
-// eslint-disable-next-line no-restricted-imports
-import { NodeCryptoFunctionService } from "@bitwarden/legacy-crypto/node";
 import { PureCrypto } from "@bitwarden/sdk-internal";
 
 // eslint-disable-next-line no-restricted-imports
@@ -51,7 +49,6 @@ const CONFIRMATION_MESSAGE_TIMEOUT = 100 * 1000; // 100 seconds
  */
 export default class NativeMessageService {
   private ipcService: IPCService;
-  private nodeCryptoFunctionService: NodeCryptoFunctionService;
   private encryptService: EncryptServiceImplementation;
 
   constructor(private apiVersion: number) {
@@ -60,12 +57,7 @@ export default class NativeMessageService {
       console.log(`Received unexpected: `, rawMessage);
     });
 
-    this.nodeCryptoFunctionService = new NodeCryptoFunctionService();
-    this.encryptService = new EncryptServiceImplementation(
-      this.nodeCryptoFunctionService,
-      new ConsoleLogService(false),
-      false,
-    );
+    this.encryptService = new EncryptServiceImplementation(new ConsoleLogService(false), false);
   }
 
   // Commands

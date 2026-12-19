@@ -438,11 +438,7 @@ export class ServiceContainer {
       new FlightRecorderLogRecorder(SdkLoadService.Ready.then(() => new FlightRecorderClient())),
     );
     this.cryptoFunctionService = new NodeCryptoFunctionService();
-    this.encryptService = new EncryptServiceImplementation(
-      this.cryptoFunctionService,
-      this.logService,
-      true,
-    );
+    this.encryptService = new EncryptServiceImplementation(this.logService, true);
     this.storageService = new LowdbStorageService(this.logService, null, p, false, true);
     this.secureStorageService = new NodeEnvSecureStorageService(
       this.storageService,
@@ -453,7 +449,7 @@ export class ServiceContainer {
       // BW_SESSION key in the env which is attempted to be used to decrypt the auto
       // unlock user key which obviously fails. So, to resolve this, we will not log
       // MAC failures for secure storage.
-      new EncryptServiceImplementation(this.cryptoFunctionService, this.logService, false),
+      new EncryptServiceImplementation(this.logService, false),
     );
 
     this.memoryStorageService = new MemoryStorageService();
