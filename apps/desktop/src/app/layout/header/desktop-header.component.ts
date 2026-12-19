@@ -4,15 +4,16 @@ import { ActivatedRoute } from "@angular/router";
 import { map } from "rxjs";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { HeaderComponent, BannerModule } from "@bitwarden/components";
-
-import { AccountSwitcherV2Component } from "../../../auth/components/account-switcher/account-switcher-v2.component";
+import { HeaderComponent, BannerModule, HeaderContext, BitwardenIcon } from "@bitwarden/components";
+import { safeProvider } from "@bitwarden/ui-common";
 
 @Component({
   selector: "app-header",
   templateUrl: "./desktop-header.component.html",
-  imports: [BannerModule, HeaderComponent, AccountSwitcherV2Component],
+  imports: [BannerModule, HeaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  /** Shares one HeaderContext between `bit-header` and breadcrumbs projected into it. */
+  providers: [safeProvider(HeaderContext)],
 })
 export class DesktopHeaderComponent {
   private readonly route = inject(ActivatedRoute);
@@ -26,7 +27,7 @@ export class DesktopHeaderComponent {
   /**
    * Icon to show before the title
    */
-  readonly icon = input<string>();
+  readonly icon = input<BitwardenIcon>();
 
   private readonly routeData = toSignal(
     this.route.data.pipe(

@@ -1,0 +1,26 @@
+<div class="tw-flex tw-h-full tw-flex-col tw-gap-2">
+  <bit-control-card
+    checkable
+    [icon]="icon()"
+    [disabled]="base.disabled()"
+    [labelId]="labelId"
+    [labelFor]="base.inputId()"
+    [title]="titleText"
+  >
+    <ng-content select="[slot=start]" ngProjectAs="[slot=start]"></ng-content>
+    <ng-container ngProjectAs="bit-label">
+      <ng-content select="bit-label"></ng-content>
+      @if (base.required()) {
+        <sup aria-hidden class="tw-text-sm tw-text-fg-danger tw-relative tw-top-[-1px]">*</sup>
+        <span class="tw-sr-only"> ({{ "required" | i18n }})</span>
+      }
+    </ng-container>
+    <ng-content select="bit-hint" ngProjectAs="bit-hint"></ng-content>
+    <ng-content></ng-content>
+  </bit-control-card>
+  <div [id]="errorId" class="tw-text-fg-danger tw-text-xs tw-ms-0.5" [hidden]="!base.hasError()">
+    @if (base.hasError()) {
+      <bit-icon name="bwi-error"></bit-icon> {{ base.displayError() }}
+    }
+  </div>
+</div>

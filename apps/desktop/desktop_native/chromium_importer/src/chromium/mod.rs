@@ -8,7 +8,9 @@ use anyhow::{anyhow, Result};
 use async_trait::async_trait;
 use dirs;
 use hex::decode;
+use itertools::Itertools;
 use rusqlite::{params, Connection};
+use tracing::warn;
 
 mod platform;
 
@@ -51,36 +53,107 @@ pub enum LoginImportResult {
 }
 
 pub trait InstalledBrowserRetriever {
-    fn get_installed_browsers() -> Result<Vec<String>>;
+    fn get_installed_browsers(mas_build: bool) -> Vec<String>;
 }
 
 pub struct DefaultInstalledBrowserRetriever {}
 
 impl InstalledBrowserRetriever for DefaultInstalledBrowserRetriever {
-    fn get_installed_browsers() -> Result<Vec<String>> {
-        let mut browsers = Vec::with_capacity(SUPPORTED_BROWSER_MAP.len());
-
-        for (browser, config) in SUPPORTED_BROWSER_MAP.iter() {
-            let data_dir = get_and_validate_data_dir(config);
-            if data_dir.is_ok() {
-                browsers.push((*browser).to_string());
-            }
+    fn get_installed_browsers(mas_build: bool) -> Vec<String> {
+        // Show all browsers for MAS builds, user will grant access when selected
+        if mas_build {
+            return SUPPORTED_BROWSER_MAP
+                .keys()
+                .map(|browser| (*browser).to_string())
+                .collect();
         }
-
-        Ok(browsers)
+        // When not in sandbox, check file system directly
+        SUPPORTED_BROWSER_MAP
+            .iter()
+            .filter_map(|(browser, config)| {
+                get_and_validate_data_dir(config)
+                    .ok()
+                    .filter(|data_dir| data_dir.exists())
+                    .map(|_| (*browser).to_string())
+            })
+            .collect()
     }
 }
 
-pub fn get_available_profiles(browser_name: &String) -> Result<Vec<ProfileInfo>> {
+#[allow(unused_variables, clippy::unused_async)]
+pub async fn get_available_profiles(
+    browser_name: &str,
+    mas_build: bool,
+) -> Result<Vec<ProfileInfo>> {
+    // MAS builds resolve the data dir from the security-scoped bookmark — `dirs::home_dir()`
+    // returns the sandbox container path under the App Sandbox, not the user's real $HOME.
+    #[cfg(target_os = "macos")]
+    if mas_build {
+        let access = platform::sandbox::ScopedBrowserAccess::resume(browser_name).await?;
+        let read_result = load_local_state(access.path()).map(|s| get_profile_info(&s));
+        access.close().await?;
+        return read_result;
+    }
+
     let (_, local_state) = load_local_state_for_browser(browser_name)?;
     Ok(get_profile_info(&local_state))
 }
 
+/// Pre-translated picker dialog strings supplied by the renderer (which has the
+/// i18n service). The native side concatenates these with the resolved browser
+/// data path it computes via `getpwuid`.
+#[cfg(target_os = "macos")]
+pub struct PickerStrings {
+    pub message: String,
+    pub expected_location_label: String,
+    pub prompt: String,
+}
+
+/// Request access to browser directory (MAS builds only)
+/// This shows the permission dialog and creates a security-scoped bookmark
+#[cfg(target_os = "macos")]
+pub async fn request_browser_access(
+    browser_name: &str,
+    picker_strings: PickerStrings,
+    mas_build: bool,
+) -> Result<()> {
+    if mas_build {
+        platform::sandbox::ScopedBrowserAccess::request_only(browser_name, &picker_strings).await?;
+    }
+    Ok(())
+}
+
+#[allow(unused_variables)]
 pub async fn import_logins(
-    browser_name: &String,
-    profile_id: &String,
+    browser_name: &str,
+    profile_id: &str,
+    mas_build: bool,
 ) -> Result<Vec<LoginImportResult>> {
+    // MAS builds resolve the data dir from the security-scoped bookmark — `dirs::home_dir()`
+    // returns the sandbox container path under the App Sandbox, not the user's real $HOME.
+    // `ScopedBrowserAccess::close()` is awaited on the success path so the security scope
+    // is released before the function returns; `Drop` is a defensive backstop on the error path.
+    #[cfg(target_os = "macos")]
+    let access = if mas_build {
+        Some(platform::sandbox::ScopedBrowserAccess::resume(browser_name).await?)
+    } else {
+        None
+    };
+
+    #[cfg(target_os = "macos")]
+    let (data_dir, local_state) = match access.as_ref() {
+        Some(a) => {
+            let data_dir = a.path().to_path_buf();
+            let local_state = load_local_state(&data_dir)?;
+            (data_dir, local_state)
+        }
+        None => load_local_state_for_browser(browser_name)?,
+    };
+
+    #[cfg(not(target_os = "macos"))]
     let (data_dir, local_state) = load_local_state_for_browser(browser_name)?;
+
+    validate_profile_id(&local_state, profile_id)?;
 
     let mut crypto_service = platform::get_crypto_service(browser_name, &local_state)
         .map_err(|e| anyhow!("Failed to get crypto service: {}", e))?;
@@ -99,10 +172,15 @@ pub async fn import_logins(
     // doesn't fail for a missing file, only when something goes really wrong.
     let all_logins = local_logins
         .into_iter()
-        .chain(account_logins.into_iter())
+        .chain(account_logins)
         .collect::<Vec<_>>();
 
     let results = decrypt_logins(all_logins, &mut crypto_service).await;
+
+    #[cfg(target_os = "macos")]
+    if let Some(a) = access {
+        a.close().await?;
+    }
 
     Ok(results)
 }
@@ -115,6 +193,10 @@ pub async fn import_logins(
 pub(crate) struct BrowserConfig {
     pub name: &'static str,
     pub data_dir: &'static [&'static str],
+    /// macOS application bundle identifier; used by sandbox builds to detect installation
+    /// without filesystem access. `None` on platforms where bundle IDs do not apply.
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    pub bundle_id: Option<&'static str>,
 }
 
 pub(crate) static SUPPORTED_BROWSER_MAP: LazyLock<
@@ -150,6 +232,13 @@ pub(crate) trait CryptoService: Send {
     async fn decrypt_to_string(&mut self, encrypted: &[u8]) -> Result<String>;
 }
 
+/// Everything up to the final decryption worked, but the value does not decrypt with the browser's
+/// current key. The browser leaves such values behind when it replaces a key it can no longer read
+/// (e.g. after a Windows password reset) and hides them from its own password manager.
+#[derive(Debug, thiserror::Error)]
+#[error("Decryption failed: {0}")]
+pub(crate) struct WrongKeyError(pub(crate) String);
+
 #[derive(serde::Deserialize, Clone)]
 pub(crate) struct LocalState {
     profile: AllProfiles,
@@ -177,9 +266,9 @@ struct OsCrypt {
     app_bound_encrypted_key: Option<String>,
 }
 
-fn load_local_state_for_browser(browser_name: &String) -> Result<(PathBuf, LocalState)> {
+fn load_local_state_for_browser(browser_name: &str) -> Result<(PathBuf, LocalState)> {
     let config = SUPPORTED_BROWSER_MAP
-        .get(browser_name.as_str())
+        .get(browser_name)
         .ok_or_else(|| anyhow!("Unsupported browser: {}", browser_name))?;
 
     let data_dir = get_and_validate_data_dir(config)?;
@@ -212,7 +301,22 @@ fn get_profile_info(local_state: &LocalState) -> Vec<ProfileInfo> {
             account_name: info.gaia_id.clone(),
             account_email: info.user_name.clone(),
         })
+        // info_cache is a HashMap with random iteration order, sort for a stable UI
+        .sorted_by(|a, b| {
+            a.name
+                .to_lowercase()
+                .cmp(&b.name.to_lowercase())
+                .then_with(|| a.folder.cmp(&b.folder))
+        })
         .collect()
+}
+
+fn validate_profile_id(local_state: &LocalState, profile_id: &str) -> Result<()> {
+    if local_state.profile.info_cache.contains_key(profile_id) {
+        Ok(())
+    } else {
+        Err(anyhow!("Unknown browser profile: {}", profile_id))
+    }
 }
 
 struct EncryptedLogin {
@@ -222,11 +326,7 @@ struct EncryptedLogin {
     encrypted_note: Vec<u8>,
 }
 
-fn get_logins(
-    browser_dir: &Path,
-    profile_id: &String,
-    filename: &str,
-) -> Result<Vec<EncryptedLogin>> {
+fn get_logins(browser_dir: &Path, profile_id: &str, filename: &str) -> Result<Vec<EncryptedLogin>> {
     let login_data_path = browser_dir.join(profile_id).join(filename);
 
     // Sometimes database files are not present, so nothing to import
@@ -322,17 +422,29 @@ async fn decrypt_logins(
     crypto_service: &mut Box<dyn CryptoService>,
 ) -> Vec<LoginImportResult> {
     let mut results = Vec::with_capacity(encrypted_logins.len());
+    let mut skipped = 0;
     for encrypted_login in encrypted_logins {
-        let result = decrypt_login(encrypted_login, crypto_service).await;
-        results.push(result);
+        match decrypt_login(encrypted_login, crypto_service).await {
+            Some(result) => results.push(result),
+            None => skipped += 1,
+        }
     }
+
+    if skipped > 0 {
+        warn!(
+            "Skipped {} logins that do not decrypt with the browser's current key",
+            skipped
+        );
+    }
+
     results
 }
 
+/// Returns `None` for a login whose password fails with `WrongKeyError`.
 async fn decrypt_login(
     encrypted_login: EncryptedLogin,
     crypto_service: &mut Box<dyn CryptoService>,
-) -> LoginImportResult {
+) -> Option<LoginImportResult> {
     let maybe_password = crypto_service
         .decrypt_to_string(&encrypted_login.encrypted_password)
         .await;
@@ -343,18 +455,19 @@ async fn decrypt_login(
                 .await
                 .unwrap_or_default();
 
-            LoginImportResult::Success(Login {
+            Some(LoginImportResult::Success(Login {
                 url: encrypted_login.url,
                 username: encrypted_login.username,
                 password,
                 note,
-            })
+            }))
         }
-        Err(e) => LoginImportResult::Failure(LoginImportFailure {
+        Err(e) if e.is::<WrongKeyError>() => None,
+        Err(e) => Some(LoginImportResult::Failure(LoginImportFailure {
             url: encrypted_login.url,
             username: encrypted_login.username,
             error: e.to_string(),
-        }),
+        })),
     }
 }
 
@@ -463,5 +576,108 @@ mod tests {
         assert_eq!(p3.name, "N3");
         assert_eq!(p3.account_name.as_deref(), Some("A3"));
         assert_eq!(p3.account_email, None);
+    }
+
+    #[test]
+    fn test_get_profile_info_sorted_by_name_then_folder() {
+        let local_state = make_local_state(vec![
+            ("Profile 2", "banana", None, None),
+            ("Profile 10", "Apple", None, None),
+            ("Profile 3", "apple", None, None),
+            ("Profile 1", "Cherry", None, None),
+        ]);
+        let infos = get_profile_info(&local_state);
+        let order = infos
+            .iter()
+            .map(|p| (p.name.as_str(), p.folder.as_str()))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            order,
+            vec![
+                ("Apple", "Profile 10"),
+                ("apple", "Profile 3"),
+                ("banana", "Profile 2"),
+                ("Cherry", "Profile 1"),
+            ]
+        );
+    }
+
+    #[test]
+    fn test_validate_profile_id_accepts_known_profile() {
+        let local_state = make_local_state(vec![
+            ("Default", "User 1", None, None),
+            ("Profile 1", "User 2", None, None),
+        ]);
+        assert!(validate_profile_id(&local_state, "Default").is_ok());
+        assert!(validate_profile_id(&local_state, "Profile 1").is_ok());
+    }
+
+    #[test]
+    fn test_validate_profile_id_rejects_unknown_and_traversal() {
+        let local_state = make_local_state(vec![("Default", "User 1", None, None)]);
+        for profile_id in ["Profile 99", "..", "../../x", "/abs", "", "default"] {
+            assert!(
+                validate_profile_id(&local_state, profile_id).is_err(),
+                "expected rejection for {profile_id:?}"
+            );
+        }
+    }
+
+    /// Decrypts "<version>ok:<password>"; "<version>stale" fails with the wrong key and anything
+    /// else fails with another error.
+    struct FakeCryptoService;
+
+    #[async_trait]
+    impl CryptoService for FakeCryptoService {
+        async fn decrypt_to_string(&mut self, encrypted: &[u8]) -> Result<String> {
+            let text = std::str::from_utf8(encrypted)?;
+            let (_, rest) = text.split_at(3.min(text.len()));
+            if let Some(password) = rest.strip_prefix("ok:") {
+                Ok(password.to_string())
+            } else if rest == "stale" {
+                Err(WrongKeyError("aead::Error".to_string()).into())
+            } else {
+                Err(anyhow!("Unsupported version"))
+            }
+        }
+    }
+
+    async fn import(passwords: &[&str]) -> (Vec<String>, Vec<String>) {
+        let logins = passwords
+            .iter()
+            .map(|p| EncryptedLogin {
+                url: "https://example.com".to_string(),
+                username: "user".to_string(),
+                encrypted_password: p.as_bytes().to_vec(),
+                encrypted_note: Vec::new(),
+            })
+            .collect();
+        let mut crypto_service: Box<dyn CryptoService> = Box::new(FakeCryptoService);
+
+        let mut imported = Vec::new();
+        let mut failed = Vec::new();
+        for result in decrypt_logins(logins, &mut crypto_service).await {
+            match result {
+                LoginImportResult::Success(l) => imported.push(l.password),
+                LoginImportResult::Failure(f) => failed.push(f.error),
+            }
+        }
+        (imported, failed)
+    }
+
+    #[tokio::test]
+    async fn skips_logins_that_fail_with_the_wrong_key() {
+        let (imported, failed) = import(&["v20stale", "v20ok:secret", "v20stale"]).await;
+
+        assert_eq!(imported, vec!["secret"]);
+        assert!(failed.is_empty());
+    }
+
+    #[tokio::test]
+    async fn keeps_other_failures() {
+        let (imported, failed) = import(&["v20ok:secret", "v30data", "v20stale"]).await;
+
+        assert_eq!(imported, vec!["secret"]);
+        assert_eq!(failed, vec!["Unsupported version"]);
     }
 }

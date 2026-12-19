@@ -1,83 +1,86 @@
 import { CommonModule } from "@angular/common";
-import {
-  Component,
-  HostBinding,
-  OnChanges,
-  OnInit,
-  SimpleChanges,
-  input,
-  model,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, input, model } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { RouterModule } from "@angular/router";
-import { firstValueFrom } from "rxjs";
+import { from, map } from "rxjs";
 
-import { BitwardenLogo, BitSvg } from "@bitwarden/assets/svg";
+import { BitSvg } from "@bitwarden/assets/svg";
 import { ClientType } from "@bitwarden/common/enums";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { I18nPipe } from "@bitwarden/ui-common";
 
-import { LandingContentMaxWidthType } from "../landing-layout";
+import {
+  ContentVerticalPaddingType,
+  FooterVerticalPaddingType,
+  HeroTextAlignmentType,
+  LandingContentMaxWidthType,
+} from "../landing-layout";
 import { LandingLayoutModule } from "../landing-layout/landing-layout.module";
 import { SvgModule } from "../svg";
 import { TypographyModule } from "../typography";
 
-// FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
-// eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
+import { ANON_LAYOUT_DEFAULTS } from "./anon-layout-defaults";
+
+export type SecondaryContentLocationType = "main" | "footer";
+
 @Component({
   selector: "auth-anon-layout",
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "./anon-layout.component.html",
+  host: {
+    // AnonLayout should take up full height of parent container for proper footer placement.
+    class: "tw-h-full",
+  },
   imports: [CommonModule, I18nPipe, SvgModule, TypographyModule, RouterModule, LandingLayoutModule],
 })
-export class AnonLayoutComponent implements OnInit, OnChanges {
-  @HostBinding("class")
-  get classList() {
-    // AnonLayout should take up full height of parent container for proper footer placement.
-    return ["tw-h-full"];
-  }
+export class AnonLayoutComponent {
+  private readonly environmentService = inject(EnvironmentService);
+  private readonly platformUtilsService = inject(PlatformUtilsService);
 
   readonly title = input<string>();
   readonly subtitle = input<string>();
   readonly icon = model.required<BitSvg | null>();
-  readonly showReadonlyHostname = input<boolean>(false);
+  readonly showReadonlyHostname = input<boolean>(ANON_LAYOUT_DEFAULTS.showReadonlyHostname);
   readonly hideLogo = input<boolean>(false);
   readonly hideFooter = input<boolean>(false);
-  readonly hideCardWrapper = input<boolean>(false);
-  readonly hideBackgroundIllustration = input<boolean>(false);
+  readonly hideCardWrapper = input<boolean>(ANON_LAYOUT_DEFAULTS.hideCardWrapper);
+  readonly hideBackgroundIllustration = input<boolean>(
+    ANON_LAYOUT_DEFAULTS.hideBackgroundIllustration,
+  );
+
+  readonly hidePageIcon = input<boolean>(ANON_LAYOUT_DEFAULTS.hidePageIcon);
+  readonly contentVerticalPadding = input<ContentVerticalPaddingType>(
+    ANON_LAYOUT_DEFAULTS.contentVerticalPadding,
+  );
+  readonly footerVerticalPadding = input<FooterVerticalPaddingType>(
+    ANON_LAYOUT_DEFAULTS.footerVerticalPadding,
+  );
+  readonly heroTextAlignment = input<HeroTextAlignmentType>(ANON_LAYOUT_DEFAULTS.heroTextAlignment);
+  readonly secondaryContentLocation = input<SecondaryContentLocationType>(
+    ANON_LAYOUT_DEFAULTS.secondaryContentLocation,
+  );
+
+  protected readonly footerLayoutClasses = computed(() =>
+    this.secondaryContentLocation() === "footer" ? "tw-grid tw-gap-6" : "",
+  );
 
   /**
    * Max width of the anon layout title, subtitle, and content areas.
    *
    * @default 'md'
    */
-  readonly maxWidth = model<LandingContentMaxWidthType>("md");
+  readonly maxWidth = model<LandingContentMaxWidthType>(ANON_LAYOUT_DEFAULTS.maxWidth);
 
-  protected logo = BitwardenLogo;
-  protected year: string;
-  protected clientType: ClientType;
-  protected hostname?: string;
-  protected version?: string;
+  protected readonly resolvedMaxWidth = computed(
+    () => this.maxWidth() ?? ANON_LAYOUT_DEFAULTS.maxWidth,
+  );
 
-  protected hideYearAndVersion = false;
-
-  constructor(
-    private environmentService: EnvironmentService,
-    private platformUtilsService: PlatformUtilsService,
-  ) {
-    this.year = new Date().getFullYear().toString();
-    this.clientType = this.platformUtilsService.getClientType();
-    this.hideYearAndVersion = this.clientType !== ClientType.Web;
-  }
-
-  async ngOnInit() {
-    this.maxWidth.set(this.maxWidth() ?? "md");
-    this.hostname = (await firstValueFrom(this.environmentService.environment$)).getHostname();
-    this.version = await this.platformUtilsService.getApplicationVersion();
-  }
-
-  async ngOnChanges(changes: SimpleChanges) {
-    if (changes.maxWidth) {
-      this.maxWidth.set(changes.maxWidth.currentValue ?? "md");
-    }
-  }
+  protected readonly year = new Date().getFullYear().toString();
+  protected readonly hideYearAndVersion =
+    this.platformUtilsService.getClientType() !== ClientType.Web;
+  protected readonly hostname = toSignal(
+    this.environmentService.environment$.pipe(map((env) => env.getHostname())),
+  );
+  protected readonly version = toSignal(from(this.platformUtilsService.getApplicationVersion()));
 }

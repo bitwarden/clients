@@ -8,17 +8,28 @@
   ></button>
   <bit-menu #moreOptions>
     @if (!decryptionFailure) {
-      @if (canAutofill && showAutofill()) {
-        <ng-container *ngIf="autofillAllowed$ | async">
-          <button type="button" bitMenuItem (click)="doAutofill()">
-            {{ "autofill" | i18n }}
-          </button>
-        </ng-container>
+      @if (canAutofill && showAutofill() && autofillAllowed$ | async) {
+        <button type="button" bitMenuItem (click)="doAutofill()">
+          {{ "autofillVerb" | i18n }}
+        </button>
       }
       @if (showViewOption()) {
         <button type="button" bitMenuItem (click)="onView()">
           {{ "view" | i18n }}
         </button>
+      }
+      @for (action of contributedActions; track action.id) {
+        @if (action.show?.(cipher) ?? true) {
+          <button
+            type="button"
+            bitMenuItem
+            [variant]="action.variant ?? 'primary'"
+            [disabled]="action.disabled?.(cipher) ?? false"
+            (click)="action.run(cipher)"
+          >
+            {{ action.label }}
+          </button>
+        }
       }
       <button type="button" bitMenuItem (click)="toggleFavorite()">
         {{ favoriteText | i18n }}
@@ -28,18 +39,23 @@
           {{ "edit" | i18n }}
         </button>
       }
-      <ng-container *ngIf="canEdit && canViewPassword">
-        <a bitMenuItem (click)="clone()" *ngIf="canClone$ | async">
-          {{ "clone" | i18n }}
+      @if (canEdit && canViewPassword) {
+        @if ((canClone$ | async) && allows(RestrictedCipherAction.Clone)) {
+          <a bitMenuItem (click)="clone()">
+            {{ "clone" | i18n }}
+          </a>
+        }
+        @if ((canAssignCollections$ | async) && allows(RestrictedCipherAction.AssignCollections)) {
+          <a bitMenuItem (click)="conditionallyNavigateToAssignCollections()">
+            {{ "addToSharedFolder" | i18n }}
+          </a>
+        }
+      }
+      @if (!isLocked && allows(RestrictedCipherAction.Share)) {
+        <a bitMenuItem *appShareLinkMenuItem="cipher; let share = share" (click)="share()">
+          {{ "shareViaLink" | i18n }}
         </a>
-        <a
-          bitMenuItem
-          *ngIf="canAssignCollections$ | async"
-          (click)="conditionallyNavigateToAssignCollections()"
-        >
-          {{ "assignToCollections" | i18n }}
-        </a>
-      </ng-container>
+      }
       @if (canArchive$ | async) {
         <button type="button" bitMenuItem (click)="archive()">
           {{ "archiveVerb" | i18n }}
@@ -48,7 +64,9 @@
         <button
           type="button"
           bitMenuItem
-          (click)="badge.promptForPremium($event)"
+          (click)="
+            featureBasedUpgradePaths() ? navigateToArchive() : badge.promptForPremium($event)
+          "
           [attr.aria-label]="'upgradeToUseArchive' | i18n"
         >
           <div class="tw-flex tw-flex-nowrap tw-items-center tw-gap-2">
@@ -60,11 +78,9 @@
         </button>
       }
     }
-    @if (canDelete$ | async) {
-      <button type="button" bitMenuItem (click)="delete()">
-        <span class="tw-text-danger">
-          {{ "delete" | i18n }}
-        </span>
+    @if ((canDelete$ | async) && allows(RestrictedCipherAction.Delete)) {
+      <button type="button" bitMenuItem variant="danger" (click)="delete()">
+        {{ "delete" | i18n }}
       </button>
     }
   </bit-menu>

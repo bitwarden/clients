@@ -1,34 +1,74 @@
-<!-- 
-  end padding is less than start padding to prioritize visual alignment when icon buttons are used at the end of the end slot.
-  other elements used at the end of the end slot may need to add their own margin/padding to achieve visual alignment.
+<!--
+  Declared once and rendered into whichever bar is live: a `select` repeated across both bars would
+  bind all matching content to whichever copy comes first, leaving the other empty.
 -->
-<header
-  class="tw-py-3 bit-compact:tw-py-2 tw-pe-1 bit-compact:tw-pe-0.5 tw-transition-colors tw-duration-200 tw-border-0 tw-border-b tw-border-solid"
-  [ngClass]="{
-    'tw-bg-background-alt tw-border-transparent':
-      this.background === 'alt' && !pageContentScrolled(),
-    'tw-bg-background tw-border-secondary-300':
-      (this.background === 'alt' && pageContentScrolled()) || this.background === 'default',
-    'tw-ps-4 bit-compact:tw-ps-3': !showBackButton,
-    'tw-ps-1 bit-compact:tw-ps-0': showBackButton,
-  }"
->
-  <div class="tw-max-w-screen-sm tw-mx-auto tw-flex tw-justify-between tw-w-full">
-    <div class="tw-inline-flex tw-items-center tw-gap-2 tw-h-9">
-      <button
-        bitIconButton="bwi-angle-left"
-        type="button"
-        *ngIf="showBackButton"
-        [label]="'back' | i18n"
-        [bitAction]="backAction"
-      ></button>
-      <h1 *ngIf="pageTitle" bitTypography="h3" class="!tw-mb-0.5">
-        {{ pageTitle }}
-      </h1>
-      <ng-content></ng-content>
+<ng-template #backButtonSlot>
+  @if (showBackButton()) {
+    <button
+      bitIconButton="bwi-angle-left"
+      type="button"
+      [buttonType]="backButtonType()"
+      [label]="'back' | i18n"
+      [bitAction]="backAction()"
+      size="small"
+    ></button>
+  }
+</ng-template>
+
+<!--
+  One `header` around both bars, so the banner landmark covers the whole region. The bars themselves
+  are plain containers: the app bar belongs to the extension, the title bar belongs to the page, and
+  neither is a landmark on its own.
+-->
+<header>
+  <div
+    data-testid="app-bar"
+    class="tw-flex tw-items-center tw-min-h-12 tw-bg-bg-nav tw-text-fg-nav tw-py-2 bit-compact:tw-py-1.5 tw-px-4 bit-compact:tw-px-3"
+  >
+    <div
+      class="tw-max-w-screen-sm tw-mx-auto tw-flex tw-w-full tw-items-center tw-justify-between tw-gap-2"
+    >
+      <div class="tw-inline-flex tw-items-center tw-gap-2">
+        @if (titleBarSuppressed()) {
+          <ng-container *ngTemplateOutlet="backButtonSlot"></ng-container>
+        }
+        <bit-svg
+          class="tw-block tw-w-[120px] [&_path]:tw-fill-fg-nav"
+          [content]="logo"
+          [ariaLabel]="'appLogoLabel' | i18n"
+        ></bit-svg>
+      </div>
+      <div class="tw-inline-flex tw-items-center tw-gap-2">
+        <ng-content select="[slot=end]"></ng-content>
+      </div>
     </div>
-    <div class="tw-inline-flex tw-items-center tw-gap-2 tw-h-9">
-      <ng-content select="[slot=end]"></ng-content>
+  </div>
+
+  <div
+    #titleBar
+    data-testid="title-bar"
+    [attr.data-state]="titleBarState()"
+    [class]="titleBarClasses()"
+  >
+    <!-- `tw-min-h-0` lets the grid row shrink past this row's content height as the bar collapses. -->
+    <div class="tw-max-w-screen-sm tw-mx-auto tw-flex tw-justify-between tw-w-full tw-min-h-0">
+      <div class="tw-inline-flex tw-items-center tw-gap-2">
+        @if (!titleBarSuppressed()) {
+          <ng-container *ngTemplateOutlet="backButtonSlot"></ng-container>
+        }
+        <ng-content select="[slot=title-start]"></ng-content>
+        @if (pageTitle()) {
+          <div class="tw-inline-flex tw-items-center tw-gap-1">
+            <h1 bitTypography="h5" class="!tw-mb-0">
+              {{ pageTitle() }}
+            </h1>
+            <ng-content select="[slot=title-suffix]"></ng-content>
+          </div>
+        }
+      </div>
+      <div class="tw-inline-flex tw-items-center tw-gap-2">
+        <ng-content select="[slot=title-end]"></ng-content>
+      </div>
     </div>
   </div>
 </header>

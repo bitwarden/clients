@@ -1,18 +1,23 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, OnInit } from "@angular/core";
+import { Component, OnDestroy, OnInit, inject } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router } from "@angular/router";
 import { combineLatestWith, firstValueFrom, Observable, startWith, switchMap } from "rxjs";
 
+import { SecretListView, SecretService } from "@bitwarden/bit-sm";
 import {
   getOrganizationById,
   OrganizationService,
 } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { OrganizationId } from "@bitwarden/common/types/guid";
 import {
   CenterPositionStrategy,
   DialogRef,
@@ -21,7 +26,6 @@ import {
 } from "@bitwarden/components";
 import { openEntityEventsDialog } from "@bitwarden/web-vault/app/dirt/event-logs/components/entity-events/entity-events.component";
 
-import { SecretListView } from "../models/view/secret-list.view";
 import { SecretsListComponent } from "../shared/secrets-list.component";
 
 import {
@@ -33,11 +37,11 @@ import {
   SecretDialogComponent,
   SecretOperation,
 } from "./dialog/secret-dialog.component";
+import { SecretVersionDialogService } from "./dialog/secret-version-dialog.service";
 import {
   SecretViewDialogComponent,
   SecretViewDialogParams,
 } from "./dialog/secret-view-dialog.component";
-import { SecretService } from "./secret.service";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -46,11 +50,17 @@ import { SecretService } from "./secret.service";
   templateUrl: "./secrets.component.html",
   standalone: false,
 })
-export class SecretsComponent implements OnInit {
+export class SecretsComponent implements OnInit, OnDestroy {
+  // remove when SmTableV2 flag is removed
+  protected readonly tableV2Enabled = toSignal(
+    inject(ConfigService).getFeatureFlag$(FeatureFlag.SmTableV2),
+    { initialValue: false },
+  );
+
   protected secrets$: Observable<SecretListView[]>;
   protected search: string;
 
-  private organizationId: string;
+  private organizationId: OrganizationId;
   private organizationEnabled: boolean;
 
   constructor(
@@ -64,14 +74,19 @@ export class SecretsComponent implements OnInit {
     private logService: LogService,
     private toastService: ToastService,
     private router: Router,
+    private secretVersionDialogService: SecretVersionDialogService,
   ) {}
+
+  ngOnDestroy(): void {
+    this.dialogService.closeAll();
+  }
 
   ngOnInit() {
     this.secrets$ = this.secretService.secret$.pipe(
       startWith(null),
       combineLatestWith(this.route.params),
       switchMap(async ([_, params]) => {
-        this.organizationId = params.organizationId;
+        this.organizationId = params.organizationId as OrganizationId;
         const userId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
         this.organizationEnabled = (
           await firstValueFrom(
@@ -114,7 +129,6 @@ export class SecretsComponent implements OnInit {
               //They aren't an admin so we don't know if they have access to it, lets show the unknown secret toast.
               this.toastService.showToast({
                 variant: "error",
-                title: null,
                 message: this.i18nService.t("unknownSecret"),
               });
             }
@@ -161,7 +175,8 @@ export class SecretsComponent implements OnInit {
   }
 
   openEditSecret(secretId: string) {
-    this.dialogService.open<unknown, SecretOperation>(SecretDialogComponent, {
+    this.dialogService.closeAll();
+    void this.dialogService.open<unknown, SecretOperation>(SecretDialogComponent, {
       data: {
         organizationId: this.organizationId,
         operation: OperationType.Edit,
@@ -180,6 +195,10 @@ export class SecretsComponent implements OnInit {
     });
   }
 
+  async openVersionHistory(secretId: string) {
+    await this.secretVersionDialogService.openVersionHistory(this.organizationId, secretId);
+  }
+
   openDeleteSecret(event: SecretListView[]) {
     this.dialogService.open<unknown, SecretDeleteOperation>(SecretDeleteDialogComponent, {
       data: {
@@ -190,7 +209,8 @@ export class SecretsComponent implements OnInit {
   }
 
   openNewSecretDialog() {
-    this.dialogService.open<unknown, SecretOperation>(SecretDialogComponent, {
+    this.dialogService.closeAll();
+    void this.dialogService.open<unknown, SecretOperation>(SecretDialogComponent, {
       data: {
         organizationId: this.organizationId,
         operation: OperationType.Add,

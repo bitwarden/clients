@@ -1,22 +1,16 @@
-// FIXME: Update this file to be type safe and remove this and next line
-// @ts-strict-ignore
 import { TestBed } from "@angular/core/testing";
 import { ActivatedRoute, Router, convertToParamMap } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { Observable, firstValueFrom, of } from "rxjs";
 
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
-import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
-import { ProviderService } from "@bitwarden/common/admin-console/abstractions/provider.service";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
-import { Provider } from "@bitwarden/common/admin-console/models/domain/provider";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { SyncService } from "@bitwarden/common/platform/sync";
+import { ProviderService, Provider } from "@bitwarden/common/provider";
 import { FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 
@@ -28,11 +22,8 @@ describe("ProductSwitcherService", () => {
   let organizationService: MockProxy<OrganizationService>;
   let providerService: MockProxy<ProviderService>;
   let accountService: FakeAccountService;
-  let platformUtilsService: MockProxy<PlatformUtilsService>;
   let billingAccountProfileStateService: MockProxy<BillingAccountProfileStateService>;
-  let configService: MockProxy<ConfigService>;
   let activeRouteParams = convertToParamMap({ organizationId: "1234" });
-  let singleOrgPolicyEnabled = false;
   const getLastSync = jest.fn().mockResolvedValue(new Date("2024-05-14"));
   const userId = Utils.newGuid() as UserId;
 
@@ -51,16 +42,12 @@ describe("ProductSwitcherService", () => {
     organizationService = mock<OrganizationService>();
     providerService = mock<ProviderService>();
     accountService = mockAccountServiceWith(userId);
-    platformUtilsService = mock<PlatformUtilsService>();
     billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
-    configService = mock<ConfigService>();
-    configService.getFeatureFlag$.mockReturnValue(of(false));
 
     router.url = "/";
     router.events = of({});
     organizationService.organizations$.mockReturnValue(of([{}] as Organization[]));
     providerService.providers$.mockReturnValue(of([]) as Observable<Provider[]>);
-    platformUtilsService.isSelfHost.mockReturnValue(false);
 
     TestBed.configureTestingModule({
       providers: [
@@ -68,7 +55,6 @@ describe("ProductSwitcherService", () => {
         { provide: OrganizationService, useValue: organizationService },
         { provide: ProviderService, useValue: providerService },
         { provide: AccountService, useValue: accountService },
-        { provide: PlatformUtilsService, useValue: platformUtilsService },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -86,14 +72,7 @@ describe("ProductSwitcherService", () => {
           provide: SyncService,
           useValue: { getLastSync },
         },
-        {
-          provide: PolicyService,
-          useValue: {
-            policyAppliesToUser$: () => of(singleOrgPolicyEnabled),
-          },
-        },
         { provide: BillingAccountProfileStateService, useValue: billingAccountProfileStateService },
-        { provide: ConfigService, useValue: configService },
       ],
     });
   });
@@ -140,6 +119,16 @@ describe("ProductSwitcherService", () => {
         expect(products.other.find((p) => p.name === "Secrets Manager")).toBeDefined();
       });
 
+      it("overrides the other section name", async () => {
+        initiateService();
+
+        const products = await firstValueFrom(service.products$);
+
+        expect(
+          products.other.find((p) => p.name === "Secrets Manager")!.otherProductOverrides!.name,
+        ).toBe("getSecretsManager");
+      });
+
       it("is included in bento when there is an organization with SM", async () => {
         organizationService.organizations$.mockReturnValue(
           of([
@@ -159,36 +148,7 @@ describe("ProductSwitcherService", () => {
       });
     });
 
-    describe("Admin/Organizations", () => {
-      it("includes Organizations with the internal route in other when there are organizations on cloud", async () => {
-        initiateService();
-
-        const products = await firstValueFrom(service.products$);
-
-        const organizations = products.other.find((p) => p.name === "Organizations");
-        expect(organizations).toBeDefined();
-        expect(organizations.marketingRoute.route).toBe("/create-organization");
-        expect(organizations.marketingRoute.external).toBe(false);
-
-        expect(products.other.find((p) => p.name === "Organizations")).toBeDefined();
-        expect(products.bento.find((p) => p.name === "Admin Console")).toBeUndefined();
-      });
-
-      it("includes Organizations with the external route in other when there are organizations on Self-Host", async () => {
-        platformUtilsService.isSelfHost.mockReturnValue(true);
-        initiateService();
-
-        const products = await firstValueFrom(service.products$);
-
-        const organizations = products.other.find((p) => p.name === "Organizations");
-        expect(organizations).toBeDefined();
-        expect(organizations.marketingRoute.route).toBe("https://bitwarden.com/products/business/");
-        expect(organizations.marketingRoute.external).toBe(true);
-
-        expect(products.other.find((p) => p.name === "Organizations")).toBeDefined();
-        expect(products.bento.find((p) => p.name === "Admin Console")).toBeUndefined();
-      });
-
+    describe("Admin Console", () => {
       it("includes Admin Console in bento when a user has access to it", async () => {
         organizationService.organizations$.mockReturnValue(
           of([{ id: "1234", isOwner: true }] as Organization[]),
@@ -200,14 +160,6 @@ describe("ProductSwitcherService", () => {
 
         expect(products.bento.find((p) => p.name === "Admin Console")).toBeDefined();
         expect(products.other.find((p) => p.name === "Organizations")).toBeUndefined();
-      });
-
-      it("does not include Organizations when the user's single org policy is enabled", async () => {
-        singleOrgPolicyEnabled = true;
-        initiateService();
-        const products = await firstValueFrom(service.products$);
-
-        expect(products.other.find((p) => p.name === "Organizations")).not.toBeDefined();
       });
     });
 
@@ -238,7 +190,7 @@ describe("ProductSwitcherService", () => {
 
       const products = await firstValueFrom(service.products$);
 
-      const { isActive } = products.bento.find((p) => p.name === "Password Manager");
+      const { isActive } = products.bento.find((p) => p.name === "Password Manager")!;
 
       expect(isActive).toBe(true);
     });
@@ -250,7 +202,7 @@ describe("ProductSwitcherService", () => {
 
       const products = await firstValueFrom(service.products$);
 
-      const { isActive } = products.other.find((p) => p.name === "Secrets Manager");
+      const { isActive } = products.other.find((p) => p.name === "Secrets Manager")!;
 
       expect(isActive).toBe(true);
     });
@@ -266,7 +218,7 @@ describe("ProductSwitcherService", () => {
 
       const products = await firstValueFrom(service.products$);
 
-      const { isActive } = products.bento.find((p) => p.name === "Admin Console");
+      const { isActive } = products.bento.find((p) => p.name === "Admin Console")!;
 
       expect(isActive).toBe(true);
     });
@@ -279,7 +231,7 @@ describe("ProductSwitcherService", () => {
 
       const products = await firstValueFrom(service.products$);
 
-      const { isActive } = products.bento.find((p) => p.name === "Provider Portal");
+      const { isActive } = products.bento.find((p) => p.name === "Provider Portal")!;
 
       expect(isActive).toBe(true);
     });
@@ -310,7 +262,7 @@ describe("ProductSwitcherService", () => {
 
       const products = await firstValueFrom(service.products$);
 
-      const { appRoute } = products.bento.find((p) => p.name === "Secrets Manager");
+      const { appRoute } = products.bento.find((p) => p.name === "Secrets Manager")!;
 
       expect(appRoute).toEqual(["/sm", "4243"]);
     });
@@ -330,25 +282,13 @@ describe("ProductSwitcherService", () => {
 
     const products = await firstValueFrom(service.products$);
 
-    const { appRoute } = products.bento.find((p) => p.name === "Admin Console");
+    const { appRoute } = products.bento.find((p) => p.name === "Admin Console")!;
 
     expect(appRoute).toEqual(["/organizations", "111-22-33"]);
   });
 
   describe("shouldShowPremiumUpgradeButton$", () => {
-    it("returns false when feature flag is disabled", async () => {
-      configService.getFeatureFlag$.mockReturnValue(of(false));
-      billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(false));
-
-      initiateService();
-
-      const shouldShow = await firstValueFrom(service.shouldShowPremiumUpgradeButton$);
-
-      expect(shouldShow).toBe(false);
-    });
-
     it("returns false when there is no active account", async () => {
-      configService.getFeatureFlag$.mockReturnValue(of(true));
       accountService.activeAccount$ = of(null);
       billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(false));
 
@@ -359,8 +299,7 @@ describe("ProductSwitcherService", () => {
       expect(shouldShow).toBe(false);
     });
 
-    it("returns true when feature flag is enabled, account exists, and user has no premium", async () => {
-      configService.getFeatureFlag$.mockReturnValue(of(true));
+    it("returns true when account exists and user has no premium", async () => {
       billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(false));
 
       initiateService();
@@ -373,8 +312,7 @@ describe("ProductSwitcherService", () => {
       );
     });
 
-    it("returns false when feature flag is enabled, account exists, but user has premium", async () => {
-      configService.getFeatureFlag$.mockReturnValue(of(true));
+    it("returns false when account exists but user has premium", async () => {
       billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(of(true));
 
       initiateService();

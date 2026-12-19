@@ -1,44 +1,44 @@
-import { filter, firstValueFrom, map } from "rxjs";
+import { Observable, Subject, firstValueFrom, map } from "rxjs";
 
-import { ClientType } from "@bitwarden/client-type";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { assertNonNullish } from "@bitwarden/common/auth/utils";
 import { AccountCryptographicStateService } from "@bitwarden/common/key-management/account-cryptography/account-cryptographic-state.service";
 import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
-import { MASTER_KEY } from "@bitwarden/common/key-management/master-password/services/master-password.service";
-import { PinStateServiceAbstraction } from "@bitwarden/common/key-management/pin/pin-state.service.abstraction";
-import {
-  VAULT_TIMEOUT,
-  VaultTimeoutStringType,
-} from "@bitwarden/common/key-management/vault-timeout";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { V2UpgradeTokenStateService } from "@bitwarden/common/key-management/upgrade-token/abstractions/v2-upgrade-token-state.service.abstraction";
 import { RegisterSdkService } from "@bitwarden/common/platform/abstractions/sdk/register-sdk.service";
-import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
-import { asUuid } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+import {
+  asUuid,
+  SdkService,
+  SdkUnlockRequest,
+} from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { Ref } from "@bitwarden/common/platform/misc/reference-counting/rc";
-import { SymmetricCryptoKey } from "@bitwarden/common/platform/models/domain/symmetric-crypto-key";
 import { USER_EVER_HAD_USER_KEY } from "@bitwarden/common/platform/services/key-state/user-key.state";
-import { MasterKey } from "@bitwarden/common/types/key";
+import { UserKey } from "@bitwarden/common/types/key";
 import {
   BiometricsService,
   BiometricStateService,
-  KdfConfig,
   KdfConfigService,
+  KeyService,
+  SdkUnlockData,
 } from "@bitwarden/key-management";
-import { LogService } from "@bitwarden/logging";
+// eslint-disable-next-line no-restricted-imports
+import { KdfConfig, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
+import { LogService, measured, PerfTrackGroup } from "@bitwarden/logging";
 import {
   EncString,
+  InitUserCryptoMethod,
   Kdf,
   MasterPasswordUnlockData,
   PasswordManagerClient,
-  PasswordProtectedKeyEnvelope,
-  PureCrypto,
+  V2UpgradeToken,
   WrappedAccountCryptographicState,
 } from "@bitwarden/sdk-internal";
-import { StateProvider, StateService } from "@bitwarden/state";
+import { StateProvider } from "@bitwarden/state";
 import { UserId } from "@bitwarden/user-core";
 
-import { UnlockService } from "./unlock.service";
+import { AutoUnlockService } from "./auto-unlock.service";
+import { UnlockMethod } from "./unlock-method.enum";
+import { UnlockEvent, UnlockService } from "./unlock.service";
 
 export type KeyConnectorUnlockData = {
   /**
@@ -51,88 +51,66 @@ export type KeyConnectorUnlockData = {
   keyConnectorKeyWrappedUserKey: EncString;
 };
 
+const PERF_TRACK_GROUP = PerfTrackGroup.Unlock;
+const PERF_TRACK = "Unlock Service";
+
 export class DefaultUnlockService implements UnlockService {
+  private onUnlockActions: Array<
+    (userId: UserId, userKey: SymmetricCryptoKey, method: UnlockMethod) => Promise<void>
+  > = [];
+  private _unlocked$ = new Subject<UnlockEvent>();
+  readonly unlocked$: Observable<UnlockEvent> = this._unlocked$.asObservable();
+
   constructor(
     private registerSdkService: RegisterSdkService,
     private accountCryptographicStateService: AccountCryptographicStateService,
-    private pinStateService: PinStateServiceAbstraction,
     private kdfService: KdfConfigService,
     private accountService: AccountService,
     private masterPasswordService: InternalMasterPasswordServiceAbstraction,
     private stateProvider: StateProvider,
-    private logService: LogService,
-    private biometricsService: BiometricsService,
-    private platformUtilsService: PlatformUtilsService,
-    private stateService: StateService,
+    protected logService: LogService,
+    protected biometricsService: BiometricsService,
     private biometricStateService: BiometricStateService,
+    private v2UpgradeTokenStateService: V2UpgradeTokenStateService,
+    private keyService: KeyService,
+    private sdkService: SdkService,
+    private autoUnlockService: AutoUnlockService,
   ) {}
 
+  registerOnUnlockAction(
+    action: (userId: UserId, userKey: SymmetricCryptoKey, method: UnlockMethod) => Promise<void>,
+  ): void {
+    this.onUnlockActions.push(action);
+  }
+
+  @measured(PERF_TRACK_GROUP, PERF_TRACK)
   async unlockWithPin(userId: UserId, pin: string): Promise<void> {
-    const startTime = performance.now();
-    await firstValueFrom(
-      this.registerSdkService.registerClient$(userId).pipe(
-        map(async (sdk) => {
-          if (!sdk) {
-            throw new Error("SDK not available");
-          }
-          using ref = sdk.take();
-          await ref.value.crypto().initialize_user_crypto({
-            userId: asUuid(userId),
-            kdfParams: await this.getKdfParams(userId),
-            email: await this.getEmail(userId)!,
-            accountCryptographicState: await this.getAccountCryptographicState(userId),
-            method: {
-              pinEnvelope: {
-                pin: pin,
-                pin_protected_user_key_envelope: await this.getPinProtectedUserKeyEnvelope(userId),
-              },
-            },
-          });
-          await this.runOnUnlockSideEffects(userId, ref);
-        }),
-      ),
-    );
-    this.logService.measure(startTime, "Unlock", "DefaultUnlockService", "unlockWithPin");
-  }
-
-  async unlockWithMasterPassword(userId: UserId, masterPassword: string): Promise<void> {
-    const startTime = performance.now();
-    await firstValueFrom(
-      this.registerSdkService.registerClient$(userId).pipe(
-        map(async (sdk) => {
-          if (!sdk) {
-            throw new Error("SDK not available");
-          }
-          using ref = sdk.take();
-          await ref.value.crypto().initialize_user_crypto({
-            userId: asUuid(userId),
-            kdfParams: await this.getKdfParams(userId),
-            email: await this.getEmail(userId),
-            accountCryptographicState: await this.getAccountCryptographicState(userId),
-            method: {
-              masterPasswordUnlock: {
-                password: masterPassword,
-                master_password_unlock: await this.getMasterPasswordUnlockData(userId),
-              },
-            },
-          });
-          await this.runOnUnlockSideEffects(userId, ref);
-        }),
-      ),
-    );
-    await this.setLegacyMasterKeyFromUnlockData(
-      masterPassword,
-      await this.getMasterPasswordUnlockData(userId),
+    await this.unlockWithMethod(
       userId,
-    );
-    this.logService.measure(
-      startTime,
-      "Unlock",
-      "DefaultUnlockService",
-      "unlockWithMasterPassword",
+      {
+        pinState: {
+          pin,
+        },
+      },
+      UnlockMethod.Pin,
     );
   }
 
+  @measured(PERF_TRACK_GROUP, PERF_TRACK)
+  async unlockWithMasterPassword(userId: UserId, masterPassword: string): Promise<void> {
+    await this.unlockWithMethod(
+      userId,
+      {
+        masterPasswordUnlock: {
+          password: masterPassword,
+          master_password_unlock: await this.getMasterPasswordUnlockData(userId),
+        },
+      },
+      UnlockMethod.MasterPassword,
+    );
+  }
+
+  @measured(PERF_TRACK_GROUP, PERF_TRACK)
   async unlockWithBiometrics(userId: UserId): Promise<void> {
     // First, get the biometrics-protected user key. This will prompt the user to authenticate with biometrics.
     const userKey = await this.biometricsService.unlockWithBiometricsForUser(userId);
@@ -141,32 +119,18 @@ export class DefaultUnlockService implements UnlockService {
     }
 
     // Now that we have the biometrics-protected user key, we can initialize the SDK with it to complete the unlock process.
-    const startTime = performance.now();
-    await firstValueFrom(
-      this.registerSdkService.registerClient$(userId).pipe(
-        map(async (sdk) => {
-          if (!sdk) {
-            throw new Error("SDK not available");
-          }
-          using ref = sdk.take();
-          await ref.value.crypto().initialize_user_crypto({
-            userId: asUuid(userId),
-            kdfParams: await this.getKdfParams(userId),
-            email: await this.getEmail(userId),
-            accountCryptographicState: await this.getAccountCryptographicState(userId),
-            method: {
-              decryptedKey: {
-                decrypted_user_key: userKey.toBase64(),
-              },
-            },
-          });
-          await this.runOnUnlockSideEffects(userId, ref);
-        }),
-      ),
+    await this.unlockWithMethod(
+      userId,
+      {
+        decryptedKey: {
+          decrypted_user_key: userKey.toSdk(),
+        },
+      },
+      UnlockMethod.Biometrics,
     );
-    this.logService.measure(startTime, "Unlock", "DefaultUnlockService", "unlockWithBiometrics");
   }
 
+  @measured(PERF_TRACK_GROUP, PERF_TRACK)
   async unlockWithKeyConnector(
     userId: UserId,
     keyConnectorUnlockData: KeyConnectorUnlockData,
@@ -174,31 +138,122 @@ export class DefaultUnlockService implements UnlockService {
     // The SDK is responsible for fetching the key-connector-key from the key-connector using the
     // key-connector-unlock-data. It will unwrap the provided key and set it to state, unlocking
     // the vault.
-    const startTime = performance.now();
+    await this.unlockWithMethod(
+      userId,
+      {
+        keyConnectorUrl: {
+          url: keyConnectorUnlockData.url,
+          key_connector_key_wrapped_user_key: keyConnectorUnlockData.keyConnectorKeyWrappedUserKey,
+        },
+      },
+      UnlockMethod.KeyConnector,
+    );
+  }
+
+  @measured(PERF_TRACK_GROUP, PERF_TRACK)
+  async unlockWithDecryptedUserKey(
+    userId: UserId,
+    userKey: SymmetricCryptoKey,
+    method: UnlockMethod = UnlockMethod.DecryptedUserKey,
+  ): Promise<void> {
+    await this.unlockWithMethod(
+      userId,
+      {
+        decryptedKey: {
+          decrypted_user_key: userKey.toSdk(),
+        },
+      },
+      method,
+    );
+  }
+
+  @measured(PERF_TRACK_GROUP, PERF_TRACK)
+  async unlockFromSharedUnlock(userId: UserId, userKey: SymmetricCryptoKey): Promise<void> {
+    await this.unlockWithMethod(
+      userId,
+      {
+        decryptedKey: {
+          decrypted_user_key: userKey.toSdk(),
+        },
+      },
+      UnlockMethod.SharedUnlock,
+    );
+  }
+
+  @measured(PERF_TRACK_GROUP, PERF_TRACK)
+  async unlockWithAutoUnlockKey(userId: UserId): Promise<boolean> {
+    if (userId == null) {
+      return false;
+    }
+
+    const userKey = await this.autoUnlockService.getAutoUnlockKey(userId);
+    if (userKey == null) {
+      return false;
+    }
+
+    await this.unlockWithMethod(
+      userId,
+      {
+        decryptedKey: {
+          decrypted_user_key: userKey.toSdk(),
+        },
+      },
+      UnlockMethod.AutoKey,
+    );
+    return true;
+  }
+
+  @measured(PERF_TRACK_GROUP, PERF_TRACK)
+  private async unlockWithMethod(
+    userId: UserId,
+    initMethod: InitUserCryptoMethod,
+    unlockMethod: UnlockMethod,
+  ): Promise<void> {
+    const request: SdkUnlockRequest = {
+      userId: asUuid(userId),
+      accountCryptographicState: await this.getAccountCryptographicState(userId),
+      method: initMethod,
+    };
+
+    // A user's long-lived SDK client unlocks directly and returns the unlocked client. The user key is
+    // read off that client to run the side effects; organization keys can only be built once it
+    // exists, so they follow in the unlock side effects.
+    const rc = await this.sdkService.unlock(userId, request);
+    if (rc != null) {
+      using ref = rc.take();
+      await this.runOnUnlockSideEffects(userId, ref, unlockMethod);
+      return;
+    }
+
     await firstValueFrom(
       this.registerSdkService.registerClient$(userId).pipe(
         map(async (sdk) => {
           if (!sdk) {
             throw new Error("SDK not available");
           }
+
           using ref = sdk.take();
-          return ref.value.crypto().initialize_user_crypto({
-            userId: asUuid(userId),
-            kdfParams: await this.getKdfParams(userId),
-            email: await this.getEmail(userId),
-            accountCryptographicState: await this.getAccountCryptographicState(userId),
-            method: {
-              keyConnectorUrl: {
-                url: keyConnectorUnlockData.url,
-                key_connector_key_wrapped_user_key:
-                  keyConnectorUnlockData.keyConnectorKeyWrappedUserKey,
-              },
-            },
-          });
+
+          await this.initializeUserCrypto(userId, ref, request);
+          await this.runOnUnlockSideEffects(userId, ref, unlockMethod);
         }),
       ),
     );
-    this.logService.measure(startTime, "Unlock", "DefaultUnlockService", "unlockWithKeyConnector");
+  }
+
+  // Includes key derivation for master password and PIN unlocks
+  @measured(PERF_TRACK_GROUP, PERF_TRACK)
+  private async initializeUserCrypto(
+    userId: UserId,
+    client: Ref<PasswordManagerClient>,
+    request: SdkUnlockRequest,
+  ): Promise<void> {
+    await client.value.crypto().initialize_user_crypto({
+      ...request,
+      kdfParams: await this.getKdfParams(userId),
+      email: await this.getEmail(userId),
+      upgradeToken: await this.getV2UpgradeToken(userId),
+    });
   }
 
   private async getAccountCryptographicState(
@@ -230,18 +285,6 @@ export class DefaultUnlockService implements UnlockService {
     return email;
   }
 
-  private async getPinProtectedUserKeyEnvelope(
-    userId: UserId,
-  ): Promise<PasswordProtectedKeyEnvelope> {
-    const pinLockType = await this.pinStateService.getPinLockType(userId);
-    const pinEnvelope = await this.pinStateService.getPinProtectedUserKeyEnvelope(
-      userId,
-      pinLockType,
-    );
-    assertNonNullish(pinEnvelope, "User is not enrolled in PIN unlock");
-    return pinEnvelope!;
-  }
-
   private async getMasterPasswordUnlockData(userId: UserId): Promise<MasterPasswordUnlockData> {
     const unlockData = await firstValueFrom(
       this.masterPasswordService.masterPasswordUnlockData$(userId),
@@ -250,61 +293,91 @@ export class DefaultUnlockService implements UnlockService {
     return unlockData.toSdk();
   }
 
-  private async setLegacyMasterKeyFromUnlockData(
-    password: string,
-    masterPasswordUnlockData: MasterPasswordUnlockData,
-    userId: UserId,
-  ): Promise<void> {
-    assertNonNullish(password, "password");
-    assertNonNullish(masterPasswordUnlockData, "masterPasswordUnlockData");
-    assertNonNullish(userId, "userId");
-    this.logService.info("[DefaultUnlockService] Setting legacy master key from unlock data");
-
-    // NOTE: This entire section is deprecated and will be removed as soon as
-    // the masterkey is dropped from state. It is very temporary.
-    await SdkLoadService.Ready;
-
-    const passwordBuffer = new TextEncoder().encode(password);
-    const saltBuffer = new TextEncoder().encode(masterPasswordUnlockData.salt);
-    const masterKey = PureCrypto.derive_kdf_material(
-      passwordBuffer,
-      saltBuffer,
-      masterPasswordUnlockData.kdf,
+  private async getV2UpgradeToken(userId: UserId): Promise<V2UpgradeToken | undefined> {
+    return (
+      (await firstValueFrom(this.v2UpgradeTokenStateService.v2UpgradeToken$(userId))) ?? undefined
     );
-    await this.stateProvider
-      .getUser(userId, MASTER_KEY)
-      .update((_) => new SymmetricCryptoKey(masterKey) as MasterKey);
   }
 
   // When unlocking, certain side-effects must be run, such as setting the never-lock key and the biometrics key.
   // Currently this does not happen from within the SDK but form here instead.
+  @measured(PERF_TRACK_GROUP, PERF_TRACK)
   private async runOnUnlockSideEffects(
     userId: UserId,
     client: Ref<PasswordManagerClient>,
+    method: UnlockMethod,
   ): Promise<void> {
-    const userKey = SymmetricCryptoKey.fromString(
-      await client.value.crypto().get_user_encryption_key(),
-    );
-    if (await firstValueFrom(this.biometricStateService.biometricUnlockEnabled$(userId))) {
-      await this.biometricsService.setBiometricProtectedUnlockKeyForUser(userId, userKey);
-    }
-    if (await this.shouldStoreUserKeyAutoUnlock(userId)) {
-      await this.stateService.setUserKeyAutoUnlock(userKey.toBase64(), { userId: userId });
+    let userKey: SymmetricCryptoKey;
+    try {
+      userKey = SymmetricCryptoKey.fromString(
+        await client.value.crypto().get_user_encryption_key(),
+      );
+      if (await firstValueFrom(this.biometricStateService.biometricUnlockEnabled$(userId))) {
+        await this.biometricsService.setBiometricProtectedUnlockKeyForUser(userId, userKey);
+      }
+      await this.autoUnlockService.setAutoUnlockKey(userId, userKey);
+      await this.pushOrgKeys(userId, userKey as UserKey);
+      // A lock that lands during the side effects leaves the client not ready. The unlock must
+      // fail rather than carry on as if it had succeeded.
+      if (!(await firstValueFrom(this.sdkService.cryptoReady$(userId)))) {
+        throw new Error(`The SDK client of user (${userId}) was locked during unlock`);
+      }
+    } catch (e) {
+      // Until the organization keys are applied, the user's long-lived SDK client holds keys that the
+      // rest of the client never got to use. A failed unlock must not leave them there while the
+      // user is reported locked. Once they are applied, the client is ready and consistent with
+      // state, so later failures leave the user unlocked. `lock` never rejects.
+      await this.sdkService.lock(userId);
+      throw e;
     }
     await this.stateProvider.setUserState(USER_EVER_HAD_USER_KEY, true, userId);
+
+    await this.runOnUnlockActions(userId, userKey, method);
+    await this.runUnlockActionInOtherProcess(userId, userKey, method);
   }
 
-  private async shouldStoreUserKeyAutoUnlock(userId: UserId): Promise<boolean> {
-    if (this.platformUtilsService.getClientType() === ClientType.Cli) {
-      return true;
+  /**
+   * Gives the user's SDK client the organization keys. The push happens even when the keys
+   * cannot be built, so the client always receives a set of organization keys after an unlock.
+   * Building them must not fail the unlock.
+   */
+  private async pushOrgKeys(userId: UserId, userKey: UserKey): Promise<void> {
+    let unlockData: SdkUnlockData | null = null;
+    try {
+      unlockData = await this.keyService.buildSdkUnlockData(userId, userKey);
+      if (unlockData == null) {
+        this.logService.warning(`Could not build the SDK unlock payload for user (${userId}).`);
+      }
+    } catch (e) {
+      this.logService.error(`Failed to build the SDK unlock payload for user (${userId}).`, e);
+    }
+    await this.sdkService.setOrgKeys(userId, unlockData?.orgKeys ?? {});
+  }
+
+  /**
+   * Hook for the unlocks this service performed itself, as opposed to the ones it was handed
+   * through {@link runOnUnlockActions}.
+   *
+   * Clients that have to propagate an unlock to another context of the same client override this.
+   * Propagating from {@link registerOnUnlockAction} instead would bounce every unlock back and
+   * forth between the two contexts forever.
+   */
+  protected async runUnlockActionInOtherProcess(
+    userId: UserId,
+    userKey: SymmetricCryptoKey,
+    method: UnlockMethod,
+  ): Promise<void> {}
+
+  @measured(PERF_TRACK_GROUP, PERF_TRACK)
+  async runOnUnlockActions(
+    userId: UserId,
+    userKey: SymmetricCryptoKey,
+    method: UnlockMethod,
+  ): Promise<void> {
+    for (const action of this.onUnlockActions) {
+      await action(userId, userKey, method);
     }
 
-    const vaultTimeout = await firstValueFrom(
-      this.stateProvider
-        .getUserState$(VAULT_TIMEOUT, userId)
-        .pipe(filter((timeout) => timeout != null)),
-    );
-
-    return vaultTimeout == VaultTimeoutStringType.Never;
+    this._unlocked$.next({ userId, method });
   }
 }

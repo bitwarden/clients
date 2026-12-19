@@ -62,6 +62,7 @@ export class OssServeConfigurator {
       this.serviceContainer.totpService,
       this.serviceContainer.auditService,
       this.serviceContainer.keyService,
+      this.serviceContainer.legacyCompatKeyService,
       this.serviceContainer.encryptService,
       this.serviceContainer.searchService,
       this.serviceContainer.apiService,
@@ -70,6 +71,7 @@ export class OssServeConfigurator {
       this.serviceContainer.billingAccountProfileStateService,
       this.serviceContainer.accountService,
       this.serviceContainer.cliRestrictedItemTypesService,
+      this.serviceContainer.configService,
     );
     this.listCommand = new ListCommand(
       this.serviceContainer.cipherService,
@@ -96,6 +98,8 @@ export class OssServeConfigurator {
       this.serviceContainer.organizationService,
       this.serviceContainer.accountService,
       this.serviceContainer.cliRestrictedItemTypesService,
+      this.serviceContainer.configService,
+      this.serviceContainer.sshKeyImporter,
     );
     this.editCommand = new EditCommand(
       this.serviceContainer.cipherService,
@@ -108,6 +112,8 @@ export class OssServeConfigurator {
       this.serviceContainer.cliRestrictedItemTypesService,
       this.serviceContainer.policyService,
       this.serviceContainer.billingAccountProfileStateService,
+      this.serviceContainer.cipherAuthorizationService,
+      this.serviceContainer.sshKeyImporter,
     );
     this.generateCommand = new GenerateCommand(
       this.serviceContainer.passwordGenerationService,
@@ -120,7 +126,8 @@ export class OssServeConfigurator {
       this.serviceContainer.syncService,
       this.serviceContainer.accountService,
       this.serviceContainer.authService,
-      this.serviceContainer.userAutoUnlockKeyService,
+      this.serviceContainer.unlockService,
+      this.serviceContainer.logService,
     );
     this.deleteCommand = new DeleteCommand(
       this.serviceContainer.cipherService,
@@ -155,6 +162,8 @@ export class OssServeConfigurator {
     this.shareCommand = new ShareCommand(
       this.serviceContainer.cipherService,
       this.serviceContainer.accountService,
+      this.serviceContainer.collectionService,
+      this.serviceContainer.organizationService,
     );
     this.lockCommand = new LockCommand(
       serviceContainer.lockService,
@@ -162,18 +171,15 @@ export class OssServeConfigurator {
     );
     this.unlockCommand = new UnlockCommand(
       this.serviceContainer.accountService,
-      this.serviceContainer.keyService,
-      this.serviceContainer.cryptoFunctionService,
       this.serviceContainer.logService,
       this.serviceContainer.keyConnectorService,
       this.serviceContainer.environmentService,
       this.serviceContainer.organizationApiService,
-      async () => await this.serviceContainer.logout(),
+      this.serviceContainer.logoutService,
       this.serviceContainer.i18nService,
       this.serviceContainer.encryptedMigrator,
-      this.serviceContainer.masterPasswordUnlockService,
       this.serviceContainer.unlockService,
-      this.serviceContainer.configService,
+      this.serviceContainer.biometricsService,
     );
 
     this.sendCreateCommand = new SendCreateCommand(
@@ -182,6 +188,9 @@ export class OssServeConfigurator {
       this.serviceContainer.sendApiService,
       this.serviceContainer.billingAccountProfileStateService,
       this.serviceContainer.accountService,
+      this.serviceContainer.policyService,
+      this.serviceContainer.configService,
+      this.serviceContainer.sendDecryptionService,
     );
     this.sendDeleteCommand = new SendDeleteCommand(
       this.serviceContainer.sendService,
@@ -194,6 +203,7 @@ export class OssServeConfigurator {
       this.serviceContainer.encryptService,
       this.serviceContainer.apiService,
       this.serviceContainer.accountService,
+      this.serviceContainer.sendDecryptionService,
     );
     this.sendEditCommand = new SendEditCommand(
       this.serviceContainer.sendService,
@@ -201,6 +211,7 @@ export class OssServeConfigurator {
       this.serviceContainer.sendApiService,
       this.serviceContainer.billingAccountProfileStateService,
       this.serviceContainer.accountService,
+      this.serviceContainer.sendDecryptionService,
     );
     this.sendListCommand = new SendListCommand(
       this.serviceContainer.sendService,
@@ -213,6 +224,7 @@ export class OssServeConfigurator {
       this.serviceContainer.sendApiService,
       this.serviceContainer.environmentService,
       this.serviceContainer.accountService,
+      this.serviceContainer.sendDecryptionService,
     );
   }
 
@@ -317,7 +329,14 @@ export class OssServeConfigurator {
       await next();
     });
 
-    router.post("/attachment", koaMulter().single("file"), async (ctx, next) => {
+    // Multer parses every text field into ctx.request.body before this handler runs, and an
+    // unbounded array index in a field name blocks the event loop (CVE-2026-82333).
+    // @types/koa__multer does not declare fieldArrayIndexLimit yet.
+    const attachmentLimits: koaMulter.Options["limits"] & { fieldArrayIndexLimit: number } = {
+      fieldArrayIndexLimit: 0,
+    };
+    const attachmentUpload = koaMulter({ limits: attachmentLimits }).single("file");
+    router.post("/attachment", attachmentUpload, async (ctx, next) => {
       if (await this.errorIfLocked(ctx.response)) {
         await next();
         return;

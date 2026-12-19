@@ -1,16 +1,28 @@
 import "@webcomponents/custom-elements";
 import "lit/polyfill-support.js";
 
+import { nothing, render, TemplateResult } from "lit";
 import { FocusableElement } from "tabbable";
 
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { EVENTS, UPDATE_PASSKEYS_HEADINGS_ON_SCROLL } from "@bitwarden/common/autofill/constants";
+import { Theme, ThemeTypes } from "@bitwarden/common/platform/enums";
 import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
 
 import { InlineMenuCipherData } from "../../../../background/abstractions/overlay.background";
+import { ActionButton } from "../../../../content/components/buttons/action-button";
+import { Lock, Plus } from "../../../../content/components/icons";
+import {
+  InlineMenuCipherList,
+  InlineMenuCipherListNewItem,
+  InlineMenuContainer,
+  InlineMenuPrompt,
+  InlineMenuPasswordGenerator,
+} from "../../../../content/components/inline-menu";
 import { InlineMenuFillType } from "../../../../enums/autofill-overlay.enum";
 import { buildSvgDomElement, specialCharacterToKeyMap, throttle } from "../../../../utils";
 import { EventSecurity } from "../../../../utils/event-security";
+import { resolveTheme } from "../../../../utils/resolve-theme";
 import {
   creditCardIcon,
   globeIcon,
@@ -48,8 +60,11 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
   private inlineMenuFillType!: InlineMenuFillType;
   private showInlineMenuAccountCreation = false;
   private showPasskeysLabels = false;
-  /** Non-null asserted. Set in buildNewItemButton before any read. */
-  private newItemButtonElement!: HTMLButtonElement;
+  private inlineMenuFilterIsActive = false;
+  /** Conditionally set in buildNewItemButton, cleared on container reset. */
+  private newItemButtonElement?: HTMLButtonElement;
+  /** Set while the list is filtered; arrow-key navigation moves here at the list edges. */
+  private showAllItemsButtonElement?: HTMLButtonElement;
   /** Conditionally set in buildPasskeysHeadingElements, may be undefined when no passkeys. */
   private passkeysHeadingElement?: HTMLLIElement;
   /** Conditionally set in buildPasskeysHeadingElements, may be undefined when no login heading. */
@@ -62,6 +77,10 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
   private isPasskeyAuthInProgress = false;
   private authStatus: AuthenticationStatus = AuthenticationStatus.Locked;
   private isInitialized = false;
+  private useLitComponents = false;
+  private theme: Theme = ThemeTypes.Light;
+  private litHost?: HTMLDivElement;
+  private litCipherListScrollElement?: HTMLElement;
   private readonly showCiphersPerPage = 6;
   private readonly headingBorderClass = "inline-menu-list-heading--bordered";
   private readonly inlineMenuListWindowMessageHandlers: AutofillInlineMenuListWindowMessageHandlers =
@@ -99,9 +118,11 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
       inlineMenuFillType = CipherType.Login,
       showInlineMenuAccountCreation = false,
       showPasskeysLabels = false,
+      inlineMenuFilterIsActive = false,
       generatedPassword,
       showSaveLoginMenu,
       showAnimations = true,
+      useLitComponents = false,
     } = message;
     const linkElement = await this.initAutofillInlineMenuPage(
       "list",
@@ -113,6 +134,10 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
     this.authStatus = authStatus;
     this.inlineMenuFillType = inlineMenuFillType;
     this.showPasskeysLabels = showPasskeysLabels;
+    this.useLitComponents = useLitComponents;
+    if (useLitComponents) {
+      this.theme = resolveTheme(theme);
+    }
 
     const themeClass = `theme_${theme}`;
     globalThis.document.documentElement.classList.add(themeClass);
@@ -145,6 +170,7 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
     this.updateListItems({
       ciphers,
       showInlineMenuAccountCreation,
+      inlineMenuFilterIsActive,
     });
   }
 
@@ -153,6 +179,22 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
    * Facilitates the ability to unlock the extension from the inline menu.
    */
   private buildLockedInlineMenu() {
+    if (this.useLitComponents) {
+      this.renderLit(
+        InlineMenuPrompt({
+          message: this.getTranslation("unlockYourAccountToViewAutofillSuggestions"),
+          actionText: this.getTranslation("unlockAccount"),
+          i18n: { actionAria: this.getTranslation("unlockAccountAria") },
+          theme: this.theme,
+          icon: Lock,
+          handleAction: (event) => this.handleUnlockButtonClick(event as MouseEvent),
+          dataTestId: "inline-menu-locked-state",
+          actionDataTestId: "inline-menu-unlock-button",
+        }),
+      );
+      return;
+    }
+
     const lockedInlineMenu = globalThis.document.createElement("div");
     lockedInlineMenu.id = "locked-inline-menu-description";
     lockedInlineMenu.classList.add("locked-inline-menu", "inline-menu-list-message");
@@ -182,6 +224,25 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
    * Builds the inline menu list as a prompt that asks the user if they'd like to save the login data.
    */
   private buildSaveLoginInlineMenu() {
+    this.showInlineMenuAccountCreation = true;
+
+    if (this.useLitComponents) {
+      this.renderLit(
+        InlineMenuPrompt({
+          actionText: this.getTranslation("saveToBitwarden"),
+          i18n: {
+            actionAria: `${this.getTranslation("saveToBitwarden")}, ${this.getTranslation("opensInANewWindow")}`,
+          },
+          theme: this.theme,
+          handleAction: (event) => this.handleNewLoginVaultItemAction(event as MouseEvent),
+          handleKeyUp: this.handleSaveLoginInlineMenuKeyUp,
+          dataTestId: "inline-menu-save-login",
+          actionDataTestId: "inline-menu-save-login-button",
+        }),
+      );
+      return;
+    }
+
     const saveLoginButton = globalThis.document.createElement("button");
     saveLoginButton.classList.add(
       "save-login",
@@ -201,9 +262,36 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
 
     const inlineMenuListButtonContainer = this.buildButtonContainer(saveLoginButton);
 
-    this.showInlineMenuAccountCreation = true;
-
     this.inlineMenuListContainer.append(inlineMenuListButtonContainer);
+  }
+
+  private renderLit(template: TemplateResult) {
+    if (!this.litHost) {
+      this.litHost = globalThis.document.createElement("div");
+    }
+    if (!this.inlineMenuListContainer.contains(this.litHost)) {
+      this.inlineMenuListContainer.appendChild(this.litHost);
+    }
+    render(template, this.litHost);
+    this.syncEmotionStylesIntoShadowDom();
+  }
+
+  private syncEmotionStylesIntoShadowDom() {
+    this.shadowDom
+      .querySelectorAll("style[data-lit-inline-menu-emotion]")
+      .forEach((styleEl) => styleEl.remove());
+
+    globalThis.document.head.querySelectorAll("style[data-emotion]").forEach((styleEl) => {
+      const source = styleEl as HTMLStyleElement;
+      const clone = source.cloneNode(true) as HTMLStyleElement;
+      if (!clone.textContent) {
+        clone.textContent = Array.from(source.sheet?.cssRules ?? [])
+          .map((rule) => rule.cssText)
+          .join("");
+      }
+      clone.setAttribute("data-lit-inline-menu-emotion", "true");
+      this.shadowDom.append(clone);
+    });
   }
 
   private handleSaveLoginInlineMenuKeyUp = (event: KeyboardEvent) => {
@@ -258,6 +346,11 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
    * @param generatedPassword - The generated password to display.
    */
   private buildPasswordGenerator(generatedPassword: string) {
+    if (this.useLitComponents) {
+      this.renderLitPasswordGenerator(generatedPassword);
+      return;
+    }
+
     this.passwordGeneratorContainer = globalThis.document.createElement("div");
     this.passwordGeneratorContainer.classList.add("password-generator-container");
 
@@ -321,6 +414,31 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
 
     this.passwordGeneratorContainer.appendChild(passwordGeneratorActions);
     this.inlineMenuListContainer.appendChild(this.passwordGeneratorContainer);
+  }
+
+  private renderLitPasswordGenerator(generatedPassword: string) {
+    const characterDescriptors: Record<string, string> = {};
+    for (const key of Object.values(specialCharacterToKeyMap)) {
+      characterDescriptors[key] = this.getTranslation(key);
+    }
+
+    this.renderLit(
+      InlineMenuPasswordGenerator({
+        password: generatedPassword,
+        headingText: this.getTranslation("fillGeneratedPassword"),
+        theme: this.theme,
+        i18n: {
+          generatedPassword: this.getTranslation("generatedPassword"),
+          lowercaseAriaLabel: this.getTranslation("lowercaseAriaLabel"),
+          uppercaseAriaLabel: this.getTranslation("uppercaseAriaLabel"),
+          regeneratePassword: this.getTranslation("regeneratePassword"),
+          characterDescriptors,
+        },
+        handleFillPassword: () => this.postMessageToParent({ command: "fillGeneratedPassword" }),
+        handleRefreshPassword: () =>
+          this.postMessageToParent({ command: "refreshGeneratedPassword" }),
+      }),
+    );
   }
 
   /**
@@ -486,6 +604,14 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
       return;
     }
 
+    if (this.useLitComponents) {
+      if (!this.inlineMenuListContainer.querySelector("[data-fill-generated-password]")) {
+        this.resetInlineMenuContainer();
+      }
+      this.renderLitPasswordGenerator(message.generatedPassword);
+      return;
+    }
+
     const passwordGeneratorContentElement = this.inlineMenuListContainer.querySelector(
       "#password-generator-content",
     );
@@ -535,6 +661,7 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
   private updateListItems({
     ciphers = [],
     showInlineMenuAccountCreation = false,
+    inlineMenuFilterIsActive = false,
   }: UpdateAutofillInlineMenuListCiphersParams) {
     if (this.isPasskeyAuthInProgress) {
       return;
@@ -543,10 +670,17 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
     this.ciphers = this.getFilteredCiphersForTotpField(ciphers);
     this.currentCipherIndex = 0;
     this.showInlineMenuAccountCreation = showInlineMenuAccountCreation;
+    this.inlineMenuFilterIsActive = inlineMenuFilterIsActive;
     this.resetInlineMenuContainer();
 
     if (!this.ciphers?.length) {
       this.buildNoResultsInlineMenuList();
+      return;
+    }
+
+    if (this.useLitComponents) {
+      this.loadLitPageOfCiphers();
+      this.renderLitCipherList();
       return;
     }
 
@@ -559,6 +693,9 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
 
     this.inlineMenuListContainer.appendChild(this.ciphersList);
     this.toggleScrollClass();
+    if (inlineMenuFilterIsActive) {
+      this.appendShowAllItemsButton();
+    }
 
     if (!this.showInlineMenuAccountCreation) {
       return;
@@ -567,19 +704,146 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
     const addNewLoginButtonContainer = this.buildNewItemButton();
     this.inlineMenuListContainer.appendChild(addNewLoginButtonContainer);
     this.inlineMenuListContainer.classList.add("inline-menu-list-container--with-new-item-button");
-    this.newItemButtonElement.addEventListener(EVENTS.KEYUP, this.handleNewItemButtonKeyUpEvent);
+    this.newItemButtonElement!.addEventListener(EVENTS.KEYUP, this.handleNewItemButtonKeyUpEvent);
   }
+
+  private renderLitCipherList() {
+    this.renderLit(
+      InlineMenuCipherList({
+        ciphers: this.ciphers.slice(0, this.currentCipherIndex),
+        theme: this.theme,
+        showPasskeysLabels: this.showPasskeysLabels,
+        viewButtonText: this.getTranslation("view"),
+        opensInANewWindowText: this.getTranslation("opensInANewWindow"),
+        fillCredentialsForText: this.getTranslation("fillCredentialsFor"),
+        logInWithPasskeyAriaLabel: this.getTranslation("logInWithPasskeyAriaLabel"),
+        usernameText: this.getTranslation("username"),
+        cardNumberEndsWithText: this.getTranslation("cardNumberEndsWith"),
+        fillVerificationCodeText: this.getTranslation("fillVerificationCode"),
+        totpCodeAria: this.getTranslation("totpCodeAria"),
+        passkeysText: this.getTranslation("passkeys"),
+        passwordsText: this.getTranslation("passwords"),
+        handleFillCipher: (cipher) =>
+          this.triggerFillCipherClickEvent(cipher, !!cipher.login?.passkey),
+        handleViewCipher: (cipher) =>
+          this.postMessageToParent({
+            command: "viewSelectedCipher",
+            inlineMenuCipherId: cipher.id,
+          }),
+        onTotpPeriodElapsed: () => this.postMessageToParent({ command: "refreshOverlayCiphers" }),
+        onListEdgeReached:
+          this.showInlineMenuAccountCreation || this.inlineMenuFilterIsActive
+            ? () => this.getListEdgeActionElement()?.focus()
+            : undefined,
+        newItem: this.getLitCipherListActionProps(),
+      }),
+    );
+    this.setupLitCipherListScrollListeners();
+    this.newItemButtonElement = this.showInlineMenuAccountCreation
+      ? (this.litHost?.querySelector<HTMLButtonElement>(
+          "[data-testid='inline-menu-new-item-button']",
+        ) ?? undefined)
+      : undefined;
+    this.showAllItemsButtonElement = this.inlineMenuFilterIsActive
+      ? (this.litHost?.querySelector<HTMLButtonElement>(
+          "[data-testid='inline-menu-show-all-items-button']",
+        ) ?? undefined)
+      : undefined;
+  }
+
+  private loadLitPageOfCiphers() {
+    this.currentCipherIndex = Math.min(
+      this.currentCipherIndex + this.showCiphersPerPage,
+      this.ciphers.length,
+    );
+  }
+
+  private setupLitCipherListScrollListeners() {
+    const scrollEl = this.litHost?.querySelector<HTMLElement>("[data-cipher-list-scroll]");
+    if (this.litCipherListScrollElement) {
+      this.litCipherListScrollElement.removeEventListener(
+        EVENTS.SCROLL,
+        this.updateLitCiphersListOnScroll,
+      );
+      this.litCipherListScrollElement = undefined;
+    }
+
+    if (!scrollEl || this.allCiphersLoaded()) {
+      return;
+    }
+
+    this.litCipherListScrollElement = scrollEl;
+    this.ciphersListHeight = 0;
+    scrollEl.addEventListener(EVENTS.SCROLL, this.updateLitCiphersListOnScroll, { passive: true });
+  }
+
+  private updateLitCiphersListOnScroll = (event: Event) => {
+    event.stopPropagation();
+
+    if (this.cipherListScrollIsDebounced) {
+      return;
+    }
+
+    this.cipherListScrollIsDebounced = true;
+    if (this.cipherListScrollDebounceTimeout) {
+      clearTimeout(this.cipherListScrollDebounceTimeout);
+    }
+    this.cipherListScrollDebounceTimeout = globalThis.setTimeout(
+      this.handleDebouncedLitScrollEvent,
+      300,
+    );
+  };
+
+  private handleDebouncedLitScrollEvent = () => {
+    this.cipherListScrollIsDebounced = false;
+
+    if (this.allCiphersLoaded() || !this.litCipherListScrollElement) {
+      return;
+    }
+
+    if (!this.hasScrolledPastLoadThreshold(this.litCipherListScrollElement)) {
+      return;
+    }
+
+    const previousIndex = this.currentCipherIndex;
+    this.loadLitPageOfCiphers();
+    if (this.currentCipherIndex === previousIndex) {
+      return;
+    }
+
+    this.renderLitCipherList();
+  };
 
   /**
    * Clears and resets the inline menu list container.
+   * Disconnect Lit first so ref cleanups run before the host
    */
   private resetInlineMenuContainer() {
     if (this.inlineMenuListContainer) {
+      if (this.litCipherListScrollElement) {
+        this.litCipherListScrollElement.removeEventListener(
+          EVENTS.SCROLL,
+          this.updateLitCiphersListOnScroll,
+        );
+        this.litCipherListScrollElement = undefined;
+      }
+      if (this.litHost) {
+        render(nothing, this.litHost);
+      }
       this.inlineMenuListContainer.innerHTML = "";
       this.inlineMenuListContainer.classList.remove(
         "inline-menu-list-container--with-new-item-button",
       );
+      this.newItemButtonElement = undefined;
+      this.showAllItemsButtonElement = undefined;
     }
+  }
+
+  /**
+   * Gets the action below the cipher list that keyboard navigation moves to at the list edges.
+   */
+  private getListEdgeActionElement() {
+    return this.newItemButtonElement ?? this.showAllItemsButtonElement;
   }
 
   /**
@@ -587,6 +851,30 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
    * Facilitates the ability to add a new vault item from the inline menu.
    */
   private buildNoResultsInlineMenuList() {
+    if (this.useLitComponents) {
+      this.renderLit(
+        InlineMenuPrompt({
+          message: this.getTranslation("noItemsToShow"),
+          theme: this.theme,
+          dataTestId: "inline-menu-empty-state",
+          ...this.buildNewItemActionProps(false),
+          secondaryAction: this.inlineMenuFilterIsActive
+            ? this.buildShowAllItemsActionProps()
+            : undefined,
+        }),
+      );
+      this.newItemButtonElement =
+        this.litHost?.querySelector<HTMLButtonElement>(
+          "[data-testid='inline-menu-new-item-button']",
+        ) ?? undefined;
+      this.showAllItemsButtonElement = this.inlineMenuFilterIsActive
+        ? (this.litHost?.querySelector<HTMLButtonElement>(
+            "[data-testid='inline-menu-show-all-items-button']",
+          ) ?? undefined)
+        : undefined;
+      return;
+    }
+
     const noItemsMessage = globalThis.document.createElement("div");
     noItemsMessage.classList.add("no-items", "inline-menu-list-message");
     noItemsMessage.textContent = this.getTranslation("noItemsToShow");
@@ -594,6 +882,10 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
     const newItemButton = this.buildNewItemButton();
 
     this.inlineMenuListContainer.append(noItemsMessage, newItemButton);
+    if (this.inlineMenuFilterIsActive) {
+      this.newItemButtonElement!.addEventListener(EVENTS.KEYUP, this.handleNewItemButtonKeyUpEvent);
+      this.appendShowAllItemsButton();
+    }
   }
 
   /**
@@ -652,6 +944,80 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
     }
 
     return this.getTranslation("addNewVaultItem");
+  }
+
+  /**
+   * Gets the action rendered below the Lit cipher list: "New login" when suggesting account
+   * creation, or "Show all items" when the list is filtered (the two never apply together).
+   */
+  private getLitCipherListActionProps(): InlineMenuCipherListNewItem | undefined {
+    if (this.showInlineMenuAccountCreation) {
+      return this.buildNewItemActionProps(true);
+    }
+
+    return this.inlineMenuFilterIsActive ? this.buildShowAllItemsActionProps() : undefined;
+  }
+
+  /**
+   * Builds the props for the Lit "Show all items" action, which share the New Item action's treatment.
+   */
+  private buildShowAllItemsActionProps(): InlineMenuCipherListNewItem {
+    const actionText = this.getTranslation("inlineMenuShowAllItems");
+
+    return {
+      actionText,
+      i18n: { actionAria: actionText },
+      handleAction: this.handleShowAllItemsAction,
+      handleKeyUp: this.handleNewItemButtonKeyUpEvent,
+      actionDataTestId: "inline-menu-show-all-items-button",
+    };
+  }
+
+  /**
+   * Appends a "Show all items" button below the list, which displays the unfiltered ciphers.
+   */
+  private appendShowAllItemsButton() {
+    const showAllItemsButton = globalThis.document.createElement("button");
+    showAllItemsButton.tabIndex = -1;
+    showAllItemsButton.id = "show-all-items-button";
+    showAllItemsButton.classList.add(
+      "add-new-item-button",
+      "inline-menu-list-button",
+      "inline-menu-list-action",
+    );
+    showAllItemsButton.textContent = this.getTranslation("inlineMenuShowAllItems");
+    showAllItemsButton.addEventListener(EVENTS.CLICK, this.handleShowAllItemsAction);
+    showAllItemsButton.addEventListener(EVENTS.KEYUP, this.handleNewItemButtonKeyUpEvent);
+    this.showAllItemsButtonElement = showAllItemsButton;
+
+    this.inlineMenuListContainer.appendChild(this.buildButtonContainer(showAllItemsButton));
+  }
+
+  /**
+   * Handles the click event for the "Show all items" button.
+   * Sends a message to the parent window to display the unfiltered ciphers.
+   */
+  private handleShowAllItemsAction = (event: Event) => {
+    if (!EventSecurity.isEventTrusted(event)) {
+      return;
+    }
+
+    this.postMessageToParent({ command: "showAllInlineMenuItems" });
+  };
+
+  /**
+   * Builds the shared props for the Lit New Item action, used by both the
+   * empty state prompt and the action rendered below the cipher list.
+   */
+  private buildNewItemActionProps(showLogin: boolean): InlineMenuCipherListNewItem {
+    return {
+      actionText: this.getNewItemButtonText(showLogin),
+      i18n: { actionAria: this.getNewItemAriaLabel(showLogin) },
+      icon: Plus,
+      handleAction: (event) => this.handleNewLoginVaultItemAction(event as MouseEvent),
+      handleKeyUp: this.handleNewItemButtonKeyUpEvent,
+      actionDataTestId: "inline-menu-new-item-button",
+    };
   }
 
   /**
@@ -771,16 +1137,25 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
       return;
     }
 
-    if (!this.ciphersListHeight) {
-      this.ciphersListHeight = this.ciphersList.offsetHeight;
-    }
-
-    const scrollPercentage =
-      (cipherListScrollTop / (this.ciphersList.scrollHeight - this.ciphersListHeight)) * 100;
-    if (scrollPercentage >= 80) {
+    if (this.hasScrolledPastLoadThreshold(this.ciphersList)) {
       this.loadPageOfCiphers();
     }
   };
+
+  /**
+   * Determines whether the given scrollable element has been scrolled far enough
+   * to warrant loading the next page of ciphers. Caches the element's height on
+   * first use so subsequent calls avoid an extra layout read.
+   */
+  private hasScrolledPastLoadThreshold(scrollElement: HTMLElement): boolean {
+    if (!this.ciphersListHeight) {
+      this.ciphersListHeight = scrollElement.offsetHeight;
+    }
+
+    const scrollableHeight = scrollElement.scrollHeight - this.ciphersListHeight;
+    const scrollPercentage = (scrollElement.scrollTop / scrollableHeight) * 100;
+    return !Number.isNaN(scrollPercentage) && scrollPercentage >= 80;
+  }
 
   /**
    * Throttled handler for updating the passkeys and login headings when the user scrolls the ciphers list.
@@ -1085,8 +1460,9 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
   };
 
   /**
-   * Handles the keyup event for the "New Item" button. Allows for keyboard navigation
-   * between ciphers elements if the other ciphers exist in the inline menu.
+   * Handles the keyup event for the "New Item" and "Show all items" buttons. Allows for keyboard navigation
+   * between ciphers elements if the other ciphers exist in the inline menu. When there are no ciphers,
+   * moves focus between the two buttons.
    *
    * @param event - The captured keyup event.
    */
@@ -1103,6 +1479,20 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
       return;
     }
 
+    if (!this.ciphers.length) {
+      this.focusCounterpartNoResultsAction(event.target);
+      return;
+    }
+
+    if (this.useLitComponents) {
+      const fillButtons =
+        this.inlineMenuListContainer.querySelectorAll<HTMLElement>("[data-fill-cipher]");
+      const target =
+        event.code === "ArrowDown" ? fillButtons[0] : fillButtons[fillButtons.length - 1];
+      target?.focus();
+      return;
+    }
+
     if (event.code === "ArrowDown") {
       const firstFillButton = this.ciphersList.firstElementChild?.querySelector(
         ".fill-cipher-button",
@@ -1116,6 +1506,18 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
     ) as HTMLButtonElement;
     lastFillButton?.focus();
   };
+
+  /**
+   * Moves focus between the "New Item" and "Show all items" buttons in the empty list view.
+   *
+   * @param currentActionElement - The element that received the keyboard event.
+   */
+  private focusCounterpartNoResultsAction(currentActionElement: Element) {
+    const counterpartElement = this.newItemButtonElement?.contains(currentActionElement)
+      ? this.showAllItemsButtonElement
+      : this.newItemButtonElement;
+    counterpartElement?.focus();
+  }
 
   /**
    * Builds the button that facilitates viewing a cipher in the vault.
@@ -1298,6 +1700,11 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
 
     if (cipher.icon.icon.includes("bwi-id-card")) {
       cipherIcon.append(buildSvgDomElement(idCardIcon));
+      return cipherIcon;
+    }
+
+    if (cipher.icon.icon.includes("bwi-key")) {
+      cipherIcon.append(buildSvgDomElement(keyIcon));
       return cipherIcon;
     }
 
@@ -1486,12 +1893,28 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
     this.isPasskeyAuthInProgress = true;
     this.resetInlineMenuContainer();
 
-    const passkeyAuthenticatingLoader = globalThis.document.createElement("div");
-    passkeyAuthenticatingLoader.classList.add("passkey-authenticating-loader");
-    passkeyAuthenticatingLoader.textContent = this.getTranslation("authenticating");
-    passkeyAuthenticatingLoader.appendChild(buildSvgDomElement(spinnerIcon));
+    if (this.useLitComponents) {
+      this.renderLit(
+        InlineMenuContainer({
+          theme: this.theme,
+          dataTestId: "inline-menu-passkey-authenticating",
+          children: ActionButton({
+            buttonText: this.getTranslation("authenticating"),
+            isLoading: true,
+            theme: this.theme,
+            handleClick: () => {},
+            dataTestId: "inline-menu-passkey-authenticating-button",
+          }),
+        }),
+      );
+    } else {
+      const passkeyAuthenticatingLoader = globalThis.document.createElement("div");
+      passkeyAuthenticatingLoader.classList.add("passkey-authenticating-loader");
+      passkeyAuthenticatingLoader.textContent = this.getTranslation("authenticating");
+      passkeyAuthenticatingLoader.appendChild(buildSvgDomElement(spinnerIcon));
 
-    this.inlineMenuListContainer.appendChild(passkeyAuthenticatingLoader);
+      this.inlineMenuListContainer.append(passkeyAuthenticatingLoader);
+    }
 
     globalThis.setTimeout(() => {
       this.isPasskeyAuthInProgress = false;
@@ -1577,7 +2000,7 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
     this.inlineMenuListContainer.setAttribute("aria-modal", "true");
 
     const unlockButtonElement = this.inlineMenuListContainer.querySelector(
-      "#unlock-button",
+      "#unlock-button, [data-testid='inline-menu-unlock-button']",
     ) as HTMLElement;
     if (unlockButtonElement) {
       unlockButtonElement.focus();
@@ -1585,7 +2008,7 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
     }
 
     const firstListElement = this.inlineMenuListContainer.querySelector(
-      ".inline-menu-list-action",
+      ".inline-menu-list-action, [data-testid='inline-menu-save-login-button'], [data-testid='inline-menu-new-item-button'], [data-fill-cipher], [data-fill-generated-password]",
     ) as HTMLElement;
     firstListElement?.focus();
   }
@@ -1673,8 +2096,9 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
       return;
     }
 
-    if (this.newItemButtonElement) {
-      this.newItemButtonElement.focus();
+    const listEdgeActionElement = this.getListEdgeActionElement();
+    if (listEdgeActionElement) {
+      listEdgeActionElement.focus();
       return;
     }
 
@@ -1707,8 +2131,9 @@ export class AutofillInlineMenuList extends AutofillInlineMenuPageElement {
       return;
     }
 
-    if (this.newItemButtonElement) {
-      this.newItemButtonElement.focus();
+    const listEdgeActionElement = this.getListEdgeActionElement();
+    if (listEdgeActionElement) {
+      listEdgeActionElement.focus();
       return;
     }
 

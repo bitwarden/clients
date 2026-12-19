@@ -1,7 +1,10 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, computed, OnInit } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute } from "@angular/router";
+import { map } from "rxjs";
 
 import { isId, OrganizationId } from "@bitwarden/common/types/guid";
+import { BreadcrumbsModule } from "@bitwarden/components";
 import { ExportComponent } from "@bitwarden/vault-export-ui";
 
 import { HeaderModule } from "../../layouts/header/header.module";
@@ -11,9 +14,20 @@ import { SharedModule } from "../../shared";
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   templateUrl: "org-vault-export.component.html",
-  imports: [SharedModule, ExportComponent, HeaderModule],
+  imports: [BreadcrumbsModule, SharedModule, ExportComponent, HeaderModule],
 })
 export class OrganizationVaultExportComponent implements OnInit {
+  private readonly _orgIdFromRoute = toSignal(
+    this.route.params.pipe(map((p) => p["organizationId"] as OrganizationId)),
+    { initialValue: "" as OrganizationId },
+  );
+
+  protected readonly orgSettingsRoute = computed(() => [
+    "/organizations",
+    this._orgIdFromRoute(),
+    "settings",
+  ]);
+
   protected routeOrgId: OrganizationId | undefined = undefined;
   protected loading = false;
   protected disabled = false;

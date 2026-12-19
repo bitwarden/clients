@@ -1,13 +1,11 @@
 import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
-import { ApiService } from "@bitwarden/common/abstractions/api.service";
-import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { UserId } from "@bitwarden/common/types/guid";
-import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-import { DialogService, I18nMockService } from "@bitwarden/components";
+import { I18nMockService } from "@bitwarden/components";
+import { UpgradeFlowService } from "@bitwarden/web-vault/app/billing/individual/upgrade/services/upgrade-flow.service";
 import { UpgradeNavButtonComponent } from "@bitwarden/web-vault/app/billing/individual/upgrade/upgrade-nav-button/upgrade-nav-button/upgrade-nav-button.component";
 
 export default {
@@ -25,40 +23,16 @@ export default {
           },
         },
         {
-          provide: DialogService,
+          provide: ConfigService,
           useValue: {
-            open: () => ({
-              closed: of({}),
-            }),
+            getFeatureFlag$: (flag: FeatureFlag) =>
+              of(flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths),
           },
         },
         {
-          provide: AccountService,
+          provide: UpgradeFlowService,
           useValue: {
-            activeAccount$: of({
-              id: "user-id" as UserId,
-              email: "test@example.com",
-              name: "Test User",
-              emailVerified: true,
-            }),
-          },
-        },
-        {
-          provide: ApiService,
-          useValue: {
-            refreshIdentityToken: () => {},
-          },
-        },
-        {
-          provide: SyncService,
-          useValue: {
-            fullSync: () => {},
-          },
-        },
-        {
-          provide: PlatformUtilsService,
-          useValue: {
-            isSelfHost: () => false,
+            upgrade: () => Promise.resolve(),
           },
         },
       ],
@@ -67,7 +41,7 @@ export default {
   parameters: {
     design: {
       type: "figma",
-      url: "https://www.figma.com/design/nuFrzHsgEoEk2Sm8fWOGuS/Premium---business-upgrade-flows?node-id=858-44274&t=EiNqDGuccfhF14on-1",
+      url: "https://www.figma.com/design/l0zlI2VvIU7gPe4MD0mMSH/Price-increase---Premium-Trial?node-id=9451-322099&m=dev",
     },
   },
 } as Meta;

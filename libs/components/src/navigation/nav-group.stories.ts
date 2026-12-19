@@ -8,13 +8,17 @@ import { GlobalStateProvider } from "@bitwarden/state";
 
 import { BerryComponent } from "../berry";
 import { ChipActionComponent } from "../chips";
+import { HoverRevealContainerDirective, HoverRevealDirective } from "../hover-reveal";
 import { IconButtonModule } from "../icon-button";
+import { IconTileComponent } from "../icon-tile";
 import { LayoutComponent } from "../layout";
+import { MenuModule } from "../menu";
 import { positionFixedWrapperDecorator } from "../stories/storybook-decorators";
 import { I18nMockService } from "../utils/i18n-mock.service";
 import { StorybookGlobalStateProvider } from "../utils/state-mock";
 
 import { NavGroupComponent } from "./nav-group.component";
+import { FVW_RING_CLASSES } from "./nav-item.component";
 import { NavigationModule } from "./navigation.module";
 
 @Component({
@@ -38,6 +42,10 @@ export default {
         IconButtonModule,
         BerryComponent,
         ChipActionComponent,
+        IconTileComponent,
+        HoverRevealContainerDirective,
+        HoverRevealDirective,
+        MenuModule,
       ],
       providers: [
         {
@@ -170,19 +178,45 @@ export const NestedGroups: StoryObj<NavGroupComponent> = {
     props: args,
     template: /*html*/ `
       <bit-side-nav>
-        <bit-nav-group text="Nested groups example" icon="bwi-collection-shared" [open]="true">
-          <bit-nav-item text="Level 1 - no children" route="t2" icon="bwi-collection-shared"></bit-nav-item>
-          <bit-nav-group text="Level 1 - with children" route="t3" icon="bwi-collection-shared" [open]="true">
-            <bit-nav-group text="Level 2 - with children" route="t4" icon="bwi-collection-shared" [open]="true">
+        <bit-nav-group text="Nested groups example" icon="bwi-shared-folder" [open]="true">
+          <bit-nav-item text="Level 1 - no children" route="t2" icon="bwi-shared-folder"></bit-nav-item>
+          <bit-nav-group text="Level 1 - with children" route="t3" icon="bwi-shared-folder" [open]="true">
+            <bit-nav-group text="Level 2 - with children" route="t4" icon="bwi-shared-folder" [open]="true">
               <bit-nav-item text="Level 3 - no children, no icon" route="t5"></bit-nav-item>
-              <bit-nav-group text="Level 3 - with children" route="t6" icon="bwi-collection-shared" [open]="true">
+              <bit-nav-group text="Level 3 - with children" route="t6" icon="bwi-shared-folder" [open]="true">
                 <bit-nav-item text="Level 4 - no children, no icon" route="t7"></bit-nav-item>
-                <bit-nav-group text="Level 4 - with children" route="t8" icon="bwi-collection-shared" [open]="true">
+                <bit-nav-group text="Level 4 - with children" route="t8" icon="bwi-shared-folder" [open]="true">
                   <bit-nav-item text="Level 5 - no children, no icon" route="t9"></bit-nav-item>
                 </bit-nav-group>
               </bit-nav-group>
             </bit-nav-group>
           </bit-nav-group>
+        </bit-nav-group>
+      </bit-side-nav>
+    `,
+  }),
+};
+
+/** Leaf rows reserve the toggle's width only when a row in their own group or section has one. */
+export const NestedGroupsInSections: StoryObj<NavGroupComponent> = {
+  render: (args) => ({
+    props: args,
+    template: /*html*/ `
+      <bit-side-nav>
+        <bit-nav-group text="Organization" [open]="true">
+          <bit-nav-item text="All items" route="t1" icon="bwi-list-alt"></bit-nav-item>
+          <bit-nav-item text="Shared folders" route="t2" icon="bwi-shared-folder"></bit-nav-item>
+          <bit-nav-section label="Pinned">
+            <bit-nav-item text="No children" route="t3" icon="bwi-shared-folder"></bit-nav-item>
+            <bit-nav-item text="No children" route="t3"></bit-nav-item>
+            <bit-nav-group text="With children" route="t4" icon="bwi-shared-folder" [open]="true">
+              <bit-nav-item text="Child" route="t5" icon="bwi-shared-folder"></bit-nav-item>
+            </bit-nav-group>
+          </bit-nav-section>
+          <bit-nav-section label="Recent">
+            <bit-nav-item text="Folder A" route="t6" icon="bwi-shared-folder"></bit-nav-item>
+            <bit-nav-item text="Folder B" route="t7" icon="bwi-shared-folder"></bit-nav-item>
+          </bit-nav-section>
         </bit-nav-group>
       </bit-side-nav>
     `,
@@ -245,6 +279,58 @@ export const WithTrailingElements: StoryObj<NavGroupComponent> = {
           <bit-nav-item text="Child A" route="fa"></bit-nav-item>
           <bit-nav-item text="Child B" route="fb"></bit-nav-item>
           <span slot="end"> 12 </span>
+        </bit-nav-group>
+      </bit-side-nav>
+    `,
+  }),
+};
+
+export const WithHoverReveal: StoryObj<NavGroupComponent> = {
+  render: (args) => ({
+    props: args,
+    template: /*html*/ `
+      <bit-side-nav>
+        <bit-nav-group text="Shared folder" icon="bwi-folder" [open]="true" bitHoverRevealContainer>
+          <button
+            type="button"
+            slot="end"
+            bitHoverReveal
+            bitIconButton="bwi-ellipsis-v"
+            buttonType="side-nav"
+            size="xsmall"
+            label="Options"
+            [bitMenuTriggerFor]="menu"
+          ></button>
+          <bit-nav-item text="Child A" icon="bwi-folder"></bit-nav-item>
+          <bit-nav-item text="Child B" icon="bwi-folder"></bit-nav-item>
+        </bit-nav-group>
+      </bit-side-nav>
+      <bit-menu #menu>
+        <button type="button" bitMenuItem>Rename</button>
+        <button type="button" bitMenuItem>Unpin</button>
+      </bit-menu>
+    `,
+  }),
+  parameters: {
+    chromatic: { disableSnapshot: true },
+  },
+};
+
+/**
+ * A `bit-icon-tile` projected into a top-level nav group becomes its leading glyph — no `slot`
+ * attribute needed, the tile is matched by its own selector. (Other leading content still uses
+ * `slot="start"`.) This is only available for top-level groups — the collapse toggle owns the
+ * leading position for nested groups.
+ */
+export const WithStartSlot: StoryObj<NavGroupComponent> = {
+  render: (args) => ({
+    props: args,
+    template: /*html*/ `
+      <bit-side-nav>
+        <bit-nav-group text="With Icon Tile" [route]="['a']">
+          <bit-icon-tile icon="bwi-star" variant="primary" size="sm"></bit-icon-tile>
+          <bit-nav-item text="Child A" route="aa"></bit-nav-item>
+          <bit-nav-item text="Child B" route="ab"></bit-nav-item>
         </bit-nav-group>
       </bit-side-nav>
     `,
@@ -335,6 +421,8 @@ export const InteractionStates: StoryObj<NavGroupComponent> = {
       </bit-side-nav>
       `,
   }),
+  // The collapse arrow is a decorative icon for top-level groups — the nav-item row is the
+  // interactive surface. Force the states on the row container instead.
   play: async ({ canvas }) => {
     const hoverNavGroups = await canvas.findAllByTestId("nav-group-hover");
     const focusNavGroups = await canvas.findAllByTestId("nav-group-focus");
@@ -343,13 +431,15 @@ export const InteractionStates: StoryObj<NavGroupComponent> = {
     await canvas.findAllByTestId("nav-group-collapse-arrow");
 
     hoverNavGroups.forEach((navGroup) => {
-      const collapseArrowBtn = navGroup.querySelector('[data-testid="nav-group-collapse-arrow"]');
-      collapseArrowBtn?.classList.add("tw-test-hover");
+      const container = navGroup.querySelector('[data-testid="nav-item-container"]');
+      container?.classList.add("tw-test-hover");
     });
 
     focusNavGroups.forEach((navGroup) => {
-      const collapseArrowBtn = navGroup.querySelector('[data-testid="nav-group-collapse-arrow"]');
-      collapseArrowBtn?.classList.add("tw-test-focus-visible");
+      const container = navGroup.querySelector('[data-testid="nav-item-container"]');
+      // focus-visible-within is JS-driven (see `fvwStyles`), so there is no CSS variant to force —
+      // apply the shared fvw ring utilities directly to mirror the focused state.
+      container?.classList.add(...FVW_RING_CLASSES.split(" "));
     });
   },
   parameters: {

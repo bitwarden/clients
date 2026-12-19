@@ -1,25 +1,28 @@
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
-import { IpcMessage, isIpcMessage, IpcService } from "@bitwarden/common/platform/ipc";
+import { IpcService } from "@bitwarden/common/platform/ipc";
 import {
+  BroadcastGroup,
+  BroadcastResolution,
   IpcCommunicationBackend,
   IncomingMessage,
   OutgoingMessage,
   ipcRegisterDiscoverHandler,
   IpcClient,
-  IpcSessionRepository,
 } from "@bitwarden/sdk-internal";
 
-import { BrowserApi } from "../browser/browser-api";
+import { BrowserForegroundIpcTransport, DesktopIpcTransport, WebIpcTransport } from "./transports";
 
 export class IpcBackgroundService extends IpcService {
   private communicationBackend?: IpcCommunicationBackend;
+  private webTransport?: WebIpcTransport;
+  private desktopTransport?: DesktopIpcTransport;
+  private foregroundTransport?: BrowserForegroundIpcTransport;
 
   constructor(
     private platformUtilsService: PlatformUtilsService,
     private logService: LogService,
-    private sessionRepository: IpcSessionRepository,
   ) {
     super();
   }
@@ -28,93 +31,65 @@ export class IpcBackgroundService extends IpcService {
     try {
       // This function uses classes and functions defined in the SDK, so we need to wait for the SDK to load.
       await SdkLoadService.Ready;
+
+      const receive = (message: IncomingMessage) => this.communicationBackend?.receive(message);
+
       this.communicationBackend = new IpcCommunicationBackend({
         send: async (message: OutgoingMessage): Promise<void> => {
-          if (typeof message.destination === "object" && "Web" in message.destination) {
-            try {
-              const frame = await chrome.webNavigation.getFrame({
-                tabId: message.destination.Web.tab_id,
-                frameId: 0,
-              });
-              if (
-                frame?.documentId != null &&
-                frame.documentId !== message.destination.Web.document_id
-              ) {
-                this.logService.warning("[IPC] Dropping message to Web tab: document has changed");
-                return;
-              }
-            } catch {
-              // Tab may have been closed, or API not available. Drop the message.
-              this.logService.warning(
-                "[IPC] Dropping message to Web tab: tab no longer accessible",
-              );
-              return;
-            }
+          if (
+            typeof message.destination === "object" &&
+            "Web" in message.destination &&
+            this.webTransport != null
+          ) {
+            await this.webTransport!.send(message);
+            return;
+          }
 
-            await BrowserApi.tabSendMessage(
-              { id: message.destination.Web.tab_id } as chrome.tabs.Tab,
-              {
-                type: "bitwarden-ipc-message",
-                message: {
-                  destination: message.destination,
-                  payload: [...message.payload],
-                  topic: message.topic,
-                },
-              } satisfies IpcMessage,
-              { frameId: 0 },
-            );
+          if (
+            (message.destination === "DesktopMain" || message.destination === "DesktopRenderer") &&
+            this.desktopTransport != null
+          ) {
+            await this.desktopTransport!.send(message);
+            return;
+          }
+
+          if (
+            typeof message.destination === "object" &&
+            "BrowserForeground" in message.destination &&
+            this.foregroundTransport != null
+          ) {
+            await this.foregroundTransport.send(message);
             return;
           }
 
           throw new Error("Destination not supported.");
         },
+        resolve: async (group: BroadcastGroup): Promise<BroadcastResolution> => {
+          if (group === "AllBrowserForeground") {
+            return { Endpoints: this.foregroundTransport?.connectedEndpoints() ?? [] };
+          }
+
+          return "Unsupported";
+        },
       });
 
-      BrowserApi.messageListener("platform.ipc", (message, sender) => {
-        if (
-          !isIpcMessage(message) ||
-          typeof message.message.destination !== "object" ||
-          !("BrowserBackground" in message.message.destination)
-        ) {
-          return;
-        }
+      if (!this.platformUtilsService.isFirefox()) {
+        this.webTransport = new WebIpcTransport(this.logService, receive);
+        this.webTransport.init();
+      }
 
-        if (sender.tab?.id === undefined || sender.tab.id === chrome.tabs.TAB_ID_NONE) {
-          // Ignore messages from non-tab sources
-          return;
-        }
+      this.foregroundTransport = new BrowserForegroundIpcTransport(this.logService, receive);
+      this.foregroundTransport.init();
 
-        if (sender.documentId === undefined) {
-          this.logService.warning(
-            "[IPC] Received message from tab without documentId (unsupported browser version)",
-          );
-          return;
-        }
+      await super.initWithClient(IpcClient.newWithSdkInMemorySessions(this.communicationBackend));
 
-        this.communicationBackend?.receive(
-          new IncomingMessage(
-            new Uint8Array(message.message.payload),
-            message.message.destination,
-            {
-              Web: {
-                tab_id: sender.tab.id,
-                document_id: sender.documentId,
-                origin: sender.origin ?? "",
-              },
-            },
-            message.message.topic,
-          ),
-        );
+      await ipcRegisterDiscoverHandler(this.client, {
+        version: await this.platformUtilsService.getApplicationVersion(),
       });
 
-      await super.initWithClient(
-        IpcClient.newWithClientManagedSessions(this.communicationBackend, this.sessionRepository),
-      );
-
-      if (this.platformUtilsService.isDev()) {
-        await ipcRegisterDiscoverHandler(this.client, {
-          version: await this.platformUtilsService.getApplicationVersion(),
-        });
+      if (!this.platformUtilsService.isSafari()) {
+        this.desktopTransport = new DesktopIpcTransport(this.client, this.logService, receive);
+        this.desktopTransport.init();
       }
     } catch (e) {
       this.logService.error("[IPC] Initialization failed", e);

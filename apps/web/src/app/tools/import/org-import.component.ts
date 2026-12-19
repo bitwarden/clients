@@ -1,4 +1,5 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, computed, OnInit } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router } from "@angular/router";
 import { firstValueFrom, map } from "rxjs";
 
@@ -10,6 +11,7 @@ import {
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { isId, OrganizationId } from "@bitwarden/common/types/guid";
+import { BreadcrumbsModule } from "@bitwarden/components";
 import {
   DefaultImportMetadataService,
   ImportCollectionServiceAbstraction,
@@ -31,7 +33,7 @@ import { ImportCollectionAdminService } from "./import-collection-admin.service"
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   templateUrl: "org-import.component.html",
-  imports: [SharedModule, ImportComponent, HeaderModule],
+  imports: [BreadcrumbsModule, SharedModule, ImportComponent, HeaderModule],
   providers: [
     ...ImporterProviders,
     safeProvider({
@@ -47,9 +49,21 @@ import { ImportCollectionAdminService } from "./import-collection-admin.service"
   ],
 })
 export class OrgImportComponent implements OnInit {
+  private readonly _orgIdFromRoute = toSignal(
+    this.route.params.pipe(map((p) => p["organizationId"] as OrganizationId)),
+    { initialValue: "" as OrganizationId },
+  );
+
+  protected readonly orgSettingsRoute = computed(() => [
+    "/organizations",
+    this._orgIdFromRoute(),
+    "settings",
+  ]);
+
   protected routeOrgId: OrganizationId | undefined = undefined;
   protected loading = false;
   protected disabled = false;
+  protected returnTo: string | undefined = undefined;
 
   constructor(
     private route: ActivatedRoute,
@@ -69,6 +83,7 @@ export class OrgImportComponent implements OnInit {
     }
 
     this.routeOrgId = orgIdParam;
+    this.returnTo = this.route.snapshot.queryParamMap.get("returnTo") ?? undefined;
   }
 
   /**

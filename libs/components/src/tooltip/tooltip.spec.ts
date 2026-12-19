@@ -5,21 +5,20 @@ import {
   Overlay,
 } from "@angular/cdk/overlay";
 import { ComponentPortal } from "@angular/cdk/portal";
-import { Component } from "@angular/core";
+import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { ComponentFixture, TestBed, fakeAsync, tick } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { Observable, Subject } from "rxjs";
 
 import { TooltipDirective, TOOLTIP_DELAY_MS } from "./tooltip.directive";
 
-// FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
-// eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TooltipDirective],
   template: ` <button [bitTooltip]="tooltipText" type="button">Hover or focus me</button> `,
 })
 class TooltipHostComponent {
-  tooltipText = "Hello Tooltip";
+  readonly tooltipText = "Hello Tooltip";
 }
 
 /** Minimal strategy shape the directive expects */
@@ -120,5 +119,32 @@ describe("TooltipDirective (visibility only)", () => {
     button.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
     tick(TOOLTIP_DELAY_MS);
     expect(isVisible()).toBe(true);
+  }));
+
+  it("tears down a visible tooltip when suppressed flips to true", fakeAsync(() => {
+    const button: HTMLButtonElement = fixture.debugElement.query(By.css("button")).nativeElement;
+    const directive = getDirective();
+    const isVisible = (directive as unknown as { isVisible: () => boolean }).isVisible;
+
+    button.dispatchEvent(new Event("mouseenter"));
+    tick(TOOLTIP_DELAY_MS);
+    expect(isVisible()).toBe(true);
+
+    directive.suppressed.set(true);
+    fixture.detectChanges();
+    expect(isVisible()).toBe(false);
+  }));
+
+  it("is a no-op on mouseenter while suppressed", fakeAsync(() => {
+    const button: HTMLButtonElement = fixture.debugElement.query(By.css("button")).nativeElement;
+    const directive = getDirective();
+    const isVisible = (directive as unknown as { isVisible: () => boolean }).isVisible;
+
+    directive.suppressed.set(true);
+    fixture.detectChanges();
+
+    button.dispatchEvent(new Event("mouseenter"));
+    tick(TOOLTIP_DELAY_MS);
+    expect(isVisible()).toBe(false);
   }));
 });

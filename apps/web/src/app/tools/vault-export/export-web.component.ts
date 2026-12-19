@@ -1,6 +1,7 @@
 import { Component } from "@angular/core";
 import { Router } from "@angular/router";
 
+import { BreadcrumbsModule } from "@bitwarden/components";
 import { ExportComponent } from "@bitwarden/vault-export-ui";
 
 import { HeaderModule } from "../../layouts/header/header.module";
@@ -10,7 +11,7 @@ import { SharedModule } from "../../shared";
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   templateUrl: "export-web.component.html",
-  imports: [SharedModule, ExportComponent, HeaderModule],
+  imports: [BreadcrumbsModule, SharedModule, ExportComponent, HeaderModule],
 })
 export class ExportWebComponent {
   protected loading = false;

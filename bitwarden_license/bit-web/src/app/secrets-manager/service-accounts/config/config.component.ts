@@ -1,9 +1,13 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, OnDestroy, OnInit } from "@angular/core";
+import { Component, OnDestroy, OnInit, inject } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute } from "@angular/router";
 import { Subject, combineLatest, from, switchMap, takeUntil } from "rxjs";
 
+import { AccessPolicyService, ProjectListView, ProjectService } from "@bitwarden/bit-sm";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import {
   Environment,
   EnvironmentService,
@@ -11,10 +15,6 @@ import {
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ToastService } from "@bitwarden/components";
-
-import { ProjectListView } from "../../models/view/project-list.view";
-import { ProjectService } from "../../projects/project.service";
-import { AccessPolicyService } from "../../shared/access-policies/access-policy.service";
 
 class ServiceAccountConfig {
   organizationId: string;
@@ -32,6 +32,12 @@ class ServiceAccountConfig {
   standalone: false,
 })
 export class ServiceAccountConfigComponent implements OnInit, OnDestroy {
+  // remove when SmTableV2 flag is removed
+  protected readonly tableV2Enabled = toSignal(
+    inject(ConfigService).getFeatureFlag$(FeatureFlag.SmTableV2),
+    { initialValue: false },
+  );
+
   identityUrl: string;
   apiUrl: string;
   organizationId: string;

@@ -1,9 +1,11 @@
-import { Component, Input } from "@angular/core";
+import { Component, inject, Input } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { firstValueFrom, Observable, of, switchMap, lastValueFrom } from "rxjs";
 
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
@@ -16,9 +18,11 @@ import {
 } from "@bitwarden/components";
 import {
   DefaultSendFormConfigService,
+  FILE_SEND_NUDGE_OPTIONS,
   SendAddEditDialogComponent,
   SendFormService,
   SendItemDialogResult,
+  SendPolicyService,
 } from "@bitwarden/send-ui";
 import { I18nPipe } from "@bitwarden/ui-common";
 
@@ -54,7 +58,6 @@ export class NewSendDropdownComponent {
     private accountService: AccountService,
     private dialogService: DialogService,
     private addEditFormConfigService: DefaultSendFormConfigService,
-    private configService: ConfigService,
     private sendFormService: SendFormService,
   ) {
     this.canAccessPremium$ = this.accountService.activeAccount$.pipe(
@@ -66,36 +69,50 @@ export class NewSendDropdownComponent {
     );
   }
 
+  private readonly sendPolicyService = inject(SendPolicyService);
+  private readonly configService = inject(ConfigService);
+  private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
+  protected readonly allowedSendTypes = toSignal(this.sendPolicyService.allowedSendTypes$, {
+    initialValue: [SendType.Text, SendType.File],
+  });
+
+  get title() {
+    return this.hideIcon ? "createSendV2" : "create";
+  }
+
   /**
    * Opens the SendAddEditComponent for a new Send with the provided type.
    * If has user does not have premium access and the type is File do nothing the PremiumBadgeComponent will handle the flow.
    * @param type The type of Send to create.
    */
   async createSend(type: SendType) {
-    if (!(await firstValueFrom(this.canAccessPremium$)) && type === SendType.File) {
-      return;
+    if (type === SendType.File) {
+      if (await this.configService.getFeatureFlag(FeatureFlag.PM42214_FeatureBasedUpgradePaths)) {
+        if (
+          !(await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(
+            FILE_SEND_NUDGE_OPTIONS,
+          ))
+        ) {
+          return;
+        }
+      } else if (!(await firstValueFrom(this.canAccessPremium$))) {
+        return;
+      }
     }
     const formConfig = await this.addEditFormConfigService.buildConfig("add", undefined, type);
-    const useRefresh = await this.configService.getFeatureFlag(FeatureFlag.SendUIRefresh);
-    if (useRefresh) {
-      const sendFormDialogRef = await SendAddEditDialogComponent.openDrawer(this.dialogService, {
-        formConfig,
-        closePredicate: this.sendFormService.promptForUnsavedEdits.bind(this.sendFormService),
-      });
-      if (sendFormDialogRef) {
-        this.sendFormDialogRef = sendFormDialogRef;
-        const result = await lastValueFrom(this.sendFormDialogRef.closed);
-        if (result?.result === SendItemDialogResult.Saved && result?.send) {
-          await this.dialogService.openDrawer(SendSuccessDrawerDialogComponent, {
-            data: result.send,
-          });
-        }
+    const sendFormDialogRef = await SendAddEditDialogComponent.openDrawer(this.dialogService, {
+      formConfig,
+      closePredicate: this.sendFormService.promptForUnsavedEdits.bind(this.sendFormService),
+    });
+    if (sendFormDialogRef) {
+      this.sendFormDialogRef = sendFormDialogRef;
+      const result = await lastValueFrom(this.sendFormDialogRef.closed);
+      this.sendFormDialogRef = undefined;
+      if (result?.result === SendItemDialogResult.Created && result?.send) {
+        await this.dialogService.openDrawer(SendSuccessDrawerDialogComponent, {
+          data: result.send,
+        });
       }
-    } else {
-      SendAddEditDialogComponent.open(this.dialogService, {
-        formConfig,
-        closePredicate: this.sendFormService.promptForUnsavedEdits.bind(this.sendFormService),
-      });
     }
   }
 
@@ -105,5 +122,11 @@ export class NewSendDropdownComponent {
       return closeResult.closed;
     }
     return true;
+  }
+
+  /** Called when SendType is restricted to a single type — create it immediately */
+  async onRestrictedClick() {
+    const allowedSendTypes = this.allowedSendTypes();
+    await this.createSend(allowedSendTypes[0]);
   }
 }

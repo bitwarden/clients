@@ -7,7 +7,6 @@ import { firstValueFrom, switchMap } from "rxjs";
 import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
-import { ProviderService } from "@bitwarden/common/admin-console/abstractions/provider.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { EventResponse } from "@bitwarden/common/dirt/event-logs";
@@ -15,8 +14,13 @@ import { FileDownloadService } from "@bitwarden/common/platform/abstractions/fil
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { ProviderApiServiceAbstraction, ProviderService } from "@bitwarden/common/provider";
 import { ToastService } from "@bitwarden/components";
-import { EventService, BaseEventsComponent } from "@bitwarden/web-vault/app/dirt/event-logs";
+import {
+  EventService,
+  BaseEventsComponent,
+  getSystemUserName,
+} from "@bitwarden/web-vault/app/dirt/event-logs";
 import { EventExportService } from "@bitwarden/web-vault/app/tools/event-export";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
@@ -32,6 +36,9 @@ export class EventsComponent extends BaseEventsComponent implements OnInit {
 
   private providerUsersUserIdMap = new Map<string, any>();
   private providerUsersIdMap = new Map<string, any>();
+  // Maps a provider-organization relationship id (EventResponse.providerOrganizationId) to the
+  // client organization's display name.
+  private providerOrganizationNameMap = new Map<string, string>();
 
   constructor(
     private apiService: ApiService,
@@ -39,6 +46,7 @@ export class EventsComponent extends BaseEventsComponent implements OnInit {
     eventService: EventService,
     i18nService: I18nService,
     private providerService: ProviderService,
+    private providerApiService: ProviderApiServiceAbstraction,
     exportService: EventExportService,
     platformUtilsService: PlatformUtilsService,
     private router: Router,
@@ -92,6 +100,14 @@ export class EventsComponent extends BaseEventsComponent implements OnInit {
       this.providerUsersIdMap.set(u.id, { name: name, email: u.email });
       this.providerUsersUserIdMap.set(u.userId, { name: name, email: u.email });
     });
+
+    const providerOrganizations = await this.providerApiService.getProviderOrganizations(
+      this.providerId,
+    );
+    providerOrganizations.data.forEach((o) => {
+      this.providerOrganizationNameMap.set(o.id, o.organizationName);
+    });
+
     await this.refreshEvents();
     this.loaded.set(true);
   }
@@ -107,13 +123,23 @@ export class EventsComponent extends BaseEventsComponent implements OnInit {
 
   protected getUserName(r: EventResponse, userId: string) {
     if (r.installationId != null) {
-      return `Installation: ${r.installationId}`;
+      return { name: `Installation: ${r.installationId}` };
     }
 
     if (userId != null && this.providerUsersUserIdMap.has(userId)) {
       return this.providerUsersUserIdMap.get(userId);
     }
 
+    if (r.systemUser != null) {
+      return getSystemUserName(r.systemUser, this.i18nService);
+    }
+
     return null;
+  }
+
+  protected override getOrganizationName(r: EventResponse): string | undefined {
+    return r.providerOrganizationId
+      ? this.providerOrganizationNameMap.get(r.providerOrganizationId)
+      : undefined;
   }
 }

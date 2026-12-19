@@ -11,6 +11,7 @@ export const AuthWebRouteSegment = Object.freeze({
    * containing that substring would be incorrectly exempted. See PM-34258 for further explanation/future cleanup.
    */
   Password: "password",
+  Passkeys: "passkeys",
   TwoFactor: "two-factor",
   SecurityKeys: "security-keys",
   DeviceManagement: "device-management",
@@ -25,13 +26,14 @@ export const AuthWebRoute = Object.freeze({
   AcceptEmergencyAccessInvite: "accept-emergency",
   RecoverDeleteAccount: "recover-delete",
   VerifyRecoverDeleteAccount: "verify-recover-delete",
-  AcceptOrganizationInvite: "accept-organization",
+  AcceptOrgDirectInvite: "accept-organization",
 
   // Composed routes from segments (allowing for router.navigate / routerLink usage)
   AccountSettings: `settings/${AuthWebRouteSegment.Account}`,
   EmergencyAccessSettings: `settings/${AuthWebRouteSegment.EmergencyAccess}`,
 
   PasswordSettings: `settings/security/${AuthWebRouteSegment.Password}`,
+  PasskeySettings: `settings/security/${AuthWebRouteSegment.Passkeys}`,
   TwoFactorSettings: `settings/security/${AuthWebRouteSegment.TwoFactor}`,
   SecurityKeysSettings: `settings/security/${AuthWebRouteSegment.SecurityKeys}`,
   DeviceManagement: `settings/security/${AuthWebRouteSegment.DeviceManagement}`,

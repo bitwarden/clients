@@ -1,14 +1,8 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { importProvidersFrom, signal } from "@angular/core";
+import { signal } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
-import {
-  applicationConfig,
-  componentWrapperDecorator,
-  Meta,
-  moduleMetadata,
-  StoryObj,
-} from "@storybook/angular";
+import { componentWrapperDecorator, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { BehaviorSubject, of } from "rxjs";
 import { action } from "storybook/actions";
 
@@ -19,10 +13,14 @@ import { PolicyService } from "@bitwarden/common/admin-console/abstractions/poli
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { AvatarService } from "@bitwarden/common/auth/abstractions/avatar.service";
 import { AutofillSettingsServiceAbstraction } from "@bitwarden/common/autofill/services/autofill-settings.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
+import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs";
-import { ClientType } from "@bitwarden/common/enums";
+import { ClientType, DeviceType } from "@bitwarden/common/enums";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { UriMatchStrategy } from "@bitwarden/common/models/domain/domain-service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
@@ -34,16 +32,8 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { AsyncActionsModule, ButtonModule, ItemModule, ToastService } from "@bitwarden/components";
-import {
-  CipherFormConfig,
-  CipherFormGenerationService,
-  PasswordRepromptService,
-} from "@bitwarden/vault";
-// FIXME: remove `/apps` import from `/libs`
-// FIXME: remove `src` and fix import
-// eslint-disable-next-line no-restricted-imports
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/src/app/core/tests";
 
+import { CipherFormConfig, CipherFormGenerationService, PasswordRepromptService } from "..";
 import { SshImportPromptService } from "../services/ssh-import-prompt.service";
 
 import { CipherFormService } from "./abstractions/cipher-form.service";
@@ -169,6 +159,18 @@ export default {
           } as Partial<AccountService>,
         },
         {
+          provide: AvatarService,
+          useValue: { getUserAvatarColor$: () => of("#175ddc") },
+        },
+        {
+          provide: BillingAccountProfileStateService,
+          useValue: { hasPremiumFromAnySource$: () => of(false) },
+        },
+        {
+          provide: PremiumUpgradeNudgeService,
+          useValue: { hasPremiumOrShowUpgradeNudge: () => Promise.resolve(false) },
+        },
+        {
           provide: CipherFormService,
           useClass: TestAddEditFormService,
         },
@@ -223,6 +225,7 @@ export default {
           provide: AutofillSettingsServiceAbstraction,
           useValue: {
             autofillOnPageLoadDefault$: new BehaviorSubject(true),
+            httpAuthenticationAvailable$: new BehaviorSubject(false),
           },
         },
         {
@@ -235,6 +238,8 @@ export default {
           provide: PlatformUtilsService,
           useValue: {
             getClientType: () => ClientType.Browser,
+            getDevice: () => DeviceType.ChromeExtension,
+            isSafari: () => false,
           },
         },
         {
@@ -242,6 +247,10 @@ export default {
           useValue: {
             activeAccount$: new BehaviorSubject({ email: "test@example.com" }),
           },
+        },
+        {
+          provide: AvatarService,
+          useValue: { getUserAvatarColor$: () => of("#175ddc") },
         },
         {
           provide: CipherFormCacheService,
@@ -286,11 +295,8 @@ export default {
       ],
     }),
     componentWrapperDecorator(
-      (story) => `<div class="tw-bg-background-alt tw-text-main tw-border">${story}</div>`,
+      (story) => `<div class="tw-bg-bg-tertiary tw-text-main tw-border">${story}</div>`,
     ),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
-    }),
   ],
   args: {
     config: defaultConfig,
@@ -384,6 +390,25 @@ export const WithSubmitButton: Story = {
   },
 };
 
+/** Provides an `AutofillSettingsServiceAbstraction` with HTTP authentication available. */
+const withHTTPAuthenticationAvailable = moduleMetadata({
+  providers: [
+    {
+      provide: AutofillSettingsServiceAbstraction,
+      useValue: {
+        autofillOnPageLoadDefault$: new BehaviorSubject(true),
+        httpAuthenticationAvailable$: new BehaviorSubject(true),
+      },
+    },
+  ],
+});
+
+/** Editing a login with the HTTP authentication setting available */
+export const HTTPAuthentication: Story = {
+  ...Edit,
+  decorators: [withHTTPAuthenticationAvailable],
+};
+
 export const OrganizationDataOwnershipEnabled: Story = {
   ...Add,
   args: {
@@ -395,4 +420,42 @@ export const OrganizationDataOwnershipEnabled: Story = {
       organizations: defaultConfig.organizations!,
     },
   },
+};
+
+/** Rollout flag on for a free user who has not dismissed the TOTP upgrade callout */
+const withTotpUpgradeCallout = moduleMetadata({
+  providers: [
+    {
+      provide: ConfigService,
+      useValue: {
+        getFeatureFlag: (flag: FeatureFlag) =>
+          Promise.resolve(flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+        getFeatureFlag$: (flag: FeatureFlag) =>
+          new BehaviorSubject(flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+      },
+    },
+    {
+      provide: NudgesService,
+      useValue: {
+        showNudge$: new BehaviorSubject({
+          hasBadgeDismissed: true,
+          hasSpotlightDismissed: true,
+        } as NudgeStatus),
+        showNudgeSpotlight$: () => new BehaviorSubject(true),
+        dismissNudge: () => Promise.resolve(),
+      },
+    },
+    {
+      provide: AccountService,
+      useValue: {
+        activeAccount$: new BehaviorSubject({ id: "user-id", email: "test@example.com" }),
+      },
+    },
+  ],
+});
+
+/** Adding a personal login as a free user, so the verification code section shows the upgrade callout */
+export const TotpUpgradeCallout: Story = {
+  ...Add,
+  decorators: [withTotpUpgradeCallout],
 };

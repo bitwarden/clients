@@ -1,5 +1,7 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
+import * as path from "path";
+
 import { filter, firstValueFrom, map, switchMap } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
@@ -12,17 +14,22 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { EventCollectionService, EventType } from "@bitwarden/common/dirt/event-logs";
-import { EncryptService } from "@bitwarden/common/key-management/crypto/abstractions/encrypt.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { BankAccountExport } from "@bitwarden/common/models/export/bank-account.export";
 import { CardExport } from "@bitwarden/common/models/export/card.export";
 import { CipherExport } from "@bitwarden/common/models/export/cipher.export";
 import { CollectionExport } from "@bitwarden/common/models/export/collection.export";
+import { DriversLicenseExport } from "@bitwarden/common/models/export/drivers-license.export";
 import { FieldExport } from "@bitwarden/common/models/export/field.export";
 import { FolderExport } from "@bitwarden/common/models/export/folder.export";
 import { IdentityExport } from "@bitwarden/common/models/export/identity.export";
 import { LoginUriExport } from "@bitwarden/common/models/export/login-uri.export";
 import { LoginExport } from "@bitwarden/common/models/export/login.export";
+import { PassportExport } from "@bitwarden/common/models/export/passport.export";
 import { SecureNoteExport } from "@bitwarden/common/models/export/secure-note.export";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { getById } from "@bitwarden/common/platform/misc";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { CipherId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
@@ -33,7 +40,13 @@ import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
+import {
+  CipherViewLike,
+  CipherViewLikeUtils,
+} from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { KeyService } from "@bitwarden/key-management";
+// eslint-disable-next-line no-restricted-imports
+import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 
 import { OrganizationCollectionRequest } from "../admin-console/models/request/organization-collection.request";
 import { CollectionResponse } from "../admin-console/models/response/collection.response";
@@ -58,6 +71,7 @@ export class GetCommand extends DownloadCommand {
     private totpService: TotpService,
     private auditService: AuditService,
     private keyService: KeyService,
+    private legacyCompatKeyService: LegacyCompatKeyService,
     encryptService: EncryptService,
     private searchService: SearchService,
     protected apiService: ApiService,
@@ -66,6 +80,7 @@ export class GetCommand extends DownloadCommand {
     private accountProfileService: BillingAccountProfileStateService,
     private accountService: AccountService,
     private cliRestrictedItemTypesService: CliRestrictedItemTypesService,
+    private configService: ConfigService,
   ) {
     super(encryptService, apiService);
   }
@@ -94,10 +109,13 @@ export class GetCommand extends DownloadCommand {
       case "attachment":
         return await this.getAttachment(id, normalizedOptions);
       case "folder":
+      case "my-folder":
         return await this.getFolder(id);
       case "collection":
+      case "shared-folder":
         return await this.getCollection(id);
       case "org-collection":
+      case "org-shared-folder":
         return await this.getOrganizationCollection(id, normalizedOptions);
       case "organization":
         return await this.getOrganization(id);
@@ -119,9 +137,7 @@ export class GetCommand extends DownloadCommand {
         decCipher = await this.cipherService.decrypt(cipher, userId);
       }
     } else if (id.trim() !== "") {
-      let ciphers = await this.cipherService.getAllDecrypted(userId);
-      ciphers = ciphers.filter((c) => !c.isDeleted && !c.isArchived);
-      ciphers = this.searchService.searchCiphersBasic(ciphers, id);
+      const ciphers = await this.searchCiphers(id, userId);
       if (ciphers.length > 1) {
         return ciphers;
       }
@@ -132,6 +148,30 @@ export class GetCommand extends DownloadCommand {
 
     return decCipher;
   }
+
+  /**
+   * Searches the list views and decrypts only the matches, so a lookup does not decrypt the vault.
+   * Falls back to decrypting directly when the views were cleared by a write that failed: nothing
+   * re-emits them, so waiting would hang `bw serve`.
+   */
+  private async searchCiphers(query: string, userId: UserId): Promise<CipherView[]> {
+    const listViews = await firstValueFrom(this.cipherService.cipherListViews$(userId));
+
+    if (listViews == null) {
+      const all = await this.cipherService.getAllDecrypted(userId);
+      return this.searchService.searchCiphersBasic(all.filter(this.isActive), query);
+    }
+
+    const matches = this.searchService.searchCiphersBasic(listViews.filter(this.isActive), query);
+
+    return await this.cipherService.getAllDecryptedForIds(
+      userId,
+      matches.map((v) => uuidAsString(v.id)),
+    );
+  }
+
+  private isActive = (c: CipherViewLike): boolean =>
+    !CipherViewLikeUtils.isDeleted(c) && !CipherViewLikeUtils.isArchived(c);
 
   private async getCipher(id: string, filter?: (c: CipherView) => boolean) {
     const activeUserId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
@@ -409,7 +449,7 @@ export class GetCommand extends DownloadCommand {
 
     return await this.saveAttachmentToFile(
       url,
-      attachments[0].fileName,
+      path.basename(attachments[0].fileName ?? `BitwardenAttachment-${Date.now()}`),
       decryptBufferFn,
       options.output,
     );
@@ -579,16 +619,50 @@ export class GetCommand extends DownloadCommand {
       case "item.securenote":
         template = SecureNoteExport.template();
         break;
+      case "item.bankaccount": {
+        const newItemTypesEnabled = await firstValueFrom(
+          this.configService.getFeatureFlag$(FeatureFlag.PM32009NewItemTypes),
+        );
+        if (!newItemTypesEnabled) {
+          return Response.badRequest("Bank account item type is not available.");
+        }
+        template = BankAccountExport.template();
+        break;
+      }
+      case "item.driverslicense": {
+        const newItemTypesEnabled = await firstValueFrom(
+          this.configService.getFeatureFlag$(FeatureFlag.PM32009NewItemTypes),
+        );
+        if (!newItemTypesEnabled) {
+          return Response.badRequest("Driver's license item type is not available.");
+        }
+        template = DriversLicenseExport.template();
+        break;
+      }
+      case "item.passport": {
+        const newItemTypesEnabled = await firstValueFrom(
+          this.configService.getFeatureFlag$(FeatureFlag.PM32009NewItemTypes),
+        );
+        if (!newItemTypesEnabled) {
+          return Response.badRequest("Passport item type is not available.");
+        }
+        template = PassportExport.template();
+        break;
+      }
       case "folder":
+      case "my-folder":
         template = FolderExport.template();
         break;
       case "collection":
+      case "shared-folder":
         template = CollectionExport.template();
         break;
       case "item-collections":
+      case "item-shared-folders":
         template = ["collection-id1", "collection-id2"];
         break;
       case "org-collection":
+      case "org-shared-folder":
         template = OrganizationCollectionRequest.template();
         break;
       case "send.file":
@@ -613,12 +687,12 @@ export class GetCommand extends DownloadCommand {
       if (publicKey == null) {
         return Response.error("No public key available for the active user.");
       }
-      fingerprint = await this.keyService.getFingerprint(activeUserId, publicKey);
+      fingerprint = await this.legacyCompatKeyService.getFingerprint(activeUserId, publicKey);
     } else if (Utils.isGuid(id)) {
       try {
         const response = await this.apiService.getUserPublicKey(id);
         const pubKey = Utils.fromB64ToArray(response.publicKey);
-        fingerprint = await this.keyService.getFingerprint(id, pubKey);
+        fingerprint = await this.legacyCompatKeyService.getFingerprint(id, pubKey);
       } catch {
         // empty - handled by the null check below
       }

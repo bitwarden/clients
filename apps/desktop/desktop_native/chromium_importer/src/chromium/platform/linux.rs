@@ -5,7 +5,7 @@ use async_trait::async_trait;
 use oo7::XDG_SCHEMA_ATTRIBUTE;
 
 use crate::{
-    chromium::{BrowserConfig, CryptoService, LocalState},
+    chromium::{BrowserConfig, CryptoService, LocalState, WrongKeyError},
     util,
 };
 
@@ -19,10 +19,12 @@ pub(crate) const SUPPORTED_BROWSERS: &[BrowserConfig] = &[
     BrowserConfig {
         name: "Chrome",
         data_dir: &[".config/google-chrome", "snap/chromium/common/chromium"],
+        bundle_id: None,
     },
     BrowserConfig {
         name: "Chromium",
         data_dir: &["snap/chromium/common/chromium"],
+        bundle_id: None,
     },
     BrowserConfig {
         name: "Brave",
@@ -30,15 +32,17 @@ pub(crate) const SUPPORTED_BROWSERS: &[BrowserConfig] = &[
             "snap/brave/current/.config/BraveSoftware/Brave-Browser",
             ".config/BraveSoftware/Brave-Browser",
         ],
+        bundle_id: None,
     },
     BrowserConfig {
         name: "Opera",
         data_dir: &["snap/opera/current/.config/opera", ".config/opera"],
+        bundle_id: None,
     },
 ];
 
 pub(crate) fn get_crypto_service(
-    browser_name: &String,
+    browser_name: &str,
     _local_state: &LocalState,
 ) -> Result<Box<dyn CryptoService>> {
     let config = KEYRING_CONFIG
@@ -130,9 +134,14 @@ impl CryptoService for LinuxCryptoService {
     }
 }
 
+// CBC is not authenticated, so a wrong key can also pass the padding check and yield garbage that
+// isn't valid UTF-8.
 fn decrypt(key: &[u8], encrypted: &[u8]) -> Result<String> {
-    let plaintext = util::decrypt_aes_128_cbc(key, &IV, encrypted)?;
-    String::from_utf8(plaintext).map_err(|e| anyhow!("UTF-8 error: {:?}", e))
+    let plaintext =
+        util::decrypt_aes_128_cbc(key, &IV, encrypted).map_err(|e| WrongKeyError(e.to_string()))?;
+    let plaintext =
+        String::from_utf8(plaintext).map_err(|e| WrongKeyError(format!("UTF-8 error: {:?}", e)))?;
+    Ok(plaintext)
 }
 
 async fn get_master_password(application_tag: &str) -> Result<Vec<u8>> {

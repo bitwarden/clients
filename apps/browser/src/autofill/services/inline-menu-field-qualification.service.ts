@@ -4,7 +4,9 @@ import { sendExtensionMessage } from "../utils";
 import {
   fieldContainsKeyword,
   getSubmitButtonKeywordsSet,
-  isNonLoginFormContext,
+  isNonLoginUsernameField,
+  isAmbiguousFieldNonLogin,
+  KeywordMatchMode,
 } from "../utils/qualification";
 
 import {
@@ -15,6 +17,7 @@ import {
   AutoFillConstants,
   CreditCardAutoFillConstants,
   IdentityAutoFillConstants,
+  SshKeyAutoFillConstants,
   SubmitChangePasswordButtonNames,
   SubmitLoginButtonNames,
 } from "./autofill-constants";
@@ -48,9 +51,19 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       ...CreditCardAutoFillConstants.CardBrandFieldNames,
     ]),
   ];
+  // Form-level CC qualifier keywords. isFieldForCardholderName still uses the full list.
+  private creditCardFormFieldKeywords = this.creditCardFieldKeywords.filter(
+    (k) => !CreditCardAutoFillConstants.AmbiguousCardHolderFieldNames.includes(k),
+  );
+  private cardholderStructuralKeywords = new Set(
+    CreditCardAutoFillConstants.CardHolderFieldNames.map((k) => k.toLowerCase().replace(/-/g, "")),
+  );
+  private sshKeyPublicKeyFieldKeywords = [...SshKeyAutoFillConstants.PublicKeyFieldNames];
+  private sshKeyAlgorithmKeywords = [...SshKeyAutoFillConstants.PublicKeyAlgorithmPrefixes];
+  private sshKeyTitleFieldKeywords = [...SshKeyAutoFillConstants.TitleFieldNames];
   private creditCardNameAutocompleteValues = new Set([
     "cc-name",
-    "cc-given-name,",
+    "cc-given-name",
     "cc-additional-name",
     "cc-family-name",
   ]);
@@ -212,19 +225,31 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
     if (!parentForm) {
       // If a credit card number field is not present on the page or there are multiple credit
       // card number fields, this field is not part of a credit card form.
-      const numberFieldsInPageDetails = pageDetails.fields.filter(this.isFieldForCardNumber);
+      // Cardholder name fields are excluded from the count because their structural attributes
+      // (e.g. htmlName="nameOnCard") can produce tokens that match card-number keywords.
+      const numberFieldsInPageDetails = pageDetails.fields
+        .filter(this.isFieldForCardNumber)
+        .filter((f) => !this.isCardholderNameByStructuralAttributes(f));
       if (numberFieldsInPageDetails.length !== 1) {
         return false;
       }
 
       // If a credit card CVV field is not present on the page or there are multiple credit card
       // CVV fields, this field is not part of a credit card form.
-      const cvvFieldsInPageDetails = pageDetails.fields.filter(this.isFieldForCardCvv);
+      // Card-number fields are excluded from the count because their autocomplete or keyword
+      // tokens can overlap with CVV keywords (e.g. a "cc-number" field matching "csc" via label).
+      const cvvFieldsInPageDetails = pageDetails.fields
+        .filter(this.isFieldForCardCvv)
+        .filter((f) => !this.isFieldForCardNumber(f));
       if (cvvFieldsInPageDetails.length !== 1) {
         return false;
       }
 
-      return fieldContainsKeyword(field, this.creditCardFieldKeywords);
+      return (
+        this.isCardholderNameByStructuralAttributes(field) ||
+        this.isLikelyCardholderByNameCount(field, pageDetails.fields) ||
+        fieldContainsKeyword(field, this.creditCardFormFieldKeywords)
+      );
     }
 
     // If the field has a parent form, check the fields from that form exclusively
@@ -232,19 +257,31 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
 
     // If a credit card number field is not present on the page or there are multiple credit
     // card number fields, this field is not part of a credit card form.
-    const numberFieldsInPageDetails = fieldsFromSameForm.filter(this.isFieldForCardNumber);
+    // Cardholder name fields are excluded from the count because their structural attributes
+    // (e.g. htmlName="nameOnCard") can produce tokens that match card-number keywords.
+    const numberFieldsInPageDetails = fieldsFromSameForm
+      .filter(this.isFieldForCardNumber)
+      .filter((f) => !this.isCardholderNameByStructuralAttributes(f));
     if (numberFieldsInPageDetails.length !== 1) {
       return false;
     }
 
     // If a credit card CVV field is not present on the page or there are multiple credit card
     // CVV fields, this field is not part of a credit card form.
-    const cvvFieldsInPageDetails = fieldsFromSameForm.filter(this.isFieldForCardCvv);
+    // Card-number fields are excluded from the count because their autocomplete or keyword
+    // tokens can overlap with CVV keywords (e.g. a "cc-number" field matching "csc" via label).
+    const cvvFieldsInPageDetails = fieldsFromSameForm
+      .filter(this.isFieldForCardCvv)
+      .filter((f) => !this.isFieldForCardNumber(f));
     if (cvvFieldsInPageDetails.length !== 1) {
       return false;
     }
 
-    return fieldContainsKeyword(field, [...this.creditCardFieldKeywords]);
+    return (
+      this.isCardholderNameByStructuralAttributes(field) ||
+      this.isLikelyCardholderByNameCount(field, fieldsFromSameForm) ||
+      fieldContainsKeyword(field, this.creditCardFormFieldKeywords)
+    );
   }
 
   /** Validates the provided field as a field for an account creation form.
@@ -310,6 +347,72 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       // Recognize explicit identity email fields (like id="new-email")
       this.isFieldForIdentityEmail(field) ||
       this.fieldContainsAutocompleteValues(field, this.identityAutocompleteValues)
+    );
+  }
+
+  /**
+   * Validates the provided field as a field for an SSH key form (e.g. GitHub/GitLab "add SSH
+   * key" forms). Qualifies the public key textarea directly, and the title input only when a
+   * public key field is co-present on the same form/page (to avoid matching generic title
+   * inputs on unrelated forms).
+   *
+   * @param field - The field to validate
+   * @param pageDetails - The details of the page that the field is on.
+   */
+  isFieldForSshKeyForm(field: AutofillField, pageDetails: AutofillPageDetails): boolean {
+    if (this.isFieldForSshPublicKey(field)) {
+      return true;
+    }
+
+    if (this.isFieldForSshKeyTitle(field)) {
+      const fieldsToCheck = field.form
+        ? pageDetails.fields.filter((pageField) => pageField.form === field.form)
+        : pageDetails.fields;
+
+      return fieldsToCheck.some((pageField) => this.isFieldForSshPublicKey(pageField));
+    }
+
+    return false;
+  }
+
+  /**
+   * Validates the provided field as an SSH public key field. Requires a textarea (the shape
+   * used by SSH key forms) combined with an algorithm signal (e.g. "ssh-rsa") or a key
+   * keyword. Requiring the textarea avoids matching single-line inputs such as `api_key`.
+   *
+   * @param field - The field to validate
+   */
+  private isFieldForSshPublicKey(field: AutofillField): boolean {
+    if (field.tagName !== "textarea") {
+      return false;
+    }
+
+    if (fieldContainsKeyword(field, this.sshKeyAlgorithmKeywords)) {
+      return true;
+    }
+
+    return fieldContainsKeyword(
+      field,
+      this.sshKeyPublicKeyFieldKeywords,
+      KeywordMatchMode.MatchesToken,
+    );
+  }
+
+  /**
+   * Validates the provided field as an SSH key title field. Limited to non-textarea inputs
+   * whose keywords match a title field name.
+   *
+   * @param field - The field to validate
+   */
+  private isFieldForSshKeyTitle(field: AutofillField): boolean {
+    if (field.tagName === "textarea") {
+      return false;
+    }
+
+    return fieldContainsKeyword(
+      field,
+      this.sshKeyTitleFieldKeywords,
+      KeywordMatchMode.MatchesToken,
     );
   }
 
@@ -440,11 +543,7 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
     }
     const passwordFieldsInPageDetails = pageDetails.fields.filter(this.isCurrentPasswordField);
 
-    /**
-     * If a field is part of a newsletter form, or other recognized non-login type forms, it isn't a username
-     * {@link AutoFillConstants.NonLoginFormKeywords}
-     */
-    if (isNonLoginFormContext(field, pageDetails)) {
+    if (isNonLoginUsernameField(field, pageDetails)) {
       return false;
     }
 
@@ -471,8 +570,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       if (passwordFieldsInPageDetails.length === 1) {
         return true;
       }
-
       // If the page does not contain any password fields, it might be part of a multistep login form.
+      // Before defaulting to login, consult the tie-breaker.
+      if (isAmbiguousFieldNonLogin(field, pageDetails)) {
+        return false;
+      }
       return true;
     }
 
@@ -488,6 +590,10 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
           this.usernameFieldTypes.has(pageDetailsField.type),
       );
       if (loginEligibleFieldsWithinForm.length === 1) {
+        // Before defaulting to login, consult the tie-breaker.
+        if (isAmbiguousFieldNonLogin(field, pageDetails)) {
+          return false;
+        }
         return true;
       }
 
@@ -521,6 +627,77 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
   }
 
   /**
+   * Returns true if the field's structural attributes (htmlName, htmlID, htmlClass,
+   * placeholder, title, autoCompleteType — labels excluded) identify it as a cardholder
+   * name field. Used by isFieldForCreditCardForm so that:
+   *
+   * - Fields whose htmlName/htmlID is exactly a cardholder keyword (e.g. `name="name"`,
+   *   `name="cardholder"`, `name="cc-name"`) qualify.
+   * - CamelCase compounds whose htmlName/htmlID contains both "name" and "card" as
+   *   substrings (e.g. `name="nameOnCard"`, `name="cardholderName"`) qualify.
+   * - Fields that only carry "name" in their label text (e.g. a "Company Name" label
+   *   or a "Name *" group label on an identity first-name field) do NOT qualify.
+   *
+   * @param field - The field to check
+   */
+  private isCardholderNameByStructuralAttributes(field: AutofillField): boolean {
+    // Strips all non-alphanumerics, matching how isFieldMatch normalises values.
+    const [htmlName, htmlID, ...otherValues] = [
+      field.htmlName,
+      field.htmlID,
+      field.htmlClass,
+      field.placeholder,
+      field.title,
+      field.autoCompleteType,
+    ].map((value) =>
+      typeof value === "string" ? value.toLowerCase().replace(/[^a-zA-Z0-9]+/g, "") : "",
+    );
+
+    if ([htmlName, htmlID, ...otherValues].some((v) => this.cardholderStructuralKeywords.has(v))) {
+      return true;
+    }
+
+    // CamelCase ids like "nameOnCard" are one opaque token, so check for both substrings.
+    // htmlName/htmlID only: class names can contain both by coincidence.
+    return [htmlName, htmlID].some((v) => v.includes("name") && v.includes("card"));
+  }
+
+  /**
+   * Returns true if this field is the sole field in `fieldsInScope` that contains "name" or "nom".
+   * When multiple fields contain it (e.g. a form with First Name, Last Name, and Company Name
+   * labels) it is too ambiguous to signal cardholder name, so the method returns false and lets
+   * the caller fall through to other checks. When only one field in scope matches, it is almost
+   * certainly the cardholder name field.
+   *
+   * Matches within words (not whole tokens only), the same rule as the card fill fallback, so
+   * compound names like "fullName" or "holderName" still qualify as they did before this check.
+   *
+   * @param field - The candidate field
+   * @param fieldsInScope - All fields to count against (page-level or form-scoped)
+   */
+  private isLikelyCardholderByNameCount(
+    field: AutofillField,
+    fieldsInScope: AutofillField[],
+  ): boolean {
+    const ambiguousNameKeywords = CreditCardAutoFillConstants.AmbiguousCardHolderFieldNames;
+    if (!fieldContainsKeyword(field, ambiguousNameKeywords)) {
+      return false;
+    }
+    // A first, middle or last name is only part of a name, so it is never the cardholder name.
+    if (
+      this.isFieldForIdentityFirstName(field) ||
+      this.isFieldForIdentityMiddleName(field) ||
+      this.isFieldForIdentityLastName(field)
+    ) {
+      return false;
+    }
+    const nameMatchingFields = fieldsInScope.filter((f) =>
+      fieldContainsKeyword(f, ambiguousNameKeywords),
+    );
+    return nameMatchingFields.length === 1;
+  }
+
+  /**
    * Validates the provided field as a credit card name field.
    *
    * @param field - The field to validate
@@ -530,7 +707,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, CreditCardAutoFillConstants.CardHolderFieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      CreditCardAutoFillConstants.CardHolderFieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -543,7 +724,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, CreditCardAutoFillConstants.CardNumberFieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      CreditCardAutoFillConstants.CardNumberFieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -558,7 +743,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, CreditCardAutoFillConstants.CardExpiryFieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      CreditCardAutoFillConstants.CardExpiryFieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -573,7 +762,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, CreditCardAutoFillConstants.ExpiryMonthFieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      CreditCardAutoFillConstants.ExpiryMonthFieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -588,7 +781,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, CreditCardAutoFillConstants.ExpiryYearFieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      CreditCardAutoFillConstants.ExpiryYearFieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -601,7 +798,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, CreditCardAutoFillConstants.CVVFieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      CreditCardAutoFillConstants.CVVFieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -616,7 +817,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, IdentityAutoFillConstants.TitleFieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      IdentityAutoFillConstants.TitleFieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -629,7 +834,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, IdentityAutoFillConstants.FirstnameFieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      IdentityAutoFillConstants.FirstnameFieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -642,7 +851,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, IdentityAutoFillConstants.MiddlenameFieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      IdentityAutoFillConstants.MiddlenameFieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -655,7 +868,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, IdentityAutoFillConstants.LastnameFieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      IdentityAutoFillConstants.LastnameFieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -668,7 +885,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, IdentityAutoFillConstants.FullNameFieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      IdentityAutoFillConstants.FullNameFieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -687,7 +908,7 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
         ...IdentityAutoFillConstants.AddressFieldNames,
         ...IdentityAutoFillConstants.Address1FieldNames,
       ],
-      false,
+      KeywordMatchMode.MatchesToken,
     );
   };
 
@@ -701,7 +922,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, IdentityAutoFillConstants.Address2FieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      IdentityAutoFillConstants.Address2FieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -714,7 +939,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, IdentityAutoFillConstants.Address3FieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      IdentityAutoFillConstants.Address3FieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -727,7 +956,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, IdentityAutoFillConstants.CityFieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      IdentityAutoFillConstants.CityFieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -740,7 +973,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, IdentityAutoFillConstants.StateFieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      IdentityAutoFillConstants.StateFieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -753,7 +990,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, IdentityAutoFillConstants.PostalCodeFieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      IdentityAutoFillConstants.PostalCodeFieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -766,7 +1007,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, IdentityAutoFillConstants.CountryFieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      IdentityAutoFillConstants.CountryFieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -779,7 +1024,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, IdentityAutoFillConstants.CompanyFieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      IdentityAutoFillConstants.CompanyFieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -792,7 +1041,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, IdentityAutoFillConstants.PhoneFieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      IdentityAutoFillConstants.PhoneFieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -813,7 +1066,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, IdentityAutoFillConstants.EmailFieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      IdentityAutoFillConstants.EmailFieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -826,7 +1083,11 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return true;
     }
 
-    return fieldContainsKeyword(field, IdentityAutoFillConstants.UserNameFieldNames, false);
+    return fieldContainsKeyword(
+      field,
+      IdentityAutoFillConstants.UserNameFieldNames,
+      KeywordMatchMode.MatchesToken,
+    );
   };
 
   /**
@@ -855,6 +1116,10 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
    * @param field - The field to validate
    */
   isEmailField = (field: AutofillField): boolean => {
+    if (this.isTotpField(field)) {
+      return false;
+    }
+
     if (field.type === "email") {
       return true;
     }
@@ -943,11 +1208,33 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
       return false;
     }
 
-    const testedValues = [field.htmlID, field.htmlName, field.placeholder];
+    // WHATWG autofill tokens. Catches sites with a show password toggle
+    // that flips the type to text while preserving autocomplete.
+    if (
+      AutofillService.autoCompleteTypeIncludesToken(
+        field.autoCompleteType,
+        AutoFillConstants.AutocompleteCurrentPassword,
+      ) ||
+      AutofillService.autoCompleteTypeIncludesToken(
+        field.autoCompleteType,
+        AutoFillConstants.AutocompleteNewPassword,
+      )
+    ) {
+      return true;
+    }
+
+    const testedValues = [
+      field.htmlID,
+      field.htmlName,
+      field.placeholder,
+      field["label-aria"],
+      field["label-tag"],
+      field["label-top"],
+    ];
     for (let i = 0; i < testedValues.length; i++) {
       const attributeValueToMatch = testedValues[i];
 
-      if (!attributeValueToMatch) {
+      if (typeof attributeValueToMatch !== "string" || !attributeValueToMatch) {
         continue;
       }
 
@@ -971,7 +1258,7 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
     // Removes all whitespace, _ and - characters
     const cleanedValue = value.toLowerCase().replace(/[\s_-]/g, "");
 
-    if (cleanedValue.indexOf("password") < 0) {
+    if (!AutoFillConstants.PasswordFieldNameTokens.some((t) => cleanedValue.indexOf(t) > -1)) {
       return false;
     }
 
@@ -1128,4 +1415,13 @@ export class InlineMenuFieldQualificationService implements InlineMenuFieldQuali
 
     return false;
   }
+
+  /**
+   * Validates the provided field has `current-password` attribute
+   *
+   * * @param field - The field to validate
+   */
+  hasCurrentPasswordAutocomplete = (field: AutofillField): boolean => {
+    return this.fieldContainsAutocompleteValues(field, this.currentPasswordAutocompleteValue);
+  };
 }

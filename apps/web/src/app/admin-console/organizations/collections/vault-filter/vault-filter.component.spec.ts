@@ -60,6 +60,20 @@ describe("OrganizationVaultFilterComponent", () => {
       return of(headNode);
     });
     vaultFilterService.collapsedFilterNodes$ = of(new Set<string>());
+    vaultFilterService.cipherTypeFilters$ = of([
+      {
+        id: "favorites",
+        name: "favorites",
+        type: "favorites" as CipherTypeFilter["type"],
+        icon: "bwi-star",
+      },
+      { id: "login", name: "typeLogin", type: CipherType.Login, icon: "bwi-globe" },
+      { id: "card", name: "typeCard", type: CipherType.Card, icon: "bwi-credit-card" },
+      { id: "bankAccount", name: "bankAccount", type: CipherType.BankAccount, icon: "bwi-bank" },
+      { id: "identity", name: "typeIdentity", type: CipherType.Identity, icon: "bwi-id-card" },
+      { id: "note", name: "typeSecureNote", type: CipherType.SecureNote, icon: "bwi-sticky-note" },
+      { id: "sshKey", name: "typeSshKey", type: CipherType.SshKey, icon: "bwi-key" },
+    ]);
     vaultFilterService.setCollapsedFilterNodes = jest.fn().mockResolvedValue(undefined);
     vaultFilterService.setOrganizationFilter = jest.fn();
 
@@ -71,8 +85,7 @@ describe("OrganizationVaultFilterComponent", () => {
     const accountService = mockAccountServiceWith(USER_ID);
 
     await TestBed.configureTestingModule({
-      declarations: [VaultFilterComponent],
-      schemas: [NO_ERRORS_SCHEMA],
+      imports: [VaultFilterComponent],
       providers: [
         { provide: VaultFilterService, useValue: vaultFilterService },
         { provide: I18nService, useValue: i18nService },
@@ -82,7 +95,12 @@ describe("OrganizationVaultFilterComponent", () => {
           useValue: { restricted$: restrictedSubject.asObservable() },
         },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(VaultFilterComponent, {
+        // Empty imports so no module providers leak in via the component's import chain.
+        set: { imports: [], schemas: [NO_ERRORS_SCHEMA] },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(VaultFilterComponent);
     component = fixture.componentInstance;
@@ -245,6 +263,16 @@ describe("OrganizationVaultFilterComponent", () => {
 
         expect((component as any).addTypeFilter).toHaveBeenCalledWith(["favorites"], ORG_ID);
       });
+    });
+  });
+
+  describe("searchPlaceholder", () => {
+    it("returns 'searchSharedFolder' when a collection is selected", () => {
+      (component as any).activeFilter = () => ({
+        isDeleted: false,
+        selectedCollectionNode: { node: { id: "col-1" } },
+      });
+      expect((component as any).searchPlaceholder).toBe("searchSharedFolder");
     });
   });
 });

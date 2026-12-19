@@ -5,13 +5,11 @@ import { firstValueFrom, of, Subject } from "rxjs";
 import { CollectionService, OrganizationUserApiService } from "@bitwarden/admin-console/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
-import { PolicyType } from "@bitwarden/common/admin-console/enums";
+import { OrganizationUserStatusType, PolicyType } from "@bitwarden/common/admin-console/enums";
 import { CollectionView } from "@bitwarden/common/admin-console/models/collections";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
 import { EventCollectionService, EventType } from "@bitwarden/common/dirt/event-logs";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrganizationId, CollectionId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
@@ -41,7 +39,6 @@ describe("DefaultVaultItemsTransferService", () => {
   let mockDialogService: MockProxy<DialogService>;
   let mockToastService: MockProxy<ToastService>;
   let mockEventCollectionService: MockProxy<EventCollectionService>;
-  let mockConfigService: MockProxy<ConfigService>;
   let mockOrganizationUserApiService: MockProxy<OrganizationUserApiService>;
   let mockSyncService: MockProxy<SyncService>;
 
@@ -78,7 +75,6 @@ describe("DefaultVaultItemsTransferService", () => {
     mockDialogService = mock<DialogService>();
     mockToastService = mock<ToastService>();
     mockEventCollectionService = mock<EventCollectionService>();
-    mockConfigService = mock<ConfigService>();
     mockOrganizationUserApiService = mock<OrganizationUserApiService>();
     mockSyncService = mock<SyncService>();
 
@@ -95,7 +91,6 @@ describe("DefaultVaultItemsTransferService", () => {
       mockDialogService,
       mockToastService,
       mockEventCollectionService,
-      mockConfigService,
       mockOrganizationUserApiService,
       mockSyncService,
     );
@@ -111,7 +106,7 @@ describe("DefaultVaultItemsTransferService", () => {
     }): void {
       mockPolicyService.policiesByType$.mockReturnValue(of(options.policies ?? []));
       mockOrganizationService.organizations$.mockReturnValue(of(options.organizations ?? []));
-      mockCipherService.cipherViews$.mockReturnValue(of(options.ciphers ?? []));
+      mockCipherService.cipherListViews$.mockReturnValue(of(options.ciphers ?? []));
       mockCollectionService.defaultUserCollection$.mockReturnValue(of(options.defaultCollection));
     }
 
@@ -150,7 +145,13 @@ describe("DefaultVaultItemsTransferService", () => {
               data: { enableIndividualItemsTransfer: false },
             } as Policy,
           ],
-          organizations: [{ id: organizationId, name: "Test Org" } as Organization],
+          organizations: [
+            {
+              id: organizationId,
+              name: "Test Org",
+              status: OrganizationUserStatusType.Confirmed,
+            } as Organization,
+          ],
           ciphers: [{ id: "cipher-1" } as CipherView],
         });
       });
@@ -172,7 +173,13 @@ describe("DefaultVaultItemsTransferService", () => {
               data: {},
             } as Policy,
           ],
-          organizations: [{ id: organizationId, name: "Test Org" } as Organization],
+          organizations: [
+            {
+              id: organizationId,
+              name: "Test Org",
+              status: OrganizationUserStatusType.Confirmed,
+            } as Organization,
+          ],
           ciphers: [{ id: "cipher-1" } as CipherView],
         });
       });
@@ -193,6 +200,7 @@ describe("DefaultVaultItemsTransferService", () => {
       const organization = {
         id: organizationId,
         name: "Test Org",
+        status: OrganizationUserStatusType.Confirmed,
       } as Organization;
 
       beforeEach(() => {
@@ -204,7 +212,7 @@ describe("DefaultVaultItemsTransferService", () => {
 
       describe("and user has no personal ciphers", () => {
         beforeEach(() => {
-          mockCipherService.cipherViews$.mockReturnValue(of([]));
+          mockCipherService.cipherListViews$.mockReturnValue(of([]));
         });
 
         it("returns requiresMigration: false", async () => {
@@ -220,7 +228,9 @@ describe("DefaultVaultItemsTransferService", () => {
 
       describe("and user has personal ciphers", () => {
         beforeEach(() => {
-          mockCipherService.cipherViews$.mockReturnValue(of([{ id: "cipher-1" } as CipherView]));
+          mockCipherService.cipherListViews$.mockReturnValue(
+            of([{ id: "cipher-1" } as CipherView]),
+          );
         });
 
         it("returns requiresMigration: true", async () => {
@@ -253,7 +263,7 @@ describe("DefaultVaultItemsTransferService", () => {
       });
 
       it("filters out organization ciphers when checking for personal ciphers", async () => {
-        mockCipherService.cipherViews$.mockReturnValue(
+        mockCipherService.cipherListViews$.mockReturnValue(
           of([
             {
               id: "cipher-1",
@@ -269,6 +279,46 @@ describe("DefaultVaultItemsTransferService", () => {
           enforcingOrganization: organization,
           defaultCollectionId: undefined,
         });
+      });
+
+      it("determines requiresMigration from list views without decrypting full ciphers", async () => {
+        mockCipherService.cipherListViews$.mockReturnValue(of([{ id: "cipher-1" } as CipherView]));
+
+        const result = await firstValueFrom(service.userMigrationInfo$(userId));
+
+        expect(result.requiresMigration).toBe(true);
+        expect(mockCipherService.cipherListViews$).toHaveBeenCalledWith(userId);
+        expect(mockCipherService.decryptByIds).not.toHaveBeenCalled();
+      });
+    });
+
+    describe("when user is not in confirmed status", () => {
+      const policy = {
+        organizationId: organizationId,
+        revisionDate: new Date("2024-01-01"),
+        data: { enableIndividualItemsTransfer: true },
+      } as Policy;
+
+      it.each([
+        OrganizationUserStatusType.Accepted,
+        OrganizationUserStatusType.Invited,
+        OrganizationUserStatusType.Revoked,
+      ])("returns requiresMigration: false when user status is %s", async (status) => {
+        const organization = {
+          id: organizationId,
+          name: "Test Org",
+          status,
+        } as Organization;
+
+        setupMocksForMigrationScenario({
+          policies: [policy],
+          organizations: [organization],
+          ciphers: [{ id: "cipher-1" } as CipherView],
+        });
+
+        const result = await firstValueFrom(service.userMigrationInfo$(userId));
+
+        expect(result).toEqual({ requiresMigration: false });
       });
     });
 
@@ -291,14 +341,17 @@ describe("DefaultVaultItemsTransferService", () => {
       const oldestOrganization = {
         id: "oldest-org-id" as OrganizationId,
         name: "Oldest Org",
+        status: OrganizationUserStatusType.Confirmed,
       } as Organization;
       const olderOrganization = {
         id: "older-org-id" as OrganizationId,
         name: "Older Org",
+        status: OrganizationUserStatusType.Confirmed,
       } as Organization;
       const newerOrganization = {
         id: organizationId,
         name: "Newer Org",
+        status: OrganizationUserStatusType.Confirmed,
       } as Organization;
 
       beforeEach(() => {
@@ -323,18 +376,31 @@ describe("DefaultVaultItemsTransferService", () => {
 
   describe("transferPersonalItems", () => {
     it("does nothing when user has no personal ciphers", async () => {
-      mockCipherService.cipherViews$.mockReturnValue(of([]));
+      mockCipherService.cipherListViews$.mockReturnValue(of([]));
 
       await service.transferPersonalItems(userId, organizationId, collectionId);
 
+      expect(mockCipherService.decryptByIds).not.toHaveBeenCalled();
       expect(mockCipherService.shareManyWithServer).not.toHaveBeenCalled();
       expect(mockLogService.info).not.toHaveBeenCalled();
+    });
+
+    it("does not decrypt when every list view belongs to an organization", async () => {
+      mockCipherService.cipherListViews$.mockReturnValue(
+        of([{ id: "cipher-1", organizationId: "other-org-id" }] as CipherView[]),
+      );
+
+      await service.transferPersonalItems(userId, organizationId, collectionId);
+
+      expect(mockCipherService.decryptByIds).not.toHaveBeenCalled();
+      expect(mockCipherService.shareManyWithServer).not.toHaveBeenCalled();
     });
 
     it("calls shareManyWithServer with correct parameters", async () => {
       const personalCiphers = [{ id: "cipher-1" }, { id: "cipher-2" }] as CipherView[];
 
-      mockCipherService.cipherViews$.mockReturnValue(of(personalCiphers));
+      mockCipherService.cipherListViews$.mockReturnValue(of(personalCiphers));
+      mockCipherService.decryptByIds.mockResolvedValue(personalCiphers);
       mockCipherService.shareManyWithServer.mockResolvedValue(undefined);
 
       await service.transferPersonalItems(userId, organizationId, collectionId);
@@ -356,7 +422,8 @@ describe("DefaultVaultItemsTransferService", () => {
 
       const expectedPersonalCiphers = [allCiphers[0], allCiphers[2]];
 
-      mockCipherService.cipherViews$.mockReturnValue(of(allCiphers));
+      mockCipherService.cipherListViews$.mockReturnValue(of(allCiphers));
+      mockCipherService.decryptByIds.mockResolvedValue(expectedPersonalCiphers);
       mockCipherService.shareManyWithServer.mockResolvedValue(undefined);
 
       await service.transferPersonalItems(userId, organizationId, collectionId);
@@ -369,12 +436,47 @@ describe("DefaultVaultItemsTransferService", () => {
       );
     });
 
+    it("decrypts only personal cipher ids, excluding organization ciphers", async () => {
+      mockCipherService.cipherListViews$.mockReturnValue(
+        of([
+          { id: "cipher-1" },
+          { id: "cipher-2", organizationId: "other-org-id" },
+          { id: "cipher-3" },
+        ] as CipherView[]),
+      );
+      mockCipherService.decryptByIds.mockResolvedValue([]);
+
+      await service.transferPersonalItems(userId, organizationId, collectionId);
+
+      expect(mockCipherService.decryptByIds).toHaveBeenCalledTimes(1);
+      expect(mockCipherService.decryptByIds).toHaveBeenCalledWith(userId, ["cipher-1", "cipher-3"]);
+    });
+
+    it("skips a null emission from cipherListViews$ before the vault loads", async () => {
+      const personalCiphers = [{ id: "cipher-1" }] as CipherView[];
+
+      mockCipherService.cipherListViews$.mockReturnValue(of(null, personalCiphers));
+      mockCipherService.decryptByIds.mockResolvedValue(personalCiphers);
+      mockCipherService.shareManyWithServer.mockResolvedValue(undefined);
+
+      await service.transferPersonalItems(userId, organizationId, collectionId);
+
+      expect(mockCipherService.decryptByIds).toHaveBeenCalledWith(userId, ["cipher-1"]);
+      expect(mockCipherService.shareManyWithServer).toHaveBeenCalledWith(
+        personalCiphers,
+        organizationId,
+        [collectionId],
+        userId,
+      );
+    });
+
     it("propagates errors from shareManyWithServer", async () => {
       const personalCiphers = [{ id: "cipher-1" }] as CipherView[];
 
       const error = new Error("Transfer failed");
 
-      mockCipherService.cipherViews$.mockReturnValue(of(personalCiphers));
+      mockCipherService.cipherListViews$.mockReturnValue(of(personalCiphers));
+      mockCipherService.decryptByIds.mockResolvedValue(personalCiphers);
       mockCipherService.shareManyWithServer.mockRejectedValue(error);
 
       await expect(
@@ -399,9 +501,10 @@ describe("DefaultVaultItemsTransferService", () => {
         attachments: [{ key: "new-key" }],
       } as unknown as CipherView;
 
-      mockCipherService.cipherViews$
-        .mockReturnValueOnce(of([cipherWithOldAttachment]))
-        .mockReturnValueOnce(of([upgradedCipher]));
+      mockCipherService.cipherListViews$.mockReturnValue(of([cipherWithOldAttachment]));
+      mockCipherService.decryptByIds
+        .mockResolvedValueOnce([cipherWithOldAttachment])
+        .mockResolvedValueOnce([upgradedCipher]);
       mockCipherService.upgradeOldCipherAttachments.mockResolvedValue(upgradedCipher);
       mockCipherService.shareManyWithServer.mockResolvedValue(undefined);
 
@@ -411,6 +514,7 @@ describe("DefaultVaultItemsTransferService", () => {
         cipherWithOldAttachment,
         userId,
       );
+      expect(mockCipherService.decryptByIds).toHaveBeenCalledTimes(2);
       expect(mockCipherService.shareManyWithServer).toHaveBeenCalledWith(
         [upgradedCipher],
         organizationId,
@@ -437,9 +541,10 @@ describe("DefaultVaultItemsTransferService", () => {
       const upgradedCipher1 = { ...cipher1, hasOldAttachments: false } as CipherView;
       const upgradedCipher2 = { ...cipher2, hasOldAttachments: false } as CipherView;
 
-      mockCipherService.cipherViews$
-        .mockReturnValueOnce(of([cipher1, cipher2]))
-        .mockReturnValueOnce(of([upgradedCipher1, upgradedCipher2]));
+      mockCipherService.cipherListViews$.mockReturnValue(of([cipher1, cipher2]));
+      mockCipherService.decryptByIds
+        .mockResolvedValueOnce([cipher1, cipher2])
+        .mockResolvedValueOnce([upgradedCipher1, upgradedCipher2]);
       mockCipherService.upgradeOldCipherAttachments
         .mockResolvedValueOnce(upgradedCipher1)
         .mockResolvedValueOnce(upgradedCipher2);
@@ -465,9 +570,10 @@ describe("DefaultVaultItemsTransferService", () => {
         hasOldAttachments: false,
       } as unknown as CipherView;
 
-      mockCipherService.cipherViews$
-        .mockReturnValueOnce(of([cipherWithMixedAttachments]))
-        .mockReturnValueOnce(of([upgradedCipher]));
+      mockCipherService.cipherListViews$.mockReturnValue(of([cipherWithMixedAttachments]));
+      mockCipherService.decryptByIds
+        .mockResolvedValueOnce([cipherWithMixedAttachments])
+        .mockResolvedValueOnce([upgradedCipher]);
       mockCipherService.upgradeOldCipherAttachments.mockResolvedValue(upgradedCipher);
       mockCipherService.shareManyWithServer.mockResolvedValue(undefined);
 
@@ -485,7 +591,8 @@ describe("DefaultVaultItemsTransferService", () => {
         attachments: [{ key: null }],
       } as unknown as CipherView;
 
-      mockCipherService.cipherViews$.mockReturnValue(of([cipherWithOldAttachment]));
+      mockCipherService.cipherListViews$.mockReturnValue(of([cipherWithOldAttachment]));
+      mockCipherService.decryptByIds.mockResolvedValue([cipherWithOldAttachment]);
       mockCipherService.upgradeOldCipherAttachments.mockRejectedValue(new Error("Upgrade failed"));
 
       await expect(
@@ -509,7 +616,8 @@ describe("DefaultVaultItemsTransferService", () => {
         hasOldAttachments: true,
       } as unknown as CipherView;
 
-      mockCipherService.cipherViews$.mockReturnValue(of([cipherWithOldAttachment]));
+      mockCipherService.cipherListViews$.mockReturnValue(of([cipherWithOldAttachment]));
+      mockCipherService.decryptByIds.mockResolvedValue([cipherWithOldAttachment]);
       mockCipherService.upgradeOldCipherAttachments.mockResolvedValue(stillOldCipher);
 
       await expect(
@@ -534,9 +642,10 @@ describe("DefaultVaultItemsTransferService", () => {
       } as unknown as CipherView;
 
       // First call returns cipher with old attachment, second call (after upgrade) still returns old attachment
-      mockCipherService.cipherViews$
-        .mockReturnValueOnce(of([cipherWithOldAttachment]))
-        .mockReturnValueOnce(of([cipherWithOldAttachment])); // Still has old attachments after re-fetch
+      mockCipherService.cipherListViews$.mockReturnValue(of([cipherWithOldAttachment]));
+      mockCipherService.decryptByIds
+        .mockResolvedValueOnce([cipherWithOldAttachment])
+        .mockResolvedValueOnce([cipherWithOldAttachment]); // Still has old attachments after re-fetch
       mockCipherService.upgradeOldCipherAttachments.mockResolvedValue(upgradedCipher);
 
       await expect(
@@ -561,9 +670,10 @@ describe("DefaultVaultItemsTransferService", () => {
         hasOldAttachments: false,
       } as unknown as CipherView;
 
-      mockCipherService.cipherViews$
-        .mockReturnValueOnce(of([cipherWithOldAttachment]))
-        .mockReturnValueOnce(of([upgradedCipher]));
+      mockCipherService.cipherListViews$.mockReturnValue(of([cipherWithOldAttachment]));
+      mockCipherService.decryptByIds
+        .mockResolvedValueOnce([cipherWithOldAttachment])
+        .mockResolvedValueOnce([upgradedCipher]);
       mockCipherService.upgradeOldCipherAttachments.mockResolvedValue(upgradedCipher);
       mockCipherService.shareManyWithServer.mockResolvedValue(undefined);
 
@@ -584,7 +694,8 @@ describe("DefaultVaultItemsTransferService", () => {
         hasOldAttachments: false,
       } as unknown as CipherView;
 
-      mockCipherService.cipherViews$.mockReturnValue(of([cipherWithoutOldAttachment]));
+      mockCipherService.cipherListViews$.mockReturnValue(of([cipherWithoutOldAttachment]));
+      mockCipherService.decryptByIds.mockResolvedValue([cipherWithoutOldAttachment]);
       mockCipherService.shareManyWithServer.mockResolvedValue(undefined);
 
       await service.transferPersonalItems(userId, organizationId, collectionId);
@@ -603,45 +714,23 @@ describe("DefaultVaultItemsTransferService", () => {
     const organization = {
       id: organizationId,
       name: "Test Org",
+      status: OrganizationUserStatusType.Confirmed,
     } as Organization;
 
     function setupMocksForEnforcementScenario(options: {
-      featureEnabled?: boolean;
       policies?: Policy[];
       organizations?: Organization[];
       ciphers?: CipherView[];
       defaultCollection?: CollectionView;
     }): void {
-      mockConfigService.getFeatureFlag.mockResolvedValue(options.featureEnabled ?? true);
       mockPolicyService.policiesByType$.mockReturnValue(of(options.policies ?? []));
       mockOrganizationService.organizations$.mockReturnValue(of(options.organizations ?? []));
-      mockCipherService.cipherViews$.mockReturnValue(of(options.ciphers ?? []));
+      mockCipherService.cipherListViews$.mockReturnValue(of(options.ciphers ?? []));
+      mockCipherService.decryptByIds.mockResolvedValue(options.ciphers ?? []);
       mockCollectionService.defaultUserCollection$.mockReturnValue(of(options.defaultCollection));
       mockSyncService.fullSync.mockResolvedValue(true);
       mockOrganizationUserApiService.revokeSelf.mockResolvedValue(undefined);
     }
-
-    it("does nothing when feature flag is disabled", async () => {
-      setupMocksForEnforcementScenario({
-        featureEnabled: false,
-        policies: [policy],
-        organizations: [organization],
-        ciphers: [{ id: "cipher-1" } as CipherView],
-        defaultCollection: {
-          id: collectionId,
-          organizationId: organizationId,
-          isDefaultCollection: true,
-        } as CollectionView,
-      });
-
-      await service.enforceOrganizationDataOwnership(userId);
-
-      expect(mockConfigService.getFeatureFlag).toHaveBeenCalledWith(
-        FeatureFlag.MigrateMyVaultToMyItems,
-      );
-      expect(mockDialogService.open).not.toHaveBeenCalled();
-      expect(mockCipherService.shareManyWithServer).not.toHaveBeenCalled();
-    });
 
     it("does nothing when no migration is required", async () => {
       setupMocksForEnforcementScenario({ policies: [] });
@@ -914,19 +1003,19 @@ describe("DefaultVaultItemsTransferService", () => {
     const organization = {
       id: organizationId,
       name: "Test Org",
+      status: OrganizationUserStatusType.Confirmed,
     } as Organization;
 
     function setupMocksForTransferScenario(options: {
-      featureEnabled?: boolean;
       policies?: Policy[];
       organizations?: Organization[];
       ciphers?: CipherView[];
       defaultCollection?: CollectionView;
     }): void {
-      mockConfigService.getFeatureFlag.mockResolvedValue(options.featureEnabled ?? true);
       mockPolicyService.policiesByType$.mockReturnValue(of(options.policies ?? []));
       mockOrganizationService.organizations$.mockReturnValue(of(options.organizations ?? []));
-      mockCipherService.cipherViews$.mockReturnValue(of(options.ciphers ?? []));
+      mockCipherService.cipherListViews$.mockReturnValue(of(options.ciphers ?? []));
+      mockCipherService.decryptByIds.mockResolvedValue(options.ciphers ?? []);
       mockCollectionService.defaultUserCollection$.mockReturnValue(of(options.defaultCollection));
     }
 
@@ -1000,6 +1089,7 @@ describe("DefaultVaultItemsTransferService", () => {
     const organization = {
       id: organizationId,
       name: "Test Org",
+      status: OrganizationUserStatusType.Confirmed,
     } as Organization;
     const personalCiphers = [{ id: "cipher-1" } as CipherView];
     const defaultCollection = {
@@ -1009,10 +1099,10 @@ describe("DefaultVaultItemsTransferService", () => {
     } as CollectionView;
 
     beforeEach(() => {
-      mockConfigService.getFeatureFlag.mockResolvedValue(true);
       mockPolicyService.policiesByType$.mockReturnValue(of([policy]));
       mockOrganizationService.organizations$.mockReturnValue(of([organization]));
-      mockCipherService.cipherViews$.mockReturnValue(of(personalCiphers));
+      mockCipherService.cipherListViews$.mockReturnValue(of(personalCiphers));
+      mockCipherService.decryptByIds.mockResolvedValue(personalCiphers);
       mockCollectionService.defaultUserCollection$.mockReturnValue(of(defaultCollection));
       mockSyncService.fullSync.mockResolvedValue(true);
       mockOrganizationUserApiService.revokeSelf.mockResolvedValue(undefined);
@@ -1091,7 +1181,9 @@ describe("DefaultVaultItemsTransferService", () => {
 
       // Second call should be allowed (though no migration needed after first transfer)
       // Set up scenario where migration is needed again
-      mockCipherService.cipherViews$.mockReturnValue(of([{ id: "cipher-2" } as CipherView]));
+      const secondPersonalCiphers = [{ id: "cipher-2" } as CipherView];
+      mockCipherService.cipherListViews$.mockReturnValue(of(secondPersonalCiphers));
+      mockCipherService.decryptByIds.mockResolvedValue(secondPersonalCiphers);
 
       mockDialogService.open.mockReturnValueOnce(
         createMockDialogRef(TransferItemsDialogResult.Accepted),

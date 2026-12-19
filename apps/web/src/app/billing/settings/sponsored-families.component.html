@@ -1,4 +1,11 @@
-<app-header></app-header>
+<app-header>
+  <bit-breadcrumbs slot="breadcrumbs">
+    <bit-breadcrumb [route]="['/settings']" icon="bwi-cog">{{ "settings" | i18n }}</bit-breadcrumb>
+    <bit-breadcrumb [route]="[]" queryParamsHandling="preserve">{{
+      "sponsoredFamilies" | i18n
+    }}</bit-breadcrumb>
+  </bit-breadcrumbs>
+</app-header>
 
 <bit-container>
   <ng-container *ngIf="loading">
@@ -7,13 +14,15 @@
   </ng-container>
   <ng-container *ngIf="!loading">
     <p bitTypography="body1">
-      {{ "sponsoredFamiliesEligible" | i18n }}
+      {{ "sponsoredFamiliesEligibleV2" | i18n }}
     </p>
     <div bitTypography="body1">
-      {{ "sponsoredFamiliesIncludeMessage" | i18n }}:
+      {{ "sponsoredFamiliesIncludeMessageV2" | i18n }}:
       <ul class="tw-list-outside">
         <li>{{ "sponsoredFamiliesPremiumAccess" | i18n }}</li>
-        <li>{{ "sponsoredFamiliesSharedCollectionsForFamilyMembers" | i18n }}</li>
+        <li>
+          {{ "sponsoredFamiliesSharedFoldersForFamilyMembers" | i18n }}
+        </li>
       </ul>
     </div>
     <form [formGroup]="sponsorshipForm" [bitSubmit]="submit" *ngIf="anyOrgsAvailable$ | async">

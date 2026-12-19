@@ -45,6 +45,9 @@
     <bit-hint>
       <div>
         {{ "includedMachineAccounts" | i18n: options.baseServiceAccountCount }}
+        <span *ngIf="options.graceServiceAccounts > 0">
+          {{ "graceMachineAccounts" | i18n: options.graceServiceAccounts }}
+        </span>
         {{ "addAdditionalMachineAccounts" | i18n: (monthlyServiceAccountPrice | currency: "$") }}
       </div>
       <div>
@@ -87,7 +90,7 @@
       {{ maxServiceAccountTotalCost | currency: "$" }} / {{ options.interval | i18n }}
     </bit-hint>
   </bit-form-field>
-  <button type="submit" bitButton buttonType="primary" bitFormButton>
+  <button type="submit" bitButton buttonType="primary" bitFormButton [disabled]="disabled()">
     {{ "save" | i18n }}
   </button>
   <bit-error-summary [formGroup]="formGroup" class="tw-mt-2"></bit-error-summary>

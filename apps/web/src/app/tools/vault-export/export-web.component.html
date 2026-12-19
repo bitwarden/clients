@@ -1,4 +1,11 @@
-<app-header></app-header>
+<app-header>
+  <bit-breadcrumbs slot="breadcrumbs">
+    <bit-breadcrumb [route]="['/settings']" icon="bwi-cog">{{ "settings" | i18n }}</bit-breadcrumb>
+    <bit-breadcrumb [route]="[]" queryParamsHandling="preserve">{{
+      "exportNoun" | i18n
+    }}</bit-breadcrumb>
+  </bit-breadcrumbs>
+</app-header>
 
 <bit-container>
   <tools-export

@@ -11,95 +11,106 @@ import { ServerConfig } from "../platform/abstractions/config/server-config";
 // eslint-disable-next-line @bitwarden/platform/no-enums
 export enum FeatureFlag {
   /* Admin Console Team */
-  AdminResetTwoFactor = "pm-15489-reset-two-factor-account-recovery",
-  GenerateInviteLink = "pm-32497-generate-invite-link",
-  PolicyDrawers = "pm-34804-policy-drawers",
+  InviteLinkAutoConfirm = "pm-34429-invite-link-auto-confirm",
+  GroupsComponentRefactor = "pm-43419-groups-table-v2",
+  MembersTableV2 = "pm-37463-members-table-v2",
+  OrganizationMembershipSdk = "pm-41568-org-memberships-v2",
+  AccountRecoverySdk = "pm-46381-org-memberships-v2-account-recovery",
 
   /* Auth */
-  PM27086_UpdateAuthenticationApisForInputPassword = "pm-27086-update-authentication-apis-for-input-password",
+  // TODO: PM-40137 - Remove this flag
+  PM27060_PasswordPreloginFromSdk = "pm-27060-password-prelogin-from-sdk",
   SafariAccountSwitching = "pm-5594-safari-account-switching",
   PM30811_ChangeEmailNewAuthenticationApis = "pm-30811-change-email-new-authentication-apis",
+  PM30806_SelfServiceChangeEmailCommand = "pm-30806-self-service-change-email-command",
   PM31088_MasterPasswordServiceEmitSalt = "pm-31088-master-password-service-emit-salt",
-  UseUnlockServiceForPasswordLogin = "use-unlock-service-for-password-login",
-  PM32413_MultiClientPasswordManagement = "pm-32413-multi-client-password-management",
   PM34210_DesktopAddDevices = "pm-34210-desktop-add-devices",
-  // TODO: PM-34091 - Remove this flag and its DefaultFeatureFlagValue entry below.
-  PM4516_DevicesLastActivityDate = "pm-4516-devices-add-last-activity-date",
+  PM44303_EmergencyAccessSdkApi = "pm-44303-emergency-access-sdk-api",
 
   /* Autofill */
-  UseUndeterminedCipherScenarioTriggeringLogic = "undetermined-cipher-scenario-logic",
-  MacOsNativeCredentialSync = "macos-native-credential-sync",
+  FillAssistDefaultOn = "fill-assist-default-on",
+  FillAssistRuleFallback = "fill-assist-rule-fallback",
+  DefaultPasswordManagerPrompt = "pm-39071-default-password-manager-prompt",
+  LitInlineMenuComponents = "lit-inline-menu-components",
+  EnableInlineMenuFiltering = "enable-inline-menu-filtering",
+  // Note: This flag gates security risks and should not be turned on without
+  // changes to the underlying experience
+  EnableBasicAuthResponse = "enable-basic-auth-response",
+
+  /* Desktop Native */
   WindowsDesktopAutotype = "windows-desktop-autotype",
   WindowsDesktopAutotypeGA = "windows-desktop-autotype-ga",
-  SSHAgentV2 = "ssh-agent-v2",
-  FillAssistTargetingRules = "fill-assist-targeting-rules",
+  SSHecdsa = "ssh-ecdsa",
+  PostQuantumSshKeys = "post-quantum-ssh-keys",
 
   /* Billing */
   PM29108_EnablePersonalDiscounts = "pm-29108-enable-personal-discounts",
   PM24032_NewNavigationPremiumUpgradeButton = "pm-24032-new-navigation-premium-upgrade-button",
   PM23713_PremiumBadgeOpensNewPremiumUpgradeDialog = "pm-23713-premium-badge-opens-new-premium-upgrade-dialog",
-
-  PM29594_UpdateIndividualSubscriptionPage = "pm-29594-update-individual-subscription-page",
+  PM34515_BrowserDesktopCheckout = "pm-34515-browser-desktop-checkout",
+  DebugDisableSelfHostPremiumCheck = "debug-disable-self-host-premium-check",
   PM29593_PremiumToOrganizationUpgrade = "pm-29593-premium-to-organization-upgrade",
+  PM38333_AnnualBillingSavings = "pm-38333-annual-billing-savings",
+  PamBillingSupport = "pm-39883-pam-billing-support",
+  PM42214_FeatureBasedUpgradePaths = "pm-42214-feature-based-upgrade-paths",
 
   /* Key Management */
   PrivateKeyRegeneration = "pm-12241-private-key-regeneration",
-  EnrollAeadOnKeyRotation = "enroll-aead-on-key-rotation",
-  ForceUpdateKDFSettings = "pm-18021-force-update-kdf-settings",
-  SdkKeyRotation = "pm-30144-sdk-key-rotation",
-  LinuxBiometricsV2 = "pm-26340-linux-biometrics-v2",
-  NoLogoutOnKdfChange = "pm-23995-no-logout-on-kdf-change",
-  PM27279_V2RegistrationTdeJit = "pm-27279-v2-registration-tde-jit",
+  SharedUnlockPart2 = "innovation-sprint-shared-unlock-part-2",
   EnableAccountEncryptionV2KeyConnectorRegistration = "enable-account-encryption-v2-key-connector-registration",
-  EnableAccountEncryptionV2JitPasswordRegistration = "enable-account-encryption-v2-jit-password-registration",
-  UnlockKeyConnectorWithSdk = "use-unlock-service-for-key-connector-login",
-  SdkKeyConnectorMigration = "use-sdk-for-key-connector-migration",
-  UnlockViaSDK = "unlock-via-sdk",
+  ForceUpgradeV2Encryption = "force-upgrade-v2-encryption",
+  P384Passkeys = "p384-passkeys",
+  P521Passkeys = "p521-passkeys",
+  MlDsaPasskeys = "ml-dsa-passkeys",
 
   /* Tools */
-  UseSdkPasswordGenerators = "pm-19976-use-sdk-password-generators",
-  SendUIRefresh = "pm-28175-send-ui-refresh",
-  SendEmailOTP = "pm-19051-send-email-verification",
-  SendControls = "pm-31885-send-controls",
+  ImportUpgrade = "pm-35053-import-upgrade",
+  PM34203TemporaryItemSharing = "pm-34203-temporary-item-sharing",
+
+  /* Provider and Business Unit Portals */
+  ProviderPortalEvents = "pm-44611-provider-portal-events",
 
   /* DIRT */
   EventManagementForBlumira = "event-management-for-blumira",
   EventManagementForDataDogAndCrowdStrike = "event-management-for-datadog-and-crowdstrike",
+  EventManagementForGenericHec = "event-management-for-generic-hec",
   EventManagementForHuntress = "event-management-for-huntress",
+  EventManagementForSplunk = "event-management-for-splunk",
   PhishingDetection = "phishing-detection",
   Milestone11AppPageImprovements = "pm-30538-dirt-milestone-11-app-page-improvements",
-  AccessIntelligenceTrendChart = "pm-26961-access-intelligence-trend-chart",
   AccessIntelligenceNewArchitecture = "pm-31936-access-intelligence-new-architecture",
+  PasskeyLoginReport = "inno-passkey-directory-report",
+  AccessIntelligenceAdoptionUxImprovements = "pm-34723-access-intelligence-adoption-ux-improvements",
+  BrowserExtensionHealthReport = "pm-35928-premium-user-health-reports",
+  HealthReportExclusions = "pm-39196-health-report-exclusions",
+  AccessIntelligencePerformanceAtScale = "pm-43231-access-intelligence-performance-at-scale",
 
   /* Vault */
   PM32009NewItemTypes = "pm-32009-new-item-types",
-  PM19941MigrateCipherDomainToSdk = "pm-19941-migrate-cipher-domain-to-sdk",
-  PM28190CipherSharingOpsToSdk = "pm-28190-cipher-sharing-ops-to-sdk",
-  PM22134SdkCipherListView = "pm-22134-sdk-cipher-list-view",
-  PM22136_SdkCipherEncryption = "pm-22136-sdk-cipher-encryption",
-  CipherKeyEncryption = "cipher-key-encryption",
-  MigrateMyVaultToMyItems = "pm-20558-migrate-myvault-to-myitems",
-  PM27632_SdkCipherCrudOperations = "pm-27632-cipher-crud-operations-to-sdk",
-  PM30521_AutofillButtonViewLoginScreen = "pm-30521-autofill-button-view-login-screen",
-  PM29438_WelcomeDialogWithExtensionPrompt = "pm-29438-welcome-dialog-with-extension-prompt",
   PM29438_DialogWithExtensionPromptAccountAge = "pm-29438-dialog-with-extension-prompt-account-age",
-  PM29437_WelcomeDialog = "pm-29437-welcome-dialog-no-ext-prompt",
-  PM31039ItemActionInExtension = "pm-31039-item-action-in-extension",
   PM32180PremiumUpsellAccountAge = "pm-32180-premium-upsell-account-age",
-  PM28091_AddCopyAndQuickLaunchActions = "pm-28091-add-copy-and-quick-launch-actions",
   PM34500_StrictCipherDecryption = "pm-34500-strict-cipher-decryption",
+  PM45335_ExtensionWelcomePage = "pm-45335-extension-welcome-page",
 
   /* Platform */
+  FedRampGovRegion = "fedramp-gov-region",
   ContentScriptIpcChannelFramework = "content-script-ipc-channel-framework",
-  WebAuthnRelatedOrigins = "pm-30529-webauthn-related-origins",
-  PM34410AttachmentUploadProgress = "pm-34410-attachment-upload-progress",
+  ManagedDeviceFramework = "pm-27719-managed-device-framework",
+  PM30935_FlightRecorderTsLogging = "pm-30935-flight-recorder-ts-logging",
+  PM47525_DesktopJsonFileStorage = "pm-47525-desktop-json-file-storage",
 
-  /* Innovation */
-  ElectronStorageCache = "pm-32783-electron-storage-cache",
+  /* Secrets Manager */
+  SecretVersioning = "sm-1587-secrets-versioning",
+  SmCli = "sm-2107-cli",
+  SmTableV2 = "sm-2034-table-v-2",
 
-  /* Desktop */
-  DesktopUiMigrationMilestone3 = "desktop-ui-migration-milestone-3",
-  DesktopUiMigrationMilestone4 = "desktop-ui-migration-milestone-4",
+  /* PAM */
+  Pam = "pm-37044-pam-v-0",
+  PamAccessConnector = "pm-42354-rotation-daemon",
+
+  /* VFO */
+  VFO1Foundation = "vfo1-foundation",
+  PM47260_DesktopSettingsPages = "pm-47260-desktop-settings-pages",
 }
 
 export type AllowedFeatureFlagTypes = boolean | number | string;
@@ -117,95 +128,103 @@ const FALSE = false as boolean;
  */
 export const DefaultFeatureFlagValue = {
   /* Admin Console Team */
-  [FeatureFlag.AdminResetTwoFactor]: FALSE,
-  [FeatureFlag.GenerateInviteLink]: FALSE,
-  [FeatureFlag.PolicyDrawers]: FALSE,
+  [FeatureFlag.InviteLinkAutoConfirm]: FALSE,
+  [FeatureFlag.GroupsComponentRefactor]: FALSE,
+  [FeatureFlag.MembersTableV2]: FALSE,
+  [FeatureFlag.OrganizationMembershipSdk]: FALSE,
+  [FeatureFlag.AccountRecoverySdk]: FALSE,
 
   /* Autofill */
-  [FeatureFlag.FillAssistTargetingRules]: FALSE,
-  [FeatureFlag.UseUndeterminedCipherScenarioTriggeringLogic]: FALSE,
-  [FeatureFlag.MacOsNativeCredentialSync]: FALSE,
+  [FeatureFlag.FillAssistDefaultOn]: FALSE,
+  [FeatureFlag.FillAssistRuleFallback]: FALSE,
+  [FeatureFlag.DefaultPasswordManagerPrompt]: FALSE,
+  [FeatureFlag.LitInlineMenuComponents]: FALSE,
+  [FeatureFlag.EnableInlineMenuFiltering]: FALSE,
+  [FeatureFlag.EnableBasicAuthResponse]: FALSE,
+
+  /* Desktop Native */
   [FeatureFlag.WindowsDesktopAutotype]: FALSE,
   [FeatureFlag.WindowsDesktopAutotypeGA]: FALSE,
-  [FeatureFlag.SSHAgentV2]: FALSE,
-  [FeatureFlag.PM31039ItemActionInExtension]: FALSE,
+  [FeatureFlag.SSHecdsa]: FALSE,
+  [FeatureFlag.PostQuantumSshKeys]: FALSE,
 
   /* Tools */
-  [FeatureFlag.UseSdkPasswordGenerators]: FALSE,
-  [FeatureFlag.SendUIRefresh]: FALSE,
-  [FeatureFlag.SendEmailOTP]: FALSE,
-  [FeatureFlag.SendControls]: FALSE,
+  [FeatureFlag.ImportUpgrade]: FALSE,
+  [FeatureFlag.PM34203TemporaryItemSharing]: FALSE,
+
+  /* Provider and Business Unit Portals */
+  [FeatureFlag.ProviderPortalEvents]: FALSE,
 
   /* DIRT */
   [FeatureFlag.EventManagementForBlumira]: FALSE,
   [FeatureFlag.EventManagementForDataDogAndCrowdStrike]: FALSE,
+  [FeatureFlag.EventManagementForGenericHec]: FALSE,
   [FeatureFlag.EventManagementForHuntress]: FALSE,
+  [FeatureFlag.EventManagementForSplunk]: FALSE,
   [FeatureFlag.PhishingDetection]: FALSE,
   [FeatureFlag.Milestone11AppPageImprovements]: FALSE,
-  [FeatureFlag.AccessIntelligenceTrendChart]: FALSE,
   [FeatureFlag.AccessIntelligenceNewArchitecture]: FALSE,
+  [FeatureFlag.PasskeyLoginReport]: FALSE,
+  [FeatureFlag.AccessIntelligenceAdoptionUxImprovements]: FALSE,
+  [FeatureFlag.BrowserExtensionHealthReport]: FALSE,
+  [FeatureFlag.HealthReportExclusions]: FALSE,
+  [FeatureFlag.AccessIntelligencePerformanceAtScale]: FALSE,
 
   /* Vault */
   [FeatureFlag.PM32009NewItemTypes]: FALSE,
-  [FeatureFlag.CipherKeyEncryption]: FALSE,
-  [FeatureFlag.PM19941MigrateCipherDomainToSdk]: FALSE,
-  [FeatureFlag.PM22134SdkCipherListView]: FALSE,
-  [FeatureFlag.PM22136_SdkCipherEncryption]: FALSE,
-  [FeatureFlag.PM27632_SdkCipherCrudOperations]: FALSE,
-  [FeatureFlag.PM28190CipherSharingOpsToSdk]: FALSE,
-  [FeatureFlag.MigrateMyVaultToMyItems]: FALSE,
-  [FeatureFlag.PM30521_AutofillButtonViewLoginScreen]: FALSE,
-  [FeatureFlag.PM29438_WelcomeDialogWithExtensionPrompt]: FALSE,
   [FeatureFlag.PM29438_DialogWithExtensionPromptAccountAge]: 5,
-  [FeatureFlag.PM29437_WelcomeDialog]: FALSE,
   [FeatureFlag.PM32180PremiumUpsellAccountAge]: 7,
-  [FeatureFlag.PM28091_AddCopyAndQuickLaunchActions]: FALSE,
   [FeatureFlag.PM34500_StrictCipherDecryption]: FALSE,
+  [FeatureFlag.PM45335_ExtensionWelcomePage]: FALSE,
 
   /* Auth */
-  [FeatureFlag.PM27086_UpdateAuthenticationApisForInputPassword]: FALSE,
+  [FeatureFlag.PM27060_PasswordPreloginFromSdk]: FALSE,
   [FeatureFlag.SafariAccountSwitching]: FALSE,
   [FeatureFlag.PM30811_ChangeEmailNewAuthenticationApis]: FALSE,
+  [FeatureFlag.PM30806_SelfServiceChangeEmailCommand]: FALSE,
   [FeatureFlag.PM31088_MasterPasswordServiceEmitSalt]: FALSE,
-  [FeatureFlag.UseUnlockServiceForPasswordLogin]: FALSE,
-  [FeatureFlag.PM32413_MultiClientPasswordManagement]: FALSE,
   [FeatureFlag.PM34210_DesktopAddDevices]: FALSE,
-  // TODO: PM-34091 - Remove this default value entry.
-  [FeatureFlag.PM4516_DevicesLastActivityDate]: FALSE,
+  [FeatureFlag.PM44303_EmergencyAccessSdkApi]: FALSE,
 
   /* Billing */
   [FeatureFlag.PM29108_EnablePersonalDiscounts]: FALSE,
   [FeatureFlag.PM24032_NewNavigationPremiumUpgradeButton]: FALSE,
   [FeatureFlag.PM23713_PremiumBadgeOpensNewPremiumUpgradeDialog]: FALSE,
-
-  [FeatureFlag.PM29594_UpdateIndividualSubscriptionPage]: FALSE,
+  [FeatureFlag.PM34515_BrowserDesktopCheckout]: FALSE,
+  [FeatureFlag.DebugDisableSelfHostPremiumCheck]: FALSE,
   [FeatureFlag.PM29593_PremiumToOrganizationUpgrade]: FALSE,
+  [FeatureFlag.PM38333_AnnualBillingSavings]: FALSE,
+  [FeatureFlag.PM42214_FeatureBasedUpgradePaths]: FALSE,
 
   /* Key Management */
   [FeatureFlag.PrivateKeyRegeneration]: FALSE,
-  [FeatureFlag.EnrollAeadOnKeyRotation]: FALSE,
-  [FeatureFlag.ForceUpdateKDFSettings]: FALSE,
-  [FeatureFlag.SdkKeyRotation]: FALSE,
-  [FeatureFlag.LinuxBiometricsV2]: FALSE,
-  [FeatureFlag.NoLogoutOnKdfChange]: FALSE,
-  [FeatureFlag.PM27279_V2RegistrationTdeJit]: FALSE,
+  [FeatureFlag.SharedUnlockPart2]: FALSE,
+  [FeatureFlag.ForceUpgradeV2Encryption]: FALSE,
   [FeatureFlag.EnableAccountEncryptionV2KeyConnectorRegistration]: FALSE,
-  [FeatureFlag.EnableAccountEncryptionV2JitPasswordRegistration]: FALSE,
-  [FeatureFlag.UnlockKeyConnectorWithSdk]: FALSE,
-  [FeatureFlag.SdkKeyConnectorMigration]: FALSE,
-  [FeatureFlag.UnlockViaSDK]: FALSE,
+  [FeatureFlag.P384Passkeys]: FALSE,
+  [FeatureFlag.P521Passkeys]: FALSE,
+  [FeatureFlag.MlDsaPasskeys]: FALSE,
 
   /* Platform */
+  [FeatureFlag.FedRampGovRegion]: FALSE,
   [FeatureFlag.ContentScriptIpcChannelFramework]: FALSE,
-  [FeatureFlag.WebAuthnRelatedOrigins]: FALSE,
-  [FeatureFlag.PM34410AttachmentUploadProgress]: FALSE,
+  [FeatureFlag.ManagedDeviceFramework]: FALSE,
+  [FeatureFlag.PM30935_FlightRecorderTsLogging]: FALSE,
+  [FeatureFlag.PM47525_DesktopJsonFileStorage]: FALSE,
 
-  /* Innovation */
-  [FeatureFlag.ElectronStorageCache]: FALSE,
+  /* Secrets Manager */
+  [FeatureFlag.SecretVersioning]: FALSE,
+  [FeatureFlag.SmCli]: FALSE,
+  [FeatureFlag.SmTableV2]: FALSE,
 
-  /* Desktop */
-  [FeatureFlag.DesktopUiMigrationMilestone3]: FALSE,
-  [FeatureFlag.DesktopUiMigrationMilestone4]: FALSE,
+  /* PAM */
+  [FeatureFlag.Pam]: FALSE,
+  [FeatureFlag.PamBillingSupport]: FALSE,
+  [FeatureFlag.PamAccessConnector]: FALSE,
+
+  /* VFO */
+  [FeatureFlag.VFO1Foundation]: FALSE,
+  [FeatureFlag.PM47260_DesktopSettingsPages]: FALSE,
 } satisfies Record<FeatureFlag, AllowedFeatureFlagTypes>;
 
 export type DefaultFeatureFlagValueType = typeof DefaultFeatureFlagValue;

@@ -3,6 +3,7 @@ import { mock, MockProxy } from "jest-mock-extended";
 import AutofillField from "../models/autofill-field";
 import AutofillForm from "../models/autofill-form";
 import AutofillPageDetails from "../models/autofill-page-details";
+import { createAutofillFormMock } from "../spec/autofill-mocks";
 
 import { AutoFillConstants } from "./autofill-constants";
 import { InlineMenuFieldQualificationService } from "./inline-menu-field-qualification.service";
@@ -312,6 +313,86 @@ describe("InlineMenuFieldQualificationService", () => {
           );
         });
 
+        it("has a type of `text` with an autoCompleteType of `current-password`", () => {
+          const field = mock<AutofillField>({
+            type: "text",
+            htmlID: null,
+            htmlName: "something-else",
+            placeholder: "something-else",
+            autoCompleteType: "current-password",
+          });
+
+          expect(inlineMenuFieldQualificationService.isFieldForLoginForm(field, pageDetails)).toBe(
+            true,
+          );
+        });
+
+        it("has a type of `text` with a space-separated autoCompleteType including `current-password`", () => {
+          const field = mock<AutofillField>({
+            type: "text",
+            htmlID: null,
+            htmlName: "something-else",
+            placeholder: "something-else",
+            autoCompleteType: "current-password webauthn",
+          });
+
+          expect(inlineMenuFieldQualificationService.isFieldForLoginForm(field, pageDetails)).toBe(
+            true,
+          );
+        });
+
+        it.each(["label-aria", "label-tag", "label-top"])(
+          "has a type of `text` with the word `password` in %s",
+          (attr) => {
+            const field = mock<AutofillField>({
+              type: "text",
+              htmlID: null,
+              htmlName: "something-else",
+              placeholder: "something-else",
+              autoCompleteType: "",
+              [attr]: "Password",
+            });
+
+            expect(
+              inlineMenuFieldQualificationService.isFieldForLoginForm(field, pageDetails),
+            ).toBe(true);
+          },
+        );
+
+        it("has a type of `text` with an htmlName matching the `passwd` token", () => {
+          // Gmail-style name attribute. Catches the Gmail case without
+          // relying on the English-language aria-label signal.
+          const field = mock<AutofillField>({
+            type: "text",
+            htmlID: null,
+            htmlName: "Passwd",
+            placeholder: "",
+            autoCompleteType: "",
+          });
+
+          expect(inlineMenuFieldQualificationService.isFieldForLoginForm(field, pageDetails)).toBe(
+            true,
+          );
+        });
+
+        it("qualifies a Gmail-shaped password input with Show-password checked", () => {
+          // Gmail's password input with "Show password" checked: type flips
+          // to text and autocomplete goes to "off", but aria-label and
+          // name="Passwd" are stable signals.
+          const field = mock<AutofillField>({
+            type: "text",
+            htmlID: null,
+            htmlName: "Passwd",
+            placeholder: "",
+            autoCompleteType: "off",
+            "label-aria": "Enter your password",
+          });
+
+          expect(inlineMenuFieldQualificationService.isFieldForLoginForm(field, pageDetails)).toBe(
+            true,
+          );
+        });
+
         describe("does not have a parent form element", () => {
           it("is the only password field on the page, has one username field on the page, and has a non-disabled `autocompleteType` value", () => {
             pageDetails.forms = {};
@@ -451,6 +532,185 @@ describe("InlineMenuFieldQualificationService", () => {
           },
         );
 
+        describe("carries a non-login signal", () => {
+          it("is in a form whose htmlID contains a non-login keyword", () => {
+            const field = mock<AutofillField>({
+              type: "email",
+              autoCompleteType: "",
+              htmlID: "email",
+              htmlName: "email",
+              placeholder: "Your email",
+              form: "validFormId",
+            });
+            pageDetails.forms = {
+              validFormId: mock<AutofillForm>({
+                opid: "validFormId",
+                htmlID: "newsletter-signup",
+                htmlName: "",
+                htmlAction: "",
+              }),
+            };
+            pageDetails.fields = [field];
+
+            expect(
+              inlineMenuFieldQualificationService.isFieldForLoginForm(field, pageDetails),
+            ).toBe(false);
+          });
+
+          it("has a non-login keyword in its own placeholder even when the form is generic", () => {
+            const field = mock<AutofillField>({
+              type: "email",
+              autoCompleteType: "",
+              htmlID: "email",
+              htmlName: "email",
+              placeholder: "Newsletter email",
+              form: "validFormId",
+            });
+            pageDetails.forms = {
+              validFormId: mock<AutofillForm>({
+                opid: "validFormId",
+                htmlID: "form",
+                htmlName: "form",
+                htmlAction: "/submit",
+              }),
+            };
+            pageDetails.fields = [field];
+
+            expect(
+              inlineMenuFieldQualificationService.isFieldForLoginForm(field, pageDetails),
+            ).toBe(false);
+          });
+
+          it("has a sibling field carrying a non-login keyword in the same form", () => {
+            const field = mock<AutofillField>({
+              type: "email",
+              autoCompleteType: "",
+              htmlID: "email",
+              htmlName: "email",
+              placeholder: "Email",
+              form: "validFormId",
+            });
+            const sibling = mock<AutofillField>({
+              type: "checkbox",
+              autoCompleteType: "",
+              htmlID: "newsletter-optin",
+              htmlName: "newsletter",
+              placeholder: "",
+              form: "validFormId",
+            });
+            pageDetails.forms = {
+              validFormId: mock<AutofillForm>({
+                opid: "validFormId",
+                htmlID: "form",
+                htmlName: "form",
+                htmlAction: "/submit",
+              }),
+            };
+            pageDetails.fields = [field, sibling];
+
+            expect(
+              inlineMenuFieldQualificationService.isFieldForLoginForm(field, pageDetails),
+            ).toBe(false);
+          });
+        });
+
+        describe("structural-ambiguity tie-breaker (single email-typed field, no password anywhere)", () => {
+          it("disqualifies when the parent form's htmlClass carries an ambiguous keyword (e.g. 'subscribe')", () => {
+            const field = mock<AutofillField>({
+              type: "email",
+              autoCompleteType: "",
+              htmlID: "email",
+              htmlName: "email",
+              placeholder: "Your email",
+              form: "validFormId",
+            });
+            pageDetails.forms = {
+              validFormId: mock<AutofillForm>({
+                opid: "validFormId",
+                htmlID: "",
+                htmlName: "",
+                htmlAction: "",
+                htmlClass: "subscribe-form",
+                htmlAncestorHeadings: [],
+              }),
+            };
+            pageDetails.fields = [field];
+
+            expect(
+              inlineMenuFieldQualificationService.isFieldForLoginForm(field, pageDetails),
+            ).toBe(false);
+          });
+
+          it("disqualifies when ancestor heading text carries an ambiguous keyword", () => {
+            const field = mock<AutofillField>({
+              type: "email",
+              autoCompleteType: "",
+              htmlID: "email",
+              htmlName: "email",
+              placeholder: "Enter email address",
+              form: "validFormId",
+            });
+            pageDetails.forms = {
+              validFormId: mock<AutofillForm>({
+                opid: "validFormId",
+                htmlID: "",
+                htmlName: "",
+                htmlAction: "",
+                htmlClass: "m-form__m-inputwrap",
+                htmlAncestorHeadings: ["Subscribe to our newsletter"],
+              }),
+            };
+            pageDetails.fields = [field];
+
+            expect(
+              inlineMenuFieldQualificationService.isFieldForLoginForm(field, pageDetails),
+            ).toBe(false);
+          });
+
+          it("preserves the default-to-login behavior on legitimate multistep logins (no surrounding signals)", () => {
+            const field = mock<AutofillField>({
+              type: "email",
+              autoCompleteType: "",
+              htmlID: "user-email",
+              htmlName: "user-email",
+              placeholder: "Email",
+              form: "validFormId",
+            });
+            pageDetails.forms = {
+              validFormId: mock<AutofillForm>({
+                opid: "validFormId",
+                htmlID: "login",
+                htmlName: "login",
+                htmlAction: "/auth",
+                htmlClass: "login-form",
+                htmlAncestorHeadings: ["Sign in to your account"],
+              }),
+            };
+            pageDetails.fields = [field];
+
+            expect(
+              inlineMenuFieldQualificationService.isFieldForLoginForm(field, pageDetails),
+            ).toBe(true);
+          });
+
+          it("disqualifies a formless field whose own attributes carry an ambiguous keyword", () => {
+            const field = mock<AutofillField>({
+              type: "email",
+              autoCompleteType: "",
+              htmlID: "newsletter-email",
+              htmlName: "email",
+              placeholder: "Subscribe with your email",
+              form: undefined,
+            });
+            pageDetails.forms = {};
+            pageDetails.fields = [field];
+
+            expect(
+              inlineMenuFieldQualificationService.isFieldForLoginForm(field, pageDetails),
+            ).toBe(false);
+          });
+        });
+
         describe("does not have a parent form element", () => {
           beforeEach(() => {
             pageDetails.forms = {};
@@ -487,10 +747,10 @@ describe("InlineMenuFieldQualificationService", () => {
         });
 
         describe("has a parent form element", () => {
-          let form: MockProxy<AutofillForm>;
+          let form: AutofillForm;
 
           beforeEach(() => {
-            form = mock<AutofillForm>({ opid: "validFormId" });
+            form = createAutofillFormMock({ opid: "validFormId" });
             pageDetails.forms = {
               validFormId: form,
             };
@@ -862,6 +1122,102 @@ describe("InlineMenuFieldQualificationService", () => {
             inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
           ).toBe(false);
         });
+
+        it("is an identity first name field on a page that also has a card number and cvv field", () => {
+          const field = mock<AutofillField>({
+            htmlName: "firstName",
+          });
+          const cardNumberField = mock<AutofillField>({
+            autoCompleteType: "cc-number",
+          });
+          const cardCvvField = mock<AutofillField>({
+            autoCompleteType: "cc-csc",
+          });
+          pageDetails.forms = {};
+          pageDetails.fields = [field, cardNumberField, cardCvvField];
+
+          expect(
+            inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+          ).toBe(false);
+        });
+
+        it("is an identity last name field on a page that also has a card number and cvv field", () => {
+          const field = mock<AutofillField>({
+            htmlName: "lastName",
+          });
+          const cardNumberField = mock<AutofillField>({
+            autoCompleteType: "cc-number",
+          });
+          const cardCvvField = mock<AutofillField>({
+            autoCompleteType: "cc-csc",
+          });
+          pageDetails.forms = {};
+          pageDetails.fields = [field, cardNumberField, cardCvvField];
+
+          expect(
+            inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+          ).toBe(false);
+        });
+
+        it("is a first name field whose group label is 'Name *', on a page with a card number and cvv field", () => {
+          // Reproduces nhhco.com: WPForms points the group label "Name *" at the first-name
+          // input via for="…field_1". Multiple fields on the page carry "name" as a token
+          // (first name via label "Name *", company via label "Company Name"), so the count
+          // gate blocks the ambiguous match.
+          const field = mock<AutofillField>({
+            htmlName: "wpforms[fields][1][first]",
+            htmlClass: "wpforms-field-name-first",
+            "label-tag": "Name *",
+          });
+          const companyField = mock<AutofillField>({
+            htmlName: "wpforms[fields][6]",
+            htmlClass: "wpforms-field-large",
+            "label-tag": "Company Name",
+          });
+          const cardNumberField = mock<AutofillField>({
+            htmlClass: "wpforms-field-authorize_net-cardnumber",
+            autoCompleteType: "cc-number",
+          });
+          const cardCvvField = mock<AutofillField>({
+            htmlClass: "wpforms-field-authorize_net-cardcvc",
+            autoCompleteType: "cc-csc",
+          });
+          pageDetails.forms = {};
+          pageDetails.fields = [field, companyField, cardNumberField, cardCvvField];
+
+          expect(
+            inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+          ).toBe(false);
+        });
+
+        it("is a company name field whose label is 'Company Name', on a page that also has a first name field, card number, and cvv field", () => {
+          // Reproduces nhhco.com: "Company Name" label produces "name" as a token after
+          // space-splitting. Multiple fields carry "name" so the count gate blocks the match.
+          const firstNameField = mock<AutofillField>({
+            htmlName: "wpforms[fields][1][first]",
+            htmlClass: "wpforms-field-name-first",
+            "label-tag": "Name *",
+          });
+          const field = mock<AutofillField>({
+            htmlName: "wpforms[fields][6]",
+            htmlClass: "wpforms-field-large",
+            "label-tag": "Company Name",
+          });
+          const cardNumberField = mock<AutofillField>({
+            htmlClass: "wpforms-field-authorize_net-cardnumber",
+            autoCompleteType: "cc-number",
+          });
+          const cardCvvField = mock<AutofillField>({
+            htmlClass: "wpforms-field-authorize_net-cardcvc",
+            autoCompleteType: "cc-csc",
+          });
+          pageDetails.forms = {};
+          pageDetails.fields = [firstNameField, field, cardNumberField, cardCvvField];
+
+          expect(
+            inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+          ).toBe(false);
+        });
       });
 
       describe("has a parent form", () => {
@@ -908,6 +1264,112 @@ describe("InlineMenuFieldQualificationService", () => {
             inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
           ).toBe(false);
         });
+
+        it("is an identity first name field within a form that also has a card number and cvv field", () => {
+          const field = mock<AutofillField>({
+            htmlName: "firstName",
+            form: "validFormId",
+          });
+          const cardNumberField = mock<AutofillField>({
+            autoCompleteType: "cc-number",
+            form: "validFormId",
+          });
+          const cardCvvField = mock<AutofillField>({
+            autoCompleteType: "cc-csc",
+            form: "validFormId",
+          });
+          pageDetails.fields = [field, cardNumberField, cardCvvField];
+
+          expect(
+            inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+          ).toBe(false);
+        });
+
+        it("is an identity last name field within a form that also has a card number and cvv field", () => {
+          const field = mock<AutofillField>({
+            htmlName: "lastName",
+            form: "validFormId",
+          });
+          const cardNumberField = mock<AutofillField>({
+            autoCompleteType: "cc-number",
+            form: "validFormId",
+          });
+          const cardCvvField = mock<AutofillField>({
+            autoCompleteType: "cc-csc",
+            form: "validFormId",
+          });
+          pageDetails.fields = [field, cardNumberField, cardCvvField];
+
+          expect(
+            inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+          ).toBe(false);
+        });
+
+        it("is a first name field whose group label is 'Name *', within a form that also has a last name, company name, and card fields", () => {
+          // Reproduces nhhco.com: WPForms points the group label "Name *" at the first-name
+          // input via for="…field_1". Multiple fields in the same form carry "name" as a token
+          // (first name via label "Name *", company via label "Company Name"), so the count gate
+          // blocks the ambiguous match.
+          const field = mock<AutofillField>({
+            htmlName: "wpforms[fields][1][first]",
+            htmlClass: "wpforms-field-name-first",
+            "label-tag": "Name *",
+            form: "validFormId",
+          });
+          const companyField = mock<AutofillField>({
+            htmlName: "wpforms[fields][6]",
+            htmlClass: "wpforms-field-large",
+            "label-tag": "Company Name",
+            form: "validFormId",
+          });
+          const cardNumberField = mock<AutofillField>({
+            htmlClass: "wpforms-field-authorize_net-cardnumber",
+            autoCompleteType: "cc-number",
+            form: "validFormId",
+          });
+          const cardCvvField = mock<AutofillField>({
+            htmlClass: "wpforms-field-authorize_net-cardcvc",
+            autoCompleteType: "cc-csc",
+            form: "validFormId",
+          });
+          pageDetails.fields = [field, companyField, cardNumberField, cardCvvField];
+
+          expect(
+            inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+          ).toBe(false);
+        });
+
+        it("is a company name field whose label is 'Company Name', within a form that also has a first name and card fields", () => {
+          // Reproduces nhhco.com: "Company Name" label produces "name" as a token after
+          // space-splitting. Multiple fields carry "name" so the count gate blocks the match.
+          const firstNameField = mock<AutofillField>({
+            htmlName: "wpforms[fields][1][first]",
+            htmlClass: "wpforms-field-name-first",
+            "label-tag": "Name *",
+            form: "validFormId",
+          });
+          const field = mock<AutofillField>({
+            htmlName: "wpforms[fields][6]",
+            htmlClass: "wpforms-field-large",
+            "label-tag": "Company Name",
+            form: "validFormId",
+          });
+          const cardNumberField = mock<AutofillField>({
+            htmlClass: "wpforms-field-authorize_net-cardnumber",
+            autoCompleteType: "cc-number",
+            form: "validFormId",
+          });
+          const cardCvvField = mock<AutofillField>({
+            htmlClass: "wpforms-field-authorize_net-cardcvc",
+            autoCompleteType: "cc-csc",
+            form: "validFormId",
+          });
+          pageDetails.fields = [firstNameField, field, cardNumberField, cardCvvField];
+
+          expect(
+            inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+          ).toBe(false);
+        });
       });
     });
 
@@ -915,7 +1377,7 @@ describe("InlineMenuFieldQualificationService", () => {
       describe("does not have a parent form", () => {
         it("is structured on a page with a single credit card number field and a single cvv field", () => {
           const field = mock<AutofillField>({
-            placeholder: "name",
+            placeholder: "cardholder",
           });
           const cardNumberField = mock<AutofillField>({
             placeholder: "card number",
@@ -925,6 +1387,49 @@ describe("InlineMenuFieldQualificationService", () => {
             placeholder: "card cvv",
             autoCompleteType: "cc-csc",
           });
+          pageDetails.forms = {};
+          pageDetails.fields = [field, cardNumberField, cardCvvField];
+
+          expect(
+            inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+          ).toBe(true);
+        });
+
+        it("has htmlName='name' (exact keyword) on a page with a card number and cvv field", () => {
+          const field = mock<AutofillField>({ htmlName: "name" });
+          const cardNumberField = mock<AutofillField>({ autoCompleteType: "cc-number" });
+          const cardCvvField = mock<AutofillField>({ autoCompleteType: "cc-csc" });
+          pageDetails.forms = {};
+          pageDetails.fields = [field, cardNumberField, cardCvvField];
+
+          expect(
+            inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+          ).toBe(true);
+        });
+
+        it("has htmlName='nameOnCard' with a 'Name on card' label on a page with a card number and cvv field", () => {
+          // isCardholderNameByStructuralAttributes detects "nameoncard" contains both
+          // "name" and "card" as substrings and qualifies the field.
+          const field = mock<AutofillField>({
+            htmlName: "nameOnCard",
+            "label-tag": "Name on card",
+          });
+          const cardNumberField = mock<AutofillField>({ autoCompleteType: "cc-number" });
+          const cardCvvField = mock<AutofillField>({ autoCompleteType: "cc-csc" });
+          pageDetails.forms = {};
+          pageDetails.fields = [field, cardNumberField, cardCvvField];
+
+          expect(
+            inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+          ).toBe(true);
+        });
+
+        it("has htmlName='nameOnCard' with no label on a page with a card number and cvv field", () => {
+          // isCardholderNameByStructuralAttributes detects "nameoncard" contains both
+          // "name" and "card" as substrings and qualifies the field.
+          const field = mock<AutofillField>({ htmlName: "nameOnCard" });
+          const cardNumberField = mock<AutofillField>({ autoCompleteType: "cc-number" });
+          const cardCvvField = mock<AutofillField>({ autoCompleteType: "cc-csc" });
           pageDetails.forms = {};
           pageDetails.fields = [field, cardNumberField, cardCvvField];
 
@@ -946,7 +1451,7 @@ describe("InlineMenuFieldQualificationService", () => {
 
         it("has a credit card number field and cvv field structured within the same form", () => {
           const field = mock<AutofillField>({
-            placeholder: "name",
+            placeholder: "cardholder",
             form: "validFormId",
           });
           const cardNumberField = mock<AutofillField>({
@@ -965,7 +1470,246 @@ describe("InlineMenuFieldQualificationService", () => {
             inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
           ).toBe(true);
         });
+
+        it("has htmlName='name' (exact keyword) within a form with a card number and cvv field", () => {
+          const field = mock<AutofillField>({ htmlName: "name", form: "validFormId" });
+          const cardNumberField = mock<AutofillField>({
+            autoCompleteType: "cc-number",
+            form: "validFormId",
+          });
+          const cardCvvField = mock<AutofillField>({
+            autoCompleteType: "cc-csc",
+            form: "validFormId",
+          });
+          pageDetails.fields = [field, cardNumberField, cardCvvField];
+
+          expect(
+            inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+          ).toBe(true);
+        });
+
+        it("has htmlName='nameOnCard' with a 'Name on card' label within a form with a card number and cvv field", () => {
+          const field = mock<AutofillField>({
+            htmlName: "nameOnCard",
+            "label-tag": "Name on card",
+            form: "validFormId",
+          });
+          const cardNumberField = mock<AutofillField>({
+            autoCompleteType: "cc-number",
+            form: "validFormId",
+          });
+          const cardCvvField = mock<AutofillField>({
+            autoCompleteType: "cc-csc",
+            form: "validFormId",
+          });
+          pageDetails.fields = [field, cardNumberField, cardCvvField];
+
+          expect(
+            inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+          ).toBe(true);
+        });
+
+        it("has htmlName='nameOnCard' with no label within a form with a card number and cvv field", () => {
+          const field = mock<AutofillField>({ htmlName: "nameOnCard", form: "validFormId" });
+          const cardNumberField = mock<AutofillField>({
+            autoCompleteType: "cc-number",
+            form: "validFormId",
+          });
+          const cardCvvField = mock<AutofillField>({
+            autoCompleteType: "cc-csc",
+            form: "validFormId",
+          });
+          pageDetails.fields = [field, cardNumberField, cardCvvField];
+
+          expect(
+            inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+          ).toBe(true);
+        });
+
+        it("has htmlName='nameOnCard' whose label-left contains 'Card Number' text that would otherwise match the card number keyword", () => {
+          // Regression: DOM proximity scrapers can assign text from the card number label to
+          // adjacent fields. Without the cardholder-name exclusion in the number-count gate,
+          // nameOnCard would match the "number" keyword and inflate the count to 2, causing
+          // the gate to return false before isCardholderNameByStructuralAttributes is reached.
+          const field = mock<AutofillField>({
+            htmlName: "nameOnCard",
+            htmlID: "nameOnCard",
+            "label-left": "Card Number",
+            form: "validFormId",
+          });
+          const cardNumberField = mock<AutofillField>({
+            autoCompleteType: "cc-number",
+            form: "validFormId",
+          });
+          const cardCvvField = mock<AutofillField>({
+            autoCompleteType: "cc-csc",
+            form: "validFormId",
+          });
+          pageDetails.fields = [field, cardNumberField, cardCvvField];
+
+          expect(
+            inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+          ).toBe(true);
+        });
+
+        it("has htmlName='nameOnCard' when the card-number field's label text includes a CVV keyword that would otherwise inflate the CVV count", () => {
+          // Regression: DOM proximity scrapers can assign adjacent label text to a card-number
+          // field, causing it to also match CVV keywords (e.g. "cvv" token from a neighbouring
+          // label). Without the card-number exclusion in the CVV-count gate, the card-number
+          // field would be counted twice — once as a card-number and once as a CVV — inflating
+          // the CVV count to 2, which causes the gate to return false before
+          // isCardholderNameByStructuralAttributes is reached.
+          const field = mock<AutofillField>({
+            htmlName: "nameOnCard",
+            htmlID: "nameOnCard",
+            form: "validFormId",
+          });
+          const cardNumberField = mock<AutofillField>({
+            htmlName: "cardNumber",
+            htmlID: "cardNumber",
+            autoCompleteType: "cc-number",
+            // Proximity label scraper picked up the CVV field's label text
+            "label-right": "CVV",
+            form: "validFormId",
+          });
+          const cardCvvField = mock<AutofillField>({
+            autoCompleteType: "cc-csc",
+            form: "validFormId",
+          });
+          pageDetails.fields = [field, cardNumberField, cardCvvField];
+
+          expect(
+            inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+          ).toBe(true);
+        });
+
+        describe("matches card keywords within compound names, as before this change", () => {
+          let cardNumberField: AutofillField;
+          let cardCvvField: AutofillField;
+
+          beforeEach(() => {
+            cardNumberField = mock<AutofillField>({
+              autoCompleteType: "cc-number",
+              form: "validFormId",
+            });
+            cardCvvField = mock<AutofillField>({ autoCompleteType: "cc-csc", form: "validFormId" });
+          });
+
+          it("has a camelCase expiry htmlName like 'cardExpirationDate' with no label", () => {
+            const field = mock<AutofillField>({
+              htmlName: "cardExpirationDate",
+              placeholder: "MM / YY",
+              form: "validFormId",
+            });
+            pageDetails.fields = [field, cardNumberField, cardCvvField];
+
+            expect(
+              inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+            ).toBe(true);
+          });
+
+          it("has htmlName='fullName' as the only name field in the form", () => {
+            const field = mock<AutofillField>({ htmlName: "fullName", form: "validFormId" });
+            pageDetails.fields = [field, cardNumberField, cardCvvField];
+
+            expect(
+              inlineMenuFieldQualificationService.isFieldForCreditCardForm(field, pageDetails),
+            ).toBe(true);
+          });
+        });
       });
+    });
+  });
+
+  describe("isFieldForSshKeyForm", () => {
+    it("qualifies a GitHub-shaped public key textarea via algorithm placeholder", () => {
+      const field = mock<AutofillField>({
+        tagName: "textarea",
+        htmlName: "ssh_key[key]",
+        htmlID: "ssh_key_key",
+        placeholder: "Begins with 'ssh-rsa', 'ssh-ed25519'",
+      });
+      pageDetails.fields = [field];
+
+      expect(inlineMenuFieldQualificationService.isFieldForSshKeyForm(field, pageDetails)).toBe(
+        true,
+      );
+    });
+
+    it("qualifies a GitLab-shaped public key textarea via data-supported-algorithms", () => {
+      const field = mock<AutofillField>({
+        tagName: "textarea",
+        htmlName: "key[key]",
+        htmlID: "key_key",
+        dataSetValues: 'supportedAlgorithms: ["ssh-rsa","ssh-ed25519"]',
+      });
+      pageDetails.fields = [field];
+
+      expect(inlineMenuFieldQualificationService.isFieldForSshKeyForm(field, pageDetails)).toBe(
+        true,
+      );
+    });
+
+    it("qualifies a title input when a public key field is present on the page", () => {
+      const publicKeyField = mock<AutofillField>({
+        tagName: "textarea",
+        htmlName: "ssh_key[key]",
+        placeholder: "Begins with 'ssh-rsa'",
+        form: "validFormId",
+      });
+      const titleField = mock<AutofillField>({
+        tagName: "input",
+        type: "text",
+        htmlName: "ssh_key[title]",
+        form: "validFormId",
+      });
+      pageDetails.fields = [publicKeyField, titleField];
+
+      expect(
+        inlineMenuFieldQualificationService.isFieldForSshKeyForm(titleField, pageDetails),
+      ).toBe(true);
+    });
+
+    it("does not qualify a title input when no public key field is present", () => {
+      const titleField = mock<AutofillField>({
+        tagName: "input",
+        type: "text",
+        htmlName: "ssh_key[title]",
+        form: "validFormId",
+      });
+      pageDetails.fields = [titleField];
+
+      expect(
+        inlineMenuFieldQualificationService.isFieldForSshKeyForm(titleField, pageDetails),
+      ).toBe(false);
+    });
+
+    it("does not qualify a single-line api_key input", () => {
+      const field = mock<AutofillField>({
+        tagName: "input",
+        type: "text",
+        htmlName: "api_key",
+        htmlID: "api_key",
+      });
+      pageDetails.fields = [field];
+
+      expect(inlineMenuFieldQualificationService.isFieldForSshKeyForm(field, pageDetails)).toBe(
+        false,
+      );
+    });
+
+    it("does not qualify a generic comment textarea", () => {
+      const field = mock<AutofillField>({
+        tagName: "textarea",
+        htmlName: "comment",
+        htmlID: "comment",
+        placeholder: "Leave a comment",
+      });
+      pageDetails.fields = [field];
+
+      expect(inlineMenuFieldQualificationService.isFieldForSshKeyForm(field, pageDetails)).toBe(
+        false,
+      );
     });
   });
 
@@ -1035,6 +1779,47 @@ describe("InlineMenuFieldQualificationService", () => {
       });
 
       expect(inlineMenuFieldQualificationService.isEmailField(field)).toBe(true);
+    });
+
+    it("returns false if the field qualifies as a TOTP field", () => {
+      const field = mock<AutofillField>({
+        placeholder: "Security code",
+        autoCompleteType: "on",
+        type: "text",
+        htmlName: "otp",
+        htmlID: "otp",
+      });
+
+      expect(inlineMenuFieldQualificationService.isEmailField(field)).toBe(false);
+    });
+  });
+
+  describe("hasCurrentPasswordAutocomplete", () => {
+    it("returns true when the autocomplete attribute contains `current-password`", () => {
+      const field = mock<AutofillField>({
+        type: "password",
+        autoCompleteType: "current-password",
+      });
+
+      expect(inlineMenuFieldQualificationService.hasCurrentPasswordAutocomplete(field)).toBe(true);
+    });
+
+    it("returns false when the autocomplete attribute is `new-password`", () => {
+      const field = mock<AutofillField>({
+        type: "password",
+        autoCompleteType: "new-password",
+      });
+
+      expect(inlineMenuFieldQualificationService.hasCurrentPasswordAutocomplete(field)).toBe(false);
+    });
+
+    it("returns false when the autocomplete attribute is missing", () => {
+      const field = mock<AutofillField>({
+        type: "password",
+        autoCompleteType: "",
+      });
+
+      expect(inlineMenuFieldQualificationService.hasCurrentPasswordAutocomplete(field)).toBe(false);
     });
   });
 });

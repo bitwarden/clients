@@ -4,23 +4,24 @@ import { firstValueFrom, of } from "rxjs";
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
 import { KeyService } from "@bitwarden/key-management";
+// eslint-disable-next-line no-restricted-imports
+import {
+  EncryptService,
+  KeyGenerationService,
+  LegacyCompatKeyService,
+  SymmetricCryptoKey,
+} from "@bitwarden/legacy-crypto";
 
 import {
   FakeAccountService,
   FakeActiveUserState,
   FakeStateProvider,
-  awaitAsync,
   mockAccountServiceWith,
   mockAccountInfoWith,
 } from "../../../../spec";
-import { KeyGenerationService } from "../../../key-management/crypto";
-import { EncryptService } from "../../../key-management/crypto/abstractions/encrypt.service";
-import { EncString } from "../../../key-management/crypto/models/enc-string";
-import { ConfigService } from "../../../platform/abstractions/config/config.service";
 import { EnvironmentService } from "../../../platform/abstractions/environment.service";
 import { I18nService } from "../../../platform/abstractions/i18n.service";
 import { Utils } from "../../../platform/misc/utils";
-import { SymmetricCryptoKey } from "../../../platform/models/domain/symmetric-crypto-key";
 import { ContainerService } from "../../../platform/services/container.service";
 import { SelfHostedEnvironment } from "../../../platform/services/default-environment.service";
 import { UserId } from "../../../types/guid";
@@ -35,6 +36,7 @@ import { SendView } from "../models/view/send.view";
 import { SendType } from "../types/send-type";
 
 import { SEND_USER_DECRYPTED, SEND_USER_ENCRYPTED } from "./key-definitions";
+import { SendDecryptionService } from "./send-decryption.service";
 import { SendStateProvider } from "./send-state.provider";
 import { SendService } from "./send.service";
 import {
@@ -46,11 +48,12 @@ import {
 
 describe("SendService", () => {
   const keyService = mock<KeyService>();
+  const legacyCompatKeyService = mock<LegacyCompatKeyService>();
   const i18nService = mock<I18nService>();
   const keyGenerationService = mock<KeyGenerationService>();
   const encryptService = mock<EncryptService>();
   const environmentService = mock<EnvironmentService>();
-  const configService = mock<ConfigService>();
+  const sendDecryptionService = mock<SendDecryptionService>();
   let sendStateProvider: SendStateProvider;
   let sendService: SendService;
 
@@ -70,7 +73,11 @@ describe("SendService", () => {
       get: () => of(new SelfHostedEnvironment({ webVault: "https://example.com" })),
     });
 
-    (window as any).bitwardenContainerService = new ContainerService(keyService, encryptService);
+    (window as any).bitwardenContainerService = new ContainerService(
+      keyService,
+      encryptService,
+      legacyCompatKeyService,
+    );
 
     accountService.activeAccountSubject.next({
       id: mockUserId,
@@ -96,7 +103,7 @@ describe("SendService", () => {
       keyGenerationService,
       sendStateProvider,
       encryptService,
-      configService,
+      sendDecryptionService,
     );
   });
 
@@ -490,47 +497,6 @@ describe("SendService", () => {
     });
   });
 
-  describe("getRotatedData", () => {
-    const originalUserKey = new SymmetricCryptoKey(new Uint8Array(32)) as UserKey;
-    const newUserKey = new SymmetricCryptoKey(new Uint8Array(32)) as UserKey;
-    let encryptedKey: EncString;
-
-    beforeEach(() => {
-      encryptService.decryptBytes.mockResolvedValue(new Uint8Array(16));
-      encryptedKey = new EncString("Re-encrypted Send Key");
-      encryptService.encryptBytes.mockResolvedValue(encryptedKey);
-    });
-
-    it("returns re-encrypted user sends", async () => {
-      const result = await sendService.getRotatedData(originalUserKey, newUserKey, mockUserId);
-
-      expect(result).toMatchObject([{ id: "1", key: "Re-encrypted Send Key" }]);
-    });
-
-    it("returns empty array if there are no sends", async () => {
-      await sendService.replace(null, mockUserId);
-
-      await awaitAsync();
-
-      const newUserKey = new SymmetricCryptoKey(new Uint8Array(32)) as UserKey;
-      const result = await sendService.getRotatedData(originalUserKey, newUserKey, mockUserId);
-
-      expect(result).toEqual([]);
-    });
-
-    it("throws if the original user key is null", async () => {
-      await expect(sendService.getRotatedData(null, newUserKey, mockUserId)).rejects.toThrow(
-        "Original user key is required for rotation.",
-      );
-    });
-
-    it("throws if the new user key is null", async () => {
-      await expect(sendService.getRotatedData(originalUserKey, null, mockUserId)).rejects.toThrow(
-        "New user key is required for rotation.",
-      );
-    });
-  });
-
   // InternalSendService
 
   it("upsert", async () => {
@@ -601,99 +567,66 @@ describe("SendService", () => {
       sendView.expirationDate = null;
 
       keyService.userKey$.mockReturnValue(of(userKey));
-      keyService.makeSendKey.mockResolvedValue(mockCryptoKey);
       encryptService.encryptBytes.mockResolvedValue({ encryptedString: "encryptedKey" } as any);
       encryptService.encryptString.mockResolvedValue({ encryptedString: "encrypted" } as any);
     });
 
-    describe("when SendEmailOTP feature flag is ON", () => {
-      beforeEach(() => {
-        configService.getFeatureFlag.mockResolvedValue(true);
+    describe("email processing", () => {
+      it("should create a comma separated string when an email list is provided", async () => {
+        sendView.emails = ["test@example.com", "user@test.com"];
+        const [send] = await sendService.encrypt(sendView, null, null);
+        expect(send.emails).toEqual("test@example.com,user@test.com");
+        expect(send.password).toBeNull();
       });
 
-      describe("email processing", () => {
-        it("should create a comma separated string when an email list is provided", async () => {
-          sendView.emails = ["test@example.com", "user@test.com"];
-          const [send] = await sendService.encrypt(sendView, null, null);
-          expect(send.emails).toEqual("test@example.com,user@test.com");
-          expect(send.password).toBeNull();
-        });
-
-        it("should set emails to null when email list is empty", async () => {
-          sendView.emails = [];
-          const [send] = await sendService.encrypt(sendView, null, null);
-          expect(send.emails).toBeNull();
-        });
-
-        it("should set emails to null when email list is null", async () => {
-          sendView.emails = null;
-          const [send] = await sendService.encrypt(sendView, null, null);
-          expect(send.emails).toBeNull();
-        });
-
-        it("should set emails to null when email list is undefined", async () => {
-          sendView.emails = undefined;
-          const [send] = await sendService.encrypt(sendView, null, null);
-          expect(send.emails).toBeNull();
-        });
-
-        it("should process multiple emails and return comma-separated string", async () => {
-          sendView.emails = ["test@example.com", "user@test.com"];
-          const [send] = await sendService.encrypt(sendView, null, null);
-          expect(send.emails).toBe("test@example.com,user@test.com");
-        });
-
-        it("should trim and lowercase emails", async () => {
-          sendView.emails = ["  Test@Example.COM  ", "USER@test.com"];
-          const [send] = await sendService.encrypt(sendView, null, null);
-          expect(send.emails).toBe("test@example.com,user@test.com");
-        });
-
-        it("should handle single email correctly", async () => {
-          sendView.emails = ["single@test.com"];
-          const [send] = await sendService.encrypt(sendView, null, null);
-          expect(send.emails).toBe("single@test.com");
-        });
+      it("should set emails to null when email list is empty", async () => {
+        sendView.emails = [];
+        const [send] = await sendService.encrypt(sendView, null, null);
+        expect(send.emails).toBeNull();
       });
 
-      describe("emails and password mutual exclusivity", () => {
-        it("should set password to null when emails are provided", async () => {
-          sendView.emails = ["test@example.com"];
+      it("should set emails to null when email list is null", async () => {
+        sendView.emails = null;
+        const [send] = await sendService.encrypt(sendView, null, null);
+        expect(send.emails).toBeNull();
+      });
 
-          const [send] = await sendService.encrypt(sendView, null, "password123");
+      it("should set emails to null when email list is undefined", async () => {
+        sendView.emails = undefined;
+        const [send] = await sendService.encrypt(sendView, null, null);
+        expect(send.emails).toBeNull();
+      });
 
-          expect(send.emails).toBeDefined();
-          expect(send.password).toBeNull();
-        });
+      it("should process multiple emails and return comma-separated string", async () => {
+        sendView.emails = ["test@example.com", "user@test.com"];
+        const [send] = await sendService.encrypt(sendView, null, null);
+        expect(send.emails).toBe("test@example.com,user@test.com");
+      });
 
-        it("should set password when no emails are provided", async () => {
-          sendView.emails = [];
-          keyGenerationService.deriveKeyFromPassword.mockResolvedValue({
-            keyB64: "hashedPassword",
-          } as any);
+      it("should trim and lowercase emails", async () => {
+        sendView.emails = ["  Test@Example.COM  ", "USER@test.com"];
+        const [send] = await sendService.encrypt(sendView, null, null);
+        expect(send.emails).toBe("test@example.com,user@test.com");
+      });
 
-          const [send] = await sendService.encrypt(sendView, null, "password123");
-
-          expect(send.emails).toBeNull();
-          expect(send.password).toBe("hashedPassword");
-        });
+      it("should handle single email correctly", async () => {
+        sendView.emails = ["single@test.com"];
+        const [send] = await sendService.encrypt(sendView, null, null);
+        expect(send.emails).toBe("single@test.com");
       });
     });
 
-    describe("when SendEmailOTP feature flag is OFF", () => {
-      beforeEach(() => {
-        configService.getFeatureFlag.mockResolvedValue(false);
-      });
-
-      it("should NOT encrypt emails even when provided", async () => {
+    describe("emails and password mutual exclusivity", () => {
+      it("should set password to null when emails are provided", async () => {
         sendView.emails = ["test@example.com"];
 
-        const [send] = await sendService.encrypt(sendView, null, null);
+        const [send] = await sendService.encrypt(sendView, null, "password123");
 
-        expect(send.emails).toBeNull();
+        expect(send.emails).toBeDefined();
+        expect(send.password).toBeNull();
       });
 
-      it("should use password when provided and flag is OFF", async () => {
+      it("should set password when no emails are provided", async () => {
         sendView.emails = [];
         keyGenerationService.deriveKeyFromPassword.mockResolvedValue({
           keyB64: "hashedPassword",
@@ -703,27 +636,6 @@ describe("SendService", () => {
 
         expect(send.emails).toBeNull();
         expect(send.password).toBe("hashedPassword");
-      });
-
-      it("should ignore emails and use password when both provided", async () => {
-        sendView.emails = ["test@example.com"];
-        keyGenerationService.deriveKeyFromPassword.mockResolvedValue({
-          keyB64: "hashedPassword",
-        } as any);
-
-        const [send] = await sendService.encrypt(sendView, null, "password123");
-
-        expect(send.emails).toBeNull();
-        expect(send.password).toBe("hashedPassword");
-      });
-
-      it("should set emails and password to null when neither provided", async () => {
-        sendView.emails = [];
-
-        const [send] = await sendService.encrypt(sendView, null, null);
-
-        expect(send.emails).toBeNull();
-        expect(send.password).toBeUndefined();
       });
     });
 

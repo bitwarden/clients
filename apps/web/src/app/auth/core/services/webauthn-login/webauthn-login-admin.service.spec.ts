@@ -9,23 +9,21 @@ import { UserVerificationService } from "@bitwarden/common/auth/abstractions/use
 import { WebAuthnLoginPrfKeyServiceAbstraction } from "@bitwarden/common/auth/abstractions/webauthn/webauthn-login-prf-key.service.abstraction";
 import { WebAuthnLoginCredentialAssertionView } from "@bitwarden/common/auth/models/view/webauthn-login/webauthn-login-credential-assertion.view";
 import { WebAuthnLoginAssertionResponseRequest } from "@bitwarden/common/auth/services/webauthn-login/request/webauthn-login-assertion-response.request";
-import { EncString } from "@bitwarden/common/key-management/crypto/models/enc-string";
 import { RotateableKeySet } from "@bitwarden/common/key-management/keys/models/rotateable-key-set";
 import { RotateableKeySetService } from "@bitwarden/common/key-management/keys/services/abstractions/rotateable-key-set.service";
-import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
-import { makeEncString, makeSymmetricCryptoKey } from "@bitwarden/common/spec";
+import { makeSymmetricCryptoKey } from "@bitwarden/common/spec";
 import { PrfKey, UserKey } from "@bitwarden/common/types/key";
 import { newGuid } from "@bitwarden/guid";
 import { KeyService } from "@bitwarden/key-management";
+// eslint-disable-next-line no-restricted-imports
+import { EncString } from "@bitwarden/legacy-crypto";
 import { UserId } from "@bitwarden/user-core";
 
-import { WebauthnLoginCredentialPrfStatus } from "../../enums/webauthn-login-credential-prf-status.enum";
 import { CredentialCreateOptionsView } from "../../views/credential-create-options.view";
 import { PendingWebauthnLoginCredentialView } from "../../views/pending-webauthn-login-credential.view";
 
 import { EnableCredentialEncryptionRequest } from "./request/enable-credential-encryption.request";
-import { WebauthnLoginCredentialResponse } from "./response/webauthn-login-credential.response";
 import { WebAuthnLoginAdminApiService } from "./webauthn-login-admin-api.service";
 import { WebauthnLoginAdminService } from "./webauthn-login-admin.service";
 
@@ -40,6 +38,7 @@ describe("WebauthnAdminService", () => {
 
   let originalAuthenticatorAssertionResponse!: AuthenticatorAssertionResponse | any;
   const mockUserId = newGuid() as UserId;
+  const mockPrfWrappingKey = makeSymmetricCryptoKey(64, 1) as PrfKey;
   const mockUserKey = makeSymmetricCryptoKey(64) as UserKey;
 
   beforeAll(() => {
@@ -68,6 +67,7 @@ describe("WebauthnAdminService", () => {
     global.AuthenticatorAssertionResponse = MockAuthenticatorAssertionResponse;
 
     keyService.userKey$.mockReturnValue(of(mockUserKey));
+    webAuthnLoginPrfKeyService.createSymmetricKeyFromPrf.mockResolvedValue(mockPrfWrappingKey);
   });
 
   beforeEach(() => {
@@ -90,7 +90,7 @@ describe("WebauthnAdminService", () => {
     });
 
     it("should return credential when navigator.credentials does not throw", async () => {
-      const deviceResponse = createDeviceResponse({ prf: false });
+      const deviceResponse = createDeviceResponse({ prfEnabled: false });
       credentials.create.mockResolvedValue(deviceResponse as PublicKeyCredential);
       const createOptions = createCredentialCreateOptions();
 
@@ -104,13 +104,92 @@ describe("WebauthnAdminService", () => {
     });
 
     it("should return supportsPrf=true when extensions contain prf", async () => {
-      const deviceResponse = createDeviceResponse({ prf: true });
+      const deviceResponse = createDeviceResponse({ prfEnabled: true });
       credentials.create.mockResolvedValue(deviceResponse as PublicKeyCredential);
       const createOptions = createCredentialCreateOptions();
 
       const result = await service.createCredential(createOptions);
 
       expect(result.supportsPrf).toBe(true);
+    });
+
+    it("should return prfResult when PRF extension output contains value", async () => {
+      const deviceResponse = createDeviceResponse({ prfEnabled: true, prfResult: true });
+      credentials.create.mockResolvedValue(deviceResponse as PublicKeyCredential);
+      const createOptions = createCredentialCreateOptions();
+
+      const result = await service.createCredential(createOptions);
+
+      expect(result.supportsPrf).toBe(true);
+      expect(result.prfResult).toBeDefined();
+    });
+
+    it("should return prfResult=undefined when authenticator does not support PRF on create", async () => {
+      const deviceResponse = createDeviceResponse({ prfEnabled: true, prfResult: false });
+      credentials.create.mockResolvedValue(deviceResponse as PublicKeyCredential);
+      const createOptions = createCredentialCreateOptions();
+
+      const result = await service.createCredential(createOptions);
+
+      expect(result.supportsPrf).toBe(true);
+      expect(result.prfResult).toBeUndefined();
+    });
+  });
+
+  describe("createKeySet", () => {
+    it("should return prfKeySet when supportsPrf == true", async () => {
+      const createdCredential = createDeviceResponse({ prfEnabled: true });
+      credentials.create.mockResolvedValue(createdCredential as PublicKeyCredential);
+      const createOptions = createCredentialCreateOptions();
+
+      const pendingCredential: PendingWebauthnLoginCredentialView = {
+        createOptions,
+        deviceResponse: createdCredential,
+        supportsPrf: true,
+        prfResult: undefined,
+      };
+
+      const assertedCredential = getDeviceResponse({ prfResult: true });
+      credentials.get.mockResolvedValueOnce(assertedCredential);
+
+      const mockEncryptedPublicKey = new EncString("test_encryptedPublicKey");
+      const mockEncryptedUserKey = new EncString("test_encryptedUserKey");
+      const mockedKeySet = new RotateableKeySet<PrfKey>(
+        mockEncryptedUserKey,
+        mockEncryptedPublicKey,
+      );
+      rotateableKeySetService.createKeySet.mockResolvedValue(mockedKeySet);
+
+      const keySet = await service.createKeySet(pendingCredential, mockUserId);
+
+      expect(credentials.get).toHaveBeenCalled();
+      expect(keySet).toEqual(mockedKeySet);
+    });
+
+    it("should return prfKeySet when prfResult contains value", async () => {
+      const createdCredential = createDeviceResponse({ prfEnabled: true, prfResult: true });
+      credentials.create.mockResolvedValue(createdCredential as PublicKeyCredential);
+      const createOptions = createCredentialCreateOptions();
+
+      const pendingCredential = {
+        createOptions,
+        deviceResponse: createdCredential,
+        supportsPrf: true,
+        prfResult: createdCredential.getClientExtensionResults().prf.results.first,
+      };
+
+      const mockEncryptedPublicKey = new EncString("test_encryptedPublicKey");
+      const mockEncryptedUserKey = new EncString("test_encryptedUserKey");
+      const mockedKeySet = new RotateableKeySet<PrfKey>(
+        mockEncryptedUserKey,
+        mockEncryptedPublicKey,
+      );
+      rotateableKeySetService.createKeySet.mockResolvedValue(mockedKeySet);
+
+      const keySet = await service.createKeySet(pendingCredential, mockUserId);
+
+      expect(credentials.get).not.toHaveBeenCalled();
+      expect(keySet).toEqual(mockedKeySet);
     });
   });
 
@@ -214,140 +293,6 @@ describe("WebauthnAdminService", () => {
       }
     });
   });
-
-  describe("rotateCredentials", () => {
-    it("should throw when old userkey is null", async () => {
-      const newUserKey = makeSymmetricCryptoKey(64) as UserKey;
-      try {
-        await service.getRotatedData(null, newUserKey, null);
-      } catch (error) {
-        expect(error).toEqual(new Error("oldUserKey is required"));
-      }
-    });
-    it("should throw when new userkey is null", async () => {
-      const oldUserKey = makeSymmetricCryptoKey(64) as UserKey;
-      try {
-        await service.getRotatedData(oldUserKey, null, null);
-      } catch (error) {
-        expect(error).toEqual(new Error("newUserKey is required"));
-      }
-    });
-    it("should call rotateKeySet with the correct parameters", async () => {
-      const oldUserKey = makeSymmetricCryptoKey(64) as UserKey;
-      const newUserKey = makeSymmetricCryptoKey(64) as UserKey;
-      const mockEncryptedPublicKey = new EncString("test_encryptedPublicKey");
-      const mockEncryptedUserKey = new EncString("test_encryptedUserKey");
-      jest.spyOn(apiService, "getCredentials").mockResolvedValue({
-        data: [
-          {
-            getRotateableKeyset: () =>
-              new RotateableKeySet<PrfKey>(mockEncryptedUserKey, mockEncryptedPublicKey),
-            hasPrfKeyset: () => true,
-          },
-        ],
-      } as any);
-      const rotateKeySetMock = jest
-        .spyOn(rotateableKeySetService, "rotateKeySet")
-        .mockResolvedValue(
-          new RotateableKeySet<PrfKey>(mockEncryptedUserKey, mockEncryptedPublicKey),
-        );
-      await service.getRotatedData(oldUserKey, newUserKey, null);
-      expect(rotateKeySetMock).toHaveBeenCalledWith(
-        expect.any(RotateableKeySet),
-        oldUserKey,
-        newUserKey,
-      );
-    });
-    it("should skip rotation when no prf keyset is available", async () => {
-      const oldUserKey = makeSymmetricCryptoKey(64) as UserKey;
-      const newUserKey = makeSymmetricCryptoKey(64) as UserKey;
-      jest.spyOn(apiService, "getCredentials").mockResolvedValue({
-        data: [
-          {
-            getRotateableKeyset: () =>
-              new RotateableKeySet<PrfKey>(new EncString("test_encryptedUserKey"), null),
-            hasPrfKeyset: () => false,
-          },
-        ],
-      } as any);
-      const rotateKeySetMock = jest.spyOn(rotateableKeySetService, "rotateKeySet");
-      await service.getRotatedData(oldUserKey, newUserKey, null);
-      expect(rotateKeySetMock).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("getRotatedData", () => {
-    const mockRotatedPublicKey = makeEncString("rotated_encryptedPublicKey");
-    const mockRotatedUserKey = makeEncString("rotated_encryptedUserKey");
-    const oldUserKey = makeSymmetricCryptoKey(64) as UserKey;
-    const newUserKey = makeSymmetricCryptoKey(64) as UserKey;
-    const userId = Utils.newGuid() as UserId;
-
-    it("should only include credentials with PRF keysets", async () => {
-      const responseUnsupported = new WebauthnLoginCredentialResponse({
-        id: "test-credential-id-1",
-        name: "Test Credential 1",
-        prfStatus: WebauthnLoginCredentialPrfStatus.Unsupported,
-        encryptedPublicKey: null,
-        encryptedUserKey: null,
-      });
-      const responseSupported = new WebauthnLoginCredentialResponse({
-        id: "test-credential-id-2",
-        name: "Test Credential 2",
-        prfStatus: WebauthnLoginCredentialPrfStatus.Supported,
-        encryptedPublicKey: null,
-        encryptedUserKey: null,
-      });
-      const responseEnabled = new WebauthnLoginCredentialResponse({
-        id: "test-credential-id-3",
-        name: "Test Credential 3",
-        prfStatus: WebauthnLoginCredentialPrfStatus.Enabled,
-        encryptedPublicKey: makeEncString("encryptedPublicKey").toJSON(),
-        encryptedUserKey: makeEncString("encryptedUserKey").toJSON(),
-      });
-
-      apiService.getCredentials.mockResolvedValue(
-        new ListResponse<WebauthnLoginCredentialResponse>(
-          {
-            data: [responseUnsupported, responseSupported, responseEnabled],
-          },
-          WebauthnLoginCredentialResponse,
-        ),
-      );
-
-      rotateableKeySetService.rotateKeySet.mockResolvedValue(
-        new RotateableKeySet<PrfKey>(mockRotatedUserKey, mockRotatedPublicKey),
-      );
-
-      const result = await service.getRotatedData(oldUserKey, newUserKey, userId);
-
-      expect(result).toHaveLength(1);
-      expect(result[0]).toEqual(
-        expect.objectContaining({
-          id: "test-credential-id-3",
-          encryptedPublicKey: mockRotatedPublicKey,
-          encryptedUserKey: mockRotatedUserKey,
-        }),
-      );
-      expect(rotateableKeySetService.rotateKeySet).toHaveBeenCalledTimes(1);
-      expect(rotateableKeySetService.rotateKeySet).toHaveBeenCalledWith(
-        responseEnabled.getRotateableKeyset(),
-        oldUserKey,
-        newUserKey,
-      );
-    });
-
-    it("should error when getCredentials fails", async () => {
-      const expectedError = "API connection failed";
-      apiService.getCredentials.mockRejectedValue(new Error(expectedError));
-
-      await expect(service.getRotatedData(oldUserKey, newUserKey, userId)).rejects.toThrow(
-        expectedError,
-      );
-
-      expect(rotateableKeySetService.rotateKeySet).not.toHaveBeenCalled();
-    });
-  });
 });
 
 function createCredentialCreateOptions(): CredentialCreateOptionsView {
@@ -366,7 +311,10 @@ function createCredentialCreateOptions(): CredentialCreateOptionsView {
   return new CredentialCreateOptionsView(challenge as any, Symbol() as any);
 }
 
-function createDeviceResponse({ prf = false }: { prf?: boolean } = {}): PublicKeyCredential {
+function createDeviceResponse({
+  prfEnabled = false,
+  prfResult = false,
+}: { prfEnabled?: boolean; prfResult?: boolean } = {}): PublicKeyCredential {
   const credential = {
     id: "Y29yb2l1IHdhcyBoZXJl",
     rawId: new Uint8Array([0x74, 0x65, 0x73, 0x74]),
@@ -376,8 +324,23 @@ function createDeviceResponse({ prf = false }: { prf?: boolean } = {}): PublicKe
       clientDataJSON: "eyJ0ZXN0IjoidGVzdCJ9",
     },
     getClientExtensionResults: () => {
-      if (!prf) {
+      if (!prfEnabled && !prfResult) {
         return {};
+      }
+
+      if (prfResult) {
+        return {
+          prf: {
+            enabled: Boolean(prfEnabled),
+            results: {
+              first: new Uint8Array([
+                0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d,
+                0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b,
+                0x1c, 0x1d, 0x1e, 0x1f,
+              ]),
+            },
+          },
+        };
       }
 
       return {
@@ -390,6 +353,42 @@ function createDeviceResponse({ prf = false }: { prf?: boolean } = {}): PublicKe
 
   Object.setPrototypeOf(credential, PublicKeyCredential.prototype);
   Object.setPrototypeOf(credential.response, AuthenticatorAttestationResponse.prototype);
+
+  return credential;
+}
+
+function getDeviceResponse({
+  prfResult = false,
+}: { prfResult?: boolean } = {}): PublicKeyCredential {
+  const credential = {
+    id: "Y29yb2l1IHdhcyBoZXJl",
+    rawId: new Uint8Array([0x74, 0x65, 0x73, 0x74]),
+    type: "public-key",
+    response: {
+      authenticatorData: new Uint8Array([0, 0, 0]),
+      signature: new Uint8Array([0x01, 0x02, 0x03, 0x04]),
+    },
+    getClientExtensionResults: () => {
+      if (!prfResult) {
+        return {};
+      }
+
+      return {
+        prf: {
+          results: {
+            first: new Uint8Array([
+              0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d,
+              0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19, 0x1a, 0x1b,
+              0x1c, 0x1d, 0x1e, 0x1f,
+            ]),
+          },
+        },
+      };
+    },
+  } as any;
+
+  Object.setPrototypeOf(credential, PublicKeyCredential.prototype);
+  Object.setPrototypeOf(credential.response, AuthenticatorAssertionResponse.prototype);
 
   return credential;
 }
@@ -438,6 +437,11 @@ class MockPublicKeyCredential implements PublicKeyCredential {
         },
       },
     };
+  }
+
+  toJSON(): string {
+    // Not currently needed for mocks.
+    throw Error("Not implemented");
   }
 
   static isConditionalMediationAvailable(): Promise<boolean> {

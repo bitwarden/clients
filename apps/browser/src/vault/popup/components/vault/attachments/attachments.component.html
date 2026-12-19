@@ -3,12 +3,14 @@
     <app-pop-out slot="end" />
   </popup-header>
 
-  <app-cipher-attachments
-    *ngIf="cipherId"
-    [cipherId]="cipherId"
-    [submitBtn]="submitButton"
-    (onUploadSuccess)="navigateBack()"
-  ></app-cipher-attachments>
+  @if (cipherId) {
+    <app-cipher-attachments
+      [cipherId]="cipherId"
+      [submitBtn]="submitButton"
+      (onUploadSuccess)="onUploadSuccess()"
+      (onRemoveSuccess)="refreshRevealedCopy()"
+    ></app-cipher-attachments>
+  }
 
   <popup-footer slot="footer">
     <button
@@ -17,6 +19,7 @@
       type="submit"
       buttonType="primary"
       [attr.form]="attachmentFormId"
+      [class.tw-hidden]="uploadLocked()"
     >
       {{ "upload" | i18n }}
     </button>

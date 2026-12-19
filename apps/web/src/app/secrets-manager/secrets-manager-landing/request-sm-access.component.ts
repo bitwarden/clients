@@ -10,7 +10,7 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { NoItemsModule, SearchModule, ToastService } from "@bitwarden/components";
+import { SearchModule, ToastService } from "@bitwarden/components";
 
 import { HeaderModule } from "../../layouts/header/header.module";
 import { OssModule } from "../../oss.module";
@@ -24,13 +24,17 @@ import { SmLandingApiService } from "./sm-landing-api.service";
 @Component({
   selector: "app-request-sm-access",
   templateUrl: "request-sm-access.component.html",
-  imports: [SharedModule, SearchModule, NoItemsModule, HeaderModule, OssModule],
+  imports: [SharedModule, SearchModule, HeaderModule, OssModule],
 })
 export class RequestSMAccessComponent implements OnInit {
+  // Must match MaxEmailContentLength on the server's RequestSMAccessRequestModel. The note is
+  // emailed to every organization admin, so the server rejects anything longer.
+  protected readonly maxEmailContentLength = 1000;
+
   requestAccessForm = new FormGroup({
     requestAccessEmailContents: new FormControl(
       this.i18nService.t("requestAccessSMDefaultEmailContent"),
-      [Validators.required],
+      [Validators.required, Validators.maxLength(this.maxEmailContentLength)],
     ),
     selectedOrganization: new FormControl<Organization>(null, [Validators.required]),
   });

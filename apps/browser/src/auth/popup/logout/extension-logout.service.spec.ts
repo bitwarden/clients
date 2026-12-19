@@ -1,9 +1,11 @@
 import { MockProxy, mock } from "jest-mock-extended";
 
-import { LogoutReason, LogoutService } from "@bitwarden/auth/common";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
+import { LogoutReason, LogoutService } from "@bitwarden/common/auth/logout";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
+import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { UserId } from "@bitwarden/common/types/guid";
+import { LogService } from "@bitwarden/logging";
 
 import { AccountSwitcherService } from "../account-switching/services/account-switcher.service";
 
@@ -12,7 +14,9 @@ import { ExtensionLogoutService } from "./extension-logout.service";
 describe("ExtensionLogoutService", () => {
   let logoutService: LogoutService;
   let messagingService: MockProxy<MessagingService>;
+  let logService: MockProxy<LogService>;
   let accountSwitcherService: MockProxy<AccountSwitcherService>;
+  let sdkService: MockProxy<SdkService>;
 
   let primaryUserId: UserId;
   let secondaryUserId: UserId;
@@ -24,8 +28,15 @@ describe("ExtensionLogoutService", () => {
     logoutReason = "vaultTimeout";
 
     messagingService = mock<MessagingService>();
+    logService = mock<LogService>();
     accountSwitcherService = mock<AccountSwitcherService>();
-    logoutService = new ExtensionLogoutService(messagingService, accountSwitcherService);
+    sdkService = mock<SdkService>();
+    logoutService = new ExtensionLogoutService(
+      messagingService,
+      logService,
+      accountSwitcherService,
+      sdkService,
+    );
   });
 
   it("instantiates", () => {
@@ -38,16 +49,7 @@ describe("ExtensionLogoutService", () => {
         accountSwitcherService.listenForSwitchAccountFinish.mockResolvedValue(null);
       });
 
-      it("sends logout message without a logout reason when not provided", async () => {
-        const result = await logoutService.logout(primaryUserId);
-
-        expect(accountSwitcherService.listenForSwitchAccountFinish).toHaveBeenCalledTimes(1);
-        expect(messagingService.send).toHaveBeenCalledWith("logout", { userId: primaryUserId });
-
-        expect(result).toBeUndefined();
-      });
-
-      it("sends logout message with a logout reason when provided", async () => {
+      it("sends logout message with the provided reason", async () => {
         const result = await logoutService.logout(primaryUserId, logoutReason);
 
         expect(accountSwitcherService.listenForSwitchAccountFinish).toHaveBeenCalledTimes(1);
@@ -56,6 +58,33 @@ describe("ExtensionLogoutService", () => {
           logoutReason,
         });
         expect(result).toBeUndefined();
+      });
+
+      it("waits for the SDK logout before sending the logout message", async () => {
+        let loggedOut = false;
+        let loggedOutBeforeSend = false;
+        sdkService.logout.mockImplementation(async () => {
+          await Promise.resolve();
+          loggedOut = true;
+        });
+        messagingService.send.mockImplementation(() => {
+          loggedOutBeforeSend = loggedOut;
+        });
+
+        await logoutService.logout(primaryUserId, logoutReason);
+
+        expect(sdkService.logout).toHaveBeenCalledWith(primaryUserId);
+        expect(loggedOutBeforeSend).toBe(true);
+      });
+
+      it("logs an info message with the user id and reason", async () => {
+        await logoutService.logout(primaryUserId, logoutReason);
+
+        expect(logService.info).toHaveBeenCalledWith(
+          "Logging out user %s for reason: %s",
+          primaryUserId,
+          logoutReason,
+        );
       });
     });
 
@@ -69,24 +98,10 @@ describe("ExtensionLogoutService", () => {
         });
       });
 
-      it("sends logout message without a logout reason when not provided and returns the new active  user", async () => {
-        const result = await logoutService.logout(primaryUserId);
-
-        expect(accountSwitcherService.listenForSwitchAccountFinish).toHaveBeenCalledTimes(1);
-
-        expect(messagingService.send).toHaveBeenCalledWith("logout", { userId: primaryUserId });
-
-        expect(result).toEqual({
-          userId: secondaryUserId,
-          authenticationStatus: newActiveUserAuthenticationStatus,
-        });
-      });
-
-      it("sends logout message with a logout reason when provided and returns the new active  user", async () => {
+      it("sends logout message with the provided reason and returns the new active user", async () => {
         const result = await logoutService.logout(primaryUserId, logoutReason);
 
         expect(accountSwitcherService.listenForSwitchAccountFinish).toHaveBeenCalledTimes(1);
-
         expect(messagingService.send).toHaveBeenCalledWith("logout", {
           userId: primaryUserId,
           logoutReason,
@@ -95,6 +110,27 @@ describe("ExtensionLogoutService", () => {
           userId: secondaryUserId,
           authenticationStatus: newActiveUserAuthenticationStatus,
         });
+      });
+
+      it("logs the user out of the SDK before the account switch finishes", async () => {
+        let switchFinished = false;
+        let switchFinishedBeforeSdkLogout = true;
+        accountSwitcherService.listenForSwitchAccountFinish.mockImplementation(async () => {
+          await Promise.resolve();
+          switchFinished = true;
+          return {
+            userId: secondaryUserId,
+            authenticationStatus: newActiveUserAuthenticationStatus,
+          };
+        });
+        sdkService.logout.mockImplementation(async () => {
+          switchFinishedBeforeSdkLogout = switchFinished;
+        });
+
+        await logoutService.logout(primaryUserId, logoutReason);
+
+        expect(sdkService.logout).toHaveBeenCalledWith(primaryUserId);
+        expect(switchFinishedBeforeSdkLogout).toBe(false);
       });
     });
   });

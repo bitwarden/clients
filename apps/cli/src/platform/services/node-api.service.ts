@@ -1,11 +1,11 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import * as FormData from "form-data";
-import { HttpsProxyAgent } from "https-proxy-agent";
 import * as fe from "node-fetch";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { TokenService } from "@bitwarden/common/auth/abstractions/token.service";
+import { LogoutReason } from "@bitwarden/common/auth/logout";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { AppIdService } from "@bitwarden/common/platform/abstractions/app-id.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
@@ -27,7 +27,7 @@ export class NodeApiService extends ApiService {
     appIdService: AppIdService,
     refreshAccessTokenErrorCallback: () => Promise<void>,
     logService: LogService,
-    logoutCallback: () => Promise<void>,
+    logoutCallback: (logoutReason: LogoutReason) => Promise<void>,
     vaultTimeoutSettingsService: VaultTimeoutSettingsService,
     accountService: AccountService,
     customUserAgent: string = null,
@@ -47,9 +47,10 @@ export class NodeApiService extends ApiService {
     );
   }
 
-  nativeFetch(request: Request): Promise<Response> {
+  async nativeFetch(request: Request): Promise<Response> {
     const proxy = process.env.http_proxy || process.env.https_proxy;
     if (proxy) {
+      const { HttpsProxyAgent } = await import("https-proxy-agent");
       (request as any).agent = new HttpsProxyAgent(proxy);
     }
     return fetch(request);

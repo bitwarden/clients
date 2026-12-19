@@ -1,5 +1,5 @@
 import { DialogRef } from "@angular/cdk/dialog";
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
 
 import { DialogService } from "../../../dialog";
 import { KitchenSinkSharedModule } from "../kitchen-sink-shared.module";
@@ -113,39 +113,47 @@ export class KitchenSinkDialogWithAutofocusComponent {
   selector: "bit-tab-main",
   imports: [KitchenSinkSharedModule],
   template: `
-    <bit-header title="Kitchen Sink" icon="bwi-collection">
-      <bit-breadcrumbs slot="breadcrumbs">
-        @for (item of navItems; track item) {
-          <bit-breadcrumb [icon]="item.icon" [route]="[item.route]">
-            {{ item.name }}
-          </bit-breadcrumb>
-        }
-      </bit-breadcrumbs>
-      <bit-search
-        [bitPopoverAnchorFor]="tourStep1"
-        [popoverOpen]="tourService.tourStep() === 1"
-        [spotlight]="true"
-        [spotlightPadding]="12"
-        [position]="'below-center'"
-      />
-      <button
-        bitLink
-        [bitPopoverTriggerFor]="myPopover"
-        #triggerRef="popoverTrigger"
-        type="button"
-        aria-label="Popover trigger link"
-        slot="secondary"
-      >
-        <bit-icon name="bwi-question-circle" />
-      </button>
-      <bit-avatar text="BW"></bit-avatar>
-      <bit-tab-nav-bar slot="tabs">
-        <bit-tab-link [route]="['bitwarden']">Vault</bit-tab-link>
-        <bit-tab-link [route]="['empty']">Empty</bit-tab-link>
-      </bit-tab-nav-bar>
-    </bit-header>
+    <bit-page>
+      @if (bannerVisible()) {
+        <div>
+          <bit-banner (dismiss)="hideBanner()">
+            Bitwarden is the most trusted password manager.
+            <a bitLink [linkType]="variant">Click me</a>
+          </bit-banner>
+        </div>
+      }
+      <bit-header title="Kitchen Sink" icon="bwi-shared-folder">
+        <bit-breadcrumbs slot="breadcrumbs">
+          @for (item of navItems; track item) {
+            <bit-breadcrumb [icon]="item.icon" [route]="[item.route]">
+              {{ item.name }}
+            </bit-breadcrumb>
+          }
+        </bit-breadcrumbs>
+        <button
+          bitLink
+          [bitPopoverTriggerFor]="myPopover"
+          #triggerRef="popoverTrigger"
+          type="button"
+          aria-label="Popover trigger link"
+        >
+          <bit-icon name="bwi-question-circle" />
+        </button>
+        <bit-search
+          [bitPopoverAnchorFor]="tourStep1"
+          [popoverOpen]="tourService.tourStep() === 1"
+          [spotlight]="true"
+          [position]="'below-center'"
+        />
+        <bit-avatar text="BW"></bit-avatar>
+        <bit-tab-nav-bar slot="tabs">
+          <bit-tab-link [route]="['bitwarden']">Vault</bit-tab-link>
+          <bit-tab-link [route]="['empty']">Empty</bit-tab-link>
+        </bit-tab-nav-bar>
+      </bit-header>
 
-    <router-outlet></router-outlet>
+      <router-outlet></router-outlet>
+    </bit-page>
 
     <bit-popover title="Educational Popover" #myPopover>
       <div>You can learn more things at:</div>
@@ -176,6 +184,12 @@ export class KitchenSinkMainComponent {
   protected readonly dialogService = inject(DialogService);
   protected readonly tourService = inject(KitchenSinkTourService);
 
+  protected readonly bannerVisible = signal(true);
+
+  hideBanner() {
+    this.bannerVisible.set(false);
+  }
+
   openDialog() {
     this.dialogService.open(KitchenSinkDialogComponent);
   }
@@ -185,7 +199,7 @@ export class KitchenSinkMainComponent {
   }
 
   protected readonly navItems = [
-    { icon: "bwi-collection-shared", name: "Password Managers", route: "/" },
-    { icon: "bwi-collection-shared", name: "Favorites", route: "/" },
+    { icon: "bwi-shared-folder", name: "Password Managers", route: "/" },
+    { icon: "bwi-shared-folder", name: "Favorites", route: "/" },
   ];
 }

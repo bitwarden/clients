@@ -13,7 +13,7 @@ import { PolicyType } from "../../enums";
 import { PolicyData } from "../../models/data/policy.data";
 import { MasterPasswordPolicyOptions } from "../../models/domain/master-password-policy-options";
 import { Policy } from "../../models/domain/policy";
-import { PolicyRequest } from "../../models/request/policy.request";
+import { SavePolicyRequest } from "../../models/request/save-policy.request";
 import { PolicyStatusResponse } from "../../models/response/policy-status.response";
 import { PolicyResponse } from "../../models/response/policy.response";
 
@@ -70,6 +70,20 @@ export class PolicyApiService implements PolicyApiServiceAbstraction {
     return Policy.fromListResponse(new ListResponse(r, PolicyResponse));
   }
 
+  async getPoliciesByInviteLinkCode(
+    organizationId: string,
+    code: string,
+  ): Promise<Policy[] | undefined> {
+    const r = await this.apiService.send(
+      "POST",
+      "/organizations/invite-link/policies",
+      { organizationId, code },
+      false,
+      true,
+    );
+    return Policy.fromListResponse(new ListResponse(r, PolicyResponse));
+  }
+
   private async getMasterPasswordPolicyResponseForOrgUser(
     organizationId: string,
   ): Promise<PolicyResponse> {
@@ -116,26 +130,18 @@ export class PolicyApiService implements PolicyApiServiceAbstraction {
     }
   }
 
-  async putPolicy(organizationId: string, type: PolicyType, request: PolicyRequest): Promise<any> {
+  async putPolicy(
+    organizationId: string,
+    type: PolicyType,
+    request: SavePolicyRequest,
+  ): Promise<any> {
     const response = await this.apiService.send(
       "PUT",
-      "/organizations/" + organizationId + "/policies/" + type,
+      `/organizations/${organizationId}/policies/${type}`,
       request,
       true,
       true,
     );
-    await this.handleResponse(response);
-  }
-
-  async putPolicyVNext(organizationId: string, type: PolicyType, request: any): Promise<any> {
-    const response = await this.apiService.send(
-      "PUT",
-      `/organizations/${organizationId}/policies/${type}/vnext`,
-      request,
-      true,
-      true,
-    );
-
     await this.handleResponse(response);
   }
 

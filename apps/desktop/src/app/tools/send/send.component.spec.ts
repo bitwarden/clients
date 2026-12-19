@@ -7,6 +7,7 @@ import { ActivatedRoute } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
+import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
@@ -16,8 +17,10 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
 import { SendApiService } from "@bitwarden/common/tools/send/services/send-api.service.abstraction";
+import { SendDecryptionService } from "@bitwarden/common/tools/send/services/send-decryption.service";
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
@@ -30,6 +33,8 @@ import {
   SendAddEditDialogComponent,
   SendFormConfig,
   SendFormService,
+  SendItemDialogResult,
+  SendSuccessDrawerComponent,
 } from "@bitwarden/send-ui";
 
 import { DesktopHeaderComponent } from "../../layout/header";
@@ -61,6 +66,7 @@ describe("SendComponent", () => {
   let i18nService: MockProxy<I18nService>;
   let configService: MockProxy<ConfigService>;
   let sendFormService: MockProxy<SendFormService>;
+  let sendDecryptionService: MockProxy<SendDecryptionService>;
 
   beforeEach(async () => {
     sendService = mock<SendService>();
@@ -76,9 +82,7 @@ describe("SendComponent", () => {
     i18nService = mock<I18nService>();
     configService = mock<ConfigService>();
     sendFormService = mock<SendFormService>();
-
-    // Setup configService mock - feature flag returns true to test the new drawer mode
-    configService.getFeatureFlag$.mockReturnValue(of(true));
+    sendDecryptionService = mock<SendDecryptionService>();
 
     // Setup environmentService mock
     environmentService.getEnvironment.mockResolvedValue({
@@ -105,6 +109,7 @@ describe("SendComponent", () => {
     // Mock activeAccount$ observable
     accountService.activeAccount$ = of({ id: "test-user-id" } as any);
     policyService.policyAppliesToUser$ = jest.fn().mockReturnValue(of(false));
+    policyService.policiesByType$ = jest.fn().mockReturnValue(of([]));
 
     // Mock SearchService methods needed by base component
     const mockSearchService = mock<SearchService>();
@@ -135,6 +140,8 @@ describe("SendComponent", () => {
         },
         { provide: MessagingService, useValue: mock<MessagingService>() },
         { provide: ConfigService, useValue: configService },
+        { provide: ValidationService, useValue: mock<ValidationService>() },
+        { provide: OrganizationService, useValue: mock<OrganizationService>() },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -144,6 +151,10 @@ describe("SendComponent", () => {
         {
           provide: SendFormService,
           useValue: sendFormService,
+        },
+        {
+          provide: SendDecryptionService,
+          useValue: sendDecryptionService,
         },
       ],
     })
@@ -219,6 +230,35 @@ describe("SendComponent", () => {
     });
   });
 
+  describe("success drawer", () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
+    it("opens the success drawer with the created Send", async () => {
+      const createdSend = new SendView();
+      createdSend.id = "created-send-id";
+      const mockConfig = { mode: "add", sendType: SendType.Text } as SendFormConfig;
+      const mockDialogRef = {
+        closed: of({ result: SendItemDialogResult.Created, send: createdSend }),
+      };
+
+      sendFormConfigService.buildConfig.mockResolvedValue(mockConfig);
+      jest.spyOn(SendAddEditDialogComponent, "openDrawer").mockReturnValue(mockDialogRef as any);
+      // The component resolves its own DialogService instance (provided by an imported module),
+      // so stub the instance it actually uses rather than the root-level mock.
+      const openDrawerSpy = jest
+        .spyOn(component["dialogService"], "openDrawer")
+        .mockResolvedValue(undefined);
+
+      await component["addSend"](SendType.Text);
+
+      expect(openDrawerSpy).toHaveBeenCalledWith(SendSuccessDrawerComponent, {
+        data: { send: createdSend },
+      });
+    });
+  });
+
   describe("selectSend", () => {
     beforeEach(() => {
       jest.clearAllMocks();
@@ -253,27 +293,6 @@ describe("SendComponent", () => {
       await component["onEditSend"](mockSend);
 
       expect(component["selectSend"]).toHaveBeenCalledWith("edit-send-id");
-    });
-  });
-
-  describe("onCopySend", () => {
-    it("copies send link to clipboard and shows success toast", async () => {
-      const mockSend = {
-        accessId: "test-access-id",
-        urlB64Key: "test-key",
-      } as SendView;
-
-      await component["onCopySend"](mockSend);
-
-      expect(environmentService.getEnvironment).toHaveBeenCalled();
-      expect(platformUtilsService.copyToClipboard).toHaveBeenCalledWith(
-        "https://send.bitwarden.com/#/test-access-id/test-key",
-      );
-      expect(toastService.showToast).toHaveBeenCalledWith({
-        variant: "success",
-        title: null,
-        message: expect.any(String),
-      });
     });
   });
 });

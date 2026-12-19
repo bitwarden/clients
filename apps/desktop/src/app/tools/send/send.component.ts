@@ -2,46 +2,34 @@
 // @ts-strict-ignore
 import { Component, DestroyRef, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { combineLatest, lastValueFrom, map } from "rxjs";
+import { lastValueFrom } from "rxjs";
 
-import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
-import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
-import { SendApiService } from "@bitwarden/common/tools/send/services/send-api.service.abstraction";
+import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { SendId } from "@bitwarden/common/types/guid";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
-import { ButtonModule, DialogRef, DialogService, ToastService } from "@bitwarden/components";
+import { ButtonModule, DialogRef, DialogService } from "@bitwarden/components";
 import {
-  NewSendDropdownV2Component,
-  SendItemsService,
-  SendListComponent,
-  SendListState,
   SendAddEditDialogComponent,
   DefaultSendFormConfigService,
   SendItemDialogResult,
-  SendPolicyService,
   SendFormService,
   SendFormModule,
   SendFormConfig,
+  SendTableV2Component,
+  SendSuccessDrawerComponent,
+  SendSuccessDrawerData,
 } from "@bitwarden/send-ui";
 
-import { DesktopPremiumUpgradePromptService } from "../../../services/desktop-premium-upgrade-prompt.service";
+import { DesktopPremiumUpgradePromptService } from "../../../billing/services/desktop-premium-upgrade-prompt.service";
 import { DesktopHeaderComponent } from "../../layout/header";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   selector: "app-send",
-  imports: [
-    ButtonModule,
-    SendListComponent,
-    NewSendDropdownV2Component,
-    DesktopHeaderComponent,
-    SendFormModule,
-  ],
+  imports: [ButtonModule, DesktopHeaderComponent, SendFormModule, SendTableV2Component],
   providers: [
     DefaultSendFormConfigService,
     {
@@ -53,55 +41,18 @@ import { DesktopHeaderComponent } from "../../layout/header";
 })
 export class SendComponent {
   private sendFormConfigService = inject(DefaultSendFormConfigService);
-  private sendItemsService = inject(SendItemsService);
-  private sendPolicyService = inject(SendPolicyService);
-  private i18nService = inject(I18nService);
-  private platformUtilsService = inject(PlatformUtilsService);
-  private environmentService = inject(EnvironmentService);
-  private sendApiService = inject(SendApiService);
   private dialogService = inject(DialogService);
-  private toastService = inject(ToastService);
-  private logService = inject(LogService);
   private sendFormService = inject(SendFormService);
   private destroyRef = inject(DestroyRef);
+  private sendService = inject(SendService);
 
   private activeDrawerRef?: DialogRef<SendItemDialogResult>;
 
-  protected readonly filteredSends = toSignal(this.sendItemsService.filteredAndSortedSends$, {
-    initialValue: [],
-  });
-
-  protected readonly loading = toSignal(this.sendItemsService.loading$, { initialValue: true });
-
-  protected readonly currentSearchText = toSignal(this.sendItemsService.latestSearchText$, {
-    initialValue: "",
-  });
-
-  protected readonly disableSend = toSignal(this.sendPolicyService.disableSend$, {
-    initialValue: false,
-  });
-
-  protected readonly listState = toSignal(
-    combineLatest([
-      this.sendItemsService.emptyList$,
-      this.sendItemsService.noFilteredResults$,
-    ]).pipe(
-      map(([emptyList, noFilteredResults]): SendListState | null => {
-        if (emptyList) {
-          return SendListState.Empty;
-        }
-        if (noFilteredResults) {
-          return SendListState.NoResults;
-        }
-        return null;
-      }),
-    ),
-    { initialValue: null },
-  );
+  protected readonly allSends = toSignal(this.sendService.sendViews$);
 
   constructor() {
     this.destroyRef.onDestroy(() => {
-      void this.activeDrawerRef?.close();
+      this.dialogService.closeAll();
     });
   }
 
@@ -128,70 +79,20 @@ export class SendComponent {
       this.activeDrawerRef = activeDrawerRef;
     }
 
-    await lastValueFrom(this.activeDrawerRef.closed);
-    this.activeDrawerRef = null;
+    const result = await lastValueFrom(this.activeDrawerRef.closed);
+    this.activeDrawerRef = undefined;
+    // If we created a new Send open the success dialog
+    if (result?.result === SendItemDialogResult.Created && result?.send) {
+      const data: SendSuccessDrawerData = { send: result?.send };
+      await this.dialogService.openDrawer(SendSuccessDrawerComponent, { data });
+    } else if (result?.result === SendItemDialogResult.Updated && result?.send) {
+      // If we updated a Send, open the drawer back up with the updated Send now set as the original
+      await this.selectSend(result.send.id);
+    }
   }
 
   protected async onEditSend(send: SendView): Promise<void> {
     await this.selectSend(send.id);
-  }
-
-  protected async onCopySend(send: SendView): Promise<void> {
-    const env = await this.environmentService.getEnvironment();
-    const link = env.getSendUrl() + send.accessId + "/" + send.urlB64Key;
-    this.platformUtilsService.copyToClipboard(link);
-    this.toastService.showToast({
-      variant: "success",
-      title: null,
-      message: this.i18nService.t("valueCopied", this.i18nService.t("sendLink")),
-    });
-  }
-
-  protected async onRemovePassword(send: SendView): Promise<void> {
-    if (this.disableSend()) {
-      return;
-    }
-
-    const confirmed = await this.dialogService.openSimpleDialog({
-      title: { key: "removePassword" },
-      content: { key: "removePasswordConfirmation" },
-      type: "warning",
-    });
-
-    if (!confirmed) {
-      return;
-    }
-
-    try {
-      await this.sendApiService.removePassword(send.id);
-      this.toastService.showToast({
-        variant: "success",
-        title: null,
-        message: this.i18nService.t("removedPassword"),
-      });
-    } catch (e) {
-      this.logService.error(e);
-    }
-  }
-
-  protected async onDeleteSend(send: SendView): Promise<void> {
-    const confirmed = await this.dialogService.openSimpleDialog({
-      title: { key: "deleteSend" },
-      content: { key: "deleteSendConfirmation" },
-      type: "warning",
-    });
-
-    if (!confirmed) {
-      return;
-    }
-
-    await this.sendApiService.delete(send.id);
-
-    this.toastService.showToast({
-      variant: "success",
-      title: null,
-      message: this.i18nService.t("deletedSend"),
-    });
   }
 
   async saveUnsavedSendEdits() {

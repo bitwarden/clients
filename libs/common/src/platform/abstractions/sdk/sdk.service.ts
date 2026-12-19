@@ -1,15 +1,46 @@
 import { Observable } from "rxjs";
 
-import { PasswordManagerClient, Uuid, DeviceType as SdkDeviceType } from "@bitwarden/sdk-internal";
+import {
+  InitUserCryptoRequest,
+  PasswordManagerClient,
+  Uuid,
+  DeviceType as SdkDeviceType,
+  UnsignedSharedKey,
+} from "@bitwarden/sdk-internal";
 
 import { DeviceType } from "../../../enums";
-import { UserId } from "../../../types/guid";
+import { OrganizationId, UserId } from "../../../types/guid";
 import { Rc } from "../../misc/reference-counting/rc";
 import { Utils } from "../../misc/utils";
 
 export class UserNotLoggedInError extends Error {
   constructor(userId: UserId) {
     super(`User (${userId}) is not logged in`);
+  }
+}
+
+/**
+ * Why the user's long-lived SDK client cannot take a push right now.
+ *
+ * - `locked`: the client holds no user key, or is still being created and will start locked.
+ * - `missing`: the user has no client, because the user logged out, the client was never created,
+ *   or its creation failed.
+ */
+export type SdkClientUnavailableReason = "locked" | "missing";
+
+/**
+ * The user's long-lived SDK client cannot take a push right now. Only thrown on the long-lived
+ * path. A caller that keeps the pushed data in state can catch it, because the client loads that
+ * state when it is created or unlocked.
+ */
+export class SdkClientUnavailableError extends Error {
+  constructor(
+    readonly userId: UserId,
+    readonly reason: SdkClientUnavailableReason,
+    readonly cause?: unknown,
+  ) {
+    super(`The SDK client of user (${userId}) is unavailable: ${reason}`);
+    this.name = "SdkClientUnavailableError";
   }
 }
 
@@ -94,6 +125,11 @@ export function uuidAsString<T extends Uuid>(uuid: T): string {
   return uuid as unknown as string;
 }
 
+/**
+ * The data needed to unlock a user's SDK client.
+ */
+export type SdkUnlockRequest = Omit<InitUserCryptoRequest, "email" | "kdfParams" | "upgradeToken">;
+
 export abstract class SdkService {
   /**
    * Retrieve the version of the SDK.
@@ -113,8 +149,9 @@ export abstract class SdkService {
    *
    *   - If the user is not logged when the subscription is created, the observable will complete
    *     immediately with {@link UserNotLoggedInError}.
-   *   - If the user is logged in, the observable will emit the client and complete whithout an error
-   *     when the user logs out.
+   *   - If the user is logged in, the observable will emit the client and complete without an error
+   *     when the user logs out. The returned client MAY be locked or unlocked depending on the state
+   *     of the user.
    *
    * **WARNING:** Do not use `firstValueFrom(userClient$)`! Any operations on the client must be done within the observable.
    * The client will be destroyed when the observable is no longer subscribed to.
@@ -125,13 +162,63 @@ export abstract class SdkService {
   abstract userClient$(userId: UserId): Observable<Rc<PasswordManagerClient>>;
 
   /**
-   * This method is used during/after an authentication procedure to set a new client for a specific user.
-   * It can also be used to unset the client when a user logs out, this will result in:
-   *  - The client being disposed of
-   *  - All subscriptions to the client being completed
-   *  - Any new subscribers receiving an error
-   * @param userId The user id for which to set the client
-   * @param client The client to set for the user. If undefined, the client will be unset.
+   * Whether the user's client can decrypt: user crypto initialized **and** organization keys applied.
+   * False from the start of an {@link unlock} until {@link setOrgKeys} completes it, and after
+   * {@link lock} or {@link logout}. Always true while the long-lived client rollout is off.
+   *
+   * The user key appearing in state is not a readiness signal: it is written partway through
+   * {@link unlock}, before {@link setOrgKeys} has run.
+   * @param userId The user whose client to check
    */
-  abstract setClient(userId: UserId, client: PasswordManagerClient | undefined): void;
+  abstract cryptoReady$(userId: UserId): Observable<boolean>;
+
+  /**
+   * Unlock the user's live client.
+   *
+   * Returns the unlocked client, or `null` when the live client is not used and the caller should
+   * fall back to the register client.
+   *
+   * @param userId The user whose client to unlock
+   * @param request The data needed to unlock the client
+   * @returns The unlocked client, or `null` to fall back to the register client
+   */
+  abstract unlock(
+    userId: UserId,
+    request: SdkUnlockRequest,
+  ): Promise<Rc<PasswordManagerClient> | null>;
+
+  /**
+   * Clear the in-memory user key (lock).
+   * @param userId The user whose client to lock
+   */
+  abstract lock(userId: UserId): Promise<void>;
+
+  /**
+   * Log the user out of the SDK. Once this resolves, the user's client holds none of the user's
+   * keys.
+   * @param userId The user to log out
+   */
+  abstract logout(userId: UserId): Promise<void>;
+
+  /**
+   * Apply feature flags to the user's long-lived client. Waits for a client that is being
+   * created. Does nothing on the short-lived path.
+   * @param userId The user whose client to update
+   * @param flags The feature flags to apply
+   * @throws {SdkClientUnavailableError} with reason `missing` if the user has no client
+   */
+  abstract setFlags(userId: UserId, flags: Map<string, boolean>): Promise<void>;
+
+  /**
+   * Apply organization keys to the user's long-lived client. Does nothing on the short-lived
+   * path.
+   * @throws {SdkClientUnavailableError} with reason `locked` if the client is locked or being
+   * created, and `missing` if the user has no client
+   * @param userId The user whose client to update
+   * @param orgKeys The organization keys, each encapsulated to the user's public key
+   */
+  abstract setOrgKeys(
+    userId: UserId,
+    orgKeys: Record<OrganizationId, UnsignedSharedKey>,
+  ): Promise<void>;
 }

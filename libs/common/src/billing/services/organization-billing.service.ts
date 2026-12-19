@@ -1,8 +1,8 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-// This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
-import { KeyService } from "@bitwarden/key-management";
+import { EncryptService, EncString, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
 import { ApiService } from "../../abstractions/api.service";
@@ -10,8 +10,6 @@ import { OrganizationApiServiceAbstraction as OrganizationApiService } from "../
 import { OrganizationCreateRequest } from "../../admin-console/models/request/organization-create.request";
 import { OrganizationKeysRequest } from "../../admin-console/models/request/organization-keys.request";
 import { OrganizationResponse } from "../../admin-console/models/response/organization.response";
-import { EncryptService } from "../../key-management/crypto/abstractions/encrypt.service";
-import { EncString } from "../../key-management/crypto/models/enc-string";
 import { I18nService } from "../../platform/abstractions/i18n.service";
 import { SyncService } from "../../platform/sync";
 import { OrgKey } from "../../types/key";
@@ -37,7 +35,7 @@ export class OrganizationBillingService implements OrganizationBillingServiceAbs
   constructor(
     private apiService: ApiService,
     private billingApiService: BillingApiServiceAbstraction,
-    private keyService: KeyService,
+    private legacyCompatKeyService: LegacyCompatKeyService,
     private encryptService: EncryptService,
     private i18nService: I18nService,
     private organizationApiService: OrganizationApiService,
@@ -48,11 +46,10 @@ export class OrganizationBillingService implements OrganizationBillingServiceAbs
     subscription: SubscriptionInformation,
     activeUserId: UserId,
   ): Promise<OrganizationResponse> {
-    const request = new OrganizationCreateRequest();
-
     const organizationKeys = await this.makeOrganizationKeys(activeUserId);
+    const { key, keysRequest, collectionName } = this.makeOrganizationKeysRequest(organizationKeys);
 
-    this.setOrganizationKeys(request, organizationKeys);
+    const request = new OrganizationCreateRequest(key, keysRequest, collectionName);
 
     this.setOrganizationInformation(request, subscription.organization);
 
@@ -76,16 +73,18 @@ export class OrganizationBillingService implements OrganizationBillingServiceAbs
   async purchaseSubscriptionNoPaymentMethod(
     subscription: SubscriptionInformation,
     activeUserId: UserId,
+    trialLength?: number,
   ): Promise<OrganizationResponse> {
-    const request = new OrganizationNoPaymentMethodCreateRequest();
-
     const organizationKeys = await this.makeOrganizationKeys(activeUserId);
+    const { key, keysRequest, collectionName } = this.makeOrganizationKeysRequest(organizationKeys);
 
-    this.setOrganizationKeys(request, organizationKeys);
+    const request = new OrganizationNoPaymentMethodCreateRequest(key, keysRequest, collectionName);
 
     this.setOrganizationInformation(request, subscription.organization);
 
     this.setPlanInformation(request, subscription.plan);
+
+    request.trialLength = trialLength;
 
     const response = await this.organizationApiService.createWithoutPayment(request);
 
@@ -100,11 +99,10 @@ export class OrganizationBillingService implements OrganizationBillingServiceAbs
     subscription: SubscriptionInformation,
     activeUserId: UserId,
   ): Promise<OrganizationResponse> {
-    const request = new OrganizationCreateRequest();
-
     const organizationKeys = await this.makeOrganizationKeys(activeUserId);
+    const { key, keysRequest, collectionName } = this.makeOrganizationKeysRequest(organizationKeys);
 
-    this.setOrganizationKeys(request, organizationKeys);
+    const request = new OrganizationCreateRequest(key, keysRequest, collectionName);
 
     this.setOrganizationInformation(request, subscription.organization);
 
@@ -120,10 +118,13 @@ export class OrganizationBillingService implements OrganizationBillingServiceAbs
   }
 
   private async makeOrganizationKeys(activeUserId: UserId): Promise<OrganizationKeys> {
-    const [encryptedKey, key] = await this.keyService.makeOrgKey<OrgKey>(activeUserId);
-    const [publicKey, encryptedPrivateKey] = await this.keyService.makeKeyPair(key);
+    const [encryptedKey, key] = await this.legacyCompatKeyService.makeOrgKey<OrgKey>(
+      activeUserId,
+      UnsignedSharedKeyNamespace.OrganizationKey,
+    );
+    const [publicKey, encryptedPrivateKey] = await this.legacyCompatKeyService.makeKeyPair(key);
     const encryptedCollectionName = await this.encryptService.encryptString(
-      this.i18nService.t("defaultCollection"),
+      this.i18nService.t("defaultSharedFolder"),
       key,
     );
     return {
@@ -158,16 +159,19 @@ export class OrganizationBillingService implements OrganizationBillingServiceAbs
     request.initiationPath = information.initiationPath;
   }
 
-  private setOrganizationKeys(
-    request: OrganizationCreateRequest | OrganizationNoPaymentMethodCreateRequest,
-    keys: OrganizationKeys,
-  ): void {
-    request.key = keys.encryptedKey.encryptedString;
-    request.keys = new OrganizationKeysRequest(
-      keys.publicKey,
-      keys.encryptedPrivateKey.encryptedString,
-    );
-    request.collectionName = keys.encryptedCollectionName.encryptedString;
+  private makeOrganizationKeysRequest(keys: OrganizationKeys): {
+    key: string;
+    keysRequest: OrganizationKeysRequest;
+    collectionName: string;
+  } {
+    return {
+      key: keys.encryptedKey.encryptedString,
+      keysRequest: new OrganizationKeysRequest(
+        keys.publicKey,
+        keys.encryptedPrivateKey.encryptedString,
+      ),
+      collectionName: keys.encryptedCollectionName.encryptedString,
+    };
   }
 
   private setPaymentInformation(
@@ -178,6 +182,7 @@ export class OrganizationBillingService implements OrganizationBillingServiceAbs
     request.paymentToken = paymentToken;
     request.paymentMethodType = paymentMethodType;
     request.skipTrial = information.skipTrial;
+    request.trialLength = information.trialLength;
 
     const billingInformation = information.billing;
     request.billingAddressPostalCode = billingInformation.postalCode;
@@ -213,6 +218,11 @@ export class OrganizationBillingService implements OrganizationBillingServiceAbs
       request.additionalServiceAccounts = information.secretsManagerServiceAccounts;
     }
 
+    if (information.subscribeToPrivilegedControls) {
+      request.usePrivilegedControls = true;
+      request.pamSeats = information.pamSeats;
+    }
+
     if (information.storage) {
       request.additionalStorageGb = information.storage;
     }
@@ -223,9 +233,10 @@ export class OrganizationBillingService implements OrganizationBillingServiceAbs
     subscription: SubscriptionInformation,
     activeUserId: UserId,
   ): Promise<void> {
-    const request = new OrganizationCreateRequest();
     const organizationKeys = await this.makeOrganizationKeys(activeUserId);
-    this.setOrganizationKeys(request, organizationKeys);
+    const { key, keysRequest, collectionName } = this.makeOrganizationKeysRequest(organizationKeys);
+
+    const request = new OrganizationCreateRequest(key, keysRequest, collectionName);
     this.setOrganizationInformation(request, subscription.organization);
     this.setPlanInformation(request, subscription.plan);
     this.setPaymentInformation(request, subscription.payment);

@@ -1,6 +1,5 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { NgIf } from "@angular/common";
 import {
   AfterViewInit,
   ChangeDetectorRef,
@@ -17,12 +16,21 @@ import {
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormBuilder, FormGroup, ReactiveFormsModule } from "@angular/forms";
-import { BehaviorSubject, firstValueFrom, Subject, switchMap } from "rxjs";
+import {
+  BehaviorSubject,
+  distinctUntilChanged,
+  firstValueFrom,
+  map,
+  Subject,
+  switchMap,
+} from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { isDesktopAppUri } from "@bitwarden/common/desktop-native/models/desktop-autotype-pairing-uri";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
+import { RestrictedCipherWriteError } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherType, SecureNoteType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import {
@@ -42,11 +50,14 @@ import { CipherForm, CipherFormContainer } from "../cipher-form-container";
 import { CipherFormCacheService } from "../services/default-cipher-form-cache.service";
 
 import { AdditionalOptionsSectionComponent } from "./additional-options/additional-options-section.component";
+import { BankAccountSectionComponent } from "./bank-account-section/bank-account-section.component";
 import { CardDetailsSectionComponent } from "./card-details-section/card-details-section.component";
+import { DriversLicenseSectionComponent } from "./drivers-license-section/drivers-license-section.component";
 import { IdentitySectionComponent } from "./identity/identity.component";
 import { ItemDetailsSectionComponent } from "./item-details/item-details-section.component";
 import { LoginDetailsSectionComponent } from "./login-details-section/login-details-section.component";
 import { NewItemNudgeComponent } from "./new-item-nudge/new-item-nudge.component";
+import { PassportSectionComponent } from "./passport-section/passport-section.component";
 import { SshKeySectionComponent } from "./sshkey-section/sshkey-section.component";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
@@ -74,7 +85,9 @@ import { SshKeySectionComponent } from "./sshkey-section/sshkey-section.componen
     CardDetailsSectionComponent,
     IdentitySectionComponent,
     SshKeySectionComponent,
-    NgIf,
+    BankAccountSectionComponent,
+    DriversLicenseSectionComponent,
+    PassportSectionComponent,
     AdditionalOptionsSectionComponent,
     LoginDetailsSectionComponent,
     NewItemNudgeComponent,
@@ -150,15 +163,31 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
    */
   protected cipherForm = this.formBuilder.group<CipherForm>({});
 
+  private readonly updatedCipherSubject = new BehaviorSubject<CipherView | null>(null);
+  readonly organizationId$ = this.updatedCipherSubject.pipe(
+    map((cipher) => cipher?.organizationId ?? null),
+    distinctUntilChanged(),
+  );
+
   /**
    * The value of the updated cipher. Starts as a new cipher (or clone of originalCipher) and is updated
    * by child components via the `patchCipher` method.
    * @protected
    */
-  protected updatedCipherView: CipherView | null;
+  protected get updatedCipherView(): CipherView | null {
+    return this.updatedCipherSubject.value;
+  }
+
+  protected set updatedCipherView(cipher: CipherView | null) {
+    this.updatedCipherSubject.next(cipher);
+  }
 
   get website(): string | null {
-    return this.updatedCipherView?.login?.uris?.[0]?.uri ?? null;
+    // Skip desktop app URIs, as they aren't websites
+    return (
+      this.updatedCipherView?.login?.uris?.find((loginUri) => !isDesktopAppUri(loginUri.uri))
+        ?.uri ?? null
+    );
   }
 
   protected loading: boolean = true;
@@ -331,6 +360,12 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
       !cachedCipher.id &&
       this.updatedCipherView.type === cachedCipher.type;
 
+    if (isEditingExistingCipher) {
+      // Attachment changes happen outside the form and bump the revision date, so keep the fresh values
+      cachedCipher.revisionDate = this.updatedCipherView.revisionDate;
+      cachedCipher.attachments = this.updatedCipherView.attachments;
+    }
+
     if (isEditingExistingCipher || isCreatingNewCipher) {
       this.updatedCipherView = cachedCipher;
     }
@@ -357,11 +392,23 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
       if (control instanceof FormGroup) {
         return count + this.countInvalidFields(control);
       }
-      return count + (control.invalid ? 1 : 0);
+
+      // Complex child components may have multiple fields.
+      // They can pass `fieldCount` in the errors object to specify how many fields are invalid.
+      const fieldCount = control.invalid ? ((control.errors?.["fieldCount"] as number) ?? 1) : 0;
+      return count + fieldCount;
     }, 0);
   }
 
   submit = async () => {
+    if (!this.config.organizationDataOwnershipDisabled && this.config.organizations.length === 0) {
+      this.toastService.showToast({
+        variant: "error",
+        message: this.i18nService.t("cannotSaveItemNoConfirmedOrgs"),
+      });
+      return;
+    }
+
     let successToast: string = "editedItem";
     if (this.cipherForm.invalid) {
       this.cipherForm.markAllAsTouched();
@@ -400,10 +447,19 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
       successToast = "itemRestored";
     }
 
-    const savedCipher = await this.addEditFormService.saveCipher(
-      this.updatedCipherView,
-      this.config,
-    );
+    let savedCipher: CipherView;
+    try {
+      savedCipher = await this.addEditFormService.saveCipher(this.updatedCipherView, this.config);
+    } catch (e) {
+      if (e instanceof RestrictedCipherWriteError) {
+        this.toastService.showToast({
+          variant: "error",
+          message: this.i18nService.t("restrictedItemChangeRefused"),
+        });
+        return;
+      }
+      throw e;
+    }
 
     // Clear the cache after successful save
     this.cipherFormCacheService.clearCache();

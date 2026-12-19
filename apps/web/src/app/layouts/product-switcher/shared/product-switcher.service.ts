@@ -1,5 +1,3 @@
-// FIXME: Update this file to be type safe and remove this and next line
-// @ts-strict-ignore
 import { Injectable } from "@angular/core";
 import { ActivatedRoute, NavigationEnd, NavigationStart, ParamMap, Router } from "@angular/router";
 import {
@@ -17,23 +15,14 @@ import {
   canAccessOrgAdmin,
   OrganizationService,
 } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
-import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
-import { ProviderService } from "@bitwarden/common/admin-console/abstractions/provider.service";
-import {
-  OrganizationUserType,
-  PolicyType,
-  ProviderType,
-} from "@bitwarden/common/admin-console/enums";
+import { OrganizationUserType } from "@bitwarden/common/admin-console/enums";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
-import { Provider } from "@bitwarden/common/admin-console/models/domain/provider";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { getOptionalUserId, getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
+import { ProviderService, ProviderType, Provider } from "@bitwarden/common/provider";
 import { BitwardenIcon } from "@bitwarden/components";
 
 export type ProductSwitcherItem = {
@@ -113,18 +102,15 @@ export class ProductSwitcherService {
     private router: Router,
     private syncService: SyncService,
     private accountService: AccountService,
-    private platformUtilsService: PlatformUtilsService,
-    private policyService: PolicyService,
     private i18nService: I18nService,
     private billingAccountProfileStateService: BillingAccountProfileStateService,
-    private configService: ConfigService,
   ) {
     this.pollUntilSynced();
   }
 
   organizations$ = this.accountService.activeAccount$.pipe(
-    map((a) => a?.id),
-    switchMap((id) => this.organizationService.organizations$(id)),
+    getOptionalUserId,
+    switchMap((id) => (id == null ? of([]) : this.organizationService.organizations$(id))),
   );
 
   providers$ = this.accountService.activeAccount$.pipe(
@@ -132,17 +118,9 @@ export class ProductSwitcherService {
     switchMap((id) => this.providerService.providers$(id)),
   );
 
-  userHasSingleOrgPolicy$ = this.accountService.activeAccount$.pipe(
-    getUserId,
-    switchMap((userId) => this.policyService.policyAppliesToUser$(PolicyType.SingleOrg, userId)),
-  );
-
-  shouldShowPremiumUpgradeButton$: Observable<boolean> = combineLatest([
-    this.configService.getFeatureFlag$(FeatureFlag.PM24032_NewNavigationPremiumUpgradeButton),
-    this.accountService.activeAccount$,
-  ]).pipe(
-    switchMap(([featureFlag, account]) => {
-      if (!featureFlag || !account) {
+  shouldShowPremiumUpgradeButton$: Observable<boolean> = this.accountService.activeAccount$.pipe(
+    switchMap((account) => {
+      if (!account) {
         return of(false);
       }
       return this.billingAccountProfileStateService
@@ -157,151 +135,120 @@ export class ProductSwitcherService {
   }> = combineLatest([
     this.organizations$,
     this.providers$,
-    this.userHasSingleOrgPolicy$,
     this.route.paramMap,
     this.triggerProductUpdate$,
   ]).pipe(
-    map(
-      ([orgs, providers, userHasSingleOrgPolicy, paramMap]: [
-        Organization[],
-        Provider[],
-        boolean,
-        ParamMap,
-        void,
-      ]) => {
-        // Sort orgs by name to match the order within the sidebar
-        orgs.sort((a, b) => a.name.localeCompare(b.name));
+    map(([orgs, providers, paramMap]: [Organization[], Provider[], ParamMap, void]) => {
+      // Sort orgs by name to match the order within the sidebar
+      orgs.sort((a, b) => a.name.localeCompare(b.name));
 
-        let routeOrg = orgs.find((o) => o.id === paramMap.get("organizationId"));
+      let routeOrg = orgs.find((o) => o.id === paramMap.get("organizationId"));
 
-        let organizationIdViaPath: string | null = null;
+      let organizationIdViaPath: string | null = null;
 
-        if (["/sm/", "/organizations/"].some((path) => this.router.url.includes(path))) {
-          // Grab the organization ID from the URL
-          organizationIdViaPath = this.router.url.split("/")[2] ?? null;
-        }
+      if (["/sm/", "/organizations/"].some((path) => this.router.url.includes(path))) {
+        // Grab the organization ID from the URL
+        organizationIdViaPath = this.router.url.split("/")[2] ?? null;
+      }
 
-        // When the user is already viewing an organization within an application use it as the active route org
-        if (organizationIdViaPath && !routeOrg) {
-          routeOrg = orgs.find((o) => o.id === organizationIdViaPath);
-        }
+      // When the user is already viewing an organization within an application use it as the active route org
+      if (organizationIdViaPath && !routeOrg) {
+        routeOrg = orgs.find((o) => o.id === organizationIdViaPath);
+      }
 
-        // If the active route org doesn't have access to SM, find the first org that does.
-        const smOrg =
-          routeOrg?.canAccessSecretsManager && routeOrg?.enabled == true
-            ? routeOrg
-            : orgs.find((o) => o.canAccessSecretsManager && o.enabled == true);
+      // If the active route org doesn't have access to SM, find the first org that does.
+      const smOrg =
+        routeOrg?.canAccessSecretsManager && routeOrg?.enabled == true
+          ? routeOrg
+          : orgs.find((o) => o.canAccessSecretsManager && o.enabled == true);
 
-        // If the active route org doesn't have access to AC, find the first org that does.
-        const acOrg =
-          routeOrg != null && canAccessOrgAdmin(routeOrg)
-            ? routeOrg
-            : orgs.find((o) => canAccessOrgAdmin(o));
+      // If the active route org doesn't have access to AC, find the first org that does.
+      const acOrg =
+        routeOrg != null && canAccessOrgAdmin(routeOrg)
+          ? routeOrg
+          : orgs.find((o) => canAccessOrgAdmin(o));
 
-        const providerPortalName =
-          providers[0]?.providerType === ProviderType.BusinessUnit
-            ? "Business Unit Portal"
-            : "Provider Portal";
+      const providerPortalName =
+        providers[0]?.providerType === ProviderType.BusinessUnit
+          ? "Business Unit Portal"
+          : "Provider Portal";
 
-        const orgsMarketingRoute = this.platformUtilsService.isSelfHost()
-          ? {
-              route: "https://bitwarden.com/products/business/",
-              external: true,
-            }
-          : {
-              route: "/create-organization",
-              external: false,
-            };
+      // Check if SM ads should be disabled for any organization
+      // SM ads are disabled if the user is a regular User (not Admin or Owner)
+      // in an organization that has useDisableSMAdsForUsers enabled
+      const shouldDisableSMAds = orgs.some(
+        (org) => org.useDisableSMAdsForUsers === true && org.type === OrganizationUserType.User,
+      );
 
-        // Check if SM ads should be disabled for any organization
-        // SM ads are disabled if the user is a regular User (not Admin or Owner)
-        // in an organization that has useDisableSMAdsForUsers enabled
-        const shouldDisableSMAds = orgs.some(
-          (org) => org.useDisableSMAdsForUsers === true && org.type === OrganizationUserType.User,
-        );
-
-        const products = {
-          pm: {
-            name: "Password Manager",
-            icon: "bwi-lock",
-            appRoute: "/vault",
-            marketingRoute: {
-              route: "https://bitwarden.com/products/personal/",
-              external: true,
-            },
-            isActive:
-              !this.router.url.includes("/sm/") &&
-              !this.router.url.includes("/organizations/") &&
-              !this.router.url.includes("/providers/"),
+      const products = {
+        pm: {
+          name: "Password Manager",
+          icon: "bwi-lock",
+          appRoute: "/vault",
+          marketingRoute: {
+            route: "https://bitwarden.com/products/personal/",
+            external: true,
           },
-          sm: {
-            name: "Secrets Manager",
-            icon: "bwi-cli",
-            appRoute: ["/sm", smOrg?.id],
-            marketingRoute: {
-              route: "/sm-landing",
-              external: false,
-            },
-            isActive: this.router.url.includes("/sm/"),
-            otherProductOverrides: {
-              supportingText: this.i18nService.t("secureYourInfrastructure"),
-            },
+          isActive:
+            !this.router.url.includes("/sm/") &&
+            !this.router.url.includes("/organizations/") &&
+            !this.router.url.includes("/providers/"),
+        },
+        sm: {
+          name: "Secrets Manager",
+          icon: "bwi-cli",
+          appRoute: ["/sm", smOrg?.id],
+          marketingRoute: {
+            route: "/sm-landing",
+            external: false,
           },
-          ac: {
-            name: "Admin Console",
-            icon: "bwi-business",
-            appRoute: ["/organizations", acOrg?.id],
-            marketingRoute: {
-              route: "https://bitwarden.com/products/business/",
-              external: true,
-            },
-            isActive: this.router.url.includes("/organizations/"),
+          isActive: this.router.url.includes("/sm/"),
+          otherProductOverrides: {
+            name: this.i18nService.t("getSecretsManager"),
+            supportingText: this.i18nService.t("secureYourInfrastructure"),
           },
-          provider: {
-            name: providerPortalName,
-            icon: "bwi-provider",
-            appRoute: ["/providers", providers[0]?.id],
-            isActive: this.router.url.includes("/providers/"),
+        },
+        ac: {
+          name: "Admin Console",
+          icon: "bwi-admin-console",
+          appRoute: ["/organizations", acOrg?.id],
+          marketingRoute: {
+            route: "https://bitwarden.com/products/business/",
+            external: true,
           },
-          orgs: {
-            name: "Organizations",
-            icon: "bwi-business",
-            marketingRoute: orgsMarketingRoute,
-            otherProductOverrides: {
-              name: "Share your passwords",
-              supportingText: this.i18nService.t("protectYourFamilyOrBusiness"),
-            },
-          },
-        } satisfies Record<string, ProductSwitcherItem>;
+          isActive: this.router.url.includes("/organizations/"),
+        },
+        provider: {
+          name: providerPortalName,
+          icon: "bwi-provider",
+          appRoute: ["/providers", providers[0]?.id],
+          isActive: this.router.url.includes("/providers/"),
+        },
+      } satisfies Record<string, ProductSwitcherItem>;
 
-        const bento: ProductSwitcherItem[] = [products.pm];
-        const other: ProductSwitcherItem[] = [];
+      const bento: ProductSwitcherItem[] = [products.pm];
+      const other: ProductSwitcherItem[] = [];
 
-        if (smOrg) {
-          bento.push(products.sm);
-        } else if (!shouldDisableSMAds) {
-          // Only show SM in "other" section if ads are not disabled
-          other.push(products.sm);
-        }
+      if (smOrg) {
+        bento.push(products.sm);
+      } else if (!shouldDisableSMAds) {
+        // Only show SM in "other" section if ads are not disabled
+        other.push(products.sm);
+      }
 
-        if (acOrg) {
-          bento.push(products.ac);
-        } else {
-          if (!userHasSingleOrgPolicy) {
-            other.push(products.orgs);
-          }
-        }
+      if (acOrg) {
+        bento.push(products.ac);
+      }
 
-        if (providers.length > 0) {
-          bento.push(products.provider);
-        }
+      if (providers.length > 0) {
+        bento.push(products.provider);
+      }
 
-        return {
-          bento,
-          other,
-        };
-      },
-    ),
+      return {
+        bento,
+        other,
+      };
+    }),
   );
 
   /** Poll the `syncService` until a sync is completed */

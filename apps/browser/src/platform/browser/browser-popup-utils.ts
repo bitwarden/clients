@@ -4,19 +4,16 @@ import { filter, firstValueFrom, interval, of, switchMap, takeWhile, timeout } f
 
 import { ScrollOptions } from "./abstractions/browser-popup-utils.abstractions";
 import { BrowserApi } from "./browser-api";
+import {
+  POPUP_WIDTH_STORAGE_KEY,
+  PopupWidthOption,
+  PopupWidthOptions,
+  isPopupLocation,
+  parsePopupWidthOption,
+} from "./popup-view";
 
-/**
- *
- * Value represents width in pixels
- */
-export const PopupWidthOptions = Object.freeze({
-  default: 480,
-  wide: 600,
-  narrow: 380,
-});
-
-type PopupWidthOptions = typeof PopupWidthOptions;
-export type PopupWidthOption = keyof PopupWidthOptions;
+export { POPUP_WIDTH_STORAGE_KEY, PopupWidthOptions };
+export type { PopupWidthOption };
 
 export default class BrowserPopupUtils {
   /**
@@ -35,6 +32,15 @@ export default class BrowserPopupUtils {
    */
   static inPopout(win: Window): boolean {
     return BrowserPopupUtils.urlContainsSearchParams(win, "uilocation", "popout");
+  }
+
+  /**
+   * Identifies if the popup is within the Chrome Side Panel.
+   *
+   * @param win - The passed window object.
+   */
+  static inSidePanel(win: Window): boolean {
+    return BrowserPopupUtils.urlContainsSearchParams(win, "uilocation", "sidepanel");
   }
 
   /**
@@ -69,10 +75,7 @@ export default class BrowserPopupUtils {
    * @param win - The passed window object.
    */
   static inPopup(win: Window): boolean {
-    return (
-      win.location.href.indexOf("uilocation=") === -1 ||
-      win.location.href.indexOf("uilocation=popup") > -1
-    );
+    return isPopupLocation(win.location.href);
   }
 
   /**
@@ -123,6 +126,7 @@ export default class BrowserPopupUtils {
 
   /**
    * Opens a popout window of any extension page. If the popout window is already open, it will be focused.
+   * Firefox uses native window placement unless coordinates are supplied in `windowOptions`.
    *
    * @param extensionUrlPath - A relative path to the extension page. Example: "popup/index.html#/tabs/vault"
    * @param options - Options for the popout window that overrides the default options.
@@ -140,10 +144,7 @@ export default class BrowserPopupUtils {
     const defaultPopoutWindowOptions: chrome.windows.CreateData = {
       type: "popup",
       focused: true,
-      width: Math.max(
-        PopupWidthOptions.default,
-        typeof document === "undefined" ? PopupWidthOptions.default : document.body.clientWidth,
-      ),
+      width: await BrowserPopupUtils.getPopupWidth(),
       height: 630,
     };
     const offsetRight = 15;
@@ -158,7 +159,11 @@ export default class BrowserPopupUtils {
     // It is acceptable that this heuristic may fire for X11 sessions.
     const operatingSystemIsLinux = (await BrowserApi.getPlatformInfo()).os === "linux";
     const coordsMaybeNotPrecise = senderWindow.left === 0 && senderWindow.top === 0;
-    const canPositionWindow = !(operatingSystemIsLinux && coordsMaybeNotPrecise);
+    // Firefox can place popouts off-screen on displays with different scaling when given
+    // explicit coordinates. Omit both coordinates to use native window placement.
+    // See https://github.com/bitwarden/clients/issues/10049.
+    const canPositionWindow =
+      !BrowserApi.isFirefox && !(operatingSystemIsLinux && coordsMaybeNotPrecise);
     const positionOptions = canPositionWindow
       ? {
           left: senderWindow.left + senderWindow.width - popupWidth - offsetRight,
@@ -229,16 +234,35 @@ export default class BrowserPopupUtils {
   }
 
   /**
-   * Waits for all browser action popups to close, polling up to the specified timeout.
-   * Used before extension reload to prevent zombie popups with invalidated contexts.
+   * Closes the current popup or popout window from inside that window.
+   *
+   * @param win - The passed window object.
+   */
+  static async closeCurrentPopupOrPopout(win: Window): Promise<void> {
+    if (BrowserPopupUtils.inPopup(win)) {
+      BrowserApi.closePopup(win);
+      return;
+    }
+
+    if (BrowserPopupUtils.inPopout(win)) {
+      const currentWindow = await BrowserApi.getWindow();
+      if (currentWindow?.id != null) {
+        await BrowserApi.removeWindow(currentWindow.id);
+      }
+    }
+  }
+
+  /**
+   * Waits for the toolbar popup and any popout windows to close, polling up to the specified
+   * timeout. Used before extension reload to prevent zombie views with invalidated contexts.
    *
    * @param timeoutMs - Maximum time to wait in milliseconds. Defaults to 1 second.
-   * @returns Promise that resolves when all popups are closed or timeout is reached.
+   * @returns Promise that resolves when all popup/popout views are closed or timeout is reached.
    */
   static async waitForAllPopupsClose(timeoutMs = 1000): Promise<void> {
     await firstValueFrom(
       interval(100).pipe(
-        switchMap(() => BrowserApi.isPopupOpen()),
+        switchMap(() => BrowserApi.isAnyPopupOrPopoutOpen()),
         takeWhile((isOpen) => isOpen, true),
         filter((isOpen) => !isOpen),
         timeout({
@@ -247,6 +271,48 @@ export default class BrowserPopupUtils {
         }),
       ),
     );
+  }
+
+  /**
+   * Returns the configured popup window width in pixels.
+   *
+   * Reads the user's stored width preference from localStorage when available (popup context),
+   * falls back to chrome.storage.local for background/service-worker contexts, and finally
+   * falls back to the default width.
+   */
+  private static async getPopupWidth(): Promise<number> {
+    // Popup context: localStorage is synchronously available
+    if (typeof localStorage !== "undefined") {
+      const option = parsePopupWidthOption(localStorage.getItem(POPUP_WIDTH_STORAGE_KEY));
+      if (option != null) {
+        return PopupWidthOptions[option];
+      }
+    }
+
+    // Background/service-worker context: read from chrome.storage.local
+    // Key format is derived from the state framework: global_<stateDefinitionName>_<keyName>
+    // Values are stored with a serialization wrapper: { "__json__": true, value: '"narrow"' }
+    const chromeStorageKey = "global_popupStyle_popup-width";
+    try {
+      const result = await chrome.storage.local.get(chromeStorageKey);
+      let storedWidth = result[chromeStorageKey];
+      // Deserialize the state framework's serialization wrapper if present
+      if (
+        storedWidth != null &&
+        storedWidth["__json__"] === true &&
+        typeof storedWidth.value === "string"
+      ) {
+        storedWidth = JSON.parse(storedWidth.value);
+      }
+      const option = parsePopupWidthOption(storedWidth);
+      if (option != null) {
+        return PopupWidthOptions[option];
+      }
+    } catch {
+      // Ignore storage errors and fall through to the default
+    }
+
+    return PopupWidthOptions.default;
   }
 
   /**

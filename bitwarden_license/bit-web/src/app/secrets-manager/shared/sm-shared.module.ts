@@ -1,12 +1,22 @@
 import { NgModule } from "@angular/core";
 
 import {
+  BitCellComponent,
+  BitCellDefDirective,
+  BitColumnComponent,
+  BitHeaderCellComponent,
+  BitHeaderRowComponent,
+  BitRowComponent,
+  BitTableV2Component,
+  BulkActionComponent,
+  BulkActionsBarComponent,
   CardComponent,
   MultiSelectModule,
   SearchModule,
   SelectModule,
-  NoItemsModule,
+  StatusLockupComponent,
   FormFieldModule,
+  IconModule,
 } from "@bitwarden/components";
 import { CoreOrganizationModule } from "@bitwarden/web-vault/app/admin-console/organizations/core";
 import { DynamicAvatarComponent } from "@bitwarden/web-vault/app/components/dynamic-avatar.component";
@@ -19,7 +29,9 @@ import { BulkConfirmationDialogComponent } from "./dialogs/bulk-confirmation-dia
 import { BulkStatusDialogComponent } from "./dialogs/bulk-status-dialog.component";
 import { NewMenuComponent } from "./new-menu.component";
 import { OrgSuspendedComponent } from "./org-suspended.component";
+import { ProjectsListV2Component } from "./projects-list-v2.component";
 import { ProjectsListComponent } from "./projects-list.component";
+import { SecretsListV2Component } from "./secrets-list-v2.component";
 import { SecretsListComponent } from "./secrets-list.component";
 
 @NgModule({
@@ -28,25 +40,46 @@ import { SecretsListComponent } from "./secrets-list.component";
     ProductSwitcherModule,
     MultiSelectModule,
     CoreOrganizationModule,
-    NoItemsModule,
+    StatusLockupComponent,
     SelectModule,
     DynamicAvatarComponent,
     SearchModule,
     HeaderModule,
     CardComponent,
     FormFieldModule,
+    IconModule,
+    BitTableV2Component,
+    BitColumnComponent,
+    BitCellDefDirective,
+    BitHeaderRowComponent,
+    BitRowComponent,
+    BitHeaderCellComponent,
+    BitCellComponent,
+    BulkActionsBarComponent,
+    BulkActionComponent,
   ],
   exports: [
+    BitTableV2Component,
+    BitColumnComponent,
+    BitCellDefDirective,
+    BitHeaderRowComponent,
+    BitRowComponent,
+    BitHeaderCellComponent,
+    BitCellComponent,
+    BulkActionsBarComponent,
+    BulkActionComponent,
     AccessPolicySelectorComponent,
     BulkConfirmationDialogComponent,
     BulkStatusDialogComponent,
     FormFieldModule,
     HeaderModule,
     NewMenuComponent,
-    NoItemsModule,
+    StatusLockupComponent,
     ProjectsListComponent,
+    ProjectsListV2Component,
     SearchModule,
     SecretsListComponent,
+    SecretsListV2Component,
     CardComponent,
     SelectModule,
     SharedModule,
@@ -55,11 +88,12 @@ import { SecretsListComponent } from "./secrets-list.component";
     AccessPolicySelectorComponent,
     BulkConfirmationDialogComponent,
     BulkStatusDialogComponent,
-    BulkStatusDialogComponent,
     NewMenuComponent,
     OrgSuspendedComponent,
     ProjectsListComponent,
+    ProjectsListV2Component,
     SecretsListComponent,
+    SecretsListV2Component,
   ],
   providers: [],
   bootstrap: [],

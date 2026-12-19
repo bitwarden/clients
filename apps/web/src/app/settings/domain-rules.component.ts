@@ -8,6 +8,7 @@ import { UpdateDomainsRequest } from "@bitwarden/common/models/request/update-do
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { BreadcrumbsModule } from "@bitwarden/components";
 
 import { HeaderModule } from "../layouts/header/header.module";
 import { SharedModule } from "../shared";
@@ -17,7 +18,7 @@ import { SharedModule } from "../shared";
 @Component({
   selector: "app-domain-rules",
   templateUrl: "domain-rules.component.html",
-  imports: [SharedModule, HeaderModule],
+  imports: [SharedModule, HeaderModule, BreadcrumbsModule],
 })
 export class DomainRulesComponent implements OnInit {
   loading = true;

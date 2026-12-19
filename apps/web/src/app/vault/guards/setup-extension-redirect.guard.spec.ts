@@ -2,9 +2,10 @@ import { TestBed } from "@angular/core/testing";
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from "@angular/router";
 import { BehaviorSubject } from "rxjs";
 
-import { VaultProfileService } from "@bitwarden/angular/vault/services/vault-profile.service";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
+import { ServerSettings } from "@bitwarden/common/platform/models/domain/server-settings";
 import { StateProvider } from "@bitwarden/common/platform/state";
 
 import { WebBrowserInteractionService } from "../services/web-browser-interaction.service";
@@ -19,19 +20,22 @@ describe("setupExtensionRedirectGuard", () => {
 
   const account = {
     id: "account-id",
+    creationDate: seventeenDaysAgo,
   } as unknown as Account;
 
   const activeAccount$ = new BehaviorSubject<Account | null>(account);
   const extensionInstalled$ = new BehaviorSubject<boolean>(false);
   const state$ = new BehaviorSubject<boolean>(false);
   const createUrlTree = jest.fn();
-  const getProfileCreationDate = jest.fn().mockResolvedValue(seventeenDaysAgo);
+
+  let serverSettings$: BehaviorSubject<ServerSettings | null>;
 
   beforeEach(() => {
     Utils.isMobileBrowser = false;
 
-    getProfileCreationDate.mockClear();
+    activeAccount$.next(account);
     createUrlTree.mockClear();
+    serverSettings$ = new BehaviorSubject<ServerSettings | null>(new ServerSettings());
 
     TestBed.configureTestingModule({
       providers: [
@@ -40,8 +44,8 @@ describe("setupExtensionRedirectGuard", () => {
         { provide: StateProvider, useValue: { getUser: () => ({ state$ }) } },
         { provide: WebBrowserInteractionService, useValue: { extensionInstalled$ } },
         {
-          provide: VaultProfileService,
-          useValue: { getProfileCreationDate },
+          provide: ConfigService,
+          useValue: { serverSettings$: serverSettings$.asObservable() },
         },
       ],
     });
@@ -59,13 +63,13 @@ describe("setupExtensionRedirectGuard", () => {
     const thirtyOneDaysAgo = new Date();
     thirtyOneDaysAgo.setDate(thirtyOneDaysAgo.getDate() - 31);
 
-    getProfileCreationDate.mockResolvedValueOnce(thirtyOneDaysAgo);
+    activeAccount$.next({ ...account, creationDate: thirtyOneDaysAgo } as Account);
 
     expect(await setupExtensionGuard()).toBe(true);
   });
 
-  it("returns `true` when the profile check fails", async () => {
-    getProfileCreationDate.mockRejectedValueOnce(new Error("Profile check failed"));
+  it("returns `true` when the account has no creation date", async () => {
+    activeAccount$.next({ ...account, creationDate: undefined } as Account);
 
     expect(await setupExtensionGuard()).toBe(true);
   });
@@ -89,6 +93,16 @@ describe("setupExtensionRedirectGuard", () => {
     await setupExtensionGuard();
 
     expect(createUrlTree).toHaveBeenCalledWith(["/setup-extension"]);
+  });
+
+  it("returns `true` when suppressOnboardingInterstitials is enabled", async () => {
+    state$.next(false);
+    serverSettings$.next(new ServerSettings({ suppressOnboardingInterstitials: true }));
+
+    const result = await setupExtensionGuard();
+
+    expect(result).toBe(true);
+    expect(createUrlTree).not.toHaveBeenCalled();
   });
 
   describe("missing current account", () => {

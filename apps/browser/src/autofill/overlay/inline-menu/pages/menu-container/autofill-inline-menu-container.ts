@@ -23,6 +23,7 @@ const ALLOWED_BG_COMMANDS = new Set<string>([
   "redirectAutofillInlineMenuFocusOut",
   "refreshGeneratedPassword",
   "refreshOverlayCiphers",
+  "showAllInlineMenuItems",
   "triggerDelayedAutofillInlineMenuClosure",
   "updateAutofillInlineMenuColorScheme",
   "updateAutofillInlineMenuListHeight",
@@ -56,7 +57,7 @@ export class AutofillInlineMenuContainer {
     pointerEvents: "auto",
     margin: "0",
     padding: "0",
-    colorScheme: "normal",
+    colorScheme: "auto",
   };
   private readonly defaultIframeAttributes: Record<string, string> = {
     src: "",
@@ -65,6 +66,10 @@ export class AutofillInlineMenuContainer {
     credentialless: "",
     allowtransparency: "true",
     tabIndex: "-1",
+    // Chromium 158+ blocks focus() in the sandboxed iframe without this policy, which breaks
+    // arrow keys. Browsers that do not support the policy ignore it; Firefox and Chromium
+    // before 158 log a console warning, which is safe to ignore.
+    allow: "focus-without-user-activation",
   };
   private readonly windowMessageHandlers: AutofillInlineMenuContainerWindowMessageHandlers = {
     initAutofillInlineMenuButton: (message: InitAutofillInlineMenuElementMessage) =>

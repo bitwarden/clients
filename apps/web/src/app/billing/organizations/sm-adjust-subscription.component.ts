@@ -1,6 +1,16 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from "@angular/core";
+import {
+  Component,
+  effect,
+  EventEmitter,
+  Input,
+  input,
+  OnDestroy,
+  OnInit,
+  Output,
+  untracked,
+} from "@angular/core";
 import { FormBuilder, Validators } from "@angular/forms";
 import { Subject, firstValueFrom, takeUntil } from "rxjs";
 
@@ -17,6 +27,8 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ToastService } from "@bitwarden/components";
 
+import { SharedModule } from "../../shared";
+
 export interface SecretsManagerSubscriptionOptions {
   interval: "year" | "month";
 
@@ -27,8 +39,9 @@ export interface SecretsManagerSubscriptionOptions {
 
   /**
    * Optional auto-scaling limit for the number of seats the organization can subscribe to.
+   * Undefined when the organization has no autoscale limit; consumers check for null.
    */
-  maxAutoscaleSeats: number;
+  maxAutoscaleSeats: number | undefined;
 
   /**
    * The price per seat for the subscription.
@@ -41,14 +54,21 @@ export interface SecretsManagerSubscriptionOptions {
   baseServiceAccountCount: number;
 
   /**
+   * The number of permanent service accounts retained from a pricing migration.
+   * These are free and excluded from the billable additional count.
+   */
+  graceServiceAccounts: number;
+
+  /**
    * The current number of additional service accounts the organization subscribes to.
    */
   additionalServiceAccounts: number;
 
   /**
    * Optional auto-scaling limit for the number of additional service accounts the organization can subscribe to.
+   * Undefined when there is no limit; consumers check for null.
    */
-  maxAutoscaleServiceAccounts: number;
+  maxAutoscaleServiceAccounts: number | undefined;
 
   /**
    * The price per additional service account for the subscription.
@@ -61,7 +81,7 @@ export interface SecretsManagerSubscriptionOptions {
 @Component({
   selector: "app-sm-adjust-subscription",
   templateUrl: "sm-adjust-subscription.component.html",
-  standalone: false,
+  imports: [SharedModule],
 })
 export class SecretsManagerAdjustSubscriptionComponent implements OnInit, OnDestroy {
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
@@ -70,6 +90,7 @@ export class SecretsManagerAdjustSubscriptionComponent implements OnInit, OnDest
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() options: SecretsManagerSubscriptionOptions;
+  readonly disabled = input(false);
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-output-emitter-ref
   @Output() onAdjusted = new EventEmitter();
@@ -122,7 +143,12 @@ export class SecretsManagerAdjustSubscriptionComponent implements OnInit, OnDest
     private toastService: ToastService,
     private internalOrganizationService: InternalOrganizationServiceAbstraction,
     private accountService: AccountService,
-  ) {}
+  ) {
+    effect(() => {
+      const disabled = this.disabled();
+      untracked(() => this.applyDisabled(disabled));
+    });
+  }
 
   ngOnInit() {
     this.formGroup.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((value) => {
@@ -130,14 +156,14 @@ export class SecretsManagerAdjustSubscriptionComponent implements OnInit, OnDest
       const maxAutoscaleServiceAccountsControl =
         this.formGroup.controls.maxAutoscaleServiceAccounts;
 
-      if (value.limitSeats) {
+      if (value.limitSeats && !this.disabled()) {
         maxAutoscaleSeatsControl.setValidators([Validators.min(value.seatCount)]);
         maxAutoscaleSeatsControl.enable({ emitEvent: false });
       } else {
         maxAutoscaleSeatsControl.disable({ emitEvent: false });
       }
 
-      if (value.limitServiceAccounts) {
+      if (value.limitServiceAccounts && !this.disabled()) {
         maxAutoscaleServiceAccountsControl.setValidators([
           Validators.min(value.additionalServiceAccounts + this.options.baseServiceAccountCount),
         ]);
@@ -202,6 +228,18 @@ export class SecretsManagerAdjustSubscriptionComponent implements OnInit, OnDest
 
     this.onAdjusted.emit();
   };
+
+  /**
+   * Disables without emitting, so the valueChanges handler cannot re-enable a control. Enabling
+   * emits, so the handler restores the limit controls to match their checkboxes.
+   */
+  private applyDisabled(disabled: boolean) {
+    if (disabled) {
+      this.formGroup.disable({ emitEvent: false });
+    } else {
+      this.formGroup.enable();
+    }
+  }
 
   ngOnDestroy() {
     this.destroy$.next();

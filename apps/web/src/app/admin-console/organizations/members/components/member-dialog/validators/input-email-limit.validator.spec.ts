@@ -3,24 +3,25 @@ import { AbstractControl, FormControl } from "@angular/forms";
 import { OrganizationUserType } from "@bitwarden/common/admin-console/enums";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
+import { buildTestOrganization } from "@bitwarden/common/spec";
 
 import {
   getEmailBatchLimit,
   inputEmailLimitValidator,
   isDynamicSeatPlan,
   isFixedSeatPlan,
+  isSeatConstrainedEmailBatch,
+  isSeatCountCappedWhileBlocked,
+  isSeatLimitedForInvites,
 } from "./input-email-limit.validator";
 
 const orgFactory = (props: Partial<Organization> = {}) =>
-  Object.assign(
-    new Organization(),
-    {
-      id: "myOrgId",
-      enabled: true,
-      type: OrganizationUserType.Admin,
-    },
-    props,
-  );
+  buildTestOrganization({
+    id: "myOrgId",
+    enabled: true,
+    type: OrganizationUserType.Admin,
+    ...props,
+  });
 
 describe("inputEmailLimitValidator", () => {
   const getErrorMessage = (max: number) => `You can only add up to ${max} unique emails.`;
@@ -183,6 +184,24 @@ describe("getEmailBatchLimit", () => {
       expect(getEmailBatchLimit(organization, 99)).toBe(20);
       expect(getEmailBatchLimit(organization, 150)).toBe(20);
     });
+
+    it("returns remaining seats when subscription changes are blocked, since seats can't be added", () => {
+      const organization = orgFactory({ productTierType: ProductTierType.Teams, seats: 10 });
+
+      expect(getEmailBatchLimit(organization, 7, true)).toBe(3);
+    });
+
+    it("returns 0 when subscription changes are blocked and every seat is taken", () => {
+      const organization = orgFactory({ productTierType: ProductTierType.Enterprise, seats: 10 });
+
+      expect(getEmailBatchLimit(organization, 10, true)).toBe(0);
+    });
+
+    it("returns 20 when subscription changes are blocked but the organization has no seat count", () => {
+      const organization = orgFactory({ productTierType: ProductTierType.Teams, seats: null });
+
+      expect(getEmailBatchLimit(organization, 10, true)).toBe(20);
+    });
   });
 
   describe("fixed-seat plan", () => {
@@ -204,6 +223,78 @@ describe("getEmailBatchLimit", () => {
       expect(getEmailBatchLimit(organization, 6)).toBe(0);
       expect(getEmailBatchLimit(organization, 8)).toBe(0);
     });
+  });
+});
+
+describe("isSeatCountCappedWhileBlocked", () => {
+  it("returns true when subscription changes are blocked and the organization has a seat count", () => {
+    const organization = orgFactory({ productTierType: ProductTierType.Teams, seats: 10 });
+
+    expect(isSeatCountCappedWhileBlocked(organization, true)).toBe(true);
+  });
+
+  it("returns false when subscription changes are not blocked", () => {
+    const organization = orgFactory({ productTierType: ProductTierType.Teams, seats: 10 });
+
+    expect(isSeatCountCappedWhileBlocked(organization, false)).toBe(false);
+  });
+
+  it("returns false when the organization has no seat count", () => {
+    const organization = orgFactory({ productTierType: ProductTierType.Teams, seats: null });
+
+    expect(isSeatCountCappedWhileBlocked(organization, true)).toBe(false);
+  });
+});
+
+describe("isSeatLimitedForInvites", () => {
+  it("returns true for a fixed-seat plan", () => {
+    const organization = orgFactory({ productTierType: ProductTierType.Families, seats: 6 });
+
+    expect(isSeatLimitedForInvites(organization, false)).toBe(true);
+  });
+
+  it("returns false for a dynamic-seat plan when subscription changes are not blocked", () => {
+    const organization = orgFactory({ productTierType: ProductTierType.Teams, seats: 10 });
+
+    expect(isSeatLimitedForInvites(organization, false)).toBe(false);
+  });
+
+  it("returns true for a dynamic-seat plan with a seat count when subscription changes are blocked", () => {
+    const organization = orgFactory({ productTierType: ProductTierType.Teams, seats: 10 });
+
+    expect(isSeatLimitedForInvites(organization, true)).toBe(true);
+  });
+
+  it("returns false for a dynamic-seat plan with no seat count when subscription changes are blocked", () => {
+    const organization = orgFactory({ productTierType: ProductTierType.Enterprise, seats: null });
+
+    expect(isSeatLimitedForInvites(organization, true)).toBe(false);
+  });
+});
+
+describe("isSeatConstrainedEmailBatch", () => {
+  it("returns false for dynamic-seat plans, which can autoscale past their current seat count", () => {
+    const organization = orgFactory({ productTierType: ProductTierType.Teams, seats: 10 });
+
+    expect(isSeatConstrainedEmailBatch(organization, 10)).toBe(false);
+  });
+
+  it("returns true for a dynamic-seat plan with fewer remaining seats than the batch limit when subscription changes are blocked", () => {
+    const organization = orgFactory({ productTierType: ProductTierType.Teams, seats: 10 });
+
+    expect(isSeatConstrainedEmailBatch(organization, 3, true)).toBe(true);
+  });
+
+  it("returns false for a fixed-seat plan with more remaining seats than the batch limit", () => {
+    const organization = orgFactory({ productTierType: ProductTierType.Free, seats: 100 });
+
+    expect(isSeatConstrainedEmailBatch(organization, 0)).toBe(false);
+  });
+
+  it("returns true for a fixed-seat plan with fewer remaining seats than the batch limit", () => {
+    const organization = orgFactory({ productTierType: ProductTierType.Families, seats: 6 });
+
+    expect(isSeatConstrainedEmailBatch(organization, 3)).toBe(true);
   });
 });
 

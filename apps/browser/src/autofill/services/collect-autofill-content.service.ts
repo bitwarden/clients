@@ -1,5 +1,9 @@
 import { AUTOFILL_ATTRIBUTES } from "@bitwarden/common/autofill/constants";
-import { AutofillTargetingRuleType, FormContent } from "@bitwarden/common/autofill/types";
+import {
+  AutofillTargetingRuleType,
+  FormContent,
+  FormPurposeCategory,
+} from "@bitwarden/common/autofill/types";
 
 import AutofillField from "../models/autofill-field";
 import AutofillForm from "../models/autofill-form";
@@ -16,8 +20,6 @@ import {
   elementIsSpanElement,
   nodeIsElement,
   elementIsTextAreaElement,
-  nodeIsFormElement,
-  nodeIsInputElement,
   sendExtensionMessage,
   getAttributeBoolean,
   getPropertyOrAttribute,
@@ -35,7 +37,32 @@ import {
 } from "./abstractions/collect-autofill-content.service";
 import { DomElementVisibilityService } from "./abstractions/dom-element-visibility.service";
 import { DomQueryService } from "./abstractions/dom-query.service";
+import {
+  InScopeFormsDetection,
+  QualificationResult,
+  RuleQualificationService,
+} from "./abstractions/rule-qualification.service";
 import { AutoFillConstants } from "./autofill-constants";
+import { ShadowHostHydrationTracker } from "./shadow-host-hydration-tracker";
+
+type ResolveFieldTarget = {
+  // Each alternative is either a single selector or a multi-input group of
+  // selectors (e.g. a one-time code split across inputs). Matches the canonical
+  // FormFields shape in libs/common/src/autofill/types.
+  selectorAlternatives: (string | string[])[];
+  fieldType: AutofillTargetingRuleType;
+  formCategory?: FormPurposeCategory;
+};
+
+/**
+ * A single targeting-rule field whose selector crosses an iframe boundary and
+ * is routed to the sub-frame for local resolution. (mirrors {@link ResolveFieldTarget}).
+ */
+type IframeTargetedField = {
+  selector: string;
+  fieldType: AutofillTargetingRuleType;
+  formCategory?: FormPurposeCategory;
+};
 
 export class CollectAutofillContentService implements CollectAutofillContentServiceInterface {
   private readonly sendExtensionMessage = sendExtensionMessage;
@@ -48,29 +75,55 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
    * [] = blocklisted (suppress autofill), [...] = use targeted fill
    */
   private pageTargetingRules: FormContent[] | null | undefined = undefined;
+  // Populated alongside `pageTargetingRules` from the background envelope. Sibling
+  // caches that short-circuit the per-call qualification cost (Half 1 + Half 2) on
+  // subsequent `getPageDetails()` calls for the same page load.
+  private ruleFailureFallback: boolean | undefined = undefined;
+  private ruleQualificationResult: QualificationResult | undefined = undefined;
+  private ruleQualificationService?: RuleQualificationService;
+  // Flipped true when this frame's own `getPageDetails` call resolves page
+  // details (targeted, heuristic, or bypass). Not flipped by
+  // `applyExternalTargetedFields`, which resolves using a parent frame's
+  // rule. Reset on cache-clear and on navigation. Read by the child-frame
+  // fallback handler to skip a redundant bypass when the parent dispatched
+  // to a frame that already filled from its own rule.
+  private resolvedFields = false;
   private _autofillFormElements: AutofillFormElements = new Map();
   private autofillFieldElements: AutofillFieldElements = new Map();
   private autofillFieldsByOpid: Map<string, FormFieldElement> = new Map();
   private currentLocationHref = "";
-  private intersectionObserver: IntersectionObserver | null = null;
+  private readonly intersectionObserver: IntersectionObserver;
   private elementInitializingIntersectionObserver: Set<Element> = new Set();
-  private mutationObserver: MutationObserver | null = null;
-  private mutationsQueue: MutationRecord[][] = [];
+  private readonly mutationObserver: MutationObserver;
+  private isMonitoring = false;
+  private pendingAttributeMutations: Map<Element, Set<string>> = new Map();
+  private pendingTopLayerTargets: Set<Element> = new Set();
+  // Attach the "toggle" listener at most once per element; WeakSet lets detached nodes GC.
+  private topLayerListenedElements = new WeakSet<Element>();
+  private pendingChildListUpdate = false;
+  private lastDetachedPurgeAt = -Infinity;
+  private readonly detachedPurgeThrottleMs = 1000;
   private updateAfterMutationIdleCallback: number | NodeJS.Timeout | null = null;
   private pendingOverlaySetup: Map<Element, NodeJS.Timeout | number> = new Map();
   private readonly overlaySetupDelayMs = 100;
-  private shadowDomCheckTimeout: NodeJS.Timeout | number | null = null;
-  private pendingShadowDomCheck = false;
-  private ownedExperienceTagNames: string[] = [];
+  // Constructed in the constructor body, not here: it closes over a field declared further down.
+  private readonly shadowTracker: ShadowHostHydrationTracker;
   private readonly updateAfterMutationTimeout = 1000;
-  private readonly shadowDomCheckTimeoutMs = 500;
   private readonly shadowDomCheckDebounceMs = 300;
   private lastMutationTimestamp = 0;
   private mutationBurstCount = 0;
   private readonly mutationCooldownMs = 500;
   private readonly maxMutationWaitMs = 5000;
-  private readonly formFieldQueryString;
-  private readonly debouncedProcessMutations = debounce(() => this.processMutations(), 100);
+  private formFieldQueryString;
+  /**
+   * Opt-in state for the page-controlled `data-bwignore` and `data-bwautofill`
+   * attributes. Both stay `false` until {@link attributeSettingsFetched} resolves,
+   * so an unanswered or failed fetch leaves the attributes unhonored.
+   */
+  private honorBitwardenIgnoreAttribute = false;
+  private honorBitwardenAutofillAttribute = false;
+  private readonly attributeSettingsFetched: Promise<void>;
+
   private readonly nonInputFormFieldTags = new Set(["textarea", "select"]);
   private readonly ignoredInputTypes = new Set([
     "hidden",
@@ -95,15 +148,141 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     private domQueryService: DomQueryService,
     private autofillOverlayContentService?: AutofillOverlayContentService,
   ) {
-    let inputQuery = "input:not([data-bwignore])";
+    this.formFieldQueryString = this.buildFormFieldQueryString();
+    this.attributeSettingsFetched = this.fetchAndSetBitwardenAttributeSettings();
+
+    this.mutationObserver = new MutationObserver(this.handleMutationObserverMutation);
+    this.intersectionObserver = new IntersectionObserver(this.handleFormElementIntersection, {
+      root: null,
+      rootMargin: "0px",
+      // Safari doesn't seem to function properly with a threshold of 1.
+      threshold: 0.9999,
+    });
+
+    // Match owned inline-menu hosts by identity, not tag name — a tag-name match would
+    // over-exclude same-tag page elements and is spoofable by the page.
+    this.domQueryService.setOwnedShadowHostPredicate(
+      (host) => this.autofillOverlayContentService?.isElementInlineMenu(host) ?? false,
+    );
+
+    this.shadowTracker = new ShadowHostHydrationTracker(
+      this.domQueryService,
+      this.mutationObserver,
+      () => this.debouncedRequirePageDetailsUpdate(),
+    );
+  }
+
+  /**
+   * Builds the selector used to find candidate form fields. The page-controlled
+   * `data-bwignore` and `data-bwautofill` attributes are only considered when
+   * the user has opted into honoring them.
+   */
+  private buildFormFieldQueryString(): string {
+    const ignoreAttributeFilter = this.honorBitwardenIgnoreAttribute ? ":not([data-bwignore])" : "";
+
+    let inputQuery = `input${ignoreAttributeFilter}`;
     for (const type of this.ignoredInputTypes) {
       inputQuery += `:not([type="${type}"])`;
     }
-    this.formFieldQueryString = `${inputQuery}, textarea:not([data-bwignore]), select:not([data-bwignore]), span[data-bwautofill]`;
+
+    const selectors = [
+      inputQuery,
+      `textarea${ignoreAttributeFilter}`,
+      `select${ignoreAttributeFilter}`,
+    ];
+
+    if (this.honorBitwardenAutofillAttribute) {
+      selectors.push("span[data-bwautofill]");
+    }
+
+    return selectors.join(", ");
+  }
+
+  /**
+   * Reads the Bitwarden-attribute opt-in settings once per content-script lifetime.
+   * A change to either setting takes effect on the next page load.
+   */
+  private async fetchAndSetBitwardenAttributeSettings(): Promise<void> {
+    let settings;
+    try {
+      settings = (await this.sendExtensionMessage("getBitwardenAutofillAttributeSettings"))?.result;
+    } catch {
+      return;
+    }
+
+    if (!settings) {
+      return;
+    }
+
+    this.honorBitwardenIgnoreAttribute = settings.honorBitwardenIgnoreAttribute === true;
+    this.honorBitwardenAutofillAttribute = settings.honorBitwardenAutofillAttribute === true;
+    this.formFieldQueryString = this.buildFormFieldQueryString();
+  }
+
+  /**
+   * Attaches the mutation observer to the document. The intersection
+   * observer is allocated at construction; it attaches per-field as
+   * fields are cached during page-details collection. Idempotent.
+   */
+  startMonitoring(): void {
+    if (this.isMonitoring) {
+      return;
+    }
+    this.isMonitoring = true;
+    this.currentLocationHref = globalThis.location.href;
+    // FIXME we might be able to use an alternate (less expensive) mutation observer setup when targeting rules are being used
+    this.mutationObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: Object.values(AUTOFILL_ATTRIBUTES),
+      childList: true,
+      subtree: true,
+    });
+    document.addEventListener("transitionend", this.handleOpacityTransitionEnd, true);
+  }
+
+  /**
+   * Detaches observers and clears monitoring-scoped state so a future
+   * `startMonitoring()` begins fresh against the current page. Idempotent.
+   */
+  stopMonitoring(): void {
+    this.isMonitoring = false;
+    if (this.updateAfterMutationIdleCallback !== null) {
+      cancelIdleCallbackPolyfill(this.updateAfterMutationIdleCallback);
+      this.updateAfterMutationIdleCallback = null;
+    }
+    this.pendingOverlaySetup.forEach((timeout) => globalThis.clearTimeout(timeout));
+    this.pendingOverlaySetup.clear();
+    this.mutationObserver.disconnect();
+    document.removeEventListener("transitionend", this.handleOpacityTransitionEnd, true);
+    this.clearFieldCache();
+    // Shadow-host tracking is monitoring-scoped; clear it so restart drops stale deadlines.
+    this.shadowTracker.reset();
+    this.noFieldsFound = false;
+    this.domRecentlyMutated = true;
+    this.currentLocationHref = "";
   }
 
   get autofillFormElements(): AutofillFormElements {
     return this._autofillFormElements;
+  }
+
+  // Only refresh the latch when a fresh walk will consume it. Both arms are load-bearing; see
+  // ShadowHostHydrationTracker.hasHostsAwaitingShadowRoot for why parked hosts don't count.
+  prepareForExplicitCollection = () => {
+    if (this.noFieldsFound || this.shadowTracker.hasHostsAwaitingShadowRoot()) {
+      this.domQueryService.refreshShadowDomStateForUserRequest();
+      this.noFieldsFound = false;
+      this.domRecentlyMutated = true;
+    }
+  };
+
+  /** Clears the field cache. */
+  private clearFieldCache() {
+    this.intersectionObserver.disconnect();
+    this._autofillFormElements.clear();
+    this.autofillFieldElements.clear();
+    this.autofillFieldsByOpid.clear();
+    this.elementInitializingIntersectionObserver.clear();
   }
 
   /**
@@ -119,26 +298,51 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
       this.setupInitialTopLayerListeners();
     }
 
-    // FIXME we might be able to use an alternate (less expensive) mutation observer setup when targeting rules are being used
-    if (this.mutationObserver === null) {
-      this.setupMutationObserver();
-    }
-
-    // FIXME should we move this logic down (e.g. allow a targeted rule to fill fields outside the viewport)?
-    if (this.intersectionObserver === null) {
-      this.setupIntersectionObserver();
-    }
+    await this.attributeSettingsFetched;
 
     // Check for targeting rules before running heuristic collection
     if (this.pageTargetingRules === undefined) {
-      this.pageTargetingRules =
-        (await this.sendExtensionMessage("getUrlAutofillTargetingRules")).result ?? null;
+      const { result } = await this.sendExtensionMessage("getUrlAutofillTargetingRules");
+      const envelope = result ?? { targetingRules: null, ruleFailureFallback: false };
+      this.pageTargetingRules = envelope.targetingRules;
+      this.ruleFailureFallback = envelope.ruleFailureFallback;
     }
 
     const targetingRules = this.pageTargetingRules;
+
+    // Rule qualification branch. When the envelope's `ruleFailureFallback`
+    // is set and a non-empty rule matches, run qualification once per page
+    // load and route on the result. On miss, pin `pageTargetingRules = null`
+    // so later calls on this document skip this branch and run the heuristic
+    // path. The null check on `ruleQualificationService` guards against the
+    // branch firing before the service is wired by content-script DI setup.
+    if (
+      this.ruleFailureFallback &&
+      targetingRules != null &&
+      targetingRules.length > 0 &&
+      this.ruleQualificationService
+    ) {
+      if (this.ruleQualificationResult === undefined) {
+        this.ruleQualificationResult = await this.ruleQualificationService.qualifyRule(
+          location.href,
+          targetingRules,
+        );
+      }
+      const qualification = this.ruleQualificationResult;
+      if (qualification.kind === "proceedTargeted") {
+        return this.getTargetedPageDetails(targetingRules);
+      }
+      this.pageTargetingRules = null;
+      return qualification.pageDetails;
+    }
+
     if (targetingRules != null) {
       if (targetingRules.length === 0) {
-        // Blocklisted; return empty page details, skip heuristics
+        // Blocklisted; return empty page details, skip heuristics. Flipping
+        // the flag keeps the child-frame fallback handler from running a
+        // bypass that would clear `pageTargetingRules` and override the
+        // blocklist.
+        this.resolvedFields = true;
         return this.getFormattedPageDetails({}, []);
       }
       return this.getTargetedPageDetails(targetingRules);
@@ -149,7 +353,7 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     }
 
     if (!this.domRecentlyMutated && this.autofillFieldElements.size) {
-      this.updateCachedAutofillFieldVisibility();
+      await this.updateCachedAutofillFieldVisibility();
 
       return this.getFormattedPageDetails(
         this.getFormattedAutofillFormsData(),
@@ -157,6 +361,15 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
       );
     }
 
+    return this.runHeuristicCollection();
+  }
+
+  /**
+   * Walks the DOM for forms and fields, builds the page details, and sets up
+   * overlay listeners. Shared by `getPageDetails` and
+   * `collectHeuristicPageDetailsBypass`.
+   */
+  private async runHeuristicCollection(): Promise<AutofillPageDetails> {
     const { formElements, formFieldElements } = this.queryAutofillFormAndFieldElements();
     const autofillFormsData: Record<string, AutofillForm> =
       this.buildAutofillFormsData(formElements);
@@ -172,8 +385,49 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     this.domRecentlyMutated = false;
     const pageDetails = this.getFormattedPageDetails(autofillFormsData, autofillFieldsData);
     this.setupOverlayListeners(pageDetails);
+    this.resolvedFields = true;
 
     return pageDetails;
+  }
+
+  /**
+   * Runs the heuristic collection path on the miss path, after clearing any
+   * targeted-rule state so the heuristic pass starts fresh. Called by
+   * `RuleQualificationService` when a matched rule fails qualification.
+   *
+   * The `cachedInScopeForms` parameter is reserved for a later optimization
+   * that reuses Half 2's field detection within the rule's in-scope forms
+   * rather than detecting them again. Not consumed yet; the heuristic walk
+   * runs over the full document.
+   */
+  async collectHeuristicPageDetailsBypass(
+    cachedInScopeForms?: InScopeFormsDetection,
+  ): Promise<AutofillPageDetails> {
+    // Only pin to null when the envelope was already fetched. For the
+    // iframe-dispatched fallback path the child may not have fetched its own
+    // envelope yet; preserving `undefined` keeps the next `getPageDetails`
+    // honoring the child's own blocklist entry.
+    if (this.pageTargetingRules !== undefined) {
+      this.pageTargetingRules = null;
+    }
+    this.autofillFieldElements.clear();
+    this.autofillFieldsByOpid.clear();
+    return this.runHeuristicCollection();
+  }
+
+  setRuleQualificationService(ruleQualificationService: RuleQualificationService): void {
+    this.ruleQualificationService = ruleQualificationService;
+  }
+
+  hasResolvedTargetedFields(): boolean {
+    return this.resolvedFields;
+  }
+
+  async handleRunFillAssistHeuristicFallback(): Promise<void> {
+    if (this.resolvedFields) {
+      return;
+    }
+    await this.collectHeuristicPageDetailsBypass();
   }
 
   /**
@@ -260,47 +514,35 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
    * first DOM match.
    */
   private getTargetedPageDetails(forms: FormContent[]): AutofillPageDetails {
-    const fields: AutofillField[] = [];
+    const targets: ResolveFieldTarget[] = forms.flatMap((form) =>
+      (Object.entries(form.fields) as Array<[AutofillTargetingRuleType, (string | string[])[]]>)
+        .filter(([, alternatives]) => alternatives?.length)
+        .map(([fieldType, selectorAlternatives]) => ({
+          fieldType,
+          selectorAlternatives,
+          formCategory: form.category,
+        })),
+    );
 
-    for (let formIndex = 0; formIndex < forms.length; formIndex++) {
-      const form = forms[formIndex];
+    const { localFields, iframeTargets } = this.resolveTargetedFields(targets);
+    this.routeIframeTargets(iframeTargets);
 
-      for (const [fieldType, selectorAlternatives] of Object.entries(form.fields)) {
-        if (!selectorAlternatives?.length) {
-          continue;
-        }
-
-        // Try each selector alternative in order, use the first match found.
-        // Composite selectors (string[]) are skipped for now; only single
-        // selectors (string) are supported.
-        let matchedElement: Element | null = null;
-        for (const selector of selectorAlternatives) {
-          if (typeof selector !== "string") {
-            continue;
-          }
-          matchedElement = this.domQueryService.queryDeepSelector(selector);
-          if (matchedElement) {
-            break;
-          }
-        }
-
-        if (!matchedElement) {
-          continue;
-        }
-
-        const fieldId = `targeted_field_${formIndex}_${fieldType}`;
-        const formFieldElement = matchedElement as ElementWithOpId<FormFieldElement>;
-        formFieldElement.opid = fieldId;
-
-        const autofillField = this.buildTargetedAutofillField(
-          formFieldElement,
-          fieldType as AutofillTargetingRuleType,
-          fields.length,
-        );
-
-        fields.push(autofillField);
-        this.autofillFieldElements.set(formFieldElement, autofillField);
-      }
+    // If this frame resolved no local targeted fields but already has fields cached
+    // from a prior applyExternalTargetedFields call, use those cached fields. This
+    // handles the case where an iframe's own getPageDetails() runs the targeting path
+    // (because targeting rules apply to the whole tab URL) but all selectors in the
+    // rules cross an iframe boundary that doesn't exist inside this frame — so the
+    // results are empty, and we must not overwrite the background's page-details entry
+    // with an empty payload.
+    if (!localFields.length && this.autofillFieldElements.size > 0) {
+      this.domRecentlyMutated = false;
+      const cachedPageDetails = this.getFormattedPageDetails(
+        this.getFormattedAutofillFormsData(),
+        this.getFormattedAutofillFieldsData(),
+      );
+      this.setupOverlayListeners(cachedPageDetails);
+      this.resolvedFields = true;
+      return cachedPageDetails;
     }
 
     this.domRecentlyMutated = false;
@@ -308,10 +550,241 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
      * @TODO check if need to utilize targeting rules for forms/submits within closed
      * shadow roots as well, in order to detect cipher additions/updates
      */
-    const pageDetails = this.getFormattedPageDetails({}, fields);
+    const pageDetails = this.getFormattedPageDetails({}, localFields);
     this.setupOverlayListeners(pageDetails);
+    this.resolvedFields = true;
 
     return pageDetails;
+  }
+
+  /**
+   * Applies externally-provided targeting rules to this frame. Called when the
+   * background dispatches `applyTargetedFields` after a parent frame's
+   * targeting rule selector crossed into this iframe. Resolves each selector
+   * locally if possible; if a routed selector itself crosses another iframe
+   * (multi-hop chain), re-routes via the background to the next frame.
+   * Re-sends collectPageDetailsResponse so the background updates its frame
+   * records.
+   *
+   * @param targetedFields - Selector/fieldType pairs resolved to this frame
+   */
+  async applyExternalTargetedFields(
+    targetedFields: { selector: string; fieldType: string; formCategory?: string }[],
+  ): Promise<void> {
+    const targets: ResolveFieldTarget[] = targetedFields.map((t) => ({
+      selectorAlternatives: [t.selector],
+      fieldType: t.fieldType as AutofillTargetingRuleType,
+      formCategory: t.formCategory as FormPurposeCategory,
+    }));
+
+    const { localFields, iframeTargets } = this.resolveTargetedFields(targets);
+    this.routeIframeTargets(iframeTargets);
+
+    // Symmetric to getTargetedPageDetails: if we resolved no local fields but
+    // already have cached fields from a prior applyExternalTargetedFields call,
+    // re-broadcast those instead of clobbering with an empty payload.
+    if (!localFields.length && this.autofillFieldElements.size > 0) {
+      this.domRecentlyMutated = false;
+      const cachedPageDetails = this.getFormattedPageDetails(
+        this.getFormattedAutofillFormsData(),
+        this.getFormattedAutofillFieldsData(),
+      );
+      void this.sendExtensionMessage("collectPageDetailsResponse", {
+        details: cachedPageDetails,
+        sender: "autofillInit",
+      });
+      return;
+    }
+
+    if (!localFields.length) {
+      return;
+    }
+
+    this.domRecentlyMutated = false;
+    const pageDetails = this.getFormattedPageDetails({}, localFields);
+    this.setupOverlayListeners(pageDetails);
+
+    void this.sendExtensionMessage("collectPageDetailsResponse", {
+      details: pageDetails,
+      sender: "autofillInit",
+    });
+  }
+
+  /**
+   * Resolves a flat list of field targets against the current frame's DOM.
+   * For each target, tries each selector alternative in order until one resolves
+   * locally or crosses into an iframe. Iframe-crossing selectors are
+   * accumulated into `iframeTargets` keyed by the iframe's URL so the caller
+   * can route them onward via the background.
+   *
+   * Termination guarantee: when invoked recursively across frames, each hop
+   * strips at least one `>>>` segment from the routed selector, so a selector
+   * with N segments terminates after at most N-1 hops.
+   */
+  private resolveTargetedFields(targets: ResolveFieldTarget[]): {
+    localFields: AutofillField[];
+    iframeTargets: Map<string, IframeTargetedField[]>;
+  } {
+    const localFields: AutofillField[] = [];
+    // Accumulates targets that live inside iframes, keyed by the iframe's URL.
+    // These are routed to the iframe's own content script instead of being
+    // collected here, so the existing sub-frame offset infrastructure handles
+    // their positioning correctly.
+    const iframeTargets = new Map<string, IframeTargetedField[]>();
+
+    for (let targetIndex = 0; targetIndex < targets.length; targetIndex++) {
+      const { selectorAlternatives, fieldType, formCategory } = targets[targetIndex];
+      if (!selectorAlternatives?.length) {
+        continue;
+      }
+
+      for (const selectorOrGroup of selectorAlternatives) {
+        // An alternative is either a single selector (string) or a multi-input
+        // group (string[]). Example: a 6-digit one-time code split across
+        // inputs. Normalize to a group so the resolution logic is uniform.
+        const groupSelectors = Array.isArray(selectorOrGroup) ? selectorOrGroup : [selectorOrGroup];
+        const isMultiInputGroup = groupSelectors.length > 1;
+        let matchedInThisAlternative = 0;
+
+        for (const selector of groupSelectors) {
+          if (typeof selector !== "string") {
+            continue;
+          }
+
+          // An iframe-piercing selector is always resolved via routing; local
+          // resolution is never attempted on the same selector, even when the
+          // iframe isn't reachable (srcdoc, about:blank). The counter only
+          // increments on a routed selector so a group of unroutable crossings
+          // still falls through to the next alternative.
+          const iframeCrossing = this.domQueryService.findIframeCrossing(selector);
+          if (iframeCrossing) {
+            if (
+              this.tryRouteIframeCrossing(iframeCrossing, fieldType, formCategory, iframeTargets)
+            ) {
+              matchedInThisAlternative++;
+            }
+            continue;
+          }
+
+          // Group members share a target index; a group suffix keeps each
+          // member's opid unique. Single-selector targets keep the original
+          // opid shape.
+          const groupSuffix = isMultiInputGroup ? `_${matchedInThisAlternative}` : "";
+          if (
+            this.tryResolveLocalSelector(
+              selector,
+              targetIndex,
+              fieldType,
+              formCategory,
+              groupSuffix,
+              localFields,
+            )
+          ) {
+            matchedInThisAlternative++;
+          }
+        }
+
+        if (matchedInThisAlternative > 0) {
+          break;
+        }
+      }
+    }
+
+    return { localFields, iframeTargets };
+  }
+
+  /**
+   * Queues an iframe-crossing selector for routing to the target frame's
+   * content script. Returns true when the iframe reports a routable `src`
+   * (so the caller can count a successful match). An iframe with an empty
+   * src (srcdoc, about:blank) is deferred — returns false without routing.
+   * The caller is responsible for not falling back to local resolution on
+   * an iframe-crossing selector regardless of this return value.
+   */
+  private tryRouteIframeCrossing(
+    iframeCrossing: { iframeElement: HTMLIFrameElement; innerSelector: string },
+    fieldType: AutofillTargetingRuleType,
+    formCategory: FormPurposeCategory | undefined,
+    iframeTargets: Map<string, IframeTargetedField[]>,
+  ): boolean {
+    const { iframeElement, innerSelector } = iframeCrossing;
+    const iframeSrc = iframeElement.contentDocument?.location?.href || iframeElement.src;
+    if (!iframeSrc) {
+      return false;
+    }
+    if (!iframeTargets.has(iframeSrc)) {
+      iframeTargets.set(iframeSrc, []);
+    }
+    iframeTargets.get(iframeSrc)!.push({
+      selector: innerSelector,
+      fieldType,
+      formCategory,
+    });
+    return true;
+  }
+
+  /**
+   * Resolves the selector locally (direct element or shadow DOM). On a match,
+   * stamps the element's opid, builds a targeted AutofillField, and caches it.
+   * Returns true on a match, false otherwise.
+   */
+  private tryResolveLocalSelector(
+    selector: string,
+    targetIndex: number,
+    fieldType: AutofillTargetingRuleType,
+    formCategory: FormPurposeCategory | undefined,
+    groupSuffix: string,
+    localFields: AutofillField[],
+  ): boolean {
+    const matchedElement = this.domQueryService.queryDeepSelector(selector);
+    if (!matchedElement) {
+      return false;
+    }
+    const fieldId = `targeted_field_${targetIndex}_${fieldType}${groupSuffix}`;
+    const formFieldElement = matchedElement as ElementWithOpId<FormFieldElement>;
+    formFieldElement.opid = fieldId;
+
+    const autofillField = this.buildTargetedAutofillField(
+      formFieldElement,
+      fieldType,
+      localFields.length,
+      formCategory,
+    );
+    localFields.push(autofillField);
+    this.cacheAutofillFieldElement(localFields.length - 1, formFieldElement, autofillField);
+    return true;
+  }
+
+  /**
+   * Resets the cached targeting-rules. Invoked when the background signals
+   * that the user disabled fill assist mid-session.
+   */
+  clearCachedTargetingRules(): void {
+    this.pageTargetingRules = undefined;
+    this.ruleFailureFallback = undefined;
+    this.ruleQualificationResult = undefined;
+    this.resolvedFields = false;
+  }
+
+  /**
+   * Fire-and-forget dispatch of accumulated iframe-crossing selectors to the
+   * background, which routes each batch to the matching frame's content script.
+   * The receiving frame's `applyExternalTargetedFields` will resolve locally
+   * or re-route onward, enabling multi-hop chains.
+   */
+  private routeIframeTargets(iframeTargets: Map<string, IframeTargetedField[]>): void {
+    for (const [iframeSrc, iframeTargetedFields] of iframeTargets) {
+      void this.sendExtensionMessage("routeTargetedFieldsToFrame", {
+        iframeSrc,
+        iframeTargetedFields,
+      }).catch((error: unknown) => {
+        // eslint-disable-next-line no-console
+        console.warn(
+          `[CollectAutofillContent] Failed to route targeted fields for iframe ${iframeSrc}:`,
+          error,
+        );
+      });
+    }
   }
 
   /**
@@ -322,6 +795,7 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     element: ElementWithOpId<FormFieldElement>,
     fieldType: AutofillTargetingRuleType,
     index: number,
+    formCategory?: FormPurposeCategory,
   ): AutofillField {
     const field = new AutofillField();
     field.opid = element.opid;
@@ -337,8 +811,9 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     field.title = element.getAttribute("title");
     field.tagName = element.tagName?.toLowerCase();
     field.type = (element as HTMLInputElement).type?.toLowerCase() || undefined;
-    field.fieldQualifier = fieldType as AutofillField["fieldQualifier"];
+    field.fieldQualifier = fieldType;
     field.targeted = true;
+    field.formCategory = formCategory;
     return field;
   }
 
@@ -348,15 +823,17 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
    *
    * @private
    */
-  private updateCachedAutofillFieldVisibility() {
-    this.autofillFieldElements.forEach(async (autofillField, element) => {
-      const previouslyViewable = autofillField.viewable;
-      autofillField.viewable = await this.domElementVisibilityService.isElementViewable(element);
+  private async updateCachedAutofillFieldVisibility() {
+    await Promise.all(
+      Array.from(this.autofillFieldElements, async ([element, autofillField]) => {
+        const previouslyViewable = autofillField.viewable;
+        autofillField.viewable = await this.domElementVisibilityService.isElementViewable(element);
 
-      if (!previouslyViewable && autofillField.viewable) {
-        this.setupOverlayOnField(element, autofillField);
-      }
-    });
+        if (!previouslyViewable && autofillField.viewable) {
+          this.setupOverlayOnField(element, autofillField);
+        }
+      }),
+    );
   }
 
   /**
@@ -381,13 +858,57 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
         opid: formElement.opid,
         htmlAction: this.getFormActionAttribute(formElement),
         htmlName: this.getPropertyOrAttribute(formElement, AUTOFILL_ATTRIBUTES.NAME),
-        htmlClass: this.getPropertyOrAttribute(formElement, AUTOFILL_ATTRIBUTES.CLASS),
+        htmlClass: this.getPropertyOrAttribute(formElement, "class") ?? "",
         htmlID: this.getPropertyOrAttribute(formElement, AUTOFILL_ATTRIBUTES.ID),
         htmlMethod: this.getPropertyOrAttribute(formElement, AUTOFILL_ATTRIBUTES.METHOD),
+        htmlAncestorHeadings: this.getAncestorHeadings(formElement),
       } as AutofillForm);
     }
 
     return this.getFormattedAutofillFormsData();
+  }
+
+  /**
+   * Headings inside the form's nearest section/article/main/aside/form ancestor,
+   * ordered by depth of common ancestor (closest first). Sibling-form headings skipped.
+   */
+  private getAncestorHeadings(formElement: HTMLFormElement): string[] {
+    const scope = formElement.parentElement?.closest("section, article, main, aside");
+    if (!scope) {
+      return [];
+    }
+
+    const ancestorDepths = new Map<Element, number>();
+    let cursor: Element | null = formElement;
+    let depth = 0;
+    while (cursor) {
+      ancestorDepths.set(cursor, depth++);
+      if (cursor === scope) {
+        break;
+      }
+      cursor = cursor.parentElement;
+    }
+
+    return Array.from(scope.querySelectorAll("h1, h2, h3, h4, h5, h6"))
+      .flatMap((heading) => {
+        const f = heading.closest("form");
+        if (f !== null && f !== formElement) {
+          return [];
+        }
+        const text = this.getTextContentFromElement(heading);
+        if (!text) {
+          return [];
+        }
+        // Every retained heading lives under `scope`, and `scope` is in `ancestorDepths`,
+        // so the walk always terminates at a known ancestor.
+        let ancestor: Element = heading;
+        while (!ancestorDepths.has(ancestor)) {
+          ancestor = ancestor.parentElement!;
+        }
+        return [{ text, distance: ancestorDepths.get(ancestor)! }];
+      })
+      .sort((a, b) => a.distance - b.distance)
+      .map((entry) => entry.text);
   }
 
   /**
@@ -467,8 +988,8 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
       formFieldElements = this.domQueryService.query<FormFieldElement>(
         globalThis.document.documentElement,
         this.formFieldQueryString,
-        (node: Node) => this.isNodeFormFieldElement(node),
-        this.mutationObserver ?? undefined,
+        (element: Element) => this.isElementFormFieldElement(element),
+        this.mutationObserver,
       );
     }
 
@@ -526,6 +1047,9 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     if (index >= 0 && existingAutofillField) {
       existingAutofillField.opid = element.opid;
       existingAutofillField.elementNumber = index;
+      // A cached field may have been shown or hidden since it was first collected.
+      existingAutofillField.viewable =
+        await this.domElementVisibilityService.isElementViewable(element);
       this.autofillFieldElements.set(element, existingAutofillField);
 
       return existingAutofillField;
@@ -538,18 +1062,18 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
       viewable: await this.domElementVisibilityService.isElementViewable(element),
       htmlID: this.getPropertyOrAttribute(element, AUTOFILL_ATTRIBUTES.ID),
       htmlName: this.getPropertyOrAttribute(element, AUTOFILL_ATTRIBUTES.NAME),
-      htmlClass: this.getPropertyOrAttribute(element, AUTOFILL_ATTRIBUTES.CLASS),
+      htmlClass: this.getPropertyOrAttribute(element, "class"),
       tabindex: this.getPropertyOrAttribute(element, AUTOFILL_ATTRIBUTES.TABINDEX),
       title: this.getPropertyOrAttribute(element, AUTOFILL_ATTRIBUTES.TITLE),
       tagName: this.getAttributeLowerCase(element, "tagName"),
       dataSetValues: this.getDataSetValues(element),
     };
 
+    // FIXME should a targeted rule be allowed to fill non-viewable fields
+    // without waiting for them to enter the viewport?
     if (!autofillFieldBase.viewable) {
       this.elementInitializingIntersectionObserver.add(element);
-      if (this.intersectionObserver !== null) {
-        this.intersectionObserver.observe(element);
-      }
+      this.intersectionObserver.observe(element);
     }
 
     if (elementIsSpanElement(element)) {
@@ -586,6 +1110,10 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
         ? this.getSelectElementOptions(element as HTMLSelectElement)
         : null,
       form: fieldFormElement ? this.getPropertyOrAttribute(fieldFormElement, "opid") : null,
+      "aria-describedby": this.getPropertyOrAttribute(
+        element,
+        AUTOFILL_ATTRIBUTES.ARIA_DESCRIBEDBY,
+      ),
       "aria-hidden": this.getAttributeBoolean(element, AUTOFILL_ATTRIBUTES.ARIA_HIDDEN, true),
       "aria-disabled": this.getAttributeBoolean(element, AUTOFILL_ATTRIBUTES.ARIA_DISABLED, true),
       "aria-haspopup": this.getAttributeBoolean(element, AUTOFILL_ATTRIBUTES.ARIA_HASPOPUP, true),
@@ -1075,24 +1603,27 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     const formElements: HTMLFormElement[] = [];
     const formFieldElements: FormFieldElement[] = [];
 
-    const queriedElements = this.domQueryService.query<HTMLElement>(
-      globalThis.document.documentElement,
-      `form, ${this.formFieldQueryString}`,
-      (node: Node) => {
-        if (nodeIsFormElement(node)) {
-          formElements.push(node);
-          return true;
-        }
+    // The collection walk is the only enrollment path for hosts that predate the observer.
+    const { elements: queriedElements, unresolvedHosts } =
+      this.domQueryService.queryWithUnresolvedShadowHosts<HTMLElement>(
+        globalThis.document.documentElement,
+        (element: Element) => {
+          if (elementIsFormElement(element)) {
+            formElements.push(element);
+            return true;
+          }
 
-        if (this.isNodeFormFieldElement(node)) {
-          formFieldElements.push(node as FormFieldElement);
-          return true;
-        }
+          if (this.isElementFormFieldElement(element)) {
+            formFieldElements.push(element as FormFieldElement);
+            return true;
+          }
 
-        return false;
-      },
-      this.mutationObserver ?? undefined,
-    );
+          return false;
+        },
+        this.mutationObserver,
+      );
+
+    this.shadowTracker.reconcileFromScan(unresolvedHosts);
 
     if (formElements.length || formFieldElements.length) {
       return { formElements, formFieldElements };
@@ -1105,7 +1636,7 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
         continue;
       }
 
-      if (this.isNodeFormFieldElement(element)) {
+      if (this.isElementFormFieldElement(element)) {
         formFieldElements.push(element);
       }
     }
@@ -1114,27 +1645,27 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
   }
 
   /**
-   * Checks if the passed node is a form field element.
-   * @param {Node} node
-   * @returns {boolean}
-   * @private
+   * Checks if the passed node is a form field element. Mirrors the filter used
+   * by the heuristic collection pass: excludes ignored input types and
+   * `data-bwignore` elements.
+   * @param element the element to check.
+   * @returns whether the element is a form field element.
    */
-  private isNodeFormFieldElement(node: Node): boolean {
-    if (!nodeIsElement(node)) {
-      return false;
-    }
-
-    const nodeTagName = node.tagName.toLowerCase();
+  isElementFormFieldElement(element: Element): boolean {
+    const nodeTagName = element.tagName.toLowerCase();
 
     const nodeIsSpanElementWithAutofillAttribute =
-      nodeTagName === "span" && node.hasAttribute("data-bwautofill");
+      this.honorBitwardenAutofillAttribute &&
+      nodeTagName === "span" &&
+      element.hasAttribute("data-bwautofill");
     if (nodeIsSpanElementWithAutofillAttribute) {
       return true;
     }
 
-    const nodeHasBwIgnoreAttribute = node.hasAttribute("data-bwignore");
+    const nodeHasBwIgnoreAttribute =
+      this.honorBitwardenIgnoreAttribute && element.hasAttribute("data-bwignore");
     const nodeIsValidInputElement =
-      nodeTagName === "input" && !this.ignoredInputTypes.has((node as HTMLInputElement).type);
+      nodeTagName === "input" && !this.ignoredInputTypes.has((element as HTMLInputElement).type);
     if (nodeIsValidInputElement && !nodeHasBwIgnoreAttribute) {
       return true;
     }
@@ -1154,21 +1685,12 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     }
   };
 
-  /**
-   * Sets up a mutation observer on the body of the document. Observes changes to
-   * DOM elements to ensure we have an updated set of autofill field data.
-   * @private
-   */
-  private setupMutationObserver() {
-    this.currentLocationHref = globalThis.location.href;
-    this.mutationObserver = new MutationObserver(this.handleMutationObserverMutation);
-    this.mutationObserver.observe(document.documentElement, {
-      attributes: true,
-      /** Mutations to node attributes NOT on this list will not be observed! */
-      attributeFilter: Object.values(AUTOFILL_ATTRIBUTES),
-      childList: true,
-      subtree: true,
-    });
+  private get hasPendingWork(): boolean {
+    return (
+      this.pendingAttributeMutations.size > 0 ||
+      this.pendingTopLayerTargets.size > 0 ||
+      this.pendingChildListUpdate
+    );
   }
 
   /**
@@ -1184,29 +1706,71 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
       return;
     }
 
+    // Throttled; runs every wake so detached nodes are reclaimed even when no drain is scheduled.
+    this.purgeDetachedNodesIfDue();
+
     const hasMutationsInShadowRoot = this.domQueryService.checkMutationsInShadowRoots(mutations);
 
     if (hasMutationsInShadowRoot) {
       this.debouncedRequirePageDetailsUpdate();
     }
 
-    if (!this.pendingShadowDomCheck) {
-      this.pendingShadowDomCheck = true;
+    // New-shadow-root detection only runs when a batch actually added nodes;
+    // attribute/character-data mutations can't introduce shadow roots.
+    const hasAddedNodes = mutations.some((m) => (m.addedNodes?.length ?? 0) > 0);
+    if (hasAddedNodes) {
+      this.shadowTracker.noteAddedNodes(mutations);
+    }
 
-      if (this.shadowDomCheckTimeout) {
-        clearTimeout(this.shadowDomCheckTimeout);
+    // Drain only when idle AND this batch added work; no-op drains are pure overhead.
+    const queueWasIdle = !this.hasPendingWork;
+
+    for (const mutation of mutations) {
+      if (mutation.type === "attributes") {
+        if (!nodeIsElement(mutation.target)) {
+          continue;
+        }
+        const attributeName = mutation.attributeName?.toLowerCase();
+        if (!attributeName) {
+          continue;
+        }
+        const target = mutation.target;
+        let attributeNames = this.pendingAttributeMutations.get(target);
+        if (!attributeNames) {
+          attributeNames = new Set();
+          this.pendingAttributeMutations.set(target, attributeNames);
+        }
+        attributeNames.add(attributeName);
+        if (this.isPopoverAttribute(attributeName)) {
+          this.pendingTopLayerTargets.add(target);
+        }
+      } else if (mutation.type === "childList") {
+        // Gate the noFieldsFound-invalidating flag; skip the walk once it's set.
+        if (!this.pendingChildListUpdate && this.mutationAddsOrRemovesFormField(mutation)) {
+          this.pendingChildListUpdate = true;
+        }
+        for (const node of mutation.addedNodes ?? []) {
+          if (!nodeIsElement(node)) {
+            continue;
+          }
+          if (this.shouldListenToTopLayerCandidate(node)) {
+            this.pendingTopLayerTargets.add(node);
+          }
+          // A popover or dialog nested under a non-candidate added node is still promoted to
+          // the top layer, so it can obscure the inline menu. The added node itself is the only
+          // thing checked above, so walk its descendants to register nested candidates too.
+          for (const descendant of node.querySelectorAll("[popover], dialog")) {
+            if (this.shouldListenToTopLayerCandidate(descendant)) {
+              this.pendingTopLayerTargets.add(descendant);
+            }
+          }
+        }
       }
-
-      this.shadowDomCheckTimeout = setTimeout(() => {
-        this.handleNewShadowRoots();
-        this.pendingShadowDomCheck = false;
-      }, this.shadowDomCheckTimeoutMs);
     }
 
-    if (!this.mutationsQueue.length) {
-      requestIdleCallbackPolyfill(this.debouncedProcessMutations, { timeout: 500 });
+    if (queueWasIdle && this.hasPendingWork) {
+      requestIdleCallbackPolyfill(this.processMutations, { timeout: 500 });
     }
-    this.mutationsQueue.push(mutations);
   };
 
   /**
@@ -1225,124 +1789,171 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     }
     this.noFieldsFound = false;
 
-    this._autofillFormElements.clear();
-    this.autofillFieldElements.clear();
-    this.autofillFieldsByOpid.clear();
+    // Targeting rules are URL-scoped and gated by user/feature state at fetch
+    // time; the new URL must re-fetch to pick up rule and gate changes.
+    this.pageTargetingRules = undefined;
+    this.ruleFailureFallback = undefined;
+    this.ruleQualificationResult = undefined;
+    this.resolvedFields = false;
+
+    this.clearFieldCache();
 
     // Reset shadow root tracking on navigation
     this.domQueryService.resetObservedShadowRoots();
+    this.shadowTracker.reset();
 
     this.updateAutofillElementsAfterMutation();
   }
 
-  /**
-   * Handles the processing of all mutations in the mutations queue. Will trigger
-   * within an idle callback to help with performance and prevent excessive updates.
-   */
   private processMutations = () => {
-    const queueLength = this.mutationsQueue.length;
+    // Swap first so reentrant mutations during processing land in fresh structures
+    // and drain on the next cycle, mirroring the queue-swap the previous design relied on.
+    const drainingAttributeMutations = this.pendingAttributeMutations;
+    const drainingTopLayer = this.pendingTopLayerTargets;
+    const childListNeeded = this.pendingChildListUpdate;
+    this.pendingAttributeMutations = new Map();
+    this.pendingTopLayerTargets = new Set();
+    this.pendingChildListUpdate = false;
 
-    for (let queueIndex = 0; queueIndex < queueLength; queueIndex++) {
-      const mutations = this.mutationsQueue[queueIndex];
-      const processMutationRecords = () => {
-        this.processMutationRecords(mutations);
+    // Drain-time purge: throttled, so this only does work when the window elapsed since the wake-purge.
+    this.purgeDetachedNodesIfDue();
 
-        if (queueIndex === queueLength - 1 && this.domRecentlyMutated) {
-          this.updateAutofillElementsAfterMutation();
-        }
-      };
-
-      requestIdleCallbackPolyfill(processMutationRecords, { timeout: 500 });
+    if (drainingAttributeMutations.size === 0 && drainingTopLayer.size === 0 && !childListNeeded) {
+      return;
     }
 
-    this.mutationsQueue = [];
+    requestIdleCallbackPolyfill(
+      () => {
+        for (const element of drainingTopLayer) {
+          this.setupTopLayerCandidateListener(element);
+        }
+        if (childListNeeded) {
+          // Full rebuild re-reads every attribute, so the per-attribute path is redundant here.
+          this.requirePageDetailsUpdate();
+        } else {
+          for (const [target, attributeNames] of drainingAttributeMutations) {
+            for (const attributeName of attributeNames) {
+              this.applyAttributeMutation(target, attributeName);
+            }
+          }
+        }
+
+        if (this.domRecentlyMutated) {
+          this.updateAutofillElementsAfterMutation();
+        }
+      },
+      { timeout: 500 },
+    );
   };
 
-  /**
-   * Triggers several flags that indicate that a collection of page details should
-   * occur again on a subsequent call after a mutation has been observed in the DOM.
-   */
+  private applyAttributeMutation(target: Element, attributeName: string): void {
+    if (!target.isConnected) {
+      return;
+    }
+    const form = this._autofillFormElements.get(target as ElementWithOpId<HTMLFormElement>);
+    if (form) {
+      this.updateAutofillFormElementData(
+        attributeName,
+        target as ElementWithOpId<HTMLFormElement>,
+        form,
+      );
+      return;
+    }
+    const field = this.autofillFieldElements.get(target as ElementWithOpId<FormFieldElement>);
+    if (field) {
+      this.updateAutofillFieldElementData(
+        attributeName,
+        target as ElementWithOpId<FormFieldElement>,
+        field,
+      );
+    }
+  }
+
+  // One sweep per throttle window; -Infinity start lets the first call always run.
+  private purgeDetachedNodesIfDue(): void {
+    const now = performance.now();
+    if (now - this.lastDetachedPurgeAt < this.detachedPurgeThrottleMs) {
+      return;
+    }
+    this.lastDetachedPurgeAt = now;
+    this.purgeDetachedFieldMetadata();
+    this.domQueryService.purgeDetachedShadowRoots();
+  }
+
+  private purgeDetachedFieldMetadata(): void {
+    for (const formElement of this._autofillFormElements.keys()) {
+      if (!formElement.isConnected) {
+        this._autofillFormElements.delete(formElement);
+      }
+    }
+    for (const fieldElement of this.autofillFieldElements.keys()) {
+      if (!fieldElement.isConnected) {
+        this.autofillFieldElements.delete(fieldElement);
+      }
+    }
+    for (const [opid, fieldElement] of this.autofillFieldsByOpid) {
+      if (!fieldElement.isConnected) {
+        this.autofillFieldsByOpid.delete(opid);
+      }
+    }
+  }
+
+  // Flag-only. Callers schedule explicitly so the rebuild funnel stays narrow.
   private requirePageDetailsUpdate() {
     this.domRecentlyMutated = true;
     if (this.autofillOverlayContentService) {
       this.autofillOverlayContentService.pageDetailsUpdateRequired = true;
     }
     this.noFieldsFound = false;
-    this.updateAutofillElementsAfterMutation();
   }
 
-  /**
-   * Debounced version of requirePageDetailsUpdate to prevent excessive updates
-   */
   private debouncedRequirePageDetailsUpdate = debounce(() => {
     this.requirePageDetailsUpdate();
+    this.updateAutofillElementsAfterMutation();
   }, this.shadowDomCheckDebounceMs);
 
-  /**
-   * Detects new shadow roots and schedules a page details update if any are found.
-   * This is called periodically to catch shadow roots added after initial page load.
-   * The update is debounced to prevent excessive collection triggers.
-   * @private
-   */
-  private handleNewShadowRoots = () => {
-    const hasNewShadowRoots = this.domQueryService.checkForNewShadowRoots();
-    if (hasNewShadowRoots) {
-      this.debouncedRequirePageDetailsUpdate();
-    }
-  };
-  /**
-   * Processes all mutation records encountered by the mutation observer.
-   *
-   * @param mutations - The mutation record to process
-   */
-  private processMutationRecords(mutations: MutationRecord[]) {
-    for (let mutationIndex = 0; mutationIndex < mutations.length; mutationIndex++) {
-      const mutation: MutationRecord = mutations[mutationIndex];
-      const processMutationRecord = () => this.processMutationRecord(mutation);
-      requestIdleCallbackPolyfill(processMutationRecord, { timeout: 500 });
-    }
+  private mutationAddsOrRemovesFormField(mutation: MutationRecord): boolean {
+    return (
+      this.nodeListContainsFormField(mutation.addedNodes) ||
+      this.nodeListContainsFormField(mutation.removedNodes)
+    );
   }
 
-  /**
-   * Processes a single mutation record and updates the autofill elements if necessary.
-   * @param mutation
-   * @private
-   */
-  private processMutationRecord(mutation: MutationRecord) {
-    this.handleTopLayerChanges(mutation);
-
-    if (
-      mutation.type === "childList" &&
-      (this.isAutofillElementNodeMutated(mutation.removedNodes, true) ||
-        this.isAutofillElementNodeMutated(mutation.addedNodes))
-    ) {
-      this.requirePageDetailsUpdate();
-      return;
+  private nodeListContainsFormField(nodes: NodeList | undefined): boolean {
+    if (!nodes) {
+      return false;
     }
-
-    if (mutation.type === "attributes") {
-      this.handleAutofillElementAttributeMutation(mutation);
+    for (const node of nodes) {
+      if (!nodeIsElement(node)) {
+        continue;
+      }
+      if (
+        node.matches(this.formFieldQueryString) ||
+        node.querySelector(this.formFieldQueryString) !== null
+      ) {
+        return true;
+      }
     }
+    return false;
   }
 
   private setupTopLayerCandidateListener = (element: Element) => {
     const overlayService = this.autofillOverlayContentService;
     if (overlayService !== undefined) {
-      const ownedTags = overlayService.getOwnedInlineMenuTagNames() || [];
-      this.ownedExperienceTagNames = ownedTags;
-
-      if (!ownedTags.includes(element.tagName)) {
-        const toggleListener = (event: Event) => {
-          if ((event as ToggleEvent).newState === "open") {
-            // Add a slight delay (but faster than a user's reaction), to ensure the layer
-            // positioning happens after any triggered toggle has completed.
-            setTimeout(() => {
-              overlayService.refreshMenuLayerPosition();
-            }, 100);
-          }
-        };
-        element.addEventListener("toggle", toggleListener);
-
+      if (!overlayService.isElementInlineMenu(element)) {
+        if (!this.topLayerListenedElements.has(element)) {
+          this.topLayerListenedElements.add(element);
+          const toggleListener = (event: Event) => {
+            if ((event as ToggleEvent).newState === "open") {
+              // Add a slight delay (but faster than a user's reaction), to ensure the layer
+              // positioning happens after any triggered toggle has completed.
+              setTimeout(() => {
+                overlayService.refreshMenuLayerPosition();
+              }, 100);
+            }
+          };
+          element.addEventListener("toggle", toggleListener);
+        }
         overlayService.refreshMenuLayerPosition();
       }
     }
@@ -1356,163 +1967,14 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
 
   private shouldListenToTopLayerCandidate = (element: Element) => {
     return (
-      !this.ownedExperienceTagNames.includes(element.tagName) &&
+      // Excluded by element identity, since Firefox renders the inline menu as plain `div`s
+      !this.autofillOverlayContentService?.isElementInlineMenu(element) &&
       (element.tagName === "DIALOG" ||
         Array.from(element.attributes || []).some((attribute) =>
           this.isPopoverAttribute(attribute.name),
         ))
     );
   };
-
-  /**
-   * Checks if a mutation record is related features that utilize the top layer.
-   * If so, it then calls `setupTopLayerElementListener` for future event
-   * listening on the relevant element.
-   *
-   * @param mutation - The MutationRecord to check
-   */
-  private handleTopLayerChanges = (mutation: MutationRecord) => {
-    // Check attribute mutations
-    if (mutation.type === "attributes" && this.isPopoverAttribute(mutation.attributeName)) {
-      this.setupTopLayerCandidateListener(mutation.target as Element);
-    }
-
-    // Check added nodes for dialog or popover attributes
-    if (mutation.type === "childList" && mutation.addedNodes?.length > 0) {
-      for (const node of mutation.addedNodes) {
-        const mutationElement = node as Element;
-
-        if (this.shouldListenToTopLayerCandidate(mutationElement)) {
-          this.setupTopLayerCandidateListener(mutationElement);
-        }
-      }
-    }
-
-    return;
-  };
-
-  /**
-   * Checks if the passed nodes either contain or are autofill elements.
-   *
-   * @param nodes - The nodes to check
-   * @param isRemovingNodes - Whether the nodes are being removed
-   */
-  private isAutofillElementNodeMutated(nodes: NodeList, isRemovingNodes = false): boolean {
-    if (!nodes.length) {
-      return false;
-    }
-
-    let isElementMutated = false;
-    let mutatedElements: HTMLElement[] = [];
-    for (let index = 0; index < nodes.length; index++) {
-      const node = nodes[index];
-      if (!nodeIsElement(node)) {
-        continue;
-      }
-
-      if (nodeIsFormElement(node) || this.isNodeFormFieldElement(node)) {
-        mutatedElements.push(node as HTMLElement);
-      }
-
-      const autofillElements = this.domQueryService.query<HTMLElement>(
-        node,
-        `form, ${this.formFieldQueryString}`,
-        (walkerNode: Node) =>
-          nodeIsFormElement(walkerNode) || this.isNodeFormFieldElement(walkerNode),
-        this.mutationObserver ?? undefined,
-        true,
-      );
-
-      if (autofillElements.length) {
-        mutatedElements = mutatedElements.concat(autofillElements);
-      }
-
-      if (mutatedElements.length) {
-        isElementMutated = true;
-      }
-    }
-
-    if (isRemovingNodes) {
-      for (let elementIndex = 0; elementIndex < mutatedElements.length; elementIndex++) {
-        const element = mutatedElements[elementIndex];
-        this.deleteCachedAutofillElement(
-          element as ElementWithOpId<HTMLFormElement> | ElementWithOpId<FormFieldElement>,
-        );
-      }
-    } else if (this.autofillOverlayContentService) {
-      this.setupOverlayListenersOnMutatedElements(mutatedElements);
-    }
-
-    return isElementMutated;
-  }
-
-  /**
-   * Sets up the overlay listeners on the passed mutated elements. This ensures
-   * that the overlay can appear on elements that are injected into the DOM after
-   * the initial page load.
-   *
-   * @param mutatedElements - HTML elements that have been mutated
-   */
-  private setupOverlayListenersOnMutatedElements(mutatedElements: Node[]) {
-    for (let elementIndex = 0; elementIndex < mutatedElements.length; elementIndex++) {
-      const node = mutatedElements[elementIndex];
-      const buildAutofillFieldItem = async () => {
-        if (
-          !this.isNodeFormFieldElement(node) ||
-          this.autofillFieldElements.get(node as ElementWithOpId<FormFieldElement>)
-        ) {
-          return;
-        }
-
-        // We are setting this item to a -1 index because we do not know its position in the DOM.
-        // This value should be updated with the next call to collect page details.
-        const formFieldElement = node as ElementWithOpId<FormFieldElement>;
-        const autofillField = await this.buildAutofillFieldItem(formFieldElement, -1);
-
-        // Set up overlay listeners for the new field if we have the overlay service
-        if (autofillField && this.autofillOverlayContentService) {
-          this.setupOverlayOnField(formFieldElement, autofillField);
-
-          if (this.domRecentlyMutated) {
-            this.updateAutofillElementsAfterMutation();
-          }
-        }
-      };
-
-      requestIdleCallbackPolyfill(buildAutofillFieldItem, { timeout: 1000 });
-    }
-  }
-
-  /**
-   * Deletes any cached autofill elements that have been
-   * removed from the DOM.
-   * @param {ElementWithOpId<HTMLFormElement> | ElementWithOpId<FormFieldElement>} element
-   * @private
-   */
-  private deleteCachedAutofillElement(
-    element: ElementWithOpId<HTMLFormElement> | ElementWithOpId<FormFieldElement>,
-  ) {
-    if (elementIsFormElement(element) && this._autofillFormElements.has(element)) {
-      this._autofillFormElements.delete(element);
-      return;
-    }
-
-    if (this.autofillFieldElements.has(element)) {
-      const autofillFieldData = this.autofillFieldElements.get(element);
-      this.autofillFieldElements.delete(element);
-      // Also remove from opid reverse index
-      if (autofillFieldData?.opid) {
-        this.autofillFieldsByOpid.delete(autofillFieldData.opid);
-      }
-    }
-
-    // Clear pending overlay setup timeout to prevent memory leak
-    const pendingTimeout = this.pendingOverlaySetup.get(element);
-    if (pendingTimeout) {
-      globalThis.clearTimeout(pendingTimeout);
-      this.pendingOverlaySetup.delete(element);
-    }
-  }
 
   /**
    * Updates the autofill elements after a DOM mutation has occurred.
@@ -1556,49 +2018,6 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
   }
 
   /**
-   * Handles observed DOM mutations related to an autofill element attribute.
-   * @param {MutationRecord} mutation
-   * @private
-   */
-  private handleAutofillElementAttributeMutation(mutation: MutationRecord) {
-    const targetElement = mutation.target;
-    if (!nodeIsElement(targetElement)) {
-      return;
-    }
-
-    const attributeName = mutation.attributeName?.toLowerCase();
-    if (attributeName === undefined) {
-      return;
-    }
-    const autofillForm = this._autofillFormElements.get(
-      targetElement as ElementWithOpId<HTMLFormElement>,
-    );
-
-    if (autofillForm) {
-      this.updateAutofillFormElementData(
-        attributeName,
-        targetElement as ElementWithOpId<HTMLFormElement>,
-        autofillForm,
-      );
-
-      return;
-    }
-
-    const autofillField = this.autofillFieldElements.get(
-      targetElement as ElementWithOpId<FormFieldElement>,
-    );
-    if (!autofillField) {
-      return;
-    }
-
-    this.updateAutofillFieldElementData(
-      attributeName,
-      targetElement as ElementWithOpId<FormFieldElement>,
-      autofillField,
-    );
-  }
-
-  /**
    * Updates the autofill form element data based on the passed attribute name.
    * @param {string} attributeName
    * @param {ElementWithOpId<HTMLFormElement>} element
@@ -1622,7 +2041,9 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
       },
       name: () => updateAttribute("htmlName"),
       id: () => updateAttribute("htmlID"),
-      class: () => updateAttribute("htmlClass"),
+      // Note: `class` is intentionally omitted — it is excluded from the
+      // MutationObserver attributeFilter to avoid callback storms on dynamic pages.
+      // htmlClass is refreshed on the next full page-detail collection.
       method: () => updateAttribute("htmlMethod"),
     };
 
@@ -1730,18 +2151,6 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
   }
 
   /**
-   * Sets up an IntersectionObserver to observe found form
-   * field elements that are not viewable in the viewport.
-   */
-  private setupIntersectionObserver() {
-    this.intersectionObserver = new IntersectionObserver(this.handleFormElementIntersection, {
-      root: null,
-      rootMargin: "0px",
-      threshold: 0.9999, // Safari doesn't seem to function properly with a threshold of 1,
-    });
-  }
-
-  /**
    * Handles observed form field elements that are not viewable in the viewport.
    * Will re-evaluate the visibility of the element and set up the autofill
    * overlay listeners on the field if it is viewable.
@@ -1759,9 +2168,7 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
 
       const cachedAutofillFieldElement = this.autofillFieldElements.get(formFieldElement);
       if (!cachedAutofillFieldElement) {
-        if (this.intersectionObserver !== null) {
-          this.intersectionObserver.unobserve(entry.target);
-        }
+        this.intersectionObserver.unobserve(entry.target);
         continue;
       }
 
@@ -1773,9 +2180,36 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
       cachedAutofillFieldElement.viewable = true;
       this.setupOverlayOnField(formFieldElement, cachedAutofillFieldElement);
 
-      if (this.intersectionObserver !== null) {
-        this.intersectionObserver.unobserve(entry.target);
+      this.intersectionObserver.unobserve(entry.target);
+    }
+  };
+
+  /**
+   * Handles the end of an opacity transition. Re-evaluates the visibility of non-viewable
+   * fields within the transitioned element, as a field collected while fading in will not
+   * trigger the IntersectionObserver once it becomes visible.
+   *
+   * @param event - The transitionend event
+   */
+  private handleOpacityTransitionEnd = async (event: TransitionEvent) => {
+    const target = event.target;
+    if (event.propertyName !== "opacity" || !(target instanceof Element)) {
+      return;
+    }
+
+    for (const [formFieldElement, autofillField] of this.autofillFieldElements) {
+      if (
+        autofillField.viewable ||
+        !target.contains(formFieldElement) ||
+        !(await this.domElementVisibilityService.isElementViewable(formFieldElement))
+      ) {
+        continue;
       }
+
+      autofillField.viewable = true;
+      this.setupOverlayOnField(formFieldElement, autofillField);
+
+      this.intersectionObserver.unobserve(formFieldElement);
     }
   };
 
@@ -1875,32 +2309,8 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
       this.domQueryService.query<HTMLInputElement>(
         globalThis.document.documentElement,
         `input[type="password"]`,
-        (node: Node) => nodeIsInputElement(node) && node.type === "password",
+        (element: Element) => elementIsInputElement(element) && element.type === "password",
       )?.length > 0
     );
-  }
-
-  /**
-   * Destroys the CollectAutofillContentService. Clears all
-   * timeouts and disconnects the mutation observer.
-   */
-  destroy() {
-    if (this.updateAfterMutationIdleCallback !== null) {
-      cancelIdleCallbackPolyfill(this.updateAfterMutationIdleCallback);
-      this.updateAfterMutationIdleCallback = null;
-    }
-    if (this.shadowDomCheckTimeout) {
-      clearTimeout(this.shadowDomCheckTimeout);
-    }
-    this.pendingOverlaySetup.forEach((timeout) => globalThis.clearTimeout(timeout));
-    this.pendingOverlaySetup.clear();
-    if (this.mutationObserver !== null) {
-      this.mutationObserver.disconnect();
-      this.mutationObserver = null;
-    }
-    if (this.intersectionObserver !== null) {
-      this.intersectionObserver.disconnect();
-      this.intersectionObserver = null;
-    }
   }
 }

@@ -1,73 +1,70 @@
-import { CommonModule } from "@angular/common";
-import { Component, inject, OnInit } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, input, OnInit } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { FormBuilder, Validators, ReactiveFormsModule, FormsModule } from "@angular/forms";
+import { FormBuilder, Validators, ReactiveFormsModule } from "@angular/forms";
 
-import { SendFileView } from "@bitwarden/common/tools/send/models/view/send-file.view";
-import { SendType } from "@bitwarden/common/tools/send/types/send-type";
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { MAX_SDK_FILE_SEND_SIZE_BYTES } from "@bitwarden/common/tools/send/services/send-api.service";
 import {
-  ButtonModule,
+  FileUploadComponent,
   FormFieldModule,
   SectionComponent,
+  ToastService,
   TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { SendFormService } from "../../abstractions/send-form.service";
 
-// FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
-// eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   selector: "tools-send-file-details",
   templateUrl: "./send-file-details.component.html",
   imports: [
-    ButtonModule,
-    CommonModule,
+    FileUploadComponent,
+    FormFieldModule,
     I18nPipe,
     ReactiveFormsModule,
-    FormFieldModule,
     SectionComponent,
-    FormsModule,
     TypographyModule,
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SendFileDetailsComponent implements OnInit {
-  protected sendFormService = inject(SendFormService);
-  private formBuilder = inject(FormBuilder);
+  protected readonly sendFormService = inject(SendFormService);
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly toastService = inject(ToastService);
+  private readonly i18nService = inject(I18nService);
 
-  sendFileDetailsForm = this.formBuilder.group({
-    file: this.formBuilder.control<SendFileView | null>(null, Validators.required),
+  protected readonly editing = input<boolean>();
+
+  readonly sendFileDetailsForm = this.formBuilder.group({
+    file: this.formBuilder.control<File | null>(null, Validators.required),
   });
-
-  FileSendType = SendType.File;
-  fileName = "";
 
   constructor() {
     this.sendFormService.registerChildForm("sendFileDetailsForm", this.sendFileDetailsForm);
 
     this.sendFileDetailsForm.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
-      this.sendFormService.patchSend((send) => {
-        return Object.assign(send, {
-          file: value.file,
+      const file = value.file;
+      if (!file) {
+        return;
+      }
+      // Also checked here so the user gets a localized error up front, not after submit.
+      if (file.size > MAX_SDK_FILE_SEND_SIZE_BYTES) {
+        this.toastService.showToast({
+          variant: "error",
+          message: this.i18nService.t("maxFileSize"),
         });
-      });
+        this.sendFileDetailsForm.controls.file.setValue(null, { emitEvent: false });
+        return;
+      }
+      this.sendFormService.setFile(file);
     });
   }
 
-  onFileSelected = (event: Event): void => {
-    const file = (event.target as HTMLInputElement).files?.[0];
-    if (!file) {
-      return;
-    }
-    this.fileName = file.name;
-    this.sendFormService.setFile(file);
-  };
-
   ngOnInit() {
-    if (this.sendFormService.originalSendView) {
-      this.sendFileDetailsForm.patchValue({
-        file: this.sendFormService.originalSendView?.file,
-      });
+    // Edit mode hides the file input; disable so the required validator doesn't block save.
+    if (this.sendFormService.sendFormConfig?.mode === "edit") {
+      this.sendFileDetailsForm.controls.file.disable();
     }
 
     if (!this.sendFormService.sendFormConfig?.areSendsAllowed) {

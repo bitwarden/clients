@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "minimum_chrome_version": "102.0",
+  "minimum_chrome_version": "134.0",
   "name": "__MSG_extName__",
   "short_name": "Bitwarden",
-  "version": "2026.4.0",
-  "description": "__MSG_extDesc__",
+  "version": "2026.11.2",
+  "description": "__MSG_extDescV2__",
   "default_locale": "en",
   "author": "Bitwarden Inc.",
   "homepage_url": "https://bitwarden.com",
@@ -55,6 +55,7 @@
     "idle",
     "offscreen",
     "scripting",
+    "sidePanel",
     "storage",
     "tabs",
     "unlimitedStorage",
@@ -97,7 +98,7 @@
     "webRequestAuthProvider"
   ],
   "optional_permissions": ["nativeMessaging", "privacy"],
-  "__firefox__optional_permissions": ["nativeMessaging"],
+  "__firefox__optional_permissions": ["nativeMessaging", "privacy"],
   "__safari__optional_permissions": null,
   "host_permissions": ["https://*/*", "http://*/*"],
   "content_security_policy": {
@@ -108,6 +109,9 @@
     "pages": ["overlay/menu-button.html", "overlay/menu-list.html"]
   },
   "__firefox__sandbox": null,
+  "__chrome__side_panel": {
+    "default_path": "sidepanel-disabled.html"
+  },
   "commands": {
     "_execute_action": {
       "suggested_key": {
@@ -171,7 +175,7 @@
   "__firefox__browser_specific_settings": {
     "gecko": {
       "id": "{446900e4-71c2-419f-a6a7-df9c091e268b}",
-      "strict_min_version": "91.0"
+      "strict_min_version": "141.0"
     }
   },
   "__firefox__sidebar_action": {

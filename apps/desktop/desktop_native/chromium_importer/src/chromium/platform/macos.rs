@@ -3,7 +3,7 @@ use async_trait::async_trait;
 use security_framework::passwords::get_generic_password;
 
 use crate::{
-    chromium::{BrowserConfig, CryptoService, LocalState},
+    chromium::{BrowserConfig, CryptoService, LocalState, WrongKeyError},
     util,
 };
 
@@ -15,35 +15,42 @@ pub(crate) const SUPPORTED_BROWSERS: &[BrowserConfig] = &[
     BrowserConfig {
         name: "Chrome",
         data_dir: &["Library/Application Support/Google/Chrome"],
+        bundle_id: Some("com.google.Chrome"),
     },
     BrowserConfig {
         name: "Chromium",
         data_dir: &["Library/Application Support/Chromium"],
+        bundle_id: Some("org.chromium.Chromium"),
     },
     BrowserConfig {
         name: "Microsoft Edge",
         data_dir: &["Library/Application Support/Microsoft Edge"],
+        bundle_id: Some("com.microsoft.edgemac"),
     },
     BrowserConfig {
         name: "Brave",
         data_dir: &["Library/Application Support/BraveSoftware/Brave-Browser"],
+        bundle_id: Some("com.brave.Browser"),
     },
     BrowserConfig {
         name: "Arc",
         data_dir: &["Library/Application Support/Arc/User Data"],
+        bundle_id: Some("company.thebrowser.Browser"),
     },
     BrowserConfig {
         name: "Opera",
         data_dir: &["Library/Application Support/com.operasoftware.Opera"],
+        bundle_id: Some("com.operasoftware.Opera"),
     },
     BrowserConfig {
         name: "Vivaldi",
         data_dir: &["Library/Application Support/Vivaldi"],
+        bundle_id: Some("com.vivaldi.Vivaldi"),
     },
 ];
 
 pub(crate) fn get_crypto_service(
-    browser_name: &String,
+    browser_name: &str,
     _local_state: &LocalState,
 ) -> Result<Box<dyn CryptoService>> {
     let config = KEYCHAIN_CONFIG
@@ -142,10 +149,12 @@ impl CryptoService for MacCryptoService {
             .master_key
             .as_ref()
             .ok_or_else(|| anyhow!("Failed to retrieve key"))?;
+        // CBC is not authenticated, so a wrong key can also pass the padding check and yield
+        // garbage that isn't valid UTF-8.
         let plaintext = util::decrypt_aes_128_cbc(key, &IV, no_prefix)
-            .map_err(|e| anyhow!("Failed to decrypt: {}", e))?;
-        let plaintext =
-            String::from_utf8(plaintext).map_err(|e| anyhow!("Invalid UTF-8: {}", e))?;
+            .map_err(|e| WrongKeyError(e.to_string()))?;
+        let plaintext = String::from_utf8(plaintext)
+            .map_err(|e| WrongKeyError(format!("Invalid UTF-8: {}", e)))?;
 
         Ok(plaintext)
     }

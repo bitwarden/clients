@@ -1,6 +1,6 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, EventEmitter, Input, Output } from "@angular/core";
+import { Component, effect, EventEmitter, Input, input, Output, untracked } from "@angular/core";
 import { FormBuilder } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 
@@ -18,14 +18,14 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ToastService } from "@bitwarden/components";
 
-import { secretsManagerSubscribeFormFactory } from "../shared";
+import { BillingSharedModule, secretsManagerSubscribeFormFactory } from "../shared";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   selector: "sm-subscribe-standalone",
   templateUrl: "sm-subscribe-standalone.component.html",
-  standalone: false,
+  imports: [BillingSharedModule],
 })
 export class SecretsManagerSubscribeStandaloneComponent {
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
@@ -37,6 +37,7 @@ export class SecretsManagerSubscribeStandaloneComponent {
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-signals
   @Input() customerDiscount: BillingCustomerDiscount;
+  readonly disabled = input(false);
   // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
   // eslint-disable-next-line @angular-eslint/prefer-output-emitter-ref
   @Output() onSubscribe = new EventEmitter<void>();
@@ -52,7 +53,12 @@ export class SecretsManagerSubscribeStandaloneComponent {
     private organizationService: InternalOrganizationServiceAbstraction,
     private toastService: ToastService,
     private accountService: AccountService,
-  ) {}
+  ) {
+    effect(() => {
+      const disabled = this.disabled();
+      untracked(() => this.applyDisabled(disabled));
+    });
+  }
 
   submit = async () => {
     const request = new SecretsManagerSubscribeRequest();
@@ -88,4 +94,19 @@ export class SecretsManagerSubscribeStandaloneComponent {
 
     this.onSubscribe.emit();
   };
+
+  /**
+   * Disables without emitting, so sm-subscribe's handler cannot re-enable the seat controls.
+   * `enable()` turns the checkbox on before the seat controls, so its emission reaches that handler
+   * too early. Re-emitting the checkbox afterwards lets the handler disable the seat controls again
+   * while the checkbox is clear.
+   */
+  private applyDisabled(disabled: boolean) {
+    if (disabled) {
+      this.formGroup.disable({ emitEvent: false });
+    } else {
+      this.formGroup.enable();
+      this.formGroup.controls.enabled.updateValueAndValidity();
+    }
+  }
 }

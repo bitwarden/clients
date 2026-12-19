@@ -3,11 +3,14 @@
 import { BaseResponse } from "../../../models/response/base.response";
 import { CipherType } from "../../enums";
 import { CipherRepromptType } from "../../enums/cipher-reprompt-type";
+import { BankAccountApi } from "../api/bank-account.api";
 import { CardApi } from "../api/card.api";
 import { CipherPermissionsApi } from "../api/cipher-permissions.api";
+import { DriversLicenseApi } from "../api/drivers-license.api";
 import { FieldApi } from "../api/field.api";
 import { IdentityApi } from "../api/identity.api";
 import { LoginApi } from "../api/login.api";
+import { PassportApi } from "../api/passport.api";
 import { SecureNoteApi } from "../api/secure-note.api";
 import { SshKeyApi } from "../api/ssh-key.api";
 
@@ -32,6 +35,9 @@ export class CipherResponse extends BaseResponse {
   identity: IdentityApi;
   secureNote: SecureNoteApi;
   sshKey: SshKeyApi;
+  bankAccount: BankAccountApi;
+  driversLicense: DriversLicenseApi;
+  passport: PassportApi;
   favorite: boolean;
   edit: boolean;
   viewPassword: boolean;
@@ -46,6 +52,13 @@ export class CipherResponse extends BaseResponse {
   archivedDate: string;
   reprompt: CipherRepromptType;
   key: string;
+  data?: string;
+  /**
+   * Raw JSON envelope sent on PAM-gated rows instead of the sensitive fields: the encrypted name
+   * and, for logins, URIs. Its presence marks the row as gated. Distinct from {@link data}, the
+   * full blob-encrypted payload.
+   */
+  partialData?: string;
 
   constructor(response: any) {
     super(response);
@@ -95,6 +108,21 @@ export class CipherResponse extends BaseResponse {
       this.sshKey = new SshKeyApi(sshKey);
     }
 
+    const bankAccount = this.getResponseProperty("BankAccount");
+    if (bankAccount != null) {
+      this.bankAccount = new BankAccountApi(bankAccount);
+    }
+
+    const driversLicense = this.getResponseProperty("DriversLicense");
+    if (driversLicense != null) {
+      this.driversLicense = new DriversLicenseApi(driversLicense);
+    }
+
+    const passport = this.getResponseProperty("Passport");
+    if (passport != null) {
+      this.passport = new PassportApi(passport);
+    }
+
     const fields = this.getResponseProperty("Fields");
     if (fields != null) {
       this.fields = fields.map((f: any) => new FieldApi(f));
@@ -112,5 +140,13 @@ export class CipherResponse extends BaseResponse {
 
     this.reprompt = this.getResponseProperty("Reprompt") || CipherRepromptType.None;
     this.key = this.getResponseProperty("Key") || null;
+    this.data = this.getResponseProperty("Data");
+
+    // Kept verbatim as a string for the SDK to parse; its presence marks a PAM-gated row.
+    const partialData = this.getResponseProperty("PartialData");
+    if (partialData != null) {
+      this.partialData =
+        typeof partialData === "string" ? partialData : JSON.stringify(partialData);
+    }
   }
 }

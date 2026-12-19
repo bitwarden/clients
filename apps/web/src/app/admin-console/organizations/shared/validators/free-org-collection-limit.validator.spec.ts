@@ -72,7 +72,7 @@ describe("freeOrgCollectionLimitValidator", () => {
 
     const value = await lastValueFrom(result$);
     expect(value).toEqual({
-      cannotCreateCollections: { message: "cannotCreateCollection" },
+      cannotCreateCollections: { message: "cannotCreateSharedFolder" },
     });
   });
 });

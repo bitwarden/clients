@@ -8,7 +8,12 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { Theme, ThemeTypes } from "@bitwarden/common/platform/enums";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { ThemeStateService } from "@bitwarden/common/platform/theming/theme-state.service";
-import { PermitCipherDetailsPopoverComponent } from "@bitwarden/vault";
+import { BreadcrumbsModule } from "@bitwarden/components";
+import {
+  PermitCipherDetailsPopoverComponent,
+  VaultCopyButtonsService,
+  ShowQuickCopyActionsDetailsPopoverComponent,
+} from "@bitwarden/vault";
 
 import { HeaderModule } from "../layouts/header/header.module";
 import { SharedModule } from "../shared";
@@ -26,7 +31,13 @@ type ThemeOption = {
 @Component({
   selector: "app-appearance",
   templateUrl: "appearance.component.html",
-  imports: [SharedModule, HeaderModule, PermitCipherDetailsPopoverComponent],
+  imports: [
+    SharedModule,
+    HeaderModule,
+    BreadcrumbsModule,
+    PermitCipherDetailsPopoverComponent,
+    ShowQuickCopyActionsDetailsPopoverComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppearanceComponent implements OnInit {
@@ -37,6 +48,7 @@ export class AppearanceComponent implements OnInit {
     enableFavicons: true,
     theme: [ThemeTypes.Light as Theme],
     locale: [null as string | null],
+    showQuickCopyActions: false,
   });
 
   constructor(
@@ -44,6 +56,7 @@ export class AppearanceComponent implements OnInit {
     private readonly i18nService: I18nService,
     private readonly themeStateService: ThemeStateService,
     private readonly domainSettingsService: DomainSettingsService,
+    private readonly vaultCopyButtonsService: VaultCopyButtonsService,
     private readonly destroyRef: DestroyRef,
   ) {
     const localeOptions: LocaleOption[] = [];
@@ -70,6 +83,9 @@ export class AppearanceComponent implements OnInit {
         enableFavicons: await firstValueFrom(this.domainSettingsService.showFavicons$),
         theme: await firstValueFrom(this.themeStateService.selectedTheme$),
         locale: (await firstValueFrom(this.i18nService.userSetLocale$)) ?? null,
+        showQuickCopyActions: await firstValueFrom(
+          this.vaultCopyButtonsService.showQuickCopyActions$,
+        ),
       },
       { emitEvent: false },
     );
@@ -99,6 +115,16 @@ export class AppearanceComponent implements OnInit {
         switchMap(async (locale) => {
           await this.i18nService.setLocale(locale);
           window.location.reload();
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+
+    this.form.controls.showQuickCopyActions.valueChanges
+      .pipe(
+        filter((showQuickCopyActions) => showQuickCopyActions != null),
+        switchMap(async (showQuickCopyActions) => {
+          await this.vaultCopyButtonsService.setShowQuickCopyActions(showQuickCopyActions);
         }),
         takeUntilDestroyed(this.destroyRef),
       )

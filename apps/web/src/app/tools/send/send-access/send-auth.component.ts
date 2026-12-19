@@ -1,5 +1,3 @@
-// FIXME(https://bitwarden.atlassian.net/browse/CL-1062): `OnPush` components should not use mutable properties
-/* eslint-disable @bitwarden/components/enforce-readonly-angular-properties */
 import { ChangeDetectionStrategy, Component, input, OnInit, output, signal } from "@angular/core";
 import { FormBuilder } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
@@ -16,18 +14,13 @@ import {
   SendOtp,
   SendTokenService,
 } from "@bitwarden/common/auth/send-access";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { CryptoFunctionService } from "@bitwarden/common/key-management/crypto/abstractions/crypto-function.service";
-import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
-import { SendAccessRequest } from "@bitwarden/common/tools/send/models/request/send-access.request";
-import { SendAccessResponse } from "@bitwarden/common/tools/send/models/response/send-access.response";
 import { SEND_KDF_ITERATIONS } from "@bitwarden/common/tools/send/send-kdf";
-import { SendApiService } from "@bitwarden/common/tools/send/services/send-api.service.abstraction";
 import { AuthType } from "@bitwarden/common/tools/send/types/auth-type";
 import { AnonLayoutWrapperDataService, ToastService } from "@bitwarden/components";
+// eslint-disable-next-line no-restricted-imports
+import { CryptoFunctionService } from "@bitwarden/legacy-crypto";
 
 import { SharedModule } from "../../../shared";
 
@@ -44,16 +37,14 @@ export class SendAuthComponent implements OnInit {
   protected readonly id = input.required<string>();
   protected readonly key = input.required<string>();
 
-  protected accessGranted = output<{
-    response?: SendAccessResponse;
-    request?: SendAccessRequest;
-    accessToken?: SendAccessToken;
+  protected readonly accessGranted = output<{
+    accessToken: SendAccessToken;
   }>();
 
-  authType = AuthType;
+  readonly authType = AuthType;
 
-  private expiredAuthAttempts = 0;
-  private otpSubmitted = false;
+  private readonly expiredAuthAttempts = signal(0);
+  private readonly otpSubmitted = signal(false);
 
   readonly loading = signal<boolean>(false);
   readonly error = signal<boolean>(false);
@@ -61,17 +52,19 @@ export class SendAuthComponent implements OnInit {
   readonly sendAuthType = signal<AuthType>(AuthType.None);
   readonly enterOtp = signal<boolean>(false);
 
-  sendAccessForm = this.formBuilder.group<{ password?: string; email?: string; otp?: string }>({});
+  readonly sendAccessForm = this.formBuilder.group<{
+    password?: string;
+    email?: string;
+    otp?: string;
+  }>({});
 
   constructor(
-    private cryptoFunctionService: CryptoFunctionService,
-    private sendApiService: SendApiService,
-    private toastService: ToastService,
-    private i18nService: I18nService,
-    private formBuilder: FormBuilder,
-    private configService: ConfigService,
-    private sendTokenService: SendTokenService,
-    private anonLayoutWrapperDataService: AnonLayoutWrapperDataService,
+    private readonly cryptoFunctionService: CryptoFunctionService,
+    private readonly toastService: ToastService,
+    private readonly i18nService: I18nService,
+    private readonly formBuilder: FormBuilder,
+    private readonly sendTokenService: SendTokenService,
+    private readonly anonLayoutWrapperDataService: AnonLayoutWrapperDataService,
   ) {}
 
   ngOnInit() {
@@ -83,12 +76,7 @@ export class SendAuthComponent implements OnInit {
     this.unavailable.set(false);
     this.error.set(false);
     try {
-      const sendEmailOtp = await this.configService.getFeatureFlag(FeatureFlag.SendEmailOTP);
-      if (sendEmailOtp) {
-        await this.attemptV2Access();
-      } else {
-        await this.attemptV1Access();
-      }
+      await this.attemptAccess();
     } finally {
       this.loading.set(false);
     }
@@ -96,63 +84,11 @@ export class SendAuthComponent implements OnInit {
 
   onBackToEmail() {
     this.enterOtp.set(false);
-    this.otpSubmitted = false;
+    this.otpSubmitted.set(false);
     this.updatePageTitle();
   }
 
-  private async attemptV1Access() {
-    try {
-      const accessRequest = new SendAccessRequest();
-      if (this.sendAuthType() === AuthType.Password) {
-        const password = this.sendAccessForm.value.password;
-        if (password == null) {
-          return;
-        }
-        accessRequest.password = await this.getPasswordHashB64(password, this.key());
-      }
-      const sendResponse = await this.sendApiService.postSendAccess(this.id(), accessRequest);
-      this.accessGranted.emit({ request: accessRequest, response: sendResponse });
-    } catch (e) {
-      if (e instanceof ErrorResponse) {
-        if (e.statusCode === 401) {
-          if (this.sendAuthType() === AuthType.Password) {
-            // Password was already required, so this is an invalid password error
-            const passwordControl = this.sendAccessForm.get("password");
-            if (passwordControl) {
-              passwordControl.setErrors({
-                invalidPassword: { message: this.i18nService.t("sendPasswordInvalidAskOwner") },
-              });
-              passwordControl.markAsTouched();
-            }
-          }
-          // Set auth type to Password (either first time or refresh)
-          this.sendAuthType.set(AuthType.Password);
-        } else if (e.statusCode === 400 && this.sendAuthType() === AuthType.Password) {
-          // Server returns 400 for SendAccessResult.PasswordInvalid
-          const passwordControl = this.sendAccessForm.get("password");
-          if (passwordControl) {
-            passwordControl.setErrors({
-              invalidPassword: { message: this.i18nService.t("sendPasswordInvalidAskOwner") },
-            });
-            passwordControl.markAsTouched();
-          }
-        } else if (e.statusCode === 404) {
-          this.unavailable.set(true);
-        } else {
-          this.error.set(true);
-          this.toastService.showToast({
-            variant: "error",
-            title: this.i18nService.t("errorOccurred"),
-            message: e.message,
-          });
-        }
-      } else {
-        this.error.set(true);
-      }
-    }
-  }
-
-  private async attemptV2Access(): Promise<void> {
+  private async attemptAccess(): Promise<void> {
     const authType = this.sendAuthType();
 
     if (authType === AuthType.None) {
@@ -175,16 +111,16 @@ export class SendAuthComponent implements OnInit {
       : await firstValueFrom(this.sendTokenService.getSendAccessToken$(this.id(), sendAccessCreds));
 
     if (response instanceof SendAccessToken) {
-      this.expiredAuthAttempts = 0;
+      this.expiredAuthAttempts.set(0);
       this.accessGranted.emit({ accessToken: response });
     } else if (response.kind === "expired") {
-      if (this.expiredAuthAttempts > 2) {
+      if (this.expiredAuthAttempts() > 2) {
         return;
       }
-      this.expiredAuthAttempts++;
+      this.expiredAuthAttempts.update((attempts) => attempts + 1);
       await this.getTokenWithRetry(sendAccessCreds);
     } else if (response.kind === "expected_server") {
-      this.expiredAuthAttempts = 0;
+      this.expiredAuthAttempts.set(0);
       if (emailRequired(response.error)) {
         this.sendAuthType.set(AuthType.Email);
         this.updatePageTitle();
@@ -196,14 +132,14 @@ export class SendAuthComponent implements OnInit {
             message: this.i18nService.t("codeResent"),
           });
         } else {
-          if (this.otpSubmitted) {
+          if (this.otpSubmitted()) {
             this.toastService.showToast({
               variant: "error",
               title: undefined,
               message: this.i18nService.t("invalidVerificationCode"),
             });
           }
-          this.otpSubmitted = true;
+          this.otpSubmitted.set(true);
         }
         this.enterOtp.set(true);
         this.updatePageTitle();
@@ -226,7 +162,7 @@ export class SendAuthComponent implements OnInit {
         });
       }
     } else {
-      this.expiredAuthAttempts = 0;
+      this.expiredAuthAttempts.set(0);
       this.error.set(true);
       this.toastService.showToast({
         variant: "error",

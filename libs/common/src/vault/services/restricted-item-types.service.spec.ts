@@ -1,17 +1,16 @@
 import { mock, MockProxy } from "jest-mock-extended";
 import { firstValueFrom, of } from "rxjs";
 
-import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
-import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
-import { PolicyType } from "@bitwarden/common/admin-console/enums";
-import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
-import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
-import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import { Utils } from "@bitwarden/common/platform/misc/utils";
-import { UserId } from "@bitwarden/common/types/guid";
-import { CipherType } from "@bitwarden/common/vault/enums";
-
+import { OrganizationService } from "../../admin-console/abstractions/organization/organization.service.abstraction";
+import { PolicyService } from "../../admin-console/abstractions/policy/policy.service.abstraction";
+import { PolicyType } from "../../admin-console/enums";
+import { Organization } from "../../admin-console/models/domain/organization";
+import { Policy } from "../../admin-console/models/domain/policy";
+import { Account, AccountService } from "../../auth/abstractions/account.service";
+import { ConfigService } from "../../platform/abstractions/config/config.service";
+import { Utils } from "../../platform/misc/utils";
+import { UserId } from "../../types/guid";
+import { CipherType } from "../enums";
 import { CipherLike } from "../types/cipher-like";
 
 import { RestrictedItemTypesService, RestrictedCipherType } from "./restricted-item-types.service";
@@ -31,14 +30,14 @@ describe("RestrictedItemTypesService", () => {
     organizationId: "org1",
     type: PolicyType.RestrictedItemTypes,
     enabled: true,
-    data: [CipherType.Card],
+    data: { restrictedTypes: [CipherType.Card] },
   } as Policy;
 
   const policyOrg2 = {
     organizationId: "org2",
     type: PolicyType.RestrictedItemTypes,
     enabled: true,
-    data: [CipherType.Card],
+    data: { restrictedTypes: [CipherType.Card] },
   } as Policy;
 
   beforeEach(() => {
@@ -96,6 +95,45 @@ describe("RestrictedItemTypesService", () => {
     ]);
   });
 
+  it("reads the { restrictedTypes } data shape", async () => {
+    organizationService.organizations$.mockReturnValue(of([org1, org2]));
+    policyService.policiesByType$.mockReturnValue(
+      of([
+        {
+          ...policyOrg1,
+          data: { restrictedTypes: [CipherType.Card, CipherType.BankAccount] },
+        } as Policy,
+      ]),
+    );
+
+    const result = await firstValueFrom(service.restricted$);
+    expect(result).toEqual<RestrictedCipherType[]>([
+      { cipherType: CipherType.Card, allowViewOrgIds: ["org2"] },
+      { cipherType: CipherType.BankAccount, allowViewOrgIds: ["org2"] },
+    ]);
+  });
+
+  it("restricts nothing for an empty { restrictedTypes } list", async () => {
+    policyService.policiesByType$.mockReturnValue(
+      of([{ ...policyOrg1, data: { restrictedTypes: [] } } as Policy]),
+    );
+
+    const result = await firstValueFrom(service.restricted$);
+    expect(result).toEqual([]);
+  });
+
+  it("does not throw on unreadable data and falls back to [Card]", async () => {
+    organizationService.organizations$.mockReturnValue(of([org1]));
+    policyService.policiesByType$.mockReturnValue(
+      of([{ ...policyOrg1, data: { unexpected: true } } as Policy]),
+    );
+
+    const result = await firstValueFrom(service.restricted$);
+    expect(result).toEqual<RestrictedCipherType[]>([
+      { cipherType: CipherType.Card, allowViewOrgIds: [] },
+    ]);
+  });
+
   it("if one org restricts Card and another has no policy, allowViewOrgIds contains the unrestricted org", async () => {
     policyService.policiesByType$.mockReturnValue(of([policyOrg1]));
 
@@ -119,8 +157,11 @@ describe("RestrictedItemTypesService", () => {
     organizationService.organizations$.mockReturnValue(of([org1, org2]));
     policyService.policiesByType$.mockReturnValue(
       of([
-        { ...policyOrg1, data: [CipherType.Card, CipherType.Login] } as Policy,
-        { ...policyOrg2, data: [CipherType.Card, CipherType.Identity] } as Policy,
+        { ...policyOrg1, data: { restrictedTypes: [CipherType.Card, CipherType.Login] } } as Policy,
+        {
+          ...policyOrg2,
+          data: { restrictedTypes: [CipherType.Card, CipherType.Identity] },
+        } as Policy,
       ]),
     );
 

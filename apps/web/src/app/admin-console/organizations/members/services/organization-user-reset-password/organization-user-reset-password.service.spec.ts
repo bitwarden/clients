@@ -1,38 +1,45 @@
-// FIXME: Update this file to be type safe and remove this and next line
-// @ts-strict-ignore
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, of } from "rxjs";
 
 import {
   OrganizationUserApiService,
   OrganizationUserResetPasswordDetailsResponse,
 } from "@bitwarden/admin-console/common";
-import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
-import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { OrganizationKeysResponse } from "@bitwarden/common/admin-console/models/response/organization-keys.response";
 import { OrganizationApiService } from "@bitwarden/common/admin-console/services/organization/organization-api.service";
-import { EncryptService } from "@bitwarden/common/key-management/crypto/abstractions/encrypt.service";
-import { EncString } from "@bitwarden/common/key-management/crypto/models/enc-string";
 import { FakeMasterPasswordService } from "@bitwarden/common/key-management/master-password/services/fake-master-password.service";
 import {
   MasterKeyWrappedUserKey,
-  MasterPasswordAuthenticationData,
   MasterPasswordAuthenticationHash,
   MasterPasswordSalt,
   MasterPasswordUnlockData,
 } from "@bitwarden/common/key-management/master-password/types/master-password.types";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { EncryptionType } from "@bitwarden/common/platform/enums";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
-import { SymmetricCryptoKey } from "@bitwarden/common/platform/models/domain/symmetric-crypto-key";
+import { MockSdkService } from "@bitwarden/common/platform/spec/mock-sdk.service";
 import { FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/spec";
-import { CsprngArray } from "@bitwarden/common/types/csprng";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
-import { UserKey, OrgKey, MasterKey } from "@bitwarden/common/types/key";
-import { DEFAULT_KDF_CONFIG, KdfConfig, KdfType, KeyService } from "@bitwarden/key-management";
+import { UserKey } from "@bitwarden/common/types/key";
+import { newGuid } from "@bitwarden/guid";
+// eslint-disable-next-line no-restricted-imports
+import {
+  Argon2KdfConfig,
+  CsprngArray,
+  DEFAULT_KDF_CONFIG,
+  EncryptionType,
+  EncryptService,
+  EncString,
+  KdfType,
+  SymmetricCryptoKey,
+} from "@bitwarden/legacy-crypto";
+import {
+  AccountRecoveryAdministratorClient,
+  UnsignedSharedKeyNamespace,
+} from "@bitwarden/sdk-internal";
 
-import { OrganizationUserResetPasswordService } from "./organization-user-reset-password.service";
+import {
+  OrganizationUserResetPasswordService,
+  RecoverAccountRequest,
+} from "./organization-user-reset-password.service";
 
 const mockUserKey = new SymmetricCryptoKey(new Uint8Array(64) as CsprngArray) as UserKey;
 const mockPublicKeys = [Utils.fromUtf8ToArray("test-public-key")];
@@ -40,48 +47,36 @@ const mockPublicKeys = [Utils.fromUtf8ToArray("test-public-key")];
 describe("OrganizationUserResetPasswordService", () => {
   let sut: OrganizationUserResetPasswordService;
 
-  let keyService: MockProxy<KeyService>;
   let encryptService: MockProxy<EncryptService>;
-  let organizationService: MockProxy<OrganizationService>;
   let organizationUserApiService: MockProxy<OrganizationUserApiService>;
   let organizationApiService: MockProxy<OrganizationApiService>;
   let i18nService: MockProxy<I18nService>;
-  const mockUserId = Utils.newGuid() as UserId;
+  const mockUserId = newGuid() as UserId;
   let accountService: FakeAccountService;
   let masterPasswordService: FakeMasterPasswordService;
-  let configService: MockProxy<ConfigService>;
+  let sdkService: MockSdkService;
 
   beforeAll(() => {
-    keyService = mock<KeyService>();
     encryptService = mock<EncryptService>();
-    organizationService = mock<OrganizationService>();
     organizationUserApiService = mock<OrganizationUserApiService>();
     organizationApiService = mock<OrganizationApiService>();
     i18nService = mock<I18nService>();
     accountService = mockAccountServiceWith(mockUserId);
     masterPasswordService = new FakeMasterPasswordService();
-    configService = mock<ConfigService>();
+    sdkService = new MockSdkService();
 
     sut = new OrganizationUserResetPasswordService(
-      keyService,
       encryptService,
-      organizationService,
       organizationUserApiService,
       organizationApiService,
       i18nService,
       accountService,
       masterPasswordService,
-      configService,
+      sdkService,
     );
   });
 
   beforeEach(() => {
-    organizationService.organizations$.mockReturnValue(
-      new BehaviorSubject([
-        createOrganization("1", "org1", true),
-        createOrganization("2", "org2", false),
-      ]),
-    );
     organizationApiService.getKeys.mockResolvedValue(
       new OrganizationKeysResponse({
         privateKey: "privateKey",
@@ -120,13 +115,14 @@ describe("OrganizationUserResetPasswordService", () => {
     });
 
     it("should throw an error if the organization keys are null", async () => {
-      organizationApiService.getKeys.mockResolvedValue(null);
+      organizationApiService.getKeys.mockResolvedValue(null as unknown as OrganizationKeysResponse);
       await expect(sut.buildRecoveryKey(mockOrgId, mockUserKey, mockPublicKeys)).rejects.toThrow();
     });
 
     it("should throw an error if the user key can't be found", async () => {
-      keyService.getUserKey.mockResolvedValue(null);
-      await expect(sut.buildRecoveryKey(mockOrgId, null, mockPublicKeys)).rejects.toThrow();
+      await expect(
+        sut.buildRecoveryKey(mockOrgId, null as unknown as UserKey, mockPublicKeys),
+      ).rejects.toThrow();
     });
 
     it("should rsa encrypt the user key", async () => {
@@ -134,6 +130,7 @@ describe("OrganizationUserResetPasswordService", () => {
       expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
         expect.anything(),
         expect.anything(),
+        UnsignedSharedKeyNamespace.AccountRecovery,
       );
     });
 
@@ -144,416 +141,163 @@ describe("OrganizationUserResetPasswordService", () => {
     });
   });
 
-  /**
-   * @deprecated This 'describe' to be removed in PM-28143. When you remove this, check also if there are
-   * any imports/properties in the test setup above that are now un-used and can also be removed.
-   */
-  describe("resetMasterPassword [PM27086_UpdateAuthenticationApisForInputPassword flag DISABLED]", () => {
-    const PM27086_UpdateAuthenticationApisForInputPasswordFlagEnabled = false;
-
-    const mockNewMP = "new-password";
-    const mockEmail = "test@example.com";
-    const mockOrgUserId = "test-org-user-id";
-    const mockOrgId = "test-org-id";
-
-    beforeEach(() => {
-      configService.getFeatureFlag.mockResolvedValue(
-        PM27086_UpdateAuthenticationApisForInputPasswordFlagEnabled,
-      );
-
-      organizationUserApiService.getOrganizationUserResetPasswordDetails.mockResolvedValue(
-        new OrganizationUserResetPasswordDetailsResponse({
-          kdf: KdfType.PBKDF2_SHA256,
-          kdfIterations: 5000,
-          resetPasswordKey: "test-reset-password-key",
-          encryptedPrivateKey: "test-encrypted-private-key",
-        }),
-      );
-
-      const mockRandomBytes = new Uint8Array(64) as CsprngArray;
-      const mockOrgKey = new SymmetricCryptoKey(mockRandomBytes) as OrgKey;
-      keyService.orgKeys$.mockReturnValue(
-        of({ [mockOrgId]: mockOrgKey } as Record<OrganizationId, OrgKey>),
-      );
-
-      encryptService.decryptToBytes.mockResolvedValue(mockRandomBytes);
-
-      encryptService.rsaDecrypt.mockResolvedValue(mockRandomBytes);
-      const mockMasterKey = new SymmetricCryptoKey(mockRandomBytes) as MasterKey;
-      keyService.makeMasterKey.mockResolvedValue(mockMasterKey);
-      keyService.hashMasterKey.mockResolvedValue("test-master-key-hash");
-
-      const mockUserKey = new SymmetricCryptoKey(mockRandomBytes) as UserKey;
-      keyService.encryptUserKeyWithMasterKey.mockResolvedValue([
-        mockUserKey,
-        new EncString(EncryptionType.AesCbc256_HmacSha256_B64, "test-encrypted-user-key"),
-      ]);
-    });
-
-    it("should reset the user's master password", async () => {
-      await sut.resetMasterPassword(mockNewMP, mockEmail, mockOrgUserId, mockOrgId);
-      expect(organizationUserApiService.putOrganizationUserRecoverAccount).toHaveBeenCalled();
-    });
-
-    it("should throw an error if the user details are null", async () => {
-      organizationUserApiService.getOrganizationUserResetPasswordDetails.mockResolvedValue(null);
-      await expect(
-        sut.resetMasterPassword(mockNewMP, mockEmail, mockOrgUserId, mockOrgId),
-      ).rejects.toThrow();
-    });
-
-    it("should throw an error if the org key is null", async () => {
-      keyService.orgKeys$.mockReturnValue(of(null));
-      await expect(
-        sut.resetMasterPassword(mockNewMP, mockEmail, mockOrgUserId, mockOrgId),
-      ).rejects.toThrow();
-    });
-  });
-
-  describe("resetMasterPassword [PM27086_UpdateAuthenticationApisForInputPassword flag ENABLED]", () => {
-    // Mock sut method parameters
-    const newMasterPassword = "new-master-password";
-    const email = "user@example.com";
-    const orgUserId = "org-user-id";
-    const orgId = "org-id" as OrganizationId;
-
-    // Mock feature flag value
-    const PM27086_UpdateAuthenticationApisForInputPasswordFlagEnabled = true;
-
-    // Mock method data
-    let organizationUserResetPasswordDetailsResponse: OrganizationUserResetPasswordDetailsResponse;
-    let salt: MasterPasswordSalt;
-    let kdfConfig: KdfConfig;
-    let authenticationData: MasterPasswordAuthenticationData;
-    let unlockData: MasterPasswordUnlockData;
-    let userKey: UserKey;
-
-    beforeEach(() => {
-      // Mock feature flag value
-      configService.getFeatureFlag.mockResolvedValue(
-        PM27086_UpdateAuthenticationApisForInputPasswordFlagEnabled,
-      );
-
-      // Mock method data
-      kdfConfig = DEFAULT_KDF_CONFIG;
-
-      organizationUserResetPasswordDetailsResponse =
-        new OrganizationUserResetPasswordDetailsResponse({
-          organizationUserId: orgUserId,
-          kdf: kdfConfig.kdfType,
-          kdfIterations: kdfConfig.iterations,
-          resetPasswordKey: "test-reset-password-key",
-          encryptedPrivateKey: "test-encrypted-private-key",
-        });
-
-      organizationUserApiService.getOrganizationUserResetPasswordDetails.mockResolvedValue(
-        organizationUserResetPasswordDetailsResponse,
-      );
-
-      const mockDecryptedOrgKeyBytes = new Uint8Array(64).fill(1);
-      const mockDecryptedOrgKey = new SymmetricCryptoKey(mockDecryptedOrgKeyBytes) as OrgKey;
-
-      keyService.orgKeys$.mockReturnValue(
-        of({ [orgId]: mockDecryptedOrgKey } as Record<OrganizationId, OrgKey>),
-      );
-
-      const mockDecryptedPrivateKeyBytes = new Uint8Array(64).fill(2);
-      encryptService.unwrapDecapsulationKey.mockResolvedValue(mockDecryptedPrivateKeyBytes);
-
-      const mockDecryptedUserKeyBytes = new Uint8Array(64).fill(3);
-      const mockUserKey = new SymmetricCryptoKey(mockDecryptedUserKeyBytes);
-      encryptService.decapsulateKeyUnsigned.mockResolvedValue(mockUserKey); // returns `SymmetricCryptoKey`
-      userKey = mockUserKey as UserKey; // type cast to `UserKey` (see code implementation). Points to same object as mockUserKey.
-
-      salt = email as MasterPasswordSalt;
-      masterPasswordService.mock.emailToSalt.mockReturnValue(salt);
-
-      authenticationData = {
-        salt,
-        kdf: kdfConfig,
-        masterPasswordAuthenticationHash:
-          "masterPasswordAuthenticationHash" as MasterPasswordAuthenticationHash,
-      };
-
-      unlockData = {
-        salt,
-        kdf: kdfConfig,
-        masterKeyWrappedUserKey: "masterKeyWrappedUserKey" as MasterKeyWrappedUserKey,
-      } as MasterPasswordUnlockData;
-
-      masterPasswordService.mock.makeMasterPasswordAuthenticationData.mockResolvedValue(
-        authenticationData,
-      );
-      masterPasswordService.mock.makeMasterPasswordUnlockData.mockResolvedValue(unlockData);
-    });
-
-    it("should throw an error if the organizationUserResetPasswordDetailsResponse is nullish", async () => {
-      // Arrange
-      organizationUserApiService.getOrganizationUserResetPasswordDetails.mockResolvedValue(null);
-
-      // Act
-      const promise = sut.resetMasterPassword(newMasterPassword, email, orgUserId, orgId);
-
-      // Assert
-      await expect(promise).rejects.toThrow();
-    });
-
-    it("should throw an error if the org key cannot be found", async () => {
-      // Arrange
-      keyService.orgKeys$.mockReturnValue(of({} as Record<OrganizationId, OrgKey>));
-
-      // Act
-      const promise = sut.resetMasterPassword(newMasterPassword, email, orgUserId, orgId);
-
-      // Assert
-      await expect(promise).rejects.toThrow("No org key found");
-    });
-
-    it("should throw an error if orgKeys$ returns null", async () => {
-      // Arrange
-      keyService.orgKeys$.mockReturnValue(of(null));
-
-      // Act
-      const promise = sut.resetMasterPassword(newMasterPassword, email, orgUserId, orgId);
-
-      // Assert
-      await expect(promise).rejects.toThrow();
-    });
-
-    it("should call makeMasterPasswordAuthenticationData and makeMasterPasswordUnlockData with the correct parameters", async () => {
-      // Act
-      await sut.resetMasterPassword(newMasterPassword, email, orgUserId, orgId);
-
-      // Assert
-      expect(masterPasswordService.mock.makeMasterPasswordAuthenticationData).toHaveBeenCalledWith(
-        newMasterPassword,
-        kdfConfig,
-        salt,
-      );
-
-      expect(masterPasswordService.mock.makeMasterPasswordUnlockData).toHaveBeenCalledWith(
-        newMasterPassword,
-        kdfConfig,
-        salt,
-        userKey,
-      );
-
-      expect(organizationUserApiService.putOrganizationUserRecoverAccount).toHaveBeenCalledWith(
-        orgId,
-        orgUserId,
-        expect.objectContaining({
-          resetMasterPassword: true,
-          resetTwoFactor: false,
-          newMasterPasswordHash: authenticationData.masterPasswordAuthenticationHash,
-          key: unlockData.masterKeyWrappedUserKey,
-        }),
-      );
-    });
-
-    it("should call the API method to reset the user's master password", async () => {
-      // Act
-      await sut.resetMasterPassword(newMasterPassword, email, orgUserId, orgId);
-
-      // Assert
-      expect(organizationUserApiService.putOrganizationUserRecoverAccount).toHaveBeenCalledTimes(1);
-      expect(organizationUserApiService.putOrganizationUserRecoverAccount).toHaveBeenCalledWith(
-        orgId,
-        orgUserId,
-        expect.objectContaining({
-          resetMasterPassword: true,
-          resetTwoFactor: false,
-          newMasterPasswordHash: authenticationData.masterPasswordAuthenticationHash,
-          key: unlockData.masterKeyWrappedUserKey,
-        }),
-      );
-    });
-  });
-
   describe("recoverAccount", () => {
     const newMasterPassword = "new-master-password";
     const email = "user@example.com";
+    const emailSalt = "email-salt" as MasterPasswordSalt;
     const orgUserId = "org-user-id";
-    const orgId = "org-id" as OrganizationId;
+    // The SDK takes the organization id as a UUID.
+    const orgId = newGuid() as OrganizationId;
+    const SERVER_SIDE_SALT = "server-side-salt" as MasterPasswordSalt;
+    const encryptedPrivateKey = "2.encrypted-private-key";
+    const resetPasswordKey = "4.reset-password-key";
+    const v2UpgradeToken = {
+      WrappedUserKey1: "7.wrapped-user-key-1",
+      WrappedUserKey2: "2.wrapped-user-key-2",
+    };
+    const sdkAuthenticationHash = "sdk-authentication-hash" as MasterPasswordAuthenticationHash;
+    const sdkWrappedUserKey = "sdk-wrapped-user-key" as MasterKeyWrappedUserKey;
+    const resetPasswordDetails = {
+      organizationUserId: orgUserId,
+      kdf: DEFAULT_KDF_CONFIG.kdfType,
+      kdfIterations: DEFAULT_KDF_CONFIG.iterations,
+      resetPasswordKey,
+      encryptedPrivateKey,
+      masterPasswordSalt: SERVER_SIDE_SALT,
+    };
 
-    let kdfConfig: KdfConfig;
-    let salt: MasterPasswordSalt;
-    let authenticationData: MasterPasswordAuthenticationData;
-    let unlockData: MasterPasswordUnlockData;
+    let accountRecoveryAdministrator: MockProxy<AccountRecoveryAdministratorClient>;
 
-    /** Sets up mocks needed when resetMasterPassword is true */
-    function setupPasswordResetMocks(flagEnabled: boolean) {
-      configService.getFeatureFlag.mockResolvedValue(flagEnabled);
+    beforeEach(() => {
+      accountRecoveryAdministrator = mock<AccountRecoveryAdministratorClient>();
+      accountRecoveryAdministrator.make_account_recovery_master_password.mockReturnValue({
+        authenticationData: {
+          salt: SERVER_SIDE_SALT,
+          kdf: DEFAULT_KDF_CONFIG.toSdkConfig(),
+          masterPasswordAuthenticationHash: sdkAuthenticationHash,
+        },
+        unlockData: {
+          salt: SERVER_SIDE_SALT,
+          kdf: DEFAULT_KDF_CONFIG.toSdkConfig(),
+          masterKeyWrappedUserKey: sdkWrappedUserKey,
+        },
+      });
+      const sdkClient = sdkService.simulate.userLogin(mockUserId);
+      sdkClient.account_recovery_administrator.mockReturnValue(accountRecoveryAdministrator);
 
-      kdfConfig = DEFAULT_KDF_CONFIG;
+      masterPasswordService.mock.emailToSalt.mockReturnValue(emailSalt);
+    });
 
+    function mockResetPasswordDetails(details: Record<string, unknown> = {}) {
       organizationUserApiService.getOrganizationUserResetPasswordDetails.mockResolvedValue(
-        new OrganizationUserResetPasswordDetailsResponse({
-          organizationUserId: orgUserId,
-          kdf: kdfConfig.kdfType,
-          kdfIterations: kdfConfig.iterations,
-          resetPasswordKey: "test-reset-password-key",
-          encryptedPrivateKey: "test-encrypted-private-key",
-        }),
+        new OrganizationUserResetPasswordDetailsResponse({ ...resetPasswordDetails, ...details }),
       );
+    }
 
-      const mockDecryptedOrgKey = new SymmetricCryptoKey(new Uint8Array(64).fill(1)) as OrgKey;
-      keyService.orgKeys$.mockReturnValue(
-        of({ [orgId]: mockDecryptedOrgKey } as Record<OrganizationId, OrgKey>),
-      );
-
-      encryptService.unwrapDecapsulationKey.mockResolvedValue(new Uint8Array(64).fill(2));
-
-      const mockDecryptedUserKey = new SymmetricCryptoKey(new Uint8Array(64).fill(3));
-      encryptService.decapsulateKeyUnsigned.mockResolvedValue(mockDecryptedUserKey);
-
-      if (flagEnabled) {
-        salt = email as MasterPasswordSalt;
-        masterPasswordService.mock.emailToSalt.mockReturnValue(salt);
-
-        authenticationData = {
-          salt,
-          kdf: kdfConfig,
-          masterPasswordAuthenticationHash:
-            "masterPasswordAuthenticationHash" as MasterPasswordAuthenticationHash,
-        };
-
-        unlockData = {
-          salt,
-          kdf: kdfConfig,
-          masterKeyWrappedUserKey: "masterKeyWrappedUserKey" as MasterKeyWrappedUserKey,
-        } as MasterPasswordUnlockData;
-
-        masterPasswordService.mock.makeMasterPasswordAuthenticationData.mockResolvedValue(
-          authenticationData,
-        );
-        masterPasswordService.mock.makeMasterPasswordUnlockData.mockResolvedValue(unlockData);
-      } else {
-        const mockRandomBytes = new Uint8Array(64) as CsprngArray;
-        const mockMasterKey = new SymmetricCryptoKey(mockRandomBytes) as MasterKey;
-        keyService.makeMasterKey.mockResolvedValue(mockMasterKey);
-        keyService.hashMasterKey.mockResolvedValue("test-master-key-hash");
-        const mockEncryptedUserKey = new SymmetricCryptoKey(mockRandomBytes) as UserKey;
-        keyService.encryptUserKeyWithMasterKey.mockResolvedValue([
-          mockEncryptedUserKey,
-          new EncString(EncryptionType.AesCbc256_HmacSha256_B64, "test-encrypted-user-key"),
-        ]);
-      }
+    async function recoverAccount(request: Partial<RecoverAccountRequest> = {}) {
+      await sut.recoverAccount({
+        organizationUserId: orgUserId,
+        organizationId: orgId,
+        resetMasterPassword: true,
+        resetTwoFactor: false,
+        newMasterPassword,
+        email,
+        ...request,
+      });
     }
 
     describe("reset 2FA only", () => {
-      beforeEach(() => {
-        // No feature flag or password details needed for 2FA-only reset
-        configService.getFeatureFlag.mockResolvedValue(false);
-      });
-
       it("should call putOrganizationUserRecoverAccount with resetTwoFactor: true and resetMasterPassword: false", async () => {
-        await sut.recoverAccount({
-          organizationUserId: orgUserId,
-          organizationId: orgId,
-          resetMasterPassword: false,
-          resetTwoFactor: true,
-        });
+        await recoverAccount({ resetMasterPassword: false, resetTwoFactor: true });
 
         expect(organizationUserApiService.putOrganizationUserRecoverAccount).toHaveBeenCalledWith(
           orgId,
           orgUserId,
-          expect.objectContaining({ resetMasterPassword: false, resetTwoFactor: true }),
+          expect.objectContaining({
+            resetMasterPassword: false,
+            resetTwoFactor: true,
+            authenticationData: undefined,
+            unlockData: undefined,
+          }),
         );
       });
 
-      it("should not fetch reset password details when only resetting 2FA", async () => {
-        await sut.recoverAccount({
-          organizationUserId: orgUserId,
-          organizationId: orgId,
-          resetMasterPassword: false,
-          resetTwoFactor: true,
-        });
+      it("should not fetch reset password details", async () => {
+        await recoverAccount({ resetMasterPassword: false, resetTwoFactor: true });
 
         expect(
           organizationUserApiService.getOrganizationUserResetPasswordDetails,
         ).not.toHaveBeenCalled();
       });
 
-      it("should not perform any crypto operations when only resetting 2FA", async () => {
-        await sut.recoverAccount({
-          organizationUserId: orgUserId,
-          organizationId: orgId,
-          resetMasterPassword: false,
-          resetTwoFactor: true,
-        });
+      it("should not make master password data in the SDK", async () => {
+        await recoverAccount({ resetMasterPassword: false, resetTwoFactor: true });
 
-        expect(encryptService.unwrapDecapsulationKey).not.toHaveBeenCalled();
-        expect(encryptService.decapsulateKeyUnsigned).not.toHaveBeenCalled();
+        expect(
+          accountRecoveryAdministrator.make_account_recovery_master_password,
+        ).not.toHaveBeenCalled();
       });
     });
 
-    describe("reset master password only [PM27086_UpdateAuthenticationApisForInputPassword flag DISABLED]", () => {
-      beforeEach(() => {
-        setupPasswordResetMocks(false);
+    describe("reset master password", () => {
+      it("should pass the account recovery details to the SDK", async () => {
+        mockResetPasswordDetails();
+
+        await recoverAccount();
+
+        expect(
+          accountRecoveryAdministrator.make_account_recovery_master_password,
+        ).toHaveBeenCalledWith(orgId, {
+          wrappedOrganizationPrivateKey: encryptedPrivateKey,
+          accountRecoveryKey: resetPasswordKey,
+          v2UpgradeToken: undefined,
+          kdf: DEFAULT_KDF_CONFIG.toSdkConfig(),
+          salt: SERVER_SIDE_SALT,
+          newMasterPassword,
+        });
       });
 
-      it("should call putOrganizationUserRecoverAccount with resetMasterPassword: true and resetTwoFactor: false", async () => {
-        await sut.recoverAccount({
-          organizationUserId: orgUserId,
-          organizationId: orgId,
-          resetMasterPassword: true,
-          resetTwoFactor: false,
-          newMasterPassword,
-          email,
-        });
+      it("should pass the upgrade token to the SDK when the server returns one", async () => {
+        mockResetPasswordDetails({ v2UpgradeToken });
 
-        expect(organizationUserApiService.putOrganizationUserRecoverAccount).toHaveBeenCalledWith(
+        await recoverAccount();
+
+        expect(
+          accountRecoveryAdministrator.make_account_recovery_master_password,
+        ).toHaveBeenCalledWith(
           orgId,
-          orgUserId,
-          expect.objectContaining({ resetMasterPassword: true, resetTwoFactor: false }),
+          expect.objectContaining({
+            v2UpgradeToken: {
+              wrapped_user_key_1: v2UpgradeToken.WrappedUserKey1,
+              wrapped_user_key_2: v2UpgradeToken.WrappedUserKey2,
+            },
+          }),
         );
       });
 
-      it("should throw if reset password details are null", async () => {
-        organizationUserApiService.getOrganizationUserResetPasswordDetails.mockResolvedValue(null);
+      it("should not derive the salt from the email when the server returns the salt", async () => {
+        mockResetPasswordDetails();
 
-        await expect(
-          sut.recoverAccount({
-            organizationUserId: orgUserId,
-            organizationId: orgId,
-            resetMasterPassword: true,
-            resetTwoFactor: false,
-            newMasterPassword,
-            email,
-          }),
-        ).rejects.toThrow();
+        await recoverAccount();
+
+        expect(masterPasswordService.mock.emailToSalt).not.toHaveBeenCalled();
       });
 
-      it("should throw if org key is null", async () => {
-        keyService.orgKeys$.mockReturnValue(of(null));
+      it("should pass the salt derived from the email to the SDK when the server omits the salt", async () => {
+        mockResetPasswordDetails({ masterPasswordSalt: undefined });
 
-        await expect(
-          sut.recoverAccount({
-            organizationUserId: orgUserId,
-            organizationId: orgId,
-            resetMasterPassword: true,
-            resetTwoFactor: false,
-            newMasterPassword,
-            email,
-          }),
-        ).rejects.toThrow();
-      });
-    });
+        await recoverAccount();
 
-    describe("reset master password only [PM27086_UpdateAuthenticationApisForInputPassword flag ENABLED]", () => {
-      beforeEach(() => {
-        setupPasswordResetMocks(true);
+        expect(masterPasswordService.mock.emailToSalt).toHaveBeenCalledWith(email);
+        expect(
+          accountRecoveryAdministrator.make_account_recovery_master_password,
+        ).toHaveBeenCalledWith(orgId, expect.objectContaining({ salt: emailSalt }));
       });
 
-      it("should call putOrganizationUserRecoverAccount with password data and resetTwoFactor: false", async () => {
-        await sut.recoverAccount({
-          organizationUserId: orgUserId,
-          organizationId: orgId,
-          resetMasterPassword: true,
-          resetTwoFactor: false,
-          newMasterPassword,
-          email,
-        });
+      it("should send the master password data from the SDK to the server", async () => {
+        mockResetPasswordDetails();
+
+        await recoverAccount();
 
         expect(organizationUserApiService.putOrganizationUserRecoverAccount).toHaveBeenCalledWith(
           orgId,
@@ -561,57 +305,51 @@ describe("OrganizationUserResetPasswordService", () => {
           expect.objectContaining({
             resetMasterPassword: true,
             resetTwoFactor: false,
-            newMasterPasswordHash: authenticationData.masterPasswordAuthenticationHash,
-            key: unlockData.masterKeyWrappedUserKey,
+            authenticationData: {
+              salt: SERVER_SIDE_SALT,
+              kdf: DEFAULT_KDF_CONFIG,
+              masterPasswordAuthenticationHash: sdkAuthenticationHash,
+            },
+            unlockData: new MasterPasswordUnlockData(
+              SERVER_SIDE_SALT,
+              DEFAULT_KDF_CONFIG,
+              sdkWrappedUserKey,
+            ),
           }),
         );
       });
 
-      it("should throw if reset password details are null", async () => {
-        organizationUserApiService.getOrganizationUserResetPasswordDetails.mockResolvedValue(null);
+      it("should not call the server when the SDK fails", async () => {
+        mockResetPasswordDetails();
+        accountRecoveryAdministrator.make_account_recovery_master_password.mockImplementation(
+          () => {
+            throw new Error("The organization key is not available");
+          },
+        );
 
-        await expect(
-          sut.recoverAccount({
-            organizationUserId: orgUserId,
-            organizationId: orgId,
-            resetMasterPassword: true,
-            resetTwoFactor: false,
-            newMasterPassword,
-            email,
-          }),
-        ).rejects.toThrow();
+        await expect(recoverAccount()).rejects.toThrow("The organization key is not available");
+
+        expect(organizationUserApiService.putOrganizationUserRecoverAccount).not.toHaveBeenCalled();
       });
 
-      it("should throw if org key cannot be found", async () => {
-        keyService.orgKeys$.mockReturnValue(of({} as Record<OrganizationId, OrgKey>));
+      it("should throw if reset password details are null", async () => {
+        organizationUserApiService.getOrganizationUserResetPasswordDetails.mockResolvedValue(
+          null as unknown as OrganizationUserResetPasswordDetailsResponse,
+        );
 
-        await expect(
-          sut.recoverAccount({
-            organizationUserId: orgUserId,
-            organizationId: orgId,
-            resetMasterPassword: true,
-            resetTwoFactor: false,
-            newMasterPassword,
-            email,
-          }),
-        ).rejects.toThrow("No org key found");
+        await expect(recoverAccount()).rejects.toThrow();
+
+        expect(
+          accountRecoveryAdministrator.make_account_recovery_master_password,
+        ).not.toHaveBeenCalled();
       });
     });
 
-    describe("reset both master password and 2FA [PM27086_UpdateAuthenticationApisForInputPassword flag ENABLED]", () => {
-      beforeEach(() => {
-        setupPasswordResetMocks(true);
-      });
-
+    describe("reset both master password and 2FA", () => {
       it("should call putOrganizationUserRecoverAccount with both flags true and password data", async () => {
-        await sut.recoverAccount({
-          organizationUserId: orgUserId,
-          organizationId: orgId,
-          resetMasterPassword: true,
-          resetTwoFactor: true,
-          newMasterPassword,
-          email,
-        });
+        mockResetPasswordDetails();
+
+        await recoverAccount({ resetTwoFactor: true });
 
         expect(organizationUserApiService.putOrganizationUserRecoverAccount).toHaveBeenCalledWith(
           orgId,
@@ -619,83 +357,73 @@ describe("OrganizationUserResetPasswordService", () => {
           expect.objectContaining({
             resetMasterPassword: true,
             resetTwoFactor: true,
-            newMasterPasswordHash: authenticationData.masterPasswordAuthenticationHash,
-            key: unlockData.masterKeyWrappedUserKey,
+            authenticationData: expect.objectContaining({
+              masterPasswordAuthenticationHash: sdkAuthenticationHash,
+            }),
+            unlockData: expect.objectContaining({ masterKeyWrappedUserKey: sdkWrappedUserKey }),
           }),
         );
       });
+    });
 
-      it("should fetch reset password details when resetting both", async () => {
-        await sut.recoverAccount({
-          organizationUserId: orgUserId,
-          organizationId: orgId,
-          resetMasterPassword: true,
-          resetTwoFactor: true,
-          newMasterPassword,
-          email,
-        });
+    describe("validation when resetMasterPassword is true", () => {
+      it.each([undefined, "   "])(
+        "should throw when newMasterPassword is %p",
+        async (invalidNewMasterPassword) => {
+          await expect(
+            recoverAccount({ newMasterPassword: invalidNewMasterPassword }),
+          ).rejects.toThrow();
 
+          expect(i18nService.t).toHaveBeenCalledWith("resetPasswordNewPasswordRequired");
+          expect(
+            organizationUserApiService.getOrganizationUserResetPasswordDetails,
+          ).not.toHaveBeenCalled();
+        },
+      );
+
+      it.each([undefined, "   "])("should throw when email is %p", async (invalidEmail) => {
+        await expect(recoverAccount({ email: invalidEmail })).rejects.toThrow();
+
+        expect(i18nService.t).toHaveBeenCalledWith("emailRequired");
         expect(
           organizationUserApiService.getOrganizationUserResetPasswordDetails,
-        ).toHaveBeenCalledWith(orgId, orgUserId);
+        ).not.toHaveBeenCalled();
+      });
+    });
+
+    describe("KDF config", () => {
+      it("should pass an Argon2 KDF config to the SDK when the response uses Argon2id", async () => {
+        mockResetPasswordDetails({
+          kdf: KdfType.Argon2id,
+          kdfIterations: 3,
+          kdfMemory: 64,
+          kdfParallelism: 4,
+        });
+
+        await recoverAccount();
+
+        expect(
+          accountRecoveryAdministrator.make_account_recovery_master_password,
+        ).toHaveBeenCalledWith(
+          orgId,
+          expect.objectContaining({ kdf: new Argon2KdfConfig(3, 64, 4).toSdkConfig() }),
+        );
+      });
+
+      it.each([
+        ["kdfMemory", { kdfParallelism: 4 }],
+        ["kdfParallelism", { kdfMemory: 64 }],
+      ])("should throw when Argon2id config is missing %s", async (_, argon2Details) => {
+        mockResetPasswordDetails({ kdf: KdfType.Argon2id, kdfIterations: 3, ...argon2Details });
+
+        await expect(recoverAccount()).rejects.toThrow("Invalid KDF configuration");
+      });
+
+      it("should throw when KDF type is unsupported", async () => {
+        mockResetPasswordDetails({ kdf: 99 as unknown as KdfType, kdfIterations: 100000 });
+
+        await expect(recoverAccount()).rejects.toThrow("Unsupported KDF type");
       });
     });
   });
-
-  describe("getPublicKeys", () => {
-    it("should return public keys for organizations that have reset password enrolled", async () => {
-      const result = await sut.getPublicKeys("userId" as UserId);
-      expect(result).toHaveLength(1);
-    });
-
-    it("should result should contain the correct data for the org", async () => {
-      const result = await sut.getPublicKeys("userId" as UserId);
-      expect(result[0].orgId).toBe("1");
-      expect(result[0].orgName).toBe("org1");
-      expect(result[0].publicKey).toEqual(Utils.fromB64ToArray("publicKey"));
-    });
-  });
-
-  describe("getRotatedData", () => {
-    beforeEach(() => {
-      organizationService.organizations$.mockReturnValue(
-        of([createOrganization("1", "org1"), createOrganization("2", "org2")]),
-      );
-      organizationApiService.getKeys.mockResolvedValue(
-        new OrganizationKeysResponse({
-          privateKey: "test-private-key",
-          publicKey: Utils.fromUtf8ToArray("test-public-key"),
-        }),
-      );
-      encryptService.encapsulateKeyUnsigned.mockResolvedValue(
-        new EncString(EncryptionType.Rsa2048_OaepSha1_B64, "mockEncryptedUserKey"),
-      );
-    });
-
-    it("should return all re-encrypted account recovery keys", async () => {
-      const result = await sut.getRotatedData(
-        new SymmetricCryptoKey(new Uint8Array(64)) as UserKey,
-        mockPublicKeys,
-        "mockUserId" as UserId,
-      );
-
-      expect(result).toHaveLength(2);
-    });
-
-    it("throws if the new user key is null", async () => {
-      await expect(
-        sut.getRotatedData(null, mockPublicKeys, "mockUserId" as UserId),
-      ).rejects.toThrow("New user key is required for rotation.");
-    });
-  });
 });
-
-function createOrganization(id: string, name: string, resetPasswordEnrolled = true): Organization {
-  const org = new Organization();
-  org.id = id;
-  org.name = name;
-  org.identifier = name;
-  org.isMember = true;
-  org.resetPasswordEnrolled = resetPasswordEnrolled;
-  return org;
-}

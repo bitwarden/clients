@@ -30,19 +30,23 @@ describe("AddItemGridComponent", () => {
   });
 
   function createComponent(inputs: {
+    canCreateCipher?: boolean;
     canCreateFolder: boolean;
     canCreateCollection: boolean;
     canCreateSshKey: boolean;
   }) {
     fixture = TestBed.createComponent(AddItemGridComponent);
     component = fixture.componentInstance;
+    if (inputs.canCreateCipher !== undefined) {
+      fixture.componentRef.setInput("canCreateCipher", inputs.canCreateCipher);
+    }
     fixture.componentRef.setInput("canCreateFolder", inputs.canCreateFolder);
     fixture.componentRef.setInput("canCreateCollection", inputs.canCreateCollection);
     fixture.componentRef.setInput("canCreateSshKey", inputs.canCreateSshKey);
     fixture.detectChanges();
   }
 
-  it("renders all 5 cipher types when unrestricted and canCreateSshKey=true", () => {
+  it("renders all cipher types when unrestricted and canCreateSshKey=true", () => {
     createComponent({
       canCreateFolder: false,
       canCreateCollection: false,
@@ -50,9 +54,18 @@ describe("AddItemGridComponent", () => {
     });
 
     const items = component["items"]();
-    expect(items.length).toBe(5);
+    expect(items.length).toBe(8);
     expect(items.map((i) => i.labelKey)).toEqual(
-      expect.arrayContaining(["typeLogin", "typeCard", "typeIdentity", "typeNote", "typeSshKey"]),
+      expect.arrayContaining([
+        "typeLogin",
+        "typeCard",
+        "typeBankAccount",
+        "typeIdentity",
+        "typeDriversLicense",
+        "typePassport",
+        "typeSecureNote",
+        "typeSshKey",
+      ]),
     );
   });
 
@@ -65,6 +78,23 @@ describe("AddItemGridComponent", () => {
 
     const items = component["items"]();
     expect(items.map((i) => i.labelKey)).not.toContain("typeSshKey");
+  });
+
+  it("hides all cipher types when canCreateCipher=false, e.g. because the organization is suspended", () => {
+    createComponent({
+      canCreateCipher: false,
+      canCreateFolder: true,
+      canCreateCollection: true,
+      canCreateSshKey: true,
+    });
+
+    const items = component["items"]();
+    expect(items.map((i) => i.labelKey)).not.toEqual(
+      expect.arrayContaining(["typeLogin", "typeCard", "typeSshKey"]),
+    );
+    expect(items.map((i) => i.labelKey)).toEqual(
+      expect.arrayContaining(["folder", "sharedFolder"]),
+    );
   });
 
   it("shows folder when canCreateFolder=true", () => {
@@ -89,7 +119,7 @@ describe("AddItemGridComponent", () => {
     expect(items.map((i) => i.labelKey)).not.toContain("folder");
   });
 
-  it("shows collection when canCreateCollection=true", () => {
+  it("shows the shared folder tile when canCreateCollection=true", () => {
     createComponent({
       canCreateFolder: false,
       canCreateCollection: true,
@@ -97,7 +127,7 @@ describe("AddItemGridComponent", () => {
     });
 
     const items = component["items"]();
-    expect(items.map((i) => i.labelKey)).toContain("collection");
+    expect(items.map((i) => i.labelKey)).toContain("sharedFolder");
   });
 
   it("hides collection when canCreateCollection=false", () => {
@@ -108,7 +138,7 @@ describe("AddItemGridComponent", () => {
     });
 
     const items = component["items"]();
-    expect(items.map((i) => i.labelKey)).not.toContain("collection");
+    expect(items.map((i) => i.labelKey)).not.toContain("sharedFolder");
   });
 
   it("excludes restricted cipher types", () => {
@@ -170,7 +200,7 @@ describe("AddItemGridComponent", () => {
     const itemSelected = jest.fn();
     component.itemSelected.subscribe(itemSelected);
 
-    const collectionItem = component["items"]().find((i) => i.labelKey === "collection");
+    const collectionItem = component["items"]().find((i) => i.labelKey === "sharedFolder");
     collectionItem!.action();
 
     expect(itemSelected).toHaveBeenCalledWith({ result: AddItemGridResult.Collection });

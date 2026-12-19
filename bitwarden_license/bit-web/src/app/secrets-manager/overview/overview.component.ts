@@ -1,6 +1,7 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, OnDestroy, OnInit } from "@angular/core";
+import { Component, OnDestroy, OnInit, inject } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router } from "@angular/router";
 import {
   map,
@@ -17,20 +18,29 @@ import {
 } from "rxjs";
 
 import {
+  CountService,
+  OrganizationCounts,
+  ProjectListView,
+  ProjectService,
+  SecretListView,
+  SecretService,
+  ServiceAccountService,
+} from "@bitwarden/bit-sm";
+import {
   getOrganizationById,
   OrganizationService,
 } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { OrganizationId } from "@bitwarden/common/types/guid";
 import { CenterPositionStrategy, DialogService } from "@bitwarden/components";
 
-import { OrganizationCounts } from "../models/view/counts.view";
-import { ProjectListView } from "../models/view/project-list.view";
-import { SecretListView } from "../models/view/secret-list.view";
 import {
   ProjectDeleteDialogComponent,
   ProjectDeleteOperation,
@@ -39,7 +49,6 @@ import {
   ProjectDialogComponent,
   ProjectOperation,
 } from "../projects/dialog/project-dialog.component";
-import { ProjectService } from "../projects/project.service";
 import {
   SecretDeleteDialogComponent,
   SecretDeleteOperation,
@@ -49,17 +58,15 @@ import {
   SecretDialogComponent,
   SecretOperation,
 } from "../secrets/dialog/secret-dialog.component";
+import { SecretVersionDialogService } from "../secrets/dialog/secret-version-dialog.service";
 import {
   SecretViewDialogComponent,
   SecretViewDialogParams,
 } from "../secrets/dialog/secret-view-dialog.component";
-import { SecretService } from "../secrets/secret.service";
 import {
   ServiceAccountDialogComponent,
   ServiceAccountOperation,
 } from "../service-accounts/dialog/service-account-dialog.component";
-import { ServiceAccountService } from "../service-accounts/service-account.service";
-import { CountService } from "../shared/counts/count.service";
 import { SecretsListComponent } from "../shared/secrets-list.component";
 
 import { SMOnboardingTasks, SMOnboardingTasksService } from "./sm-onboarding-tasks.service";
@@ -83,9 +90,15 @@ type OrganizationTasks = {
   standalone: false,
 })
 export class OverviewComponent implements OnInit, OnDestroy {
+  // remove when SmTableV2 flag is removed
+  protected readonly tableV2Enabled = toSignal(
+    inject(ConfigService).getFeatureFlag$(FeatureFlag.SmTableV2),
+    { initialValue: false },
+  );
+
   private destroy$: Subject<void> = new Subject<void>();
   private tableSize = 10;
-  private organizationId: string;
+  private organizationId: OrganizationId;
   protected organizationName: string;
   protected userIsAdmin: boolean;
   protected showOnboarding = false;
@@ -117,6 +130,7 @@ export class OverviewComponent implements OnInit, OnDestroy {
     private smOnboardingTasksService: SMOnboardingTasksService,
     private logService: LogService,
     private router: Router,
+    private secretVersionDialogService: SecretVersionDialogService,
   ) {}
 
   ngOnInit() {
@@ -138,7 +152,7 @@ export class OverviewComponent implements OnInit, OnDestroy {
     );
 
     org$.pipe(takeUntil(this.destroy$)).subscribe((org) => {
-      this.organizationId = org.id;
+      this.organizationId = org.id as OrganizationId;
       this.organization = org;
       this.organizationName = org.name;
       this.userIsAdmin = org.isAdmin;
@@ -228,6 +242,7 @@ export class OverviewComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+    this.dialogService.closeAll();
   }
 
   private getRecentItems<T extends { revisionDate: string }[]>(items: T, length: number): T {
@@ -317,7 +332,8 @@ export class OverviewComponent implements OnInit, OnDestroy {
   }
 
   openEditSecret(secretId: string) {
-    this.dialogService.open<unknown, SecretOperation>(SecretDialogComponent, {
+    this.dialogService.closeAll();
+    void this.dialogService.open<unknown, SecretOperation>(SecretDialogComponent, {
       data: {
         organizationId: this.organizationId,
         operation: OperationType.Edit,
@@ -346,7 +362,8 @@ export class OverviewComponent implements OnInit, OnDestroy {
   }
 
   openNewSecretDialog() {
-    this.dialogService.open<unknown, SecretOperation>(SecretDialogComponent, {
+    this.dialogService.closeAll();
+    void this.dialogService.open<unknown, SecretOperation>(SecretDialogComponent, {
       data: {
         organizationId: this.organizationId,
         operation: OperationType.Add,
@@ -371,6 +388,10 @@ export class OverviewComponent implements OnInit, OnDestroy {
 
   copySecretUuid(id: string) {
     SecretsListComponent.copySecretUuid(id, this.platformUtilsService, this.i18nService);
+  }
+
+  async openVersionHistory(secretId: string) {
+    await this.secretVersionDialogService.openVersionHistory(this.organizationId, secretId);
   }
 
   protected async hideOnboarding() {

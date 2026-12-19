@@ -121,54 +121,45 @@
     <value>Bitwarden - Administrador de contraseñas</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>En casa, en el trabajo o en el viaje, Bitwarden asegura fácilmente todas sus contraseñas, claves de acceso e información confidencial.</value>
+    <value>Guarda, comparte y autocompleta contraseñas y claves de acceso de forma segura en cualquier lugar.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>¡Reconocido como el mejor administrador de contraseñas por PCMag, WIRED, The Verge, CNET, G2 y más!
+    <value>Bitwarden es el administrador de contraseñas de código abierto en el que confían millones de personas para proteger sus cuentas frente a hackers y filtraciones de datos. Genera, guarda y autocompleta contraseñas seguras para todas tus cuentas en todos tus dispositivos.
 
-ASEGURA TU VIDA DIGITAL
-Asegura tu vida digital y protéjete contra las filtraciones de datos generando y guardando contraseñas únicas y seguras para cada cuenta. Mantén todo en una caja fuerte de contraseñas cifrada de extremo a extremo a la que solo tú puedes acceder.
+¡Reconocido por PCMag, WIRED, The Verge, CNET, G2 y muchos más!
 
-ACCEDE A TUS DATOS, EN CUALQUIER LUGAR, EN CUALQUIER MOMENTO Y EN CUALQUIER DISPOSITIVO
-Administra, almacena, proteje y comparte fácilmente contraseñas ilimitadas en dispositivos ilimitados sin restricciones.
+AUTOCOMPLETA TODO AL INSTANTE
+No vuelvas a olvidar una contraseña. Autocompleta tus inicios de sesión desde cualquier lugar y en cualquier dispositivo.
 
-TODO EL MUNDO DEBERÍA TENER LAS HERRAMIENTAS PARA MANTENERSE SEGURO EN LÍNEA
-Utiliza Bitwarden de forma gratuita sin anuncios ni vendiendo tus datos. Bitwarden cree que todo el mundo debería tener la capacidad de mantenerse seguro en línea. Los planes premium ofrecen acceso a funciones avanzadas.
+GENERA CONTRASEÑAS SEGURAS FÁCILMENTE
+Protege todas tus cuentas con contraseñas largas, complejas y únicas. Genera nombres de usuario y alias de correo electrónico para una mayor seguridad.
 
-EMPODERA A TUS EQUIPOS CON BITWARDEN
-Los planes para Equipos y Empresa vienen con características empresariales profesionales. Algunos ejemplos incluyen integración de SSO, autoalojamiento, integración de directorios y aprovisionamiento de SCIM, políticas globales, acceso a la API, registros de eventos y más.
+UNA CAJA FUERTE SEGURA PARA TU INFORMACIÓN CONFIDENCIAL
+Guarda claves de acceso, tarjetas de pago, notas seguras, identidades y mucho más en una caja fuerte cifrada de extremo a extremo que se sincroniza en todas partes.
 
-Utiliza Bitwarden para proteger a tu personal y compartir información confidencial con tus colegas.
+SINCRONIZA CLAVES DE ACCESO DE FORMA SEGURA
+Crea y guarda claves de acceso para tus inicios de sesión y úsalas en todos tus dispositivos, sea cual sea el navegador, el móvil o el sistema operativo del ordenador.
 
-Más razones para elegir Bitwarden:
+COMPARTE CONTRASEÑAS CON SEGURIDAD
+Comparte inicios de sesión con familiares o amigos en una caja fuerte compartida, o usa un enlace seguro para compartir directamente texto cifrado, o elementos de la caja fuerte y archivos con Premium, con sólidos controles de seguridad.
 
-Encriptación de clase mundial
-Las contraseñas están protegidas con cifrado avanzado de extremo a extremo (AES-256 bits, hashing salado y PBKDF2 SHA-256) para que tus datos permanezcan seguros y privados.
+ACCEDE DESDE CUALQUIER DISPOSITIVO
+Usa Bitwarden en tu teléfono, tableta y ordenador, en todos los navegadores principales. Guarda contraseñas ilimitadas y sincronízalas en dispositivos ilimitados.
 
-Auditorías de terceros
-Bitwarden realiza regularmente auditorías integrales de seguridad de terceros con empresas de seguridad notables. Estas auditorías anuales incluyen evaluaciones de código fuente y pruebas de penetración en las direcciones IP, los servidores y las aplicaciones web de Bitwarden.
+SEGURIDAD QUE PUEDES VERIFICAR
+El código fuente de Bitwarden es abierto, por lo que cualquiera puede revisarlo para comprobar que funciona de forma segura. Cada año se publican auditorías de seguridad de terceros. No hay nada que ocultar.
 
-2FA avanzado
-Proteje tu inicio de sesión con un autenticador de terceros, códigos enviados por correo electrónico o credenciales FIDO2 WebAuthn, como una clave de seguridad de hardware o una clave de acceso.
+PARTICULARES Y FAMILIAS
+Bitwarden ofrece planes para todos, incluido un plan básico gratuito. Los planes Premium incluyen aún más funcionalidades para facilitar la seguridad, y el plan Familias ofrece funcionalidades Premium y una caja fuerte compartida para seis usuarios.
 
-Bitwarden Send
-Transmite datos directamente a otros mientras mantienes la seguridad cifrada de extremo a extremo y limitas la exposición.
+EQUIPOS Y EMPRESAS
+Bitwarden protege a empresas de todo el mundo. Funcionalidades como el inicio de sesión con SSO, el control de acceso basado en roles, el aprovisionamiento SCIM, las políticas empresariales, los informes y la propiedad centralizada protegen a organizaciones de cualquier tamaño.
 
-Generador incorporado
-Crea contraseñas largas, complejas y distintas y nombres de usuario únicos para cada sitio que visites. Integra proveedores de alias de correo electrónico para mayor privacidad.
-
-Traducciones Globales
-Existen traducciones de Bitwarden para más de 60 idiomas, traducidas por la comunidad global a través de Crowdin.
-
-Aplicaciones multiplataforma
-Proteje y comparte datos confidenciales dentro de tu Caja fuerte de Bitwarden desde cualquier navegador, dispositivo móvil o sistema operativo de escritorio, y más.
-
-Bitwarden protege más que solo contraseñas
-Las soluciones de gestión de credenciales cifradas de extremo a extremo de Bitwarden permiten a las organizaciones proteger todo, incluidos los secretos de los desarrolladores y las experiencias de clave de acceso. ¡Visita Bitwarden.com para obtener más información sobre Bitwarden Secrets Manager y Bitwarden Passwordless.dev!
-</value>
+MÁS DE BITWARDEN
+Para desarrolladores y equipos de DevOps, Bitwarden Secrets Manager protege los secretos de desarrollo, los agentes de IA y las cuentas de máquina, y se integra con Bitwarden Password Manager.</value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>En casa, en el trabajo o mientras viaja, Bitwarden protege fácilmente todas sus contraseñas, claves de acceso e información confidencial.</value>
+    <value>Guarda, comparte y autocompleta contraseñas y claves de acceso de forma segura en cualquier lugar.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>Sincroniza y accede a tu caja fuerte desde múltiples dispositivos</value>

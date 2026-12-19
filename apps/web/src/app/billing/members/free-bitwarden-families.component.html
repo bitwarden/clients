@@ -13,17 +13,21 @@
 <bit-container>
   <ng-container>
     <p bitTypography="body1">
-      {{ "sponsorshipFreeBitwardenFamilies" | i18n }}
+      {{ "sponsorshipFreeBitwardenFamiliesV2" | i18n }}
     </p>
     <div bitTypography="body1">
-      {{ "sponsoredFamiliesIncludeMessage" | i18n }}:
+      {{ "sponsoredFamiliesIncludeMessageV2" | i18n }}:
       <ul class="tw-list-outside">
         <li>{{ "sponsoredFamiliesPremiumAccess" | i18n }}</li>
-        <li>{{ "sponsoredFamiliesSharedCollectionsForFamilyMembers" | i18n }}</li>
+        <li>
+          {{ "sponsoredFamiliesSharedFoldersForFamilyMembers" | i18n }}
+        </li>
       </ul>
     </div>
 
-    <h2 bitTypography="h2" class="">{{ "sponsoredBitwardenFamilies" | i18n }}</h2>
+    <h2 bitTypography="h2" class="">
+      {{ "sponsoredBitwardenFamiliesV2" | i18n }}
+    </h2>
 
     @if (loading()) {
       <ng-container>
@@ -80,11 +84,12 @@
                       <button
                         type="button"
                         bitMenuItem
+                        variant="danger"
                         [attr.aria-label]="'revokeAccountMessage' | i18n"
                         (click)="removeSponsorship(sponsoredFamily)"
                       >
-                        <i aria-hidden="true" class="bwi bwi-close tw-text-danger"></i>
-                        <span class="tw-text-danger tw-pl-1">{{ "remove" | i18n }}</span>
+                        <bit-icon name="bwi-close" slot="start" />
+                        {{ "remove" | i18n }}
                       </button>
                     </bit-menu>
                   </td>
@@ -96,11 +101,15 @@
         <hr class="tw-mt-0" />
       </ng-container>
     } @else if (!loading()) {
-      <div class="tw-my-5 tw-py-5 tw-flex tw-flex-col tw-items-center">
-        <img class="tw-w-32" src="./../../../images/search.svg" alt="Search" />
-        <h4 class="tw-mt-3" bitTypography="h4">{{ "noSponsoredFamiliesMessage" | i18n }}</h4>
-        <p bitTypography="body2">{{ "nosponsoredFamiliesDetails" | i18n }}</p>
-      </div>
+      <bit-status-lockup>
+        <bit-svg slot="graphic" [content]="noResultsSvg"></bit-svg>
+        <div slot="title">
+          {{ "noSponsoredFamiliesMessageV2" | i18n }}
+        </div>
+        <div slot="description">
+          {{ "noSponsoredFamiliesDetailsV2" | i18n }}
+        </div>
+      </bit-status-lockup>
     }
 
     @if (!loading() && sponsoredFamilies.length > 0) {

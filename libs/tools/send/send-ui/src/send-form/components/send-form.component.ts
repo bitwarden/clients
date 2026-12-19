@@ -1,33 +1,46 @@
-// FIXME: Update this file to be type safe and remove this and next line
-// @ts-strict-ignore
+import { AsyncPipe } from "@angular/common";
 import {
   AfterViewInit,
   Component,
+  computed,
   DestroyRef,
+  effect,
   input,
-  OnChanges,
-  OnInit,
   output,
+  signal,
   viewChild,
 } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { ReactiveFormsModule } from "@angular/forms";
-import { combineLatest } from "rxjs";
+import { combineLatest, map, switchMap } from "rxjs";
 
+import { JslibModule } from "@bitwarden/angular/jslib.module";
+import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
+import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { filterOutNullish } from "@bitwarden/common/vault/utils/observable-utilities";
 import {
   AsyncActionsModule,
   BitSubmitDirective,
   ButtonComponent,
+  ButtonModule,
+  CalloutComponent,
+  CardComponent,
+  CopyClickDirective,
   FormFieldModule,
   ItemModule,
   SelectModule,
   ToastService,
   TypographyModule,
 } from "@bitwarden/components";
+import { I18nPipe } from "@bitwarden/ui-common";
+import { ItemDetailsV2Component } from "@bitwarden/vault";
 
+import { toSendItemVaultViews } from "../../utils/send-item-vault-views";
 import { SendFormConfig } from "../abstractions/send-form-config.service";
 import { SendFormService } from "../abstractions/send-form.service";
 
@@ -41,26 +54,50 @@ import { SendDetailsComponent } from "./send-details/send-details.component";
   providers: [],
   imports: [
     AsyncActionsModule,
+    JslibModule,
     TypographyModule,
     ItemModule,
     FormFieldModule,
     ReactiveFormsModule,
     SelectModule,
     SendDetailsComponent,
+    I18nPipe,
+    CopyClickDirective,
+    ButtonModule,
+    CardComponent,
+    ItemDetailsV2Component,
+    AsyncPipe,
+    CalloutComponent,
   ],
 })
-export class SendFormComponent implements AfterViewInit, OnInit, OnChanges {
+export class SendFormComponent implements AfterViewInit {
   private readonly bitSubmit = viewChild.required(BitSubmitDirective);
-  private _firstInitialized = false;
 
   /** The form ID to use for the form. Used to connect it to a submit button. */
   readonly formId = input.required<string>();
 
-  /** The configuration for the add/edit form. Used to determine which controls are shown and what values are available. */
+  /**
+   * The configuration for the add/edit form. Used to determine which controls are shown and what values are available.
+   */
   readonly config = input.required<SendFormConfig>();
 
   /** Optional submit button that will be disabled or marked as loading when the form is submitting. */
   readonly submitBtn = input<ButtonComponent>();
+
+  protected readonly editing = input<boolean>();
+  private readonly environment = toSignal(this.envService.environment$);
+  protected readonly sendLink = computed(() => {
+    const env = this.environment();
+    if (!env) {
+      return "";
+    }
+    return (
+      env.getSendUrl() +
+      this.sendFormService.originalSendView()?.accessId +
+      "/" +
+      this.sendFormService.originalSendView()?.urlB64Key
+    );
+  });
 
   /** Event emitted when the send is created successfully. */
   readonly onSendCreated = output<SendView>();
@@ -68,79 +105,91 @@ export class SendFormComponent implements AfterViewInit, OnInit, OnChanges {
   /** Event emitted when the send is updated successfully. */
   readonly onSendUpdated = output<SendView>();
 
-  /**
-   * Event emitted when the user requests to open the password generator.
-   */
+  /** Event emitted when the user requests to open the password generator. */
   readonly openPasswordGenerator = output<void>();
+
+  /** Event emitted when the user requests to view the item of an item-type Send. Outputs the cipher ID */
+  readonly onGoToItem = output<string>();
 
   readonly sendDetailsComponent = viewChild(SendDetailsComponent);
 
-  /**
-   * The original send being edited or cloned. Null for add mode.
-   */
-  originalSendView: SendView | null;
-
-  /**
-   * The value of the updated send. Starts as a new send and is updated
-   * by child components via the `patchSend` method.
-   * @protected
-   */
-  protected updatedSendView: SendView | null;
-  protected loading: boolean = true;
+  protected readonly loading = signal(true);
 
   SendType = SendType;
+
+  /**
+   * Whether the send being edited is disabled by policy.
+   * Used in the template to show a warning banner.
+   */
+  protected readonly sendDisabled = computed(
+    () => this.sendFormService.originalSendView()?.disabled ?? false,
+  );
+
+  /**
+   * Detects whether an item Send's cipher has been deleted, which means that the Send
+   * itself will be deleted the next time the cleanup job runs.
+   */
+  protected itemSendItemDeleted = combineLatest([
+    toObservable(this.sendFormService.originalSendView),
+    this.accountService.activeAccount$.pipe(
+      getUserId,
+      switchMap((userId) => this.cipherService.cipherViews$(userId).pipe(filterOutNullish())),
+    ),
+  ]).pipe(
+    map(([sendView, cipherViews]) => {
+      if (sendView?.type !== SendType.Item || !sendView.data?.metadata?.itemId) {
+        return false;
+      }
+      return !cipherViews?.some((cv) => cv.id === sendView.data?.metadata?.itemId);
+    }),
+  );
+
+  /** Vault view models for the item this Send was created from, used to render its item details. */
+  protected readonly itemViews = computed(() =>
+    toSendItemVaultViews(this.sendFormService.originalSendView()?.data),
+  );
 
   constructor(
     protected sendFormService: SendFormService,
     private toastService: ToastService,
     private i18nService: I18nService,
     private destroyRef: DestroyRef,
-  ) {}
+    private envService: EnvironmentService,
+    private accountService: AccountService,
+    private cipherService: CipherService,
+  ) {
+    // We need to reinitialize the form any time the config input changes
+    effect(() => {
+      const config = this.config();
+      if (config) {
+        void this.init();
+      }
+    });
+  }
 
   ngAfterViewInit(): void {
-    if (this.submitBtn()) {
-      combineLatest([this.bitSubmit().loading$, this.sendFormService.submitting])
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(([submitDirectiveDisabled, formServiceLoading]) => {
-          this.submitBtn().loading.set(submitDirectiveDisabled || formServiceLoading);
-        });
-
-      combineLatest([this.bitSubmit().disabled$, this.sendFormService.submitting])
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(([submitDirectiveDisabled, formServiceLoading]) => {
-          this.submitBtn().disabled.set(submitDirectiveDisabled || formServiceLoading);
-        });
-    }
-  }
-
-  /**
-   * We need to re-initialize the form when the config is updated.
-   */
-  async ngOnChanges() {
-    // Avoid re-initializing the form on the first change detection cycle.
-    if (this._firstInitialized) {
-      await this.init();
-    }
-  }
-
-  async ngOnInit() {
-    await this.init();
-    this._firstInitialized = true;
+    this.bitSubmit()
+      .loading$.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((loading) => {
+        this.submitBtn()?.loading.set(loading);
+      });
+    this.bitSubmit()
+      .disabled$.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((disabled) => {
+        this.submitBtn()?.disabled.set(disabled);
+      });
   }
 
   async init() {
-    this.loading = true;
-    if (this.config() == null) {
-      return;
-    }
+    this.loading.set(true);
     await this.sendFormService.initializeSendForm(this.config());
-    this.loading = false;
+    this.loading.set(false);
   }
 
   submit = async () => {
     const sendView = await this.sendFormService.submitSendForm();
 
-    // Send form had errors or otherwise failed to submit
+    // Send form had errors
     if (!sendView) {
       return;
     }
@@ -152,9 +201,20 @@ export class SendFormComponent implements AfterViewInit, OnInit, OnChanges {
 
     this.toastService.showToast({
       variant: "success",
-      title: null,
       message: this.i18nService.t("editedItem"),
     });
-    this.onSendUpdated.emit(this.updatedSendView);
+    this.onSendUpdated.emit(sendView);
   };
+
+  async goToItem() {
+    const cipher = this.sendFormService.originalSendView()?.data.data;
+    if (!cipher) {
+      this.toastService.showToast({
+        message: this.i18nService.t("unableToDetermineItemId"),
+        variant: "error",
+      });
+      return;
+    }
+    this.onGoToItem.emit(cipher.id);
+  }
 }

@@ -1,45 +1,45 @@
-<popup-page [hideOverflow]="showSkeletonsLoaders$ | async">
-  <popup-header slot="header" [pageTitle]="'vault' | i18n">
+<popup-page [collapseAboveScrollArea]="true" [hideOverflow]="showSkeletonsLoaders$ | async">
+  <popup-header slot="header" [pageTitle]="pageTitle()">
+    <app-vault-switcher slot="title-start" [scope]="vaultScope()"></app-vault-switcher>
+    <span slot="title-end" class="tw-text-sm" data-testid="vault-item-count">
+      {{ "itemCount" | i18n: (cipherCount$ | async) ?? 0 }}
+    </span>
     <ng-container slot="end">
-      <app-new-item-dropdown [initialValues]="newItemItemValues$ | async"></app-new-item-dropdown>
-
       <app-pop-out></app-pop-out>
       <app-current-account></app-current-account>
     </ng-container>
   </popup-header>
-
-  @if (vaultState === VaultStateEnum.Empty) {
-    <vault-fade-in-out>
-      <div class="tw-flex tw-flex-col tw-h-full tw-justify-center">
-        <bit-no-items [icon]="vaultIcon">
-          <ng-container slot="title">{{ "yourVaultIsEmpty" | i18n }}</ng-container>
-          <ng-container slot="description">
-            <p bitTypography="body2" class="tw-mx-6 tw-mt-2">
-              {{ "emptyVaultDescription" | i18n }}
-            </p>
-          </ng-container>
-          <a
-            slot="button"
-            bitButton
-            buttonType="secondary"
-            [routerLink]="['/add-cipher']"
-            [queryParams]="{ prefillNameAndURIFromTab: true }"
-          >
-            {{ "newLogin" | i18n }}
-          </a>
-        </bit-no-items>
-      </div>
-    </vault-fade-in-out>
+  @if (canCreateCipher$ | async) {
+    <app-vault-fab
+      slot="floating-action"
+      [initialValues]="popupListFiltersValues()"
+      [organizations]="(organizations$ | async) ?? []"
+      [collections]="(collections$ | async) ?? []"
+    ></app-vault-fab>
   }
 
-  <blocked-injection-banner
-    *ngIf="vaultState !== VaultStateEnum.Empty"
-    slot="full-width-notice"
-  ></blocked-injection-banner>
+  @if (!emptyVault()) {
+    <blocked-injection-banner slot="full-width-notice"></blocked-injection-banner>
+  }
 
-  <!-- Show search & filters outside of the scroll area of the page -->
+  @if (!emptyVault()) {
+    <fill-assist-active-banner slot="full-width-notice"></fill-assist-active-banner>
+  }
+
+  @if (!emptyVault()) {
+    <ng-container slot="full-width-notice">
+      <vault-at-risk-password-callout></vault-at-risk-password-callout>
+      <vault-organization-user-notifications></vault-organization-user-notifications>
+    </ng-container>
+  } @else {
+    <ng-container slot="full-width-notice">
+      <vault-organization-user-notifications></vault-organization-user-notifications>
+    </ng-container>
+  }
+
+  <!-- Outside the page's scroll area; it collapses alongside the title bar. -->
   <ng-container slot="above-scroll-area">
-    <ng-container *ngIf="showPremiumSpotlight$ | async">
+    @if (showPremiumSpotlight$ | async) {
       <bit-callout
         [title]="'unlockAdvancedSecurity' | i18n"
         [icon]="null"
@@ -56,8 +56,8 @@
           {{ "explorePremium" | i18n }}
         </button>
       </bit-callout>
-    </ng-container>
-    <ng-container *ngIf="vaultState === VaultStateEnum.Empty && showEmptyVaultSpotlight$ | async">
+    }
+    @if (emptyVault() && showEmptyVaultSpotlight$ | async) {
       <bit-callout
         [title]="'emptyVaultNudgeTitle' | i18n"
         [icon]="null"
@@ -74,12 +74,9 @@
           {{ "emptyVaultNudgeButton" | i18n }}
         </button>
       </bit-callout>
-    </ng-container>
-    <ng-container *ngIf="vaultState !== VaultStateEnum.Empty">
-      <!-- At-Risk callout displays as a banner and should always remain visually above all other callouts -->
-      <vault-at-risk-password-callout></vault-at-risk-password-callout>
-
-      <div class="tw-mb-4" *ngIf="showHasItemsVaultSpotlight$ | async">
+    }
+    @if (showHasItemsVaultSpotlight$ | async) {
+      <div class="tw-mb-4">
         <bit-callout
           [title]="'hasItemsVaultNudgeTitle' | i18n"
           [icon]="null"
@@ -92,73 +89,17 @@
           </ul>
         </bit-callout>
       </div>
-      <app-vault-header></app-vault-header>
-    </ng-container>
-  </ng-container>
-
-  <ng-container *ngIf="vaultState !== VaultStateEnum.Empty">
-    <div
-      *ngIf="vaultState === VaultStateEnum.NoResults"
-      class="tw-flex tw-flex-col tw-justify-center tw-h-auto tw-pt-12"
-    >
-      <bit-no-items [icon]="noResultsIcon">
-        <ng-container slot="title">{{ "noItemsMatchSearch" | i18n }}</ng-container>
-        <ng-container slot="description">{{ "clearFiltersOrTryAnother" | i18n }}</ng-container>
-      </bit-no-items>
-    </div>
-
-    <!-- For better consistency with screen readers, the role/aria needs to be on an element that isn't dynamic by *ngIf -->
-    <div role="status" aria-live="polite">
-      <div
-        *ngIf="vaultState === VaultStateEnum.DeactivatedOrg"
-        class="tw-flex tw-flex-col tw-justify-center tw-h-auto tw-pt-12"
-      >
-        <bit-no-items [icon]="deactivatedIcon">
-          <ng-container slot="title">
-            {{ "organizationIsDeactivated" | i18n }}
-          </ng-container>
-          <ng-container slot="description">{{ "contactYourOrgAdmin" | i18n }}</ng-container>
-        </bit-no-items>
-      </div>
-    </div>
-
-    @if (vaultState === null) {
-      <vault-fade-in-out>
-        @if (!(loading$ | async)) {
-          <!--If there is search text fold all the filtered ciphers into one container-->
-          @if (hasSearchText$ | async) {
-            <app-vault-list-items-container
-              [title]="'searchResults' | i18n"
-              [ciphers]="(filteredCiphers$ | async) || []"
-              id="allItems"
-              disableSectionMargin
-              collapsibleKey="allItems"
-            ></app-vault-list-items-container>
-          } @else {
-            <app-autofill-vault-list-items></app-autofill-vault-list-items>
-            <app-vault-list-items-container
-              [title]="'favorites' | i18n"
-              [ciphers]="(favoriteCiphers$ | async) || []"
-              id="favorites"
-              collapsibleKey="favorites"
-            ></app-vault-list-items-container>
-            <!--Change the title header when a filter is applied-->
-            <app-vault-list-items-container
-              [title]="((numberOfAppliedFilters$ | async) === 0 ? 'allItems' : 'items') | i18n"
-              [ciphers]="(filteredCiphers$ | async) || []"
-              id="allItems"
-              disableSectionMargin
-              collapsibleKey="allItems"
-            ></app-vault-list-items-container>
-          }
-        }
-      </vault-fade-in-out>
     }
   </ng-container>
 
-  @if (showSkeletonsLoaders$ | async) {
-    <vault-fade-in-out-skeleton>
-      <vault-loading-skeleton></vault-loading-skeleton>
-    </vault-fade-in-out-skeleton>
-  }
+  <!--
+    Always mounted — including the whole-account-empty case, which the table owns itself via
+    EmptyVaultComponent in its own empty slot (see vault-popup-list-table.component.html).
+    Staying mounted in the no-results/deactivated-org states also keeps the table's own search
+    input and filter chips clearable — unmounting would remove the only way to clear whatever
+    produced the state.
+  -->
+  <div class="tw-flex tw-flex-col tw-justify-center tw-h-full">
+    <app-vault-popup-list-table></app-vault-popup-list-table>
+  </div>
 </popup-page>

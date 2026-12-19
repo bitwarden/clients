@@ -1,12 +1,17 @@
+import { verify } from "crypto";
 import { TextEncoder } from "util";
 
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
+import { SdkRandomNumberClient } from "@bitwarden/sdk-internal";
+
 import { mockAccountServiceWith, mockAccountInfoWith } from "../../../../spec";
 import { Account } from "../../../auth/abstractions/account.service";
+import { FeatureFlag } from "../../../enums/feature-flag.enum";
 import { CipherId, UserId } from "../../../types/guid";
 import { CipherService, EncryptionContext } from "../../../vault/abstractions/cipher.service";
+import { RevealedCipherService } from "../../../vault/abstractions/revealed-cipher.service";
 import { SyncService } from "../../../vault/abstractions/sync/sync.service.abstraction";
 import { CipherRepromptType } from "../../../vault/enums/cipher-reprompt-type";
 import { CipherType } from "../../../vault/enums/cipher-type";
@@ -15,7 +20,9 @@ import { Cipher } from "../../../vault/models/domain/cipher";
 import { CipherView } from "../../../vault/models/view/cipher.view";
 import { Fido2CredentialView } from "../../../vault/models/view/fido2-credential.view";
 import { LoginView } from "../../../vault/models/view/login.view";
+import { ConfigService } from "../../abstractions/config/config.service";
 import {
+  Fido2AlgorithmIdentifier,
   Fido2AuthenticatorErrorCode,
   Fido2AuthenticatorGetAssertionParams,
   Fido2AuthenticatorMakeCredentialsParams,
@@ -25,6 +32,7 @@ import {
   Fido2UserInterfaceSession,
   NewCredentialParams,
 } from "../../abstractions/fido2/fido2-user-interface.service.abstraction";
+import { SdkLoadService } from "../../abstractions/sdk/sdk-load.service";
 import { Utils } from "../../misc/utils";
 
 import { CBOR } from "./cbor";
@@ -35,6 +43,8 @@ import { Fido2Utils } from "./fido2-utils";
 type ParentWindowReference = string;
 
 const RpId = "bitwarden.com";
+/** COSE algorithm identifier that is not registered. */
+const UnsupportedAlgorithm = 9001;
 
 describe("FidoAuthenticatorService", () => {
   const userId = "testId" as UserId;
@@ -50,8 +60,25 @@ describe("FidoAuthenticatorService", () => {
   let userInterface!: MockProxy<Fido2UserInterfaceService<ParentWindowReference>>;
   let userInterfaceSession!: MockProxy<Fido2UserInterfaceSession>;
   let syncService!: MockProxy<SyncService>;
+  let revealedCipherService!: MockProxy<RevealedCipherService>;
+  let configService!: MockProxy<ConfigService>;
   let authenticator!: Fido2AuthenticatorService<ParentWindowReference>;
   let windowReference!: ParentWindowReference;
+
+  /** Serves `ciphers` as the live leased views. */
+  const serveLeased = (ciphers: CipherView[]) => {
+    const views = new Map(ciphers.map((cipher) => [cipher.id as CipherId, cipher]));
+    revealedCipherService.revealed$.mockReturnValue(of(views));
+    revealedCipherService.get.mockImplementation((_userId, id) => views.get(id));
+  };
+
+  /** Serves `ciphers` as the vault: its list views, and lookups by id. */
+  const serveCiphers = (ciphers: CipherView[]) => {
+    cipherService.cipherListViews$.mockReturnValue(of(ciphers));
+    cipherService.getAllDecryptedForIds.mockImplementation(async (_userId, ids) =>
+      ciphers.filter((cipher) => ids.includes(cipher.id)),
+    );
+  };
 
   beforeEach(async () => {
     cipherService = mock<CipherService>();
@@ -61,15 +88,28 @@ describe("FidoAuthenticatorService", () => {
     syncService = mock<SyncService>({
       activeUserLastSync$: () => of(new Date()),
     });
+    revealedCipherService = mock<RevealedCipherService>();
+    serveLeased([]);
+    configService = mock<ConfigService>();
+    configService.getFeatureFlag.mockResolvedValue(true);
     const accountService = mockAccountServiceWith("testId" as UserId);
     authenticator = new Fido2AuthenticatorService(
       cipherService,
       userInterface,
       syncService,
       accountService,
+      revealedCipherService,
+      configService,
     );
     windowReference = Utils.newGuid();
     accountService.activeAccount$ = activeAccountSubject;
+
+    // SdkRandomNumberClient is backed by WASM and is not initialized in jest. stub the
+    // GUID generator so createKeyView() can run without loading the module.
+    (SdkLoadService as any).Ready = jest.fn().mockResolvedValue(true);
+    jest
+      .spyOn(SdkRandomNumberClient.prototype, "gen_uuid")
+      .mockImplementation(() => Utils.newGuid());
   });
 
   describe("makeCredential", () => {
@@ -152,9 +192,9 @@ describe("FidoAuthenticatorService", () => {
           ],
         });
         cipherService.get.mockImplementation(async (id) =>
-          id === excludedCipher.id ? ({ decrypt: () => excludedCipher } as any) : undefined,
+          id === excludedCipher.id ? ({} as any) : undefined,
         );
-        cipherService.getAllDecrypted.mockResolvedValue([excludedCipher]);
+        serveCiphers([excludedCipher]);
         cipherService.decrypt.mockResolvedValue(excludedCipher);
       });
 
@@ -182,7 +222,7 @@ describe("FidoAuthenticatorService", () => {
         await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.NotAllowed);
       });
 
-      /** Devation: Organization ciphers are not checked against excluded credentials, even if the user has access to them. */
+      /** Deviation: Organization ciphers are not checked against excluded credentials, even if the user has access to them. */
       it("should not inform user of duplication when the excluded credential belongs to an organization", async () => {
         userInterfaceSession.informExcludedCredential.mockResolvedValue();
         excludedCipher.organizationId = "someOrganizationId";
@@ -225,7 +265,7 @@ describe("FidoAuthenticatorService", () => {
           of({ [existingCipher.id as CipherId]: {} as CipherData }),
         );
 
-        cipherService.getAllDecrypted.mockResolvedValue([existingCipher]);
+        serveCiphers([existingCipher]);
         cipherService.decrypt.mockResolvedValue(existingCipher);
       });
 
@@ -323,7 +363,7 @@ describe("FidoAuthenticatorService", () => {
       });
 
       /** Spec: If any error occurred while creating the new credential object, return an error code equivalent to "UnknownError" and terminate the operation. */
-      it("should throw unkown error if creation fails", async () => {
+      it("should throw unknown error if creation fails", async () => {
         const encryptedCipher = Symbol();
         userInterfaceSession.confirmNewCredential.mockResolvedValue({
           cipherId: existingCipher.id,
@@ -358,7 +398,7 @@ describe("FidoAuthenticatorService", () => {
           of({ [cipher.id as CipherId]: {} as CipherData }),
         );
 
-        cipherService.getAllDecrypted.mockResolvedValue([await cipher]);
+        serveCiphers([await cipher]);
         cipherService.decrypt.mockResolvedValue(cipher);
         cipherService.createWithServer.mockImplementation(async (cipherView, _userId) => {
           cipherView.id = cipherId;
@@ -403,6 +443,444 @@ describe("FidoAuthenticatorService", () => {
         expect(aaguid).toEqual(AAGUID);
         expect(credentialIdLength).toEqual(new Uint8Array([0, 16])); // 16 bytes because we're using GUIDs
         expect(credentialId).toEqual(credentialIdBytes);
+      });
+    });
+
+    describe("ECDSA algorithms", () => {
+      const cipherId = "75280e7e-a72e-4d6c-bf1e-d37238352f9b";
+      let savedCipher: CipherView;
+
+      beforeEach(() => {
+        const cipher = createCipherView({ id: cipherId, type: CipherType.Login });
+        userInterfaceSession.confirmNewCredential.mockResolvedValue({
+          cipherId,
+          userVerified: false,
+        });
+        cipherService.ciphers$.mockImplementation(() =>
+          of({ [cipher.id as CipherId]: {} as CipherData }),
+        );
+        serveCiphers([cipher]);
+        cipherService.decrypt.mockResolvedValue(cipher);
+        cipherService.updateWithServer.mockImplementation(async (cipherView) => {
+          savedCipher = cipherView;
+          return cipherView;
+        });
+      });
+
+      describe("when p384-passkeys is off", () => {
+        beforeEach(() => {
+          configService.getFeatureFlag.mockResolvedValue(false);
+        });
+
+        it("should not create ES384 credentials", async () => {
+          const params = await createParams({
+            credTypesAndPubKeyAlgs: [{ alg: Fido2AlgorithmIdentifier.ES384, type: "public-key" }],
+          });
+
+          const result = async () => await authenticator.makeCredential(params, windowReference);
+
+          await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.NotSupported);
+        });
+
+        it("should fall back to the next requested algorithm", async () => {
+          const params = await createParams({
+            credTypesAndPubKeyAlgs: [
+              { alg: Fido2AlgorithmIdentifier.ES384, type: "public-key" },
+              { alg: Fido2AlgorithmIdentifier.ES256, type: "public-key" },
+            ],
+          });
+
+          const result = await authenticator.makeCredential(params, windowReference);
+
+          expect(result.publicKeyAlgorithm).toBe(Fido2AlgorithmIdentifier.ES256);
+        });
+
+        it("should sign with an existing P-384 credential", async () => {
+          const keyPair = await crypto.subtle.generateKey(
+            { name: "ECDSA", namedCurve: "P-384" },
+            true,
+            ["sign", "verify"],
+          );
+          const keyValue = Fido2Utils.arrayToString(
+            new Uint8Array(await crypto.subtle.exportKey("pkcs8", keyPair.privateKey)),
+          );
+          const credentialId = Utils.newGuid();
+          serveCiphers([
+            createCipherView(
+              { type: CipherType.Login },
+              { credentialId, keyCurve: "P-384", keyValue },
+            ),
+          ]);
+          const clientDataHash = await createClientDataHash();
+
+          const assertion = await authenticator.getAssertion(
+            {
+              rpId: RpId,
+              hash: clientDataHash,
+              allowCredentialDescriptorList: [
+                { id: parseCredentialId(credentialId), type: "public-key" },
+              ],
+              requireUserVerification: false,
+              extensions: {},
+              fallbackSupported: false,
+              assumeUserPresence: true,
+            },
+            windowReference,
+          );
+
+          const valid = await crypto.subtle.verify(
+            { name: "ECDSA", hash: "SHA-384" },
+            keyPair.publicKey,
+            derToP1363(assertion.signature, 48),
+            new Uint8Array([...assertion.authenticatorData, ...new Uint8Array(clientDataHash)]),
+          );
+          expect(valid).toBe(true);
+        });
+
+        it("should sign with an existing P-521 credential", async () => {
+          const keyPair = await crypto.subtle.generateKey(
+            { name: "ECDSA", namedCurve: "P-521" },
+            true,
+            ["sign", "verify"],
+          );
+          const keyValue = Fido2Utils.arrayToString(
+            new Uint8Array(await crypto.subtle.exportKey("pkcs8", keyPair.privateKey)),
+          );
+          const credentialId = Utils.newGuid();
+          serveCiphers([
+            createCipherView(
+              { type: CipherType.Login },
+              { credentialId, keyCurve: "P-521", keyValue },
+            ),
+          ]);
+          const clientDataHash = await createClientDataHash();
+
+          const assertion = await authenticator.getAssertion(
+            {
+              rpId: RpId,
+              hash: clientDataHash,
+              allowCredentialDescriptorList: [
+                { id: parseCredentialId(credentialId), type: "public-key" },
+              ],
+              requireUserVerification: false,
+              extensions: {},
+              fallbackSupported: false,
+              assumeUserPresence: true,
+            },
+            windowReference,
+          );
+
+          const valid = await crypto.subtle.verify(
+            { name: "ECDSA", hash: "SHA-512" },
+            keyPair.publicKey,
+            derToP1363(assertion.signature, 66),
+            new Uint8Array([...assertion.authenticatorData, ...new Uint8Array(clientDataHash)]),
+          );
+          expect(valid).toBe(true);
+        });
+      });
+
+      // Spec: use the first supported algorithm in credTypesAndPubKeyAlgs.
+      it("should pick the first supported algorithm in the RP's order", async () => {
+        const params = await createParams({
+          credTypesAndPubKeyAlgs: [
+            { alg: UnsupportedAlgorithm, type: "public-key" },
+            { alg: Fido2AlgorithmIdentifier.ES512, type: "public-key" },
+            { alg: Fido2AlgorithmIdentifier.ES384, type: "public-key" },
+            { alg: Fido2AlgorithmIdentifier.ES256, type: "public-key" },
+          ],
+        });
+
+        const result = await authenticator.makeCredential(params, windowReference);
+
+        expect(result.publicKeyAlgorithm).toBe(Fido2AlgorithmIdentifier.ES512);
+        expect(savedCipher.login.fido2Credentials[0].keyCurve).toBe("P-521");
+      });
+
+      it("should prefer category 2 over the RP's order", async () => {
+        const params = await createParams({
+          credTypesAndPubKeyAlgs: [
+            { alg: Fido2AlgorithmIdentifier.ES256, type: "public-key" },
+            { alg: Fido2AlgorithmIdentifier.ES384, type: "public-key" },
+          ],
+        });
+
+        const result = await authenticator.makeCredential(params, windowReference);
+
+        expect(result.publicKeyAlgorithm).toBe(Fido2AlgorithmIdentifier.ES384);
+      });
+
+      it("should prefer category 2 over the RP's order, but still in order of RP's preference", async () => {
+        const params = await createParams({
+          credTypesAndPubKeyAlgs: [
+            { alg: Fido2AlgorithmIdentifier.ES256, type: "public-key" },
+            { alg: Fido2AlgorithmIdentifier.ES384, type: "public-key" },
+            { alg: Fido2AlgorithmIdentifier.ES512, type: "public-key" },
+          ],
+        });
+
+        const result = await authenticator.makeCredential(params, windowReference);
+
+        expect(result.publicKeyAlgorithm).toBe(Fido2AlgorithmIdentifier.ES384);
+      });
+
+      it.each([
+        {
+          alg: Fido2AlgorithmIdentifier.ES256,
+          curve: "P-256",
+          hash: "SHA-256",
+          coseAlg: [0x26],
+          coseCurve: 1,
+          length: 32,
+        },
+        {
+          alg: Fido2AlgorithmIdentifier.ES384,
+          curve: "P-384",
+          hash: "SHA-384",
+          coseAlg: [0x38, 0x22],
+          coseCurve: 2,
+          length: 48,
+        },
+        {
+          alg: Fido2AlgorithmIdentifier.ES512,
+          curve: "P-521",
+          hash: "SHA-512",
+          coseAlg: [0x38, 0x23],
+          coseCurve: 3,
+          length: 66,
+        },
+      ])(
+        "should create a $curve credential and sign assertions with it",
+        async ({ alg, curve, hash, coseAlg, coseCurve, length }) => {
+          const params = await createParams({
+            credTypesAndPubKeyAlgs: [{ alg, type: "public-key" }],
+          });
+
+          const created = await authenticator.makeCredential(params, windowReference);
+
+          expect(created.publicKeyAlgorithm).toBe(alg);
+          expect(savedCipher.login.fido2Credentials[0].keyCurve).toBe(curve);
+
+          // COSE key follows rpIdHash, flags, counter, AAGUID and the 16 byte credential ID.
+          const coseKey = created.authData.slice(71);
+          const xHeader = [0xa5, 0x01, 0x02, 0x03, ...coseAlg, 0x20, coseCurve, 0x21, 0x58, length];
+          const yHeader = [0x22, 0x58, length];
+          const yStart = xHeader.length + length;
+          expect(coseKey.length).toBe(yStart + yHeader.length + length);
+          expect(coseKey.slice(0, xHeader.length)).toEqual(new Uint8Array(xHeader));
+          expect(coseKey.slice(yStart, yStart + yHeader.length)).toEqual(new Uint8Array(yHeader));
+
+          const publicKey = await crypto.subtle.importKey(
+            "jwk",
+            {
+              kty: "EC",
+              crv: curve,
+              x: Fido2Utils.arrayToString(coseKey.slice(xHeader.length, yStart)),
+              y: Fido2Utils.arrayToString(coseKey.slice(yStart + yHeader.length)),
+            },
+            { name: "ECDSA", namedCurve: curve },
+            false,
+            ["verify"],
+          );
+
+          savedCipher.id = cipherId;
+          serveCiphers([savedCipher]);
+          const clientDataHash = await createClientDataHash();
+
+          const assertion = await authenticator.getAssertion(
+            {
+              rpId: RpId,
+              hash: clientDataHash,
+              allowCredentialDescriptorList: [{ id: created.credentialId, type: "public-key" }],
+              requireUserVerification: false,
+              extensions: {},
+              fallbackSupported: false,
+              assumeUserPresence: true,
+            },
+            windowReference,
+          );
+
+          const signedData = new Uint8Array([
+            ...assertion.authenticatorData,
+            ...new Uint8Array(clientDataHash),
+          ]);
+          const valid = await crypto.subtle.verify(
+            { name: "ECDSA", hash },
+            publicKey,
+            derToP1363(assertion.signature, length),
+            signedData,
+          );
+          expect(valid).toBe(true);
+        },
+      );
+    });
+
+    describe("ML-DSA algorithms", () => {
+      const cipherId = "75280e7e-a72e-4d6c-bf1e-d37238352f9b";
+      let savedCipher: CipherView;
+
+      beforeEach(() => {
+        const cipher = createCipherView({ id: cipherId, type: CipherType.Login });
+        userInterfaceSession.confirmNewCredential.mockResolvedValue({
+          cipherId,
+          userVerified: false,
+        });
+        cipherService.ciphers$.mockImplementation(() =>
+          of({ [cipher.id as CipherId]: {} as CipherData }),
+        );
+        serveCiphers([cipher]);
+        cipherService.decrypt.mockResolvedValue(cipher);
+        cipherService.updateWithServer.mockImplementation(async (cipherView) => {
+          savedCipher = cipherView;
+          return cipherView;
+        });
+      });
+
+      it.each([
+        {
+          alg: Fido2AlgorithmIdentifier.MLDSA44,
+          keyAlgorithm: "ML-DSA-44",
+          // {1: 7, 3: -48, -1: 1312-byte pub}
+          header: [0xa3, 0x01, 0x07, 0x03, 0x38, 0x2f, 0x20, 0x59, 0x05, 0x20],
+        },
+        {
+          alg: Fido2AlgorithmIdentifier.MLDSA65,
+          keyAlgorithm: "ML-DSA-65",
+          // {1: 7, 3: -49, -1: 1952-byte pub}
+          header: [0xa3, 0x01, 0x07, 0x03, 0x38, 0x30, 0x20, 0x59, 0x07, 0xa0],
+        },
+        {
+          alg: Fido2AlgorithmIdentifier.MLDSA87,
+          keyAlgorithm: "ML-DSA-87",
+          // {1: 7, 3: -50, -1: 2592-byte pub}
+          header: [0xa3, 0x01, 0x07, 0x03, 0x38, 0x31, 0x20, 0x59, 0x0a, 0x20],
+        },
+      ])(
+        "should create an $keyAlgorithm credential and sign assertions with it",
+        async ({ alg, keyAlgorithm, header }) => {
+          const params = await createParams({
+            credTypesAndPubKeyAlgs: [{ alg, type: "public-key" }],
+          });
+
+          const created = await authenticator.makeCredential(params, windowReference);
+
+          expect(created.publicKeyAlgorithm).toBe(alg);
+          expect(savedCipher.login.fido2Credentials[0].keyAlgorithm).toBe(keyAlgorithm);
+          expect(savedCipher.login.fido2Credentials[0].keyCurve).toBe("");
+
+          // The AKP COSE key follows the 16 byte credential ID.
+          const coseKey = created.authData.slice(71);
+          const rawPublicKey = coseKey.slice(header.length);
+          expect(coseKey.slice(0, header.length)).toEqual(new Uint8Array(header));
+          expect(rawPublicKey).toEqual(created.publicKey.slice(-rawPublicKey.length));
+
+          savedCipher.id = cipherId;
+          serveCiphers([savedCipher]);
+          const clientDataHash = await createClientDataHash();
+
+          const assertion = await authenticator.getAssertion(
+            {
+              rpId: RpId,
+              hash: clientDataHash,
+              allowCredentialDescriptorList: [{ id: created.credentialId, type: "public-key" }],
+              requireUserVerification: false,
+              extensions: {},
+              fallbackSupported: false,
+              assumeUserPresence: true,
+            },
+            windowReference,
+          );
+
+          const signedData = new Uint8Array([
+            ...assertion.authenticatorData,
+            ...new Uint8Array(clientDataHash),
+          ]);
+          const publicKey = {
+            key: Buffer.from(created.publicKey),
+            format: "der",
+            type: "spki",
+          } as const;
+          expect(verify(null, signedData, publicKey, assertion.signature)).toBe(true);
+        },
+      );
+
+      describe("when ml-dsa-passkeys is off", () => {
+        beforeEach(() => {
+          configService.getFeatureFlag.mockImplementation(
+            async (flag) => flag !== FeatureFlag.MlDsaPasskeys,
+          );
+        });
+
+        it.each([
+          Fido2AlgorithmIdentifier.MLDSA44,
+          Fido2AlgorithmIdentifier.MLDSA65,
+          Fido2AlgorithmIdentifier.MLDSA87,
+        ])("should not create credentials with algorithm %s", async (alg) => {
+          const params = await createParams({
+            credTypesAndPubKeyAlgs: [{ alg, type: "public-key" }],
+          });
+
+          const result = async () => await authenticator.makeCredential(params, windowReference);
+
+          await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.NotSupported);
+        });
+
+        it("should fall back to the next requested algorithm", async () => {
+          const params = await createParams({
+            credTypesAndPubKeyAlgs: [
+              { alg: Fido2AlgorithmIdentifier.MLDSA44, type: "public-key" },
+              { alg: Fido2AlgorithmIdentifier.ES256, type: "public-key" },
+            ],
+          });
+
+          const result = await authenticator.makeCredential(params, windowReference);
+
+          expect(result.publicKeyAlgorithm).toBe(Fido2AlgorithmIdentifier.ES256);
+        });
+
+        it.each([
+          { name: "ML-DSA-44", alg: Fido2AlgorithmIdentifier.MLDSA44 },
+          { name: "ML-DSA-65", alg: Fido2AlgorithmIdentifier.MLDSA65 },
+          { name: "ML-DSA-87", alg: Fido2AlgorithmIdentifier.MLDSA87 },
+        ])("should sign with an existing $name credential", async ({ alg }) => {
+          configService.getFeatureFlag.mockResolvedValue(true);
+          const created = await authenticator.makeCredential(
+            await createParams({
+              credTypesAndPubKeyAlgs: [{ alg, type: "public-key" }],
+            }),
+            windowReference,
+          );
+          configService.getFeatureFlag.mockImplementation(
+            async (flag) => flag !== FeatureFlag.MlDsaPasskeys,
+          );
+          savedCipher.id = cipherId;
+          serveCiphers([savedCipher]);
+          const clientDataHash = await createClientDataHash();
+
+          const assertion = await authenticator.getAssertion(
+            {
+              rpId: RpId,
+              hash: clientDataHash,
+              allowCredentialDescriptorList: [{ id: created.credentialId, type: "public-key" }],
+              requireUserVerification: false,
+              extensions: {},
+              fallbackSupported: false,
+              assumeUserPresence: true,
+            },
+            windowReference,
+          );
+
+          const signedData = new Uint8Array([
+            ...assertion.authenticatorData,
+            ...new Uint8Array(clientDataHash),
+          ]);
+          const publicKey = {
+            key: Buffer.from(created.publicKey),
+            format: "der",
+            type: "spki",
+          } as const;
+          expect(verify(null, signedData, publicKey, assertion.signature)).toBe(true);
+        });
       });
     });
 
@@ -509,7 +987,7 @@ describe("FidoAuthenticatorService", () => {
        **/
       it("should inform user if no credential exists when fallback is not supported", async () => {
         params.fallbackSupported = false;
-        cipherService.getAllDecrypted.mockResolvedValue([]);
+        serveCiphers([]);
         userInterfaceSession.informCredentialNotFound.mockResolvedValue();
 
         try {
@@ -524,7 +1002,7 @@ describe("FidoAuthenticatorService", () => {
         const cipher = await createCipherView({ type: CipherType.Login });
         cipher.login.fido2Credentials[0].credentialId = credentialId;
         cipher.login.fido2Credentials[0].rpId = "mismatch-rpid";
-        cipherService.getAllDecrypted.mockResolvedValue([cipher]);
+        serveCiphers([cipher]);
         userInterfaceSession.informCredentialNotFound.mockResolvedValue();
 
         try {
@@ -544,7 +1022,7 @@ describe("FidoAuthenticatorService", () => {
           allowCredentialDescriptorList: [],
           rpId: RpId,
         });
-        cipherService.getAllDecrypted.mockResolvedValue([]);
+        serveCiphers([]);
       });
 
       /** Spec: If credentialOptions is now empty, return an error code equivalent to "NotAllowedError" and terminate the operation. */
@@ -579,7 +1057,7 @@ describe("FidoAuthenticatorService", () => {
           })),
           rpId: RpId,
         });
-        cipherService.getAllDecrypted.mockResolvedValue(ciphers);
+        serveCiphers(ciphers);
       });
 
       it("should ask for all credentials in list when `params` contains allowedCredentials list", async () => {
@@ -687,7 +1165,7 @@ describe("FidoAuthenticatorService", () => {
           })),
           rpId: RpId,
         });
-        cipherService.getAllDecrypted.mockResolvedValue(ciphers);
+        serveCiphers(ciphers);
         userInterfaceSession.pickCredential.mockResolvedValue({
           cipherId: ciphers[0].id,
           userVerified: false,
@@ -713,6 +1191,7 @@ describe("FidoAuthenticatorService", () => {
             }),
           }),
           "testId",
+          undefined,
         );
       });
 
@@ -781,12 +1260,112 @@ describe("FidoAuthenticatorService", () => {
       });
 
       /** Spec: If any error occurred while generating the assertion signature, return an error code equivalent to "UnknownError" and terminate the operation. */
-      it("should throw unkown error if creation fails", async () => {
+      it("should throw unknown error if creation fails", async () => {
         cipherService.updateWithServer.mockRejectedValue(new Error("Internal error"));
 
         const result = async () => await authenticator.getAssertion(params, windowReference);
 
         await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.Unknown);
+      });
+    });
+
+    describe("leased passkeys", () => {
+      let leased: CipherView;
+      let params: Fido2AuthenticatorGetAssertionParams;
+
+      beforeEach(async () => {
+        leased = createCipherView();
+        params = await createParams();
+        // The stored copy of a leased item is restricted, so the stored lookups drop it.
+        serveCiphers([]);
+        serveLeased([leased]);
+        userInterfaceSession.pickCredential.mockResolvedValue({
+          cipherId: leased.id,
+          userVerified: false,
+        });
+      });
+
+      it("offers a passkey from a leased item", async () => {
+        const result = await authenticator.getAssertion(params, windowReference);
+
+        expect(userInterfaceSession.pickCredential).toHaveBeenCalledWith(
+          expect.objectContaining({ cipherIds: [leased.id] }),
+        );
+        expect(result.selectedCredential.id).toEqual(
+          parseCredentialId(leased.login.fido2Credentials[0].credentialId),
+        );
+        expect(cipherService.updateWithServer).not.toHaveBeenCalled();
+      });
+
+      it("finds a leased passkey for silent discovery", async () => {
+        const result = await authenticator.silentCredentialDiscovery(RpId);
+
+        expect(result.map((credential) => credential.credentialId)).toEqual([
+          leased.login.fido2Credentials[0].credentialId,
+        ]);
+      });
+
+      it("offers the stored copy when a stored copy and a leased copy share an ID", async () => {
+        const stored = createCipherView(
+          { type: CipherType.Login, id: leased.id },
+          { credentialId: leased.login.fido2Credentials[0].credentialId, rpId: RpId },
+        );
+        serveCiphers([stored]);
+
+        await authenticator.getAssertion(params, windowReference);
+
+        expect(userInterfaceSession.pickCredential).toHaveBeenCalledWith(
+          expect.objectContaining({ cipherIds: [leased.id] }),
+        );
+        expect(revealedCipherService.get).not.toHaveBeenCalled();
+      });
+
+      it("refuses the sign-in when the lease ends before the user picks", async () => {
+        revealedCipherService.get.mockReturnValue(undefined);
+
+        const result = async () => await authenticator.getAssertion(params, windowReference);
+
+        await expect(result).rejects.toThrow(Fido2AuthenticatorErrorCode.NotAllowed);
+        expect(cipherService.updateWithServer).not.toHaveBeenCalled();
+      });
+
+      it("saves a counter with the unchanged leased view as the original, then refreshes it", async () => {
+        leased.login.fido2Credentials[0].counter = 9000;
+
+        await authenticator.getAssertion(params, windowReference);
+
+        expect(cipherService.updateWithServer).toHaveBeenCalledWith(
+          expect.objectContaining({
+            id: leased.id,
+            login: expect.objectContaining({
+              fido2Credentials: [expect.objectContaining({ counter: 9001 })],
+            }),
+          }),
+          "testId",
+          leased,
+        );
+        expect(leased.login.fido2Credentials[0].counter).toBe(9000);
+        expect(leased.login.fido2Credentials[0].keyValue).toBeDefined();
+        expect(revealedCipherService.refresh).toHaveBeenCalledWith("testId", leased.id);
+      });
+
+      it("keeps every passkey field except the counter in the saved copy", async () => {
+        const credential = leased.login.fido2Credentials[0];
+        credential.counter = 41;
+        credential.userName = "admin@example.com";
+        credential.userDisplayName = "Admin";
+        credential.rpName = "Example";
+        credential.creationDate = new Date("2026-11-01T10:00:00.000Z");
+        const before = credential.toSdkFido2CredentialFullView();
+
+        await authenticator.getAssertion(params, windowReference);
+
+        const saved: CipherView = cipherService.updateWithServer.mock.calls[0][0];
+        expect(saved.login.fido2Credentials).toHaveLength(1);
+        expect(saved.login.fido2Credentials[0].toSdkFido2CredentialFullView()).toEqual({
+          ...before,
+          counter: "42",
+        });
       });
     });
 
@@ -798,7 +1377,7 @@ describe("FidoAuthenticatorService", () => {
           { credentialId, rpId: RpId, discoverable: true },
         );
         const ciphers = [cipher];
-        cipherService.getAllDecrypted.mockResolvedValue(ciphers);
+        serveCiphers(ciphers);
 
         const result = await authenticator.silentCredentialDiscovery(RpId);
 
@@ -853,7 +1432,7 @@ function createCipherView(
   fido2CredentialView.keyCurve = fido2Credential.keyCurve ?? "P-256";
   fido2CredentialView.discoverable = fido2Credential.discoverable ?? true;
   fido2CredentialView.keyValue =
-    fido2CredentialView.keyValue ??
+    fido2Credential.keyValue ??
     "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQgTC-7XDZipXbaVBlnkjlBgO16ZmqBZWejK2iYo6lV0dehRANCAASOcM2WduNq1DriRYN7ZekvZz-bRhA-qNT4v0fbp5suUFJyWmgOQ0bybZcLXHaerK5Ep1JiSrQcewtQNgLtry7f";
 
   cipher.login = new LoginView();
@@ -889,4 +1468,24 @@ async function createKeyPair() {
     true,
     ["sign", "verify"],
   );
+}
+
+/** Converts a DER ECDSA signature to IEEE P1363 (r || s), as WebCrypto expects. */
+function derToP1363(der: Uint8Array, length: number): Uint8Array<ArrayBuffer> {
+  // Skip the SEQUENCE tag and length byte.
+  let offset = 2;
+  if (der[1] === 0x81) {
+    offset += 1;
+  }
+  const result = new Uint8Array(length * 2);
+
+  for (const half of [0, 1]) {
+    const intLength = der[offset + 1];
+    const int = der.slice(offset + 2, offset + 2 + intLength);
+    const unpadded = int[0] === 0 ? int.slice(1) : int;
+    result.set(unpadded, half * length + length - unpadded.length);
+    offset += 2 + intLength;
+  }
+
+  return result;
 }

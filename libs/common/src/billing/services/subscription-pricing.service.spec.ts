@@ -1,18 +1,16 @@
 import { mock, MockProxy } from "jest-mock-extended";
-import { of } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
-import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions";
-import { PlanType, ProductTierType } from "@bitwarden/common/billing/enums";
-import { PlanResponse } from "@bitwarden/common/billing/models/response/plan.response";
-import { PremiumPlanResponse } from "@bitwarden/common/billing/models/response/premium-plan.response";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-import {
-  EnvironmentService,
-  Region,
-} from "@bitwarden/common/platform/abstractions/environment.service";
-import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/logging";
 
+import { FeatureFlag } from "../../enums/feature-flag.enum";
+import { ConfigService } from "../../platform/abstractions/config/config.service";
+import { EnvironmentService, Region } from "../../platform/abstractions/environment.service";
+import { I18nService } from "../../platform/abstractions/i18n.service";
+import { BillingApiServiceAbstraction } from "../abstractions";
+import { PlanType, ProductTierType } from "../enums";
+import { PlanResponse } from "../models/response/plan.response";
+import { PremiumPlanResponse } from "../models/response/premium-plan.response";
 import {
   BusinessSubscriptionPricingTierIds,
   PersonalSubscriptionPricingTierIds,
@@ -288,14 +286,30 @@ describe("DefaultSubscriptionPricingService", () => {
           return "6 premium accounts";
         case "familiesUnlimitedSharing":
           return "Unlimited sharing for families";
+        case "familiesUnlimitedSharedFolders":
+          return "Unlimited shared folders for families";
+        case "builtInVerificationCodes":
+          return "Built-in verification codes";
+        case "reportsOnRiskyPasswords":
+          return "Reports on risky passwords";
+        case "secureFileStorageAndSharing":
+          return "Secure file storage and sharing";
+        case "trustedEmergencyContacts":
+          return "Trusted emergency contacts";
+        case "prioritySupport247":
+          return "24/7 priority support";
+        case "premiumAccountsV2":
+          return "6 Premium accounts";
+        case "familiesUnlimitedSharingWithMembers":
+          return "Unlimited sharing with family members";
         case "familiesUnlimitedCollections":
-          return "Unlimited collections for families";
+          return "Unlimited family collections";
         case "familiesSharedStorage":
           return "Shared storage for families";
         case "limitedUsersV2":
           return `Limited to ${args[0]} users`;
-        case "limitedCollectionsV2":
-          return `Limited to ${args[0]} collections`;
+        case "limitedSharedFoldersV2":
+          return `Limited to ${args[0]} shared folders`;
         case "alwaysFree":
           return "Always free";
         case "twoSecretsIncluded":
@@ -413,7 +427,10 @@ describe("DefaultSubscriptionPricingService", () => {
             features: [
               { key: "premiumAccounts", value: "6 premium accounts" },
               { key: "familiesUnlimitedSharing", value: "Unlimited sharing for families" },
-              { key: "familiesUnlimitedCollections", value: "Unlimited collections for families" },
+              {
+                key: "familiesUnlimitedSharedFolders",
+                value: "Unlimited shared folders for families",
+              },
               { key: "familiesSharedStorage", value: "Shared storage for families" },
             ],
           },
@@ -430,8 +447,74 @@ describe("DefaultSubscriptionPricingService", () => {
         expect(i18nService.t).toHaveBeenCalledWith("andMoreFeatures");
         expect(i18nService.t).toHaveBeenCalledWith("premiumAccounts");
         expect(i18nService.t).toHaveBeenCalledWith("familiesUnlimitedSharing");
-        expect(i18nService.t).toHaveBeenCalledWith("familiesUnlimitedCollections");
+        expect(i18nService.t).toHaveBeenCalledWith("familiesUnlimitedSharedFolders");
         expect(i18nService.t).toHaveBeenCalledWith("familiesSharedStorage");
+
+        done();
+      });
+    });
+
+    it("re-emits the new feature copy when the flag turns on, without refetching plans", async () => {
+      const flag$ = new BehaviorSubject(false);
+      configService.getFeatureFlag$.mockImplementation((flag) =>
+        flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths ? flag$ : of(false),
+      );
+      billingApiService.getPlans.mockClear();
+      billingApiService.getPremiumPlan.mockClear();
+      const flaggedService = new DefaultSubscriptionPricingService(
+        billingApiService,
+        configService,
+        i18nService,
+        logService,
+        environmentService,
+      );
+      const premiumKeys: string[][] = [];
+      const subscription = flaggedService
+        .getPersonalSubscriptionPricingTiers$()
+        .subscribe(([premium]) =>
+          premiumKeys.push(premium.passwordManager.features.map((f) => f.key)),
+        );
+
+      await new Promise(process.nextTick);
+      flag$.next(true);
+      await new Promise(process.nextTick);
+      subscription.unsubscribe();
+
+      expect(premiumKeys[0][0]).toBe("builtInAuthenticator");
+      expect(premiumKeys[premiumKeys.length - 1][0]).toBe("builtInVerificationCodes");
+      expect(billingApiService.getPremiumPlan).toHaveBeenCalledTimes(1);
+      expect(billingApiService.getPlans).toHaveBeenCalledTimes(1);
+    });
+
+    it("should return the feature-based upgrade paths feature copy when that flag is on", (done) => {
+      configService.getFeatureFlag$.mockImplementation((flag) =>
+        of(flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+      );
+      const flaggedService = new DefaultSubscriptionPricingService(
+        billingApiService,
+        configService,
+        i18nService,
+        logService,
+        environmentService,
+      );
+
+      flaggedService.getPersonalSubscriptionPricingTiers$().subscribe(([premium, families]) => {
+        expect(premium.passwordManager.features).toEqual([
+          { key: "builtInVerificationCodes", value: "Built-in verification codes" },
+          { key: "reportsOnRiskyPasswords", value: "Reports on risky passwords" },
+          { key: "secureFileStorageAndSharing", value: "Secure file storage and sharing" },
+          { key: "trustedEmergencyContacts", value: "Trusted emergency contacts" },
+          { key: "prioritySupport247", value: "24/7 priority support" },
+        ]);
+        expect(families.passwordManager.features).toEqual([
+          { key: "premiumAccountsV2", value: "6 Premium accounts" },
+          {
+            key: "familiesUnlimitedSharingWithMembers",
+            value: "Unlimited sharing with family members",
+          },
+          { key: "familiesUnlimitedCollections", value: "Unlimited family collections" },
+          { key: "familiesSharedStorage", value: "Shared storage for families" },
+        ]);
 
         done();
       });
@@ -499,6 +582,77 @@ describe("DefaultSubscriptionPricingService", () => {
         );
 
         done();
+      });
+    });
+  });
+
+  describe("getPremiumSubscriptionPricingTier$", () => {
+    it("should return the Premium pricing tier", (done) => {
+      service.getPremiumSubscriptionPricingTier$().subscribe((tier) => {
+        expect(tier.id).toEqual(PersonalSubscriptionPricingTierIds.Premium);
+        expect(tier.passwordManager.annualPrice).toEqual(10);
+        expect(tier.passwordManager.annualPricePerAdditionalStorageGB).toEqual(4);
+        expect(tier.passwordManager.providedStorageGB).toEqual(1);
+        done();
+      });
+    });
+
+    it("should not depend on the organization plans request", (done) => {
+      const premiumOnlyBillingApiService = mock<BillingApiServiceAbstraction>();
+      const premiumOnlyConfigService = mock<ConfigService>();
+      const premiumOnlyEnvironmentService = mock<EnvironmentService>();
+
+      premiumOnlyBillingApiService.getPlans.mockRejectedValue(new Error("Plans API error"));
+      premiumOnlyBillingApiService.getPremiumPlan.mockResolvedValue(mockPremiumPlanResponse);
+      premiumOnlyConfigService.getFeatureFlag$.mockReturnValue(of(false));
+      setupEnvironmentService(premiumOnlyEnvironmentService);
+
+      const premiumOnlyService = new DefaultSubscriptionPricingService(
+        premiumOnlyBillingApiService,
+        premiumOnlyConfigService,
+        i18nService,
+        logService,
+        premiumOnlyEnvironmentService,
+      );
+
+      premiumOnlyService.getPremiumSubscriptionPricingTier$().subscribe((tier) => {
+        expect(tier.passwordManager.annualPrice).toEqual(10);
+        expect(premiumOnlyBillingApiService.getPlans).not.toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it("should handle API errors by logging and throwing error", (done) => {
+      const errorBillingApiService = mock<BillingApiServiceAbstraction>();
+      const errorConfigService = mock<ConfigService>();
+      const errorLogService = mock<LogService>();
+      const errorEnvironmentService = mock<EnvironmentService>();
+
+      const testError = new Error("Premium plan API error");
+      errorBillingApiService.getPremiumPlan.mockRejectedValue(testError);
+      errorConfigService.getFeatureFlag$.mockReturnValue(of(false));
+      setupEnvironmentService(errorEnvironmentService);
+
+      const errorService = new DefaultSubscriptionPricingService(
+        errorBillingApiService,
+        errorConfigService,
+        i18nService,
+        errorLogService,
+        errorEnvironmentService,
+      );
+
+      errorService.getPremiumSubscriptionPricingTier$().subscribe({
+        next: () => {
+          fail("Observable should error, not return a value");
+        },
+        error: (error: unknown) => {
+          expect(errorLogService.error).toHaveBeenCalledWith(
+            "Failed to load premium subscription pricing tier",
+            testError,
+          );
+          expect(error).toBe(testError);
+          done();
+        },
       });
     });
   });
@@ -743,8 +897,8 @@ describe("DefaultSubscriptionPricingService", () => {
                 value: `Limited to ${mockFreePlan.PasswordManager.maxSeats} users`,
               },
               {
-                key: "limitedCollectionsV2",
-                value: `Limited to ${mockFreePlan.PasswordManager.maxCollections} collections`,
+                key: "limitedSharedFoldersV2",
+                value: `Limited to ${mockFreePlan.PasswordManager.maxCollections} shared folders`,
               },
               { key: "alwaysFree", value: "Always free" },
             ],
@@ -841,7 +995,7 @@ describe("DefaultSubscriptionPricingService", () => {
           mockFreePlan.PasswordManager.maxSeats,
         );
         expect(i18nService.t).toHaveBeenCalledWith(
-          "limitedCollectionsV2",
+          "limitedSharedFoldersV2",
           mockFreePlan.PasswordManager.maxCollections,
         );
         expect(i18nService.t).toHaveBeenCalledWith("alwaysFree");
@@ -1032,6 +1186,66 @@ describe("DefaultSubscriptionPricingService", () => {
         expect(premiumTier?.passwordManager.providedStorageGB).toBeUndefined();
         expect(premiumTier?.passwordManager.features).toBeDefined();
         expect(premiumTier?.passwordManager.features.length).toBeGreaterThan(0);
+
+        done();
+      });
+    });
+
+    it("should call API on self-host when the QA bypass flag is enabled", () => {
+      const selfHostedBillingApiService = mock<BillingApiServiceAbstraction>();
+      const selfHostedConfigService = mock<ConfigService>();
+      const selfHostedEnvironmentService = mock<EnvironmentService>();
+
+      const getPlansSpy = jest
+        .spyOn(selfHostedBillingApiService, "getPlans")
+        .mockResolvedValue(mockPlansResponse);
+      const getPremiumPlanSpy = jest
+        .spyOn(selfHostedBillingApiService, "getPremiumPlan")
+        .mockResolvedValue(mockPremiumPlanResponse);
+
+      // QA bypass flag on: self-hosted-region client behaves as cloud for pricing.
+      selfHostedConfigService.getFeatureFlag$.mockReturnValue(of(true));
+      setupEnvironmentService(selfHostedEnvironmentService, Region.SelfHosted);
+
+      const selfHostedService = new DefaultSubscriptionPricingService(
+        selfHostedBillingApiService,
+        selfHostedConfigService,
+        i18nService,
+        logService,
+        selfHostedEnvironmentService,
+      );
+
+      selfHostedService.getPersonalSubscriptionPricingTiers$().subscribe();
+      selfHostedService.getBusinessSubscriptionPricingTiers$().subscribe();
+
+      expect(getPlansSpy).toHaveBeenCalled();
+      expect(getPremiumPlanSpy).toHaveBeenCalled();
+    });
+
+    it("should populate prices on self-host when the QA bypass flag is enabled", (done) => {
+      const selfHostedBillingApiService = mock<BillingApiServiceAbstraction>();
+      const selfHostedConfigService = mock<ConfigService>();
+      const selfHostedEnvironmentService = mock<EnvironmentService>();
+
+      selfHostedBillingApiService.getPlans.mockResolvedValue(mockPlansResponse);
+      selfHostedBillingApiService.getPremiumPlan.mockResolvedValue(mockPremiumPlanResponse);
+
+      selfHostedConfigService.getFeatureFlag$.mockReturnValue(of(true));
+      setupEnvironmentService(selfHostedEnvironmentService, Region.SelfHosted);
+
+      const selfHostedService = new DefaultSubscriptionPricingService(
+        selfHostedBillingApiService,
+        selfHostedConfigService,
+        i18nService,
+        logService,
+        selfHostedEnvironmentService,
+      );
+
+      selfHostedService.getPersonalSubscriptionPricingTiers$().subscribe((tiers) => {
+        const premiumTier = tiers.find((t) => t.id === PersonalSubscriptionPricingTierIds.Premium);
+        expect(premiumTier?.passwordManager.annualPrice).toBe(10);
+        expect(premiumTier?.passwordManager.annualPricePerAdditionalStorageGB).toBe(4);
+        expect(premiumTier?.passwordManager.providedStorageGB).toBe(1);
 
         done();
       });

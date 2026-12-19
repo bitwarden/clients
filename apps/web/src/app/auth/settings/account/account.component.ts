@@ -1,12 +1,12 @@
 import { Component, OnInit, OnDestroy } from "@angular/core";
 import { firstValueFrom, lastValueFrom, map, Observable, Subject, takeUntil } from "rxjs";
 
-import { DeleteAccountDialogComponent } from "@bitwarden/angular/auth/delete-account-dialog/delete-account-dialog.component";
+import { AccountDeletionDialogService } from "@bitwarden/angular/auth/account-deletion";
 import { UserDecryptionOptionsServiceAbstraction } from "@bitwarden/auth/common";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { DialogService } from "@bitwarden/components";
+import { BreadcrumbsModule, DialogService } from "@bitwarden/components";
 
 import { HeaderModule } from "../../../layouts/header/header.module";
 import { SharedModule } from "../../../shared";
@@ -25,6 +25,7 @@ import { SetAccountVerifyDevicesDialogComponent } from "./set-account-verify-dev
   imports: [
     SharedModule,
     HeaderModule,
+    BreadcrumbsModule,
     ProfileComponent,
     ChangeEmailComponent,
     DangerZoneComponent,
@@ -43,27 +44,28 @@ export class AccountComponent implements OnInit, OnDestroy {
     private dialogService: DialogService,
     private userDecryptionOptionsService: UserDecryptionOptionsServiceAbstraction,
     private organizationService: OrganizationService,
+    private accountDeletionDialogService: AccountDeletionDialogService,
   ) {}
 
   async ngOnInit() {
     const userId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
 
-    const userIsManagedByOrganization$ = this.organizationService
+    const userIsClaimedByOrganization$ = this.organizationService
       .organizations$(userId)
       .pipe(
-        map((organizations) => organizations.some((o) => o.userIsManagedByOrganization === true)),
+        map((organizations) => organizations.some((o) => o.userIsClaimedByOrganization === true)),
       );
 
     const hasMasterPassword$ = this.userDecryptionOptionsService.hasMasterPasswordById$(userId);
 
     this.showChangeEmail$ = hasMasterPassword$;
 
-    this.showPurgeVault$ = userIsManagedByOrganization$.pipe(
-      map((userIsManagedByOrganization) => !userIsManagedByOrganization),
+    this.showPurgeVault$ = userIsClaimedByOrganization$.pipe(
+      map((userIsClaimedByOrganization) => !userIsClaimedByOrganization),
     );
 
-    this.showDeleteAccount$ = userIsManagedByOrganization$.pipe(
-      map((userIsManagedByOrganization) => !userIsManagedByOrganization),
+    this.showDeleteAccount$ = userIsClaimedByOrganization$.pipe(
+      map((userIsClaimedByOrganization) => !userIsClaimedByOrganization),
     );
 
     this.accountService.accountVerifyNewDeviceLogin$
@@ -84,8 +86,7 @@ export class AccountComponent implements OnInit, OnDestroy {
   };
 
   deleteAccount = async () => {
-    const dialogRef = DeleteAccountDialogComponent.open(this.dialogService);
-    await lastValueFrom(dialogRef.closed);
+    await this.accountDeletionDialogService.openDeleteAccountFlow();
   };
 
   setNewDeviceLoginProtection = async () => {

@@ -1,7 +1,7 @@
 import { MasterPasswordSalt } from "@bitwarden/common/key-management/master-password/types/master-password.types";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
-import { MasterKey } from "@bitwarden/common/types/key";
-import { KdfConfig } from "@bitwarden/key-management";
+// eslint-disable-next-line no-restricted-imports
+import { KdfConfig } from "@bitwarden/legacy-crypto";
 
 export const _SetInitialPasswordUserType = {
   /**
@@ -42,18 +42,6 @@ export const SetInitialPasswordUserType: Readonly<{
   [K in keyof typeof _SetInitialPasswordUserType]: SetInitialPasswordUserType;
 }> = Object.freeze(_SetInitialPasswordUserType);
 
-export interface SetInitialPasswordCredentials {
-  newMasterKey: MasterKey;
-  newServerMasterKeyHash: string;
-  newPasswordHint: string;
-  kdfConfig: KdfConfig;
-  orgSsoIdentifier: string;
-  orgId: string;
-  resetPasswordAutoEnroll: boolean;
-  newPassword: string;
-  salt: MasterPasswordSalt;
-}
-
 export interface SetInitialPasswordTdeUserWithPermissionCredentials {
   newPassword: string;
   salt: MasterPasswordSalt;
@@ -62,15 +50,6 @@ export interface SetInitialPasswordTdeUserWithPermissionCredentials {
   orgSsoIdentifier: string;
   orgId: OrganizationId;
   resetPasswordAutoEnroll: boolean;
-}
-
-/**
- * @deprecated To be removed in PM-28143
- */
-export interface SetInitialPasswordTdeOffboardingCredentialsOld {
-  newMasterKey: MasterKey;
-  newServerMasterKeyHash: string;
-  newPasswordHint: string;
 }
 
 export interface SetInitialPasswordTdeOffboardingCredentials {
@@ -106,23 +85,6 @@ export interface InitializeJitPasswordCredentials {
  */
 export abstract class SetInitialPasswordService {
   /**
-   * @deprecated To be removed in PM-28143
-   *
-   * Sets an initial password for an existing authed user who is either:
-   * - {@link SetInitialPasswordUserType.JIT_PROVISIONED_MP_ORG_USER}
-   * - {@link SetInitialPasswordUserType.TDE_ORG_USER_RESET_PASSWORD_PERMISSION_REQUIRES_MP}
-   *
-   * @param credentials An object of the credentials needed to set the initial password
-   * @throws If any property on the `credentials` object is null or undefined, or if a
-   *         masterKeyEncryptedUserKey or newKeyPair could not be created.
-   */
-  abstract setInitialPassword: (
-    credentials: SetInitialPasswordCredentials,
-    userType: SetInitialPasswordUserType,
-    userId: UserId,
-  ) => Promise<void>;
-
-  /**
    * Sets an initial password for an existing authed TDE user who has been given the
    * Manage Account Recovery permission:
    * - {@link SetInitialPasswordUserType.TDE_ORG_USER_RESET_PASSWORD_PERMISSION_REQUIRES_MP}
@@ -136,29 +98,16 @@ export abstract class SetInitialPasswordService {
   ) => Promise<void>;
 
   /**
-   * @deprecated To be removed in PM-28143
-   *
-   * Sets an initial password for a user who logs in after their org offboarded from
-   * trusted device encryption and is now a master-password-encryption org:
-   * - {@link SetInitialPasswordUserType.OFFBOARDED_TDE_ORG_USER}
-   *
-   * @param passwordInputResult credentials object received from the `InputPasswordComponent`
-   * @param userId the account `userId`
-   */
-  abstract setInitialPasswordTdeOffboardingOld: (
-    credentials: SetInitialPasswordTdeOffboardingCredentialsOld,
-    userId: UserId,
-  ) => Promise<void>;
-
-  /**
    * Initializes a JIT-provisioned user's cryptographic state and enrolls them in master password unlock.
    * @param credentials The credentials needed to initialize the JIT password user
    * @param userId The account userId
+   * @returns Whether the server accepted the organization invite.
+   *   {@link SsoJitProvisionFinishService.shouldAcceptOrganizationInvite} makes this decision.
    */
   abstract initializePasswordJitPasswordUserV2Encryption(
     credentials: InitializeJitPasswordCredentials,
     userId: UserId,
-  ): Promise<void>;
+  ): Promise<boolean>;
 
   /**
    * Sets an initial password for a user who logs in after their org offboarded from

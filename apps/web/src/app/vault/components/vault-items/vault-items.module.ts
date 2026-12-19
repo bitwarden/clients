@@ -4,11 +4,17 @@ import { NgModule } from "@angular/core";
 import { RouterModule } from "@angular/router";
 
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
-import { ScrollLayoutDirective, TableModule } from "@bitwarden/components";
-import { CopyCipherFieldDirective } from "@bitwarden/vault";
+import {
+  ScrollLayoutDirective,
+  TableModule,
+  TooltipDirective,
+  IconModule,
+} from "@bitwarden/components";
+import { ShareLinkMenuItemDirective } from "@bitwarden/tools-share";
+import { VaultItemCopyActionsComponent } from "@bitwarden/vault";
 
 import { CollectionNameBadgeComponent } from "../../../admin-console/organizations/collections";
-import { GroupBadgeModule } from "../../../admin-console/organizations/collections/group-badge/group-badge.module";
+import { GroupNameBadgeComponent } from "../../../admin-console/organizations/collections/group-badge/group-name-badge.component";
 import { SharedModule } from "../../../shared/shared.module";
 import { OrganizationBadgeModule } from "../../individual-vault/organization-badge/organization-badge.module";
 import { PipesModule } from "../../individual-vault/pipes/pipes.module";
@@ -24,13 +30,16 @@ import { VaultItemsComponent } from "./vault-items.component";
     ScrollingModule,
     SharedModule,
     TableModule,
+    TooltipDirective,
     OrganizationBadgeModule,
     CollectionNameBadgeComponent,
-    GroupBadgeModule,
+    GroupNameBadgeComponent,
     PipesModule,
-    CopyCipherFieldDirective,
+    VaultItemCopyActionsComponent,
     ScrollLayoutDirective,
     PremiumBadgeComponent,
+    IconModule,
+    ShareLinkMenuItemDirective,
   ],
   declarations: [VaultItemsComponent, VaultCipherRowComponent, VaultCollectionRowComponent],
   exports: [VaultItemsComponent],

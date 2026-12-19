@@ -8,7 +8,7 @@ export class CollectionResponse extends CollectionWithIdExport implements BaseRe
 
   constructor(o: CollectionView) {
     super();
-    this.object = "collection";
+    this.object = "shared-folder";
     this.build(o);
   }
 }

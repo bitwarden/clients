@@ -1,13 +1,86 @@
 {
   $schema: "https://docs.renovatebot.com/renovate-schema.json",
   extends: ["github>bitwarden/renovate-config"], // Extends our default configuration for pinned dependencies
-  enabledManagers: ["cargo", "github-actions", "npm", "custom.regex"],
+  enabledManagers: [
+    "cargo",
+    "dockerfile",
+    "docker-compose",
+    "github-actions",
+    "npm",
+    "custom.regex",
+  ],
+  // Don't install dependencies to node_modules. It causes incomplete
+  // lockfile updates, and CI already runs npm ci to assert builds
+  skipInstalls: true,
+  // Renovate's current default Rust (1.99) ignores
+  // registry.global-min-publish-age in .cargo/config.toml. Remove once
+  // Renovate installs Rust 1.100+ This should be in stable 2026-11-12,
+  // but double check before removing this line.
+  constraints: { rust: "nightly-2026-09-25" },
+  // Keep Renovate's CI load inside its schedule window. The shared preset rebases
+  // a PR as soon as it conflicts (rebaseWhen: conflicted), and by default does so
+  // outside the schedule too. Here every merged package-lock.json change conflicts
+  // most open Renovate PRs, and each rebase starts ~20 macOS jobs. With this set
+  // to false, conflicted PRs wait for the next window. Ticking the rebase box on one PR still
+  // rebases it right away. Security PRs ignore the schedule regardless.
+  updateNotScheduled: false,
+  // Cap branch creations plus automatic rebases per clock hour, so the schedule
+  // window doesn't flood the macOS runners either. Manual rebases are exempt.
+  commitHourlyLimit: 10,
+  dependencyDashboard: {
+    // Renovate can't restrict who ticks the dashboard's checkboxes; anyone who can
+    // edit the issue can. This warning is the only guard on the bulk actions.
+    header: "This issue lists Renovate updates and detected dependencies. Read the [Dependency Dashboard](https://docs.renovatebot.com/key-concepts/dashboard/) docs to learn more.\n\n> [!WARNING]\n> Please don't tick **rebase all open PRs** or **approve all pending PRs**. Each Renovate PR rebase starts about 20 macOS CI jobs, so a bulk action can tie up the macOS runners for hours. To refresh a PR you're reviewing, tick the rebase box in that PR's description instead.",
+  },
   customManagers: [
     {
+      // Pinned binary cargo tools declared in [workspace.metadata.bin]. These are
+      // not real dependency tables, so Renovate's native cargo manager ignores
+      // them. The `locked = true` field is the discriminator that keeps this regex
+      // from also matching [workspace.dependencies] entries of the same shape.
       customType: "regex",
-      fileMatch: ["apps/desktop/desktop_native/cargo-tool-versions"],
-      matchStrings: ["(?<depName>[a-z][a-z0-9-]+)=(?<currentValue>[\\d.]+)"],
+      managerFilePatterns: ["/apps/desktop/desktop_native/Cargo\\.toml$/"],
+      matchStrings: [
+        '(?<depName>[a-z][a-z0-9_-]*)\\s*=\\s*\\{\\s*version\\s*=\\s*"=?(?<currentValue>\\d+\\.\\d+\\.\\d+)"\\s*,\\s*locked\\s*=\\s*true',
+      ],
       datasourceTemplate: "crate",
+      versioningTemplate: "cargo",
+    },
+    {
+      // Bootstrap pin for cargo-run-bin across the CI workflows,
+      // scripts/prepare-env-rust.mjs, and the devcontainer. Keep these in sync.
+      // build.js is deliberately absent: it invokes cargo-xwin directly rather than
+      // through `cargo bin`, so it pins no cargo-run-bin version.
+      customType: "regex",
+      managerFilePatterns: [
+        "/^\\.github/workflows/.*\\.ya?ml$/",
+        "/scripts/prepare-env-rust\\.mjs$/",
+        "/\\.devcontainer/common/post-create-command\\.sh$/",
+      ],
+      matchStrings: [
+        "cargo install (?<depName>cargo-run-bin) --locked --version (?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        // JS const form: const CARGO_RUN_BIN_VERSION = "x" (in scripts/prepare-env-rust.mjs).
+        'CARGO_RUN_BIN_VERSION\\s*=\\s*"(?<currentValue>\\d+\\.\\d+\\.\\d+)"',
+      ],
+      depNameTemplate: "cargo-run-bin",
+      datasourceTemplate: "crate",
+      versioningTemplate: "cargo",
+    },
+    {
+      // Keep electronVersion in electron-builder.json in sync with the electron package.
+      customType: "regex",
+      managerFilePatterns: ["/apps/desktop/electron-builder\\.json$/"],
+      matchStrings: ['"electronVersion":\\s*"(?<currentValue>[\\d.]+)"'],
+      depNameTemplate: "electron",
+      datasourceTemplate: "npm",
+    },
+    {
+      // Keep electronVersion in electron-builder.beta.json in sync with the electron package.
+      customType: "regex",
+      managerFilePatterns: ["/apps/desktop/electron-builder.beta\\.json$/"],
+      matchStrings: ['"electronVersion":\\s*"(?<currentValue>[\\d.]+)"'],
+      depNameTemplate: "electron",
+      datasourceTemplate: "npm",
     },
   ],
   packageRules: [
@@ -16,6 +89,13 @@
       // Group all Github Action minor updates together to reduce PR noise.
       groupName: "Minor github-actions updates",
       matchManagers: ["github-actions"],
+      matchUpdateTypes: ["minor"],
+    },
+    {
+      // Group all Docker image minor updates together to reduce PR noise. CODEOWNERS
+      // routes Dockerfile and docker-compose.yml changes to AppSec and Build Tooling.
+      groupName: "Minor Docker updates",
+      matchManagers: ["dockerfile", "docker-compose"],
       matchUpdateTypes: ["minor"],
     },
     {
@@ -77,6 +157,7 @@
         "eslint",
         "husky",
         "lint-staged",
+        "prettier",
         "typescript-eslint",
       ],
       description: "Architecture owned dependencies",
@@ -87,31 +168,18 @@
       matchPackageNames: [
         "@emotion/css",
         "@webcomponents/custom-elements",
-        "concurrently",
-        "cross-env",
-        "del",
-        "ed25519",
         "lit",
         "@lit-labs/signals",
-        "patch-package",
-        "pkcs8",
-        "prettier",
-        "prettier-plugin-tailwindcss",
-        "rimraf",
-        "ssh-encoding",
-        "ssh-key",
-        "@storybook/web-components-vite",
         "tabbable",
         "tldts",
-        "wait-on",
       ],
       description: "Autofill owned dependencies",
       commitMessagePrefix: "[deps] Autofill:",
       reviewers: ["team:team-autofill-dev"],
     },
     {
-      matchPackageNames: ["mockall", "serial_test"],
-      description: "Autofill-Desktop owned dependencies",
+      matchPackageNames: ["mockall", "serial_test", "ssh-key"],
+      description: "Desktop Native owned dependencies",
       commitMessagePrefix: "[deps] Desktop Native:",
       reviewers: ["team:team-desktop-native-dev"],
     },
@@ -155,8 +223,15 @@
         "browserslist",
         "byteorder",
         "bytes",
+        "cargo-deny",
+        "cargo-llvm-cov",
+        "cargo-sort",
+        "cargo-udeps",
+        "cargo-xwin",
+        "concurrently",
         "core-foundation",
         "copy-webpack-plugin",
+        "cross-env",
         "css-loader",
         "ctor",
         "dirs",
@@ -177,6 +252,7 @@
         "itertools",
         "jest",
         "jest-diff",
+        "jest-environment-jsdom",
         "jest-junit",
         "jest-mock-extended",
         "jest-preset-angular",
@@ -188,18 +264,14 @@
         "napi",
         "napi-build",
         "napi-derive",
+        "napi-derive-backend",
         "node-ipc",
         "nx",
         "oo7",
         "oslog",
-        "pin-project",
         "pkg",
-        "postcss",
-        "postcss-loader",
-        "rand",
+        "rimraf",
         "rxjs",
-        "sass",
-        "sass-loader",
         "scopeguard",
         "secmem-proc",
         "security-framework",
@@ -221,10 +293,10 @@
         "ts-node",
         "tsconfig-paths-webpack-plugin",
         "type-fest",
-        "typenum",
         "typescript",
         "typescript-strict-plugin",
         "uniffi",
+        "wait-on",
         "webpack",
         "webpack-cli",
         "webpack-dev-server",
@@ -259,8 +331,8 @@
         "@angular/compiler",
         "@angular/core",
         "@angular/forms",
-        "@angular/platform-browser-dynamic",
         "@angular/platform-browser",
+        "@angular/platform-browser-dynamic",
         "@angular/platform",
         "@angular/router",
         "axe-playwright",
@@ -273,6 +345,7 @@
         "@storybook/test-runner",
         "@storybook/addon-themes",
         "@storybook/angular",
+        "@storybook/web-components-vite",
         "@types/react",
         "autoprefixer",
         "bootstrap",
@@ -280,12 +353,18 @@
         "fantasticon",
         "ngx-toastr",
         "path-browserify",
+        "postcss",
+        "postcss-loader",
+        "prettier-plugin-tailwindcss",
         "react",
         "react-dom",
         "remark-gfm",
+        "sass",
+        "sass-loader",
         "storybook",
         "svgo",
         "tailwindcss",
+        "vite",
         "vite-tsconfig-paths",
         "zone.js",
         "@tailwindcss/container-queries",
@@ -298,6 +377,7 @@
       matchPackageNames: [
         "@microsoft/signalr-protocol-msgpack",
         "@microsoft/signalr",
+        "@bufbuild/protobuf",
         "@types/jsdom",
         "@types/papaparse",
         "@types/zxcvbn",
@@ -306,7 +386,7 @@
         "clap",
         "jsdom",
         "jszip",
-        "oidc-client-ts",
+        "oauth4webapi",
         "papaparse",
         "utf-8-validate",
         "verifysign",
@@ -358,8 +438,9 @@
         "linux-keyutils",
         "memsec",
         "node-forge",
+        "rand",
+        "rand_core",
         "rsa",
-        "russh-cryptovec",
         "sha2",
       ],
       description: "Key Management owned dependencies",
@@ -402,7 +483,7 @@
     {
       // We need to group all napi-related packages together to avoid build errors caused by version incompatibilities.
       groupName: "napi",
-      matchPackageNames: ["napi", "napi-build", "napi-derive"],
+      matchPackageNames: ["napi", "napi-build", "napi-derive", "napi-derive-backend", "napi-sys"],
     },
     {
       // We need to group all macOS/iOS binding-related packages together to avoid build errors caused by version incompatibilities.
@@ -423,6 +504,11 @@
       // We need to group all tokio-related packages together to avoid build errors caused by version incompatibilities.
       groupName: "tokio",
       matchPackageNames: ["bytes", "tokio", "tokio-util"],
+    },
+    {
+      // We need to group all serde-related packages together to avoid build errors caused by version incompatibilities.
+      groupName: "serde",
+      matchPackageNames: ["serde", "serde_json", "serde_with"],
     },
     {
       // We group all webpack build-related minor and patch updates together to reduce PR noise.
@@ -459,6 +545,34 @@
       // We need to update several Jest-related packages together, for version compatibility.
       groupName: "jest",
       matchPackageNames: ["@types/jest", "jest", "ts-jest", "jest-preset-angular"],
+    },
+    {
+      // Some electron packages are version coupled
+      groupName: "electron",
+      matchPackageNames: [
+        "@electron/fuses",
+        "@electron/rebuild",
+        "electron",
+        "electron-builder",
+        "electron-updater",
+      ],
+    },
+    {
+      // Add snapcraft compatibility note to electron-builder PRs
+      matchPackageNames: ["electron-builder"],
+      prBodyNotes: [
+        "⚠️ **Snapcraft Compatibility Check Required**",
+        "",
+        "electron-builder 26.x + core22 requires snapcraft ≤8.x due to deprecated 'snap pack' command.",
+        "Currently pinned to `8.x/stable` in `.github/workflows/build-desktop.yml` (lines 205, 362)",
+        "",
+        "**If upgrading to electron-builder ≥27.0.0:**",
+        "- Test if electron-builder v27 + core22 works with snapcraft 9.x",
+        "- OR migrate to core24 in `apps/desktop/electron-builder.json` (requires ubuntu-24.04 runners)",
+        "- If compatible, remove `--channel=8.x/stable` pin from workflow",
+        "",
+        "Related: BRE-2018",
+      ],
     },
 
     // ==================== Dashboard Rules ====================
@@ -498,6 +612,7 @@
         "interprocess",
         "jest",
         "jest-diff",
+        "jest-environment-jsdom",
         "jest-junit",
         "jest-mock-extended",
         "jest-preset-angular",
@@ -513,7 +628,6 @@
         "nx",
         "oo7",
         "oslog",
-        "pin-project",
         "pkg",
         "postcss",
         "postcss-loader",
@@ -527,6 +641,7 @@
         "semver",
         "serde",
         "serde_json",
+        "serde_with",
         "simplelog",
         "style-loader",
         "sysinfo",
@@ -540,7 +655,6 @@
         "ts-node",
         "tsconfig-paths-webpack-plugin",
         "type-fest",
-        "typenum",
         "typescript-strict-plugin",
         "uniffi",
         "webpack-cli",
@@ -586,6 +700,5 @@
     "node-ipc",
     "@bitwarden/sdk-internal",
     "@bitwarden/commercial-sdk-internal",
-    "bitwarden-russh",
   ],
 }

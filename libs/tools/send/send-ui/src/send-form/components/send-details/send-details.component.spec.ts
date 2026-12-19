@@ -1,15 +1,23 @@
 import { DatePipe } from "@angular/common";
+import { signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ReactiveFormsModule } from "@angular/forms";
 import { mock } from "jest-mock-extended";
 import { of } from "rxjs";
 
+import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import {
+  asDatePreset,
+  isDatePreset,
+  SendDeletionDatePreset,
+} from "@bitwarden/common/tools/models/send-deletion-date-preset";
+import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
 import { SendApiService } from "@bitwarden/common/tools/send/services/send-api.service.abstraction";
 import { AuthType } from "@bitwarden/common/tools/send/types/auth-type";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
@@ -17,27 +25,23 @@ import { DialogService, ToastService } from "@bitwarden/components";
 import { CredentialGeneratorService } from "@bitwarden/generator-core";
 import { LogService } from "@bitwarden/logging";
 
+import { SendPolicyService } from "../../../services/send-policy.service";
 import { SendFormGenerationService } from "../../abstractions/send-form-generation.service";
 import { SendFormService } from "../../abstractions/send-form.service";
 import { SendFormContainer } from "../../send-form-container";
 
-import {
-  DatePreset,
-  SendDetailsComponent,
-  asDatePreset,
-  isDatePreset,
-} from "./send-details.component";
+import { SendDetailsComponent } from "./send-details.component";
 
-describe("SendDetails DatePreset utilities", () => {
+describe("SendDetails SendDeletionDatePreset utilities", () => {
   it("accepts all defined numeric presets", () => {
     const presets: Array<any> = [
-      DatePreset.OneHour,
-      DatePreset.OneDay,
-      DatePreset.TwoDays,
-      DatePreset.ThreeDays,
-      DatePreset.SevenDays,
-      DatePreset.FourteenDays,
-      DatePreset.ThirtyDays,
+      SendDeletionDatePreset.OneHour,
+      SendDeletionDatePreset.OneDay,
+      SendDeletionDatePreset.TwoDays,
+      SendDeletionDatePreset.ThreeDays,
+      SendDeletionDatePreset.SevenDays,
+      SendDeletionDatePreset.FourteenDays,
+      SendDeletionDatePreset.ThirtyDays,
     ];
     presets.forEach((p) => {
       expect(isDatePreset(p)).toBe(true);
@@ -66,13 +70,16 @@ describe("SendDetailsComponent", () => {
   const mockSendApiService = mock<SendApiService>();
   const mockEnvironmentService = mock<EnvironmentService>();
   const mockSendFormService = mock<SendFormService>();
+  const mockPolicyService = mock<PolicyService>();
 
   beforeEach(async () => {
     mockEnvironmentService.environment$ = of({
       getSendUrl: () => "https://send.bitwarden.com/",
     } as any);
     mockAccountService.activeAccount$ = of({ id: "userId" } as Account);
-    mockConfigService.getFeatureFlag$.mockReturnValue(of(true));
+    mockConfigService.getFeatureFlag$.mockReturnValue(of(false));
+    mockPolicyService.policiesByType$.mockReturnValue(of([]));
+    mockPolicyService.policyAppliesToUser$.mockReturnValue(of(false));
     mockBillingStateService.hasPremiumFromAnySource$.mockReturnValue(of(true));
     mockI18nService.t.mockImplementation((k) => k);
 
@@ -88,12 +95,13 @@ describe("SendDetailsComponent", () => {
         { provide: BillingAccountProfileStateService, useValue: mockBillingStateService },
         { provide: CredentialGeneratorService, useValue: mockGeneratorService },
         { provide: SendApiService, useValue: mockSendApiService },
-        { provide: PolicyService, useValue: mock<PolicyService>() },
+        { provide: PolicyService, useValue: mockPolicyService },
         { provide: DialogService, useValue: mock<DialogService>() },
         { provide: ToastService, useValue: mock<ToastService>() },
         { provide: SendFormService, useValue: mockSendFormService },
         { provide: LogService, useValue: mock<LogService>() },
         { provide: SendFormGenerationService, useValue: mock<SendFormGenerationService>() },
+        { provide: OrganizationService, useValue: mock<OrganizationService>() },
       ],
     }).compileComponents();
 
@@ -109,6 +117,37 @@ describe("SendDetailsComponent", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  describe("canRemoveAuth", () => {
+    const originalSendView = mockSendFormService.originalSendView;
+
+    afterEach(() => {
+      (mockSendFormService as any).originalSendView = originalSendView;
+    });
+
+    function canRemoveAuth(sendAuthRequired: boolean, sendDisabled: boolean) {
+      (TestBed.inject(SendPolicyService) as any).sendAuthRequired$ = of(sendAuthRequired);
+      const send = new SendView();
+      send.authType = AuthType.Password;
+      send.deletionDate = new Date("2030-01-01T12:00:00Z");
+      send.disabled = sendDisabled;
+      (mockSendFormService as any).originalSendView = signal(send);
+
+      return TestBed.createComponent(SendDetailsComponent).componentInstance["canRemoveAuth"]();
+    }
+
+    it("allows removing authentication when policy doesn't require it", () => {
+      expect(canRemoveAuth(false, false)).toBe(true);
+    });
+
+    it("does not allow removing authentication when policy requires it", () => {
+      expect(canRemoveAuth(true, false)).toBe(false);
+    });
+
+    it("does not allow removing authentication from a Send that doesn't comply with policy", () => {
+      expect(canRemoveAuth(false, true)).toBe(false);
+    });
   });
 
   it("should initialize authType to None if no password or emails", () => {

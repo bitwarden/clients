@@ -12,7 +12,13 @@
   </span>
   @if (showLoadingStyle()) {
     <span class="tw-absolute tw-inset-0 tw-flex tw-items-center tw-justify-center">
-      <bit-spinner size="fill" noColor></bit-spinner>
+      <bit-spinner [size]="spinnerSize()" />
     </span>
   }
+</span>
+<span
+  class="tw-absolute -tw-top-0.5 -tw-end-0.5 tw-flex tw-pointer-events-none"
+  [class.tw-hidden]="disabledAttr()"
+>
+  <ng-content select="bit-berry"></ng-content>
 </span>

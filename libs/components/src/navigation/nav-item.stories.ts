@@ -6,7 +6,10 @@ import { GlobalStateProvider } from "@bitwarden/state";
 
 import { IconButtonModule } from "../icon-button";
 import { LayoutComponent } from "../layout";
-import { positionFixedWrapperDecorator } from "../stories/storybook-decorators";
+import {
+  collapsedSideNavDecorator,
+  positionFixedWrapperDecorator,
+} from "../stories/storybook-decorators";
 import { I18nMockService } from "../utils/i18n-mock.service";
 import { StorybookGlobalStateProvider } from "../utils/state-mock";
 
@@ -92,7 +95,7 @@ export const WithLongText: Story = {
 export const WithoutRoute: Story = {
   render: () => ({
     template: /*html*/ `
-        <bit-nav-item text="Hello World" icon="bwi-collection-shared"></bit-nav-item>
+        <bit-nav-item text="Hello World" icon="bwi-shared-folder"></bit-nav-item>
       `,
   }),
 };
@@ -101,7 +104,7 @@ export const WithChildButtons: Story = {
   render: (args) => ({
     props: args,
     template: /*html*/ `
-      <bit-nav-item text="Hello World Very Cool World" [route]="['']" icon="bwi-collection-shared">
+      <bit-nav-item text="Hello World Very Cool World" [route]="['']" icon="bwi-shared-folder">
         <button
           type="button"
           slot="end"
@@ -132,8 +135,8 @@ export const MultipleItemsWithDivider: Story = {
       <bit-nav-item text="Hello World"></bit-nav-item>
       <bit-nav-item text="Hello World Long Text Long"></bit-nav-item>
       <bit-nav-divider></bit-nav-divider>
-      <bit-nav-item text="Hello World" icon="bwi-collection-shared"></bit-nav-item>
-      <bit-nav-item text="Hello World" icon="bwi-collection-shared"></bit-nav-item>
+      <bit-nav-item text="Hello World" icon="bwi-shared-folder"></bit-nav-item>
+      <bit-nav-item text="Hello World" icon="bwi-shared-folder"></bit-nav-item>
     `,
   }),
 };
@@ -142,9 +145,21 @@ export const ForceActiveStyles: Story = {
   render: (args) => ({
     props: args,
     template: /*html*/ `
-      <bit-nav-item text="First Nav" icon="bwi-collection-shared"></bit-nav-item>
-      <bit-nav-item text="Active Nav" icon="bwi-collection-shared" [forceActiveStyles]="true"></bit-nav-item>
-      <bit-nav-item text="Third Nav" icon="bwi-collection-shared"></bit-nav-item>
+      <bit-nav-item text="First Nav" icon="bwi-shared-folder"></bit-nav-item>
+      <bit-nav-item text="Active Nav" icon="bwi-shared-folder" [forceActiveStyles]="true"></bit-nav-item>
+      <bit-nav-item text="Third Nav" icon="bwi-shared-folder"></bit-nav-item>
     `,
   }),
+};
+
+/** Collapsed items hide their label, so `bitTooltip` names them on hover and keyboard focus. */
+export const Collapsed: Story = {
+  render: () => ({
+    template: /*html*/ `
+      <bit-nav-item text="Vault" icon="bwi-lock" [route]="['']"></bit-nav-item>
+      <bit-nav-item text="Send" icon="bwi-send"></bit-nav-item>
+      <bit-nav-item text="Reports With A Very Long Name" icon="bwi-bar-chart"></bit-nav-item>
+    `,
+  }),
+  decorators: [collapsedSideNavDecorator],
 };

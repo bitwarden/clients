@@ -2,7 +2,14 @@ import { importProvidersFrom } from "@angular/core";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { RouterModule } from "@angular/router";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
-import { userEvent, getAllByRole, getByRole, fireEvent, getAllByLabelText } from "storybook/test";
+import {
+  userEvent,
+  getByRole,
+  queryByRole,
+  fireEvent,
+  getAllByLabelText,
+  findByTestId,
+} from "storybook/test";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
@@ -20,7 +27,6 @@ import {
   KitchenSinkDialogWithAutofocusComponent,
   KitchenSinkMainComponent,
 } from "./components/kitchen-sink-main.component";
-import { KitchenSinkTableComponent } from "./components/kitchen-sink-table.component";
 import { KitchenSinkToggleListComponent } from "./components/kitchen-sink-toggle-list.component";
 import { KitchenSinkVaultComponent } from "./components/kitchen-sink-vault.component";
 import { KitchenSinkSharedModule } from "./kitchen-sink-shared.module";
@@ -38,7 +44,6 @@ export default {
         KitchenSinkEmptyComponent,
         KitchenSinkFormComponent,
         KitchenSinkMainComponent,
-        KitchenSinkTableComponent,
         KitchenSinkToggleListComponent,
         KitchenSinkVaultComponent,
       ],
@@ -78,8 +83,39 @@ export default {
               no: "No",
               loading: "Loading",
               resizeSideNavigation: "Resize side navigation",
+              moreBreadcrumbs: "More breadcrumbs",
+              breadcrumbs: "Breadcrumbs",
               sideNavigation: "Side navigation",
               skipLink: "Skip link",
+              more: "More",
+              showMore: "Show more",
+              showMoreCount: "Show 5 more",
+              resetSearch: "Reset search",
+              back: "Back",
+              backTo: (name) => `Back to ${name}`,
+              removeItem: (name) => `Remove ${name}`,
+              clearFilters: "Clear all filters",
+              filtersApplied: (count) => `${count} filters applied`,
+              nothingToShow: "Nothing to show",
+              noMatchingItems: "No matching items",
+              noFiltersMatchTerm: (term) => `No filters match “${term}”`,
+              clearSearch: "Clear search",
+              oneFilterResult: "1 result",
+              filterResults: (count) => `${count} results`,
+              showingItemRange: (start, end, total) => `Showing ${start} - ${end} of ${total}`,
+              rowsPerPage: "Rows per page",
+              rowsPerPageOption: (count) => `${count} rows per page`,
+              itemCount: (count) => `${count} items`,
+              all: "All",
+              filter: "Filter",
+              filters: "Filters",
+              done: "Done",
+              clearAll: "Clear all",
+              filtersSelected: (count) => `${count} selected`,
+              previousPage: "Previous page",
+              nextPage: "Next page",
+              goToPage: "Go to page",
+              ofPageCount: (count) => `of ${count}`,
             });
           },
         },
@@ -125,12 +161,26 @@ export const Default: Story = {
   },
 };
 
+export const DefaultNoBanner: Story = {
+  ...Default,
+  play: async (context) => {
+    const canvas = context.canvasElement;
+    const bannerClose = await findByTestId(canvas, "bit-banner-close-btn");
+    await userEvent.click(bannerClose);
+  },
+  parameters: {
+    chromatic: {
+      viewports: [1280],
+    },
+  },
+};
+
 export const MenuOpen: Story = {
   play: async (context) => {
     const canvas = context.canvasElement;
     await navigateTo("/bitwarden");
     const table = getByRole(canvas, "table");
-    const menuButton = getAllByRole(table, "button")[0];
+    const menuButton = getAllByLabelText(table, "Options")[0];
     await userEvent.click(menuButton);
   },
   parameters: {
@@ -193,8 +243,18 @@ export const EmptyTab: Story = {
   play: async (context) => {
     const canvas = context.canvasElement;
     await navigateTo("/bitwarden");
-    const emptyTab = getByRole(canvas, "link", { name: "Empty" });
-    await userEvent.click(emptyTab);
+    await new Promise((resolve) => setTimeout(resolve, 200)); // wait for ResizeObserver to settle
+
+    const emptyTab = queryByRole(canvas, "link", { name: "Empty" });
+    if (emptyTab) {
+      await userEvent.click(emptyTab);
+    } else {
+      // Empty tab is in the overflow "More" menu at this viewport width
+      const moreButton = getByRole(canvas, "button", { name: "More" });
+      await userEvent.click(moreButton);
+      const emptyMenuItem = getByRole(canvas.ownerDocument.body, "menuitem", { name: "Empty" });
+      await userEvent.click(emptyMenuItem);
+    }
   },
 };
 

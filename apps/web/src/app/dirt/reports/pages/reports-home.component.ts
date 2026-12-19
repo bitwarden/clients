@@ -2,11 +2,14 @@
 // @ts-strict-ignore
 // FIXME(https://bitwarden.atlassian.net/browse/CL-1062): `OnPush` components should not use mutable properties
 /* eslint-disable @bitwarden/components/enforce-readonly-angular-properties */
-import { ChangeDetectionStrategy, Component, OnInit, signal } from "@angular/core";
-import { firstValueFrom } from "rxjs";
+import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
+import { combineLatest, from, map, switchMap, take } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 
 import { reports, ReportType } from "../reports";
 import { ReportEntry, ReportVariant } from "../shared";
@@ -17,24 +20,46 @@ import { ReportEntry, ReportVariant } from "../shared";
   templateUrl: "reports-home.component.html",
   standalone: false,
 })
-export class ReportsHomeComponent implements OnInit {
-  readonly reports = signal<ReportEntry[]>([]);
+export class ReportsHomeComponent {
+  private readonly featureBasedUpgradePaths$ = this.configService.getFeatureFlag$(
+    FeatureFlag.PM42214_FeatureBasedUpgradePaths,
+  );
+  protected readonly featureBasedUpgradePaths = toSignal(this.featureBasedUpgradePaths$, {
+    initialValue: false,
+  });
+  readonly reports = toSignal(
+    this.featureBasedUpgradePaths$.pipe(
+      switchMap((featureBasedUpgradePaths) => {
+        const userHasPremium$ = this.accountService.activeAccount$.pipe(
+          take(1),
+          switchMap((account) =>
+            this.billingAccountProfileStateService.hasPremiumFromAnySource$(account.id),
+          ),
+        );
+        return combineLatest([
+          featureBasedUpgradePaths ? userHasPremium$ : userHasPremium$.pipe(take(1)),
+          from(this.configService.getFeatureFlag(FeatureFlag.PasskeyLoginReport)),
+        ]);
+      }),
+      map(([userHasPremium, passkeyReportEnabled]) =>
+        this.buildReports(userHasPremium, passkeyReportEnabled),
+      ),
+    ),
+    { initialValue: [] },
+  );
 
   constructor(
     private billingAccountProfileStateService: BillingAccountProfileStateService,
     private accountService: AccountService,
+    private configService: ConfigService,
   ) {}
 
-  async ngOnInit(): Promise<void> {
-    const account = await firstValueFrom(this.accountService.activeAccount$);
-    const userHasPremium = await firstValueFrom(
-      this.billingAccountProfileStateService.hasPremiumFromAnySource$(account.id),
-    );
+  private buildReports(userHasPremium: boolean, passkeyReportEnabled: boolean): ReportEntry[] {
     const reportRequiresPremium = userHasPremium
       ? ReportVariant.Enabled
       : ReportVariant.RequiresPremium;
 
-    this.reports.set([
+    const reportEntries: ReportEntry[] = [
       {
         ...reports[ReportType.ExposedPasswords],
         variant: reportRequiresPremium,
@@ -59,6 +84,15 @@ export class ReportsHomeComponent implements OnInit {
         ...reports[ReportType.DataBreach],
         variant: ReportVariant.Enabled,
       },
-    ]);
+    ];
+
+    if (passkeyReportEnabled) {
+      reportEntries.push({
+        ...reports[ReportType.PasskeyLogin],
+        variant: reportRequiresPremium,
+      });
+    }
+
+    return reportEntries;
   }
 }
