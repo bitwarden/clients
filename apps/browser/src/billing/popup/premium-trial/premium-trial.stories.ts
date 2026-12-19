@@ -6,6 +6,7 @@ import { Observable, of, throwError } from "rxjs";
 import {
   PremiumTrialEndedDialogComponent,
   PremiumTrialEndPromptService,
+  PremiumTrialExploreFeatures,
   PremiumTrialFreePlanDialogComponent,
   PremiumTrialHubFeatures,
   PremiumTrialReminderDialogComponent,
@@ -108,6 +109,17 @@ const i18n = () =>
     gotIt: "Got it",
     notNow: "Not now",
     premiumTrialKeepPremiumPerMonth: "Keep Premium – __$1__ / month",
+    premiumTrialFeatureCompleted: "Completed",
+    premiumTrialFeaturesComplete: "__$1__ of __$2__ complete",
+    premiumTrialExploreMore: "Explore more",
+    premiumTrialFileAttachmentsDesc: "Attach files like images or notes to any item.",
+    premiumTrialArchiveDesc: "Move items out of your vault without deleting them.",
+    premiumTrialVerificationCodesDesc: "Store TOTP codes with your logins.",
+    premiumTrialEmergencyAccessDesc: "Add a trusted contact as a backup.",
+    premiumTrialPrioritySupport: "Priority support",
+    premiumTrialPrioritySupportDesc: "Get faster answers from our team.",
+    learnMore: "Learn more",
+    premiumTrialLearnMoreAbout: "Learn more about __$1__",
   });
 
 const sharedProviders = [
@@ -176,10 +188,14 @@ const priceLoads = () =>
 
 const priceFails = () => throwError(() => new Error("Pricing service unavailable"));
 
+/** How far the user has got through the top features, and whether the client has more to offer. */
+type HubProgress = { tried: number; exploreMore: boolean };
+
 const hubProviders = (
   trial: PremiumTrial,
   pricingTiers: () => Observable<unknown>,
   includeHealth = true,
+  progress: HubProgress = { tried: 0, exploreMore: false },
 ) =>
   moduleMetadata({
     imports: [PremiumTrialHubComponent],
@@ -195,11 +211,25 @@ const hubProviders = (
         provide: PremiumTrialHubFeatures,
         useValue: {
           topFeatures$: () =>
-            of([
-              ...(includeHealth ? [PremiumTrialTopFeatures.health(["/health"])] : []),
-              PremiumTrialTopFeatures.shareViaLink(["/vault"]),
-              PremiumTrialTopFeatures.sendFiles(["/send"]),
-            ]),
+            of(
+              [
+                ...(includeHealth ? [PremiumTrialTopFeatures.health(["/health"])] : []),
+                PremiumTrialTopFeatures.shareViaLink(["/vault"]),
+                PremiumTrialTopFeatures.sendFiles(["/send"]),
+              ].map((feature, index) => ({ ...feature, completed: index < progress.tried })),
+            ),
+          ...(progress.exploreMore
+            ? {
+                exploreMoreFeatures$: () =>
+                  of([
+                    PremiumTrialExploreFeatures.fileAttachments(["/vault"]),
+                    PremiumTrialExploreFeatures.archive(["/archive"]),
+                    PremiumTrialExploreFeatures.verificationCodes(),
+                    PremiumTrialExploreFeatures.emergencyAccess(),
+                    PremiumTrialExploreFeatures.prioritySupport(),
+                  ]),
+              }
+            : {}),
         },
       },
     ],
@@ -254,6 +284,54 @@ export const HubLastDay: HubStory = {
   decorators: [
     applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
     hubProviders(activeTrial(1), priceLoads),
+  ],
+  render: hub,
+};
+
+/** The user has run a Health scan: the row greys out and is marked "Completed". */
+export const HubOneTried: HubStory = {
+  decorators: [
+    applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
+    hubProviders(activeTrial(25), priceLoads, true, { tried: 1, exploreMore: true }),
+  ],
+  render: hub,
+};
+
+/** Health and share via link are tried; send files is still offered. */
+export const HubTwoTried: HubStory = {
+  decorators: [
+    applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
+    hubProviders(activeTrial(25), priceLoads, true, { tried: 2, exploreMore: true }),
+  ],
+  render: hub,
+};
+
+/**
+ * All three are tried: the top features fold to a "3 of 3 complete" row that can be unfolded, and
+ * "Explore more" replaces "Also included in your trial".
+ */
+export const HubAllTried: HubStory = {
+  decorators: [
+    applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
+    hubProviders(activeTrial(25), priceLoads, true, { tried: 3, exploreMore: true }),
+  ],
+  render: hub,
+};
+
+/** A user who cannot open Health has two features to try, and the count says so. */
+export const HubAllTriedWithoutHealth: HubStory = {
+  decorators: [
+    applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
+    hubProviders(activeTrial(25), priceLoads, false, { tried: 2, exploreMore: true }),
+  ],
+  render: hub,
+};
+
+/** A client that supplies nothing more to explore keeps "Also included in your trial". */
+export const HubAllTriedNothingToExplore: HubStory = {
+  decorators: [
+    applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
+    hubProviders(activeTrial(25), priceLoads, true, { tried: 3, exploreMore: false }),
   ],
   render: hub,
 };

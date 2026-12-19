@@ -9,6 +9,22 @@ export type PremiumTrialTopFeature = {
   /** Where selecting the feature takes the user. */
   route: string[];
   testId: string;
+  /**
+   * Whether the user has tried the feature during the trial. The hub greys out a tried feature and
+   * marks it "Completed". Left unset by a client that does not track this.
+   */
+  completed?: boolean;
+};
+
+/** One of the other premium features the hub offers once every top feature has been tried. */
+export type PremiumTrialExploreFeature = {
+  titleKey: string;
+  descriptionKey: string;
+  testId: string;
+  /** Where selecting the feature takes the user, for a feature that can be tried in this client. */
+  route?: string[];
+  /** A help article about the feature, for one that cannot be tried from the hub. */
+  learnMoreUrl?: string;
 };
 
 /**
@@ -18,6 +34,13 @@ export type PremiumTrialTopFeature = {
 export abstract class PremiumTrialHubFeatures {
   /** The features to offer this user, in display order. Leave out any the user cannot open. */
   abstract topFeatures$(userId: UserId): Observable<PremiumTrialTopFeature[]>;
+
+  /**
+   * The features for the "Explore more" section, which replaces "Also included in your trial" once
+   * every top feature is completed. Optional: a client that does not supply it keeps "Also
+   * included".
+   */
+  exploreMoreFeatures$?(userId: UserId): Observable<PremiumTrialExploreFeature[]>;
 }
 
 /** The shared wording for each feature; a client adds the route. */
@@ -39,5 +62,39 @@ export const PremiumTrialTopFeatures = Object.freeze({
     descriptionKey: "premiumTrialSendFilesDesc",
     route,
     testId: "premium-trial-hub-send",
+  }),
+});
+
+/** The shared wording for each "Explore more" feature; a client adds the route where it has one. */
+export const PremiumTrialExploreFeatures = Object.freeze({
+  fileAttachments: (route: string[]): PremiumTrialExploreFeature => ({
+    titleKey: "premiumTrialFileAttachments",
+    descriptionKey: "premiumTrialFileAttachmentsDesc",
+    testId: "premium-trial-hub-explore-attachments",
+    route,
+  }),
+  archive: (route: string[]): PremiumTrialExploreFeature => ({
+    titleKey: "premiumTrialArchive",
+    descriptionKey: "premiumTrialArchiveDesc",
+    testId: "premium-trial-hub-explore-archive",
+    route,
+  }),
+  verificationCodes: (): PremiumTrialExploreFeature => ({
+    titleKey: "premiumTrialVerificationCodes",
+    descriptionKey: "premiumTrialVerificationCodesDesc",
+    testId: "premium-trial-hub-explore-totp",
+    learnMoreUrl: "https://bitwarden.com/help/integrated-authenticator/",
+  }),
+  emergencyAccess: (): PremiumTrialExploreFeature => ({
+    titleKey: "premiumTrialEmergencyAccess",
+    descriptionKey: "premiumTrialEmergencyAccessDesc",
+    testId: "premium-trial-hub-explore-emergency-access",
+    learnMoreUrl: "https://bitwarden.com/help/emergency-access/",
+  }),
+  prioritySupport: (): PremiumTrialExploreFeature => ({
+    titleKey: "premiumTrialPrioritySupport",
+    descriptionKey: "premiumTrialPrioritySupportDesc",
+    testId: "premium-trial-hub-explore-support",
+    learnMoreUrl: "https://bitwarden.com/contact/",
   }),
 });
