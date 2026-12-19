@@ -25,6 +25,7 @@ class AutofillInit implements AutofillInitInterface {
   private readonly collectAutofillContentService: CollectAutofillContentService;
   private readonly insertAutofillContentService: InsertAutofillContentService;
   private collectPageDetailsOnLoadTimeout: number | NodeJS.Timeout | undefined;
+  private clearIsFieldCurrentlyFillingTimeout: number | NodeJS.Timeout | undefined;
   private lastContextMenuClickedElement: HTMLElement | null = null;
   private isMonitoring = false;
   private readonly extensionMessageHandlers: AutofillExtensionMessageHandlers = {
@@ -119,6 +120,12 @@ class AutofillInit implements AutofillInitInterface {
   stopMonitoring(): void {
     this.isMonitoring = false;
     this.clearCollectPageDetailsOnLoadTimeout();
+    if (this.clearIsFieldCurrentlyFillingTimeout !== undefined) {
+      this.clearFieldFillingResetTimeout();
+      void this.sendExtensionMessage("updateIsFieldCurrentlyFilling", {
+        isFieldCurrentlyFilling: false,
+      });
+    }
     globalThis.removeEventListener(EVENTS.LOAD, this.sendCollectDetailsMessage);
     this.collectAutofillContentService.stopMonitoring();
     this.autofillOverlayContentService?.stopMonitoring();
@@ -210,18 +217,31 @@ class AutofillInit implements AutofillInitInterface {
     }
 
     this.blurFocusedFieldAndCloseInlineMenu();
+    this.clearFieldFillingResetTimeout();
     await this.sendExtensionMessage("updateIsFieldCurrentlyFilling", {
       isFieldCurrentlyFilling: true,
     });
-    await this.insertAutofillContentService.fillForm(fillScript, showAnimations ?? true);
-
-    setTimeout(
-      () =>
-        this.sendExtensionMessage("updateIsFieldCurrentlyFilling", {
+    try {
+      await this.insertAutofillContentService.fillForm(fillScript, showAnimations ?? true);
+    } finally {
+      this.clearFieldFillingResetTimeout();
+      this.clearIsFieldCurrentlyFillingTimeout = setTimeout(() => {
+        this.clearIsFieldCurrentlyFillingTimeout = undefined;
+        void this.sendExtensionMessage("updateIsFieldCurrentlyFilling", {
           isFieldCurrentlyFilling: false,
-        }),
-      250,
-    );
+        });
+      }, 250);
+    }
+  }
+
+  /**
+   * Clears the pending timeout that resets the background filling flag.
+   */
+  private clearFieldFillingResetTimeout() {
+    if (this.clearIsFieldCurrentlyFillingTimeout !== undefined) {
+      clearTimeout(this.clearIsFieldCurrentlyFillingTimeout);
+      this.clearIsFieldCurrentlyFillingTimeout = undefined;
+    }
   }
 
   /**

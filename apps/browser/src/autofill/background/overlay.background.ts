@@ -182,8 +182,9 @@ export class OverlayBackground implements OverlayBackgroundInterface {
   private showAllInlineMenuItems: boolean = false;
   private inlineMenuFilterIsActive: boolean = false;
   private allFieldData: AutofillField[] = [];
+  private static readonly FIELD_FILLING_TIMEOUT_MS = 5000;
   private isFieldCurrentlyFocused: boolean = false;
-  private isFieldCurrentlyFilling: boolean = false;
+  private fieldFillingExpiryForTab: Map<number, Map<number, number>> = new Map();
   private isInlineMenuButtonVisible: boolean = false;
   private isInlineMenuListVisible: boolean = false;
   private showPasskeysLabelsWithinInlineMenu: boolean = false;
@@ -208,8 +209,9 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     updateIsFieldCurrentlyFocused: ({ message, sender }) =>
       this.updateIsFieldCurrentlyFocused(message, sender),
     checkIsFieldCurrentlyFocused: () => this.checkIsFieldCurrentlyFocused(),
-    updateIsFieldCurrentlyFilling: ({ message }) => this.updateIsFieldCurrentlyFilling(message),
-    checkIsFieldCurrentlyFilling: () => this.checkIsFieldCurrentlyFilling(),
+    updateIsFieldCurrentlyFilling: ({ message, sender }) =>
+      this.updateIsFieldCurrentlyFilling(message, sender),
+    checkIsFieldCurrentlyFilling: ({ sender }) => this.checkIsFieldCurrentlyFilling(sender),
     getAutofillInlineMenuVisibility: () => this.getInlineMenuVisibility(),
     openAutofillInlineMenu: ({ message, sender }) =>
       this.withSenderTab(sender, () =>
@@ -432,6 +434,8 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     if (this.portKeyForTab[tabId]) {
       delete this.portKeyForTab[tabId];
     }
+
+    this.fieldFillingExpiryForTab.delete(tabId);
 
     this.clearGeneratedPassword$.next();
     this.focusedFieldData = null;
@@ -1807,7 +1811,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       return;
     }
 
-    if (this.isFieldCurrentlyFilling) {
+    if (this.senderHasValidTab(sender) && this.isTabCurrentlyFilling(sender.tab.id)) {
       BrowserApi.tabSendMessage(
         tab,
         { command, overlayElement: AutofillOverlayElement.List },
@@ -3339,19 +3343,87 @@ export class OverlayBackground implements OverlayBackgroundInterface {
   }
 
   /**
-   * Updates the property that identifies if a form field is currently being autofilled.
+   * Updates whether a form field is currently being autofilled for the sender's tab and frame.
    *
    * @param message - The message received from the web page
+   * @param sender - The sender of the message
    */
-  private updateIsFieldCurrentlyFilling(message: OverlayBackgroundExtensionMessage) {
-    this.isFieldCurrentlyFilling = message.isFieldCurrentlyFilling ?? false;
+  private updateIsFieldCurrentlyFilling(
+    message: OverlayBackgroundExtensionMessage,
+    sender: chrome.runtime.MessageSender,
+  ) {
+    if (!this.senderHasValidTab(sender)) {
+      return;
+    }
+
+    const tabId = sender.tab.id;
+    const frameId = sender.frameId ?? 0;
+
+    if (!message.isFieldCurrentlyFilling) {
+      this.clearFieldFillingStateForFrame(tabId, frameId);
+      return;
+    }
+
+    let frameExpiries = this.fieldFillingExpiryForTab.get(tabId);
+    if (!frameExpiries) {
+      frameExpiries = new Map();
+      this.fieldFillingExpiryForTab.set(tabId, frameExpiries);
+    }
+
+    frameExpiries.set(frameId, Date.now() + OverlayBackground.FIELD_FILLING_TIMEOUT_MS);
   }
 
   /**
-   * Allows a content script to check if a form field is currently being autofilled.
+   * Allows a content script to check if a form field is currently being autofilled in its tab.
+   *
+   * @param sender - The sender of the message
    */
-  private checkIsFieldCurrentlyFilling() {
-    return this.isFieldCurrentlyFilling;
+  private checkIsFieldCurrentlyFilling(sender: chrome.runtime.MessageSender): boolean {
+    if (!this.senderHasValidTab(sender)) {
+      return false;
+    }
+
+    return this.isTabCurrentlyFilling(sender.tab.id);
+  }
+
+  /**
+   * Returns whether any frame in the given tab has an unexpired filling flag,
+   * pruning expired entries along the way.
+   */
+  private isTabCurrentlyFilling(tabId: number): boolean {
+    const frameExpiries = this.fieldFillingExpiryForTab.get(tabId);
+    if (!frameExpiries) {
+      return false;
+    }
+
+    const now = Date.now();
+    for (const [frameId, expiresAt] of frameExpiries) {
+      if (expiresAt <= now) {
+        frameExpiries.delete(frameId);
+      }
+    }
+
+    if (frameExpiries.size === 0) {
+      this.fieldFillingExpiryForTab.delete(tabId);
+      return false;
+    }
+
+    return true;
+  }
+
+  /**
+   * Clears the filling flag for a single frame within a tab.
+   */
+  private clearFieldFillingStateForFrame(tabId: number, frameId: number) {
+    const frameExpiries = this.fieldFillingExpiryForTab.get(tabId);
+    if (!frameExpiries) {
+      return;
+    }
+
+    frameExpiries.delete(frameId);
+    if (frameExpiries.size === 0) {
+      this.fieldFillingExpiryForTab.delete(tabId);
+    }
   }
 
   /**
@@ -3630,6 +3702,8 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       }
       return;
     }
+
+    this.clearFieldFillingStateForFrame(tabId, frameId);
 
     if (subFrames && subFrames.has(frameId)) {
       subFrames.delete(frameId);
