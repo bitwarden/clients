@@ -353,4 +353,33 @@ describe("AppVaultFabComponent", () => {
       expect(navigateSpy).toHaveBeenCalledWith(["/new-item"], expect.any(Object));
     });
   });
+
+  describe("openNewItemMenu", () => {
+    const menuItems = () => document.querySelectorAll("[bitMenuItem]");
+
+    it("opens the item menu when the flag is off", () => {
+      component.openNewItemMenu();
+      fixture.detectChanges();
+
+      expect(menuItems().length).toBeGreaterThan(0);
+    });
+
+    it("keeps the item menu open when called again", () => {
+      component.openNewItemMenu();
+      component.openNewItemMenu();
+      fixture.detectChanges();
+
+      expect(menuItems().length).toBeGreaterThan(0);
+    });
+
+    it("navigates to /new-item when the flag is on", () => {
+      newItemTypesFlagSubject.next(true);
+      fixture.detectChanges();
+      const navigateSpy = jest.spyOn(router, "navigate").mockResolvedValue(true);
+
+      component.openNewItemMenu();
+
+      expect(navigateSpy).toHaveBeenCalledWith(["/new-item"], expect.any(Object));
+    });
+  });
 });
