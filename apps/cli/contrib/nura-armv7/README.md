@@ -34,6 +34,10 @@ dependency on the device's armv7 `nodejs`.
 - Installs to `/usr/lib/bitwarden-cli`
 - Provides `/usr/bin/bw`, a wrapper that caps the V8 heap for a 1 GB device
 
+The apk was installed and smoke-tested in an Alpine 3.24 x86_64 environment
+(`bw --version`, `bw status`) to validate the package metadata, signature and
+wrapper before device installation.
+
 ## Build
 
 Requirements: an Alpine 3.24 environment (x86_64 is fine), `abuild` and `npm`.
@@ -51,14 +55,18 @@ verifies every dependency against its registry integrity hash.
 ## Install
 
 ```sh
-scp bitwarden-cli-2026.11.2-r0.noarch.apk abuild-key.rsa.pub groupernura:
+scp bitwarden-cli-2026.11.2-r0.noarch.apk chris-6b269424.rsa.pub groupernura:
 ssh groupernura
-sudo cp abuild-key.rsa.pub /etc/apk/keys/
-sudo apk add ./bitwarden-cli-2026.11.2-r0.noarch.apk
+sudo cp chris-6b269424.rsa.pub /etc/apk/keys/
+sudo apk add --force-non-repository ./bitwarden-cli-2026.11.2-r0.noarch.apk
 bw --version
 ```
 
-`nodejs` is pulled from the Nura repository automatically.
+`nodejs` is pulled from the Nura repository automatically. The key filename
+must match the key name embedded in the apk signature
+(`.SIGN.RSA.chris-6b269424.rsa.pub`), so do not rename it. `apk` may require
+`--force-non-repository` when installing a local file on a system without an
+apk cache; the package is still signature-verified.
 
 ## Measured on the device
 
