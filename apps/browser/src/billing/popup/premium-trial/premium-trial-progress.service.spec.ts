@@ -13,6 +13,7 @@ import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { CipherListView } from "@bitwarden/sdk-internal";
+import { SendPolicyService } from "@bitwarden/send-ui";
 import { StateProvider } from "@bitwarden/state";
 
 import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
@@ -34,6 +35,7 @@ describe("PremiumTrialProgressService", () => {
   let hasRunHealthScan$: BehaviorSubject<boolean>;
   let healthEnabled$: BehaviorSubject<boolean>;
   let sharingEnabled$: BehaviorSubject<boolean>;
+  let disableSend$: BehaviorSubject<boolean>;
   let stateProvider: FakeStateProvider;
   let logService: MockProxy<LogService>;
   let sut: PremiumTrialProgressService;
@@ -72,6 +74,7 @@ describe("PremiumTrialProgressService", () => {
     hasRunHealthScan$ = new BehaviorSubject<boolean>(false);
     healthEnabled$ = new BehaviorSubject<boolean>(true);
     sharingEnabled$ = new BehaviorSubject<boolean>(true);
+    disableSend$ = new BehaviorSubject<boolean>(false);
     const accountService = mockAccountServiceWith(userId);
     stateProvider = new FakeStateProvider(accountService);
     logService = mock<LogService>();
@@ -104,6 +107,7 @@ describe("PremiumTrialProgressService", () => {
           },
         },
         { provide: LogService, useValue: logService },
+        { provide: SendPolicyService, useValue: { disableSend$ } },
         { provide: SendService, useValue: { sends$ } },
         { provide: StateProvider, useValue: stateProvider },
       ],
@@ -435,6 +439,13 @@ describe("PremiumTrialProgressService", () => {
       sharingEnabled$.next(false);
 
       expect(await available()).toEqual([Health, SendFiles]);
+    });
+
+    it("leaves out share via link and send files when a policy turns Send off", async () => {
+      // The Send tab is not shown then, and sharing by link is itself a Send.
+      disableSend$.next(true);
+
+      expect(await available()).toEqual([Health]);
     });
   });
 });

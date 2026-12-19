@@ -22,6 +22,7 @@ import {
   CipherViewLike,
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
+import { SendPolicyService } from "@bitwarden/send-ui";
 import { BILLING_DISK, StateProvider, UserKeyDefinition } from "@bitwarden/state";
 
 import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
@@ -96,23 +97,26 @@ export class PremiumTrialProgressService {
   private readonly configService = inject(ConfigService);
   private readonly healthAccessService = inject(HealthAccessService);
   private readonly logService = inject(LogService);
+  private readonly sendPolicyService = inject(SendPolicyService);
   private readonly sendService = inject(SendService);
   private readonly stateProvider = inject(StateProvider);
 
   /**
    * The top features this user can open, in order. Health and sharing by link each have their own
-   * feature flag, and Health its own organization rules, all separate from the trial. A feature
-   * the user cannot open is not suggested to them.
+   * feature flag, and Health its own organization rules, all separate from the trial. A policy that
+   * turns Send off removes both Send features. A feature the user cannot open is not suggested to
+   * them.
    */
   availableFeatures$(userId: UserId): Observable<PremiumTrialTourStop[]> {
     return combineLatest([
       this.healthAccessService.healthEnabled$(userId),
       this.configService.getFeatureFlag$(FeatureFlag.PM34203TemporaryItemSharing),
+      this.sendPolicyService.disableSend$,
     ]).pipe(
-      map(([healthEnabled, sharingEnabled]) => [
+      map(([healthEnabled, sharingEnabled, disableSend]) => [
         ...(healthEnabled ? [PremiumTrialTourStop.Health] : []),
-        ...(sharingEnabled ? [PremiumTrialTourStop.ShareViaLink] : []),
-        PremiumTrialTourStop.SendFiles,
+        ...(sharingEnabled && !disableSend ? [PremiumTrialTourStop.ShareViaLink] : []),
+        ...(disableSend ? [] : [PremiumTrialTourStop.SendFiles]),
       ]),
     );
   }
