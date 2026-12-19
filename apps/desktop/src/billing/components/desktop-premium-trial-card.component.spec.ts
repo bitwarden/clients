@@ -100,6 +100,7 @@ describe("DesktopPremiumTrialCardComponent", () => {
 
     expect(text("premium-trial-card-title")).toBe("premiumTrialCardDaysLeft|25");
     expect(text("premium-trial-card-body")).toBe("premiumTrialCardBody|$1.65");
+    expect(fixture.nativeElement.classList).not.toContain("tw-hidden");
   });
 
   it("says one day is left in its own wording", async () => {
