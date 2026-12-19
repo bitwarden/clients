@@ -9,18 +9,15 @@ import { FakeMasterPasswordService } from "@bitwarden/common/key-management/mast
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { AuthRequestPushNotification } from "@bitwarden/common/models/response/notification.response";
 import { AppIdService } from "@bitwarden/common/platform/abstractions/app-id.service";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { StateProvider } from "@bitwarden/common/platform/state";
 import { UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
 import { newGuid } from "@bitwarden/guid";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import {
-  EncryptService,
-  EncString,
-  LegacyCompatKeyService,
-  SymmetricCryptoKey,
-} from "@bitwarden/legacy-crypto";
+import { EncryptService, EncString, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
+import { Fingerprint, PureCrypto } from "@bitwarden/sdk-internal";
 import { UnlockService } from "@bitwarden/unlock";
 
 import { AuthRequestService } from "./auth-request.service";
@@ -32,7 +29,6 @@ describe("AuthRequestService", () => {
   let masterPasswordService: FakeMasterPasswordService;
   const appIdService = mock<AppIdService>();
   const keyService = mock<KeyService>();
-  const legacyCompatKeyService = mock<LegacyCompatKeyService>();
   const encryptService = mock<EncryptService>();
   const apiService = mock<ApiService>();
   const authRequestApiService = mock<DefaultAuthRequestApiService>();
@@ -51,7 +47,6 @@ describe("AuthRequestService", () => {
       appIdService,
       masterPasswordService,
       keyService,
-      legacyCompatKeyService,
       encryptService,
       apiService,
       stateProvider,
@@ -193,12 +188,22 @@ describe("AuthRequestService", () => {
   });
 
   describe("getFingerprintPhrase", () => {
-    it("returns the same fingerprint regardless of email casing", () => {
-      const email = "test@email.com";
-      const emailUpperCase = email.toUpperCase();
-      const phrase = sut.getFingerprintPhrase(email, mockPublicKey);
-      const phraseUpperCase = sut.getFingerprintPhrase(emailUpperCase, mockPublicKey);
-      expect(phrase).toEqual(phraseUpperCase);
+    it("derives the fingerprint from the lowercased email", async () => {
+      Object.defineProperty(SdkLoadService, "Ready", {
+        value: Promise.resolve(),
+        configurable: true,
+      });
+      jest
+        .spyOn(PureCrypto, "calculate_fingerprint")
+        .mockReturnValue("sticky-kettle-mural" as Fingerprint);
+
+      const phrase = await sut.getFingerprintPhrase("Test@Email.com", mockPublicKey);
+
+      expect(phrase).toBe("sticky-kettle-mural");
+      expect(PureCrypto.calculate_fingerprint).toHaveBeenCalledWith(
+        "test@email.com",
+        mockPublicKey,
+      );
     });
   });
 

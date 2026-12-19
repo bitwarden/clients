@@ -46,8 +46,6 @@ import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstraction
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { DialogService, ToastService } from "@bitwarden/components";
 import { KeyService, BiometricStateService } from "@bitwarden/key-management";
-// eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { LockService } from "@bitwarden/unlock";
 
 import { SettingsDialogComponent } from "./accounts/settings-dialog.component";
@@ -136,7 +134,6 @@ describe("AppComponent (desktop)", () => {
           ngZone,
           mock<VaultTimeoutSettingsService>(),
           keyService,
-          mock<LegacyCompatKeyService>(),
           logService,
           messagingService,
           mock<ServerNotificationsService>(),
