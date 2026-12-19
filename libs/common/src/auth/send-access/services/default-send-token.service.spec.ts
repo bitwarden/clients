@@ -1,4 +1,3 @@
-import { MockProxy, mock } from "jest-mock-extended";
 import { firstValueFrom } from "rxjs";
 
 import {
@@ -11,12 +10,6 @@ import {
 } from "@bitwarden/sdk-internal";
 import { FakeGlobalState, FakeGlobalStateProvider } from "@bitwarden/state-test-utils";
 
-import {
-  SendHashedPassword,
-  SendPasswordKeyMaterial,
-  SendPasswordService,
-} from "../../../key-management/sends";
-import { Utils } from "../../../platform/misc/utils";
 import { MockSdkService } from "../../../platform/spec/mock-sdk.service";
 import { SendAccessToken } from "../models/send-access-token";
 import { GetSendAccessTokenError } from "../types/get-send-access-token-error.type";
@@ -33,14 +26,12 @@ describe("SendTokenService", () => {
   // Deps
   let sdkService: MockSdkService;
   let globalStateProvider: FakeGlobalStateProvider;
-  let sendPasswordService: MockProxy<SendPasswordService>;
 
   beforeEach(() => {
     globalStateProvider = new FakeGlobalStateProvider();
     sdkService = new MockSdkService();
-    sendPasswordService = mock<SendPasswordService>();
 
-    service = new DefaultSendTokenService(globalStateProvider, sdkService, sendPasswordService);
+    service = new DefaultSendTokenService(globalStateProvider, sdkService);
   });
 
   it("instantiates", () => {
@@ -618,51 +609,6 @@ describe("SendTokenService", () => {
         // Assert
         expect(sendAccessTokenDict).not.toHaveProperty(sendId);
       });
-    });
-  });
-
-  describe("hashSendPassword", () => {
-    test.each(["", null, undefined])("rejects if password is %p", async (pwd) => {
-      await expect(service.hashSendPassword(pwd as any, "keyMaterialUrlB64")).rejects.toThrow(
-        "Password must be provided.",
-      );
-    });
-
-    test.each(["", null, undefined])(
-      "rejects if keyMaterialUrlB64 is %p",
-      async (keyMaterialUrlB64) => {
-        await expect(
-          service.hashSendPassword("password", keyMaterialUrlB64 as any),
-        ).rejects.toThrow("KeyMaterialUrlB64 must be provided.");
-      },
-    );
-
-    it("correctly hashes the password", async () => {
-      // Arrange
-      const password = "testPassword";
-      const keyMaterialUrlB64 = "testKeyMaterialUrlB64";
-      const keyMaterialArray = new Uint8Array([1, 2, 3]) as SendPasswordKeyMaterial;
-      const hashedPasswordArray = new Uint8Array([4, 5, 6]) as SendHashedPassword;
-      const sendHashedPasswordB64 = "hashedPasswordB64" as SendHashedPasswordB64;
-
-      const utilsFromUrlB64ToArraySpy = jest
-        .spyOn(Utils, "fromUrlB64ToArray")
-        .mockReturnValue(keyMaterialArray);
-
-      sendPasswordService.hashPassword.mockResolvedValue(hashedPasswordArray);
-
-      const utilsFromBufferToB64Spy = jest
-        .spyOn(Utils, "fromBufferToB64")
-        .mockReturnValue(sendHashedPasswordB64);
-
-      // Act
-      const result = await service.hashSendPassword(password, keyMaterialUrlB64);
-
-      // Assert
-      expect(sendPasswordService.hashPassword).toHaveBeenCalledWith(password, keyMaterialArray);
-      expect(utilsFromUrlB64ToArraySpy).toHaveBeenCalledWith(keyMaterialUrlB64);
-      expect(utilsFromBufferToB64Spy).toHaveBeenCalledWith(hashedPasswordArray);
-      expect(result).toBe(sendHashedPasswordB64);
     });
   });
 

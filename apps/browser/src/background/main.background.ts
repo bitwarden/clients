@@ -113,8 +113,6 @@ import { PhishingDetectionSettingsService } from "@bitwarden/common/dirt/service
 import { ClientType } from "@bitwarden/common/enums";
 import { AccountCryptographicStateService } from "@bitwarden/common/key-management/account-cryptography/account-cryptographic-state.service";
 import { DefaultAccountCryptographicStateService } from "@bitwarden/common/key-management/account-cryptography/default-account-cryptographic-state.service";
-import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/device-trust/abstractions/device-trust.service.abstraction";
-import { DeviceTrustService } from "@bitwarden/common/key-management/device-trust/services/device-trust.service.implementation";
 import { KeyConnectorService as KeyConnectorServiceAbstraction } from "@bitwarden/common/key-management/key-connector/abstractions/key-connector.service";
 import { KeyConnectorService } from "@bitwarden/common/key-management/key-connector/services/key-connector.service";
 import { MasterPasswordUnlockService } from "@bitwarden/common/key-management/master-password/abstractions/master-password-unlock.service";
@@ -533,7 +531,6 @@ export default class MainBackground {
   configApiService: ConfigApiServiceAbstraction;
   devicesApiService: DevicesApiServiceAbstraction;
   devicesService: DevicesServiceAbstraction;
-  deviceTrustService: DeviceTrustServiceAbstraction;
   authRequestService: AuthRequestServiceAbstraction;
   authRequestApiService: AuthRequestApiServiceAbstraction;
   accountService: AccountServiceAbstraction;
@@ -1140,20 +1137,6 @@ export default class MainBackground {
     );
 
     this.devicesApiService = new DevicesApiServiceImplementation(this.apiService);
-    this.deviceTrustService = new DeviceTrustService(
-      this.keyService,
-      this.encryptService,
-      this.appIdService,
-      this.devicesApiService,
-      this.i18nService,
-      this.platformUtilsService,
-      this.stateProvider,
-      this.secureStorageService,
-      this.userDecryptionOptionsService,
-      this.logService,
-      this.configService,
-      this.accountService,
-    );
 
     this.devicesService = new DevicesServiceImplementation(
       this.appIdService,
