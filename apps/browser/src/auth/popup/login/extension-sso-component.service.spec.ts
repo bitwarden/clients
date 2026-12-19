@@ -12,6 +12,7 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 
 import { BrowserApi } from "../../../platform/browser/browser-api";
+import BrowserPopupUtils from "../../../platform/browser/browser-popup-utils";
 
 import { ExtensionSsoComponentService } from "./extension-sso-component.service";
 
@@ -56,12 +57,48 @@ describe("ExtensionSsoComponentService", () => {
   });
 
   describe("closeWindow", () => {
-    it("closes window", async () => {
-      const windowSpy = jest.spyOn(window, "close").mockImplementation();
+    let closeCurrentPopupOrPopoutSpy: jest.SpyInstance;
+    let windowCloseSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      closeCurrentPopupOrPopoutSpy = jest
+        .spyOn(BrowserPopupUtils, "closeCurrentPopupOrPopout")
+        .mockResolvedValue();
+      windowCloseSpy = jest.spyOn(window, "close").mockImplementation();
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it("closes the SSO result popout through the extension APIs", async () => {
+      jest.spyOn(BrowserPopupUtils, "inPopup").mockReturnValue(false);
+      jest.spyOn(BrowserPopupUtils, "inPopout").mockReturnValue(true);
 
       await service.closeWindow?.();
 
-      expect(windowSpy).toHaveBeenCalled();
+      expect(closeCurrentPopupOrPopoutSpy).toHaveBeenCalledWith(window);
+      expect(windowCloseSpy).not.toHaveBeenCalled();
+    });
+
+    it("closes the toolbar popup through the extension APIs", async () => {
+      jest.spyOn(BrowserPopupUtils, "inPopup").mockReturnValue(true);
+      jest.spyOn(BrowserPopupUtils, "inPopout").mockReturnValue(false);
+
+      await service.closeWindow?.();
+
+      expect(closeCurrentPopupOrPopoutSpy).toHaveBeenCalledWith(window);
+      expect(windowCloseSpy).not.toHaveBeenCalled();
+    });
+
+    it("falls back to window.close in any other view", async () => {
+      jest.spyOn(BrowserPopupUtils, "inPopup").mockReturnValue(false);
+      jest.spyOn(BrowserPopupUtils, "inPopout").mockReturnValue(false);
+
+      await service.closeWindow?.();
+
+      expect(windowCloseSpy).toHaveBeenCalled();
+      expect(closeCurrentPopupOrPopoutSpy).not.toHaveBeenCalled();
     });
   });
 });
