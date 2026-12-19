@@ -40,8 +40,10 @@ import {
   PremiumTrialEndedResult,
 } from "./premium-trial-ended-dialog.component";
 import { PremiumTrialFreePlanDialogComponent } from "./premium-trial-free-plan-dialog.component";
-import { PREMIUM_TRIAL_ALMOST_OVER_DAYS } from "./premium-trial-hub.component";
 import { PremiumTrialReminderDialogComponent } from "./premium-trial-reminder-dialog.component";
+
+/** With this many days or fewer left, the trial is almost over. */
+export const PREMIUM_TRIAL_ALMOST_OVER_DAYS = 2;
 
 /**
  * The trial-ended prompt and chip are shown for this many days, counted from the first time this

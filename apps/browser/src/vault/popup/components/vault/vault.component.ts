@@ -31,7 +31,6 @@ import {
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { PremiumUpgradeDialogComponent } from "@bitwarden/angular/billing/components";
-import { PremiumTrialChipComponent } from "@bitwarden/angular/billing/components/premium-trial";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { NudgesService, NudgeType, PremiumUpsellService } from "@bitwarden/angular/vault";
 import {
@@ -39,6 +38,7 @@ import {
   AutoConfirmState,
   AutomaticUserConfirmationService,
 } from "@bitwarden/auto-confirm/angular";
+import { PremiumTrialChipComponent } from "@bitwarden/browser/billing/popup/premium-trial/premium-trial-chip.component";
 import { InternalOrganizationServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
@@ -79,6 +79,7 @@ import {
 } from "@bitwarden/vault";
 
 import { CurrentAccountComponent } from "../../../../auth/popup/account-switching/current-account.component";
+import { FillAssistDefaultOnDialogService } from "../../../../autofill/popup/settings/fill-assist-default-on-dialog/fill-assist-default-on-dialog.service";
 import { PopOutComponent } from "../../../../platform/popup/components/pop-out.component";
 import { PopupHeaderComponent } from "../../../../platform/popup/layout/popup-header.component";
 import { PopupPageComponent } from "../../../../platform/popup/layout/popup-page.component";
@@ -127,7 +128,10 @@ const NEW_EXPERIENCE_DARK_IMG = "../../../../images/new-experience/new-experienc
     VaultPopupListTableComponent,
     VaultSwitcherComponent,
   ],
-  providers: [{ provide: VaultItemsTransferService, useClass: DefaultVaultItemsTransferService }],
+  providers: [
+    { provide: VaultItemsTransferService, useClass: DefaultVaultItemsTransferService },
+    FillAssistDefaultOnDialogService,
+  ],
 })
 export class VaultComponent implements OnInit, OnDestroy {
   NudgeType = NudgeType;
@@ -300,6 +304,7 @@ export class VaultComponent implements OnInit, OnDestroy {
     private configService: ConfigService,
     private searchService: SearchService,
     private vaultItemsTransferService: VaultItemsTransferService,
+    private fillAssistDefaultOnDialogService: FillAssistDefaultOnDialogService,
     private eventCollectionService: EventCollectionService,
     private organizationService: InternalOrganizationServiceAbstraction,
     private premiumUpsellService: PremiumUpsellService,
@@ -431,6 +436,11 @@ export class VaultComponent implements OnInit, OnDestroy {
     );
     if (!showedImportResult) {
       await this.openNewExperienceDialog(this.activeUserId, onboardingWelcomeDismissed);
+
+      this.fillAssistDefaultOnDialogService
+        .conditionallyOpen$(this.activeUserId)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe();
     }
   }
 
