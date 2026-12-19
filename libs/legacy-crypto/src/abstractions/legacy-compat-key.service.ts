@@ -101,17 +101,6 @@ export abstract class LegacyCompatKeyService {
   abstract makeOrgKey<T extends OrgKey | ProviderKey>(userId: UserId): Promise<[EncString, T]>;
 
   /**
-   * Generates a fingerprint phrase for the public key provided.
-   *
-   * @deprecated New use-cases of this function are prohibited. Low-level cryptographic constructions and initialization should be done in the SDK.
-   * @throws Error when publicKey is null or undefined.
-   * @param fingerprintMaterial Fingerprint material
-   * @param publicKey The public key to generate the fingerprint phrase for.
-   * @returns The fingerprint phrase
-   */
-  abstract getFingerprint(fingerprintMaterial: string, publicKey: Uint8Array): Promise<string[]>;
-
-  /**
    * Generates a new keypair
    * @deprecated New use-cases of this function are prohibited. Low-level cryptographic constructions and initialization should be done in the SDK.
    * @param key A symmetric key to wrap the newly created private key with.
