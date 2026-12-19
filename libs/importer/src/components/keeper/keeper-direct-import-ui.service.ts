@@ -5,18 +5,18 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { DialogRef, DialogService } from "@bitwarden/components";
 
 import {
-  Cancel,
   DeviceApprovalChannel,
   DnaMethod,
   DuoMethod,
+  TwoFactorMethod,
+} from "../../importers/keeper/access/enums";
+import { Cancel, Resend, TryAnother } from "../../importers/keeper/access/ui";
+import type {
   PromptForPasswordOptions,
   ProvideApprovalCodeOptions,
   ProvideTwoFactorCodeOptions,
-  Resend,
-  TryAnother,
-  TwoFactorMethod,
   Ui,
-} from "../../importers/keeper/access";
+} from "../../importers/keeper/access/ui";
 
 import { KeeperAuthDialogComponent } from "./dialog/keeper-auth-dialog.component";
 import { KEEPER_SSO_TAB_MONITOR } from "./services/keeper-sso-tab-monitor";

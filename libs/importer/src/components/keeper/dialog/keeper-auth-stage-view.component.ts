@@ -28,7 +28,7 @@ import {
   DnaMethod,
   DuoMethod,
   TwoFactorMethod,
-} from "../../../importers/keeper/access";
+} from "../../../importers/keeper/access/enums";
 import { KeeperAuthStage } from "../keeper-direct-import-ui.service";
 
 type TwoFactorCodeStage = Extract<KeeperAuthStage, { kind: "twoFactorCode" }>;

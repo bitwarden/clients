@@ -48,7 +48,7 @@ import {
 import { I18nPipe } from "@bitwarden/ui-common";
 import { isPasswordProtected } from "@bitwarden/vault-export-core";
 
-import { KeeperRegion } from "../../importers/keeper/access";
+import { KeeperRegion } from "../../importers/keeper/access/enums";
 import { Loader } from "../../metadata";
 import {
   CredentialKind,
