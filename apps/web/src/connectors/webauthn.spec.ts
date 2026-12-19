@@ -578,6 +578,72 @@ describe("mobile return-to-app with transient user activation", () => {
     });
   });
 
+  // The app adds tab=authtab when it opens an Auth Tab, where the browser matches the App Link
+  // itself, so the activation gate is skipped. Only the exact value opts in.
+  describe("https callback opened in an Auth Tab (tab=authtab)", () => {
+    const withTab = (url: string, tab: string) => `${url}&tab=${tab}`;
+
+    it("redirects on success without user activation and still renders the return button", async () => {
+      setWindowLocation(withTab(httpsConnectorUrl(buildV2DataParam({})), "authtab"));
+      mockCredentials("resolve");
+      mockUserActivation(false);
+
+      const navigateMock = await initFreshModule();
+      await tapButton();
+
+      expect(navigateMock).toHaveBeenCalledTimes(1);
+      expect(navigateMock).toHaveBeenCalledWith(
+        expect.stringContaining("https://bitwarden.com/webauthn-callback?data="),
+      );
+      expectReturnButton();
+    });
+
+    it("redirects on credential error without user activation and still renders the return button", async () => {
+      setWindowLocation(withTab(httpsConnectorUrl(buildV2DataParam({})), "authtab"));
+      mockCredentials("reject");
+      mockUserActivation(false);
+
+      const navigateMock = await initFreshModule();
+      await tapButton();
+
+      expect(navigateMock).toHaveBeenCalledTimes(1);
+      expect(navigateMock).toHaveBeenCalledWith(
+        expect.stringContaining("https://bitwarden.com/webauthn-callback?error="),
+      );
+      expectReturnButton();
+    });
+
+    it.each(["", "AuthTab", "authtab2", "1"])(
+      "keeps the activation gate when tab=%j",
+      async (value) => {
+        setWindowLocation(withTab(httpsConnectorUrl(buildV2DataParam({})), value));
+        mockCredentials("resolve");
+        mockUserActivation(false);
+
+        const navigateMock = await initFreshModule();
+        await tapButton();
+
+        expect(navigateMock).not.toHaveBeenCalled();
+        expectReturnButton();
+      },
+    );
+
+    it("returns to the same uri with and without tab", async () => {
+      const returnUri = async (url: string) => {
+        setWindowLocation(url);
+        mockCredentials("resolve");
+        mockUserActivation(true);
+        const navigateMock = await initFreshModule();
+        await tapButton();
+        expect(navigateMock).toHaveBeenCalledTimes(1);
+        return navigateMock.mock.calls[0][0];
+      };
+      const url = httpsConnectorUrl(buildV2DataParam({}));
+
+      expect(await returnUri(withTab(url, "authtab"))).toEqual(await returnUri(url));
+    });
+  });
+
   describe("iframe (postMessage) flow", () => {
     it("posts the same message and does not read user activation when it has expired", async () => {
       const parentUrl = encodeURIComponent("https://vault.bitwarden.com");
