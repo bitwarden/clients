@@ -9,17 +9,16 @@ import { BehaviorSubject, Observable, of } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { PremiumUpgradeDialogComponent } from "@bitwarden/angular/billing/components";
-import {
-  PremiumTrialEndPromptService,
-  PremiumTrialChipComponent,
-} from "@bitwarden/angular/billing/components/premium-trial";
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { NudgeType, NudgesService, PremiumUpsellService } from "@bitwarden/angular/vault";
 import {
   AutoConfirmExtensionSetupDialogComponent,
   AutomaticUserConfirmationService,
 } from "@bitwarden/auto-confirm/angular";
 import { CurrentAccountComponent } from "@bitwarden/browser/auth/popup/account-switching/current-account.component";
+import { FillAssistDefaultOnDialogService } from "@bitwarden/browser/autofill/popup/settings/fill-assist-default-on-dialog/fill-assist-default-on-dialog.service";
 import AutofillService from "@bitwarden/browser/autofill/services/autofill.service";
+import { PremiumTrialChipComponent } from "@bitwarden/browser/billing/popup/premium-trial/premium-trial-chip.component";
 import { PopOutComponent } from "@bitwarden/browser/platform/popup/components/pop-out.component";
 import { PopupHeaderComponent } from "@bitwarden/browser/platform/popup/layout/popup-header.component";
 import { PopupRouterCacheService } from "@bitwarden/browser/platform/popup/view-cache/popup-router-cache.service";
@@ -267,6 +266,10 @@ describe("VaultComponent", () => {
     enforceOrganizationDataOwnership: jest.fn().mockResolvedValue(undefined),
   } as Partial<VaultItemsTransferService>;
 
+  const fillAssistDefaultOnDialogSvc = {
+    conditionallyOpen$: jest.fn().mockReturnValue(of(undefined)),
+  } as Partial<FillAssistDefaultOnDialogService>;
+
   function getObs<T = unknown>(cmp: any, key: string): Observable<T> {
     return cmp[key] as Observable<T>;
   }
@@ -435,6 +438,7 @@ describe("VaultComponent", () => {
         ],
         providers: [
           { provide: VaultItemsTransferService, useValue: DefaultVaultItemsTransferService },
+          FillAssistDefaultOnDialogService,
         ],
       },
       add: {
@@ -450,7 +454,10 @@ describe("VaultComponent", () => {
           VaultPopupListTableStubComponent,
           VaultSwitcherStubComponent,
         ],
-        providers: [{ provide: VaultItemsTransferService, useValue: vaultItemsTransferSvc }],
+        providers: [
+          { provide: VaultItemsTransferService, useValue: vaultItemsTransferSvc },
+          { provide: FillAssistDefaultOnDialogService, useValue: fillAssistDefaultOnDialogSvc },
+        ],
       },
     });
 
@@ -1303,6 +1310,44 @@ describe("VaultComponent", () => {
         NudgeType.Vfo1NewExperience,
         expect.anything(),
       );
+    }));
+  });
+
+  describe("FillAssistDefaultOnDialog", () => {
+    function initVault() {
+      const fixture = TestBed.createComponent(VaultComponent);
+      void fixture.componentInstance.ngOnInit();
+      tick();
+    }
+
+    beforeEach(() => {
+      (fillAssistDefaultOnDialogSvc.conditionallyOpen$ as jest.Mock).mockClear();
+      introCarouselState$.next(true);
+      serverSettings$.next(new ServerSettings());
+    });
+
+    it("subscribes to the fill assist flow when no import result is shown", fakeAsync(() => {
+      importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(false);
+
+      initVault();
+
+      expect(fillAssistDefaultOnDialogSvc.conditionallyOpen$).toHaveBeenCalledWith("user-1");
+    }));
+
+    it("skips the fill assist flow when an import result is shown", fakeAsync(() => {
+      importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(true);
+
+      initVault();
+
+      expect(fillAssistDefaultOnDialogSvc.conditionallyOpen$).not.toHaveBeenCalled();
+    }));
+
+    it("skips the fill assist flow on an open that showed the reverse Premium trial welcome", fakeAsync(() => {
+      premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(undefined);
+
+      initVault();
+
+      expect(fillAssistDefaultOnDialogSvc.conditionallyOpen$).not.toHaveBeenCalled();
     }));
   });
 });
