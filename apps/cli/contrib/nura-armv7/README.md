@@ -78,14 +78,16 @@ Measured on a Nexus 7 (2012) with Node.js 24.24.0 and
 | `bw status` | 8.55 s | 126,380 kB |
 | `bw sdk-version` | 8.80 s | 124,804 kB |
 | `bw generate` | 10.61 s | 124,368 kB |
+| `bw status` (installed wrapper) | 6.47 s | 124,556 kB |
 
-The ~9 s startup is dominated by V8 and WASM initialization on the
+The ~7-10 s startup is dominated by V8 and WASM initialization on the
 Cortex-A9. The measured peak is well below the wrapper's 256 MB heap cap.
 
-Because the SSH account on the tablet does not have passwordless `sudo`,
-these measurements were taken by extracting the armv7 Node.js and the CLI
-payload into `$HOME` and running them with `LD_LIBRARY_PATH`. The apk
-installation itself is the remaining verification step.
+The first three figures were taken by extracting the armv7 Node.js and the CLI
+payload into `$HOME` and running them with `LD_LIBRARY_PATH`, because the SSH
+account on the tablet does not have passwordless `sudo`. The final row is from
+the installed `/usr/bin/bw` after `apk add`; installation, `bw login` and
+`bw status` were verified on the device.
 
 ## Memory notes
 
