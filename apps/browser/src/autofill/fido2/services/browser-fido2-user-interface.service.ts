@@ -304,7 +304,7 @@ export class BrowserFido2UserInterfaceSession implements Fido2UserInterfaceSessi
 
   async ensureUnlockedVault(): Promise<void> {
     if ((await this.authService.getAuthStatus()) !== AuthenticationStatus.Unlocked) {
-      await this.connect();
+      await this.connect("unlock");
     }
   }
 
@@ -332,7 +332,7 @@ export class BrowserFido2UserInterfaceSession implements Fido2UserInterfaceSessi
 
   private async send(msg: BrowserFido2Message): Promise<void> {
     if (!this.connected$.value) {
-      await this.connect();
+      await this.connect("credential");
     }
     BrowserFido2UserInterfaceSession.sendMessage(msg);
   }
@@ -356,7 +356,7 @@ export class BrowserFido2UserInterfaceSession implements Fido2UserInterfaceSessi
     }
   }
 
-  private async connect(): Promise<void> {
+  private async connect(prompt: "unlock" | "credential"): Promise<void> {
     if (this.closed) {
       throw new Error("Cannot re-open closed session");
     }
@@ -391,6 +391,43 @@ export class BrowserFido2UserInterfaceSession implements Fido2UserInterfaceSessi
         void this.abort(true);
       });
 
+    // The lock screen can't send ConnectResponse until the user unlocks the vault.
+    // Otherwise wait for the passkey UI to load so we catch focus changes during startup.
+    if (prompt === "unlock") {
+      void this.focusPopoutIfNeeded(popoutId);
+    }
     await connectPromise;
+    if (prompt === "credential") {
+      void this.focusPopoutIfNeeded(popoutId);
+    }
+  }
+
+  // Chromium on macOS can leave the popout behind the requesting window despite
+  // focused: true. Retry once only if the original tab is still in the foreground.
+  private async focusPopoutIfNeeded(popoutId: number | undefined): Promise<void> {
+    try {
+      if (
+        popoutId == null ||
+        this.tab.id == null ||
+        !this.tab.active ||
+        !BrowserApi.isChromeApi ||
+        BrowserApi.isFirefox ||
+        (await BrowserApi.getPlatformInfo()).os !== "mac"
+      ) {
+        return;
+      }
+
+      const sender = await BrowserApi.getWindowById(this.tab.windowId);
+      if (
+        !this.closed &&
+        !this.abortController.signal.aborted &&
+        sender?.focused &&
+        sender.tabs?.some((tab) => tab.active && tab.id === this.tab.id)
+      ) {
+        await BrowserApi.focusWindow(popoutId);
+      }
+    } catch {
+      // Either window may have closed while the popout was connecting.
+    }
   }
 }
