@@ -1,15 +1,23 @@
-import { ChangeDetectorRef } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  input,
+  NO_ERRORS_SCHEMA,
+} from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ReactiveFormsModule } from "@angular/forms";
 import { mock } from "jest-mock-extended";
-import { Observable, of } from "rxjs";
+import { BehaviorSubject, Observable, of } from "rxjs";
 
 import { ViewCacheService } from "@bitwarden/angular/platform/view-cache";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { RestrictedCipherWriteError } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { CipherType } from "@bitwarden/common/vault/enums";
 import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
 import { AttachmentView } from "@bitwarden/common/vault/models/view/attachment.view";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
@@ -21,6 +29,24 @@ import { CipherFormService } from "../abstractions/cipher-form.service";
 import { CipherFormCacheService } from "../services/default-cipher-form-cache.service";
 
 import { CipherFormComponent } from "./cipher-form.component";
+
+@Component({
+  selector: "vault-sshkey-section",
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class StubSshKeySectionComponent {
+  readonly originalCipherView = input<CipherView | null>(null);
+}
+
+@Component({
+  selector: "vault-sshkey-section-legacy",
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class StubLegacySshKeySectionComponent {
+  readonly originalCipherView = input<CipherView | null>(null);
+}
 
 describe("CipherFormComponent", () => {
   let component: CipherFormComponent;
@@ -56,7 +82,10 @@ describe("CipherFormComponent", () => {
             }),
           },
         },
-        { provide: ConfigService, useValue: mock<ConfigService>() },
+        {
+          provide: ConfigService,
+          useValue: mock<ConfigService>({ getFeatureFlag$: jest.fn().mockReturnValue(of(false)) }),
+        },
         { provide: AccountService, useValue: mockAccountService },
         { provide: CipherArchiveService, useValue: mockCipherArchiveService },
       ],
@@ -344,5 +373,105 @@ describe("CipherFormComponent", () => {
 
       component.enableFormFields();
     });
+  });
+});
+
+describe("CipherFormComponent SSH key section", () => {
+  let fixture: ComponentFixture<CipherFormComponent>;
+  let sshKeyGeneratorEnabled$: BehaviorSubject<boolean>;
+  let getFeatureFlag$: jest.Mock;
+
+  beforeEach(async () => {
+    sshKeyGeneratorEnabled$ = new BehaviorSubject(false);
+    getFeatureFlag$ = jest.fn().mockReturnValue(sshKeyGeneratorEnabled$);
+
+    await TestBed.configureTestingModule({
+      imports: [CipherFormComponent],
+      providers: [
+        { provide: ChangeDetectorRef, useValue: {} },
+        { provide: I18nService, useValue: { t: (key: string) => key } },
+        { provide: ToastService, useValue: { showToast: jest.fn() } },
+        {
+          provide: CipherFormService,
+          useValue: { saveCipher: jest.fn(), decryptCipher: jest.fn() },
+        },
+        {
+          provide: CipherFormCacheService,
+          useValue: { init: jest.fn(), getCachedCipherView: jest.fn(), clearCache: jest.fn() },
+        },
+        {
+          provide: ViewCacheService,
+          useValue: {
+            signal: jest.fn(() => {
+              const signalFn = (): any => null;
+              signalFn.set = jest.fn();
+              return signalFn;
+            }),
+          },
+        },
+        { provide: ConfigService, useValue: mock<ConfigService>({ getFeatureFlag$ }) },
+        { provide: AccountService, useValue: mock<AccountService>() },
+        { provide: CipherArchiveService, useValue: mock<CipherArchiveService>() },
+      ],
+    })
+      .overrideComponent(CipherFormComponent, {
+        set: {
+          imports: [
+            ReactiveFormsModule,
+            StubSshKeySectionComponent,
+            StubLegacySshKeySectionComponent,
+          ],
+          schemas: [NO_ERRORS_SCHEMA],
+        },
+      })
+      .compileComponents();
+  });
+
+  async function renderSshKeyForm() {
+    fixture = TestBed.createComponent(CipherFormComponent);
+    fixture.componentInstance.config = {
+      mode: "add",
+      cipherType: CipherType.SshKey,
+      organizationDataOwnershipDisabled: true,
+    } as CipherFormConfig;
+    await fixture.componentInstance.ngOnInit();
+    fixture.detectChanges();
+  }
+
+  const sshKeySection = () => fixture.nativeElement.querySelector("vault-sshkey-section");
+  const legacySshKeySection = () =>
+    fixture.nativeElement.querySelector("vault-sshkey-section-legacy");
+
+  it("reads the SSH key generator flag", async () => {
+    await renderSshKeyForm();
+
+    expect(getFeatureFlag$).toHaveBeenCalledWith(FeatureFlag.PM48745SshKeyGenerator);
+  });
+
+  it("shows the legacy SSH key section when the flag is off", async () => {
+    sshKeyGeneratorEnabled$.next(false);
+
+    await renderSshKeyForm();
+
+    expect(legacySshKeySection()).not.toBeNull();
+    expect(sshKeySection()).toBeNull();
+  });
+
+  it("shows the SSH key generator section when the flag is on", async () => {
+    sshKeyGeneratorEnabled$.next(true);
+
+    await renderSshKeyForm();
+
+    expect(sshKeySection()).not.toBeNull();
+    expect(legacySshKeySection()).toBeNull();
+  });
+
+  it("renders no SSH key section until the flag resolves", async () => {
+    getFeatureFlag$.mockReturnValue(new Observable<boolean>());
+
+    await renderSshKeyForm();
+
+    expect(sshKeySection()).toBeNull();
+    expect(legacySshKeySection()).toBeNull();
   });
 });

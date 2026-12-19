@@ -3,12 +3,11 @@ import { ActivatedRouteSnapshot, CanActivateFn, RouterStateSnapshot } from "@ang
 
 import { BrowserApi } from "@bitwarden/browser/platform/browser/browser-api";
 import BrowserPopupUtils from "@bitwarden/browser/platform/browser/browser-popup-utils";
-import { BrowserPlatformUtilsService } from "@bitwarden/browser/platform/services/platform-utils/browser-platform-utils.service";
-import { DeviceType } from "@bitwarden/common/enums";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 
+import { requiresFilePickerPopout } from "../utils/requires-file-picker-popout";
 import { SendPopoutType } from "../utils/send-popout-window";
 
 /**
@@ -49,50 +48,14 @@ export function filePickerPopoutGuard(): CanActivateFn {
       return true;
     }
 
-    // Check if browser is one that needs popout for file pickers
-    const deviceType = BrowserPlatformUtilsService.getDevice(window);
-
-    // Check current context
     const inPopout = BrowserPopupUtils.inPopout(window);
     const inSidebar = BrowserPopupUtils.inSidebar(window);
-
-    let needsPopout = false;
 
     // The import page can launch long-running browser flows like Keeper SSO.
     // Keep it in a persistent extension context so opening an active tab does not
     // close the normal popup and tear down listeners.
-    if (isImportRoute(state.url) && !inPopout && !inSidebar) {
-      needsPopout = true;
-    }
-
-    // Firefox: needs sidebar OR popout to avoid crash with file picker
-    if (deviceType === DeviceType.FirefoxExtension && !inPopout && !inSidebar) {
-      needsPopout = true;
-    }
-
-    // Safari: needs popout only (sidebar not available)
-    if (deviceType === DeviceType.SafariExtension && !inPopout) {
-      needsPopout = true;
-    }
-
-    // Chromium on Linux/Mac: needs sidebar OR popout for file picker access
-    // All Chromium-based browsers (Chrome, Edge, Opera, Vivaldi)
-    // Brave intentionally reports itself as Chrome for compatibility
-    // DuckDuckGo is deliberately absent: it is only Chromium (WebView2) on Windows, where
-    // no popout is required, and its macOS build is WebKit rather than Chromium.
-    const isChromiumBased = [
-      DeviceType.ChromeExtension,
-      DeviceType.EdgeExtension,
-      DeviceType.OperaExtension,
-      DeviceType.VivaldiExtension,
-    ].includes(deviceType);
-
-    const isLinux = window?.navigator?.userAgent?.includes("Linux");
-    const isMac = window?.navigator?.userAgent?.includes("Mac OS X");
-
-    if (isChromiumBased && (isLinux || isMac) && !inPopout && !inSidebar) {
-      needsPopout = true;
-    }
+    const needsPopout =
+      (isImportRoute(state.url) && !inPopout && !inSidebar) || requiresFilePickerPopout(window);
 
     // Open popout if needed
     if (needsPopout) {

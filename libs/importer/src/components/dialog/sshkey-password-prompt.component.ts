@@ -1,6 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component } from "@angular/core";
-import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
+import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import {
@@ -29,7 +29,7 @@ import {
 })
 export class SshKeyPasswordPromptComponent {
   protected formGroup = this.formBuilder.group({
-    sshKeyPassword: ["", Validators.required],
+    sshKeyPassword: [""],
   });
 
   constructor(
@@ -38,8 +38,10 @@ export class SshKeyPasswordPromptComponent {
   ) {}
 
   submit = () => {
-    this.formGroup.markAsTouched();
-    if (!this.formGroup.valid) {
+    const control = this.formGroup.controls.sshKeyPassword;
+    if (!control.value) {
+      control.setErrors({ required: true });
+      control.markAsTouched();
       return;
     }
     void this.dialogRef.close(this.formGroup.value.sshKeyPassword);

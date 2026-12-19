@@ -16,6 +16,7 @@ import { IdentitySectionComponent } from "./components/identity/identity.compone
 import { ItemDetailsSectionComponent } from "./components/item-details/item-details-section.component";
 import { LoginDetailsSectionComponent } from "./components/login-details-section/login-details-section.component";
 import { PassportSectionComponent } from "./components/passport-section/passport-section.component";
+import { LegacySshKeySectionComponent } from "./components/sshkey-section/legacy-sshkey-section.component";
 import { SshKeySectionComponent } from "./components/sshkey-section/sshkey-section.component";
 
 /**
@@ -28,7 +29,7 @@ export type CipherForm = {
   autoFillOptions?: AutofillOptionsComponent["autofillOptionsForm"];
   cardDetails?: CardDetailsSectionComponent["cardDetailsForm"];
   identityDetails?: IdentitySectionComponent["identityForm"];
-  sshKeyDetails?: SshKeySectionComponent["sshKeyForm"];
+  sshKeyDetails?: SshKeySectionComponent["sshKeyForm"] | LegacySshKeySectionComponent["sshKeyForm"];
   bankAccountDetails?: BankAccountSectionComponent["bankAccountForm"];
   driversLicenseDetails?: DriversLicenseSectionComponent["driversLicenseForm"];
   passportDetails?: PassportSectionComponent["passportForm"];

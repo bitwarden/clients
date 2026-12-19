@@ -5,36 +5,157 @@
     </h2>
   </bit-section-header>
   <bit-card>
-    <bit-form-field>
-      <bit-label>{{ "sshPrivateKey" | i18n }}</bit-label>
-      <input id="privateKey" bitInput formControlName="privateKey" type="password" readonly />
-      <button
-        type="button"
-        bitIconButton
-        bitSuffix
-        data-testid="toggle-privateKey-visibility"
-        bitPasswordInputToggle
-      ></button>
-      @if (showImport()) {
+    @if (isNewKey()) {
+      <bit-toggle-group
+        fullWidth
+        class="tw-mb-4"
+        data-testid="key-mode"
+        [label]="'sshKeyMode' | i18n"
+        [selected]="sshKeyForm.controls.keyMode.value"
+        (selectedChange)="setKeyMode($event)"
+      >
+        <bit-toggle value="generate">{{ "sshKeyModeGenerate" | i18n }}</bit-toggle>
+        <bit-toggle value="import">{{ "sshKeyModeImport" | i18n }}</bit-toggle>
+      </bit-toggle-group>
+
+      @if (sshKeyForm.controls.keyMode.value === "generate") {
+        <div class="tw-mb-4">
+          <bit-form-field [disableMargin]="true">
+            <bit-label>{{ "sshKeyType" | i18n }}</bit-label>
+            <bit-select
+              id="keyAlgorithm"
+              formControlName="keyAlgorithm"
+              data-testid="key-algorithm"
+            >
+              @for (option of keyAlgorithmOptions(); track option.value) {
+                <bit-option [value]="option.value" [label]="option.labelKey | i18n"></bit-option>
+              }
+            </bit-select>
+            <bit-hint data-testid="key-algorithm-hint">
+              {{ selectedAlgorithmOption().hintKey | i18n }}
+            </bit-hint>
+          </bit-form-field>
+          <button
+            type="button"
+            bitLink
+            linkType="primary"
+            startIcon="bwi-generate"
+            class="tw-mt-2"
+            data-testid="generate-key"
+            (click)="onGenerateClicked()"
+          >
+            {{ "sshKeyRegenerate" | i18n }}
+          </button>
+        </div>
+      } @else {
+        @if (importedKeyAccepted()) {
+          <bit-callout
+            type="success"
+            [title]="'sshKeyImportedTitle' | i18n"
+            data-testid="import-success"
+          >
+            {{ "sshKeyImportedMessage" | i18n }}
+          </bit-callout>
+          <button
+            type="button"
+            bitLink
+            linkType="primary"
+            startIcon="bwi-refresh"
+            class="tw-mb-4"
+            data-testid="replace-key"
+            (click)="onReplaceKeyClicked()"
+          >
+            {{ "sshKeyReplace" | i18n }}
+          </button>
+        } @else {
+          @let importErrorText = importErrorMessage();
+          @if (importFailure(); as failure) {
+            <bit-callout
+              type="danger"
+              [title]="'sshKeyImportFailedTitle' | i18n"
+              role="alert"
+              data-testid="import-failure"
+            >
+              {{ failure }}
+            </bit-callout>
+          }
+          <div class="tw-mb-4">
+            <div
+              class="tw-flex tw-flex-col tw-items-center tw-gap-3 tw-text-center tw-rounded-xl tw-border tw-border-dashed tw-bg-bg-secondary tw-px-4 tw-py-8"
+              [class.tw-border-border-base]="!importErrorText"
+              [class.tw-border-border-danger]="!!importErrorText"
+              data-testid="import-dropzone"
+              (dragover)="$event.preventDefault()"
+              (drop)="onFileDropped($event)"
+            >
+              <bit-icon name="bwi-key" class="tw-text-muted tw-text-3xl"></bit-icon>
+              <h3 bitTypography="h6" class="tw-mb-0">{{ "sshKeyImportTitle" | i18n }}</h3>
+              <p bitTypography="helper" class="tw-text-muted tw-mb-0" data-testid="import-hint">
+                {{ "sshKeyImportHint" | i18n }}
+              </p>
+              <div class="tw-flex tw-flex-wrap tw-justify-center tw-gap-2">
+                <button
+                  type="button"
+                  bitButton
+                  buttonType="secondary"
+                  startIcon="bwi-import"
+                  data-testid="choose-file"
+                  (click)="onChooseFileClicked(fileInput)"
+                >
+                  {{ "sshKeyImportFromFile" | i18n }}
+                </button>
+                @if (showImportFromClipboard()) {
+                  <button
+                    type="button"
+                    bitButton
+                    buttonType="secondary"
+                    startIcon="bwi-clone"
+                    data-testid="import-privateKey"
+                    (click)="onImportFromClipboardClicked()"
+                  >
+                    {{ "sshKeyImportFromClipboard" | i18n }}
+                  </button>
+                }
+              </div>
+              <input #fileInput type="file" class="tw-hidden" (change)="onFileSelected($event)" />
+            </div>
+            @if (importErrorText) {
+              <bit-error
+                role="alert"
+                data-testid="import-error"
+                [error]="['importError', { message: importErrorText }]"
+              ></bit-error>
+            }
+          </div>
+        }
+      }
+      <p class="tw-sr-only" aria-live="polite" data-testid="key-status">
+        {{ statusMessage() }}
+      </p>
+    }
+
+    @if (!isNewKey() || sshKeyForm.controls.keyMode.value === "generate" || keyImported()) {
+      <bit-form-field>
+        <bit-label>{{ "sshPrivateKey" | i18n }}</bit-label>
+        <input id="privateKey" bitInput formControlName="privateKey" type="password" readonly />
         <button
           type="button"
-          bitIconButton="bwi-import"
+          bitIconButton
           bitSuffix
-          data-testid="import-privateKey"
-          label="{{ 'importSshKeyFromClipboard' | i18n }}"
-          (click)="importSshKeyFromClipboard()"
+          data-testid="toggle-privateKey-visibility"
+          bitPasswordInputToggle
         ></button>
-      }
-    </bit-form-field>
+      </bit-form-field>
 
-    <bit-form-field>
-      <bit-label>{{ "sshPublicKey" | i18n }}</bit-label>
-      <input id="publicKey" bitInput formControlName="publicKey" readonly />
-    </bit-form-field>
+      <bit-form-field>
+        <bit-label>{{ "sshPublicKey" | i18n }}</bit-label>
+        <input id="publicKey" bitInput formControlName="publicKey" readonly />
+      </bit-form-field>
 
-    <bit-form-field>
-      <bit-label>{{ "sshFingerprint" | i18n }}</bit-label>
-      <input id="keyFingerprint" bitInput formControlName="keyFingerprint" readonly />
-    </bit-form-field>
+      <bit-form-field>
+        <bit-label>{{ "sshFingerprint" | i18n }}</bit-label>
+        <input id="keyFingerprint" bitInput formControlName="keyFingerprint" readonly />
+      </bit-form-field>
+    }
   </bit-card>
 </section>
