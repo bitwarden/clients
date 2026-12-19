@@ -452,7 +452,7 @@ export class VaultComponent implements OnInit, OnDestroy {
    */
   private async openPremiumTrialWelcome(userId: UserId): Promise<boolean> {
     const result = await this.premiumTrialWelcomeService.conditionallyOpen(userId);
-    if (result === undefined) {
+    if (result === null) {
       return false;
     }
 

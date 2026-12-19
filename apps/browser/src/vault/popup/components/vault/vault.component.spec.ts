@@ -310,7 +310,7 @@ describe("VaultComponent", () => {
     importConfirmationPopupSvc.conditionallyOpen.mockReset();
     importConfirmationPopupSvc.conditionallyOpen.mockResolvedValue(false);
     premiumTrialWelcomeSvc.conditionallyOpen.mockReset();
-    premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValue(undefined);
+    premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValue(null);
     premiumUpsellSvc.showUpsell.mockReturnValue(false);
     configSvc.getFeatureFlag$.mockImplementation(defaultGetFeatureFlag$);
     suspendedVault$.next(false);
@@ -1141,7 +1141,7 @@ describe("VaultComponent", () => {
     }));
 
     it("holds the dialog back on an open that showed the reverse Premium trial welcome", fakeAsync(() => {
-      premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(null);
+      premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(undefined);
 
       initVault();
 
@@ -1189,7 +1189,7 @@ describe("VaultComponent", () => {
 
     it("stays on the vault when the user closes the trial welcome without choosing", fakeAsync(() => {
       const navigate = jest.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
-      premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(null);
+      premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(undefined);
 
       initVault();
 

@@ -82,8 +82,8 @@ describe("PremiumTrialWelcomeService", () => {
     expect(result).toBe(PremiumTrialWelcomeResult.ImportItems);
   });
 
-  it("returns null when the user closes the welcome without choosing", async () => {
-    expect(await sut.conditionallyOpen(userId)).toBeNull();
+  it("returns undefined when the user closes the welcome without choosing", async () => {
+    expect(await sut.conditionallyOpen(userId)).toBeUndefined();
   });
 
   it("does not open the welcome a second time on the same device", async () => {
@@ -91,7 +91,7 @@ describe("PremiumTrialWelcomeService", () => {
 
     const second = await sut.conditionallyOpen(userId);
 
-    expect(second).toBeUndefined();
+    expect(second).toBeNull();
     expect(dialogService.open).toHaveBeenCalledTimes(1);
   });
 
@@ -100,7 +100,7 @@ describe("PremiumTrialWelcomeService", () => {
     async (daysRemaining) => {
       trial$.next({ ...activeTrial, daysRemaining });
 
-      expect(await sut.conditionallyOpen(userId)).toBeUndefined();
+      expect(await sut.conditionallyOpen(userId)).toBeNull();
       expect(dialogService.open).not.toHaveBeenCalled();
       // Not recorded, so nothing is lost if the account's trial is later reported as longer.
       expect(await firstValueFrom(shown().state$)).toBeFalsy();
@@ -137,14 +137,14 @@ describe("PremiumTrialWelcomeService", () => {
   ])("does not open the welcome for a user who %s", async (_, trial) => {
     trial$.next(trial);
 
-    expect(await sut.conditionallyOpen(userId)).toBeUndefined();
+    expect(await sut.conditionallyOpen(userId)).toBeNull();
     expect(dialogService.open).not.toHaveBeenCalled();
   });
 
   it("does not open the welcome when the server suppresses onboarding interstitials", async () => {
     serverSettings$.next(new ServerSettings({ suppressOnboardingInterstitials: true }));
 
-    expect(await sut.conditionallyOpen(userId)).toBeUndefined();
+    expect(await sut.conditionallyOpen(userId)).toBeNull();
     expect(dialogService.open).not.toHaveBeenCalled();
   });
 });
