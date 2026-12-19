@@ -559,6 +559,13 @@ export class NativeMessagingMain {
       Chrome: `${this.homedir()}/.config/google-chrome/`,
       Firefox: `${this.homedir()}/.mozilla/`,
       Brave: `${this.homedir()}/.config/BraveSoftware/Brave-Browser/`,
+      "Brave Beta": `${this.homedir()}/.config/BraveSoftware/Brave-Browser-Beta/`,
+      "Brave Nightly": `${this.homedir()}/.config/BraveSoftware/Brave-Browser-Nightly/`,
+      // Brave Origin is a standalone Brave build with its own profile
+      // directory; it does not read the Brave-Browser manifest (#25589).
+      "Brave Origin": `${this.homedir()}/.config/BraveSoftware/Brave-Origin/`,
+      "Brave Origin Beta": `${this.homedir()}/.config/BraveSoftware/Brave-Origin-Beta/`,
+      "Brave Origin Nightly": `${this.homedir()}/.config/BraveSoftware/Brave-Origin-Nightly/`,
 
       // Community maintained
       Chromium: `${this.homedir()}/.config/chromium/`,
