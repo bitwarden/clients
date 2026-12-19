@@ -38,6 +38,7 @@ import { ErrorResponse } from "@bitwarden/common/models/response/error.response"
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import {
   asUuid,
   SdkService,
@@ -49,15 +50,16 @@ import { OrgKey } from "@bitwarden/common/types/key";
 import { DialogService } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { EncryptService } from "@bitwarden/legacy-crypto";
 import {
   AccountRecoveryEnrollmentVerification,
   AccountRecoveryMemberClient,
   OrganizationId as SdkOrganizationId,
   OrganizationUserBulkResponse as SdkOrganizationUserBulkResponse,
   OrganizationUserId,
-  OrganizationUsersManagementClient,
   OrganizationUserStatusType,
+  OrganizationUsersManagementClient,
+  PureCrypto,
 } from "@bitwarden/sdk-internal";
 import { ProviderUser } from "@bitwarden/web-vault/app/admin-console/common/people-table-data-source";
 
@@ -85,7 +87,6 @@ export class MemberActionsService {
   private organizationMetadataService = inject(OrganizationMetadataServiceAbstraction);
   private apiService = inject(ApiService);
   private dialogService = inject(DialogService);
-  private legacyCompatKeyService = inject(LegacyCompatKeyService);
   private keyService = inject(KeyService);
   private encryptService = inject(EncryptService);
   private logService = inject(LogService);
@@ -540,11 +541,9 @@ export class MemberActionsService {
     }
     try {
       const publicKey = Utils.fromB64ToArray(row.key);
-      const fingerprint = await this.legacyCompatKeyService.getFingerprint(row.userId, publicKey);
-      if (fingerprint == null || fingerprint.length === 0) {
-        return undefined;
-      }
-      return { id: row.id, userId: row.userId, publicKey, fingerprint: fingerprint.join("-") };
+      await SdkLoadService.Ready;
+      const fingerprint = PureCrypto.calculate_fingerprint(row.userId, publicKey);
+      return { id: row.id, userId: row.userId, publicKey, fingerprint };
     } catch {
       return undefined;
     }
@@ -833,11 +832,9 @@ export class MemberActionsService {
       const publicKey = Utils.fromB64ToArray(publicKeyResponse.publicKey);
 
       if (autoConfirmFingerPrint == null || !autoConfirmFingerPrint) {
-        const fingerprint = await this.legacyCompatKeyService.getFingerprint(
-          user.userId,
-          publicKey,
-        );
-        this.logService.info(`User's fingerprint: ${fingerprint.join("-")}`);
+        await SdkLoadService.Ready;
+        const fingerprint = PureCrypto.calculate_fingerprint(user.userId, publicKey);
+        this.logService.info(`User's fingerprint: ${fingerprint}`);
 
         const confirmed = UserConfirmComponent.open(this.dialogService, {
           data: {
