@@ -194,7 +194,7 @@ export class PremiumTrialProgressService {
   private async remember(userId: UserId, progress: PremiumTrialProgress): Promise<void> {
     try {
       await this.stateProvider.getUser(userId, PREMIUM_TRIAL_FEATURES_TRIED).update(
-        (current) => ({
+        (current): PremiumTrialFeaturesTried => ({
           shareViaLink: (current?.shareViaLink ?? false) || progress.shareViaLink,
           sendFiles: (current?.sendFiles ?? false) || progress.sendFiles,
           fileAttachments: (current?.fileAttachments ?? false) || progress.fileAttachments,
