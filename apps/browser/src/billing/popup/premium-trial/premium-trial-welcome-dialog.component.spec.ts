@@ -210,10 +210,6 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
       play = jest.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
       pause = jest.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation();
       window.matchMedia = jest.fn().mockReturnValue({ matches: true });
-      Object.defineProperty(HTMLMediaElement.prototype, "duration", {
-        value: 8,
-        configurable: true,
-      });
       TestBed.configureTestingModule({
         imports: [PremiumTrialWelcomeDialogComponent],
         providers: [
@@ -223,10 +219,21 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
         ],
       });
       render();
+      withDuration(animation(), 8);
+      animation().dispatchEvent(new Event("loadedmetadata"));
 
       expect(play).not.toHaveBeenCalled();
       expect(animation().currentTime).toBe(8);
-      delete (HTMLMediaElement.prototype as { duration?: unknown }).duration;
+    });
+
+    it("shows its end state when the browser blocks it from playing", async () => {
+      play.mockRejectedValue(new DOMException("blocked", "NotAllowedError"));
+      render();
+      withDuration(animation(), 8);
+
+      await new Promise(process.nextTick);
+
+      expect(animation().currentTime).toBe(8);
     });
   });
 });
