@@ -18,6 +18,10 @@ import { SendService } from "@bitwarden/common/tools/send/services/send.service.
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import {
+  CipherViewLike,
+  CipherViewLikeUtils,
+} from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { BILLING_DISK, StateProvider, UserKeyDefinition } from "@bitwarden/state";
 
 import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
@@ -135,21 +139,21 @@ export class PremiumTrialProgressService {
     const sends$ = this.accountService.activeAccount$.pipe(
       switchMap((account) => (account?.id === userId ? this.sendService.sends$ : of([]))),
     );
-    const seen$ = combineLatest([sends$, this.cipherService.ciphers$(userId)]).pipe(
-      map(([sends, ciphers]): PremiumTrialFeaturesTried => {
-        const items = Object.values(ciphers ?? {});
+    const seen$ = combineLatest([sends$, this.cipherService.cipherListViews$(userId)]).pipe(
+      map(([sends, views]): PremiumTrialFeaturesTried => {
+        const items: CipherViewLike[] = views ?? [];
         return {
           shareViaLink: sends.some((send) => send.type === SendType.Item),
           sendFiles: sends.some((send) => send.type === SendType.File),
           // An organization's item may carry someone else's attachment, and its attachments come
           // from the organization's plan. The archived date is each user's own.
           fileAttachments: items.some(
-            (item) => item.organizationId == null && (item.attachments?.length ?? 0) > 0,
+            (item) => item.organizationId == null && CipherViewLikeUtils.hasAttachments(item),
           ),
-          archive: items.some((item) => item.archivedDate != null),
-          // An organization's item gets its codes from the organization's plan.
+          archive: items.some((item) => CipherViewLikeUtils.isArchived(item)),
+          // An organization that provides verification codes gives them without the trial.
           verificationCodes: items.some(
-            (item) => item.organizationId == null && item.login?.totp != null,
+            (item) => !item.organizationUseTotp && !!CipherViewLikeUtils.getLogin(item)?.totp,
           ),
         };
       }),

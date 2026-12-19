@@ -10,9 +10,9 @@ import { FakeStateProvider, mockAccountServiceWith } from "@bitwarden/common/spe
 import { Send } from "@bitwarden/common/tools/send/models/domain/send";
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
-import { CipherId, UserId } from "@bitwarden/common/types/guid";
+import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
-import { CipherData } from "@bitwarden/common/vault/models/data/cipher.data";
+import { CipherListView } from "@bitwarden/sdk-internal";
 import { StateProvider } from "@bitwarden/state";
 
 import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
@@ -27,9 +27,10 @@ import {
 describe("PremiumTrialProgressService", () => {
   const userId = "00000000-0000-0000-0000-000000000001" as UserId;
   const otherUserId = "00000000-0000-0000-0000-000000000002" as UserId;
+  const organizationId = "organization-1" as CipherListView["organizationId"];
 
   let sends$: BehaviorSubject<Send[]>;
-  let ciphers$: BehaviorSubject<Record<CipherId, CipherData>>;
+  let listViews$: BehaviorSubject<CipherListView[] | null>;
   let hasRunHealthScan$: BehaviorSubject<boolean>;
   let healthEnabled$: BehaviorSubject<boolean>;
   let sharingEnabled$: BehaviorSubject<boolean>;
@@ -41,9 +42,11 @@ describe("PremiumTrialProgressService", () => {
   let itemReadings: number;
 
   const send = (type: SendType) => ({ type }) as Send;
-  /** Items as they are stored, in their Protected Data form. */
-  const items = (...data: Partial<CipherData>[]) =>
-    Object.fromEntries(data.map((item, i) => [`item-${i}`, item])) as Record<CipherId, CipherData>;
+  /** Decrypted list views of the user's items, secure notes unless a type is given. */
+  const items = (...views: Partial<CipherListView>[]) =>
+    views.map((view) => ({ type: "secureNote", ...view })) as CipherListView[];
+  const loginType = (login: { totp?: string; username?: string }) =>
+    ({ login }) as CipherListView["type"];
   const nothingTried: PremiumTrialProgress = {
     health: false,
     shareViaLink: false,
@@ -65,7 +68,7 @@ describe("PremiumTrialProgressService", () => {
   beforeEach(() => {
     itemReadings = 0;
     sends$ = new BehaviorSubject<Send[]>([]);
-    ciphers$ = new BehaviorSubject<Record<CipherId, CipherData>>({});
+    listViews$ = new BehaviorSubject<CipherListView[] | null>([]);
     hasRunHealthScan$ = new BehaviorSubject<boolean>(false);
     healthEnabled$ = new BehaviorSubject<boolean>(true);
     sharingEnabled$ = new BehaviorSubject<boolean>(true);
@@ -93,10 +96,10 @@ describe("PremiumTrialProgressService", () => {
         {
           provide: CipherService,
           useValue: {
-            ciphers$: (id: UserId) =>
+            cipherListViews$: (id: UserId) =>
               defer(() => {
                 itemReadings++;
-                return id === userId ? ciphers$ : of({});
+                return id === userId ? listViews$ : of([]);
               }),
           },
         },
@@ -173,9 +176,7 @@ describe("PremiumTrialProgressService", () => {
   });
 
   it("counts file attachments as tried when an item has an attachment", async () => {
-    ciphers$.next(
-      items({}, { attachments: [{ id: "attachment-1" }] as CipherData["attachments"] }),
-    );
+    listViews$.next(items({}, { attachments: 1 }));
 
     expect(await firstValueFrom(sut.progress$(userId))).toEqual({
       ...nothingTried,
@@ -183,39 +184,32 @@ describe("PremiumTrialProgressService", () => {
     });
   });
 
-  it("does not count an item whose attachment list is empty", async () => {
-    ciphers$.next(items({ attachments: [] }));
+  it("does not count an item with no attachments", async () => {
+    listViews$.next(items({ attachments: 0 }));
 
     expect(await firstValueFrom(sut.progress$(userId))).toEqual(nothingTried);
   });
 
   it("does not count an attachment on an organization's item", async () => {
-    ciphers$.next(
-      items({
-        organizationId: "organization-1",
-        attachments: [{ id: "attachment-1" }] as CipherData["attachments"],
-      }),
-    );
+    listViews$.next(items({ organizationId, attachments: 1 }));
 
     expect((await firstValueFrom(sut.progress$(userId))).fileAttachments).toBe(false);
   });
 
   it("counts an organization's item that this user archived", async () => {
-    ciphers$.next(
-      items({ organizationId: "organization-1", archivedDate: "2026-12-01T00:00:00Z" }),
-    );
+    listViews$.next(items({ organizationId, archivedDate: "2026-12-01T00:00:00Z" }));
 
     expect((await firstValueFrom(sut.progress$(userId))).archive).toBe(true);
   });
 
   it("counts archive as tried when an item is archived", async () => {
-    ciphers$.next(items({}, { archivedDate: "2026-12-01T00:00:00Z" }));
+    listViews$.next(items({}, { archivedDate: "2026-12-01T00:00:00Z" }));
 
     expect(await firstValueFrom(sut.progress$(userId))).toEqual({ ...nothingTried, archive: true });
   });
 
-  it("counts verification codes as tried when an item has an authenticator key", async () => {
-    ciphers$.next(items({ login: { totp: "2.encrypted" } as CipherData["login"] }));
+  it("counts verification codes as tried when a login has an authenticator key", async () => {
+    listViews$.next(items({ type: loginType({ totp: "2.encrypted" }) }));
 
     expect(await firstValueFrom(sut.progress$(userId))).toEqual({
       ...nothingTried,
@@ -224,16 +218,29 @@ describe("PremiumTrialProgressService", () => {
   });
 
   it("does not count a login without an authenticator key", async () => {
-    ciphers$.next(items({ login: { username: "user" } as CipherData["login"] }));
+    listViews$.next(items({ type: loginType({ username: "user" }) }));
 
     expect((await firstValueFrom(sut.progress$(userId))).verificationCodes).toBe(false);
   });
 
-  it("does not count an authenticator key on an organization's item", async () => {
-    ciphers$.next(
+  it("counts an authenticator key on an organization's item when the organization does not provide codes", async () => {
+    listViews$.next(
       items({
-        organizationId: "organization-1",
-        login: { totp: "2.encrypted" } as CipherData["login"],
+        organizationId,
+        organizationUseTotp: false,
+        type: loginType({ totp: "2.encrypted" }),
+      }),
+    );
+
+    expect((await firstValueFrom(sut.progress$(userId))).verificationCodes).toBe(true);
+  });
+
+  it("does not count an authenticator key on an item whose organization provides codes", async () => {
+    listViews$.next(
+      items({
+        organizationId,
+        organizationUseTotp: true,
+        type: loginType({ totp: "2.encrypted" }),
       }),
     );
 
@@ -242,10 +249,10 @@ describe("PremiumTrialProgressService", () => {
 
   it("remembers verification codes after the item is deleted", async () => {
     const emissions = watch();
-    ciphers$.next(items({ login: { totp: "2.encrypted" } as CipherData["login"] }));
+    listViews$.next(items({ type: loginType({ totp: "2.encrypted" }) }));
     await settle();
 
-    ciphers$.next({});
+    listViews$.next([]);
     await settle();
 
     expect(emissions.at(-1)).toEqual({ ...nothingTried, verificationCodes: true });
@@ -253,17 +260,24 @@ describe("PremiumTrialProgressService", () => {
 
   it("remembers file attachments and archive after the item is restored or deleted", async () => {
     const emissions = watch();
-    ciphers$.next(
-      items({ archivedDate: "2026-12-01T00:00:00Z" }, {
-        attachments: [{ id: "attachment-1" }],
-      } as Partial<CipherData>),
-    );
+    listViews$.next(items({ archivedDate: "2026-12-01T00:00:00Z" }, { attachments: 1 }));
     await settle();
 
-    ciphers$.next({});
+    listViews$.next([]);
     await settle();
 
     expect(emissions.at(-1)).toEqual({ ...nothingTried, fileAttachments: true, archive: true });
+  });
+
+  it("keeps what was tried while the items cannot be decrypted", async () => {
+    const emissions = watch();
+    listViews$.next(items({ archivedDate: "2026-12-01T00:00:00Z" }));
+    await settle();
+
+    listViews$.next(null);
+    await settle();
+
+    expect(emissions.at(-1)).toEqual({ ...nothingTried, archive: true });
   });
 
   it("reads a record written before file attachments and archive were tracked", async () => {
@@ -277,7 +291,7 @@ describe("PremiumTrialProgressService", () => {
   });
 
   it("does not credit another account with this account's items", async () => {
-    ciphers$.next(items({ archivedDate: "2026-12-01T00:00:00Z" }));
+    listViews$.next(items({ archivedDate: "2026-12-01T00:00:00Z" }));
 
     const emissions = watch(otherUserId);
     await settle();
@@ -337,7 +351,7 @@ describe("PremiumTrialProgressService", () => {
   });
 
   it("watches each user separately", async () => {
-    ciphers$.next(items({ archivedDate: "2026-12-01T00:00:00Z" }));
+    listViews$.next(items({ archivedDate: "2026-12-01T00:00:00Z" }));
 
     const mine = await firstValueFrom(sut.progress$(userId));
     const theirs = await firstValueFrom(sut.progress$(otherUserId));
