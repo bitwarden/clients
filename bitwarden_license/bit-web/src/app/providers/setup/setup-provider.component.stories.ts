@@ -1,12 +1,9 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, RouterOutlet, Routes, withHashLocation } from "@angular/router";
 import { applicationConfig, Decorator, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { SetupProviderComponent } from "./setup-provider.component";
 
@@ -35,11 +32,7 @@ export default {
       imports: [RouterOutlet, SetupProviderComponent],
     }),
     applicationConfig({
-      providers: [
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        provideRouter(routes, withHashLocation()),
-        { provide: PlatformUtilsService, useValue: { isSelfHost: () => false } },
-      ],
+      providers: [provideRouter(routes, withHashLocation())],
     }),
   ],
 } satisfies Meta<SetupProviderComponent>;

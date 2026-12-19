@@ -1,5 +1,4 @@
-import { importProvidersFrom } from "@angular/core";
-import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
+import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { action } from "storybook/actions";
 
 import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions";
@@ -12,7 +11,6 @@ import {
 } from "@bitwarden/common/provider";
 import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
 import { BillingNotificationService } from "@bitwarden/web-vault/app/billing/services/billing-notification.service";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { ManageClientSubscriptionDialogComponent } from "./manage-client-subscription-dialog.component";
 
@@ -78,9 +76,6 @@ export default {
           },
         },
       ],
-    }),
-    applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule)],
     }),
   ],
 } satisfies Meta<ManageClientSubscriptionDialogComponent>;
