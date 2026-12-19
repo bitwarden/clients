@@ -91,13 +91,13 @@
                     {{ "premiumTrialFeatureCompleted" | i18n }}
                   </span>
                 </bit-item-content>
-              } @else if (feature.route; as route) {
+              } @else if (feature.route) {
                 <button
                   type="button"
                   bit-item-content
                   [truncate]="false"
                   [attr.data-testid]="feature.testId"
-                  (click)="openRoute(route)"
+                  (click)="openExploreFeature(feature)"
                 >
                   {{ feature.titleKey | i18n }}
                   <span slot="secondary">{{ feature.descriptionKey | i18n }}</span>

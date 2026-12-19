@@ -10,14 +10,22 @@ import {
 } from "@bitwarden/angular/billing/components/premium-trial";
 import { UserId } from "@bitwarden/common/types/guid";
 
+import { VaultPopupListTableFiltersService } from "../../../vault/popup/services/vault-popup-list-table-filters.service";
+
 import {
   PremiumTrialTourStop,
   PremiumTrialProgressService,
 } from "./premium-trial-progress.service";
+import {
+  PremiumTrialExploreCoachMark,
+  PremiumTrialTourService,
+} from "./premium-trial-tour.service";
 
 /** The trial hub's features in the browser extension. */
 export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
   private readonly premiumTrialProgressService = inject(PremiumTrialProgressService);
+  private readonly premiumTrialTourService = inject(PremiumTrialTourService);
+  private readonly vaultPopupListTableFiltersService = inject(VaultPopupListTableFiltersService);
 
   private readonly top: Record<PremiumTrialTourStop, PremiumTrialTopFeature> = {
     [PremiumTrialTourStop.Health]: PremiumTrialTopFeatures.health(["/tabs/health"]),
@@ -26,9 +34,14 @@ export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
     [PremiumTrialTourStop.SendFiles]: PremiumTrialTopFeatures.sendFiles(["/tabs/send"]),
   };
 
-  // Attachments are added from an item's edit screen, so this leads to the vault.
+  // Neither has a screen of its own to open: attachments are added from an item's edit screen and
+  // an item is archived from its menu. Each leads to the vault, where a coach mark points the way.
   private readonly fileAttachments = PremiumTrialExploreFeatures.fileAttachments(["/tabs/vault"]);
-  private readonly archive = PremiumTrialExploreFeatures.archive(["/archive"]);
+  private readonly archive = PremiumTrialExploreFeatures.archive(["/tabs/vault"]);
+  private readonly coachMarks: Record<string, PremiumTrialExploreCoachMark | undefined> = {
+    [this.fileAttachments.testId]: PremiumTrialExploreCoachMark.FileAttachments,
+    [this.archive.testId]: PremiumTrialExploreCoachMark.Archive,
+  };
 
   private readonly verificationCodes = PremiumTrialExploreFeatures.verificationCodes();
 
@@ -60,5 +73,16 @@ export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
           ...this.learnMore,
         ]),
       );
+  }
+
+  /** Asks the vault for the coach mark of a feature that has one. */
+  async openExploreFeature(feature: PremiumTrialExploreFeature): Promise<void> {
+    const coachMark = this.coachMarks[feature.testId];
+    if (coachMark != null) {
+      // The coach mark points at an item, and a search or filter with no matches would hide them
+      // all. Awaited: the vault restores its search and chips from what is stored when it opens.
+      await this.vaultPopupListTableFiltersService.clearFilters();
+      this.premiumTrialTourService.request(coachMark);
+    }
   }
 }

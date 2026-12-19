@@ -186,6 +186,7 @@ describe("VaultPopupListTableComponent", () => {
   const vaultPopupListTableFiltersService = {
     restoreFilters$: jest.fn().mockReturnValue(of({})),
     saveFilters: jest.fn(),
+    clearRequested$: new Subject<void>(),
     filterDialogOpen: signal(false),
     selectedFilters$: of({
       cipherType: null,
@@ -1456,6 +1457,19 @@ describe("VaultPopupListTableComponent", () => {
 
       expect(cipherType.setValue).toHaveBeenCalledWith(undefined);
       expect(organization.setValue).toHaveBeenCalledWith(undefined);
+    });
+
+    it("clears the chips when the filters service is asked to clear them", () => {
+      const cipherType = makeControl("cipherType");
+      (component as any).tableEl = () => ({
+        filterControls: () => [cipherType],
+        filterValues: () => ({}),
+      });
+      expect(cipherType.setValue).not.toHaveBeenCalled();
+
+      vaultPopupListTableFiltersService.clearRequested$.next();
+
+      expect(cipherType.setValue).toHaveBeenCalledWith(undefined);
     });
 
     it("does not call setValue on the search filter control", () => {

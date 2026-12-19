@@ -16,8 +16,10 @@
       {{ "generator" | i18n }}
     </bit-bottom-nav-item>
     @if (sendEnabled()) {
+      <!-- data-nav-page gives popovers a stable selector for a tab. -->
       <bit-bottom-nav-item
         route="/tabs/send"
+        data-nav-page="/tabs/send"
         [icon]="icons.SendInactive"
         [iconActive]="icons.SendActive"
       >
@@ -27,6 +29,7 @@
     @if (healthEnabled()) {
       <bit-bottom-nav-item
         route="/tabs/health"
+        data-nav-page="/tabs/health"
         [icon]="icons.HealthInactive"
         [iconActive]="icons.HealthActive"
       >

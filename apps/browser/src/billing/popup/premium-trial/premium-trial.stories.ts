@@ -227,7 +227,7 @@ const hubProviders = (
                   of([
                     ...[
                       PremiumTrialExploreFeatures.fileAttachments(["/vault"]),
-                      PremiumTrialExploreFeatures.archive(["/archive"]),
+                      PremiumTrialExploreFeatures.archive(["/vault"]),
                       PremiumTrialExploreFeatures.verificationCodes(),
                     ].map((feature, index) => ({
                       ...feature,
