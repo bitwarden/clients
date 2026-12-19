@@ -24,6 +24,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { WhoCanAccessType } from "@bitwarden/common/tools/models/send-who-can-access-type";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
+import { effectiveWhoCanAccess } from "@bitwarden/common/tools/send/send-controls-policy";
 import { SendApiService } from "@bitwarden/common/tools/send/services/send-api.service";
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
 import { AuthType } from "@bitwarden/common/tools/send/types/auth-type";
@@ -270,15 +271,19 @@ export class ShareLinkService {
         ) {
           return false;
         }
-        // Look for any policy that doesn't allow Item-type Sends, doesn't allow the email auth
-        // they require, or disables the Send feature entirely; any of these preclude sharing
+        // Look for any policy that doesn't allow Item-type Sends or disables the Send feature
+        // entirely; either of these precludes sharing
         const policyDisablingItemSends = sendControlsPolicies.find(
           (scp) =>
             (scp.data.allowedSendTypes && !scp.data.allowedSendTypes.includes(SendType.Item)) ||
-            scp.data.whoCanAccess === WhoCanAccessType.PasswordProtected ||
             scp.data.disableSend,
         );
         if (policyDisablingItemSends) {
+          return false;
+        }
+        // Item-type Sends always use email auth, so sharing is precluded when the most restrictive
+        // auth required across all policies is password protection
+        if (effectiveWhoCanAccess(sendControlsPolicies) === WhoCanAccessType.PasswordProtected) {
           return false;
         }
         // If the cipher belongs to an organization that allows admins/owners to access all collection items

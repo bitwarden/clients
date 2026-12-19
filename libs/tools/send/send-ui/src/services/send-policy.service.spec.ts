@@ -12,16 +12,19 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { mockAccountServiceWith } from "@bitwarden/common/spec";
 import { WhoCanAccessType } from "@bitwarden/common/tools/models/send-who-can-access-type";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
-import { PolicyId, UserId } from "@bitwarden/common/types/guid";
+import { OrganizationId, PolicyId, UserId } from "@bitwarden/common/types/guid";
 
 import { SendPolicyService } from "..";
 
 const userId = "test-user-id" as UserId;
 
-function makePolicy(data: Record<string, unknown> | null): Policy {
+function makePolicy(
+  data: Record<string, unknown> | null,
+  organizationId: string = "test-org-id",
+): Policy {
   return new Policy({
     id: "test-policy-id" as PolicyId,
-    organizationId: "test-org-id",
+    organizationId,
     type: PolicyType.DisableSend,
     data: data as PolicyData["data"],
     enabled: true,
@@ -168,6 +171,106 @@ describe("SendPolicyService", () => {
         .mockReturnValue(of([makePolicy({ disableHideEmail: true })]));
 
       expect(await firstValueFrom(service.disableHideEmail$)).toBe(true);
+    });
+  });
+
+  describe("whoCanAccess$", () => {
+    it("emits null when no Send Controls policy sets who can access", async () => {
+      policyServiceMock.policiesByType$
+        .calledWith(PolicyType.SendControls, userId)
+        .mockReturnValue(of([makePolicy(null), makePolicy({})]));
+
+      expect(await firstValueFrom(service.whoCanAccess$)).toBeNull();
+    });
+
+    it.each([
+      [
+        WhoCanAccessType.Any,
+        WhoCanAccessType.PasswordProtected,
+        WhoCanAccessType.PasswordProtected,
+      ],
+      [
+        WhoCanAccessType.PasswordProtected,
+        WhoCanAccessType.SpecificPeople,
+        WhoCanAccessType.SpecificPeople,
+      ],
+      [WhoCanAccessType.Any, WhoCanAccessType.SpecificPeople, WhoCanAccessType.SpecificPeople],
+    ])(
+      "emits the most restrictive of %s and %s across organizations in either order",
+      async (first, second, expected) => {
+        const a = makePolicy({ whoCanAccess: first }, "org-1");
+        const b = makePolicy({ whoCanAccess: second }, "org-2");
+
+        policyServiceMock.policiesByType$
+          .calledWith(PolicyType.SendControls, userId)
+          .mockReturnValue(of([a, b]));
+        expect(await firstValueFrom(service.whoCanAccess$)).toBe(expected);
+
+        policyServiceMock.policiesByType$
+          .calledWith(PolicyType.SendControls, userId)
+          .mockReturnValue(of([b, a]));
+        expect(await firstValueFrom(service.whoCanAccess$)).toBe(expected);
+      },
+    );
+  });
+
+  describe("allowedDomains$", () => {
+    it("emits null when no Send Controls policy specifies domains", async () => {
+      policyServiceMock.policiesByType$
+        .calledWith(PolicyType.SendControls, userId)
+        .mockReturnValue(of([makePolicy(null), makePolicy({ allowedDomains: " , " })]));
+
+      expect(await firstValueFrom(service.allowedDomains$)).toBeNull();
+    });
+
+    it("emits the union of domains across organizations", async () => {
+      policyServiceMock.policiesByType$.calledWith(PolicyType.SendControls, userId).mockReturnValue(
+        of([
+          makePolicy(
+            {
+              whoCanAccess: WhoCanAccessType.SpecificPeople,
+              allowedDomains: "a.com, Shared.com",
+            },
+            "org-1",
+          ),
+          makePolicy({ allowedDomains: "shared.com,b.com" }, "org-2"),
+        ]),
+      );
+
+      expect(await firstValueFrom(service.allowedDomains$)).toEqual([
+        "a.com",
+        "b.com",
+        "shared.com",
+      ]);
+    });
+  });
+
+  describe("deletionDatePolicyInfo$", () => {
+    it("emits null values when no Send Controls policy specifies deletion hours", async () => {
+      policyServiceMock.policiesByType$
+        .calledWith(PolicyType.SendControls, userId)
+        .mockReturnValue(of([makePolicy(null)]));
+
+      expect(await firstValueFrom(service.deletionDatePolicyInfo$)).toEqual({
+        deletionHours: null,
+        orgId: null,
+      });
+    });
+
+    it("emits the shortest deletion hours and its organization in either order", async () => {
+      const a = makePolicy({ deletionHours: 168 }, "org-1");
+      const b = makePolicy({ deletionHours: 24 }, "org-2");
+      const expected = { deletionHours: 24, orgId: "org-2" as OrganizationId };
+
+      policyServiceMock.policiesByType$
+        .calledWith(PolicyType.SendControls, userId)
+        .mockReturnValue(of([a, b]));
+      expect(await firstValueFrom(service.deletionDatePolicyInfo$)).toEqual(expected);
+
+      policyServiceMock.policiesByType$
+        .calledWith(PolicyType.SendControls, userId)
+        .mockReturnValue(of([b, a]));
+      expect(await firstValueFrom(service.deletionDatePolicyInfo$)).toEqual(expected);
     });
   });
 
