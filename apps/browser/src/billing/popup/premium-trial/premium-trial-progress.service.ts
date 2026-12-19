@@ -85,8 +85,9 @@ export const PREMIUM_TRIAL_FEATURES_TRIED = new UserKeyDefinition<
  * features themselves, and counts a feature tried in another window or on another device once
  * its data has synced.
  *
- * Sends and items are read in their Protected Data form and nothing is decrypted: only the type
- * of each Send, whether an item has attachments, an archived date or an authenticator key.
+ * Sends are read in their Protected Data form, and items from the vault's decrypted list. Only the
+ * type of each Send is read, and whether an item has attachments, an archived date or an
+ * authenticator key. The authenticator key itself stays encrypted.
  */
 @Injectable({ providedIn: "root" })
 export class PremiumTrialProgressService {
