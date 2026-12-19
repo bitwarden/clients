@@ -1,4 +1,3 @@
-import * as bigInt from "big-integer";
 import { firstValueFrom, map } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -6,7 +5,6 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import type { MasterPasswordSalt } from "@bitwarden/common/key-management/master-password/types/master-password.types";
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
-import { EFFLongWordList } from "@bitwarden/common/platform/misc/wordlist";
 import { UserId } from "@bitwarden/common/types/guid";
 import { OrgKey, UserKey, MasterKey, ProviderKey } from "@bitwarden/common/types/key";
 // Type-only: @bitwarden/key-management re-exports this package, so a value import would be circular.
@@ -181,14 +179,8 @@ export class DefaultLegacyCompatKeyService implements LegacyCompatKeyServiceAbst
       throw new Error("Public key is required to generate a fingerprint.");
     }
 
-    const keyFingerprint = await this.cryptoFunctionService.hash(publicKey, "sha256");
-    const userFingerprint = await this.cryptoFunctionService.hkdfExpand(
-      keyFingerprint,
-      fingerprintMaterial,
-      32,
-      "sha256",
-    );
-    return this.hashPhrase(userFingerprint);
+    await SdkLoadService.Ready;
+    return PureCrypto.calculate_fingerprint(fingerprintMaterial, publicKey).split("-");
   }
 
   @measured(PERF_TRACK_GROUP, PERF_TRACK)
@@ -206,26 +198,6 @@ export class DefaultLegacyCompatKeyService implements LegacyCompatKeyServiceAbst
     const publicB64 = Utils.fromBufferToB64(encapsulationKey);
     const privateEnc = await this.encryptService.wrapDecapsulationKey(decapsulationKey, key);
     return [publicB64, privateEnc];
-  }
-
-  private async hashPhrase(hash: Uint8Array, minimumEntropy = 64) {
-    const entropyPerWord = Math.log(EFFLongWordList.length) / Math.log(2);
-    let numWords = Math.ceil(minimumEntropy / entropyPerWord);
-
-    const hashArr = Array.from(new Uint8Array(hash));
-    const entropyAvailable = hashArr.length * 4;
-    if (numWords * entropyPerWord > entropyAvailable) {
-      throw new Error("Output entropy of hash function is too small");
-    }
-
-    const phrase: string[] = [];
-    let hashNumber = bigInt.fromArray(hashArr, 256);
-    while (numWords--) {
-      const remainder = hashNumber.mod(EFFLongWordList.length);
-      hashNumber = hashNumber.divide(EFFLongWordList.length);
-      phrase.push(EFFLongWordList[remainder as any]);
-    }
-    return phrase;
   }
 
   /**

@@ -20,7 +20,7 @@ import {
 } from "@bitwarden/common/types/key";
 import type { KdfConfigService, KeyService } from "@bitwarden/key-management";
 import { LogService } from "@bitwarden/logging";
-import { PublicKeyEncryptionAlgorithm, PureCrypto } from "@bitwarden/sdk-internal";
+import { Fingerprint, PublicKeyEncryptionAlgorithm, PureCrypto } from "@bitwarden/sdk-internal";
 
 import { CryptoFunctionService } from "../abstractions/crypto-function.service";
 import { EncryptService } from "../abstractions/encrypt.service";
@@ -284,62 +284,30 @@ describe("legacyCompatKeyService", () => {
   });
 
   describe("getFingerprint", () => {
-    const mockFingerprintMaterial = "test@example.com";
-    const mockPublicKey = new Uint8Array(256);
-    const mockKeyFingerprint = Utils.fromB64ToArray("nfG2jTrJilBEsSrg7ffe9exE9PlClem4P2bxlQ6rNbs=");
-    const mockUserFingerprint = Utils.fromB64ToArray(
-      "V5AQSk83YXd6kZqCncC6d9J72R7UZ60Xl1eIoDoWgTc=",
-    );
-    const expectedFingerprint = ["predefine", "hunting", "pastime", "enrich", "unhearing"];
-
-    beforeEach(() => {
-      cryptoFunctionService.hash.mockResolvedValue(mockKeyFingerprint);
-      cryptoFunctionService.hkdfExpand.mockResolvedValue(mockUserFingerprint);
-    });
+    const fingerprintMaterial = "test@example.com";
+    const publicKey = new Uint8Array(256);
 
     test.each([null as unknown as Uint8Array, undefined as unknown as Uint8Array])(
       "throws when publicKey is %s",
       async (publicKey) => {
+        jest.spyOn(PureCrypto, "calculate_fingerprint");
+
         await expect(
-          legacyCompatKeyService.getFingerprint(mockFingerprintMaterial, publicKey),
+          legacyCompatKeyService.getFingerprint(fingerprintMaterial, publicKey),
         ).rejects.toThrow("Public key is required to generate a fingerprint.");
-        expect(cryptoFunctionService.hash).not.toHaveBeenCalled();
-        expect(cryptoFunctionService.hkdfExpand).not.toHaveBeenCalled();
+        expect(PureCrypto.calculate_fingerprint).not.toHaveBeenCalled();
       },
     );
 
-    it("generates fingerprint successfully", async () => {
-      const result = await legacyCompatKeyService.getFingerprint(
-        mockFingerprintMaterial,
-        mockPublicKey,
-      );
+    it("splits the SDK fingerprint into words", async () => {
+      jest
+        .spyOn(PureCrypto, "calculate_fingerprint")
+        .mockReturnValue("predefine-hunting-pastime-enrich-unhearing" as Fingerprint);
 
-      expect(result).toEqual(expectedFingerprint);
-      expect(cryptoFunctionService.hash).toHaveBeenCalledWith(mockPublicKey, "sha256");
-      expect(cryptoFunctionService.hkdfExpand).toHaveBeenCalledWith(
-        mockKeyFingerprint,
-        mockFingerprintMaterial,
-        32,
-        "sha256",
-      );
-    });
+      const result = await legacyCompatKeyService.getFingerprint(fingerprintMaterial, publicKey);
 
-    it("throws when entropy of hash function is too small", async () => {
-      const keyFingerprint = new Uint8Array(3);
-      cryptoFunctionService.hash.mockResolvedValue(keyFingerprint);
-      cryptoFunctionService.hkdfExpand.mockResolvedValue(new Uint8Array(3));
-
-      await expect(
-        legacyCompatKeyService.getFingerprint(mockFingerprintMaterial, mockPublicKey),
-      ).rejects.toThrow("Output entropy of hash function is too small");
-
-      expect(cryptoFunctionService.hash).toHaveBeenCalledWith(mockPublicKey, "sha256");
-      expect(cryptoFunctionService.hkdfExpand).toHaveBeenCalledWith(
-        keyFingerprint,
-        mockFingerprintMaterial,
-        32,
-        "sha256",
-      );
+      expect(result).toEqual(["predefine", "hunting", "pastime", "enrich", "unhearing"]);
+      expect(PureCrypto.calculate_fingerprint).toHaveBeenCalledWith(fingerprintMaterial, publicKey);
     });
   });
 

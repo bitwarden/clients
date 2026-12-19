@@ -5,6 +5,7 @@ import { FormBuilder, FormsModule, ReactiveFormsModule } from "@angular/forms";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import {
   AsyncActionsModule,
   ButtonModule,
@@ -15,8 +16,7 @@ import {
   LinkModule,
   TypographyModule,
 } from "@bitwarden/components";
-// eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { PureCrypto } from "@bitwarden/sdk-internal";
 
 type AccountRecoveryTrustDialogData = {
   /** display name of the user */
@@ -67,7 +67,6 @@ export class AccountRecoveryTrustComponent implements OnInit {
   constructor(
     @Inject(DIALOG_DATA) protected params: AccountRecoveryTrustDialogData,
     private formBuilder: FormBuilder,
-    private legacyCompatKeyService: LegacyCompatKeyService,
     private logService: LogService,
     private dialogRef: DialogRef<boolean>,
   ) {}
@@ -79,13 +78,11 @@ export class AccountRecoveryTrustComponent implements OnInit {
       if (this.params.fingerprint != null) {
         this.fingerprint = this.params.fingerprint;
       } else if (this.params.publicKey != null) {
-        const fingerprint = await this.legacyCompatKeyService.getFingerprint(
+        await SdkLoadService.Ready;
+        this.fingerprint = PureCrypto.calculate_fingerprint(
           this.params.orgId,
           this.params.publicKey,
         );
-        if (fingerprint != null) {
-          this.fingerprint = fingerprint.join("-");
-        }
       }
     } catch (e) {
       this.logService.error(e);
