@@ -7,7 +7,6 @@ import {
   signal,
   viewChild,
 } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 
 import {
   ButtonModule,
@@ -38,9 +37,9 @@ export type PremiumTrialWelcomeDialogData = {
 /**
  * Welcomes a new user who was given a reverse Premium trial: says premium is unlocked for the
  * length of the trial with no card, and offers the two ways to get items into the vault. Its
- * illustration is the design's vault animation, played once. It jumps to its end state when the
- * sheet closes or a choice is made, and is shown at its end state to a user who prefers reduced
- * motion. Where video is not supported the still end state is shown instead.
+ * illustration is the design's vault animation, played once. It jumps to its end state when a
+ * choice is made, and is shown at its end state to a user who prefers reduced motion. Where video
+ * is not supported the still end state is shown instead.
  */
 @Component({
   templateUrl: "./premium-trial-welcome-dialog.component.html",
@@ -61,7 +60,6 @@ export class PremiumTrialWelcomeDialogComponent {
 
   constructor() {
     afterNextRender(() => this.startAnimation());
-    this.dialogRef.closed.pipe(takeUntilDestroyed()).subscribe(() => this.showEndState());
   }
 
   static open(dialogService: DialogService, data: PremiumTrialWelcomeDialogData) {
