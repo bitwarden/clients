@@ -2,6 +2,7 @@ import { inject, Injectable, Injector } from "@angular/core";
 import { toObservable } from "@angular/core/rxjs-interop";
 import { map, switchMap, combineLatest, zip, filter, firstValueFrom } from "rxjs";
 
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { AutomaticUserConfirmationService } from "@bitwarden/auto-confirm";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
@@ -37,6 +38,7 @@ const NEW_EXPERIENCE_DARK_IMG = "images/new-experience/new-experience.dark.png";
 @Injectable()
 export class WebVaultPromptService {
   private unifiedUpgradePromptService = inject(UnifiedUpgradePromptService);
+  private premiumTrialEndPromptService = inject(PremiumTrialEndPromptService);
   private vaultItemTransferService = inject(VaultItemsTransferService);
   private policyService = inject(PolicyService);
   private accountService = inject(AccountService);
@@ -98,6 +100,10 @@ export class WebVaultPromptService {
     }
 
     if (await this.conditionallyOpenAutoConfirmDialog()) {
+      return;
+    }
+
+    if (await this.premiumTrialEndPromptService.promptIfDue(userId)) {
       return;
     }
 
