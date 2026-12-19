@@ -26,7 +26,7 @@ dependency on the device's armv7 `nodejs`.
 
 ## Package
 
-`bitwarden-cli-2026.11.2-r0.noarch.apk`
+`bitwarden-cli-2026.11.2-r0.apk`
 
 - Installed size: ~68 MB
 - Compressed apk: ~19 MB
@@ -55,10 +55,10 @@ verifies every dependency against its registry integrity hash.
 ## Install
 
 ```sh
-scp bitwarden-cli-2026.11.2-r0.noarch.apk chris-6b269424.rsa.pub groupernura:
+scp bitwarden-cli-2026.11.2-r0.apk chris-6b269424.rsa.pub groupernura:
 ssh groupernura
 sudo cp chris-6b269424.rsa.pub /etc/apk/keys/
-sudo apk add --force-non-repository ./bitwarden-cli-2026.11.2-r0.noarch.apk
+sudo apk add --force-non-repository ./bitwarden-cli-2026.11.2-r0.apk
 bw --version
 ```
 
