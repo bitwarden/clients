@@ -37,6 +37,7 @@ import { PlanInterval, PlanType, ProductTierType } from "@bitwarden/common/billi
 import { OrganizationSubscriptionResponse } from "@bitwarden/common/billing/models/response/organization-subscription.response";
 import { PlanResponse } from "@bitwarden/common/billing/models/response/plan.response";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { OrganizationKeysService } from "@bitwarden/common/key-management/keys/services/abstractions/organization-keys.service";
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -52,9 +53,6 @@ import {
   SpinnerComponent,
   ToastService,
 } from "@bitwarden/components";
-import { KeyService } from "@bitwarden/key-management";
-// eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { CartSummaryComponent } from "@bitwarden/pricing";
 import {
   OrganizationPlanChangePreviewRequest,
@@ -344,8 +342,7 @@ export class ChangePlanDialogComponent implements OnInit, OnDestroy {
     private toastService: ToastService,
     private apiService: ApiService,
     private i18nService: I18nService,
-    private keyService: KeyService,
-    private legacyCompatKeyService: LegacyCompatKeyService,
+    private organizationKeysService: OrganizationKeysService,
     private router: Router,
     private syncService: SyncService,
     private policyService: PolicyService,
@@ -899,13 +896,11 @@ export class ChangePlanDialogComponent implements OnInit, OnDestroy {
       const userId = await firstValueFrom(
         this.accountService.activeAccount$.pipe(map((a) => a?.id)),
       );
-      const orgShareKey = await firstValueFrom(
-        this.keyService
-          .orgKeys$(userId)
-          .pipe(map((orgKeys) => orgKeys?.[this.organizationId as OrganizationId] ?? null)),
+      const keyPair = await this.organizationKeysService.makeKeyPairForBackfill(
+        userId,
+        this.organizationId as OrganizationId,
       );
-      const orgKeys = await this.legacyCompatKeyService.makeKeyPair(orgShareKey);
-      request.keys = new OrganizationKeysRequest(orgKeys[0], orgKeys[1].encryptedString);
+      request.keys = new OrganizationKeysRequest(keyPair.publicKey, keyPair.encryptedPrivateKey);
     }
 
     await this.organizationApiService.upgrade(this.organizationId, request);

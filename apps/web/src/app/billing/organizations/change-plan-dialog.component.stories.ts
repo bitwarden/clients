@@ -14,14 +14,13 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { PlanType, ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationSubscriptionResponse } from "@bitwarden/common/billing/models/response/organization-subscription.response";
 import { PlanResponse } from "@bitwarden/common/billing/models/response/plan.response";
+import { OrganizationKeysService } from "@bitwarden/common/key-management/keys/services/abstractions/organization-keys.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
-// eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { Cart } from "@bitwarden/pricing";
 import { SubscriberBillingClient } from "@bitwarden/web-vault/app/billing/clients";
 
@@ -182,8 +181,9 @@ const mockOrganizationService = { organizations$: () => of([mockOrganization]) }
 const mockOrganizationApiService: Partial<OrganizationApiServiceAbstraction> = {};
 const mockPolicyService = { policiesByType$: () => of([]), policyAppliesToUser$: () => of(false) };
 const mockKeyService = { orgKeys$: () => of({}) };
-const mockLegacyCompatKeyService = {
-  makeKeyPair: () => Promise.resolve(["publicKey", { encryptedString: "encryptedPrivateKey" }]),
+const mockOrganizationKeysService = {
+  makeKeyPairForBackfill: () =>
+    Promise.resolve({ publicKey: "publicKey", encryptedPrivateKey: "encryptedPrivateKey" }),
 };
 const mockSyncService: Partial<SyncService> = { fullSync: () => Promise.resolve(true) };
 const mockMessagingService = { send: () => {} };
@@ -226,7 +226,7 @@ export default {
         { provide: ToastService, useValue: mockToastService },
         { provide: ApiService, useValue: mockApiService },
         { provide: KeyService, useValue: mockKeyService },
-        { provide: LegacyCompatKeyService, useValue: mockLegacyCompatKeyService },
+        { provide: OrganizationKeysService, useValue: mockOrganizationKeysService },
         { provide: Router, useValue: mockRouter },
         { provide: SyncService, useValue: mockSyncService },
         { provide: PolicyService, useValue: mockPolicyService },
