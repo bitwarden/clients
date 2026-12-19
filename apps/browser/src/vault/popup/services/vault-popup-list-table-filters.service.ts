@@ -9,6 +9,7 @@ import {
   of,
   shareReplay,
   startWith,
+  Subject,
   switchMap,
   take,
 } from "rxjs";
@@ -369,14 +370,14 @@ export class VaultPopupListTableFiltersService {
     }));
   }
 
-  private readonly clearRequests = signal(0);
+  private readonly clearRequests = new Subject<void>();
 
-  /** Counts the calls to {@link clearFilters}, so a mounted table can clear the chips it holds. */
-  readonly clearFiltersRequests = this.clearRequests.asReadonly();
+  /** Emits on each call to {@link clearFilters}, so a mounted table can clear the chips it holds. */
+  readonly clearRequested$ = this.clearRequests.asObservable();
 
   /**
    * Clears the search and chip selection of the active user's vault in view: what is stored, and
-   * through {@link clearFiltersRequests} what a mounted table shows. Await it before a navigation
+   * through {@link clearRequested$} what a mounted table shows. Await it before a navigation
    * that restores the table.
    */
   async clearFilters(): Promise<void> {
@@ -386,7 +387,7 @@ export class VaultPopupListTableFiltersService {
     }
 
     const key = this.activeScopeKey();
-    this.clearRequests.update((requests) => requests + 1);
+    this.clearRequests.next();
     await Promise.all([
       this.setSearchText(""),
       this.stateProvider

@@ -302,13 +302,15 @@ describe("VaultPopupListTableFiltersService — per-vault filters", () => {
       expect(service.searchText()).toBe("");
     });
 
-    it("counts each request, for a mounted table to act on", async () => {
-      const before = service.clearFiltersRequests();
+    it("announces each request, for a mounted table to act on", async () => {
+      let requests = 0;
+      const subscription = service.clearRequested$.subscribe(() => requests++);
 
       await service.clearFilters();
       await service.clearFilters();
 
-      expect(service.clearFiltersRequests()).toBe(before + 2);
+      expect(requests).toBe(2);
+      subscription.unsubscribe();
     });
   });
 
