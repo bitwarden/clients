@@ -1181,6 +1181,18 @@ describe("VaultComponent", () => {
       }),
     );
 
+    it("tells the trial only after the welcome and new experience prompts have opened", fakeAsync(() => {
+      importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(false);
+
+      initVault();
+
+      const told = premiumTrialFirstRunSvc.promptsOpened.mock.invocationCallOrder[0];
+      expect(told).toBeGreaterThan(
+        premiumTrialWelcomeSvc.conditionallyOpen.mock.invocationCallOrder[0],
+      );
+      expect(told).toBeGreaterThan(newExperienceDialogSpy.mock.invocationCallOrder[0]);
+    }));
+
     it("holds the trial welcome back on an open that showed the result of an import", fakeAsync(() => {
       importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(true);
 
