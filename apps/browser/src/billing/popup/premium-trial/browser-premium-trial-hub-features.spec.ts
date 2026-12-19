@@ -1,41 +1,41 @@
 import { TestBed } from "@angular/core/testing";
 import { BehaviorSubject, firstValueFrom } from "rxjs";
 
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { UserId } from "@bitwarden/common/types/guid";
-
-import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
 
 import { BrowserPremiumTrialHubFeatures } from "./browser-premium-trial-hub-features";
 import {
+  PremiumTrialTourStop,
   PremiumTrialProgress,
   PremiumTrialProgressService,
 } from "./premium-trial-progress.service";
 
 describe("BrowserPremiumTrialHubFeatures", () => {
   const userId = "user-1" as UserId;
-  let healthEnabled$: BehaviorSubject<boolean>;
-  let sharingEnabled$: BehaviorSubject<boolean>;
-  let getFeatureFlag$: jest.Mock;
+  const { Health, ShareViaLink, SendFiles } = PremiumTrialTourStop;
+  let available$: BehaviorSubject<PremiumTrialTourStop[]>;
   let progress$: BehaviorSubject<PremiumTrialProgress>;
   let sut: BrowserPremiumTrialHubFeatures;
 
+  const nothingTried: PremiumTrialProgress = {
+    health: false,
+    shareViaLink: false,
+    sendFiles: false,
+    fileAttachments: false,
+    archive: false,
+    verificationCodes: false,
+  };
+
   beforeEach(() => {
-    healthEnabled$ = new BehaviorSubject<boolean>(true);
-    sharingEnabled$ = new BehaviorSubject<boolean>(true);
-    getFeatureFlag$ = jest.fn().mockReturnValue(sharingEnabled$);
-    progress$ = new BehaviorSubject<PremiumTrialProgress>({
-      health: false,
-      shareViaLink: false,
-      sendFiles: false,
-    });
+    available$ = new BehaviorSubject<PremiumTrialTourStop[]>([Health, ShareViaLink, SendFiles]);
+    progress$ = new BehaviorSubject<PremiumTrialProgress>(nothingTried);
     TestBed.configureTestingModule({
       providers: [
         BrowserPremiumTrialHubFeatures,
-        { provide: ConfigService, useValue: { getFeatureFlag$ } },
-        { provide: HealthAccessService, useValue: { healthEnabled$: () => healthEnabled$ } },
-        { provide: PremiumTrialProgressService, useValue: { progress$: () => progress$ } },
+        {
+          provide: PremiumTrialProgressService,
+          useValue: { availableFeatures$: () => available$, progress$: () => progress$ },
+        },
       ],
     });
     sut = TestBed.inject(BrowserPremiumTrialHubFeatures);
@@ -44,7 +44,7 @@ describe("BrowserPremiumTrialHubFeatures", () => {
   const topFeatures = () => firstValueFrom(sut.topFeatures$(userId));
   const testIds = async () => (await topFeatures()).map((f) => f.testId);
 
-  it("offers Health, share via link and send files when Health is available", async () => {
+  it("offers Health, share via link and send files when the user can open them all", async () => {
     expect(await testIds()).toEqual([
       "premium-trial-hub-health",
       "premium-trial-hub-share",
@@ -52,19 +52,12 @@ describe("BrowserPremiumTrialHubFeatures", () => {
     ]);
   });
 
-  it("leaves out Health when the user cannot open it", async () => {
-    // Health is behind its own flag and organization rules. Its route guard would bounce the user.
-    healthEnabled$.next(false);
-
+  it("leaves out a feature the user cannot open", async () => {
+    available$.next([ShareViaLink, SendFiles]);
     expect(await testIds()).toEqual(["premium-trial-hub-share", "premium-trial-hub-send"]);
-  });
 
-  it("leaves out share via link while sharing an item by link is behind its flag", async () => {
-    // With the flag off no item offers sharing, so the row could never be completed.
-    sharingEnabled$.next(false);
-
+    available$.next([Health, SendFiles]);
     expect(await testIds()).toEqual(["premium-trial-hub-health", "premium-trial-hub-send"]);
-    expect(getFeatureFlag$).toHaveBeenCalledWith(FeatureFlag.PM34203TemporaryItemSharing);
   });
 
   it("points each feature at its extension tab", async () => {
@@ -78,13 +71,15 @@ describe("BrowserPremiumTrialHubFeatures", () => {
   });
 
   it("marks each feature completed from the user's progress", async () => {
-    progress$.next({ health: true, shareViaLink: false, sendFiles: true });
+    progress$.next({ ...nothingTried, health: true, sendFiles: true });
 
     expect((await topFeatures()).map((f) => f.completed)).toEqual([true, false, true]);
   });
 
+  const exploreMore = () => firstValueFrom(sut.exploreMoreFeatures$(userId));
+
   it("offers the rest of premium to explore, in the designed order", async () => {
-    const explore = await firstValueFrom(sut.exploreMoreFeatures$());
+    const explore = await exploreMore();
 
     expect(explore.map((f) => f.titleKey)).toEqual([
       "premiumTrialFileAttachments",
@@ -93,7 +88,6 @@ describe("BrowserPremiumTrialHubFeatures", () => {
       "premiumTrialEmergencyAccess",
       "premiumTrialPrioritySupport",
     ]);
-    // The two that can be tried in the extension lead somewhere; the rest link to help.
     expect(explore.map((f) => f.route)).toEqual([
       ["/tabs/vault"],
       ["/archive"],
@@ -104,5 +98,26 @@ describe("BrowserPremiumTrialHubFeatures", () => {
     expect(
       explore.slice(2).every((f) => f.learnMoreUrl?.startsWith("https://bitwarden.com/")),
     ).toBe(true);
+  });
+
+  it("starts with no Explore more row completed", async () => {
+    expect((await exploreMore()).map((f) => f.completed)).toEqual([
+      false,
+      false,
+      false,
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it.each([
+    ["fileAttachments", "premiumTrialFileAttachments"],
+    ["archive", "premiumTrialArchive"],
+    ["verificationCodes", "premiumTrialVerificationCodes"],
+  ] as const)("marks only the %s row completed once it is tried", async (field, titleKey) => {
+    progress$.next({ ...nothingTried, [field]: true });
+
+    const completed = (await exploreMore()).filter((f) => f.completed);
+    expect(completed.map((f) => f.titleKey)).toEqual([titleKey]);
   });
 });
