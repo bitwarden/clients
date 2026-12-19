@@ -2,7 +2,6 @@ import { importProvidersFrom } from "@angular/core";
 import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { Meta, StoryObj, applicationConfig } from "@storybook/angular";
 import { of } from "rxjs";
-import { action } from "storybook/actions";
 import { ZXCVBNResult } from "zxcvbn";
 
 import { AuditService } from "@bitwarden/common/abstractions/audit.service";
@@ -10,14 +9,12 @@ import { PolicyService } from "@bitwarden/common/admin-console/abstractions/poli
 import { MasterPasswordPolicyOptions } from "@bitwarden/common/admin-console/models/domain/master-password-policy-options";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { MasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { PasswordStrengthServiceAbstraction } from "@bitwarden/common/tools/password-strength";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components";
 import { PasswordGenerationServiceAbstraction } from "@bitwarden/generator-legacy";
 import { KdfConfigService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
@@ -66,13 +63,6 @@ export default {
           useValue: {},
         },
         {
-          provide: PlatformUtilsService,
-          useValue: {
-            launchUri: () => Promise.resolve(true),
-            copyToClipboard: () => true,
-          },
-        },
-        {
           provide: DialogService,
           useValue: {
             openSimpleDialog: () => Promise.resolve(true),
@@ -110,22 +100,10 @@ export default {
           } as Partial<PasswordStrengthServiceAbstraction>,
         },
         {
-          provide: ToastService,
-          useValue: {
-            showToast: action("ToastService.showToast"),
-          } as Partial<ToastService>,
-        },
-        {
           provide: PasswordGenerationServiceAbstraction,
           useValue: {
             getOptions: () => ({}),
             generatePassword: () => "generated-password",
-          },
-        },
-        {
-          provide: ValidationService,
-          useValue: {
-            showError: () => ["validation error"],
           },
         },
       ],
