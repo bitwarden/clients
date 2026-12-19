@@ -740,7 +740,6 @@ const safeProviders: SafeProvider[] = [
     provide: CipherServiceAbstraction,
     useFactory: (
       keyService: KeyService,
-      legacyCompatKeyService: LegacyCompatKeyService,
       domainSettingsService: DomainSettingsService,
       apiService: ApiServiceAbstraction,
       i18nService: I18nServiceAbstraction,
@@ -756,7 +755,6 @@ const safeProviders: SafeProvider[] = [
     ) =>
       new CipherService(
         keyService,
-        legacyCompatKeyService,
         domainSettingsService,
         apiService,
         i18nService,
@@ -772,7 +770,6 @@ const safeProviders: SafeProvider[] = [
       ),
     deps: [
       KeyService,
-      LegacyCompatKeyService,
       DomainSettingsService,
       ApiServiceAbstraction,
       I18nServiceAbstraction,

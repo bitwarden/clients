@@ -299,7 +299,6 @@ const safeProviders: SafeProvider[] = [
     deps: [
       MessageListener,
       KeyService,
-      LegacyCompatKeyService,
       DomainSettingsService,
       ApiService,
       I18nServiceAbstraction,
