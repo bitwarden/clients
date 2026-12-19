@@ -50,9 +50,9 @@
                 ) | i18n
               }}</span
             >
-            @if (sessions.supported && sessions.kind === "entra") {
+            @if (endingSessionsHintKey; as hintKey) {
               <p class="tw-m-0 tw-mt-1 tw-text-xs tw-text-muted">
-                {{ "pamTargetSystemEndingSessionsEntraHint" | i18n }}
+                {{ hintKey | i18n }}
               </p>
             }
           </dd>

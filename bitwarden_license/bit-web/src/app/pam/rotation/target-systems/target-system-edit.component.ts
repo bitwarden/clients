@@ -101,7 +101,7 @@ import { RotationLoadingAnnouncerComponent } from "../rotation-loading-announcer
 import { RotationSdkService } from "../rotation-sdk.service";
 
 import { confirmDeactivateTargetSystem, confirmDeleteTargetSystem } from "./target-system-dialogs";
-import { targetSystemKindLabelKey } from "./target-system-label";
+import { endingSessionsHintKey, targetSystemKindLabelKey } from "./target-system-label";
 import { resolveTargetSystemStatus, targetSystemStatusBadge } from "./target-system-status";
 import { TargetSystemsService } from "./target-systems.service";
 
@@ -145,6 +145,8 @@ const SESSION_TERMINATION_CAPABILITY: Partial<
   [TargetSystemKind.Entra]: "always",
   [TargetSystemKind.CustomScript]: "operatorDeclared",
   [TargetSystemKind.ActiveDirectory]: "never",
+  [TargetSystemKind.Database]: "always",
+  [TargetSystemKind.HostLocalAdmin]: "always",
 };
 
 type PolicyControls = {
@@ -451,6 +453,8 @@ export class TargetSystemEditComponent implements HasUnsavedChangesDialog, OnDes
   protected readonly kindOptions = [
     { value: TargetSystemKind.Entra, label: "pamTargetSystemTypeEntra" },
     { value: TargetSystemKind.ActiveDirectory, label: "pamTargetSystemTypeActiveDirectory" },
+    { value: TargetSystemKind.Database, label: "pamTargetSystemTypeDatabase" },
+    { value: TargetSystemKind.HostLocalAdmin, label: "pamTargetSystemTypeHostLocalAdmin" },
     { value: TargetSystemKind.CustomScript, label: "pamTargetSystemTypeCustomScript" },
   ] as const;
 
@@ -561,6 +565,30 @@ export class TargetSystemEditComponent implements HasUnsavedChangesDialog, OnDes
    * opts in through the "supportsSessionTermination" checkbox instead.
    */
   protected readonly endsSessions = computed(() => this.sessionTerminationAlways());
+
+  protected readonly endingSessionsHintKey = computed(() =>
+    endingSessionsHintKey(this.selectedKind()),
+  );
+
+  /**
+   * What the System type field needs to say about the chosen kind. Database and host targets keep
+   * their engine, login and transport settings on the access connector, so the page has no fields
+   * for them.
+   */
+  protected readonly kindSystemTypeHintKey = computed(() => {
+    switch (this.selectedKind()) {
+      case TargetSystemKind.Database:
+        return "pamTargetSystemSystemTypeDatabaseHint";
+      case TargetSystemKind.HostLocalAdmin:
+        return "pamTargetSystemSystemTypeHostHint";
+      default:
+        return null;
+    }
+  });
+
+  protected readonly systemTypeHintKey = computed(
+    () => this.kindSystemTypeHintKey() ?? "pamTargetSystemSystemTypeHint",
+  );
 
   /** A custom script sealed as ending sessions, with the box unchecked on the edit page. */
   protected showSessionTerminationWithdrawn(): boolean {
@@ -846,6 +874,18 @@ export class TargetSystemEditComponent implements HasUnsavedChangesDialog, OnDes
         this.createForm.patchValue({
           method: TargetSystemMethod.Automatic,
           kind: TargetSystemKind.ActiveDirectory,
+        });
+        break;
+      case "database":
+        this.createForm.patchValue({
+          method: TargetSystemMethod.Automatic,
+          kind: TargetSystemKind.Database,
+        });
+        break;
+      case "host-local-admin":
+        this.createForm.patchValue({
+          method: TargetSystemMethod.Automatic,
+          kind: TargetSystemKind.HostLocalAdmin,
         });
         break;
       case "custom-script":

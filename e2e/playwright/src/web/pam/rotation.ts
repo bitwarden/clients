@@ -26,13 +26,17 @@ const CONNECTORS_EMPTY_REGISTER_BUTTON = "#access-connectors-tab_button_register
 const ASSIGN_TARGET_SELECT = "#assign-target-dialog_select_target";
 const ASSIGN_TARGET_CONFIRM_BUTTON = "#assign-target-dialog_button_confirm";
 
-const TARGET_SYSTEM_TEMPLATE_BUTTON = "#target-systems-empty-state_button_template-";
-const TARGET_SYSTEM_NAME_BUTTON = "target-systems-tab_button_name-";
+/** Suffixed with the template's key, e.g. `target-systems-empty-state-template-button-entra`. */
+const TARGET_SYSTEM_TEMPLATE_BUTTON = "target-systems-empty-state-template-button-";
+const TARGET_SYSTEM_NAME_BUTTON = "target-systems-tab-name-button";
+const TARGET_SYSTEM_TYPE_CELL = "target-systems-tab-type-cell";
 
-const TARGET_SYSTEM_NAME_INPUT = "#target-system-edit_input_name";
+const TARGET_SYSTEM_NAME_INPUT = "target-system-edit-name-input";
 const TARGET_SYSTEM_ENDS_SESSIONS_CHECKBOX = "#target-system-edit_checkbox_session-termination";
+const TARGET_SYSTEM_SYSTEM_TYPE = "target-system-edit-system-type";
+const TARGET_SYSTEM_ENDING_SESSIONS = "target-system-edit-ending-sessions";
 const TARGET_SYSTEM_CHOSEN_CONNECTORS = "target-system-edit-chosen-connectors";
-const TARGET_SYSTEM_SAVE_BUTTON = "#target-system-edit_button_save";
+const TARGET_SYSTEM_SAVE_BUTTON = "target-system-edit-save-button";
 
 const CREDENTIAL_NAME_BUTTON = "managed-credentials-tab_button_name_";
 const CREDENTIAL_OPTIONS_BUTTON = "managed-credentials-tab_menu-trigger_";
@@ -56,7 +60,8 @@ export type RotationTab = "managed-credentials" | "target-systems" | "access-con
  * Starts a target system from one of the starter templates the empty Target systems tab offers,
  * which picks its method and system type.
  */
-export type TargetSystemTemplate = "manual" | "entra" | "active-directory" | "custom-script";
+export type TargetSystemTemplate =
+  "manual" | "entra" | "active-directory" | "database" | "host-local-admin" | "custom-script";
 
 /**
  * The Admin Console's credential rotation pages, `/organizations/{id}/pam/rotation`: managed
@@ -207,6 +212,8 @@ export class AccessConnectorTokenDialog {
 
 /** The Target systems tab: the systems whose accounts managed credentials rotate on. */
 export class TargetSystemsTab {
+  /** Each row's System type cell, in the table's order. */
+  readonly typeCells: Locator;
   private readonly rotation: RotationPage;
 
   constructor(
@@ -214,6 +221,7 @@ export class TargetSystemsTab {
     organizationId: string,
   ) {
     this.rotation = new RotationPage(page, organizationId);
+    this.typeCells = page.getByTestId(TARGET_SYSTEM_TYPE_CELL);
   }
 
   async goto() {
@@ -222,7 +230,7 @@ export class TargetSystemsTab {
 
   /** Starts a target system from a template, which only the empty tab offers. */
   async createFromTemplate(template: TargetSystemTemplate): Promise<TargetSystemEditPage> {
-    await this.page.locator(TARGET_SYSTEM_TEMPLATE_BUTTON + template).click();
+    await this.page.getByTestId(TARGET_SYSTEM_TEMPLATE_BUTTON + template).click();
     return new TargetSystemEditPage(this.page);
   }
 
@@ -236,7 +244,7 @@ export class TargetSystemsTab {
   }
 
   nameButton(name: string): Locator {
-    return this.rotation.nameButton(TARGET_SYSTEM_NAME_BUTTON, name);
+    return this.page.getByTestId(TARGET_SYSTEM_NAME_BUTTON).filter({ hasText: exactly(name) });
   }
 
   async open(name: string): Promise<TargetSystemEditPage> {
@@ -250,18 +258,27 @@ export class TargetSystemEditPage {
   readonly name: Locator;
   /** A custom script's opt-in to ending the account's sessions when its credential rotates. */
   readonly endsSessions: Locator;
+  /** A saved automatic system's type, which cannot change once created. */
+  readonly systemType: Locator;
+  /** Whether rotating a credential ends the account's sessions, and how the system does it. */
+  readonly endingSessions: Locator;
   /** The connectors assigned to the system, by name. */
   readonly chosenConnectors: Locator;
 
   constructor(private readonly page: Page) {
-    this.name = page.locator(TARGET_SYSTEM_NAME_INPUT);
+    this.name = page.getByTestId(TARGET_SYSTEM_NAME_INPUT);
     this.endsSessions = page.locator(TARGET_SYSTEM_ENDS_SESSIONS_CHECKBOX);
+    this.systemType = page.getByTestId(TARGET_SYSTEM_SYSTEM_TYPE);
+    this.endingSessions = page.getByTestId(TARGET_SYSTEM_ENDING_SESSIONS);
     this.chosenConnectors = page.getByTestId(TARGET_SYSTEM_CHOSEN_CONNECTORS);
   }
 
-  /** Saves, which returns to the list. */
+  /**
+   * Saves. A new system returns to the list; a saved one stays open, and its save button hides
+   * once nothing is left to save.
+   */
   async save() {
-    const save = this.page.locator(TARGET_SYSTEM_SAVE_BUTTON);
+    const save = this.page.getByTestId(TARGET_SYSTEM_SAVE_BUTTON);
     await save.click();
     await expect(save).toBeHidden();
   }
