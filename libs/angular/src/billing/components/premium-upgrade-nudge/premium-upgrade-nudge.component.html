@@ -45,10 +45,24 @@
   }
 </ng-template>
 
-<bit-dialog>
-  <span bitDialogTitle>{{ options.titleKey | i18n }}</span>
-  <app-premium-pill bitDialogHeaderEnd class="tw-flex tw-shrink-0" />
+<bit-dialog [title]="options.titleKey | i18n">
+  <bit-icon-tile
+    slot="start"
+    icon="bwi-premium"
+    [variant]="premiumTileVariant"
+    [class]="sheet ? '' : 'max-[379px]:tw-hidden'"
+  />
+  <app-premium-pill
+    bitDialogHeaderEnd
+    class="tw-hidden tw-shrink-0"
+    [class]="sheet ? 'min-[380px]:tw-flex' : 'min-[480px]:tw-flex'"
+  />
   <div bitDialogContent>
+    <app-premium-pill
+      class="tw-mb-2 tw-flex"
+      [class]="sheet ? 'min-[380px]:tw-hidden' : 'min-[480px]:tw-hidden'"
+      data-testid="premium-upgrade-nudge-narrow-badge"
+    />
     <ng-container [ngTemplateOutlet]="body" />
     @if (sheet) {
       <button
@@ -77,9 +91,6 @@
       </button>
     } @else {
       <ng-container [ngTemplateOutlet]="priceLine" />
-      <div
-        class="tw--mx-6 tw-mt-4 tw-border-0 tw-border-t tw-border-solid tw-border-border-base"
-      ></div>
     }
   </div>
   @if (!sheet) {

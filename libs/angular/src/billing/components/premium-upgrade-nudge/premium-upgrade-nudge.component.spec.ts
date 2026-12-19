@@ -145,7 +145,65 @@ describe("PremiumUpgradeNudgeComponent", () => {
     expect(query("[data-testid='bit-dialog-title']")?.textContent).toContain("nudgeTitle");
     expect(text()).toContain("nudgeDescription");
     expect(query("app-premium-pill [bitBadge]")?.textContent?.trim()).toBe("premium");
+    expect(query("[data-testid='bit-dialog-title'] app-premium-pill")).toBeNull();
+    expect(query("header app-premium-pill")).not.toBeNull();
+    expect(query("bit-icon-tile[slot=start]")).not.toBeNull();
+    expect(query("bit-icon-tile[slot=start] [role='img']")).toBeNull();
   });
+
+  it("renders a single title container holding the title but not the Premium badge", async () => {
+    await setup();
+
+    const titles = fixture.nativeElement.querySelectorAll("[data-testid='bit-dialog-title']");
+    expect(titles).toHaveLength(1);
+    expect(titles[0].textContent).toContain("nudgeTitle");
+    expect(titles[0].textContent).not.toContain("premium");
+  });
+
+  it.each([
+    { client: "web", clientType: ClientType.Web, breakpoint: "min-[480px]" },
+    { client: "desktop", clientType: ClientType.Desktop, breakpoint: "min-[480px]" },
+    { client: "extension", clientType: ClientType.Browser, breakpoint: "min-[380px]" },
+  ])(
+    "swaps the header badge for one above the description below $breakpoint on $client",
+    async ({ clientType, breakpoint }) => {
+      await setup({ clientType });
+
+      const headerBadge = query("header app-premium-pill")!;
+      const narrowBadge = query("[data-testid='premium-upgrade-nudge-narrow-badge']")!;
+      expect(headerBadge.classList).toContain("tw-hidden");
+      expect(headerBadge.classList).toContain(`${breakpoint}:tw-flex`);
+      expect(narrowBadge.classList).toContain(`${breakpoint}:tw-hidden`);
+      expect(narrowBadge.closest("header")).toBeNull();
+      expect(narrowBadge.closest("[data-testid='bit-dialog-title']")).toBeNull();
+    },
+  );
+
+  it.each([
+    { client: "web", clientType: ClientType.Web, hidesWhenNarrow: true },
+    { client: "desktop", clientType: ClientType.Desktop, hidesWhenNarrow: true },
+    { client: "extension", clientType: ClientType.Browser, hidesWhenNarrow: false },
+  ])(
+    "icon tile hides below 380px on $client: $hidesWhenNarrow",
+    async ({ clientType, hidesWhenNarrow }) => {
+      await setup({ clientType });
+
+      const tile = query("bit-icon-tile[slot=start]")!;
+      expect(tile.classList.contains("max-[379px]:tw-hidden")).toBe(hidesWhenNarrow);
+    },
+  );
+
+  it.each([
+    { client: "web", clientType: ClientType.Web, disableClose: false, present: true },
+    { client: "extension", clientType: ClientType.Browser, disableClose: true, present: false },
+  ])(
+    "header close button present on $client with disableClose $disableClose: $present",
+    async ({ clientType, disableClose, present }) => {
+      await setup({ clientType, disableClose });
+
+      expect(query("[data-testid='bit-dialog-dismiss']") !== null).toBe(present);
+    },
+  );
 
   it("renders the Premium pill directly, not through the premium badge", async () => {
     await setup();
