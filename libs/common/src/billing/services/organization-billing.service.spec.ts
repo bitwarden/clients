@@ -8,6 +8,7 @@ import {
   LegacyCompatKeyService,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
 import { ApiService } from "../../abstractions/api.service";
@@ -377,7 +378,10 @@ describe("OrganizationBillingService", () => {
         } as SubscriptionInformation;
         const result = await sut.purchaseSubscription(subscriptionWithPayment, mockUserId);
 
-        expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(mockUserId);
+        expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(
+          mockUserId,
+          UnsignedSharedKeyNamespace.OrganizationKey,
+        );
         expect(legacyCompatKeyService.makeKeyPair).toHaveBeenCalledWith(organizationKeys.orgKey);
         expect(encryptService.encryptString).toHaveBeenCalledWith(
           "Default Collection",
@@ -462,7 +466,10 @@ describe("OrganizationBillingService", () => {
 
         const result = await sut.purchaseSubscriptionNoPaymentMethod(mockSubscription, mockUserId);
 
-        expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(mockUserId);
+        expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(
+          mockUserId,
+          UnsignedSharedKeyNamespace.OrganizationKey,
+        );
         expect(legacyCompatKeyService.makeKeyPair).toHaveBeenCalledWith(organizationKeys.orgKey);
         expect(encryptService.encryptString).toHaveBeenCalledWith(
           "Default Collection",
@@ -481,7 +488,10 @@ describe("OrganizationBillingService", () => {
       it("sets the correct organization keys on the organization creation request", async () => {
         const result = await sut.startFree(mockSubscription, mockUserId);
 
-        expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(mockUserId);
+        expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(
+          mockUserId,
+          UnsignedSharedKeyNamespace.OrganizationKey,
+        );
         expect(legacyCompatKeyService.makeKeyPair).toHaveBeenCalledWith(organizationKeys.orgKey);
         expect(encryptService.encryptString).toHaveBeenCalledWith(
           "Default Collection",
@@ -511,7 +521,10 @@ describe("OrganizationBillingService", () => {
 
         await sut.restartSubscription("org-id", subscriptionWithPayment, mockUserId);
 
-        expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(mockUserId);
+        expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(
+          mockUserId,
+          UnsignedSharedKeyNamespace.OrganizationKey,
+        );
         expect(legacyCompatKeyService.makeKeyPair).toHaveBeenCalledWith(organizationKeys.orgKey);
         expect(encryptService.encryptString).toHaveBeenCalledWith(
           "Default Collection",

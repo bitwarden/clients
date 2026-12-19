@@ -1,5 +1,6 @@
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, EncString, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 import { OrgKey, UserPrivateKey } from "../../../types/key";
 import { EncryptedOrganizationKeyData } from "../data/encrypted-organization-key.data";
@@ -34,6 +35,7 @@ export class EncryptedOrganizationKey implements BaseEncryptedOrganizationKey {
     return (await encryptService.decapsulateKeyUnsigned(
       this.encryptedOrganizationKey,
       privateKey,
+      UnsignedSharedKeyNamespace.OrganizationKey,
     )) as OrgKey;
   }
 
