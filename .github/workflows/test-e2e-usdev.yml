@@ -231,7 +231,7 @@ jobs:
         uses: bitwarden/gh-actions/azure-logout@main
 
       - name: Post message to a Slack channel
-        uses: slackapi/slack-github-action@03ea5433c137af7c0495bc0cad1af10403fc800c # v3.0.2
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
           webhook: ${{ steps.get-kv-secrets.outputs.KM-E2E-USDEV-SLACK-WEBHOOK }}
           webhook-type: webhook-trigger
