@@ -18,6 +18,7 @@ import {
   distinctUntilChanged,
   filter,
   map,
+  NEVER,
   of,
   startWith,
   timer,
@@ -471,7 +472,7 @@ const buildProviders = (args: StoryArgs) => {
       useValue: {
         restoreFilters$: () => of(args.appliedFilters ?? {}),
         saveFilters: () => {},
-        clearFiltersRequests: signal(0),
+        clearRequested$: NEVER,
         filterDialogOpen: signal(false),
         suspended$: () => of(false),
         selectedFilters$: of({

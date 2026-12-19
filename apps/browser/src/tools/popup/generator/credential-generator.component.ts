@@ -1,8 +1,8 @@
 import { Component } from "@angular/core";
 import { RouterModule } from "@angular/router";
 
-import { PremiumTrialChipComponent } from "@bitwarden/angular/billing/components/premium-trial";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
+import { PremiumTrialChipComponent } from "@bitwarden/browser/billing/popup/premium-trial/premium-trial-chip.component";
 import { ItemModule } from "@bitwarden/components";
 import { GeneratorModule } from "@bitwarden/generator-components";
 

@@ -9,7 +9,6 @@ import {
   computed,
   DestroyRef,
   effect,
-  untracked,
   inject,
   Injector,
   isDevMode,
@@ -737,17 +736,12 @@ export class VaultPopupListTableComponent {
         );
       });
 
-    // Clear the chips when asked from outside the table, such as before a coach mark that needs
-    // an item on screen to point at. A request made before this table existed is not replayed:
-    // the stored selection was cleared with it, and that is what this table restores.
-    let clearRequestsHandled = this.listFiltersService.clearFiltersRequests();
-    effect(() => {
-      const requests = this.listFiltersService.clearFiltersRequests();
-      if (requests !== clearRequestsHandled) {
-        clearRequestsHandled = requests;
-        untracked(() => this.clearFilters());
-      }
-    });
+    // Clear the chips when asked from outside the table. A request made before this table
+    // existed is not replayed: the stored selection was cleared with it, and that is what this
+    // table restores.
+    this.listFiltersService.clearRequested$
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.clearFilters());
 
     // Wire up persistence after the first render so we can access the table reference.
     afterNextRender(() => {

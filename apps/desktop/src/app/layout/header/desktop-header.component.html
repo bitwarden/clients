@@ -17,15 +17,7 @@
     <ng-content select="[slot=subtitle]"></ng-content>
   </ng-container>
 
-  <ng-container slot="secondary">
-    <ng-content select="[slot=secondary]" />
-  </ng-container>
-
   <ng-container slot="tabs">
     <ng-content select="[slot=tabs]" />
   </ng-container>
-
-  @if (!vfo1FoundationEnabled()) {
-    <app-account-switcher-v2 />
-  }
 </bit-header>
