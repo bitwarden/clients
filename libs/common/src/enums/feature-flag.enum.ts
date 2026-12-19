@@ -70,6 +70,9 @@ export enum FeatureFlag {
   /* Provider and Business Unit Portals */
   ProviderPortalEvents = "pm-44611-provider-portal-events",
 
+  /* Secrets Manager */
+  SmGenerateSecret = "sm-1955-add-value-generator-to-secret-dialog",
+
   /* DIRT */
   EventManagementForBlumira = "event-management-for-blumira",
   EventManagementForDataDogAndCrowdStrike = "event-management-for-datadog-and-crowdstrike",
@@ -154,6 +157,9 @@ export const DefaultFeatureFlagValue = {
 
   /* Provider and Business Unit Portals */
   [FeatureFlag.ProviderPortalEvents]: FALSE,
+
+  /* Secrets Manager */
+  [FeatureFlag.SmGenerateSecret]: FALSE,
 
   /* DIRT */
   [FeatureFlag.EventManagementForBlumira]: FALSE,
