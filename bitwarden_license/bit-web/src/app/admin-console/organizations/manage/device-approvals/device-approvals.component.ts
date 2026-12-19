@@ -24,7 +24,7 @@ import {
 } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { EncryptService } from "@bitwarden/legacy-crypto";
 import { HeaderModule } from "@bitwarden/web-vault/app/layouts/header/header.module";
 import { SharedModule } from "@bitwarden/web-vault/app/shared/shared.module";
 
@@ -43,7 +43,6 @@ import { SharedModule } from "@bitwarden/web-vault/app/shared/shared.module";
       deps: [
         OrganizationAuthRequestApiService,
         KeyService,
-        LegacyCompatKeyService,
         EncryptService,
         OrganizationUserApiService,
         AccountService,
