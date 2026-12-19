@@ -9,6 +9,7 @@ const VENDOR_ONLY_IDS = [
   "enpass",
   "avast",
   "delinea",
+  "devolutions",
 ] as const;
 
 describe("importUpgradeOptions", () => {
