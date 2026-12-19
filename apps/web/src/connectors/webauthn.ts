@@ -74,12 +74,14 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function setDefaultWebAuthnButtonState() {
+  if (!btnText) {
+    return;
+  }
 
   const button = document.getElementById("webauthn-button");
   button.onclick = executeWebAuthn;
-  if (btnText) {
-    button.innerText = decodeURI(btnText);
-  }
+
+  button.innerText = decodeURI(btnText);
 
   // reset back to default button state
   button.classList.remove(...disabledBtnClasses);
@@ -87,10 +89,11 @@ function setDefaultWebAuthnButtonState() {
 }
 
 function setAwaitingInteractionWebAuthnButtonState() {
-  const button = document.getElementById("webauthn-button");
   if (!btnAwaitingInteractionText) {
-    button.innerText = decodeURI(btnAwaitingInteractionText);
+    return;
   }
+  const button = document.getElementById("webauthn-button");
+  button.innerText = decodeURI(btnAwaitingInteractionText);
   button.onclick = null;
 
   button.classList.remove(...enabledBtnClasses);
@@ -139,7 +142,7 @@ function parseParametersV1() {
     return;
   }
 
-  webauthnJson = b64Decode(data);
+  webauthnJson = b64Decode(data, true);
   headerText = getQsParam("headerText");
   btnText = getQsParam("btnText");
   btnAwaitingInteractionText = getQsParam("btnAwaitingInteractionText");
@@ -156,7 +159,7 @@ function parseParametersV2() {
     mobile?: boolean;
   } = null;
   try {
-    dataObj = JSON.parse(b64Decode(getQsParam("data")));
+    dataObj = JSON.parse(b64Decode(getQsParam("data"), true));
     // FIXME: Remove when updating file. Eslint update
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
   } catch (e) {
