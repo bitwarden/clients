@@ -1,6 +1,7 @@
 import { mock, MockProxy } from "jest-mock-extended";
 
 import AutofillInit from "../../../content/autofill-init";
+import { AutofillMonitor } from "../../../content/monitoring";
 import { AutofillOverlayElement } from "../../../enums/autofill-overlay.enum";
 import { DomQueryService } from "../../../services/abstractions/dom-query.service";
 import DomElementVisibilityService from "../../../services/dom-element-visibility.service";
@@ -32,7 +33,7 @@ describe("AutofillInlineMenuContentService", () => {
       undefined,
       autofillInlineMenuContentService,
     );
-    autofillInit.init();
+    autofillInit.init(new AutofillMonitor());
     observeContainerMutationsSpy = jest.spyOn(
       autofillInlineMenuContentService["containerElementMutationObserver"] as any,
       "observe",

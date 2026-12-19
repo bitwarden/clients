@@ -1,52 +1,42 @@
+import { Sensor } from "../../content/monitoring/enums";
 import { TabEdgeCause, TabState } from "../enums";
 import type { TabEdge } from "../types";
 
-import { monitoringChange } from "./utils";
+import { sameSensors, sensorsAfter, sentSensors } from "./utils";
 
 const edge = (from: TabState, to: TabState): TabEdge => ({
   from,
   to,
   cause: TabEdgeCause.Settle,
-  focused: false,
+  focused: true,
 });
 
-describe("monitoringChange", () => {
-  // Each row is a row of the "Triggers" table in `lifecycle/design.md`, or a move that table leaves
-  // without a command because the tab monitors on both sides of it.
-  it.each([
-    ["warm-up settles to warm", TabState.WarmUp, TabState.Warm],
-    ["warm-up settles to hot", TabState.WarmUp, TabState.Hot],
-  ])("starts the tab when %s", (_, from, to) => {
-    expect(monitoringChange(edge(from, to))).toBe("start");
+describe("sensorsAfter", () => {
+  it("depends on the state entered, not the state left", () => {
+    expect(sensorsAfter(edge(TabState.Warm, TabState.Hot))).toEqual(
+      sensorsAfter(edge(TabState.CoolDown, TabState.Hot)),
+    );
   });
+});
 
-  it.each([
-    ["cool-down elapses", TabState.CoolDown, TabState.Cold],
-    ["a warm tab is deactivated", TabState.Warm, TabState.Cold],
-    ["a hot tab logs out", TabState.Hot, TabState.Frozen],
-    ["a warm tab logs out", TabState.Warm, TabState.Frozen],
-    ["a cooling-down tab logs out", TabState.CoolDown, TabState.Frozen],
-  ])("stops the tab when %s", (_, from, to) => {
-    expect(monitoringChange(edge(from, to))).toBe("stop");
+describe("sentSensors", () => {
+  it.each<[boolean, Sensor[]]>([
+    [true, [Sensor.FillTargeting, Sensor.Navigation]],
+    [false, [Sensor.FillTargeting]],
+  ])("with navigation enabled: %s, sends %j", (navigationEnabled, expected) => {
+    const eligible = new Set([Sensor.FillTargeting, Sensor.Navigation]);
+
+    expect(sentSensors(eligible, navigationEnabled)).toEqual(new Set(expected));
   });
+});
 
-  it.each([
-    ["warm gains focus", TabState.Warm, TabState.Hot],
-    ["hot loses focus", TabState.Hot, TabState.Warm],
-    ["hot is deactivated", TabState.Hot, TabState.CoolDown],
-    ["the user returns during cool-down, focused", TabState.CoolDown, TabState.Hot],
-    ["the user returns during cool-down, unfocused", TabState.CoolDown, TabState.Warm],
-  ])("sends nothing when %s, because the tab monitors on both sides", (_, from, to) => {
-    expect(monitoringChange(edge(from, to))).toBeUndefined();
-  });
-
-  it.each([
-    ["a cold tab is activated", TabState.Cold, TabState.WarmUp],
-    ["warm-up is deactivated", TabState.WarmUp, TabState.Cold],
-    ["a frozen tab logs in", TabState.Frozen, TabState.Cold],
-    ["a cold tab logs out", TabState.Cold, TabState.Frozen],
-    ["a warming tab logs out", TabState.WarmUp, TabState.Frozen],
-  ])("sends nothing when %s, because the tab monitors on neither", (_, from, to) => {
-    expect(monitoringChange(edge(from, to))).toBeUndefined();
+describe("sameSensors", () => {
+  it.each<[Sensor[], Sensor[], boolean]>([
+    [[], [], true],
+    [[Sensor.Activity, Sensor.Navigation], [Sensor.Navigation, Sensor.Activity], true],
+    [[Sensor.Activity], [Sensor.Navigation], false],
+    [[Sensor.Activity], [Sensor.Activity, Sensor.Navigation], false],
+  ])("compares %j with %j as %s", (a, b, expected) => {
+    expect(sameSensors(new Set(a), new Set(b))).toBe(expected);
   });
 });

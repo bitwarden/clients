@@ -9,7 +9,13 @@ import {
   tabReplaced$,
   windowFocusChanged$,
   windowRemoved$,
+  portConnected$,
+  portDisconnected$,
 } from "./browser-events";
+
+const port = {
+  onDisconnect: { addListener: jest.fn(), removeListener: jest.fn() },
+} as unknown as chrome.runtime.Port;
 
 describe("browser-events", () => {
   afterEach(() => {
@@ -118,6 +124,24 @@ describe("browser-events", () => {
       invocations: [
         { args: [9], expected: 9 },
         { args: [10], expected: 10 },
+      ],
+    },
+    {
+      name: "portConnected$",
+      event: () => chrome.runtime.onConnect as unknown as EventMock,
+      observable: () => portConnected$(),
+      invocations: [
+        { args: [{ name: "a" }], expected: { name: "a" } },
+        { args: [{ name: "b" }], expected: { name: "b" } },
+      ],
+    },
+    {
+      name: "portDisconnected$",
+      event: () => port.onDisconnect as unknown as EventMock,
+      observable: () => portDisconnected$(port),
+      invocations: [
+        { args: [{ name: "a" }], expected: { name: "a" } },
+        { args: [{ name: "b" }], expected: { name: "b" } },
       ],
     },
   ];

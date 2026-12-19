@@ -1,4 +1,4 @@
-import { AutofillMonitor } from "../../content/abstractions/autofill-monitor";
+import type { AutofillSensor, Sensor } from "../../content/monitoring";
 import AutofillField from "../../models/autofill-field";
 import AutofillForm from "../../models/autofill-form";
 import AutofillPageDetails from "../../models/autofill-page-details";
@@ -17,7 +17,7 @@ type UpdateAutofillDataAttributeParams = {
   dataTargetKey?: string;
 };
 
-interface CollectAutofillContentService extends AutofillMonitor {
+interface CollectAutofillContentService extends AutofillSensor<typeof Sensor.FillTargeting> {
   autofillFormElements: AutofillFormElements;
   getPageDetails(): Promise<AutofillPageDetails>;
   prepareForExplicitCollection(): void;

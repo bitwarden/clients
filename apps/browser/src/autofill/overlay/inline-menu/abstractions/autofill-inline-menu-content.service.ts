@@ -1,5 +1,5 @@
 import { AutofillExtensionMessageParam } from "../../../content/abstractions/autofill-init";
-import { AutofillMonitor } from "../../../content/abstractions/autofill-monitor";
+import type { AutofillSensor, Sensor } from "../../../content/monitoring";
 
 export type InlineMenuExtensionMessageHandlers = {
   [key: string]: CallableFunction;
@@ -7,7 +7,9 @@ export type InlineMenuExtensionMessageHandlers = {
   appendAutofillInlineMenuToDom: ({ message }: AutofillExtensionMessageParam) => Promise<void>;
 };
 
-export interface AutofillInlineMenuContentService extends AutofillMonitor {
+export interface AutofillInlineMenuContentService extends AutofillSensor<
+  typeof Sensor.FillTargeting
+> {
   messageHandlers: InlineMenuExtensionMessageHandlers;
   isElementInlineMenu(element: Element): boolean;
   getUnownedTopLayerItems: (includeCandidates?: boolean) => Element[];

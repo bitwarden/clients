@@ -64,6 +64,12 @@ type IframeTargetedField = {
   formCategory?: FormPurposeCategory;
 };
 
+/**
+ * Follows the sensor pattern because it contains fill-targeting sensor logic: it implements
+ * `AutofillSensor` for fill targeting, and `AutofillInit` registers it with the frame's
+ * `AutofillMonitor`. It is an implementation of the fill-targeting sensor, not itself a sensor.
+ * See `content/monitoring/model.md`.
+ */
 export class CollectAutofillContentService implements CollectAutofillContentServiceInterface {
   private readonly sendExtensionMessage = sendExtensionMessage;
   private readonly getAttributeBoolean = getAttributeBoolean;
@@ -219,12 +225,20 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     this.formFieldQueryString = this.buildFormFieldQueryString();
   }
 
+  /** Whether fill targeting is live in this service. */
+  get fillTargetingLive(): boolean {
+    return this.isMonitoring;
+  }
+
+  /** The service captures nothing before fill targeting starts. */
+  fillTargetingRegistered(): void {}
+
   /**
    * Attaches the mutation observer to the document. The intersection
    * observer is allocated at construction; it attaches per-field as
    * fields are cached during page-details collection. Idempotent.
    */
-  startMonitoring(): void {
+  startFillTargeting(): void {
     if (this.isMonitoring) {
       return;
     }
@@ -241,10 +255,10 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
   }
 
   /**
-   * Detaches observers and clears monitoring-scoped state so a future
-   * `startMonitoring()` begins fresh against the current page. Idempotent.
+   * Detaches observers and clears sensor-scoped state so a future
+   * `startFillTargeting()` begins fresh against the current page. Idempotent.
    */
-  stopMonitoring(): void {
+  stopFillTargeting(): void {
     this.isMonitoring = false;
     if (this.updateAfterMutationIdleCallback !== null) {
       cancelIdleCallbackPolyfill(this.updateAfterMutationIdleCallback);
@@ -255,7 +269,7 @@ export class CollectAutofillContentService implements CollectAutofillContentServ
     this.mutationObserver.disconnect();
     document.removeEventListener("transitionend", this.handleOpacityTransitionEnd, true);
     this.clearFieldCache();
-    // Shadow-host tracking is monitoring-scoped; clear it so restart drops stale deadlines.
+    // Shadow-host tracking is sensor-scoped; clear it so restart drops stale deadlines.
     this.shadowTracker.reset();
     this.noFieldsFound = false;
     this.domRecentlyMutated = true;

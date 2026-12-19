@@ -20,6 +20,8 @@ export const TabEvent = Object.freeze({
   Blur: "blur",
   /** A user-initiated fill targets the tab. */
   Command: "command",
+  /** The user interacted with the tab's page: a frame of the tab reported the user active. */
+  Interact: "interact",
 } as const);
 
 export type TabEvent = (typeof TabEvent)[keyof typeof TabEvent];
@@ -32,5 +34,7 @@ export const TabSignalKind = Object.freeze({
   All: "all",
   /** The tab does not exist. */
   Removed: "removed",
+  /** A frame of the tab had the autofill scripts injected. The tab is known from here. */
+  Injected: "injected",
 } as const);
 export type TabSignalKind = (typeof TabSignalKind)[keyof typeof TabSignalKind];

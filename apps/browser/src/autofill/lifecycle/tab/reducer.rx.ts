@@ -49,7 +49,8 @@ const RECONCILE_TIMEOUT_MS = 5000;
  *
  * It starts when the first account observation arrives, so no tab is announced before the extension
  * knows whether anyone is signed in. What the browser did in the meantime is in what the seed
- * reads. The browser's signals are applied in the order they arrive, a reconciliation included: one
+ * reads. Frame injections are read from the start, and the reducer holds those that arrive before
+ * the accounts are observed until the seed's reconciliation. The browser's signals are applied in the order they arrive, a reconciliation included: one
  * that waits on the browser holds the signals behind it. An account change does not wait.
  */
 export function feedTabSignalReducer(
@@ -72,6 +73,13 @@ export function feedTabSignalReducer(
     step(sources.windowRemoved$, (windowId) => reducer.windowRemoved(windowId)),
   );
 
+  // An injection needs nothing from the browser, and must not be missed while the accounts are
+  // unobserved: the reducer holds it until they are.
+  const injected$ = sources.frameInjected$.pipe(
+    tap<number>((tabId) => reducer.frameInjected(tabId)),
+    ignoreElements(),
+  );
+
   // Unsubscribing ends the wait and its timeout. A query still in flight is ignored.
   const reconcile$ = defer(() => from(sources.getWindows())).pipe(
     timeout(RECONCILE_TIMEOUT_MS),
@@ -87,7 +95,9 @@ export function feedTabSignalReducer(
     ignoreElements(),
   );
 
-  return step(sources.signedIn$, (signedIn) => reducer.accountChanged(signedIn)).pipe(
+  const accountsAndBrowser$ = step(sources.signedIn$, (signedIn) =>
+    reducer.accountChanged(signedIn),
+  ).pipe(
     connect((account$) =>
       merge(
         // The accounts do not wait on the browser: a logout must not be held behind a query.
@@ -104,6 +114,8 @@ export function feedTabSignalReducer(
     ),
     ignoreElements(),
   );
+
+  return merge(injected$, accountsAndBrowser$);
 }
 
 /**
@@ -113,7 +125,7 @@ export function feedTabSignalReducer(
  */
 export function tabSignals$(sources: ReducerSources): Observable<TabSignal> {
   return usingDisposable(
-    () => new TabSignalReducer(),
+    () => new TabSignalReducer(sources.onRecentRemovalEvicted),
     (reducer) => merge(reducer.signals$, feedTabSignalReducer(reducer, sources)),
   );
 }

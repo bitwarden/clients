@@ -1400,6 +1400,9 @@ export default class MainBackground {
     this.autofillLifecycleService = new DefaultAutofillLifecycleService(
       this.authService,
       this.logService,
+      this.accountService,
+      this.stateProvider,
+      this.autofillSettingsService,
     );
     this.autofillService = new AutofillService(
       this.cipherService,
@@ -1421,12 +1424,13 @@ export default class MainBackground {
     this.autofillOrchestrator = new DefaultAutofillOrchestrator(
       this.autofillLifecycleService,
       this.autofillService,
+      this.fillCipherPolicy,
       this.autofillSettingsService,
       this.accountService,
+      this.authService,
       this.platformUtilsService,
       () => this.updateOverlayCiphers(),
       this.logService,
-      this.fillCipherPolicy,
     );
     this.auditService = new AuditService(
       this.cryptoFunctionService,
@@ -2417,6 +2421,7 @@ export default class MainBackground {
       this.configService,
       this.#intraprocessMessageSender,
       this.messageListener,
+      this.autofillLifecycleService,
       this.fillCipherPolicy,
     );
 

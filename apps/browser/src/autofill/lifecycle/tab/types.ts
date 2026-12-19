@@ -1,6 +1,7 @@
 import type { Observable } from "rxjs";
 
 import type { TabEdgeCause, TabState } from "../enums";
+import type { RecentRemovalEvicted } from "../recent-removals";
 
 import type { TabEvent, TabSignalKind } from "./enums";
 
@@ -15,7 +16,8 @@ export type TabLifecycleEvent =
   | { kind: typeof TabEvent.Deactivate }
   | { kind: typeof TabEvent.Focus }
   | { kind: typeof TabEvent.Blur }
-  | { kind: typeof TabEvent.Command };
+  | { kind: typeof TabEvent.Command }
+  | { kind: typeof TabEvent.Interact };
 
 /** A tab's position in the machine: its state, the window focus behind it, and how it got there. */
 export interface MachineContext {
@@ -45,10 +47,14 @@ export type ReducerSources = Readonly<{
   /** The newly focused window's id, or `-1` for none. */
   windowFocusChanged$: Observable<number>;
   windowRemoved$: Observable<number>;
+  /** The id of each tab a frame of which had the autofill scripts injected. */
+  frameInjected$: Observable<number>;
   /** Every window with its tabs: the browser's answer to what the signals above leave unclear. */
   getWindows: () => Promise<readonly ObservedWindow[]>;
   /** Called when `getWindows` fails. The reconciliation yields no events and the facts stand. */
   onReconcileError: (error: unknown) => void;
+  /** Called when the reducer forgets a removed tab while a late signal for it could still arrive. */
+  onRecentRemovalEvicted: RecentRemovalEvicted;
 }>;
 
 /** What the reducer delivers, in the order it is meant to be applied. */
@@ -66,4 +72,9 @@ export type TabSignal =
       signedIn: boolean;
     }>
   /** The tab does not exist. Nothing follows for it. */
-  | Readonly<{ kind: typeof TabSignalKind.Removed; tabId: number }>;
+  | Readonly<{ kind: typeof TabSignalKind.Removed; tabId: number }>
+  /**
+   * A frame of the tab had the scripts injected. `signedIn` is the extension's state at
+   * the time of injection.
+   */
+  | Readonly<{ kind: typeof TabSignalKind.Injected; tabId: number; signedIn: boolean }>;

@@ -16,8 +16,9 @@ export type TabState = (typeof TabState)[keyof typeof TabState];
 /**
  * The reason a `TabEdge` happened, named for the transition it represents. The machine takes
  * `TabEvent`s as input and reports `TabEdge`s as output. A cause says which input produced the edge.
- * Seven causes have the value of the `TabEvent` of the same name (`./tab/enums.ts`). `Settle` and
- * `CoolDownElapsed` are the machine's own timers expiring.
+ * Eight causes have the value of the `TabEvent` of the same name (`./tab/enums.ts`). `Settle` and
+ * `CoolDownElapsed` are the machine's own timers expiring. `Seed` is the machine's creation while
+ * anyone is signed in: the tab enters its initial state.
  */
 export const TabEdgeCause = Object.freeze({
   Login: "login",
@@ -29,6 +30,8 @@ export const TabEdgeCause = Object.freeze({
   Settle: "settle",
   CoolDownElapsed: "cool-down-elapsed",
   Command: "command",
+  Interact: "interact",
+  Seed: "seed",
 } as const);
 
 export type TabEdgeCause = (typeof TabEdgeCause)[keyof typeof TabEdgeCause];

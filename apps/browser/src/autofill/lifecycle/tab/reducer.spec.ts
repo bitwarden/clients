@@ -31,7 +31,7 @@ describe("TabSignalReducer", () => {
   let reported: TabSignal[];
 
   beforeEach(() => {
-    reducer = new TabSignalReducer();
+    reducer = new TabSignalReducer(() => {});
     reported = [];
   });
 
@@ -383,6 +383,85 @@ describe("TabSignalReducer", () => {
       reducer.reconciled([win(1, 10, true), win(3, 20)]);
 
       expect(reported).toEqual([tab(20, deactivate), tab(20, activate(false))]);
+    });
+  });
+
+  describe("frame injection", () => {
+    it.each([true, false])("reports the tab as injected, stamped signed in: %s", (signedIn) => {
+      reducer.accountChanged(signedIn);
+      reducer.signals$.subscribe((signal) => reported.push(signal));
+
+      const handled = reducer.frameInjected(10);
+
+      expect(handled).toBe(true);
+      expect(reported).toEqual([{ kind: TabSignalKind.Injected, tabId: 10, signedIn }]);
+    });
+
+    // Tab 999 is an inactive tab in every window `win` builds.
+    const injected = (tabId: number, signedIn: boolean) => ({
+      kind: TabSignalKind.Injected,
+      tabId,
+      signedIn,
+    });
+
+    it.each([true, false])(
+      "holds an injection before the accounts are observed, and reports it after the reconciliation, stamped signed in: %s",
+      (signedIn) => {
+        reducer.signals$.subscribe((signal) => reported.push(signal));
+
+        reducer.frameInjected(999);
+        reducer.frameInjected(999);
+        reducer.accountChanged(signedIn);
+        expect(reported).toEqual([]);
+
+        reducer.reconciled([win(1, 10, true)]);
+
+        expect(reported.filter((s) => s.kind === TabSignalKind.Injected)).toEqual([
+          injected(999, signedIn),
+        ]);
+      },
+    );
+
+    it("drops a held injection for a tab the browser no longer holds", () => {
+      reducer.signals$.subscribe((signal) => reported.push(signal));
+      reducer.frameInjected(30);
+      reducer.accountChanged(true);
+
+      reducer.reconciled([win(1, 10, true)]);
+
+      expect(reported.filter((s) => s.kind === TabSignalKind.Injected)).toEqual([]);
+    });
+
+    it("drops a held injection for a tab removed before the reconciliation", () => {
+      reducer.signals$.subscribe((signal) => reported.push(signal));
+      reducer.frameInjected(999);
+      reducer.accountChanged(true);
+      reducer.tabRemoved(999);
+
+      reducer.reconciled([win(1, 10, true)]);
+
+      expect(reported.filter((s) => s.kind === TabSignalKind.Injected)).toEqual([]);
+    });
+
+    it("reports nothing for a tab injected after its removal", () => {
+      reducer.accountChanged(true);
+      reducer.reconciled([win(1, 10, true)]);
+      reducer.tabRemoved(20);
+      reducer.signals$.subscribe((signal) => reported.push(signal));
+
+      reducer.frameInjected(20);
+
+      expect(reported).toEqual([]);
+    });
+
+    it("reports an inactive tab, which no other signal announces", () => {
+      reducer.accountChanged(true);
+      reducer.reconciled([win(1, 10, true)]);
+      reducer.signals$.subscribe((signal) => reported.push(signal));
+
+      reducer.frameInjected(20);
+
+      expect(reported).toEqual([{ kind: TabSignalKind.Injected, tabId: 20, signedIn: true }]);
     });
   });
 

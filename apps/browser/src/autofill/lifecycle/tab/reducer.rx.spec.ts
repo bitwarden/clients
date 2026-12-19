@@ -78,6 +78,7 @@ describe("tabSignals$", () => {
   let tabDetached$: Subject<{ tabId: number; oldWindowId: number }>;
   let windowFocusChanged$: Subject<number>;
   let windowRemoved$: Subject<number>;
+  let frameInjected$: Subject<number>;
   let getWindows: jest.Mock<Promise<readonly ObservedWindow[]>, []>;
   let onReconcileError: jest.Mock;
   let sources: ReducerSources;
@@ -94,6 +95,7 @@ describe("tabSignals$", () => {
     tabDetached$ = new Subject();
     windowFocusChanged$ = new Subject();
     windowRemoved$ = new Subject();
+    frameInjected$ = new Subject();
     getWindows = jest.fn(async () => [win(1, 10, true), win(2, 20)]);
     onReconcileError = jest.fn();
     sources = {
@@ -106,8 +108,10 @@ describe("tabSignals$", () => {
       tabDetached$,
       windowFocusChanged$,
       windowRemoved$,
+      frameInjected$,
       getWindows,
       onReconcileError,
+      onRecentRemovalEvicted: () => {},
     };
     signals = [];
   });
@@ -117,6 +121,23 @@ describe("tabSignals$", () => {
   const flush = () => jest.advanceTimersByTimeAsync(0);
 
   describe("starting", () => {
+    it("holds a frame injection until the accounts are observed", async () => {
+      const accounts$ = new Subject<boolean>();
+      tabSignals$({ ...sources, signedIn$: accounts$ }).subscribe((s) => signals.push(s));
+      // Tab 999 is an inactive tab in every window `win` builds.
+      frameInjected$.next(999);
+      await flush();
+      expect(signals).toEqual([]);
+
+      accounts$.next(true);
+      await flush();
+      await flush();
+
+      expect(signals.filter((s) => s.kind === TabSignalKind.Injected)).toEqual([
+        { kind: TabSignalKind.Injected, tabId: 999, signedIn: true },
+      ]);
+    });
+
     it("reads the browser only once the accounts are observed", async () => {
       const accounts$ = new Subject<boolean>();
       tabSignals$({ ...sources, signedIn$: accounts$ }).subscribe((s) => signals.push(s));
@@ -236,6 +257,16 @@ describe("tabSignals$", () => {
       windowFocusChanged$.next(2);
 
       expect(signals).toEqual([tab(10, blur), tab(20, focus)]);
+    });
+
+    it("reads frames injected", async () => {
+      tabSignals$(sources).subscribe((s) => signals.push(s));
+      await flush();
+      signals.length = 0;
+
+      frameInjected$.next(30);
+
+      expect(signals).toEqual([{ kind: TabSignalKind.Injected, tabId: 30, signedIn: true }]);
     });
 
     it("reads windows removed", async () => {
