@@ -1,12 +1,13 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { Router } from "@angular/router";
-import { mock } from "jest-mock-extended";
+import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
@@ -22,6 +23,7 @@ describe("SendFabComponent", () => {
   let component: SendFabComponent;
   let router: Router;
   let premiumUpgradePromptServiceMock: jest.Mocked<PremiumUpgradePromptService>;
+  let configService: MockProxy<ConfigService>;
 
   const allowedSendTypes$ = new BehaviorSubject<SendType[]>([SendType.Text, SendType.File]);
   const hasPremiumFromAnySource$ = new BehaviorSubject<boolean>(true);
@@ -30,6 +32,9 @@ describe("SendFabComponent", () => {
 
   beforeEach(async () => {
     premiumUpgradePromptServiceMock = mock<PremiumUpgradePromptService>();
+    configService = mock<ConfigService>();
+    configService.getFeatureFlag$.mockReturnValue(of(false));
+    configService.getFeatureFlag.mockResolvedValue(false);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -42,7 +47,7 @@ describe("SendFabComponent", () => {
       ],
       providers: [
         { provide: I18nService, useValue: { t: (key: string) => key } },
-        { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
+        { provide: ConfigService, useValue: configService },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptServiceMock },
         {
           provide: AccountService,
@@ -105,6 +110,50 @@ describe("SendFabComponent", () => {
       expect(premiumUpgradePromptServiceMock.promptForPremium).toHaveBeenCalled();
       expect(navigate).not.toHaveBeenCalled();
     });
+
+    describe("with the upgrade paths flag on", () => {
+      beforeEach(() => {
+        configService.getFeatureFlag.mockResolvedValue(true);
+        allowedSendTypes$.next([SendType.Text, SendType.File]);
+      });
+
+      it("reads the feature-based upgrade paths flag", async () => {
+        hasPremiumFromAnySource$.next(false);
+        fixture.detectChanges();
+
+        await component["navigateToFileSend"]();
+
+        expect(configService.getFeatureFlag).toHaveBeenCalledWith(
+          FeatureFlag.PM42214_FeatureBasedUpgradePaths,
+        );
+      });
+
+      it("navigates to /add-send with type File without prompting when user lacks premium", async () => {
+        hasPremiumFromAnySource$.next(false);
+        fixture.detectChanges();
+        const navigate = jest.spyOn(router, "navigate").mockResolvedValue(true);
+
+        await component["navigateToFileSend"]();
+
+        expect(navigate).toHaveBeenCalledWith(["/add-send"], {
+          queryParams: { type: SendType.File, isNew: true },
+        });
+        expect(premiumUpgradePromptServiceMock.promptForPremium).not.toHaveBeenCalled();
+      });
+
+      it("navigates to /add-send with type File without prompting when user has premium", async () => {
+        hasPremiumFromAnySource$.next(true);
+        fixture.detectChanges();
+        const navigate = jest.spyOn(router, "navigate").mockResolvedValue(true);
+
+        await component["navigateToFileSend"]();
+
+        expect(navigate).toHaveBeenCalledWith(["/add-send"], {
+          queryParams: { type: SendType.File, isNew: true },
+        });
+        expect(premiumUpgradePromptServiceMock.promptForPremium).not.toHaveBeenCalled();
+      });
+    });
   });
 
   describe("navigateToRestrictedSend", () => {
@@ -144,6 +193,21 @@ describe("SendFabComponent", () => {
 
       expect(premiumUpgradePromptServiceMock.promptForPremium).toHaveBeenCalled();
       expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it("navigates to file send without prompting when the only allowed type is File, user lacks premium and the upgrade paths flag is on", async () => {
+      configService.getFeatureFlag.mockResolvedValue(true);
+      allowedSendTypes$.next([SendType.File]);
+      hasPremiumFromAnySource$.next(false);
+      fixture.detectChanges();
+      const navigate = jest.spyOn(router, "navigate").mockResolvedValue(true);
+
+      await component["navigateToRestrictedSend"]();
+
+      expect(navigate).toHaveBeenCalledWith(["/add-send"], {
+        queryParams: { type: SendType.File, isNew: true },
+      });
+      expect(premiumUpgradePromptServiceMock.promptForPremium).not.toHaveBeenCalled();
     });
   });
 

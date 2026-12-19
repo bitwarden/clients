@@ -1695,6 +1695,9 @@
   "importSharedFolderRequired": {
     "message": "共有フォルダーが必要です。"
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "ファイルに割り当てられていないアイテムが含まれています。続行するには、ファイルを共有フォルダーに移動してください。"
+  },
   "importIntoOrganization": {
     "message": "アイテムは $ORGANIZATION$ にインポートされます。",
     "placeholders": {
@@ -1706,15 +1709,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "すべてのアイテムを共有フォルダーに移動"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "共有フォルダーがないと、$ORGANIZATION$ にアイテムをインポートすることはできません。また、現在管理している共有フォルダーもありません。別の場所を選択してください。",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "$COUNT$ アイテムをインポート",
@@ -1821,6 +1815,10 @@
   "warning": {
     "message": "警告",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
+  },
+  "info": {
+    "message": "情報",
+    "description": "Screen reader label for an informational toast notification"
   },
   "warningCapitalized": {
     "message": "注意",
@@ -2943,6 +2941,18 @@
   },
   "selectRow": {
     "message": "行を選択"
+  },
+  "deselectAll": {
+    "message": "すべて選択解除"
+  },
+  "selectionOptions": {
+    "message": "選択オプション"
+  },
+  "selectCurrentPage": {
+    "message": "現在のページを選択"
+  },
+  "selectAll": {
+    "message": "すべて選択"
   },
   "showingItemRange": {
     "message": "$START$ - $END$ / $TOTAL$ を表示中",
@@ -8240,6 +8250,21 @@
   },
   "andMoreFeatures": {
     "message": "などなど！"
+  },
+  "builtInVerificationCodes": {
+    "message": "内蔵の認証コード"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "危険なパスワードのレポート"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "安全なファイルストレージと共有"
+  },
+  "trustedEmergencyContacts": {
+    "message": "信頼できる緊急連絡先"
+  },
+  "prioritySupport247": {
+    "message": "24時間年中無休の優先サポート"
   },
   "advancedOnlineSecurity": {
     "message": "高度なオンラインセキュリティ"
