@@ -67,7 +67,9 @@ export class ExternalCheckoutPremiumUpgradeNudgeService implements PremiumUpgrad
           });
         },
       },
-      disableClose: this.platformUtilsService.getClientType() === ClientType.Browser,
+      disableClose:
+        this.platformUtilsService.getClientType() === ClientType.Browser &&
+        !options.closeOnBackdropClick,
     });
     if (onDismissed != null) {
       void firstValueFrom(dialogRef.closed).then(() => {
@@ -77,6 +79,11 @@ export class ExternalCheckoutPremiumUpgradeNudgeService implements PremiumUpgrad
       });
     }
     return false;
+  }
+
+  async openPremiumCheckout(checkoutFeatureNameKey?: string): Promise<void> {
+    const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+    await this.launchCheckout(userId, { featureNameKey: checkoutFeatureNameKey });
   }
 
   private async launchCheckout(userId: UserId, context: PremiumCheckoutPending): Promise<boolean> {
