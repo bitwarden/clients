@@ -12,3 +12,38 @@ body {
 .cdk-virtual-scroll-content-wrapper {
   width: 100%;
 }
+
+// Toasts glide up into a thin bar and open from it (`PopupToastDodgeDirective`).
+// The resting inset is negative so the toast's shadow is not clipped.
+.toast-container {
+  clip-path: inset(-2rem);
+  transition:
+    transform 200ms ease-out,
+    clip-path 200ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// Keep only the last toast's progress bar, at the top edge: 0.25rem above it is the toast's margin.
+[data-toast-dodge="bar"] .toast-container {
+  transform: translateY(calc(0.5rem - 100% - var(--bit-toast-top)));
+  clip-path: inset(calc(100% - 0.5rem) 0 0.25rem 0);
+}
+
+// Keyboard focus in a folded toast opens it, as the pointer does.
+[data-toast-dodge="open"] .toast-container,
+[data-toast-dodge="bar"] .toast-container:focus-within {
+  transform: translateY(calc(-1 * var(--bit-toast-top)));
+  clip-path: inset(-2rem);
+}
+
+// Docked against the top edge, the top toast has square top corners.
+[data-toast-dodge="bar"],
+[data-toast-dodge="open"] {
+  .toast-container > :first-child bit-toast > div {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+}
