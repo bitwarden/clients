@@ -18,17 +18,35 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { LayoutComponent, StorybookGlobalStateProvider, ToastService } from "@bitwarden/components";
-// eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { Fingerprint, PureCrypto } from "@bitwarden/sdk-internal";
 import { GlobalStateProvider } from "@bitwarden/state";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { DeviceApprovalsComponent } from "./device-approvals.component";
 
 const ORG_ID = "org-story-1";
+
+/** Returns a `beforeEach` that makes the SDK report `fingerprint-phrase-words` as every fingerprint. Storybook does not load the SDK. */
+function stubFingerprint() {
+  return () => {
+    const ready = Object.getOwnPropertyDescriptor(SdkLoadService, "Ready")!;
+    const calculate = PureCrypto.calculate_fingerprint;
+    Object.defineProperty(SdkLoadService, "Ready", {
+      value: Promise.resolve(),
+      configurable: true,
+    });
+    PureCrypto.calculate_fingerprint = () => "fingerprint-phrase-words" as Fingerprint;
+
+    return () => {
+      Object.defineProperty(SdkLoadService, "Ready", ready);
+      PureCrypto.calculate_fingerprint = calculate;
+    };
+  };
+}
 
 function pendingRequest(overrides: Partial<PendingAuthRequestView> = {}): PendingAuthRequestView {
   return Object.assign(new PendingAuthRequestView(), {
@@ -60,10 +78,6 @@ function storyProviders(pendingRequests: PendingAuthRequestView[]) {
           approvePendingRequest: action("OrganizationAuthRequestApiService.approvePendingRequest"),
           denyPendingRequest: action("OrganizationAuthRequestApiService.denyPendingRequest"),
         },
-      },
-      {
-        provide: LegacyCompatKeyService,
-        useValue: { getFingerprint: async () => ["fingerprint", "phrase", "words"] },
       },
       {
         provide: SdkService,
@@ -143,6 +157,7 @@ const rootProviders = applicationConfig({
 export default {
   title: "Admin Console/Organizations/Manage/Device Approvals",
   component: DeviceApprovalsComponent,
+  beforeEach: stubFingerprint(),
   decorators: [
     componentWrapperDecorator(
       (story) => `<bit-layout style="height: 800px" class="tw-p-6">${story}</bit-layout>`,
