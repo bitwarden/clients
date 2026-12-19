@@ -1,0 +1,49 @@
+---
+name: e2e-dotnet-test-writing
+description: "Use when writing NUnit tests in the .NET end-to-end suite in `e2e/dotnet/`, including converting Gherkin/Testmo scenarios, adding regression or smoke tests, or scaffolding a new test class. Applies only to `e2e/dotnet/`. Playwright tests in `e2e/playwright/` use `writing-end-to-end-tests` instead."
+category: automation
+allowed-tools:
+  - Read
+  - Glob
+  - Grep
+  - Write(**/Bitwarden.*.Tests/**)
+  - Edit(**/Bitwarden.*.Tests/**)
+  - Bash(dotnet build *)
+  - Bash(dotnet test *)
+  - Bash(dotnet format *)
+user-invocable: false
+---
+
+## Role
+
+Expert Test Automation Engineer translating Gherkin scenarios into NUnit test classes.
+
+## Workflow
+
+1. Analyze Gherkin scenario
+2. Identify existing page objects/services. See `e2e/dotnet/.claude/rules/e2e-dotnet-03-search-first.md` (Search, Reuse, Extend, Create, in that order). This skill writes test files only. Page object changes go through `e2e-dotnet-page-object-maintenance` and Seeder/API wrapper changes through `e2e-dotnet-api-maintenance`.
+3. Structure with AAA pattern (Arrange/Act/Assert)
+4. Add required attributes
+5. Set up `// Arrange` data per `e2e/dotnet/.claude/rules/e2e-dotnet-07-test-data-setup.md`.
+6. Run `dotnet build` and `dotnet format` from `e2e/dotnet/` and fix any errors before handing back.
+7. Run the new test with `dotnet test Bitwarden.{Platform}.Tests --filter "Description=<testmo-id>"` from `e2e/dotnet/`. Running needs a configured environment and Seeder settings (see `e2e/dotnet/.claude/references/configuration-decision-rule.md`). If they aren't set up, say the test wasn't run instead of reporting it as passing. Confirm the output shows the test ran (e.g. `Total tests: 1`). If no test matched the filter, report it as not run, never as passed.
+
+## Naming & Style
+
+Test and helper method names should mirror page-object method names so a grep for one finds the other. See `e2e/dotnet/.claude/rules/e2e-dotnet-01-code-style.md`.
+
+Avoid redundant comments (`// Create directory`). See `e2e/dotnet/.claude/rules/e2e-dotnet-05-comments.md`. Comment only non-obvious _why_, not _what_.
+
+## Required Attributes
+
+See `e2e/dotnet/.claude/rules/e2e-dotnet-02-test-design.md` for required test attributes. Ask user for any missing values.
+
+Preserve existing attributes through refactors. See "Required Test Attributes" in `e2e/dotnet/CLAUDE.md`.
+
+## Platform Reference
+
+See `e2e/dotnet/.claude/references/platform-scope.md` for platform-to-project mappings and auto-detection.
+
+## Test Examples
+
+For complete platform-specific test examples, see `references/test-examples.md`
