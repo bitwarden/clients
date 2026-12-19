@@ -41,7 +41,6 @@ import { algorithmById } from "./fido2-algorithms";
 import { Fido2Utils } from "./fido2-utils";
 import { guidToRawFormat } from "./guid-utils";
 
-const NoSupportedAlgorithms = "No supported key algorithms were found";
 
 /**
  * Bitwarden implementation of the Web Authentication API as described by W3C
@@ -175,11 +174,16 @@ export class Fido2ClientService<
     }
 
     if (credTypesAndPubKeyAlgs.length === 0) {
-      const requestedAlgorithms = credTypesAndPubKeyAlgs.map((p) => p.alg).join(", ");
+      const requestedAlgorithms = params.pubKeyCredParams?.map((p) => p.alg).join(", ");
+      // The WebAuthn spec says to return NotSupportedError here, but Bitwarden
+      // is not the only authenticator available: another one (for example a
+      // hardware key) may support an algorithm we don't. Fall back to the
+      // browser's native handler instead of denying the request outright,
+      // as with non-internal transports in assertCredential.
       this.logService?.warning(
-        `[Fido2Client] No compatible algorithms found, RP requested: ${requestedAlgorithms}`,
+        `[Fido2Client] No compatible algorithms found, RP requested: ${requestedAlgorithms} — falling back to browser.`,
       );
-      throw new DOMException(NoSupportedAlgorithms, "NotSupportedError");
+      throw new FallbackRequestedError();
     }
 
     const collectedClientData = {
@@ -234,11 +238,16 @@ export class Fido2ClientService<
       }
 
       // The authenticator rejects algorithms it can't create, e.g. ES384 while p384-passkeys is off.
+      // Another authenticator may support them, so fall back to the browser
+      // instead of denying the request (see the empty-algorithms case above).
       if (
         error instanceof Fido2AuthenticatorError &&
         error.errorCode === Fido2AuthenticatorErrorCode.NotSupported
       ) {
-        throw new DOMException(NoSupportedAlgorithms, "NotSupportedError");
+        this.logService?.warning(
+          `[Fido2Client] Authenticator does not support the requested algorithms — falling back to browser.`,
+        );
+        throw new FallbackRequestedError();
       }
 
       this.logService?.info(`[Fido2Client] Aborted by user: ${error}`);
