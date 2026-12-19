@@ -23,6 +23,7 @@ describe("DesktopPremiumTrialCardComponent", () => {
   let trial$: BehaviorSubject<PremiumTrial | null>;
   let chipVisible$: BehaviorSubject<boolean>;
   let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
+  let subscriptionPricingService: MockProxy<SubscriptionPricingServiceAbstraction>;
 
   const endDate = new Date("2027-01-31T08:30:00.000Z");
   const activeTrial = (daysRemaining: number): PremiumTrial => ({
@@ -54,7 +55,7 @@ describe("DesktopPremiumTrialCardComponent", () => {
     const premiumTrialEndPromptService = mock<PremiumTrialEndPromptService>();
     premiumTrialEndPromptService.chipVisible$.mockReturnValue(chipVisible$);
 
-    const subscriptionPricingService = mock<SubscriptionPricingServiceAbstraction>();
+    subscriptionPricingService = mock<SubscriptionPricingServiceAbstraction>();
     (subscriptionPricingService.getPersonalSubscriptionPricingTiers$ as jest.Mock).mockReturnValue(
       pricing$,
     );
@@ -152,6 +153,13 @@ describe("DesktopPremiumTrialCardComponent", () => {
 
     expect(card()).toBeNull();
     expect(fixture.nativeElement.classList).toContain("tw-hidden");
+  });
+
+  it("does not read pricing while the card is not shown", async () => {
+    chipVisible$.next(false);
+    await render();
+
+    expect(subscriptionPricingService.getPersonalSubscriptionPricingTiers$).not.toHaveBeenCalled();
   });
 
   it("renders nothing for a user with no trial", async () => {

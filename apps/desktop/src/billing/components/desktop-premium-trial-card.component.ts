@@ -2,10 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/c
 import { toSignal } from "@angular/core/rxjs-interop";
 import { firstValueFrom, of, switchMap } from "rxjs";
 
-import {
-  injectPremiumMonthlyPrice,
-  PremiumTrialEndPromptService,
-} from "@bitwarden/angular/billing/components/premium-trial";
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   BillingAccountProfileStateService,
@@ -15,6 +12,8 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { ButtonModule, IconModule, TypographyModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
+
+import { DesktopPremiumTrialCardBodyComponent } from "./desktop-premium-trial-card-body.component";
 
 /**
  * The card at the bottom of the side navigation that tells a user in a reverse Premium trial how
@@ -43,7 +42,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
           class="tw-m-0 tw-text-fg-accent-primary-strong"
           data-testid="premium-trial-card-body"
         >
-          {{ body() }}
+          <app-desktop-premium-trial-card-body />
         </p>
         <button
           type="button"
@@ -61,7 +60,13 @@ import { I18nPipe } from "@bitwarden/ui-common";
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonModule, IconModule, I18nPipe, TypographyModule],
+  imports: [
+    ButtonModule,
+    DesktopPremiumTrialCardBodyComponent,
+    I18nPipe,
+    IconModule,
+    TypographyModule,
+  ],
 })
 export class DesktopPremiumTrialCardComponent {
   private readonly accountService = inject(AccountService);
@@ -69,8 +74,6 @@ export class DesktopPremiumTrialCardComponent {
   private readonly i18nService = inject(I18nService);
   private readonly premiumTrialEndPromptService = inject(PremiumTrialEndPromptService);
   private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
-
-  private readonly monthlyPrice = injectPremiumMonthlyPrice();
 
   protected readonly visible = toSignal(
     this.accountService.activeAccount$.pipe(
@@ -101,13 +104,6 @@ export class DesktopPremiumTrialCardComponent {
     return trial.daysRemaining === 1
       ? this.i18nService.t("premiumTrialCardOneDayLeft")
       : this.i18nService.t("premiumTrialCardDaysLeft", trial.daysRemaining);
-  });
-
-  protected readonly body = computed(() => {
-    const price = this.monthlyPrice();
-    return price == null
-      ? this.i18nService.t("premiumTrialCardBodyNoPrice")
-      : this.i18nService.t("premiumTrialCardBody", price);
   });
 
   protected async keepPremium(): Promise<void> {
