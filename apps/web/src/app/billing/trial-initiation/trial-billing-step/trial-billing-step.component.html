@@ -74,7 +74,7 @@
           type="submit"
           [disabled]="!canSubmit()"
         >
-          {{ (trial().length > 0 ? "startTrial" : "submit") | i18n }}
+          {{ (trial().length > 0 ? "startTrial" : "buyNow") | i18n }}
         </button>
         <button bitButton type="button" buttonType="secondary" (click)="stepBack()">
           {{ "back" | i18n }}

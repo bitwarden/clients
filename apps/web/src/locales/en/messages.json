@@ -5956,12 +5956,6 @@
   "organizationReadyToGo": {
     "message": "Your new organization is ready to go!"
   },
-  "trialStarted": {
-    "message": "Trial started"
-  },
-  "trialActive": {
-    "message": "Your free trial is now active."
-  },
   "organizationUpgraded": {
     "message": "Organization upgraded"
   },
@@ -15181,12 +15175,6 @@
   "manageBillingFromProviderPortalMessage": {
     "message": "Manage billing from the Provider Portal"
   },
-  "continueSettingUp": {
-    "message": "Continue setting up Bitwarden"
-  },
-  "continueSettingUpFreeTrial": {
-    "message": "Continue setting up your free trial of Bitwarden"
-  },
   "continueSettingUpPasswordManager": {
     "message": "Continue setting up Bitwarden Password Manager"
   },
@@ -15198,15 +15186,6 @@
   },
   "continueSettingUpFreeTrialSecretsManager": {
     "message": "Continue setting up your free trial of Bitwarden Secrets Manager"
-  },
-  "enterTeamsOrgInfo": {
-    "message": "Enter your Teams organization information"
-  },
-  "enterFamiliesOrgInfo": {
-    "message": "Enter your Families organization information"
-  },
-  "enterEnterpriseOrgInfo": {
-    "message": "Enter your Enterprise organization information"
   },
   "viewItemsIn": {
     "message": "View items in $NAME$",
@@ -22491,6 +22470,122 @@
       "count": {
         "content": "$1",
         "example": "12"
+      }
+    }
+  },
+  "setUpFreePlanTrial": {
+    "message": "Set up your free $DAYS$-day Bitwarden $PLAN$ trial",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "14"
+      },
+      "plan": {
+        "content": "$2",
+        "example": "Teams"
+      }
+    }
+  },
+  "setUpPlan": {
+    "message": "Set up your Bitwarden $PLAN$ plan",
+    "placeholders": {
+      "plan": {
+        "content": "$1",
+        "example": "Teams"
+      }
+    }
+  },
+  "setUpFreeSecretsManagerOrganization": {
+    "message": "Set up your free Bitwarden Secrets Manager organization"
+  },
+  "nameYourPlanOrganization": {
+    "message": "Name your $PLAN$ organization",
+    "placeholders": {
+      "plan": {
+        "content": "$1",
+        "example": "Teams"
+      }
+    }
+  },
+  "nameYourFamilyVault": {
+    "message": "Name your family vault"
+  },
+  "nameYourOrganization": {
+    "message": "Name your organization"
+  },
+  "organizationAndVaultUseThisName": {
+    "message": "Your organization and its vault will use this name."
+  },
+  "organizationUsesThisName": {
+    "message": "Your organization will use this name."
+  },
+  "familyVaultNameDescription": {
+    "message": "What you'll call your shared space for passwords and other items."
+  },
+  "planTrialStarted": {
+    "message": "Your $DAYS$-day trial has started",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "14"
+      }
+    }
+  },
+  "upgradedToPlan": {
+    "message": "Upgraded to $PLAN$",
+    "placeholders": {
+      "plan": {
+        "content": "$1",
+        "example": "Teams"
+      }
+    }
+  },
+  "secretsManagerAdded": {
+    "message": "Secrets Manager added"
+  },
+  "createYourAccount": {
+    "message": "Create your account"
+  },
+  "addPayment": {
+    "message": "Add payment"
+  },
+  "trialNoChargeUntilEnd": {
+    "message": "You won't be charged until after your trial ends. Cancel anytime."
+  },
+  "chargedToday": {
+    "message": "You will be charged today."
+  },
+  "buyNow": {
+    "message": "Buy now"
+  },
+  "setUpFreeSecretsManagerPlanTrial": {
+    "message": "Set up your free $DAYS$-day Bitwarden Secrets Manager $PLAN$ trial",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "14"
+      },
+      "plan": {
+        "content": "$2",
+        "example": "Teams"
+      }
+    }
+  },
+  "setUpSecretsManagerPlan": {
+    "message": "Set up your Bitwarden Secrets Manager $PLAN$ plan",
+    "placeholders": {
+      "plan": {
+        "content": "$1",
+        "example": "Teams"
+      }
+    }
+  },
+  "upgradedToSecretsManagerPlan": {
+    "message": "Upgraded to Secrets Manager $PLAN$",
+    "placeholders": {
+      "plan": {
+        "content": "$1",
+        "example": "Teams"
       }
     }
   }
