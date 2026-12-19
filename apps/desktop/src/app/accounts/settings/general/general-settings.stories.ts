@@ -6,26 +6,14 @@ import { ThemeTypes } from "@bitwarden/common/platform/enums/theme-type.enum";
 import { ThemeStateService } from "@bitwarden/common/platform/theming/theme-state.service";
 import { VaultCopyButtonsService } from "@bitwarden/vault";
 
-import { DesktopSettingsService } from "../../../../platform/services/desktop-settings.service";
 import { SETTINGS_STORY_META, settingsStory, stored } from "../settings-story";
 
 /** Mocks of the services the General page's sections use. */
 function generalProviders() {
-  const runInBackground = stored(true);
-  const openAtLogin = stored(false);
   const showFavicons = stored(true);
   const showQuickCopyActions = stored(false);
   const theme = stored<string>(ThemeTypes.System);
   return [
-    {
-      provide: DesktopSettingsService,
-      useValue: {
-        runInBackground$: runInBackground.$,
-        setRunInBackground: runInBackground.set,
-        openAtLogin$: openAtLogin.$,
-        setOpenAtLogin: openAtLogin.set,
-      },
-    },
     {
       provide: DomainSettingsService,
       useValue: { showFavicons$: showFavicons.$, setShowFavicons: showFavicons.set },
@@ -46,7 +34,24 @@ function generalProviders() {
 
 type Story = StoryObj;
 
-const generalStory = (): Story => settingsStory({ page: "general", providers: generalProviders() });
+/** The members of the `DesktopSettingsService` mock that the General page's sections use. */
+function generalDesktopSettings() {
+  const runInBackground = stored(true);
+  const openAtLogin = stored(false);
+  return {
+    runInBackground$: runInBackground.$,
+    setRunInBackground: runInBackground.set,
+    openAtLogin$: openAtLogin.$,
+    setOpenAtLogin: openAtLogin.set,
+  };
+}
+
+const generalStory = (): Story =>
+  settingsStory({
+    page: "general",
+    desktopSettings: generalDesktopSettings(),
+    providers: generalProviders(),
+  });
 
 export default {
   ...SETTINGS_STORY_META,

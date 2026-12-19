@@ -2895,6 +2895,62 @@
     "message": "When this is off, other apps on your computer may be able to unlock Bitwarden and access your saved passwords.",
     "description": "Warning shown when the option to require the master password on app restart is turned off."
   },
+  "integrationsHeader": {
+    "message": "Integrations",
+    "description": "Name of the device settings page for integrations with other apps, such as browser integration."
+  },
+  "advancedHeader": {
+    "message": "Advanced",
+    "description": "Name of the device settings page for advanced options."
+  },
+  "sshAgentHeader": {
+    "message": "SSH agent",
+    "description": "Section heading on the integrations settings page for the SSH agent options. SSH is a technical acronym and should stay as is."
+  },
+  "sshAgentPromptBehaviorVfo1": {
+    "message": "SSH agent approval",
+    "description": "Label of the setting that chooses when Bitwarden asks to approve SSH agent requests. SSH is a technical acronym and should stay as is."
+  },
+  "sshAgentPromptBehaviorAlwaysVfo1": {
+    "message": "Every time",
+    "description": "Option of the SSH agent approval setting: ask to approve every request."
+  },
+  "sshAgentPromptBehaviorRememberUntilLockVfo1": {
+    "message": "Until vault locks",
+    "description": "Option of the SSH agent approval setting: remember an approval until the vault locks."
+  },
+  "browsersHeader": {
+    "message": "Browsers",
+    "description": "Section heading on the integrations settings page for browser integration options."
+  },
+  "passkeysHeader": {
+    "message": "Passkeys",
+    "description": "Section heading on the integrations settings page for passkey options."
+  },
+  "autotypeHeader": {
+    "message": "Autotype",
+    "description": "Section heading on the integrations settings page for the autotype feature, which types credentials into other apps."
+  },
+  "enableAutotypeShortcutPreviewVfo1": {
+    "message": "Enable autotype shortcut (feature preview)",
+    "description": "Label of the switch that turns on the autotype keyboard shortcut. The text in parentheses marks the feature as a preview that is still being tested."
+  },
+  "privacyHeader": {
+    "message": "Privacy",
+    "description": "Section heading on the advanced settings page for privacy options."
+  },
+  "allowScreenshotsDescVfo1": {
+    "message": "Allow Bitwarden to be captured in screenshots and remote desktop sessions. Turning this off may block Bitwarden on some external displays.",
+    "description": "Description of the switch that allows the app window to be captured in screenshots and screen sharing."
+  },
+  "performanceHeader": {
+    "message": "Performance",
+    "description": "Section heading on the advanced settings page for performance options, such as hardware acceleration."
+  },
+  "enableHardwareAccelerationDescVfo1": {
+    "message": "Turn off only if you have display issues. Requires restart.",
+    "description": "Description of the switch that enables hardware acceleration. Hardware acceleration uses the computer's graphics processor to draw the app."
+  },
   "touchIdConsentMessage": {
     "message": "unlock your vault"
   },
@@ -8113,5 +8169,17 @@
   "settingsSearchKeywordsBiometrics": {
     "message": "Biometrics, fingerprint, face recognition",
     "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsAutotype": {
+    "message": "Keyboard shortcut, hotkey, type password",
+    "description": "Comma-separated search synonyms for the autotype settings. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsHardwareAcceleration": {
+    "message": "GPU, graphics, rendering",
+    "description": "Comma-separated search synonyms for the hardware acceleration setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsScreenshots": {
+    "message": "Screen capture, screen recording, screen sharing",
+    "description": "Comma-separated search synonyms for the allow screenshots setting. Not shown in the UI; translate as words a user might type to find this setting."
   }
 }
