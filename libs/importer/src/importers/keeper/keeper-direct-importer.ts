@@ -269,7 +269,7 @@ export class KeeperDirectImporter extends BaseImporter {
     try {
       cipher.sshKey = this.sshKeyImporter.import(keyPair.privateKey, passphrase);
     } catch {
-      this.logService.warning(`Unable to import SSH key (title: ${record.title})`);
+      this.logService.warning(`Unable to import SSH key (id: ${record.id})`);
       return false;
     }
 
