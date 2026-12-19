@@ -2,7 +2,16 @@ import {
   CollectionView,
   NestingDelimiter,
 } from "@bitwarden/common/admin-console/models/collections";
+import {
+  getFlatCollectionTree,
+  getNestedCollectionTree,
+} from "@bitwarden/common/admin-console/utils/collection-utils";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+
+/** Clones of the collections, each named by its path from the nearest collection in the list. */
+export function placedSharedFolders(collections: readonly CollectionView[]): CollectionView[] {
+  return getFlatCollectionTree(getNestedCollectionTree([...collections]));
+}
 
 /**
  * A shared folder's own name, without the parent path its full name carries: "Deepest" for

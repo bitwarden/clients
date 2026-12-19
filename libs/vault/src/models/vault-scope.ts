@@ -9,7 +9,7 @@ import {
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { isGuid } from "@bitwarden/guid";
 
-import { sharedFolderName } from "../utils/shared-folder-name";
+import { placedSharedFolders, sharedFolderName } from "../utils/shared-folder-name";
 
 import { VaultNavItemType, VaultsNavViewModel } from "./vault-nav-view-model";
 
@@ -494,8 +494,8 @@ export function organizationNameForScope(
 }
 
 /**
- * The shared folder the scope has drilled into, by its own name without its parent path (see
- * {@link sharedFolderName}) — `undefined` unless the scope names a collection {@link collections}
+ * The shared folder the scope has drilled into, by its path from the nearest folder the member can
+ * see (see {@link placedSharedFolders}) — `undefined` unless the scope names a collection {@link collections}
  * can resolve. See {@link scopedSharedFolderId}.
  */
 export function sharedFolderNameForScope(
@@ -503,10 +503,10 @@ export function sharedFolderNameForScope(
   collections: readonly CollectionView[],
 ): string | undefined {
   const collectionId = scopedSharedFolderId(scope);
-  const collection = collectionId
-    ? collections.find((candidate) => candidate.id === collectionId)
-    : undefined;
-  return collection ? sharedFolderName(collection) : undefined;
+  if (collectionId == null) {
+    return undefined;
+  }
+  return placedSharedFolders(collections).find((candidate) => candidate.id === collectionId)?.name;
 }
 
 export type CollectionMenuTarget = {

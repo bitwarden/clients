@@ -294,13 +294,13 @@ describe("CardGridComponent", () => {
       ).toEqual(["itemCount:2", "itemSingular", "itemCount:0"]);
     });
 
-    it("names a child whose intermediate parent is missing by its own name, not its path", () => {
+    it("names a child whose intermediate parent is missing by its path from the shown folder", () => {
       createComponent([
         collection(PARENT.id, PARENT.name),
         collection("deepest", `${PARENT.name}/Next/Deeper/Deepest`),
       ]);
 
-      expect(cards().map(cardName)).toEqual(["Deepest"]);
+      expect(cards().map(cardName)).toEqual(["Next/Deeper/Deepest"]);
     });
 
     it("caps the grid at three columns, each at least 240px wide, with 12px spacing", () => {
