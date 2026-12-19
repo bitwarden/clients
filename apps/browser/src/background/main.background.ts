@@ -17,6 +17,7 @@ import {
   switchMap,
   timeout,
 } from "rxjs";
+import zxcvbn from "zxcvbn";
 
 import {
   CollectionEncryptionService,
@@ -1130,7 +1131,8 @@ export default class MainBackground {
       this.unlockService,
     );
 
-    this.passwordStrengthService = new PasswordStrengthService();
+    // The MV3 service worker cannot load a chunk after start, so zxcvbn is bundled here.
+    this.passwordStrengthService = new PasswordStrengthService(async () => zxcvbn);
 
     this.passwordGenerationService = legacyPasswordGenerationServiceFactory(
       this.policyService,
