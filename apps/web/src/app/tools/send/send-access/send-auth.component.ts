@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, OnInit, output, signal } fro
 import { FormBuilder } from "@angular/forms";
 import { firstValueFrom } from "rxjs";
 
+import { EnvironmentSelectorComponent } from "@bitwarden/angular/auth/environment-selector/environment-selector.component";
 import {
   emailAndOtpRequired,
   emailRequired,
@@ -30,7 +31,12 @@ import { SendAccessPasswordComponent } from "./send-access-password.component";
 @Component({
   selector: "app-send-auth",
   templateUrl: "send-auth.component.html",
-  imports: [SendAccessPasswordComponent, SendAccessEmailComponent, SharedModule],
+  imports: [
+    SendAccessPasswordComponent,
+    SendAccessEmailComponent,
+    EnvironmentSelectorComponent,
+    SharedModule,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SendAuthComponent implements OnInit {

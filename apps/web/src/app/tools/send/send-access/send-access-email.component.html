@@ -1,8 +1,15 @@
 @if (!enterOtp()) {
-  <bit-form-field>
+  <bit-form-field disableMargin>
     <bit-label>{{ "email" | i18n }}</bit-label>
     <input bitInput type="text" [formControl]="email" required appInputVerbatim appAutofocus />
   </bit-form-field>
+
+  <environment-selector
+    isReadOnly
+    label="accessing"
+    class="tw-mb-4 bit-compact:tw-mb-3"
+  ></environment-selector>
+
   <div class="tw-flex">
     <button
       bitButton
@@ -17,7 +24,7 @@
     </button>
   </div>
 } @else {
-  <bit-form-field>
+  <bit-form-field disableMargin>
     <bit-label>{{ "verificationCode" | i18n }}</bit-label>
     <input bitInput type="text" [formControl]="otp" appInputVerbatim appAutofocus />
     <bit-hint>
@@ -25,6 +32,13 @@
       }}<a bitLink type="button" (click)="onResendCode()">{{ "resendCode" | i18n | lowercase }}</a>
     </bit-hint>
   </bit-form-field>
+
+  <environment-selector
+    isReadOnly
+    label="accessing"
+    class="tw-mb-4 bit-compact:tw-mb-3"
+  ></environment-selector>
+
   <button
     bitButton
     bitFormButton

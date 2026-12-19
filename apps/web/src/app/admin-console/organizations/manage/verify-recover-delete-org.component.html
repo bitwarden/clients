@@ -11,7 +11,7 @@
         </p>
         <p>{{ "deleteRecoverOrgConfirmDesc" | i18n }}</p>
         <p>{{ "deletingOrganizationActiveUserAccountsWarning" | i18n }}</p>
-        <hr />
+
         <div class="tw-flex">
           <button
             type="button"
@@ -32,6 +32,12 @@
           >
             {{ "cancel" | i18n }}
           </a>
+        </div>
+
+        <div
+          class="tw-mt-5 tw-border-0 tw-border-t tw-border-solid tw-border-border-base tw-pt-3 tw-text-center"
+        >
+          <environment-selector isReadOnly label="accessing"></environment-selector>
         </div>
       </div>
     </div>
