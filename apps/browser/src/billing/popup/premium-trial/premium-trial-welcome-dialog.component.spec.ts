@@ -139,7 +139,7 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
     const illustration = byTestId("premium-trial-welcome-illustration").nativeElement;
 
     expect(illustration.querySelector("svg")).not.toBeNull();
-    // Drawn with the theme's illustration colours, so it follows light and dark mode.
+    // Drawn with the theme's illustration colors, so it follows light and dark mode.
     expect(illustration.innerHTML).not.toMatch(/#[0-9a-f]{6}/i);
   });
 

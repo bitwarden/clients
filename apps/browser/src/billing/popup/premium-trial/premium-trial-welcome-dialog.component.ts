@@ -39,7 +39,7 @@ export type PremiumTrialWelcomeDialogData = {
  * length of the trial with no card, and offers the two ways to get items into the vault. Its
  * illustration is the design's vault animation, played once. It jumps to its end state when a
  * choice is made, and is shown at its end state to a user who prefers reduced motion. Where video
- * is not supported the still end state is shown instead.
+ * is not supported a still of its start state is shown instead.
  */
 @Component({
   templateUrl: "./premium-trial-welcome-dialog.component.html",
