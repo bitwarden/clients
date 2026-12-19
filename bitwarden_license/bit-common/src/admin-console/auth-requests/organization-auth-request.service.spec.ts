@@ -6,15 +6,12 @@ import {
   OrganizationUserResetPasswordDetailsResponse,
 } from "@bitwarden/admin-console/common";
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { newGuid } from "@bitwarden/guid";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import {
-  EncryptService,
-  EncString,
-  LegacyCompatKeyService,
-  SymmetricCryptoKey,
-} from "@bitwarden/legacy-crypto";
+import { EncryptService, EncString, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
+import { Fingerprint, PureCrypto } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
 import { OrganizationAuthRequestApiService } from "./organization-auth-request-api.service";
@@ -30,7 +27,6 @@ import {
 describe("OrganizationAuthRequestService", () => {
   let organizationAuthRequestApiService: MockProxy<OrganizationAuthRequestApiService>;
   let keyService: MockProxy<KeyService>;
-  let legacyCompatKeyService: MockProxy<LegacyCompatKeyService>;
   let encryptService: MockProxy<EncryptService>;
   let organizationUserApiService: MockProxy<OrganizationUserApiService>;
   let organizationAuthRequestService: OrganizationAuthRequestService;
@@ -40,7 +36,10 @@ describe("OrganizationAuthRequestService", () => {
   beforeEach(() => {
     organizationAuthRequestApiService = mock<OrganizationAuthRequestApiService>();
     keyService = mock<KeyService>();
-    legacyCompatKeyService = mock<LegacyCompatKeyService>();
+    Object.defineProperty(SdkLoadService, "Ready", {
+      value: Promise.resolve(),
+      configurable: true,
+    });
     encryptService = mock<EncryptService>();
     organizationUserApiService = mock<OrganizationUserApiService>();
     accountService = mockAccountServiceWith(mockUserId);
@@ -48,7 +47,6 @@ describe("OrganizationAuthRequestService", () => {
     organizationAuthRequestService = new OrganizationAuthRequestService(
       organizationAuthRequestApiService,
       keyService,
-      legacyCompatKeyService,
       encryptService,
       organizationUserApiService,
       accountService,
@@ -124,18 +122,14 @@ describe("OrganizationAuthRequestService", () => {
         .calledWith(organizationId)
         .mockResolvedValue(mockPendingAuthRequests);
 
-      const fingerprintPhrase = ["fingerprint", "phrase"];
-      legacyCompatKeyService.getFingerprint
-        .calledWith(pendingAuthRequest.email, expect.any(Uint8Array))
-        .mockResolvedValue(fingerprintPhrase);
+      const fingerprintPhrase = "fingerprint-phrase" as Fingerprint;
+      jest.spyOn(PureCrypto, "calculate_fingerprint").mockReturnValue(fingerprintPhrase);
 
       const result =
         await organizationAuthRequestService.listPendingRequestsWithFingerprint(organizationId);
 
       expect(result).toHaveLength(1);
-      expect(result).toEqual([
-        { ...pendingAuthRequest, fingerprintPhrase: fingerprintPhrase.join("-") },
-      ]);
+      expect(result).toEqual([{ ...pendingAuthRequest, fingerprintPhrase }]);
       expect(organizationAuthRequestApiService.listPendingRequests).toHaveBeenCalledWith(
         organizationId,
       );
@@ -154,7 +148,7 @@ describe("OrganizationAuthRequestService", () => {
         await organizationAuthRequestService.listPendingRequestsWithFingerprint(organizationId);
 
       expect(result).toHaveLength(0);
-      expect(legacyCompatKeyService.getFingerprint).not.toHaveBeenCalled();
+      expect(PureCrypto.calculate_fingerprint).not.toHaveBeenCalled();
       expect(organizationAuthRequestApiService.listPendingRequests).toHaveBeenCalledWith(
         organizationId,
       );

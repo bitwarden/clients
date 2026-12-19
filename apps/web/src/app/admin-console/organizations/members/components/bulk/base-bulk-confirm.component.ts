@@ -6,6 +6,7 @@ import {
 } from "@bitwarden/admin-console/common";
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import {
   ProviderUserBulkPublicKeyResponse,
@@ -13,18 +14,14 @@ import {
 } from "@bitwarden/common/provider";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import {
-  EncryptService,
-  LegacyCompatKeyService,
-  SymmetricCryptoKey,
-} from "@bitwarden/legacy-crypto";
+import { EncryptService, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
+import { PureCrypto } from "@bitwarden/sdk-internal";
 
 import { BulkUserDetails } from "./bulk-status.component";
 
 @Directive()
 export abstract class BaseBulkConfirmComponent implements OnInit {
   protected keyService = inject(KeyService);
-  protected legacyCompatKeyService = inject(LegacyCompatKeyService);
   protected encryptService = inject(EncryptService);
   protected i18nService = inject(I18nService);
 
@@ -55,16 +52,11 @@ export abstract class BaseBulkConfirmComponent implements OnInit {
 
       const newPublicKeys = new Map<string, Uint8Array>();
       const newFingerprints = new Map<string, string>();
+      await SdkLoadService.Ready;
       for (const entry of publicKeysResponse.data) {
         const publicKey = Utils.fromB64ToArray(entry.key);
-        const fingerprint = await this.legacyCompatKeyService.getFingerprint(
-          entry.userId,
-          publicKey,
-        );
-        if (fingerprint != null) {
-          newPublicKeys.set(entry.id, publicKey);
-          newFingerprints.set(entry.id, fingerprint.join("-"));
-        }
+        newPublicKeys.set(entry.id, publicKey);
+        newFingerprints.set(entry.id, PureCrypto.calculate_fingerprint(entry.userId, publicKey));
       }
       this.publicKeys.set(newPublicKeys);
       this.fingerprints.set(newFingerprints);
