@@ -2861,6 +2861,32 @@
     "message": "Unlock options",
     "description": "Section heading on the account security settings page for unlocking with a PIN or biometrics."
   },
+  "syncHeader": {
+    "message": "Sync",
+    "description": "Section heading on the vault settings page for syncing the vault."
+  },
+  "syncVaultHeading": {
+    "message": "Vault sync",
+    "description": "Label of the setting with the button and status for syncing the vault with the server."
+  },
+  "lastSyncLabel": {
+    "message": "Last sync: $DATE$",
+    "description": "Shows when the vault last synced successfully.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Jan 15, 2024, 9:30 AM"
+      }
+    }
+  },
+  "clipboardHeader": {
+    "message": "Clipboard",
+    "description": "Section heading on the vault settings page for clipboard options, such as clearing copied values."
+  },
+  "minimizeOnCopyToClipboardDescVfo1": {
+    "message": "Minimize app when copying an item's data to the clipboard.",
+    "description": "Description of the setting that minimizes the app after copying an item's data."
+  },
   "requireMasterPasswordOnAppRestartDescVfo1": {
     "message": "Helps prevent other apps on your computer from unlocking Bitwarden.",
     "description": "Helper text under the checkbox that requires the master password when the app restarts."
