@@ -11,7 +11,6 @@ import {
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { I18nMockService } from "@bitwarden/components";
 
@@ -70,7 +69,6 @@ const meta: Meta<DesktopPremiumTrialCardComponent> = {
               premiumTrialKeepPremium: "Keep Premium",
             }),
         },
-        { provide: PlatformUtilsService, useValue: { isSafari: () => false } },
         { provide: PremiumUpgradePromptService, useValue: { promptForPremium: async () => {} } },
       ],
     }),

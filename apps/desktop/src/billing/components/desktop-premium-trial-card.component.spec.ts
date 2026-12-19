@@ -13,7 +13,6 @@ import {
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 
 import { DesktopPremiumTrialCardComponent } from "./desktop-premium-trial-card.component";
@@ -76,7 +75,6 @@ describe("DesktopPremiumTrialCardComponent", () => {
         { provide: PremiumTrialEndPromptService, useValue: premiumTrialEndPromptService },
         { provide: SubscriptionPricingServiceAbstraction, useValue: subscriptionPricingService },
         { provide: I18nService, useValue: i18nService },
-        { provide: PlatformUtilsService, useValue: mock<PlatformUtilsService>() },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
       ],
     }).compileComponents();
