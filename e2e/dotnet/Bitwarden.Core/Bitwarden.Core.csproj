@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Bitwarden.Secrets.Sdk" Version="[1.0.0]" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="[10.0.15]" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="[10.0.15]" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="[10.0.15]" />
+    <PackageReference Include="NUnit" Version="[5.0.0]" />
+  </ItemGroup>
+</Project>
