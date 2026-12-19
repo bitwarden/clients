@@ -24,14 +24,18 @@ const test = base.extend<{ relyingParty: RelyingParty; site: Page }>({
   },
 
   /**
-   * The relying party's page, with the extension logged in, ES384 and ES512 creation on, and no passkeys
-   * for the site.
+   * The relying party's page, with the extension logged in, ES384, ES512, and
+   * ML-DSA creation on, and no passkeys for the site.
    */
   site: async ({ context, popup, relyingParty }, use) => {
     const login = new LoginPage(popup);
     await login.logIn();
     await login.waitForVault(VAULT_URL);
-    await enableFlags(popup, [FeatureFlag.P384Passkeys, FeatureFlag.P521Passkeys]);
+    await enableFlags(popup, [
+      FeatureFlag.P384Passkeys,
+      FeatureFlag.P521Passkeys,
+      FeatureFlag.MlDsaPasskeys,
+    ]);
     await deletePasskeyItems(context, RP_ID);
 
     const site = await context.newPage();
@@ -59,6 +63,21 @@ const cases = [
     title: "category 2 (ES384)",
     offered: [CoseAlgorithm.ES384],
     expected: CoseAlgorithm.ES384,
+  },
+  {
+    title: "category 2 (ML-DSA-44)",
+    offered: [CoseAlgorithm.MLDSA44],
+    expected: CoseAlgorithm.MLDSA44,
+  },
+  {
+    title: "category 2 (ML-DSA-65)",
+    offered: [CoseAlgorithm.MLDSA65],
+    expected: CoseAlgorithm.MLDSA65,
+  },
+  {
+    title: "category 2 (ML-DSA-87)",
+    offered: [CoseAlgorithm.MLDSA87],
+    expected: CoseAlgorithm.MLDSA87,
   },
   {
     title: "category 2 over category 1, whatever the RP's order",
@@ -101,42 +120,30 @@ for (const { title, offered, expected } of cases) {
   });
 }
 
-test("falls back to ES256 when p384-passkeys is off", async ({
-  context,
-  popup,
-  relyingParty,
-  site,
-}) => {
-  // Given ES384 creation is off, and a relying party that prefers ES384
-  await disableFlags(popup, [FeatureFlag.P384Passkeys]);
-  relyingParty.algorithms = [CoseAlgorithm.ES384, CoseAlgorithm.ES256];
+const fallbacks = [
+  { flag: FeatureFlag.P384Passkeys, offered: CoseAlgorithm.ES384 },
+  { flag: FeatureFlag.P521Passkeys, offered: CoseAlgorithm.ES512 },
+  { flag: FeatureFlag.MlDsaPasskeys, offered: CoseAlgorithm.MLDSA44 },
+];
 
-  // When the user saves a new passkey for the site
-  const savePopout = await openPasskeyPopout(context, () =>
-    site.click(`#${RelyingPartyPage.Register}`),
-  );
-  await savePasskeyAsNewLogin(savePopout);
+for (const { flag, offered } of fallbacks) {
+  test(`falls back to ES256 when ${flag} is off`, async ({
+    context,
+    popup,
+    relyingParty,
+    site,
+  }) => {
+    // Given the flag is off, and a relying party that prefers the algorithm it gates
+    await disableFlags(popup, [flag]);
+    relyingParty.algorithms = [offered, CoseAlgorithm.ES256];
 
-  // Then the passkey uses ES256
-  expect(await verdict(site)).toEqual({ verified: true, alg: CoseAlgorithm.ES256 });
-});
+    // When the user saves a new passkey for the site
+    const savePopout = await openPasskeyPopout(context, () =>
+      site.click(`#${RelyingPartyPage.Register}`),
+    );
+    await savePasskeyAsNewLogin(savePopout);
 
-test("falls back to ES256 when p521-passkeys is off", async ({
-  context,
-  popup,
-  relyingParty,
-  site,
-}) => {
-  // Given ES512 creation is off, and a relying party that prefers ES512
-  await disableFlags(popup, [FeatureFlag.P521Passkeys]);
-  relyingParty.algorithms = [CoseAlgorithm.ES512, CoseAlgorithm.ES256];
-
-  // When the user saves a new passkey for the site
-  const savePopout = await openPasskeyPopout(context, () =>
-    site.click(`#${RelyingPartyPage.Register}`),
-  );
-  await savePasskeyAsNewLogin(savePopout);
-
-  // Then the passkey uses ES256
-  expect(await verdict(site)).toEqual({ verified: true, alg: CoseAlgorithm.ES256 });
-});
+    // Then the passkey uses ES256
+    expect(await verdict(site)).toEqual({ verified: true, alg: CoseAlgorithm.ES256 });
+  });
+}

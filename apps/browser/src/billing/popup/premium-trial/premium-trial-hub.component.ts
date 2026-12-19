@@ -4,6 +4,13 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { of, switchMap } from "rxjs";
 
+import {
+  injectKeepPremiumLabel,
+  PREMIUM_TRIAL_ALMOST_OVER_DAYS,
+  PremiumTrialExploreFeature,
+  PremiumTrialHubFeatures,
+  PremiumTrialTopFeature,
+} from "@bitwarden/angular/billing/components/premium-trial";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   BillingAccountProfileStateService,
@@ -27,16 +34,6 @@ import {
   TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
-
-import {
-  PremiumTrialExploreFeature,
-  PremiumTrialHubFeatures,
-  PremiumTrialTopFeature,
-} from "./premium-trial-hub-features";
-import { injectKeepPremiumIcon, injectKeepPremiumLabel } from "./premium-trial-upgrade-label";
-
-/** With this many days or fewer left, the hub says the trial is almost over. */
-export const PREMIUM_TRIAL_ALMOST_OVER_DAYS = 2;
 
 /**
  * Explains a reverse Premium trial to the user who is in one: which day they are on, the premium
@@ -168,7 +165,6 @@ export class PremiumTrialHubComponent {
       : this.i18nService.t("premiumTrialAlmostOverSubtitle", day, lengthDays, trial.daysRemaining);
   });
 
-  protected readonly keepPremiumIcon = injectKeepPremiumIcon();
   protected readonly keepPremiumLabel = injectKeepPremiumLabel();
 
   static open(dialogService: DialogService) {

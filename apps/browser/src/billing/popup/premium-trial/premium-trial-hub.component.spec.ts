@@ -13,9 +13,15 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { provideRouter, Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, of, throwError } from "rxjs";
+import { BehaviorSubject, of, Subject, throwError } from "rxjs";
 
-import { ClientType } from "@bitwarden/client-type";
+import {
+  PremiumTrialExploreFeature,
+  PremiumTrialExploreFeatures,
+  PremiumTrialHubFeatures,
+  PremiumTrialTopFeature,
+  PremiumTrialTopFeatures,
+} from "@bitwarden/angular/billing/components/premium-trial";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   BillingAccountProfileStateService,
@@ -32,13 +38,6 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DialogRef, DialogService } from "@bitwarden/components";
 
-import {
-  PremiumTrialExploreFeature,
-  PremiumTrialExploreFeatures,
-  PremiumTrialHubFeatures,
-  PremiumTrialTopFeature,
-  PremiumTrialTopFeatures,
-} from "./premium-trial-hub-features";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
 describe("PremiumTrialHubComponent", () => {
@@ -58,7 +57,6 @@ describe("PremiumTrialHubComponent", () => {
   const share = PremiumTrialTopFeatures.shareViaLink(["/vault"]);
   const send = PremiumTrialTopFeatures.sendFiles(["/send"]);
   let isSafari = false;
-  let clientType = ClientType.Browser;
 
   const trialWith = (daysRemaining: number): PremiumTrial => ({
     endDate: new Date("2027-01-31T08:30:00.000Z"),
@@ -102,7 +100,7 @@ describe("PremiumTrialHubComponent", () => {
         { provide: I18nService, useValue: i18nService },
         {
           provide: PlatformUtilsService,
-          useValue: { isSafari: () => isSafari, getClientType: () => clientType },
+          useValue: { isSafari: () => isSafari },
         },
         // Components inside the dialog read the real router, so it is provided and spied on.
         provideRouter([]),
@@ -120,19 +118,16 @@ describe("PremiumTrialHubComponent", () => {
 
   beforeEach(() => {
     isSafari = false;
-    clientType = ClientType.Browser;
     trial$ = new BehaviorSubject<PremiumTrial | null>(trialWith(26));
     topFeatures$ = new BehaviorSubject<PremiumTrialTopFeature[]>([health, share, send]);
     exploreMoreFeatures = undefined;
     openExploreFeature = undefined;
     subscriptionPricingService = mock<SubscriptionPricingServiceAbstraction>();
-    subscriptionPricingService.getPersonalSubscriptionPricingTiers$.mockReturnValue(
-      of([
-        {
-          id: PersonalSubscriptionPricingTierIds.Premium,
-          passwordManager: { annualPrice: 19.8 },
-        } as PersonalSubscriptionPricingTier,
-      ]),
+    subscriptionPricingService.getPremiumSubscriptionPricingTier$.mockReturnValue(
+      of({
+        id: PersonalSubscriptionPricingTierIds.Premium,
+        passwordManager: { annualPrice: 19.8 },
+      } as PersonalSubscriptionPricingTier),
     );
     premiumUpgradePromptService = mock<PremiumUpgradePromptService>();
     dialogRef = mock<DialogRef>();
@@ -244,6 +239,14 @@ describe("PremiumTrialHubComponent", () => {
     expect(dialogRef.close).toHaveBeenCalled();
   });
 
+  it("stays open while the trial is still loading", async () => {
+    trial$ = new Subject<PremiumTrial | null>() as BehaviorSubject<PremiumTrial | null>;
+
+    await render();
+
+    expect(dialogRef.close).not.toHaveBeenCalled();
+  });
+
   it("lists the three top features and what else is included", async () => {
     await render();
 
@@ -287,31 +290,6 @@ describe("PremiumTrialHubComponent", () => {
     );
   });
 
-  it.each([ClientType.Browser, ClientType.Desktop])(
-    "marks the upgrade button as leaving the app on %s, where checkout is external",
-    async (type) => {
-      clientType = type;
-
-      await render();
-
-      expect(
-        byTestId("premium-trial-hub-keep-premium").nativeElement.querySelector(
-          ".bwi-external-link",
-        ),
-      ).not.toBeNull();
-    },
-  );
-
-  it("does not mark the upgrade button on web, where the upgrade opens in the app", async () => {
-    clientType = ClientType.Web;
-
-    await render();
-
-    expect(
-      byTestId("premium-trial-hub-keep-premium").nativeElement.querySelector(".bwi-external-link"),
-    ).toBeNull();
-  });
-
   it("escapes the dollar sign in the price on Safari", async () => {
     isSafari = true;
 
@@ -322,8 +300,16 @@ describe("PremiumTrialHubComponent", () => {
     );
   });
 
+  it("marks Keep Premium with the external link icon, as checkout opens outside the popup", async () => {
+    await render();
+
+    expect(
+      byTestId("premium-trial-hub-keep-premium").nativeElement.querySelector("i.bwi-external-link"),
+    ).not.toBeNull();
+  });
+
   it("still offers the upgrade when the price cannot be loaded", async () => {
-    subscriptionPricingService.getPersonalSubscriptionPricingTiers$.mockReturnValue(
+    subscriptionPricingService.getPremiumSubscriptionPricingTier$.mockReturnValue(
       throwError(() => new Error("network")),
     );
 
@@ -332,6 +318,24 @@ describe("PremiumTrialHubComponent", () => {
     const label = byTestId("premium-trial-hub-keep-premium").nativeElement.textContent;
     expect(label).toContain("premiumTrialKeepPremium");
     expect(label).not.toContain("PerMonth");
+  });
+
+  it("quotes the price when only the Families pricing fails to load", async () => {
+    subscriptionPricingService.getPersonalSubscriptionPricingTiers$.mockReturnValue(
+      throwError(() => new Error("plans")),
+    );
+    subscriptionPricingService.getPremiumSubscriptionPricingTier$.mockReturnValue(
+      of({
+        id: PersonalSubscriptionPricingTierIds.Premium,
+        passwordManager: { annualPrice: 19.8 },
+      } as PersonalSubscriptionPricingTier),
+    );
+
+    await render();
+
+    expect(byTestId("premium-trial-hub-keep-premium").nativeElement.textContent).toContain(
+      "premiumTrialKeepPremiumPerMonth:$1.65",
+    );
   });
 
   it.each([

@@ -1,29 +1,51 @@
-import { ɵɵInjectorDef, Provider } from "@angular/core";
+import { APP_INITIALIZER, LOCALE_ID } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
+import { mock } from "jest-mock-extended";
 
 import { PremiumTrialHubFeatures } from "@bitwarden/angular/billing/components/premium-trial";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
+import { DialogService } from "@bitwarden/components";
 
 import { BrowserPremiumTrialHubFeatures } from "../../billing/popup/premium-trial/browser-premium-trial-hub-features";
+import { PremiumTrialProgressService } from "../../billing/popup/premium-trial/premium-trial-progress.service";
+import { PremiumTrialTourService } from "../../billing/popup/premium-trial/premium-trial-tour.service";
 import { BrowserPremiumUpgradePromptService } from "../../billing/popup/services/browser-premium-upgrade-prompt.service";
+import { HealthAccessService } from "../../dirt/health/popup/services/health-access.service";
+import { VaultPopupListTableFiltersService } from "../../vault/popup/services/vault-popup-list-table-filters.service";
 
 import { ServicesModule } from "./services.module";
 
 describe("ServicesModule", () => {
-  const providers = (
-    (ServicesModule as unknown as { ɵinj: ɵɵInjectorDef<unknown> }).ɵinj.providers as Provider[]
-  ).flat(Infinity) as { provide?: unknown; useClass?: unknown }[];
-
-  const classProvidedFor = (token: unknown) =>
-    providers.find((p) => p?.provide === token)?.useClass;
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [ServicesModule] });
+    // The module's initializers and locale reach the browser runtime, which Jest does not have.
+    TestBed.overrideProvider(APP_INITIALIZER, { useValue: [] });
+    TestBed.overrideProvider(LOCALE_ID, { useValue: "en-US" });
+    TestBed.overrideProvider(ConfigService, { useValue: mock<ConfigService>() });
+    TestBed.overrideProvider(DialogService, { useValue: mock<DialogService>() });
+    TestBed.overrideProvider(HealthAccessService, { useValue: mock<HealthAccessService>() });
+    TestBed.overrideProvider(PremiumTrialProgressService, {
+      useValue: mock<PremiumTrialProgressService>(),
+    });
+    TestBed.overrideProvider(PremiumTrialTourService, {
+      useValue: mock<PremiumTrialTourService>(),
+    });
+    TestBed.overrideProvider(VaultPopupListTableFiltersService, {
+      useValue: mock<VaultPopupListTableFiltersService>(),
+    });
+  });
 
   // The trial chip sits in page headers, and the trial hub it opens is created outside any page.
   // Neither can rely on a page-level provider, so the popup must provide these app-wide. Without
   // them the chip throws when it is constructed and its page does not render.
   it("provides the upgrade prompt service app-wide for the trial chip and hub", () => {
-    expect(classProvidedFor(PremiumUpgradePromptService)).toBe(BrowserPremiumUpgradePromptService);
+    expect(TestBed.inject(PremiumUpgradePromptService)).toBeInstanceOf(
+      BrowserPremiumUpgradePromptService,
+    );
   });
 
   it("provides the trial hub's features app-wide", () => {
-    expect(classProvidedFor(PremiumTrialHubFeatures)).toBe(BrowserPremiumTrialHubFeatures);
+    expect(TestBed.inject(PremiumTrialHubFeatures)).toBeInstanceOf(BrowserPremiumTrialHubFeatures);
   });
 });
