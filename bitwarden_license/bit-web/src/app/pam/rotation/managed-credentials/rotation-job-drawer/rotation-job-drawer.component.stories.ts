@@ -1,9 +1,7 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 
 import { DIALOG_DATA } from "@bitwarden/components";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { attemptId, configId, jobId } from "../../testing/rotation-builders";
 import { AttemptView, JobView } from "../rotation-job-row";
@@ -204,7 +202,7 @@ export default {
   component: RotationJobDrawerComponent,
   decorators: [
     applicationConfig({
-      providers: [importProvidersFrom(PreloadedEnglishI18nModule), provideNoopAnimations()],
+      providers: [provideNoopAnimations()],
     }),
   ],
   render: () => ({ template: `<pam-rotation-job-drawer />` }),

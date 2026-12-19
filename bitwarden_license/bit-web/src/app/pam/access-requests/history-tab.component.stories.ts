@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, withHashLocation } from "@angular/router";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 import { NEVER, of } from "rxjs";
@@ -17,15 +16,13 @@ import { DomainSettingsService } from "@bitwarden/common/autofill/services/domai
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components";
 import { DAY, HOUR, liveFromNow, startClockAtStoryNow } from "@bitwarden/storybook";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import {
   accessRequest,
   decision,
   provideStoryChangeDetection,
-  provideStoryLogService,
   storyNames,
 } from "../testing/story-fixtures";
 
@@ -210,8 +207,6 @@ export default {
     applicationConfig({
       providers: [
         provideStoryChangeDetection(),
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        provideStoryLogService(),
         // The item links need a router; the wildcard and hash keep a click inside the story.
         provideRouter([{ path: "**", children: [] }], withHashLocation()),
         // `app-vault-icon` on each row reads these.
@@ -228,7 +223,6 @@ export default {
             openSimpleDialog: () => Promise.resolve(false),
           },
         },
-        { provide: ToastService, useValue: { showToast: () => {} } },
       ],
     }),
   ],

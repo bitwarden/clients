@@ -1,4 +1,3 @@
-import { importProvidersFrom } from "@angular/core";
 import { provideRouter, withHashLocation } from "@angular/router";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
 import { of } from "rxjs";
@@ -8,9 +7,8 @@ import type { AccessLeaseId, AccessRequestView } from "@bitwarden/bit-pam";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
-import { DialogService, ToastService } from "@bitwarden/components";
+import { DialogService } from "@bitwarden/components";
 import { HOUR, MINUTE, STORY_NOW, fromNow, startClockAtStoryNow } from "@bitwarden/storybook";
-import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
 import { toApprovalRow } from "../approvals/approval-row";
 import { ApproverInboxService } from "../approvals/approver-inbox.service";
@@ -21,12 +19,7 @@ import {
   fromUnstartedApproval,
 } from "../approvals/approver-row";
 import { toManagedLeaseRow } from "../approvals/managed-lease-row";
-import {
-  accessRequest,
-  provideStoryChangeDetection,
-  provideStoryLogService,
-  storyNames,
-} from "../testing/story-fixtures";
+import { accessRequest, provideStoryChangeDetection, storyNames } from "../testing/story-fixtures";
 
 import { ApprovalsTabComponent } from "./approvals-tab.component";
 
@@ -159,7 +152,6 @@ function inbox(options: { rows?: () => ApproverRow[]; loading?: boolean } = {}) 
           openSimpleDialog: () => Promise.resolve(false),
         },
       },
-      { provide: ToastService, useValue: { showToast: () => {} } },
     ],
   });
 }
@@ -172,8 +164,6 @@ export default {
     applicationConfig({
       providers: [
         provideStoryChangeDetection(),
-        importProvidersFrom(PreloadedEnglishI18nModule),
-        provideStoryLogService(),
         // The item links need a router; the wildcard and hash keep a click inside the story.
         provideRouter([{ path: "**", children: [] }], withHashLocation()),
         // `app-vault-icon` on each row reads these.
