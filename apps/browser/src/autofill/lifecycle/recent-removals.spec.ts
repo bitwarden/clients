@@ -107,4 +107,17 @@ describe("RecentRemovals", () => {
     expect(removals.has(1)).toBe(false);
     expect(evicted).toEqual([]);
   });
+
+  it.each([0, 1.5, NaN])("rejects a capacity of %p", (capacity) => {
+    expect(() => new RecentRemovals(undefined, undefined, capacity)).toThrow(/positive integer/);
+  });
+
+  it("remembers only the latest removal at a capacity of 1", () => {
+    const single = new RecentRemovals(undefined, () => now, 1);
+
+    single.add(1);
+    single.add(2);
+
+    expect([1, 2].map((tabId) => single.has(tabId))).toEqual([false, true]);
+  });
 });

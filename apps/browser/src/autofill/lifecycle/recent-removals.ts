@@ -37,12 +37,16 @@ export class RecentRemovals {
    * {@link RECENT_REMOVAL_WARNING_MS} of being made.
    * @param now - The current time, in milliseconds.
    * @param capacity - How many slots the ring has.
+   * @throws RangeError when `capacity` is not a positive integer.
    */
   constructor(
     private readonly onRecentRemovalEvicted: RecentRemovalEvicted = () => {},
     private readonly now: () => number = Date.now,
     private readonly capacity: number = RECENT_REMOVALS_CAPACITY,
   ) {
+    if (!Number.isInteger(capacity) || capacity < 1) {
+      throw new RangeError(`RecentRemovals capacity must be a positive integer; got ${capacity}.`);
+    }
     this.ring = new Array<Removal | undefined>(capacity);
   }
 

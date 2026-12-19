@@ -74,6 +74,17 @@ type FillTarget = Readonly<{ tabId: number; frameId: number | undefined; reporte
 const TAB_WITHOUT_ID = "Autofill dropped a fill request: its tab has no id.";
 
 /**
+ * The plan of the fill the user commands for each cipher type. A command for a type absent here is
+ * dropped.
+ */
+const CIPHER_TYPE_PLANS: Readonly<Partial<Record<CipherType, "loginType" | "card" | "identity">>> =
+  Object.freeze({
+    [CipherType.Login]: "loginType",
+    [CipherType.Card]: "card",
+    [CipherType.Identity]: "identity",
+  });
+
+/**
  * The lease scope of a fill. A reported fill's frame is the reporting frame, and the top frame when
  * the report names none. A fill of a tab the request names covers the frame the request names, and
  * every frame of the tab when it names none.
@@ -203,14 +214,7 @@ export class DefaultAutofillOrchestrator implements AutofillOrchestrator {
     cipherType: CipherType,
     cancellation: CancellationToken = NEVER_CANCEL,
   ) {
-    const plan =
-      cipherType === CipherType.Login
-        ? "loginType"
-        : cipherType === CipherType.Card
-          ? "card"
-          : cipherType === CipherType.Identity
-            ? "identity"
-            : undefined;
+    const plan = CIPHER_TYPE_PLANS[cipherType];
     // No result reaches the caller, so a request that is dropped is logged.
     if (plan == null) {
       this.logService.warning(

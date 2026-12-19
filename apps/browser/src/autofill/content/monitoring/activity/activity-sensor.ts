@@ -48,7 +48,8 @@ function isUserInput(event: Event): boolean {
   }
   const held = (modifier: "ctrlKey" | "altKey" | "metaKey") =>
     modifier in event && Reflect.get(event, modifier) === true;
-  return !(key === "Tab" && (held("ctrlKey") || held("altKey") || held("metaKey")));
+  const commandModifierHeld = held("ctrlKey") || held("altKey") || held("metaKey");
+  return !(key === "Tab" && commandModifierHeld);
 }
 
 /**
