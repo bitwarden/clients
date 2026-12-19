@@ -398,6 +398,9 @@ describe("HealthRiskCategoryDetailComponent", () => {
     changeLoginPasswordService.getChangePasswordUrl.mockResolvedValue(
       "https://example.com/settings/password",
     );
+    changeLoginPasswordService.canChangePassword.mockImplementation((cipher) =>
+      (cipher.login?.uris ?? []).some((uri) => /^https?:\/\//.test(uri.uri ?? "")),
+    );
 
     passwordRepromptService = mock<PasswordRepromptService>();
     passwordRepromptService.passwordRepromptCheck.mockResolvedValue(true);
@@ -839,6 +842,17 @@ describe("HealthRiskCategoryDetailComponent", () => {
 
     it("does not render the change password button for an item without a URI", async () => {
       setReport(RiskCategory.Exposed, [buildLogin({ id: "cipher-1", uris: [] })]);
+
+      await initComponent();
+
+      expect(rows()).toHaveLength(1);
+      expect(changePasswordButton(0)).toBeUndefined();
+    });
+
+    it("does not render the change password button for a non-web URI", async () => {
+      setReport(RiskCategory.Exposed, [
+        buildLogin({ id: "cipher-1", uris: ["WIFI:T:WPA;S:HomeNetwork;P:password;;"] }),
+      ]);
 
       await initComponent();
 

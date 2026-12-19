@@ -90,6 +90,32 @@ describe("DefaultChangeLoginPasswordService", () => {
     expect(url).toBeNull();
   });
 
+  it.each([
+    ["https://example.com", true],
+    ["http://example.com", true],
+    ["example.com", true],
+    ["WIFI:T:WPA;S:HomeNetwork;P:password;;", false],
+    ["ftp://example.com", false],
+  ])("canChangePassword is %s for a login whose only URI is %s", (uri, expected) => {
+    const cipher = {
+      type: CipherType.Login,
+      login: Object.assign(new LoginView(), { uris: [{ uri }] }),
+    } as CipherView;
+
+    expect(service.canChangePassword(cipher)).toBe(expected);
+  });
+
+  it("canChangePassword is true when any URI is HTTP(S), even if another is not", () => {
+    const cipher = {
+      type: CipherType.Login,
+      login: Object.assign(new LoginView(), {
+        uris: [{ uri: "WIFI:T:WPA;S:HomeNetwork;P:password;;" }, { uri: "https://example.com" }],
+      }),
+    } as CipherView;
+
+    expect(service.canChangePassword(cipher)).toBe(true);
+  });
+
   it("should call the icons url endpoint", async () => {
     const cipher = {
       type: CipherType.Login,
