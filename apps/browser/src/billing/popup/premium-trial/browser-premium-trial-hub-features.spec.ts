@@ -153,6 +153,23 @@ describe("BrowserPremiumTrialHubFeatures", () => {
     },
   );
 
+  it("finishes clearing the stored filters before the vault opens", async () => {
+    const feature = (await exploreMore())[0];
+    let cleared!: () => void;
+    vaultPopupListTableFiltersService.clearFilters.mockReturnValue(
+      new Promise<void>((resolve) => (cleared = resolve)),
+    );
+
+    let done = false;
+    const opening = sut.openExploreFeature(feature).then(() => (done = true));
+    await Promise.resolve();
+    expect(done).toBe(false);
+
+    cleared();
+    await opening;
+    expect(done).toBe(true);
+  });
+
   it("asks for no coach mark for a feature that is only read about", async () => {
     const [, , ...learnMore] = await exploreMore();
 
