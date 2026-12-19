@@ -2,11 +2,11 @@ import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
+import { LogoutService } from "@bitwarden/common/auth/logout";
 import {
   UserDecryptionOptions,
   UserDecryptionOptionsServiceAbstraction,
-} from "@bitwarden/auth/common";
-import { LogoutService } from "@bitwarden/common/auth/logout";
+} from "@bitwarden/common/auth/user-decryption-options";
 import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/device-trust/abstractions/device-trust.service.abstraction";
 import { MasterPasswordUnlockService } from "@bitwarden/common/key-management/master-password/abstractions/master-password-unlock.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";

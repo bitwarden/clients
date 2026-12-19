@@ -2,7 +2,7 @@ import {
   KeyConnectorUserDecryptionOption,
   TrustedDeviceUserDecryptionOption,
   UserDecryptionOptions,
-} from "../domain";
+} from "./user-decryption-options";
 
 // To discourage creating new user decryption options, we don't expose a constructor.
 // These helpers are for testing purposes only.
