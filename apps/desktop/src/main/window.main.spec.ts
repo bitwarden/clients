@@ -274,14 +274,16 @@ describe("WindowMain", () => {
     let sut: WindowMain;
     let modalMode$: BehaviorSubject<ModalModeState>;
 
-    const fakeWindow = () =>
-      Object.assign(new EventEmitter(), {
-        webContents: {
-          on: jest.fn(),
-          send: jest.fn(),
-          setWindowOpenHandler: jest.fn(),
-          userAgent: "",
-        },
+    const fakeWindow = () => {
+      const webContents = Object.assign(new EventEmitter(), {
+        send: jest.fn(),
+        setWindowOpenHandler: jest.fn(),
+        reloadIgnoringCache: jest.fn(),
+        userAgent: "",
+      });
+      jest.spyOn(webContents, "on");
+      return Object.assign(new EventEmitter(), {
+        webContents,
         isDestroyed: jest.fn().mockReturnValue(false),
         loadURL: jest.fn().mockResolvedValue(undefined),
         show: jest.fn(),
@@ -290,6 +292,7 @@ describe("WindowMain", () => {
         setResizable: jest.fn(),
         setAlwaysOnTop: jest.fn(),
       });
+    };
 
     beforeEach(() => {
       (global as any).BIT_ENVIRONMENT = "production";
@@ -320,6 +323,7 @@ describe("WindowMain", () => {
     afterEach(() => {
       jest.restoreAllMocks();
       delete (global as any).BIT_ENVIRONMENT;
+      delete (global as any).setImmediate;
     });
 
     it("keeps the newer window when an older window closes", async () => {
@@ -387,6 +391,47 @@ describe("WindowMain", () => {
       win.emit("closed");
 
       expect(sut.win).toBeNull();
+    });
+
+    it("reloads the window when the render process is killed unexpectedly", async () => {
+      (global as any).setImmediate = (fn: () => void) => setTimeout(fn, 0);
+      const win = fakeWindow();
+      jest.mocked(BrowserWindow).mockImplementationOnce(() => win as any);
+
+      await sut.createWindow();
+      win.webContents.emit("render-process-gone", {}, { reason: "killed", exitCode: 15 });
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      expect(win.webContents.reloadIgnoringCache).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not reload on clean exit or during an intentional reload", async () => {
+      (global as any).setImmediate = (fn: () => void) => setTimeout(fn, 0);
+      const win = fakeWindow();
+      jest.mocked(BrowserWindow).mockImplementationOnce(() => win as any);
+
+      await sut.createWindow();
+      win.webContents.emit("render-process-gone", {}, { reason: "clean-exit", exitCode: 0 });
+      (sut as any).isReloading = true;
+      win.webContents.emit("render-process-gone", {}, { reason: "crashed", exitCode: 1 });
+      (sut as any).isReloading = false;
+      await new Promise((resolve) => setTimeout(resolve, 10));
+
+      expect(win.webContents.reloadIgnoringCache).not.toHaveBeenCalled();
+    });
+
+    it("stops auto-reloading after repeated crashes within the recovery window", async () => {
+      (global as any).setImmediate = (fn: () => void) => setTimeout(fn, 0);
+      const win = fakeWindow();
+      jest.mocked(BrowserWindow).mockImplementationOnce(() => win as any);
+
+      await sut.createWindow();
+      for (let i = 0; i < 4; i++) {
+        win.webContents.emit("render-process-gone", {}, { reason: "oom", exitCode: 137 });
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+
+      expect(win.webContents.reloadIgnoringCache).toHaveBeenCalledTimes(3);
     });
   });
 
