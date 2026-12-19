@@ -270,7 +270,32 @@ class AutofillInit implements AutofillInitInterface {
   private setupExtensionMessageListeners() {
     chrome.runtime.onMessage.addListener(this.handleExtensionMessage);
     globalThis.document.addEventListener("contextmenu", this.handleContextMenuClick);
+    globalThis.addEventListener("pagehide", this.handlePageHide);
+    globalThis.addEventListener("pageshow", this.handlePageShow);
   }
+
+  /**
+   * Removes the extension message listener when the page is hidden.
+   * @see https://bugs.webkit.org/show_bug.cgi?id=325706
+   *
+   * @param event - The pagehide event.
+   */
+  private readonly handlePageHide = (event: PageTransitionEvent) => {
+    if (EventSecurity.isEventTrusted(event)) {
+      chrome.runtime.onMessage.removeListener(this.handleExtensionMessage);
+    }
+  };
+
+  /**
+   * Adds the extension message listener when the page is restored from the back/forward cache.
+   *
+   * @param event - The pageshow event.
+   */
+  private readonly handlePageShow = (event: PageTransitionEvent) => {
+    if (EventSecurity.isEventTrusted(event) && event.persisted) {
+      chrome.runtime.onMessage.addListener(this.handleExtensionMessage);
+    }
+  };
 
   /**
    * Saves a local copy of the last element that was clicked to create the context menu.
@@ -337,6 +362,8 @@ class AutofillInit implements AutofillInitInterface {
   destroy() {
     this.stopMonitoring();
     globalThis.document.removeEventListener("contextmenu", this.handleContextMenuClick);
+    globalThis.removeEventListener("pagehide", this.handlePageHide);
+    globalThis.removeEventListener("pageshow", this.handlePageShow);
     chrome.runtime.onMessage.removeListener(this.handleExtensionMessage);
     this.lastContextMenuClickedElement = null;
     this.autofillOverlayContentService?.destroy();

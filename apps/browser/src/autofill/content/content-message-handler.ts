@@ -38,6 +38,20 @@ setupExtensionDisconnectAction(() => {
   chrome.runtime.onMessage.removeListener(handleExtensionMessage);
 });
 
+// Safari keeps the page in memory while a runtime.onMessage listener is registered
+// https://bugs.webkit.org/show_bug.cgi?id=325706
+window.addEventListener("pagehide", (event) => {
+  if (EventSecurity.isEventTrusted(event)) {
+    chrome.runtime.onMessage.removeListener(handleExtensionMessage);
+  }
+});
+
+window.addEventListener("pageshow", (event) => {
+  if (EventSecurity.isEventTrusted(event) && event.persisted) {
+    chrome.runtime.onMessage.addListener(handleExtensionMessage);
+  }
+});
+
 /** Posts hasBwInstalled only after background confirms a known vault host. */
 function handleExtensionInstallCheck(referrer: string) {
   chrome.runtime.sendMessage({ command: VaultMessages.checkBwInstalled, referrer }, (response) => {
