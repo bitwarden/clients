@@ -713,11 +713,7 @@ export default class MainBackground {
       this.memoryStorageService = this.memoryStorageForStateProviders;
     }
 
-    this.encryptService = new EncryptServiceImplementation(
-      this.cryptoFunctionService,
-      this.logService,
-      true,
-    );
+    this.encryptService = new EncryptServiceImplementation(this.logService, true);
 
     if (BrowserApi.isManifestVersion(3)) {
       this.largeObjectMemoryStorageForStateProviders = new LocalBackedSessionStorageService(
