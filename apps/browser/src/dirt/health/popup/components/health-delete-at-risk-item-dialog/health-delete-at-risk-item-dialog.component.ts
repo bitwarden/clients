@@ -11,6 +11,7 @@ import {
   DialogModule,
   ButtonModule,
   DialogRef,
+  IconModule,
   ToastService,
   TypographyModule,
   AsyncActionsModule,
@@ -31,6 +32,7 @@ export interface HealthDeleteAtRiskItemDialogData {
   imports: [
     DialogModule,
     ButtonModule,
+    IconModule,
     HealthAdditionalRisksComponent,
     I18nPipe,
     AsyncActionsModule,

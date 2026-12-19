@@ -1,12 +1,21 @@
 <bit-simple-dialog>
+  <bit-icon
+    bitDialogIcon
+    name="bwi-warning"
+    class="tw-text-4xl tw-leading-none tw-text-fg-warning"
+  />
   <div bitDialogTitle>{{ "deleteItem" | i18n }}</div>
-  <div bitDialogContent class="tw-flex tw-flex-col tw-w-full">
-    <p bitTypography="body1">
+  <div bitDialogContent class="tw-flex tw-flex-col tw-gap-2 tw-w-full tw-pt-1">
+    <p bitTypography="body1" class="tw-mb-0">
       {{ "deleteAtRiskItemDesc" | i18n }}
     </p>
-    <dirt-health-additional-risks [item]="item" [currentCategory]="currentCategory" />
+    <dirt-health-additional-risks
+      class="[&_bit-card]:tw-p-3"
+      [item]="item"
+      [currentCategory]="currentCategory"
+    />
   </div>
-  <div bitDialogFooter class="tw-flex tw-flex-col tw-gap-2">
+  <div bitDialogFooter class="tw-flex tw-flex-col tw-gap-3">
     <button bitButton type="button" buttonType="danger" [bitAction]="onDeleteItem">
       {{ "delete" | i18n }}
     </button>
