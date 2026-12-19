@@ -93,6 +93,7 @@ describe("CollectAutofillContentService", () => {
   });
 
   afterEach(() => {
+    collectAutofillContentService.stopMonitoring();
     jest.clearAllMocks();
     jest.restoreAllMocks();
     jest.clearAllTimers();

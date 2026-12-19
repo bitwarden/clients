@@ -52,6 +52,44 @@ describe("DomQueryService", () => {
   });
 
   describe("deepQueryElements", () => {
+    it("returns fields under three nested roots exactly once", () => {
+      const container = document.createElement("main");
+      let parent: Element | ShadowRoot = container;
+      for (let i = 0; i < 3; i++) {
+        const host = document.createElement("div");
+        parent.appendChild(host);
+        parent = host.attachShadow({ mode: "open" });
+      }
+      const field = document.createElement("input");
+      parent.appendChild(field);
+      domQueryService["pageContainsShadowDom"] = true;
+      expect(domQueryService.query(container, "input", () => false, undefined, true)).toEqual([
+        field,
+      ]);
+    });
+
+    it("reuses only successful closed root lookups and still checks ownership", () => {
+      const host = document.createElement("div");
+      const lookup = jest.fn<ShadowRoot | null, [Element]>().mockReturnValue(null);
+      jest.replaceProperty(globalThis, "chrome", {
+        ...chrome,
+        dom: { openOrClosedShadowRoot: lookup },
+      } as typeof chrome);
+      try {
+        expect(domQueryService.checkForNewShadowRoots([host]).foundNewRoot).toBe(false);
+        const root = host.attachShadow({ mode: "closed" });
+        lookup.mockReturnValue(root);
+        expect(domQueryService.checkForNewShadowRoots([host]).foundNewRoot).toBe(true);
+        domQueryService.checkForNewShadowRoots([host], mutationObserver);
+        expect(domQueryService["knownShadowRoots"].has(root)).toBe(true);
+        domQueryService.setOwnedShadowHostPredicate((element) => element === host);
+        expect(domQueryService["getShadowRoot"](host)).toBeNull();
+        expect(lookup).toHaveBeenCalledTimes(2);
+      } finally {
+        jest.restoreAllMocks();
+      }
+    });
+
     it("queries form field elements that are nested within a ShadowDOM", () => {
       const root = document.createElement("div");
       const shadowRoot = root.attachShadow({ mode: "open" });
