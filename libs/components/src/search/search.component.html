@@ -20,8 +20,14 @@
     name="searchText"
     [formControl]="inputControl"
     [attr.autocomplete]="autocomplete()"
-    (blur)="onTouch()"
+    (focus)="listboxOpen.set(true)"
+    (blur)="handleBlur()"
     [attr.aria-keyshortcuts]="useKeyShortcuts() && !disabled() ? 'Control+f Meta+f' : null"
+    [attr.role]="combobox() ? 'combobox' : null"
+    [attr.aria-autocomplete]="combobox() ? 'list' : null"
+    [attr.aria-controls]="combobox() ? listboxId : null"
+    [attr.aria-expanded]="combobox() ? expanded() : null"
+    [attr.aria-activedescendant]="activeDescendant()"
   />
   @if (useKeyShortcuts() && !disabled() && !searchText()) {
     <span
@@ -49,3 +55,26 @@
     ></button>
   }
 </form>
+@if (combobox()) {
+  <!-- Preventing mousedown keeps focus on the input when an option or the scrollbar is clicked -->
+  <div
+    class="tw-absolute tw-inset-x-0 tw-top-full tw-z-10 tw-mt-1"
+    [hidden]="!listboxOpen()"
+    (mousedown)="$event.preventDefault()"
+  >
+    <!-- Styled like bit-menu; shown only once there is an option or empty-state content in it -->
+    <div
+      class="tw-hidden has-[[role=option]]:tw-block has-[[slot=empty]]:tw-block tw-max-h-80 tw-overflow-y-auto tw-rounded-xl tw-border tw-border-solid tw-border-border-light tw-bg-bg-primary tw-bg-clip-padding tw-p-2 tw-shadow-lg"
+    >
+      <div
+        role="listbox"
+        class="tw-flex tw-flex-col tw-gap-1"
+        [id]="listboxId"
+        [attr.aria-label]="placeholder() ?? ('search' | i18n)"
+      >
+        <ng-content />
+      </div>
+      <ng-content select="[slot=empty]" />
+    </div>
+  </div>
+}

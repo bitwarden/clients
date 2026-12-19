@@ -1,9 +1,10 @@
 import { DOCUMENT } from "@angular/common";
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { RouterTestingModule } from "@angular/router/testing";
 import { Meta, StoryObj, moduleMetadata } from "@storybook/angular";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { formatArgsForCodeSnippet } from "@bitwarden/storybook";
@@ -14,6 +15,7 @@ import { InputModule } from "../input/input.module";
 import { I18nMockService } from "../utils/i18n-mock.service";
 import { KeyboardShortcutService } from "../utils/keyboard-shortcut";
 
+import { SearchOptionDirective } from "./search-option.directive";
 import { SearchComponent } from "./search.component";
 
 export default {
@@ -187,4 +189,85 @@ export const WithDialogOpen: Story = {
     }),
   ],
   render: () => ({ template: `<bw-dialog-search-story></bw-dialog-search-story>` }),
+};
+
+const FRUITS = ["Apple", "Apricot", "Banana", "Blackberry", "Cherry", "Grape", "Mango", "Orange"];
+
+@Component({
+  selector: "bw-combobox-search-story",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [SearchComponent, SearchOptionDirective, FormsModule],
+  template: `
+    <!-- Room for the panel, which overlays what follows the field -->
+    <div class="tw-min-h-64">
+      <bit-search
+        combobox
+        placeholder="Search fruit"
+        autocomplete="off"
+        [ngModel]="query()"
+        (ngModelChange)="query.set($event)"
+      >
+        @for (fruit of results(); track fruit) {
+          <div bitSearchOption (selected)="query.set(fruit)">{{ fruit }}</div>
+        }
+        @if (query() && !results().length) {
+          <p slot="empty" class="tw-m-0 tw-p-2 tw-text-sm tw-text-fg-body-subtle">No fruit found</p>
+        }
+      </bit-search>
+    </div>
+  `,
+})
+class ComboboxSearchStoryComponent {
+  protected readonly query = signal("");
+  protected readonly results = computed(() => {
+    const query = this.query().trim().toLowerCase();
+    return query ? FRUITS.filter((fruit) => fruit.toLowerCase().includes(query)) : [];
+  });
+}
+
+const comboboxStory: Story = {
+  decorators: [moduleMetadata({ imports: [ComboboxSearchStoryComponent] })],
+  render: () => ({ template: `<bw-combobox-search-story></bw-combobox-search-story>` }),
+};
+
+/**
+ * The consumer filters and templates the options; `bit-search` shows them below the field and
+ * handles the arrow keys, Enter and Esc.
+ */
+export const Combobox: Story = {
+  ...comboboxStory,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole("combobox");
+
+    await expect(input).toHaveAttribute("aria-autocomplete", "list");
+    await expect(input).toHaveAttribute("aria-expanded", "false");
+    await expect(input).not.toHaveAttribute("aria-activedescendant");
+
+    await userEvent.type(input, "ap");
+    await waitFor(() => expect(input).toHaveAttribute("aria-expanded", "true"));
+    const listbox = canvas.getByRole("listbox", { name: "Search fruit" });
+    await expect(input).toHaveAttribute("aria-controls", listbox.id);
+    await expect(input).not.toHaveAttribute("aria-activedescendant");
+
+    await userEvent.keyboard("{ArrowDown}");
+
+    const [first] = within(listbox).getAllByRole("option");
+    await waitFor(() => expect(input).toHaveAttribute("aria-activedescendant", first.id));
+    await expect(first).toHaveAttribute("aria-selected", "true");
+  },
+};
+
+/** With nothing to suggest, the panel shows the `slot="empty"` content and the list stays collapsed. */
+export const ComboboxNoMatches: Story = {
+  ...comboboxStory,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole("combobox");
+
+    await userEvent.type(input, "kiwi");
+
+    await waitFor(() => expect(canvas.getByText("No fruit found")).toBeVisible());
+    await expect(input).toHaveAttribute("aria-expanded", "false");
+  },
 };
