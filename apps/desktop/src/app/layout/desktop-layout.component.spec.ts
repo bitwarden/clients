@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { Router, RouterModule } from "@angular/router";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject, of, EMPTY } from "rxjs";
+import { BehaviorSubject, of, Subject } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
@@ -159,10 +159,10 @@ describe("DesktopLayoutComponent", () => {
       imports: [DesktopLayoutComponent, RouterModule.forRoot([]), NavigationModule],
       providers: [
         { provide: I18nService, useValue: i18nService },
-        // Opens a dialog when a reverse Premium trial ends; not under test here.
+        // Opens a dialog when a reverse Premium trial ends.
         {
           provide: PremiumTrialEndPromptService,
-          useValue: { promptWhenTrialEnds$: EMPTY, chipVisible$: () => of(false) },
+          useValue: { promptWhenTrialEnds$: new Subject<void>(), chipVisible$: () => of(false) },
         },
         { provide: GlobalStateProvider, useValue: fakeGlobalStateProvider },
         { provide: DialogService, useValue: mock<DialogService>() },
@@ -283,6 +283,16 @@ describe("DesktopLayoutComponent", () => {
 
   it("keeps Send in Tools", () => {
     expect(fixture.nativeElement.querySelector("app-send-filters-nav")).toBeTruthy();
+  });
+
+  it("watches for reverse Premium trial prompts until it is destroyed", () => {
+    const prompts$ = TestBed.inject(PremiumTrialEndPromptService)
+      .promptWhenTrialEnds$ as Subject<void>;
+    expect(prompts$.observed).toBe(true);
+
+    fixture.destroy();
+
+    expect(prompts$.observed).toBe(false);
   });
 
   it("rounds the layout on macOS", () => {
