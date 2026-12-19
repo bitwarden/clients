@@ -1,6 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, firstValueFrom, of, Subscription } from "rxjs";
+import { BehaviorSubject, firstValueFrom, of, Subject, Subscription } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
@@ -318,6 +318,36 @@ describe("PremiumTrialEndPromptService", () => {
 
       expect(visible).toEqual([true]);
     });
+
+    it("waits no more than an hour between checks of a long window", async () => {
+      trial$.next({ ...endedTrial(0), endDate: new Date(Date.now() - HOUR) });
+      jest.useFakeTimers();
+      const setIntervalSpy = jest.spyOn(global, "setInterval");
+      subscription = sut.chipVisible$(userId).subscribe();
+      await jest.advanceTimersByTimeAsync(0);
+
+      expect(Math.max(...setIntervalSpy.mock.calls.map(([, ms]) => ms ?? 0))).toBe(HOUR);
+    });
+
+    it("keeps the chip through a whole 30-day window, then hides it and stops checking", async () => {
+      trial$.next({ ...endedTrial(0), endDate: new Date(Date.now()) });
+      jest.useFakeTimers();
+      const visible: boolean[] = [];
+      const errors: unknown[] = [];
+      subscription = sut.chipVisible$(userId).subscribe({
+        next: (v) => visible.push(v),
+        error: (e: unknown) => errors.push(e),
+      });
+
+      await jest.advanceTimersByTimeAsync(30 * DAY - HOUR);
+      expect(visible).toEqual([true]);
+
+      await jest.advanceTimersByTimeAsync(2 * HOUR);
+
+      expect(visible).toEqual([true, false]);
+      expect(errors).toEqual([]);
+      expect(jest.getTimerCount()).toBe(0);
+    });
   });
 
   describe("promptIfDue", () => {
@@ -348,6 +378,33 @@ describe("PremiumTrialEndPromptService", () => {
 
       expect(await sut.promptIfDue(userId)).toBe(false);
       expect(opened(PremiumTrialEndedDialogComponent)).toBe(1);
+    });
+
+    it("waits for the Free plan confirmation to close before it resolves", async () => {
+      const freePlanClosed = new Subject<void>();
+      dialogService.open.mockImplementation(
+        (component) =>
+          ({
+            closed:
+              component === PremiumTrialFreePlanDialogComponent
+                ? freePlanClosed
+                : of(PremiumTrialEndedResult.DowngradeToFree),
+          }) as DialogRef<unknown>,
+      );
+      trial$.next(endedTrial(1));
+      let resolved = false;
+      const prompted = sut.promptIfDue(userId).then(() => (resolved = true));
+      await settle();
+      await settle();
+
+      expect(opened(PremiumTrialFreePlanDialogComponent)).toBe(1);
+      expect(resolved).toBe(false);
+
+      freePlanClosed.next();
+      freePlanClosed.complete();
+      await prompted;
+
+      expect(resolved).toBe(true);
     });
   });
 

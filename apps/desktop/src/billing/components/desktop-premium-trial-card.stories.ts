@@ -32,7 +32,7 @@ const endedTrial: PremiumTrial = {
 };
 
 const priceLoads = () =>
-  of([{ id: PersonalSubscriptionPricingTierIds.Premium, passwordManager: { annualPrice: 19.8 } }]);
+  of({ id: PersonalSubscriptionPricingTierIds.Premium, passwordManager: { annualPrice: 19.8 } });
 
 const withTrial = (trial: PremiumTrial | null, pricingTiers = priceLoads) =>
   moduleMetadata({
@@ -44,7 +44,7 @@ const withTrial = (trial: PremiumTrial | null, pricingTiers = priceLoads) =>
       },
       {
         provide: SubscriptionPricingServiceAbstraction,
-        useValue: { getPersonalSubscriptionPricingTiers$: pricingTiers },
+        useValue: { getPremiumSubscriptionPricingTier$: pricingTiers },
       },
     ],
   });

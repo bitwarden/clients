@@ -14,7 +14,12 @@ import { SettingDeclaration } from "../definitions/setting-definition";
 import { SettingsSelectComponent } from "../shared/settings-select.component";
 
 export const APPEARANCE_SETTINGS = {
-  theme: { id: "theme", labelKey: "theme", descriptionKey: "themeDescVfo1" },
+  theme: {
+    id: "theme",
+    labelKey: "theme",
+    descriptionKey: "themeDescVfo1",
+    keywords: ["settingsSearchKeywordsTheme"],
+  },
   language: { id: "language", labelKey: "language", descriptionKey: "languageDescVfo1" },
 } satisfies Record<string, SettingDeclaration>;
 

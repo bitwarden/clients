@@ -44,7 +44,7 @@ describe("DesktopPremiumTrialCardComponent", () => {
       ?.nativeElement.textContent.trim();
   const card = () => fixture.debugElement.query(By.css('[data-testid="premium-trial-card"]'));
 
-  async function render(pricing$: unknown = of(pricingTiers(19.8))) {
+  async function render(pricing$: unknown = of(premiumTier(19.8))) {
     const accountService = mock<AccountService>();
     accountService.activeAccount$ = of({ id: "user-1" } as Account);
 
@@ -55,7 +55,7 @@ describe("DesktopPremiumTrialCardComponent", () => {
     premiumTrialEndPromptService.chipVisible$.mockReturnValue(chipVisible$);
 
     subscriptionPricingService = mock<SubscriptionPricingServiceAbstraction>();
-    (subscriptionPricingService.getPersonalSubscriptionPricingTiers$ as jest.Mock).mockReturnValue(
+    (subscriptionPricingService.getPremiumSubscriptionPricingTier$ as jest.Mock).mockReturnValue(
       pricing$,
     );
 
@@ -83,10 +83,10 @@ describe("DesktopPremiumTrialCardComponent", () => {
     fixture.detectChanges();
   }
 
-  const pricingTiers = (annualPrice: number) => [
-    { id: PersonalSubscriptionPricingTierIds.Free, passwordManager: { annualPrice: 0 } },
-    { id: PersonalSubscriptionPricingTierIds.Premium, passwordManager: { annualPrice } },
-  ];
+  const premiumTier = (annualPrice: number) => ({
+    id: PersonalSubscriptionPricingTierIds.Premium,
+    passwordManager: { annualPrice },
+  });
 
   beforeEach(() => {
     trial$ = new BehaviorSubject<PremiumTrial | null>(activeTrial(25));
@@ -158,7 +158,7 @@ describe("DesktopPremiumTrialCardComponent", () => {
     chipVisible$.next(false);
     await render();
 
-    expect(subscriptionPricingService.getPersonalSubscriptionPricingTiers$).not.toHaveBeenCalled();
+    expect(subscriptionPricingService.getPremiumSubscriptionPricingTier$).not.toHaveBeenCalled();
   });
 
   it("renders nothing for a user with no trial", async () => {
