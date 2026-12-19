@@ -9895,7 +9895,7 @@
     "placeholders": {
       "icon": {
         "content": "$1",
-        "example": "···"
+        "example": "⋮"
       },
       "feature": {
         "content": "$2",
@@ -9918,7 +9918,7 @@
     "placeholders": {
       "icon": {
         "content": "$1",
-        "example": "···"
+        "example": "⋮"
       },
       "edit": {
         "content": "$2",
@@ -9939,7 +9939,7 @@
     "placeholders": {
       "icon": {
         "content": "$1",
-        "example": "···"
+        "example": "⋮"
       },
       "archive": {
         "content": "$2",
