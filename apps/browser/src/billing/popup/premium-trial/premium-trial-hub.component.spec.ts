@@ -122,7 +122,6 @@ describe("PremiumTrialHubComponent", () => {
     [25, 5],
     [3, 27],
     [31, 1],
-    [-1, 30],
   ])("shows the day of the trial: %i days remaining is day %i of 30", async (days, day) => {
     trial$.next(trialWith(days));
 
@@ -161,6 +160,16 @@ describe("PremiumTrialHubComponent", () => {
     expect(fixture.nativeElement.textContent).toContain("premiumTrialAlmostOverTitle");
     expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
       "premiumTrialAlmostOverSubtitleOneDay:29:30",
+    );
+  });
+
+  it("never counts past the trial's last day", async () => {
+    trial$.next(trialWith(-1));
+
+    await render();
+
+    expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
+      "premiumTrialAlmostOverSubtitleOneDay:30:30",
     );
   });
 
