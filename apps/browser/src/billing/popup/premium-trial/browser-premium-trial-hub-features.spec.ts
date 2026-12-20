@@ -4,6 +4,7 @@ import { BehaviorSubject, firstValueFrom } from "rxjs";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { UserId } from "@bitwarden/common/types/guid";
+import { SendPolicyService } from "@bitwarden/send-ui";
 
 import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
 
@@ -15,6 +16,7 @@ import {
 
 describe("BrowserPremiumTrialHubFeatures", () => {
   const userId = "user-1" as UserId;
+  let disableSend$: BehaviorSubject<boolean>;
   let healthEnabled$: BehaviorSubject<boolean>;
   let sharingEnabled$: BehaviorSubject<boolean>;
   let getFeatureFlag$: jest.Mock;
@@ -22,6 +24,7 @@ describe("BrowserPremiumTrialHubFeatures", () => {
   let sut: BrowserPremiumTrialHubFeatures;
 
   beforeEach(() => {
+    disableSend$ = new BehaviorSubject<boolean>(false);
     healthEnabled$ = new BehaviorSubject<boolean>(true);
     sharingEnabled$ = new BehaviorSubject<boolean>(true);
     getFeatureFlag$ = jest.fn().mockReturnValue(sharingEnabled$);
@@ -36,6 +39,7 @@ describe("BrowserPremiumTrialHubFeatures", () => {
         { provide: ConfigService, useValue: { getFeatureFlag$ } },
         { provide: HealthAccessService, useValue: { healthEnabled$: () => healthEnabled$ } },
         { provide: PremiumTrialProgressService, useValue: { progress$: () => progress$ } },
+        { provide: SendPolicyService, useValue: { disableSend$ } },
       ],
     });
     sut = TestBed.inject(BrowserPremiumTrialHubFeatures);
@@ -65,6 +69,12 @@ describe("BrowserPremiumTrialHubFeatures", () => {
 
     expect(await testIds()).toEqual(["premium-trial-hub-health", "premium-trial-hub-send"]);
     expect(getFeatureFlag$).toHaveBeenCalledWith(FeatureFlag.PM34203TemporaryItemSharing);
+  });
+
+  it("leaves out share via link and send files under a policy that turns Send off", async () => {
+    disableSend$.next(true);
+
+    expect(await testIds()).toEqual(["premium-trial-hub-health"]);
   });
 
   it("points each feature at its extension tab", async () => {

@@ -55,6 +55,7 @@ describe("PremiumTrialHubComponent", () => {
   const share = PremiumTrialTopFeatures.shareViaLink(["/vault"]);
   const send = PremiumTrialTopFeatures.sendFiles(["/send"]);
   let isSafari = false;
+  let activeAccount: Account | null;
 
   const trialWith = (daysRemaining: number): PremiumTrial => ({
     endDate: new Date("2027-01-31T08:30:00.000Z"),
@@ -68,7 +69,7 @@ describe("PremiumTrialHubComponent", () => {
 
   async function render() {
     const accountService = mock<AccountService>();
-    accountService.activeAccount$ = of({ id: "user-1" } as Account);
+    accountService.activeAccount$ = of(activeAccount);
     const billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
     billingAccountProfileStateService.premiumTrial$.mockReturnValue(trial$);
     const i18nService = mock<I18nService>();
@@ -115,6 +116,7 @@ describe("PremiumTrialHubComponent", () => {
 
   beforeEach(() => {
     isSafari = false;
+    activeAccount = { id: "user-1" } as Account;
     trial$ = new BehaviorSubject<PremiumTrial | null>(trialWith(26));
     topFeatures$ = new BehaviorSubject<PremiumTrialTopFeature[]>([health, share, send]);
     exploreMoreFeatures = undefined;
@@ -134,6 +136,7 @@ describe("PremiumTrialHubComponent", () => {
     [25, 5],
     [3, 27],
     [31, 1],
+    [-1, 30],
   ])("shows the day of the trial: %i days remaining is day %i of 30", async (days, day) => {
     trial$.next(trialWith(days));
 
@@ -266,6 +269,16 @@ describe("PremiumTrialHubComponent", () => {
     expect(text()).not.toContain("premiumTrialHealthReports");
     expect(byTestId("premium-trial-hub-share")).not.toBeNull();
     expect(byTestId("premium-trial-hub-send")).not.toBeNull();
+  });
+
+  it("offers no top features when no account is active", async () => {
+    activeAccount = null;
+
+    await render();
+
+    expect(byTestId(health.testId)).toBeNull();
+    expect(byTestId(share.testId)).toBeNull();
+    expect(byTestId(send.testId)).toBeNull();
   });
 
   it("adds a feature when the host app starts supplying it", async () => {

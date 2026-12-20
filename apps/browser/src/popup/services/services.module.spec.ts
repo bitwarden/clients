@@ -6,6 +6,7 @@ import { PremiumTrialHubFeatures } from "@bitwarden/angular/billing/components/p
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DialogService } from "@bitwarden/components";
+import { SendPolicyService } from "@bitwarden/send-ui";
 
 import { BrowserPremiumTrialHubFeatures } from "../../billing/popup/premium-trial/browser-premium-trial-hub-features";
 import { PremiumTrialProgressService } from "../../billing/popup/premium-trial/premium-trial-progress.service";
@@ -26,6 +27,7 @@ describe("ServicesModule", () => {
     TestBed.overrideProvider(PremiumTrialProgressService, {
       useValue: mock<PremiumTrialProgressService>(),
     });
+    TestBed.overrideProvider(SendPolicyService, { useValue: mock<SendPolicyService>() });
   });
 
   // The trial chip sits in page headers, and the trial hub it opens is created outside any page.
