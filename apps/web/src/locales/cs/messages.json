@@ -1912,6 +1912,12 @@
   "selectRow": {
     "message": "Vybrat řádek"
   },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
   "showingItemRange": {
     "message": "Zobrazování $START$ - $END$ z $TOTAL$",
     "placeholders": {
@@ -3045,6 +3051,10 @@
   "warning": {
     "message": "Varování"
   },
+  "info": {
+    "message": "Informace",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Potvrdit export trezoru"
   },
@@ -3882,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "Je vyžadována sdílená složka."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Soubor obsahuje nepřiřazené položky. Chcete-li pokračovat, přesuňte soubor do sdílené složky."
+  },
   "importIntoOrganization": {
     "message": "Položky budou importovány do $ORGANIZATION$.",
     "placeholders": {
@@ -3893,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Přesunout všechny položky do sdílené složky"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Položky nelze importovat do $ORGANIZATION$ bez sdílené složky a žádné v ní nespravujete. Zvolte jiné umístění.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Importovat $COUNT$ položek",
@@ -5689,6 +5693,9 @@
     "message": "Kontaktovat zákaznickou podporu"
   },
   "contactSupportShort": {
+    "message": "Kontaktovat podporu"
+  },
+  "contactSupportSentenceCase": {
     "message": "Kontaktovat podporu"
   },
   "updatedPaymentMethod": {
@@ -12126,6 +12133,15 @@
       }
     }
   },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "Zbývá jen $COUNT$ uživatelů. Odeberte některé e-mailové adresy nebo kontaktujte podporu pro přidání uživatelů.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "fieldsNeedAttention": {
     "message": "$COUNT$ polí výše vyžaduje Vaši pozornost.",
     "placeholders": {
@@ -15312,9 +15328,6 @@
   "secureYourInfrastructure": {
     "message": "Zabezpečte Vaši infrastrukturu"
   },
-  "protectYourFamilyOrBusiness": {
-    "message": "Ochraňte svou rodinu nebo byznys"
-  },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "Odeberte bezpečnostní nedostatky pomocí monitorovacích zpráv"
   },
@@ -17015,6 +17028,24 @@
   "familiesUnlimitedSharing": {
     "message": "Neomezené sdílení - vyberte kdo co vidí"
   },
+  "builtInVerificationCodes": {
+    "message": "Vestavěné ověřovací kódy"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Hlášení o ohrožených heslech"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Bezpečné ukládání a sdílení souborů"
+  },
+  "prioritySupport247": {
+    "message": "Prioritní podpora 24/7"
+  },
+  "premiumAccountsV2": {
+    "message": "6 účtů Premium"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Neomezené sdílení s rodinnými příslušníky"
+  },
   "familiesUnlimitedCollections": {
     "message": "Neomezené rodinné sbírky"
   },
@@ -17107,6 +17138,9 @@
   },
   "individualUpgradeDescriptionMessage": {
     "message": "Odemkněte více bezpečnostních funkcí s licencí Premium, nebo začněte sdílet položky s Rodinami"
+  },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Odemkněte více bezpečnostních funkcí s licencí Premium, nebo začněte sdílet položky s plánem Families."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "Ceny nezahrnují daň a účtují se každoročně."
@@ -21949,6 +21983,9 @@
   "cancelAnytime": {
     "message": "Můžete zrušit kdykoli",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "subscriptionChangesBlocked": {
+    "message": "Nemůžete spravovat své předplatné, protože již byla naplánována aktualizace. Chcete-li provést další změny, kontaktujte podporu."
   },
   "resendInvite": {
     "message": "Znovu odeslat pozvánku",

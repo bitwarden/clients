@@ -1912,6 +1912,12 @@
   "selectRow": {
     "message": "Выбрать строку"
   },
+  "selectionOptions": {
+    "message": "Варианты выбора"
+  },
+  "selectCurrentPage": {
+    "message": "Выбрать текущую страницу"
+  },
   "showingItemRange": {
     "message": "Показаны $START$ - $END$ из $TOTAL$",
     "placeholders": {
@@ -3045,6 +3051,10 @@
   "warning": {
     "message": "Предупреждение"
   },
+  "info": {
+    "message": "Информация",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Подтвердить экспорт хранилища"
   },
@@ -3882,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "Требуется общая папка."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Файл содержит неназначенные элементы. Чтобы продолжить, переместите файл в общую папку."
+  },
   "importIntoOrganization": {
     "message": "Элементы будут импортированы в $ORGANIZATION$.",
     "placeholders": {
@@ -3893,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Переместить все элементы в общую папку"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Без общей папки невозможно импортировать элементы в $ORGANIZATION$, и вы не управляете ни одной общей папкой. Выберите другое расположение.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Импортировать элементов: $COUNT$",
@@ -5689,6 +5693,9 @@
     "message": "Связаться со службой поддержки"
   },
   "contactSupportShort": {
+    "message": "Связаться с поддержкой"
+  },
+  "contactSupportSentenceCase": {
     "message": "Связаться с поддержкой"
   },
   "updatedPaymentMethod": {
@@ -12126,6 +12133,15 @@
       }
     }
   },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "Осталось всего $COUNT$ мест. Удалите некоторые адреса email или обратитесь в службу поддержки, чтобы добавить места.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "fieldsNeedAttention": {
     "message": "$COUNT$ поля(ей) выше требуют вашего внимания.",
     "placeholders": {
@@ -15312,9 +15328,6 @@
   "secureYourInfrastructure": {
     "message": "Защитите вашу инфраструктуру"
   },
-  "protectYourFamilyOrBusiness": {
-    "message": "Защитите свою семью или бизнес"
-  },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "Устранение пробелов в системе безопасности с помощью мониторинговых отчетов"
   },
@@ -17015,6 +17028,24 @@
   "familiesUnlimitedSharing": {
     "message": "Неограниченный доступ - выбирайте, кто и что видит"
   },
+  "builtInVerificationCodes": {
+    "message": "Встроенные коды подтверждения"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Отчеты о небезопасных паролях"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Безопасное хранение и обмен файлами"
+  },
+  "prioritySupport247": {
+    "message": "Приоритетная поддержка 24/7"
+  },
+  "premiumAccountsV2": {
+    "message": "6 Премиум-аккаунтов"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Неограниченный доступ для членов семьи"
+  },
   "familiesUnlimitedCollections": {
     "message": "Неограниченные семейные коллекции"
   },
@@ -17107,6 +17138,9 @@
   },
   "individualUpgradeDescriptionMessage": {
     "message": "Разблокируйте дополнительные функции безопасности с Премиум или начните делиться элементами с семьей"
+  },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Разблокируйте дополнительные функции безопасности с Премиум или начните делиться элементами с семьей."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "Цены указаны без учета налогов и оплачиваются ежегодно."
@@ -21949,6 +21983,9 @@
   "cancelAnytime": {
     "message": "Отменить в любое время",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "subscriptionChangesBlocked": {
+    "message": "Вы не можете управлять своей подпиской, так как смена плана уже запланирована. Чтобы внести дополнительные изменения, обратитесь в службу поддержки."
   },
   "resendInvite": {
     "message": "Пригласить повторно",

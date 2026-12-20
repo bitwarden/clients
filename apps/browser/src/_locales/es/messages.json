@@ -1695,6 +1695,9 @@
   "importSharedFolderRequired": {
     "message": "Se requiere una carpeta compartida."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Los elementos se importarán en $ORGANIZATION$.",
     "placeholders": {
@@ -1706,15 +1709,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Mover todos los elementos a una carpeta compartida"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "No se pueden importar elementos en $ORGANIZATION$ sin una carpeta compartida, y no gestionas ninguna en ella. Elige otra ubicación.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Importar $COUNT$ elementos",
@@ -1821,6 +1815,10 @@
   "warning": {
     "message": "ADVERTENCIA",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
+  },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
   },
   "warningCapitalized": {
     "message": "Advertencia",
@@ -2944,6 +2942,18 @@
   "selectRow": {
     "message": "Seleccionar fila"
   },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
+  },
   "showingItemRange": {
     "message": "Mostrando $START$ - $END$ de $TOTAL$",
     "placeholders": {
@@ -3068,7 +3078,7 @@
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
   "noActionsAvailable": {
-    "message": "No actions available"
+    "message": "No hay acciones disponibles"
   },
   "bulkActionsBar": {
     "message": "Acciones en masa"
@@ -7292,7 +7302,7 @@
     "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
   },
   "totpCode": {
-    "message": "TOTP code"
+    "message": "Código TOTP"
   },
   "totpCodeInactive": {
     "message": "TOTP code is inactive until you add an authenticator key."
@@ -8240,6 +8250,21 @@
   },
   "andMoreFeatures": {
     "message": "¡Y más!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "Seguridad en línea avanzada"

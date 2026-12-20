@@ -13,23 +13,20 @@
 <bit-container>
   <ng-container>
     <p bitTypography="body1">
-      {{ "sponsorshipFreeBitwardenFamilies" | vfo1I18n: "sponsorshipFreeBitwardenFamiliesV2" }}
+      {{ "sponsorshipFreeBitwardenFamiliesV2" | i18n }}
     </p>
     <div bitTypography="body1">
-      {{ "sponsoredFamiliesIncludeMessage" | vfo1I18n: "sponsoredFamiliesIncludeMessageV2" }}:
+      {{ "sponsoredFamiliesIncludeMessageV2" | i18n }}:
       <ul class="tw-list-outside">
         <li>{{ "sponsoredFamiliesPremiumAccess" | i18n }}</li>
         <li>
-          {{
-            "sponsoredFamiliesSharedCollectionsForFamilyMembers"
-              | vfo1I18n: "sponsoredFamiliesSharedFoldersForFamilyMembers"
-          }}
+          {{ "sponsoredFamiliesSharedFoldersForFamilyMembers" | i18n }}
         </li>
       </ul>
     </div>
 
     <h2 bitTypography="h2" class="">
-      {{ "sponsoredBitwardenFamilies" | vfo1I18n: "sponsoredBitwardenFamiliesV2" }}
+      {{ "sponsoredBitwardenFamiliesV2" | i18n }}
     </h2>
 
     @if (loading()) {
@@ -107,10 +104,10 @@
       <bit-status-lockup>
         <bit-svg slot="graphic" [content]="noResultsSvg"></bit-svg>
         <div slot="title">
-          {{ "noSponsoredFamiliesMessage" | vfo1I18n: "noSponsoredFamiliesMessageV2" }}
+          {{ "noSponsoredFamiliesMessageV2" | i18n }}
         </div>
         <div slot="description">
-          {{ "noSponsoredFamiliesDetails" | vfo1I18n: "noSponsoredFamiliesDetailsV2" }}
+          {{ "noSponsoredFamiliesDetailsV2" | i18n }}
         </div>
       </bit-status-lockup>
     }

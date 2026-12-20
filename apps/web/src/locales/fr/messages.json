@@ -1912,6 +1912,12 @@
   "selectRow": {
     "message": "Sélectionner une colonne"
   },
+  "selectionOptions": {
+    "message": "Options de sélection"
+  },
+  "selectCurrentPage": {
+    "message": "Sélectionner la page actuelle"
+  },
   "showingItemRange": {
     "message": "Affichage de $START$ - $END$ de $TOTAL$",
     "placeholders": {
@@ -3045,6 +3051,10 @@
   "warning": {
     "message": "Attention"
   },
+  "info": {
+    "message": "Infos",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Confirmer l'export du coffre"
   },
@@ -3882,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "Un dossier partagé est requis."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Le fichier contient des éléments non assignés. Pour continuer, déplacez votre fichier dans un dossier partagé."
+  },
   "importIntoOrganization": {
     "message": "Les éléments seront importés dans $ORGANIZATION$.",
     "placeholders": {
@@ -3893,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Déplacer tous les éléments dans un dossier partagé"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Les éléments ne peuvent être importés dans $ORGANIZATION$ sans un dossier partagé, et vous n'en gérez aucun. Choisissez un autre emplacement.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Importer $COUNT$ éléments",
@@ -5690,6 +5694,9 @@
   },
   "contactSupportShort": {
     "message": "Contacter le Support"
+  },
+  "contactSupportSentenceCase": {
+    "message": "Contacter le support"
   },
   "updatedPaymentMethod": {
     "message": "Moyen de paiement mise à jour."
@@ -12126,6 +12133,15 @@
       }
     }
   },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "Seulement $COUNT$ licences restantes. Supprimez certaines adresses courriels ou contactez l'assistance pour ajouter des licences.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "fieldsNeedAttention": {
     "message": "$COUNT$ champ(s) ci-dessus nécessitent votre attention.",
     "placeholders": {
@@ -15312,9 +15328,6 @@
   "secureYourInfrastructure": {
     "message": "Sécurisez votre infrastructure"
   },
-  "protectYourFamilyOrBusiness": {
-    "message": "Protégez votre famille ou votre entreprise"
-  },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "Fermer les failles de sécurité avec des rapports de surveillance"
   },
@@ -17015,6 +17028,24 @@
   "familiesUnlimitedSharing": {
     "message": "Partage illimité - choisissez qui voit quoi"
   },
+  "builtInVerificationCodes": {
+    "message": "Codes de vérification intégrés"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Rapports sur les mots de passe risqués"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Stockage et partage sécurisés des fichiers"
+  },
+  "prioritySupport247": {
+    "message": "Support prioritaire 24/7"
+  },
+  "premiumAccountsV2": {
+    "message": "6 comptes Premium"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Partage illimité avec les membres de la famille"
+  },
   "familiesUnlimitedCollections": {
     "message": "Collections familiales illimitées"
   },
@@ -17107,6 +17138,9 @@
   },
   "individualUpgradeDescriptionMessage": {
     "message": "Déverrouillez plus de fonctionnalités de sécurité avec Premium, ou commencez à partager des éléments avec Familles"
+  },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Déverrouillez plus de fonctionnalités de sécurité avec Premium, ou commencez à partager des éléments avec Familles."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "Les prix excluent les taxes et sont facturés annuellement."
@@ -21950,6 +21984,9 @@
     "message": "Annulez à tout moment",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "subscriptionChangesBlocked": {
+    "message": "Vous ne pouvez pas gérer votre abonnement car une mise à jour a déjà été planifiée. Pour effectuer d'autres modifications, contactez le support."
+  },
   "resendInvite": {
     "message": "Renvoyer une invitation",
     "description": "Bulk action that sends a new invite email to every selected invited member"
@@ -22301,7 +22338,7 @@
     }
   },
   "addMemberToProductTitle": {
-    "message": "Add 1 member to $PRODUCT$",
+    "message": "Ajouter 1 membre à $PRODUCT$",
     "description": "Title of the dialog that lists the member being added to a product, such as Secrets Manager",
     "placeholders": {
       "product": {
@@ -22311,7 +22348,7 @@
     }
   },
   "addMembersToProductTitle": {
-    "message": "Add $COUNT$ members to $PRODUCT$",
+    "message": "Ajouter $COUNT$ membres à $PRODUCT$",
     "description": "Title of the dialog that lists the members being added to a product, such as Secrets Manager",
     "placeholders": {
       "count": {
@@ -22325,7 +22362,7 @@
     }
   },
   "addMemberToProductDesc": {
-    "message": "Give 1 member access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "message": "Donnez accès à $PRODUCT$ à un membre. Le rôle qu'il a dans le Gestionnaire de mots de passe s'appliquera à $PRODUCT$.",
     "description": "'Password Manager' is a product name and should not be translated.",
     "placeholders": {
       "product": {
@@ -22335,7 +22372,7 @@
     }
   },
   "addMembersToProductDesc": {
-    "message": "Give $COUNT$ members access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "message": "Donnez accès à $PRODUCT$ à $COUNT$ membres. Le rôle qu'ils ont dans le Gestionnaire de mots de passe s'appliquera à $PRODUCT$.",
     "description": "'Password Manager' is a product name and should not be translated.",
     "placeholders": {
       "count": {
@@ -22349,11 +22386,11 @@
     }
   },
   "addMembers": {
-    "message": "Add members",
+    "message": "Ajouter des membres",
     "description": "Button that adds the listed members to a product"
   },
   "memberAddedToProductToast": {
-    "message": "1 member added to $PRODUCT$",
+    "message": "1 membre ajouté à $PRODUCT$",
     "placeholders": {
       "product": {
         "content": "$1",
@@ -22362,7 +22399,7 @@
     }
   },
   "membersAddedToProductToast": {
-    "message": "$COUNT$ members added to $PRODUCT$",
+    "message": "$COUNT$ membres ajoutés à $PRODUCT$",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22375,7 +22412,7 @@
     }
   },
   "memberNotAddedToProductTitle": {
-    "message": "1 member wasn't added to $PRODUCT$",
+    "message": "1 membre n'a pas été ajouté à $PRODUCT$",
     "placeholders": {
       "product": {
         "content": "$1",
@@ -22384,7 +22421,7 @@
     }
   },
   "membersNotAddedToProductTitle": {
-    "message": "$COUNT$ members weren't added to $PRODUCT$",
+    "message": "$COUNT$ membres n'ont pas été ajoutés à $PRODUCT$",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22401,11 +22438,11 @@
     "description": "Column header for why a bulk action failed for a member"
   },
   "inviteDidNotSendCount": {
-    "message": "1 invite didn't send",
+    "message": "1 invitation n'a pas été envoyée",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send"
   },
   "invitesDidNotSendCount": {
-    "message": "$COUNT$ invites didn't send",
+    "message": "$COUNT$ invitations non pas été envoyées",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send",
     "placeholders": {
       "count": {
@@ -22415,11 +22452,11 @@
     }
   },
   "inviteSentCount": {
-    "message": "1 invite sent",
+    "message": "1 invitation envoyée",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent"
   },
   "invitesSentCount": {
-    "message": "$COUNT$ invites sent",
+    "message": "$COUNT$ invitations envoyées",
     "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent",
     "placeholders": {
       "count": {
@@ -22429,11 +22466,11 @@
     }
   },
   "memberNotConfirmedCount": {
-    "message": "1 member wasn't confirmed",
+    "message": "1 membre n'a pas été confirmé",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed"
   },
   "membersNotConfirmedCount": {
-    "message": "$COUNT$ members weren't confirmed",
+    "message": "$COUNT$ membres non pas été confirmés",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed",
     "placeholders": {
       "count": {
@@ -22443,11 +22480,11 @@
     }
   },
   "memberConfirmedCount": {
-    "message": "1 member confirmed",
+    "message": "1 membre confirmé",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed"
   },
   "membersConfirmedCount": {
-    "message": "$COUNT$ members confirmed",
+    "message": "$COUNT$ membres confirmés",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed",
     "placeholders": {
       "count": {
@@ -22457,11 +22494,11 @@
     }
   },
   "memberNotRestoredCount": {
-    "message": "1 member wasn't restored",
+    "message": "1 membre n'a pas été restauré",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore"
   },
   "membersNotRestoredCount": {
-    "message": "$COUNT$ members weren't restored",
+    "message": "$COUNT$ membres non pas été restaurés",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore",
     "placeholders": {
       "count": {
@@ -22471,11 +22508,11 @@
     }
   },
   "memberRestoredCount": {
-    "message": "1 member restored",
+    "message": "1 membre restauré",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored"
   },
   "membersRestoredCount": {
-    "message": "$COUNT$ members restored",
+    "message": "$COUNT$ membres restaurés",
     "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored",
     "placeholders": {
       "count": {
@@ -22485,11 +22522,11 @@
     }
   },
   "memberNotAddedCount": {
-    "message": "1 member wasn't added",
+    "message": "1 membre n'a pas été ajouté",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product"
   },
   "membersNotAddedCount": {
-    "message": "$COUNT$ members weren't added",
+    "message": "$COUNT$ membres non pas été ajoutés",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product",
     "placeholders": {
       "count": {
@@ -22499,11 +22536,11 @@
     }
   },
   "memberAddedCount": {
-    "message": "1 member added",
+    "message": "1 membre ajouté",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product"
   },
   "membersAddedCount": {
-    "message": "$COUNT$ members added",
+    "message": "$COUNT$ membres ajoutés",
     "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product",
     "placeholders": {
       "count": {
