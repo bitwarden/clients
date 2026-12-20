@@ -1912,6 +1912,12 @@
   "selectRow": {
     "message": "Rij selecteren"
   },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
   "showingItemRange": {
     "message": "Toont $START$ - $END$ van $TOTAL$",
     "placeholders": {
@@ -3045,6 +3051,10 @@
   "warning": {
     "message": "Waarschuwing"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Kluisexport bevestigen"
   },
@@ -3882,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "Een gedeelde map is vereist."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Bestand bevat niet-toegewezen items. Verplaats je bestand in een gedeelde map om door te gaan."
+  },
   "importIntoOrganization": {
     "message": "Items worden geïmporteerd in $ORGANIZATION$.",
     "placeholders": {
@@ -3893,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Alle items naar een gedeelde map verplaatsen"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items kunnen niet geïmporteerd worden in $ORGANIZATION$ zonder gedeelde map, en je beheert en geen. Kies een andere locatie.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "$COUNT$ items importeren",
@@ -4853,22 +4857,22 @@
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
   "reportsUpgradeTitle": {
-    "message": "Find and fix security risks with reports"
+    "message": "Vind en repareer beveiligingsrisico's met rapporten"
   },
   "reportsUpgradeDescription": {
-    "message": "Health reports scan every item in your vault and flag what to fix."
+    "message": "Gezondheidsrapporten scannen elk item in je kluis en markeren wat je moet aanpakken."
   },
   "reportsUnlockWeakReusedExposed": {
-    "message": "Weak, reused, and exposed passwords"
+    "message": "Zwak, hergebruikte en blootgestelde wachtwoorden"
   },
   "reportsUnlockUnsecureWebsites": {
-    "message": "Unsecure websites"
+    "message": "Onveilige websites"
   },
   "reportsUnlockInactive2fa": {
-    "message": "Inactive two-step login"
+    "message": "Inactieve tweestapsaanmelding"
   },
   "reportsRunReport": {
-    "message": "Run report"
+    "message": "Rapport uitvoeren"
   },
   "orgsReportsDescV2": {
     "message": "Identify and close security gaps in your organization vault by clicking the reports below.",
@@ -5689,6 +5693,9 @@
     "message": "Neem contact op met de klantondersteuning"
   },
   "contactSupportShort": {
+    "message": "Contact met ondersteuning"
+  },
+  "contactSupportSentenceCase": {
     "message": "Contact met ondersteuning"
   },
   "updatedPaymentMethod": {
@@ -12126,6 +12133,15 @@
       }
     }
   },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "Nog maar $COUNT$ plaatsen over. Verwijder enkele e-mailadressen, of neem contact op met support voor het toevoegen van plaatsen.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "fieldsNeedAttention": {
     "message": "$COUNT$ veld(en) hierboven hebben je aandacht nodig.",
     "placeholders": {
@@ -15312,9 +15328,6 @@
   "secureYourInfrastructure": {
     "message": "Beveilig je infrastructuur"
   },
-  "protectYourFamilyOrBusiness": {
-    "message": "Bescherm je gezin of bedrijf"
-  },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "Beveiligingslekken dichten met bewakingsrapporten"
   },
@@ -17015,6 +17028,24 @@
   "familiesUnlimitedSharing": {
     "message": "Onbeperkt delen - kies wie wat ziet"
   },
+  "builtInVerificationCodes": {
+    "message": "Ingebouwde verificatiecodes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Rapporteert riskante wachtwoorden"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Veilige bestandsopslag en delen"
+  },
+  "prioritySupport247": {
+    "message": "24/7 prioritaire ondersteuning"
+  },
+  "premiumAccountsV2": {
+    "message": "6 Premium-accounts"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Onbeperkt delen met familieleden"
+  },
   "familiesUnlimitedCollections": {
     "message": "Onbeperkte familiecollecties"
   },
@@ -17107,6 +17138,9 @@
   },
   "individualUpgradeDescriptionMessage": {
     "message": "Ontgrendel meer beveiligingsfuncties met Premium, of begin met het delen van items met Families"
+  },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Ontgrendel meer beveiligingsfuncties met Premium, of begin met het delen van items met Families."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "Prijzen exclusief btw en worden jaarlijks gefactureerd."
@@ -21563,14 +21597,14 @@
     "message": "Toegangsconnector"
   },
   "pamAuditRestricted": {
-    "message": "Restricted",
+    "message": "Beperkt",
     "description": "Shown in an audit log cell when the event names an item or shared folder that is not in the viewer's vault, so its name cannot be read."
   },
   "pamAuditRestrictedItemTooltip": {
-    "message": "You don't have access to this item."
+    "message": "Je hebt geen rechten tot dit item."
   },
   "pamAuditRestrictedSharedFolderTooltip": {
-    "message": "You don't have access to this shared folder."
+    "message": "Je hebt geen toegang tot deze gedeelde map."
   },
   "pamAccessConnectorTargetSystemCountSingular": {
     "message": "$COUNT$ target system",
@@ -21950,6 +21984,9 @@
     "message": "Op elk moment opzeggen",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "subscriptionChangesBlocked": {
+    "message": "Je kunt je abonnement niet beheren omdat er al een update is gepland. Neem contact op met support om verdere wijzigingen aan te brengen."
+  },
   "resendInvite": {
     "message": "Uitnodiging opnieuw verzenden",
     "description": "Bulk action that sends a new invite email to every selected invited member"
@@ -22257,35 +22294,35 @@
     }
   },
   "inviteSent": {
-    "message": "Invite sent",
+    "message": "Uitnodiging verzonden",
     "description": "Toast after an invite is sent to one member from their row on the Members page"
   },
   "memberConfirmed": {
-    "message": "Member confirmed",
+    "message": "Lid bevestigd",
     "description": "Toast after one member is confirmed from their row on the Members page"
   },
   "memberRevoked": {
-    "message": "Member revoked",
+    "message": "Lid ingetrokken",
     "description": "Toast after one member's access is revoked on the Members page"
   },
   "memberRestored": {
-    "message": "Member restored",
+    "message": "Lid hersteld",
     "description": "Toast after one member's access is restored on the Members page"
   },
   "memberRemovedFromOrg": {
-    "message": "Member removed from org",
+    "message": "Lid verwijderd uit org",
     "description": "Toast after one member is removed from the organization on the Members page"
   },
   "memberAccountDeleted": {
-    "message": "Member account deleted",
+    "message": "Lid-account verwijderd",
     "description": "Toast after one member's account is deleted on the Members page"
   },
   "memberEdited": {
-    "message": "Member edited",
+    "message": "Lid bewerkt",
     "description": "Toast after a member's details are saved on the Members page"
   },
   "memberAccountRecovered": {
-    "message": "Member account recovered",
+    "message": "Lid-account hersteld",
     "description": "Toast after an admin recovers a member's account on the Members page"
   },
   "memberNotDeletedTitle": {

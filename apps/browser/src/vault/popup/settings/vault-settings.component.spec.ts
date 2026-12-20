@@ -8,6 +8,7 @@ import { BehaviorSubject, of } from "rxjs";
 import { NudgesService } from "@bitwarden/angular/vault";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
@@ -168,6 +169,30 @@ describe("VaultSettingsComponent", () => {
       await fixture.whenStable();
 
       expect(badge!.promptForPremium).toHaveBeenCalled();
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
+    describe("with feature-based upgrade paths on", () => {
+      beforeEach(() => {
+        // Only the rollout flag is on, so gating on any other flag would fail these tests.
+        jest
+          .spyOn(TestBed.inject(ConfigService), "getFeatureFlag")
+          .mockImplementation(
+            async (flag: FeatureFlag) => flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths,
+          );
+      });
+
+      it("routes to archive without the premium prompt when user cannot archive and has no archived items", async () => {
+        setArchiveState(false, []);
+        const badge = component["premiumBadgeComponent"]();
+        jest.spyOn(badge!, "promptForPremium");
+
+        queryByTestId("premium-archive-link")?.nativeElement.click();
+        await fixture.whenStable();
+
+        expect(router.navigate).toHaveBeenCalledWith(["/archive"]);
+        expect(badge!.promptForPremium).not.toHaveBeenCalled();
+      });
     });
   });
 
