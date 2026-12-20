@@ -136,7 +136,6 @@ describe("PremiumTrialHubComponent", () => {
     [25, 5],
     [3, 27],
     [31, 1],
-    [-1, 30],
   ])("shows the day of the trial: %i days remaining is day %i of 30", async (days, day) => {
     trial$.next(trialWith(days));
 
@@ -197,6 +196,16 @@ describe("PremiumTrialHubComponent", () => {
       byTestId("premium-trial-hub-also-included").nativeElement.querySelectorAll("bit-icon-tile")
         .length,
     ).toBe(4);
+  });
+
+  it("never counts past the trial's last day", async () => {
+    trial$.next(trialWith(-1));
+
+    await render();
+
+    expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
+      "premiumTrialAlmostOverSubtitleOneDay:30:30",
+    );
   });
 
   it("follows the length of the trial the server gave", async () => {
