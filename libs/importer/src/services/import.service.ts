@@ -192,10 +192,26 @@ export class ImportService implements ImportServiceAbstraction {
 
     const restrictedItemTypes = await this.restrictedTypesFor(organizationId);
 
-    // Filter out restricted item types from the import result
-    importResult.ciphers = importResult.ciphers.filter(
-      (cipher) => !restrictedItemTypes.includes(cipher.type),
-    );
+    if (restrictedItemTypes.length > 0) {
+      const indexMap = new Map<number, number>();
+      importResult.ciphers = importResult.ciphers.filter((cipher, index) => {
+        if (restrictedItemTypes.includes(cipher.type)) {
+          return false;
+        }
+        indexMap.set(index, indexMap.size);
+        return true;
+      });
+      const remap = (relationships: [number, number][]): [number, number][] =>
+        relationships
+          .filter(([cipherIndex]) => indexMap.has(cipherIndex))
+          .map(([cipherIndex, targetIndex]) => [indexMap.get(cipherIndex), targetIndex]);
+      if (Array.isArray(importResult.folderRelationships)) {
+        importResult.folderRelationships = remap(importResult.folderRelationships);
+      }
+      if (Array.isArray(importResult.collectionRelationships)) {
+        importResult.collectionRelationships = remap(importResult.collectionRelationships);
+      }
+    }
 
     if (organizationId && !selectedImportTarget && !canAccessImportExport) {
       const hasUnassignedCollections =

@@ -655,6 +655,57 @@ describe("ImportService", () => {
 
       expect(result.ciphers.map((c) => c.type)).toEqual([CipherType.Login]);
     });
+
+    it("remaps folderRelationships when restricted types are removed", async () => {
+      const result = resultWith(CipherType.Card, CipherType.Login);
+      result.folderRelationships = [
+        [0, 0],
+        [1, 1],
+      ];
+
+      await importService.importImportResult(result);
+
+      expect(result.ciphers.map((c) => c.type)).toEqual([CipherType.Login]);
+      expect(result.folderRelationships).toEqual([[0, 1]]);
+    });
+
+    it("remaps collectionRelationships when restricted types are removed", async () => {
+      const result = resultWith(
+        CipherType.Card,
+        CipherType.Login,
+        CipherType.Card,
+        CipherType.SecureNote,
+      );
+      result.collectionRelationships = [
+        [0, 0],
+        [1, 1],
+        [2, 2],
+        [3, 0],
+        [3, 2],
+      ];
+
+      await importService.importImportResult(result, "org-1" as OrganizationId, null, true);
+
+      expect(result.ciphers.map((c) => c.type)).toEqual([CipherType.Login, CipherType.SecureNote]);
+      expect(result.collectionRelationships).toEqual([
+        [0, 1],
+        [1, 0],
+        [1, 2],
+      ]);
+    });
+
+    it("drops collectionRelationships of removed restricted items", async () => {
+      const result = resultWith(CipherType.Card, CipherType.Login);
+      result.collectionRelationships = [
+        [0, 0],
+        [0, 1],
+      ];
+
+      await importService.importImportResult(result, "org-1" as OrganizationId, null, true);
+
+      expect(result.ciphers.map((c) => c.type)).toEqual([CipherType.Login]);
+      expect(result.collectionRelationships).toEqual([]);
+    });
   });
 
   describe("1Password", () => {
