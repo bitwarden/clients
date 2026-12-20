@@ -2,6 +2,7 @@ import { TestBed } from "@angular/core/testing";
 import { BehaviorSubject, firstValueFrom } from "rxjs";
 
 import { UserId } from "@bitwarden/common/types/guid";
+import { SendPolicyService } from "@bitwarden/send-ui";
 
 import { HealthAccessService } from "../../../dirt/health/popup/services/health-access.service";
 
@@ -9,15 +10,18 @@ import { BrowserPremiumTrialHubFeatures } from "./browser-premium-trial-hub-feat
 
 describe("BrowserPremiumTrialHubFeatures", () => {
   const userId = "user-1" as UserId;
+  let disableSend$: BehaviorSubject<boolean>;
   let healthEnabled$: BehaviorSubject<boolean>;
   let sut: BrowserPremiumTrialHubFeatures;
 
   beforeEach(() => {
+    disableSend$ = new BehaviorSubject<boolean>(false);
     healthEnabled$ = new BehaviorSubject<boolean>(true);
     TestBed.configureTestingModule({
       providers: [
         BrowserPremiumTrialHubFeatures,
         { provide: HealthAccessService, useValue: { healthEnabled$: () => healthEnabled$ } },
+        { provide: SendPolicyService, useValue: { disableSend$ } },
       ],
     });
     sut = TestBed.inject(BrowserPremiumTrialHubFeatures);
@@ -38,6 +42,12 @@ describe("BrowserPremiumTrialHubFeatures", () => {
     healthEnabled$.next(false);
 
     expect(await testIds()).toEqual(["premium-trial-hub-share", "premium-trial-hub-send"]);
+  });
+
+  it("leaves out share via link and send files under a policy that turns Send off", async () => {
+    disableSend$.next(true);
+
+    expect(await testIds()).toEqual(["premium-trial-hub-health"]);
   });
 
   it("points each feature at its extension tab", async () => {
