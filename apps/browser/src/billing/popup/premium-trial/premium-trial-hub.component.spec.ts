@@ -57,6 +57,7 @@ describe("PremiumTrialHubComponent", () => {
   const share = PremiumTrialTopFeatures.shareViaLink(["/vault"]);
   const send = PremiumTrialTopFeatures.sendFiles(["/send"]);
   let isSafari = false;
+  let activeAccount: Account | null;
 
   const trialWith = (daysRemaining: number): PremiumTrial => ({
     endDate: new Date("2027-01-31T08:30:00.000Z"),
@@ -70,7 +71,7 @@ describe("PremiumTrialHubComponent", () => {
 
   async function render() {
     const accountService = mock<AccountService>();
-    accountService.activeAccount$ = of({ id: "user-1" } as Account);
+    accountService.activeAccount$ = of(activeAccount);
     const billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
     billingAccountProfileStateService.premiumTrial$.mockReturnValue(trial$);
     const i18nService = mock<I18nService>();
@@ -118,6 +119,7 @@ describe("PremiumTrialHubComponent", () => {
 
   beforeEach(() => {
     isSafari = false;
+    activeAccount = { id: "user-1" } as Account;
     trial$ = new BehaviorSubject<PremiumTrial | null>(trialWith(26));
     topFeatures$ = new BehaviorSubject<PremiumTrialTopFeature[]>([health, share, send]);
     exploreMoreFeatures = undefined;
@@ -200,6 +202,16 @@ describe("PremiumTrialHubComponent", () => {
     ).toBe(4);
   });
 
+  it("never counts past the trial's last day", async () => {
+    trial$.next(trialWith(-1));
+
+    await render();
+
+    expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
+      "premiumTrialAlmostOverSubtitleOneDay:30:30",
+    );
+  });
+
   it("follows the length of the trial the server gave", async () => {
     trial$.next({ ...trialWith(10), lengthDays: 14 });
 
@@ -270,6 +282,16 @@ describe("PremiumTrialHubComponent", () => {
     expect(text()).not.toContain("premiumTrialHealthReports");
     expect(byTestId("premium-trial-hub-share")).not.toBeNull();
     expect(byTestId("premium-trial-hub-send")).not.toBeNull();
+  });
+
+  it("offers no top features when no account is active", async () => {
+    activeAccount = null;
+
+    await render();
+
+    expect(byTestId(health.testId)).toBeNull();
+    expect(byTestId(share.testId)).toBeNull();
+    expect(byTestId(send.testId)).toBeNull();
   });
 
   it("adds a feature when the host app starts supplying it", async () => {

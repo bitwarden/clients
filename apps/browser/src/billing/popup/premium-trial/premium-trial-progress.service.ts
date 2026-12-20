@@ -82,9 +82,9 @@ export const PREMIUM_TRIAL_FEATURES_TRIED = new UserKeyDefinition<
  *
  * Nothing is recorded at the moment a feature is used. Instead the user's own data is read for
  * the evidence: a Health scan that has been run, a Send that shares an item, a Send that carries a
- * file, an item with an attachment, an archived item, an item with an authenticator key. That keeps the trial out of the code of the
- * features themselves, and counts a feature tried in another window or on another device once
- * its data has synced.
+ * file, an item with an attachment, an archived item, an item with an authenticator key. That
+ * keeps the trial out of the code of the features themselves, and counts a feature tried in
+ * another window or on another device once its data has synced.
  *
  * Sends are read in their Protected Data form, and items from the vault's decrypted list. Only the
  * type of each Send is read, and whether an item has attachments, an archived date or an
