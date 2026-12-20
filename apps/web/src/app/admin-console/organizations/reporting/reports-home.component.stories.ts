@@ -8,6 +8,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 
+import { WebPremiumUpgradeNudgeService } from "../../../billing/services/web-premium-upgrade-nudge.service";
 import { PreloadedEnglishI18nModule } from "../../../core/tests";
 import { ReportsSharedModule } from "../../../dirt/reports";
 import { SharedModule } from "../../../shared/shared.module";
@@ -31,6 +32,10 @@ export default {
     moduleMetadata({
       imports: [SharedModule, ReportsSharedModule, StubHeaderComponent, ReportsHomeComponent],
       providers: [
+        {
+          provide: WebPremiumUpgradeNudgeService,
+          useValue: { openPremiumCheckout: async () => {} },
+        },
         {
           provide: ActivatedRoute,
           useValue: {

@@ -11,6 +11,7 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, EncString, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 import { AccountBillingClient } from "../../../../clients/account-billing.client";
 import { SubscriberBillingClient } from "../../../../clients/subscriber-billing.client";
@@ -128,7 +129,10 @@ describe("PremiumOrgUpgradeService", () => {
         cadence: "annually",
         billingAddress: mockBillingAddress,
       });
-      expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith("user-id");
+      expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(
+        "user-id",
+        UnsignedSharedKeyNamespace.OrganizationKey,
+      );
       expect(legacyCompatKeyService.makeKeyPair).toHaveBeenCalledWith("org-key-decrypted");
       expect(encryptService.encryptString).toHaveBeenCalledWith(
         "Default Collection",
