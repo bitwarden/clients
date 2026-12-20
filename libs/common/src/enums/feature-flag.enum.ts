@@ -61,6 +61,7 @@ export enum FeatureFlag {
   ForceUpgradeV2Encryption = "force-upgrade-v2-encryption",
   P384Passkeys = "p384-passkeys",
   P521Passkeys = "p521-passkeys",
+  MlDsaPasskeys = "ml-dsa-passkeys",
 
   /* Tools */
   ImportUpgrade = "pm-35053-import-upgrade",
@@ -101,6 +102,7 @@ export enum FeatureFlag {
   /* Secrets Manager */
   SecretVersioning = "sm-1587-secrets-versioning",
   SmCli = "sm-2107-cli",
+  SmTableV2 = "sm-2034-table-v-2",
 
   /* PAM */
   Pam = "pm-37044-pam-v-0",
@@ -108,6 +110,7 @@ export enum FeatureFlag {
 
   /* VFO */
   VFO1Foundation = "vfo1-foundation",
+  PM47260_DesktopSettingsPages = "pm-47260-desktop-settings-pages",
 }
 
 export type AllowedFeatureFlagTypes = boolean | number | string;
@@ -200,6 +203,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.EnableAccountEncryptionV2KeyConnectorRegistration]: FALSE,
   [FeatureFlag.P384Passkeys]: FALSE,
   [FeatureFlag.P521Passkeys]: FALSE,
+  [FeatureFlag.MlDsaPasskeys]: FALSE,
 
   /* Platform */
   [FeatureFlag.FedRampGovRegion]: FALSE,
@@ -211,6 +215,7 @@ export const DefaultFeatureFlagValue = {
   /* Secrets Manager */
   [FeatureFlag.SecretVersioning]: FALSE,
   [FeatureFlag.SmCli]: FALSE,
+  [FeatureFlag.SmTableV2]: FALSE,
 
   /* PAM */
   [FeatureFlag.Pam]: FALSE,
@@ -219,6 +224,7 @@ export const DefaultFeatureFlagValue = {
 
   /* VFO */
   [FeatureFlag.VFO1Foundation]: FALSE,
+  [FeatureFlag.PM47260_DesktopSettingsPages]: FALSE,
 } satisfies Record<FeatureFlag, AllowedFeatureFlagTypes>;
 
 export type DefaultFeatureFlagValueType = typeof DefaultFeatureFlagValue;

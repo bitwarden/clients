@@ -54,7 +54,7 @@ napi = "=3.8.5"
 napi-build = "=2.3.1"
 napi-derive = "=3.5.4"
 napi-derive-backend = "=5.0.4" 
-oo7 = "=0.5.0"
+oo7 = "=0.7.3"
 rand = "=0.9.3"
 # rand_core 0.10 (a distinct major from `rand` 0.9) provides the `Rng` trait needed to draw bytes
 # from `bitwarden_random::rng()`, whose RNG type is built on the 0.10 rand-core traits.
@@ -63,8 +63,8 @@ scopeguard = "=1.2.0"
 secmem-proc = "=0.3.9"
 security-framework = "=3.7.0"
 security-framework-sys = "=2.17.0"
-serde = "=1.0.229"
-serde_json = "=1.0.154"
+serde = "=1.0.230"
+serde_json = "=1.0.157"
 serde_with = "=3.25.0"
 serial_test = "=4.0.1"
 sysinfo = "=0.40.5"
@@ -108,4 +108,4 @@ cargo-deny = { version = "0.22.0", locked = true }
 cargo-sort = { version = "2.0.2", locked = true }
 cargo-udeps = { version = "0.1.57", locked = true }
 cargo-llvm-cov = { version = "0.9.0", locked = true }
-cargo-xwin = { version = "0.24.0", locked = true }
+cargo-xwin = { version = "0.24.2", locked = true }

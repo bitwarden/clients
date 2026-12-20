@@ -12,6 +12,8 @@ import { OrganizationBillingApiServiceAbstraction } from "@bitwarden/common/bill
 import { PlanType, ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationSubscriptionResponse } from "@bitwarden/common/billing/models/response/organization-subscription.response";
 import { PlanResponse } from "@bitwarden/common/billing/models/response/plan.response";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { buildTestOrganization } from "@bitwarden/common/spec";
 import { OrganizationId } from "@bitwarden/common/types/guid";
@@ -30,13 +32,6 @@ import { TrialPaymentDialogComponent } from "./trial-payment-dialog.component";
 class I18nStubPipe implements PipeTransform {
   transform(key: string): string {
     return key;
-  }
-}
-
-@Pipe({ name: "vfo1I18n", standalone: false })
-class Vfo1I18nStubPipe implements PipeTransform {
-  transform(_: string, fallback: string): string {
-    return fallback;
   }
 }
 
@@ -66,10 +61,12 @@ describe("TrialPaymentDialogComponent", () => {
       isAnnual = false,
       withAddress = true,
       taxId = null,
+      featureBasedUpgradePaths = false,
     }: {
       isAnnual?: boolean;
       withAddress?: boolean;
       taxId?: { code: string; value: string } | null;
+      featureBasedUpgradePaths?: boolean;
     } = {},
   ): TrialPaymentDialogComponent => {
     const currentPlan = {
@@ -101,9 +98,13 @@ describe("TrialPaymentDialogComponent", () => {
     organizationService.organizations$.mockReturnValue(of([organization]));
     const accountService = mock<AccountService>();
     accountService.activeAccount$ = of({ id: "user-1" } as any);
+    const configService = mock<ConfigService>();
+    configService.getFeatureFlag$.mockImplementation((flag) =>
+      of(flag === FeatureFlag.PM42214_FeatureBasedUpgradePaths && featureBasedUpgradePaths),
+    );
 
     TestBed.configureTestingModule({
-      declarations: [TrialPaymentDialogComponent, I18nStubPipe, Vfo1I18nStubPipe],
+      declarations: [TrialPaymentDialogComponent, I18nStubPipe],
       imports: [CartSummaryComponent],
       providers: [
         {
@@ -125,6 +126,7 @@ describe("TrialPaymentDialogComponent", () => {
         { provide: SubscriberBillingClient, useValue: subscriberBillingClient },
         { provide: InvoicePreviewService, useValue: invoicePreviewService },
         { provide: BillingNotificationService, useValue: billingNotificationService },
+        { provide: ConfigService, useValue: configService },
       ],
       errorOnUnknownElements: false,
       errorOnUnknownProperties: false,
@@ -168,6 +170,27 @@ describe("TrialPaymentDialogComponent", () => {
   }));
 
   describe("Families", () => {
+    const familiesFeatures = (): string[] =>
+      Array.from(fixture.nativeElement.querySelectorAll("ul.bwi-ul li")).map((li: Element) =>
+        li.textContent.trim(),
+      );
+
+    it("lists 'premiumAccountsV2' with the feature-based upgrade paths flag on", fakeAsync(() => {
+      setup(ProductTierType.Families, { featureBasedUpgradePaths: true });
+      settle();
+
+      expect(familiesFeatures()).toContain("premiumAccountsV2");
+      expect(familiesFeatures()).not.toContain("premiumAccounts");
+    }));
+
+    it("lists 'premiumAccounts' with the flag off", fakeAsync(() => {
+      setup(ProductTierType.Families);
+      settle();
+
+      expect(familiesFeatures()).toContain("premiumAccounts");
+      expect(familiesFeatures()).not.toContain("premiumAccountsV2");
+    }));
+
     it("requests an annual preview even when the current plan is monthly", fakeAsync(() => {
       setup(ProductTierType.Families, { isAnnual: false });
 

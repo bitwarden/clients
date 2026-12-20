@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "Додати спільну теку"
   },
-  "searchSharedFolder": {
-    "message": "Пошук спільної теки"
-  },
-  "searchMyFolder": {
-    "message": "Пошук моїх тек"
-  },
-  "viewSharedFolderWithName": {
-    "message": "Переглянути спільну теку – $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Видалити спільну теку"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "Поділитися"
   },
-  "moveToOrganization": {
-    "message": "Перемістити до організації"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ переміщено до $ORGNAME$",
     "placeholders": {
@@ -326,9 +308,6 @@
   "attachments": {
     "message": "Вкладення"
   },
-  "attachmentsNeedFix": {
-    "message": "Цей запис має старі вкладені файли, які необхідно виправити."
-  },
   "attachmentsUpgradeTitle": {
     "message": "Store sensitive documents safely"
   },
@@ -346,15 +325,6 @@
   },
   "viewItem": {
     "message": "Переглянути запис"
-  },
-  "viewCollectionWithName": {
-    "message": "Переглянути збірку - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "Перегляд запису",
@@ -1077,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Збірка $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Моя тека $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Тека $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Власник $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1252,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Видалити вибране"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "Вибрані записи та збірки буде остаточно видалено."
   },
   "deleteFolder": {
     "message": "Видалити теку"
@@ -1451,18 +1391,8 @@
     "message": "До налаштувань генератора застосовано вимоги політики компанії.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Шукати в збірці"
-  },
   "searchFolder": {
     "message": "Шукати в теці"
-  },
-  "searchFavorites": {
-    "message": "Шукати в обраному"
-  },
-  "searchType": {
-    "message": "Шукати за типом",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Додати нове вкладення"
@@ -3004,27 +2934,6 @@
     "message": "Смітник",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Шукати в смітнику"
-  },
-  "searchArchive": {
-    "message": "Пошук в архіві"
-  },
-  "searchLogin": {
-    "message": "Шукати запис"
-  },
-  "searchCard": {
-    "message": "Шукати картку"
-  },
-  "searchIdentity": {
-    "message": "Шукати посвідчення"
-  },
-  "searchSecureNote": {
-    "message": "Шукати захищену нотатку"
-  },
-  "searchSshKey": {
-    "message": "Шукати ключ SSH"
-  },
   "permanentlyDeleteItem": {
     "message": "Остаточно видалити запис"
   },
@@ -3056,12 +2965,6 @@
     "message": "Записи переміщено до смітника"
   },
   "deletedCollections": {
-    "message": "Збірки видалено"
-  },
-  "collectionDeleted": {
-    "message": "Збірку видалено"
-  },
-  "collectionsDeleted": {
     "message": "Збірки видалено"
   },
   "itemAddedToFolder": {
@@ -3755,9 +3658,6 @@
   "options": {
     "message": "Налаштування"
   },
-  "moreOptions": {
-    "message": "Інші варіанти"
-  },
   "optionsForItem": {
     "message": "Параметри для $NAME$",
     "placeholders": {
@@ -3943,12 +3843,6 @@
   },
   "allVaults": {
     "message": "Усі сховища"
-  },
-  "searchOrganization": {
-    "message": "Шукати в організації"
-  },
-  "searchMyVault": {
-    "message": "Шукати у сховищі"
   },
   "forwardedEmail": {
     "message": "Псевдонім е-пошти для пересилання"
@@ -5055,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "Вибрати файл"
+  },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "Вибрати файл"
@@ -6499,9 +6397,6 @@
   "folderName": {
     "message": "Назва теки"
   },
-  "folderHintText": {
-    "message": "Зробіть теку вкладеною, вказавши після основної теки \"/\". Наприклад: Обговорення/Форуми"
-  },
   "nestFolderUnder": {
     "message": "Вкласти теку в"
   },
@@ -6642,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "Призначити до цих збірок"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Лише учасники організації з доступом до цих збірок зможуть переглядати запис."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Лише учасники сховища з доступом до цих спільних тек зможуть переглядати запис."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Лише учасники організації з доступом до цих збірок зможуть переглядати записи."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Лише учасники сховища з доступом до цих спільних тек зможуть переглядати записи."
@@ -6674,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Оберіть збірки для призначення"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ буде остаточно перенесено до вибраної організації. Ви більше не будете власником цих елементів.",
@@ -6709,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 запис буде остаточно перенесено до вибраної організації. Ви більше не будете власником цього запису."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 запис буде остаточно перенесено до вибраного сховища. Ви більше не будете власником цього запису."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ записів будуть остаточно перенесені до вибраної організації. Ви більше не будете власником цих записів.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ записів будуть остаточно перенесені до вибраного сховища. Ви більше не будете власником цих записів.",
@@ -6752,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Спільні теки успішно додано"
   },
-  "itemMovedToCollection": {
-    "message": "Запис переміщено до збірки"
-  },
   "itemAddedToSharedFolder": {
     "message": "Запис додано до спільної теки"
-  },
-  "itemMovedToCollections": {
-    "message": "Запис переміщено до збірки"
   },
   "itemAddedToSharedFolders": {
     "message": "Запис додано до спільних тек"
   },
-  "itemsMovedToCollection": {
-    "message": "Записи переміщено до збірки"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Записи додано до спільної теки"
-  },
-  "itemsMovedToCollections": {
-    "message": "Записи переміщено до збірок"
   },
   "itemsAddedToSharedFolders": {
     "message": "Записи додано до спільних тек"
@@ -7199,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "Організацію призупинено"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "Записи у призупинених організаціях недоступні. Зверніться до власника вашої організації для отримання допомоги."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% завершено",
     "placeholders": {
@@ -7214,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "Немає записів у смітнику"
   },
-  "noItemsInTrashDesc": {
-    "message": "Видалені записи з'являтимуться тут і будуть остаточно видалені через 30 днів"
-  },
   "noItemsInTrashDescription": {
     "message": "Видалені записи з'являтимуться тут і будуть остаточно видалені через 30 днів."
-  },
-  "noItemsInVault": {
-    "message": "У сховищі немає записів"
   },
   "noItemsInMyVault": {
     "message": "У моєму сховищі немає записів"
@@ -7276,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "Сховище захищає не лише ваші паролі. Безпечно зберігайте дані для входу, посвідчення, картки й нотатки."
-  },
   "emptySharedFolderDescription": {
     "message": "Додайте записи до цього спільного сховища, а потім надайте доступ іншим учасникам $VAULT_NAME$.",
     "placeholders": {
@@ -7305,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Додайте записи входу, посвідчення, картки, а також інші елементи, щоб розпочати роботу."
-  },
-  "emptyFavorites": {
-    "message": "У вас немає обраних записів"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Додайте до обраного записи, які часто використовуєте, для швидкого доступу."
   },
   "noSearchResults": {
     "message": "Не знайдено результатів пошуку"
@@ -7488,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "Номер телефону банку"
-  },
-  "searchBankAccount": {
-    "message": "Пошук банківського рахунку"
-  },
-  "searchPassport": {
-    "message": "Пошук паспортів"
   },
   "copyAccountNumber": {
     "message": "Копіювати номер рахунку"
@@ -7695,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Видалити колекцію"
-  },
-  "deleteCollectionsCount": {
-    "message": "Видалити $COUNT$ колекцій",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Цю колекцію буде остаточно видалено."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Ці колекції буде остаточно видалено."
   },
   "duplicateAttachmentNameError": {
     "message": "Елементи не можуть мати кілька вкладень з однаковою назвою файлу"
@@ -7950,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Безпечний обмін записами"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Якщо ви перемістите запис до збірки, то зможете безпечно поділитися ним з іншими користувачами у своїй організації."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "Якщо ви перемістите запис до спільної теки, то зможете безпечно поділитися ним з іншими учасниками сховища."
   },
@@ -8037,9 +7857,60 @@
     "message": "Можна скасувати будь-коли",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Безпечне оформлення замовлення через Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

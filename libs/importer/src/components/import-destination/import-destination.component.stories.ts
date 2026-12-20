@@ -158,10 +158,10 @@ export default {
               importSharedFolderHint:
                 "Move everything to a parent folder, the nested folder structure will be maintained.",
               importSharedFolderRequired: "A shared folder is required.",
+              importUnassignedItemsRequireSharedFolder:
+                "File contains unassigned items. To continue, move your file into a shared folder.",
               importIntoOrganization: (org?: string) => `Items will be imported into ${org}.`,
               importMoveAllItemsIntoSharedFolder: "Move all items into a shared folder",
-              importNoSharedFoldersForOrg: (org?: string) =>
-                `Items can't be imported into ${org} without a shared folder, and you don't manage any in it. Choose another location.`,
               importItemsCount: (count?: string) => `Import ${count} items`,
               importItemsSingular: "Import 1 item",
               importVerb: "Import",
