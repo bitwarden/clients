@@ -13,11 +13,11 @@ import {
 } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 
-import { PREMIUM_TRIAL_CHIP_SELECTOR } from "@bitwarden/angular/billing/components/premium-trial";
 import { PopoverComponent, PopoverModule, PopoverRef, PopoverService } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { findAnchor } from "./find-anchor";
+import { PREMIUM_TRIAL_CHIP_SELECTOR } from "./premium-trial-chip.component";
 
 /**
  * Tells a user who closed the reverse Premium trial welcome without choosing anything where the

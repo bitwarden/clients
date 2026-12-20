@@ -15,8 +15,8 @@ import { PremiumTrialBerry, PremiumTrialBerryService } from "./premium-trial-ber
  *
  * @example
  * ```html
- * <app-premium-trial-berry-anchor berry="createSend">
- *   <button type="button" bitButton>Create Send</button>
+ * <app-premium-trial-berry-anchor berry="importItems">
+ *   <button type="button" bitButton>Import items</button>
  * </app-premium-trial-berry-anchor>
  * ```
  */

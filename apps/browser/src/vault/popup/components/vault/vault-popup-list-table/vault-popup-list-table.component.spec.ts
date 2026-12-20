@@ -202,7 +202,7 @@ describe("VaultPopupListTableComponent", () => {
   const vaultPopupListTableFiltersService = {
     restoreFilters$: jest.fn().mockReturnValue(of({})),
     saveFilters: jest.fn(),
-    clearFiltersRequests: signal(0),
+    clearRequested$: new Subject<void>(),
     filterDialogOpen: signal(false),
     selectedFilters$: of({
       cipherType: null,
@@ -1562,8 +1562,7 @@ describe("VaultPopupListTableComponent", () => {
       });
       expect(cipherType.setValue).not.toHaveBeenCalled();
 
-      vaultPopupListTableFiltersService.clearFiltersRequests.update((requests) => requests + 1);
-      fixture.detectChanges();
+      vaultPopupListTableFiltersService.clearRequested$.next();
 
       expect(cipherType.setValue).toHaveBeenCalledWith(undefined);
     });

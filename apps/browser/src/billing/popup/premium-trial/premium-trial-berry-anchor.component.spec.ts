@@ -10,8 +10,8 @@ import { PremiumTrialBerry, PremiumTrialBerryService } from "./premium-trial-ber
 
 @Component({
   template: `
-    <app-premium-trial-berry-anchor berry="createSend">
-      <button type="button">Create Send</button>
+    <app-premium-trial-berry-anchor berry="importItems">
+      <button type="button">Import items</button>
     </app-premium-trial-berry-anchor>
   `,
   imports: [PremiumTrialBerryAnchorComponent],
@@ -62,12 +62,12 @@ describe("PremiumTrialBerryAnchorComponent", () => {
   it("only wraps its button when no dot is due", async () => {
     await render();
 
-    expect(button().textContent).toContain("Create Send");
+    expect(button().textContent).toContain("Import items");
     expect(berry()).toBeNull();
   });
 
   it("shows the dot when its own dot is due", async () => {
-    visible$.next(new Set([PremiumTrialBerry.CreateSend]));
+    visible$.next(new Set([PremiumTrialBerry.ImportItems]));
 
     await render();
 
@@ -75,7 +75,7 @@ describe("PremiumTrialBerryAnchorComponent", () => {
   });
 
   it("shows the design system's premium berry, pulsing and hidden from screen readers", async () => {
-    visible$.next(new Set([PremiumTrialBerry.CreateSend]));
+    visible$.next(new Set([PremiumTrialBerry.ImportItems]));
 
     await render();
 
@@ -94,13 +94,13 @@ describe("PremiumTrialBerryAnchorComponent", () => {
   });
 
   it("clears the dot the first time the button is selected", async () => {
-    visible$.next(new Set([PremiumTrialBerry.CreateSend]));
+    visible$.next(new Set([PremiumTrialBerry.ImportItems]));
     await render();
 
     button().click();
     await fixture.whenStable();
 
-    expect(clear).toHaveBeenCalledWith("user-1", PremiumTrialBerry.CreateSend);
+    expect(clear).toHaveBeenCalledWith("user-1", PremiumTrialBerry.ImportItems);
   });
 
   it("writes nothing when a button without a dot is selected", async () => {
@@ -124,7 +124,7 @@ describe("PremiumTrialBerryAnchorComponent", () => {
   });
 
   it("shows nothing when there is no active account", async () => {
-    visible$.next(new Set([PremiumTrialBerry.CreateSend]));
+    visible$.next(new Set([PremiumTrialBerry.ImportItems]));
 
     await render(null);
 

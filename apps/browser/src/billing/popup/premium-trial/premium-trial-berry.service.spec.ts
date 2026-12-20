@@ -41,7 +41,7 @@ describe("PremiumTrialBerryService", () => {
     daysRemaining: 0,
     lengthDays: 30,
   };
-  const { Chip, HealthTab, SendTab, CreateSend, ImportItems } = PremiumTrialBerry;
+  const { Chip, HealthTab, SendTab, ImportItems } = PremiumTrialBerry;
   const nothingTried: PremiumTrialProgress = {
     health: false,
     shareViaLink: false,
@@ -186,11 +186,11 @@ describe("PremiumTrialBerryService", () => {
     expect(await visible()).toEqual([HealthTab]);
   });
 
-  it("puts dots on the Send tab and Create Send once the Send coach mark has been shown", async () => {
+  it("puts a dot on the Send tab once the Send coach mark has been shown", async () => {
     await coachMarksShown(PremiumTrialTourStop.Health, PremiumTrialTourStop.SendFiles);
     progress$.next({ ...nothingTried, health: true });
 
-    expect(await visible()).toEqual([SendTab, CreateSend]);
+    expect(await visible()).toEqual([SendTab]);
   });
 
   it("has no dot for the share via link coach mark, whose target cannot carry one yet", async () => {
@@ -218,19 +218,19 @@ describe("PremiumTrialBerryService", () => {
       expect(await visible()).toEqual([HealthTab]);
     });
 
-    it("moves to the Send dots once the Health tab's has gone", async () => {
+    it("moves to the Send tab's dot once the Health tab's has gone", async () => {
       await coachMarksShown(PremiumTrialTourStop.Health, PremiumTrialTourStop.SendFiles);
 
       await sut.clear(userId, HealthTab);
 
-      expect(await visible()).toEqual([SendTab, CreateSend]);
+      expect(await visible()).toEqual([SendTab]);
     });
 
     it("moves on when the feature before is tried", async () => {
       await coachMarksShown(PremiumTrialTourStop.Health, PremiumTrialTourStop.SendFiles);
       progress$.next({ ...nothingTried, health: true });
 
-      expect(await visible()).toEqual([SendTab, CreateSend]);
+      expect(await visible()).toEqual([SendTab]);
     });
   });
 
@@ -242,14 +242,14 @@ describe("PremiumTrialBerryService", () => {
   });
 
   it("clears a dot for good, and only that dot", async () => {
-    await coachMarksShown(PremiumTrialTourStop.SendFiles);
+    await coachMarksShown(PremiumTrialTourStop.Health, PremiumTrialTourStop.SendFiles);
 
-    await sut.clear(userId, SendTab);
+    await sut.clear(userId, HealthTab);
 
-    expect(await visible()).toEqual([CreateSend]);
+    expect(await visible()).toEqual([SendTab]);
     expect(
       await firstValueFrom(stateProvider.getUser(userId, PREMIUM_TRIAL_BERRIES_CLEARED).state$),
-    ).toEqual([SendTab]);
+    ).toEqual([HealthTab]);
   });
 
   it("records a cleared dot once", async () => {
@@ -280,14 +280,14 @@ describe("PremiumTrialBerryService", () => {
     it("clears the Health tab's dot on arriving at Health", async () => {
       await sut.clearForUrl(userId, "/tabs/health");
 
-      expect(await visible()).toEqual([SendTab, CreateSend]);
+      expect(await visible()).toEqual([SendTab]);
     });
 
-    it("clears the Send tab's dot on arriving at Send, and leaves the one on Create Send", async () => {
+    it("clears the Send tab's dot on arriving at Send", async () => {
       await sut.clearForUrl(userId, "/tabs/send");
       await sut.clearForUrl(userId, "/tabs/health");
 
-      expect(await visible()).toEqual([CreateSend]);
+      expect(await visible()).toEqual([]);
     });
 
     it("clears nothing on any other tab", async () => {
@@ -316,7 +316,7 @@ describe("PremiumTrialBerryService", () => {
 
       expect(await visible()).toEqual([HealthTab]);
       await sut.clear(userId, HealthTab);
-      expect(await visible()).toEqual([SendTab, CreateSend]);
+      expect(await visible()).toEqual([SendTab]);
     });
 
     it("records nothing for a user who is not in a trial", async () => {

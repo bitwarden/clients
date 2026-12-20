@@ -25,6 +25,7 @@ import { UserKey } from "@bitwarden/common/types/key";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, EncString, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { UnlockService } from "@bitwarden/unlock";
 
 import { AuthRequestServiceAbstraction } from "../../abstractions/auth-request.service.abstraction";
@@ -142,7 +143,11 @@ export class AuthRequestService implements AuthRequestServiceAbstraction {
     }
     const pubKey = Utils.fromB64ToArray(authRequest.publicKey);
     const keyToEncrypt = await firstValueFrom(this.keyService.userKey$(activeUserId));
-    const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(keyToEncrypt, pubKey);
+    const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(
+      keyToEncrypt,
+      pubKey,
+      UnsignedSharedKeyNamespace.AuthRequest,
+    );
 
     const response = new PasswordlessAuthRequest(
       encryptedKey.encryptedString,
@@ -173,6 +178,7 @@ export class AuthRequestService implements AuthRequestServiceAbstraction {
     const decryptedUserKey = await this.encryptService.decapsulateKeyUnsigned(
       new EncString(pubKeyEncryptedUserKey),
       privateKey,
+      UnsignedSharedKeyNamespace.AuthRequest,
     );
 
     return decryptedUserKey as UserKey;

@@ -5,11 +5,11 @@ import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
 import { Observable, of, Subject } from "rxjs";
 
-import { PREMIUM_TRIAL_CHIP_TEST_ID } from "@bitwarden/angular/billing/components/premium-trial";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PopoverComponent, PopoverRef, PopoverService } from "@bitwarden/components";
 
 import { PremiumTrialChipPopoverComponent } from "./premium-trial-chip-popover.component";
+import { PREMIUM_TRIAL_CHIP_TEST_ID } from "./premium-trial-chip.component";
 
 @Component({
   template: `<app-premium-trial-chip-popover [show]="show()"></app-premium-trial-chip-popover>`,
