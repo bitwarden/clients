@@ -1,0 +1,35 @@
+import { SettingsSection } from "./definitions/setting-definition";
+import { GENERAL_SETTINGS_SECTIONS } from "./general/general-settings.sections";
+
+export type SettingsPageId = "general";
+
+export interface SettingsPage {
+  readonly id: SettingsPageId;
+  /** i18n key of the page name, used for the nav item and the breadcrumb. */
+  readonly labelKey: string;
+  /** i18n key of the line shown at the top of the page. */
+  readonly descriptionKey: string;
+  /** The page's sections, in order. */
+  readonly sections: readonly SettingsSection[];
+}
+
+/** Every settings page, in nav order. The path of each page's route is its id. */
+export const SETTINGS_PAGES: readonly SettingsPage[] = [
+  {
+    id: "general",
+    labelKey: "general",
+    descriptionKey: "settingsScopeDeviceDesc",
+    sections: GENERAL_SETTINGS_SECTIONS,
+  },
+];
+
+export function getSettingsPage(id: SettingsPageId): SettingsPage {
+  const page = SETTINGS_PAGES.find((p) => p.id === id);
+  if (page == null) {
+    throw new Error(`Unknown settings page: ${id}`);
+  }
+  return page;
+}
+
+/** Route data key holding the `SettingsPage` of a settings child route. */
+export const SETTINGS_PAGE_ROUTE_DATA_KEY = "settingsPage";

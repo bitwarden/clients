@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "Добавить общую папку"
   },
-  "searchSharedFolder": {
-    "message": "Поиск в общей папке"
-  },
-  "searchMyFolder": {
-    "message": "Поиск в моих папках"
-  },
-  "viewSharedFolderWithName": {
-    "message": "Просмотр общей папки - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Удалить общую папку"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "Поделиться"
   },
-  "moveToOrganization": {
-    "message": "Переместить в организацию"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ перемещен в $ORGNAME$",
     "placeholders": {
@@ -326,20 +308,23 @@
   "attachments": {
     "message": "Вложения"
   },
-  "attachmentsNeedFix": {
-    "message": "К этому элементу прикреплены старые вложения, которые необходимо исправить."
+  "attachmentsUpgradeTitle": {
+    "message": "Надежно храните конфиденциальные документы"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Загружайте и прикрепляйте важные документы к элементам в вашем хранилище."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Паспорта и другие ID"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Цифровые чеки"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Формы налогов"
   },
   "viewItem": {
     "message": "Просмотр элемента"
-  },
-  "viewCollectionWithName": {
-    "message": "Просмотр коллекции - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "Просмотр логина",
@@ -967,6 +952,30 @@
   "authenticatorKey": {
     "message": "Ключ аутентификатора"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden хранит ключи аутентификатора, поэтому они остаются в безопасности даже в случае потери или кражи вашего устройства. В рамках тарифного плана Премиум вы получаете встроенную функцию генерации кодов TOTP."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Удалить ключ аутентификатора"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "Ключ аутентификатора будет окончательно удален из вашего элемента логина. После удаления коды TOTP больше генерироваться не будут."
+  },
+  "totpCode": {
+    "message": "Код TOTP"
+  },
+  "totpCodeInactive": {
+    "message": "Код TOTP будет неактивным до тех пор, пока вы не добавите ключ аутентификатора."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Перейдите на другой тарифный план, чтобы разблокировать встроенные коды TOTP."
+  },
+  "totpUpgradeTitle": {
+    "message": "Авторизуйтесь быстрее с помощью встроенных кодов"
+  },
+  "totpUpgradeDescription": {
+    "message": "В версии Премиум коды подтверждения TOTP добавляются к данным логина в вашем хранилище. Отдельное приложение-аутентификатор не требуется."
+  },
   "autofillOptions": {
     "message": "Параметры автозаполнения"
   },
@@ -1001,6 +1010,10 @@
     "message": "Неверное сопряжение приложения",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
+  "unsupportedAppPairing": {
+    "message": "Сопряжение неподдерживаемого приложения",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
+  },
   "websiteAdded": {
     "message": "Сайт добавлен"
   },
@@ -1034,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Коллекция $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Моя папка $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Папка $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Владелец $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1209,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Удалить выделенное"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "Выбранные элементы и коллекции будут удалены навсегда."
   },
   "deleteFolder": {
     "message": "Удалить папку"
@@ -1408,18 +1391,8 @@
     "message": "К настройкам генератора были применены требования корпоративной политики.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Поиск в коллекции"
-  },
   "searchFolder": {
     "message": "Поиск в папке"
-  },
-  "searchFavorites": {
-    "message": "Поиск в избранном"
-  },
-  "searchType": {
-    "message": "Тип поиска",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Добавить новое вложение"
@@ -2449,9 +2422,6 @@
   "clearAll": {
     "message": "Очистить все"
   },
-  "done": {
-    "message": "Готово"
-  },
   "filter": {
     "message": "Фильтр"
   },
@@ -2527,6 +2497,9 @@
   "selectedLowercase": {
     "message": "выбрано",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "Доступных действий нет"
   },
   "bulkActionsBar": {
     "message": "Массовые действия"
@@ -2764,6 +2737,9 @@
   "filePasswordConfirmationMismatch": {
     "message": "“Пароль к файлу“ и “Подтверждение пароля к файлу“ не совпадают."
   },
+  "done": {
+    "message": "Готово"
+  },
   "warning": {
     "message": "ВНИМАНИЕ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
@@ -2958,27 +2934,6 @@
     "message": "Корзина",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Поиск в корзине"
-  },
-  "searchArchive": {
-    "message": "Поиск в архиве"
-  },
-  "searchLogin": {
-    "message": "Поиск логина"
-  },
-  "searchCard": {
-    "message": "Поиск карты"
-  },
-  "searchIdentity": {
-    "message": "Поиск личной информации"
-  },
-  "searchSecureNote": {
-    "message": "Поиск заметки"
-  },
-  "searchSshKey": {
-    "message": "Поиск ключа SSH"
-  },
   "permanentlyDeleteItem": {
     "message": "Окончательно удалить элемент"
   },
@@ -3012,17 +2967,17 @@
   "deletedCollections": {
     "message": "Коллекция удалена"
   },
-  "collectionDeleted": {
-    "message": "Коллекция удалена"
+  "itemAddedToFolder": {
+    "message": "Элемент добавлен в папку"
   },
-  "collectionsDeleted": {
-    "message": "Коллекции удалены"
+  "itemsAddedToFolder": {
+    "message": "Элементы добавлены в папку"
   },
-  "movedItem": {
-    "message": "Элемент перемещен"
+  "itemNowHasNoFolder": {
+    "message": "У этого элемента сейчас нет папки"
   },
-  "movedItems": {
-    "message": "Элементы перемещены"
+  "itemsNowHaveNoFolder": {
+    "message": "У этих элементов сейчас нет папок"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "По истечении тайм-аута будет выполнен выход, что приведет к отмене всех прав доступа к вашему хранилищу и потребует онлайн-аутентификации. Вы уверены, что хотите использовать этот параметр?"
@@ -3703,9 +3658,6 @@
   "options": {
     "message": "Опции"
   },
-  "moreOptions": {
-    "message": "Больше опций"
-  },
   "optionsForItem": {
     "message": "Опции для $NAME$",
     "placeholders": {
@@ -3891,12 +3843,6 @@
   },
   "allVaults": {
     "message": "Все хранилища"
-  },
-  "searchOrganization": {
-    "message": "Поиск организации"
-  },
-  "searchMyVault": {
-    "message": "Искать в моем хранилище"
   },
   "forwardedEmail": {
     "message": "Псевдоним электронной почты для пересылки"
@@ -5003,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "Выбрать файл"
+  },
+  "allFiles": {
+    "message": "Все файлы",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "Выбрать файл"
@@ -6447,9 +6397,6 @@
   "folderName": {
     "message": "Название папки"
   },
-  "folderHintText": {
-    "message": "Создайте вложенную папку, добавив название родительской папки и символ \"/\". Пример: Сообщества/Форумы"
-  },
   "nestFolderUnder": {
     "message": "Создать папку в подкаталоге"
   },
@@ -6590,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "Назначить этим коллекциям"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Только члены организации, имеющие доступ к этим коллекциям, смогут видеть элементы."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Только пользователи хранилища, имеющие доступ к этим общим папкам, смогут видеть элемент."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Только члены организации, имеющие доступ к этим коллекциям, смогут видеть элементы."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Только пользователи хранилища, имеющие доступ к этим общим папкам, смогут видеть элементы."
@@ -6622,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Выбрать коллекции для назначения"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ будут навсегда переданы выбранной организации. Вы больше не будете владельцем этих элементов.",
@@ -6657,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 элемент будет навсегда передан выбранной организации. Вы больше не будете владельцем этих элементов."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 элемент будет навсегда передан выбранному хранилищу. Вы больше не будете владельцем этих элементов."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ элементов будут навсегда переданы выбранной организации. Вы больше не будете владельцем этих элементов.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ элементов будут навсегда переданы выбранному хранилищу. Вы больше не будете владельцем этих элементов.",
@@ -6700,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Общие папки успешно добавлены"
   },
-  "itemMovedToCollection": {
-    "message": "Элемент перемещен в коллекцию"
-  },
   "itemAddedToSharedFolder": {
     "message": "Элемент добавлен в общую папку"
-  },
-  "itemMovedToCollections": {
-    "message": "Элемент перемещен в коллекции"
   },
   "itemAddedToSharedFolders": {
     "message": "Элемент добавлен в общие папки"
   },
-  "itemsMovedToCollection": {
-    "message": "Элементы перемещены в коллекцию"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Элементы добавлены в общую папку"
-  },
-  "itemsMovedToCollections": {
-    "message": "Элементы перемещены в коллекции"
   },
   "itemsAddedToSharedFolders": {
     "message": "Элементы добавлены в общие папки"
@@ -7147,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "Организация приостановлена"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "Доступ к элементам в отключенных организациях невозможен. Обратитесь за помощью к владельцу организации."
-  },
   "percentageCompleted": {
     "message": "Завершено: $PERCENT$%",
     "placeholders": {
@@ -7162,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "Нет элементов в корзине"
   },
-  "noItemsInTrashDesc": {
-    "message": "Элементы, которые вы удаляете, появятся здесь и будут удалены навсегда через 30 дней"
-  },
   "noItemsInTrashDescription": {
     "message": "Элементы, которые вы удаляете, появятся здесь и будут удалены навсегда через 30 дней."
-  },
-  "noItemsInVault": {
-    "message": "В хранилище нет элементов"
   },
   "noItemsInMyVault": {
     "message": "В моем хранилище нет элементов"
@@ -7224,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "Хранилище защищает не только ваши пароли. Логины, идентификаторы, карты и заметки в нем надежно защищены."
-  },
   "emptySharedFolderDescription": {
     "message": "Добавьте элементы в эту общую папку, а затем предоставьте доступ другим пользователям $VAULT_NAME$.",
     "placeholders": {
@@ -7253,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Чтобы начать, добавьте логины, ID, карты и другие элементы."
-  },
-  "emptyFavorites": {
-    "message": "В избранном нет элементов"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Добавляйте часто используемые элементы в избранное для быстрого доступа."
   },
   "noSearchResults": {
     "message": "Поиск не дал результатов"
@@ -7436,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "Контактный телефон банка"
-  },
-  "searchBankAccount": {
-    "message": "Поиск банковского счета"
-  },
-  "searchPassport": {
-    "message": "Поиск паспорта"
   },
   "copyAccountNumber": {
     "message": "Скопировать номер счета"
@@ -7643,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Удалить коллекцию"
-  },
-  "deleteCollectionsCount": {
-    "message": "Удалить коллекций: $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Эта коллекция будет удалена навсегда."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Эти коллекции будут удалены навсегда."
   },
   "duplicateAttachmentNameError": {
     "message": "К элементам нельзя добавлять вложения с одинаковыми названиями файлов"
@@ -7898,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Безопасно делитесь своими элементами"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Переместив элемент в коллекцию, вы можете безопасно поделиться им с другими людьми в вашей организации."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "Переместив элемент в общую папку, вы можете безопасно поделиться им с другими участниками хранилища."
   },
@@ -7985,8 +7857,108 @@
     "message": "Отменить в любое время",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Общий элемент удален",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Элемент в этой Send был удален, поэтому ссылка общего доступа больше не работает. Эта Send будет удалена автоматически через несколько минут.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Безопасная оплата через Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Скопируйте и распространите эту ссылку для Send. Она может быть просмотрена указанными вами пользователями в течение $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Скопируйте и поделитесь этой ссылкой Send. Send будет доступна всем, у кого есть ссылка и пароль в течение следующих $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Скопируйте и поделитесь этой ссылкой Send. Send будет доступна всем, у кого есть ссылка, в течение следующих $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send успешно создана!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ час.",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmingYourUpgrade": {
+    "message": "Подтверждение перехода на новый тарифный план",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "Мы проверяем ваш платеж. Если он прошел успешно, в ближайшее время вам станут доступны возможности Премиум, такие как $FEATURE$.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Обновлено до Премиум",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "Код подтверждения TOTP",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Отправляйте конфиденциальные файлы без риска"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Безопасно отправляйте файлы, такие как налоговые декларации, договоры и удостоверения личности, — и избегайте рискованных вложений в электронных письмах."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "Сквозное шифрование"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Автоистечение ссылок"
+  },
+  "fileSendUnlockSize": {
+    "message": "Отправка файлов до 500 МБ"
+  },
+  "fileSendFeatureName": {
+    "message": "файловые send",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "вложения",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "архив",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

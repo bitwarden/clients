@@ -34,8 +34,10 @@ import { CheckboxModule } from "../../checkbox";
 import { DialogService } from "../../dialog";
 import { FILTER_HOST, FilterControl, FilterHost } from "../../filter-menu/filter-tokens";
 import { IconComponent } from "../../icon/icon.component";
+import { IconButtonModule } from "../../icon-button";
 import { ItemComponent } from "../../item/item.component";
 import { ScrollLayoutService } from "../../layout/scroll-layout.directive";
+import { MenuModule } from "../../menu";
 import { SearchComponent } from "../../search/search.component";
 import { VariableHeightVirtualScrollStrategy } from "../../shared/variable-height-virtual-scroll.strategy";
 import { SkeletonTextComponent } from "../../skeleton";
@@ -67,6 +69,8 @@ import { TableStateKey } from "./table-state-keys";
 
 /** Grid track width for the internal selection column: the 24px checkbox plus the cell's `tw-px-4`. */
 const SELECTION_COLUMN_WIDTH = "56px";
+/** {@link SELECTION_COLUMN_WIDTH} plus the 24px menu chevron. */
+const PAGINATED_SELECTION_COLUMN_WIDTH = "80px";
 
 /** The `min` of a `minmax(min, max)` track. */
 const MINMAX_MIN = /^minmax\(\s*([^,]+?)\s*,/;
@@ -218,7 +222,9 @@ type RenderItem<T> =
     BitRowComponent,
     CheckboxModule,
     IconComponent,
+    IconButtonModule,
     ItemComponent,
+    MenuModule,
     StatusLockupComponent,
     SkeletonTextComponent,
     SvgComponent,
@@ -303,6 +309,12 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
 
   /** Row selection config. Omit for a non-selectable table (no checkbox column). */
   readonly selection = input<SelectionConfig<T>>();
+
+  /**
+   * Label for the paginated header menu's select-all item, e.g. "Select all members". The row count
+   * shows at the item's end. Defaults to "Select all".
+   */
+  readonly selectAllLabel = input<string>();
 
   /** Emits the selected rows whenever the selection changes. */
   readonly selectedChange = output<readonly T[]>();
@@ -412,6 +424,21 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
 
   /** Selection state, present only when {@link selection} is configured. */
   readonly selectionModel = this._selectionModel.asReadonly();
+
+  /**
+   * Multi-select on a client-paginated table, which adds a menu beside the header checkbox. A
+   * server-paginated table only holds the current page, so it can't offer select-all.
+   */
+  protected readonly paginatedSelection = computed(() => {
+    const paginator = this.paginator();
+    return !!this.selectionModel()?.multiSelect && !!paginator && !paginator.manual();
+  });
+
+  /** Selectable rows across every page, shown at the end of the header menu's select-all item. */
+  protected readonly selectableCount = computed(() => {
+    const sel = this.selectionModel();
+    return sel ? this.sorted().filter((row) => sel.isSelectable(row)).length : 0;
+  });
 
   /** Registers a projected filter chip. Called by the chip as it self-registers. */
   registerFilter(control: FilterControl): void {
@@ -762,7 +789,10 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
     if (!widths.some(growsToFill)) {
       widths[0] = grown(widths[0]);
     }
-    const parts = this.selectionModel() ? [SELECTION_COLUMN_WIDTH, ...widths] : widths;
+    const selectionWidth = this.paginatedSelection()
+      ? PAGINATED_SELECTION_COLUMN_WIDTH
+      : SELECTION_COLUMN_WIDTH;
+    const parts = this.selectionModel() ? [selectionWidth, ...widths] : widths;
     return parts.join(" ");
   });
 
@@ -790,6 +820,15 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
     const input = event.target as HTMLInputElement;
     input.checked = sel.allSelected();
     input.indeterminate = sel.indeterminate();
+  }
+
+  protected selectCurrentPage(sel: TableSelectionModel<T>): void {
+    sel.select(...sel.selectable());
+  }
+
+  /** In sort order, so a `max` cap keeps the first rows as shown. */
+  protected selectAllPages(sel: TableSelectionModel<T>): void {
+    sel.select(...this.sorted());
   }
 
   /** Registers a column. Called by {@link BitColumnComponent} via DI. */
