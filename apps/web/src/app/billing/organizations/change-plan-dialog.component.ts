@@ -56,7 +56,6 @@ import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { CartSummaryComponent } from "@bitwarden/pricing";
-import { Vfo1I18nPipe, Vfo1TerminologyService } from "@bitwarden/vault";
 import {
   OrganizationPlanChangePreviewRequest,
   OrganizationRestartPreviewRequest,
@@ -82,6 +81,7 @@ import { BillingNotificationService } from "../services/billing-notification.ser
 import { InvoicePreviewService } from "../services/invoice-preview.service";
 import { BillingSharedModule } from "../shared/billing-shared.module";
 import { invoicePreviewErrorMessageKey } from "../shared/invoice-preview-error-message-key";
+import { SubscriptionChangesBlockedCalloutComponent } from "../shared/subscription-changes-blocked-callout/subscription-changes-blocked-callout.component";
 
 type ChangePlanDialogParams = {
   organizationId: string;
@@ -133,7 +133,7 @@ interface OnSuccessArgs {
     CardComponent,
     CartSummaryComponent,
     SpinnerComponent,
-    Vfo1I18nPipe,
+    SubscriptionChangesBlockedCalloutComponent,
   ],
 })
 export class ChangePlanDialogComponent implements OnInit, OnDestroy {
@@ -292,10 +292,15 @@ export class ChangePlanDialogComponent implements OnInit, OnDestroy {
     return invoicePreviewErrorMessageKey(this.planChangeCart.error());
   }
 
-  // Block submission until the cost preview has loaded so a plan change can't be committed
-  // without its cost shown.
+  // The org has a hand-made subscription schedule, so plan changes go through support.
+  protected get subscriptionChangesBlocked(): boolean {
+    return this.sub?.subscriptionChangesBlocked ?? false;
+  }
+
+  // Block submission while plan changes go through support, and until the cost preview has loaded
+  // so a plan change can't be committed without its cost shown.
   protected get isSubmitDisabled(): boolean {
-    return !this.planChangeCart.hasValue();
+    return this.subscriptionChangesBlocked || !this.planChangeCart.hasValue();
   }
 
   protected get trialLengthDays(): number {
@@ -352,7 +357,6 @@ export class ChangePlanDialogComponent implements OnInit, OnDestroy {
     private billingNotificationService: BillingNotificationService,
     private subscriberBillingClient: SubscriberBillingClient,
     private organizationWarningsService: OrganizationWarningsService,
-    private vfo1TerminologyService: Vfo1TerminologyService,
     private invoicePreviewService: InvoicePreviewService,
   ) {}
 
@@ -470,12 +474,7 @@ export class ChangePlanDialogComponent implements OnInit, OnDestroy {
       }
     }
 
-    return this.vfo1TerminologyService.enabled()
-      ? this.i18nService.t("upgradeYourPlan")
-      : this.i18nService.t(
-          "upgradeFreeOrganization",
-          this.resolvePlanName(this.dialogParams.productTierType),
-        );
+    return this.i18nService.t("upgradeYourPlan");
   }
 
   async setInitialPlanSelection() {
@@ -510,6 +509,9 @@ export class ChangePlanDialogComponent implements OnInit, OnDestroy {
   }
 
   async updateInterval(event: number) {
+    if (this.subscriptionChangesBlocked) {
+      return;
+    }
     this.selectedInterval = event;
     await this.planTypeChanged();
   }
@@ -534,7 +536,10 @@ export class ChangePlanDialogComponent implements OnInit, OnDestroy {
   protected getPlanCardContainerClasses(plan: PlanResponse, index: number) {
     let cardState: PlanCardState;
 
-    if (plan == this.currentPlan) {
+    if (this.subscriptionChangesBlocked) {
+      cardState = PlanCardState.Disabled;
+      this.isCardStateDisabled = true;
+    } else if (plan == this.currentPlan) {
       cardState = PlanCardState.Disabled;
       this.isCardStateDisabled = true;
       this.focusedIndex = index;
@@ -610,6 +615,11 @@ export class ChangePlanDialogComponent implements OnInit, OnDestroy {
   }
 
   protected async selectPlan(plan: PlanResponse) {
+    // Nothing is selected while blocked, so no plan change is previewed or submittable.
+    if (this.subscriptionChangesBlocked) {
+      return;
+    }
+
     if (
       this.selectedInterval === PlanInterval.Monthly &&
       plan.productTier == ProductTierType.Families
@@ -789,6 +799,10 @@ export class ChangePlanDialogComponent implements OnInit, OnDestroy {
   }
 
   submit = async () => {
+    if (this.subscriptionChangesBlocked) {
+      return;
+    }
+
     this.formGroup.markAllAsTouched();
     this.billingFormGroup.markAllAsTouched();
     if (this.formGroup.invalid || (this.billingFormGroup.invalid && !this.paymentMethod)) {
@@ -1013,6 +1027,9 @@ export class ChangePlanDialogComponent implements OnInit, OnDestroy {
   }
 
   isCardDisabled(index: number): boolean {
+    if (this.subscriptionChangesBlocked) {
+      return true;
+    }
     const card = this.selectableProducts[index];
     return card === (this.currentPlan || this.isCardStateDisabled);
   }
@@ -1031,6 +1048,9 @@ export class ChangePlanDialogComponent implements OnInit, OnDestroy {
   }
 
   private refreshCostSummary(): void {
+    if (this.subscriptionChangesBlocked) {
+      return;
+    }
     const request = this.willRestart
       ? this.buildRestartPreviewRequest()
       : this.buildPlanChangePreviewRequest();
@@ -1097,6 +1117,9 @@ export class ChangePlanDialogComponent implements OnInit, OnDestroy {
   }
 
   protected canUpdatePaymentInformation(): boolean {
+    if (this.subscriptionChangesBlocked) {
+      return false;
+    }
     return (
       this.upgradeRequiresPaymentMethod ||
       this.showPayment ||

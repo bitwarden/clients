@@ -1912,6 +1912,12 @@
   "selectRow": {
     "message": "选择行"
   },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
   "showingItemRange": {
     "message": "显示 $START$ - $END$ / $TOTAL$",
     "placeholders": {
@@ -3045,6 +3051,10 @@
   "warning": {
     "message": "警告"
   },
+  "info": {
+    "message": "信息",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "确认密码库导出"
   },
@@ -3882,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "必须选择共享文件夹。"
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "文件包含未分配的项目。要继续，请将文件移动到共享文件夹。"
+  },
   "importIntoOrganization": {
     "message": "项目将被导入到 $ORGANIZATION$。",
     "placeholders": {
@@ -3893,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "将所有项目移动到共享文件夹"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "项目无法导入到没有共享文件夹且您在其中无任何管理权限的 $ORGANIZATION$ 中。请选择其他位置。",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "导入 $COUNT$ 个项目",
@@ -4859,7 +4863,7 @@
     "message": "健康报告可以扫描您的密码库中的每一个项目，并标记出需要修复的项目。"
   },
   "reportsUnlockWeakReusedExposed": {
-    "message": "弱的、重复使用的和暴露的或密码"
+    "message": "弱的、重复使用的和暴露的密码"
   },
   "reportsUnlockUnsecureWebsites": {
     "message": "不安全的网站"
@@ -5689,6 +5693,9 @@
     "message": "联系客户支持"
   },
   "contactSupportShort": {
+    "message": "联系支持"
+  },
+  "contactSupportSentenceCase": {
     "message": "联系支持"
   },
   "updatedPaymentMethod": {
@@ -8257,7 +8264,7 @@
     "message": "所有您已保存的账户限制的导出文件将失效。"
   },
   "legacyEncryptionUnsupported": {
-    "message": "旧版加密方式已不再受支持。请联系客服恢复您的账户。"
+    "message": "旧版加密方式已不再受支持。请联系支持恢复您的账户。"
   },
   "subscription": {
     "message": "订阅"
@@ -12126,6 +12133,15 @@
       }
     }
   },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "仅剩余 $COUNT$ 个席位。请移除一些电子邮箱地址，或联系支持添加席位。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "fieldsNeedAttention": {
     "message": "上面的 $COUNT$ 个字段需要您注意。",
     "placeholders": {
@@ -15312,9 +15328,6 @@
   "secureYourInfrastructure": {
     "message": "保护您的基础设施"
   },
-  "protectYourFamilyOrBusiness": {
-    "message": "保护您的家庭或企业"
-  },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "通过监测报告弥补安全漏洞"
   },
@@ -15441,7 +15454,7 @@
     "message": "否"
   },
   "memberAccessReportLoadError": {
-    "message": "成员访问报告加载失败。这可能是由于组织规模过大或网络问题导致的。请重试，如果问题持续存在，请联系支持人员。"
+    "message": "成员访问报告加载失败。这可能是由于组织规模过大或网络问题导致的。请重试，如果问题持续存在，请联系支持。"
   },
   "kdfIterationRecommends": {
     "message": "我们推荐 600,000 或更高"
@@ -17015,6 +17028,24 @@
   "familiesUnlimitedSharing": {
     "message": "不限数量的共享 - 自主掌控可见范围"
   },
+  "builtInVerificationCodes": {
+    "message": "内置验证码"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "风险密码报告"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "安全文件存储与共享"
+  },
+  "prioritySupport247": {
+    "message": "7*24 小时优先支持"
+  },
+  "premiumAccountsV2": {
+    "message": "6 个高级版账户"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "与家庭成员不限数量的共享"
+  },
   "familiesUnlimitedCollections": {
     "message": "不限数量的家庭集合"
   },
@@ -17107,6 +17138,9 @@
   },
   "individualUpgradeDescriptionMessage": {
     "message": "使用高级版解锁更多安全功能，或使用家庭版开始共享项目"
+  },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "使用高级版解锁更多安全功能，或使用家庭版开始共享项目。"
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "价格不含税，按年计费。"
@@ -21949,6 +21983,9 @@
   "cancelAnytime": {
     "message": "随时取消",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "subscriptionChangesBlocked": {
+    "message": "由于更新已处于计划中，您无法管理您的订阅。要进行进一步更改，请联系支持。"
   },
   "resendInvite": {
     "message": "重新发送邀请",

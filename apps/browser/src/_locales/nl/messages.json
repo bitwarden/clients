@@ -1695,6 +1695,9 @@
   "importSharedFolderRequired": {
     "message": "Een gedeelde map is vereist."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Bestand bevat niet-toegewezen items. Verplaats je bestand in een gedeelde map om door te gaan."
+  },
   "importIntoOrganization": {
     "message": "Items worden geïmporteerd in $ORGANIZATION$.",
     "placeholders": {
@@ -1706,15 +1709,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Alle items naar een gedeelde map verplaatsen"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items kunnen niet geïmporteerd worden in $ORGANIZATION$ zonder gedeelde map, en je beheert en geen. Kies een andere locatie.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "$COUNT$ items importeren",
@@ -1821,6 +1815,10 @@
   "warning": {
     "message": "WAARSCHUWING",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
+  },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
   },
   "warningCapitalized": {
     "message": "Waarschuwing",
@@ -2943,6 +2941,18 @@
   },
   "selectRow": {
     "message": "Rij selecteren"
+  },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
   },
   "showingItemRange": {
     "message": "Toont $START$ - $END$ van $TOTAL$",
@@ -8240,6 +8250,21 @@
   },
   "andMoreFeatures": {
     "message": "En meer!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Ingebouwde verificatiecodes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Rapporteert riskante wachtwoorden"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Veilige bestandsopslag en delen"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Vertrouwde noodcontacten"
+  },
+  "prioritySupport247": {
+    "message": "24/7 prioritaire ondersteuning"
   },
   "advancedOnlineSecurity": {
     "message": "Geavanceerde online beveiliging"

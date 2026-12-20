@@ -1695,6 +1695,9 @@
   "importSharedFolderRequired": {
     "message": "Требуется общая папка."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Файл содержит неназначенные элементы. Чтобы продолжить, переместите файл в общую папку."
+  },
   "importIntoOrganization": {
     "message": "Элементы будут импортированы в $ORGANIZATION$.",
     "placeholders": {
@@ -1706,15 +1709,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Переместить все элементы в общую папку"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Без общей папки невозможно импортировать элементы в $ORGANIZATION$, и вы не управляете ни одной общей папкой. Выберите другое расположение.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Импортировать элементов: $COUNT$",
@@ -1821,6 +1815,10 @@
   "warning": {
     "message": "ВНИМАНИЕ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
+  },
+  "info": {
+    "message": "Информация",
+    "description": "Screen reader label for an informational toast notification"
   },
   "warningCapitalized": {
     "message": "Предупреждение",
@@ -2943,6 +2941,18 @@
   },
   "selectRow": {
     "message": "Выбрать строку"
+  },
+  "deselectAll": {
+    "message": "Отменить выбор"
+  },
+  "selectionOptions": {
+    "message": "Варианты выбора"
+  },
+  "selectCurrentPage": {
+    "message": "Выбрать текущую страницу"
+  },
+  "selectAll": {
+    "message": "Выбрать все"
   },
   "showingItemRange": {
     "message": "Показаны $START$ - $END$ из $TOTAL$",
@@ -8240,6 +8250,21 @@
   },
   "andMoreFeatures": {
     "message": "И многое другое!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Встроенные коды подтверждения"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Отчеты о небезопасных паролях"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Безопасное хранение и обмен файлами"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Надежные контакты для экстренных ситуаций"
+  },
+  "prioritySupport247": {
+    "message": "Приоритетная поддержка 24/7"
   },
   "advancedOnlineSecurity": {
     "message": "Расширенная онлайн-безопасность"
