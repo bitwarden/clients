@@ -5,6 +5,7 @@ import { mock } from "jest-mock-extended";
 import { PremiumTrialHubFeatures } from "@bitwarden/angular/billing/components/premium-trial";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DialogService } from "@bitwarden/components";
+import { SendPolicyService } from "@bitwarden/send-ui";
 
 import { BrowserPremiumTrialHubFeatures } from "../../billing/popup/premium-trial/browser-premium-trial-hub-features";
 import { BrowserPremiumUpgradePromptService } from "../../billing/popup/services/browser-premium-upgrade-prompt.service";
@@ -20,6 +21,7 @@ describe("ServicesModule", () => {
     TestBed.overrideProvider(LOCALE_ID, { useValue: "en-US" });
     TestBed.overrideProvider(DialogService, { useValue: mock<DialogService>() });
     TestBed.overrideProvider(HealthAccessService, { useValue: mock<HealthAccessService>() });
+    TestBed.overrideProvider(SendPolicyService, { useValue: mock<SendPolicyService>() });
   });
 
   // The trial chip sits in page headers, and the trial hub it opens is created outside any page.
