@@ -45,8 +45,9 @@ public class Search : TestBase
         // Is.X.After polls, so each check can fail (asserting on Wait.Until's result can't)
         Assert.Multiple(() =>
         {
-            Assert.That(() => vaultPage.Table.RowExists(itemName), Is.True.After(10000, 250), "Matching item should be shown");
+            // Absence first: it proves the filter applied, so the presence check then proves the match survived it
             Assert.That(() => vaultPage.Table.RowExists(otherItemName), Is.False.After(10000, 250), "Non-matching item should be filtered out");
+            Assert.That(() => vaultPage.Table.RowExists(itemName), Is.True.After(10000, 250), "Matching item should be shown");
         });
     }
 }
@@ -145,8 +146,8 @@ public class Search : TestBase
         // Assert
         Assert.Multiple(() =>
         {
-            Assert.That(() => vaultPage.ItemExists(note.Name), Is.True.After(10000, 250), "Matching note should be shown");
             Assert.That(() => vaultPage.ItemExists(otherNote.Name), Is.False.After(10000, 250), "Non-matching note should be filtered out");
+            Assert.That(() => vaultPage.ItemExists(note.Name), Is.True.After(10000, 250), "Matching note should be shown");
         });
     }
 

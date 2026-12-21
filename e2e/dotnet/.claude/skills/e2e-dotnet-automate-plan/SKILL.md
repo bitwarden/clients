@@ -1,8 +1,8 @@
 ---
 name: e2e-dotnet-automate-plan
-description: "Analyzes Gherkin scenarios to plan a .NET end-to-end test in `e2e/dotnet/`. Identifies platform, finds existing test classes, discovers locators. Outputs a structured plan for user review before code generation. Applies only to the .NET suite in `e2e/dotnet/`. Playwright tests in `e2e/playwright/` use `writing-end-to-end-tests` instead."
+description: "Analyzes Gherkin scenarios to plan a .NET end-to-end test in `e2e/dotnet/`. Identifies platform, finds existing test classes, assesses which page objects and elements exist. Outputs a structured plan for user review before code generation. Applies only to the .NET suite in `e2e/dotnet/`. Playwright tests in `e2e/playwright/` use `writing-end-to-end-tests` instead."
 category: automation
-allowed-tools: [Read, Glob, Grep, Task, AskUserQuestion, TaskCreate, TaskUpdate, TaskList, TaskGet]
+allowed-tools: [Read, Glob, Grep, AskUserQuestion, TaskCreate, TaskUpdate, TaskList, TaskGet]
 user-invocable: true
 ---
 
@@ -108,6 +108,7 @@ See `e2e/dotnet/.claude/references/platform-scope.md` for platform detection key
 
 **Decision Logic**:
 
+- **Extend an existing test** if: a test already runs the same flow. Add the new Then/And assertions to it and add this Test Case ID to its `[Covers(...)]` (rule 10).
 - **Add to existing class** if: Similar team, compatible capability gates (including both ungated), same feature area
 - **Add to existing class with a method-level gate** if: the class is ungated and only the new test needs a capability
 - **Create a new class** if: No matching test class found, the feature area is distinct, **or** the candidate's class-level gate doesn't fit the new test (see `e2e/dotnet/.claude/skills/e2e-dotnet-test-writing/references/test-examples.md`).
@@ -162,7 +163,7 @@ Use `TaskCreate`/`TaskUpdate` to track analysis progress:
 
 #### Test Class Decision
 
-- **Action**: Add to existing class / Create new class
+- **Action**: Extend existing test / Add to existing class / Create new class
 - **Target File**: `e2e/dotnet/Bitwarden.Web.Tests/Vault/SettingsTests.cs`
 - **Reason**: Matches team (Vault), same feature area
 - **Existing Tests in Class**: (list 2-3 test names for context)

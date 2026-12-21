@@ -5,15 +5,14 @@ category: automation
 allowed-tools:
   [
     Read,
-    Write,
-    Edit,
+    Write(**/Bitwarden.*/**),
+    Edit(**/Bitwarden.*/**),
     Glob,
     Grep,
     Bash(dotnet build *),
     Bash(dotnet format *),
     Bash(dotnet test *),
     Skill,
-    Task,
     AskUserQuestion,
     TaskCreate,
     TaskUpdate,
@@ -36,10 +35,11 @@ Executes the test automation plan produced by `/e2e-dotnet-automate-plan`. Creat
 
 Check the conversation context for a completed `/e2e-dotnet-automate-plan` output. The plan must include:
 
-- Collected arguments (Gherkin, optional capabilities, test case ID, team, category)
+- Collected arguments (Gherkin, optional capabilities, test case ID, team, category, coverage IDs)
 - Platform detection result
 - Test class decision (existing file path or new class details)
 - Page object assessment (which exist, which need creation)
+- Test Data Setup (tier, `Seeded*` helpers to reuse, wrappers to add, or "None")
 - Proposed test method name and attributes
 
 **If no plan is found**: Inform the user and suggest running `/e2e-dotnet-automate-plan` first.

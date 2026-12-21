@@ -166,10 +166,12 @@ Use `TaskCreate`/`TaskUpdate` to track analysis progress:
 
 #### Tests Affected
 
-| Test Class                             | Change Type      | Risk Level | Details                              |
-| -------------------------------------- | ---------------- | ---------- | ------------------------------------ |
-| `Bitwarden.Web.Tests/VaultTests.cs`    | Update Logic     | High       | Workflow changed, assertions invalid |
-| `Bitwarden.Web.Tests/SettingsTests.cs` | Selector Updates | Medium     | Page object changes will propagate   |
+| Test Class                             | Test Method                     | Testmo ID | Change Type      | Risk Level | Details                              |
+| -------------------------------------- | ------------------------------- | --------- | ---------------- | ---------- | ------------------------------------ |
+| `Bitwarden.Web.Tests/VaultTests.cs`    | `User_can_edit_a_login_item`    | 12345     | Update Logic     | High       | Workflow changed, assertions invalid |
+| `Bitwarden.Web.Tests/SettingsTests.cs` | `User_can_change_vault_timeout` | 23456     | Selector Updates | Medium     | Page object changes will propagate   |
+
+List each affected test method with its `[Description]` Testmo ID, since execute runs tests by Testmo ID.
 
 #### Seeder/API Wrapper Changes
 
@@ -179,7 +181,7 @@ Use `TaskCreate`/`TaskUpdate` to track analysis progress:
 
 #### Possible Product Bugs
 
-List tests the PR would break where the test still matches intended behavior.
+List tests the PR would break where the test still matches intended behavior, each with its test method and Testmo ID.
 
 #### Coverage Gaps
 

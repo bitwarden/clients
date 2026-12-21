@@ -60,3 +60,7 @@ For detailed platform-specific examples, see `e2e/dotnet/.claude/references/code
 ## Common Patterns
 
 For wait strategies, file downloads, and anti-patterns, see `references/common-patterns.md`
+
+## Done When
+
+`dotnet build` and `dotnet format` run from `e2e/dotnet/` succeed, or the only remaining build errors are in test-project callers. List those callers (rule 01) and hand them to `e2e-dotnet-test-writing`.
