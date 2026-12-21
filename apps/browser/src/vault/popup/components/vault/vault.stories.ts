@@ -682,12 +682,16 @@ const buildProviders = (args: StoryArgs) => {
           args.premiumTrialWelcomeClosed ? undefined : null,
       },
     },
-    // The trial's teal dots: on the chip once the welcome has been shown.
+    // The trial's teal dots: on the chip and Import items once the welcome has been shown.
     {
       provide: PremiumTrialBerryService,
       useValue: {
         visible$: () =>
-          of(new Set<PremiumTrialBerry>(args.premiumTrial ? [PremiumTrialBerry.Chip] : [])),
+          of(
+            new Set<PremiumTrialBerry>(
+              args.premiumTrial ? [PremiumTrialBerry.Chip, PremiumTrialBerry.ImportItems] : [],
+            ),
+          ),
         clear: async (): Promise<void> => {},
       },
     },
