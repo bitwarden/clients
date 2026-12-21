@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 
 import { firefox, LaunchOptions } from "@playwright/test";
 
-import { patchedFirefox } from "../browser/firefox/patched-firefox";
+import { patchedFirefox } from "../patched-firefox";
 
 /**
  * Launch options of the web suite's `firefox` project. On macOS, Playwright's Firefox stops at
