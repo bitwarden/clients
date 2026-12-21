@@ -13,7 +13,13 @@ import {
 import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
-import { ButtonModule, DialogService, IconModule, TypographyModule } from "@bitwarden/components";
+import {
+  BadgeModule,
+  ButtonModule,
+  DialogService,
+  IconModule,
+  TypographyModule,
+} from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 import {
   UnifiedUpgradeDialogComponent,
@@ -28,7 +34,7 @@ import {
 @Component({
   templateUrl: "./premium-trial-subscription.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonModule, I18nPipe, IconModule, TypographyModule],
+  imports: [BadgeModule, ButtonModule, I18nPipe, IconModule, TypographyModule],
 })
 export class PremiumTrialSubscriptionComponent {
   private readonly accountService = inject(AccountService);

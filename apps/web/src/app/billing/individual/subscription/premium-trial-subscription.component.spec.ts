@@ -145,12 +145,17 @@ describe("PremiumTrialSubscriptionComponent", () => {
     expect(text("premium-trial-subscription-upgrade")).toBe("premiumTrialKeepPremium");
   });
 
-  it("says the trial has ended and offers Upgrade to Premium once it has", async () => {
+  it("says the trial has ended under a plain Ended badge and offers Upgrade to Premium", async () => {
     trial$.next(endedTrial);
     await render();
 
     expect(text("premium-trial-subscription-title")).toBe("premiumTrialSubscriptionEndedTitle");
     expect(text("premium-trial-subscription-badge")).toBe("premiumTrialSubscriptionEndedBadge");
+    expect(
+      fixture.debugElement
+        .query(By.css('[data-testid="premium-trial-subscription-badge"]'))
+        .nativeElement.querySelector("bit-icon"),
+    ).toBeNull();
     expect(text("premium-trial-subscription-dates")).toBe(
       "premiumTrialSubscriptionEndedOn|January 2, 2027",
     );

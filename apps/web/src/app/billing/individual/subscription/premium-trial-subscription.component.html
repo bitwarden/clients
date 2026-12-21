@@ -22,13 +22,9 @@
     <div class="tw-flex tw-items-center tw-justify-between">
       <h2 bitTypography="h3" class="tw-m-0">{{ "premiumTrialSubscriptionCardTitle" | i18n }}</h2>
       <span
-        bitTypography="helper"
-        class="tw-rounded-full tw-border tw-border-solid tw-px-3 tw-py-1"
-        [class]="
-          ended()
-            ? 'tw-border-border-danger-soft tw-bg-bg-danger-soft tw-text-fg-danger'
-            : 'tw-border-border-accent-primary-soft tw-bg-bg-accent-primary-soft tw-text-fg-accent-primary-strong'
-        "
+        bitBadge
+        [variant]="ended() ? 'danger' : 'accent-primary'"
+        [startIcon]="null"
         data-testid="premium-trial-subscription-badge"
       >
         {{
