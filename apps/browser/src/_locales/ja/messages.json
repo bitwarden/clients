@@ -719,6 +719,12 @@
     "message": "アーカイブ",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "アーカイブで保管庫を整理整頓"
+  },
+  "archiveUpgradeDescription": {
+    "message": "検索結果や自動入力の提案で表示したくないアイテムを、削除することなく整理します。"
+  },
   "unArchive": {
     "message": "アーカイブ解除"
   },
@@ -1525,6 +1531,15 @@
   },
   "aboutFillAssistLabelV2": {
     "message": "入力アシストについて"
+  },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "自動入力の動作を改善しました"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "入力アシストがオンになりました。人気なサイトのログインページ用の専用ルールを使用して、Bitwarden の自動入力をより確実に行います。いつでも設定でオフにできます。"
+  },
+  "goToSettings": {
+    "message": "設定を開く"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "自動入力項目の除外をウェブサイトに許可する"
@@ -3867,6 +3882,14 @@
   },
   "sendTypeFile": {
     "message": "ファイル"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "リスクなしでファイルを送信",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "納税申告書、契約書、ID などのファイルを安全に送信できます。リスクの高いメール添付を使わずに済みます。",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "アイテム"
@@ -9595,6 +9618,12 @@
   "itemRestoreFailed": {
     "message": "エラーが発生しました。もう一度やり直してください。",
     "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "機密文書を安全に保存"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "パスポート、ID、デジタルレシートなどを保管庫に暗号化して保管できます。"
   },
   "confirmingYourUpgrade": {
     "message": "アップグレードを確認中",

@@ -719,6 +719,12 @@
     "message": "Arxivlə",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "Arxiv ilə seyfinizi səliqəyə salın"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Axtarış nəticələrində və ya avto-doldurma təkliflərində görmək istəmədiyiniz elementləri həmişəlik itirmədən saxlayın."
+  },
   "unArchive": {
     "message": "Arxivdən çıxart"
   },
@@ -1526,6 +1532,15 @@
   "aboutFillAssistLabelV2": {
     "message": "Doldurma köməyi barədə"
   },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Autofill now works on more sites"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "Fill assist is now on. It uses rules built for popular sites' login pages to help Bitwarden autofill more reliably. You can turn it off anytime in Settings."
+  },
+  "goToSettings": {
+    "message": "Ayarlara get"
+  },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "Veb-saytların avto-doldurulmayacaq xanaları müəyyən etməsinə icazə ver"
   },
@@ -1696,7 +1711,7 @@
     "message": "Paylaşılan bir qovluq tələb olunur."
   },
   "importUnassignedItemsRequireSharedFolder": {
-    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+    "message": "Faylda təyin edilməmiş elementlər var. Davam etmək üçün faylınızı paylaşılan qovluğa daşıyın."
   },
   "importIntoOrganization": {
     "message": "Elementlər $ORGANIZATION$ daxilinə köçürüləcək.",
@@ -1817,7 +1832,7 @@
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
   "info": {
-    "message": "Info",
+    "message": "Məlumat",
     "description": "Screen reader label for an informational toast notification"
   },
   "warningCapitalized": {
@@ -2943,16 +2958,16 @@
     "message": "Sətri seç"
   },
   "deselectAll": {
-    "message": "Deselect all"
+    "message": "Heç birini seçmə"
   },
   "selectionOptions": {
-    "message": "Selection options"
+    "message": "Seçim seçənəkləri"
   },
   "selectCurrentPage": {
-    "message": "Select current page"
+    "message": "Hazırkı səhifəni seç"
   },
   "selectAll": {
-    "message": "Select all"
+    "message": "Hamısını seç"
   },
   "showingItemRange": {
     "message": "$START$ - $END$/$TOTAL$ göstərilir",
@@ -3078,7 +3093,7 @@
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
   "noActionsAvailable": {
-    "message": "No actions available"
+    "message": "Ediləcək heç nə yoxdur"
   },
   "bulkActionsBar": {
     "message": "Toplu əməliyyat"
@@ -3867,6 +3882,14 @@
   },
   "sendTypeFile": {
     "message": "Fayl"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Faylları risk olmadan göndər",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Vergi bəyannamələri, müqavilələr və şəxsiyyət vəsiqələri kimi faylları təhlükəsiz şəkildə göndərin və riskli e-poçt qoşmalarını ötürün.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Element"
@@ -7293,28 +7316,28 @@
     "message": "Kimlik doğrulayıcı açarı"
   },
   "authenticatorKeyDescription": {
-    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+    "message": "Bitwarden, kimlik doğrulayıcı açarlarını saxlayır, beləliklə cihazınız itsə və ya oğurlansa belə, həmin açarlar güvəndə qalır. Premium versiyası ilə daxili TOTP kodu yaratmaq imkanını əldə edirsiniz."
   },
   "deleteAuthenticatorKey": {
-    "message": "Delete authenticator key"
+    "message": "Kimlik doğrulayıcı açarı sil"
   },
   "deleteAuthenticatorKeyConfirmation": {
-    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+    "message": "Kimlik doğrulayıcı açarı, giriş elementinizdən həmişəlik silinəcək. Silindikdən sonra, artıq TOTP kodlarını yaratmaq mümkün olmayacaq."
   },
   "totpCode": {
-    "message": "TOTP code"
+    "message": "TOTP kodu"
   },
   "totpCodeInactive": {
-    "message": "TOTP code is inactive until you add an authenticator key."
+    "message": "TOTP kodu, siz bir kimlik doğrulayıcı açar əlavə edənə qədər aktiv deyil."
   },
   "upgradeToUnlockBuiltInTotpCodes": {
-    "message": "Upgrade to unlock built-in TOTP codes."
+    "message": "Daxili TOTP kodlarının kilidini açmaq üçün yüksəldin."
   },
   "totpUpgradeTitle": {
-    "message": "Log in faster with built-in codes"
+    "message": "Daxili kodlar ilə daha sürətli giriş edin"
   },
   "totpUpgradeDescription": {
-    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+    "message": "Premium versiya, seyfinizdəki girişlərə TOTP doğrulama kodları əlavə edir. Bunun üçün ayrıca kimlik doğrulama tətbiqinə ehtiyac yoxdur."
   },
   "autofillOptions": {
     "message": "Avto-doldurma seçənəkləri"
@@ -7351,7 +7374,7 @@
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
   "unsupportedAppPairing": {
-    "message": "Unsupported app pairing",
+    "message": "Dəstəklənməyən tətbiq cütləşdirməsi",
     "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
@@ -8220,7 +8243,7 @@
     "message": "Növbəti"
   },
   "breadcrumbs": {
-    "message": "Breadcrumbs",
+    "message": "Naviqasiya zəncirləri",
     "description": "Accessible label for the breadcrumb navigation landmark."
   },
   "moreBreadcrumbs": {
@@ -8252,19 +8275,19 @@
     "message": "Və daha çoxu!"
   },
   "builtInVerificationCodes": {
-    "message": "Built-in verification codes"
+    "message": "Daxili doğrulama kodları"
   },
   "reportsOnRiskyPasswords": {
-    "message": "Reports on risky passwords"
+    "message": "Riskli parollar barədə hesabatlar"
   },
   "secureFileStorageAndSharing": {
-    "message": "Secure file storage and sharing"
+    "message": "Təhlükəsiz fayl depolama və paylaşma"
   },
   "trustedEmergencyContacts": {
-    "message": "Trusted emergency contacts"
+    "message": "Güvənilən fövqəladə hal kontaktları"
   },
   "prioritySupport247": {
-    "message": "24/7 priority support"
+    "message": "24/7 prioritet dəstək"
   },
   "advancedOnlineSecurity": {
     "message": "Qabaqcıl onlayn təhlükəsizlik"
@@ -9562,11 +9585,11 @@
     "message": "Erişim tələb edildi"
   },
   "itemSendDeletedItemCalloutTitle": {
-    "message": "Shared item deleted",
+    "message": "Paylaşılan element silindi",
     "description": "The title of the callout shown when an item-type Send's item has been deleted."
   },
   "itemSendDeletedItemCalloutBody": {
-    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "message": "Bu Send-dəki element silinib, ona görə də paylaşım keçidi artıq işləmir. Bu Send bir neçə dəqiqə ərzində avtomatik silinəcək.",
     "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "cancelAnytime": {
@@ -9585,23 +9608,29 @@
     "message": "ay"
   },
   "excludedFromList": {
-    "message": "Excluded from list",
+    "message": "Siyahıdan kənarda saxla",
     "description": "Section header for items excluded from vault health reports"
   },
   "itemRestoredToList": {
-    "message": "Item restored to list",
+    "message": "Element siyahıya qaytarıldı",
     "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
   },
   "itemRestoreFailed": {
-    "message": "Error occurred. Try restoring again.",
+    "message": "Xəta baş verdi. Bərpanı yenidən sınayın.",
     "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
   },
+  "attachmentsUpgradeTitle": {
+    "message": "Həssas sənədləri təhlükəsiz şəkildə depola"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Store passports, IDs, digital receipts, and more in your vault with encryption."
+  },
   "confirmingYourUpgrade": {
-    "message": "Confirming your upgrade",
+    "message": "Yüksəltmənizi təsdiqləyin",
     "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
   },
   "confirmingYourUpgradeDesc": {
-    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "message": "Ödənişinizi təsdiqləyirik. Əgər uğurlu olarsa, $FEATURE$ kimi Premium özəlliklər tezliklə əlçatan olacaq.",
     "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
     "placeholders": {
       "feature": {
@@ -9611,23 +9640,23 @@
     }
   },
   "upgradedToPremium": {
-    "message": "Upgraded to Premium",
+    "message": "\"Premium\"a yüksəldildi",
     "description": "Toast shown when Premium is confirmed after checkout"
   },
   "totpFeatureName": {
-    "message": "TOTP verification codes",
+    "message": "TOTP doğrulama kodları",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "fileSendFeatureName": {
-    "message": "file sends",
+    "message": "fayl send-ləri",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "attachmentsFeatureName": {
-    "message": "attachments",
+    "message": "qoşmalar",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "archiveFeatureName": {
-    "message": "archive",
+    "message": "arxivlər",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

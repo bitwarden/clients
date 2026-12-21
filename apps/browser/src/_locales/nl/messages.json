@@ -719,6 +719,12 @@
     "message": "Archiveren",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "Je kluis opruimen met Archief"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Verberg items die je niet in de zoekresultaten wilt zien of automatische invulsuggesties, zonder ze voor altijd te verliezen."
+  },
   "unArchive": {
     "message": "Dearchiveren"
   },
@@ -1525,6 +1531,15 @@
   },
   "aboutFillAssistLabelV2": {
     "message": "Over invulassistent"
+  },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Autofill werkt nu op meer websites"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "Vulassistentie is nu aan. Het gebruikt regels die zijn gebouwd voor de loginpagina's van populaire sites om Bitwarden automatisch aanvullen betrouwbaarder te maken. Je kunt dit op elk gewenst moment uitschakelen in Instellingen."
+  },
+  "goToSettings": {
+    "message": "Ga naar Instellingen"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "Toestaan dat websites velden van automatisch invullen uitsluiten"
@@ -2943,16 +2958,16 @@
     "message": "Rij selecteren"
   },
   "deselectAll": {
-    "message": "Deselect all"
+    "message": "Selectie ongedaan maken"
   },
   "selectionOptions": {
-    "message": "Selection options"
+    "message": "Keuzemogelijkheden"
   },
   "selectCurrentPage": {
-    "message": "Select current page"
+    "message": "Huidige pagina selecteren"
   },
   "selectAll": {
-    "message": "Select all"
+    "message": "Alles selecteren"
   },
   "showingItemRange": {
     "message": "Toont $START$ - $END$ van $TOTAL$",
@@ -3867,6 +3882,14 @@
   },
   "sendTypeFile": {
     "message": "Bestand"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Bestanden verzenden zonder risico",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Verstuur bestanden zoals belastingaangiftes, contracten en ID's veilig - en sla de riskante e-mailbijlagen over.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Item"
@@ -9595,6 +9618,12 @@
   "itemRestoreFailed": {
     "message": "Fout opgetreden. Probeer opnieuw te herstellen.",
     "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Gevoelige documenten veilig opslaan"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Paspoorten, ID's, digitale bonnen en meer in je kluis met encryptie opslaan."
   },
   "confirmingYourUpgrade": {
     "message": "Je upgrade bevestigen",

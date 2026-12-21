@@ -719,6 +719,12 @@
     "message": "归档",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "使用归档整理您的密码库"
+  },
+  "archiveUpgradeDescription": {
+    "message": "将您不希望在搜索结果或自动填充建议中看到的项目隐藏起来，而不会永久丢失它们。"
+  },
   "unArchive": {
     "message": "取消归档"
   },
@@ -1406,7 +1412,7 @@
     "description": "Shown to user after item is updated."
   },
   "selectItemAriaLabel": {
-    "message": "选择 $ITEMTYPE$ 中的 $ITEMNAME$",
+    "message": "选择 $ITEMTYPE$，$ITEMNAME$",
     "description": "Used by screen readers. $1 is the item type (like vault or folder), $2 is the selected item name.",
     "placeholders": {
       "itemType": {
@@ -1525,6 +1531,15 @@
   },
   "aboutFillAssistLabelV2": {
     "message": "关于填充辅助"
+  },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "自动填充现已支持更多网站"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "填充辅助现已开启。它使用为热门网站的登录页面构建的规则来帮助 Bitwarden 更可靠地自动填充。您可以随时在「设置」中将其关闭。"
+  },
+  "goToSettings": {
+    "message": "转到设置"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "允许网站排除自动填充字段"
@@ -2943,16 +2958,16 @@
     "message": "选择行"
   },
   "deselectAll": {
-    "message": "Deselect all"
+    "message": "取消全选"
   },
   "selectionOptions": {
-    "message": "Selection options"
+    "message": "选择选项"
   },
   "selectCurrentPage": {
-    "message": "Select current page"
+    "message": "选择当前页"
   },
   "selectAll": {
-    "message": "Select all"
+    "message": "全选"
   },
   "showingItemRange": {
     "message": "显示 $START$ - $END$ / $TOTAL$",
@@ -3867,6 +3882,14 @@
   },
   "sendTypeFile": {
     "message": "文件 Send"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "无风险地发送文件",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "安全地发送纳税申报表、合同和 ID 等文件 — 避免使用有风险的电子邮件附件。",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "项目"
@@ -8076,7 +8099,7 @@
     "message": "立即导入"
   },
   "hasItemsVaultNudgeTitle": {
-    "message": "欢迎来到您的密码库！"
+    "message": "欢迎使用您的密码库！"
   },
   "phishingPageTitleV2": {
     "message": "检测到网络钓鱼尝试"
@@ -8252,19 +8275,19 @@
     "message": "以及更多！"
   },
   "builtInVerificationCodes": {
-    "message": "Built-in verification codes"
+    "message": "内置验证码"
   },
   "reportsOnRiskyPasswords": {
-    "message": "Reports on risky passwords"
+    "message": "风险密码报告"
   },
   "secureFileStorageAndSharing": {
-    "message": "Secure file storage and sharing"
+    "message": "安全文件存储与共享"
   },
   "trustedEmergencyContacts": {
-    "message": "Trusted emergency contacts"
+    "message": "已信任的紧急联系人"
   },
   "prioritySupport247": {
-    "message": "24/7 priority support"
+    "message": "7*24 小时优先支持"
   },
   "advancedOnlineSecurity": {
     "message": "高级在线安全防护"
@@ -9082,11 +9105,11 @@
     "message": "重置为默认设置"
   },
   "fillLoginPopUpPromptsLabel": {
-    "message": "填充浏览器登录弹出提示",
+    "message": "填充浏览器登录弹窗",
     "description": "Label for the login item setting that lets the browser extension fill the username and password prompt that a browser shows for HTTP authentication"
   },
   "fillLoginPopUpPromptsTitle": {
-    "message": "填充弹出提示",
+    "message": "填充弹窗",
     "description": "Title of the warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsWarning": {
@@ -9094,7 +9117,7 @@
     "description": "Warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsHelpArticleSignpost": {
-    "message": "进一步了解填充弹出提示（在新标签页中打开）",
+    "message": "进一步了解填充弹窗（在新标签页中打开）",
     "description": "Accessible label for the Learn more link in the warning about filling browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsLogInTo": {
@@ -9595,6 +9618,12 @@
   "itemRestoreFailed": {
     "message": "发生错误。请尝试重新恢复。",
     "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "安全地存储敏感文档"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "将护照、身份证件、电子收据等加密存储在您的密码库中。"
   },
   "confirmingYourUpgrade": {
     "message": "正在确认您的升级",
