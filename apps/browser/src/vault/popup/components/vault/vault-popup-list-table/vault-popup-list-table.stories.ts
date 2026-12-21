@@ -80,6 +80,7 @@ import {
   VaultsNavViewModel,
 } from "@bitwarden/vault";
 
+import { PremiumTrialBerryService } from "../../../../../billing/popup/premium-trial/premium-trial-berry.service";
 import { PopupWidthOptions } from "../../../../../platform/browser/browser-popup-utils";
 import { PopupHeaderComponent } from "../../../../../platform/popup/layout/popup-header.component";
 import { PopupPageComponent } from "../../../../../platform/popup/layout/popup-page.component";
@@ -739,7 +740,11 @@ const buildProviders = (args: StoryArgs) => {
     },
     {
       provide: BillingAccountProfileStateService,
-      useValue: { hasPremiumFromAnySource$: () => of(true) },
+      useValue: { hasPremiumFromAnySource$: () => of(true), premiumTrial$: () => of(null) },
+    },
+    {
+      provide: PremiumTrialBerryService,
+      useValue: { visible$: () => of(new Set()), clear: async (): Promise<void> => {} },
     },
     { provide: Router, useValue: { navigate: () => Promise.resolve(true) } },
     { provide: VaultPopupScrollPositionService, useValue: { restoresCollapse: () => false } },
