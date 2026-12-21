@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { expect, Page } from "@playwright/test";
+import { expect, Locator, Page } from "@playwright/test";
 
 import { Account } from "../credentials";
 import { enableFlags, FeatureFlag } from "../feature-flags";
@@ -62,6 +62,12 @@ export type AccountRecoveryMember = {
   organizationUserId: string;
   /** A login item in the member's individual vault, encrypted with the member's user key. */
   item: { cipherId: string; username: string };
+};
+
+/** The items of the options menu of a member's row on the Members page. */
+export type MemberOptions = {
+  edit: Locator;
+  recoverAccount: Locator;
 };
 
 /**
@@ -179,7 +185,10 @@ export async function seedAccountRecoveryMember(
  * `organizationId`. Call it before the login of the Owner or Admin whose unlock starts the
  * migrator.
  */
-export function waitForAccountRecoveryKeyUpgrade(page: Page, organizationId: string) {
+export function waitForAccountRecoveryKeyUpgrade(
+  page: Page,
+  organizationId: string,
+): Promise<void> {
   return page
     .waitForResponse(
       (response) =>
@@ -191,14 +200,17 @@ export function waitForAccountRecoveryKeyUpgrade(page: Page, organizationId: str
 }
 
 /** Opens the Members page of the logged-in user. */
-export async function openMembersPage(page: Page, organizationId: string) {
+export async function openMembersPage(page: Page, organizationId: string): Promise<void> {
   // The v2 table has template ids for its row menus; the default one has none.
   await enableFlags(page, [FeatureFlag.MembersTableV2]);
   await page.goto(`/#/organizations/${organizationId}/members`);
 }
 
 /** Opens the options menu of the member's row on the Members page. */
-export async function openMemberOptions(page: Page, member: AccountRecoveryMember) {
+export async function openMemberOptions(
+  page: Page,
+  member: AccountRecoveryMember,
+): Promise<MemberOptions> {
   await page.locator(MEMBERS_OPTIONS_BUTTON(member.organizationUserId)).click();
 
   return {
@@ -213,7 +225,7 @@ export async function recoverOrganizationMemberAccount(
   organizationId: string,
   member: AccountRecoveryMember,
   newMasterPassword: string,
-) {
+): Promise<void> {
   await openMembersPage(page, organizationId);
 
   // Without the permission to manage users, the row has a Recover button instead of the options
@@ -242,7 +254,7 @@ export async function recoverOrganizationMemberAccount(
  * the member changes the master password. It can deliver the push seconds later, to the session of
  * the next login, which logs the member out mid-test.
  */
-export async function newMemberPage(newPage: () => Promise<Page>) {
+export async function newMemberPage(newPage: () => Promise<Page>): Promise<Page> {
   const page = await newPage();
   await page.routeWebSocket(NOTIFICATIONS_HUB, (webSocket) => webSocket.close());
 
@@ -253,7 +265,7 @@ export async function newMemberPage(newPage: () => Promise<Page>) {
  * Logs the member in with the master password an administrator set. The web vault then asks the
  * member to change it, before it opens the vault.
  */
-export async function logInAfterAccountRecovery(page: Page, account: Account) {
+export async function logInAfterAccountRecovery(page: Page, account: Account): Promise<void> {
   await skipOnboardingDialogs(page);
   await openLoginPage(page);
   await new LoginPage(page).logIn(account);
@@ -265,7 +277,7 @@ export async function updateMasterPasswordAfterAccountRecovery(
   page: Page,
   currentMasterPassword: string,
   newMasterPassword: string,
-) {
+): Promise<void> {
   await page.locator(CURRENT_PASSWORD_INPUT).fill(currentMasterPassword);
   await page.locator(NEW_PASSWORD_INPUT).fill(newMasterPassword);
   await page.locator(NEW_PASSWORD_CONFIRM_INPUT).fill(newMasterPassword);
@@ -287,7 +299,10 @@ export async function updateMasterPasswordAfterAccountRecovery(
 }
 
 /** The username field of the member's item, opened through the vault's deep link. */
-export async function openItemUsername(page: Page, member: AccountRecoveryMember) {
+export async function openItemUsername(
+  page: Page,
+  member: AccountRecoveryMember,
+): Promise<Locator> {
   await page.goto(`/#/vault?itemId=${member.item.cipherId}`);
 
   return page.getByTestId(LOGIN_USERNAME);

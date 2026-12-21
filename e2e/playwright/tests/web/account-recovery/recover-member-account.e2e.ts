@@ -26,7 +26,7 @@ import {
   updateMasterPasswordAfterAccountRecovery,
   waitForAccountRecoveryKeyUpgrade,
 } from "../../../src/web/account-recovery";
-import { upgradeToUserEncryptionV2 } from "../../../src/web/user-encryption";
+import { upgradeToUserEncryptionV2WithMasterPassword } from "../../../src/web/user-encryption";
 
 // The SDK e2e tests (bitwarden/sdk-internal e2e/wasm) cover the cryptography of each member state
 // and the failures. The unit tests of `MemberActionsService.allowResetPassword` cover which roles
@@ -70,9 +70,9 @@ async function upgradeMember(
   newPage: () => Promise<Page>,
   member: AccountRecoveryMember,
   upgradeTokenAction: UpgradeTokenAction,
-) {
+): Promise<void> {
   const upgradingPage = await newPage();
-  await upgradeToUserEncryptionV2(upgradingPage, member, upgradeTokenAction);
+  await upgradeToUserEncryptionV2WithMasterPassword(upgradingPage, member, upgradeTokenAction);
   await upgradingPage.close();
 }
 
@@ -81,7 +81,7 @@ async function recoverAccount(
   page: Page,
   organization: AccountRecoveryOrganization,
   member: AccountRecoveryMember,
-) {
+): Promise<string> {
   const recoveredMasterPassword = randomUUID();
   await recoverOrganizationMemberAccount(
     page,
@@ -101,7 +101,7 @@ async function logInAsRecoveredMember(
   newPage: () => Promise<Page>,
   member: AccountRecoveryMember,
   recoveredMasterPassword: string,
-) {
+): Promise<Page> {
   const changedMasterPassword = randomUUID();
 
   const memberPage = await newMemberPage(newPage);
