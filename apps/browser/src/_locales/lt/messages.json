@@ -719,6 +719,12 @@
     "message": "Archyvuoti",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+  },
   "unArchive": {
     "message": "Išarchyvuoti"
   },
@@ -1369,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "Peržiūrėti $ITEMNAME$, atidaroma naujame lange",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "Naujas elementas, atidaromas naujame lange",
@@ -1447,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "Puikiai padirbėjai! Tu ėmeisi veiksmų, kad tu ir $ORGANIZATION$ būtumėte saugesni.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "Ačiū, kad padarėte $ORGANIZATION$ saugesne. Jums liko atnaujinti dar $TASK_COUNT$ slaptažodžius.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1463,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "Keisti kitą slaptažodį",
@@ -1525,6 +1531,15 @@
   },
   "aboutFillAssistLabelV2": {
     "message": "Apie pildymo pagalbą"
+  },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Autofill now works on more sites"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "Fill assist is now on. It uses rules built for popular sites' login pages to help Bitwarden autofill more reliably. You can turn it off anytime in Settings."
+  },
+  "goToSettings": {
+    "message": "Go to Settings"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "Leisti svetainėms išskirti laukus automatiniam užpildymui"
@@ -1884,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "Atnaujinkite šifravimo nustatymus"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "Nauji rekomenduojami šifravimo nustatymai pagerins jūsų paskyros saugumą. Įveskite pagrindinį slaptažodį, kad atnaujintumėte dabar."
@@ -3049,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ rezultatai",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "Nė vienas filtras neatitinka “$SEARCH$”",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "Išvalyti paiešką"
@@ -3720,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "Šios svetainės slaptažodis yra rizikingas. $ORGANIZATION$ prašė jį pakeisti.",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "Šios svetainės slaptažodis yra rizikingas. $ORGANIZATION$ prašė pereiti į paskyros nustatymus ir jį pakeisti.",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "Peržiūrėkite ir pakeiskite vieną rizikingą slaptažodį"
@@ -3867,6 +3891,14 @@
   },
   "sendTypeFile": {
     "message": "Byla"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send files without the risk",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Item"
@@ -8124,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "Įtraukite",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "Svetainę",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "kad šis prisijungimas būtų rodomas kaip automatinio užpildymo pasiūlymas.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "Sklandus atsiskaitymas internetu"
@@ -8160,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "Laikykite raktus ir prisijunkite prie SSH agento, kad autentifikavimas būtų greitas ir šifruotas.",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "Sužinokite daugiau apie SSH agentą",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "Greitai kurkite slaptažodžius"
   },
   "generatorNudgeBodyOne": {
     "message": "Lengvai kurkite stiprius ir unikalius slaptažodžius spustelėję",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "kad padėtumėte išlaikyti savo prisijungimus saugius.",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "Lengvai kurkite stiprius ir unikalius slaptažodžius spustelėję mygtuką „Generuoti slaptažodį“, kad padėtumėte išlaikyti savo prisijungimus saugius.",
@@ -9595,6 +9620,12 @@
   "itemRestoreFailed": {
     "message": "Error occurred. Try restoring again.",
     "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Store passports, IDs, digital receipts, and more in your vault with encryption."
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",
