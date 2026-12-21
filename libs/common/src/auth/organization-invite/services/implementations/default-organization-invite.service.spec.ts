@@ -11,6 +11,7 @@ import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, EncString, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { OrganizationInviteLinkApiService } from "@bitwarden/organization-invite-link";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
 import { FakeGlobalStateProvider } from "../../../../../spec";
@@ -23,9 +24,7 @@ import { MasterPasswordPolicyOptions } from "../../../../admin-console/models/do
 import { Policy } from "../../../../admin-console/models/domain/policy";
 import { ResetPasswordPolicyOptions } from "../../../../admin-console/models/domain/reset-password-policy-options";
 import { OrganizationKeysResponse } from "../../../../admin-console/models/response/organization-keys.response";
-import { FeatureFlag } from "../../../../enums/feature-flag.enum";
 import { ErrorResponse } from "../../../../models/response/error.response";
-import { ConfigService } from "../../../../platform/abstractions/config/config.service";
 import { I18nService } from "../../../../platform/abstractions/i18n.service";
 import { LogService } from "../../../../platform/abstractions/log.service";
 import { Utils } from "../../../../platform/misc/utils";
@@ -57,7 +56,6 @@ describe("DefaultOrganizationInviteService", () => {
   let i18nService: MockProxy<I18nService>;
   let globalStateProvider: FakeGlobalStateProvider;
   let sdkService: MockSdkService;
-  let configService: MockProxy<ConfigService>;
   // Deep-mock chain returned by sdkService.client.auth.mockDeep().registration.mockDeep().
   let registrationClient: any;
   let deepLinkRedirectService: MockProxy<DeepLinkRedirectService>;
@@ -77,7 +75,6 @@ describe("DefaultOrganizationInviteService", () => {
     i18nService = mock();
     globalStateProvider = new FakeGlobalStateProvider();
     sdkService = new MockSdkService();
-    configService = mock();
     // Prime the deep-mock chain the service walks at seal/unseal time
     // (client.auth().registration()) so tests can inspect calls on the same mock instance.
     registrationClient = sdkService.client.auth.mockDeep().registration.mockDeep();
@@ -98,7 +95,6 @@ describe("DefaultOrganizationInviteService", () => {
       i18nService,
       globalStateProvider,
       sdkService,
-      configService,
       deepLinkRedirectService,
     );
   });
@@ -228,7 +224,10 @@ describe("DefaultOrganizationInviteService", () => {
 
       expect(result).toBe(true);
       expect(organizationUserApiService.postOrganizationUserAcceptInit).toHaveBeenCalled();
-      expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(activeUserId);
+      expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(
+        activeUserId,
+        UnsignedSharedKeyNamespace.OrganizationKey,
+      );
       expect(legacyCompatKeyService.makeKeyPair).toHaveBeenCalledWith(mockOrgKey);
       expect(apiService.refreshIdentityToken).toHaveBeenCalled();
       expect(organizationUserApiService.postOrganizationUserAccept).not.toHaveBeenCalled();
@@ -237,7 +236,7 @@ describe("DefaultOrganizationInviteService", () => {
       expect(stored).toBeNull();
     });
 
-    it("names the default collection using the collection terminology when the VFO1 flag is off", async () => {
+    it("names the default collection using the shared-folder terminology", async () => {
       legacyCompatKeyService.makeOrgKey.mockResolvedValue([
         { encryptedString: "string" } as EncString,
         "orgPrivateKey" as unknown as OrgKey,
@@ -247,7 +246,6 @@ describe("DefaultOrganizationInviteService", () => {
         { encryptedString: "string" } as EncString,
       ]);
       encryptService.encryptString.mockResolvedValue({ encryptedString: "string" } as EncString);
-      configService.getFeatureFlag.mockResolvedValue(false);
 
       await sut.validateAndAcceptDirectOrgInvite(
         createOrgInvite({ initOrganization: true }),
@@ -255,29 +253,6 @@ describe("DefaultOrganizationInviteService", () => {
         acceptOrgUrl,
       );
 
-      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.VFO1Foundation);
-      expect(i18nService.t).toHaveBeenCalledWith("defaultCollection");
-    });
-
-    it("names the default collection using the shared-folder terminology when the VFO1 flag is on", async () => {
-      legacyCompatKeyService.makeOrgKey.mockResolvedValue([
-        { encryptedString: "string" } as EncString,
-        "orgPrivateKey" as unknown as OrgKey,
-      ]);
-      legacyCompatKeyService.makeKeyPair.mockResolvedValue([
-        "orgPublicKey",
-        { encryptedString: "string" } as EncString,
-      ]);
-      encryptService.encryptString.mockResolvedValue({ encryptedString: "string" } as EncString);
-      configService.getFeatureFlag.mockResolvedValue(true);
-
-      await sut.validateAndAcceptDirectOrgInvite(
-        createOrgInvite({ initOrganization: true }),
-        activeUserId,
-        acceptOrgUrl,
-      );
-
-      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.VFO1Foundation);
       expect(i18nService.t).toHaveBeenCalledWith("defaultSharedFolder");
     });
 
@@ -459,6 +434,7 @@ describe("DefaultOrganizationInviteService", () => {
       expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
         { key: "userKey" },
         Utils.fromB64ToArray("publicKey"),
+        UnsignedSharedKeyNamespace.AccountRecovery,
       );
       expect(organizationUserApiService.postOrganizationUserAccept).toHaveBeenCalled();
       expect(organizationUserApiService.postOrganizationUserAcceptInit).not.toHaveBeenCalled();
@@ -776,10 +752,8 @@ describe("DefaultOrganizationInviteService", () => {
       const userClient = sdkService.simulate.userLogin(activeUserId);
       inviteLinkClient = userClient.invite_link.mockDeep().user.mockDeep();
       inviteLinkClient.accept_and_optionally_confirm.mockResolvedValue(undefined);
-      // Default: no org policies, no AR auto-enroll, VFO1 off. Individual tests
-      // override.
+      // Default: no org policies, no AR auto-enroll. Individual tests override.
       policyApiService.getPoliciesByInviteLinkCode.mockResolvedValue([]);
-      configService.getFeatureFlag.mockResolvedValue(false);
       i18nService.t.mockImplementation((key: string) => key);
     });
 
@@ -844,7 +818,7 @@ describe("DefaultOrganizationInviteService", () => {
         organizationId,
         open.inviteLinkCode,
         open.inviteKey,
-        "defaultCollection",
+        "defaultSharedFolder",
         false,
       );
       expect(apiService.refreshIdentityToken).toHaveBeenCalled();
@@ -868,7 +842,7 @@ describe("DefaultOrganizationInviteService", () => {
         organizationId,
         open.inviteLinkCode,
         open.inviteKey,
-        "defaultCollection",
+        "defaultSharedFolder",
         true,
       );
     });
@@ -895,17 +869,12 @@ describe("DefaultOrganizationInviteService", () => {
       );
     });
 
-    it("passes defaultSharedFolder as the default collection name when the VFO1 flag is on", async () => {
-      configService.getFeatureFlag.mockImplementation(async (flag) =>
-        flag === FeatureFlag.VFO1Foundation ? true : false,
-      );
+    it("passes defaultSharedFolder as the default collection name", async () => {
       const open = createOpenOrgInvite({ organizationId });
       await sut.setOrganizationInvite(open);
 
       await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
 
-      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.VFO1Foundation);
-      expect(i18nService.t).toHaveBeenCalledWith("defaultSharedFolder");
       expect(inviteLinkClient.accept_and_optionally_confirm).toHaveBeenCalledWith(
         organizationId,
         expect.any(String),
@@ -1700,7 +1669,6 @@ describe("DefaultOrganizationInviteService", () => {
       });
 
       it("overwrites an existing entry for the same email without touching others", async () => {
-        configService.getFeatureFlag.mockResolvedValue(true);
         await writeRecord({
           "user@example.com": { highEntropySecret: "old-hes", createdAtMs: NOW - 60_000 },
           "other@example.com": { highEntropySecret: "keep", createdAtMs: NOW - 60_000 },
@@ -1806,7 +1774,6 @@ describe("DefaultOrganizationInviteService", () => {
       // server-canonicalized account email.
 
       it("sealOpenOrgInvite writes under the normalized email key", async () => {
-        configService.getFeatureFlag.mockResolvedValue(true);
         registrationClient.seal_open_org_invite_data.mockReturnValue({
           sealedData: "sealed-blob",
           highEntropySecret: "hes-abc",

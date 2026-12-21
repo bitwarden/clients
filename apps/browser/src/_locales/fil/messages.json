@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Pangalan ng folder"
   },
-  "folderHintText": {
-    "message": "Mag-nest ng folder sa pamamagitan ng pagdaragdag ng pangalan ng parent folder na sinusundan ng “/”. Halimbawa: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Walang mga folder na naidagdag"
-  },
-  "createFoldersToOrganize": {
-    "message": "Gumawa ng mga folder upang ayusin ang iyong mga vault item"
   },
   "deleteFolderPermanently": {
     "message": "Sigurado ka bang gusto mong permanenteng tanggalin ang folder na ito?"
@@ -1704,6 +1695,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -1715,15 +1709,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -1831,6 +1816,10 @@
     "message": "BABALA",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "Babala",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1870,9 +1859,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Ang Bitwarden for Business ay nagbibigay-daan sa iyo na ibahagi ang iyong mga vault item sa iba sa pamamagitan ng paggamit ng isang organisasyon. Matuto pa sa website ng bitwarden.com."
-  },
-  "moveToOrganization": {
-    "message": "Lumipat sa organisasyon"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ lumipat sa $ORGNAME$",
@@ -2956,6 +2942,18 @@
   "selectRow": {
     "message": "Piliin ang row"
   },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
+  },
   "showingItemRange": {
     "message": "Ipinapakita ang $START$ - $END$ ng $TOTAL$",
     "placeholders": {
@@ -3078,6 +3076,9 @@
   "selectedLowercase": {
     "message": "napili",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "Mga bulk action"
@@ -6897,9 +6898,6 @@
   "autofillSuggestionsTip": {
     "message": "Mag-save ng login item para sa site na ito upang i-autofill"
   },
-  "yourVaultIsEmpty": {
-    "message": "Walang laman ang iyong vault"
-  },
   "noItemsMatchSearch": {
     "message": "Walang item na tumutugma sa iyong paghahanap"
   },
@@ -7151,39 +7149,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Collection $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Aking folder $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Folder $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "May-ari $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7293,21 +7264,6 @@
   "filters": {
     "message": "Mga Filter"
   },
-  "filterVault": {
-    "message": "I-filter ang vault"
-  },
-  "filterApplied": {
-    "message": "Isang filter ang inilapat"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ filter ang inilapat",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "Personal na detalye"
   },
@@ -7335,6 +7291,30 @@
   },
   "authenticatorKey": {
     "message": "Authenticator key"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
   },
   "autofillOptions": {
     "message": "Mga opsyon sa autofill"
@@ -7369,6 +7349,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Naidagdag ang website"
@@ -7465,14 +7449,8 @@
   "assign": {
     "message": "Italaga"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Ang mga miyembro lamang ng organisasyon na may access sa mga collection na ito ang makakakita ng item."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Ang mga miyembro lamang ng vault na may access sa mga shared folder na ito ang makakakita ng item."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Ang mga miyembro lamang ng organisasyon na may access sa mga collection na ito ang makakakita ng mga item."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Ang mga miyembro lamang ng vault na may access sa mga shared folder na ito ang makakakita ng mga item."
@@ -7575,23 +7553,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Pumili ng mga collection na itatalaga"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 item ang permanenteng ililipat sa napiling organisasyon. Hindi ka na magmamay-ari ng item na ito."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 item ang permanenteng ililipat sa napiling vault. Hindi ka na magmamay-ari ng item na ito."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ item ang permanenteng ililipat sa napiling organisasyon. Hindi ka na magmamay-ari ng mga item na ito.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ item ang permanenteng ililipat sa napiling vault. Hindi ka na magmamay-ari ng mga item na ito.",
@@ -7630,26 +7593,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Matagumpay na naidagdag ang mga shared folder"
   },
-  "itemMovedToCollection": {
-    "message": "Inilipat ang item sa collection"
-  },
   "itemAddedToSharedFolder": {
     "message": "Naidagdag ang item sa shared folder"
-  },
-  "itemMovedToCollections": {
-    "message": "Inilipat ang item sa mga collection"
   },
   "itemAddedToSharedFolders": {
     "message": "Naidagdag ang item sa mga shared folder"
   },
-  "itemsMovedToCollection": {
-    "message": "Inilipat ang mga item sa collection"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Naidagdag ang mga item sa shared folder"
-  },
-  "itemsMovedToCollections": {
-    "message": "Inilipat ang mga item sa mga collection"
   },
   "itemsAddedToSharedFolders": {
     "message": "Naidagdag ang mga item sa mga shared folder"
@@ -7784,9 +7735,6 @@
   },
   "noItemsInTrash": {
     "message": "Walang mga item sa basurahan"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Ang mga item na tatanggalin mo ay lalabas dito at permanenteng matatanggal pagkatapos ng 30 araw"
   },
   "noItemsInTrashDescription": {
     "message": "Ang mga item na tatanggalin mo ay lalabas dito at permanenteng matatanggal pagkatapos ng 30 araw."
@@ -8061,9 +8009,6 @@
   "settingsVaultOptions": {
     "message": "Mga opsyon sa vault"
   },
-  "emptyVaultDescription": {
-    "message": "Pinoprotektahan ng vault ang higit pa sa iyong mga password. Ligtas na mag-imbak ng mga login, ID, card at tala dito."
-  },
   "emptyVaultsDescription": {
     "message": "Magdagdag ng mga login, ID, card, at iba pang mga item upang makapagsimula."
   },
@@ -8305,6 +8250,21 @@
   },
   "andMoreFeatures": {
     "message": "At higit pa!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "Advanced na online security"
@@ -9601,6 +9561,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9615,5 +9583,51 @@
   },
   "month": {
     "message": "month"
+  },
+  "excludedFromList": {
+    "message": "Excluded from list",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

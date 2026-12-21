@@ -28,9 +28,9 @@ pub async fn on_lock(tx: tokio::sync::mpsc::Sender<()>) -> Result<(), Box<dyn st
     for monitor in SCREEN_LOCK_MONITORS.iter() {
         let match_rule = MatchRule::builder()
             .msg_type(zbus::message::Type::Signal)
-            .interface(monitor.interface.clone())?
-            .member("ActiveChanged")?
-            .build();
+            .interface(monitor.interface.clone())
+            .member("ActiveChanged")
+            .build()?;
         proxy.add_match_rule(match_rule).await?;
     }
 
@@ -44,7 +44,7 @@ pub async fn on_lock(tx: tokio::sync::mpsc::Sender<()>) -> Result<(), Box<dyn st
 }
 
 async fn lock_monitor_connection() -> zbus::Result<Connection> {
-    Builder::session()?
+    Builder::session()
         .method_timeout(Duration::from_secs(2))
         .build()
         .await
