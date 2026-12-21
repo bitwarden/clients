@@ -1,6 +1,6 @@
 ---
 name: e2e-dotnet-test-writing
-description: "Use when writing NUnit tests in the .NET end-to-end suite in `e2e/dotnet/`, including converting Gherkin/Testmo scenarios, adding regression or smoke tests, or scaffolding a new test class. Applies only to `e2e/dotnet/`. Playwright tests in `e2e/playwright/` use `writing-end-to-end-tests` instead."
+description: "Use when writing or editing NUnit test code in the .NET end-to-end suite in `e2e/dotnet/`, either from an approved `e2e-dotnet-automate-plan`/`e2e-dotnet-maintain-plan` or for a small change to an existing test. To automate a new Gherkin or Testmo scenario, use `e2e-dotnet-automate-plan` first so the user approves the plan. Applies only to `e2e/dotnet/`. Playwright tests in `e2e/playwright/` use `writing-end-to-end-tests` instead."
 category: automation
 allowed-tools:
   - Read

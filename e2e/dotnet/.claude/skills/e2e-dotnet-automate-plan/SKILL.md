@@ -116,7 +116,7 @@ See `e2e/dotnet/.claude/references/platform-scope.md` for platform detection key
 
 ### Step 3: Assess Page Objects
 
-Skip for CLI, which has no page objects (tests call `bw` through `Bitwarden.CommandLine/Extensions/CommandExtensions/`).
+For CLI, which has no page objects, assess the `bw` command extensions in `Bitwarden.CommandLine/Extensions/CommandExtensions/` instead: list each command the Gherkin uses and mark it **Exists** or **Missing**.
 
 1. List each page or component the Gherkin steps touch.
 2. Search `**/Bitwarden.{Platform}/PageObjects/**/*.cs` for each one, and read the matches to see which elements and methods already exist.
@@ -174,6 +174,8 @@ Use `TaskCreate`/`TaskUpdate` to track analysis progress:
 - **Existing Tests in Class**: (list 2-3 test names for context)
 
 #### Page Object Assessment
+
+For CLI, list the command extensions instead (each **Exists** or **Missing**).
 
 | Page Object      | Status  | Details                              |
 | ---------------- | ------- | ------------------------------------ |

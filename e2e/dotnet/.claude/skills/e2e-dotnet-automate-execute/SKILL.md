@@ -38,7 +38,7 @@ Check the conversation context for a completed `/e2e-dotnet-automate-plan` outpu
 - Collected arguments (Gherkin, optional capabilities, test case ID, team, category, coverage IDs)
 - Platform detection result
 - Test class decision (Action: extend existing test, add to existing class, or create new class, plus the target file path)
-- Page object assessment (each marked Exists, Needs elements, or Missing)
+- Page object assessment (each marked Exists, Needs elements, or Missing), or the CLI command extensions (each Exists or Missing)
 - Test Data Setup (tier, `Seeded*` helpers to reuse, wrappers to add, or "None")
 - Proposed test method name and attributes
 
@@ -48,7 +48,7 @@ Check the conversation context for a completed `/e2e-dotnet-automate-plan` outpu
 
 Invoke `e2e-dotnet-page-object-maintenance` skill (auto-detects platform) for each page object the plan marks **Missing** (create it) or **Needs elements** (add the named elements). Skip rows marked **Exists**.
 
-**Before creating**: Search `**/Bitwarden.{Platform}/PageObjects/**/*.cs` for existing page objects (verify plan assessment is still accurate). `{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. So `Bitwarden.{Platform}` is e.g. `Bitwarden.Desktop` and `Bitwarden.{Platform}.Tests` is `Bitwarden.Desktop.Tests`. CLI has no page objects. Skip this step for CLI.
+**Before creating**: Search `**/Bitwarden.{Platform}/PageObjects/**/*.cs` for existing page objects (verify plan assessment is still accurate). `{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. So `Bitwarden.{Platform}` is e.g. `Bitwarden.Desktop` and `Bitwarden.{Platform}.Tests` is `Bitwarden.Desktop.Tests`. CLI has no page objects. For CLI, add each command extension the plan marks **Missing** directly in `Bitwarden.CommandLine/Extensions/CommandExtensions/`, following its sibling extensions, instead of invoking page-object maintenance.
 
 ### Step 1b: Add Seeder/API Wrappers (if needed)
 

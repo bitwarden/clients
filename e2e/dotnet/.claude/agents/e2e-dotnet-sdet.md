@@ -52,7 +52,7 @@ Search `**/Bitwarden.{Platform}.Tests/**/*.cs` for existing class matching:
 
 ### 3. Page Objects
 
-Skip for CLI. Search `**/Bitwarden.{Platform}/PageObjects/**/*.cs` for required page objects. If missing, invoke `e2e-dotnet-page-object-maintenance` skill (auto-detects platform).
+For CLI, check the command extensions in `Bitwarden.CommandLine/Extensions/CommandExtensions/` and add any the test needs, following sibling extensions. Otherwise search `**/Bitwarden.{Platform}/PageObjects/**/*.cs` for required page objects. If missing, invoke `e2e-dotnet-page-object-maintenance` skill (auto-detects platform).
 
 ### 4. Write Test
 
