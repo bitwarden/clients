@@ -1019,8 +1019,14 @@ export const EmptyVaultAfterPremiumTrialWelcome: Story = {
   parameters: {
     chromatic: {
       modes: {
-        "popup 480": { ...enabledFlags(), viewport: PopupWidthOptions.default },
-        "popup 380": { ...enabledFlags(), viewport: PopupWidthOptions.narrow },
+        "popup 480": {
+          ...enabledFlags(FeatureFlag.VFO1Foundation),
+          viewport: PopupWidthOptions.default,
+        },
+        "popup 380": {
+          ...enabledFlags(FeatureFlag.VFO1Foundation),
+          viewport: PopupWidthOptions.narrow,
+        },
       },
     },
   },
