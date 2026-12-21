@@ -13,10 +13,26 @@ const BASE_URL_INPUT = "#self_hosted_env_settings_form_input_base_url";
 const WEB_POST_LOGIN_URL = new RegExp(`#\\/vault|${SETUP_EXTENSION_URL.source}`);
 const WEB_POST_LOGIN_TIMEOUT_MS = 60_000;
 
-/** Logs in to the web vault and skips onboarding, leaving the page on the vault. */
-export async function logInToWebVault(page: Page, targetAccount: Account = account()) {
-  await skipOnboardingDialogs(page);
+/** Opens the web vault's login page, once the web vault has attached its automation driver. */
+export async function openLoginPage(page: Page) {
   await page.goto("/");
+  await expect(page.getByTestId("login-email-input")).toBeVisible();
+}
+
+/**
+ * Logs in to the web vault and skips onboarding, leaving the page on the vault.
+ *
+ * @param beforeLogIn - Runs on the login page after it loads. Use it for a setting that a page
+ *   load resets, such as the SDK encrypted migrator's.
+ */
+export async function logInToWebVault(
+  page: Page,
+  targetAccount: Account = account(),
+  { beforeLogIn }: { beforeLogIn?: (page: Page) => Promise<void> } = {},
+) {
+  await skipOnboardingDialogs(page);
+  await openLoginPage(page);
+  await beforeLogIn?.(page);
   await new LoginPage(page).logIn(targetAccount);
   await page.waitForURL(WEB_POST_LOGIN_URL, { timeout: WEB_POST_LOGIN_TIMEOUT_MS });
   await skipExtensionSetup(page);
