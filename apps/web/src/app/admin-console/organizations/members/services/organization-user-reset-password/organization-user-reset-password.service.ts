@@ -32,6 +32,7 @@ import {
 import {
   EncString as SdkEncString,
   OrganizationId as SdkOrganizationId,
+  UnsignedSharedKeyNamespace,
 } from "@bitwarden/sdk-internal";
 
 export type RecoverAccountRequest = {
@@ -92,7 +93,11 @@ export class OrganizationUserResetPasswordService {
     }
 
     // RSA Encrypt user key with organization's public key
-    const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(userKey, publicKey);
+    const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(
+      userKey,
+      publicKey,
+      UnsignedSharedKeyNamespace.AccountRecovery,
+    );
 
     return encryptedKey.encryptedString;
   }
