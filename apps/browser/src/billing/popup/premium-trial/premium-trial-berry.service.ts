@@ -14,7 +14,6 @@ import {
   switchMap,
 } from "rxjs";
 
-import { PremiumTrialChipBerry } from "@bitwarden/angular/billing/components/premium-trial";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import {
@@ -24,6 +23,7 @@ import {
 import { UserId } from "@bitwarden/common/types/guid";
 import { BILLING_DISK, StateProvider, UserKeyDefinition } from "@bitwarden/state";
 
+import { PremiumTrialChipBerry } from "./premium-trial-chip-berry";
 import {
   PremiumTrialTourStop,
   PremiumTrialProgressService,

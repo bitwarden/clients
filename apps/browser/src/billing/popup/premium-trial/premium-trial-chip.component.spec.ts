@@ -3,10 +3,7 @@ import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
-import {
-  PremiumTrialChipBerry,
-  PremiumTrialEndPromptService,
-} from "@bitwarden/angular/billing/components/premium-trial";
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   BillingAccountProfileStateService,
@@ -16,6 +13,7 @@ import {
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { DialogService } from "@bitwarden/components";
 
+import { PremiumTrialChipBerry } from "./premium-trial-chip-berry";
 import { PremiumTrialChipComponent } from "./premium-trial-chip.component";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
