@@ -3,12 +3,6 @@ import { createManagementProfile, ManagedSettingsService } from "@bitwarden/mana
 
 import { BrowserApi } from "../browser/browser-api";
 
-/**
- * How long startup waits for the initial managed-storage read before carrying on without it.
- * Some Chromium builds never answer `chrome.storage.managed.get()` (or answer tens of seconds
- * late), and startup blocks on this read, so an unresponsive area must not hang the extension.
- * The read itself is not abandoned: if it eventually answers, its profile is still applied.
- */
 const INITIAL_READ_TIMEOUT_MS = 5_000;
 
 /**
@@ -43,6 +37,8 @@ export class BrowserManagedConfigReader {
       void this.read();
     });
 
+    // This timeout block tries to guard against a call to spuriously-unresponsive browser managed
+    // storage, causing the browser extention to appear unresponsive during init.
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
     const timedOut = await Promise.race([
       this.read().then(() => false),
@@ -54,8 +50,7 @@ export class BrowserManagedConfigReader {
 
     if (timedOut) {
       this.logService.info(
-        `Managed configuration: initial read did not answer within ${INITIAL_READ_TIMEOUT_MS}ms; ` +
-          "continuing startup and applying it if it arrives.",
+        `Managed configuration: initial read did not answer within ${INITIAL_READ_TIMEOUT_MS}ms`,
       );
     }
   }
@@ -65,8 +60,8 @@ export class BrowserManagedConfigReader {
     try {
       const managed = await BrowserApi.getManagedStorage();
 
-      // Reads can overlap (the initial read may still be outstanding when a change triggers
-      // another), and a slow read must not overwrite a profile a newer read already applied.
+      // Because reads can race, a read must be dropped if this read finished after a different
+      // read started.
       if (generation < this.latestReadApplied) {
         return;
       }
