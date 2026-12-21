@@ -50,6 +50,10 @@ describe("PremiumTrialSubscriptionComponent", () => {
       .query(By.css(`[data-testid="${testId}"]`))
       ?.nativeElement.textContent.replace(/\s+/g, " ")
       .trim();
+  const listItems = () =>
+    fixture.debugElement
+      .queryAll(By.css('[data-testid="premium-trial-subscription-changes"] li'))
+      .map((li) => li.nativeElement.textContent.replace(/\s+/g, " ").trim());
 
   async function render() {
     const accountService = mock<AccountService>();
@@ -102,7 +106,7 @@ describe("PremiumTrialSubscriptionComponent", () => {
 
   afterEach(() => jest.restoreAllMocks());
 
-  it("shows the trial's end date and days left", async () => {
+  it("shows the trial's end date, days left and what happens next", async () => {
     await render();
 
     expect(text("premium-trial-subscription-title")).toBe("premiumTrialSubscriptionTitle");
@@ -110,6 +114,10 @@ describe("PremiumTrialSubscriptionComponent", () => {
     expect(text("premium-trial-subscription-dates")).toBe(
       "premiumTrialSubscriptionEndsOn|January 2, 2027|24",
     );
+    expect(listItems()).toEqual([
+      "premiumTrialSubscriptionNoCharge",
+      "premiumTrialSubscriptionSwitchToFree|January 2, 2027",
+    ]);
   });
 
   it("shows nothing once the trial no longer applies, as after a purchase", async () => {
@@ -145,7 +153,7 @@ describe("PremiumTrialSubscriptionComponent", () => {
     expect(text("premium-trial-subscription-upgrade")).toBe("premiumTrialKeepPremium");
   });
 
-  it("says the trial has ended under a plain Ended badge and offers Upgrade to Premium", async () => {
+  it("says the trial has ended and what changed, under a plain Ended badge, and offers Upgrade to Premium", async () => {
     trial$.next(endedTrial);
     await render();
 
@@ -163,6 +171,10 @@ describe("PremiumTrialSubscriptionComponent", () => {
       "premiumTrialSubscriptionPriceEnded|$1.65",
     );
     expect(text("premium-trial-subscription-upgrade")).toBe("upgradeToPremium");
+    expect(listItems()).toEqual([
+      "premiumTrialSubscriptionPaused",
+      "premiumTrialSubscriptionDataKept",
+    ]);
   });
 
   describe("upgrading", () => {

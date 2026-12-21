@@ -49,7 +49,11 @@
             | i18n
         }}
       </h3>
-      <ul bitTypography="body1" class="tw-m-0 tw-list-disc tw-ps-6">
+      <ul
+        bitTypography="body1"
+        class="tw-m-0 tw-list-disc tw-ps-6"
+        data-testid="premium-trial-subscription-changes"
+      >
         @if (ended()) {
           <li>{{ "premiumTrialSubscriptionPaused" | i18n }}</li>
           <li>{{ "premiumTrialSubscriptionDataKept" | i18n }}</li>
