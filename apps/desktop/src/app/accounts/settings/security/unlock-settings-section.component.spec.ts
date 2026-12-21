@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { mock } from "jest-mock-extended";
-import { firstValueFrom, of } from "rxjs";
+import { BehaviorSubject, firstValueFrom, of } from "rxjs";
 
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
@@ -63,6 +63,7 @@ describe("UnlockSettingsSectionComponent", () => {
   const i18nService = mock<I18nService>();
   const pinServiceAbstraction = mock<PinServiceAbstraction>();
   const desktopBiometricsService = mock<DesktopBiometricsService>();
+  let biometricsSupported$: BehaviorSubject<boolean>;
   const platformUtilsService = mock<PlatformUtilsService>();
   const logService = mock<LogService>();
   const validationService = mock<ValidationService>();
@@ -150,7 +151,8 @@ describe("UnlockSettingsSectionComponent", () => {
 
     // Set before the component is created: toSignal() subscribes during construction.
     vaultTimeoutSettingsService.isBiometricLockSet.mockResolvedValue(false);
-    desktopBiometricsService.canEnableBiometricUnlock.mockResolvedValue(false);
+    biometricsSupported$ = new BehaviorSubject(false);
+    desktopBiometricsService.canEnableBiometricUnlock$.mockReturnValue(biometricsSupported$);
     pinServiceAbstraction.isPinSet.mockResolvedValue(false);
     policyService.policiesByType$.mockReturnValue(of([null]));
     userVerificationService.hasMasterPassword.mockResolvedValue(false);
@@ -182,7 +184,7 @@ describe("UnlockSettingsSectionComponent", () => {
 
   describe("with biometric unlock on", () => {
     beforeEach(() => {
-      desktopBiometricsService.canEnableBiometricUnlock.mockResolvedValue(true);
+      biometricsSupported$.next(true);
       vaultTimeoutSettingsService.isBiometricLockSet.mockResolvedValue(true);
     });
 
@@ -269,7 +271,7 @@ describe("UnlockSettingsSectionComponent", () => {
   describe("shown settings", () => {
     it("shows the restart setting once turning biometric unlock on has saved", async () => {
       createComponent(DeviceType.WindowsDesktop);
-      desktopBiometricsService.canEnableBiometricUnlock.mockResolvedValue(true);
+      biometricsSupported$.next(true);
       biometricUnlockSettings.setUpIfNeeded.mockResolvedValue("ready");
       biometricUnlockSettings.enable.mockImplementation(async () => {
         vaultTimeoutSettingsService.isBiometricLockSet.mockResolvedValue(true);
@@ -282,29 +284,6 @@ describe("UnlockSettingsSectionComponent", () => {
       await render();
 
       expect(shown("requireMasterPasswordOnAppRestart")).toBe(true);
-    });
-
-    it("shows biometric unlock once biometrics become available", async () => {
-      jest.useFakeTimers();
-      try {
-        desktopBiometricsService.canEnableBiometricUnlock.mockResolvedValue(false);
-        // Created under fake timers, so they drive the polling.
-        createComponent();
-        refreshState();
-        fixture.detectChanges();
-        await jest.advanceTimersByTimeAsync(0);
-        fixture.detectChanges();
-        expect(shown("unlockWithBiometrics")).toBe(false);
-
-        desktopBiometricsService.canEnableBiometricUnlock.mockResolvedValue(true);
-        await jest.advanceTimersByTimeAsync(1000);
-        fixture.detectChanges();
-
-        expect(shown("unlockWithBiometrics")).toBe(true);
-      } finally {
-        fixture.destroy();
-        jest.useRealTimers();
-      }
     });
   });
 

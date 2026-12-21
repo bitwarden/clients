@@ -137,6 +137,7 @@ function baseProviders(page: SettingsPageId, device: DeviceType, unlock: UnlockS
       provide: DesktopBiometricsService,
       useValue: {
         canEnableBiometricUnlock: async () => unlock.biometricsSupported,
+        canEnableBiometricUnlock$: () => of(unlock.biometricsSupported),
         hasPersistentKey: async () => false,
       },
     },

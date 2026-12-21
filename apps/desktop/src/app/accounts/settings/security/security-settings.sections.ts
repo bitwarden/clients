@@ -38,8 +38,8 @@ import {
 } from "./unlock-settings-section.component";
 
 /**
- * Emits the stored unlock settings, read again on every refresh because PIN and biometric state
- * have no observables. Keeps the last state when a read fails.
+ * Emits the unlock settings state. The stored settings are read again on every refresh because PIN
+ * and biometric state have no observables; the last stored state is kept when a read fails.
  */
 function unlockSettingsState$(device: DeviceType): Observable<UnlockSettingsState> {
   const accountService = inject(AccountService);
@@ -51,13 +51,12 @@ function unlockSettingsState$(device: DeviceType): Observable<UnlockSettingsStat
 
   const read = async () => {
     const userId = await firstValueFrom(accountService.activeAccount$.pipe(getUserId));
-    const [supportsBiometric, pin, biometric, userHasMasterPassword] = await Promise.all([
-      biometricsService.canEnableBiometricUnlock(),
+    const [pin, biometric, userHasMasterPassword] = await Promise.all([
       pinService.isPinSet(userId),
       vaultTimeoutSettingsService.isBiometricLockSet(userId),
       userVerificationService.hasMasterPassword(),
     ]);
-    return { supportsBiometric, pin, biometric, userHasMasterPassword, userHasPinSet: pin };
+    return { pin, biometric, userHasMasterPassword, userHasPinSet: pin };
   };
 
   const stored$ = inject(SettingsSearchRefresh).refreshes$.pipe(
@@ -70,8 +69,17 @@ function unlockSettingsState$(device: DeviceType): Observable<UnlockSettingsStat
       ),
     ),
   );
-  return combineLatest([pinAllowedByPolicy$(accountService, inject(PolicyService)), stored$]).pipe(
-    map(([pinAllowedByPolicy, stored]) => ({ device, pinAllowedByPolicy, ...stored })),
+  return combineLatest([
+    pinAllowedByPolicy$(accountService, inject(PolicyService)),
+    biometricsService.canEnableBiometricUnlock$(),
+    stored$,
+  ]).pipe(
+    map(([pinAllowedByPolicy, supportsBiometric, stored]) => ({
+      device,
+      pinAllowedByPolicy,
+      supportsBiometric,
+      ...stored,
+    })),
   );
 }
 

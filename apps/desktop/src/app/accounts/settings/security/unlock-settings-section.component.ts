@@ -23,7 +23,6 @@ import { I18nPipe } from "@bitwarden/ui-common";
 
 import { SetPinComponent } from "../../../../auth/components/set-pin.component";
 import { BiometricUnlockSettingsService } from "../../../../key-management/biometrics/biometric-unlock-settings.service";
-import { DesktopBiometricsService } from "../../../../key-management/biometrics/desktop.biometrics.service";
 import { SettingDeclaration } from "../definitions/setting-definition";
 import { SettingsSearchRefresh } from "../search/settings-search-refresh";
 import { SettingsSwitchComponent } from "../shared/settings-switch.component";
@@ -75,7 +74,6 @@ export class UnlockSettingsSectionComponent implements OnInit {
 
   private readonly accountService = inject(AccountService);
   private readonly biometricUnlockSettings = inject(BiometricUnlockSettingsService);
-  private readonly biometricsService = inject(DesktopBiometricsService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialogService = inject(DialogService);
   private readonly formBuilder = inject(FormBuilder);
@@ -134,16 +132,6 @@ export class UnlockSettingsSectionComponent implements OnInit {
     this.saveOnChange(controls.autoPromptBiometrics, (value) =>
       this.biometricUnlockSettings.setAutoPrompt(this.currentUserId(), value),
     );
-
-    let supportsBiometric = await this.biometricsService.canEnableBiometricUnlock();
-    const timerId = setInterval(async () => {
-      const supported = await this.biometricsService.canEnableBiometricUnlock();
-      if (supported !== supportsBiometric) {
-        supportsBiometric = supported;
-        this.stateRefresh.refresh();
-      }
-    }, 1000);
-    this.destroyRef.onDestroy(() => clearInterval(timerId));
   }
 
   /** Sets the switches to the stored settings without saving them. */

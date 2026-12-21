@@ -1,7 +1,7 @@
 import { Signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, of } from "rxjs";
+import { BehaviorSubject, NEVER, of } from "rxjs";
 
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
@@ -42,6 +42,7 @@ describe("Security settings", () => {
   const userId = "user-id" as UserId;
 
   let biometricsService: MockProxy<DesktopBiometricsService>;
+  let biometricsSupported$: BehaviorSubject<boolean>;
   let logService: MockProxy<LogService>;
   let pinService: MockProxy<PinServiceAbstraction>;
   let platformUtilsService: MockProxy<PlatformUtilsService>;
@@ -60,7 +61,8 @@ describe("Security settings", () => {
 
     platformUtilsService.getDevice.mockReturnValue(DeviceType.MacOsDesktop);
     policyService.policiesByType$.mockReturnValue(of([]));
-    biometricsService.canEnableBiometricUnlock.mockResolvedValue(false);
+    biometricsSupported$ = new BehaviorSubject(false);
+    biometricsService.canEnableBiometricUnlock$.mockReturnValue(biometricsSupported$);
     pinService.isPinSet.mockResolvedValue(false);
     vaultTimeoutSettingsService.isBiometricLockSet.mockResolvedValue(false);
     userVerificationService.hasMasterPassword.mockResolvedValue(true);
@@ -106,7 +108,6 @@ describe("Security settings", () => {
 
       expect(pinService.isPinSet).toHaveBeenCalledTimes(2);
       expect(pinService.isPinSet).toHaveBeenLastCalledWith(userId);
-      expect(biometricsService.canEnableBiometricUnlock).toHaveBeenCalledTimes(2);
       expect(vaultTimeoutSettingsService.isBiometricLockSet).toHaveBeenCalledTimes(2);
       expect(userVerificationService.hasMasterPassword).toHaveBeenCalledTimes(2);
     });
@@ -135,7 +136,7 @@ describe("Security settings", () => {
       expect(lockVisible()).toBe(true);
     });
 
-    it("shows biometric settings only once a refresh finds biometrics are supported", async () => {
+    it("shows biometric settings once biometrics become available", async () => {
       vaultTimeoutSettingsService.isBiometricLockSet.mockResolvedValue(true);
       const bindings = searchSetup();
       const biometricsVisible = latest(bindings["unlockWithBiometrics"].visible);
@@ -145,8 +146,7 @@ describe("Security settings", () => {
       expect(biometricsVisible()).toBe(false);
       expect(autoPromptVisible()).toBe(false);
 
-      biometricsService.canEnableBiometricUnlock.mockResolvedValue(true);
-      await refresh();
+      biometricsSupported$.next(true);
 
       expect(biometricsVisible()).toBe(true);
       expect(autoPromptVisible()).toBe(true);
@@ -155,7 +155,7 @@ describe("Security settings", () => {
 
     it("shows require master password on restart on Windows with biometric unlock on", async () => {
       platformUtilsService.getDevice.mockReturnValue(DeviceType.WindowsDesktop);
-      biometricsService.canEnableBiometricUnlock.mockResolvedValue(true);
+      biometricsSupported$.next(true);
       vaultTimeoutSettingsService.isBiometricLockSet.mockResolvedValue(true);
       const bindings = searchSetup();
       const restartVisible = latest(bindings["requireMasterPasswordOnAppRestart"].visible);
@@ -190,7 +190,8 @@ describe("Security settings", () => {
       const policies$ = new BehaviorSubject<Policy[]>([]);
       policyService.policiesByType$.mockReturnValue(policies$);
       // A read that never settles shows the label does not depend on the stored state.
-      biometricsService.canEnableBiometricUnlock.mockReturnValue(new Promise(() => {}));
+      pinService.isPinSet.mockReturnValue(new Promise(() => {}));
+      biometricsService.canEnableBiometricUnlock$.mockReturnValue(NEVER);
       const labelKey = latest(searchSetup()["requireMasterPasswordOnAppRestart"].labelKey);
       expect(labelKey()).toBe("requireMasterPasswordOrPinOnAppRestart");
 
