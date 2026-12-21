@@ -5740,9 +5740,6 @@
   "businessName": {
     "message": "نام کسب و کار"
   },
-  "chooseYourPlan": {
-    "message": "طرح خود را انتخاب کنید"
-  },
   "choosePlan": {
     "message": "Choose plan"
   },
@@ -5841,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "محدود به $COUNT$ مجموعه",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "Limited to $COUNT$ shared folders",
     "placeholders": {
@@ -5870,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "اضافه کردن و اشتراک گذاری با کاربران نامحدود"
-  },
-  "createUnlimitedCollections": {
-    "message": "ایجاد مجموعه‌های نامحدود"
   },
   "createUnlimitedSharedFolders": {
     "message": "Create unlimited shared folders"
@@ -10991,26 +10976,14 @@
   "sponsoredFamilies": {
     "message": "خانواده‌های Bitwarden رایگان"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "خانواده‌های تحت حمایت"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "Non-member redemptions"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "خانواده‌های تحت حمایت وجود ندارند"
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "No redemptions yet"
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "Sponsored non-member families plans will display here"
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "No non-members have redeemed the Sponsored Family Plan."
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "اعضای سازمان شما واجد شرایط استفاده از نسخه رایگان خانواده‌های Bitwarden هستند. شما می‌توانید نسخه رایگان خانواده‌های Bitwarden را برای کارمندانی که عضو سازمان Bitwarden شما نیستند، حمایت کنید. حمایت از یک فرد غیر عضو مستلزم وجود صندلی آزاد در سازمان شما است."
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "Your members are eligible to redeem a Sponsored Families Plan. You can sponsor a Families plan for employees who are not members of your Bitwarden organization, but this will require available seats within your organization."
@@ -11018,26 +10991,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "زمانی که حمایت فعالی را حذف می‌کنید، پس از تاریخ تمدید سازمان تحت حمایت، یک صندلی در سازمان شما آزاد خواهد شد."
   },
-  "sponsoredFamiliesEligible": {
-    "message": "شما و خانواده‌تان واجد شرایط دریافت خانواده‌های Bitwarden رایگان هستید. با ایمیل شخصی خود بازخرید کنید تا اطلاعات خود را حتی زمانی که در محل کار نیستید ایمن نگه دارید."
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "You and your family are eligible for a Sponsored Families Plan at no additional cost to you. Redeem this plan with your personal email to keep your data secure and separate from your Bitwarden work account."
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "امروز برنامه رایگان Bitwarden برای خانواده‌های خود را بازخرید کنید تا اطلاعات خود را حتی زمانی که در محل کار نیستید ایمن نگه دارید."
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "طرح Bitwarden برای خانواده‌ها شامل"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "The Bitwarden Families plan includes"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "دسترسی پرمیوم برای حداکثر 6 کاربر"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "مجموعه‌های مشترک برای اعضای خانواده"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "Shared folders for family members"
@@ -11284,12 +11248,8 @@
   "migratedKeyConnector": {
     "message": "به رابط کلید منتقل شد"
   },
-  "paymentSponsored": {
-    "message": "لطفاً یک روش پرداخت برای ارتباط با سازمان ارائه دهید. نگران نباشید، ما هیچ هزینه ای از شما دریافت نمی‌کنیم مگر اینکه ویژگی‌های اضافی را انتخاب کنید یا حمایت مالی شما منقضی شود. "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "Please provide a payment method to associate with your family vault. Don't worry, we won't charge you anything unless you select additional features or your sponsorship expires.",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "Please provide a payment method to associate with your family vault. Don't worry, we won't charge you anything unless you select additional features or your sponsorship expires."
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "پیشنهاد حمایت مالی منقضی شده است. می‌توانید سازمانی را که ایجاد کرده‌اید حذف کنید تا در پایان دوره آزمایشی ۷ روزه خود از کسر هزینه جلوگیری کنید. در غیر این صورت ممکن است این درخواست را ببندید تا سازمان را حفظ کنید و مسئولیت صورتحساب را بر عهده بگیرید."
@@ -15671,15 +15631,6 @@
   "optionalOnPremHosting": {
     "message": "میزبانی اختیاری در محل"
   },
-  "upgradeFreeOrganization": {
-    "message": "سازمان $NAME$ خود را ارتقا دهید ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "احراز هویت SSO"
   },
@@ -15772,9 +15723,6 @@
   },
   "unlimitedSharing": {
     "message": "اشتراک‌گذاری نامحدود"
-  },
-  "unlimitedCollections": {
-    "message": "مجموعه‌های نامحدود"
   },
   "unlimitedSharedFolders": {
     "message": "Unlimited shared folders"
@@ -17491,9 +17439,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "قبلاً اشتراک دارید؟"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "صفحه اشتراک را در حساب ابری Bitwarden خود باز کنید و پرونده مجوز خود را بارگیری کنید. سپس به این صفحه برگردید و آن را در زیر بارگذاری کنید."
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "Open the subscription page on your Bitwarden account and download your license file. Then return to this screen and upload it below."
@@ -19504,11 +19449,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "There are no requests waiting for your decision."
+  "pamApprovalsEmptyDescription": {
+    "message": "You have no access requests to review and approve at the moment."
   },
-  "pamInboxEmptyTitle": {
-    "message": "Inbox zero"
+  "pamApprovalsEmptyTitle": {
+    "message": "No requests need approval"
   },
   "pamInboxLoadFailed": {
     "message": "Could not load inbox"

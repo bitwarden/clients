@@ -5740,9 +5740,6 @@
   "businessName": {
     "message": "שם העסק"
   },
-  "chooseYourPlan": {
-    "message": "בחר את התוכנית שלך"
-  },
   "choosePlan": {
     "message": "Choose plan"
   },
@@ -5841,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "מוגבל ל$COUNT$ אוספים",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "Limited to $COUNT$ shared folders",
     "placeholders": {
@@ -5870,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "הוסף ושתף עם כמות בלתי מוגבלת של משתמשים"
-  },
-  "createUnlimitedCollections": {
-    "message": "צור אוספים ללא הגבלה"
   },
   "createUnlimitedSharedFolders": {
     "message": "Create unlimited shared folders"
@@ -10991,26 +10976,14 @@
   "sponsoredFamilies": {
     "message": "Bitwarden למשפחות בחינם"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "משפחות המקבלות חסות"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "Non-member redemptions"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "אין משפחות המקבלות חסות"
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "No redemptions yet"
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "Sponsored non-member families plans will display here"
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "No non-members have redeemed the Sponsored Family Plan."
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "חברים של הארגון שלך זכאים ל־Bitwarden למשפחות בחינם. באפשרותך לתת חסות Bitwarden למשפחות עבור עובדים אשר לא חברים בארגון ה־Bitwarden שלך. נתינת חסות למי שלא חבר דורשת מקום זמין בתוך הארגון שלך."
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "Your members are eligible to redeem a Sponsored Families Plan. You can sponsor a Families plan for employees who are not members of your Bitwarden organization, but this will require available seats within your organization."
@@ -11018,26 +10991,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "כאשר אתה מסיר חסות פעילה, מקום בתוך הארגון שלך יהפוך לזמין לאחר תאריך החידוש של ארגון החסות."
   },
-  "sponsoredFamiliesEligible": {
-    "message": "אתה והמשפחה שלך זכאים ל־Bitwarden למשפחות בחינם. ממש עם הדוא\"ל האישי שלך כדי לשמור על אבטחת הנתונים שלך אפילו כשאתה לא בעבודה."
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "You and your family are eligible for a Sponsored Families Plan at no additional cost to you. Redeem this plan with your personal email to keep your data secure and separate from your Bitwarden work account."
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "ממש את תוכנית Bitwarden למשפחות בחינם שלך היום כדי לשמור על אבטחת הנתונים שלך אפילו כשאתה לא בעבודה."
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "התוכנית Bitwarden למשפחות כוללת"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "The Bitwarden Families plan includes"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "גישת פרימיום עד 6 משתמשים"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "אוספים משותפים עבור חברי משפחה"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "Shared folders for family members"
@@ -11284,12 +11248,8 @@
   "migratedKeyConnector": {
     "message": "העובר ל־Key Connector"
   },
-  "paymentSponsored": {
-    "message": "נא לספק שיטת תשלום לשיוך עם הארגון. אל דאגה, אנחנו לא נחייב אותך בכלום אלא אם תבחר תכונות נוספות או שהחסות שלך תפוג. "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "Please provide a payment method to associate with your family vault. Don't worry, we won't charge you anything unless you select additional features or your sponsorship expires.",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "Please provide a payment method to associate with your family vault. Don't worry, we won't charge you anything unless you select additional features or your sponsorship expires."
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "פג תוקפה של הצעת החסות. אתה יכול למחוק את הארגון שיצרת כדי להימנע מחיוב בסוף הניסיון בן 7 הימים שלך. אחרת אתה יכול לסגור הנחיה זו כדי להשאיר את הארגון ולקחת אחריות על החיוב."
@@ -15671,15 +15631,6 @@
   "optionalOnPremHosting": {
     "message": "אירוח מקומי אופציונלי"
   },
-  "upgradeFreeOrganization": {
-    "message": "שדרג את ארגון ה$NAME$ שלך ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "אימות SSO"
   },
@@ -15772,9 +15723,6 @@
   },
   "unlimitedSharing": {
     "message": "שיתוף ללא הגבלה"
-  },
-  "unlimitedCollections": {
-    "message": "אוספים ללא הגבלה"
   },
   "unlimitedSharedFolders": {
     "message": "Unlimited shared folders"
@@ -17491,9 +17439,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "Already have a subscription?"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "Open the subscription page on your Bitwarden cloud account and download your license file. Then return to this screen and upload it below."
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "Open the subscription page on your Bitwarden account and download your license file. Then return to this screen and upload it below."
@@ -19504,11 +19449,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "There are no requests waiting for your decision."
+  "pamApprovalsEmptyDescription": {
+    "message": "You have no access requests to review and approve at the moment."
   },
-  "pamInboxEmptyTitle": {
-    "message": "Inbox zero"
+  "pamApprovalsEmptyTitle": {
+    "message": "No requests need approval"
   },
   "pamInboxLoadFailed": {
     "message": "Could not load inbox"

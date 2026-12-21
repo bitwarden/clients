@@ -719,6 +719,12 @@
     "message": "Archiwizuj",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+  },
   "unArchive": {
     "message": "Usuń z archiwum"
   },
@@ -1526,6 +1532,15 @@
   "aboutFillAssistLabelV2": {
     "message": "O asystencie autouzupełniania"
   },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Autofill now works on more sites"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "Fill assist is now on. It uses rules built for popular sites' login pages to help Bitwarden autofill more reliably. You can turn it off anytime in Settings."
+  },
+  "goToSettings": {
+    "message": "Przejdź do ustawień"
+  },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "Zezwalaj witrynom na wykluczanie pól z autouzupełniania"
   },
@@ -1817,7 +1832,7 @@
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
   "info": {
-    "message": "Info",
+    "message": "Informacja",
     "description": "Screen reader label for an informational toast notification"
   },
   "warningCapitalized": {
@@ -3868,6 +3883,14 @@
   "sendTypeFile": {
     "message": "Plik"
   },
+  "fileSendUpgradeTitle": {
+    "message": "Wysyłaj pliki bez ryzyka",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
+  },
   "item": {
     "message": "Element"
   },
@@ -5321,7 +5344,7 @@
     "message": "Zaimportowano pomyślnie"
   },
   "importConfirmationBody": {
-    "message": "Pomyślnie zaimportowałeś elementy $AMOUNT$ do Bitwarden.",
+    "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
     "placeholders": {
       "amount": {
         "content": "$1",
@@ -5330,7 +5353,7 @@
     }
   },
   "importConfirmationBodySingular": {
-    "message": "Pomyślnie zaimportowałeś 1 element do Bitwarden."
+    "message": "Zaimportowano 1 element do Bitwarden."
   },
   "importConfirmationTipLabel": {
     "message": "Wskazówka:"
@@ -5627,7 +5650,7 @@
     "message": "Wybierz plik"
   },
   "maxFileSizeParam": {
-    "message": "Maks. rozmiar pliku: $SIZE$ MB",
+    "message": "Maksymalny rozmiar pliku: $SIZE$ MB",
     "placeholders": {
       "size": {
         "content": "$1",
@@ -6108,7 +6131,7 @@
     "message": "Nie znaleziono danych LastPass"
   },
   "incorrectUsernameOrPasswordV2": {
-    "message": "Nieprawidłowa nazwa użytkownika lub hasło."
+    "message": "Nazwa użytkownika lub hasło są nieprawidłowe."
   },
   "filePasswordProtectedSubtitle": {
     "message": "Przesłany plik jest chroniony hasłem. Wpisz hasło, aby kontynuować."
@@ -6138,10 +6161,10 @@
     "message": "Obsługiwane pliki: .kdbx"
   },
   "kdbxCorruptOrOutdated": {
-    "message": "Dane nie są poprawnie sformatowane. Sprawdź plik importu i spróbuj ponownie."
+    "message": "Dane nie są prawidłowo sformatowane. Sprawdź plik i spróbuj ponownie."
   },
   "kdbxWrongFileType": {
-    "message": "Ten plik nie jest prawidłową bazą danych KeePass (.kdbx). Wybierz plik .kdbx i spróbuj ponownie."
+    "message": "Plik nie jest prawidłową bazą danych KeePass (.kdbx). Wybierz plik .kdbx i spróbuj ponownie."
   },
   "kdbxFileTooLarge": {
     "message": "Baza danych KeePass jest zbyt duża."
@@ -6159,7 +6182,7 @@
     "message": "1 element nie został uwzględniony w tym eksporcie. Jest on chroniony regułą uprzywilejowanego dostępu, więc jego dane uwierzytelniające nie są dostępne na tym urządzeniu."
   },
   "exportExcludedGatedItems": {
-    "message": "$COUNT$ elementów nie zostało uwzględnionych w tym eksporcie. Są one chronione przez reguły uprzywilejowanego dostępu, więc ich dane uwierzytelniające nie są dostępne na tym urządzeniu.",
+    "message": "$COUNT$ items were not included in this export. They are protected by privileged access rules, so their credentials are not available on this device.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -6168,7 +6191,7 @@
     }
   },
   "exportSuccessSkippedAttachments": {
-    "message": "Podczas eksportu pominięto $COUNT$ uszkodzonych załączników. Wszystkie pozostałe dane sejfu i załączniki wyeksportowano pomyślnie.",
+    "message": "$COUNT$ corrupted attachments were skipped during export. All other vault data and attachments exported successfully.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -7456,7 +7479,7 @@
     "message": "Tylko użytkownicy sejfu z dostępem do udostępnionych folderów będą mogli zobaczyć elementy."
   },
   "bulkCollectionAssignmentWarning": {
-    "message": "Wybrałeś $TOTAL_COUNT$ elementów. Nie możesz zaktualizować $READONLY_COUNT$ elementów, ponieważ nie masz uprawnień do edycji.",
+    "message": "You have selected $TOTAL_COUNT$ items. You cannot update $READONLY_COUNT$ of the items because you do not have edit permissions.",
     "placeholders": {
       "total_count": {
         "content": "$1",
@@ -7557,7 +7580,7 @@
     "message": "1 element zostanie trwale przeniesiony do wybranego sejfu. Nie będziesz już właścicielem tego elementu."
   },
   "personalItemsVaultTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ elementów zostanie trwale przeniesionych do wybranego sejfu. Nie będziesz już właścicielem tych elementów.",
+    "message": "$PERSONAL_ITEMS_COUNT$ items will be permanently transferred to the selected vault. You will no longer own these items.",
     "placeholders": {
       "personal_items_count": {
         "content": "$1",
@@ -8252,19 +8275,19 @@
     "message": "I jeszcze więcej!"
   },
   "builtInVerificationCodes": {
-    "message": "Built-in verification codes"
+    "message": "Wbudowana aplikacja uwierzytelniająca"
   },
   "reportsOnRiskyPasswords": {
-    "message": "Reports on risky passwords"
+    "message": "Raporty zagrożonych haseł"
   },
   "secureFileStorageAndSharing": {
-    "message": "Secure file storage and sharing"
+    "message": "Bezpieczne przechowywanie i udostępnianie plików"
   },
   "trustedEmergencyContacts": {
-    "message": "Trusted emergency contacts"
+    "message": "Zaufane kontakty awaryjne"
   },
   "prioritySupport247": {
-    "message": "24/7 priority support"
+    "message": "Priorytetowe wsparcie 24/7"
   },
   "advancedOnlineSecurity": {
     "message": "Zaawansowane bezpieczeństwo online"
@@ -9108,7 +9131,7 @@
     }
   },
   "fillLoginPopUpPromptsChooseLogin": {
-    "message": "Wybierz login dla $ORIGIN$",
+    "message": "Wybierz dane logowania dla $ORIGIN$",
     "description": "Label for the list of logins offered for a website's browser login pop-up prompt",
     "placeholders": {
       "origin": {
@@ -9158,7 +9181,7 @@
     "message": "Masz już oczekujące zamówienie na tę pozycję."
   },
   "pamLeaseExpires": {
-    "message": "Wygasa o $DATE$ o $TIME$",
+    "message": "Wygasa $DATE$ o $TIME$",
     "placeholders": {
       "date": {
         "content": "$1",
@@ -9171,7 +9194,7 @@
     }
   },
   "pamLeaseExpiresToday": {
-    "message": "Wygasa dzisiaj o godzinie $TIME$",
+    "message": "Wygasa dzisiaj o $TIME$",
     "placeholders": {
       "time": {
         "content": "$1",
@@ -9595,6 +9618,12 @@
   "itemRestoreFailed": {
     "message": "Wystąpił błąd. Spróbuj przywrócić ponownie.",
     "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Store passports, IDs, digital receipts, and more in your vault with encryption."
   },
   "confirmingYourUpgrade": {
     "message": "Potwierdzanie ulepszenie",
