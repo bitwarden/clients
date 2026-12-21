@@ -15,6 +15,8 @@ jest.mock("@bitwarden/sdk-internal", () => ({
 
 // Mirrors CONNECTION_TIMEOUT_MS in the transport, which is not exported.
 const CONNECTION_TIMEOUT_MS = 5_000;
+// Mirrors RECONNECTION_INTERVAL_MS in the transport, which is not exported.
+const RECONNECTION_INTERVAL_MS = 10_000;
 const PROXY_CONNECTED = { command: "connected" };
 
 type Listener<T> = (value: T) => void;
@@ -35,19 +37,32 @@ const OUTGOING_MESSAGE = {
 function fakePort() {
   const messageListeners: Listener<unknown>[] = [];
   const disconnectListeners: Listener<void>[] = [];
+  const event = <T>(listeners: Listener<T>[]) => ({
+    addListener: (l: Listener<T>) => listeners.push(l),
+    removeListener: (l: Listener<T>) => {
+      const index = listeners.indexOf(l);
+      if (index !== -1) {
+        listeners.splice(index, 1);
+      }
+    },
+  });
 
   return {
-    onMessage: { addListener: (l: Listener<unknown>) => messageListeners.push(l) },
-    onDisconnect: { addListener: (l: Listener<void>) => disconnectListeners.push(l) },
+    onMessage: event(messageListeners),
+    onDisconnect: event(disconnectListeners),
     postMessage: jest.fn(),
     disconnect: jest.fn(),
-    deliver: (message: unknown) => messageListeners.forEach((l) => l(message)),
-    dropFromFarEnd: () => disconnectListeners.forEach((l) => l()),
+    deliver: (message: unknown) => [...messageListeners].forEach((l) => l(message)),
+    dropFromFarEnd: () => [...disconnectListeners].forEach((l) => l()),
+    listenerCount: () => messageListeners.length + disconnectListeners.length,
   };
 }
 
 describe("DesktopIpcTransport", () => {
+  /** The port handed out by the first connection attempt. */
   let port: ReturnType<typeof fakePort>;
+  /** Every port handed out so far, one per connection attempt. */
+  let ports: ReturnType<typeof fakePort>[];
   let transport: DesktopIpcTransport;
 
   /** Starts the transport and lets `connect()` open the port and register its listeners. */
@@ -70,7 +85,12 @@ describe("DesktopIpcTransport", () => {
     port = fakePort();
 
     jest.spyOn(BrowserApi, "permissionsGranted").mockResolvedValue(true);
-    jest.spyOn(BrowserApi, "connectNative").mockReturnValue(port as any);
+    ports = [];
+    jest.spyOn(BrowserApi, "connectNative").mockImplementation(() => {
+      const next = ports.length === 0 ? port : fakePort();
+      ports.push(next);
+      return next as any;
+    });
 
     transport = new DesktopIpcTransport(mock<IpcClient>(), mock<LogService>(), jest.fn());
   });
@@ -114,6 +134,58 @@ describe("DesktopIpcTransport", () => {
 
       await expect(send).resolves.toBeUndefined();
       expect(port.postMessage).toHaveBeenCalled();
+    });
+  });
+
+  // Firefox keeps a port's listeners, and everything they capture, alive until they are removed,
+  // even after the port has disconnected. Every abandoned port must be left without listeners.
+  describe("listener cleanup", () => {
+    it("removes both listeners when the connection attempt times out", async () => {
+      await startConnecting();
+      expect(port.listenerCount()).toBe(2);
+
+      await jest.advanceTimersByTimeAsync(CONNECTION_TIMEOUT_MS + 1);
+
+      expect(port.disconnect).toHaveBeenCalled();
+      expect(port.listenerCount()).toBe(0);
+    });
+
+    it("removes both listeners when the far end disconnects", async () => {
+      await startConnecting();
+
+      port.dropFromFarEnd();
+
+      expect(port.listenerCount()).toBe(0);
+    });
+
+    it("removes both listeners when an established connection is lost", async () => {
+      await startConnecting();
+      port.deliver(PROXY_CONNECTED);
+      await jest.advanceTimersByTimeAsync(0);
+      expect(port.listenerCount()).toBe(2);
+
+      port.dropFromFarEnd();
+
+      expect(port.listenerCount()).toBe(0);
+    });
+
+    it("keeps listeners bounded across repeated reconnect attempts", async () => {
+      const attempts = 50;
+      await startConnecting();
+
+      // Alternate the two ways an attempt fails: the far end drops the port, or the attempt is
+      // left to time out. Either way the next timer tick opens a new port.
+      for (let attempt = 0; attempt < attempts; attempt++) {
+        if (attempt % 2 === 0) {
+          ports[ports.length - 1].dropFromFarEnd();
+        }
+        await jest.advanceTimersByTimeAsync(RECONNECTION_INTERVAL_MS);
+      }
+
+      expect(ports.length).toBe(attempts + 1);
+      const abandoned = ports.slice(0, -1);
+      expect(abandoned.map((p) => p.listenerCount())).toEqual(abandoned.map(() => 0));
+      expect(ports[ports.length - 1].listenerCount()).toBe(2);
     });
   });
 });

@@ -115,6 +115,9 @@ export class DesktopIpcTransport {
     }
 
     let activePort: NativePort | undefined;
+    // Removes this attempt's port listeners. Firefox keeps a port's listeners (and anything they
+    // capture, including the port) alive until they are removed, even after the port disconnects.
+    let release: (() => void) | undefined;
     try {
       const port = BrowserApi.connectNative("com.8bit.bitwarden");
       activePort = port;
@@ -125,7 +128,7 @@ export class DesktopIpcTransport {
       });
       this.setState({ kind: "connecting", port, ready, settle });
 
-      port.onMessage.addListener((ipcMessage: any) => {
+      const onMessage = (ipcMessage: any) => {
         if (isProxyConnectedMessage(ipcMessage)) {
           this.setState({ kind: "connected", port });
           this.logService.info("[IPC] Connected to Bitwarden Desktop App Transport");
@@ -143,11 +146,11 @@ export class DesktopIpcTransport {
             ipcMessage.message.topic,
           ),
         );
-      });
+      };
 
-      // Register the disconnect handler before awaiting the discover handshake so that a
-      // disconnect during the handshake window (e.g. the desktop app closing) is still handled.
-      port.onDisconnect.addListener(() => {
+      const onDisconnect = () => {
+        release?.();
+
         if (this.currentState().kind === "connected") {
           this.logService.warning("[IPC] Disconnected from Bitwarden Desktop App Transport");
         }
@@ -156,7 +159,17 @@ export class DesktopIpcTransport {
 
         // Suppress error message
         void chrome.runtime.lastError;
-      });
+      };
+
+      release = () => {
+        port.onMessage.removeListener(onMessage);
+        port.onDisconnect.removeListener(onDisconnect);
+      };
+
+      port.onMessage.addListener(onMessage);
+      // Register the disconnect handler before awaiting the discover handshake so that a
+      // disconnect during the handshake window (e.g. the desktop app closing) is still handled.
+      port.onDisconnect.addListener(onDisconnect);
 
       // Wait for the proxy to report a connection, bounded by a timeout so a proxy that opens the
       // port but never reports a connection (and never disconnects) can't leave us stuck here forever.
@@ -167,7 +180,9 @@ export class DesktopIpcTransport {
 
       if (this.currentState().kind !== "connected") {
         // Either we timed out waiting for the proxy, or the port disconnected mid-attempt.
-        // Explicitly tear down the port
+        // Explicitly tear down the port. A local disconnect does not fire onDisconnect, so release
+        // the listeners here.
+        release();
         port.disconnect();
         this.setState({ kind: "disconnected" });
         return;
@@ -190,6 +205,7 @@ export class DesktopIpcTransport {
       this.logService.error("[IPC] Failed to connect to Bitwarden Desktop App", e);
       // Explicitly disconnect the port to avoid leaking the native port and its spawned
       // desktop_proxy process when the handshake fails (e.g. the desktop app is unreachable).
+      release?.();
       activePort?.disconnect();
       this.setState({ kind: "disconnected" });
     }
