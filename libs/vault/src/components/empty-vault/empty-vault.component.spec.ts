@@ -81,6 +81,30 @@ describe("EmptyVaultComponent", () => {
       expect(fixture.nativeElement.textContent).toContain("emptyVaultsDescription");
     });
 
+    it("keeps the standard title when only a description is given", () => {
+      fixture.componentRef.setInput("vaultEmptyTitle", undefined);
+      fixture.componentRef.setInput("scope", { type: VaultScopeType.MyVault } satisfies VaultScope);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain("noItemsInMyVault");
+      expect(fixture.nativeElement.textContent).toContain("Override description");
+    });
+
+    it("applies overrides that arrive after the empty vault has rendered", () => {
+      fixture.componentRef.setInput("vaultEmptyTitle", undefined);
+      fixture.componentRef.setInput("vaultEmptyDescription", undefined);
+      fixture.componentRef.setInput("scope", { type: VaultScopeType.MyVault } satisfies VaultScope);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).toContain("noItemsInMyVault");
+
+      fixture.componentRef.setInput("vaultEmptyTitle", "Override title");
+      fixture.componentRef.setInput("vaultEmptyDescription", "Override description");
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain("Override title");
+      expect(fixture.nativeElement.textContent).toContain("Override description");
+    });
+
     it("replaces the multi-vault title and description when every vault is empty", () => {
       fixture.componentRef.setInput("scope", {
         type: VaultScopeType.AllItems,
