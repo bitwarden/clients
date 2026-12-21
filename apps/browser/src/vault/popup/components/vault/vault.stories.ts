@@ -6,10 +6,7 @@ import { applicationConfig, componentWrapperDecorator, Meta, StoryObj } from "@s
 import { BehaviorSubject, NEVER, of } from "rxjs";
 
 import { CollectionService, OrganizationUserApiService } from "@bitwarden/admin-console/common";
-import {
-  PremiumTrialChipBerry,
-  PremiumTrialEndPromptService,
-} from "@bitwarden/angular/billing/components/premium-trial";
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { WINDOW } from "@bitwarden/angular/services/injection-tokens";
 import { NudgesService, NudgeType, PremiumUpsellService } from "@bitwarden/angular/vault";
 import { AutomaticUserConfirmationService } from "@bitwarden/auto-confirm/angular";
@@ -92,6 +89,7 @@ import {
   PremiumTrialBerry,
   PremiumTrialBerryService,
 } from "../../../../billing/popup/premium-trial/premium-trial-berry.service";
+import { PremiumTrialChipBerry } from "../../../../billing/popup/premium-trial/premium-trial-chip-berry";
 import { PremiumTrialTourService } from "../../../../billing/popup/premium-trial/premium-trial-tour.service";
 import { PremiumTrialWelcomeService } from "../../../../billing/popup/premium-trial/premium-trial-welcome.service";
 import { PopupWidthOptions } from "../../../../platform/browser/browser-popup-utils";
