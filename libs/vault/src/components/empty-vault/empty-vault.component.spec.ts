@@ -147,6 +147,32 @@ describe("EmptyVaultComponent", () => {
       expect(fixture.nativeElement.textContent).not.toContain("Override title");
     });
 
+    it("leaves the My items title and description alone", () => {
+      const myItemsCollectionId = "aaaa1111-bbbb-4ccc-8ddd-eeee11112222" as any;
+      fixture.componentRef.setInput("scope", {
+        type: VaultScopeType.Organization,
+        organizationId: "org-1" as any,
+        collectionId: myItemsCollectionId,
+      } satisfies VaultScope);
+      fixture.componentRef.setInput("defaultCollectionId", myItemsCollectionId);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain("emptyMyItems");
+      expect(fixture.nativeElement.textContent).not.toContain("Override title");
+    });
+
+    it("leaves a shared folder's title and description alone", () => {
+      fixture.componentRef.setInput("scope", {
+        type: VaultScopeType.Organization,
+        organizationId: "org-1" as any,
+      } satisfies VaultScope);
+      fixture.componentRef.setInput("sharedFolderName", "Engineering");
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain("noItemsInSharedFolder");
+      expect(fixture.nativeElement.textContent).not.toContain("Override title");
+    });
+
     it("leaves the no-search-matches title alone", () => {
       fixture.componentRef.setInput("hasItems", true);
       fixture.componentRef.setInput("filterValues", { search: "abc" });
