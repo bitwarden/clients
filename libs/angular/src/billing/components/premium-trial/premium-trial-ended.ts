@@ -9,12 +9,11 @@ import {
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 
 /**
- * Whether the active user's reverse Premium trial has ended and they have no other source of
- * premium. Such a user never had a subscription, so messaging about lost premium access should
- * say their trial ended, not that a subscription did. Call from an injection context.
+ * Whether `premiumTrial$` reports that the active user's reverse Premium trial has ended. Call
+ * from an injection context.
  *
- * It stays `true` for a user who later bought Premium and let it lapse: the client cannot tell
- * that apart from a trial that simply ended.
+ * Also `true` for a user who was given a trial and later lost paid or organization Premium: the
+ * client only knows the trial's end date.
  */
 export function injectPremiumTrialEnded(): Signal<boolean> {
   const accountService = inject(AccountService);

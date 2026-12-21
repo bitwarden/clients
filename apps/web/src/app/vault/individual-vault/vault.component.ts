@@ -520,7 +520,6 @@ export class VaultComponent implements OnInit {
     { initialValue: false },
   );
 
-  /** The user never had a subscription if what ended was their reverse Premium trial. */
   protected readonly premiumTrialEnded = injectPremiumTrialEnded();
 
   protected readonly showSubscriptionEndedMessaging = computed(

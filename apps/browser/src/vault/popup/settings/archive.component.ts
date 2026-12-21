@@ -155,7 +155,6 @@ export class ArchiveComponent implements OnInit {
     }),
   );
 
-  /** The user never had a subscription if what ended was their reverse Premium trial. */
   protected readonly premiumTrialEnded = injectPremiumTrialEnded();
 
   protected showSubscriptionEndedMessaging$ = this.userId$.pipe(

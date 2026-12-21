@@ -101,7 +101,6 @@ export class VaultListTableComponent<C extends CipherViewLike> {
   readonly onAddItemDialog = output<void>();
   readonly onImport = output<void>();
 
-  /** The user never had a subscription if what ended was their reverse Premium trial. */
   protected readonly premiumTrialEnded = injectPremiumTrialEnded();
 
   protected readonly showPremiumCallout = computed(
