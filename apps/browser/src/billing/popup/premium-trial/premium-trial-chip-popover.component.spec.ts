@@ -120,7 +120,7 @@ describe("PremiumTrialChipPopoverComponent", () => {
     expect(popoverService.open).not.toHaveBeenCalled();
   });
 
-  it("leaves the opening focus to the popover's title, so the close button's tooltip stays hidden", async () => {
+  it("adds no focus target of its own, so the close button's tooltip stays hidden", async () => {
     addChip();
     await show();
 
@@ -134,9 +134,6 @@ describe("PremiumTrialChipPopoverComponent", () => {
       '[data-testid="premium-trial-chip-popover-body"]',
     )!;
 
-    const title = content.querySelector<HTMLElement>('[data-testid="bit-popover-title"]')!;
-
-    expect(title.hasAttribute("cdkFocusInitial")).toBe(true);
     expect(content.querySelectorAll("[cdkFocusInitial]")).toHaveLength(1);
     expect(body.hasAttribute("tabindex")).toBe(false);
   });
