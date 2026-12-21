@@ -72,7 +72,7 @@ class PremiumTrialBerryStoryComponent {
       iconActive: SettingsActive,
       notification: true,
     },
-  ] as const;
+  ];
 }
 
 const meta: Meta<PremiumTrialBerryStoryComponent> = {
