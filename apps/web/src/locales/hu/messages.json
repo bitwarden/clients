@@ -5740,9 +5740,6 @@
   "businessName": {
     "message": "Vállalkozás neve"
   },
-  "chooseYourPlan": {
-    "message": "Díjcsomag választás"
-  },
   "choosePlan": {
     "message": "Csomag kiválasztása"
   },
@@ -5841,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "$COUNT$ gyűjteményre korlátozva",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "$COUNT$ megosztott mappára korlátozva",
     "placeholders": {
@@ -5870,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "Hozzáadás és megosztás legfeljebb korlátlan felhasználóval"
-  },
-  "createUnlimitedCollections": {
-    "message": "Korlátlan gyűjtemény létrehozása"
   },
   "createUnlimitedSharedFolders": {
     "message": "Korlátlan számú megosztott mappa létrehozása"
@@ -10991,26 +10976,14 @@
   "sponsoredFamilies": {
     "message": "Díjmentes Bitwarden családi csomag"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "Szponzorált családok"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "Nem-tagi beváltások"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "Nincsenek szponzorált családok."
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "Még nincsenek beváltások."
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "A szponzorált, nem-tag családok csomagjai itt jelennek meg."
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "Még egyetlen nem-tag sem váltotta be a Sszponzorált Családi csomagot."
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "A szervezet tagjai jogosultak a Free Bitwarden Families programra. Ingyenes Bitwarden Családokat szponzorálhatunk olyan alkalmazottak számára, akik nem tagjai Bitwarden szervezetének. A nem-tag szponzorálásához a szervezeten belül rendelkezésre álló hely szükséges."
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "A tagok jogosultak a Szponzorált családok csomag beváltására. Szponzorálhatunk egy Családok csomagot olyan alkalmazottak számára, akik nem tagjai a Bitwarden szervezetnek, de ehhez szabad helyekre van szükség a szervezetünkön belül."
@@ -11018,26 +10991,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "Amikor eltávolítunk egy aktív szponzorációt, a szponzorált szervezet megújítási dátuma után elérhető lesz egy hely a szervezeten belül."
   },
-  "sponsoredFamiliesEligible": {
-    "message": "A felhasználó és családja jogosult az ingyenes Bitwarden családok programra. Váltsuk ezt be személyes email címmel, hogy az adatok biztonságban legyenek még akkor is, amikor éppen nem dolgozunk."
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "Mi és családunk jogosult a Szponzorált Családok csomagra, további költségek nélkül. Váltsuk be ezt a csomagot személyes emailünkkel, hogy adataink biztonságban legyenek és elkülönüljenek a Bitwarden munkahelyi fiókjától."
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "Váltsuk be ingyenes Bitwarden családoknak előfizetést még ma, hogy az adatok biztonságban legyenek, még akkor is, amikor éppen nem dolgozunk."
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "A Bitwarden családoknak csomag tartalmazza:"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "A Bitwarden Családok csomag tartalmazza:"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "Prémium hozzáférés legfeljebb 6 felhasználónak"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "Megosztott gyűjtemények a családi tagoknak"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "Megosztott mappák a családi tagoknak"
@@ -11284,12 +11248,8 @@
   "migratedKeyConnector": {
     "message": "Áttérve kulcskapcsolóra"
   },
-  "paymentSponsored": {
-    "message": "Adjunk meg egy, a szervezethez társítandó fizetési módot. Nem kell aggódni, nem kerül semmi felszámításra, hacsak nem választunk további funkciókat vagy ha szponzorálás lejár. "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "Adjunk meg egy fizetési módot a családi széfhez társításhoz. Ne aggódjunk, nem lesz felszámítva semmi, hacsak nem választunk kiegészítő funkciókat vagy ha a szponzoráció lejár.",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "Adjunk meg egy fizetési módot a családi széfhez társításhoz. Ne aggódjunk, nem lesz felszámítva semmi, hacsak nem választunk kiegészítő funkciókat vagy ha a szponzoráció lejár."
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "A szponzorálási ajánlat lejárt, törölhető a létrehozott szervezet a 7 napos próbaidőszak végén jelentkező díj elkerüléséért. Ellenkező esetben bezárhatjuk ezt az üzenetet a szervezet megtartásához és a számlázási felelősség vállalásához."
@@ -15671,15 +15631,6 @@
   "optionalOnPremHosting": {
     "message": "Választható helyszín tárhely"
   },
-  "upgradeFreeOrganization": {
-    "message": "$NAME$ szervezet áttérés ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "SSO hitelesítés"
   },
@@ -15772,9 +15723,6 @@
   },
   "unlimitedSharing": {
     "message": "Korlátlan megosztás"
-  },
-  "unlimitedCollections": {
-    "message": "Korlátlan gyűjtemény"
   },
   "unlimitedSharedFolders": {
     "message": "Korlátlan megosztott mappa"
@@ -17491,9 +17439,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "Már van előfizetés?"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "Nyissuk meg az előfizetési oldalt Bitwarden felhőfiókjában és töltsük le licensz fájlt. Ezután térjünk vissza erre a képernyőre és töltsük fel lentebb."
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "Nyissuk meg az előfizetési oldalt Bitwarden fiókban és töltsük le a licensz fájlt. Ezután térjünk vissza erre a képernyőre és töltsük fel lentebb."
@@ -19504,11 +19449,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "Nincsenek kérések, amelyek döntésre várnak."
+  "pamApprovalsEmptyDescription": {
+    "message": "You have no access requests to review and approve at the moment."
   },
-  "pamInboxEmptyTitle": {
-    "message": "Nincs új beérkezett üzenet."
+  "pamApprovalsEmptyTitle": {
+    "message": "No requests need approval"
   },
   "pamInboxLoadFailed": {
     "message": "Nem sikerült betölteni a beérkező levelek mappát."

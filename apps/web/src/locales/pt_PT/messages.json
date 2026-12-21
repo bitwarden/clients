@@ -1913,10 +1913,10 @@
     "message": "Selecionar linha"
   },
   "selectionOptions": {
-    "message": "Selection options"
+    "message": "Opções de seleção"
   },
   "selectCurrentPage": {
-    "message": "Select current page"
+    "message": "Selecionar página atual"
   },
   "showingItemRange": {
     "message": "A mostrar $START$ - $END$ de $TOTAL$",
@@ -2769,7 +2769,7 @@
     "message": "Utilize pastas para organizar os itens do cofre. São apenas para si. Mais ninguém as verá ou utilizará."
   },
   "emptyVaultsDescription": {
-    "message": "Adicione credenciais, identificações, cartões e outros itens para começar."
+    "message": "Adicione credenciais, documentos de identificação, cartões e outros itens para começar."
   },
   "emptyFavorites": {
     "message": "Não adicionou nenhum item aos favoritos"
@@ -5740,9 +5740,6 @@
   "businessName": {
     "message": "Nome da empresa"
   },
-  "chooseYourPlan": {
-    "message": "Escolha o seu plano"
-  },
   "choosePlan": {
     "message": "Escolher plano"
   },
@@ -5841,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "Limitado a $COUNT$ coleções",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "Limitado a $COUNT$ pastas partilhadas",
     "placeholders": {
@@ -5870,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "Adicione e partilhe com um número ilimitado de utilizadores"
-  },
-  "createUnlimitedCollections": {
-    "message": "Criar coleções ilimitadas"
   },
   "createUnlimitedSharedFolders": {
     "message": "Criar pastas partilhadas ilimitadas"
@@ -10991,26 +10976,14 @@
   "sponsoredFamilies": {
     "message": "Plano Familiar gratuito Bitwarden"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "Planos familiares patrocinados"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "Resgates por não membros"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "Sem planos familiares patrocinados"
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "Ainda não há resgates"
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "Os planos familiares patrocinados para não membros serão apresentados aqui"
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "Nenhum não membro resgatou o Plano Familiar Patrocinado."
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "Os membros da sua organização são elegíveis para o plano Familiar Bitwarden gratuito. Pode patrocinar planos Familiares Bitwarden gratuitos para empregados que não sejam membros da sua organização Bitwarden. O patrocínio de um não membro requer um lugar disponível na sua organização."
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "Os seus membros são elegíveis para resgatar um Plano Familiar Patrocinado. Pode patrocinar um plano Familiar para funcionários que não sejam membros da sua organização Bitwarden, mas isso requer lugares disponíveis na sua organização."
@@ -11018,26 +10991,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "Quando remover um patrocínio ativo, ficará disponível um lugar na sua organização após a data de renovação da organização patrocinada."
   },
-  "sponsoredFamiliesEligible": {
-    "message": "O utilizador e a sua família são elegíveis para o plano Familiar gratuito Bitwarden. Resgate com o seu e-mail pessoal para manter os seus dados seguros mesmo quando não estiver no trabalho."
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "É elegível, juntamente com a sua família, para um Plano Familiar Patrocinado sem custos adicionais. Resgate este plano com o seu e-mail pessoal para manter os seus dados seguros e separados da sua conta Bitwarden profissional."
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "Resgate hoje mesmo o seu plano Familiar gratuito Bitwarden para manter os seus dados seguros mesmo quando não está no trabalho."
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "O plano Bitwarden Familiar inclui"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "O plano Familiar Bitwarden inclui"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "Acesso Premium para um máximo de 6 utilizadores"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "Coleções partilhadas para membros familiares"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "Pastas partilhadas para membros da família"
@@ -11284,12 +11248,8 @@
   "migratedKeyConnector": {
     "message": "Migrado para o Key Connector"
   },
-  "paymentSponsored": {
-    "message": "Indique um método de pagamento para associar à organização. Não se preocupe, não lhe cobraremos nada, a menos que selecione funcionalidades adicionais ou que o seu patrocínio expire. "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "Forneça um método de pagamento para associar ao seu cofre familiar. Não se preocupe, não lhe cobraremos nada, a menos que selecione funcionalidades adicionais ou que o seu patrocínio expire.",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "Forneça um método de pagamento para associar ao seu cofre familiar. Não se preocupe, não lhe cobraremos nada, a menos que selecione funcionalidades adicionais ou que o seu patrocínio expire."
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "A oferta de patrocínio expirou. Pode eliminar a organização que criou para evitar uma cobrança no final do período experimental de 7 dias. Caso contrário, pode fechar esta mensagem para manter a organização e assumir a responsabilidade pela faturação."
@@ -15671,15 +15631,6 @@
   "optionalOnPremHosting": {
     "message": "Alojamento opcional no local"
   },
-  "upgradeFreeOrganization": {
-    "message": "Atualize o seu plano $NAME$ da organização ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "Autenticação SSO"
   },
@@ -15772,9 +15723,6 @@
   },
   "unlimitedSharing": {
     "message": "Partilha ilimitada"
-  },
-  "unlimitedCollections": {
-    "message": "Coleções ilimitadas"
   },
   "unlimitedSharedFolders": {
     "message": "Pastas partilhadas ilimitadas"
@@ -17491,9 +17439,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "Já tem uma subscrição?"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "Abra a página de subscrição da sua conta Bitwarden na cloud e transfira o ficheiro de licença. Depois, regresse a este ecrã e carregue-o abaixo."
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "Abra a página da subscrição na sua conta Bitwarden e transfira o ficheiro de licença. Em seguida, volte a este ecrã e carregue-o abaixo."
@@ -19504,11 +19449,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "Não existem pedidos a aguardar a sua decisão."
+  "pamApprovalsEmptyDescription": {
+    "message": "Não tem pedidos de acesso para rever e aprovar neste momento."
   },
-  "pamInboxEmptyTitle": {
-    "message": "Tudo em dia"
+  "pamApprovalsEmptyTitle": {
+    "message": "Não existem pedidos por aprovar"
   },
   "pamInboxLoadFailed": {
     "message": "Não foi possível carregar a caixa de entrada"

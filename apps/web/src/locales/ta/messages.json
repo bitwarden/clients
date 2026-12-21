@@ -5740,9 +5740,6 @@
   "businessName": {
     "message": "வணிகத்தின் பெயர்"
   },
-  "chooseYourPlan": {
-    "message": "உங்கள் திட்டத்தைத் தேர்ந்தெடுக்கவும்"
-  },
   "choosePlan": {
     "message": "திட்டத்தைத் தேர்ந்தெடுக்கவும்"
   },
@@ -5841,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "$COUNT$ சேகரிப்புகளுக்கு மட்டுமே",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "$COUNT$ பகிர்ந்த கோப்புறைகளுக்கு மட்டுமே வரம்பிடப்பட்டது",
     "placeholders": {
@@ -5870,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "வரம்பற்ற பயனர்களைச் சேர்க்கவும் மற்றும் பகிரவும்"
-  },
-  "createUnlimitedCollections": {
-    "message": "வரம்பற்ற சேகரிப்புகளை உருவாக்கவும்"
   },
   "createUnlimitedSharedFolders": {
     "message": "வரம்பற்ற பகிர்ந்த கோப்புறைகளை உருவாக்கவும்"
@@ -10991,26 +10976,14 @@
   "sponsoredFamilies": {
     "message": "இலவச Bitwarden குடும்பங்கள்"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "Sponsor செய்யப்பட்ட குடும்பங்கள்"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "உறுப்பினர் அல்லாதவர்களின் மீட்புகள்"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "Sponsor செய்யப்பட்ட குடும்பங்கள் இல்லை"
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "இதுவரை மீட்புகள் எதுவும் இல்லை"
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "நிதியுதவி அளிக்கப்பட்ட உறுப்பினர் அல்லாதோருக்கான குடும்பத் திட்டங்கள் இங்கே காட்டப்படும்"
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "உறுப்பினர் அல்லாத எவரும் நிதியுதவி அளிக்கப்பட்ட குடும்பத் திட்டத்தை இதுவரை மீட்கவில்லை."
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "உங்கள் நிறுவனத்தின் உறுப்பினர்கள் இலவச Bitwarden குடும்பங்களுக்குத் தகுதியுடையவர்கள். உங்கள் Bitwarden நிறுவனத்தில் உறுப்பினர் இல்லாத ஊழியர்களுக்கு நீங்கள் இலவச Bitwarden குடும்பங்களுக்கு sponsor செய்யலாம். உறுப்பினர் அல்லாத ஒருவருக்கு sponsor செய்வதற்கு உங்கள் நிறுவனத்தில் ஒரு இருக்கை காலியாக இருக்க வேண்டும்."
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "உங்கள் உறுப்பினர்கள் நிதியுதவி அளிக்கப்பட்ட குடும்பத் திட்டத்தை மீட்கத் தகுதியுடையவர்கள். உங்கள் Bitwarden அமைப்பில் உறுப்பினர்களாக இல்லாத பணியாளர்களுக்கான குடும்பத் திட்டத்திற்கு நீங்கள் நிதியுதவி அளிக்கலாம், ஆனால் இதற்கு உங்கள் நிறுவனத்தில் இடங்கள் (seats) இருக்க வேண்டும்."
@@ -11018,26 +10991,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "நீங்கள் ஒரு செயலில் உள்ள sponsorship-ஐ அகற்றும்போது, sponsor செய்யப்பட்ட நிறுவனத்தின் புதுப்பித்தல் தேதிக்குப் பிறகு உங்கள் நிறுவனத்தில் ஒரு இருக்கை காலியாக இருக்கும்."
   },
-  "sponsoredFamiliesEligible": {
-    "message": "நீங்களும் உங்கள் குடும்பத்தினரும் இலவச Bitwarden குடும்பங்களுக்குத் தகுதியுடையவர்கள். நீங்கள் வேலையில் இல்லாதபோதும் உங்கள் தரவைப் பாதுகாப்பாக வைத்திருக்க உங்கள் தனிப்பட்ட மின்னஞ்சல் மூலம் ரிடீம் செய்யவும்."
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "நீங்களும் உங்கள் குடும்பத்தினரும் எந்த கூடுதல் செலவுமின்றி நிதியுதவி அளிக்கப்பட்ட குடும்பத் திட்டத்திற்குத் தகுதியுடையவர்கள். உங்கள் தரவைப் பாதுகாப்பாகவும் உங்கள் Bitwarden பணி கணக்கிலிருந்து தனித்தனியாகவும் வைத்திருக்க உங்கள் தனிப்பட்ட மின்னஞ்சல் மூலம் இந்தத் திட்டத்தை மீட்டுக்கொள்ளவும்."
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "நீங்கள் வேலையில் இல்லாதபோதும் உங்கள் தரவைப் பாதுகாப்பாக வைத்திருக்க, இன்றே உங்கள் இலவச Bitwarden for Families திட்டத்தை ரிடீம் செய்யவும்."
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "Bitwarden for Families திட்டத்தில் அடங்குபவை"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "Bitwarden Families திட்டத்தில் அடங்குபவை"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "6 பயனர்கள் வரை பிரீமியம் அணுகல்"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "குடும்ப உறுப்பினர்களுக்கான பகிரப்பட்ட சேகரிப்புகள்"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "குடும்ப உறுப்பினர்களுக்கான பகிரப்பட்ட கோப்புறைகள்"
@@ -11284,12 +11248,8 @@
   "migratedKeyConnector": {
     "message": "கீ கனெக்டருக்கு மாற்றப்பட்டது"
   },
-  "paymentSponsored": {
-    "message": "நிறுவனத்துடன் இணைக்க ஒரு கட்டண முறையை வழங்கவும். கவலைப்பட வேண்டாம், நீங்கள் கூடுதல் அம்சங்களைத் தேர்ந்தெடுத்தாலோ அல்லது உங்கள் sponsorship காலாவதியானாலோ தவிர நாங்கள் உங்களிடம் எதுவும் கட்டணம் வசூலிக்க மாட்டோம். "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "Please provide a payment method to associate with your family vault. Don't worry, we won't charge you anything unless you select additional features or your sponsorship expires.",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "Please provide a payment method to associate with your family vault. Don't worry, we won't charge you anything unless you select additional features or your sponsorship expires."
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "Sponsorship சலுகை காலாவதியாகிவிட்டது. உங்கள் 7 நாள் சோதனையின் முடிவில் கட்டணம் வசூலிக்கப்படுவதைத் தவிர்க்க நீங்கள் உருவாக்கிய நிறுவனத்தை நீக்கலாம். இல்லையெனில், நிறுவனத்தை வைத்துக்கொண்டு பில்லிங் பொறுப்பை ஏற்க இந்த அறிவுறுத்தலை மூடலாம்."
@@ -15671,15 +15631,6 @@
   "optionalOnPremHosting": {
     "message": "விருப்பத்தின் பேரில் வளாகத்திலேயே ஹோஸ்டிங்"
   },
-  "upgradeFreeOrganization": {
-    "message": "$NAME$ அமைப்பை மேம்படுத்தவும் ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "SSO அங்கீகாரம்"
   },
@@ -15772,9 +15723,6 @@
   },
   "unlimitedSharing": {
     "message": "வரம்பற்ற பகிர்தல்"
-  },
-  "unlimitedCollections": {
-    "message": "வரம்பற்ற சேகரிப்புகள்"
   },
   "unlimitedSharedFolders": {
     "message": "வரம்பற்ற பகிர்ந்த கோப்புறைகள்"
@@ -17491,9 +17439,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "ஏற்கனவே சந்தா உள்ளதா?"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "உங்கள் Bitwarden கிளவுட் கணக்கில் சந்தா பக்கத்தைத் திறந்து உங்கள் உரிமக் கோப்பைப் பதிவிறக்கவும். பின்னர் இந்தத் திரைக்குத் திரும்பி கீழே அதைப் பதிவேற்றவும்."
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "உங்கள் Bitwarden கணக்கில் சந்தா பக்கத்தைத் திறந்து உங்கள் உரிமக் கோப்பைப் பதிவிறக்கவும். பின்னர் இந்தத் திரைக்குத் திரும்பி கீழே அதைப் பதிவேற்றவும்."
@@ -19504,11 +19449,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "There are no requests waiting for your decision."
+  "pamApprovalsEmptyDescription": {
+    "message": "You have no access requests to review and approve at the moment."
   },
-  "pamInboxEmptyTitle": {
-    "message": "Inbox zero"
+  "pamApprovalsEmptyTitle": {
+    "message": "No requests need approval"
   },
   "pamInboxLoadFailed": {
     "message": "Could not load inbox"
