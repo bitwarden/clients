@@ -180,8 +180,6 @@ export class AccountRecoveryDialogComponent {
     ),
   );
 
-  private readonly configService = inject(ConfigService);
-
   constructor(
     @Inject(DIALOG_DATA) protected readonly dialogData: AccountRecoveryDialogData,
     private readonly accountService: AccountService,

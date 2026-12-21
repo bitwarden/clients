@@ -61,13 +61,13 @@ describe("MemberActionsService", () => {
     bulk_enable_pam: jest.Mock;
     bulk_reinvite: jest.Mock;
     reinvite: jest.Mock;
-    recover_account: jest.Mock;
   };
   let accountRecoveryMemberClient: {
     get_organization_public_key_fingerprint: jest.Mock;
     enroll_in_account_recovery: jest.Mock;
     withdraw_from_account_recovery: jest.Mock;
   };
+  let accountRecoveryAdministratorClient: { recover_account: jest.Mock };
   let disposeClient: jest.Mock;
 
   const activeUserId = newGuid();
@@ -94,18 +94,19 @@ describe("MemberActionsService", () => {
       bulk_enable_pam: jest.fn(),
       bulk_reinvite: jest.fn(),
       reinvite: jest.fn(),
-      recover_account: jest.fn(),
     };
     accountRecoveryMemberClient = {
       get_organization_public_key_fingerprint: jest.fn(),
       enroll_in_account_recovery: jest.fn(),
       withdraw_from_account_recovery: jest.fn(),
     };
+    accountRecoveryAdministratorClient = { recover_account: jest.fn() };
     disposeClient = jest.fn();
     const clientRef = {
       value: {
         organization_users_management: () => membersClient,
         account_recovery_member: () => accountRecoveryMemberClient,
+        account_recovery_administrator: () => accountRecoveryAdministratorClient,
       },
       [Symbol.dispose]: disposeClient,
     };
@@ -1319,12 +1320,12 @@ describe("MemberActionsService", () => {
     };
 
     it("passes the organization, member and action to the SDK", async () => {
-      membersClient.recover_account.mockResolvedValue(undefined);
+      accountRecoveryAdministratorClient.recover_account.mockResolvedValue(undefined);
 
       const result = await service.recoverAccount(organizationId, userIdToManage, action);
 
       expect(result).toEqual({ success: true });
-      expect(membersClient.recover_account).toHaveBeenCalledWith(
+      expect(accountRecoveryAdministratorClient.recover_account).toHaveBeenCalledWith(
         organizationId,
         userIdToManage,
         action,
@@ -1333,7 +1334,7 @@ describe("MemberActionsService", () => {
     });
 
     it("reports a rejected recovery as a failure result rather than throwing", async () => {
-      membersClient.recover_account.mockRejectedValue(
+      accountRecoveryAdministratorClient.recover_account.mockRejectedValue(
         sdkRequestFailure("Organization user is not enrolled in account recovery."),
       );
 
@@ -1346,7 +1347,7 @@ describe("MemberActionsService", () => {
     });
 
     it("releases the SDK client after recovering", async () => {
-      membersClient.recover_account.mockResolvedValue(undefined);
+      accountRecoveryAdministratorClient.recover_account.mockResolvedValue(undefined);
 
       await service.recoverAccount(organizationId, userIdToManage, "resetTwoFactor");
 
