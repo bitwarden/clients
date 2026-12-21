@@ -112,6 +112,18 @@ describe("PremiumTrialSubscriptionComponent", () => {
     );
   });
 
+  it("shows nothing once the trial no longer applies, as after a purchase", async () => {
+    await render();
+
+    trial$.next(null);
+    fixture.detectChanges();
+
+    expect(
+      fixture.debugElement.query(By.css('[data-testid="premium-trial-subscription-card"]')),
+    ).toBeNull();
+    expect(fixture.nativeElement.textContent.trim()).toBe("");
+  });
+
   it("says one day is left in its own wording", async () => {
     trial$.next(activeTrial(1));
     await render();

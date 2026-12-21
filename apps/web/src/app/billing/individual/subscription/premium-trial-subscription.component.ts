@@ -41,7 +41,7 @@ export class PremiumTrialSubscriptionComponent {
 
   protected readonly monthlyPrice = injectPremiumMonthlyPrice();
 
-  private readonly trial = toSignal(
+  protected readonly trial = toSignal(
     this.accountService.activeAccount$.pipe(
       switchMap((account) =>
         account ? this.billingAccountProfileStateService.premiumTrial$(account.id) : of(null),
