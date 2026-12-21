@@ -826,12 +826,15 @@ describe("VaultComponent", () => {
         fixture.detectChanges();
       });
 
-      it("shows when scope is Archive and subscription has ended", () => {
+      it("shows the subscription wording when scope is Archive and a subscription has ended", () => {
         scopeTo(ARCHIVE_ROUTE);
         showSubscriptionEndedMessaging$.next(true);
         fixture.detectChanges();
 
-        expect(fixture.nativeElement.querySelector("bit-callout")).not.toBeNull();
+        const callout = fixture.debugElement.query(By.css("bit-callout"));
+        expect(callout.nativeElement.title).toBe("premiumSubscriptionEnded");
+        expect(callout.nativeElement.textContent).toContain("premiumSubscriptionEndedDesc");
+        expect(callout.nativeElement.textContent).toContain("restartPremium");
       });
 
       it("says the trial ended and offers an upgrade when a reverse Premium trial has ended", () => {
