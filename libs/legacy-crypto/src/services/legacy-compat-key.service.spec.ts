@@ -20,7 +20,11 @@ import {
 } from "@bitwarden/common/types/key";
 import type { KdfConfigService, KeyService } from "@bitwarden/key-management";
 import { LogService } from "@bitwarden/logging";
-import { PureCrypto } from "@bitwarden/sdk-internal";
+import {
+  PublicKeyEncryptionAlgorithm,
+  PureCrypto,
+  UnsignedSharedKeyNamespace,
+} from "@bitwarden/sdk-internal";
 
 import { CryptoFunctionService } from "../abstractions/crypto-function.service";
 import { EncryptService } from "../abstractions/encrypt.service";
@@ -28,7 +32,6 @@ import { KeyGenerationService } from "../abstractions/key-generation.service";
 import { EncString } from "../models/enc-string";
 import { KdfConfig } from "../models/kdf-config";
 import { SymmetricCryptoKey } from "../models/symmetric-crypto-key";
-import { CsprngArray } from "../types/csprng";
 
 import { DefaultLegacyCompatKeyService } from "./legacy-compat-key.service";
 
@@ -100,19 +103,6 @@ describe("legacyCompatKeyService", () => {
       expect(PureCrypto.make_aes256_cbc_hmac_key).toHaveBeenCalled();
       expect(result[0]).toBe(mockUserKey);
       expect(result[1]).toBe(mockEncryptedUserKey);
-    });
-  });
-
-  describe("makeSendKey", () => {
-    const mockRandomBytes = new Uint8Array(16) as CsprngArray;
-    it("calls keyGenerationService with expected hard coded parameters", async () => {
-      await legacyCompatKeyService.makeSendKey(mockRandomBytes);
-
-      expect(keyGenerationService.deriveKeyFromMaterial).toHaveBeenCalledWith(
-        mockRandomBytes,
-        "bitwarden-send",
-        "send",
-      );
     });
   });
 
@@ -249,7 +239,10 @@ describe("legacyCompatKeyService", () => {
     });
 
     it("creates a new OrgKey and encapsulates it with the user's public key", async () => {
-      const result = await legacyCompatKeyService.makeOrgKey<OrgKey>(mockUserId);
+      const result = await legacyCompatKeyService.makeOrgKey<OrgKey>(
+        mockUserId,
+        UnsignedSharedKeyNamespace.OrganizationKey,
+      );
 
       expect(result).toEqual([mockEncapsulatedKey, shareKey as OrgKey]);
       expect(keyService.userPublicKey$).toHaveBeenCalledWith(mockUserId);
@@ -257,11 +250,15 @@ describe("legacyCompatKeyService", () => {
       expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
         shareKey,
         mockUserPublicKey,
+        UnsignedSharedKeyNamespace.OrganizationKey,
       );
     });
 
     it("creates a new ProviderKey and encapsulates it with the user's public key", async () => {
-      const result = await legacyCompatKeyService.makeOrgKey<ProviderKey>(mockUserId);
+      const result = await legacyCompatKeyService.makeOrgKey<ProviderKey>(
+        mockUserId,
+        UnsignedSharedKeyNamespace.ProviderKey,
+      );
 
       expect(result).toEqual([mockEncapsulatedKey, shareKey as ProviderKey]);
       expect(keyService.userPublicKey$).toHaveBeenCalledWith(mockUserId);
@@ -269,15 +266,16 @@ describe("legacyCompatKeyService", () => {
       expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
         shareKey,
         mockUserPublicKey,
+        UnsignedSharedKeyNamespace.ProviderKey,
       );
     });
 
     test.each([null as unknown as UserId, undefined as unknown as UserId])(
       "throws when the provided userId is %s",
       async (userId) => {
-        await expect(legacyCompatKeyService.makeOrgKey(userId)).rejects.toThrow(
-          "UserId is required",
-        );
+        await expect(
+          legacyCompatKeyService.makeOrgKey(userId, UnsignedSharedKeyNamespace.OrganizationKey),
+        ).rejects.toThrow("UserId is required");
 
         expect(keyService.userPublicKey$).not.toHaveBeenCalled();
         expect(PureCrypto.make_aes256_cbc_hmac_key).not.toHaveBeenCalled();
@@ -288,9 +286,9 @@ describe("legacyCompatKeyService", () => {
     it("throws if the user's public key is not found", async () => {
       keyService.userPublicKey$.mockReturnValue(new BehaviorSubject(null));
 
-      await expect(legacyCompatKeyService.makeOrgKey(mockUserId)).rejects.toThrow(
-        "No public key found for user " + mockUserId,
-      );
+      await expect(
+        legacyCompatKeyService.makeOrgKey(mockUserId, UnsignedSharedKeyNamespace.OrganizationKey),
+      ).rejects.toThrow("No public key found for user " + mockUserId);
 
       expect(PureCrypto.make_aes256_cbc_hmac_key).not.toHaveBeenCalled();
       expect(encryptService.encapsulateKeyUnsigned).not.toHaveBeenCalled();
@@ -417,19 +415,33 @@ describe("legacyCompatKeyService", () => {
 
     it("generates a key pair and returns public key and encrypted private key", async () => {
       const mockKey = new SymmetricCryptoKey(new Uint8Array(64));
-      const mockKeyPair: [Uint8Array, Uint8Array] = [new Uint8Array(256), new Uint8Array(256)];
+      const mockDecapsulationKey = new Uint8Array(256);
+      const mockEncapsulationKey = new Uint8Array(256);
       const mockPublicKeyB64 = "mockPublicKeyB64";
       const mockPrivateKeyEncString = makeEncString("encryptedPrivateKey");
 
-      cryptoFunctionService.rsaGenerateKeyPair.mockResolvedValue(mockKeyPair);
+      jest
+        .spyOn(PureCrypto, "make_public_key_encryption_private_key")
+        .mockReturnValue(mockDecapsulationKey);
+      jest
+        .spyOn(PureCrypto, "derive_public_key_encryption_public_key")
+        .mockReturnValue(mockEncapsulationKey);
       jest.spyOn(Utils, "fromBufferToB64").mockReturnValue(mockPublicKeyB64);
       encryptService.wrapDecapsulationKey.mockResolvedValue(mockPrivateKeyEncString);
 
       const [publicKey, privateKey] = await legacyCompatKeyService.makeKeyPair(mockKey);
 
-      expect(cryptoFunctionService.rsaGenerateKeyPair).toHaveBeenCalledWith(2048);
-      expect(Utils.fromBufferToB64).toHaveBeenCalledWith(mockKeyPair[0]);
-      expect(encryptService.wrapDecapsulationKey).toHaveBeenCalledWith(mockKeyPair[1], mockKey);
+      expect(PureCrypto.make_public_key_encryption_private_key).toHaveBeenCalledWith(
+        PublicKeyEncryptionAlgorithm.RsaOaepSha1,
+      );
+      expect(PureCrypto.derive_public_key_encryption_public_key).toHaveBeenCalledWith(
+        mockDecapsulationKey,
+      );
+      expect(Utils.fromBufferToB64).toHaveBeenCalledWith(mockEncapsulationKey);
+      expect(encryptService.wrapDecapsulationKey).toHaveBeenCalledWith(
+        mockDecapsulationKey,
+        mockKey,
+      );
       expect(publicKey).toBe(mockPublicKeyB64);
       expect(privateKey).toBe(mockPrivateKeyEncString);
     });

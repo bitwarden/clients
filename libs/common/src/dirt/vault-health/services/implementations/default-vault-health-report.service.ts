@@ -122,6 +122,21 @@ export class DefaultVaultHealthReportService implements VaultHealthReportService
     }
   }
 
+  /** The user's scan status and latest report; `idle` with no report until a build runs. */
+  getVaultHealthReport$(userId: UserId): Observable<VaultHealthReportState> {
+    return this.stateFor(userId).pipe(
+      map(({ status, report }) => ({ status, report })),
+      distinctUntilChanged((a, b) => a.status === b.status && a.report === b.report),
+    );
+  }
+
+  async restoreExcludedCipher(cipherId: string): Promise<void> {
+    // TODO: implement restoring a cipher here once the exclusion data is stored somewhere (within cipher encrypted blob or elsewhere)
+    // the restored cipher should immediately return into the list of ciphers the vault health report runs over.
+
+    this.logService.info(`Restored excluded cipher with ID: ${cipherId}`);
+  }
+
   /**
    * This user's stream, created on first use. Created on read too, so a
    * subscriber that arrives before any build still receives its publishes.
@@ -133,14 +148,6 @@ export class DefaultVaultHealthReportService implements VaultHealthReportService
       this.states.set(userId, state);
     }
     return state;
-  }
-
-  /** The user's scan status and latest report; `idle` with no report until a build runs. */
-  getVaultHealthReport$(userId: UserId): Observable<VaultHealthReportState> {
-    return this.stateFor(userId).pipe(
-      map(({ status, report }) => ({ status, report })),
-      distinctUntilChanged((a, b) => a.status === b.status && a.report === b.report),
-    );
   }
 
   /**

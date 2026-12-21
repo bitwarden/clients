@@ -240,8 +240,10 @@ describe("VaultNavSectionComponent", () => {
       ],
     }).compileComponents();
 
-    // Nav items only render their text when the side nav is expanded.
-    TestBed.inject(SideNavService).open.set(true);
+    // Expanded so nav items render their text; push mode stops navigation closing it as an overlay.
+    const sideNavService = TestBed.inject(SideNavService);
+    sideNavService.open.set(true);
+    sideNavService.isPushMode.set(true);
 
     fixture = TestBed.createComponent(VaultNavSectionComponent);
     fixture.detectChanges();

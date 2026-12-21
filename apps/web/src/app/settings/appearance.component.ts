@@ -1,11 +1,9 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit } from "@angular/core";
-import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormBuilder } from "@angular/forms";
 import { filter, firstValueFrom, switchMap } from "rxjs";
 
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { Theme, ThemeTypes } from "@bitwarden/common/platform/enums";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
@@ -46,11 +44,6 @@ export class AppearanceComponent implements OnInit {
   readonly localeOptions: LocaleOption[];
   readonly themeOptions: ThemeOption[];
 
-  protected readonly showBreadcrumbs = toSignal(
-    this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
-
   readonly form = this.formBuilder.group({
     enableFavicons: true,
     theme: [ThemeTypes.Light as Theme],
@@ -63,7 +56,6 @@ export class AppearanceComponent implements OnInit {
     private readonly i18nService: I18nService,
     private readonly themeStateService: ThemeStateService,
     private readonly domainSettingsService: DomainSettingsService,
-    private readonly configService: ConfigService,
     private readonly vaultCopyButtonsService: VaultCopyButtonsService,
     private readonly destroyRef: DestroyRef,
   ) {

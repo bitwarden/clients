@@ -13,8 +13,8 @@
     "message": "„Bitwarden“ slaptažodžių tvarkyklė beta",
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
-  "extDesc": {
-    "message": "Namuose, darbe ar kelyje, „Bitwarden“ apsaugo jūsų slaptažodžius, raktažodžius ir svarbią informaciją",
+  "extDescV2": {
+    "message": "Securely store, share, and autofill passwords and passkeys anywhere.",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {
@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Aplanko vardas"
   },
-  "folderHintText": {
-    "message": "Sukurkite aplanką pridėdami pirminio aplanko pavadinimą ir po jo „/“. Pavyzdys: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Nepridėta aplankų"
-  },
-  "createFoldersToOrganize": {
-    "message": "Kurkite aplankus, kad galėtumėte tvarkyti saugyklos elementus"
   },
   "deleteFolderPermanently": {
     "message": "Ar tikrai norite visam laikui ištrinti šį aplanką?"
@@ -704,6 +695,18 @@
   "resetSearch": {
     "message": "Atstatyti paiešką"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Clear by clicking here or pressing Esc.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -715,6 +718,12 @@
   "archiveVerb": {
     "message": "Archyvuoti",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
   },
   "unArchive": {
     "message": "Išarchyvuoti"
@@ -1523,6 +1532,15 @@
   "aboutFillAssistLabelV2": {
     "message": "Apie pildymo pagalbą"
   },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Autofill now works on more sites"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "Fill assist is now on. It uses rules built for popular sites' login pages to help Bitwarden autofill more reliably. You can turn it off anytime in Settings."
+  },
+  "goToSettings": {
+    "message": "Go to Settings"
+  },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "Leisti svetainėms išskirti laukus automatiniam užpildymui"
   },
@@ -1692,6 +1710,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -1703,15 +1724,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -1819,6 +1831,10 @@
     "message": "ĮSPĖJIMAS",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "Įspėjimas",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1858,9 +1874,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "„Bitwarden for Business“ leidžia bendrinti saugyklos elementus su kitais naudojant organizaciją. Sužinokite daugiau bitwarden.com svetainėje."
-  },
-  "moveToOrganization": {
-    "message": "Perkelti į organizaciją"
   },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ perkelta(s) į $ORGNAME$",
@@ -2306,6 +2319,9 @@
   },
   "showInlineMenuLabel": {
     "message": "Rodyti automatinio užpildymo pasiūlymus formos laukuose"
+  },
+  "filterInlineMenuByFieldValueLabel": {
+    "message": "Filter suggestions by entered field values"
   },
   "howDoesBitwardenProtectFromPhishing": {
     "message": "Kaip „Bitwarden“ apsaugo jūsų duomenis nuo sukčiavimo?"
@@ -2941,6 +2957,18 @@
   "selectRow": {
     "message": "Pasirinkti eilutę"
   },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
+  },
   "showingItemRange": {
     "message": "Rodoma $START$ - $END$ iš $TOTAL$",
     "placeholders": {
@@ -3063,6 +3091,9 @@
   "selectedLowercase": {
     "message": "pasirinkta",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "Masiniai veiksmai"
@@ -3851,6 +3882,14 @@
   },
   "sendTypeFile": {
     "message": "Byla"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send files without the risk",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Item"
@@ -5235,6 +5274,10 @@
     "message": "Naujas elementas",
     "description": "Button text to display in overlay when there are no matching items"
   },
+  "inlineMenuShowAllItems": {
+    "message": "Show all items",
+    "description": "Button text to display in overlay when suggestions are filtered by the entered field value"
+  },
   "addNewVaultItem": {
     "message": "Pridėti naują saugyklos elementą",
     "description": "Screen reader text (aria-label) for new item button in overlay"
@@ -5992,6 +6035,103 @@
   },
   "filePasswordInvalid": {
     "message": "Enter a valid file password."
+  },
+  "filePasswordInvalidV2": {
+    "message": "Invalid file password."
+  },
+  "importPasteContent": {
+    "message": "Paste content"
+  },
+  "importFileLabel": {
+    "message": "Import file"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "See detailed $NAME$ instructions on our",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "help site"
+  },
+  "importPasteContentRequired": {
+    "message": "Add the text you want to import."
+  },
+  "importFileRequired": {
+    "message": "Select a $TYPES$ file to upload.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is formatted incorrectly. Copy and paste the file data."
+  },
+  "importFileStructureInvalid": {
+    "message": "File formatted incorrectly. Check your file and try again."
+  },
+  "importFileEmpty": {
+    "message": "Import file is empty"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryption key does not match the key used to export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Importing encrypted files is currently not supported."
+  },
+  "importTooMuchData": {
+    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+  },
+  "noSourcesMatch": {
+    "message": "No sources match “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifactor authentication cancelled."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifactor authentication failed."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "No LastPass data found."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Incorrect username or password."
   },
   "filePasswordProtectedSubtitle": {
     "message": "The file uploaded is password protected. Enter the password to continue."
@@ -6781,9 +6921,6 @@
   "autofillSuggestionsTip": {
     "message": "Išsaugokite prisijungimo elementą šiai svetainei, kad būtų galimas automatinis užpildymas"
   },
-  "yourVaultIsEmpty": {
-    "message": "Jūsų saugykla tuščia"
-  },
   "noItemsMatchSearch": {
     "message": "Nė vienas elementas neatitinka paieškos"
   },
@@ -7035,39 +7172,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Kolekcija $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Mano aplankas $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Aplankas $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Savininkas $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7177,21 +7287,6 @@
   "filters": {
     "message": "Filtrai"
   },
-  "filterVault": {
-    "message": "Filtruoti saugyklą"
-  },
-  "filterApplied": {
-    "message": "Pritaikytas vienas filtras"
-  },
-  "filterAppliedPlural": {
-    "message": "Pritaikyta $COUNT$ filtrų",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "Asmeniniai duomenys"
   },
@@ -7219,6 +7314,30 @@
   },
   "authenticatorKey": {
     "message": "Autentifikatoriaus raktas"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
   },
   "autofillOptions": {
     "message": "Automatinio užpildymo parinktys"
@@ -7253,6 +7372,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Svetainė pridėta"
@@ -7349,14 +7472,8 @@
   "assign": {
     "message": "Priskirti"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Elementą galės matyti tik tie organizacijos nariai, kurie turi prieigą prie šių kolekcijų."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Elementą galės matyti tik tie saugyklos nariai, kurie turi prieigą prie šių bendrinamų aplankų."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Elementus galės matyti tik tie organizacijos nariai, kurie turi prieigą prie šių kolekcijų."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Elementus galės matyti tik tie saugyklos nariai, kurie turi prieigą prie šių bendrinamų aplankų."
@@ -7459,23 +7576,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Pasirinkite kolekcijas, kurias priskirti"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 elementas bus visam laikui perkeltas į pasirinktą organizaciją. Šis elementas nebebus jūsų nuosavybė."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 elementas bus visam laikui perkeltas į pasirinktą saugyklą. Šis elementas nebebus jūsų nuosavybė."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ elementų bus visam laikui perkelti į pasirinktą organizaciją. Šie elementai nebebus jūsų nuosavybė.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ elementų bus visam laikui perkelti į pasirinktą saugyklą. Šie elementai nebebus jūsų nuosavybė.",
@@ -7514,26 +7616,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Bendrinami aplankai sėkmingai pridėti"
   },
-  "itemMovedToCollection": {
-    "message": "Elementas perkeltas į kolekciją"
-  },
   "itemAddedToSharedFolder": {
     "message": "Elementas pridėtas į bendrinamą aplanką"
-  },
-  "itemMovedToCollections": {
-    "message": "Elementas perkeltas į kolekcijas"
   },
   "itemAddedToSharedFolders": {
     "message": "Elementas pridėtas į bendrinamus aplankus"
   },
-  "itemsMovedToCollection": {
-    "message": "Elementai perkelti į kolekciją"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Elementai pridėti į bendrinamą aplanką"
-  },
-  "itemsMovedToCollections": {
-    "message": "Elementai perkelti į kolekcijas"
   },
   "itemsAddedToSharedFolders": {
     "message": "Elementai pridėti į bendrinamus aplankus"
@@ -7668,9 +7758,6 @@
   },
   "noItemsInTrash": {
     "message": "Šiukšlinėje nėra elementų"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Ištrinti elementai atsiras čia ir bus visam laikui ištrinti po 30 dienų"
   },
   "noItemsInTrashDescription": {
     "message": "Ištrinti elementai atsiras čia ir bus visam laikui ištrinti po 30 dienų."
@@ -7945,9 +8032,6 @@
   "settingsVaultOptions": {
     "message": "Saugyklos parinktys"
   },
-  "emptyVaultDescription": {
-    "message": "Saugykla saugo ne tik slaptažodžius. Čia saugiai laikykite prisijungimus, ID, korteles ir pastabas."
-  },
   "emptyVaultsDescription": {
     "message": "Pridėkite prisijungimų, ID, kortelių ir kitų elementų, kad pradėtumėte."
   },
@@ -8189,6 +8273,21 @@
   },
   "andMoreFeatures": {
     "message": "Ir dar daugiau!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "Išplėstinis interneto saugumas"
@@ -9254,6 +9353,19 @@
   "pamUnavailableBannerBody": {
     "message": "This credential's access rule doesn't allow requests from your current network or at this time."
   },
+  "pamSlotTakenHeading": {
+    "message": "Someone else is using this credential",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "You can request access, but it won't reserve this credential for you."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "You can start access once they're done."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "You can request access once they're done."
+  },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Ready to use"
   },
@@ -9472,6 +9584,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Prieiga paprašyta"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9486,5 +9606,57 @@
   },
   "month": {
     "message": "month"
+  },
+  "excludedFromList": {
+    "message": "Excluded from list",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Store passports, IDs, digital receipts, and more in your vault with encryption."
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

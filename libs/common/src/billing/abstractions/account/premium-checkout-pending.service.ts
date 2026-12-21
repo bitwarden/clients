@@ -8,6 +8,10 @@ export type PremiumCheckoutPending = { featureNameKey?: string };
  * (browser tab / desktop default browser window) so the client can recover the
  * one-time `PremiumStatusChanged` push by syncing when it regains focus.
  *
+ * The record lasts until the checkout return has finished, which includes the
+ * time its processing dialog is open. Upgrade nudges stay closed while a record
+ * with a feature name exists.
+ *
  * State is memory-scoped: it clears on app restart and on logout.
  */
 export abstract class PremiumCheckoutPendingService {
@@ -19,10 +23,4 @@ export abstract class PremiumCheckoutPendingService {
 
   /** Clears any pending checkout. */
   abstract clearCheckoutPending(userId: UserId): Promise<void>;
-
-  /**
-   * Reads and clears the pending checkout atomically; `null` when none is pending.
-   * Transitional: removed once PM-44278 moves its callers to get + clear.
-   */
-  abstract consumeCheckoutPending(userId: UserId): Promise<PremiumCheckoutPending | null>;
 }

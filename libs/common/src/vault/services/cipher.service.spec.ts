@@ -1,5 +1,5 @@
 import { mock } from "jest-mock-extended";
-import { Observable, firstValueFrom, of, throwError } from "rxjs";
+import { Observable, Subscription, firstValueFrom, of, throwError } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
@@ -343,6 +343,41 @@ describe("Cipher Service", () => {
     });
   });
 
+  describe("failed server write", () => {
+    it("decrypts full views again so item views do not stay blank", async () => {
+      stateProvider.singleUser
+        .getFake(mockUserId, ENCRYPTED_CIPHERS)
+        .nextState({ [cipherData.id]: cipherData } as Record<CipherId, CipherData>);
+      keyService.cipherDecryptionKeys$.mockReturnValue(of({} as CipherDecryptionKeys));
+      const view = new CipherView(encryptionContext.cipher);
+      view.id = cipherData.id;
+      const decryptAll = jest
+        .spyOn(cipherService as any, "getAllDecryptedIncludingRestricted")
+        .mockResolvedValue([view]);
+      await cipherService.getAllDecryptedForIdsIncludingRestricted(mockUserId, [view.id]);
+      cipherSdkService.updateWithServer.mockRejectedValue(new Error("server error"));
+
+      await expect(
+        cipherService.updateWithServer(view, mockUserId, undefined, true),
+      ).rejects.toThrow("server error");
+
+      // Without a fresh decrypt this lookup never resolves.
+      await expect(
+        cipherService.getAllDecryptedForIdsIncludingRestricted(mockUserId, [view.id]),
+      ).resolves.toEqual([view]);
+      expect(decryptAll).toHaveBeenCalledTimes(2);
+    });
+
+    it("does not decrypt again after a successful server write", async () => {
+      const redecrypt = jest.spyOn((cipherService as any).redecryptCipherViewsForUser$, "next");
+      cipherSdkService.deleteWithServer.mockResolvedValue(undefined);
+
+      await cipherService.deleteWithServer("id", mockUserId);
+
+      expect(redecrypt).not.toHaveBeenCalled();
+    });
+  });
+
   describe("encrypt", () => {
     let cipherView: CipherView;
 
@@ -539,6 +574,35 @@ describe("Cipher Service", () => {
         stateProvider.singleUser.getFake(mockUserId, LOCAL_DATA_KEY).nextState({});
       });
 
+      it("keeps emitting list views after a decrypt fails as a whole", async () => {
+        // E.g. the vault locks mid-decrypt and `userClient$` completes without a client.
+        jest
+          .spyOn(cipherService as any, "decryptCiphersWithSdk")
+          .mockRejectedValueOnce(new Error("UserNotLoggedInError"))
+          .mockResolvedValue([[normalListView], []]);
+
+        // Long-lived subscriber, like the background's ListViewsAnnouncerService.
+        const emitted: unknown[] = [];
+        const subscription = cipherService
+          .cipherListViewsIncludingRestricted$(mockUserId)
+          .subscribe({
+            next: (views) => emitted.push(views),
+            error: () => emitted.push("errored"),
+          });
+        await new Promise((resolve) => setTimeout(resolve));
+
+        // Unlock or the next sync writes the ciphers again.
+        stateProvider.singleUser
+          .getFake(mockUserId, ENCRYPTED_CIPHERS)
+          .nextState({ [cipherData.id]: cipherData } as Record<CipherId, CipherData>);
+        await new Promise((resolve) => setTimeout(resolve));
+
+        // `null` reads as "not available", like after a cache clear; the CLI falls back on it.
+        expect(emitted).toEqual([null, [normalListView]]);
+        expect(logService.error).toHaveBeenCalled();
+        subscription.unsubscribe();
+      });
+
       it("keeps list views decrypted after a cache clear that finishes late", async () => {
         const emitted: unknown[] = [];
         const subscription = cipherService
@@ -562,6 +626,42 @@ describe("Cipher Service", () => {
         await clearing;
 
         expect(emitted.at(-1)).toEqual([normalListView, partialListView]);
+        subscription.unsubscribe();
+      });
+
+      it("decrypts list views again after a failed server write", async () => {
+        const emitted: unknown[] = [];
+        const subscription = cipherService
+          .cipherListViewsIncludingRestricted$(mockUserId)
+          .subscribe((views) => emitted.push(views));
+        await new Promise((resolve) => setTimeout(resolve));
+        cipherSdkService.deleteWithServer.mockRejectedValue(new Error("server error"));
+
+        await expect(cipherService.deleteWithServer("id", mockUserId)).rejects.toThrow();
+        await new Promise((resolve) => setTimeout(resolve));
+
+        expect(emitted).toEqual([
+          [normalListView, partialListView],
+          null,
+          [normalListView, partialListView],
+        ]);
+        subscription.unsubscribe();
+      });
+
+      // Lock clears the cache before the keys stream reports the lock.
+      it("keeps list views cleared after a clear that is not part of a write", async () => {
+        const emitted: unknown[] = [];
+        const subscription = cipherService
+          .cipherListViewsIncludingRestricted$(mockUserId)
+          .subscribe((views) => emitted.push(views));
+        await new Promise((resolve) => setTimeout(resolve));
+        expect(emitted.at(-1)).toEqual([normalListView, partialListView]);
+
+        await cipherService.clearCache(mockUserId);
+        await new Promise((resolve) => setTimeout(resolve));
+
+        expect(emitted.at(-1)).toBeNull();
+        expect(cipherService["decryptCiphersWithSdk"]).toHaveBeenCalledTimes(1);
         subscription.unsubscribe();
       });
     });
@@ -904,6 +1004,28 @@ describe("Cipher Service", () => {
       await expect(
         cipherService.shareWithServer(cipherView, orgId, collectionIds, userId),
       ).rejects.toThrow("Cipher is already associated with an organization.");
+    });
+
+    it("returns the stored cipher without encrypting when the result is restricted", async () => {
+      const cipherView = new CipherView(new Cipher(cipherData));
+      cipherView.organizationId = null;
+      const restrictedView = new CipherView(new Cipher(cipherData));
+      restrictedView.partial = true;
+      const storedCipher = new Cipher(cipherData);
+
+      jest.spyOn(cipherSdkService, "shareWithServer").mockResolvedValue(restrictedView);
+      const getSpy = jest.spyOn(cipherService, "get").mockResolvedValue(storedCipher);
+
+      const result = await cipherService.shareWithServer(
+        cipherView,
+        orgId,
+        ["collection1"] as CollectionId[],
+        userId,
+      );
+
+      expect(getSpy).toHaveBeenCalledWith(cipherView.id, userId);
+      expect(cipherEncryptionService.encrypt).not.toHaveBeenCalled();
+      expect(result).toBe(storedCipher);
     });
   });
 
@@ -1868,6 +1990,116 @@ describe("Cipher Service", () => {
     });
   });
 
+  describe("decryptByIds", () => {
+    const otherId = "other-cipher-id" as CipherId;
+    const id = cipherData.id as CipherId;
+    const viewOf = (viewId: string, partial = false) =>
+      Object.assign(new CipherView(), { id: viewId, partial });
+    const decryptedIds = () =>
+      cipherEncryptionService.decryptManyFullWithFailures.mock.calls[0][0].map(
+        (cipher) => cipher.id,
+      );
+
+    beforeEach(() => {
+      stateProvider.singleUser.getFake(mockUserId, ENCRYPTED_CIPHERS).nextState({
+        [id]: cipherData,
+        [otherId]: { ...cipherData, id: otherId },
+      } as Record<CipherId, CipherData>);
+      stateProvider.singleUser.getFake(mockUserId, LOCAL_DATA_KEY).nextState({});
+      keyService.cipherDecryptionKeys$.mockReturnValue(of({} as CipherDecryptionKeys));
+    });
+
+    it("returns the decrypted ciphers in the requested order", async () => {
+      cipherEncryptionService.decryptManyFullWithFailures.mockResolvedValue([
+        [viewOf(id), viewOf(otherId)],
+        [],
+      ]);
+
+      const result = await cipherService.decryptByIds(mockUserId, [otherId, id]);
+
+      expect(result.map((cipher) => cipher.id)).toEqual([otherId, id]);
+    });
+
+    it("decrypts only the requested ciphers and skips missing ids", async () => {
+      cipherEncryptionService.decryptManyFullWithFailures.mockResolvedValue([[viewOf(id)], []]);
+
+      const result = await cipherService.decryptByIds(mockUserId, [id, "missing-id"]);
+
+      expect(decryptedIds()).toEqual([id]);
+      expect(result.map((cipher) => cipher.id)).toEqual([id]);
+    });
+
+    it("omits ciphers that fail to decrypt and logs only the failure count", async () => {
+      const failed = new Cipher({ ...cipherData, id: otherId });
+      cipherEncryptionService.decryptManyFullWithFailures.mockResolvedValue([
+        [viewOf(id)],
+        [failed],
+      ]);
+
+      const result = await cipherService.decryptByIds(mockUserId, [id, otherId]);
+
+      expect(result.map((cipher) => cipher.id)).toEqual([id]);
+      expect(logService.warning).toHaveBeenCalledWith("Failed to decrypt 1 requested ciphers.");
+    });
+
+    it("keeps the ciphers' localData", async () => {
+      const lastUsedDate = Date.now();
+      stateProvider.singleUser
+        .getFake(mockUserId, LOCAL_DATA_KEY)
+        .nextState({ [id]: { lastUsedDate } } as Record<CipherId, LocalData>);
+      cipherEncryptionService.decryptManyFullWithFailures.mockResolvedValue([[viewOf(id)], []]);
+
+      const [result] = await cipherService.decryptByIds(mockUserId, [id]);
+
+      expect(result.localData).toEqual({ lastUsedDate });
+    });
+
+    it("makes no SDK call when no ids are requested", async () => {
+      const result = await cipherService.decryptByIds(mockUserId, []);
+
+      expect(result).toEqual([]);
+      expect(cipherEncryptionService.decryptManyFullWithFailures).not.toHaveBeenCalled();
+    });
+
+    it("does not filter restricted ciphers", async () => {
+      cipherEncryptionService.decryptManyFullWithFailures.mockResolvedValue([
+        [viewOf(id, true)],
+        [],
+      ]);
+
+      const result = await cipherService.decryptByIds(mockUserId, [id]);
+
+      expect(result.map((cipher) => cipher.id)).toEqual([id]);
+    });
+
+    it("excludes ciphers with no key for their org before calling into the SDK", async () => {
+      const missingOrgId = "5ff8c0b2-1d3e-4f8c-9b2d-1d3e4f8c0b29" as OrganizationId;
+      stateProvider.singleUser.getFake(mockUserId, ENCRYPTED_CIPHERS).nextState({
+        [id]: cipherData,
+        [otherId]: { ...cipherData, id: otherId, organizationId: missingOrgId },
+      } as Record<CipherId, CipherData>);
+      keyService.cipherDecryptionKeys$.mockReturnValue(
+        of({ orgKeys: { [orgId]: makeSymmetricCryptoKey(32) as OrgKey } } as CipherDecryptionKeys),
+      );
+      cipherEncryptionService.decryptManyFullWithFailures.mockResolvedValue([[viewOf(id)], []]);
+
+      await cipherService.decryptByIds(mockUserId, [id, otherId]);
+
+      expect(decryptedIds()).toEqual([id]);
+    });
+
+    it("makes no SDK call when every requested cipher is missing its org key", async () => {
+      keyService.cipherDecryptionKeys$.mockReturnValue(
+        of({ orgKeys: {} } as unknown as CipherDecryptionKeys),
+      );
+
+      const result = await cipherService.decryptByIds(mockUserId, [id]);
+
+      expect(result).toEqual([]);
+      expect(cipherEncryptionService.decryptManyFullWithFailures).not.toHaveBeenCalled();
+    });
+  });
+
   describe("getCipherForUrl localData freshness", () => {
     beforeEach(() => {
       Object.defineProperty(autofillSettingsService, "autofillOnPageLoadDefault$", {
@@ -2001,6 +2233,58 @@ describe("Cipher Service", () => {
       expect(getSpy).toHaveBeenCalledWith(cipher.id, mockUserId);
       expect(cipherEncryptionService.encrypt).not.toHaveBeenCalled();
       expect(result).toBe(storedCipher);
+    });
+  });
+
+  // Local writes for one account must not clear another account's decrypted views: nothing would
+  // decrypt them again until that account's ciphers change.
+  describe("cipher views of the active account after a local write for another account", () => {
+    const otherUserId = "OtherUserId" as UserId;
+    const view = new CipherView(new Cipher(cipherData));
+    let decrypt: jest.SpyInstance;
+    let emitted: unknown[];
+    let subscription: Subscription;
+
+    beforeEach(async () => {
+      for (const id of [mockUserId, otherUserId]) {
+        stateProvider.singleUser
+          .getFake(id, ENCRYPTED_CIPHERS)
+          .nextState({ [cipherData.id]: cipherData } as Record<CipherId, CipherData>);
+      }
+      keyService.cipherDecryptionKeys$.mockReturnValue(of({} as CipherDecryptionKeys));
+      decrypt = jest
+        .spyOn(cipherService as any, "getAllDecryptedIncludingRestricted")
+        .mockResolvedValue([view]);
+
+      emitted = [];
+      subscription = cipherService
+        .cipherViews$(mockUserId)
+        .subscribe((views) => emitted.push(views));
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(emitted.at(-1)).toEqual([view]);
+    });
+
+    afterEach(() => {
+      subscription.unsubscribe();
+    });
+
+    it.each([
+      ["delete", () => cipherService.delete(cipherData.id, otherUserId)],
+      ["softDelete", () => cipherService.softDelete(cipherData.id, otherUserId)],
+      [
+        "restore",
+        () =>
+          cipherService.restore(
+            { id: cipherData.id, revisionDate: cipherData.revisionDate },
+            otherUserId,
+          ),
+      ],
+    ])("keeps the views after %s for another account", async (_, write) => {
+      await write();
+      await new Promise((resolve) => setTimeout(resolve));
+
+      expect(emitted.at(-1)).toEqual([view]);
+      expect(decrypt).toHaveBeenCalledTimes(1);
     });
   });
 });

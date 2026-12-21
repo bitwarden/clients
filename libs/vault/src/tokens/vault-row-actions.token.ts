@@ -4,7 +4,7 @@ import { SafeInjectionToken } from "@bitwarden/ui-common";
 import { VaultItemsTableRowAction } from "../components/vault-items-table/vault-items-table-row-action";
 
 /**
- * Actions another feature adds to the vault row menu (web and desktop VFO1).
+ * Actions another feature adds to the vault row menu (web and desktop).
  *
  * - Synchronous. `show` must return at once from data the provider already holds (a signal
  *   snapshot). Do not write a signal inside `show`: schedule any read on a microtask.

@@ -1,11 +1,15 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
 import {
+  catchError,
   combineLatest,
   filter,
   firstValueFrom,
+  from,
   map,
   Observable,
+  of,
+  startWith,
   Subject,
   switchMap,
   tap,
@@ -80,6 +84,9 @@ export class CipherService implements CipherServiceAbstraction {
    */
   private clearCipherViewsForUser$: Subject<UserId> = new Subject<UserId>();
 
+  /** Decrypts a user's views again when no encrypted state change will, e.g. after a failed write. */
+  private redecryptCipherViewsForUser$: Subject<UserId> = new Subject<UserId>();
+
   constructor(
     private keyService: KeyService,
     private legacyCompatKeyService: LegacyCompatKeyService,
@@ -119,6 +126,7 @@ export class CipherService implements CipherServiceAbstraction {
         this.encryptedCiphersState(userId).state$,
         this.localData$(userId),
         this.keyService.cipherDecryptionKeys$(userId),
+        this.redecryptTrigger$(userId),
       ]).pipe(
         filter(([ciphers, _, keys]) => ciphers != null && keys != null), // Skip if ciphers haven't been loaded yor synced yet
         switchMap(() => this.getAllDecryptedIncludingRestricted(userId)),
@@ -157,6 +165,7 @@ export class CipherService implements CipherServiceAbstraction {
     const decrypted$ = combineLatest([
       this.encryptedCiphersState(userId).state$,
       this.keyService.cipherDecryptionKeys$(userId, true),
+      this.redecryptTrigger$(userId),
     ]).pipe(
       filter(([cipherDataState, keys]) => cipherDataState != null && keys != null),
       map(([cipherDataState]) =>
@@ -169,21 +178,30 @@ export class CipherService implements CipherServiceAbstraction {
           "listViewDecrypt",
         );
       }),
-      switchMap(async (ciphers) => {
-        return await this.decryptCiphersWithSdk(ciphers, userId);
-      }),
-      tap(([decrypted, failures]) => {
-        void Promise.all([this.setFailedDecryptedCiphers(failures, userId)]);
+      // A decrypt that fails as a whole emits `null` ("not available", as after a cache clear)
+      // instead of erroring the stream. An error ends long-lived subscribers such as the browser's
+      // ListViewsAnnouncerService. E.g. the vault locks mid-decrypt and the SDK user client goes away.
+      switchMap((ciphers) =>
+        from(this.decryptCiphersWithSdk(ciphers, userId)).pipe(
+          tap(([decrypted, failures]) => {
+            void Promise.all([this.setFailedDecryptedCiphers(failures, userId)]);
 
-        decryptMeasurement.finish([["Items", decrypted.length]]);
-      }),
-      map(([decrypted]) => decrypted),
+            decryptMeasurement.finish([["Items", decrypted.length]]);
+          }),
+          map(([decrypted]): CipherListView[] | null => decrypted),
+          catchError((error: unknown) => {
+            decryptMeasurement.finish([["Failed", true]]);
+            this.logService.error("Failed to decrypt cipher list views", error);
+            return of(null);
+          }),
+        ),
+      ),
     );
 
     // Emits on `localData` changes too, so the popup and `FillCipherPolicy.changed$` see the
     // last-used ordering without a new decrypt.
     return combineLatest([decrypted$, this.localData$(userId)]).pipe(
-      map(([views, localData]) => this.attachLocalData(views, localData)),
+      map(([views, localData]) => (views == null ? null : this.attachLocalData(views, localData))),
     );
   }, this.clearCipherViewsForUser$);
 
@@ -266,6 +284,33 @@ export class CipherService implements CipherServiceAbstraction {
     return ciphers.filter(
       (c) => c.organizationId == null || orgKeys[c.organizationId as OrganizationId] != null,
     );
+  }
+
+  private redecryptTrigger$(userId: UserId): Observable<void> {
+    return this.redecryptCipherViewsForUser$.pipe(
+      filter((id) => id === userId),
+      map((): void => undefined),
+      startWith(undefined),
+    );
+  }
+
+  /**
+   * Clears the decrypted views before an SDK write. A failed write leaves encrypted state unchanged,
+   * so decrypt again rather than leave the views null.
+   */
+  private async writeWithServer<T>(userId: UserId, write: () => Promise<T>): Promise<T> {
+    await this.clearCache(userId);
+    try {
+      return await write();
+    } catch (e) {
+      this.onWriteFailed(userId);
+      throw e;
+    }
+  }
+
+  /** Runs after a server write fails. Encrypted state is unchanged, so this decrypts again. */
+  protected onWriteFailed(userId: UserId): void {
+    this.redecryptCipherViewsForUser$.next(userId);
   }
 
   async clearCache(userId?: UserId): Promise<void> {
@@ -531,6 +576,43 @@ export class CipherService implements CipherServiceAbstraction {
     );
 
     return this.excludeRestricted(ids.map((id) => views.get(id)).filter((view) => view != null));
+  }
+
+  /** @inheritdoc */
+  async decryptByIds(userId: UserId, ids: string[]): Promise<CipherView[]> {
+    if (ids.length === 0) {
+      return [];
+    }
+
+    const requested = new Set(ids);
+    const ciphers = (await this.getAll(userId)).filter((cipher) => requested.has(cipher.id));
+
+    const decryptable = await this.excludeCiphersMissingOrgKey(ciphers, userId);
+    // Observables reacting to key changes may attempt to decrypt with a stale SDK reference.
+    if (decryptable.length === 0) {
+      return [];
+    }
+
+    const [successes, failures] = await this.cipherEncryptionService.decryptManyFullWithFailures(
+      decryptable,
+      userId,
+    );
+    if (failures.length > 0) {
+      this.logService.warning(`Failed to decrypt ${failures.length} requested ciphers.`);
+    }
+
+    // The SDK does not populate the client-only `localData`; take it from the encrypted ciphers.
+    const localData: Record<CipherId, LocalData> = {};
+    for (const cipher of decryptable) {
+      if (cipher.localData != null) {
+        localData[cipher.id as CipherId] = cipher.localData;
+      }
+    }
+    const views = new Map(
+      hydrateCiphersWithLocalData(successes, localData).map((view) => [view.id, view]),
+    );
+
+    return ids.map((id) => views.get(id)).filter((view) => view != null);
   }
 
   /** @inheritdoc */
@@ -816,12 +898,8 @@ export class CipherService implements CipherServiceAbstraction {
     // but the timing of the storage emitting the new values differs across platforms. Clearing the cache after
     // `createWithServer` can cause race conditions where the cache is cleared after the
     // encrypted storage has already been updated and thus downstream consumers not getting updated data.
-    await this.clearCache(userId);
-
-    const resultCipherView = await this.cipherSdkService.createWithServer(
-      cipherView,
-      userId,
-      orgAdmin,
+    const resultCipherView = await this.writeWithServer(userId, () =>
+      this.cipherSdkService.createWithServer(cipherView, userId, orgAdmin),
     );
     return resultCipherView || new CipherView();
   }
@@ -856,13 +934,8 @@ export class CipherService implements CipherServiceAbstraction {
     // but the timing of the storage emitting the new values differs across platforms. Clearing the cache after
     // `updateWithServer` can cause race conditions where the cache is cleared after the
     // encrypted storage has already been updated and thus downstream consumers not getting updated data.
-    await this.clearCache(userId);
-
-    const resultCipherView = await this.cipherSdkService.updateWithServer(
-      cipherView,
-      userId,
-      originalCipherView,
-      orgAdmin,
+    const resultCipherView = await this.writeWithServer(userId, () =>
+      this.cipherSdkService.updateWithServer(cipherView, userId, originalCipherView, orgAdmin),
     );
     return resultCipherView;
   }
@@ -907,8 +980,9 @@ export class CipherService implements CipherServiceAbstraction {
     userId: UserId,
   ): Promise<CipherView> {
     // Cleared before the write for the same reason as in `updateWithServerUsingSdk`.
-    await this.clearCache(userId);
-    return await this.cipherSdkService.updateUserFieldsWithServer(cipherView, userId);
+    return await this.writeWithServer(userId, () =>
+      this.cipherSdkService.updateUserFieldsWithServer(cipherView, userId),
+    );
   }
 
   /**
@@ -931,11 +1005,8 @@ export class CipherService implements CipherServiceAbstraction {
     ) {
       throw new RestrictedCipherWriteError();
     }
-    await this.clearCache(userId);
-    return await this.cipherSdkService.updateWithRevealedOriginal(
-      cipherView,
-      originalCipherView,
-      userId,
+    return await this.writeWithServer(userId, () =>
+      this.cipherSdkService.updateWithRevealedOriginal(cipherView, originalCipherView, userId),
     );
   }
 
@@ -950,17 +1021,24 @@ export class CipherService implements CipherServiceAbstraction {
       throw new Error("Cipher is already associated with an organization.");
     }
 
-    await this.clearCache(userId);
-    const result = await this.cipherSdkService.shareWithServer(
-      cipher,
-      organizationId as OrganizationId,
-      collectionIds as CollectionId[],
-      userId,
-      originalCipherView,
+    const result = await this.writeWithServer(userId, () =>
+      this.cipherSdkService.shareWithServer(
+        cipher,
+        organizationId as OrganizationId,
+        collectionIds as CollectionId[],
+        userId,
+        originalCipherView,
+      ),
     );
 
     if (result == null) {
       throw new Error("Failed to share cipher: no result returned from SDK");
+    }
+
+    // The share left the cipher reachable only through privileged collections, so the result is
+    // restricted and cannot be encrypted. The SDK already stored it, so return the stored copy.
+    if (CipherViewLikeUtils.isRestricted(result)) {
+      return (await this.get(cipher.id, userId)) ?? undefined;
     }
 
     const encryptResult = await this.cipherEncryptionService.encrypt(result, userId);
@@ -979,12 +1057,13 @@ export class CipherService implements CipherServiceAbstraction {
       }
     }
 
-    await this.clearCache(userId);
-    await this.cipherSdkService.shareManyWithServer(
-      ciphers,
-      organizationId as OrganizationId,
-      collectionIds as CollectionId[],
-      userId,
+    await this.writeWithServer(userId, () =>
+      this.cipherSdkService.shareManyWithServer(
+        ciphers,
+        organizationId as OrganizationId,
+        collectionIds as CollectionId[],
+        userId,
+      ),
     );
   }
 
@@ -1050,18 +1129,18 @@ export class CipherService implements CipherServiceAbstraction {
       attachmentKey[0],
     );
 
-    await this.clearCache(userId);
-
-    const created = await this.cipherSdkService.createAttachment(
-      cipher.id as CipherId,
-      {
-        key: attachmentKey[1].encryptedString,
-        fileName: encFileName.encryptedString,
-        fileSize: encData.buffer.byteLength,
-        lastKnownRevisionDate: cipher.revisionDate.toISOString(),
-      },
-      userId,
-      admin,
+    const created = await this.writeWithServer(userId, () =>
+      this.cipherSdkService.createAttachment(
+        cipher.id as CipherId,
+        {
+          key: attachmentKey[1].encryptedString,
+          fileName: encFileName.encryptedString,
+          fileSize: encData.buffer.byteLength,
+          lastKnownRevisionDate: cipher.revisionDate.toISOString(),
+        },
+        userId,
+        admin,
+      ),
     );
 
     await this.cipherFileUploadService.uploadPrepared(
@@ -1085,11 +1164,8 @@ export class CipherService implements CipherServiceAbstraction {
   }
 
   async saveCollectionsWithServer(cipher: Cipher, userId: UserId): Promise<Cipher> {
-    await this.clearCache(userId);
-    const cipherView = await this.cipherSdkService.saveCollectionsWithServer(
-      cipher.id,
-      cipher.collectionIds,
-      userId,
+    const cipherView = await this.writeWithServer(userId, () =>
+      this.cipherSdkService.saveCollectionsWithServer(cipher.id, cipher.collectionIds, userId),
     );
     // The user no longer has access to the cipher after the collection change
     if (cipherView == null) {
@@ -1107,11 +1183,8 @@ export class CipherService implements CipherServiceAbstraction {
 
   async saveCollectionsWithServerAdmin(cipher: Cipher): Promise<Cipher> {
     const userId = await firstValueFrom(this.stateProvider.activeUserId$);
-    await this.clearCache(userId);
-    const cipherView = await this.cipherSdkService.saveCollectionsWithServerAdmin(
-      cipher.id,
-      cipher.collectionIds,
-      userId,
+    const cipherView = await this.writeWithServer(userId, () =>
+      this.cipherSdkService.saveCollectionsWithServerAdmin(cipher.id, cipher.collectionIds, userId),
     );
     if (cipherView == null) {
       return undefined;
@@ -1140,13 +1213,14 @@ export class CipherService implements CipherServiceAbstraction {
     collectionIds: CollectionId[],
     removeCollections: boolean = false,
   ): Promise<void> {
-    await this.clearCache(userId);
-    await this.cipherSdkService.bulkUpdateCollectionsWithServer(
-      orgId,
-      userId,
-      cipherIds,
-      collectionIds,
-      removeCollections,
+    await this.writeWithServer(userId, () =>
+      this.cipherSdkService.bulkUpdateCollectionsWithServer(
+        orgId,
+        userId,
+        cipherIds,
+        collectionIds,
+        removeCollections,
+      ),
     );
   }
 
@@ -1243,8 +1317,9 @@ export class CipherService implements CipherServiceAbstraction {
   }
 
   async moveManyWithServer(ids: string[], folderId: string, userId: UserId): Promise<any> {
-    await this.clearCache(userId);
-    await this.cipherSdkService.moveManyWithServer(ids, folderId, userId);
+    await this.writeWithServer(userId, () =>
+      this.cipherSdkService.moveManyWithServer(ids, folderId, userId),
+    );
   }
 
   async delete(id: string | string[], userId: UserId): Promise<any> {
@@ -1265,13 +1340,14 @@ export class CipherService implements CipherServiceAbstraction {
       });
     }
 
-    await this.clearCache();
+    await this.clearCache(userId);
     await this.encryptedCiphersState(userId).update(() => ciphers);
   }
 
   async deleteWithServer(id: string, userId: UserId, asAdmin = false): Promise<void> {
-    await this.clearCache(userId);
-    await this.cipherSdkService.deleteWithServer(id, userId, asAdmin);
+    await this.writeWithServer(userId, () =>
+      this.cipherSdkService.deleteWithServer(id, userId, asAdmin),
+    );
   }
 
   async deleteManyWithServer(
@@ -1280,8 +1356,9 @@ export class CipherService implements CipherServiceAbstraction {
     asAdmin = false,
     orgId?: OrganizationId,
   ): Promise<void> {
-    await this.clearCache(userId);
-    await this.cipherSdkService.deleteManyWithServer(ids, userId, asAdmin, orgId);
+    await this.writeWithServer(userId, () =>
+      this.cipherSdkService.deleteManyWithServer(ids, userId, asAdmin, orgId),
+    );
   }
 
   async deleteAttachmentWithServer(
@@ -1290,12 +1367,8 @@ export class CipherService implements CipherServiceAbstraction {
     userId: UserId,
     admin: boolean = false,
   ): Promise<CipherData> {
-    await this.clearCache(userId);
-    const updatedCipher = await this.cipherSdkService.deleteAttachmentWithServer(
-      id as CipherId,
-      attachmentId,
-      userId,
-      admin,
+    const updatedCipher = await this.writeWithServer(userId, () =>
+      this.cipherSdkService.deleteAttachmentWithServer(id as CipherId, attachmentId, userId, admin),
     );
     return updatedCipher?.toCipherData();
   }
@@ -1395,7 +1468,7 @@ export class CipherService implements CipherServiceAbstraction {
       (id as string[]).forEach(setDeletedDate);
     }
 
-    await this.clearCache();
+    await this.clearCache(userId);
     await this.encryptedCiphersState(userId).update(() => {
       if (ciphers == null) {
         ciphers = {};
@@ -1405,8 +1478,9 @@ export class CipherService implements CipherServiceAbstraction {
   }
 
   async softDeleteWithServer(id: string, userId: UserId, asAdmin = false): Promise<void> {
-    await this.clearCache(userId);
-    await this.cipherSdkService.softDeleteWithServer(id, userId, asAdmin);
+    await this.writeWithServer(userId, () =>
+      this.cipherSdkService.softDeleteWithServer(id, userId, asAdmin),
+    );
   }
 
   async softDeleteManyWithServer(
@@ -1415,8 +1489,9 @@ export class CipherService implements CipherServiceAbstraction {
     asAdmin = false,
     orgId?: OrganizationId,
   ): Promise<void> {
-    await this.clearCache(userId);
-    await this.cipherSdkService.softDeleteManyWithServer(ids, userId, asAdmin, orgId);
+    await this.writeWithServer(userId, () =>
+      this.cipherSdkService.softDeleteManyWithServer(ids, userId, asAdmin, orgId),
+    );
   }
 
   async restore(
@@ -1443,7 +1518,7 @@ export class CipherService implements CipherServiceAbstraction {
       clearDeletedDate(cipher as { id: string; revisionDate: string });
     }
 
-    await this.clearCache();
+    await this.clearCache(userId);
     await this.encryptedCiphersState(userId).update(() => {
       if (ciphers == null) {
         ciphers = {};
@@ -1453,8 +1528,9 @@ export class CipherService implements CipherServiceAbstraction {
   }
 
   async restoreWithServer(id: string, userId: UserId, asAdmin = false): Promise<void> {
-    await this.clearCache(userId);
-    await this.cipherSdkService.restoreWithServer(id, userId, asAdmin);
+    await this.writeWithServer(userId, () =>
+      this.cipherSdkService.restoreWithServer(id, userId, asAdmin),
+    );
   }
 
   /**
@@ -1462,8 +1538,9 @@ export class CipherService implements CipherServiceAbstraction {
    * The Org Vault will pass those ids an array as well as the orgId when calling bulkRestore
    */
   async restoreManyWithServer(ids: string[], userId: UserId, orgId?: string): Promise<void> {
-    await this.clearCache(userId);
-    await this.cipherSdkService.restoreManyWithServer(ids, userId, orgId);
+    await this.writeWithServer(userId, () =>
+      this.cipherSdkService.restoreManyWithServer(ids, userId, orgId),
+    );
   }
 
   async setAddEditCipherInfo(value: AddEditCipherInfo, userId: UserId) {
@@ -1624,11 +1701,8 @@ export class CipherService implements CipherServiceAbstraction {
       }
 
       try {
-        await this.clearCache(userId);
-        upgradedView = await this.cipherSdkService.upgradeAttachment(
-          cipher.id as CipherId,
-          attachmentView.id,
-          userId,
+        upgradedView = await this.writeWithServer(userId, () =>
+          this.cipherSdkService.upgradeAttachment(cipher.id as CipherId, attachmentView.id, userId),
         );
       } catch (e) {
         this.logService.error(`Failed to upgrade attachment ${attachmentView.id}`, e);

@@ -123,6 +123,18 @@
   "resetSearch": {
     "message": "Repor pesquisa"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Clique aqui ou prima Esc para limpar.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -241,21 +253,6 @@
   "addSharedFolder": {
     "message": "Adicionar pasta partilhada"
   },
-  "searchSharedFolder": {
-    "message": "Pesquisar pasta partilhada"
-  },
-  "searchMyFolder": {
-    "message": "Pesquisar as minhas pastas"
-  },
-  "viewSharedFolderWithName": {
-    "message": "Ver pasta partilhada - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Eliminar pasta partilhada"
   },
@@ -286,9 +283,6 @@
   "share": {
     "message": "Partilhar"
   },
-  "moveToOrganization": {
-    "message": "Mover para a organização"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ movido para $ORGNAME$",
     "placeholders": {
@@ -314,20 +308,23 @@
   "attachments": {
     "message": "Anexos"
   },
-  "attachmentsNeedFix": {
-    "message": "Este item tem anexos de ficheiros antigos que precisam de ser corrigidos."
+  "attachmentsUpgradeTitle": {
+    "message": "Guarde documentos confidenciais em segurança"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Carregue e anexe os seus documentos importantes aos itens do seu cofre."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passaportes e outros documentos de identificação"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Recibos digitais"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Formulários fiscais"
   },
   "viewItem": {
     "message": "Ver item"
-  },
-  "viewCollectionWithName": {
-    "message": "Ver coleção - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "Ver credencial",
@@ -955,6 +952,30 @@
   "authenticatorKey": {
     "message": "Chave de autenticação"
   },
+  "authenticatorKeyDescription": {
+    "message": "O Bitwarden guarda as chaves de autenticação em segurança, mesmo que perca o seu dispositivo ou este seja roubado. Com o Premium, pode gerar códigos TOTP diretamente no Bitwarden."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Eliminar chave de autenticação"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "A chave de autenticação será eliminada permanentemente da sua credencial. Após a eliminação, deixará de ser possível gerar códigos TOTP."
+  },
+  "totpCode": {
+    "message": "Código TOTP"
+  },
+  "totpCodeInactive": {
+    "message": "O código TOTP está inativo até adicionar uma chave de autenticação."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Faça upgrade para desbloquear a geração integrada de códigos TOTP."
+  },
+  "totpUpgradeTitle": {
+    "message": "Inicie sessão mais rapidamente com códigos integrados"
+  },
+  "totpUpgradeDescription": {
+    "message": "Com o Premium, pode adicionar códigos de verificação TOTP às suas credenciais no cofre. Não precisa de uma aplicação de autenticação separada."
+  },
   "autofillOptions": {
     "message": "Opções de preenchimento automático"
   },
@@ -989,6 +1010,10 @@
     "message": "Emparelhamento com a app inválido",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
+  "unsupportedAppPairing": {
+    "message": "Emparelhamento de apps não suportado",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
+  },
   "websiteAdded": {
     "message": "Site adicionado"
   },
@@ -1022,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Coleção $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "A minha pasta $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Pasta $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Proprietário: $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1197,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Eliminar seleção"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "Os itens e as coleções selecionados serão eliminados permanentemente."
   },
   "deleteFolder": {
     "message": "Eliminar pasta"
@@ -1396,18 +1391,8 @@
     "message": "Os requisitos da política empresarial foram aplicados às suas opções de gerador.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Procurar na coleção"
-  },
   "searchFolder": {
     "message": "Procurar na pasta"
-  },
-  "searchFavorites": {
-    "message": "Procurar nos favoritos"
-  },
-  "searchType": {
-    "message": "Procurar no tipo",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Adicionar novo anexo"
@@ -2437,9 +2422,6 @@
   "clearAll": {
     "message": "Limpar tudo"
   },
-  "done": {
-    "message": "Concluído"
-  },
   "filter": {
     "message": "Filtrar"
   },
@@ -2515,6 +2497,9 @@
   "selectedLowercase": {
     "message": "selecionado(s)",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "Nenhuma ação disponível"
   },
   "bulkActionsBar": {
     "message": "Ações em massa"
@@ -2752,6 +2737,9 @@
   "filePasswordConfirmationMismatch": {
     "message": "A palavra-passe do ficheiro e a confirmação da palavra-passe do ficheiro não coincidem."
   },
+  "done": {
+    "message": "Concluído"
+  },
   "warning": {
     "message": "AVISO",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
@@ -2946,27 +2934,6 @@
     "message": "Lixo",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Procurar no lixo"
-  },
-  "searchArchive": {
-    "message": "Procurar no arquivo"
-  },
-  "searchLogin": {
-    "message": "Procurar credencial"
-  },
-  "searchCard": {
-    "message": "Procurar cartão"
-  },
-  "searchIdentity": {
-    "message": "Procurar identidade"
-  },
-  "searchSecureNote": {
-    "message": "Procurar nota segura"
-  },
-  "searchSshKey": {
-    "message": "Procurar chave SSH"
-  },
   "permanentlyDeleteItem": {
     "message": "Eliminar item permanentemente"
   },
@@ -3000,17 +2967,17 @@
   "deletedCollections": {
     "message": "Coleções eliminadas"
   },
-  "collectionDeleted": {
-    "message": "Coleção eliminada"
+  "itemAddedToFolder": {
+    "message": "Item adicionado à pasta"
   },
-  "collectionsDeleted": {
-    "message": "Coleções eliminadas"
+  "itemsAddedToFolder": {
+    "message": "Itens adicionados à pasta"
   },
-  "movedItem": {
-    "message": "Item movido"
+  "itemNowHasNoFolder": {
+    "message": "O item já não tem pasta"
   },
-  "movedItems": {
-    "message": "Itens movidos"
+  "itemsNowHaveNoFolder": {
+    "message": "Os itens já não têm pasta"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Ao terminar sessão removerá todo o acesso ao seu cofre e requer autenticação online após o período de tempo limite. Tem a certeza de que pretende utilizar esta definição?"
@@ -3691,9 +3658,6 @@
   "options": {
     "message": "Opções"
   },
-  "moreOptions": {
-    "message": "Mais opções"
-  },
   "optionsForItem": {
     "message": "Opções para $NAME$",
     "placeholders": {
@@ -3879,12 +3843,6 @@
   },
   "allVaults": {
     "message": "Todos os cofres"
-  },
-  "searchOrganization": {
-    "message": "Procurar na organização"
-  },
-  "searchMyVault": {
-    "message": "Procurar no meu cofre"
   },
   "forwardedEmail": {
     "message": "Alias de e-mail reencaminhado"
@@ -4992,6 +4950,10 @@
   "chooseFile": {
     "message": "Escolher ficheiro"
   },
+  "allFiles": {
+    "message": "Todos os ficheiros",
+    "description": "Entry in a file picker's file type list that shows every file."
+  },
   "chooseFileSentenceCase": {
     "message": "Escolher ficheiro"
   },
@@ -5085,7 +5047,7 @@
     }
   },
   "importHelpCenterInstructions": {
-    "message": "Consulte instruções detalhadas para $NAME$ no nosso",
+    "message": "Consulte as instruções detalhadas para $NAME$ no nosso",
     "description": "Followed by a hyperlink whose text is importHelpCenterLinkText, e.g. 'See detailed Safari instructions in our Help Center'.",
     "placeholders": {
       "name": {
@@ -5445,6 +5407,103 @@
   },
   "filePasswordInvalid": {
     "message": "Introduza uma palavra-passe de ficheiro válida."
+  },
+  "filePasswordInvalidV2": {
+    "message": "Palavra-passe do ficheiro inválida."
+  },
+  "importPasteContent": {
+    "message": "Colar conteúdo"
+  },
+  "importFileLabel": {
+    "message": "Importar ficheiro"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Selecione o ficheiro de exportação do $VENDOR$ ou copie e cole o respetivo conteúdo. Vamos analisá-lo e apresentar-lhe uma pré-visualização antes de o importar.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Consulte as instruções detalhadas para $NAME$ no nosso",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "site de ajuda"
+  },
+  "importPasteContentRequired": {
+    "message": "Adicione o texto que pretende importar."
+  },
+  "importFileRequired": {
+    "message": "Selecione um ficheiro $TYPES$ para carregar.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Este tipo de ficheiro não é suportado. Selecione um ficheiro $TYPES$.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Os dados estão num formato incorreto. Copie e cole os dados do ficheiro."
+  },
+  "importFileStructureInvalid": {
+    "message": "O ficheiro está num formato incorreto. Verifique o ficheiro e tente novamente."
+  },
+  "importFileEmpty": {
+    "message": "O ficheiro de importação está vazio"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "A chave de encriptação não corresponde à utilizada na exportação."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "A importação de ficheiros encriptados não é atualmente suportada."
+  },
+  "importTooMuchData": {
+    "message": "Este ficheiro contém demasiados itens para serem importados de uma só vez. Divida-o em ficheiros mais pequenos e tente novamente."
+  },
+  "noSourcesMatch": {
+    "message": "Não existem origens correspondentes a «$VALUE$»",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Introduza uma palavra-passe válida."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Introduza uma palavra-passe válida."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Autenticação multifator cancelada."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Falha na autenticação multifator."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Não foram encontrados dados do LastPass."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Nome de utilizador ou palavra-passe incorretos."
   },
   "filePasswordProtectedSubtitle": {
     "message": "O ficheiro carregado está protegido por palavra-passe. Introduza a palavra-passe para continuar."
@@ -6338,9 +6397,6 @@
   "folderName": {
     "message": "Nome da pasta"
   },
-  "folderHintText": {
-    "message": "Crie uma subpasta adicionando o nome da pasta principal seguido de um \"/\". Exemplo: Redes Sociais/Fóruns"
-  },
   "nestFolderUnder": {
     "message": "Criar subpasta em"
   },
@@ -6481,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "Atribuir a estas coleções"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Apenas os membros da organização com acesso a estas coleções poderão ver o item."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Apenas os membros do cofre com acesso a estas pastas partilhadas poderão ver o item."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Apenas os membros da organização com acesso a estas coleções poderão ver os itens."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Apenas os membros do cofre com acesso a estas pastas partilhadas poderão ver os itens."
@@ -6513,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Selecione as coleções a atribuir"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ serão transferidos permanentemente para a organização selecionada. Deixará de ser o proprietário destes itens.",
@@ -6548,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 item será transferido permanentemente para a organização selecionada. Deixará de ser o proprietário deste item."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 item será transferido permanentemente para o cofre selecionado. Deixará de ser o proprietário deste item."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ itens serão transferidos permanentemente para a organização selecionada. Deixará de ser o proprietário destes itens.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ itens serão transferidos permanentemente para o cofre selecionado. Deixará de ser o proprietário destes itens.",
@@ -6591,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Pastas partilhadas adicionadas com sucesso"
   },
-  "itemMovedToCollection": {
-    "message": "Item movido para a coleção"
-  },
   "itemAddedToSharedFolder": {
     "message": "Item adicionado à pasta partilhada"
-  },
-  "itemMovedToCollections": {
-    "message": "Item movido para as coleções"
   },
   "itemAddedToSharedFolders": {
     "message": "Item adicionado à pastas partilhadas"
   },
-  "itemsMovedToCollection": {
-    "message": "Itens movidos para a coleção"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Itens adicionados à pasta partilhada"
-  },
-  "itemsMovedToCollections": {
-    "message": "Itens movidos para as coleções"
   },
   "itemsAddedToSharedFolders": {
     "message": "Itens adicionados às pastas partilhadas"
@@ -6745,6 +6768,12 @@
   "archiveVerb": {
     "message": "Arquivar",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Organize o seu cofre com o Arquivo"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Oculte os itens que não quer ver nos resultados de pesquisa ou nas sugestões de preenchimento automático, sem os perder definitivamente."
   },
   "unArchive": {
     "message": "Desarquivar"
@@ -7032,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "A organização está suspensa"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "Não é possível aceder aos itens de organizações suspensas. Contacte o proprietário da organização para obter assistência."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% concluído",
     "placeholders": {
@@ -7047,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "Nenhum item no lixo"
   },
-  "noItemsInTrashDesc": {
-    "message": "Os itens que eliminar aparecerão aqui e serão permanentemente eliminados após 30 dias"
-  },
   "noItemsInTrashDescription": {
     "message": "Os itens que eliminar aparecerão aqui e serão permanentemente eliminados após 30 dias."
-  },
-  "noItemsInVault": {
-    "message": "Nenhum item no cofre"
   },
   "noItemsInMyVault": {
     "message": "Não existem itens no meu cofre"
@@ -7109,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "O cofre protege mais do que apenas as suas palavras-passe. Guarde aqui credenciais, IDs, cartões e notas de forma segura."
-  },
   "emptySharedFolderDescription": {
     "message": "Adicione itens a esta pasta partilhada e, em seguida, dê acesso a outros membros de $VAULT_NAME$.",
     "placeholders": {
@@ -7137,13 +7154,7 @@
     "message": "Utilize pastas para organizar os itens do cofre. São apenas para si. Mais ninguém as verá ou utilizará."
   },
   "emptyVaultsDescription": {
-    "message": "Adicione credenciais, identificações, cartões e outros itens para começar."
-  },
-  "emptyFavorites": {
-    "message": "Não adicionou nenhum item aos favoritos"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Adicione itens utilizados frequentemente aos favoritos para um acesso rápido."
+    "message": "Adicione credenciais, documentos de identificação, cartões e outros itens para começar."
   },
   "noSearchResults": {
     "message": "Não foram apresentados resultados de pesquisa"
@@ -7321,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "Telefone de contacto do banco"
-  },
-  "searchBankAccount": {
-    "message": "Pesquisar conta bancária"
-  },
-  "searchPassport": {
-    "message": "Pesquisar passaportes"
   },
   "copyAccountNumber": {
     "message": "Copiar número da conta"
@@ -7528,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Eliminar coleção"
-  },
-  "deleteCollectionsCount": {
-    "message": "Eliminar $COUNT$ coleções",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Esta coleção será eliminada permanentemente."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Estas coleções serão eliminadas permanentemente."
   },
   "duplicateAttachmentNameError": {
     "message": "Os itens não podem ter vários anexos com o mesmo nome de ficheiro"
@@ -7783,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Partilhe itens com outras pessoas em segurança"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Ao mover um item para uma coleção, pode partilhá-lo em segurança com outras pessoas na sua organização."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "Ao mover um item para uma pasta partilhada, pode partilhá-lo de forma segura com outros membros do cofre."
   },
@@ -7870,8 +7857,108 @@
     "message": "Cancele quando quiser",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Item partilhado eliminado",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "O item deste Send foi eliminado, pelo que a link de partilha já não funciona. Este Send será removido automaticamente dentro de alguns minutos.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Pagamento seguro através do Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copie e partilhe este link do Send. Pode ser visualizado pelas pessoas que especificou durante os próximos $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copie e partilhe este link do Send. O Send estará disponível para qualquer pessoa com o link e palavras-passe durante os próximos $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copie e partilhe este link do Send. O Send estará disponível para qualquer pessoa com o link durante os próximos $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send criado com sucesso!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ horas",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmingYourUpgrade": {
+    "message": "A confirmar a sua atualização",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "Estamos a confirmar o seu pagamento. Se tiver sido efetuado com sucesso, as funcionalidades Premium, como $FEATURE$, estarão disponíveis em breve.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Atualizado para o Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "Códigos de verificação TOTP",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Envie ficheiros confidenciais em segurança"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Envie ficheiros como declarações de IRS, contratos e documentos de identificação em segurança, sem recorrer aos anexos de e-mail, que podem ser arriscados."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "Encriptado ponto a ponto"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Links com expiração automática"
+  },
+  "fileSendUnlockSize": {
+    "message": "Envie ficheiros até 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "Sends de ficheiros",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "anexos",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "arquivo",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

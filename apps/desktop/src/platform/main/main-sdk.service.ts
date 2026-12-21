@@ -58,7 +58,7 @@ export class MainSdkService implements SdkService {
     throw unsupported();
   }
 
-  logout(userId: UserId): void {
+  async logout(userId: UserId): Promise<void> {
     throw unsupported();
   }
 
