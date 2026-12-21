@@ -719,6 +719,12 @@
     "message": "अभिलेख गर्नुहोस्",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+  },
   "unArchive": {
     "message": "अभिलेखबाट निकाल्नुहोस्"
   },
@@ -1369,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "$ITEMNAME$ हेर्नुहोस्, नयाँ विन्डोमा खोल्छ",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "नयाँ वस्तु, नयाँ विन्डोमा खोल्छ",
@@ -1447,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "राम्रो काम! तपाईंले आफूलाई र $ORGANIZATION$ लाई अझ सुरक्षित बनाउन कदम चाल्नुभयो।",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "$ORGANIZATION$ लाई अझ सुरक्षित बनाउनुभएकोमा धन्यवाद। तपाईंसँग अद्यावधिक गर्न $TASK_COUNT$ थप पासवर्डहरू छन्।",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1463,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "अर्को पासवर्ड परिवर्तन गर्नुहोस्",
@@ -1525,6 +1531,15 @@
   },
   "aboutFillAssistLabelV2": {
     "message": "फिल असिस्ट बारे"
+  },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Autofill now works on more sites"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "Fill assist is now on. It uses rules built for popular sites' login pages to help Bitwarden autofill more reliably. You can turn it off anytime in Settings."
+  },
+  "goToSettings": {
+    "message": "Go to Settings"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "वेबसाइटहरूलाई स्वतः भर्नबाट फिल्डहरू बहिष्कृत गर्न अनुमति दिनुहोस्"
@@ -1695,6 +1710,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -1706,15 +1724,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -1822,6 +1831,10 @@
     "message": "चेतावनी",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "चेतावनी",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1886,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "आफ्नो इन्क्रिप्शन सेटिङहरू अद्यावधिक गर्नुहोस्"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "नयाँ सिफारिस गरिएका इन्क्रिप्शन सेटिङहरूले तपाईंको खाता सुरक्षा सुधार गर्नेछ। अहिले अद्यावधिक गर्न आफ्नो मास्टर पासवर्ड प्रविष्ट गर्नुहोस्।"
@@ -2944,6 +2966,18 @@
   "selectRow": {
     "message": "पङ्क्ति चयन गर्नुहोस्"
   },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
+  },
   "showingItemRange": {
     "message": "$TOTAL$ मध्ये $START$ - $END$ देखाउँदै",
     "placeholders": {
@@ -3039,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ परिणामहरू",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "“$SEARCH$” सँग कुनै फिल्टरहरू मेल खाँदैनन्",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "खोज खाली गर्नुहोस्"
@@ -3710,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "यो साइटको लागि तपाईंको पासवर्ड जोखिममा छ। $ORGANIZATION$ ले तपाईंलाई यसलाई परिवर्तन गर्न अनुरोध गरेको छ।",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "यो साइटको लागि तपाईंको पासवर्ड जोखिममा छ। $ORGANIZATION$ ले तपाईंलाई आफ्नो खाता सेटिङहरूमा गई यसलाई परिवर्तन गर्न अनुरोध गरेको छ।",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "एक जोखिममा रहेको पासवर्ड समीक्षा गर्नुहोस् र परिवर्तन गर्नुहोस्"
@@ -3857,6 +3891,14 @@
   },
   "sendTypeFile": {
     "message": "फाइल"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send files without the risk",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Item"
@@ -8114,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "समावेश गर्नुहोस्",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "वेबसाइट",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "ताकि यो लगइन स्वतः भर्ने सुझावको रूपमा देखा पर्छ।",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "सहज अनलाइन चेकआउट"
@@ -8150,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "छिटो, इन्क्रिप्टेड प्रमाणीकरणको लागि आफ्नो कुञ्जीहरू भण्डारण गर्नुहोस् र SSH एजेन्टसँग जडान गर्नुहोस्।",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "SSH एजेन्ट बारे थप जान्नुहोस्",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "छिटो पासवर्डहरू सिर्जना गर्नुहोस्"
   },
   "generatorNudgeBodyOne": {
     "message": "क्लिक गरेर सजिलै बलियो र अद्वितीय पासवर्डहरू सिर्जना गर्नुहोस्",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "तपाईंको लगइनहरू सुरक्षित राख्न मद्दत गर्न।",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "तपाईंको लगइनहरू सुरक्षित राख्न मद्दत गर्न पासवर्ड उत्पन्न गर्नुहोस् बटनमा क्लिक गरेर सजिलै बलियो र अद्वितीय पासवर्डहरू सिर्जना गर्नुहोस्।",
@@ -8240,6 +8275,21 @@
   },
   "andMoreFeatures": {
     "message": "र थप!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "उन्नत अनलाइन सुरक्षा"
@@ -9570,6 +9620,12 @@
   "itemRestoreFailed": {
     "message": "Error occurred. Try restoring again.",
     "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Store passports, IDs, digital receipts, and more in your vault with encryption."
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

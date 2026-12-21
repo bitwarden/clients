@@ -38,7 +38,10 @@ import {
   KdfConfig,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
-import { OrganizationId as SdkOrganizationId } from "@bitwarden/sdk-internal";
+import {
+  OrganizationId as SdkOrganizationId,
+  UnsignedSharedKeyNamespace,
+} from "@bitwarden/sdk-internal";
 import { UnlockService } from "@bitwarden/unlock";
 
 import {
@@ -315,6 +318,7 @@ export class DefaultSetInitialPasswordService implements SetInitialPasswordServi
     const orgPublicKeyEncryptedUserKey = await this.encryptService.encapsulateKeyUnsigned(
       userKey,
       orgPublicKey,
+      UnsignedSharedKeyNamespace.AccountRecovery,
     );
 
     if (orgPublicKeyEncryptedUserKey == null || !orgPublicKeyEncryptedUserKey.encryptedString) {
