@@ -672,7 +672,7 @@ const buildProviders = (args: StoryArgs) => {
       provide: PremiumTrialEndPromptService,
       useValue: { chipVisible$: () => of(!!args.premiumTrial) },
     },
-    // Welcomes a new reverse Premium trial user once. `null` is a welcome closed without a choice.
+    // Welcomes a new reverse Premium trial user once.
     {
       provide: PremiumTrialWelcomeService,
       useValue: {
