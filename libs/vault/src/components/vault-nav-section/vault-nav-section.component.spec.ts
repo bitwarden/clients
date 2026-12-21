@@ -240,8 +240,10 @@ describe("VaultNavSectionComponent", () => {
       ],
     }).compileComponents();
 
-    // Nav items only render their text when the side nav is expanded.
-    TestBed.inject(SideNavService).open.set(true);
+    // Expanded so nav items render their text; push mode stops navigation closing it as an overlay.
+    const sideNavService = TestBed.inject(SideNavService);
+    sideNavService.open.set(true);
+    sideNavService.isPushMode.set(true);
 
     fixture = TestBed.createComponent(VaultNavSectionComponent);
     fixture.detectChanges();
@@ -610,6 +612,22 @@ describe("VaultNavSectionComponent", () => {
 
         expect(wrapper.attributes["slot"]).toBe("end");
         expect(wrapper.injector.get(HoverRevealDirective, null)).not.toBeNull();
+      });
+
+      it("places the menu before the suspended warning, so the hidden menu leaves no gap between icons", () => {
+        viewModel$.next({
+          ...withOrgs,
+          vaults: [personalItem, { ...orgA, enabled: false }, family],
+        });
+        fixture.detectChanges();
+
+        const menu = fixture.debugElement.query(By.directive(StubOrganizationOptionsComponent))
+          .parent.nativeElement as HTMLElement;
+        const warning = fixture.nativeElement.querySelector("bit-icon.bwi-exclamation-triangle");
+
+        expect(
+          menu.compareDocumentPosition(warning) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
       });
     });
 

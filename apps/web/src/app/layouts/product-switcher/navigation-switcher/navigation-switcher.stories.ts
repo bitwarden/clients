@@ -1,4 +1,12 @@
-import { Component, Directive, importProvidersFrom, Input, signal } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Directive,
+  effect,
+  importProvidersFrom,
+  input,
+  signal,
+} from "@angular/core";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { RouterModule } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
@@ -12,7 +20,6 @@ import { AccountService, Account } from "@bitwarden/common/auth/abstractions/acc
 import { AvatarService } from "@bitwarden/common/auth/abstractions/avatar.service";
 import { LogoutService } from "@bitwarden/common/auth/logout";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import {
   VaultTimeoutAction,
   VaultTimeoutSettingsService,
@@ -37,7 +44,6 @@ import {
   positionFixedWrapperDecorator,
 } from "@bitwarden/components/src/stories/storybook-decorators";
 import { GlobalStateProvider } from "@bitwarden/state";
-import { enabledFlags } from "@bitwarden/storybook";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { LockService } from "@bitwarden/unlock";
 import { CoachmarkService } from "@bitwarden/vault";
@@ -49,45 +55,44 @@ import { ProductSwitcherService } from "../shared/product-switcher.service";
 
 import { NavigationProductSwitcherComponent } from "./navigation-switcher.component";
 
+const mockOrgs$ = new BehaviorSubject<Organization[]>([]);
+const mockProviders$ = new BehaviorSubject<Provider[]>([]);
+
+class MockOrganizationService implements Partial<OrganizationService> {
+  organizations$(): Observable<Organization[]> {
+    return mockOrgs$.asObservable();
+  }
+}
+
+class MockProviderService implements Partial<ProviderService> {
+  providers$() {
+    return mockProviders$.asObservable();
+  }
+}
+
+/** Feeds the story's `mockOrgs` arg into the mock organization service. */
 @Directive({
   selector: "[mockOrgs]",
   standalone: false,
 })
-// FIXME(https://bitwarden.atlassian.net/browse/PM-28232): Use Directive suffix
-// eslint-disable-next-line @angular-eslint/directive-class-suffix
-class MockOrganizationService implements Partial<OrganizationService> {
-  private static _orgs = new BehaviorSubject<Organization[]>([]);
+class MockOrgsDirective {
+  readonly mockOrgs = input<Organization[]>([]);
 
-  organizations$(): Observable<Organization[]> {
-    return MockOrganizationService._orgs.asObservable();
-  }
-
-  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
-  // eslint-disable-next-line @angular-eslint/prefer-signals
-  @Input()
-  set mockOrgs(orgs: Organization[]) {
-    MockOrganizationService._orgs.next(orgs);
+  constructor() {
+    effect(() => mockOrgs$.next(this.mockOrgs()));
   }
 }
 
+/** Feeds the story's `mockProviders` arg into the mock provider service. */
 @Directive({
   selector: "[mockProviders]",
   standalone: false,
 })
-// FIXME(https://bitwarden.atlassian.net/browse/PM-28232): Use Directive suffix
-// eslint-disable-next-line @angular-eslint/directive-class-suffix
-class MockProviderService implements Partial<ProviderService> {
-  private static _providers = new BehaviorSubject<Provider[]>([]);
+class MockProvidersDirective {
+  readonly mockProviders = input<Provider[]>([]);
 
-  providers$() {
-    return MockProviderService._providers.asObservable();
-  }
-
-  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
-  // eslint-disable-next-line @angular-eslint/prefer-signals
-  @Input()
-  set mockProviders(providers: Provider[]) {
-    MockProviderService._providers.next(providers);
+  constructor() {
+    effect(() => mockProviders$.next(this.mockProviders()));
   }
 }
 
@@ -156,9 +161,8 @@ const mockCoachmarkService: Partial<CoachmarkService> = {
   completeTour: () => Promise.resolve(),
 };
 
-// FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
-// eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: "story-content",
   template: ``,
   standalone: false,
@@ -169,7 +173,6 @@ const translations: Record<string, string> = {
   moreFromBitwarden: "More from Bitwarden",
   getSecretsManager: "Get Secrets Manager",
   secureYourInfrastructure: "Secure your infrastructure",
-  protectYourFamilyOrBusiness: "Protect your family or business",
   switchProducts: "Switch products",
   skipToContent: "Skip to content",
   toggleSideNavigation: "Toggle side navigation",
@@ -182,8 +185,8 @@ const translations: Record<string, string> = {
   skipLink: "Skip link",
   upgradeYourPlan: "Upgrade your plan",
   upgradeNow: "Upgrade now",
-  getAdvancedOnlineSecurityWithBitwardenPremium:
-    "Get advanced online security with Bitwarden premium.",
+  getAdvancedOnlineSecurityWithBitwardenPremiumCapitalized:
+    "Get advanced online security with Bitwarden Premium.",
   loggedInAs: "Logged in as",
   accountSettings: "Account settings",
   getHelp: "Get help",
@@ -197,7 +200,7 @@ export default {
   decorators: [
     positionFixedWrapperDecorator(),
     moduleMetadata({
-      declarations: [MockOrganizationService, MockProviderService, StoryContentComponent],
+      declarations: [MockOrgsDirective, MockProvidersDirective, StoryContentComponent],
       imports: [
         NavigationModule,
         RouterModule,
@@ -266,7 +269,7 @@ export default {
 } as Meta<NavigationProductSwitcherComponent>;
 
 type Story = StoryObj<
-  NavigationProductSwitcherComponent & MockProviderService & MockOrganizationService
+  NavigationProductSwitcherComponent & MockProvidersDirective & MockOrgsDirective
 >;
 
 const Template: Story = {
@@ -306,7 +309,6 @@ const Template: Story = {
           </bit-nav-group>
           <bit-nav-item text="Settings" icon="bwi-cog"></bit-nav-item>
           <ng-container slot="product-switcher">
-            <bit-nav-divider></bit-nav-divider>
             <navigation-product-switcher [mockOrgs]="mockOrgs" [mockProviders]="mockProviders"></navigation-product-switcher>
           </ng-container>
         </bit-side-nav>
@@ -371,66 +373,9 @@ export const WithAllOptions: Story = {
 
 /**
  * A realistic side nav: the product switcher plus a fuller set of items, including
- * nested nav groups. The v1/v2 layout is driven by the `VFO1Foundation` feature flag —
- * see the `RealisticSideNav` (v1) and `RealisticSideNavV2` (v2) stories.
+ * nested nav groups.
  */
-const RealisticTemplate: StoryObj<
-  NavigationProductSwitcherComponent & MockProviderService & MockOrganizationService
-> = {
-  render: (args) => ({
-    props: { ...args, logo: PasswordManagerLogo },
-    template: `
-      <bit-layout>
-        <bit-side-nav>
-          <bit-nav-logo [openIcon]="logo" route="." label="Bitwarden"></bit-nav-logo>
-          <bit-nav-item text="Vault" icon="bwi-lock" route="vault"></bit-nav-item>
-          <bit-nav-item text="Send" icon="bwi-send" route="send"></bit-nav-item>
-          <bit-nav-group text="All items" route="all" [open]="true">
-
-            <bit-nav-group text="Engineering" icon="bwi-shared-folder" route="eng">
-              <bit-nav-item text="Frontend" route="eng-fe"></bit-nav-item>
-              <bit-nav-item text="Backend" route="eng-be"></bit-nav-item>
-            </bit-nav-group>
-            <bit-nav-group text="Operations" icon="bwi-shared-folder" route="ops">
-              <bit-nav-item text="Infrastructure" route="ops-infra"></bit-nav-item>
-              <bit-nav-item text="Support" route="ops-support"></bit-nav-item>
-            </bit-nav-group>
-            <bit-berry slot="end" variant="primary" [value]="1"></bit-berry>
-          </bit-nav-group>
-          <bit-nav-group text="Tools" icon="bwi-key" route="tools" [open]="true">
-            <bit-nav-item text="Generator" route="generator"></bit-nav-item>
-            <bit-nav-item text="Import" route="import"></bit-nav-item>
-            <bit-nav-item text="Export" route="export"></bit-nav-item>
-          </bit-nav-group>
-          <bit-nav-item text="Reports" icon="bwi-file-text" route="reports"></bit-nav-item>
-          <bit-nav-item text="Settings" icon="bwi-cog" route="settings"></bit-nav-item>
-          <ng-container slot="product-switcher">
-            <bit-nav-divider></bit-nav-divider>
-            <navigation-product-switcher [mockOrgs]="mockOrgs" [mockProviders]="mockProviders"></navigation-product-switcher>
-          </ng-container>
-        </bit-side-nav>
-        <router-outlet></router-outlet>
-      </bit-layout>
-    `,
-  }),
-  args: {
-    mockOrgs: [
-      {
-        id: "org-a",
-        canManageUsers: true,
-        canAccessSecretsManager: true,
-        enabled: true,
-      },
-    ] as Organization[],
-    mockProviders: [{ id: "provider-a" }] as Provider[],
-  },
-};
-
-export const RealisticSideNav = {
-  ...RealisticTemplate,
-};
-
-export const RealisticSideNavV2: Story = {
+export const RealisticSideNav: Story = {
   render: (args) => ({
     props: { ...args, logo: SideNavLogo },
     template: `
@@ -495,15 +440,14 @@ export const RealisticSideNavV2: Story = {
     ] as Organization[],
     mockProviders: [{ id: "provider-a" }] as Provider[],
   },
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
 };
 
 /**
- * Same as `RealisticSideNavV2`, but collapsed to the icon rail, with the account menu in its
+ * Same as `RealisticSideNav`, but collapsed to the icon rail, with the account menu in its
  * icon-only trigger state. Collapsed items have no visible label, so this is the story that shows
  * the `bitTooltip` affordance naming them on hover and keyboard focus.
  */
-export const RealisticSideNavV2CollapsedAccount: Story = {
+export const RealisticSideNavCollapsedAccount: Story = {
   decorators: [collapsedSideNavDecorator],
   render: (args) => ({
     props: { ...args, logo: SideNavLogo },
@@ -565,5 +509,4 @@ export const RealisticSideNavV2CollapsedAccount: Story = {
     ] as Organization[],
     mockProviders: [{ id: "provider-a" }] as Provider[],
   },
-  globals: enabledFlags(FeatureFlag.VFO1Foundation),
 };

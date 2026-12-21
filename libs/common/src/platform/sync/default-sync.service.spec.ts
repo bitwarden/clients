@@ -19,7 +19,6 @@ import { CryptoSyncData } from "@bitwarden/sdk-internal";
 import { Matrix } from "../../../spec/matrix";
 import { ApiService } from "../../abstractions/api.service";
 import { InternalOrganizationServiceAbstraction } from "../../admin-console/abstractions/organization/organization.service.abstraction";
-import { InternalNewPolicyService } from "../../admin-console/abstractions/policy/new-policy.service";
 import { InternalPolicyService } from "../../admin-console/abstractions/policy/policy.service.abstraction";
 import { OrganizationUserStatusType } from "../../admin-console/enums";
 import { Collection } from "../../admin-console/models/collections";
@@ -39,7 +38,6 @@ import {
   SyncSendNotification,
 } from "../../models/response/notification.response";
 import { ProviderService } from "../../provider/abstractions/provider.service";
-import { SendData } from "../../tools/send/models/data/send.data";
 import { SendApiService } from "../../tools/send/services/send-api.service.abstraction";
 import { InternalSendService } from "../../tools/send/services/send.service.abstraction";
 import { SendType } from "../../tools/send/types/send-type";
@@ -71,7 +69,6 @@ describe("DefaultSyncService", () => {
   let collectionService: MockProxy<CollectionService>;
   let messageSender: MockProxy<MessageSender>;
   let policyService: MockProxy<InternalPolicyService>;
-  let newPolicyService: MockProxy<InternalNewPolicyService>;
   let sendService: MockProxy<InternalSendService>;
   let logService: MockProxy<LogService>;
   let keyConnectorService: MockProxy<KeyConnectorService>;
@@ -104,7 +101,6 @@ describe("DefaultSyncService", () => {
     collectionService = mock();
     messageSender = mock();
     policyService = mock();
-    newPolicyService = mock();
     sendService = mock();
     logService = mock<LogService>({ startMeasurement: () => mock<Measurement>() });
     keyConnectorService = mock();
@@ -150,7 +146,6 @@ describe("DefaultSyncService", () => {
       collectionService,
       messageSender,
       policyService,
-      newPolicyService,
       sendService,
       logService,
       keyConnectorService,
@@ -374,6 +369,90 @@ describe("DefaultSyncService", () => {
       await sut.fullSync(true);
       expect(keyService.setProviderKeys).toHaveBeenCalledWith([], user1);
       expect(keyService.setOrgKeys).toHaveBeenCalledWith([], [], user1);
+    });
+
+    describe("reverse Premium trial end date", () => {
+      const syncWithProfile = async (profile: Record<string, unknown>) => {
+        apiService.getSync.mockResolvedValue(
+          new SyncResponse({
+            profile: {
+              id: user1,
+              key: "encryptedUserKey",
+              privateKey: "privateKey",
+              providers: [] as any[],
+              organizations: [] as any[],
+              providerOrganizations: [] as any[],
+              avatarColor: "#fff",
+              securityStamp: "stamp",
+              emailVerified: true,
+              verifyDevices: false,
+              premiumPersonally: false,
+              premiumFromOrganization: false,
+              usesKeyConnector: false,
+              accountKeys: {
+                publicKeyEncryptionKeyPair: {
+                  wrappedPrivateKey: "wrappedPrivateKey",
+                  publicKey: "publicKey",
+                },
+              },
+              ...profile,
+            },
+            folders: [],
+            collections: [],
+            ciphers: [],
+            sends: [],
+            domains: [],
+            policies: [],
+          }),
+        );
+        await sut.fullSync(true);
+      };
+
+      it("stores the trial end date the server reports", async () => {
+        await syncWithProfile({
+          creationDate: "2027-01-01T08:30:00Z",
+          premiumTrialEndDate: "2027-01-31T08:30:00Z",
+        });
+
+        expect(billingAccountProfileStateService.setHasPremium).toHaveBeenCalledTimes(1);
+        expect(billingAccountProfileStateService.setHasPremium.mock.calls[0][3]).toEqual({
+          endDate: new Date("2027-01-31T08:30:00Z"),
+          startDate: new Date("2027-01-01T08:30:00Z"),
+        });
+      });
+
+      it.each([
+        ["omits the field", {}],
+        ["reports null", { premiumTrialEndDate: null }],
+      ])("clears the stored trial end date when the server %s", async (_, profile) => {
+        await syncWithProfile(profile);
+
+        expect(billingAccountProfileStateService.setHasPremium).toHaveBeenCalledTimes(1);
+        expect(billingAccountProfileStateService.setHasPremium.mock.calls[0][3]).toEqual(null);
+      });
+
+      it("stores no trial and still syncs when the trial end date cannot be parsed", async () => {
+        await syncWithProfile({
+          creationDate: "2027-01-01T08:30:00Z",
+          premiumTrialEndDate: "not a date",
+        });
+
+        expect(billingAccountProfileStateService.setHasPremium).toHaveBeenCalledTimes(1);
+        expect(billingAccountProfileStateService.setHasPremium.mock.calls[0][3]).toEqual(null);
+      });
+
+      it("stores the trial without a start date when the creation date cannot be parsed", async () => {
+        await syncWithProfile({
+          creationDate: "not a date",
+          premiumTrialEndDate: "2027-01-31T08:30:00Z",
+        });
+
+        expect(billingAccountProfileStateService.setHasPremium).toHaveBeenCalledTimes(1);
+        expect(billingAccountProfileStateService.setHasPremium.mock.calls[0][3]).toEqual({
+          endDate: new Date("2027-01-31T08:30:00Z"),
+          startDate: null,
+        });
+      });
     });
 
     it("sets the correct keys for a V2 user", async () => {
@@ -841,15 +920,15 @@ describe("DefaultSyncService", () => {
         );
       });
 
-      it("clears policiesNew state when the response contains no policies", async () => {
+      it("clears policy state when the response contains no policies", async () => {
         apiService.getSync.mockResolvedValue(emptySyncResponse);
 
         await sut.fullSync(true);
 
-        expect(newPolicyService.replace).toHaveBeenCalledWith({}, user1);
+        expect(policyService.replace).toHaveBeenCalledWith({}, user1);
       });
 
-      it("calls newPolicyService.replace when policiesNew is present in the response", async () => {
+      it("syncs policiesNew into policyService when present", async () => {
         const syncResponse = new SyncResponse({
           Profile: {
             Id: user1,
@@ -866,13 +945,13 @@ describe("DefaultSyncService", () => {
 
         await sut.fullSync(true);
 
-        expect(newPolicyService.replace).toHaveBeenCalledWith(
+        expect(policyService.replace).toHaveBeenCalledWith(
           expect.objectContaining({ "policy-new-1": expect.any(Object) }),
           user1,
         );
       });
 
-      it("routes policies and policiesNew to their respective services independently", async () => {
+      it("uses policiesNew instead of policies when both are present", async () => {
         const syncResponse = new SyncResponse({
           Profile: {
             Id: user1,
@@ -890,12 +969,9 @@ describe("DefaultSyncService", () => {
 
         await sut.fullSync(true);
 
+        expect(policyService.replace).toHaveBeenCalledTimes(1);
         expect(policyService.replace).toHaveBeenCalledWith(
-          expect.objectContaining({ "old-policy": expect.any(Object) }),
-          user1,
-        );
-        expect(newPolicyService.replace).toHaveBeenCalledWith(
-          expect.objectContaining({ "new-policy": expect.any(Object) }),
+          { "new-policy": expect.any(Object) },
           user1,
         );
       });
@@ -917,7 +993,7 @@ describe("DefaultSyncService", () => {
 
         await sut.fullSync(true);
 
-        expect(newPolicyService.replace).toHaveBeenCalledWith(
+        expect(policyService.replace).toHaveBeenCalledWith(
           expect.objectContaining({ policy1: expect.any(Object) }),
           user1,
         );
@@ -941,7 +1017,7 @@ describe("DefaultSyncService", () => {
 
         await sut.fullSync(true);
 
-        expect(newPolicyService.replace).toHaveBeenCalledWith(
+        expect(policyService.replace).toHaveBeenCalledWith(
           expect.objectContaining({ policy1: expect.any(Object) }),
           user1,
         );
@@ -1082,28 +1158,13 @@ describe("DefaultSyncService", () => {
     });
 
     describe("retry pending send deletions", () => {
-      it("retries pending send deletions when the flag is on", async () => {
-        configService.getFeatureFlag.mockImplementation((flag) =>
-          Promise.resolve(flag === FeatureFlag.Pm30110SdkSendsApi),
-        );
-
+      it("retries pending send deletions", async () => {
         await sut.fullSync(true);
 
         expect(sendsClient.retry_pending_deletions).toHaveBeenCalledTimes(1);
       });
 
-      it("does not retry pending send deletions when the flag is off", async () => {
-        configService.getFeatureFlag.mockResolvedValue(false);
-
-        await sut.fullSync(true);
-
-        expect(sendsClient.retry_pending_deletions).not.toHaveBeenCalled();
-      });
-
       it("completes the sync and logs the error when retrying pending send deletions rejects", async () => {
-        configService.getFeatureFlag.mockImplementation((flag) =>
-          Promise.resolve(flag === FeatureFlag.Pm30110SdkSendsApi),
-        );
         const error = new Error("still offline");
         sendsClient.retry_pending_deletions.mockRejectedValue(error);
 
@@ -1131,8 +1192,7 @@ describe("DefaultSyncService", () => {
       tokenService.hasAccessToken$.mockReturnValue(of(true));
     });
 
-    it("fetches the send through the SDK when the flag is on", async () => {
-      configService.getFeatureFlag.mockResolvedValue(true);
+    it("fetches the send through the SDK", async () => {
       const sdkSend = {
         id: sendGuid,
         type: SendType.Text,
@@ -1150,21 +1210,6 @@ describe("DefaultSyncService", () => {
 
       expect(result).toBe(true);
       expect(sendsClient.fetch).toHaveBeenCalledWith(sendGuid);
-      expect(sendApiService.getSend).not.toHaveBeenCalled();
-      expect(messageSender.send).toHaveBeenCalledWith("syncedUpsertedSend", { sendId: sendGuid });
-    });
-
-    it("fetches the send through the legacy API and upserts it when the flag is off", async () => {
-      configService.getFeatureFlag.mockResolvedValue(false);
-      const remoteSend = { id: sendGuid } as any;
-      sendApiService.getSend.mockResolvedValue(remoteSend);
-
-      const result = await sut.syncUpsertSend(notification, false);
-
-      expect(result).toBe(true);
-      expect(sendApiService.getSend).toHaveBeenCalledWith(sendGuid);
-      expect(sendsClient.fetch).not.toHaveBeenCalled();
-      expect(sendService.upsert).toHaveBeenCalledWith(new SendData(remoteSend));
       expect(messageSender.send).toHaveBeenCalledWith("syncedUpsertedSend", { sendId: sendGuid });
     });
   });

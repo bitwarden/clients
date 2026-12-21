@@ -14,7 +14,16 @@ import {
 } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
-import { firstValueFrom, Observable, Subject, switchMap } from "rxjs";
+import {
+  BehaviorSubject,
+  concatMap,
+  distinctUntilChanged,
+  EMPTY,
+  firstValueFrom,
+  Observable,
+  Subject,
+  switchMap,
+} from "rxjs";
 import { map } from "rxjs/operators";
 
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
@@ -24,6 +33,7 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { EventCollectionService, EventType } from "@bitwarden/common/dirt/event-logs";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -74,6 +84,7 @@ import {
 } from "../cipher-view/attachments/attachments-v2.component";
 import { CipherViewComponent } from "../cipher-view/cipher-view.component";
 import { DecryptionFailureDialogComponent } from "../components/decryption-failure-dialog/decryption-failure-dialog.component";
+import { ATTACHMENTS_NUDGE_OPTIONS } from "../premium-upgrade-nudge-options";
 import { VaultViewPasswordHistoryService } from "../services/view-password-history.service";
 import { SHARE_ITEM_ENTRY_POINT } from "../tokens/share-item-entry-point.token";
 import { deleteFailureMessageKey } from "../utils/delete-failure-message";
@@ -107,6 +118,11 @@ export interface VaultItemDialogParams {
    * Function to restore a cipher from the trash.
    */
   restore?: (c: CipherViewLike) => Promise<void>;
+
+  /**
+   * Called each time a cipher is saved while the dialog stays open, e.g. after adding a new item.
+   */
+  cipherSaved?: (cipher: CipherView) => void;
 }
 
 export const VaultItemDialogResult = {
@@ -116,7 +132,7 @@ export const VaultItemDialogResult = {
   Saved: "saved",
 
   /**
-   * A cipher was deleted.
+   * A cipher was deleted from this dialog, permanently deleted elsewhere, or the user lost access to it.
    */
   Deleted: "deleted",
 
@@ -264,7 +280,7 @@ export class VaultItemDialogComponent implements OnInit, OnDestroy {
     return this.cipher !== null && this.formConfig.mode !== "clone";
   }
 
-  /** The footer's Delete icon button, withheld for a restricted cipher, revealed or not. */
+  /** The footer's Delete icon button, withheld for a restricted cipher until it is revealed. */
   protected get showDeleteButton() {
     return (
       this.cipher != null &&
@@ -372,6 +388,15 @@ export class VaultItemDialogComponent implements OnInit, OnDestroy {
     return this.revealed ? this.cipher : undefined;
   }
 
+  /**
+   * The id of the cipher kept in sync with local state. Unset until {@link followLocalState} accepts
+   * one.
+   */
+  private readonly syncedCipherId$ = new BehaviorSubject<CipherId | undefined>(undefined);
+
+  /** True while this dialog deletes the cipher, which closes the dialog itself. */
+  private deleting = false;
+
   /** Settles once every view `displayView$` has delivered so far is applied. */
   private displayViewApplied: Promise<void> = Promise.resolve();
 
@@ -407,11 +432,35 @@ export class VaultItemDialogComponent implements OnInit, OnDestroy {
     private archiveService: CipherArchiveService,
     private configService: ConfigService,
     private revealedCipherService: RevealedCipherService,
+    private premiumUpgradeNudgeService: PremiumUpgradeNudgeService,
   ) {
     this.updateTitle();
     this.premiumUpgradeService.upgradeConfirmed$
       .pipe(
         map((c) => c && (this.confirmedPremiumUpgrade = true)),
+        takeUntilDestroyed(),
+      )
+      .subscribe();
+
+    this.syncedCipherId$
+      .pipe(
+        distinctUntilChanged(),
+        switchMap((cipherId) =>
+          cipherId == null
+            ? EMPTY
+            : this.userId$.pipe(
+                switchMap((userId) =>
+                  this.cipherService
+                    .cipherView$(userId, cipherId)
+                    .pipe(map((view) => ({ userId, cipherId, view }))),
+                ),
+              ),
+        ),
+        concatMap(({ userId, cipherId, view }) =>
+          this.applySyncedView(userId, cipherId, view).catch((e: unknown) =>
+            this.logService.error(e),
+          ),
+        ),
         takeUntilDestroyed(),
       )
       .subscribe();
@@ -466,6 +515,8 @@ export class VaultItemDialogComponent implements OnInit, OnDestroy {
         false,
         this.cipher.organizationId,
       );
+
+      await this.followLocalState(this.cipher);
     }
 
     this.showRestore = await this.canUserRestore();
@@ -494,7 +545,14 @@ export class VaultItemDialogComponent implements OnInit, OnDestroy {
   protected async onCipherSaved(cipherView: CipherView) {
     const activeUserId = await firstValueFrom(this.userId$);
     let cipher = await this.cipherService.get(cipherView.id, activeUserId);
-    const adminReload = this.formConfig.isAdminConsole && (cipher == null || this.formConfig.admin);
+    // A personal cipher (e.g. cloned to My vault) isn't reachable through the admin endpoints.
+    if (cipherView.organizationId == null) {
+      this.formConfig.admin = false;
+    }
+    const adminReload =
+      this.formConfig.isAdminConsole &&
+      cipherView.organizationId != null &&
+      (cipher == null || this.formConfig.admin);
 
     // We successfully saved the cipher, update the dialog state and switch to view mode.
     // A restricted cipher's save result is restricted too; its view arrives through displayView$.
@@ -548,6 +606,8 @@ export class VaultItemDialogComponent implements OnInit, OnDestroy {
     // Store the updated cipher so any following edits use the most up to date cipher
     this.formConfig.originalCipher = cipher;
     this._cipherModified = true;
+    this.params.cipherSaved?.(cipherView);
+    await this.followLocalState(this.cipher);
 
     // Update canEdit based on the saved cipher (important for newly created items where canEdit was never set)
     this.canEdit = await firstValueFrom(
@@ -593,9 +653,11 @@ export class VaultItemDialogComponent implements OnInit, OnDestroy {
       return;
     }
 
+    this.deleting = true;
     try {
       await this.deleteCipher();
     } catch (e) {
+      this.deleting = false;
       // Reporting Deleted would close the dialog on a delete the server refused.
       this.logService.error(e);
       this.toastService.showToast({
@@ -621,8 +683,25 @@ export class VaultItemDialogComponent implements OnInit, OnDestroy {
     const canAccessAttachments = await firstValueFrom(this.userHasPremium$);
 
     if (!canAccessAttachments) {
-      await this.premiumUpgradeService.promptForPremium(this.cipher?.organizationId);
-      return;
+      if (
+        !(await this.configService.getFeatureFlag(FeatureFlag.PM42214_FeatureBasedUpgradePaths))
+      ) {
+        await this.premiumUpgradeService.promptForPremium(this.cipher?.organizationId);
+        return;
+      }
+
+      if (this.cipher?.organizationId != null) {
+        await this.premiumUpgradeService.promptForPremium(this.cipher.organizationId);
+        return;
+      }
+
+      if (
+        !(await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(
+          ATTACHMENTS_NUDGE_OPTIONS,
+        ))
+      ) {
+        return;
+      }
     }
 
     const dialogRef = this.dialogService.open<AttachmentDialogCloseResult, AttachmentsDialogParams>(
@@ -705,13 +784,22 @@ export class VaultItemDialogComponent implements OnInit, OnDestroy {
 
     // Refresh from local state so attachments modified during edit aren't stale in view mode.
     // A restricted cipher already shows the current view from displayView$.
+    // Reads the stored cipher rather than `cipherView$`: a failed save clears the decrypted cache,
+    // which then stays empty until local state changes, so waiting on it would hang.
     if (this.storedView == null) {
       const activeUserId = await firstValueFrom(this.userId$);
-      const latestCipher = await firstValueFrom(
-        this.cipherService.cipherView$(activeUserId, this.cipher.id as CipherId),
-      );
-      if (latestCipher != null) {
+      const storedCipher = await this.cipherService.get(this.cipher.id, activeUserId);
+      const latestCipher =
+        storedCipher == null
+          ? undefined
+          : await this.cipherService.decrypt(storedCipher, activeUserId);
+      if (latestCipher != null && !latestCipher.decryptionFailure) {
         this.cipher = latestCipher;
+        // An admin's original cipher comes from the admin API, which grants permissions the
+        // member's local copy may lack.
+        if (!this.formConfig.admin) {
+          this.formConfig.originalCipher = storedCipher;
+        }
       }
     }
 
@@ -840,6 +928,98 @@ export class VaultItemDialogComponent implements OnInit, OnDestroy {
     this.canEdit = false;
     this.canDelete = false;
     this.updateTitle();
+  }
+
+  /**
+   * Keeps `cipher` in sync with local state, so changes from a background sync show without
+   * reopening the dialog. Restricted ciphers follow `displayView$` instead, and admin ciphers come
+   * from the admin API.
+   */
+  private async followLocalState(cipher: CipherView): Promise<void> {
+    if (this.formConfig.admin || this.storedView != null) {
+      return;
+    }
+    // The admin console loads a cipher missing from local state (e.g. unassigned) from the admin
+    // API. Following it would read its absence as a delete and close the dialog.
+    if (this.formConfig.isAdminConsole) {
+      const userId = await firstValueFrom(this.userId$);
+      if ((await this.cipherService.get(cipher.id, userId)) == null) {
+        return;
+      }
+    }
+    this.syncedCipherId$.next(cipher.id as CipherId);
+  }
+
+  /**
+   * Applies a view of the followed cipher from local state. Closes the dialog when the cipher is gone,
+   * and leaves an open form alone so a sync never discards the user's edits.
+   */
+  private async applySyncedView(
+    userId: UserId,
+    cipherId: CipherId,
+    view: CipherView | undefined,
+  ): Promise<void> {
+    if (view == null) {
+      // A cipher that became restricted leaves the decrypted views but stays in local state.
+      if (this.deleting || (await this.cipherService.get(cipherId, userId)) != null) {
+        return;
+      }
+      // Permanently deleted elsewhere, or the user lost access to it.
+      this._cipherModified = false;
+      await this.dialogRef.close(VaultItemDialogResult.Deleted);
+      return;
+    }
+
+    if (this.editing || view.decryptionFailure || !this.changedSinceShown(view)) {
+      return;
+    }
+
+    const cipher = await this.cipherService.get(cipherId, userId);
+    const canEdit = await firstValueFrom(
+      this.cipherAuthorizationService.canEditCipher$(view, this.params.isAdminConsoleAction),
+    );
+    const canDelete = await firstValueFrom(
+      this.cipherAuthorizationService.canDeleteCipher$(view, this.params.isAdminConsoleAction),
+    );
+    // The user may have opened the form while the reads were in flight.
+    if (this.editing) {
+      return;
+    }
+
+    this.cipher = view;
+    if (cipher != null) {
+      this.formConfig.originalCipher = cipher;
+    }
+    this.collections = this.formConfig.collections.filter((c) =>
+      view.collectionIds?.includes(c.id),
+    );
+    this.organization = this.formConfig.organizations.find((o) => o.id === view.organizationId);
+    this.canEdit = canEdit;
+    this.canDelete = canDelete;
+    this.showRestore = await this.canUserRestore();
+    this.updateTitle();
+  }
+
+  /** True while the form is open or loading, which holds edits a refresh would discard. */
+  private get editing(): boolean {
+    return this.params.mode !== "view" || this.loadForm;
+  }
+
+  /**
+   * True when `view` differs from the shown cipher. A permission change from a collection access
+   * update leaves the revision date alone, so the permissions are compared too.
+   */
+  private changedSinceShown(view: CipherView): boolean {
+    if (this.cipher == null) {
+      return false;
+    }
+    return (
+      view.revisionDate?.getTime() > this.cipher.revisionDate?.getTime() ||
+      view.edit !== this.cipher.edit ||
+      view.viewPassword !== this.cipher.viewPassword ||
+      view.permissions?.delete !== this.cipher.permissions?.delete ||
+      view.permissions?.restore !== this.cipher.permissions?.restore
+    );
   }
 
   private async getDecryptedCipherView(config: CipherFormConfig) {

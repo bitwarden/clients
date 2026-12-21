@@ -4,8 +4,6 @@ import { of } from "rxjs";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationKeysRequest } from "@bitwarden/common/admin-console/models/request/organization-keys.request";
 import { PlanType } from "@bitwarden/common/billing/enums";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { ProviderApiServiceAbstraction } from "@bitwarden/common/provider";
 import { OrgKey, ProviderKey } from "@bitwarden/common/types/key";
@@ -19,6 +17,7 @@ import {
   LegacyCompatKeyService,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
 import { WebProviderService } from "./web-provider.service";
@@ -32,7 +31,6 @@ describe("WebProviderService", () => {
   let i18nService: MockProxy<I18nService>;
   let encryptService: MockProxy<EncryptService>;
   let providerApiService: MockProxy<ProviderApiServiceAbstraction>;
-  let configService: MockProxy<ConfigService>;
 
   const activeUserId = newGuid() as UserId;
   const providerId = "provider-123";
@@ -50,7 +48,6 @@ describe("WebProviderService", () => {
     i18nService = mock();
     encryptService = mock();
     providerApiService = mock();
-    configService = mock();
 
     sut = new WebProviderService(
       keyService,
@@ -60,7 +57,6 @@ describe("WebProviderService", () => {
       i18nService,
       encryptService,
       providerApiService,
-      configService,
     );
   });
 
@@ -165,9 +161,12 @@ describe("WebProviderService", () => {
         activeUserId,
       );
 
-      expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(activeUserId);
+      expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(
+        activeUserId,
+        UnsignedSharedKeyNamespace.OrganizationKey,
+      );
       expect(legacyCompatKeyService.makeKeyPair).toHaveBeenCalledWith(mockOrgKey);
-      expect(i18nService.t).toHaveBeenCalledWith("defaultCollection");
+      expect(i18nService.t).toHaveBeenCalledWith("defaultSharedFolder");
       expect(encryptService.encryptString).toHaveBeenCalledWith(
         defaultCollectionTranslation,
         mockOrgKey,
@@ -192,9 +191,7 @@ describe("WebProviderService", () => {
       expect(syncService.fullSync).toHaveBeenCalledWith(true);
     });
 
-    it("names the default collection using the collection terminology when the VFO1 flag is off", async () => {
-      configService.getFeatureFlag.mockResolvedValue(false);
-
+    it("names the default collection using the shared-folder terminology", async () => {
       await sut.createClientOrganization(
         providerId,
         name,
@@ -204,23 +201,6 @@ describe("WebProviderService", () => {
         activeUserId,
       );
 
-      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.VFO1Foundation);
-      expect(i18nService.t).toHaveBeenCalledWith("defaultCollection");
-    });
-
-    it("names the default collection using the shared-folder terminology when the VFO1 flag is on", async () => {
-      configService.getFeatureFlag.mockResolvedValue(true);
-
-      await sut.createClientOrganization(
-        providerId,
-        name,
-        ownerEmail,
-        planType,
-        seats,
-        activeUserId,
-      );
-
-      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.VFO1Foundation);
       expect(i18nService.t).toHaveBeenCalledWith("defaultSharedFolder");
     });
 

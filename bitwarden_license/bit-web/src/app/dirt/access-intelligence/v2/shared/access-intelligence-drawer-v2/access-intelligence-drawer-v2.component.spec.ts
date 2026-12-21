@@ -119,7 +119,7 @@ describe("AccessIntelligenceDrawerV2Component", () => {
       const firstLine = (callArg.blobData as string).split("\n")[0].trim();
       // Only email + at-risk application count must be exported (PM-39269);
       // this exact-match assertion proves no extra columns (e.g. userName, userGuid) leak through.
-      expect(firstLine).toBe("email,atRiskApplications");
+      expect(firstLine).toBe('"email","atRiskApplications"');
     });
 
     it("should call FileDownloadService.download for CriticalAtRiskMembers drawer type", () => {

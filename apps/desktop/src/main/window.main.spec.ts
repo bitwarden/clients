@@ -5,13 +5,14 @@ import * as path from "path";
 
 import { app, BrowserWindow, ipcMain, session } from "electron";
 import { mock, MockProxy } from "jest-mock-extended";
-import { NEVER, of } from "rxjs";
+import { BehaviorSubject, NEVER, of } from "rxjs";
 
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { AbstractStorageService } from "@bitwarden/common/platform/abstractions/storage.service";
 import { BiometricStateService } from "@bitwarden/key-management";
 
 import { SafeShell } from "../platform/main/safe-shell.main";
+import { ModalModeState } from "../platform/models/domain/window-state";
 import { DesktopSettingsService } from "../platform/services/desktop-settings.service";
 
 // window.main.ts registers a privileged scheme at module load time, which
@@ -39,7 +40,7 @@ jest.mock("@bitwarden/desktop-napi", () => ({
 }));
 
 import { isSnapStore } from "./platform-utils.main";
-import { isConfinedSnap, WindowMain } from "./window.main";
+import { isConfinedSnap, shouldBypassXdgPortalFileDialogs, WindowMain } from "./window.main";
 
 describe("WindowMain", () => {
   describe("isLocalBundleUrl", () => {
@@ -122,7 +123,6 @@ describe("WindowMain", () => {
 
       // `on` never emits, so `ready` behaves as if it fired before `init()` was called.
       Object.assign(app, {
-        requestSingleInstanceLock: jest.fn().mockReturnValue(true),
         on: jest.fn(),
         whenReady: jest.fn().mockResolvedValue(undefined),
       });
@@ -272,6 +272,7 @@ describe("WindowMain", () => {
 
   describe("createWindow", () => {
     let sut: WindowMain;
+    let modalMode$: BehaviorSubject<ModalModeState>;
 
     const fakeWindow = () =>
       Object.assign(new EventEmitter(), {
@@ -294,9 +295,11 @@ describe("WindowMain", () => {
       (global as any).BIT_ENVIRONMENT = "production";
 
       const desktopSettingsService = mock<DesktopSettingsService>();
+      modalMode$ = new BehaviorSubject<ModalModeState>({ isModalModeActive: false });
       Object.assign(desktopSettingsService, {
         alwaysOnTop$: of(false),
         preventScreenshots$: of(false),
+        modalMode$,
       });
 
       sut = new WindowMain(
@@ -346,6 +349,33 @@ describe("WindowMain", () => {
       expect(second.webContents.send).toHaveBeenCalledWith("messagingService", {
         command: "windowIsFocused",
         windowIsFocused: true,
+      });
+    });
+
+    it("tells the renderer when the user closes the window in modal mode", async () => {
+      const win = fakeWindow();
+      jest.mocked(BrowserWindow).mockImplementationOnce(() => win as any);
+      await sut.createWindow();
+      modalMode$.next({ isModalModeActive: true });
+
+      win.emit("close");
+      await new Promise(process.nextTick);
+
+      expect(win.webContents.send).toHaveBeenCalledWith("messagingService", {
+        command: "modalWindowClosed",
+      });
+    });
+
+    it("does not tell the renderer when the user closes the window outside modal mode", async () => {
+      const win = fakeWindow();
+      jest.mocked(BrowserWindow).mockImplementationOnce(() => win as any);
+      await sut.createWindow();
+
+      win.emit("close");
+      await new Promise(process.nextTick);
+
+      expect(win.webContents.send).not.toHaveBeenCalledWith("messagingService", {
+        command: "modalWindowClosed",
       });
     });
 
@@ -520,5 +550,64 @@ describe("isConfinedSnap", () => {
 
     expect(isConfinedSnap()).toBe(false);
     expect(isSnapStore()).toBe(true);
+  });
+});
+
+describe("shouldBypassXdgPortalFileDialogs", () => {
+  const originalPlatform = process.platform;
+  const originalExecPath = process.execPath;
+  const originalContainer = process.env.container;
+
+  const setPlatform = (platform: NodeJS.Platform) => {
+    Object.defineProperty(process, "platform", { value: platform, configurable: true });
+  };
+
+  const setExecPath = (execPath: string) => {
+    Object.defineProperty(process, "execPath", { value: execPath, configurable: true });
+  };
+
+  let readFileSync: jest.SpyInstance;
+
+  beforeEach(() => {
+    readFileSync = jest.spyOn(fs, "readFileSync");
+    setPlatform("linux");
+    setExecPath("/opt/Bitwarden/bitwarden");
+    delete process.env.container;
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    Object.defineProperty(process, "platform", { value: originalPlatform, configurable: true });
+    Object.defineProperty(process, "execPath", { value: originalExecPath, configurable: true });
+    if (originalContainer === undefined) {
+      delete process.env.container;
+    } else {
+      process.env.container = originalContainer;
+    }
+  });
+
+  it("returns true for an unsandboxed Linux build (deb, rpm, AppImage, tar.gz)", () => {
+    expect(shouldBypassXdgPortalFileDialogs()).toBe(true);
+  });
+
+  it("returns false on non-Linux platforms", () => {
+    setPlatform("darwin");
+    expect(shouldBypassXdgPortalFileDialogs()).toBe(false);
+  });
+
+  // Flatpak needs the portal to reach files outside its sandbox, and its portal calls succeed
+  // because Flatpak's D-Bus proxy identifies the app.
+  it("returns false in Flatpak", () => {
+    process.env.container = "flatpak";
+    expect(shouldBypassXdgPortalFileDialogs()).toBe(false);
+  });
+
+  // Snap is never isolated, so its portal file picker keeps working.
+  it("returns false in a confined snap", () => {
+    setExecPath("/snap/bitwarden/x1/opt/Bitwarden/bitwarden");
+    readFileSync.mockReturnValue(
+      "0::/user.slice/user-1000.slice/user@1000.service/app.slice/snap.bitwarden.bitwarden.f0e1d2c3.scope\n",
+    );
+    expect(shouldBypassXdgPortalFileDialogs()).toBe(false);
   });
 });

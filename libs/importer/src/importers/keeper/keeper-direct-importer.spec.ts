@@ -2,7 +2,12 @@
  * @jest-environment node
  */
 import { fromBinary } from "@bufbuild/protobuf";
+import { mock } from "jest-mock-extended";
 
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { FieldType } from "@bitwarden/common/vault/enums/field-type.enum";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
@@ -11,11 +16,14 @@ import { FieldView } from "@bitwarden/common/vault/models/view/field.view";
 import { ImportResult } from "../../models";
 import { ImportRecordError, ImportRecordErrorReason } from "../../models/import-record-error";
 import * as fixture from "../spec-data/keeper-direct/sync-down-fixture.json";
+import { EcdsaP256PrivateKey } from "../spec-data/ssh-key-test-data";
 
 import { Vault } from "./access";
 import { SyncDownResponseSchema } from "./access/generated/sync-down_pb";
 import { VaultField, VaultItem, VaultRecordError, VaultRecordErrorReason } from "./access/models";
 import { KeeperDirectImporter } from "./keeper-direct-importer";
+
+const configService = mock<ConfigService>();
 
 describe("Keeper Direct Importer", () => {
   let vault: Vault;
@@ -36,6 +44,7 @@ describe("Keeper Direct Importer", () => {
     });
 
     jest.spyOn(console, "warn").mockImplementation();
+    configService.getFeatureFlag.mockResolvedValue(false);
 
     const response = fromBinary(SyncDownResponseSchema, Buffer.from(fixture.response, "base64"));
     vault = await (Vault as any).processMergedSyncDownPages(
@@ -43,8 +52,27 @@ describe("Keeper Direct Importer", () => {
       new Uint8Array(Buffer.from(fixture.masterKey, "base64")),
     );
 
-    const importer = new KeeperDirectImporter();
-    ({ result, errors } = importer.convertVaultToImportResult(vault));
+    const importer = new KeeperDirectImporter(configService, mock<LogService>());
+    ({ result, errors } = await importer.convertVaultToImportResult(vault));
+  });
+
+  it("moves a result converted without an organization to the shape it would have had with one", async () => {
+    const organizationId = "org-1" as OrganizationId;
+    const directWithOrg = new KeeperDirectImporter(configService, mock<LogService>());
+    directWithOrg.organizationId = organizationId;
+    const expected = (await directWithOrg.convertVaultToImportResult(vault)).result;
+
+    const directWithoutOrg = new KeeperDirectImporter(configService, mock<LogService>());
+    const actual = (await directWithoutOrg.convertVaultToImportResult(vault)).result;
+    directWithoutOrg.moveToOrganization(actual, organizationId);
+
+    expect(expected.collections.length).toBeGreaterThan(0);
+    expect(actual.collections.map((c) => [c.name, c.organizationId])).toEqual(
+      expected.collections.map((c) => [c.name, c.organizationId]),
+    );
+    expect(actual.collectionRelationships).toEqual(expected.collectionRelationships);
+    expect(actual.folders).toEqual([]);
+    expect(actual.folderRelationships).toEqual([]);
   });
 
   it("should parse address", () => {
@@ -560,6 +588,36 @@ describe("Keeper Direct Importer", () => {
 });
 
 describe("Keeper Direct Importer error handling", () => {
+  describe("ECDSA sshKeys", () => {
+    const item = buildItem({
+      id: "ecdsa",
+      type: "sshKeys",
+      title: "ECDSA key",
+      fields: [{ type: "keyPair", value: [{ privateKey: EcdsaP256PrivateKey, publicKey: "" }] }],
+    });
+
+    beforeEach(() => {
+      configService.getFeatureFlag.mockResolvedValue(false);
+    });
+
+    it("parses as an SSH key while the SSHecdsa flag is on", async () => {
+      configService.getFeatureFlag.mockImplementation(
+        async (flag: FeatureFlag) => flag === FeatureFlag.SSHecdsa,
+      );
+
+      const { result } = await importWith([item], []);
+
+      expect(result.ciphers[0].type).toBe(CipherType.SshKey);
+      expect(result.ciphers[0].sshKey.publicKey).toMatch(/^ecdsa-sha2-nistp256 /);
+    });
+
+    it("parses as a secure note while the SSHecdsa flag is off", async () => {
+      const { result } = await importWith([item], []);
+
+      expect(result.ciphers[0].type).toBe(CipherType.SecureNote);
+    });
+  });
+
   function buildItem(overrides: Partial<VaultItem> & { id: string }): VaultItem {
     return {
       type: "login",
@@ -574,11 +632,13 @@ describe("Keeper Direct Importer error handling", () => {
 
   function importWith(items: VaultItem[], vaultErrors: VaultRecordError[]) {
     const vault = new (Vault as any)(items, vaultErrors) as Vault;
-    return new KeeperDirectImporter().convertVaultToImportResult(vault);
+    return new KeeperDirectImporter(configService, mock<LogService>()).convertVaultToImportResult(
+      vault,
+    );
   }
 
-  it("maps an UnsupportedVersion vault error to UnsupportedFeature with the UID as name", () => {
-    const { errors } = importWith(
+  it("maps an UnsupportedVersion vault error to UnsupportedFeature with the UID as name", async () => {
+    const { errors } = await importWith(
       [],
       [{ id: "uid-1", reason: VaultRecordErrorReason.UnsupportedVersion }],
     );
@@ -588,8 +648,8 @@ describe("Keeper Direct Importer error handling", () => {
     );
   });
 
-  it("maps a DecryptionFailed vault error to a generic error with the UID as name", () => {
-    const { errors } = importWith(
+  it("maps a DecryptionFailed vault error to a generic error with the UID as name", async () => {
+    const { errors } = await importWith(
       [],
       [{ id: "uid-2", reason: VaultRecordErrorReason.DecryptionFailed }],
     );
@@ -597,10 +657,10 @@ describe("Keeper Direct Importer error handling", () => {
     expect(errors).toContainEqual(new ImportRecordError("uid-2", ImportRecordErrorReason.Error));
   });
 
-  it("maps a FolderDecryptionFailed vault error and still imports the affected record at the root", () => {
+  it("maps a FolderDecryptionFailed vault error and still imports the affected record at the root", async () => {
     // The folder name could not be decrypted, so the record arrives with no folder path (root).
     const item = buildItem({ id: "rec-1", title: "Rootless Record", folders: [] });
-    const { result, errors } = importWith(
+    const { result, errors } = await importWith(
       [item],
       [{ id: "folder-uid", reason: VaultRecordErrorReason.FolderDecryptionFailed }],
     );
@@ -614,7 +674,7 @@ describe("Keeper Direct Importer error handling", () => {
     expect(result.folderRelationships.length).toBe(0);
   });
 
-  it("collects a single error for a record that throws mid-parse without aborting the others", () => {
+  it("collects a single error for a record that throws mid-parse without aborting the others", async () => {
     const throwingItem = {
       id: "throws",
       type: "login",
@@ -629,7 +689,7 @@ describe("Keeper Direct Importer error handling", () => {
 
     const goodItem = buildItem({ id: "good", title: "Good Record", folders: ["FolderB"] });
 
-    const { result, errors } = importWith([throwingItem, goodItem], []);
+    const { result, errors } = await importWith([throwingItem, goodItem], []);
 
     // The throwing record produces exactly one generic error.
     expect(errors).toContainEqual(

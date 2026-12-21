@@ -1,0 +1,165 @@
+// FIXME: Update this file to be type safe and remove this and next line
+// @ts-strict-ignore
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  Output,
+  OnInit,
+  signal,
+  viewChild,
+} from "@angular/core";
+import { ActivatedRoute } from "@angular/router";
+import { catchError, concatMap, map, Observable, of, Subject, switchMap, takeUntil } from "rxjs";
+
+import { NoResults } from "@bitwarden/assets/svg";
+import { ServiceAccountSecretsDetailsView, ServiceAccountView } from "@bitwarden/bit-sm";
+import {
+  getOrganizationById,
+  OrganizationService,
+} from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
+import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import {
+  BitTableV2Component,
+  defineTable,
+  DialogRef,
+  DialogService,
+  SelectionConfig,
+  TableDataSource,
+  ToastService,
+} from "@bitwarden/components";
+import { LogService } from "@bitwarden/logging";
+import { openEntityEventsDialog } from "@bitwarden/web-vault/app/dirt/event-logs/components/entity-events/entity-events.component";
+
+// FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
+// eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
+@Component({
+  selector: "sm-service-accounts-list-v2",
+  templateUrl: "./service-accounts-list-v2.component.html",
+  standalone: false,
+})
+export class ServiceAccountsListV2Component implements OnDestroy, OnInit {
+  readonly noItemsIcon = NoResults;
+
+  private readonly tableRef =
+    viewChild<BitTableV2Component<ServiceAccountSecretsDetailsView>>(BitTableV2Component);
+  private readonly rows = signal<ServiceAccountSecretsDetailsView[]>([]);
+  private readonly searchTerm = signal("");
+  protected readonly table = defineTable<ServiceAccountSecretsDetailsView, "actions">(this.rows);
+  protected readonly selectionConfig: SelectionConfig<ServiceAccountSecretsDetailsView> = {
+    multiple: true,
+  };
+  private readonly selected = signal<readonly ServiceAccountSecretsDetailsView[]>([]);
+  protected readonly filter = (row: ServiceAccountSecretsDetailsView) =>
+    TableDataSource.simpleStringFilter(this.searchTerm())(row);
+
+  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
+  // eslint-disable-next-line @angular-eslint/prefer-signals
+  @Input()
+  get serviceAccounts(): ServiceAccountSecretsDetailsView[] {
+    return this._serviceAccounts;
+  }
+  set serviceAccounts(serviceAccounts: ServiceAccountSecretsDetailsView[]) {
+    this.tableRef()?.selectionModel()?.clear();
+    this._serviceAccounts = serviceAccounts;
+    this.rows.set(serviceAccounts ?? []);
+  }
+  private _serviceAccounts: ServiceAccountSecretsDetailsView[];
+
+  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
+  // eslint-disable-next-line @angular-eslint/prefer-signals
+  @Input()
+  set search(search: string) {
+    this.tableRef()?.selectionModel()?.clear();
+    this.searchTerm.set(search ?? "");
+  }
+
+  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
+  // eslint-disable-next-line @angular-eslint/prefer-output-emitter-ref
+  @Output() newServiceAccountEvent = new EventEmitter();
+  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
+  // eslint-disable-next-line @angular-eslint/prefer-output-emitter-ref
+  @Output() deleteServiceAccountsEvent = new EventEmitter<ServiceAccountView[]>();
+  // FIXME(https://bitwarden.atlassian.net/browse/CL-903): Migrate to Signals
+  // eslint-disable-next-line @angular-eslint/prefer-output-emitter-ref
+  @Output() editServiceAccountEvent = new EventEmitter<string>();
+
+  private destroy$: Subject<void> = new Subject<void>();
+  protected viewEventsAllowed$: Observable<boolean>;
+  protected isAdmin$: Observable<boolean>;
+
+  constructor(
+    private i18nService: I18nService,
+    private toastService: ToastService,
+    private dialogService: DialogService,
+    private organizationService: OrganizationService,
+    private activatedRoute: ActivatedRoute,
+    private accountService: AccountService,
+    private logService: LogService,
+  ) {}
+
+  ngOnInit(): void {
+    this.viewEventsAllowed$ = this.activatedRoute.params.pipe(
+      concatMap((params) =>
+        getUserId(this.accountService.activeAccount$).pipe(
+          switchMap((userId) =>
+            this.organizationService
+              .organizations$(userId)
+              .pipe(getOrganizationById(params.organizationId)),
+          ),
+        ),
+      ),
+      map((org) => org.canAccessEventLogs),
+      catchError((error: unknown) => {
+        if (typeof error === "string") {
+          this.toastService.showToast({
+            message: error,
+            variant: "error",
+            title: "",
+          });
+        } else {
+          this.logService.error(error);
+        }
+        return of(false);
+      }),
+      takeUntil(this.destroy$),
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  protected onSelectedChange(rows: readonly ServiceAccountSecretsDetailsView[]) {
+    this.selected.set(rows);
+  }
+
+  delete(serviceAccount: ServiceAccountSecretsDetailsView) {
+    this.deleteServiceAccountsEvent.emit([serviceAccount as ServiceAccountView]);
+  }
+
+  readonly bulkDeleteServiceAccounts = () => {
+    if (this.selected().length >= 1) {
+      this.deleteServiceAccountsEvent.emit([...this.selected()]);
+    } else {
+      this.toastService.showToast({
+        variant: "error",
+        title: this.i18nService.t("errorOccurred"),
+        message: this.i18nService.t("nothingSelected"),
+      });
+    }
+  };
+  openEventsDialog = (serviceAccount: ServiceAccountView): DialogRef<void> =>
+    openEntityEventsDialog(this.dialogService, {
+      data: {
+        name: serviceAccount.name,
+        organizationId: serviceAccount.organizationId,
+        entityId: serviceAccount.id,
+        entity: "service-account",
+      },
+    });
+}

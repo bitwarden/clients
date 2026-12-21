@@ -3,13 +3,14 @@ import { IncomingMessage, OutgoingMessage } from "@bitwarden/sdk-internal";
 
 import { BrowserBackgroundIpcTransport } from "./browser-background-ipc.transport";
 import { DESTINATION_UNREACHABLE_ERROR } from "./errors";
-import { IPC_FOREGROUND_PORT_NAME } from "./ipc-foreground-port-name";
+import { IPC_FOREGROUND_PORT_NAME, IPC_FOREGROUND_WAKE_COMMAND } from "./ipc-foreground-port-name";
 
 function createPort() {
   const messageListeners: ((message: unknown) => void)[] = [];
   const disconnectListeners: (() => void)[] = [];
   const port = {
     postMessage: jest.fn(),
+    disconnect: jest.fn(),
     onMessage: {
       addListener: jest.fn((listener) => messageListeners.push(listener)),
       removeListener: jest.fn(),
@@ -46,6 +47,66 @@ describe("BrowserBackgroundIpcTransport", () => {
       return port.port;
     });
     transport = new BrowserBackgroundIpcTransport(receive);
+  });
+
+  const incomingMessage = (message: unknown) => {
+    const onMessage = (chrome.runtime.onMessage.addListener as jest.Mock).mock.calls[0][0];
+    onMessage(message, {}, jest.fn());
+  };
+
+  it("connects on init", () => {
+    transport.init();
+
+    expect(chrome.runtime.connect).toHaveBeenCalledTimes(1);
+    expect(chrome.runtime.connect).toHaveBeenCalledWith({ name: IPC_FOREGROUND_PORT_NAME });
+  });
+
+  it("reuses the port opened by init when sending", async () => {
+    transport.init();
+
+    await transport.send(toBackground);
+
+    expect(chrome.runtime.connect).toHaveBeenCalledTimes(1);
+    expect(ports[0].port.postMessage).toHaveBeenCalled();
+  });
+
+  it("reconnects when woken by the background after a disconnect", () => {
+    transport.init();
+    ports[0].disconnect();
+
+    incomingMessage({ command: IPC_FOREGROUND_WAKE_COMMAND });
+
+    expect(chrome.runtime.connect).toHaveBeenCalledTimes(2);
+    expect(chrome.runtime.connect).toHaveBeenLastCalledWith({ name: IPC_FOREGROUND_PORT_NAME });
+  });
+
+  it("replaces the existing port when woken while connected", async () => {
+    transport.init();
+
+    incomingMessage({ command: IPC_FOREGROUND_WAKE_COMMAND });
+    await transport.send(toBackground);
+
+    expect(ports[0].port.disconnect).toHaveBeenCalled();
+    expect(ports[0].port.onMessage.removeListener).toHaveBeenCalled();
+    expect(chrome.runtime.connect).toHaveBeenCalledTimes(2);
+    expect(ports[0].port.postMessage).not.toHaveBeenCalled();
+    expect(ports[1].port.postMessage).toHaveBeenCalled();
+  });
+
+  it("ignores unrelated runtime messages", () => {
+    transport.init();
+    ports[0].disconnect();
+
+    incomingMessage({ command: "somethingElse" });
+    incomingMessage(undefined);
+
+    expect(chrome.runtime.connect).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not listen for incoming ports", () => {
+    transport.init();
+
+    expect(chrome.runtime.onConnect.addListener).not.toHaveBeenCalled();
   });
 
   it("connects on first send and reuses the port", async () => {

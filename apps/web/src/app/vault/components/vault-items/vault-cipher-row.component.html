@@ -197,8 +197,8 @@
         }
         @if (showAssignToCollections && !isPartial) {
           <button bitMenuItem type="button" (click)="assignToCollections()">
-            <bit-icon fixedWidth [name]="'bwi-collection-shared' | vfo1Icon" slot="start" />
-            {{ "assignToCollections" | vfo1I18n: "addToSharedFolder" }}
+            <bit-icon fixedWidth name="bwi-shared-folder" slot="start" />
+            {{ "addToSharedFolder" | i18n }}
           </button>
         }
         <button
@@ -224,7 +224,13 @@
             </button>
           }
           @if (!userCanArchive) {
-            <button bitMenuItem (click)="badge.promptForPremium($event)" type="button">
+            <button
+              bitMenuItem
+              (click)="
+                featureBasedUpgradePaths() ? onArchiveUpgrade() : badge.promptForPremium($event)
+              "
+              type="button"
+            >
               <i class="bwi bwi-fw bwi-archive" aria-hidden="true"></i>
               {{ "archiveVerb" | i18n }}
               <!-- Hide app-premium badge from accessibility tools as it results in a button within a button -->

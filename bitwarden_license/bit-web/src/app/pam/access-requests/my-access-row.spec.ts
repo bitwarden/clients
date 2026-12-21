@@ -11,7 +11,6 @@ import {
   findFinalDeny,
   historyDisplayStatus,
   resolveResolver,
-  resolvedOrSubmittedMs,
   terminalStatusBadge,
   toLeaseRow,
   toRequestRow,
@@ -75,28 +74,11 @@ function names(overrides: Partial<ResolvedNames> = {}): ResolvedNames {
   return { ...emptyResolvedNames(), ...overrides };
 }
 
-describe("resolvedOrSubmittedMs", () => {
-  it("keys a decided request on when it was decided", () => {
-    expect(
-      resolvedOrSubmittedMs({
-        submittedAt: "2024-01-01T00:00:00.000Z",
-        resolvedAt: "2024-01-02T00:00:00.000Z",
-      }),
-    ).toBe(Date.parse("2024-01-02T00:00:00.000Z"));
-  });
-
-  it("falls back to when an undecided request was raised", () => {
-    expect(
-      resolvedOrSubmittedMs({ submittedAt: "2024-01-01T00:00:00.000Z", resolvedAt: null }),
-    ).toBe(Date.parse("2024-01-01T00:00:00.000Z"));
-  });
-});
-
 describe("terminalStatusBadge", () => {
   it.each([
     ["denied", "pamStatusDenied", "danger"],
     ["canceled", "pamStatusCanceled", "subtle"],
-    ["expired", "pamStatusExpired", "warning"],
+    ["expired", "pamStatusExpired", "danger"],
     ["unknown", "pamStatusUnknown", "subtle"],
   ] as const)("maps %s to %s / %s", (status, labelKey, variant) => {
     expect(terminalStatusBadge(status)).toEqual({ labelKey, variant });
@@ -136,7 +118,7 @@ describe("historyDisplayStatus", () => {
     });
     expect(historyDisplayStatus(r)).toEqual({
       badgeState: null,
-      statusBadge: { labelKey: "pamStatusRevoked", variant: "subtle" },
+      statusBadge: { labelKey: "pamStatusRevoked", variant: "danger" },
     });
   });
 
@@ -150,19 +132,19 @@ describe("historyDisplayStatus", () => {
     });
     expect(historyDisplayStatus(r)).toEqual({
       badgeState: null,
-      statusBadge: { labelKey: "pamStatusRevoked", variant: "subtle" },
+      statusBadge: { labelKey: "pamStatusRevoked", variant: "danger" },
     });
   });
 
-  it("defaults an activated request's lapsed/expired lease to Expired", () => {
+  it("reads a lease that ran its course as a session that ended, not a blocked request", () => {
     const r = request("req-1", {
       status: "approved",
       producedLeaseId: "lease-1",
       producedLeaseStatus: "expired",
     });
     expect(historyDisplayStatus(r)).toEqual({
-      badgeState: null,
-      statusBadge: { labelKey: "pamStatusExpired", variant: "warning" },
+      badgeState: { kind: "expired" },
+      statusBadge: null,
     });
   });
 

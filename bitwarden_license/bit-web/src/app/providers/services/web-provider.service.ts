@@ -5,8 +5,6 @@ import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationKeysRequest } from "@bitwarden/common/admin-console/models/request/organization-keys.request";
 import { assertNonNullish } from "@bitwarden/common/auth/utils";
 import { PlanType } from "@bitwarden/common/billing/enums";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import {
   ProviderApiServiceAbstraction,
@@ -18,6 +16,7 @@ import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.serv
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 @Injectable()
 export class WebProviderService {
@@ -29,7 +28,6 @@ export class WebProviderService {
     private i18nService: I18nService,
     private encryptService: EncryptService,
     private providerApiService: ProviderApiServiceAbstraction,
-    private configService: ConfigService,
   ) {}
 
   async addOrganizationToProvider(
@@ -66,14 +64,18 @@ export class WebProviderService {
     seats: number,
     activeUserId: UserId,
   ): Promise<void> {
-    const organizationKey = (await this.legacyCompatKeyService.makeOrgKey<OrgKey>(activeUserId))[1];
+    const organizationKey = (
+      await this.legacyCompatKeyService.makeOrgKey<OrgKey>(
+        activeUserId,
+        UnsignedSharedKeyNamespace.OrganizationKey,
+      )
+    )[1];
 
     const [publicKey, encryptedPrivateKey] =
       await this.legacyCompatKeyService.makeKeyPair(organizationKey);
 
-    const vfo1Enabled = await this.configService.getFeatureFlag(FeatureFlag.VFO1Foundation);
     const encryptedCollectionName = await this.encryptService.encryptString(
-      this.i18nService.t(vfo1Enabled ? "defaultSharedFolder" : "defaultCollection"),
+      this.i18nService.t("defaultSharedFolder"),
       organizationKey,
     );
 

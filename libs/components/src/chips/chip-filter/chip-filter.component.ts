@@ -1,5 +1,3 @@
-// FIXME(https://bitwarden.atlassian.net/browse/CL-1062): `OnPush` components should not use mutable properties
-/* eslint-disable @bitwarden/components/enforce-readonly-angular-properties */
 import { CommonModule } from "@angular/common";
 import {
   Component,
@@ -12,8 +10,8 @@ import {
   viewChild,
   viewChildren,
   ChangeDetectionStrategy,
-  ChangeDetectorRef,
   inject,
+  linkedSignal,
   untracked,
 } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
@@ -91,7 +89,6 @@ export type ChipFilterOption<T> = Omit<Option<T>, "icon"> & {
   ],
 })
 export class ChipFilterComponent<T = unknown> implements ControlValueAccessor {
-  private readonly cdr = inject(ChangeDetectorRef);
   readonly baseChip = inject(BaseChipDirective, { host: true });
 
   readonly menu = viewChild(MenuComponent);
@@ -127,84 +124,73 @@ export class ChipFilterComponent<T = unknown> implements ControlValueAccessor {
     return `${baseClasses} ${widthClasses}`;
   });
 
-  /** Tree constructed from `this.options` */
-  private rootTree?: ChipFilterOption<T> | null;
+  /** Root node wrapping `options`, plus a child-to-parent map for navigating back up the tree */
+  private readonly tree = computed(() => {
+    const root: ChipFilterOption<T> = { children: this.options(), value: null };
+    const parents = new Map<ChipFilterOption<T>, ChipFilterOption<T>>();
+    const markParents = (node: ChipFilterOption<T>) =>
+      node.children?.forEach((child) => {
+        parents.set(child, node);
+        markParents(child);
+      });
+    markParents(root);
+    return { root, parents };
+  });
 
-  /** Store the pending value when writeValue is called before options are initialized */
-  private pendingValue?: T;
+  /** Stored by value so the selection survives options changes and writes that arrive before options */
+  private readonly selectedValue = signal<T | null>(null);
 
-  constructor() {
-    this.baseChip.variant.set("filter");
-    this.baseChip.hasTrailingIcon.set(true);
+  protected readonly selectedOption = computed(() => {
+    const value = this.selectedValue();
+    return value == null ? null : this.findOption(this.tree().root, value);
+  });
 
-    // Sync component's disabled state to BaseChipDirective
-    effect(() => {
-      this.baseChip.disabledState.set(this.disabled());
-    });
+  /** The submenu to show on open: the selected option's own children, or its siblings */
+  private readonly defaultRenderedOptions = computed(() => {
+    const selected = this.selectedOption();
+    if (!selected) {
+      return this.tree().root;
+    }
+    return selected.children?.length ? selected : this.getParent(selected);
+  });
 
-    // Initialize the root tree whenever options change
-    effect(() => {
-      const currentSelection = this.selectedOption;
-
-      // when the options change, clear the childParentMap
-      this.childParentMap.clear();
-
-      this.initializeRootTree(this.options());
-
-      // when the options change, we need to change our selectedOption
-      // to reflect the changed options.
-      if (currentSelection?.value != null) {
-        this.selectedOption = this.findOption(this.rootTree, currentSelection.value);
-      }
-
-      // If there's a pending value, apply it now that options are available
-      if (this.pendingValue !== undefined) {
-        this.selectedOption = this.findOption(this.rootTree, this.pendingValue);
-        this.setOrResetRenderedOptions();
-        this.pendingValue = undefined;
-        this.cdr.markForCheck();
-      }
-
-      // Update selected state based on whether an option is selected
-      this.baseChip.selectedState.set(!!this.selectedOption);
-    });
-
-    // Focus the first menu item when menuItems change (e.g., navigating submenus)
-    effect(() => {
-      // Trigger effect when menuItems changes
-      const items = this.menuItems();
-      const currentMenu = this.menu();
-      const trigger = this.menuTrigger();
-      // Note: `isOpen` is intentionally read untracked to avoid re-focusing when the menu state
-      // changes. We only want to focus during submenu navigation, not on initial open/close.
-      if (items.length > 0 && untracked(() => trigger?.isOpen())) {
-        currentMenu?.keyManager()?.setFirstItemActive();
-      }
-    });
-  }
-
-  /** Options that are currently displayed in the menu */
-  protected renderedOptions?: ChipFilterOption<T> | null;
-
-  /** The option that is currently selected by the user */
-  protected selectedOption?: ChipFilterOption<T> | null;
+  /** Submenu navigation overrides this until the selection or options change */
+  protected readonly renderedOptions = linkedSignal(() => this.defaultRenderedOptions());
 
   /**
    * The initial calculated width of the menu when it opens, which is used to
    * keep the width consistent as the user navigates through submenus
    */
-  protected menuWidth: number | null = null;
+  protected readonly menuWidth = signal<number | null>(null);
 
-  /** The label to show in the chip button */
-  protected get label(): string {
-    return this.selectedOption?.label || this.placeholderText();
-  }
+  protected readonly label = computed(() => this.selectedOption()?.label || this.placeholderText());
 
-  /** The icon to show in the chip button */
-  protected get icon(): BitwardenIcon | undefined {
-    return (
-      this.selectedOption?.icon ?? this.selectedOption?.iconTile?.icon ?? this.placeholderIcon()
-    );
+  protected readonly icon = computed(() => {
+    const selected = this.selectedOption();
+    return selected?.icon ?? selected?.iconTile?.icon ?? this.placeholderIcon();
+  });
+
+  constructor() {
+    this.baseChip.variant.set("filter");
+    this.baseChip.hasTrailingIcon.set(true);
+
+    effect(() => {
+      this.baseChip.disabledState.set(this.disabled());
+    });
+
+    effect(() => {
+      this.baseChip.selectedState.set(!!this.selectedOption());
+    });
+
+    effect(() => {
+      const items = this.menuItems();
+      const currentMenu = this.menu();
+      const trigger = this.menuTrigger();
+      // `isOpen` is read untracked so we only refocus on submenu navigation, not on open/close.
+      if (items.length > 0 && untracked(() => trigger?.isOpen())) {
+        currentMenu?.keyManager()?.setFirstItemActive();
+      }
+    });
   }
 
   protected tileVariant(option: ChipFilterOption<T>): IconTileVariant {
@@ -215,32 +201,19 @@ export class ChipFilterComponent<T = unknown> implements ControlValueAccessor {
     return resolveIconTileColor(option.iconTile, option.disabled);
   }
 
-  /**
-   * Set the rendered options based on whether or not an option is already selected, so that the correct
-   * submenu displays.
-   */
-  protected setOrResetRenderedOptions(): void {
-    this.renderedOptions = this.selectedOption
-      ? (this.selectedOption.children?.length ?? 0) > 0
-        ? this.selectedOption
-        : this.getParent(this.selectedOption)
-      : this.rootTree;
-  }
-
   protected handleMenuClosed(): void {
-    this.setOrResetRenderedOptions();
+    this.renderedOptions.set(this.defaultRenderedOptions());
     // reset menu width so that it can be recalculated upon open
-    this.menuWidth = null;
+    this.menuWidth.set(null);
   }
 
   protected selectOption(option: ChipFilterOption<T>, _event: MouseEvent) {
-    this.selectedOption = option;
-    this.baseChip.selectedState.set(true);
+    this.selectedValue.set(option.value);
     this.onChange(option);
   }
 
   protected viewOption(option: ChipFilterOption<T>, event: MouseEvent) {
-    this.renderedOptions = option;
+    this.renderedOptions.set(option);
 
     /** We don't want the menu to close */
     event.preventDefault();
@@ -249,26 +222,12 @@ export class ChipFilterComponent<T = unknown> implements ControlValueAccessor {
 
   /** Click handler for the X button */
   protected clear() {
-    this.renderedOptions = this.rootTree;
-    this.selectedOption = null;
-    this.baseChip.selectedState.set(false);
+    this.selectedValue.set(null);
     this.onChange(null);
   }
 
-  /**
-   * Find a `ChipFilterOption` by its value
-   * @param tree the root tree to search
-   * @param value the option value to look for
-   * @returns the `ChipFilterOption` associated with the provided value, or null if not found
-   */
-  private findOption(
-    tree: ChipFilterOption<T> | null | undefined,
-    value: T,
-  ): ChipFilterOption<T> | null {
-    if (!tree) {
-      return null;
-    }
-
+  /** Depth-first search for the option whose value matches */
+  private findOption(tree: ChipFilterOption<T>, value: T): ChipFilterOption<T> | null {
     let result = null;
     if (tree.value !== null && compareValues(tree.value, value)) {
       return tree;
@@ -283,30 +242,8 @@ export class ChipFilterComponent<T = unknown> implements ControlValueAccessor {
     return result;
   }
 
-  /** Maps child options to their parent, to enable navigating up the tree */
-  private childParentMap = new Map<ChipFilterOption<T>, ChipFilterOption<T>>();
-
-  /** For each descendant in the provided `tree`, update `_parent` to be a reference to the parent node. This allows us to navigate back in the menu. */
-  private markParents(tree: ChipFilterOption<T>) {
-    tree.children?.forEach((child) => {
-      this.childParentMap.set(child, tree);
-      this.markParents(child);
-    });
-  }
-
-  protected getParent(option: ChipFilterOption<T>): ChipFilterOption<T> | null | undefined {
-    return this.childParentMap.get(option);
-  }
-
-  private initializeRootTree(options: ChipFilterOption<T>[]) {
-    /** Since the component is just initialized with an array of options, we need to construct the root tree. */
-    const root: ChipFilterOption<T> = {
-      children: options,
-      value: null,
-    };
-    this.markParents(root);
-    this.rootTree = root;
-    this.renderedOptions = this.rootTree;
+  protected getParent(option: ChipFilterOption<T>): ChipFilterOption<T> | undefined {
+    return this.tree().parents.get(option);
   }
 
   /**
@@ -320,38 +257,25 @@ export class ChipFilterComponent<T = unknown> implements ControlValueAccessor {
       this.menu()?.menuItems().at(0)?.elementRef?.nativeElement?.getBoundingClientRect()?.width ??
       0;
 
-    this.menuWidth = Math.max(chipWidth, firstMenuItemWidth);
+    this.menuWidth.set(Math.max(chipWidth, firstMenuItemWidth));
   }
 
-  /** Control Value Accessor */
-
-  private notifyOnChange?: (value: T | null) => void;
-  private notifyOnTouched?: () => void;
+  private readonly notifyOnChange = signal<((value: T | null) => void) | undefined>(undefined);
+  private readonly notifyOnTouched = signal<(() => void) | undefined>(undefined);
 
   /** Implemented as part of NG_VALUE_ACCESSOR */
   writeValue(obj: T): void {
-    // If rootTree is not yet initialized, store the value to apply it later
-    if (!this.rootTree) {
-      this.pendingValue = obj;
-      return;
-    }
-
-    this.selectedOption = this.findOption(this.rootTree, obj);
-    this.baseChip.selectedState.set(!!this.selectedOption);
-    this.setOrResetRenderedOptions();
-    // OnPush components require manual change detection when writeValue() is called
-    // externally by Angular forms, as the framework doesn't automatically trigger CD
-    this.cdr.markForCheck();
+    this.selectedValue.set(obj);
   }
 
   /** Implemented as part of NG_VALUE_ACCESSOR */
   registerOnChange(fn: (value: T | null) => void): void {
-    this.notifyOnChange = fn;
+    this.notifyOnChange.set(fn);
   }
 
   /** Implemented as part of NG_VALUE_ACCESSOR */
   registerOnTouched(fn: any): void {
-    this.notifyOnTouched = fn;
+    this.notifyOnTouched.set(fn);
   }
 
   /** Implemented as part of NG_VALUE_ACCESSOR */
@@ -359,21 +283,11 @@ export class ChipFilterComponent<T = unknown> implements ControlValueAccessor {
     this.disabledState.set(isDisabled);
   }
 
-  /** Implemented as part of NG_VALUE_ACCESSOR */
   protected onChange(option: ChipFilterOption<T> | null) {
-    if (!this.notifyOnChange) {
-      return;
-    }
-
-    this.notifyOnChange(option?.value ?? null);
+    this.notifyOnChange()?.(option?.value ?? null);
   }
 
-  /** Implemented as part of NG_VALUE_ACCESSOR */
   protected onBlur() {
-    if (!this.notifyOnTouched) {
-      return;
-    }
-
-    this.notifyOnTouched();
+    this.notifyOnTouched()?.();
   }
 }

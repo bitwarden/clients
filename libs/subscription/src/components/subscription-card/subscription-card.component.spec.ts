@@ -5,7 +5,7 @@ import { By } from "@angular/platform-browser";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { Cart } from "@bitwarden/pricing";
 
-import { BitwardenSubscription, SubscriptionCardComponent, SubscriptionPreview } from "../..";
+import { SubscriptionCardComponent, SubscriptionPreview } from "../..";
 
 describe("SubscriptionCardComponent", () => {
   let component: SubscriptionCardComponent;
@@ -63,7 +63,7 @@ describe("SubscriptionCardComponent", () => {
     },
   };
 
-  function setupComponent(subscription: BitwardenSubscription, title = "Test Plan") {
+  function setupComponent(subscription: SubscriptionPreview, title = "Test Plan") {
     fixture.componentRef.setInput("title", title);
     fixture.componentRef.setInput("subscription", subscription);
     fixture.detectChanges();
@@ -558,6 +558,67 @@ describe("SubscriptionCardComponent", () => {
     });
   });
 
+  describe("subscriptionChangesBlocked", () => {
+    const isDisabled = (button: HTMLButtonElement) =>
+      button.getAttribute("aria-disabled") === "true";
+
+    const calloutButtons = (): HTMLButtonElement[] =>
+      fixture.debugElement
+        .queryAll(By.css("bit-callout button"))
+        .map((button) => button.nativeElement as HTMLButtonElement);
+
+    const renderBlocked = (subscription: SubscriptionPreview) => {
+      fixture.componentRef.setInput("subscriptionChangesBlocked", true);
+      setupComponent(subscription);
+    };
+
+    it("disables only the Reinstate call to action when subscriptionChangesBlocked", () => {
+      renderBlocked({
+        ...baseSubscription,
+        status: "active",
+        nextCharge: new Date("2025-02-01"),
+        cancelAt: new Date("2025-03-01"),
+      });
+
+      const [reinstate] = calloutButtons();
+      expect(reinstate.textContent?.trim()).toBe("Keep subscription");
+      expect(isDisabled(reinstate)).toBe(true);
+    });
+
+    it("leaves Update payment and Contact support enabled when subscriptionChangesBlocked", () => {
+      renderBlocked({
+        ...baseSubscription,
+        status: "incomplete",
+        suspension: new Date("2025-02-15"),
+        gracePeriod: 7,
+      });
+
+      expect(calloutButtons().map(isDisabled)).toEqual([false, false]);
+    });
+
+    it("leaves Manage invoices enabled when subscriptionChangesBlocked", () => {
+      renderBlocked({
+        ...baseSubscription,
+        status: "past_due",
+        suspension: new Date("2025-02-15"),
+        gracePeriod: 7,
+      });
+
+      expect(calloutButtons().map(isDisabled)).toEqual([false]);
+    });
+
+    it("leaves the Reinstate call to action enabled when subscriptionChangesBlocked is false", () => {
+      setupComponent({
+        ...baseSubscription,
+        status: "active",
+        nextCharge: new Date("2025-02-01"),
+        cancelAt: new Date("2025-03-01"),
+      });
+
+      expect(calloutButtons().map(isDisabled)).toEqual([false]);
+    });
+  });
+
   describe("Cart summary header content", () => {
     it("should display suspension date for incomplete status", () => {
       setupComponent({
@@ -668,7 +729,7 @@ describe("SubscriptionCardComponent", () => {
       setupComponent({
         ...baseSubscription,
         status: "past_due",
-      } as BitwardenSubscription);
+      } as SubscriptionPreview);
 
       const header = fixture.nativeElement.querySelector(
         '[data-test-id="cart-summary-header-custom"]',
@@ -680,7 +741,7 @@ describe("SubscriptionCardComponent", () => {
       setupComponent({
         ...baseSubscription,
         status: "unpaid",
-      } as BitwardenSubscription);
+      } as SubscriptionPreview);
 
       const header = fixture.nativeElement.querySelector(
         '[data-test-id="cart-summary-header-custom"]',

@@ -3,6 +3,7 @@ import { firstValueFrom, of } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { DefaultAuthRequestApiService } from "@bitwarden/common/auth/login-via-auth-request";
 import { AuthRequestResponse } from "@bitwarden/common/auth/models/response/auth-request.response";
 import { FakeMasterPasswordService } from "@bitwarden/common/key-management/master-password/services/fake-master-password.service";
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
@@ -20,9 +21,9 @@ import {
   LegacyCompatKeyService,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { UnlockService } from "@bitwarden/unlock";
 
-import { DefaultAuthRequestApiService } from "./auth-request-api.service";
 import { AuthRequestService } from "./auth-request.service";
 
 describe("AuthRequestService", () => {
@@ -131,6 +132,7 @@ describe("AuthRequestService", () => {
       expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
         new SymmetricCryptoKey(new Uint8Array(64)),
         expect.anything(),
+        UnsignedSharedKeyNamespace.AuthRequest,
       );
     });
   });
@@ -187,6 +189,7 @@ describe("AuthRequestService", () => {
       expect(encryptService.decapsulateKeyUnsigned).toHaveBeenCalledWith(
         new EncString(mockPubKeyEncryptedUserKey),
         mockPrivateKey,
+        UnsignedSharedKeyNamespace.AuthRequest,
       );
       expect(result).toEqual(mockDecryptedUserKey);
     });

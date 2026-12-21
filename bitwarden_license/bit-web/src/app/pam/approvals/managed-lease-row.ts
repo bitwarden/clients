@@ -1,12 +1,12 @@
-import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
-
 import type {
   AccessLeaseId,
   AccessLeaseStatus,
   AccessRequestId,
   AccessRequestStatus,
   AccessRequestView,
-} from "../abstractions/access-lease";
+} from "@bitwarden/bit-pam";
+import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+
 import { ResolvedNames } from "../access-requests/access-name-resolver.service";
 import { LeaseExtensionSummary } from "../access-requests/my-access-row";
 
@@ -58,14 +58,20 @@ export function isLiveManagedLease<T extends LeaseProducing>(
 type ApprovalProducing = {
   status: AccessRequestStatus;
   producedLeaseId: unknown;
+  extensionOfLeaseId: unknown;
 };
 
 /**
- * Whether the approval can still be withdrawn: approved, and not yet started by the requester.
- * Reads no window, unlike the requester's own cancel ({@link isRedeemableGrant}).
+ * Whether the approval can still be withdrawn: approved, not yet started by the requester, and not
+ * an extension (which applied itself at approval by moving the parent lease's end; revoke the lease
+ * instead).
  */
 export function isUnstartedApproval(request: ApprovalProducing): boolean {
-  return request.status === "approved" && request.producedLeaseId == null;
+  return (
+    request.status === "approved" &&
+    request.producedLeaseId == null &&
+    request.extensionOfLeaseId == null
+  );
 }
 
 /**

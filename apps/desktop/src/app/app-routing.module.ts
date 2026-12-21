@@ -15,8 +15,13 @@ import {
 } from "@bitwarden/angular/auth/guards";
 import { ChangePasswordComponent } from "@bitwarden/angular/auth/password-management/change-password";
 import { SetInitialPasswordComponent } from "@bitwarden/angular/auth/password-management/set-initial-password/set-initial-password.component";
+import {
+  RegistrationFinishComponent,
+  RegistrationStartComponent,
+  RegistrationStartSecondaryComponent,
+  RegistrationStartSecondaryComponentData,
+} from "@bitwarden/angular/auth/registration";
 import { canAccessFeature } from "@bitwarden/angular/platform/guard/feature-flag.guard";
-import { featureFlaggedRoute } from "@bitwarden/angular/platform/utils/feature-flagged-route";
 import {
   DevicesIcon,
   RegistrationUserAddIcon,
@@ -32,10 +37,6 @@ import {
   LoginSecondaryContentComponent,
   LoginViaAuthRequestComponent,
   PasswordHintComponent,
-  RegistrationFinishComponent,
-  RegistrationStartComponent,
-  RegistrationStartSecondaryComponent,
-  RegistrationStartSecondaryComponentData,
   LoginDecryptionOptionsComponent,
   SsoComponent,
   TwoFactorAuthComponent,
@@ -45,7 +46,7 @@ import {
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { AnonLayoutWrapperComponent, AnonLayoutWrapperData } from "@bitwarden/components";
-import { canActivateImportType } from "@bitwarden/importer-ui";
+import { canActivateImportType, IMPORT_DESTINATION_ROUTE_PATH } from "@bitwarden/importer-ui";
 import {
   LockComponent,
   ConfirmKeyConnectorDomainComponent,
@@ -76,6 +77,8 @@ import { MyFoldersComponent } from "../vault/app/my-folders/my-folders.component
 import { SharedFoldersComponent } from "../vault/app/shared-folders/shared-folders.component";
 import { VaultComponent } from "../vault/app/vault-v3/vault.component";
 
+import { SettingsLayoutComponent } from "./accounts/settings/settings-layout.component";
+import { SETTINGS_ROUTES } from "./accounts/settings/settings.routes";
 import { DesktopLayoutComponent } from "./layout/desktop-layout.component";
 import { ImportShellDesktopComponent } from "./tools/import/import-shell-desktop.component";
 import { unsavedSendEditsGuard } from "./tools/send/guards/unsaved-send-edits.guard";
@@ -481,28 +484,16 @@ export const routes: Routes = [
         canActivate: [vaultFilterLegacyRedirectGuard],
         data: { pageTitle: { key: "vault" } } satisfies RouteDataProperties,
         children: [
-          // Filter memory hangs off the flagged route options; the same component is expected.
-          ...featureFlaggedRoute({
-            defaultComponent: VaultComponent,
-            flaggedComponent: VaultComponent,
-            featureFlag: FeatureFlag.VFO1Foundation,
-            routeOptions: {
-              path: "",
-            },
-            flaggedRouteOptions: {
-              path: "",
-              canActivate: [vaultFilterRestoreGuard],
-              data: { vaultFilterScope: true } satisfies RouteDataProperties & VaultScopeRouteData,
-            },
-          }),
+          {
+            path: "",
+            component: VaultComponent,
+            canActivate: [vaultFilterRestoreGuard],
+            data: { vaultFilterScope: true } satisfies RouteDataProperties & VaultScopeRouteData,
+          },
           {
             path: ":vaultId",
             component: VaultComponent,
-            canActivate: [
-              canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault", false),
-              vaultScopeGuard,
-              vaultFilterRestoreGuard,
-            ],
+            canActivate: [vaultScopeGuard, vaultFilterRestoreGuard],
             data: { vaultFilterScope: true } satisfies RouteDataProperties & VaultScopeRouteData,
           },
           // An organization's "My items" collection. A page of the vault rather than one of its
@@ -511,11 +502,7 @@ export const routes: Routes = [
           {
             path: `:vaultId/${MY_ITEMS_ROUTE}`,
             component: VaultComponent,
-            canActivate: [
-              canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault", false),
-              vaultScopeGuard,
-              vaultFilterRestoreGuard,
-            ],
+            canActivate: [vaultScopeGuard, vaultFilterRestoreGuard],
             data: { ...MY_ITEMS_ROUTE_DATA, vaultFilterScope: true } satisfies RouteDataProperties &
               VaultScopeRouteData,
           },
@@ -523,11 +510,7 @@ export const routes: Routes = [
           {
             path: `:vaultId/${SHARED_FOLDERS_ROUTE}`,
             component: SharedFoldersComponent,
-            canActivate: [
-              canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault", false),
-              organizationVaultGuard,
-              vaultScopeGuard,
-            ],
+            canActivate: [organizationVaultGuard, vaultScopeGuard],
             data: { pageTitle: { key: "sharedFolders" } } satisfies RouteDataProperties,
           },
           // The shared folder a vault has been drilled into. Drilling deeper replaces the
@@ -535,11 +518,7 @@ export const routes: Routes = [
           {
             path: `:vaultId/${SHARED_FOLDERS_ROUTE}/:collectionId`,
             component: VaultComponent,
-            canActivate: [
-              canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault", false),
-              vaultScopeGuard,
-              vaultFilterRestoreGuard,
-            ],
+            canActivate: [vaultScopeGuard, vaultFilterRestoreGuard],
             data: { vaultFilterScope: true } satisfies RouteDataProperties & VaultScopeRouteData,
           },
         ],
@@ -547,18 +526,13 @@ export const routes: Routes = [
       {
         path: "folders",
         component: MyFoldersComponent,
-        canActivate: [canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault")],
         data: { pageTitle: { key: "myFolders" } } satisfies RouteDataProperties,
       },
       // One of the user's folders.
       {
         path: `${FOLDERS_ROUTE}/:${FOLDER_ID_PARAM}`,
         component: VaultComponent,
-        canActivate: [
-          canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault"),
-          vaultScopeGuard,
-          vaultFilterRestoreGuard,
-        ],
+        canActivate: [vaultScopeGuard, vaultFilterRestoreGuard],
         data: { vaultFilterScope: true } satisfies RouteDataProperties & VaultScopeRouteData,
       },
       {
@@ -566,6 +540,16 @@ export const routes: Routes = [
         component: SendComponent,
         data: { pageTitle: { key: "send" } } satisfies RouteDataProperties,
         canDeactivate: [unsavedSendEditsGuard],
+      },
+      {
+        path: "settings",
+        // TODO: PM-49347 - remove the feature guard and the legacy settings dialog with pm-47260-desktop-settings-pages
+        canActivate: [
+          canAccessFeature(FeatureFlag.PM47260_DesktopSettingsPages, true, undefined, false),
+        ],
+        component: SettingsLayoutComponent,
+        data: { pageTitle: { key: "settings" } } satisfies RouteDataProperties,
+        children: SETTINGS_ROUTES,
       },
       {
         path: "import",
@@ -594,6 +578,15 @@ export const routes: Routes = [
             loadComponent: () =>
               import("./tools/import/import-controls-desktop.component").then(
                 (mod) => mod.ImportControlsDesktopComponent,
+              ),
+            data: { pageTitle: { key: "importNoun" } } satisfies RouteDataProperties,
+          },
+          {
+            path: IMPORT_DESTINATION_ROUTE_PATH,
+            canActivate: [canActivateImportType("/import")],
+            loadComponent: () =>
+              import("./tools/import/import-destination-desktop.component").then(
+                (mod) => mod.ImportDestinationDesktopComponent,
               ),
             data: { pageTitle: { key: "importNoun" } } satisfies RouteDataProperties,
           },

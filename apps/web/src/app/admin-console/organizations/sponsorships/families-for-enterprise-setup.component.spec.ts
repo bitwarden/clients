@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input, output } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
@@ -17,7 +17,6 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
 import { DialogService, SelectComponent, ToastService } from "@bitwarden/components";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 
 // Namespace import: this workspace does not enable `esModuleInterop`, so a default import of a
 // JSON module does not resolve to the whole document.
@@ -66,7 +65,6 @@ describe("FamiliesForEnterpriseSetupComponent", () => {
   let organizationService: MockProxy<OrganizationService>;
   let logService: MockProxy<LogService>;
   let router: MockProxy<Router>;
-  const vfo1Enabled = signal(true);
 
   function familiesOrg(id: string, name: string) {
     return {
@@ -78,15 +76,12 @@ describe("FamiliesForEnterpriseSetupComponent", () => {
   }
 
   async function setup(
-    enabled: boolean,
     options: {
       sponsoringOrganizationName?: string;
       organizations?: Organization[];
       organizations$?: BehaviorSubject<Organization[]>;
     } = {},
   ) {
-    vfo1Enabled.set(enabled);
-
     apiService = mock<ApiService>();
     syncService = mock<SyncService>();
     organizationService = mock<OrganizationService>();
@@ -129,10 +124,6 @@ describe("FamiliesForEnterpriseSetupComponent", () => {
           },
         },
         { provide: ActivatedRoute, useValue: { queryParams: of({ token: "a-valid-token" }) } },
-        {
-          provide: Vfo1TerminologyService,
-          useValue: { iconClass: (icon: string) => icon, enabled: vfo1Enabled },
-        },
       ],
     })
       .overrideComponent(FamiliesForEnterpriseSetupComponent, {
@@ -184,8 +175,8 @@ describe("FamiliesForEnterpriseSetupComponent", () => {
   }
 
   describe("page header", () => {
-    it("renders the breadcrumb header and no bare h1 when the VFO1 flag is on", async () => {
-      await setup(true);
+    it("renders the breadcrumb header and no bare h1", async () => {
+      await setup();
 
       expect(fixture.nativeElement.querySelector("app-header")).not.toBeNull();
       expect(fixture.nativeElement.querySelector("h1")).toBeNull();
@@ -200,39 +191,11 @@ describe("FamiliesForEnterpriseSetupComponent", () => {
       expect(nav.textContent).toContain("Accept Sponsored Families Plan");
       expect(text()).not.toContain("Accept Free Bitwarden Families");
     });
-
-    it("renders the legacy bare h1 and no header when the VFO1 flag is off", async () => {
-      await setup(false);
-
-      expect(fixture.nativeElement.querySelector("app-header")).toBeNull();
-
-      const h1 = fixture.nativeElement.querySelector("h1");
-      expect(h1).not.toBeNull();
-      expect(h1.textContent.trim()).toBe("Accept Free Bitwarden Families");
-    });
-
-    // The flag signal starts false and flips once server config arrives.
-    it("switches to the new header and copy when the VFO1 flag turns on at runtime", async () => {
-      await setup(false, { organizations: [familiesOrg("org-1", "Jensen family")] });
-      expect(fixture.nativeElement.querySelector("h1")).not.toBeNull();
-
-      vfo1Enabled.set(true);
-      fixture.detectChanges();
-      await fixture.whenStable();
-      fixture.detectChanges(); // the new select's projected options resolve on the next pass
-
-      expect(fixture.nativeElement.querySelector("h1")).toBeNull();
-      expect(fixture.nativeElement.querySelector("app-header")).not.toBeNull();
-      expect(fixture.nativeElement.querySelector("bit-label").textContent).toContain(
-        "Select a family vault",
-      );
-      expect(options().map((o) => o.label)).toEqual(["Jensen family", "Create vault"]);
-    });
   });
 
   describe("description", () => {
     it("names the sponsoring organization when the server provided it", async () => {
-      await setup(true, { sponsoringOrganizationName: "Acme corporation" });
+      await setup({ sponsoringOrganizationName: "Acme corporation" });
 
       expect(text()).toContain(
         "Acme corporation has sponsored a free Bitwarden Families plan for you!",
@@ -240,43 +203,26 @@ describe("FamiliesForEnterpriseSetupComponent", () => {
     });
 
     it("falls back to copy without the organization name when the server omitted it", async () => {
-      await setup(true);
+      await setup();
 
       const paragraph = fixture.nativeElement.querySelector("p").textContent.trim();
       expect(paragraph).toBe(
         "You've been sponsored a free Bitwarden Families plan! You can apply your complimentary plan to an existing family vault or create a new one.",
       );
     });
-
-    it("renders the legacy description when the VFO1 flag is off", async () => {
-      await setup(false, { sponsoringOrganizationName: "Acme corporation" });
-
-      expect(text()).toContain(
-        "Accept offer for an existing organization or create a new Families organization.",
-      );
-      expect(text()).not.toContain("Acme corporation");
-    });
   });
 
   describe("family vault selector", () => {
-    it("renders the new label when the VFO1 flag is on", async () => {
-      await setup(true);
+    it("renders the family vault label", async () => {
+      await setup();
 
       expect(fixture.nativeElement.querySelector("bit-label").textContent).toContain(
         "Select a family vault",
       );
     });
 
-    it("renders the legacy label when the VFO1 flag is off", async () => {
-      await setup(false);
-
-      expect(fixture.nativeElement.querySelector("bit-label").textContent).toContain(
-        "Select the organization you would like sponsored",
-      );
-    });
-
-    it("lists existing vaults first and Create vault last, with icons, when the flag is on", async () => {
-      await setup(true, {
+    it("lists existing vaults first and Create vault last, with icons", async () => {
+      await setup({
         organizations: [familiesOrg("org-1", "Jensen family"), familiesOrg("org-2", "Doe family")],
       });
 
@@ -287,32 +233,19 @@ describe("FamiliesForEnterpriseSetupComponent", () => {
       expect(rendered.some((o) => o.disabled)).toBe(false);
       expect(text()).not.toContain("New Families organization");
     });
-
-    it("keeps the legacy option order and no icons when the flag is off", async () => {
-      await setup(false, { organizations: [familiesOrg("org-1", "Jensen family")] });
-
-      const rendered = options();
-      expect(rendered.map((o) => o.label)).toEqual([
-        "-- Select --",
-        "New Families organization",
-        "Jensen family",
-      ]);
-      expect(rendered[0].disabled).toBe(true);
-      expect(rendered.every((o) => o.icon === undefined)).toBe(true);
-    });
   });
 
   describe("default selection", () => {
-    it("preselects Create vault in the dropdown for a user with no Families organization when the flag is on", async () => {
-      await setup(true, { organizations: [] });
+    it("preselects Create vault in the dropdown for a user with no Families organization", async () => {
+      await setup({ organizations: [] });
 
       expect(component.formGroup.value.selectedFamilyOrganizationId).toBe("createNew");
       expect(component.showNewOrganization).toBe(true);
       expect(selectedLabel()).toBe("Create vault");
     });
 
-    it("preselects Create vault for a user who owns a Families organization when the flag is on", async () => {
-      await setup(true, { organizations: [familiesOrg("org-1", "Jensen family")] });
+    it("preselects Create vault for a user who owns a Families organization", async () => {
+      await setup({ organizations: [familiesOrg("org-1", "Jensen family")] });
 
       expect(component.formGroup.value.selectedFamilyOrganizationId).toBe("createNew");
       expect(component.showNewOrganization).toBe(true);
@@ -321,7 +254,7 @@ describe("FamiliesForEnterpriseSetupComponent", () => {
 
     it("keeps the user's choice when the organization list re-emits", async () => {
       const organizations = new BehaviorSubject([familiesOrg("org-1", "Jensen family")]);
-      await setup(true, { organizations$: organizations });
+      await setup({ organizations$: organizations });
       component.formGroup.patchValue({ selectedFamilyOrganizationId: "org-1" });
 
       organizations.next([familiesOrg("org-1", "Jensen family")]);
@@ -330,39 +263,11 @@ describe("FamiliesForEnterpriseSetupComponent", () => {
       expect(component.formGroup.value.selectedFamilyOrganizationId).toBe("org-1");
       expect(component.showNewOrganization).toBe(false);
     });
-
-    it("applies the preselection when the flag resolves after the organization list emitted", async () => {
-      await setup(false, { organizations: [familiesOrg("org-1", "Jensen family")] });
-      expect(component.formGroup.value.selectedFamilyOrganizationId).toBe("");
-
-      vfo1Enabled.set(true);
-      fixture.detectChanges();
-      await fixture.whenStable();
-      fixture.detectChanges();
-
-      expect(component.formGroup.value.selectedFamilyOrganizationId).toBe("createNew");
-      expect(component.showNewOrganization).toBe(true);
-    });
-
-    it("flag off: shows the create form for a user with no Families organization without touching the control", async () => {
-      await setup(false, { organizations: [] });
-
-      expect(component.selectedFamilyOrganizationId).toBe("createNew");
-      expect(component.showNewOrganization).toBe(true);
-      expect(component.formGroup.value.selectedFamilyOrganizationId).toBe("");
-    });
-
-    it("flag off: selects nothing for a user who owns a Families organization", async () => {
-      await setup(false, { organizations: [familiesOrg("org-1", "Jensen family")] });
-
-      expect(component.selectedFamilyOrganizationId).not.toBe("createNew");
-      expect(component.showNewOrganization).toBe(false);
-    });
   });
 
   describe("existing vault path", () => {
-    it("shows only the Apply sponsorship button when an existing vault is picked and the flag is on", async () => {
-      await setup(true, { organizations: [familiesOrg("org-1", "Jensen family")] });
+    it("shows only the Apply sponsorship button when an existing vault is picked", async () => {
+      await setup({ organizations: [familiesOrg("org-1", "Jensen family")] });
 
       component.formGroup.patchValue({ selectedFamilyOrganizationId: "org-1" });
       fixture.detectChanges();
@@ -372,17 +277,8 @@ describe("FamiliesForEnterpriseSetupComponent", () => {
       expect(text()).not.toContain("Accept offer");
     });
 
-    it("keeps the Accept offer button when the flag is off", async () => {
-      await setup(false, { organizations: [familiesOrg("org-1", "Jensen family")] });
-
-      component.formGroup.patchValue({ selectedFamilyOrganizationId: "org-1" });
-      fixture.detectChanges();
-
-      expect(submitButtonText()).toBe("Accept offer");
-    });
-
     it("hands the sponsorship context to the plan form when creating a new vault", async () => {
-      await setup(true, { organizations: [] });
+      await setup({ organizations: [] });
       fixture.detectChanges();
 
       const plans = fixture.debugElement.query(By.directive(MockOrganizationPlansComponent))
@@ -397,7 +293,7 @@ describe("FamiliesForEnterpriseSetupComponent", () => {
   describe("logging", () => {
     it("never passes the sponsoring organization name to the log service", async () => {
       const orgName = "Acme corporation";
-      await setup(true, {
+      await setup({
         sponsoringOrganizationName: orgName,
         organizations: [familiesOrg("org-1", "Jensen family")],
       });

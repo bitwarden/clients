@@ -24,13 +24,14 @@ import {
 import {
   AcceptInviteLinkError,
   HighEntropySecret,
-  isAcceptInviteLinkError,
-  isRegistrationError,
   OpenOrgInvite,
   OrganizationId as SdkOrganizationId,
   PasswordManagerClient,
   SealedOpenOrgInvite,
   SealedOpenOrgInviteData,
+  UnsignedSharedKeyNamespace,
+  isAcceptInviteLinkError,
+  isRegistrationError,
 } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
@@ -42,9 +43,7 @@ import { PolicyType } from "../../../../admin-console/enums";
 import { MasterPasswordPolicyOptions } from "../../../../admin-console/models/domain/master-password-policy-options";
 import { Policy } from "../../../../admin-console/models/domain/policy";
 import { OrganizationKeysRequest } from "../../../../admin-console/models/request/organization-keys.request";
-import { FeatureFlag } from "../../../../enums/feature-flag.enum";
 import { ErrorResponse } from "../../../../models/response/error.response";
-import { ConfigService } from "../../../../platform/abstractions/config/config.service";
 import { I18nService } from "../../../../platform/abstractions/i18n.service";
 import { LogService } from "../../../../platform/abstractions/log.service";
 import { asUuid, SdkService } from "../../../../platform/abstractions/sdk/sdk.service";
@@ -110,7 +109,6 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
     private readonly i18nService: I18nService,
     private readonly globalStateProvider: GlobalStateProvider,
     private readonly sdkService: SdkService,
-    private readonly configService: ConfigService,
     private readonly deepLinkRedirectService: DeepLinkRedirectService,
   ) {
     this.directOrgInviteState = this.globalStateProvider.get(DIRECT_ORGANIZATION_INVITE);
@@ -209,34 +207,24 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
     userId: UserId,
     postAuthRedirectUrl: string,
   ): Promise<OpenOrgInviteAcceptResult> {
-    // MP-policy detour for open org invites: if the org requires a compliant MP and the
-    // user hasn't been through the detour yet (no matching stash), persist + log out
-    // so login can re-check the MP against their current password.
-    //
-    // Reached when an already-authenticated user hits /join/:orgId/:code with no
-    // stashed open invite — either a paste-into-authed-session (unauthedHandler
-    // never ran) or a retry after a failed accept (the catch block below cleared
-    // the stash). Every other entry (unauthed click → login → deep-link replay,
-    // registration crossing, post-detour re-login, retry after `email-not-verified`)
-    // has a matching stash present, so `openOrgInviteMasterPasswordPolicyCheckRequired`
-    // returns false and this branch is skipped.
-    if (await this.openOrgInviteMasterPasswordPolicyCheckRequired(invite)) {
+    // Accept only an invite that is already stashed. A user who opens /join while logged out
+    // has it stashed before they sign in or register, on pages whose titles name the
+    // inviting org (`joinOrganizationName`). Any other entry (e.g., the /join URL opened in a
+    // tab that is already signed in or locked) stashes the invite and logs the user out, so
+    // they sign in on that login page, which also checks the org's MP policy. The deep-link
+    // guard then replays /join to accept.
+    if (!(await this.openOrgInviteMatchesStash(invite))) {
       await this.setOrganizationInvite(invite);
-      // Persist so the deep-link guard replays us back into accept after the user
-      // re-authenticates with a compliant master password.
+      // Persist before logout so the deep-link guard replays us back into accept after the
+      // user signs in again.
       await this.deepLinkRedirectService.persistPostLoginRedirectUrl(postAuthRedirectUrl);
-      // TODO: consider a UI that asks the authed user to enter their MP and evaluates it
-      // against this org's policy in place, so the user stays logged in.
-      await this.logoutService.logout(userId, "masterPasswordPolicyEnforcement");
-      return { kind: "stashed-for-mp-policy-detour" };
+      await this.logoutService.logout(userId, "openOrgInviteOpenedInAuthenticatedSession");
+      return { kind: "stashed-for-reauthentication" };
     }
 
     const enrollIntoAccountRecovery =
       await this.openOrgInviteRequiresResetPasswordAutoEnroll(invite);
-    const vfo1Enabled = await this.configService.getFeatureFlag(FeatureFlag.VFO1Foundation);
-    const defaultCollectionName = this.i18nService.t(
-      vfo1Enabled ? "defaultSharedFolder" : "defaultCollection",
-    );
+    const defaultCollectionName = this.i18nService.t("defaultSharedFolder");
 
     try {
       await firstValueFrom(
@@ -245,6 +233,7 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
             using ref = sdk.take();
             await ref.value
               .invite_link()
+              .user()
               .accept_and_optionally_confirm(
                 asUuid<SdkOrganizationId>(invite.organizationId),
                 invite.inviteLinkCode,
@@ -262,7 +251,7 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
       const acceptError = this.classifyOpenOrgInviteAcceptError(e);
       // `email-not-verified` is recoverable on /join: the user verifies their email with
       // an OTP and the caller retries. Keep the stash so the retry, or a reload of /join,
-      // matches it and skips the MP-policy detour above. Every other failure leaves the
+      // matches it and skips the re-authentication above. Every other failure leaves the
       // invite consumed from the caller's POV — drop the stash so downstream MP-policy
       // consumers on the same tab don't apply the failed org's policy.
       if (acceptError.kind !== "email-not-verified") {
@@ -316,6 +305,10 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
         return { kind: "single-org-policy-violation-target-org" };
       case "SingleOrganizationPolicy":
         return { kind: "single-org-policy-violation-other-org" };
+      case "AutoConfirmPolicyViolationTargetOrg":
+        return { kind: "auto-confirm-policy-violation-target-org" };
+      case "AutoConfirmPolicyViolationOtherOrg":
+        return { kind: "auto-confirm-policy-violation-other-org" };
       case "TwoFactorRequiredForMembership":
         return { kind: "two-factor-required" };
       case "OnlyOneFreeOrganizationAdminAllowed":
@@ -330,8 +323,7 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
   /**
    * Classifies an `Api`-variant accept error by parsing the legacy error body out of the
    * SDK's display string. Used for responses the SDK could not map to a typed variant.
-   * Revisit once PM-43102 ships and the `/accept` endpoint returns coded errors. The
-   * auto-confirm kinds only come from this path today, as the SDK has no variant for them.
+   * Revisit once PM-43102 ships and the `/accept` endpoint returns coded errors.
    */
   private classifyOpenOrgInviteLegacyApiError(e: AcceptInviteLinkError): OpenOrgInviteAcceptError {
     // Fragile client-side coupling to the SDK's `bitwarden-api-base::Error::Response`
@@ -692,12 +684,14 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
     invite: DirectOrganizationInvite,
     userId: UserId,
   ): Promise<OrganizationUserAcceptInitRequest> {
-    const [encryptedOrgKey, orgKey] = await this.legacyCompatKeyService.makeOrgKey<OrgKey>(userId);
+    const [encryptedOrgKey, orgKey] = await this.legacyCompatKeyService.makeOrgKey<OrgKey>(
+      userId,
+      UnsignedSharedKeyNamespace.OrganizationKey,
+    );
     const [orgPublicKey, encryptedOrgPrivateKey] =
       await this.legacyCompatKeyService.makeKeyPair(orgKey);
-    const vfo1Enabled = await this.configService.getFeatureFlag(FeatureFlag.VFO1Foundation);
     const collection = await this.encryptService.encryptString(
-      this.i18nService.t(vfo1Enabled ? "defaultSharedFolder" : "defaultCollection"),
+      this.i18nService.t("defaultSharedFolder"),
       orgKey,
     );
 
@@ -757,6 +751,7 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
       const orgPublicKeyEncryptedUserKey = await this.encryptService.encapsulateKeyUnsigned(
         userKey,
         orgPublicKey,
+        UnsignedSharedKeyNamespace.AccountRecovery,
       );
       if (orgPublicKeyEncryptedUserKey.encryptedString == null) {
         throw new Error("Failed to encrypt user key for password reset enrollment.");
@@ -864,13 +859,12 @@ export class DefaultOrganizationInviteService implements OrganizationInviteServi
     );
   }
 
-  private openOrgInviteMasterPasswordPolicyCheckRequired(
-    invite: OpenOrganizationInvite,
-  ): Promise<boolean> {
-    return this.masterPasswordPolicyCheckRequired(
-      invite,
-      () => this.getOpenOrgInvite(),
-      (stored) => stored.inviteLinkCode === invite.inviteLinkCode,
+  private async openOrgInviteMatchesStash(invite: OpenOrganizationInvite): Promise<boolean> {
+    const storedInvite = await this.getOpenOrgInvite();
+    return (
+      storedInvite != null &&
+      storedInvite.organizationId === invite.organizationId &&
+      storedInvite.inviteLinkCode === invite.inviteLinkCode
     );
   }
 }

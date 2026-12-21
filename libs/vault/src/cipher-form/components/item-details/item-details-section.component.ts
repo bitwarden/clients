@@ -37,8 +37,7 @@ import {
 } from "@bitwarden/components";
 
 import { orgIconTile, personalIconTile } from "../../../models/vault-icon-tile";
-import { Vfo1I18nPipe } from "../../../pipes/vfo1-i18n.pipe";
-import { Vfo1TerminologyService } from "../../../services/vfo1-terminology.service";
+import { sharedFolderDisplayName } from "../../../utils/shared-folder-name";
 import {
   CipherFormConfig,
   OptionalInitialValues,
@@ -61,13 +60,9 @@ import { CipherFormContainer } from "../../cipher-form-container";
     IconButtonModule,
     JslibModule,
     CommonModule,
-    Vfo1I18nPipe,
   ],
 })
 export class ItemDetailsSectionComponent implements OnInit {
-  private vfo1TerminologyService = inject(Vfo1TerminologyService);
-  protected readonly vfo1Enabled = this.vfo1TerminologyService.enabled;
-
   private avatarService = inject(AvatarService);
 
   itemDetailsForm = this.formBuilder.group({
@@ -498,12 +493,10 @@ export class ItemDetailsSectionComponent implements OnInit {
         const bIsDefaultCollection = b.type === CollectionTypes.DefaultUserCollection ? -1 : 0;
         return aIsDefaultCollection - bIsDefaultCollection;
       })
-      .map((c) => ({
-        id: c.id,
-        name: c.name,
-        listName: c.name,
-        labelName: c.name,
-      }));
+      .map((c) => {
+        const name = sharedFolderDisplayName(c, this.i18nService);
+        return { id: c.id, name, listName: name, labelName: name };
+      });
 
     collectionsControl.reset();
     collectionsControl.enable();

@@ -1,5 +1,3 @@
-// FIXME: Update this file to be type safe and remove this and next line
-// @ts-strict-ignore
 import "../../../billing/organizations/change-plan-dialog.component";
 
 import { importProvidersFrom, signal } from "@angular/core";
@@ -14,6 +12,7 @@ import { PolicyService } from "@bitwarden/common/admin-console/abstractions/poli
 import { OrganizationUserType } from "@bitwarden/common/admin-console/enums";
 import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
 import { CollectionAdminView } from "@bitwarden/common/admin-console/models/collections";
+import { OrganizationData } from "@bitwarden/common/admin-console/models/data/organization.data";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AvatarService } from "@bitwarden/common/auth/abstractions/avatar.service";
@@ -22,6 +21,7 @@ import { LogoutService } from "@bitwarden/common/auth/logout";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { BillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/billing-api.service.abstraction";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -31,7 +31,6 @@ import {
 } from "@bitwarden/common/platform/abstractions/environment.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { StateProvider } from "@bitwarden/common/platform/state";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { ProviderService } from "@bitwarden/common/provider";
 import { CollectionId, OrganizationId, UserId } from "@bitwarden/common/types/guid";
@@ -52,8 +51,9 @@ import {
   StorybookGlobalStateProvider,
   ToastService,
 } from "@bitwarden/components";
+import { ConsoleLogService } from "@bitwarden/logging";
 import { MessageListener, MessageSender } from "@bitwarden/messaging";
-import { GlobalStateProvider } from "@bitwarden/state";
+import { StateProvider, GlobalStateProvider } from "@bitwarden/state";
 import { ShareLinkService } from "@bitwarden/tools-share";
 import { LockService } from "@bitwarden/unlock";
 import {
@@ -68,27 +68,32 @@ import { GroupApiService, GroupView } from "../core";
 
 import { VaultComponent } from "./vault.component";
 
+function buildTestOrganization(
+  def: Partial<Omit<Organization, "permissions" | "id">> & {
+    id?: string;
+    permissions?: Partial<PermissionsApi>;
+  } = {},
+): Organization {
+  const { permissions, ...rest } = def;
+  const org = Object.assign(new Organization(new OrganizationData({} as any, {} as any)), rest);
+  org.permissions = Object.assign(new PermissionsApi(), permissions ?? {});
+  return org;
+}
+
 function mockOrganization(overrides: Partial<Organization> = {}): Organization {
-  return {
+  return buildTestOrganization({
     id: "org-1" as OrganizationId,
     name: "Acme Corp",
     enabled: true,
     isMember: true,
     isProviderUser: false,
-    canEditAnyCollection: true,
-    canEditAllCiphers: true,
-    canCreateNewCollections: true,
-    canDeleteAnyCollection: true,
-    canEditUnassignedCiphers: true,
-    canEditUnmanagedCollections: true,
     allowAdminAccessToAllCollectionItems: true,
     useGroups: true,
     useEvents: false,
-    canAccessEventLogs: false,
     type: OrganizationUserType.Owner,
     permissions: new PermissionsApi(),
     ...overrides,
-  } as unknown as Organization;
+  });
 }
 
 function mockCollection(
@@ -234,11 +239,14 @@ const mockCipherAuthorizationService: Partial<CipherAuthorizationService> = {
 };
 
 const mockVfo1TerminologyService: Partial<Vfo1TerminologyService> = {
-  enabled: signal(false),
-  iconClass: (iconClass) => iconClass,
+  enabled: signal(true),
+  iconClass: (iconClass) =>
+    iconClass === "bwi-collection" || iconClass === "bwi-collection-shared"
+      ? "bwi-shared-folder"
+      : iconClass,
   collectionQueryParams: (collectionId) => ({
-    collectionId: collectionId ?? null,
-    sharedFolderId: null,
+    sharedFolderId: collectionId ?? null,
+    collectionId: null,
   }),
 };
 
@@ -299,6 +307,10 @@ const mockTokenService: Partial<TokenService> = {
 
 const mockPremiumUpgradePromptService: Partial<PremiumUpgradePromptService> = {
   promptForPremium: () => Promise.resolve(),
+};
+
+const mockPremiumUpgradeNudgeService: Partial<PremiumUpgradeNudgeService> = {
+  hasPremiumOrShowUpgradeNudge: () => Promise.resolve(false),
 };
 
 const mockBillingAccountProfileStateService: Partial<BillingAccountProfileStateService> = {
@@ -367,7 +379,7 @@ const rootProviders = [
     provide: PlatformUtilsService,
     useValue: { isSelfHost: () => false, copyToClipboard: () => {} },
   },
-  { provide: LogService, useValue: { error: () => {}, info: () => {} } },
+  { provide: LogService, useFactory: () => new ConsoleLogService(true) },
   { provide: DialogService, useValue: {} },
   { provide: ToastService, useValue: { showToast: () => {} } },
   { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
@@ -381,6 +393,7 @@ const rootProviders = [
   { provide: AvatarService, useValue: mockAvatarService },
   { provide: TokenService, useValue: mockTokenService },
   { provide: PremiumUpgradePromptService, useValue: mockPremiumUpgradePromptService },
+  { provide: PremiumUpgradeNudgeService, useValue: mockPremiumUpgradeNudgeService },
   { provide: BillingAccountProfileStateService, useValue: mockBillingAccountProfileStateService },
   { provide: ShareLinkService, useValue: mockShareLinkService },
   { provide: TotpService, useValue: {} },

@@ -1,4 +1,4 @@
-import { Component } from "@angular/core";
+import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import {
   FormControl,
@@ -22,9 +22,8 @@ describe("SwitchComponent", () => {
   let switchComponent: SwitchComponent;
   let inputEl: HTMLInputElement;
 
-  // TODO: Fix this the next time the file is edited.
-  // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
   @Component({
+    changeDetection: ChangeDetectionStrategy.OnPush,
     selector: "test-host",
     imports: [FormsModule, ReactiveFormsModule, FormControlModule, SwitchComponent],
     template: `
@@ -37,7 +36,7 @@ describe("SwitchComponent", () => {
     `,
   })
   class TestHostComponent {
-    formObj = new FormGroup({
+    readonly formObj = new FormGroup({
       switch: new FormControl(false),
     });
   }
@@ -87,21 +86,47 @@ describe("SwitchComponent", () => {
     expect(inputEl.checked).toBe(false);
   });
 
+  it("should uncheck the input when the form control reverts a click before rendering", () => {
+    const control = fixture.componentInstance.formObj.controls.switch;
+    control.valueChanges.subscribe(() => control.setValue(false, { emitEvent: false }));
+
+    inputEl.click();
+    fixture.detectChanges();
+
+    expect(control.value).toBe(false);
+    expect(inputEl.checked).toBe(false);
+  });
+
+  it("should uncheck the input when the form control reverts a click in a microtask", async () => {
+    const control = fixture.componentInstance.formObj.controls.switch;
+    control.valueChanges.subscribe(() => {
+      void Promise.reject(new Error("save failed")).catch(() =>
+        control.setValue(false, { emitEvent: false }),
+      );
+    });
+
+    inputEl.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(control.value).toBe(false);
+    expect(inputEl.checked).toBe(false);
+  });
+
   it("should update checked when selected input changes outside of a form", async () => {
-    // TODO: Fix this the next time the file is edited.
-    // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
     @Component({
+      changeDetection: ChangeDetectionStrategy.OnPush,
       selector: "test-selected-host",
       template: `
         <bit-form-control>
-          <bit-switch [selected]="checked"></bit-switch>
+          <bit-switch [selected]="checked()"></bit-switch>
           <bit-label>Element</bit-label>
         </bit-form-control>
       `,
       imports: [SwitchComponent, BitLabelComponent, FormControlModule],
     })
     class TestSelectedHostComponent {
-      checked = false;
+      readonly checked = signal(false);
     }
 
     const hostFixture = TestBed.createComponent(TestSelectedHostComponent);
@@ -111,11 +136,11 @@ describe("SwitchComponent", () => {
 
     expect(input.checked).toBe(false);
 
-    hostFixture.componentInstance.checked = true;
+    hostFixture.componentInstance.checked.set(true);
     hostFixture.detectChanges();
     expect(input.checked).toBe(true);
 
-    hostFixture.componentInstance.checked = false;
+    hostFixture.componentInstance.checked.set(false);
     hostFixture.detectChanges();
     expect(input.checked).toBe(false);
   });

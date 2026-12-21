@@ -35,6 +35,9 @@ describe("AutofillInlineMenuContainer", () => {
       expect(autofillInlineMenuContainer["defaultIframeAttributes"].src).toBe(message.iframeUrl);
       expect(autofillInlineMenuContainer["defaultIframeAttributes"].title).toBe(message.pageTitle);
       expect(autofillInlineMenuContainer["portName"]).toBe(message.portName);
+      expect(autofillInlineMenuContainer["inlineMenuPageIframe"].getAttribute("allow")).toBe(
+        "focus-without-user-activation",
+      );
     });
 
     it("sets up a onLoad listener on the iframe that sets up the background port message listener", async () => {
@@ -173,6 +176,15 @@ describe("AutofillInlineMenuContainer", () => {
       postWindowMessage(message, "null", iframe.contentWindow as any);
 
       expect(port.postMessage).not.toHaveBeenCalled();
+    });
+
+    it("posts a showAllInlineMenuItems message from the inline menu iframe to the background", () => {
+      const token = autofillInlineMenuContainer["token"];
+      const message = { command: "showAllInlineMenuItems", portKey, token };
+
+      postWindowMessage(message, "null", iframe.contentWindow as any);
+
+      expect(port.postMessage).toHaveBeenCalledWith(message);
     });
 
     it("ignores messages from iframe with commands not in the allowlist", () => {
