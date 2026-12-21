@@ -1,6 +1,9 @@
-import { ɵɵInjectorDef, Provider } from "@angular/core";
-import { ROUTES, Route } from "@angular/router";
+import { TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
+import { provideRouter } from "@angular/router";
+import { RouterTestingHarness } from "@angular/router/testing";
 
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { premiumTrialSubscriptionGuard } from "@bitwarden/web-vault/app/billing/guards/premium-trial-subscription.guard";
 import { CloudHostedAccountSubscriptionComponent } from "@bitwarden/web-vault/app/billing/individual/subscription/cloud-hosted-account-subscription.component";
 import { PremiumTrialSubscriptionComponent } from "@bitwarden/web-vault/app/billing/individual/subscription/premium-trial-subscription.component";
@@ -8,42 +11,100 @@ import { SelfHostedAccountSubscriptionComponent } from "@bitwarden/web-vault/app
 
 import { IndividualBillingRoutingModule } from "./individual-billing-routing.module";
 
+// The routes' own pages and guards are stand-ins: these tests are about which page a route picks.
+jest.mock("./subscription.component", () => {
+  const { ChangeDetectionStrategy, Component } = jest.requireActual("@angular/core");
+  const { RouterOutlet } = jest.requireActual("@angular/router");
+  @Component({
+    template: "<router-outlet />",
+    standalone: true,
+    imports: [RouterOutlet],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+  })
+  class SubscriptionComponent {}
+  return { SubscriptionComponent };
+});
+jest.mock(
+  "@bitwarden/web-vault/app/billing/individual/subscription/self-hosted-account-subscription.component",
+  () => {
+    const { ChangeDetectionStrategy, Component } = jest.requireActual("@angular/core");
+    @Component({
+      template: "",
+      standalone: true,
+      changeDetection: ChangeDetectionStrategy.OnPush,
+    })
+    class SelfHostedAccountSubscriptionComponent {}
+    return { SelfHostedAccountSubscriptionComponent };
+  },
+);
+jest.mock(
+  "@bitwarden/web-vault/app/billing/individual/subscription/premium-trial-subscription.component",
+  () => {
+    const { ChangeDetectionStrategy, Component } = jest.requireActual("@angular/core");
+    @Component({
+      template: "",
+      standalone: true,
+      changeDetection: ChangeDetectionStrategy.OnPush,
+    })
+    class PremiumTrialSubscriptionComponent {}
+    return { PremiumTrialSubscriptionComponent };
+  },
+);
+jest.mock(
+  "@bitwarden/web-vault/app/billing/individual/subscription/cloud-hosted-account-subscription.component",
+  () => {
+    const { ChangeDetectionStrategy, Component } = jest.requireActual("@angular/core");
+    @Component({
+      template: "",
+      standalone: true,
+      changeDetection: ChangeDetectionStrategy.OnPush,
+    })
+    class CloudHostedAccountSubscriptionComponent {}
+    return { CloudHostedAccountSubscriptionComponent };
+  },
+);
+jest.mock("@bitwarden/web-vault/app/billing/guards/premium-trial-subscription.guard", () => ({
+  premiumTrialSubscriptionGuard: jest.fn(),
+}));
+jest.mock("@bitwarden/web-vault/app/billing/guards/has-premium-personally.guard", () => ({
+  hasPremiumPersonallyGuard: () => true,
+}));
+
 describe("IndividualBillingRoutingModule", () => {
-  const routesOf = (): Route[] => {
-    // RouterModule.forChild(routes) is imported by the module, and carries the routes as a provider.
-    const imports = (
-      (IndividualBillingRoutingModule as unknown as { ɵinj: ɵɵInjectorDef<unknown> }).ɵinj
-        .imports as { providers?: Provider[] }[]
-    ).flat(Infinity);
-    const providers = imports.flatMap((imported) => imported.providers ?? []).flat(Infinity) as {
-      provide?: unknown;
-      useValue?: Route[][];
-    }[];
-    return providers
-      .filter((p) => p?.provide === ROUTES)
-      .flatMap((p) => p.useValue ?? [])
-      .flat();
-  };
-
-  const userSubscriptionRoutes = () =>
-    routesOf()
-      .flatMap((route) => route.children ?? [])
-      .filter((route) => route.path === "user-subscription");
-
-  // Angular uses the first route that matches, so the order decides which page a user sees.
-  it("matches the self-hosted page, then the premium trial page, then the cloud-hosted page", () => {
-    expect(userSubscriptionRoutes().map((route) => route.component)).toEqual([
+  async function pageFor(options: { selfHosted: boolean; showsTrial: boolean }) {
+    (premiumTrialSubscriptionGuard as jest.Mock).mockReturnValue(options.showsTrial);
+    TestBed.configureTestingModule({
+      imports: [IndividualBillingRoutingModule],
+      providers: [
+        provideRouter([]),
+        { provide: PlatformUtilsService, useValue: { isSelfHost: () => options.selfHosted } },
+      ],
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl("/user-subscription");
+    const pages = [
       SelfHostedAccountSubscriptionComponent,
       PremiumTrialSubscriptionComponent,
+      CloudHostedAccountSubscriptionComponent,
+    ];
+    return pages.filter((page) => harness.fixture.debugElement.query(By.directive(page)) != null);
+  }
+
+  it("shows the premium trial page while the trial pill is shown", async () => {
+    expect(await pageFor({ selfHosted: false, showsTrial: true })).toEqual([
+      PremiumTrialSubscriptionComponent,
+    ]);
+  });
+
+  it("shows the cloud-hosted page when the trial pill is not shown", async () => {
+    expect(await pageFor({ selfHosted: false, showsTrial: false })).toEqual([
       CloudHostedAccountSubscriptionComponent,
     ]);
   });
 
-  it("shows the premium trial page only while the trial pill is shown", () => {
-    const trialRoute = userSubscriptionRoutes().find(
-      (route) => route.component === PremiumTrialSubscriptionComponent,
-    );
-
-    expect(trialRoute?.canMatch).toEqual([premiumTrialSubscriptionGuard]);
+  it("shows the self-hosted page on a self-hosted server, ahead of the trial", async () => {
+    expect(await pageFor({ selfHosted: true, showsTrial: true })).toEqual([
+      SelfHostedAccountSubscriptionComponent,
+    ]);
   });
 });
