@@ -22,6 +22,7 @@ function org(
     canManageAccessRules,
     canAccessEventLogs,
     canManageRotation,
+    isProviderUser: false,
   } as Organization;
 }
 
@@ -118,6 +119,12 @@ describe("PamOrgNavSlotComponent", () => {
     fixture.detectChanges();
     expect(navGroup()).not.toBeNull();
     expect(navItemRoutes()).toEqual(["pam/audit"]);
+  });
+
+  it("renders nothing for a provider user who can read event logs, since the audit log refuses providers", () => {
+    fixture.componentRef.setInput("organization", { ...org(false, true), isProviderUser: true });
+    fixture.detectChanges();
+    expect(navGroup()).toBeNull();
   });
 
   it("shows both items when the org has both permissions", () => {

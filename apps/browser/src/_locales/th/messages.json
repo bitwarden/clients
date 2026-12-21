@@ -433,9 +433,6 @@
   "folderName": {
     "message": "ชื่อโฟลเดอร์"
   },
-  "folderHintText": {
-    "message": "ซ้อนโฟลเดอร์โดยการใส่ชื่อโฟลเดอร์หลักตามด้วยเครื่องหมาย “/” ตัวอย่าง: โซเชียล/ฟอรัม"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "ยังไม่ได้เพิ่มโฟลเดอร์"
-  },
-  "createFoldersToOrganize": {
-    "message": "สร้างโฟลเดอร์เพื่อจัดระเบียบรายการในตู้นิรภัย"
   },
   "deleteFolderPermanently": {
     "message": "ยืนยันที่จะลบโฟลเดอร์นี้ถาวรหรือไม่"
@@ -1704,6 +1695,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -1715,15 +1709,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -1831,6 +1816,10 @@
     "message": "คำเตือน",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "คำเตือน",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1870,9 +1859,6 @@
   },
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden สำหรับธุรกิจช่วยให้คุณแชร์รายการในตู้นิรภัยกับผู้อื่นโดยใช้องค์กร เรียนรู้เพิ่มเติมที่เว็บไซต์ bitwarden.com"
-  },
-  "moveToOrganization": {
-    "message": "ย้ายไปที่องค์กร"
   },
   "movedItemToOrg": {
     "message": "ย้าย $ITEMNAME$ ไปที่ $ORGNAME$ แล้ว",
@@ -2956,6 +2942,18 @@
   "selectRow": {
     "message": "เลือกแถว"
   },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
+  },
   "showingItemRange": {
     "message": "กำลังแสดง $START$ - $END$ จาก $TOTAL$",
     "placeholders": {
@@ -3078,6 +3076,9 @@
   "selectedLowercase": {
     "message": "เลือกแล้ว",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "การดำเนินการหลายรายการ"
@@ -6897,9 +6898,6 @@
   "autofillSuggestionsTip": {
     "message": "บันทึกข้อมูลเข้าสู่ระบบสำหรับไซต์นี้เพื่อป้อนอัตโนมัติ"
   },
-  "yourVaultIsEmpty": {
-    "message": "ตู้นิรภัยของคุณว่างเปล่า"
-  },
   "noItemsMatchSearch": {
     "message": "ไม่พบรายการที่ตรงกับการค้นหา"
   },
@@ -7151,39 +7149,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "คอลเลกชัน $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "โฟลเดอร์ของฉัน $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "โฟลเดอร์ $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "เจ้าของ $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7293,21 +7264,6 @@
   "filters": {
     "message": "ตัวกรอง"
   },
-  "filterVault": {
-    "message": "กรองตู้นิรภัย"
-  },
-  "filterApplied": {
-    "message": "ใช้ตัวกรอง 1 รายการ"
-  },
-  "filterAppliedPlural": {
-    "message": "ใช้ตัวกรอง $COUNT$ รายการ",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "ข้อมูลส่วนตัว"
   },
@@ -7335,6 +7291,30 @@
   },
   "authenticatorKey": {
     "message": "คีย์ยืนยันตัวตน"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
   },
   "autofillOptions": {
     "message": "ตัวเลือกการป้อนอัตโนมัติ"
@@ -7369,6 +7349,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "เพิ่มเว็บไซต์แล้ว"
@@ -7465,14 +7449,8 @@
   "assign": {
     "message": "มอบหมาย"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "เฉพาะสมาชิกองค์กรที่มีสิทธิ์เข้าถึงคอลเลกชันเหล่านี้เท่านั้นที่จะเห็นรายการนี้"
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "เฉพาะสมาชิกคลังรหัสที่สามารถเข้าถึงโฟลเดอร์ที่แชร์เหล่านี้เท่านั้นที่จะเห็นรายการนี้"
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "เฉพาะสมาชิกองค์กรที่มีสิทธิ์เข้าถึงคอลเลกชันเหล่านี้เท่านั้นที่จะเห็นรายการเหล่านี้"
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "เฉพาะสมาชิกคลังรหัสที่สามารถเข้าถึงโฟลเดอร์ที่แชร์เหล่านี้เท่านั้นที่จะเห็นรายการเหล่านี้"
@@ -7575,23 +7553,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "เลือกคอลเลกชันที่จะมอบหมาย"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 รายการจะถูกโอนย้ายไปยังองค์กรที่เลือกอย่างถาวร คุณจะไม่ได้เป็นเจ้าของรายการนี้อีกต่อไป"
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 รายการจะถูกโอนอย่างถาวรไปยังคลังรหัสที่เลือก คุณจะไม่เป็นเจ้าของรายการนี้อีกต่อไป"
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ รายการจะถูกโอนย้ายไปยังองค์กรที่เลือกอย่างถาวร คุณจะไม่ได้เป็นเจ้าของรายการเหล่านี้อีกต่อไป",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ รายการจะถูกโอนอย่างถาวรไปยังคลังรหัสที่เลือก คุณจะไม่เป็นเจ้าของรายการเหล่านี้ อีกต่อไป",
@@ -7630,26 +7593,14 @@
   "successfullyAddedSharedFolders": {
     "message": "เพิ่มโฟลเดอร์ที่แชร์สำเร็จ"
   },
-  "itemMovedToCollection": {
-    "message": "ย้ายรายการไปยังคอลเลกชันแล้ว"
-  },
   "itemAddedToSharedFolder": {
     "message": "เพิ่มรายการไปยังโฟลเดอร์ที่แชร์แล้ว"
-  },
-  "itemMovedToCollections": {
-    "message": "ย้ายรายการไปยังคอลเลกชันแล้ว"
   },
   "itemAddedToSharedFolders": {
     "message": "เพิ่มรายการไปยังโฟลเดอร์ที่แชร์แล้ว"
   },
-  "itemsMovedToCollection": {
-    "message": "ย้ายรายการไปยังคอลเลกชันแล้ว"
-  },
   "itemsAddedToSharedFolder": {
     "message": "เพิ่มรายการไปยังโฟลเดอร์ที่แชร์แล้ว"
-  },
-  "itemsMovedToCollections": {
-    "message": "ย้ายรายการไปยังคอลเลกชันแล้ว"
   },
   "itemsAddedToSharedFolders": {
     "message": "เพิ่มรายการไปยังโฟลเดอร์ที่แชร์แล้ว"
@@ -7784,9 +7735,6 @@
   },
   "noItemsInTrash": {
     "message": "ไม่มีรายการในถังขยะ"
-  },
-  "noItemsInTrashDesc": {
-    "message": "รายการที่คุณลบจะปรากฏที่นี่และจะถูกลบถาวรหลังจาก 30 วัน"
   },
   "noItemsInTrashDescription": {
     "message": "รายการที่คุณลบจะปรากฏที่นี่และจะถูกลบอย่างถาวรหลังจาก 30 วัน"
@@ -8061,9 +8009,6 @@
   "settingsVaultOptions": {
     "message": "ตัวเลือกตู้นิรภัย"
   },
-  "emptyVaultDescription": {
-    "message": "ตู้นิรภัยปกป้องมากกว่าแค่รหัสผ่าน จัดเก็บข้อมูลเข้าสู่ระบบ เอกสารระบุตัวตน บัตร และโน้ตอย่างปลอดภัยที่นี่"
-  },
   "emptyVaultsDescription": {
     "message": "เพิ่มการเข้าสู่ระบบ ID บัตร และรายการอื่น ๆ เพื่อเริ่มต้น"
   },
@@ -8305,6 +8250,21 @@
   },
   "andMoreFeatures": {
     "message": "และอื่น ๆ!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "ความปลอดภัยออนไลน์ขั้นสูง"
@@ -9601,6 +9561,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9615,5 +9583,51 @@
   },
   "month": {
     "message": "month"
+  },
+  "excludedFromList": {
+    "message": "Excluded from list",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }
