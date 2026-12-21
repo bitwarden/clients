@@ -1,6 +1,6 @@
 import { Signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, Subject } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
@@ -84,6 +84,27 @@ describe("injectPremiumTrialEnded", () => {
     const ended = create();
 
     activeAccount$.next({ id: otherUserId } as Account);
+    trials.get(userId)!.next(trial(PremiumTrialStatus.Ended));
+
+    expect(ended()).toBe(false);
+  });
+
+  it("is false until the trial state loads", () => {
+    const loading = new Subject<PremiumTrial | null>();
+    trials.set(userId, loading as BehaviorSubject<PremiumTrial | null>);
+    const ended = create();
+
+    expect(ended()).toBe(false);
+    loading.next(trial(PremiumTrialStatus.Ended));
+    expect(ended()).toBe(true);
+  });
+
+  it("goes back to false when the active account is cleared", () => {
+    trials.get(userId)!.next(trial(PremiumTrialStatus.Ended));
+    const ended = create();
+    expect(ended()).toBe(true);
+
+    activeAccount$.next(null);
 
     expect(ended()).toBe(false);
   });
