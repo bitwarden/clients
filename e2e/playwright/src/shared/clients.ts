@@ -177,3 +177,23 @@ export async function lockExtension(
 
   return { popup, url: extension.url };
 }
+
+/**
+ * Runs `VaultTimeoutService.checkVaultTimeout` in the extension's service worker. Wakes the worker,
+ * which MV3 may suspend between the service's interval checks.
+ */
+export async function checkExtensionTimeout(context: BrowserContext) {
+  const worker = context.serviceWorkers().find((w) => w.url().startsWith(EXTENSION_SCHEME));
+  if (worker === undefined) {
+    throw new Error("The extension's service worker is not running.");
+  }
+
+  await worker.evaluate(async () => {
+    const main = (globalThis as any).bitwardenMain;
+    if (main?.initializationCompleted !== true) {
+      throw new Error("The extension's background has not finished initializing.");
+    }
+
+    await main.vaultTimeoutService.checkVaultTimeout();
+  });
+}

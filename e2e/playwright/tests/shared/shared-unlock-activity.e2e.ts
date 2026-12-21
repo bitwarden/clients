@@ -13,6 +13,7 @@ import {
   SystemEvent,
 } from "../../src/session-timeout";
 import {
+  checkExtensionTimeout,
   Extension,
   LOCK_URL,
   lockExtension,
@@ -35,10 +36,8 @@ import {
 const FLAGS = [FeatureFlag.SharedUnlock, FeatureFlag.ContentScriptIpc];
 
 const MINUTE_MS = 60_000;
-// The extension checks its session timeout every second; MV3 may run the check later.
-const OBSERVE_MS = 90_000;
-// Past a 1 minute session timeout, with OBSERVE_MS to spare.
-const ACTIVE_MS = 150_000;
+// Past a 1 minute session timeout, with SYNC_TIMEOUT_MS to spare.
+const ACTIVE_MS = MINUTE_MS + SYNC_TIMEOUT_MS;
 // How often the user "works" in the web vault while active there.
 const ACTIVE_INTERVAL_MS = 10_000;
 
@@ -99,9 +98,10 @@ test.describe("shared unlock carries activity between web vault and extension", 
     await extension.popup.close();
 
     const web = await logInToWeb(context, FLAGS);
+    await checkExtensionTimeout(context);
 
     expect(
-      await locksWithin(web, OBSERVE_MS),
+      await locksWithin(web, SYNC_TIMEOUT_MS),
       "The extension timed out the account the web vault just unlocked, and locked the web vault",
     ).toBe(false);
   });
@@ -120,6 +120,7 @@ test.describe("shared unlock carries activity between web vault and extension", 
     const deadline = Date.now() + ACTIVE_MS;
     while (Date.now() < deadline && !LOCK_URL.test(web.url())) {
       await setLastActivityForUser(web, account().email, Date.now()).catch((): void => undefined);
+      await checkExtensionTimeout(context).catch((): void => undefined);
       await web.waitForTimeout(ACTIVE_INTERVAL_MS);
     }
 
@@ -160,8 +161,9 @@ test.describe("shared unlock carries activity between web vault and extension", 
     await setLastActivityForUser(web, account().email, idleSince);
     await setLastActivityForUser(extension.popup, account().email, idleSince);
     await extension.popup.close();
+    await checkExtensionTimeout(context);
 
-    expect(await locksWithin(web, OBSERVE_MS), "The session never timed out").toBe(true);
+    expect(await locksWithin(web, SYNC_TIMEOUT_MS), "The session never timed out").toBe(true);
 
     // The extension is locked too.
     const reopened = await reopenPopup(context, extension.url);
