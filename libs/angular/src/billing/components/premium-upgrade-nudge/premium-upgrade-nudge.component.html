@@ -11,11 +11,14 @@
   }
   <p bitTypography="body1" class="tw-text-fg-body">{{ options.descriptionKey | i18n }}</p>
   @if (options.unlockedFeatureKeys?.length) {
-    <ul class="tw-m-0 tw-mb-3 tw-list-none tw-p-0">
+    <ul class="tw-m-0 tw-mb-4 tw-flex tw-list-none tw-flex-col tw-gap-3 tw-p-0">
       @for (key of options.unlockedFeatureKeys; track key) {
-        <li class="tw-mb-2 tw-flex tw-items-center tw-gap-3">
-          <bit-icon name="bwi-check" class="tw-text-xl tw-text-fg-heading"></bit-icon>
-          <span bitTypography="body1">{{ key | i18n }}</span>
+        <li class="tw-flex tw-items-center tw-gap-2">
+          <bit-icon
+            name="bwi-check"
+            class="tw-text-2xl tw-leading-none tw-text-fg-heading"
+          ></bit-icon>
+          <span bitTypography="body2">{{ key | i18n }}</span>
         </li>
       }
     </ul>
@@ -25,12 +28,12 @@
 <ng-template #priceLine>
   @if (monthlyPrice(); as price) {
     <p
-      class="tw-mb-0 tw-text-fg-body-subtle"
+      class="tw-mb-0 tw-text-fg-body"
       [bitTypography]="sheet ? 'helper' : 'body2'"
       data-testid="premium-upgrade-nudge-price"
       [class.tw-text-center]="sheet"
     >
-      <span [class.tw-font-semibold]="sheet">{{ price | currency: "$" }}</span>
+      <span class="tw-font-semibold">{{ price | currency: "$" }}</span>
       / {{ "month" | i18n }}
       <span aria-hidden="true">&middot;</span>
       {{ "cancelAnytime" | i18n }}
