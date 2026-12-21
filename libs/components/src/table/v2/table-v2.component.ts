@@ -193,7 +193,7 @@ type RenderItem<T> =
   | { kind: "groupDescription"; group: BitRowGroupComponent<T>; level: number };
 
 /**
- * Default line heights (px) of common row text sizes: rem size × 16px × the 150% line-height.
+ * Default line heights (px) of common row text sizes: rem size × 16px × the 1.5 line-height.
  * Rendered lines taller than these mean the browser enlarged text.
  */
 const TEXT_PROBES = [
