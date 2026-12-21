@@ -25,7 +25,7 @@ import {
   syncAfterUnlock,
   unlockWithAdminApproval,
 } from "../../../src/web/device-approvals";
-import { upgradeToUserEncryptionV2 } from "../../../src/web/user-encryption";
+import { upgradeToUserEncryptionV2WithMasterPassword } from "../../../src/web/user-encryption";
 
 // The SDK unit tests (bitwarden/sdk-internal) cover the cryptography of each member state and the
 // failures. These tests cover the web vault with the real server: the device that requested admin
@@ -104,7 +104,11 @@ async function setUp(
 
   if (memberState.upgradeTokenAction != null) {
     const upgradingPage = await newPage();
-    await upgradeToUserEncryptionV2(upgradingPage, member, memberState.upgradeTokenAction);
+    await upgradeToUserEncryptionV2WithMasterPassword(
+      upgradingPage,
+      member,
+      memberState.upgradeTokenAction,
+    );
     await upgradingPage.close();
   }
 
