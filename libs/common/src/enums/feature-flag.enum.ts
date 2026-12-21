@@ -62,6 +62,7 @@ export enum FeatureFlag {
   P384Passkeys = "p384-passkeys",
   P521Passkeys = "p521-passkeys",
   MlDsaPasskeys = "ml-dsa-passkeys",
+  PostQuantumE2eCryptoM1 = "post-quantum-e2e-crypto-m1",
 
   /* Tools */
   ImportUpgrade = "pm-35053-import-upgrade",
@@ -204,6 +205,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.P384Passkeys]: FALSE,
   [FeatureFlag.P521Passkeys]: FALSE,
   [FeatureFlag.MlDsaPasskeys]: FALSE,
+  [FeatureFlag.PostQuantumE2eCryptoM1]: FALSE,
 
   /* Platform */
   [FeatureFlag.FedRampGovRegion]: FALSE,
