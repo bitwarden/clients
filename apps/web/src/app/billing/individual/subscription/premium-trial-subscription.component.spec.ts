@@ -31,7 +31,7 @@ describe("PremiumTrialSubscriptionComponent", () => {
   let syncService: MockProxy<SyncService>;
   const account = { id: "user-1" } as Account;
 
-  const endDate = new Date("2027-01-02T12:00:00.000Z");
+  const endDate = new Date(2027, 0, 2, 12);
   const activeTrial = (daysRemaining: number): PremiumTrial => ({
     endDate,
     status: PremiumTrialStatus.Active,
