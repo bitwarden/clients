@@ -230,7 +230,7 @@ apps/browser/src/popup/components/extension-anon-layout-wrapper  @bitwarden/team
 apps/web/src/app/layouts                                         @bitwarden/team-ui-foundation
 
 ## QA / E2E test framework ##
-e2e/  @bitwarden/tech-leads @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
+e2e/  @bitwarden/tech-leads @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet @bitwarden/dept-engineering
 
 ## Key management team files ##
 .github/workflows/test-e2e-usdev.yml              @bitwarden/team-key-management-dev
