@@ -100,4 +100,13 @@ export class JsSharedUnlockDriver implements SharedUnlockDriver {
     );
     return lockedAt ?? undefined;
   }
+
+  async get_last_activity(user_id: UserId): Promise<number | undefined> {
+    const activity = await firstValueFrom(this.accountService.accountActivity$);
+    return activity[fromSdkUserId(user_id)]?.getTime();
+  }
+
+  async set_last_activity(user_id: UserId, active_at: number): Promise<void> {
+    await this.accountService.setAccountActivity(fromSdkUserId(user_id), new Date(active_at));
+  }
 }

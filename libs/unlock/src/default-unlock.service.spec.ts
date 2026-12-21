@@ -577,6 +577,33 @@ describe("DefaultUnlockService", () => {
     });
   });
 
+  describe("activity", () => {
+    it("records activity for the user before the unlock actions run", async () => {
+      const action = jest.fn().mockResolvedValue(undefined);
+      service.registerOnUnlockAction(action);
+
+      await service.unlockWithPin(mockUserId, mockPin);
+
+      expect(accountService.setAccountActivity).toHaveBeenCalledWith(mockUserId, expect.any(Date));
+      expect(accountService.setAccountActivity.mock.invocationCallOrder[0]).toBeLessThan(
+        action.mock.invocationCallOrder[0],
+      );
+    });
+
+    // The user counts as unlocked once the SDK holds the key; a vault timeout check during the
+    // side effects (biometrics IPC, org keys) must see the unlock's activity.
+    it("records activity before the unlock side effects run", async () => {
+      let recorded: boolean | undefined;
+      biometricsService.setBiometricProtectedUnlockKeyForUser.mockImplementation(async () => {
+        recorded = accountService.setAccountActivity.mock.calls.length > 0;
+      });
+
+      await service.unlockWithPin(mockUserId, mockPin);
+
+      expect(recorded).toBe(true);
+    });
+  });
+
   describe("runOnUnlockActions", () => {
     it("runs the registered actions when the service performs an unlock", async () => {
       const userEncryptionKey = new SymmetricCryptoKey(new Uint8Array(64) as CsprngArray);
