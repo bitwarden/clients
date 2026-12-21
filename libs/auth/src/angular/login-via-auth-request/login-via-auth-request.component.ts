@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, OnDestroy, OnInit } from "@angular/core";
+import { Component, inject, OnDestroy, OnInit } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { IsActiveMatchOptions, Router, RouterModule } from "@angular/router";
 import { Observable, firstValueFrom, map } from "rxjs";
@@ -24,9 +24,11 @@ import { AuthRequest } from "@bitwarden/common/auth/models/request/auth.request"
 import { AuthRequestResponse } from "@bitwarden/common/auth/models/response/auth-request.response";
 import { LoginViaAuthRequestView } from "@bitwarden/common/auth/models/view/login-via-auth-request.view";
 import { ClientType, HttpStatusCode } from "@bitwarden/common/enums";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/device-trust/abstractions/device-trust.service.abstraction";
 import { ErrorResponse } from "@bitwarden/common/models/response/error.response";
 import { AppIdService } from "@bitwarden/common/platform/abstractions/app-id.service";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -71,6 +73,7 @@ export class LoginViaAuthRequestComponent implements OnInit, OnDestroy {
   private accessCode: string | undefined = undefined;
   private authStatus: AuthenticationStatus | undefined = undefined;
   private showResendNotificationTimeoutSeconds = 12;
+  private readonly configService = inject(ConfigService);
   protected loading = true;
 
   protected backToRoute = "/login";
@@ -442,10 +445,13 @@ export class LoginViaAuthRequestComponent implements OnInit, OnDestroy {
     email: string,
     authRequestType: AuthRequestType,
   ): Promise<AuthRequest> {
+    // The flag selects a composite ML-KEM key pair; the approving device encapsulates to either.
+    const algorithm = (await this.configService.getFeatureFlag(FeatureFlag.PostQuantumE2eCryptoM1))
+      ? PublicKeyEncryptionAlgorithm.MlKem1024EcdhP384
+      : PublicKeyEncryptionAlgorithm.RsaOaepSha1;
+
     await SdkLoadService.Ready;
-    const privateKey = PureCrypto.make_public_key_encryption_private_key(
-      PublicKeyEncryptionAlgorithm.RsaOaepSha1,
-    );
+    const privateKey = PureCrypto.make_public_key_encryption_private_key(algorithm);
 
     this.authRequestKeyPair = {
       publicKey: PureCrypto.derive_public_key_encryption_public_key(privateKey),

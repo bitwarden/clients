@@ -243,14 +243,14 @@ importers:
         specifier: 21.2.17
         version: 21.2.17(@angular/common@21.2.17(@angular/core@21.2.17(@angular/compiler@21.2.17)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@21.2.17(@angular/compiler@21.2.17)(rxjs@7.8.2)(zone.js@0.15.1))(@angular/platform-browser@21.2.17(@angular/animations@21.2.17(@angular/core@21.2.17(@angular/compiler@21.2.17)(rxjs@7.8.2)(zone.js@0.15.1)))(@angular/common@21.2.17(@angular/core@21.2.17(@angular/compiler@21.2.17)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@21.2.17(@angular/compiler@21.2.17)(rxjs@7.8.2)(zone.js@0.15.1)))(rxjs@7.8.2)
       '@bitwarden/commercial-sdk-internal':
-        specifier: 0.2.0-main.1371
-        version: 0.2.0-main.1371
+        specifier: 0.2.0-main.1378
+        version: 0.2.0-main.1378
       '@bitwarden/desktop-napi':
         specifier: link:apps/desktop/desktop_native/napi
         version: link:apps/desktop/desktop_native/napi
       '@bitwarden/sdk-internal':
-        specifier: 0.2.0-main.1371
-        version: 0.2.0-main.1371
+        specifier: 0.2.0-main.1378
+        version: 0.2.0-main.1378
       '@bufbuild/protobuf':
         specifier: 2.17.0
         version: 2.17.0
@@ -2078,11 +2078,11 @@ packages:
   '@bcoe/v8-coverage@0.2.3':
     resolution: {integrity: sha512-0hYQ8SB4Db5zvZB4axdMHGwEaQjkZzFjQiN9LVYvIFB2nSUHW9tYpxWriPrWDASIxiaXax83REcLxuSdnGPZtw==}
 
-  '@bitwarden/commercial-sdk-internal@0.2.0-main.1371':
-    resolution: {integrity: sha512-CQtOYe14xXMWsqFpeksW6ojJQEIaMMfwIuiUTUcrE2v9QZM59PHI+JNJusyxm4TiE9MWYbYke5HoZf4SM7Wa0Q==}
+  '@bitwarden/commercial-sdk-internal@0.2.0-main.1378':
+    resolution: {integrity: sha512-Ms078lzetnMZr1GohcYqkwwY2Unnzqbz6ed/W1teLADJWqnmrzrhK/KRgJrDuhyUC6j8c5VJfAccRzQ0h9Nh1w==}
 
-  '@bitwarden/sdk-internal@0.2.0-main.1371':
-    resolution: {integrity: sha512-0M+Pn/ZDUk+R460qXHozULXqWvAYNxcYFxRbUVDu7RRPXYjsnS1JICfxgnD9/VF8Bl883pCoR2+UOCXzrdFTqg==}
+  '@bitwarden/sdk-internal@0.2.0-main.1378':
+    resolution: {integrity: sha512-isWriq63A+IXaAAcmEBY3rlNyARIZKrF4qip+CSF14Dcjpzt3F1i/gCsPJZyLyBfw8VRiV9Rxf8vc+r5P37DXQ==}
 
   '@braintree/asset-loader@2.0.0':
     resolution: {integrity: sha512-7Zs3/g3lPTfkdtWr7cKh3tk1pDruXR++TXwGKkx7BPuTjjLNFul2JSfI+ScHzNU4u/gZNPNQagsSTlYxIhBgMA==}
@@ -15729,11 +15729,11 @@ snapshots:
 
   '@bcoe/v8-coverage@0.2.3': {}
 
-  '@bitwarden/commercial-sdk-internal@0.2.0-main.1371':
+  '@bitwarden/commercial-sdk-internal@0.2.0-main.1378':
     dependencies:
       type-fest: 6.0.3
 
-  '@bitwarden/sdk-internal@0.2.0-main.1371':
+  '@bitwarden/sdk-internal@0.2.0-main.1378':
     dependencies:
       type-fest: 6.0.3
 

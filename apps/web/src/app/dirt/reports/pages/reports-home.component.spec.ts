@@ -13,6 +13,7 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { WebPremiumUpgradeNudgeService } from "../../../billing/services/web-premium-upgrade-nudge.service";
 import { ReportsSharedModule } from "../shared/reports-shared.module";
 
 import { ReportsHomeComponent } from "./reports-home.component";
@@ -26,12 +27,13 @@ describe("ReportsHomeComponent", () => {
   /** Each card's link, keyed by href, with its button label or null when it has none. */
   const cards = () =>
     Object.fromEntries(
-      [...fixture.nativeElement.querySelectorAll("app-report-card a")].map(
-        (a: HTMLAnchorElement) => [
-          a.getAttribute("href"),
-          a.textContent.trim().match(/^(Upgrade now|Run report)/)?.[1] ?? null,
-        ],
-      ),
+      [...fixture.nativeElement.querySelectorAll("app-report-card")].map((card: HTMLElement) => [
+        card.querySelector("a[href]").getAttribute("href"),
+        card
+          .querySelector("[bitButton]")
+          ?.textContent.trim()
+          .match(/^(Upgrade now|Run report)/)?.[1] ?? null,
+      ]),
     );
 
   const reportsWith = (premium: string | null, breach: string | null) => ({
@@ -82,6 +84,7 @@ describe("ReportsHomeComponent", () => {
         },
         { provide: BillingAccountProfileStateService, useValue: billingAccountProfileStateService },
         { provide: PremiumUpgradePromptService, useValue: mock<PremiumUpgradePromptService>() },
+        { provide: WebPremiumUpgradeNudgeService, useValue: mock<WebPremiumUpgradeNudgeService>() },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
