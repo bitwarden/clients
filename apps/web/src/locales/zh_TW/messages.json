@@ -5740,9 +5740,6 @@
   "businessName": {
     "message": "企業名稱"
   },
-  "chooseYourPlan": {
-    "message": "選擇您的方案"
-  },
   "choosePlan": {
     "message": "選擇方案"
   },
@@ -5841,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "限制 $COUNT$ 個集合",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "最多 $COUNT$ 個共享資料夾",
     "placeholders": {
@@ -5870,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "新增並與無限位使用者共用"
-  },
-  "createUnlimitedCollections": {
-    "message": "建立無限個集合"
   },
   "createUnlimitedSharedFolders": {
     "message": "建立不限數量的共享資料夾"
@@ -10991,26 +10976,14 @@
   "sponsoredFamilies": {
     "message": "免費的 Bitwarden 家庭方案"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "受贊助家庭"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "非成員兌換"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "沒有受贊助家庭"
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "尚無兌換紀錄"
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "受贊助的非成員 Families 方案將顯示於此"
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "尚無非成員兌換贊助的 Families 方案。"
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "您組織的成員符合免費 Bitwarden 家庭方案資格。您可以為非 Bitwarden 組織成員的員工贊助免費 Bitwarden 家庭方案。贊助非成員需要您組織中有可用的座位。"
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "您的成員符合兌換贊助 Families 方案的資格。您可以為非 Bitwarden 組織成員的員工贊助 Families 方案，但組織內必須有可用席位。"
@@ -11018,26 +10991,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "當您移除有效的贊助後，該座位將在受贊助組織的續訂日期後於您的組織中可用。"
   },
-  "sponsoredFamiliesEligible": {
-    "message": "您與家庭成員可使用免費的 Bitwarden 家庭方案。就算不在上班時間，也可以使用您的私人電子郵件來兌換此方案，以保障您的資料安全。"
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "您和家人符合免費取得贊助 Families 方案的資格。請使用個人電子郵件地址兌換此方案，讓您的資料保持安全，並與 Bitwarden 工作帳戶分開。"
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "立即兌換您的免費 Bitwarden 家庭方案，即使不在上班時間也能夠保障您的資料安全。"
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "Bitwarden 家庭方案內容包含"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "Bitwarden Families 方案包含"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "最多 6 位使用者的付費方案存取權限"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "家庭成員的共享集合"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "供家庭成員使用的共享資料夾"
@@ -11284,12 +11248,8 @@
   "migratedKeyConnector": {
     "message": "已移轉至 Key Connector"
   },
-  "paymentSponsored": {
-    "message": "請提供一個與此組織關聯的付款方式。別擔心，我們不會向您收取任何費用，除非您選擇進階功能或您的贊助到期。 "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "請提供要與家庭密碼庫關聯的付款方式。別擔心，除非您選擇額外功能或贊助到期，否則我們不會向您收取任何費用。",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "請提供要與家庭密碼庫關聯的付款方式。別擔心，除非您選擇額外功能或贊助到期，否則我們不會向您收取任何費用。"
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "贊助邀請已逾期，您可以刪除您建立的組織，以避免在 7 天試用期結束後被收取費用。 您也可以關閉此提示以保留該組織並承擔計費責任。"
@@ -15671,15 +15631,6 @@
   "optionalOnPremHosting": {
     "message": "可選擇自建託管"
   },
-  "upgradeFreeOrganization": {
-    "message": "升級你的 $NAME$ 組織",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "SSO 驗證"
   },
@@ -15772,9 +15723,6 @@
   },
   "unlimitedSharing": {
     "message": "無限制分享"
-  },
-  "unlimitedCollections": {
-    "message": "不限集合數量"
   },
   "unlimitedSharedFolders": {
     "message": "不限數量的共享資料夾"
@@ -17491,9 +17439,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "已經有訂閱了嗎？"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "請在您的 Bitwarden 雲端帳號中開啟訂閱頁面並下載授權檔案，接著返回此畫面並於下方上傳。"
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "請在您的 Bitwarden 帳號中開啟訂閱頁面並下載授權檔案，接著返回此畫面並於下方上傳。"
@@ -19504,11 +19449,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "目前沒有等待您決定的要求。"
+  "pamApprovalsEmptyDescription": {
+    "message": "You have no access requests to review and approve at the moment."
   },
-  "pamInboxEmptyTitle": {
-    "message": "收件匣已清空"
+  "pamApprovalsEmptyTitle": {
+    "message": "No requests need approval"
   },
   "pamInboxLoadFailed": {
     "message": "無法載入收件匣"

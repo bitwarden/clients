@@ -1913,10 +1913,10 @@
     "message": "Rij selecteren"
   },
   "selectionOptions": {
-    "message": "Selection options"
+    "message": "Keuzemogelijkheden"
   },
   "selectCurrentPage": {
-    "message": "Select current page"
+    "message": "Huidige pagina selecteren"
   },
   "showingItemRange": {
     "message": "Toont $START$ - $END$ van $TOTAL$",
@@ -5740,9 +5740,6 @@
   "businessName": {
     "message": "Bedrijfsnaam"
   },
-  "chooseYourPlan": {
-    "message": "Kies je abonnement"
-  },
   "choosePlan": {
     "message": "Abonnement kiezen"
   },
@@ -5841,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "Beperkt tot $COUNT$ verzamelingen",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "Beperkt tot $COUNT$ gedeelde mappen",
     "placeholders": {
@@ -5870,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "Toevoegen en delen met een onbeperkt aantal gebruikers"
-  },
-  "createUnlimitedCollections": {
-    "message": "Oneindig veel verzamelingen aanmaken"
   },
   "createUnlimitedSharedFolders": {
     "message": "Onbeperkte gedeelde mappen aanmaken"
@@ -10991,26 +10976,14 @@
   "sponsoredFamilies": {
     "message": "Gratis Bitwarden Families"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "Gesponsorde families"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "Verzilveringen van niet-leden"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "Geen gesponsorde families"
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "Nog geen verzilveringen"
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "Gesponsorde niet-lid Familie-plannen worden hier weergegeven"
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "Geen niet-leden hebben het gesponsorde Familie-abonnement verzilverd."
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "Leden van je organisatie komen in aanmerking voor gratis Bitwarden Familie. Je kunt de gratis Bitwarden Familie sponsoren voor medewerkers die geen lid zijn van je Bitwarden-organisatie. Het sponsoren van een niet-lid vereist een beschikbare zitplaats binnen je organisatie."
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "Je leden komen in aanmerking om een gesponsord familie-abonnement te verzilveren. Je kunt een familie-abonnement sponsoren voor medewerkers die geen lid zijn van je Bitwarden-organisatie, maar dit vereist wel beschikbare zetels binnen je organisatie."
@@ -11018,26 +10991,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "Als je een actieve sponsoring verwijdert, komt er een plaats binnen je organisatie beschikbaar na de verlengingsdatum van de gesponsorde organisatie."
   },
-  "sponsoredFamiliesEligible": {
-    "message": "Jij en je familie komen in aanmerking voor gratis Bitwarden Families. Verzilver met je persoonlijke e-mail om je gegevens veilig te houden, zelfs als je niet op het werk bent."
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "Jij en je familie komen in aanmerking voor een kosteloos gesponsord Families-abonnement. Verzilver dit abonnement met je persoonlijke e-mailadres om je gegevens veilig en gescheiden van je Bitwarden-werkaccount te houden."
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "Verzilver je gratis Bitwarden Families vandaag om je gegevens veilig te houden, zelfs wanneer je niet aan het werk bent."
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "Bitwarden Families omvat"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "Bitwarden Families omvat"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "Premium-toegang voor maximaal 6 gebruikers"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "Gedeelde collecties voor familieleden"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "Gedeelde mappen voor familieleden"
@@ -11284,12 +11248,8 @@
   "migratedKeyConnector": {
     "message": "Gemigreerd naar Key Connector"
   },
-  "paymentSponsored": {
-    "message": "Geef een betalingsmethode om aan de organisatie te koppelen. Maak je geen zorgen, we brengen niets in rekening tenzij je aanvullende functies kiest of je sponsoring verloopt. "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "Geef een betalingsmethode om aan je familiekluis te koppelen. Maak je geen zorgen, we brengen niets in rekening tenzij je aanvullende functionaliteit kiest of je sponsoring verloopt.",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "Geef een betalingsmethode om aan je familiekluis te koppelen. Maak je geen zorgen, we brengen niets in rekening tenzij je aanvullende functionaliteit kiest of je sponsoring verloopt."
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "De sponsoring is verlopen. Je kunt de organisatie die je hebt aangemaakt verwijderen om kosten aan het einde van je proefperiode van 7 dagen te voorkomen. Anders kun je deze pop-up sluiten om de organisatie te behouden en factureringsverantwoordelijkheid te nemen."
@@ -15671,15 +15631,6 @@
   "optionalOnPremHosting": {
     "message": "Optionele on-premises hosting"
   },
-  "upgradeFreeOrganization": {
-    "message": "Upgrade je $NAME$ organisatie ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "SSO-authenticatie"
   },
@@ -15772,9 +15723,6 @@
   },
   "unlimitedSharing": {
     "message": "Onbeperkt delen"
-  },
-  "unlimitedCollections": {
-    "message": "Onbeperkte collecties"
   },
   "unlimitedSharedFolders": {
     "message": "Onbeperkte gedeelde mappen"
@@ -17491,9 +17439,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "Heb je al een abonnement?"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "Open de abonnementspagina op je Bitwarden-cloudaccount en download je licentiebestand. Ga daarna terug naar dit scherm en upload het hieronder."
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "Open de abonnementspagina op je Bitwarden-account en download je licentiebestand. Ga daarna terug naar dit scherm en upload het hieronder."
@@ -19504,11 +19449,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "Er wachten geen verzoeken op jouw besluit."
+  "pamApprovalsEmptyDescription": {
+    "message": "Je hebt op dit moment geen toegangsverzoeken om te bekijken en goed te keuren."
   },
-  "pamInboxEmptyTitle": {
-    "message": "Lege Inbox"
+  "pamApprovalsEmptyTitle": {
+    "message": "Geen verzoeken die goedkeuring nodig hebben"
   },
   "pamInboxLoadFailed": {
     "message": "Kon inbox niet laden"

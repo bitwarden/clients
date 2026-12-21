@@ -5740,9 +5740,6 @@
   "businessName": {
     "message": "Tên doanh nghiệp"
   },
-  "chooseYourPlan": {
-    "message": "Chọn gói của bạn"
-  },
   "choosePlan": {
     "message": "Choose plan"
   },
@@ -5841,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "Giới hạn $COUNT$ bộ sưu tập",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "Giới hạn ở $COUNT$ thư mục chia sẻ",
     "placeholders": {
@@ -5870,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "Thêm và chia sẻ với số lượng người dùng không giới hạn"
-  },
-  "createUnlimitedCollections": {
-    "message": "Tạo số lượng bộ sưu tập không giới hạn"
   },
   "createUnlimitedSharedFolders": {
     "message": "Tạo không giới hạn thư mục chia sẻ"
@@ -10991,26 +10976,14 @@
   "sponsoredFamilies": {
     "message": "Gói Bitwarden Gia đình miễn phí"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "Gói Bitwarden Gia đình được tài trợ"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "Lượt quy đổi của người không phải thành viên"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "Không có gói gia đình được tài trợ nào"
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "Chưa có lượt quy đổi nào"
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "Các gói Gia đình dành cho người không phải thành viên được tài trợ sẽ hiển thị tại đây"
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "Chưa có người không phải thành viên nào quy đổi Gói Bitwarden Gia đình Được tài trợ."
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "Thành viên tổ chức của bạn đủ điều kiện sử dụng gói Bitwarden Gia đình miễn phí. Bạn có thể tài trợ Bitwarden Gia đình miễn phí cho nhân viên không thuộc tổ chức Bitwarden của bạn. Việc tài trợ cho người không phải thành viên yêu cầu có chỗ trống trong tổ chức của bạn."
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "Các thành viên của bạn đủ điều kiện quy đổi Gói Bitwarden Gia đình Được tài trợ. Bạn có thể tài trợ một gói Gia đình cho những nhân viên không phải là thành viên trong tổ chức Bitwarden của bạn, nhưng điều này sẽ yêu cầu số ghế khả dụng trong tổ chức của bạn."
@@ -11018,26 +10991,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "Khi bạn hủy tài trợ đang hoạt động, một ghế trong tổ chức của bạn sẽ khả dụng sau ngày gia hạn của tổ chức được tài trợ."
   },
-  "sponsoredFamiliesEligible": {
-    "message": "Bạn và gia đình đủ điều kiện nhận Gói Bitwarden Gia đình miễn phí. Hãy kích hoạt bằng email cá nhân để giữ dữ liệu của bạn an toàn ngay cả khi không ở nơi làm việc."
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "Bạn và gia đình đủ điều kiện nhận Gói Bitwarden Gia đình Được tài trợ mà không mất thêm chi phí. Quy đổi gói này bằng email cá nhân của bạn để giữ cho dữ liệu an toàn và tách biệt khỏi tài khoản Bitwarden công việc của bạn."
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "Hãy nhận Gói Bitwarden Gia đình miễn phí của bạn ngay hôm nay để bảo vệ dữ liệu an toàn ngay cả khi bạn không ở nơi làm việc."
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "Gói Bitwarden Gia đình bao gồm"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "Gói Bitwarden Gia đình bao gồm"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "Quyền truy cập Cao cấp cho tối đa 6 người dùng"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "Các bộ sưu tập được chia sẻ cho các thành viên trong gia đình"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "Thư mục chia sẻ cho các thành viên gia đình"
@@ -11284,12 +11248,8 @@
   "migratedKeyConnector": {
     "message": "Đã di chuyển sang Key Connector"
   },
-  "paymentSponsored": {
-    "message": "Vui lòng cung cấp phương thức thanh toán để liên kết với tổ chức. Đừng lo, chúng tôi sẽ không tính phí trừ khi bạn chọn thêm tính năng hoặc khi gói tài trợ của bạn hết hạn. "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "Please provide a payment method to associate with your family vault. Don't worry, we won't charge you anything unless you select additional features or your sponsorship expires.",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "Please provide a payment method to associate with your family vault. Don't worry, we won't charge you anything unless you select additional features or your sponsorship expires."
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "Ưu đãi tài trợ đã hết hạn. Bạn có thể xóa tổ chức mà bạn đã tạo để tránh bị tính phí khi kết thúc 7 ngày dùng thử. Nếu không, bạn có thể đóng thông báo này để giữ tổ chức và chịu trách nhiệm thanh toán."
@@ -15671,15 +15631,6 @@
   "optionalOnPremHosting": {
     "message": "Lưu trữ tại chỗ tùy chọn"
   },
-  "upgradeFreeOrganization": {
-    "message": "Nâng cấp tổ chức $NAME$ của bạn ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "Xác thực SSO"
   },
@@ -15772,9 +15723,6 @@
   },
   "unlimitedSharing": {
     "message": "Chia sẻ không giới hạn"
-  },
-  "unlimitedCollections": {
-    "message": "Bộ sưu tập không giới hạn"
   },
   "unlimitedSharedFolders": {
     "message": "Thư mục chia sẻ không giới hạn"
@@ -17491,9 +17439,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "Bạn đã có gói đăng ký?"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "Mở trang đăng ký trên tài khoản đám mây Bitwarden của bạn và tải xuống tệp giấy phép của bạn. Sau đó quay lại màn hình này và tải nó lên bên dưới."
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "Mở trang đăng ký trên tài khoản Bitwarden của bạn và tải xuống tệp giấy phép của bạn. Sau đó quay lại màn hình này và tải tệp lên bên dưới."
@@ -19504,11 +19449,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "There are no requests waiting for your decision."
+  "pamApprovalsEmptyDescription": {
+    "message": "You have no access requests to review and approve at the moment."
   },
-  "pamInboxEmptyTitle": {
-    "message": "Inbox zero"
+  "pamApprovalsEmptyTitle": {
+    "message": "No requests need approval"
   },
   "pamInboxLoadFailed": {
     "message": "Could not load inbox"

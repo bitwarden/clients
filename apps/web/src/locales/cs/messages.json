@@ -634,7 +634,7 @@
     "message": "Ověřovací klíč"
   },
   "authenticatorKeyDescription": {
-    "message": "Bitwarden ukládá ověřovací klíče, takže jsou v bezpečí, i když je Vaše zařízení ztraceno nebo odcizeno. S tarifem Premium získáte integrovanou funkci generování kódů TOTP."
+    "message": "Bitwarden ukládá ověřovací klíče, takže jsou v bezpečí, i když je Vaše zařízení ztraceno nebo odcizeno. S plánem Premium získáte integrovanou funkci generování kódů TOTP."
   },
   "deleteAuthenticatorKey": {
     "message": "Smazat ověřovací klíč"
@@ -1468,7 +1468,7 @@
     "message": "Smazané sdílené složky"
   },
   "freeOrgMaxSharedFolderReachedManageBilling": {
-    "message": "Bezplatné organizace mohou mít až $COLLECTIONCOUNT$ sdílených složek. Chcete-li přidat více sdílených složek, přejděte na placený tarif.",
+    "message": "Bezplatné organizace mohou mít až $COLLECTIONCOUNT$ sdílených složek. Chcete-li přidat více sdílených složek, přejděte na placený plán.",
     "placeholders": {
       "COLLECTIONCOUNT": {
         "content": "$1",
@@ -1913,10 +1913,10 @@
     "message": "Vybrat řádek"
   },
   "selectionOptions": {
-    "message": "Selection options"
+    "message": "Volby výběru"
   },
   "selectCurrentPage": {
-    "message": "Select current page"
+    "message": "Vybrat aktuální stránku"
   },
   "showingItemRange": {
     "message": "Zobrazování $START$ - $END$ z $TOTAL$",
@@ -2847,7 +2847,7 @@
     "message": "Přidat plán"
   },
   "addPlanDesc": {
-    "message": "Můžete vytvořit nový sdílený trezor s 1 další osobou zdarma. Pokud chcete ukládat, spravovat a sdílet položky s více lidmi, musíte nejprve přidat nový tarif. Upozorňujeme, že některé volby mohou vyžadovat změnu fakturace."
+    "message": "Můžete vytvořit nový sdílený trezor s 1 další osobou zdarma. Pokud chcete ukládat, spravovat a sdílet položky s více lidmi, musíte nejprve přidat nový plán. Upozorňujeme, že některé volby mohou vyžadovat změnu fakturace."
   },
   "noOrganizationsList": {
     "message": "Nepatříte do žádné organizace. Organizace umožňují bezpečné sdílení položek s ostatními uživateli."
@@ -5354,7 +5354,7 @@
     "message": "Čeká na zrušení"
   },
   "pendingAnnualUpgradeNotice": {
-    "message": "K datu $DATE$ přejdete na roční fakturaci. Zobrazený tarif a cena odpovídají Vašemu nadcházejícímu ročnímu předplatnému.",
+    "message": "K datu $DATE$ přejdete na roční fakturaci. Zobrazený plán a cena odpovídají Vašemu nadcházejícímu ročnímu předplatnému.",
     "placeholders": {
       "date": {
         "content": "$1",
@@ -5740,9 +5740,6 @@
   "businessName": {
     "message": "Název společnosti"
   },
-  "chooseYourPlan": {
-    "message": "Vyberte plán"
-  },
   "choosePlan": {
     "message": "Vybrat plán"
   },
@@ -5841,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "Omezeno na $COUNT$ sbírek",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "Omezeno na $COUNT$ sdílených složek",
     "placeholders": {
@@ -5870,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "Neomezený počet uživatelů"
-  },
-  "createUnlimitedCollections": {
-    "message": "Neomezený počet sbírek"
   },
   "createUnlimitedSharedFolders": {
     "message": "Vytvořit neomezené sdílené složky"
@@ -10991,35 +10976,20 @@
   "sponsoredFamilies": {
     "message": "Bitwarden pro rodinu zdarma"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "Sponzorované rodiny"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "Výplaty pro nečleny"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "Žádné sponzorované rodiny"
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "Zatím nedošlo k žádné výplatě"
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "Zde se zobrazí sponzorované plány rodin, které nejsou členy"
-  },
   "noSponsoredFamiliesDetailsV2": {
-    "message": "Žádný nečlen zatím nevyužil sponzorovaný rodinný tarif."
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "Členové Vaší organizace mají nárok na bezplatné rodiny Bitwarden. Můžete sponzorovat zdarma rodiny Bitwarden pro zaměstnance, kteří nejsou členy Vaší organizace Bitwarden. Sponzorování nečlena vyžaduje dostupné místo ve Vaší organizaci."
+    "message": "Žádný nečlen zatím nevyužil plán Sponsored Family."
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
-    "message": "Vaši členové mají nárok na využití sponzorovaného rodinného tarifu. Můžete sponzorovat rodinný tarif pro zaměstnance, kteří nejsou členy Vaší organizace Bitwarden, ale k tomu je nutné, aby ve Vaší organizaci byla k dispozici volná místa."
+    "message": "Vaši členové mají nárok na využití plánu Sponsored Family. Můžete sponzorovat plán Families pro zaměstnance, kteří nejsou členy Vaší organizace Bitwarden, ale k tomu je nutné, aby ve Vaší organizaci byla k dispozici volná místa."
   },
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "Pokud odeberete aktivní sponzorství, bude po datu obnovení sponzorované organizace k dispozici volný uživatel ve Vaší organizaci."
-  },
-  "sponsoredFamiliesEligible": {
-    "message": "Vy a Vaše rodina máte nárok na Bitwarden pro rodinu zdarma. Nárok můžete uplatnit Vaším osobním e-mailem, abyste zajistili bezpečnost Vašich dat, i když nejste v práci."
   },
   "sponsoredFamiliesEligibleV2": {
     "message": "Vy a vaše rodina máte nárok na program \"Sponsored Families Plan\", a to bez jakýchkoli dodatečných nákladů. Tento program si aktivujte pomocí svého osobního e-mailu, abyste zajistili bezpečnost svých dat a oddělili je od svého pracovního účtu v Bitwardenu."
@@ -11027,17 +10997,11 @@
   "sponsoredFamiliesEligibleCard": {
     "message": "Uplatněte ještě dnes svůj plán Bitwarden pro rodinu zdarma, aby byla Vaše data bezpečná, i když nejste v práci."
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "Plán Bitwarden pro rodiny zahrnuje"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "Plán \"Bitwarden Families\" obsahuje"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "Prémiový přístup až pro 6 uživatelů"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "Sdílené sbírky pro členy rodiny"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "Sdílené složky pro členy rodiny"
@@ -11085,7 +11049,7 @@
     "message": "Pokud odeberete nabídku nebo budete odebráni ze sponzorské organizace, Vaše sponzorství rodiny vyprší k dalšímu datu obnovy."
   },
   "acceptSponsoredFamiliesPlanHelp": {
-    "message": "$ORGANIZATION$ Vám sponzorovala bezplatný tarif Bitwarden Families! Tento bezplatný tarif můžete použít pro stávající rodinný trezor nebo si vytvořit nový.",
+    "message": "$ORGANIZATION$ Vám sponzorovala bezplatný plán Bitwarden Families! Tento bezplatný plán můžete použít pro stávající rodinný trezor nebo si vytvořit nový.",
     "description": "Sponsored Families redemption page. The single 'or' is the approved copy.",
     "placeholders": {
       "organization": {
@@ -11095,7 +11059,7 @@
     }
   },
   "acceptSponsoredFamiliesPlanHelpNoOrg": {
-    "message": "Získali jste zdarma tarif Bitwarden Families! Tento bezplatný tarif můžete použít pro stávající rodinný trezor nebo si vytvořit nový.",
+    "message": "Získali jste zdarma plán Bitwarden Families! Tento bezplatný plán můžete použít pro stávající rodinný trezor nebo si vytvořit nový.",
     "description": "Fallback for the redemption page when the sponsoring organization name is unavailable. The single 'or' is the approved copy."
   },
   "setupSponsoredFamiliesLoginDesc": {
@@ -11284,12 +11248,8 @@
   "migratedKeyConnector": {
     "message": "Migrováno do Key Connectoru"
   },
-  "paymentSponsored": {
-    "message": "Zadejte metodu platby, která se připojí k organizaci. Nebudeme Vám nic účtovat, dokud nevyberete další funkce nebo dokud nevyprší Vaše sponzorství. "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "Zadejte platební metodu, kterou chcete přiřadit ke svému rodinnému trezoru. Nemějte obavy, nic Vám nebudeme účtovat, dokud si nevyberete další funkce nebo dokud nevyprší platnost Vašeho sponzorství.",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "Zadejte platební metodu, kterou chcete přiřadit ke svému rodinnému trezoru. Nemějte obavy, nic Vám nebudeme účtovat, dokud si nevyberete další funkce nebo dokud nevyprší platnost Vašeho sponzorství."
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "Nabídka sponzorství vypršela. Vytvořenou organizaci můžete smazat, abyste se vyhnuli poplatku na konci 7denní zkušební doby. V opačném případě můžete tuto výzvu zavřít, abyste si organizaci ponechali a převzali odpovědnost za vyúčtování."
@@ -12125,7 +12085,7 @@
     }
   },
   "tooManyEmailsForRemainingSeats": {
-    "message": "Zbývá jen $COUNT$ uživatelů. Odeberte e-mailovou adresu, nebo aktualizujte svůj tarif.",
+    "message": "Zbývá jen $COUNT$ uživatelů. Odeberte e-mailovou adresu, nebo aktualizujte svůj plán.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -13051,7 +13011,7 @@
     "message": "Přepnout produkty"
   },
   "seatLimitReachedContactOwner": {
-    "message": "Byl dosažen limit počtu uživatelů: $SEATCOUNT$. Pro aktualizaci tarifu kontaktujte vlastníka organizace.",
+    "message": "Byl dosažen limit počtu uživatelů: $SEATCOUNT$. Pro aktualizaci plánu kontaktujte vlastníka organizace.",
     "placeholders": {
       "seatcount": {
         "content": "$1",
@@ -13096,7 +13056,7 @@
     }
   },
   "freeOrgMaxCollectionReachedManageBilling": {
-    "message": "Bezplatné organizace mohou mít až $COLLECTIONCOUNT$ sbírek. Chcete-li přidat více sbírek, přejděte na placený tarif.",
+    "message": "Bezplatné organizace mohou mít až $COLLECTIONCOUNT$ sbírek. Chcete-li přidat více sbírek, přejděte na placený plán.",
     "placeholders": {
       "COLLECTIONCOUNT": {
         "content": "$1",
@@ -14491,7 +14451,7 @@
     "description": "An option for the offboarding survey shown when a user cancels their subscription."
   },
   "switchToFreePlan": {
-    "message": "Přepínání na bezplatný tarif",
+    "message": "Přepínání na bezplatný plán",
     "description": "An option for the offboarding survey shown when a user cancels their subscription."
   },
   "switchToFreeOrg": {
@@ -15671,15 +15631,6 @@
   "optionalOnPremHosting": {
     "message": "Volitelný hosting v místě instalace"
   },
-  "upgradeFreeOrganization": {
-    "message": "Aktualizovat organizaci $NAME$ ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "Ověření SSO"
   },
@@ -15773,9 +15724,6 @@
   "unlimitedSharing": {
     "message": "Neomezené sdílení"
   },
-  "unlimitedCollections": {
-    "message": "Neomezené sbírky"
-  },
   "unlimitedSharedFolders": {
     "message": "Neomezený počet sdílených složek"
   },
@@ -15813,7 +15761,7 @@
     "message": "Aktuální"
   },
   "secretsManagerSubscriptionInfo": {
-    "message": "Vaše předplatné Secrets Manager bude aktualizováno na základě vybraného tarifu"
+    "message": "Vaše předplatné Secrets Manager bude aktualizováno na základě vybraného plánu"
   },
   "bitwardenPasswordManager": {
     "message": "Správce hesel Bitwarden"
@@ -16021,7 +15969,7 @@
     "message": "Neumožní členům využívat plán \"Families\", který sponzoruje Vaše organizace."
   },
   "freeFamiliesSponsorshipDescVfo1": {
-    "message": "Odebere možnost, aby si členové mohli uplatnit bezplatný tarif \"Families\".",
+    "message": "Odebere volbu, aby si členové mohli uplatnit bezplatný plán Families.",
     "description": "VFO1 terminology variant of 'freeFamiliesSponsorshipPolicyDescV2', shown in the policies list"
   },
   "freeFamiliesSponsorshipDescV2Vfo1": {
@@ -16481,7 +16429,7 @@
     "message": "Zobrazit události"
   },
   "cannotCreateSharedFolder": {
-    "message": "Bezplatné organizace mohou mít až 2 sdílené složky. Chcete-li přidat více sdílených složek, přejděte na placený tarif.",
+    "message": "Bezplatné organizace mohou mít až 2 sdílené složky. Chcete-li přidat více sdílených složek, přejděte na placený plán.",
     "description": "VFO1 terminology feature flag variant of cannotCreateCollection"
   },
   "searchArchive": {
@@ -17491,9 +17439,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "Již máte předplatné?"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "Otevřete stránku s předplatným na Vašem účtu Bitwarden a stáhněte si licenční soubor. Poté se vraťte na tuto obrazovku a nahrajte jej níže."
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "Otevřete stránku s předplatným na Vašem účtu Bitwarden a stáhněte si licenční soubor. Poté se vraťte na tuto obrazovku a nahrajte jej níže."
@@ -19504,11 +19449,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "Žádné žádosti čekající na Vaše rozhodnutí."
+  "pamApprovalsEmptyDescription": {
+    "message": "Aktuálně nemáte žádné žádosti o přístup, které byste měli zkontrolovat a schválit."
   },
-  "pamInboxEmptyTitle": {
-    "message": "V Inboxu nic není"
+  "pamApprovalsEmptyTitle": {
+    "message": "Žádné žádosti nevyžadují schválení"
   },
   "pamInboxLoadFailed": {
     "message": "Nelze načíst Inbox"

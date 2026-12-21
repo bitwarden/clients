@@ -5740,9 +5740,6 @@
   "businessName": {
     "message": "Företagsnamn"
   },
-  "chooseYourPlan": {
-    "message": "Välj din plan"
-  },
   "choosePlan": {
     "message": "Välj abonnemang"
   },
@@ -5841,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "Begränsad till $COUNT$ samlingar",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "Begränsat till $COUNT$ delade mappar",
     "placeholders": {
@@ -5870,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "Lägg till och dela med ett obegränsat antal användare"
-  },
-  "createUnlimitedCollections": {
-    "message": "Skapa ett obegränsat antal samlingar"
   },
   "createUnlimitedSharedFolders": {
     "message": "Skapa obegränsat antal delade mappar"
@@ -10991,26 +10976,14 @@
   "sponsoredFamilies": {
     "message": "Gratis Bitwarden Familjer"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "Sponsrade familjer"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "Inlösen för personer som inte är medlemmar"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "Inga sponsrade familjer"
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "Inga inlösen ännu"
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "Sponsrade Families-abonnemang utan medlemmar visas här"
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "Ingen som inte är medlem har löst in det sponsrade Families-abonnemanget."
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "Medlemmar i din organisation är berättigade till Free Bitwarden Families. Du kan sponsra Free Bitwarden Families för anställda som inte är medlemmar i din Bitwarden-organisation. För att sponsra en icke-medlem krävs en ledig plats inom din organisation."
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "Medlemmarna kan lösa in ett sponsrat Families-abonnemang. Du kan sponsra ett Families-abonnemang för anställda som inte är medlemmar i Bitwarden-organisationen, men det kräver lediga platser i organisationen."
@@ -11018,26 +10991,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "När du tar bort ett aktivt sponsorskap kommer en plats inom din organisation att bli tillgänglig efter förnyelsedatumet för den sponsrade organisationen."
   },
-  "sponsoredFamiliesEligible": {
-    "message": "Du och din familj är berättigade till gratis Bitwarden Families. Lös in med din personliga e-post för att hålla dina uppgifter säkra även när du inte är på jobbet."
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "Du och din familj kan lösa in ett sponsrat Families-abonnemang utan extra kostnad. Använd din privata e-postadress när du löser in abonnemanget för att hålla data säkra och åtskilda från Bitwarden-kontot för arbetet."
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "Lös in din kostnadsfria Bitwarden for Families-plan idag för att skydda dina data även när du inte är på jobbet."
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "Bitwarden for Families-planen omfattar"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "Bitwarden Families-abonnemanget innehåller"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "Premiumåtkomst för upp till 6 användare"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "Delade samlingar för familjemedlemmar"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "Delade mappar för familjemedlemmar"
@@ -11284,12 +11248,8 @@
   "migratedKeyConnector": {
     "message": "Migrerad till Key Connector"
   },
-  "paymentSponsored": {
-    "message": "Ange en betalningsmetod som ska kopplas till organisationen. Oroa dig inte, vi kommer inte att debitera dig något om du inte väljer ytterligare funktioner eller om ditt sponsorskap upphör. "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "Ange en betalningsmetod som ska kopplas till familjevalvet. Du debiteras inte något om du inte väljer ytterligare funktioner eller sponsringen upphör.",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "Ange en betalningsmetod som ska kopplas till familjevalvet. Du debiteras inte något om du inte väljer ytterligare funktioner eller sponsringen upphör."
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "Sponsringserbjudandet har löpt ut. Du kan ta bort den organisation du skapade för att undvika en kostnad i slutet av din 7-dagars provperiod. Annars kan du stänga den här prompten för att behålla organisationen och ta på dig faktureringsansvaret."
@@ -15671,15 +15631,6 @@
   "optionalOnPremHosting": {
     "message": "Valfri lokal hosting"
   },
-  "upgradeFreeOrganization": {
-    "message": "Uppgradera din $NAME$-organisation ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "SSO-autentisering"
   },
@@ -15772,9 +15723,6 @@
   },
   "unlimitedSharing": {
     "message": "Obegränsad delning"
-  },
-  "unlimitedCollections": {
-    "message": "Obegränsat antal samlingar"
   },
   "unlimitedSharedFolders": {
     "message": "Obegränsat antal delade mappar"
@@ -17491,9 +17439,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "Har du redan ett abonnemang?"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "Öppna prenumerationssidan på ditt Bitwarden-molnkonto och ladda ner din licensfil. Återvänd sedan till den här skärmen och ladda upp den nedan."
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "Öppna prenumerationssidan i Bitwarden-kontot och hämta licensfilen. Gå sedan tillbaka till den här skärmen och ladda upp den nedan."
@@ -19504,11 +19449,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "Det finns inga begäranden som väntar på ditt beslut."
+  "pamApprovalsEmptyDescription": {
+    "message": "You have no access requests to review and approve at the moment."
   },
-  "pamInboxEmptyTitle": {
-    "message": "Inkorg noll"
+  "pamApprovalsEmptyTitle": {
+    "message": "No requests need approval"
   },
   "pamInboxLoadFailed": {
     "message": "Det gick inte att läsa in inkorgen"

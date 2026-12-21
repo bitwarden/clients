@@ -5740,9 +5740,6 @@
   "businessName": {
     "message": "Название компании"
   },
-  "chooseYourPlan": {
-    "message": "Выберите план"
-  },
   "choosePlan": {
     "message": "Выберите план"
   },
@@ -5841,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "Ограничение до $COUNT$ коллекций",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "Ограничено до $COUNT$ общих папок",
     "placeholders": {
@@ -5870,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "Добавлять и делиться с неограниченным количеством пользователей"
-  },
-  "createUnlimitedCollections": {
-    "message": "Создание неограниченных коллекций"
   },
   "createUnlimitedSharedFolders": {
     "message": "Создать неограниченное количество общих папок"
@@ -10991,26 +10976,14 @@
   "sponsoredFamilies": {
     "message": "Бесплатный план Bitwarden Families"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "Спонсируемые семьи"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "Использование не являющимися участниками"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "Нет спонсируемых семей"
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "Пока никто не воспользовался"
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "Здесь будут показаны планы семей, не являющихся спонсорскими"
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "Никто из не являющихся участниками не воспользовался спонсируемым семейным планом."
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "Члены вашей организации имеют право на бесплатный план Bitwarden Families. Вы можете спонсировать бесплатный Bitwarden Families для сотрудников, которые не являются членами вашей организации Bitwarden. Для спонсирования сотрудника, не являющегося членом организации, необходимо наличие свободного места в вашей организации."
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "Ваши участники имеют право воспользоваться тарифным планом для спонсируемых семей. Вы можете спонсировать семейный тарифный план для сотрудников, не являющихся участниками вашей организации Bitwarden, однако для этого необходимо наличие свободных мест в вашей организации."
@@ -11018,26 +10991,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "Когда вы прекращаете активное спонсорство, место в вашей организации будет доступно после даты продления спонсируемой организации."
   },
-  "sponsoredFamiliesEligible": {
-    "message": "Вам и вашей семье доступен бесплатный план Bitwarden Families. Используйте свой личный адрес электронной почты, чтобы защитить данные даже тогда, когда вы не на работе."
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "Вы и ваша семья имеете право на участие в программе спонсируемых семей без каких-либо дополнительных затрат с вашей стороны. Активируйте эту программу, указав свой личный адрес email, чтобы обеспечить безопасность ваших данных и отделить их от вашего рабочего аккаунта Bitwarden."
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "Воспользуйтесь бесплатным планом Bitwarden Families сегодня, чтобы обеспечить безопасность ваших данных, даже когда вы не на работе."
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "План Bitwarden Families включает"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "План Bitwarden Families включает"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "Премиум-доступ для 6 пользователей"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "Общие коллекции для членов семьи"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "Общие папки для членов семьи"
@@ -11284,12 +11248,8 @@
   "migratedKeyConnector": {
     "message": "Выполнена миграция на соединитель ключей"
   },
-  "paymentSponsored": {
-    "message": "Укажите способ оплаты для сопоставления с организацией. Не волнуйтесь, мы не будем ничего взимать с вас, если вы не выберете дополнительные функции или ваше спонсорское предложение не истечет. "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "Укажите способ оплаты для сопоставления с вашим семейным хранилищем. Не волнуйтесь, мы не будем ничего взимать с вас, если вы не выберете дополнительные функции или ваше спонсорское предложение не истечет.",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "Укажите способ оплаты для сопоставления с вашим семейным хранилищем. Не волнуйтесь, мы не будем ничего взимать с вас, если вы не выберете дополнительные функции или ваше спонсорское предложение не истечет."
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "Срок действия спонсорского предложения истек. Вы можете удалить созданную вами организацию, чтобы избежать списания средств по истечении 7-дневного пробного периода. В противном случае вы можете закрыть эту подсказку, чтобы сохранить организацию и принять на себя платежные обязательства."
@@ -15671,15 +15631,6 @@
   "optionalOnPremHosting": {
     "message": "Дополнительный локальный хостинг"
   },
-  "upgradeFreeOrganization": {
-    "message": "Обновление организации $NAME$ ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "Аутентификация SSO"
   },
@@ -15772,9 +15723,6 @@
   },
   "unlimitedSharing": {
     "message": "Делитесь без ограничений"
-  },
-  "unlimitedCollections": {
-    "message": "Неограниченное количество коллекций"
   },
   "unlimitedSharedFolders": {
     "message": "Неограниченное количество общих папок"
@@ -17491,9 +17439,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "Уже есть подписка?"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "Откройте страницу подписки в своем аккаунте Bitwarden cloud и скачайте файл лицензии. Затем вернитесь на этот экран и загрузите его ниже."
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "Откройте страницу подписки в своем аккаунте Bitwarden и скачайте файл лицензии. Затем вернитесь на этот экран и загрузите его ниже."
@@ -19504,11 +19449,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "В настоящее время нет запросов, ожидающих вашего решения."
+  "pamApprovalsEmptyDescription": {
+    "message": "На данный момент у вас нет запросов на доступ, которые необходимо рассмотреть и одобрить."
   },
-  "pamInboxEmptyTitle": {
-    "message": "Все обработано"
+  "pamApprovalsEmptyTitle": {
+    "message": "Нет запросов для одобрения"
   },
   "pamInboxLoadFailed": {
     "message": "Не удалось загрузить входящие"
