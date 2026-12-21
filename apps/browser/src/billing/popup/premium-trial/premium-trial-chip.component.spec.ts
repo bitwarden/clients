@@ -237,6 +237,12 @@ describe("PremiumTrialChipComponent", () => {
       expect(element.className).toContain("tw-bg-bg-accent-primary");
     });
 
+    it("sits inside the chip, which places it on the top end corner", async () => {
+      await render();
+
+      expect(berry().nativeElement.closest("[bit-chip-action]")).not.toBeNull();
+    });
+
     it("is hidden from screen readers", async () => {
       await render();
 
