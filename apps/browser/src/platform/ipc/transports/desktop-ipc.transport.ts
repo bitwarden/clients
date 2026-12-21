@@ -16,8 +16,13 @@ import { BrowserApi } from "../../browser/browser-api";
 
 import { DESTINATION_UNREACHABLE_ERROR } from "./errors";
 
-// The interval at which the browser extension in the background tries to reconnect to the desktop app.
+// The first delay before the browser extension in the background retries
+// connecting to the desktop app. Each failed attempt doubles it, up to the
+// cap: every attempt spawns the native messaging proxy process, so retrying
+// every 10 seconds forever (desktop app closed) churns processes for as long
+// as the browser runs.
 const RECONNECTION_INTERVAL_MS = 10_000;
+const MAX_RECONNECTION_INTERVAL_MS = 5 * 60_000;
 // How long to wait for the native messaging proxy to report a connection after the port is opened.
 // If it does not connect within this time, the attempt is aborted and retried after the reconnection interval.
 const CONNECTION_TIMEOUT_MS = 5_000;
@@ -61,7 +66,9 @@ type ConnectionState =
  */
 export class DesktopIpcTransport {
   private _state: ConnectionState = { kind: "disconnected" };
-  private reconnectTimer?: ReturnType<typeof setInterval>;
+  private reconnectTimer?: ReturnType<typeof setTimeout>;
+  private reconnectDelayMs = RECONNECTION_INTERVAL_MS;
+  private started = false;
 
   constructor(
     private client: IpcClient,
@@ -96,7 +103,41 @@ export class DesktopIpcTransport {
    * to the desktop app and automatically retries whenever the connection fails or is lost.
    */
   init() {
-    this.startReconnectTimer();
+    if (this.started) {
+      return;
+    }
+    this.started = true;
+    void this.connectAndScheduleRetry();
+  }
+
+  /**
+   * One connection attempt, then — if it did not connect — the next attempt
+   * after the current backoff delay, which then doubles up to the cap. A
+   * successful connection resets the delay (see the proxy-connected handler)
+   * and its eventual disconnect schedules the first retry.
+   */
+  private async connectAndScheduleRetry() {
+    await this.connect();
+
+    if (this.currentState().kind !== "disconnected") {
+      return;
+    }
+
+    const delay = this.reconnectDelayMs;
+    this.reconnectDelayMs = Math.min(delay * 2, MAX_RECONNECTION_INTERVAL_MS);
+    this.scheduleRetry(delay);
+  }
+
+  private scheduleRetry(delayMs: number) {
+    if (this.reconnectTimer != null) {
+      return;
+    }
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = undefined;
+      if (this.currentState().kind === "disconnected") {
+        void this.connectAndScheduleRetry();
+      }
+    }, delayMs);
   }
 
   /**
@@ -127,6 +168,7 @@ export class DesktopIpcTransport {
 
       port.onMessage.addListener((ipcMessage: any) => {
         if (isProxyConnectedMessage(ipcMessage)) {
+          this.reconnectDelayMs = RECONNECTION_INTERVAL_MS;
           this.setState({ kind: "connected", port });
           this.logService.info("[IPC] Connected to Bitwarden Desktop App Transport");
         }
@@ -148,11 +190,18 @@ export class DesktopIpcTransport {
       // Register the disconnect handler before awaiting the discover handshake so that a
       // disconnect during the handshake window (e.g. the desktop app closing) is still handled.
       port.onDisconnect.addListener(() => {
-        if (this.currentState().kind === "connected") {
+        const wasConnected = this.currentState().kind === "connected";
+        if (wasConnected) {
           this.logService.warning("[IPC] Disconnected from Bitwarden Desktop App Transport");
         }
 
         this.setState({ kind: "disconnected" });
+
+        // A dropped established connection retries promptly; a failed
+        // attempt is rescheduled with backoff by connectAndScheduleRetry.
+        if (wasConnected && this.started) {
+          this.scheduleRetry(this.reconnectDelayMs);
+        }
 
         // Suppress error message
         void chrome.runtime.lastError;
@@ -209,19 +258,4 @@ export class DesktopIpcTransport {
     }
   }
 
-  // Runs a single long-lived timer that re-invokes connect() while the connection is down, plus one
-  // immediate attempt so the first connection isn't delayed by a full interval. connect() itself
-  // no-ops unless the state is `disconnected`, so ticks during an active/in-flight connection are
-  // harmless. Idempotent: repeated calls keep the one existing timer.
-  private startReconnectTimer() {
-    if (this.reconnectTimer != null) {
-      return;
-    }
-    void this.connect();
-    this.reconnectTimer = setInterval(() => {
-      if (this.currentState().kind === "disconnected") {
-        void this.connect();
-      }
-    }, RECONNECTION_INTERVAL_MS);
-  }
 }
