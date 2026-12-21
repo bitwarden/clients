@@ -332,7 +332,6 @@ describe("UnlockSettingsSectionComponent", () => {
 
         expect(logService.error).toHaveBeenCalled();
         expect(form().controls.pin.value).toBe(!update);
-        expect((component as any).formValue().pin).toBe(!update);
         expect(validationService.showError).toHaveBeenCalledWith(error);
         expect(messagingService.send).toHaveBeenCalledWith("redrawMenu");
       },
@@ -626,6 +625,7 @@ describe("UnlockSettingsSectionComponent", () => {
 
           await (component as any).updateBiometricHandler(true);
 
+          expect((component as any).showRestartWarning()).toBe(true);
           expect(desktopBiometricsService.enrollPersistent).toHaveBeenCalledWith(
             mockUserId,
             mockUserKey,

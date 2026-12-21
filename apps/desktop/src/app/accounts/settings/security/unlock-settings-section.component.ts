@@ -117,13 +117,16 @@ export class UnlockSettingsSectionComponent implements OnInit {
     requireMasterPasswordOnAppRestart: true,
     autoPromptBiometrics: false,
   });
-  /** `form.value` as a signal. `emitEvent: false` writes skip it, so use `setWithoutSaving`. */
-  protected readonly formValue = signal(this.form.value);
+  /**
+   * Whether to warn that biometrics can unlock after a restart. Follows the switch; `emitEvent:
+   * false` writes skip it, so use `setWithoutSaving`.
+   */
+  protected readonly showRestartWarning = signal(false);
 
   constructor() {
-    this.form.valueChanges
+    this.form.controls.requireMasterPasswordOnAppRestart.valueChanges
       .pipe(takeUntilDestroyed())
-      .subscribe((value) => this.formValue.set(value));
+      .subscribe((required) => this.showRestartWarning.set(!required));
   }
 
   async ngOnInit() {
@@ -148,7 +151,7 @@ export class UnlockSettingsSectionComponent implements OnInit {
       },
       { emitEvent: false },
     );
-    this.formValue.set(this.form.value);
+    this.showRestartWarning.set(!this.form.controls.requireMasterPasswordOnAppRestart.value);
 
     const controls = this.form.controls;
     this.saveOnChange(controls.pin, (value) => this.updatePinHandler(value));
@@ -178,7 +181,7 @@ export class UnlockSettingsSectionComponent implements OnInit {
 
   private setWithoutSaving(control: FormControl<boolean>, value: boolean) {
     control.setValue(value, { emitEvent: false });
-    this.formValue.set(this.form.value);
+    this.showRestartWarning.set(!this.form.controls.requireMasterPasswordOnAppRestart.value);
   }
 
   private async updatePinHandler(value: boolean) {

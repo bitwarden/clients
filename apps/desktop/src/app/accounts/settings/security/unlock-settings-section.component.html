@@ -8,7 +8,7 @@
     [setting]="settings.requireMasterPasswordOnAppRestart"
     [control]="form.controls.requireMasterPasswordOnAppRestart"
   >
-    @if (!formValue().requireMasterPasswordOnAppRestart) {
+    @if (showRestartWarning()) {
       <bit-callout type="warning" [title]="null" class="tw-mt-4 tw-block">
         {{ "requireMasterPasswordOnAppRestartWarningVfo1" | i18n }}
       </bit-callout>
