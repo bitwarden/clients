@@ -139,8 +139,8 @@ export class PremiumTrialBerryService {
   }
 
   /**
-   * Whether the user's vault holds an item that is neither deleted nor archived, as the vault's
-   * own empty state counts them. Only the dates are read; nothing is decrypted.
+   * Whether the user's vault holds an item that is neither deleted nor archived. Only the dates
+   * are read; nothing is decrypted.
    */
   private hasItems$(userId: UserId): Observable<boolean> {
     return this.cipherService.ciphers$(userId).pipe(
