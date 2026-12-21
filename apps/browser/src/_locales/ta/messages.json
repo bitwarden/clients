@@ -1375,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "$ITEMNAME$ ஐப் பார்க்கவும், புதிய சாளரத்தில் திறக்கும்",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "புதிய உருப்படி, புதிய சாளரத்தில் திறக்கும்",
@@ -1453,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "சிறப்பான வேலை! உங்களையும் $ORGANIZATION$-ஐயும் மேலும் பாதுகாப்பானதாக்க நீங்கள் நடவடிக்கைகளை எடுத்துள்ளீர்கள்.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "$ORGANIZATION$-ஐ மேலும் பாதுகாப்பானதாக்கியதற்கு நன்றி. புதுப்பிக்க உங்களுக்கு இன்னும் $TASK_COUNT$ கடவுச்சொற்கள் உள்ளன.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1469,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "அடுத்த கடவுச்சொல்லை மாற்றவும்",
@@ -1899,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "உங்கள் குறியாக்க அமைப்புகளைப் புதுப்பிக்கவும்"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "பரிந்துரைக்கப்பட்ட புதிய குறியாக்க அமைப்புகள் உங்கள் கணக்கு பாதுகாப்பை மேம்படுத்தும். இப்போதே புதுப்பிக்க உங்கள் முதன்மை கடவுச்சொல்லை உள்ளிடவும்."
@@ -3064,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ results",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "No filters match “$SEARCH$”",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "தேடலை அழிக்கவும்"
@@ -3735,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "இந்த தளத்திற்கான உங்கள் கடவுச்சொல் ஆபத்தில் உள்ளது. $ORGANIZATION$ அதை மாற்றும்படி கோரியுள்ளது.",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "இந்தத் தளத்திற்கான உங்கள் கடவுச்சொல் ஆபத்தில் உள்ளது. உங்கள் கணக்கு அமைப்புகளுக்குச் சென்று அதை மாற்றுமாறு $ORGANIZATION$ கோரியுள்ளது.",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "ஒரு ஆபத்தில் உள்ள கடவுச்சொல்லை மதிப்பாய்வு செய்து மாற்று"
@@ -8147,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "ஒரு",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "இணையதளத்தை",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "சேர், இதனால் இந்த உள்நுழைவு தானாக நிரப்பும் பரிந்துரையாகத் தோன்றும்.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "தடையில்லா ஆன்லைன் செக்அவுட்"
@@ -8183,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "வேகமான, என்கிரிப்ட் செய்யப்பட்ட அங்கீகாரத்திற்கு உங்கள் விசைகளை சேமித்து SSH ஏஜென்டில் இணையுங்கள்.",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "SSH ஏஜென்ட் பற்றி மேலும் அறிக",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "விரைவாக கடவுச்சொற்களை உருவாக்கு"
   },
   "generatorNudgeBodyOne": {
     "message": "இந்த உருப்படியைக் கிளிக் செய்வதன் மூலம் வலுவான மற்றும் தனித்துவமான கடவுச்சொற்களை எளிதாக உருவாக்கவும்",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "உங்கள் உள்நுழைவுகளைப் பாதுகாப்பாக வைத்திருக்க உதவும்.",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "உங்கள் உள்நுழைவுகளைப் பாதுகாப்பாக வைத்திருக்க கடவுச்சொல்லை உருவாக்கு பொத்தானை கிளிக் செய்வதன் மூலம் வலுவான மற்றும் தனித்துவமான கடவுச்சொற்களை எளிதாக உருவாக்கலாம்.",

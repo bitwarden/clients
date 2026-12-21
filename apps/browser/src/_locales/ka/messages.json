@@ -1375,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "$ITEMNAME$-ის ნახვა, იხსნება ახალ ფანჯარაში",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "ახალი ელემენტი, იხსნება ახალ ფანჯარაში",
@@ -1453,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "შესანიშნავია! თქვენ გადადგით ნაბიჯები, რომ თქვენ და $ORGANIZATION$ უფრო უსაფრთხო გახადოთ.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "მადლობა, რომ $ORGANIZATION$ უფრო უსაფრთხო გახადეთ. თქვენ კიდევ $TASK_COUNT$ პაროლი გაქვთ გასაახლებელი.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1469,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "შემდეგი პაროლის შეცვლა",
@@ -1899,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "განაახლეთ თქვენი დაშიფვრის პარამეტრები"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "ახალი რეკომენდებული დაშიფვრის პარამეტრები გააუმჯობესებს თქვენი ანგარიშის უსაფრთხოებას. ახლა განსაახლებლად შეიყვანეთ თქვენი მთავარი პაროლი."
@@ -3064,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ შედეგი",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "ფილტრები არ შეესაბამება “$SEARCH$”-ს",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "ძებნის გასუფთავება"
@@ -3735,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "ამ საიტისთვის თქვენი პაროლი რისკის ქვეშაა. $ORGANIZATION$-მა მოგთხოვათ მისი შეცვლა.",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "ამ საიტისთვის თქვენი პაროლი რისკის ქვეშაა. $ORGANIZATION$-მა მოგთხოვათ გადახვიდეთ თქვენი ანგარიშის პარამეტრებზე და შეცვალოთ ის.",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "გადახედეთ და შეცვალეთ ერთი რისკის ქვეშ მყოფი პაროლი"
@@ -8147,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "დაამატეთ",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "ვებსაიტი",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "რომ ეს შესვლა გამოჩნდეს როგორც ავტომატური შევსების შემოთავაზება.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "უწყვეტი ონლაინ გადახდა"
@@ -8183,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "შეინახეთ თქვენი გასაღებები და დაუკავშირდით SSH აგენტს სწრაფი, დაშიფრული ავთენტიფიკაციისთვის.",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "გაიგეთ მეტი SSH აგენტის შესახებ",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "სწრაფად შექმენით პაროლები"
   },
   "generatorNudgeBodyOne": {
     "message": "მარტივად შექმენით ძლიერი და უნიკალური პაროლები დაწკაპუნებით",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "რომ თქვენი შესვლები უსაფრთხოდ შეინარჩუნოთ.",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "მარტივად შექმენით ძლიერი და უნიკალური პაროლები პაროლის გენერირების ღილაკზე დაწკაპუნებით, რომ თქვენი შესვლები უსაფრთხოდ შეინარჩუნოთ.",
