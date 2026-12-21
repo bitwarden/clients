@@ -10,7 +10,7 @@ The suite moves here from `bitwarden/test` in stages (QA-3014). If a file, proje
 
 ## Essential Commands
 
-Run from `e2e/dotnet/`. Changes only under `e2e/dotnet/` are verified with these instead of the repo's npm checks, plus `npm run prettier` for any Markdown or JSON touched.
+Run from `e2e/dotnet/`. Changes only under `e2e/dotnet/` are verified with these instead of the repo's npm checks.
 
 ```bash
 # Build the solution in e2e/dotnet/
@@ -20,7 +20,7 @@ dotnet restore && dotnet build
 dotnet format
 ```
 
-Run `npm run prettier` from the repo root.
+Run `npm run prettier` from the repo root for any Markdown or JSON touched.
 
 ## Project Structure
 
@@ -85,7 +85,7 @@ These load with this file whenever Claude works in `e2e/dotnet/`:
 
 `e2e-dotnet-automate-plan` / `e2e-dotnet-automate-execute` (new test from Gherkin), `e2e-dotnet-maintain-plan` / `e2e-dotnet-maintain-execute` (update tests for a product PR), `e2e-dotnet-test-writing`, `e2e-dotnet-page-object-maintenance`, `e2e-dotnet-api-maintenance` (Seeder and API wrappers). Agent: `e2e-dotnet-sdet`.
 
-The skills, rules, references and agent live in `e2e/dotnet/.claude/`. When Claude is started from the repo root, it can use these skills on its own once it works with files here, but typing a `/e2e-dotnet-*` command need Claude started from `e2e/dotnet/`. The `e2e-dotnet-sdet` agent runs as the main agent: `claude --agent e2e-dotnet-sdet` from `e2e/dotnet/`.
+The skills, rules, references and agent live in `e2e/dotnet/.claude/`. When Claude is started from the repo root, it can use these skills on its own once it works with files here, but typing a `/e2e-dotnet-*` command needs Claude started from `e2e/dotnet/`. The `e2e-dotnet-sdet` agent runs as the main agent: `claude --agent e2e-dotnet-sdet` from `e2e/dotnet/`.
 
 ## On-Demand References
 
