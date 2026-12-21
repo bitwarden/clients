@@ -2,7 +2,7 @@ import { NO_ERRORS_SCHEMA } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
-import { provideRouter } from "@angular/router";
+import { Router, provideRouter } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { of, BehaviorSubject } from "rxjs";
 
@@ -79,13 +79,11 @@ describe("MyRequestsTabComponent", () => {
   let fixture: ComponentFixture<MyRequestsTabComponent>;
   let component: MyRequestsTabComponent;
   let pendingRows$: BehaviorSubject<MyAccessRequestRow[]>;
-  let extensionRows$: BehaviorSubject<MyAccessRequestRow[]>;
   let leases$: BehaviorSubject<MyAccessLeaseRow[]>;
   let loading$: BehaviorSubject<boolean>;
   let loadError$: BehaviorSubject<unknown | null>;
   let myAccess: {
     pendingRows$: BehaviorSubject<MyAccessRequestRow[]>;
-    extensionRows$: BehaviorSubject<MyAccessRequestRow[]>;
     leases$: BehaviorSubject<MyAccessLeaseRow[]>;
     loading$: BehaviorSubject<boolean>;
     loadError$: BehaviorSubject<unknown | null>;
@@ -125,7 +123,6 @@ describe("MyRequestsTabComponent", () => {
     jest.useFakeTimers();
     jest.setSystemTime(new Date("2026-08-20T11:30:00.000Z"));
     pendingRows$ = new BehaviorSubject<MyAccessRequestRow[]>([]);
-    extensionRows$ = new BehaviorSubject<MyAccessRequestRow[]>([]);
     leases$ = new BehaviorSubject<MyAccessLeaseRow[]>([]);
     // Settled by default: the tab renders neither empty state until the first read finishes, so
     // a spec that left this loading would see no table at all.
@@ -133,7 +130,6 @@ describe("MyRequestsTabComponent", () => {
     loadError$ = new BehaviorSubject<unknown | null>(null);
     myAccess = {
       pendingRows$,
-      extensionRows$,
       leases$,
       loading$,
       loadError$,
@@ -415,11 +411,17 @@ describe("MyRequestsTabComponent", () => {
       ]);
     });
 
-    it("keeps a pending extension visible rather than dropping it with its section", () => {
-      extensionRows$.next([requestRow({ id: "req-ext", status: "pending" })]);
+    it("opens the request from anywhere in the row, not only from the item link", () => {
+      pendingRows$.next([requestRow({ id: "req-pending", status: "pending" })]);
       create();
+      const navigate = jest.spyOn(TestBed.inject(Router), "navigateByUrl").mockResolvedValue(true);
+      // The Status cell: it carries a badge, never a control of its own.
+      const whitespace = queryAll(rows()[0], '[role="cell"]')[1];
 
-      expect(rowIds()).toContain("my-access-extension-req-ext");
+      whitespace.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+
+      expect(navigate).toHaveBeenCalledTimes(1);
+      expect(navigate.mock.calls[0][0].toString()).toBe("/pam/requests/req-pending");
     });
 
     it("offers only Cancel on an undecided request, under the designed glyph", () => {

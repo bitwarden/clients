@@ -1,11 +1,12 @@
 import { OrganizationUserType } from "@bitwarden/common/admin-console/enums";
 import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
+import { buildTestOrganization } from "@bitwarden/common/spec";
 
 import { pamLandingRoute } from "./pam-landing-route";
 
 function member(permissions: Partial<PermissionsApi>): Organization {
-  return Object.assign(new Organization(), {
+  return buildTestOrganization({
     id: "org-id",
     enabled: true,
     isMember: true,
@@ -39,6 +40,18 @@ describe("pamLandingRoute", () => {
     expect(pamLandingRoute(member({ manageAccessRules: true, manageRotation: true }))).toBe(
       "access-rules",
     );
+  });
+
+  it("lands a provider user nowhere, since the audit log refuses providers", () => {
+    const provider = buildTestOrganization({
+      id: "org-id",
+      enabled: true,
+      usePam: true,
+      useEvents: true,
+      type: OrganizationUserType.Owner,
+      isProviderUser: true,
+    });
+    expect(pamLandingRoute(provider)).toBeUndefined();
   });
 
   it("lands a member holding none of the three nowhere", () => {

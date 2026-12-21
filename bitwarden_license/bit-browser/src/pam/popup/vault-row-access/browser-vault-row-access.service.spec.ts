@@ -10,6 +10,7 @@ import {
 } from "@bitwarden/bit-pam";
 import {
   AccessBadgeTickerService,
+  AccessRequestCancelService,
   ExtendLeaseDialogComponent,
 } from "@bitwarden/bit-pam-components";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
@@ -33,6 +34,7 @@ describe("BrowserVaultRowAccessService", () => {
   let accessRequestSdk: MockProxy<AccessRequestSdkService>;
   let accessLeaseSdk: MockProxy<AccessLeaseSdkService>;
   let accessRefresh: MockProxy<AccessRefreshService>;
+  let accessRequestCancel: MockProxy<AccessRequestCancelService>;
   let dialogService: MockProxy<DialogService>;
   let router: MockProxy<Router>;
   let toastService: MockProxy<ToastService>;
@@ -40,6 +42,7 @@ describe("BrowserVaultRowAccessService", () => {
   let pamEnabled$: BehaviorSubject<boolean>;
   let revealed$: BehaviorSubject<ReadonlyMap<string, unknown>>;
   let account$: BehaviorSubject<{ id: string }>;
+  let organizations$: BehaviorSubject<unknown[]>;
 
   const gated = { id: "c1", name: "Amazon", partial: true } as unknown as CipherViewLike;
   const normal = { id: "c2", name: "Plain" } as unknown as CipherViewLike;
@@ -57,6 +60,7 @@ describe("BrowserVaultRowAccessService", () => {
     accessRequestSdk = mock<AccessRequestSdkService>();
     accessLeaseSdk = mock<AccessLeaseSdkService>();
     accessRefresh = mock<AccessRefreshService>();
+    accessRequestCancel = mock<AccessRequestCancelService>();
     dialogService = mock<DialogService>();
     router = mock<Router>();
     toastService = mock<ToastService>();
@@ -64,19 +68,21 @@ describe("BrowserVaultRowAccessService", () => {
     pamEnabled$ = new BehaviorSubject(true);
     revealed$ = new BehaviorSubject<ReadonlyMap<string, unknown>>(new Map());
     account$ = new BehaviorSubject({ id: "u1" });
+    organizations$ = new BehaviorSubject<unknown[]>([]);
 
     TestBed.configureTestingModule({
       providers: [
         BrowserVaultRowAccessService,
         { provide: ConfigService, useValue: { getFeatureFlag$: () => pamEnabled$ } },
         { provide: AccountService, useValue: { activeAccount$: account$ } },
-        { provide: OrganizationService, useValue: { organizations$: () => of([]) } },
+        { provide: OrganizationService, useValue: { organizations$: () => organizations$ } },
         { provide: DialogService, useValue: dialogService },
         { provide: Router, useValue: router },
         { provide: VaultRowAccessStateService, useValue: rowState },
         { provide: AccessRequestSdkService, useValue: accessRequestSdk },
         { provide: AccessLeaseSdkService, useValue: accessLeaseSdk },
         { provide: AccessRefreshService, useValue: accessRefresh },
+        { provide: AccessRequestCancelService, useValue: accessRequestCancel },
         { provide: AccessBadgeTickerService, useValue: { ticks$ } },
         { provide: ToastService, useValue: toastService },
         { provide: I18nService, useValue: { t: (k: string, p?: string) => (p ? `${k}:${p}` : k) } },
@@ -159,8 +165,13 @@ describe("BrowserVaultRowAccessService", () => {
         return (await latest())?.label;
       };
 
-      it("shows whole hours", async () => {
+      it("shows whole hours when no minutes remain", async () => {
         expect(await labelAt(8 * 3_600_000 - 500)).toBe("pamAccessBadgeTimeLeft:8h");
+      });
+
+      it("shows hours and minutes, so an extended lease reads exactly (PAM-682)", async () => {
+        expect(await labelAt((60 + 59) * 60_000 - 500)).toBe("pamAccessBadgeTimeLeft:1h 59m");
+        expect(await labelAt((2 * 60 + 5) * 60_000 - 500)).toBe("pamAccessBadgeTimeLeft:2h 5m");
       });
 
       it("shows minutes under an hour", async () => {
@@ -193,6 +204,31 @@ describe("BrowserVaultRowAccessService", () => {
       pamEnabled$.next(false);
 
       expect(await latest()).toBeNull();
+    });
+
+    describe("a member without a Privileged Controls license", () => {
+      const unlicensedOrg = { id: "o1", enabled: true, usePam: true, accessPam: false };
+
+      beforeEach(() => {
+        organizations$.next([unlicensedOrg]);
+      });
+
+      it("still marks a restricted item as privileged, without reading its state", async () => {
+        const inOrg = { ...gated, organizationId: "o1" } as unknown as CipherViewLike;
+
+        expect(await firstValueFrom(service.status$(inOrg))).toEqual({
+          kind: "unavailable",
+          label: "pamAccessBadgePrivileged",
+          canExtend: false,
+        });
+        expect(rowState.state$).not.toHaveBeenCalled();
+      });
+
+      it("reports nothing for an item that is not restricted", async () => {
+        const inOrg = { ...normal, organizationId: "o1" } as unknown as CipherViewLike;
+
+        expect(await firstValueFrom(service.status$(inOrg))).toBeNull();
+      });
     });
   });
 
@@ -242,6 +278,7 @@ describe("BrowserVaultRowAccessService", () => {
       expect(service.rowActions().map((a) => a.label)).toEqual([
         "pamStartLeaseButton",
         "pamRequestAccessButton",
+        "pendingStateCancelRequest",
         "pamExtendAccessMenuItem",
         "pamEndLeaseButton",
       ]);
@@ -262,15 +299,43 @@ describe("BrowserVaultRowAccessService", () => {
       state$.next({ badgeState: badge });
       report(gated);
 
-      expect(shown(gated)).toEqual(["pamRequestAccess"]);
       expect(action("pamRequestAccess").disabled?.(gated)).toBe(true);
     });
 
-    it("offers Start access instead of Request access once the request is ready", () => {
+    it.each(["privileged", "unavailable"])(
+      "offers no Cancel request on a %s gated row",
+      (badge) => {
+        state$.next({ badgeState: badge });
+        report(gated);
+
+        expect(shown(gated)).not.toContain("pamCancelRequest");
+      },
+    );
+
+    it("offers Cancel request on a pending gated row", () => {
+      state$.next({ badgeState: "pending" });
+      report(gated);
+
+      expect(shown(gated)).toEqual(["pamRequestAccess", "pamCancelRequest"]);
+    });
+
+    it("cancels the outstanding request through the shared cancel flow", async () => {
+      await action("pamCancelRequest").run(gated);
+
+      expect(accessRequestCancel.cancelOutstandingRequest).toHaveBeenCalledWith("c1");
+    });
+
+    it("cancels nothing for a row without an id", async () => {
+      await action("pamCancelRequest").run({ name: "No id" } as unknown as CipherViewLike);
+
+      expect(accessRequestCancel.cancelOutstandingRequest).not.toHaveBeenCalled();
+    });
+
+    it("offers Start access and Cancel request instead of Request access once the request is ready", () => {
       state$.next({ badgeState: "ready" });
       report(gated);
 
-      expect(shown(gated)).toEqual(["pamStartAccess"]);
+      expect(shown(gated)).toEqual(["pamStartAccess", "pamCancelRequest"]);
     });
 
     it("offers Extend and End access on the revealed row while access is active", () => {

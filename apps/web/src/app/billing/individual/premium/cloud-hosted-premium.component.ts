@@ -1,6 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, DestroyRef, inject } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router } from "@angular/router";
 import {
   catchError,
@@ -23,6 +23,8 @@ import {
   PersonalSubscriptionPricingTier,
   PersonalSubscriptionPricingTierIds,
 } from "@bitwarden/common/billing/types/subscription-pricing-tier";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import {
@@ -85,6 +87,11 @@ export class CloudHostedPremiumComponent {
   }>;
   protected subscriber!: BitwardenSubscriber;
   private destroyRef = inject(DestroyRef);
+  private readonly configService = inject(ConfigService);
+  protected readonly featureBasedUpgradePaths = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+    { initialValue: false },
+  );
 
   constructor(
     private subscriptionPreviewService: SubscriptionPreviewService,

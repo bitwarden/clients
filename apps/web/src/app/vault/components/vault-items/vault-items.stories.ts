@@ -18,14 +18,15 @@ import {
   CollectionAdminView,
   Unassigned,
 } from "@bitwarden/common/admin-console/models/collections";
+import { OrganizationData } from "@bitwarden/common/admin-console/models/data/organization.data";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AvatarService } from "@bitwarden/common/auth/abstractions/avatar.service";
 import { TokenService } from "@bitwarden/common/auth/abstractions/token.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import {
   Environment,
@@ -58,6 +59,18 @@ import { PreloadedEnglishI18nModule } from "../../../core/tests";
 
 import { VaultItemsComponent } from "./vault-items.component";
 import { VaultItemsModule } from "./vault-items.module";
+
+function buildTestOrganization(
+  def: Partial<Omit<Organization, "permissions" | "id">> & {
+    id?: string;
+    permissions?: Partial<PermissionsApi>;
+  } = {},
+): Organization {
+  const { permissions, ...rest } = def;
+  const org = Object.assign(new Organization(new OrganizationData({} as any, {} as any)), rest);
+  org.permissions = Object.assign(new PermissionsApi(), permissions ?? {});
+  return org;
+}
 
 const organizations = [...new Array(3).keys()].map(createOrganization);
 const groups = [...Array(3).keys()].map(createGroupView);
@@ -130,9 +143,9 @@ export default {
         {
           provide: ConfigService,
           useValue: {
-            getFeatureFlag$(flag: FeatureFlag) {
-              // Show VFO1 shared folder terminology and icons; all other flags OFF
-              return of(flag === FeatureFlag.VFO1Foundation);
+            getFeatureFlag$() {
+              // All flags OFF
+              return of(false);
             },
           },
         },
@@ -176,6 +189,12 @@ export default {
         {
           provide: PremiumUpgradePromptService,
           useValue: () => {},
+        },
+        {
+          provide: PremiumUpgradeNudgeService,
+          useValue: {
+            hasPremiumOrShowUpgradeNudge: () => Promise.resolve(false),
+          } as Partial<PremiumUpgradeNudgeService>,
         },
         {
           provide: BillingAccountProfileStateService,
@@ -436,10 +455,10 @@ function createGroupView(i: number): GroupView {
 }
 
 function createOrganization(i: number): Organization {
-  const organization = new Organization();
-  organization.id = `organization-${i}` as OrganizationId;
-  organization.name = `Organization ${i}`;
-  organization.type = OrganizationUserType.Owner;
-  organization.permissions = new PermissionsApi();
-  return organization;
+  return buildTestOrganization({
+    id: `organization-${i}` as OrganizationId,
+    name: `Organization ${i}`,
+    type: OrganizationUserType.Owner,
+    permissions: new PermissionsApi(),
+  });
 }

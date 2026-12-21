@@ -4,7 +4,7 @@ import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { makeStaticByteArray } from "@bitwarden/common/spec";
 import { LogService } from "@bitwarden/logging";
-import { PureCrypto } from "@bitwarden/sdk-internal";
+import { PureCrypto, SymmetricKey, UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 import { CryptoFunctionService } from "../abstractions/crypto-function.service";
 import { EncryptionType } from "../enums/encryption-type.enum";
@@ -41,14 +41,24 @@ describe("EncryptService", () => {
     jest.spyOn(PureCrypto, "symmetric_decrypt_bytes").mockReturnValue(new Uint8Array(3));
     jest.spyOn(PureCrypto, "symmetric_encrypt_bytes").mockReturnValue("encrypted_bytes");
 
-    jest.spyOn(PureCrypto, "wrap_decapsulation_key").mockReturnValue("wrapped_decapsulation_key");
-    jest.spyOn(PureCrypto, "wrap_encapsulation_key").mockReturnValue("wrapped_encapsulation_key");
+    jest
+      .spyOn(PureCrypto, "wrap_public_key_encryption_private_key")
+      .mockReturnValue("wrapped_decapsulation_key");
+    jest
+      .spyOn(PureCrypto, "wrap_public_key_encryption_public_key")
+      .mockReturnValue("wrapped_encapsulation_key");
     jest.spyOn(PureCrypto, "wrap_symmetric_key").mockReturnValue("wrapped_symmetric_key");
-    jest.spyOn(PureCrypto, "unwrap_decapsulation_key").mockReturnValue(new Uint8Array(4));
-    jest.spyOn(PureCrypto, "unwrap_encapsulation_key").mockReturnValue(new Uint8Array(5));
+    jest
+      .spyOn(PureCrypto, "unwrap_public_key_encryption_private_key")
+      .mockReturnValue(new Uint8Array(4));
+    jest
+      .spyOn(PureCrypto, "unwrap_public_key_encryption_public_key")
+      .mockReturnValue(new Uint8Array(5));
     jest.spyOn(PureCrypto, "unwrap_symmetric_key").mockReturnValue(new Uint8Array(64));
 
-    jest.spyOn(PureCrypto, "decapsulate_key_unsigned").mockReturnValue(new Uint8Array(64));
+    jest
+      .spyOn(PureCrypto, "decapsulate_key_unsigned")
+      .mockReturnValue(Utils.fromBufferToB64(new Uint8Array(64)) as SymmetricKey);
     jest.spyOn(PureCrypto, "encapsulate_key_unsigned").mockReturnValue("encapsulated_key_unsigned");
     (SdkLoadService as any).Ready = jest.fn().mockResolvedValue(true);
 
@@ -84,7 +94,7 @@ describe("EncryptService", () => {
       const decapsulationKey = makeStaticByteArray(10);
       const wrappingKey = new SymmetricCryptoKey(makeStaticByteArray(64));
       await encryptService.wrapDecapsulationKey(decapsulationKey, wrappingKey);
-      expect(PureCrypto.wrap_decapsulation_key).toHaveBeenCalledWith(
+      expect(PureCrypto.wrap_public_key_encryption_private_key).toHaveBeenCalledWith(
         decapsulationKey,
         wrappingKey.toEncoded(),
       );
@@ -108,7 +118,7 @@ describe("EncryptService", () => {
       const encapsulationKey = makeStaticByteArray(10);
       const wrappingKey = new SymmetricCryptoKey(makeStaticByteArray(64));
       await encryptService.wrapEncapsulationKey(encapsulationKey, wrappingKey);
-      expect(PureCrypto.wrap_encapsulation_key).toHaveBeenCalledWith(
+      expect(PureCrypto.wrap_public_key_encryption_public_key).toHaveBeenCalledWith(
         encapsulationKey,
         wrappingKey.toEncoded(),
       );
@@ -237,7 +247,7 @@ describe("EncryptService", () => {
       );
       const result = await encryptService.unwrapDecapsulationKey(encString, key);
       expect(result).toEqual(new Uint8Array(4));
-      expect(PureCrypto.unwrap_decapsulation_key).toHaveBeenCalledWith(
+      expect(PureCrypto.unwrap_public_key_encryption_private_key).toHaveBeenCalledWith(
         encString.encryptedString,
         key.toEncoded(),
       );
@@ -272,7 +282,7 @@ describe("EncryptService", () => {
       );
       const result = await encryptService.unwrapEncapsulationKey(encString, key);
       expect(result).toEqual(new Uint8Array(5));
-      expect(PureCrypto.unwrap_encapsulation_key).toHaveBeenCalledWith(
+      expect(PureCrypto.unwrap_public_key_encryption_public_key).toHaveBeenCalledWith(
         encString.encryptedString,
         key.toEncoded(),
       );
@@ -347,38 +357,67 @@ describe("EncryptService", () => {
 
     describe("encapsulateKeyUnsigned", () => {
       it("throws if no data is provided", () => {
-        return expect(encryptService.encapsulateKeyUnsigned(null, publicKey)).rejects.toThrow(
-          "No sharedKey provided for encapsulation",
-        );
+        return expect(
+          encryptService.encapsulateKeyUnsigned(
+            null,
+            publicKey,
+            UnsignedSharedKeyNamespace.AuthRequest,
+          ),
+        ).rejects.toThrow("No sharedKey provided for encapsulation");
       });
 
       it("throws if no public key is provided", () => {
-        return expect(encryptService.encapsulateKeyUnsigned(testKey, null)).rejects.toThrow(
-          "No encapsulationKey provided for encapsulation",
-        );
+        return expect(
+          encryptService.encapsulateKeyUnsigned(
+            testKey,
+            null,
+            UnsignedSharedKeyNamespace.AuthRequest,
+          ),
+        ).rejects.toThrow("No encapsulationKey provided for encapsulation");
       });
 
       it("encrypts data with provided key", async () => {
-        const actual = await encryptService.encapsulateKeyUnsigned(testKey, publicKey);
+        const actual = await encryptService.encapsulateKeyUnsigned(
+          testKey,
+          publicKey,
+          UnsignedSharedKeyNamespace.AuthRequest,
+        );
         expect(actual).toEqual(new EncString("encapsulated_key_unsigned"));
+        expect(PureCrypto.encapsulate_key_unsigned).toHaveBeenCalledWith(
+          testKey.toSdk(),
+          Utils.fromBufferToB64(publicKey),
+          UnsignedSharedKeyNamespace.AuthRequest,
+        );
       });
     });
 
     describe("decapsulateKeyUnsigned", () => {
       it("throws if no data is provided", () => {
-        return expect(encryptService.decapsulateKeyUnsigned(null, privateKey)).rejects.toThrow(
-          "No encryptedSharedKey provided for decapsulation",
-        );
+        return expect(
+          encryptService.decapsulateKeyUnsigned(
+            null,
+            privateKey,
+            UnsignedSharedKeyNamespace.AuthRequest,
+          ),
+        ).rejects.toThrow("No encryptedSharedKey provided for decapsulation");
       });
 
       it("throws if no private key is provided", () => {
-        return expect(encryptService.decapsulateKeyUnsigned(encString, null)).rejects.toThrow(
-          "No decapsulationKey provided for decapsulation",
-        );
+        return expect(
+          encryptService.decapsulateKeyUnsigned(
+            encString,
+            null,
+            UnsignedSharedKeyNamespace.AuthRequest,
+          ),
+        ).rejects.toThrow("No decapsulationKey provided for decapsulation");
       });
 
       it("decrypts data with provided key", async () => {
-        const actual = await encryptService.decapsulateKeyUnsigned(makeEncString(data), privateKey);
+        const actual = await encryptService.decapsulateKeyUnsigned(
+          makeEncString(data),
+          privateKey,
+          UnsignedSharedKeyNamespace.AuthRequest,
+        );
         expect(actual.toEncoded()).toEqualBuffer(new Uint8Array(64));
       });
     });

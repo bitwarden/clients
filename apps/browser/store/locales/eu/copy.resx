@@ -121,54 +121,46 @@
     <value>Bitwarden Password Manager</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>Etxean, lanean edo bidaian, Bitwarden-ek erraz babesten ditu zure pasahitz, pasagako eta informazio sentikor guztiak.</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>PCMag, WIRED, The Verge, CNET, G2 eta beste batzuek pasahitz-kudeatzailerik onena bezala aitortua!
+    <value>Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.
 
-BABESTU ZURE BIZITZA DIGITALA
-Babestu zure bizitza digitala eta saihestu datu-urraketak kontu bakoitzerako pasahitz bakar eta sendoak sortuz eta gordez. Mantendu dena muturretik muturrera zifratutako pasahitz-kutxa batean, zuk soilik atzitu ahal duzuna.
+Recognized by PCMag, WIRED, The Verge, CNET, G2, and more!
 
-ATZITU ZURE DATUAK, EDONON, EDOZEIN UNETAN, EDOZEIN GAILUTAN
-Erraz kudeatu, gorde, babestu eta partekatu mugarik gabeko pasahitzak mugarik gabeko gailuetan murrizketarik gabe.
+AUTOFILL EVERYTHING INSTANTLY
+Never forget a password again. Autofill logins from anywhere, on any device.
 
-DENOK ZAUDEN SEGURU SAREAN TRESNAK IZAN BEHAR DITU
-Erabili Bitwarden doan iragarkirik gabe edo daturik saldu gabe. Bitwarden-ek uste du denek sarean seguru egoteko gaitasuna izan behar dutela. Premium planek funtzio aurreratuak atzitzeko aukera ematen dute.
+EASILY GENERATE STRONG PASSWORDS
+Protect all accounts with long, complex, and unique passwords. Generate usernames and email aliases for added security.
 
-INDARTU ZURE TALDEAK BITWARDEN-EKIN
-Taldeentzako eta Enpresentzako planek negozio-funtzio profesionalak dakartzate. Adibide batzuk: SSO integrazioa, norbere ostalaritza, direktorio-integrazioa eta SCIM hornikuntza, politika globalak, API sarbidea, gertaera-erregistroak eta gehiago.
+A SECURE VAULT FOR SENSITIVE INFORMATION
+Keep passkeys, payment cards, secure notes, identities, and more in the end-to-end encrypted vault that syncs everywhere.
 
-Erabili Bitwarden zure lan-indarra babesteko eta informazio sentikorra lankideekin partekatzeko.
+SYNC PASSKEYS SECURELY
+Create and store passkeys for your logins that you can use across your devices, regardless of browser, mobile device, or computer OS.
 
+SHARE PASSWORDS SAFELY
+Share logins with family or friends in a shared vault or use a secure link to directly share encrypted text, or vault items and files with Premium, with strong security controls.
 
-Bitwarden aukeratzeko arrazoi gehiago:
+ACCESS FROM ANY DEVICE
+Use Bitwarden on your phone, tablet, and computer, in every major browser. Store unlimited passwords and sync across unlimited devices.
 
-Mundu-mailako zifratzea
-Pasahitzak muturretik muturrera zifratze aurreratuarekin babesten dira (AES-256 bit, gatzatutako hashinga eta PBKDF2 SHA-256), zure datuak seguru eta pribatu egon daitezen.
+SECURITY YOU CAN VERIFY
+Bitwarden codebase is open source, meaning it can be viewed by anyone to ensure it functions securely. Third-party security audits are published annually. There’s nothing to hide.
 
-Hirugarrenen auditoretzak
-Bitwarden-ek aldian-aldian hirugarrenen segurtasun-auditoretzak egiten ditu segurtasun-enpresa ospetsuekin. Urteko auditoretza hauek iturburu-kodearen ebaluazioak eta penetrazio-probak barne hartzen dituzte Bitwarden IP, zerbitzari eta web aplikazioetan.
+INDIVIDUALS AND FAMILIES
+Bitwarden offers plans for everyone, even a basic free plan. Premium plans have even more features to make security easier, and a Families plan gives six users premium features and a shared vault.
 
-2FA aurreratua
-Babestu zure saio-hasiera hirugarrenen autentifikatzaile batekin, helbide elektronikoz bidalitako kodeekin edo FIDO2 WebAuthn kredentzialekin, hala nola hardware segurtasun-gakoa edo pasagakoa.
+TEAMS AND ENTERPRISE
+Bitwarden secures businesses around the world. Features like Login with SSO, role-based access controls, SCIM provisioning, enterprise policies, reporting, and centralized ownership secure organizations of any size.
 
-Bitwarden Send
-Bidali datuak zuzenean beste batzuei muturretik muturrera zifratutako segurtasuna mantenduz eta esposizioa mugatuz.
-
-Sortzaile integratua
-Sortu pasahitz luze, konplexu eta desberdinak eta erabiltzaile-izen bakarrak bisitatzen duzun gune bakoitzerako. Integratu helbide elektroniko alias hornitzaileekin pribatutasun gehiagorako.
-
-Itzulpen globalak
-Bitwarden-en itzulpenak 60 hizkuntza baino gehiagotarako daude, komunitate globalak Crowdin bidez itzulita.
-
-Plataforma anitzeko aplikazioak
-Babestu eta partekatu datu sentikorrak zure Bitwarden Kutxan edozein nabigatzaile, mugikor edo mahaigaineko sistematik, eta gehiago.
-
-Bitwarden-ek pasahitzak baino gehiago babesten ditu
-Bitwarden-en muturretik muturrera zifratutako kredentzial-kudeaketaren soluzioek erakundeei dena babesteko aukera ematen diete, garatzaileen sekretuak eta pasagako esperientziak barne. Bisitatu Bitwarden.com Bitwarden Secrets Manager eta Bitwarden Passwordless.dev-ri buruz gehiago jakiteko!</value>
+MORE FROM BITWARDEN
+For developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.
+</value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>Etxean, lanean edo bidaian, Bitwarden-ek erraz babesten ditu zure pasahitz, pasagako eta informazio sentikor guztiak.</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>Sinkronizatu eta sartu zure kutxa gotorrean hainbat gailutatik</value>

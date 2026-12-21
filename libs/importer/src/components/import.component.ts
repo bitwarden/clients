@@ -16,7 +16,7 @@ import {
   Output,
   ViewChild,
 } from "@angular/core";
-import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormBuilder, ReactiveFormsModule, ValidatorFn, Validators } from "@angular/forms";
 import { Router } from "@angular/router";
 import * as JSZip from "jszip";
@@ -45,7 +45,6 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { ClientType } from "@bitwarden/common/enums";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
@@ -157,20 +156,13 @@ interface ImportSource {
 export class ImportComponent implements OnInit, OnDestroy, AfterViewInit {
   DefaultCollectionType = CollectionTypes.DefaultUserCollection;
 
-  // `Vfo1TerminologyService` and `Vfo1IconPipe` cannot be imported here because
-  // `@bitwarden/vault` depends on `@bitwarden/importer`, creating a circular
-  // module dependency at the webpack level. ConfigService is used directly instead.
   private readonly configService = inject(ConfigService);
-  protected readonly vfo1Enabled = toSignal(
-    this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
 
   protected collectionIcon(type: number): BitwardenIcon {
     if (type === CollectionTypes.DefaultUserCollection) {
       return "bwi-user";
     }
-    return this.vfo1Enabled() ? "bwi-shared-folder" : "bwi-collection-shared";
+    return "bwi-shared-folder";
   }
 
   /** The sources the dropdown lists: a format, or a group of formats with a Method dropdown. */
@@ -380,12 +372,6 @@ export class ImportComponent implements OnInit, OnDestroy, AfterViewInit {
 
   protected get isOnePasswordDirectFormat(): boolean {
     return this.format === "onepassword";
-  }
-
-  /** The i18n key of the hint for the selected method of a grouped source, if it has one. */
-  protected get selectedMethodHint(): string | undefined {
-    const method = this.formGroup.controls.method.value;
-    return this.selectedSourceGroup?.methods.find((m) => m.format === method)?.hint;
   }
 
   protected get keeperMethod(): "direct" | "csv" | "json" | undefined {

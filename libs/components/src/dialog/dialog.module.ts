@@ -4,6 +4,9 @@ import { NgModule } from "@angular/core";
 import { DialogComponent } from "./dialog/dialog.component";
 import { DialogService } from "./dialog.service";
 import { DialogCloseDirective } from "./directives/dialog-close.directive";
+import { DialogHeaderIconTileDirective } from "./directives/dialog-header-icon-tile.directive";
+import { DialogHeaderImageDirective } from "./directives/dialog-header-image.directive";
+import { DialogTitleContainerDirective } from "./directives/dialog-title-container.directive";
 import {
   DialogFooterDirective,
   IconDirective,
@@ -15,6 +18,9 @@ import {
     CdkDialogModule,
     DialogCloseDirective,
     DialogComponent,
+    DialogHeaderIconTileDirective,
+    DialogHeaderImageDirective,
+    DialogTitleContainerDirective,
     SimpleDialogComponent,
     IconDirective,
     DialogFooterDirective,
@@ -23,6 +29,9 @@ import {
     CdkDialogModule,
     DialogCloseDirective,
     DialogComponent,
+    DialogHeaderIconTileDirective,
+    DialogHeaderImageDirective,
+    DialogTitleContainerDirective,
     IconDirective,
     DialogFooterDirective,
     SimpleDialogComponent,

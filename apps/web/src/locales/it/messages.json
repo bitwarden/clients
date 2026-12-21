@@ -633,6 +633,30 @@
   "authenticatorKey": {
     "message": "Chiave di autenticazione"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "Opzioni di riempimento automatico"
   },
@@ -651,7 +675,7 @@
   },
   "desktopApp": {
     "message": "Desktop app",
-    "description": "Label for a field that shows an application installed on the computer that the item is paired with."
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
     "message": "Desktop app $COUNT$",
@@ -663,6 +687,14 @@
       }
     }
   },
+  "invalidAppPairing": {
+    "message": "Invalid app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
+  },
   "websiteAdded": {
     "message": "Sito web aggiunto"
   },
@@ -671,9 +703,6 @@
   },
   "addWebsiteOrApp": {
     "message": "Add website or app"
-  },
-  "app": {
-    "message": "App"
   },
   "deleteWebsite": {
     "message": "Elimina sito web"
@@ -944,8 +973,28 @@
   "folderName": {
     "message": "Nome cartella"
   },
-  "folderHintText": {
-    "message": "Annida una cartella aggiungendo il nome della cartella superiore seguito da un “/”. Esempio: Social/Forums"
+  "nestFolderUnder": {
+    "message": "Nest folder under"
+  },
+  "nestFolderUnderNone": {
+    "message": "None",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "/ is not allowed in folder names. Remove the /."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (Deleted)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
   },
   "deleteFolderPermanently": {
     "message": "Sei sicuro di voler eliminare definitivamente questo cartella?"
@@ -1080,6 +1129,18 @@
   },
   "resetSearch": {
     "message": "Svuota ricerca"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "Clear by clicking here or pressing Esc.",
@@ -1471,6 +1532,21 @@
   "attachments": {
     "message": "Allegati"
   },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Upload and attach your important documents to items in your vault."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passports and other IDs"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digital receipts"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Tax forms"
+  },
   "select": {
     "message": "Seleziona"
   },
@@ -1659,9 +1735,6 @@
   "share": {
     "message": "Condividi"
   },
-  "moveToOrganization": {
-    "message": "Sposta in organizzazione"
-  },
   "valueCopied": {
     "message": "$VALUE$ copiata",
     "description": "Value has been copied to the clipboard.",
@@ -1803,9 +1876,6 @@
   "me": {
     "message": "Io"
   },
-  "myItems": {
-    "message": "I miei elementi"
-  },
   "myItemsV2": {
     "message": "My items"
   },
@@ -1841,6 +1911,12 @@
   },
   "selectRow": {
     "message": "Select row"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
   },
   "showingItemRange": {
     "message": "Showing $START$ - $END$ of $TOTAL$",
@@ -1879,6 +1955,10 @@
         "example": "12"
       }
     }
+  },
+  "itemSingular": {
+    "message": "1 item",
+    "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "clearAll": {
     "message": "Clear all"
@@ -2101,9 +2181,6 @@
   "deleteSelection": {
     "message": "Delete selection"
   },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "The selected items and collections will be permanently deleted."
-  },
   "deleteFolder": {
     "message": "Elimina cartella"
   },
@@ -2143,11 +2220,17 @@
   "deletedItems": {
     "message": "Elementi eliminati"
   },
-  "movedItem": {
-    "message": "Item moved"
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "movedItems": {
-    "message": "Elementi spostati"
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
+  },
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "overwritePasswordConfirmation": {
     "message": "Sei sicuro di voler sovrascrivere la password corrente?"
@@ -2703,9 +2786,6 @@
   "noPermissionToViewAllCollectionItems": {
     "message": "Non hai i permessi necessari per visualizzare tutti gli elementi in questa raccolta."
   },
-  "youDoNotHavePermissions": {
-    "message": "Non hai l'autorizzazione per l'accesso a questa raccolta"
-  },
   "youDoNotHavePermissionsSharedFolder": {
     "message": "You do not have permissions to this shared folder",
     "description": "VFO1 terminology feature flag variant of youDoNotHavePermissions"
@@ -2762,9 +2842,6 @@
   },
   "newOrganization": {
     "message": "Nuova organizzazione"
-  },
-  "newVault": {
-    "message": "New vault"
   },
   "addPlan": {
     "message": "Add plan"
@@ -2929,35 +3006,8 @@
       }
     }
   },
-  "deleteSelectedCollectionsDesc": {
-    "message": "$COUNT$ raccolte selezionate saranno eliminate definitivamente.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "150"
-      }
-    }
-  },
   "deleteSelectedConfirmation": {
     "message": "Sei sicuro di voler continuare?"
-  },
-  "deleteCollection": {
-    "message": "Delete collection"
-  },
-  "deleteCollectionsCount": {
-    "message": "Delete $COUNT$ collections",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "This collection will be permanently deleted."
-  },
-  "deleteCollectionsDesc": {
-    "message": "These collections will be permanently deleted."
   },
   "moveSelectedItemsDesc": {
     "message": "Scegli una cartella in cui vuoi aggiungere i $COUNT$ elementi selezionati.",
@@ -3000,6 +3050,10 @@
   },
   "warning": {
     "message": "Attenzione"
+  },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
   },
   "confirmVaultExport": {
     "message": "Conferma esportazione della cassaforte"
@@ -3068,6 +3122,103 @@
   },
   "filePasswordInvalid": {
     "message": "Enter a valid file password."
+  },
+  "filePasswordInvalidV2": {
+    "message": "Invalid file password."
+  },
+  "importPasteContent": {
+    "message": "Paste content"
+  },
+  "importFileLabel": {
+    "message": "Import file"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "See detailed $NAME$ instructions on our",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "help site"
+  },
+  "importPasteContentRequired": {
+    "message": "Add the text you want to import."
+  },
+  "importFileRequired": {
+    "message": "Select a $TYPES$ file to upload.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is formatted incorrectly. Copy and paste the file data."
+  },
+  "importFileStructureInvalid": {
+    "message": "File formatted incorrectly. Check your file and try again."
+  },
+  "importFileEmpty": {
+    "message": "Import file is empty"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryption key does not match the key used to export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Importing encrypted files is currently not supported."
+  },
+  "importTooMuchData": {
+    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+  },
+  "noSourcesMatch": {
+    "message": "No sources match “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifactor authentication cancelled."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifactor authentication failed."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "No LastPass data found."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Incorrect username or password."
   },
   "filePasswordProtectedSubtitle": {
     "message": "The file uploaded is password protected. Enter the password to continue."
@@ -3489,6 +3640,42 @@
       }
     }
   },
+  "importSuccessful": {
+    "message": "Import successful"
+  },
+  "importConfirmationBody": {
+    "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "You’ve successfully imported 1 item into Bitwarden."
+  },
+  "importConfirmationTipLabel": {
+    "message": "Tip:"
+  },
+  "importDeleteFileTip": {
+    "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
+  },
+  "importingTitle": {
+    "message": "Importing"
+  },
+  "importingDescription": {
+    "message": "This process may take a few minutes."
+  },
   "dataExportSuccess": {
     "message": "Dati esportati"
   },
@@ -3705,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -3716,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -4354,6 +4535,12 @@
   "twoStepLoginDesc": {
     "message": "Proteggi il tuo account richiedendo un passaggio aggiuntivo all'accesso."
   },
+  "twoFactorUpgradeTitle": {
+    "message": "Log in with your favorite 2FA provider"
+  },
+  "twoFactorUpgradeDescription": {
+    "message": "Connect a YubiKey or Duo code to protect your vault. No one gets in without the key."
+  },
   "twoStepLoginTeamsDesc": {
     "message": "Abilita la verifica in due passaggi per la tua organizzazione."
   },
@@ -4375,9 +4562,6 @@
   },
   "restrictedItemTypePolicy": {
     "message": "Rimuovi l'elemento carta"
-  },
-  "restrictedItemTypePolicyDescV2": {
-    "message": "Do not allow members to create and store credit card items in their vaults. When this policy is turned on, existing cards will be automatically hidden."
   },
   "restrictedItemTypePolicyDescVfo1": {
     "message": "Do not allow members to create and store credit card items. When this policy is turned on, existing cards will be automatically hidden.",
@@ -4672,9 +4856,23 @@
     "message": "Identifica e correggi problemi di sicurezza nei tuoi account online cliccando sui rapporti qui sotto.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
-  "orgsReportsDesc": {
-    "message": "Identifica e correggi problemi di sicurezza negli account della tua organizzazione cliccando sui rapporti qui sotto.",
-    "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
+  "reportsUpgradeTitle": {
+    "message": "Find and fix security risks with reports"
+  },
+  "reportsUpgradeDescription": {
+    "message": "Health reports scan every item in your vault and flag what to fix."
+  },
+  "reportsUnlockWeakReusedExposed": {
+    "message": "Weak, reused, and exposed passwords"
+  },
+  "reportsUnlockUnsecureWebsites": {
+    "message": "Unsecure websites"
+  },
+  "reportsUnlockInactive2fa": {
+    "message": "Inactive two-step login"
+  },
+  "reportsRunReport": {
+    "message": "Run report"
   },
   "orgsReportsDescV2": {
     "message": "Identify and close security gaps in your organization vault by clicking the reports below.",
@@ -4990,6 +5188,9 @@
   },
   "premiumUpdated": {
     "message": "Hai effettuato l'aggiornamento a Premium."
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium"
   },
   "premiumUpgradeUnlockFeatures": {
     "message": "Passa a Premium e sblocca alcune funzionalità utili."
@@ -5494,6 +5695,9 @@
   "contactSupportShort": {
     "message": "Contatta l'assistenza"
   },
+  "contactSupportSentenceCase": {
+    "message": "Contact support"
+  },
   "updatedPaymentMethod": {
     "message": "Metodo di pagamento aggiornato."
   },
@@ -5521,12 +5725,6 @@
   "accountEmailMustBeVerified": {
     "message": "L'email del tuo account deve essere verificata."
   },
-  "newOrganizationDesc": {
-    "message": "Le organizzazioni ti consentono di condividere parti della tua cassaforte con altri e di gestire gli utenti correlati per un'entità specifica come una famiglia, un piccolo team, o una grande azienda."
-  },
-  "generalInformation": {
-    "message": "Informazioni generali"
-  },
   "organizationName": {
     "message": "Nome organizzazione"
   },
@@ -5541,9 +5739,6 @@
   },
   "businessName": {
     "message": "Nome commerciale"
-  },
-  "chooseYourPlan": {
-    "message": "Scegli un piano"
   },
   "choosePlan": {
     "message": "Choose plan"
@@ -5643,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "Limitato a $COUNT$ raccolte",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "Limited to $COUNT$ shared folders",
     "placeholders": {
@@ -5672,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "Aggiungi e condividi con utenti illimitati"
-  },
-  "createUnlimitedCollections": {
-    "message": "Crea raccolte illimitate"
   },
   "createUnlimitedSharedFolders": {
     "message": "Create unlimited shared folders"
@@ -5718,15 +5901,6 @@
       }
     }
   },
-  "trialThankYou": {
-    "message": "Grazie per esserti iscritto a Bitwarden con il piano $PLAN$!",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "trialSecretsManagerThankYou": {
     "message": "Grazie per esserti iscritto al Secrets Manager di Bitwarden con il piano $PLAN$!",
     "placeholders": {
@@ -5735,22 +5909,6 @@
         "example": "Teams"
       }
     }
-  },
-  "trialPaidInfoMessageSpecificTrialLength": {
-    "message": "Your $PLAN$ $TRIAL_LENGTH$ day free trial will be converted to a paid subscription after $TRIAL_LENGTH$ days.",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      },
-      "trial_length": {
-        "content": "$2",
-        "example": "7"
-      }
-    }
-  },
-  "trialConfirmationEmail": {
-    "message": "Abbiamo inviato un'email di conferma all'email di fatturazione del vostro team: "
   },
   "trialIncludesPrivilegedControls": {
     "message": "Your trial includes Privileged Controls."
@@ -5797,6 +5955,12 @@
   },
   "organizationReadyToGo": {
     "message": "La tua nuova organizzazione è pronta!"
+  },
+  "trialStarted": {
+    "message": "Trial started"
+  },
+  "trialActive": {
+    "message": "Your free trial is now active."
   },
   "organizationUpgraded": {
     "message": "Organizzazione aggiornata"
@@ -5854,6 +6018,12 @@
   },
   "addGroup": {
     "message": "Aggiungi gruppo"
+  },
+  "addGroupsToUseThisFilter": {
+    "message": "Add groups to use this filter."
+  },
+  "addSharedFoldersToUseThisFilter": {
+    "message": "Add shared folders to use this filter."
   },
   "editGroup": {
     "message": "Modifica gruppo"
@@ -5942,9 +6112,6 @@
   "ssoExternalIdDesc": {
     "message": "L'ID esterno SSO è un riferimento non crittografato che collega Bitwarden e il provider SSO."
   },
-  "nestCollectionUnder": {
-    "message": "Annida raccolta sotto"
-  },
   "nestSharedFolderUnder": {
     "message": "Nest shared folder under",
     "description": "VFO1 terminology feature flag variant of nestCollectionUnder"
@@ -5961,15 +6128,9 @@
   "editCollection": {
     "message": "Modifica raccolta"
   },
-  "viewCollection": {
-    "message": "Visualizza raccolta"
-  },
   "viewSharedFolder": {
     "message": "View shared folder",
     "description": "VFO1 terminology feature flag variant of viewCollection"
-  },
-  "collectionInfo": {
-    "message": "Informazioni raccolta"
   },
   "deleteCollectionConfirmation": {
     "message": "Sei sicuro di voler eliminare questa raccolta?"
@@ -5980,6 +6141,9 @@
   },
   "editMember": {
     "message": "Modifica membro"
+  },
+  "viewMember": {
+    "message": "View member"
   },
   "fieldOnTabRequiresAttention": {
     "message": "Un campo nella scheda '$TAB$' richiede la tua attenzione.",
@@ -5992,9 +6156,6 @@
   },
   "invite": {
     "message": "Invita"
-  },
-  "inviteUserDesc": {
-    "message": "Invita un nuovo utente alla tua organizzazione inserendo il suo indirizzo email dell'account Bitwarden qui sotto. Se non ha già un account Bitwarden, gli sarà richiesto di creare un nuovo account."
   },
   "inviteUserDescription": {
     "message": "Invita nuovi utenti alla tua organizzazione inserendo i loro indirizzi email qui sotto."
@@ -6058,15 +6219,6 @@
   "owner": {
     "message": "Proprietario"
   },
-  "ownerAriaLabel": {
-    "message": "Owner $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
-      }
-    }
-  },
   "vaultAriaLabel": {
     "message": "Vault $NAME$",
     "placeholders": {
@@ -6088,14 +6240,8 @@
   "adminDesc": {
     "message": "Gestisci l'accesso all'organizzazione, tutte le raccolte, i membri, i rapporti e le impostazioni di sicurezza"
   },
-  "adminRoleDesc": {
-    "message": "Manage all collections, members, reporting, and security settings"
-  },
   "user": {
     "message": "Utente"
-  },
-  "userDesc": {
-    "message": "Accedi e aggiungi elementi alle raccolte assegnate"
   },
   "all": {
     "message": "Tutti"
@@ -6533,15 +6679,6 @@
       }
     }
   },
-  "viewCollectionWithName": {
-    "message": "Visualizza raccolta - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
-  },
   "editItemWithName": {
     "message": "Modifica elemento - $NAME$",
     "placeholders": {
@@ -6731,6 +6868,15 @@
       }
     }
   },
+  "addedSharedFolderId": {
+    "message": "Shared folder added $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "Server Passwords"
+      }
+    }
+  },
   "createdSharedFolderId": {
     "message": "Created shared folder $ID$.",
     "placeholders": {
@@ -6759,15 +6905,6 @@
       }
     },
     "description": "VFO1 terminology feature flag variant of editedCollectionId"
-  },
-  "deletedCollections": {
-    "message": "Raccolte eliminate"
-  },
-  "collectionDeleted": {
-    "message": "Collection deleted"
-  },
-  "collectionsDeleted": {
-    "message": "Collections deleted"
   },
   "deletedCollectionId": {
     "message": "Raccolta $ID$ eliminata.",
@@ -7035,15 +7172,6 @@
       }
     }
   },
-  "editedCollectionsForItem": {
-    "message": "Raccolte per elemento $ID$ modificate.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Google"
-      }
-    }
-  },
   "editedSharedFoldersForItem": {
     "message": "Edited shared folders for item $ID$.",
     "placeholders": {
@@ -7166,8 +7294,8 @@
       }
     }
   },
-  "removedOrganizationId": {
-    "message": "Organizzazione $ID$ rimossa.",
+  "unlinkedOrganizationId": {
+    "message": "Unlinked organization $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7175,8 +7303,8 @@
       }
     }
   },
-  "removedOrganizationIdWithName": {
-    "message": "Removed $ORGNAME$ vault $ID$.",
+  "unlinkedOrganizationIdWithName": {
+    "message": "Unlinked $ORGNAME$ vault $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7203,6 +7331,59 @@
       "id": {
         "content": "$1",
         "example": "Google"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "acceptedInvitationUserId": {
+    "message": "User $ID$ accepted invitation.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdName": {
+    "message": "Edited organization $ID$ name.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdNameWithName": {
+    "message": "Edited organization $ORGNAME$ ($ID$) name.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "changedSeatsForOrganizationId": {
+    "message": "Changed seats for organization $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "changedSeatsForOrganizationIdWithName": {
+    "message": "Changed seats for organization $ORGNAME$ ($ID$).",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
       },
       "orgname": {
         "content": "$2",
@@ -7339,9 +7520,6 @@
   },
   "groupAccess": {
     "message": "Gruppo di accesso"
-  },
-  "groupAccessUserDesc": {
-    "message": "Concedi ai membri accesso alle raccolte aggiungendoli a uno o più gruppi."
   },
   "invitedUsers": {
     "message": "Utenti invitati"
@@ -7620,17 +7798,11 @@
   "openOrgInviteAcceptResetPasswordKeyRequired": {
     "message": "Something went wrong, please reload the page to try again."
   },
-  "openOrgInviteAcceptSingleOrgOtherOrg": {
-    "message": "An organization you are already a member of only allows its members to belong to one organization."
-  },
   "openOrgInviteAcceptSingleOrgErrorOtherOrg": {
     "message": "The organization you are already a member of only allows its members to access one shared vault."
   },
   "openOrgInviteAcceptSingleOrgErrorTargetOrg": {
     "message": "The organization you are trying to join only allows its members to access one shared vault."
-  },
-  "openOrgInviteAcceptSingleOrgTargetOrg": {
-    "message": "The organization you are trying to join only allows its members to belong to one organization."
   },
   "openOrgInviteAcceptTwoFactorRequired": {
     "message": "You must set up two-step login in order to join this organization."
@@ -7694,6 +7866,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "Aggiorna le impostazioni di crittografia"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "runDiagnosticsAction": {
+    "message": "Run diagnostics"
   },
   "updateEncryptionSettingsDesc": {
     "message": "Le impostazioni di crittografia consigliate miglioreranno la sicurezza del tuo account. Inserisci la password principale per aggiornare."
@@ -8240,8 +8421,8 @@
   "acceptInviteWithMasterPassword": {
     "message": "To finish accepting this invitation, log in with your master password."
   },
-  "ssoLoginRequiresInviteAcceptance": {
-    "message": "You cannot log in with SSO until you have accepted an invitation to join $ORGANIZATION_NAME$.",
+  "checkYourEmailToFinishJoiningOrg": {
+    "message": "Check your email to finish joining $ORGANIZATION_NAME$.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8249,8 +8430,11 @@
       }
     }
   },
-  "ssoStagedOrgUserDirectInviteEmailSent": {
-    "message": "Check your email to finish joining $ORGANIZATION_NAME$.",
+  "couldntCompleteLogin": {
+    "message": "Couldn't complete login"
+  },
+  "ssoOrgInviteRequiredContactAdmin": {
+    "message": "You need to be invited to $ORGANIZATION_NAME$ in order to join and view its Bitwarden vault. Contact your admin for help.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8358,6 +8542,9 @@
     "message": "selected",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
+  "noActionsAvailable": {
+    "message": "No actions available"
+  },
   "recommended": {
     "message": "Consigliato"
   },
@@ -8374,6 +8561,37 @@
   "good": {
     "message": "Buona",
     "description": "ex. A good password. Scale: Very Weak -> Weak -> Good -> Strong"
+  },
+  "reused": {
+    "message": "Reused",
+    "description": "ex. A password that is reused across multiple logins."
+  },
+  "exposed": {
+    "message": "Exposed",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "changePassword": {
+    "message": "Change password"
+  },
+  "passwordExposedInDataBreach": {
+    "message": "Password exposed in data breach.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "Password is too short or simple.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "Password reused for several logins.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "At risk",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "Your organization asked you to change this password.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
     "message": "Debole",
@@ -8806,18 +9024,12 @@
   "singleOrgPolicyDescListVfo1": {
     "message": "Members cannot join other organization vaults."
   },
-  "singleOrgPolicyDescV2": {
-    "message": "Members of this organization cannot join other organizations. Existing members who belong to other organizations will have their access revoked when this policy is enabled. This policy won't be enforced for owners and admins."
-  },
   "singleOrgPolicyDescV2Vfo1": {
     "message": "Members cannot join other organization vaults. Existing members who belong to other organizations will have their access revoked when this policy is enabled. This policy won't be enforced for owners and admins.",
     "description": "VFO1 terminology variant of 'singleOrgPolicyDescV2'"
   },
   "singleOrgBlockCreateMessage": {
     "message": "La tua organizzazione corrente ha una politica che non ti consente di unirti ad altre organizzazioni. Contatta gli amministratori della tua organizzazione o registrati da un altro account Bitwarden."
-  },
-  "singleOrgPolicyMemberWarning": {
-    "message": "I membri non conformi entreranno in stato 'revocato' finché non lasceranno tutte le altre organizzazioni. Gli amministratori sono esenti e possono ripristinare i membri una volta soddisfatta la conformità."
   },
   "requireSso": {
     "message": "Richiedi autenticazione Single Sign-On"
@@ -8829,9 +9041,6 @@
   "requireSsoPolicyDescListV2Vfo1": {
     "message": "Require members to log in using SSO.",
     "description": "'SSO' is an abbreviation of 'single sign-on'."
-  },
-  "requireSsoPolicyTitle": {
-    "message": "Require single sign-on (SSO)"
   },
   "requireSsoPolicyDescV2": {
     "message": "Require members to log in using SSO. This policy won't be enforced for owners and admins."
@@ -8845,9 +9054,6 @@
   "requireSsoPolicyReqV2Vfo1": {
     "message": "You must enable the single organization membership policy before enabling this one.",
     "description": "VFO1 terminology variant of 'requireSsoPolicyReqV2'"
-  },
-  "requireSingleOrganizationPolicy": {
-    "message": "You must enable the single organization policy before enabling this one."
   },
   "requireSingleOrganizationPolicyVfo1": {
     "message": "You must enable the single organization membership policy before enabling this one.",
@@ -8962,6 +9168,10 @@
   },
   "deleteSendPermanentConfirmation": {
     "message": "Sicuro di voler eliminare definitivamente questo Send?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "deleteSendConfirmation": {
+    "message": "Are you sure you want to delete this Send?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deletionDate": {
@@ -9133,6 +9343,12 @@
   "addEmergencyContact": {
     "message": "Aggiungi contatto di emergenza"
   },
+  "emergencyContactUpgradeTitle": {
+    "message": "Add a trusted contact as a backup"
+  },
+  "emergencyContactUpgradeDescription": {
+    "message": "Designate a trusted person to access your vault in an emergency where you are locked out."
+  },
   "designatedEmergencyContacts": {
     "message": "Designato come contatto di emergenza"
   },
@@ -9260,15 +9476,9 @@
       }
     }
   },
-  "centralizeDataOwnership": {
-    "message": "Centralizza la proprietà dell'organizzazione"
-  },
   "centralizeDataOwnershipVfo1": {
     "message": "Centralized organization ownership",
     "description": "VFO1 terminology variant of 'centralizeDataOwnership'"
-  },
-  "centralizeDataOwnershipDesc": {
-    "message": "Tutti gli elementi membri saranno di proprietà e gestiti dall'organizzazione. Gli amministratori e i proprietari sono esenti. "
   },
   "centralizeDataOwnershipDescListVfo1": {
     "message": "All member items will be owned and managed by the organization."
@@ -9305,15 +9515,9 @@
     "message": "All member items will be owned and managed by the organization. This policy won't be enforced for owners and admins. ",
     "description": "Replaces centralizeDataOwnershipDescV2 to avoid duplicating the 'Learn more about' text already present in the adjacent centralizeDataOwnershipContentAnchor link"
   },
-  "centralizeDataOwnershipBenefit3V2": {
-    "message": "Give all users a dedicated “My Items” space for managing their own logins."
-  },
   "centralizeDataOwnershipBenefit3Vfo1": {
     "message": "Give all users a dedicated My items space for managing their own logins.",
     "description": "VFO1 terminology variant of 'centralizeDataOwnershipBenefit3V2'"
-  },
-  "promptUsersToMoveItemsV2": {
-    "message": "Prompt users to move their vault items to the organization"
   },
   "promptUsersToMoveItemsVfo1": {
     "message": "Prompt users to move their My vault items to the organization",
@@ -9359,10 +9563,6 @@
   "automaticUserConfirmation": {
     "message": "Conferma automatica degli utenti"
   },
-  "autoConfirmDescription": {
-    "message": "I nuovi utenti invitati ad accedere all'organizzazione saranno automaticamente confermati quando il dispositivo di un amministratore è sbloccato.",
-    "description": "This is the description of the policy as it appears in the 'Policies' page"
-  },
   "autoConfirmDescriptionVfo1": {
     "message": "New users invited to the organization vault will be automatically confirmed when an admin’s device is unlocked.",
     "description": "VFO1 terminology variant of 'autoConfirmDescription', shown in the policies list"
@@ -9384,10 +9584,6 @@
   "autoConfirmExtensionOpened": {
     "message": "L'estensione del browser Bitwarden è stata aperta con successo. Ora è possibile attivare l'impostazione di conferma automatica dell'utente."
   },
-  "autoConfirmPolicyEditDescription": {
-    "message": "I nuovi utenti invitati ad accedere all'organizzazione saranno automaticamente confermati quando il dispositivo di un amministratore è sbloccato. Prima di attivare questa funzione, leggi attentamente e conferma di accettare quanto segue: ",
-    "description": "This is the description of the policy as it appears inside the policy edit dialog"
-  },
   "autoConfirmPolicyEditDescriptionVfo1": {
     "message": "New users invited to the organization vault will be automatically confirmed when an admin’s device is unlocked. Before turning on this policy, please review and agree to the following: ",
     "description": "VFO1 terminology variant of 'autoConfirmPolicyEditDescription'"
@@ -9402,22 +9598,13 @@
     "message": "Scopri i rischi",
     "description": "The is the link copy for the first check box option in the edit policy dialog"
   },
-  "autoConfirmSingleOrgRequired": {
-    "message": "È richiesto il Single Sign-On (SSO)."
-  },
   "autoConfirmSingleOrgRequiredVfo1": {
     "message": "Single organization vault policy required. ",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequired'"
   },
-  "autoConfirmSingleOrgRequiredDesc": {
-    "message": "Tutti i membri devono appartenere esclusivamente a questa organizzazione per attivare questa automazione."
-  },
   "autoConfirmSingleOrgRequiredDescVfo1": {
     "message": "All members must only belong to this organization vault to activate this automation.",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequiredDesc'"
-  },
-  "autoConfirmSingleOrgExemption": {
-    "message": "La politica di organizzazione unica si estenderà a tutti i ruoli. "
   },
   "autoConfirmSingleOrgExemptionVfo1": {
     "message": "Single organization vault policy will extend to all roles. ",
@@ -9538,6 +9725,39 @@
   },
   "desktopAppAutofillPolicyDrawerDesc": {
     "message": "Turn on desktop app autofill by default for all members. You can set a keyboard shortcut and choose whether members must confirm before it fills. This feature is in beta."
+  },
+  "keyboardShortcut": {
+    "message": "Keyboard shortcut"
+  },
+  "appAutofillShortcut": {
+    "message": "App autofill shortcut"
+  },
+  "appAutofillShortcutDesc": {
+    "message": "Members can change this keyboard shortcut at any time."
+  },
+  "autotypeDefaultShortcutDesc": {
+    "message": "Use the Bitwarden default shortcut: $SHORTCUT$.",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1",
+        "example": "Ctrl + Alt + B"
+      }
+    }
+  },
+  "autotypeCustomShortcutDesc": {
+    "message": "Enter your own custom shortcut."
+  },
+  "defaultKeyboardShortcutPolicyHint": {
+    "message": "Include Ctrl, Alt, or Win and at least 1 letter."
+  },
+  "alwaysAskBeforeFilling": {
+    "message": "Always ask before filling"
+  },
+  "alwaysAskBeforeFillingDesc": {
+    "message": "Always show members a confirmation prompt when the desktop shortcut is entered."
+  },
+  "invalidShortcut": {
+    "message": "Invalid shortcut"
   },
   "disableSend": {
     "message": "Rimuovi Send"
@@ -10095,9 +10315,6 @@
   "accountRecoverySingleOrgRequirementDesc": {
     "message": "La politica aziendale per l'organizzazione unica deve essere attivata prima di attivare questa politica."
   },
-  "accountRecoveryPolicySingleOrgReqV2": {
-    "message": "You must enable the single organization policy before enabling this one."
-  },
   "accountRecoveryPolicySingleOrgReqV2Vfo1": {
     "message": "You must enable the single organization membership policy before enabling this one.",
     "description": "VFO1 terminology variant of 'accountRecoveryPolicySingleOrgReqV2'"
@@ -10610,9 +10827,6 @@
   "disableExport": {
     "message": "Rimuovi esportazione"
   },
-  "disablePersonalVaultExportDescriptionV2": {
-    "message": "Do not allow members to export data from their individual vaults. This policy won't be enforced for owners and admins."
-  },
   "disablePersonalVaultExportDescriptionVfo1": {
     "message": "Do not allow members to export their vault data. This policy won't be enforced for owners and admins.",
     "description": "VFO1 terminology variant of 'disablePersonalVaultExportDescriptionV2'"
@@ -10629,9 +10843,6 @@
   },
   "enableAutofillOnPageLoad": {
     "message": "Enable autofill on page load"
-  },
-  "activateAutofillPolicyDescription": {
-    "message": "Attiva il completamento automatico sulla pagina di caricamento delle impostazioni dell'estensione browser per tutti i membri nuovi ed esistenti."
   },
   "activateAutofillPolicyDescriptionListVfo1": {
     "message": "Enable autofill on page load setting in the browser extension for all members."
@@ -10774,26 +10985,14 @@
   "sponsoredFamilies": {
     "message": "Bitwarden Families gratis"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "Famiglie sponsorizzate"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "Non-member redemptions"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "Nessuna famiglia sponsorizzata"
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "No redemptions yet"
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "Sponsored non-member families plans will display here"
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "No non-members have redeemed the Sponsored Family Plan."
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "I membri della tua organizzazione potrebbero ricevere l'abilitazione gratuita delle famiglie Bitwarden. Puoi sponsorizzare le famiglie Bitwarden gratuite per i dipendenti che non sono membri della tua organizzazione Bitwarden. Sponsorizzare un non-membro richiede un posto disponibile all'interno della tua organizzazione."
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "Your members are eligible to redeem a Sponsored Families Plan. You can sponsor a Families plan for employees who are not members of your Bitwarden organization, but this will require available seats within your organization."
@@ -10801,26 +11000,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "Se rimuovi una sponsorizzazione attiva, un posto all'interno della tua organizzazione sarà disponibile dopo la data di rinnovo."
   },
-  "sponsoredFamiliesEligible": {
-    "message": "Tu e la tua famiglia siete idonei per Bitwarden Families gratis. Riscatta con la tua email personale per mantenere i tuoi dati al sicuro anche quando non sei a lavoro."
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "You and your family are eligible for a Sponsored Families Plan at no additional cost to you. Redeem this plan with your personal email to keep your data secure and separate from your Bitwarden work account."
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "Riscatta oggi il tuo piano Bitwarden Families gratis per mantenere i tuoi dati al sicuro anche quando non sei al lavoro."
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "Il piano Bitwarden per famiglie include"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "The Bitwarden Families plan includes"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "Accesso Premium fino a 6 utenti"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "Raccolte condivise per i membri della famiglia"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "Shared folders for family members"
@@ -10855,9 +11045,6 @@
   "redeem": {
     "message": "Riscuoti"
   },
-  "sponsoredFamiliesSelectOffer": {
-    "message": "Seleziona l'organizzazione che desideri sponsorizzare"
-  },
   "selectAFamilyVault": {
     "message": "Select a family vault"
   },
@@ -10869,9 +11056,6 @@
   },
   "sponsoredFamiliesLeaveCopy": {
     "message": "Se rimuovi un'offerta o sei rimosso dall'organizzazione sponsor, il tuo piano Families scadrà alla prossima data di rinnovo."
-  },
-  "acceptBitwardenFamiliesHelp": {
-    "message": "Accetta l'offerta per un'organizzazione esistente o crea una nuova organizzazione Families."
   },
   "acceptSponsoredFamiliesPlanHelp": {
     "message": "$ORGANIZATION$ has sponsored a free Bitwarden Families plan for you! You can apply your complimentary plan to an existing family vault or create a new one.",
@@ -10901,9 +11085,6 @@
         "example": "You must have at least one existing Families organization."
       }
     }
-  },
-  "sponsoredFamiliesOffer": {
-    "message": "Accetta Bitwarden Families gratis"
   },
   "acceptSponsoredFamiliesPlan": {
     "message": "Accept Sponsored Families Plan"
@@ -11076,18 +11257,11 @@
   "migratedKeyConnector": {
     "message": "Migrato al Key Connector"
   },
-  "paymentSponsored": {
-    "message": "Fornisci un metodo di pagamento da associare all'organizzazione. Non ti addebiteremo nulla a meno che non selezioni funzionalità aggiuntive o la tua sponsorizzazione scada. "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "Please provide a payment method to associate with your family vault. Don't worry, we won't charge you anything unless you select additional features or your sponsorship expires.",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "Please provide a payment method to associate with your family vault. Don't worry, we won't charge you anything unless you select additional features or your sponsorship expires."
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "L'offerta di sponsorizzazione è scaduta. Puoi eliminare l'organizzazione che hai creato per evitare un addebito al termine del periodo di prova di 7 giorni. Altrimenti, puoi chiudere questo pop-up per mantenere l'organizzazione e assumerti la responsabilità della fatturazione."
-  },
-  "newFamiliesOrganization": {
-    "message": "Nuova organizzazione Families"
   },
   "createVault": {
     "message": "Create vault"
@@ -11329,6 +11503,9 @@
   },
   "masterPassword": {
     "message": "Password principale"
+  },
+  "passkeys": {
+    "message": "Passkeys"
   },
   "security": {
     "message": "Sicurezza"
@@ -11918,6 +12095,15 @@
   },
   "tooManyEmailsForRemainingSeats": {
     "message": "Only $COUNT$ seats remain. Remove an email address, or upgrade your plan.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "Only $COUNT$ seats left. Remove some email addresses, or contact support to add seats.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -12525,20 +12711,11 @@
   "groupInfo": {
     "message": "Informazioni sul gruppo"
   },
-  "editGroupMembersDesc": {
-    "message": "Concedi ai membri accesso alle raccolte assegnate al gruppo."
-  },
   "editGroupMembersDescSharedFolders": {
     "message": "Grant members access to the group's assigned shared folders."
   },
-  "editGroupCollectionsDesc": {
-    "message": "Concedi accesso alle raccolte aggiungendo gli utenti a questo gruppo."
-  },
   "editGroupSharedFoldersDesc": {
     "message": "Grant access to shared folders by adding them to this group."
-  },
-  "restrictedCollectionAssignmentDesc": {
-    "message": "Puoi assegnare solo le raccolte che gestisci."
   },
   "restrictedSharedFolderAssignmentDesc": {
     "message": "You can only assign shared folders you manage."
@@ -12576,9 +12753,6 @@
   "noSharedFolder": {
     "message": "No shared folder",
     "description": "VFO1 terminology feature flag variant of noCollection"
-  },
-  "noCollectionsAdded": {
-    "message": "Nessuna raccolta aggiunta"
   },
   "noSharedFoldersAdded": {
     "message": "No shared folders added"
@@ -12784,6 +12958,18 @@
   },
   "needsConfirmation": {
     "message": "Necessitano conferma"
+  },
+  "membersNeedConfirmation": {
+    "message": "$COUNT$ members need confirmation",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "memberNeedsConfirmation": {
+    "message": "1 member needs confirmation"
   },
   "memberRole": {
     "message": "Ruolo del membro"
@@ -13575,10 +13761,6 @@
     "message": "I membri non avranno bisogno di una parola d'accesso principale durante l'accesso con SSO. La parola d'accesso principale è rimpiazzata da una chiave di crittografia memorizzata nel dispositivo, rendendo il dispositivo attendibile. Il primo dispositivo in cui un membro crea i propri account e accesso sarà attendibile. I nuovi dispositivi dovranno essere approvati da un dispositivo fidato esistente o da un amministratore. La",
     "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
-  "memberDecryptionOptionTdeDescLink1": {
-    "message": "organizzazione singola",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
   "memberDecryptionOptionTdeDescVfo1Link1": {
     "message": "single organization vault",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Part of the sentence: 'The [single organization vault], [SSO required], and [Account recovery administration] policies will turn on automatically.'"
@@ -13602,26 +13784,6 @@
   "memberDecryptionOptionTdeDescVfo1Part4": {
     "message": "policies will turn on automatically.",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Closing text after the final policy link."
-  },
-  "memberDecryptionOptionTdeDescPart2": {
-    "message": "politica,",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink2": {
-    "message": "SSO obbligatorio",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart3": {
-    "message": "politica, e",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink3": {
-    "message": "Recupero account",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart4": {
-    "message": "la politica si attiverà quando questa opzione sarà utilizzata.",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
   "orgPermissionsUpdatedMustSetPassword": {
     "message": "Le autorizzazioni della tua organizzazione sono state aggiornate, obbligandoti a impostare una password principale.",
@@ -13656,11 +13818,33 @@
   "recoverAccount": {
     "message": "Recupera account"
   },
+  "recover": {
+    "message": "Recover",
+    "description": "Button in a member's row that opens the account recovery dialog."
+  },
+  "recoverAccountForMember": {
+    "message": "Recover account for $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alice Smith"
+      }
+    }
+  },
+  "noActionsForMember": {
+    "message": "No actions for $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alice Smith"
+      }
+    }
+  },
   "recoverAccountWarning": {
     "message": "When you reset the password or two-step login for this member, they'll be notified of the change and logged out."
   },
-  "accountRecoveryPolicyDescV2": {
-    "message": "Recover accounts when master password, two-step login, or trusted devices are forgotten or lost."
+  "recoverAccountRemovesFromOtherOrganizations": {
+    "message": "Recovering this account removes the user from their other organizations, except those they solely own."
   },
   "accountRecoveryPolicyWarningV2": {
     "message": "Existing accounts with master passwords will require members to self-enroll before administrators can recover their accounts."
@@ -13930,32 +14114,17 @@
   "sharedFolderManagement": {
     "message": "Shared folders settings"
   },
-  "collectionManagementDescription": {
-    "message": "Configura il comportamento delle raccolte per l'organizzazione"
-  },
   "sharedFolderManagementDescription": {
     "message": "Configure how shared folders behave within the organization vault."
-  },
-  "learnMoreAboutCollectionManagement": {
-    "message": "Learn more about collections"
   },
   "learnMoreAboutSharedFolderManagement": {
     "message": "Learn more about shared folders"
   },
-  "allowAdminAccessToAllCollectionItemsDescription": {
-    "message": "Consenti ai proprietari e agli amministratori di gestire tutti gli elementi e le raccolte dalla console di amministrazione"
-  },
   "allowAdminAccessToAllSharedFoldersDescription": {
     "message": "Allow owners and admins to manage all shared folders and items from the Admin Console"
   },
-  "restrictCollectionCreationDescription": {
-    "message": "Limita la creazione di raccolte ai proprietari e agli amministratori"
-  },
   "restrictSharedFolderCreationDescription": {
     "message": "Restrict shared folder creation to owners and admins"
-  },
-  "restrictCollectionDeletionDescription": {
-    "message": "Limita l'eliminazione delle raccolte ai proprietari e agli amministratori"
   },
   "restrictSharedFolderDeletionDescription": {
     "message": "Restrict shared folder deletion to owners and admins"
@@ -13967,9 +14136,6 @@
   "restrictItemDeletionDescriptionEnd": {
     "message": " permesso",
     "description": "This will be used as part of a larger sentence, broken up to allow styling of the middle portion. Full sentence: 'Restrict item deletion to members with the [Manage collection] permission'"
-  },
-  "updatedCollectionManagement": {
-    "message": "Impostazione di gestione della raccolta aggiornata"
   },
   "updatedSharedFolderManagement": {
     "message": "Updated shared folder management setting"
@@ -14005,9 +14171,6 @@
   "loggedInExclamation": {
     "message": "Accesso effettuato!"
   },
-  "assignCollectionAccess": {
-    "message": "Assegna accesso alla raccolta"
-  },
   "assignSharedFolderAccess": {
     "message": "Assign access",
     "description": "VFO1 terminology feature flag variant of assignCollectionAccess"
@@ -14018,15 +14181,9 @@
   "editedCollection": {
     "message": "Edited collection"
   },
-  "collectionEdited": {
-    "message": "Collection edited"
-  },
   "sharedFolderEdited": {
     "message": "Shared folder edited",
     "description": "VFO1 terminology feature flag variant of collectionEdited"
-  },
-  "collectionsEdited": {
-    "message": "Collections edited"
   },
   "sharedFoldersEdited": {
     "message": "Shared folders edited",
@@ -14060,26 +14217,8 @@
   "passkeyNotCopiedAlert": {
     "message": "La passkey non sarà copiata nell'elemento clonato. Vuoi continuare a clonare questo elemento?"
   },
-  "modifiedCollectionManagement": {
-    "message": "Modificata l'impostazione di gestione della raccolta $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "modifiedSharedFolderManagement": {
     "message": "Modified shared folder management setting $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionCreationEnabled": {
-    "message": "Attivata l'impostazione di limitazione della creazione di raccolte $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14096,15 +14235,6 @@
       }
     }
   },
-  "limitCollectionCreationDisabled": {
-    "message": "Limitazione della creazione di raccolte $ID$ disattivata.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderCreationDisabled": {
     "message": "Turned off Restrict shared folder creation setting $ID$.",
     "placeholders": {
@@ -14114,26 +14244,8 @@
       }
     }
   },
-  "limitCollectionDeletionEnabled": {
-    "message": "Attivata l'impostazione di limitazione dell'eliminazione di raccolte $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderDeletionEnabled": {
     "message": "Turned on Restrict shared folder deletion setting $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionDeletionDisabled": {
-    "message": "Limitazione dell'eliminazione di raccolte $ID$ disattivata.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14168,26 +14280,8 @@
       }
     }
   },
-  "allowAdminAccessToAllCollectionItemsEnabled": {
-    "message": "Gestione di tutte le raccolte e degli elementi $ID$ per proprietari e amministratori attivata.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "allowAdminAccessToAllSharedFolderItemsEnabled": {
     "message": "Turned on Allow owners and admins to manage all shared folders and items setting $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "allowAdminAccessToAllCollectionItemsDisabled": {
-    "message": "Gestione di tutte le raccolte e degli elementi $ID$ per proprietari e amministratori disattivata.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14255,43 +14349,25 @@
   "collectionAccessRestricted": {
     "message": "L'accesso alla raccolta è limitato"
   },
-  "readOnlyCollectionAccess": {
-    "message": "Non hai accesso alla gestione di questa raccolta."
-  },
   "readOnlySharedFolderAccess": {
     "message": "You do not have access to manage this shared folder.",
     "description": "VFO1 terminology feature flag variant of readOnlyCollectionAccess"
-  },
-  "grantManageCollectionWarningTitle": {
-    "message": "Permessi di gestione raccolte mancanti"
   },
   "grantManagePermissionsWarningTitle": {
     "message": "Missing Manage Permissions",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarningTitle. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
   },
-  "grantManageCollectionWarning": {
-    "message": "Concedi i permessi per la gestione completa della raccolta, inclusa l'eliminazione."
-  },
   "grantManagePermissionsWarning": {
     "message": "Grant Manage permissions to allow full shared folder management including deletion of shared folder.",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarning. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
-  },
-  "grantCollectionAccess": {
-    "message": "Consenti a gruppi o membri di accedere a questa raccolta."
   },
   "grantSharedFolderAccess": {
     "message": "Grant groups or members access to this shared folder.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccess"
   },
-  "grantCollectionAccessMembersOnly": {
-    "message": "Concedi ai membri l'accesso a questa raccolta."
-  },
   "grantSharedFolderAccessMembersOnly": {
     "message": "Grant members access to this shared folder.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccessMembersOnly"
-  },
-  "adminCollectionAccess": {
-    "message": "Gli amministratori possono accedere e gestire le raccolte."
   },
   "adminSharedFolderAccess": {
     "message": "Administrators can access and manage shared folders.",
@@ -14347,9 +14423,6 @@
   },
   "confirmationDetails": {
     "message": "Dettagli di conferma"
-  },
-  "smFreeTrialThankYou": {
-    "message": "Grazie per esserti iscritto al Secrets Manager di Bitwarden!"
   },
   "smFreeTrialConfirmationEmail": {
     "message": "Abbiamo inviato un'email di conferma al tuo indirizzo email: "
@@ -14494,9 +14567,6 @@
   "restrictedGroupAccess": {
     "message": "Non puoi aggiungerti da solo ai gruppi."
   },
-  "cannotAddYourselfToCollections": {
-    "message": "Non puoi aggiungerti da solo alle raccolte."
-  },
   "assign": {
     "message": "Assegna"
   },
@@ -14521,20 +14591,11 @@
   "assignToTheseCollections": {
     "message": "Assegna a queste raccolte"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Solo i membri dell'organizzazione con accesso a queste raccolte saranno in grado di vedere l'elemento."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Only vault members with access to these shared folders will be able to see the item."
   },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Solo i membri dell'organizzazione con accesso a queste raccolte saranno in grado di vedere gli elementi."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Only vault members with access to these shared folders will be able to see the items."
-  },
-  "selectCollectionsToAssign": {
-    "message": "Seleziona le raccolte da assegnare"
   },
   "noCollectionsAssigned": {
     "message": "Nessuna raccolta è stata assegnata"
@@ -14545,26 +14606,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Successfully added shared folders"
   },
-  "itemMovedToCollection": {
-    "message": "Item moved to collection"
-  },
   "itemAddedToSharedFolder": {
     "message": "Item added to shared folder"
-  },
-  "itemMovedToCollections": {
-    "message": "Item moved to collections"
   },
   "itemAddedToSharedFolders": {
     "message": "Item added to shared folders"
   },
-  "itemsMovedToCollection": {
-    "message": "Items moved to collection"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Items added to shared folder"
-  },
-  "itemsMovedToCollections": {
-    "message": "Items moved to collections"
   },
   "itemsAddedToSharedFolders": {
     "message": "Items added to shared folders"
@@ -15075,30 +15124,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Collection $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "My folder $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Folder $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
       }
     }
   },
@@ -15150,20 +15181,11 @@
   "noAccess": {
     "message": "Nessun accesso"
   },
-  "collectionAdminConsoleManaged": {
-    "message": "Questa raccolta è accessibile solo dalla console di amministrazione"
-  },
-  "organizationOptionsMenu": {
-    "message": "Attiva/Disattiva Menu Organizzazione"
-  },
   "vaultOptions": {
     "message": "Vault options"
   },
   "vaultItemSelect": {
     "message": "Seleziona elemento della cassaforte"
-  },
-  "collectionItemSelect": {
-    "message": "Seleziona elemento della raccolta"
   },
   "manageBillingFromProviderPortalMessage": {
     "message": "Gestisci la fatturazione dal Portale del Fornitore"
@@ -15275,9 +15297,6 @@
   "secureYourInfrastructure": {
     "message": "Proteggi la tua infrastruttura"
   },
-  "protectYourFamilyOrBusiness": {
-    "message": "Proteggi la tua famiglia o azienda"
-  },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "Colma le lacune di sicurezza con i rapporti di monitoraggio"
   },
@@ -15378,9 +15397,6 @@
   },
   "memberAccessReportDesc": {
     "message": "Assicurarsi che i membri abbiano accesso alle credenziali giuste e che i loro account siano sicuri. Utilizzare questo report per ottenere un CSV com gli accessi dei membri e le configurazioni degli account."
-  },
-  "memberAccessReportPageDesc": {
-    "message": "Fai audit dell'accesso dei membri dell'organizzazione ai gruppi, alle raccolte e agli elementi. L'esportazione in CSV fornisce un report dettagliato per membro, comprese le informazioni sui permessi delle raccolte e le configurazioni dell'account."
   },
   "memberAccessReportPageDescV3": {
     "message": "Audit member access across groups, shared folders, and items. The CSV export provides a detailed breakdown per member, including information on permissions and account configurations."
@@ -15497,20 +15513,8 @@
   "selectFolder": {
     "message": "Seleziona cartella"
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 elemento verrà trasferito definitivamente all'organizzazione selezionata. Non possiederai più questo elemento."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 item will be permanently transferred to the selected vault. You will no longer own this item."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ verranno trasferiti definitivamente all'organizzazione selezionata. Non possiederai più questi elementi.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ items will be permanently transferred to the selected vault. You will no longer own these items.",
@@ -15636,15 +15640,6 @@
   "optionalOnPremHosting": {
     "message": "Hosting on-premise facoltativo"
   },
-  "upgradeFreeOrganization": {
-    "message": "Aggiorna la tua organizzazione $NAME$ ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "Autenticazione SSO"
   },
@@ -15737,9 +15732,6 @@
   },
   "unlimitedSharing": {
     "message": "Condivisione illimitata"
-  },
-  "unlimitedCollections": {
-    "message": "Raccolte illimitate"
   },
   "unlimitedSharedFolders": {
     "message": "Unlimited shared folders"
@@ -15879,20 +15871,6 @@
       },
       "description": "Title for the delete organization user dialog"
     }
-  },
-  "deleteOrganizationUserWarningDesc": {
-    "message": "Tutti gli elementi di proprietà di $NAME$ saranno eliminati. Gli elementi delle raccolte non subiranno modifiche.",
-    "description": "Warning description for the delete organization user dialog",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "John Doe"
-      }
-    }
-  },
-  "deleteManyOrganizationUsersWarningDesc": {
-    "message": "Tutti gli elementi di proprietà dei seguenti membri saranno eliminati. Gli elementi delle raccolte non subiranno modifiche.",
-    "description": "Warning description for the bulk delete organization users dialog"
   },
   "organizationUserDeleted": {
     "message": "$NAME$ eliminato",
@@ -16438,17 +16416,8 @@
   "userkeyRotationDisclaimerTitle": {
     "message": "Chiavi di crittografia non attendibili"
   },
-  "atRiskPassword": {
-    "message": "At-risk password"
-  },
   "vulnerablePassword": {
     "message": "Password vulnerabile."
-  },
-  "changeNow": {
-    "message": "Cambiala subito"
-  },
-  "removeUnlockWithPinPolicyTitle": {
-    "message": "Rimuovi sblocco con PIN"
   },
   "removeUnlockWithPinPolicyTitleVfo1": {
     "message": "Remove unlock with PIN"
@@ -16468,9 +16437,6 @@
   "viewEvents": {
     "message": "Visualizza eventi"
   },
-  "cannotCreateCollection": {
-    "message": "Le organizzazioni gratuite possono avere fino a 2 raccolte. Aggiorna ad un piano a pagamento per crearne di più."
-  },
   "cannotCreateSharedFolder": {
     "message": "Free organizations may have up to 2 shared folders. Upgrade to a paid plan to add more shared folders.",
     "description": "VFO1 terminology feature flag variant of cannotCreateCollection"
@@ -16485,6 +16451,27 @@
   "archiveVerb": {
     "message": "Archivia",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
   },
   "unArchive": {
     "message": "Togli dall'archivio"
@@ -16550,13 +16537,6 @@
   "archiveItemsPluralDescription": {
     "message": "Once archived, these items will be excluded from search results and autofill suggestions."
   },
-  "archiveBulkItems": {
-    "message": "Archivia elementi",
-    "description": "Verb"
-  },
-  "archiveBulkItemsConfirmDesc": {
-    "message": "Gli elementi archiviati sono esclusi dai risultati di ricerca e dall'auto-riempimento. Vuoi davvero archiviare questi elementi?"
-  },
   "businessUnit": {
     "message": "Business Unit"
   },
@@ -16570,9 +16550,16 @@
     "message": "Invia informazioni sensibili in modo sicuro",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "sendsTitleNoItemsV2": {
+    "message": "You have no Sends",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "sendsBodyNoItems": {
     "message": "Condividi facilmente file e dati con chiunque, su qualsiasi piattaforma. Le tue informazioni saranno crittografate end-to-end per la massima sicurezza.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "Share text or files securely with anyone. Your information will be end-to-end encrypted."
   },
   "generatorNudgeTitle": {
     "message": "Crea rapidamente password sicure"
@@ -16998,6 +16985,24 @@
   "familiesUnlimitedSharing": {
     "message": "Condivisione illimitata e granulare: decidi tu chi vede cosa"
   },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
+  },
+  "premiumAccountsV2": {
+    "message": "6 Premium accounts"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Unlimited sharing with family members"
+  },
   "familiesUnlimitedCollections": {
     "message": "Collezioni illimitate per gli abbonamenti famiglia"
   },
@@ -17009,15 +17014,6 @@
   },
   "limitedUsersV2": {
     "message": "Fino a $COUNT$ membri",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
-  "limitedCollectionsV2": {
-    "message": "Fino a $COUNT$ collezioni",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -17100,6 +17096,9 @@
   "individualUpgradeDescriptionMessage": {
     "message": "Sblocca più funzionalità di sicurezza con Premium, o inizia a condividere oggetti con il piano Famiglia"
   },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Unlock more security features with Premium, or start sharing items with Families."
+  },
   "individualUpgradeTaxInformationMessage": {
     "message": "I prezzi non includono le imposte e sono fatturati annualmente."
   },
@@ -17172,9 +17171,6 @@
   "blockClaimedDomainAccountCreationDescVfo1": {
     "message": "Prevent account creation from claimed domains.",
     "description": "VFO1 terminology variant of 'blockClaimedDomainAccountCreationDesc', shown in the policies list"
-  },
-  "blockClaimedDomainAccountCreationDescV2": {
-    "message": "Block members from using your claimed domain to create Bitwarden accounts outside your organization."
   },
   "blockClaimedDomainAccountCreationDescV2Vfo1": {
     "message": "Block members from using your claimed domain to create Bitwarden accounts outside of your organization vault.",
@@ -17387,8 +17383,8 @@
   "howToManageMyVault": {
     "message": "Come si gestisce la cassaforte?"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "Trasferisci gli elementi in $ORGANIZATION$",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "Transfer your items to $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -17396,17 +17392,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$ richiede che tutti gli elementi siano di proprietà dell'organizzazione per motivi di sicurezza e di conformità alle policy.",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ now requires all member items to be owned by the organization. Your personal items will move to a folder called My items that only you can see.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "Clicca su 'Accetta' per il trasferimento di proprietà."
   },
   "openTransferItemsHelpArticle": {
     "message": "Leggi di più sul trasferimento di proprietà degli elementi della cassaforte"
@@ -17455,9 +17448,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "Hai già un abbonamento?"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "Vai alla pagina degli abbonamenti del tuo account Bitwarden e scarica il file di licenza, poi torna a caricarlo qui."
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "Open the subscription page on your Bitwarden account and download your license file. Then return to this screen and upload it below."
@@ -17806,9 +17796,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Safely share items with others"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "By moving an item into a collection, you can securely share it with other people in your organization."
-  },
   "coachmarkMonitorSecurityTitle": {
     "message": "Monitor your password security"
   },
@@ -17913,11 +17900,11 @@
   "onePasswordCheckCredentials": {
     "message": "An error has occurred. Check your credentials and try again."
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "Only login with password is supported."
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
     "message": "Only login with password is supported. Try again or use a different import method."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Enter a valid email address or use a different import method."
@@ -17936,6 +17923,9 @@
   },
   "enterValidSignInAddress": {
     "message": "Enter a valid sign-in address."
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "Find this in your 1Password Emergency Kit."
   },
   "secretKeyIsRequired": {
     "message": "Secret key is required."
@@ -17958,6 +17948,9 @@
   "onePasswordEmailHint": {
     "message": "Enter the email you use to log in to 1Password"
   },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
+  },
   "secretKey": {
     "message": "Secret key"
   },
@@ -17966,6 +17959,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "Your account is secured with a Secret Key and password. You will need to enter both to continue."
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "Log in with SSO"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "Encryption key transfer"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "That code didn't work. Check your other device for a new one."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "This device was not approved on your other device. Try again or use a different import method."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Too many incorrect verification codes. Try again or use a different import method."
   },
   "keeperEmail": {
     "message": "Keeper email"
@@ -18271,9 +18288,6 @@
   "organizationUserNotificationPolicyDesc": {
     "message": "Create and launch a customized banner that all organization members see on their vault page after login."
   },
-  "singleOrgPrerequisite": {
-    "message": "The single organization policy must be turned on before activating this policy."
-  },
   "singleOrgPrerequisiteVfo1": {
     "message": "The single organization membership policy must be turned on before activating this policy."
   },
@@ -18425,8 +18439,8 @@
   "separateDomainsWithComma": {
     "message": "Separate domains with a comma"
   },
-  "errorImportingMyItemsMultiCollection": {
-    "message": "You cannot import items into My Items that are part of multiple collections"
+  "errorImportingMyItemsMultiCollectionV2": {
+    "message": "You cannot import items into My items that are part of multiple collections"
   },
   "searchDriversLicense": {
     "message": "Search licenses"
@@ -18788,8 +18802,8 @@
   "pamAuditKindAccessEndedByRequester": {
     "message": "Access ended by requester"
   },
-  "pamAuditKindAccessRevoked": {
-    "message": "Access revoked"
+  "pamAuditKindAccessRevokedByApprover": {
+    "message": "Access revoked by approver"
   },
   "pamAuditLoadError": {
     "message": "Could not load the audit trail"
@@ -18903,6 +18917,9 @@
   "pamAuditKindRequestExpiredUnactivated": {
     "message": "Approval expired unused"
   },
+  "pamAuditKindRequestSubmissionRejected": {
+    "message": "Request rejected"
+  },
   "pamAuditKindAccessActivated": {
     "message": "Access activated"
   },
@@ -18920,6 +18937,12 @@
   },
   "pamAuditKindCredentialAccessDenied": {
     "message": "Credential access denied"
+  },
+  "pamAuditKindCredentialUngated": {
+    "message": "Controlled access bypassed"
+  },
+  "pamAuditKindVaultExported": {
+    "message": "Vault exported"
   },
   "pamAuditKindRuleCreated": {
     "message": "Access rule created"
@@ -19081,6 +19104,19 @@
   "pamUnavailableBannerBody": {
     "message": "This credential's access rule doesn't allow requests from your current network or at this time."
   },
+  "pamSlotTakenHeading": {
+    "message": "Someone else is using this credential",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "You can request access, but it won't reserve this credential for you."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "You can start access once they're done."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "You can request access once they're done."
+  },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Ready to use"
   },
@@ -19164,8 +19200,8 @@
       }
     }
   },
-  "pamRequestAccessBannerMaxDurationAutomatic": {
-    "message": "Access up to $DURATION$, instant approval if you meet the conditions",
+  "pamRequestAccessBannerMaxDurationInstantApproval": {
+    "message": "Access for up to $DURATION$. If you meet the conditions, you’ll get instant approval.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -19422,14 +19458,46 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "There are no requests waiting for your decision."
+  "pamApprovalsEmptyDescription": {
+    "message": "You have no access requests to review and approve at the moment."
   },
-  "pamInboxEmptyTitle": {
-    "message": "Inbox zero"
+  "pamApprovalsEmptyTitle": {
+    "message": "No requests need approval"
   },
   "pamInboxLoadFailed": {
     "message": "Could not load inbox"
+  },
+  "pamHistoryLoadFailed": {
+    "message": "Could not load history"
+  },
+  "pamHistoryRequestCount": {
+    "message": "$COUNT$ requests",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "0"
+      }
+    }
+  },
+  "pamHistoryRequestCountSingular": {
+    "message": "1 request"
+  },
+  "pamHistoryRangeOfTotal": {
+    "message": "$START$–$END$ of $TOTAL$ requests",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "1"
+      },
+      "end": {
+        "content": "$2",
+        "example": "10"
+      },
+      "total": {
+        "content": "$3",
+        "example": "42"
+      }
+    }
   },
   "pamInboxRequestReasonLabel": {
     "message": "Request reason"
@@ -19710,6 +19778,9 @@
   },
   "pamAccessRuleSaveErrorGeneric": {
     "message": "Something went wrong. Your rule wasn't saved, but your information is still here."
+  },
+  "pamAccessRuleUnsupportedConditions": {
+    "message": "This rule has a condition this version of Bitwarden can't edit, so it can't be saved here."
   },
   "pamAccessRuleNameRequired": {
     "message": "Enter a name."
@@ -20133,47 +20204,6 @@
   },
   "resetToDefault": {
     "message": "Reset to default"
-  },
-  "httpAuthenticationSettingLabel": {
-    "message": "Autofill browser login prompts",
-    "description": "Label for the item setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
-  },
-  "httpAuthenticationSettingDescription": {
-    "message": "Respond to basic HTTP authentication prompts from websites that match this login item."
-  },
-  "openHttpAuthenticationHelpArticleSignpost": {
-    "message": "Open help article on autofilling browser login prompts"
-  },
-  "httpAuthenticationSettingWarning": {
-    "message": "Websites can trigger these prompts without your knowledge, which may expose your credentials.",
-    "description": "Warning shown beneath the item setting that lets the extension respond to HTTP basic authentication prompts"
-  },
-  "httpAuthenticationSettingRequiresMatchDetectionGuidance": {
-    "message": "To use this setting, choose a match detection option other than \"Default\" for each website of this login item."
-  },
-  "turnOnHttpAuthenticationTitle": {
-    "message": "Turn on autofill for browser login prompts?"
-  },
-  "turnOnHttpAuthenticationRepromptConflictPrompt": {
-    "message": "Master password re-prompt will be turned off for this item. Both settings can't be on at the same time."
-  },
-  "turnOnPasswordRepromptTitle": {
-    "message": "Turn on master password re-prompt?"
-  },
-  "turnOnPasswordRepromptHttpAuthenticationConflictPrompt": {
-    "message": "Autofill for browser login prompts will be turned off for this item. Both settings can't be on at the same time."
-  },
-  "useDefaultMatchDetectionTitle": {
-    "message": "Use default match detection?"
-  },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "Websites using default match detection can't be used with browser login prompts. Autofill for browser login prompts will be turned off for this item."
-  },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "Autofill for browser login prompts turned off"
-  },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "This item has master password re-prompt turned on, so autofill for browser login prompts was turned off. Save the item to keep this change."
   },
   "pamRotation": {
     "message": "Rotation"
@@ -21520,6 +21550,16 @@
   "pamAuditAccessConnector": {
     "message": "Access connector"
   },
+  "pamAuditRestricted": {
+    "message": "Restricted",
+    "description": "Shown in an audit log cell when the event names an item or shared folder that is not in the viewer's vault, so its name cannot be read."
+  },
+  "pamAuditRestrictedItemTooltip": {
+    "message": "You don't have access to this item."
+  },
+  "pamAuditRestrictedSharedFolderTooltip": {
+    "message": "You don't have access to this shared folder."
+  },
   "pamAccessConnectorTargetSystemCountSingular": {
     "message": "$COUNT$ target system",
     "description": "Count of target systems assigned to an access connector, in the access connectors table.",
@@ -21649,8 +21689,11 @@
   "pamTargetSystemEndingSessionsEntraHint": {
     "message": "Entra can sign out active sessions after rotation."
   },
-  "pamTargetSystemEndingSessionsCustomScriptHint": {
-    "message": "This system type can't sign out active sessions after rotation."
+  "pamTargetSystemSignsOutSessionsHint": {
+    "message": "Managed credentials can then sign out active sessions after rotation. Only turn this on if the script handles the terminate operation."
+  },
+  "pamTargetSystemSignsOutSessionsWithdrawnHint": {
+    "message": "Managed credentials set to sign out active sessions will stop once you save."
   },
   "pamTargetSystemEndingSessionsUnsetHint": {
     "message": "Shows once you choose a system type."
@@ -21847,6 +21890,15 @@
       }
     }
   },
+  "pamEventRejectedAccessRequestSubmission": {
+    "message": "Request for privileged access to item $ITEM$ was rejected by its access rule.",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
   "pamEventCreatedAccessRule": {
     "message": "Created a privileged access rule."
   },
@@ -21871,6 +21923,583 @@
       "item": {
         "content": "$1",
         "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "cancelAnytime": {
+    "message": "Cancel anytime",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "subscriptionChangesBlocked": {
+    "message": "You cannot manage your subscription because an update has already been scheduled. To make further changes, contact support."
+  },
+  "resendInvite": {
+    "message": "Resend invite",
+    "description": "Bulk action that sends a new invite email to every selected invited member"
+  },
+  "inviteSentToast": {
+    "message": "1 invite sent"
+  },
+  "invitesSentToast": {
+    "message": "$COUNT$ invites sent",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteDidNotSendTitle": {
+    "message": "1 invite didn't send"
+  },
+  "invitesDidNotSendTitle": {
+    "message": "$COUNT$ invites didn't send",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRestoredToast": {
+    "message": "1 member restored"
+  },
+  "membersRestoredToast": {
+    "message": "$COUNT$ members restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccessNotRestoredTitle": {
+    "message": "1 member's access wasn't restored"
+  },
+  "membersAccessNotRestoredTitle": {
+    "message": "$COUNT$ members' access wasn't restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "addToSecretsManager": {
+    "message": "Add to Secrets Manager",
+    "description": "Bulk action that gives the selected members access to Secrets Manager"
+  },
+  "addToPrivilegedControls": {
+    "message": "Add to Privileged Controls",
+    "description": "Bulk action that gives the selected members access to Privileged Controls"
+  },
+  "removeFromOrg": {
+    "message": "Remove from org",
+    "description": "Bulk action that removes the selected members from the organization"
+  },
+  "confirmMemberTitle": {
+    "message": "Confirm 1 member",
+    "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
+  },
+  "confirmMembersTitle": {
+    "message": "Confirm $COUNT$ members",
+    "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "fingerprintEnsureIntegrityVerifyEach": {
+    "message": "To ensure the integrity of your encryption keys, verify each user's unique fingerprint phrase before continuing.",
+    "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
+  },
+  "confirmMembers": {
+    "message": "Confirm members",
+    "description": "Button that confirms every member listed in the fingerprint phrase dialog"
+  },
+  "noPublicKeyAvailable": {
+    "message": "No public key available",
+    "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
+  },
+  "memberConfirmedToast": {
+    "message": "1 member confirmed"
+  },
+  "membersConfirmedToast": {
+    "message": "$COUNT$ members confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedTitle": {
+    "message": "1 member wasn't confirmed"
+  },
+  "membersNotConfirmedTitle": {
+    "message": "$COUNT$ members weren't confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeAccessForMemberTitle": {
+    "message": "Revoke access for 1 member"
+  },
+  "revokeAccessForMembersTitle": {
+    "message": "Revoke access for $COUNT$ members",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberCountTitle": {
+    "message": "Remove 1 member"
+  },
+  "removeMembersCountTitle": {
+    "message": "Remove $COUNT$ members",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "deleteMemberAccountCountTitle": {
+    "message": "Delete 1 member account"
+  },
+  "deleteMemberAccountsCountTitle": {
+    "message": "Delete $COUNT$ member accounts",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberConfirmBody": {
+    "message": "Once you revoke this member, they'll no longer have access to $ORGANIZATION$. You can restore their access anytime.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "revokeMembersConfirmBody": {
+    "message": "Once you revoke these members, they'll no longer have access to $ORGANIZATION$. You can restore their access anytime.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMemberConfirmBody": {
+    "message": "Once you remove this member, their data will not be deleted, but they'll no longer have access to $ORGANIZATION$. To be added back to your organization, they must be invited again.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMembersConfirmBody": {
+    "message": "Once you remove these members, their data will not be deleted, but they'll no longer have access to $ORGANIZATION$. To be added back to your organization, they must be invited again.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "deleteMemberAccountConfirmBody": {
+    "message": "You are deleting this member's Bitwarden account including all items in their personal vault. This cannot be undone."
+  },
+  "deleteMemberAccountsConfirmBody": {
+    "message": "You are deleting the Bitwarden accounts of $COUNT$ members including all items in their personal vaults. This cannot be undone.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberNoMasterPasswordWarning": {
+    "message": "1 member doesn't have a master password. Once revoked, they'll be locked out of their Bitwarden account unless a master password is set first."
+  },
+  "revokeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ members don't have master passwords. Once revoked, they'll be locked out of their Bitwarden account unless master passwords are set for them first.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberNoMasterPasswordWarning": {
+    "message": "1 member doesn't have a master password. After removal, they'll be locked out of their Bitwarden account unless a master password is set first."
+  },
+  "removeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ members don't have master passwords. After removal, they'll be locked out of their Bitwarden account unless master passwords are set for them first.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeThisMembersAccessTitle": {
+    "message": "Revoke this member's access"
+  },
+  "revokeThisMemberNoMasterPasswordWarning": {
+    "message": "This member doesn't have a master password. Once revoked, they'll be locked out of their Bitwarden account unless a master password is set first."
+  },
+  "removeThisMemberNoMasterPasswordWarning": {
+    "message": "This member doesn't have a master password. After removal, they'll be locked out of their Bitwarden account unless a master password is set first."
+  },
+  "deleteMemberAccountTitle": {
+    "message": "Delete member account"
+  },
+  "viewEventLogs": {
+    "message": "View event logs"
+  },
+  "excludedCantRevokeSelf": {
+    "message": "You are excluded because you can't revoke yourself."
+  },
+  "excludedCantRemoveSelf": {
+    "message": "You are excluded because you can't remove yourself."
+  },
+  "excludedCantDeleteSelf": {
+    "message": "You are excluded because you can't delete yourself."
+  },
+  "memberRevokedToast": {
+    "message": "1 member revoked"
+  },
+  "membersRevokedToast": {
+    "message": "$COUNT$ members revoked",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRevokedTitle": {
+    "message": "1 member wasn't revoked"
+  },
+  "membersNotRevokedTitle": {
+    "message": "$COUNT$ members weren't revoked",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRemovedFromOrgToast": {
+    "message": "1 member removed from org"
+  },
+  "membersRemovedFromOrgToast": {
+    "message": "$COUNT$ members removed from org",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRemovedTitle": {
+    "message": "1 member wasn't removed"
+  },
+  "membersNotRemovedTitle": {
+    "message": "$COUNT$ members weren't removed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccountDeletedToast": {
+    "message": "1 member account deleted"
+  },
+  "memberAccountsDeletedToast": {
+    "message": "$COUNT$ member accounts deleted",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteSent": {
+    "message": "Invite sent",
+    "description": "Toast after an invite is sent to one member from their row on the Members page"
+  },
+  "memberConfirmed": {
+    "message": "Member confirmed",
+    "description": "Toast after one member is confirmed from their row on the Members page"
+  },
+  "memberRevoked": {
+    "message": "Member revoked",
+    "description": "Toast after one member's access is revoked on the Members page"
+  },
+  "memberRestored": {
+    "message": "Member restored",
+    "description": "Toast after one member's access is restored on the Members page"
+  },
+  "memberRemovedFromOrg": {
+    "message": "Member removed from org",
+    "description": "Toast after one member is removed from the organization on the Members page"
+  },
+  "memberAccountDeleted": {
+    "message": "Member account deleted",
+    "description": "Toast after one member's account is deleted on the Members page"
+  },
+  "memberEdited": {
+    "message": "Member edited",
+    "description": "Toast after a member's details are saved on the Members page"
+  },
+  "memberAccountRecovered": {
+    "message": "Member account recovered",
+    "description": "Toast after an admin recovers a member's account on the Members page"
+  },
+  "memberNotDeletedTitle": {
+    "message": "1 member wasn't deleted"
+  },
+  "membersNotDeletedTitle": {
+    "message": "$COUNT$ members weren't deleted",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "addMemberToProductTitle": {
+    "message": "Add 1 member to $PRODUCT$",
+    "description": "Title of the dialog that lists the member being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductTitle": {
+    "message": "Add $COUNT$ members to $PRODUCT$",
+    "description": "Title of the dialog that lists the members being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMemberToProductDesc": {
+    "message": "Give 1 member access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductDesc": {
+    "message": "Give $COUNT$ members access to $PRODUCT$. The role they have in Password Manager will apply to $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembers": {
+    "message": "Add members",
+    "description": "Button that adds the listed members to a product"
+  },
+  "memberAddedToProductToast": {
+    "message": "1 member added to $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersAddedToProductToast": {
+    "message": "$COUNT$ members added to $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "memberNotAddedToProductTitle": {
+    "message": "1 member wasn't added to $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersNotAddedToProductTitle": {
+    "message": "$COUNT$ members weren't added to $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "reason": {
+    "message": "Reason",
+    "description": "Column header for why a bulk action failed for a member"
+  },
+  "inviteDidNotSendCount": {
+    "message": "1 invite didn't send",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send"
+  },
+  "invitesDidNotSendCount": {
+    "message": "$COUNT$ invites didn't send",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteSentCount": {
+    "message": "1 invite sent",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent"
+  },
+  "invitesSentCount": {
+    "message": "$COUNT$ invites sent",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedCount": {
+    "message": "1 member wasn't confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed"
+  },
+  "membersNotConfirmedCount": {
+    "message": "$COUNT$ members weren't confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberConfirmedCount": {
+    "message": "1 member confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed"
+  },
+  "membersConfirmedCount": {
+    "message": "$COUNT$ members confirmed",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRestoredCount": {
+    "message": "1 member wasn't restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore"
+  },
+  "membersNotRestoredCount": {
+    "message": "$COUNT$ members weren't restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRestoredCount": {
+    "message": "1 member restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored"
+  },
+  "membersRestoredCount": {
+    "message": "$COUNT$ members restored",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotAddedCount": {
+    "message": "1 member wasn't added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product"
+  },
+  "membersNotAddedCount": {
+    "message": "$COUNT$ members weren't added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAddedCount": {
+    "message": "1 member added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product"
+  },
+  "membersAddedCount": {
+    "message": "$COUNT$ members added",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
       }
     }
   }

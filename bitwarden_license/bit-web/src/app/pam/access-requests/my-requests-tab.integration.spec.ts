@@ -11,11 +11,15 @@ import {
   AccessRefreshService,
   AccessRequestSdkService,
   AccessRequestView,
+  DefaultAccessRefreshService,
 } from "@bitwarden/bit-pam";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { MessageSender } from "@bitwarden/common/platform/messaging";
+import { mockAccountServiceWith } from "@bitwarden/common/spec";
+import { UserId } from "@bitwarden/common/types/guid";
 import { DialogService, ToastService } from "@bitwarden/components";
 
 import { AccessNameResolverService, ResolvedNames } from "./access-name-resolver.service";
@@ -79,7 +83,7 @@ describe("MyRequestsTabComponent (through the real MyAccessService)", () => {
   let fixture: ComponentFixture<MyRequestsTabComponent>;
   let requestsApi: ReturnType<typeof mock<AccessRequestSdkService>>;
   let leasesApi: ReturnType<typeof mock<AccessLeaseSdkService>>;
-  let accessRefresh: ReturnType<typeof mock<AccessRefreshService>>;
+  let accessRefresh: DefaultAccessRefreshService;
   let dialogService: ReturnType<typeof mock<DialogService>>;
   let push$: Subject<void>;
 
@@ -87,7 +91,16 @@ describe("MyRequestsTabComponent (through the real MyAccessService)", () => {
     push$ = new Subject<void>();
     requestsApi = mock<AccessRequestSdkService>();
     leasesApi = mock<AccessLeaseSdkService>();
-    accessRefresh = mock<AccessRefreshService>();
+    // The real one, so a push reaches MyAccessService through it as in the app.
+    accessRefresh = new DefaultAccessRefreshService(
+      {
+        accessChanged$: () => push$.asObservable(),
+        approverInboxChanged$: () => new Subject<void>(),
+      } as AccessEventService,
+      mockAccountServiceWith("user-id" as UserId),
+      mock<MessageSender>(),
+    );
+    jest.spyOn(accessRefresh, "notifyAccessChanged");
     dialogService = mock<DialogService>();
 
     requestsApi.listMyAccessRequests.mockResolvedValue([]);
@@ -155,7 +168,7 @@ describe("MyRequestsTabComponent (through the real MyAccessService)", () => {
   function rowIds(): (string | null)[] {
     return Array.from(
       host().querySelectorAll<HTMLElement>(
-        '[data-testid^="my-access-lease-"], [data-testid^="my-access-request-"], [data-testid^="my-access-extension-"]',
+        '[data-testid^="my-access-lease-"], [data-testid^="my-access-request-"]',
       ),
     ).map((el) => el.getAttribute("data-testid"));
   }

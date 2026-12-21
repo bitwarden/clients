@@ -13,8 +13,8 @@
     "message": "Bitwarden パスワードマネージャー ベータ版",
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
-  "extDesc": {
-    "message": "自宅、職場、または外出先でも、Bitwarden はすべてのパスワード、パスキー、機密情報を簡単に保護します。",
+  "extDescV2": {
+    "message": "パスワードやパスキーを安全に保管、共有、自動入力します。",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {
@@ -344,9 +344,6 @@
   "continueToBrowserExtensionStoreDesc": {
     "message": "Bitwarden を他のユーザーにもおすすめしましょう。ブラウザーの拡張機能ストアにアクセスして、レビューをしてください。"
   },
-  "changeMasterPasswordOnWebConfirmation": {
-    "message": "Bitwarden ウェブアプリでマスターパスワードを変更できます。"
-  },
   "fingerprintPhrase": {
     "message": "パスフレーズ",
     "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
@@ -436,14 +433,28 @@
   "folderName": {
     "message": "フォルダー名"
   },
-  "folderHintText": {
-    "message": "親フォルダーの名前の後に「/」を追加するとフォルダをネストします。例: ソーシャル/フォーラム"
+  "nestFolderUnder": {
+    "message": "ネストされたフォルダー"
   },
-  "noFoldersAdded": {
-    "message": "フォルダーが追加されていません"
+  "nestFolderUnderNone": {
+    "message": "なし",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
   },
-  "createFoldersToOrganize": {
-    "message": "保管庫のアイテムを整理するフォルダーを作成します"
+  "folderNameSlashNotAllowed": {
+    "message": "/ はフォルダー名では許可されていません。/ を削除してください。"
+  },
+  "folderNestingCalloutDesc": {
+    "message": "フォルダーをネストするには、下のネストフォルダーからその親を選択してください。名前にスラッシュを追加する必要はなくなります。"
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (削除済み)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
   },
   "deleteFolderPermanently": {
     "message": "このフォルダーを完全に削除しますか？"
@@ -684,6 +695,18 @@
   "resetSearch": {
     "message": "検索をリセット"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "ここをクリックするか、Esc キーを押すと消去します。",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -695,6 +718,12 @@
   "archiveVerb": {
     "message": "アーカイブ",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "アーカイブで保管庫を整理整頓"
+  },
+  "archiveUpgradeDescription": {
+    "message": "検索結果や自動入力の提案で表示したくないアイテムを、削除することなく整理します。"
   },
   "unArchive": {
     "message": "アーカイブ解除"
@@ -1346,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "$ITEMNAME$を表示、新しいウィンドウで開く",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "新しいアイテム、新しいウィンドウで開く",
@@ -1424,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "これであなたと $ORGANIZATION$ をより安全にするためのステップを完了しました。",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "$ORGANIZATION$ をより安全にしていただき、ありがとうございます。更新するべきパスワードがあと $TASK_COUNT$ 個あります。",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1440,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "次のパスワードを変更する",
@@ -1503,6 +1532,15 @@
   "aboutFillAssistLabelV2": {
     "message": "入力アシストについて"
   },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "自動入力の動作を改善しました"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "入力アシストがオンになりました。人気なサイトのログインページ用の専用ルールを使用して、Bitwarden の自動入力をより確実に行います。いつでも設定でオフにできます。"
+  },
+  "goToSettings": {
+    "message": "設定を開く"
+  },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "自動入力項目の除外をウェブサイトに許可する"
   },
@@ -1514,17 +1552,6 @@
   },
   "honorDataBitwardenAutofillAttributeHint": {
     "message": "ウェブサイトが「data-bwautofill」属性でマークしたすべての span 要素を使用します。"
-  },
-  "enableBasicAuthResponseLabel": {
-    "message": "ブラウザーのログインプロンプトの自動入力",
-    "description": "Label for the setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
-  },
-  "enableBasicAuthResponseHint": {
-    "message": "保管庫のログインアイテムがウェブサイトと一致したとき、HTTP Basic 認証プロンプトに応答します。"
-  },
-  "enableBasicAuthResponseWarning": {
-    "message": "ウェブサイトはあなたへの確認なしにプロンプトをトリガーできるため、ログイン情報を予期せず漏洩する可能性があります。",
-    "description": "Warning shown beneath the setting that lets the extension respond to HTTP basic authentication prompts"
   },
   "enableContextMenuItem": {
     "message": "コンテキストメニューオプションを表示"
@@ -1683,6 +1710,9 @@
   "importSharedFolderRequired": {
     "message": "共有フォルダーが必要です。"
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "ファイルに割り当てられていないアイテムが含まれています。続行するには、ファイルを共有フォルダーに移動してください。"
+  },
   "importIntoOrganization": {
     "message": "アイテムは $ORGANIZATION$ にインポートされます。",
     "placeholders": {
@@ -1694,15 +1724,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "すべてのアイテムを共有フォルダーに移動"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "共有フォルダーがないと、$ORGANIZATION$ にアイテムをインポートすることはできません。また、現在管理している共有フォルダーもありません。別の場所を選択してください。",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "$COUNT$ アイテムをインポート",
@@ -1810,6 +1831,10 @@
     "message": "警告",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "情報",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "注意",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1850,9 +1875,6 @@
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden for Business は組織を使って保管庫アイテムを他の人と共有することができます。詳細は bitwarden.com ウェブサイトをご覧ください。"
   },
-  "moveToOrganization": {
-    "message": "組織に移動"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ を $ORGNAME$ に移動しました",
     "placeholders": {
@@ -1877,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "暗号化設定を更新する"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "暗号化設定を更新する前に、保管庫の状態を確認・修正する必要があります。診断を実行して問題を特定し、修復してください。"
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "データの一部が、現時点ではアップグレードを行えない状態になっています。"
+  },
+  "openWebApp": {
+    "message": "ウェブアプリを開く"
   },
   "updateEncryptionSettingsDesc": {
     "message": "新しく推奨される暗号化設定により、アカウントのセキュリティが向上します。今すぐ更新するには、マスターパスワードを入力してください。"
@@ -2297,6 +2328,9 @@
   },
   "showInlineMenuLabel": {
     "message": "フォームフィールドに自動入力の候補を表示する"
+  },
+  "filterInlineMenuByFieldValueLabel": {
+    "message": "入力されたフィールド値で候補をフィルター"
   },
   "howDoesBitwardenProtectFromPhishing": {
     "message": "Bitwarden はどのようにフィッシングからデータを保護しますか？"
@@ -2932,6 +2966,18 @@
   "selectRow": {
     "message": "行を選択"
   },
+  "deselectAll": {
+    "message": "すべて選択解除"
+  },
+  "selectionOptions": {
+    "message": "選択オプション"
+  },
+  "selectCurrentPage": {
+    "message": "現在のページを選択"
+  },
+  "selectAll": {
+    "message": "すべて選択"
+  },
   "showingItemRange": {
     "message": "$START$ - $END$ / $TOTAL$ を表示中",
     "placeholders": {
@@ -3027,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$件の結果",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "\"$SEARCH$\" に一致するフィルターはありません",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "検索をクリア"
@@ -3054,6 +3100,9 @@
   "selectedLowercase": {
     "message": "選択済み",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "アクションは利用できません"
   },
   "bulkActionsBar": {
     "message": "一括操作"
@@ -3199,6 +3248,30 @@
   "good": {
     "message": "良好",
     "description": "ex. A good password. Scale: Weak -> Good -> Strong"
+  },
+  "exposed": {
+    "message": "流出済み",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "passwordExposedInDataBreach": {
+    "message": "データ漏洩で流出したパスワードです。",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "パスワードが短すぎるか、単純です。",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "複数のログイン情報にパスワードが再利用されています。",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "リスクあり",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "組織がこのパスワードの変更を求めています。",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
     "message": "脆弱",
@@ -3671,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "このサイトのパスワードは危険です。$ORGANIZATION$ が変更をリクエストしています。",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "このサイトのパスワードは危険です。 $ORGANIZATION$ はアカウント設定に移動して変更するようリクエストしています。",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "1 件の危険なパスワードを確認・変更する"
@@ -3818,6 +3891,41 @@
   },
   "sendTypeFile": {
     "message": "ファイル"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "リスクなしでファイルを送信",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "納税申告書、契約書、ID などのファイルを安全に送信できます。リスクの高いメール添付を使わずに済みます。",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
+  },
+  "item": {
+    "message": "アイテム"
+  },
+  "sendsCount": {
+    "message": "$COUNT$ 個の Send",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "oneSendCount": {
+    "message": "1個の Send",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsTitleNoItemsV2": {
+    "message": "Send がありません",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "テキストやファイルを安全に誰とでも共有できます。あなたの情報はエンドツーエンドで暗号化されます。"
+  },
+  "pendingDeletion": {
+    "message": "削除の保留中"
   },
   "allSends": {
     "message": "すべての Send",
@@ -5175,6 +5283,10 @@
     "message": "新しいアイテム",
     "description": "Button text to display in overlay when there are no matching items"
   },
+  "inlineMenuShowAllItems": {
+    "message": "すべてのアイテムを表示",
+    "description": "Button text to display in overlay when suggestions are filtered by the entered field value"
+  },
   "addNewVaultItem": {
     "message": "新しい保管庫アイテムを追加",
     "description": "Screen reader text (aria-label) for new item button in overlay"
@@ -5236,6 +5348,77 @@
         "example": "2"
       }
     }
+  },
+  "importSuccessful": {
+    "message": "インポートしました"
+  },
+  "importConfirmationBody": {
+    "message": "$AMOUNT$ 個のアイテムを Bitwarden にインポートしました。",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "1 個のアイテムを Bitwarden にインポートしました。"
+  },
+  "importConfirmationTipLabel": {
+    "message": "ヒント："
+  },
+  "importDeleteFileTip": {
+    "message": "$FILENAME$ を削除してください。機密データが含まれており、暗号化されていない可能性があります。",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "インポートファイルを削除してください。機密データが含まれており、暗号化されていない可能性があります。"
+  },
+  "importingTitle": {
+    "message": "インポート中"
+  },
+  "importingDescription": {
+    "message": "このプロセスには数分かかることがあります。"
+  },
+  "importingItemsTitle": {
+    "message": "$COUNT$ 個のアイテムをインポート中！",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importingItemsTitleSingular": {
+    "message": "1 個のアイテムをインポート中！"
+  },
+  "openingExtensionSubtitle": {
+    "message": "ブラウザー拡張機能を開いています"
+  },
+  "openedExtensionTitle": {
+    "message": "ブラウザー拡張機能を開きました"
+  },
+  "somethingWentWrong": {
+    "message": "問題が発生しました..."
+  },
+  "openingExtensionError": {
+    "message": "Bitwarden ブラウザー拡張機能を開く際に問題が発生しました。ボタンをクリックすると開きます。"
+  },
+  "openExtension": {
+    "message": "拡張機能を開く"
+  },
+  "openingExtensionToolbarErrorPart1": {
+    "message": "Bitwarden ブラウザー拡張機能を開けませんでした。Bitwarden アイコンを ",
+    "description": "This will be used as part of a larger sentence, broken up to include the Bitwarden icon. The full sentence will read 'We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon [Bitwarden Icon] from the toolbar.'"
+  },
+  "openingExtensionToolbarErrorPart2": {
+    "message": " ツールバーから開いてください。",
+    "description": "This will be used as part of a larger sentence, broken up to include the Bitwarden icon. The full sentence will read 'We had trouble opening the Bitwarden browser extension. Open the Bitwarden icon [Bitwarden Icon] from the toolbar.'"
   },
   "tryAgain": {
     "message": "再試行"
@@ -5862,6 +6045,103 @@
   "filePasswordInvalid": {
     "message": "有効なファイルパスワードを入力してください。"
   },
+  "filePasswordInvalidV2": {
+    "message": "無効なファイルパスワードです。"
+  },
+  "importPasteContent": {
+    "message": "コンテンツを貼り付ける"
+  },
+  "importFileLabel": {
+    "message": "ファイルをインポート"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "$VENDOR$ からエクスポートファイルを選択するか、ファイルの内容をコピーして貼り付けてください。インポートする前に解析してプレビューを表示します。",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "$NAME$ での詳細な手順はこちら：",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "ヘルプサイト"
+  },
+  "importPasteContentRequired": {
+    "message": "インポートするテキストを追加してください。"
+  },
+  "importFileRequired": {
+    "message": "アップロードする $TYPES$ ファイルを選択してください。",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "このファイルタイプは非対応です。 $TYPES$ ファイルを選択してください。",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "データのフォーマットが正しくありません。ファイルデータをコピーして貼り付けてください。"
+  },
+  "importFileStructureInvalid": {
+    "message": "ファイルのフォーマットが正しくありません。ファイルを確認して再度お試し下さい。"
+  },
+  "importFileEmpty": {
+    "message": "インポートファイルが空です"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "暗号化キーがエクスポートに使用されたキーと一致しません。"
+  },
+  "unsupportedEncryptedImport": {
+    "message": "暗号化されたファイルのインポートは現在サポートされていません。"
+  },
+  "importTooMuchData": {
+    "message": "このファイルには一度にインポートするアイテムが多すぎます。小さいファイルに分割して再度お試し下さい。"
+  },
+  "noSourcesMatch": {
+    "message": "\"$VALUE$\" に一致するソースがありません",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "正しいパスワードを入力してください。"
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "正しいパスワードを入力してください。"
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "多要素認証がキャンセルされました。"
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "多要素認証に失敗しました。"
+  },
+  "noLastPassDataFoundV2": {
+    "message": "LastPass データが見つかりません。"
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "ユーザー名またはパスワードが正しくありません。"
+  },
   "filePasswordProtectedSubtitle": {
     "message": "アップロードされたファイルはパスワードで保護されています。続行するにはパスワードを入力してください。"
   },
@@ -6159,11 +6439,11 @@
   "onePasswordCheckCredentials": {
     "message": "エラーが発生しました。資格情報を確認して再度お試しください。"
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "パスワードによるログインのみに対応しています。"
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
     "message": "パスワードによるログインのみに対応しています。もう一度試すか、別のインポート方法を使用してください。"
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "この 1Password アカウントは非対応のサインイン方法を使用しています。もう一度試すか、別のインポート方法を使用してください。"
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "正しいメールアドレスを入力するか、別のインポート方法を使用してください。"
@@ -6182,6 +6462,9 @@
   },
   "enterValidSignInAddress": {
     "message": "正しいサインインアドレスを入力してください。"
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "1Password Emergency Kit で確認してください。"
   },
   "secretKeyIsRequired": {
     "message": "秘密鍵が必要です。"
@@ -6204,6 +6487,9 @@
   "onePasswordEmailHint": {
     "message": "1Password にログインするために使用するメールアドレスを入力してください"
   },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "1Password にログインするために使用するメールアドレスを入力してください。 パスワードでのみログインできます。"
+  },
   "secretKey": {
     "message": "秘密鍵"
   },
@@ -6212,6 +6498,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "あなたのアカウントは秘密鍵とパスワードで保護されています。続行するには両方を入力する必要があります。"
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "SSO でログイン"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "SSO ログインページに切り替えると、Bitwarden へのインポートが完了します。"
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "暗号化キーの転送"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "1Password にログインし、このリクエストを認証するために保留中のサインインに移動します。"
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "コードが動作しませんでした。他のデバイスで新しいコードを確認してください。"
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "サインインが完了する前に SSO のサインインページが閉じられました。インポートを続けるには再度お試しください。"
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "このデバイスは他のデバイスで承認されませんでした。もう一度試すか、別のインポート方法を使用してください。"
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "認証コードの誤入力が多すぎます。もう一度試すか、別のインポート方法を使用してください。"
   },
   "keeperEmail": {
     "message": "Keeper メール"
@@ -6620,9 +6930,6 @@
   "autofillSuggestionsTip": {
     "message": "自動入力するためにこのサイトのログインアイテムを保存します"
   },
-  "yourVaultIsEmpty": {
-    "message": "保管庫が空です"
-  },
   "noItemsMatchSearch": {
     "message": "検索条件に一致するアイテムがありません"
   },
@@ -6730,9 +7037,6 @@
   },
   "copyAddress": {
     "message": "住所をコピー"
-  },
-  "myItems": {
-    "message": "マイアイテム"
   },
   "myItemsV2": {
     "message": "マイアイテム"
@@ -6877,39 +7181,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "コレクション $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "マイフォルダー $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "フォルダー $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "所有者 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7019,21 +7296,6 @@
   "filters": {
     "message": "フィルター"
   },
-  "filterVault": {
-    "message": "保管庫をフィルター"
-  },
-  "filterApplied": {
-    "message": "1 個のフィルタを適用しました"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ 個のフィルタを適用しました",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "個人情報"
   },
@@ -7062,6 +7324,30 @@
   "authenticatorKey": {
     "message": "認証キー"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden は認証用キーを保存するので、デバイスを紛失したり盗まれたりしても安全です。プレミアムでは組み込みの TOTP コードを生成できます。"
+  },
+  "deleteAuthenticatorKey": {
+    "message": "認証キーを削除"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "認証キーはログインアイテムから完全に削除されます。一度削除されると、TOTP コードは生成されなくなります。"
+  },
+  "totpCode": {
+    "message": "TOTP コード"
+  },
+  "totpCodeInactive": {
+    "message": "認証キーを追加するまで TOTP コードは非アクティブになります。"
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "アップグレードすると組み込みの TOTP コードを使えます。"
+  },
+  "totpUpgradeTitle": {
+    "message": "組み込みコードでより高速にログイン"
+  },
+  "totpUpgradeDescription": {
+    "message": "プレミアムなら保管庫のログインに TOTP 認証コードを追加できます。個別の認証アプリが必要なくなります。"
+  },
   "autofillOptions": {
     "message": "自動入力オプション"
   },
@@ -7080,7 +7366,7 @@
   },
   "desktopApp": {
     "message": "デスクトップアプリ",
-    "description": "Label for a field that shows an application installed on the computer that the item is paired with."
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
     "message": "デスクトップアプリ $COUNT$",
@@ -7092,6 +7378,14 @@
       }
     }
   },
+  "invalidAppPairing": {
+    "message": "不正なアプリペアリングです",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "ペアリング非対応のアプリです",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
+  },
   "websiteAdded": {
     "message": "ウェブサイトを追加しました"
   },
@@ -7100,9 +7394,6 @@
   },
   "addWebsiteOrApp": {
     "message": "ウェブサイトまたはアプリを追加"
-  },
-  "app": {
-    "message": "アプリ"
   },
   "deleteWebsite": {
     "message": "ウェブサイトを削除"
@@ -7190,14 +7481,8 @@
   "assign": {
     "message": "割り当て"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "これらのコレクションにアクセスできる組織メンバーのみがアイテムを見ることができます。"
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "共有フォルダーにアクセスできる保管庫のメンバーのみが、このアイテムを表示できます。"
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "これらのコレクションにアクセスできる組織メンバーのみがアイテムを見ることができます。"
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "共有フォルダーにアクセスできる保管庫のメンバーのみが、このアイテムを表示できます。"
@@ -7300,23 +7585,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "割り当てるコレクションを選択"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1個のアイテムは選択した組織に恒久的に移行されます。このアイテムはあなたの所有ではなくなります。"
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1個のアイテムは選択した保管庫に恒久的に移行されます。このアイテムはあなたの所有ではなくなります。"
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ 個のアイテムは選択した組織に恒久的に移行されます。これらのアイテムはあなたの所有ではなくなります。",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$個のアイテムは選択した保管庫に恒久的に移行されます。これらのアイテムはあなたの所有ではなくなります。",
@@ -7355,26 +7625,14 @@
   "successfullyAddedSharedFolders": {
     "message": "共有フォルダーを追加しました"
   },
-  "itemMovedToCollection": {
-    "message": "アイテムをコレクションに移動しました"
-  },
   "itemAddedToSharedFolder": {
     "message": "アイテムを共有フォルダーに追加しました"
-  },
-  "itemMovedToCollections": {
-    "message": "アイテムをコレクションに移動しました"
   },
   "itemAddedToSharedFolders": {
     "message": "アイテムを共有フォルダーに追加しました"
   },
-  "itemsMovedToCollection": {
-    "message": "アイテムをコレクションに移動しました"
-  },
   "itemsAddedToSharedFolder": {
     "message": "アイテムを共有フォルダーに追加しました"
-  },
-  "itemsMovedToCollections": {
-    "message": "アイテムをコレクションに移動しました"
   },
   "itemsAddedToSharedFolders": {
     "message": "アイテムを共有フォルダーに追加しました"
@@ -7509,9 +7767,6 @@
   },
   "noItemsInTrash": {
     "message": "ゴミ箱にアイテムはありません"
-  },
-  "noItemsInTrashDesc": {
-    "message": "削除したアイテムはここに表示され、30日後に完全に削除されます"
   },
   "noItemsInTrashDescription": {
     "message": "削除したアイテムはここに表示され、30 日後に完全に削除されます。"
@@ -7783,14 +8038,8 @@
   "vulnerablePassword": {
     "message": "脆弱なパスワードです。"
   },
-  "changeNow": {
-    "message": "今すぐ変更"
-  },
   "settingsVaultOptions": {
     "message": "保管庫オプション"
-  },
-  "emptyVaultDescription": {
-    "message": "保管庫はパスワードだけではなく、ログイン情報、ID、カード、メモを安全に保管できます。"
   },
   "emptyVaultsDescription": {
     "message": "ログイン、ID、カード、その他のアイテムを追加して開始します。"
@@ -7907,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "次を追加すると、",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "ウェブサイト",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "このログインが自動入力候補として表示されます。",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "シームレスなオンライン決済"
@@ -7943,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "SSHエージェントにキーを登録することで、高速かつ暗号化された認証が可能になります。",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "SSH エージェントに関する詳細",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "パスワードをすばやく作成"
   },
   "generatorNudgeBodyOne": {
     "message": "クリックすることで、強力でユニークなパスワードを簡単に作成できます",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "ログインを安全に保つのに役立ちます。",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "「パスワードを生成」ボタンをクリックすると、強力で一意のパスワードを簡単に作成でき、ログインを安全に保つのに役立ちます。",
@@ -8033,6 +8275,21 @@
   },
   "andMoreFeatures": {
     "message": "などなど！"
+  },
+  "builtInVerificationCodes": {
+    "message": "内蔵の認証コード"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "危険なパスワードのレポート"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "安全なファイルストレージと共有"
+  },
+  "trustedEmergencyContacts": {
+    "message": "信頼できる緊急連絡先"
+  },
+  "prioritySupport247": {
+    "message": "24時間年中無休の優先サポート"
   },
   "advancedOnlineSecurity": {
     "message": "高度なオンラインセキュリティ"
@@ -8190,8 +8447,8 @@
   "howToManageMyVault": {
     "message": "保管庫を管理するにはどうすればよいですか？"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "アイテムを $ORGANIZATION$ に転送",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "アイテムを $ORGANIZATION$ に転送する",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -8199,17 +8456,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$ は、セキュリティとコンプライアンスのためにすべてのアイテムを組織が所有することを必要としています。",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ は、すべてのメンバーアイテムを組織が所有することを要求しています。 あなたの個人的なアイテムは、あなただけが見られる「マイアイテム」というフォルダーに移動します。",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "転送を承認するボタンを押すとアイテムの所有権を譲渡します。"
   },
   "openTransferItemsHelpArticle": {
     "message": "アイテムの転送に関するヘルプ記事を開く"
@@ -8470,7 +8724,7 @@
     "message": "この Send は設定された削除日時に自動的に期限切れになります",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
-  "errorImportingMyItemsMultiCollection": {
+  "errorImportingMyItemsMultiCollectionV2": {
     "message": "複数のコレクションに含まれるアイテムは、マイアイテムにインポートできません"
   },
   "cannotSaveItemNoConfirmedOrgs": {
@@ -8852,46 +9106,48 @@
   "resetToDefault": {
     "message": "初期設定に戻す"
   },
-  "httpAuthenticationSettingLabel": {
-    "message": "ブラウザーのログインプロンプトの自動入力",
-    "description": "Label for the item setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
+  "fillLoginPopUpPromptsLabel": {
+    "message": "ブラウザーの HTTP 認証のログインポップアップに入力",
+    "description": "Label for the login item setting that lets the browser extension fill the username and password prompt that a browser shows for HTTP authentication"
   },
-  "httpAuthenticationSettingDescription": {
-    "message": "このログインアイテムに一致するウェブサイトからのベーシック HTTP 認証プロンプトに応答します。"
+  "fillLoginPopUpPromptsTitle": {
+    "message": "ポップアップへの入力",
+    "description": "Title of the warning shown before turning on the setting that fills browser login pop-up prompts"
   },
-  "openHttpAuthenticationHelpArticleSignpost": {
-    "message": "ブラウザーのログインプロンプトの自動入力に関するヘルプ記事を開く"
+  "fillLoginPopUpPromptsWarning": {
+    "message": "この設定がオンの場合、ブラウザーは最初の入力後に確認を求めることなく、再び資格情報を使用できるようになります。",
+    "description": "Warning shown before turning on the setting that fills browser login pop-up prompts"
   },
-  "httpAuthenticationSettingWarning": {
-    "message": "ウェブサイトはあなたへの確認なしにプロンプトをトリガーできるため、ログイン情報を予期せず漏洩する可能性があります。",
-    "description": "Warning shown beneath the item setting that lets the extension respond to HTTP basic authentication prompts"
+  "fillLoginPopUpPromptsHelpArticleSignpost": {
+    "message": "ポップアップの入力について詳しくはこちら (新しいタブで開きます)",
+    "description": "Accessible label for the Learn more link in the warning about filling browser login pop-up prompts"
   },
-  "httpAuthenticationSettingRequiresMatchDetectionGuidance": {
-    "message": "この設定を使用するには、ログインアイテムのウェブサイトごとに「デフォルト」以外の一致検出オプションを選択してください。"
+  "fillLoginPopUpPromptsLogInTo": {
+    "message": "$ORIGIN$ にログイン",
+    "description": "Title of the window that asks which login to use for a website's browser login pop-up prompt",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://intranet.example.com"
+      }
+    }
   },
-  "turnOnHttpAuthenticationTitle": {
-    "message": "ブラウザーのログインプロンプトの自動入力をオンにしますか？"
+  "fillLoginPopUpPromptsChooseLogin": {
+    "message": "$ORIGIN$ のログインを選択してください",
+    "description": "Label for the list of logins offered for a website's browser login pop-up prompt",
+    "placeholders": {
+      "origin": {
+        "content": "$1",
+        "example": "https://intranet.example.com"
+      }
+    }
   },
-  "turnOnHttpAuthenticationRepromptConflictPrompt": {
-    "message": "マスターパスワードの再プロンプトはこのアイテムに対してオフになります。両方の設定は同時にオンにできません。"
+  "fillLoginPopUpPromptsUseBrowserInstead": {
+    "message": "代わりにブラウザを使用",
+    "description": "Button that closes the Bitwarden window and shows the browser's own login pop-up prompt instead"
   },
-  "turnOnPasswordRepromptTitle": {
-    "message": "マスターパスワードの再プロンプトをオンにしますか？"
-  },
-  "turnOnPasswordRepromptHttpAuthenticationConflictPrompt": {
-    "message": "ブラウザーのログインプロンプトの自動入力はこのアイテムに対してオフになります。両方の設定は同時にオンにできません。"
-  },
-  "useDefaultMatchDetectionTitle": {
-    "message": "デフォルトの一致検出を使用しますか？"
-  },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "デフォルトの一致検出を使用しているウェブサイトは、ブラウザーのログインプロンプトは使用できません。ブラウザーのログインプロンプトの自動入力は、このアイテムに対してオフになります。"
-  },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "ブラウザーのログインプロンプトの自動入力をオフにする"
-  },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "このアイテムにはマスターパスワードの再プロンプトが有効になっているため、ブラウザーのログインプロンプトの自動入力がオフになりました。この変更を維持するにはアイテムを保存してください。"
+  "vaultItem": {
+    "message": "保管庫のアイテム"
   },
   "pamStartLeaseErrorWindowNotStarted": {
     "message": "承認されたアクセス期間はまだ開始されていません。"
@@ -9099,6 +9355,19 @@
   "pamUnavailableBannerBody": {
     "message": "この資格情報のアクセスルールでは、現在のネットワークからのリクエストや、現時点でのリクエストは許可されていません。"
   },
+  "pamSlotTakenHeading": {
+    "message": "他の誰かがこの資格情報を使用しています",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "アクセスをリクエストすることはできますが、この資格情報はあなたのために予約されません。"
+  },
+  "pamSlotTakenStartBody": {
+    "message": "完了したら、アクセスを開始できます。"
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "完了したらアクセスをリクエストできます。"
+  },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "使用可能"
   },
@@ -9155,8 +9424,8 @@
       }
     }
   },
-  "pamRequestAccessBannerMaxDurationAutomatic": {
-    "message": "$DURATION$ までアクセスできます。条件を満たすと即座に承認されます",
+  "pamRequestAccessBannerMaxDurationInstantApproval": {
+    "message": "$DURATION$までアクセスできます。条件を満たした場合、即座に承認されます。",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -9316,5 +9585,80 @@
   },
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "アクセスをリクエストしました"
+  },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "共有アイテムが削除されました",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "この Send のアイテムが削除されたため、共有リンクは使用できなくなりました。この Send は数分後に自動的に削除されます。",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "cancelAnytime": {
+    "message": "いつでも解約可",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "secureCheckoutViaStripe": {
+    "message": "Stripe 経由で安全な決済",
+    "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "notNow": {
+    "message": "後でする",
+    "description": "Dismisses the Premium upgrade prompt"
+  },
+  "month": {
+    "message": "月"
+  },
+  "excludedFromList": {
+    "message": "リストから除外済み",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "アイテムをリストに復元しました",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "エラーが発生しました。もう一度やり直してください。",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "機密文書を安全に保存"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "パスポート、ID、デジタルレシートなどを保管庫に暗号化して保管できます。"
+  },
+  "confirmingYourUpgrade": {
+    "message": "アップグレードを確認中",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "お支払いを確認しています。 $FEATURE$ のようなプレミアム機能をご利用いただけるようになります。",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "プレミアムにアップグレード",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP 認証コード",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "ファイル Send",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "添付ファイル",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "アーカイブ",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

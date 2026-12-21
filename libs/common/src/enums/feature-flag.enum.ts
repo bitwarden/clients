@@ -15,6 +15,7 @@ export enum FeatureFlag {
   GroupsComponentRefactor = "pm-43419-groups-table-v2",
   MembersTableV2 = "pm-37463-members-table-v2",
   OrganizationMembershipSdk = "pm-41568-org-memberships-v2",
+  AccountRecoverySdk = "pm-46381-org-memberships-v2-account-recovery",
 
   /* Auth */
   // TODO: PM-40137 - Remove this flag
@@ -23,27 +24,24 @@ export enum FeatureFlag {
   PM30811_ChangeEmailNewAuthenticationApis = "pm-30811-change-email-new-authentication-apis",
   PM30806_SelfServiceChangeEmailCommand = "pm-30806-self-service-change-email-command",
   PM31088_MasterPasswordServiceEmitSalt = "pm-31088-master-password-service-emit-salt",
-  PM32413_MultiClientPasswordManagement = "pm-32413-multi-client-password-management",
   PM34210_DesktopAddDevices = "pm-34210-desktop-add-devices",
-  // TODO: PM-34091 - Remove this flag and its DefaultFeatureFlagValue entry below.
-  PM4516_DevicesLastActivityDate = "pm-4516-devices-add-last-activity-date",
   PM44303_EmergencyAccessSdkApi = "pm-44303-emergency-access-sdk-api",
 
   /* Autofill */
-  FillAssistTargetingRules = "fill-assist-targeting-rules",
+  FillAssistDefaultOn = "fill-assist-default-on",
   FillAssistRuleFallback = "fill-assist-rule-fallback",
   DefaultPasswordManagerPrompt = "pm-39071-default-password-manager-prompt",
   LitInlineMenuComponents = "lit-inline-menu-components",
+  EnableInlineMenuFiltering = "enable-inline-menu-filtering",
   // Note: This flag gates security risks and should not be turned on without
   // changes to the underlying experience
   EnableBasicAuthResponse = "enable-basic-auth-response",
 
   /* Desktop Native */
-  MacOsNativeCredentialSync = "macos-native-credential-sync",
   WindowsDesktopAutotype = "windows-desktop-autotype",
   WindowsDesktopAutotypeGA = "windows-desktop-autotype-ga",
-  WindowsNativeCredentialSync = "windows-native-credential-sync",
   SSHecdsa = "ssh-ecdsa",
+  PostQuantumSshKeys = "post-quantum-ssh-keys",
 
   /* Billing */
   PM29108_EnablePersonalDiscounts = "pm-29108-enable-personal-discounts",
@@ -59,16 +57,19 @@ export enum FeatureFlag {
   /* Key Management */
   PrivateKeyRegeneration = "pm-12241-private-key-regeneration",
   SharedUnlockPart2 = "innovation-sprint-shared-unlock-part-2",
-  PM27279_V2RegistrationTdeJit = "pm-27279-v2-registration-tde-jit",
   EnableAccountEncryptionV2KeyConnectorRegistration = "enable-account-encryption-v2-key-connector-registration",
-  EnableAccountEncryptionV2JitPasswordRegistration = "enable-account-encryption-v2-jit-password-registration",
-  BiometricsSDKIPC = "biometrics-sdk-ipc",
   ForceUpgradeV2Encryption = "force-upgrade-v2-encryption",
-  EnableAccountEncryptionV2UserPasswordRegistration = "pm-27278-v2-password-registration",
+  P384Passkeys = "p384-passkeys",
+  P521Passkeys = "p521-passkeys",
+  MlDsaPasskeys = "ml-dsa-passkeys",
+  PostQuantumE2eCryptoM1 = "post-quantum-e2e-crypto-m1",
 
   /* Tools */
   ImportUpgrade = "pm-35053-import-upgrade",
   PM34203TemporaryItemSharing = "pm-34203-temporary-item-sharing",
+
+  /* Provider and Business Unit Portals */
+  ProviderPortalEvents = "pm-44611-provider-portal-events",
 
   /* DIRT */
   EventManagementForBlumira = "event-management-for-blumira",
@@ -80,6 +81,7 @@ export enum FeatureFlag {
   Milestone11AppPageImprovements = "pm-30538-dirt-milestone-11-app-page-improvements",
   AccessIntelligenceNewArchitecture = "pm-31936-access-intelligence-new-architecture",
   PasskeyLoginReport = "inno-passkey-directory-report",
+  PasskeyLoginReportOrganizations = "inno-passkey-directory-report-organizations",
   AccessIntelligenceAdoptionUxImprovements = "pm-34723-access-intelligence-adoption-ux-improvements",
   BrowserExtensionHealthReport = "pm-35928-premium-user-health-reports",
   HealthReportExclusions = "pm-39196-health-report-exclusions",
@@ -97,10 +99,12 @@ export enum FeatureFlag {
   ContentScriptIpcChannelFramework = "content-script-ipc-channel-framework",
   ManagedDeviceFramework = "pm-27719-managed-device-framework",
   PM30935_FlightRecorderTsLogging = "pm-30935-flight-recorder-ts-logging",
+  PM47525_DesktopJsonFileStorage = "pm-47525-desktop-json-file-storage",
 
   /* Secrets Manager */
   SecretVersioning = "sm-1587-secrets-versioning",
   SmCli = "sm-2107-cli",
+  SmTableV2 = "sm-2034-table-v-2",
 
   /* PAM */
   Pam = "pm-37044-pam-v-0",
@@ -108,6 +112,7 @@ export enum FeatureFlag {
 
   /* VFO */
   VFO1Foundation = "vfo1-foundation",
+  PM47260_DesktopSettingsPages = "pm-47260-desktop-settings-pages",
 }
 
 export type AllowedFeatureFlagTypes = boolean | number | string;
@@ -129,24 +134,28 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.GroupsComponentRefactor]: FALSE,
   [FeatureFlag.MembersTableV2]: FALSE,
   [FeatureFlag.OrganizationMembershipSdk]: FALSE,
+  [FeatureFlag.AccountRecoverySdk]: FALSE,
 
   /* Autofill */
-  [FeatureFlag.FillAssistTargetingRules]: FALSE,
+  [FeatureFlag.FillAssistDefaultOn]: FALSE,
   [FeatureFlag.FillAssistRuleFallback]: FALSE,
   [FeatureFlag.DefaultPasswordManagerPrompt]: FALSE,
   [FeatureFlag.LitInlineMenuComponents]: FALSE,
+  [FeatureFlag.EnableInlineMenuFiltering]: FALSE,
   [FeatureFlag.EnableBasicAuthResponse]: FALSE,
 
   /* Desktop Native */
-  [FeatureFlag.MacOsNativeCredentialSync]: FALSE,
   [FeatureFlag.WindowsDesktopAutotype]: FALSE,
   [FeatureFlag.WindowsDesktopAutotypeGA]: FALSE,
-  [FeatureFlag.WindowsNativeCredentialSync]: FALSE,
   [FeatureFlag.SSHecdsa]: FALSE,
+  [FeatureFlag.PostQuantumSshKeys]: FALSE,
 
   /* Tools */
   [FeatureFlag.ImportUpgrade]: FALSE,
   [FeatureFlag.PM34203TemporaryItemSharing]: FALSE,
+
+  /* Provider and Business Unit Portals */
+  [FeatureFlag.ProviderPortalEvents]: FALSE,
 
   /* DIRT */
   [FeatureFlag.EventManagementForBlumira]: FALSE,
@@ -158,6 +167,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.Milestone11AppPageImprovements]: FALSE,
   [FeatureFlag.AccessIntelligenceNewArchitecture]: FALSE,
   [FeatureFlag.PasskeyLoginReport]: FALSE,
+  [FeatureFlag.PasskeyLoginReportOrganizations]: FALSE,
   [FeatureFlag.AccessIntelligenceAdoptionUxImprovements]: FALSE,
   [FeatureFlag.BrowserExtensionHealthReport]: FALSE,
   [FeatureFlag.HealthReportExclusions]: FALSE,
@@ -176,10 +186,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.PM30811_ChangeEmailNewAuthenticationApis]: FALSE,
   [FeatureFlag.PM30806_SelfServiceChangeEmailCommand]: FALSE,
   [FeatureFlag.PM31088_MasterPasswordServiceEmitSalt]: FALSE,
-  [FeatureFlag.PM32413_MultiClientPasswordManagement]: FALSE,
   [FeatureFlag.PM34210_DesktopAddDevices]: FALSE,
-  // TODO: PM-34091 - Remove this default value entry.
-  [FeatureFlag.PM4516_DevicesLastActivityDate]: FALSE,
   [FeatureFlag.PM44303_EmergencyAccessSdkApi]: FALSE,
 
   /* Billing */
@@ -196,21 +203,23 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.PrivateKeyRegeneration]: FALSE,
   [FeatureFlag.SharedUnlockPart2]: FALSE,
   [FeatureFlag.ForceUpgradeV2Encryption]: FALSE,
-  [FeatureFlag.PM27279_V2RegistrationTdeJit]: FALSE,
   [FeatureFlag.EnableAccountEncryptionV2KeyConnectorRegistration]: FALSE,
-  [FeatureFlag.EnableAccountEncryptionV2JitPasswordRegistration]: FALSE,
-  [FeatureFlag.BiometricsSDKIPC]: FALSE,
-  [FeatureFlag.EnableAccountEncryptionV2UserPasswordRegistration]: FALSE,
+  [FeatureFlag.P384Passkeys]: FALSE,
+  [FeatureFlag.P521Passkeys]: FALSE,
+  [FeatureFlag.MlDsaPasskeys]: FALSE,
+  [FeatureFlag.PostQuantumE2eCryptoM1]: FALSE,
 
   /* Platform */
   [FeatureFlag.FedRampGovRegion]: FALSE,
   [FeatureFlag.ContentScriptIpcChannelFramework]: FALSE,
   [FeatureFlag.ManagedDeviceFramework]: FALSE,
   [FeatureFlag.PM30935_FlightRecorderTsLogging]: FALSE,
+  [FeatureFlag.PM47525_DesktopJsonFileStorage]: FALSE,
 
   /* Secrets Manager */
   [FeatureFlag.SecretVersioning]: FALSE,
   [FeatureFlag.SmCli]: FALSE,
+  [FeatureFlag.SmTableV2]: FALSE,
 
   /* PAM */
   [FeatureFlag.Pam]: FALSE,
@@ -219,6 +228,7 @@ export const DefaultFeatureFlagValue = {
 
   /* VFO */
   [FeatureFlag.VFO1Foundation]: FALSE,
+  [FeatureFlag.PM47260_DesktopSettingsPages]: FALSE,
 } satisfies Record<FeatureFlag, AllowedFeatureFlagTypes>;
 
 export type DefaultFeatureFlagValueType = typeof DefaultFeatureFlagValue;

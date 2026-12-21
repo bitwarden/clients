@@ -7,11 +7,14 @@ import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization-api.service.abstraction";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
+import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
+import { OrganizationData } from "@bitwarden/common/admin-console/models/data/organization.data";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { PlanType, ProductTierType } from "@bitwarden/common/billing/enums";
 import { OrganizationSubscriptionResponse } from "@bitwarden/common/billing/models/response/organization-subscription.response";
 import { PlanResponse } from "@bitwarden/common/billing/models/response/plan.response";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
@@ -20,7 +23,6 @@ import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { Cart } from "@bitwarden/pricing";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 import { SubscriberBillingClient } from "@bitwarden/web-vault/app/billing/clients";
 
 import { PreloadedEnglishI18nModule } from "../../core/tests";
@@ -37,6 +39,18 @@ import { ChangePlanDialogComponent } from "./change-plan-dialog.component";
 
 // eslint-disable-next-line import/order
 import { OrganizationWarningsService } from "@bitwarden/web-vault/app/billing/organizations/warnings/services";
+
+function buildTestOrganization(
+  def: Partial<Omit<Organization, "permissions" | "id">> & {
+    id?: string;
+    permissions?: Partial<PermissionsApi>;
+  } = {},
+): Organization {
+  const { permissions, ...rest } = def;
+  const org = Object.assign(new Organization(new OrganizationData({} as any, {} as any)), rest);
+  org.permissions = Object.assign(new PermissionsApi(), permissions ?? {});
+  return org;
+}
 
 const ORG_ID = "org-1" as OrganizationId;
 
@@ -141,7 +155,7 @@ const createMockPlans = (): PlanResponse[] =>
 const mockPlans = createMockPlans();
 const mockFreePlan = mockPlans[0];
 
-const mockOrganization = Object.assign(new Organization(), {
+const mockOrganization = buildTestOrganization({
   id: ORG_ID,
   name: "Acme Corp",
   productTierType: ProductTierType.Free,
@@ -224,6 +238,7 @@ export default {
         { provide: SubscriberBillingClient, useValue: mockSubscriberBillingClient },
         { provide: OrganizationWarningsService, useValue: mockOrganizationWarningsService },
         { provide: InvoicePreviewService, useValue: mockInvoicePreviewService },
+        { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
       ],
     }),
     applicationConfig({
@@ -234,25 +249,5 @@ export default {
 
 type Story = StoryObj<ChangePlanDialogComponent>;
 
-/**
- * Free organization upgrading — the Families plan card's feature list includes
- * "Unlimited collections".
- */
+/** Free organization upgrading — the Families plan card lists "Unlimited shared folders". */
 export const Default: Story = {};
-
-/**
- * With the VFO1 terminology flag on — the Families plan card renders "Unlimited shared
- * folders" instead.
- */
-export const Vfo1Enabled: Story = {
-  decorators: [
-    moduleMetadata({
-      providers: [
-        {
-          provide: Vfo1TerminologyService,
-          useValue: { enabled: () => true, iconClass: (icon: string) => icon },
-        },
-      ],
-    }),
-  ],
-};

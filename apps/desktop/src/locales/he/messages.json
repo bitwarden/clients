@@ -123,6 +123,18 @@
   "resetSearch": {
     "message": "אפס חיפוש"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Clear by clicking here or pressing Esc.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -241,21 +253,6 @@
   "addSharedFolder": {
     "message": "הוסף תיקייה משותפת"
   },
-  "searchSharedFolder": {
-    "message": "חפש תיקייה משותפת"
-  },
-  "searchMyFolder": {
-    "message": "חפש בתיקיות שלי"
-  },
-  "viewSharedFolderWithName": {
-    "message": "הצג תיקייה משותפת - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "מחק תיקייה משותפת"
   },
@@ -286,9 +283,6 @@
   "share": {
     "message": "שתף"
   },
-  "moveToOrganization": {
-    "message": "העבר לארגון"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ הועבר ל$ORGNAME$",
     "placeholders": {
@@ -314,20 +308,23 @@
   "attachments": {
     "message": "קבצים מצורפים"
   },
-  "attachmentsNeedFix": {
-    "message": "לפריט זה יש קבצים מצורפים ישנים שדורשים תיקון."
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Upload and attach your important documents to items in your vault."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passports and other IDs"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digital receipts"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Tax forms"
   },
   "viewItem": {
     "message": "הצג פריט"
-  },
-  "viewCollectionWithName": {
-    "message": "הצג אוסף - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "הצג כניסה",
@@ -955,6 +952,30 @@
   "authenticatorKey": {
     "message": "מפתח מאמת"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "אפשרויות מילוי אוטומטי"
   },
@@ -973,7 +994,7 @@
   },
   "desktopApp": {
     "message": "Desktop app",
-    "description": "Label for a field that shows an application installed on the computer that the item is paired with."
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
     "message": "Desktop app $COUNT$",
@@ -985,6 +1006,14 @@
       }
     }
   },
+  "invalidAppPairing": {
+    "message": "Invalid app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
+  },
   "websiteAdded": {
     "message": "אתר האינטרנט נוסף"
   },
@@ -993,9 +1022,6 @@
   },
   "addWebsiteOrApp": {
     "message": "הוסף אתר או אפליקציה"
-  },
-  "app": {
-    "message": "אפליקציה"
   },
   "deleteWebsite": {
     "message": "מחק אתר אינטרנט"
@@ -1021,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "אוסף $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "התיקייה שלי $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "תיקייה $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "בעלים $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1196,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "מחק בחירה"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "הפריטים והאוספים שנבחרו יימחקו לצמיתות."
   },
   "deleteFolder": {
     "message": "מחק תיקייה"
@@ -1395,18 +1391,8 @@
     "message": "דרישות מדיניות ארגונית הוחלו על אפשרויות המחולל שלך.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "חפש אוסף"
-  },
   "searchFolder": {
     "message": "חפש תיקייה"
-  },
-  "searchFavorites": {
-    "message": "חפש מועדפים"
-  },
-  "searchType": {
-    "message": "חפש סוג",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "צרף קובץ חדש"
@@ -2001,17 +1987,8 @@
   "syncNow": {
     "message": "סנכרן עכשיו"
   },
-  "changeMasterPass": {
-    "message": "החלף סיסמה ראשית"
-  },
   "changeMasterPassword": {
     "message": "שנה סיסמת אב"
-  },
-  "continueToWebApp": {
-    "message": "להמשיך אל יישום רשת?"
-  },
-  "changeMasterPasswordOnWebConfirmation": {
-    "message": "אתה יכול לשנות את הסיסמה הראשית שלך ביישום הרשת של Bitwarden."
   },
   "fingerprintPhrase": {
     "message": "סיסמת טביעת אצבע",
@@ -2445,9 +2422,6 @@
   "clearAll": {
     "message": "נקה הכול"
   },
-  "done": {
-    "message": "בוצע"
-  },
   "filter": {
     "message": "סנן"
   },
@@ -2523,6 +2497,9 @@
   "selectedLowercase": {
     "message": "נבחרו",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "פעולות מרובות"
@@ -2760,6 +2737,9 @@
   "filePasswordConfirmationMismatch": {
     "message": "\"סיסמת קובץ\" ו\"אשר סיסמת קובץ\" אינן תואמות."
   },
+  "done": {
+    "message": "בוצע"
+  },
   "warning": {
     "message": "אזהרה",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
@@ -2954,27 +2934,6 @@
     "message": "סל המחזור",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "חפש באשפה"
-  },
-  "searchArchive": {
-    "message": "חפש בארכיון"
-  },
-  "searchLogin": {
-    "message": "חפש כניסה"
-  },
-  "searchCard": {
-    "message": "חפש כרטיס"
-  },
-  "searchIdentity": {
-    "message": "חפש זהות"
-  },
-  "searchSecureNote": {
-    "message": "חפש הערה מאובטחת"
-  },
-  "searchSshKey": {
-    "message": "חפש מפתח SSH"
-  },
   "permanentlyDeleteItem": {
     "message": "מחק פריט לצמיתות"
   },
@@ -3008,17 +2967,17 @@
   "deletedCollections": {
     "message": "אוספים שנמחקו"
   },
-  "collectionDeleted": {
-    "message": "אוסף נמחק"
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "collectionsDeleted": {
-    "message": "אוספים נמחקו"
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
   },
-  "movedItem": {
-    "message": "פריט הועבר"
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
   },
-  "movedItems": {
-    "message": "פריטים הועברו"
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "יציאה תגרום להסרת כל גישה שיש לך לכספת ודורשת אימות אונליין לאחר משך זמן מסויים. האם אתה בטוח שברצונך להשתמש באפשרות זו?"
@@ -3380,6 +3339,10 @@
   "custom": {
     "message": "מותאם אישית"
   },
+  "deleteSend": {
+    "message": "Delete Send",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "deleteSendConfirmation": {
     "message": "האם אתה בטוח שברצונך למחוק סֵנְד זה?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
@@ -3695,9 +3658,6 @@
   "options": {
     "message": "אפשרויות"
   },
-  "moreOptions": {
-    "message": "אפשרויות נוספות"
-  },
   "optionsForItem": {
     "message": "אפשרויות עבור $NAME$",
     "placeholders": {
@@ -3883,12 +3843,6 @@
   },
   "allVaults": {
     "message": "כל הכספות"
-  },
-  "searchOrganization": {
-    "message": "חפש בארגון"
-  },
-  "searchMyVault": {
-    "message": "חפש בכספת שלי"
   },
   "forwardedEmail": {
     "message": "כינוי דוא\"ל מועבר"
@@ -4621,6 +4575,42 @@
       }
     }
   },
+  "importSuccessful": {
+    "message": "Import successful"
+  },
+  "importConfirmationBody": {
+    "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "You’ve successfully imported 1 item into Bitwarden."
+  },
+  "importConfirmationTipLabel": {
+    "message": "Tip:"
+  },
+  "importDeleteFileTip": {
+    "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
+  },
+  "importingTitle": {
+    "message": "Importing"
+  },
+  "importingDescription": {
+    "message": "This process may take a few minutes."
+  },
   "total": {
     "message": "סך הכל"
   },
@@ -4959,6 +4949,10 @@
   },
   "chooseFile": {
     "message": "בחר קובץ"
+  },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "בחר קובץ"
@@ -5414,6 +5408,103 @@
   "filePasswordInvalid": {
     "message": "Enter a valid file password."
   },
+  "filePasswordInvalidV2": {
+    "message": "Invalid file password."
+  },
+  "importPasteContent": {
+    "message": "Paste content"
+  },
+  "importFileLabel": {
+    "message": "Import file"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "See detailed $NAME$ instructions on our",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "help site"
+  },
+  "importPasteContentRequired": {
+    "message": "Add the text you want to import."
+  },
+  "importFileRequired": {
+    "message": "Select a $TYPES$ file to upload.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is formatted incorrectly. Copy and paste the file data."
+  },
+  "importFileStructureInvalid": {
+    "message": "File formatted incorrectly. Check your file and try again."
+  },
+  "importFileEmpty": {
+    "message": "Import file is empty"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryption key does not match the key used to export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Importing encrypted files is currently not supported."
+  },
+  "importTooMuchData": {
+    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+  },
+  "noSourcesMatch": {
+    "message": "No sources match “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifactor authentication cancelled."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifactor authentication failed."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "No LastPass data found."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Incorrect username or password."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "The file uploaded is password protected. Enter the password to continue."
   },
@@ -5654,11 +5745,11 @@
   "onePasswordCheckCredentials": {
     "message": "An error has occurred. Check your credentials and try again."
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "Only login with password is supported."
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
     "message": "Only login with password is supported. Try again or use a different import method."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Enter a valid email address or use a different import method."
@@ -5677,6 +5768,9 @@
   },
   "enterValidSignInAddress": {
     "message": "Enter a valid sign-in address."
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "Find this in your 1Password Emergency Kit."
   },
   "secretKeyIsRequired": {
     "message": "Secret key is required."
@@ -5699,6 +5793,9 @@
   "onePasswordEmailHint": {
     "message": "Enter the email you use to log in to 1Password"
   },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
+  },
   "secretKey": {
     "message": "Secret key"
   },
@@ -5707,6 +5804,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "Your account is secured with a Secret Key and password. You will need to enter both to continue."
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "Log in with SSO"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "Encryption key transfer"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "That code didn't work. Check your other device for a new one."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "This device was not approved on your other device. Try again or use a different import method."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Too many incorrect verification codes. Try again or use a different import method."
   },
   "keeperEmail": {
     "message": "דוא\"ל Keeper"
@@ -6246,9 +6367,6 @@
   "vulnerablePassword": {
     "message": "סיסמה פגיעה."
   },
-  "changeNow": {
-    "message": "שנה עכשיו"
-  },
   "missingPermissions": {
     "message": "אין לך ההרשאות הדרושות לביצוע פעולה זו."
   },
@@ -6279,11 +6397,35 @@
   "folderName": {
     "message": "שם התיקייה"
   },
-  "folderHintText": {
-    "message": "צור תיקייה מקוננת על ידי הוספת שם תיקיית האב ואחריו “/”. דוגמה: חברתי/פורומים"
+  "nestFolderUnder": {
+    "message": "Nest folder under"
+  },
+  "nestFolderUnderNone": {
+    "message": "None",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "/ is not allowed in folder names. Remove the /."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (Deleted)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
   },
   "sendsTitleNoItems": {
     "message": "שלח מידע רגיש באופן בטוח",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsTitleNoItemsV2": {
+    "message": "You have no Sends",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoSearchResults": {
@@ -6292,6 +6434,9 @@
   "sendsBodyNoItems": {
     "message": "שתף קבצים ונתונים באופן מאובטח עם כל אחד, בכל פלטפורמה. המידע שלך יישאר מוצפן מקצה־לקצה תוך הגבלת חשיפה.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "Share text or files securely with anyone. Your information will be end-to-end encrypted."
   },
   "sendsBodyNoSearchResults": {
     "message": "נקה מסננים או נסה מונח חיפוש אחר"
@@ -6383,20 +6528,17 @@
   "itemLower": {
     "message": "פריט"
   },
+  "itemUpper": {
+    "message": "Item"
+  },
   "itemsLower": {
     "message": "פריטים"
   },
   "assignToTheseCollections": {
     "message": "הקצה לאוספים אלה"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "רק חברי ארגון עם גישה לאוספים אלה יוכלו לראות את הפריט."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "רק חברי כספת עם גישה לתיקיות משותפות אלו יוכלו לראות את הפריט."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "רק חברי ארגון עם גישה לאוספים אלה יוכלו לראות את הפריטים."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "רק חברי כספת עם גישה לתיקיות משותפות אלו יוכלו לראות את הפריטים."
@@ -6421,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "בחר אוספים להקצות"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ יועברו לצמיתות לארגון הנבחר. לא תהיה יותר הבעלים של הפריטים האלה.",
@@ -6456,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "פריט 1 יועבר לצמיתות לארגון הנבחר. לא תהיה יותר הבעלים של הפריט הזה."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "פריט 1 יועבר לצמיתות לכספת שנבחרה. לא תהיה עוד הבעלים של פריט זה."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ פריטים יועברו לצמיתות לארגון שנבחר. לא תהיה עוד הבעלים של פריטים אלה.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ פריטים יועברו לצמיתות לכספת שנבחרה. לא תהיה עוד הבעלים של פריטים אלה.",
@@ -6499,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "תיקיות משותפות נוספו בהצלחה"
   },
-  "itemMovedToCollection": {
-    "message": "פריט הועבר לאוסף"
-  },
   "itemAddedToSharedFolder": {
     "message": "פריט נוסף לתיקייה משותפת"
-  },
-  "itemMovedToCollections": {
-    "message": "פריט הועבר לאוספים"
   },
   "itemAddedToSharedFolders": {
     "message": "פריט נוסף לתיקיות משותפות"
   },
-  "itemsMovedToCollection": {
-    "message": "פריטים הועברו לאוסף"
-  },
   "itemsAddedToSharedFolder": {
     "message": "פריטים נוספו לתיקייה משותפת"
-  },
-  "itemsMovedToCollections": {
-    "message": "פריטים הועברו לאוספים"
   },
   "itemsAddedToSharedFolders": {
     "message": "פריטים נוספו לתיקיות משותפות"
@@ -6653,6 +6768,12 @@
   "archiveVerb": {
     "message": "העבר לארכיון",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
   },
   "unArchive": {
     "message": "הסר מהארכיון"
@@ -6910,8 +7031,8 @@
   "howToManageMyVault": {
     "message": "כיצד אני מנהל את הכספת שלי?"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "העבר פריטים ל-$ORGANIZATION$",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "Transfer your items to $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -6919,17 +7040,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$ דורש שכל הפריטים יהיו בבעלות הארגון למען אבטחה ותאימות.",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ now requires all member items to be owned by the organization. Your personal items will move to a folder called My items that only you can see.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "לחץ על קבל כדי להעביר בעלות על הפריטים שלך."
   },
   "openTransferItemsHelpArticle": {
     "message": "פתח מאמר עזרה על העברת פריטים"
@@ -6943,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "הארגון מושעה"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "לא ניתן לגשת לפריטים בארגונים מושעים. פנה לבעל הארגון שלך לקבלת סיוע."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% הושלם",
     "placeholders": {
@@ -6958,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "אין פריטים בפח"
   },
-  "noItemsInTrashDesc": {
-    "message": "פריטים שתמחק יופיעו כאן ויימחקו לצמיתות לאחר 30 יום"
-  },
   "noItemsInTrashDescription": {
     "message": "Items you delete will appear here and be permanently deleted after 30 days."
-  },
-  "noItemsInVault": {
-    "message": "אין פריטים בכספת"
   },
   "noItemsInMyVault": {
     "message": "No items in My vault"
@@ -7020,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "הכספת מגנה על יותר מסתם הסיסמאות שלך. אחסן כאן כניסות מאובטחות, תעודות זהות, כרטיסים והערות בצורה מאובטחת."
-  },
   "emptySharedFolderDescription": {
     "message": "Add items to this shared folder, then give access to other $VAULT_NAME$ members.",
     "placeholders": {
@@ -7049,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Add logins, IDs, cards, and other items to get started."
-  },
-  "emptyFavorites": {
-    "message": "לא סימנת אף פריט כמועדף"
-  },
-  "emptyFavoritesDesc": {
-    "message": "הוסף פריטים בשימוש תדיר למועדפים לגישה מהירה."
   },
   "noSearchResults": {
     "message": "לא נמצאו תוצאות חיפוש"
@@ -7232,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "טלפון ליצירת קשר עם הבנק"
-  },
-  "searchBankAccount": {
-    "message": "חפש חשבון בנק"
-  },
-  "searchPassport": {
-    "message": "חפש דרכונים"
   },
   "copyAccountNumber": {
     "message": "העתק מספר חשבון"
@@ -7439,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "מחק אוסף"
-  },
-  "deleteCollectionsCount": {
-    "message": "מחק $COUNT$ אוספים",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "אוסף זה יימחק לצמיתות."
-  },
-  "deleteCollectionsDesc": {
-    "message": "אוספים אלה יימחקו לצמיתות."
   },
   "duplicateAttachmentNameError": {
     "message": "פריטים לא יכולים לכלול מספר קבצים מצורפים עם אותו שם קובץ"
@@ -7694,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Safely share items with others"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "By moving an item into a collection, you can securely share it with other people in your organization."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "By moving an item into a shared folder, you can securely share it with other vault members."
   },
@@ -7743,45 +7819,146 @@
       }
     }
   },
-  "httpAuthenticationSettingLabel": {
-    "message": "Autofill browser login prompts",
-    "description": "Label for the item setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
+  "reused": {
+    "message": "Reused",
+    "description": "ex. A password that is reused across multiple logins."
   },
-  "httpAuthenticationSettingDescription": {
-    "message": "Respond to basic HTTP authentication prompts from websites that match this login item."
+  "exposed": {
+    "message": "Exposed",
+    "description": "ex. A password that has been exposed in a data breach."
   },
-  "openHttpAuthenticationHelpArticleSignpost": {
-    "message": "Open help article on autofilling browser login prompts"
+  "changePassword": {
+    "message": "Change password"
   },
-  "httpAuthenticationSettingWarning": {
-    "message": "Websites can trigger these prompts without your knowledge, which may expose your credentials.",
-    "description": "Warning shown beneath the item setting that lets the extension respond to HTTP basic authentication prompts"
+  "passwordExposedInDataBreach": {
+    "message": "Password exposed in data breach.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
   },
-  "httpAuthenticationSettingRequiresMatchDetectionGuidance": {
-    "message": "To use this setting, choose a match detection option other than \"Default\" for each website of this login item."
+  "passwordTooShortOrSimple": {
+    "message": "Password is too short or simple.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
   },
-  "turnOnHttpAuthenticationTitle": {
-    "message": "Turn on autofill for browser login prompts?"
+  "passwordReusedForSeveralLogins": {
+    "message": "Password reused for several logins.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
   },
-  "turnOnHttpAuthenticationRepromptConflictPrompt": {
-    "message": "Master password re-prompt will be turned off for this item. Both settings can't be on at the same time."
+  "passwordAtRisk": {
+    "message": "At risk",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
-  "turnOnPasswordRepromptTitle": {
-    "message": "Turn on master password re-prompt?"
+  "passwordFlaggedByOrganization": {
+    "message": "Your organization asked you to change this password.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
-  "turnOnPasswordRepromptHttpAuthenticationConflictPrompt": {
-    "message": "Autofill for browser login prompts will be turned off for this item. Both settings can't be on at the same time."
+  "item": {
+    "message": "Item"
   },
-  "useDefaultMatchDetectionTitle": {
-    "message": "Use default match detection?"
+  "cancelAnytime": {
+    "message": "Cancel anytime",
+    "description": "Reassurance under the Premium upgrade button"
   },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "Websites using default match detection can't be used with browser login prompts. Autofill for browser login prompts will be turned off for this item."
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
   },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "Autofill for browser login prompts turned off"
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "This item has master password re-prompt turned on, so autofill for browser login prompts was turned off. Save the item to keep this change."
+  "secureCheckoutViaStripe": {
+    "message": "Secure checkout via Stripe",
+    "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

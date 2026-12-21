@@ -633,6 +633,30 @@
   "authenticatorKey": {
     "message": "Ключ аутентификатора"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden хранит ключи аутентификатора, поэтому они остаются в безопасности даже в случае потери или кражи вашего устройства. В рамках тарифного плана Премиум вы получаете встроенную функцию генерации кодов TOTP."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Удалить ключ аутентификатора"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "Ключ аутентификатора будет окончательно удален из вашего элемента логина. После удаления коды TOTP больше генерироваться не будут."
+  },
+  "totpCode": {
+    "message": "Код TOTP"
+  },
+  "totpCodeInactive": {
+    "message": "Код TOTP будет неактивным до тех пор, пока вы не добавите ключ аутентификатора."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Перейдите на другой тарифный план, чтобы разблокировать встроенные коды TOTP."
+  },
+  "totpUpgradeTitle": {
+    "message": "Авторизуйтесь быстрее с помощью встроенных кодов"
+  },
+  "totpUpgradeDescription": {
+    "message": "В версии Премиум коды подтверждения TOTP добавляются к данным логина в вашем хранилище. Отдельное приложение-аутентификатор не требуется."
+  },
   "autofillOptions": {
     "message": "Параметры автозаполнения"
   },
@@ -650,11 +674,11 @@
     }
   },
   "desktopApp": {
-    "message": "Desktop app",
-    "description": "Label for a field that shows an application installed on the computer that the item is paired with."
+    "message": "Приложение для компьютера",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
   "desktopAppCount": {
-    "message": "Desktop app $COUNT$",
+    "message": "Приложение для компьютера $COUNT$",
     "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
@@ -662,6 +686,14 @@
         "example": "2"
       }
     }
+  },
+  "invalidAppPairing": {
+    "message": "Неверное сопряжение приложения",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Сопряжение неподдерживаемого приложения",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Сайт добавлен"
@@ -671,9 +703,6 @@
   },
   "addWebsiteOrApp": {
     "message": "Добавить сайт или приложение"
-  },
-  "app": {
-    "message": "Приложение"
   },
   "deleteWebsite": {
     "message": "Удалить сайт"
@@ -944,8 +973,28 @@
   "folderName": {
     "message": "Название папки"
   },
-  "folderHintText": {
-    "message": "Создайте вложенную папку, добавив название родительской папки и символ \"/\". Пример: Сообщества/Форумы"
+  "nestFolderUnder": {
+    "message": "Создать папку в подкаталоге"
+  },
+  "nestFolderUnderNone": {
+    "message": "Нет",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "/ не допускается в именах папок. Удалите /."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "Чтобы вложить папку, выберите ее родительскую папку в поле Вложить папку. Теперь не нужно добавлять слеш к названию."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (удалена)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
   },
   "deleteFolderPermanently": {
     "message": "Вы действительно хотите безвозвратно удалить эту папку?"
@@ -1080,6 +1129,18 @@
   },
   "resetSearch": {
     "message": "Сбросить поиск"
+  },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
   },
   "clearSearchTooltip": {
     "message": "Чтобы очистить, нажмите здесь или клавишу Esc.",
@@ -1471,6 +1532,21 @@
   "attachments": {
     "message": "Вложения"
   },
+  "attachmentsUpgradeTitle": {
+    "message": "Надежно храните конфиденциальные документы"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Загружайте и прикрепляйте важные документы к элементам в вашем хранилище."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Паспорта и другие ID"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Цифровые чеки"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Формы налогов"
+  },
   "select": {
     "message": "Выбрать"
   },
@@ -1659,9 +1735,6 @@
   "share": {
     "message": "Поделиться"
   },
-  "moveToOrganization": {
-    "message": "Переместить в организацию"
-  },
   "valueCopied": {
     "message": "$VALUE$ скопирован(о)",
     "description": "Value has been copied to the clipboard.",
@@ -1803,9 +1876,6 @@
   "me": {
     "message": "Мое"
   },
-  "myItems": {
-    "message": "Мои элементы"
-  },
   "myItemsV2": {
     "message": "Мои элементы"
   },
@@ -1841,6 +1911,12 @@
   },
   "selectRow": {
     "message": "Выбрать строку"
+  },
+  "selectionOptions": {
+    "message": "Варианты выбора"
+  },
+  "selectCurrentPage": {
+    "message": "Выбрать текущую страницу"
   },
   "showingItemRange": {
     "message": "Показаны $START$ - $END$ из $TOTAL$",
@@ -1879,6 +1955,10 @@
         "example": "12"
       }
     }
+  },
+  "itemSingular": {
+    "message": "1 элемент",
+    "description": "Count of exactly one item, e.g. on a folder card holding a single item."
   },
   "clearAll": {
     "message": "Очистить все"
@@ -2101,9 +2181,6 @@
   "deleteSelection": {
     "message": "Удалить выделенное"
   },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "Выбранные элементы и коллекции будут удалены навсегда."
-  },
   "deleteFolder": {
     "message": "Удалить папку"
   },
@@ -2143,11 +2220,17 @@
   "deletedItems": {
     "message": "Элементы отправлены в корзину"
   },
-  "movedItem": {
-    "message": "Элемент перемещен"
+  "itemAddedToFolder": {
+    "message": "Элемент добавлен в папку"
   },
-  "movedItems": {
-    "message": "Элементы перемещены"
+  "itemsAddedToFolder": {
+    "message": "Элементы добавлены в папку"
+  },
+  "itemNowHasNoFolder": {
+    "message": "У этого элемента сейчас нет папки"
+  },
+  "itemsNowHaveNoFolder": {
+    "message": "У этих элементов сейчас нет папок"
   },
   "overwritePasswordConfirmation": {
     "message": "Вы хотите перезаписать текущий пароль?"
@@ -2703,9 +2786,6 @@
   "noPermissionToViewAllCollectionItems": {
     "message": "У вас нет разрешения на просмотр всех элементов этой коллекции."
   },
-  "youDoNotHavePermissions": {
-    "message": "У вас нет прав на эту коллекцию"
-  },
   "youDoNotHavePermissionsSharedFolder": {
     "message": "У вас нет прав на эту общую папку",
     "description": "VFO1 terminology feature flag variant of youDoNotHavePermissions"
@@ -2762,9 +2842,6 @@
   },
   "newOrganization": {
     "message": "Новая организация"
-  },
-  "newVault": {
-    "message": "Новое хранилище"
   },
   "addPlan": {
     "message": "Добавить план"
@@ -2929,35 +3006,8 @@
       }
     }
   },
-  "deleteSelectedCollectionsDesc": {
-    "message": "$COUNT$ коллекция(-ий) будут удалены навсегда.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "150"
-      }
-    }
-  },
   "deleteSelectedConfirmation": {
     "message": "Вы действительно хотите продолжить?"
-  },
-  "deleteCollection": {
-    "message": "Удалить коллекцию"
-  },
-  "deleteCollectionsCount": {
-    "message": "Удалить коллекций: $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Эта коллекция будет удалена навсегда."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Эти коллекции будут удалены навсегда."
   },
   "moveSelectedItemsDesc": {
     "message": "Выберите папку, в которую вы хотите добавить выбранные элементы ($COUNT$).",
@@ -3000,6 +3050,10 @@
   },
   "warning": {
     "message": "Предупреждение"
+  },
+  "info": {
+    "message": "Информация",
+    "description": "Screen reader label for an informational toast notification"
   },
   "confirmVaultExport": {
     "message": "Подтвердить экспорт хранилища"
@@ -3068,6 +3122,103 @@
   },
   "filePasswordInvalid": {
     "message": "Введите правильный пароль файла."
+  },
+  "filePasswordInvalidV2": {
+    "message": "Неверный пароль файла."
+  },
+  "importPasteContent": {
+    "message": "Вставить содержимое"
+  },
+  "importFileLabel": {
+    "message": "Импорт файла"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Выберите файл экспорта из $VENDOR$ или скопируйте и вставьте его содержимое. Мы обработаем его и покажем вам предварительный просмотр перед импортом.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Ознакомьтесь с подробной инструкцией по $NAME$ на нашем сайте",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "сайт помощи"
+  },
+  "importPasteContentRequired": {
+    "message": "Добавьте текст, который вы хотите импортировать."
+  },
+  "importFileRequired": {
+    "message": "Выберите файл $TYPES$ для загрузки.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Этот тип файла не поддерживается. Выберите файл $TYPES$.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Данные отформатированы неверно. Скопируйте и вставьте данные файла."
+  },
+  "importFileStructureInvalid": {
+    "message": "Файл отформатирован неверно. Проверьте файл и повторите попытку."
+  },
+  "importFileEmpty": {
+    "message": "Импортируемый файл пуст"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Ключ шифрования не совпадает с ключом, используемым для экспорта."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Импорт зашифрованных файлов в настоящее время не поддерживается."
+  },
+  "importTooMuchData": {
+    "message": "В этом файле слишком много элементов для импорта. Разделите на меньшие файлы и повторите попытку."
+  },
+  "noSourcesMatch": {
+    "message": "Нет источников, совпадающих с “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Введите правильный пароль."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Введите правильный пароль."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Многофакторная аутентификация отменена."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Сбой многофакторной аутентификации."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Данные LastPass не найдены."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Неверное имя пользователя или пароль."
   },
   "filePasswordProtectedSubtitle": {
     "message": "Загруженный файл защищен паролем. Для продолжения введите пароль."
@@ -3489,6 +3640,42 @@
       }
     }
   },
+  "importSuccessful": {
+    "message": "Импорт выполнен успешно"
+  },
+  "importConfirmationBody": {
+    "message": "Вы успешно импортировали $AMOUNT$ элементов в Bitwarden.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "Вы успешно импортировали 1 элемент в Bitwarden."
+  },
+  "importConfirmationTipLabel": {
+    "message": "Совет:"
+  },
+  "importDeleteFileTip": {
+    "message": "Не забудьте удалить $FILENAME$. В нем содержатся конфиденциальные данные, и он может быть незашифрованным.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Не забудьте удалить файл импорта. В нем содержатся конфиденциальные данные, и он может быть незашифрованным."
+  },
+  "importingTitle": {
+    "message": "Импорт"
+  },
+  "importingDescription": {
+    "message": "Этот процесс может занять несколько минут."
+  },
   "dataExportSuccess": {
     "message": "Данные успешно экспортированы"
   },
@@ -3705,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "Требуется общая папка."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Файл содержит неназначенные элементы. Чтобы продолжить, переместите файл в общую папку."
+  },
   "importIntoOrganization": {
     "message": "Элементы будут импортированы в $ORGANIZATION$.",
     "placeholders": {
@@ -3716,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Переместить все элементы в общую папку"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Без общей папки невозможно импортировать элементы в $ORGANIZATION$, и вы не управляете ни одной общей папкой. Выберите другое расположение.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Импортировать элементов: $COUNT$",
@@ -4354,6 +4535,12 @@
   "twoStepLoginDesc": {
     "message": "Защитите свою учетную запись, при помощи дополнительного шага при авторизации."
   },
+  "twoFactorUpgradeTitle": {
+    "message": "Авторизуйтесь с помощью вашего любимого сервиса двухфакторной аутентификации"
+  },
+  "twoFactorUpgradeDescription": {
+    "message": "Подключите YubiKey или Duo code для защиты вашего хранилища. Без ключа никто не сможет получить к нему доступ."
+  },
   "twoStepLoginTeamsDesc": {
     "message": "Включить двухэтапную аутентификацию для вашей организации."
   },
@@ -4375,9 +4562,6 @@
   },
   "restrictedItemTypePolicy": {
     "message": "Удалить элемент типа карта"
-  },
-  "restrictedItemTypePolicyDescV2": {
-    "message": "Не позволять пользователям создавать и хранить кредитные карты в своих хранилищах. При включении этой политики существующие карты будут автоматически скрыты."
   },
   "restrictedItemTypePolicyDescVfo1": {
     "message": "Не позволять пользователям создавать и хранить кредитные карты. При включении этой политики существующие карты будут автоматически скрыты.",
@@ -4672,9 +4856,23 @@
     "message": "Выявите и устраните проблемы с безопасностью в ваших онлайн-аккаунтах, перейдя по ссылкам на отчеты ниже.",
     "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
   },
-  "orgsReportsDesc": {
-    "message": "Выявите и устраните проблемы с безопасностью в аккаунтах вашей организации, просмотрев отчеты ниже.",
-    "description": "Vault health reports can be used to evaluate the security of your Bitwarden individual or organization vault."
+  "reportsUpgradeTitle": {
+    "message": "Выявление и устранение угроз безопасности с помощью отчетов"
+  },
+  "reportsUpgradeDescription": {
+    "message": "Отчеты о состоянии анализируют каждый элемент в вашем хранилище и указывают, что необходимо исправить."
+  },
+  "reportsUnlockWeakReusedExposed": {
+    "message": "Слабые, повторно используемые и скопрометированные пароли"
+  },
+  "reportsUnlockUnsecureWebsites": {
+    "message": "Небезопасные сайты"
+  },
+  "reportsUnlockInactive2fa": {
+    "message": "Неактивная двухэтапная аутентификация"
+  },
+  "reportsRunReport": {
+    "message": "Запустить отчет"
   },
   "orgsReportsDescV2": {
     "message": "Выявите и устраните проблемы с безопасностью в хранилище вашей организации, просмотрев отчеты ниже.",
@@ -4990,6 +5188,9 @@
   },
   "premiumUpdated": {
     "message": "Вы обновились до Премиум."
+  },
+  "upgradedToPremium": {
+    "message": "Обновлено до Премиум"
   },
   "premiumUpgradeUnlockFeatures": {
     "message": "Обновите свой аккаунт до Премиум и разблокируйте дополнительные возможности."
@@ -5494,6 +5695,9 @@
   "contactSupportShort": {
     "message": "Связаться с поддержкой"
   },
+  "contactSupportSentenceCase": {
+    "message": "Связаться с поддержкой"
+  },
   "updatedPaymentMethod": {
     "message": "Способ оплаты обновлен."
   },
@@ -5521,12 +5725,6 @@
   "accountEmailMustBeVerified": {
     "message": "Адрес email вашего аккаунта должен быть подтвержден."
   },
-  "newOrganizationDesc": {
-    "message": "Организации позволяют совместно использовать части своего хранилища с другими, а также управлять связанными пользователями для определенного объекта, такого как семья, небольшая команда или крупная компания."
-  },
-  "generalInformation": {
-    "message": "Общая информация"
-  },
   "organizationName": {
     "message": "Название организации"
   },
@@ -5541,9 +5739,6 @@
   },
   "businessName": {
     "message": "Название компании"
-  },
-  "chooseYourPlan": {
-    "message": "Выберите план"
   },
   "choosePlan": {
     "message": "Выберите план"
@@ -5643,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "Ограничение до $COUNT$ коллекций",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "Ограничено до $COUNT$ общих папок",
     "placeholders": {
@@ -5672,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "Добавлять и делиться с неограниченным количеством пользователей"
-  },
-  "createUnlimitedCollections": {
-    "message": "Создание неограниченных коллекций"
   },
   "createUnlimitedSharedFolders": {
     "message": "Создать неограниченное количество общих папок"
@@ -5718,15 +5901,6 @@
       }
     }
   },
-  "trialThankYou": {
-    "message": "Спасибо, что подписались на Bitwarden для $PLAN$!",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "trialSecretsManagerThankYou": {
     "message": "Спасибо, что подписались на менеджер секретов Bitwarden для $PLAN$!",
     "placeholders": {
@@ -5736,36 +5910,20 @@
       }
     }
   },
-  "trialPaidInfoMessageSpecificTrialLength": {
-    "message": "Ваша $TRIAL_LENGTH$-дневная бесплатная пробная версия $PLAN$ будет преобразована в платную подписку через $TRIAL_LENGTH$ дней.",
-    "placeholders": {
-      "plan": {
-        "content": "$1",
-        "example": "Teams"
-      },
-      "trial_length": {
-        "content": "$2",
-        "example": "7"
-      }
-    }
-  },
-  "trialConfirmationEmail": {
-    "message": "Мы отправили письмо с подтверждением на адрес email для выставления счетов вашей команды "
-  },
   "trialIncludesPrivilegedControls": {
     "message": "Ваша пробная версия включает в себя привилегированное управление."
   },
   "trialPrivilegedControlsThroughSales": {
-    "message": "Функция привилегированного доступа доступна через команду продаж Bitwarden и не включена в этой организации."
+    "message": "Функция привилегированного управления доступна через команду продаж Bitwarden и не включена в этой организации."
   },
   "contactSales": {
     "message": "Связаться с командой продаж"
   },
   "privilegedControlsAddThroughSales": {
-    "message": "Функция привилегированного доступа доступна через команду продаж Bitwarden. Обратитесь в команду продаж, чтобы добавить ее в вашу организацию."
+    "message": "Функция привилегированного управления доступна через команду продаж Bitwarden. Обратитесь в команду продаж, чтобы добавить ее в вашу организацию."
   },
   "privilegedControlsChangeThroughSales": {
-    "message": "Чтобы изменить места привилегированного доступа, обратитесь в команду продаж."
+    "message": "Чтобы изменить места привилегированного управления, обратитесь в команду продаж."
   },
   "privilegedControlsSeatsInUse": {
     "message": "Используется $OCCUPIED$ мест из $TOTAL$",
@@ -5797,6 +5955,12 @@
   },
   "organizationReadyToGo": {
     "message": "Ваша новая организация готова к работе!"
+  },
+  "trialStarted": {
+    "message": "Начат пробный период"
+  },
+  "trialActive": {
+    "message": "Ваш пробный период начался."
   },
   "organizationUpgraded": {
     "message": "Организация обновлена"
@@ -5854,6 +6018,12 @@
   },
   "addGroup": {
     "message": "Добавить группу"
+  },
+  "addGroupsToUseThisFilter": {
+    "message": "Добавьте группы, чтобы использовать этот фильтр."
+  },
+  "addSharedFoldersToUseThisFilter": {
+    "message": "Добавьте общие папки, чтобы использовать этот фильтр."
   },
   "editGroup": {
     "message": "Редактировать группу"
@@ -5942,9 +6112,6 @@
   "ssoExternalIdDesc": {
     "message": "Внешний ID SSO - это незашифрованная ссылка между Bitwarden и вашим настроенным провайдером SSO."
   },
-  "nestCollectionUnder": {
-    "message": "Разместить коллекцию под:"
-  },
   "nestSharedFolderUnder": {
     "message": "Разместить общую папку в",
     "description": "VFO1 terminology feature flag variant of nestCollectionUnder"
@@ -5961,15 +6128,9 @@
   "editCollection": {
     "message": "Редактировать коллекцию"
   },
-  "viewCollection": {
-    "message": "Посмотреть коллекцию"
-  },
   "viewSharedFolder": {
     "message": "Просмотр общей папки",
     "description": "VFO1 terminology feature flag variant of viewCollection"
-  },
-  "collectionInfo": {
-    "message": "Информация о коллекции"
   },
   "deleteCollectionConfirmation": {
     "message": "Вы действительно хотите удалить эту коллекцию?"
@@ -5980,6 +6141,9 @@
   },
   "editMember": {
     "message": "Изменить участника"
+  },
+  "viewMember": {
+    "message": "Просмотр пользователей"
   },
   "fieldOnTabRequiresAttention": {
     "message": "Поле на вкладке '$TAB$' требует вашего внимания.",
@@ -5992,9 +6156,6 @@
   },
   "invite": {
     "message": "Пригласить"
-  },
-  "inviteUserDesc": {
-    "message": "Пригласите нового пользователя в свою организацию, введя ниже адрес email его аккаунта Bitwarden. Если у него пока нет аккаунта Bitwarden, ему будет предложено его создать."
   },
   "inviteUserDescription": {
     "message": "Пригласите новых пользователей в свою организацию, указав ниже их адреса email."
@@ -6058,15 +6219,6 @@
   "owner": {
     "message": "Владелец"
   },
-  "ownerAriaLabel": {
-    "message": "Владелец $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
-      }
-    }
-  },
   "vaultAriaLabel": {
     "message": "Хранилище $NAME$",
     "placeholders": {
@@ -6088,14 +6240,8 @@
   "adminDesc": {
     "message": "Управление доступом к организации, всеми коллекциями, пользователями, отчетностью и настройками безопасности"
   },
-  "adminRoleDesc": {
-    "message": "Управление коллекциями, пользователями, отчетами и настройками безопасности"
-  },
   "user": {
     "message": "Пользователь"
-  },
-  "userDesc": {
-    "message": "Доступ и добавление элементов в соответствующие коллекции"
   },
   "all": {
     "message": "Все"
@@ -6533,15 +6679,6 @@
       }
     }
   },
-  "viewCollectionWithName": {
-    "message": "Просмотр коллекции - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
-  },
   "editItemWithName": {
     "message": "Изменить элемент - $NAME$",
     "placeholders": {
@@ -6731,6 +6868,15 @@
       }
     }
   },
+  "addedSharedFolderId": {
+    "message": "Добавлена общая папка $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "Server Passwords"
+      }
+    }
+  },
   "createdSharedFolderId": {
     "message": "Создана общая папка $ID$.",
     "placeholders": {
@@ -6759,15 +6905,6 @@
       }
     },
     "description": "VFO1 terminology feature flag variant of editedCollectionId"
-  },
-  "deletedCollections": {
-    "message": "Коллекция удалена"
-  },
-  "collectionDeleted": {
-    "message": "Коллекция удалена"
-  },
-  "collectionsDeleted": {
-    "message": "Коллекции удалены"
   },
   "deletedCollectionId": {
     "message": "Удалена коллекция $ID$.",
@@ -7035,15 +7172,6 @@
       }
     }
   },
-  "editedCollectionsForItem": {
-    "message": "Изменены коллекции для элемента $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Google"
-      }
-    }
-  },
   "editedSharedFoldersForItem": {
     "message": "Изменены общие папки для элемента $ID$.",
     "placeholders": {
@@ -7166,8 +7294,8 @@
       }
     }
   },
-  "removedOrganizationId": {
-    "message": "Удалена организация $ID$.",
+  "unlinkedOrganizationId": {
+    "message": "Несвязанная организация $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7175,8 +7303,8 @@
       }
     }
   },
-  "removedOrganizationIdWithName": {
-    "message": "Удалено хранилище $ORGNAME$ $ID$.",
+  "unlinkedOrganizationIdWithName": {
+    "message": "Связано хранилище $ORGNAME$ $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7203,6 +7331,59 @@
       "id": {
         "content": "$1",
         "example": "Google"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "acceptedInvitationUserId": {
+    "message": "Пользователь $ID$ принял приглашение.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdName": {
+    "message": "Изменена организация $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "editedOrganizationIdNameWithName": {
+    "message": "Изменено название организации $ORGNAME$ ($ID$).",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      },
+      "orgname": {
+        "content": "$2",
+        "example": "Acme Inc"
+      }
+    }
+  },
+  "changedSeatsForOrganizationId": {
+    "message": "Изменены места организации $ID$.",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
+      }
+    }
+  },
+  "changedSeatsForOrganizationIdWithName": {
+    "message": "Изменены места организации $ORGNAME$ ($ID$).",
+    "placeholders": {
+      "id": {
+        "content": "$1",
+        "example": "First 8 characters of a GUID"
       },
       "orgname": {
         "content": "$2",
@@ -7339,9 +7520,6 @@
   },
   "groupAccess": {
     "message": "Доступ группы"
-  },
-  "groupAccessUserDesc": {
-    "message": "Предоставьте участникам доступ к коллекциям, добавив их в 1 или несколько групп."
   },
   "invitedUsers": {
     "message": "Пользователь(и) приглашен(ы)"
@@ -7620,17 +7798,11 @@
   "openOrgInviteAcceptResetPasswordKeyRequired": {
     "message": "Что-то пошло не так, пожалуйста, перезагрузите страницу, чтобы повторить попытку."
   },
-  "openOrgInviteAcceptSingleOrgOtherOrg": {
-    "message": "Организация, членом которой вы уже являетесь, позволяет своим членам принадлежать только к одной организации."
-  },
   "openOrgInviteAcceptSingleOrgErrorOtherOrg": {
     "message": "Организация, членом которой вы уже являетесь, предоставляет своим пользователям доступ только к одному общему хранилищу."
   },
   "openOrgInviteAcceptSingleOrgErrorTargetOrg": {
     "message": "Организация, в которую вы пытаетесь вступить, предоставляет своим пользователям доступ только к одному общему хранилищу."
-  },
-  "openOrgInviteAcceptSingleOrgTargetOrg": {
-    "message": "Организация, к которой вы пытаетесь присоединиться, позволяет своим членам принадлежать только к одной организации."
   },
   "openOrgInviteAcceptTwoFactorRequired": {
     "message": "Чтобы присоединиться к этой организации, необходимо настроить двухэтапную аутентификацию."
@@ -7694,6 +7866,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "Обновите настройки шифрования"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Прежде чем обновить настройки шифрования, необходимо устранить неполадки в хранилище. Запустите диагностику, чтобы выявить и устранить проблему."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Некоторые из ваших данных находятся в состоянии, которое на данный момент не позволяет выполнить изменение плана."
+  },
+  "runDiagnosticsAction": {
+    "message": "Запустить диагностику"
   },
   "updateEncryptionSettingsDesc": {
     "message": "Новые рекомендуемые настройки шифрования повысят безопасность вашего аккаунта. Введите мастер-пароль, чтобы обновить сейчас."
@@ -7848,18 +8029,18 @@
     "message": "Установите лимит мест для вашей подписки на Менеджер секретов. По достижении этого лимита вы не сможете приглашать новых пользователей.Менеджер секретов"
   },
   "limitPrivilegedControlsSubscriptionDesc": {
-    "message": "Установите ограничение на количество пользователей для вашей подписки на привилегированный контроль. После достижения этого ограничения вы не сможете предоставлять участникам доступ к привилегированному контролю."
+    "message": "Установите ограничение на количество пользователей для вашей подписки на привилегированное управление. После достижения этого ограничения вы не сможете предоставлять участникам доступ к привилегированному управлению."
   },
   "removePrivilegedControls": {
-    "message": "Remove Privileged Controls",
+    "message": "Удалить привилегированное управление",
     "description": "Label of the danger button on the organization subscription page and title of its confirmation dialog, both for removing the Privileged Controls subscription. 'Privileged Controls' is a product name and should not be translated."
   },
   "removePrivilegedControlsConfirmation": {
-    "message": "Every user in your organization will lose access to Privileged Controls. Are you sure you want to continue?",
+    "message": "Все пользователи вашей организации потеряют доступ к привилегированному управлению. Вы действительно хотите продолжить?",
     "description": "Body of the warning dialog shown before the Privileged Controls subscription is removed from the organization. 'Privileged Controls' is a product name and should not be translated."
   },
   "privilegedControlsRemoved": {
-    "message": "Privileged Controls removed",
+    "message": "Привилегированное управление удалено",
     "description": "Success toast shown after the Privileged Controls subscription has been removed from the organization. 'Privileged Controls' is a product name and should not be translated."
   },
   "maximumSeatsCount": {
@@ -8240,8 +8421,8 @@
   "acceptInviteWithMasterPassword": {
     "message": "Чтобы закончить принятие приглашения, авторизуйтесь с вашим мастер-паролем."
   },
-  "ssoLoginRequiresInviteAcceptance": {
-    "message": "Вы не сможете авторизоваться с помощью SSO, пока не примете приглашение присоединиться к $ORGANIZATION_NAME$.",
+  "checkYourEmailToFinishJoiningOrg": {
+    "message": "Проверьте свою электронную почту, чтобы завершить присоединение к $ORGANIZATION_NAME$.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8249,8 +8430,11 @@
       }
     }
   },
-  "ssoStagedOrgUserDirectInviteEmailSent": {
-    "message": "Проверьте свою электронную почту, чтобы завершить присоединение к $ORGANIZATION_NAME$.",
+  "couldntCompleteLogin": {
+    "message": "Не удалось выполнить вход"
+  },
+  "ssoOrgInviteRequiredContactAdmin": {
+    "message": "Чтобы присоединиться к $ORGANIZATION_NAME$ и получить доступ к хранилищу Bitwarden этой организации, вам необходимо получить приглашение. Обратитесь к администратору за помощью.",
     "placeholders": {
       "organization_name": {
         "content": "$1",
@@ -8358,6 +8542,9 @@
     "message": "выбрано",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
   },
+  "noActionsAvailable": {
+    "message": "Доступных действий нет"
+  },
   "recommended": {
     "message": "Рекомендуется"
   },
@@ -8374,6 +8561,37 @@
   "good": {
     "message": "Хороший",
     "description": "ex. A good password. Scale: Very Weak -> Weak -> Good -> Strong"
+  },
+  "reused": {
+    "message": "Повторный",
+    "description": "ex. A password that is reused across multiple logins."
+  },
+  "exposed": {
+    "message": "Скомпрометирован",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "changePassword": {
+    "message": "Изменить пароль"
+  },
+  "passwordExposedInDataBreach": {
+    "message": "Пароль был скомпрометирован в результате утечки данных.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "Пароль слишком короткий или простой.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "Пароль повторно используется для нескольких логинов.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "Подвержен риску",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "Ваша организация попросила вас сменить этот пароль.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
     "message": "Слабый",
@@ -8806,18 +9024,12 @@
   "singleOrgPolicyDescListVfo1": {
     "message": "Пользователи не могут присоединяться к хранилищам других организаций."
   },
-  "singleOrgPolicyDescV2": {
-    "message": "Члены этой организации не могут вступать в другие организации. При включении этой политики у существующих пользователей, принадлежащим к другим организациям, будет отозван доступ. Эта политика не будет применяться к владельцам и администраторам."
-  },
   "singleOrgPolicyDescV2Vfo1": {
     "message": "Пользователи не могут присоединяться к хранилищам других организаций. При включении этой политики у существующих пользователей, принадлежащим к другим организациям, будет отозван доступ. Эта политика не будет применяться к владельцам и администраторам.",
     "description": "VFO1 terminology variant of 'singleOrgPolicyDescV2'"
   },
   "singleOrgBlockCreateMessage": {
     "message": "Политика вашей текущей организации не позволяет вам присоединиться к более чем одной организации. Пожалуйста, свяжитесь с администраторами вашей организации или авторизуйтесь под другим аккаунтом Bitwarden."
-  },
-  "singleOrgPolicyMemberWarning": {
-    "message": "Члены, не соблюдающие требования, будут аннулированы до тех пор, пока не покинут все остальные организации. Администраторы имеют этих ограничений и могут восстанавливать членов, если они соответствуют требованиям."
   },
   "requireSso": {
     "message": "Требовать авторизацию через единый вход (SSO)"
@@ -8829,9 +9041,6 @@
   "requireSsoPolicyDescListV2Vfo1": {
     "message": "Требовать от пользователей авторизации с помощью единого входа (SSO).",
     "description": "'SSO' is an abbreviation of 'single sign-on'."
-  },
-  "requireSsoPolicyTitle": {
-    "message": "Требовать единый вход в систему (SSO)"
   },
   "requireSsoPolicyDescV2": {
     "message": "Требовать от пользователей авторизации с использованием единого входа. Эта политика не будет применяться к владельцам и администраторам."
@@ -8845,9 +9054,6 @@
   "requireSsoPolicyReqV2Vfo1": {
     "message": "Перед включением этой политики необходимо включить политику членства единой организации.",
     "description": "VFO1 terminology variant of 'requireSsoPolicyReqV2'"
-  },
-  "requireSingleOrganizationPolicy": {
-    "message": "Перед включением этой политики необходимо включить политику единой организации."
   },
   "requireSingleOrganizationPolicyVfo1": {
     "message": "Перед включением этой политики необходимо включить политику членства единой организации.",
@@ -8962,6 +9168,10 @@
   },
   "deleteSendPermanentConfirmation": {
     "message": "Вы уверены, что хотите безвозвратно удалить эту Send?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "deleteSendConfirmation": {
+    "message": "Вы действительно хотите удалить эту Send?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "deletionDate": {
@@ -9133,6 +9343,12 @@
   "addEmergencyContact": {
     "message": "Добавить контакт для экстренной ситуации"
   },
+  "emergencyContactUpgradeTitle": {
+    "message": "Добавить доверенный контакт в качестве резерва"
+  },
+  "emergencyContactUpgradeDescription": {
+    "message": "Назначьте доверенное лицо для доступа к вашему хранилищу в случае чрезвычайной ситуации, когда вы оказались заблокированы."
+  },
   "designatedEmergencyContacts": {
     "message": "Назначен в качестве контакта для экстренной ситуации"
   },
@@ -9260,15 +9476,9 @@
       }
     }
   },
-  "centralizeDataOwnership": {
-    "message": "Централизация ответственности за организацию"
-  },
   "centralizeDataOwnershipVfo1": {
     "message": "Централизованное управление организацией",
     "description": "VFO1 terminology variant of 'centralizeDataOwnership'"
-  },
-  "centralizeDataOwnershipDesc": {
-    "message": "Все элементы пользователя будут принадлежать и управляться организацией. Администраторы и владельцы не участвуют в этом процессе. "
   },
   "centralizeDataOwnershipDescListVfo1": {
     "message": "Все элементы, принадлежащие пользователям, будут находиться в собственности организации и управляться ею."
@@ -9305,15 +9515,9 @@
     "message": "Все элементы участников будут находиться в собственности организации и управляться ею. Данная политика не будет применяться к владельцам и администраторам. ",
     "description": "Replaces centralizeDataOwnershipDescV2 to avoid duplicating the 'Learn more about' text already present in the adjacent centralizeDataOwnershipContentAnchor link"
   },
-  "centralizeDataOwnershipBenefit3V2": {
-    "message": "Предоставьте всем пользователям выделенное пространство “Мои элементы” для управления их собственными логинами."
-  },
   "centralizeDataOwnershipBenefit3Vfo1": {
     "message": "Предоставьте всем пользователям выделенное пространство Мои элементы для управления их собственными логинами.",
     "description": "VFO1 terminology variant of 'centralizeDataOwnershipBenefit3V2'"
-  },
-  "promptUsersToMoveItemsV2": {
-    "message": "Предложить пользователям переместить их элементы хранилища в организацию"
   },
   "promptUsersToMoveItemsVfo1": {
     "message": "Предложить пользователям переместить их элементы \"Мое хранилище\" в организацию",
@@ -9359,10 +9563,6 @@
   "automaticUserConfirmation": {
     "message": "Автоматическое подтверждение пользователя"
   },
-  "autoConfirmDescription": {
-    "message": "Новые пользователи, приглашенные в организацию, будут автоматически подтверждены, когда устройство администратора будет разблокировано.",
-    "description": "This is the description of the policy as it appears in the 'Policies' page"
-  },
   "autoConfirmDescriptionVfo1": {
     "message": "Новые пользователи, приглашенные в хранилище организации, будут автоматически подтверждены, когда устройство администратора будет разблокировано.",
     "description": "VFO1 terminology variant of 'autoConfirmDescription', shown in the policies list"
@@ -9384,10 +9584,6 @@
   "autoConfirmExtensionOpened": {
     "message": "Успешно открыто расширение браузера Bitwarden. Теперь вы можете активировать автоматическое подтверждение пользователя."
   },
-  "autoConfirmPolicyEditDescription": {
-    "message": "Новые пользователи, приглашенные в организацию, будут автоматически подтверждены, когда устройство администратора будет разблокировано. Перед включением этой политики, пожалуйста, ознакомьтесь со следующими условиями и согласитесь с ними: ",
-    "description": "This is the description of the policy as it appears inside the policy edit dialog"
-  },
   "autoConfirmPolicyEditDescriptionVfo1": {
     "message": "Новые пользователи, приглашенные в хранилище организации, будут автоматически подтверждены, когда устройство администратора будет разблокировано. Перед включением этой политики, пожалуйста, ознакомьтесь со следующими условиями и согласитесь с ними: ",
     "description": "VFO1 terminology variant of 'autoConfirmPolicyEditDescription'"
@@ -9402,22 +9598,13 @@
     "message": "Узнайте о рисках",
     "description": "The is the link copy for the first check box option in the edit policy dialog"
   },
-  "autoConfirmSingleOrgRequired": {
-    "message": "Требуется политика единой организации. "
-  },
   "autoConfirmSingleOrgRequiredVfo1": {
     "message": "Требуется политика хранилища единой организации. ",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequired'"
   },
-  "autoConfirmSingleOrgRequiredDesc": {
-    "message": "Все участники должны принадлежать только этой организации для активации этой автоматизации."
-  },
   "autoConfirmSingleOrgRequiredDescVfo1": {
     "message": "Для активации этой автоматизации все пользователи должны принадлежать только к данному хранилищу организации.",
     "description": "VFO1 terminology variant of 'autoConfirmSingleOrgRequiredDesc'"
-  },
-  "autoConfirmSingleOrgExemption": {
-    "message": "Политика единой организации распространяется на все роли. "
   },
   "autoConfirmSingleOrgExemptionVfo1": {
     "message": "Политика хранилища единой организации распространяется на все роли. ",
@@ -9486,7 +9673,7 @@
     }
   },
   "sentInviteReminderToUserId": {
-    "message": "Sent invite reminder to user $ID$.",
+    "message": "Отправлено напоминание о приглашении пользователю $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -9495,7 +9682,7 @@
     }
   },
   "resentInviteToUserId": {
-    "message": "Resent invite to user $ID$.",
+    "message": "Повторно отправить приглашение пользователю $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -9538,6 +9725,39 @@
   },
   "desktopAppAutofillPolicyDrawerDesc": {
     "message": "Включите автозаполнение в приложении для компьютера по умолчанию для всех пользователей. Вы можете настроить сочетание клавиш и выбрать, нужно ли пользователям подтверждать ввод перед автозаполнением. Эта функция находится на стадии бета-тестирования."
+  },
+  "keyboardShortcut": {
+    "message": "Сочетание клавиш"
+  },
+  "appAutofillShortcut": {
+    "message": "Ярлык автозаполнения приложения"
+  },
+  "appAutofillShortcutDesc": {
+    "message": "Пользователи могут изменить это сочетание клавиш в любое время."
+  },
+  "autotypeDefaultShortcutDesc": {
+    "message": "Используйте стандартное сочетание клавиш Bitwarden: $SHORTCUT$.",
+    "placeholders": {
+      "shortcut": {
+        "content": "$1",
+        "example": "Ctrl + Alt + B"
+      }
+    }
+  },
+  "autotypeCustomShortcutDesc": {
+    "message": "Введите собственное настраиваемое сочетание клавиш."
+  },
+  "defaultKeyboardShortcutPolicyHint": {
+    "message": "Включите клавиши Ctrl, Alt или Win и как минимум одну букву."
+  },
+  "alwaysAskBeforeFilling": {
+    "message": "Всегда спрашивать перед заполнением"
+  },
+  "alwaysAskBeforeFillingDesc": {
+    "message": "При входе по ярлыку на рабочем столе всегда отображать участникам запрос на подтверждение."
+  },
+  "invalidShortcut": {
+    "message": "Недопустимое сочетание клавиш"
   },
   "disableSend": {
     "message": "Отключить Send"
@@ -10095,9 +10315,6 @@
   "accountRecoverySingleOrgRequirementDesc": {
     "message": "Перед активацией этой политики необходимо включить политику Единого входа (SSO)."
   },
-  "accountRecoveryPolicySingleOrgReqV2": {
-    "message": "Перед включением этой политики необходимо включить политику единой организации."
-  },
   "accountRecoveryPolicySingleOrgReqV2Vfo1": {
     "message": "Перед включением этой политики необходимо включить политику членства единой организации.",
     "description": "VFO1 terminology variant of 'accountRecoveryPolicySingleOrgReqV2'"
@@ -10610,9 +10827,6 @@
   "disableExport": {
     "message": "Удалить экспорт"
   },
-  "disablePersonalVaultExportDescriptionV2": {
-    "message": "Не разрешать пользователям экспортировать данные из своих личных хранилищ. Эта политика не распространяется на владельцев и администраторов."
-  },
   "disablePersonalVaultExportDescriptionVfo1": {
     "message": "Не разрешать пользователям экспортировать данные из хранилища. Данное правило не будет применяться к владельцам и администраторам.",
     "description": "VFO1 terminology variant of 'disablePersonalVaultExportDescriptionV2'"
@@ -10629,9 +10843,6 @@
   },
   "enableAutofillOnPageLoad": {
     "message": "Включить автозаполнение при загрузке страницы"
-  },
-  "activateAutofillPolicyDescription": {
-    "message": "Включить автозаполнение при загрузке страницы в расширении браузера для всех существующих и новых участников."
   },
   "activateAutofillPolicyDescriptionListVfo1": {
     "message": "Включитьавтозаполнение при загрузке страницы в расширении браузера для всех пользователей."
@@ -10774,26 +10985,14 @@
   "sponsoredFamilies": {
     "message": "Бесплатный план Bitwarden Families"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "Спонсируемые семьи"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "Использование не являющимися участниками"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "Нет спонсируемых семей"
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "Пока никто не воспользовался"
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "Здесь будут показаны планы семей, не являющихся спонсорскими"
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "Никто из не являющихся участниками не воспользовался спонсируемым семейным планом."
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "Члены вашей организации имеют право на бесплатный план Bitwarden Families. Вы можете спонсировать бесплатный Bitwarden Families для сотрудников, которые не являются членами вашей организации Bitwarden. Для спонсирования сотрудника, не являющегося членом организации, необходимо наличие свободного места в вашей организации."
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "Ваши участники имеют право воспользоваться тарифным планом для спонсируемых семей. Вы можете спонсировать семейный тарифный план для сотрудников, не являющихся участниками вашей организации Bitwarden, однако для этого необходимо наличие свободных мест в вашей организации."
@@ -10801,26 +11000,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "Когда вы прекращаете активное спонсорство, место в вашей организации будет доступно после даты продления спонсируемой организации."
   },
-  "sponsoredFamiliesEligible": {
-    "message": "Вам и вашей семье доступен бесплатный план Bitwarden Families. Используйте свой личный адрес электронной почты, чтобы защитить данные даже тогда, когда вы не на работе."
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "Вы и ваша семья имеете право на участие в программе спонсируемых семей без каких-либо дополнительных затрат с вашей стороны. Активируйте эту программу, указав свой личный адрес email, чтобы обеспечить безопасность ваших данных и отделить их от вашего рабочего аккаунта Bitwarden."
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "Воспользуйтесь бесплатным планом Bitwarden Families сегодня, чтобы обеспечить безопасность ваших данных, даже когда вы не на работе."
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "План Bitwarden Families включает"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "План Bitwarden Families включает"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "Премиум-доступ для 6 пользователей"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "Общие коллекции для членов семьи"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "Общие папки для членов семьи"
@@ -10855,9 +11045,6 @@
   "redeem": {
     "message": "Активировать"
   },
-  "sponsoredFamiliesSelectOffer": {
-    "message": "Выберите организацию, которую вы хотите спонсировать"
-  },
   "selectAFamilyVault": {
     "message": "Выберите семейное хранилище"
   },
@@ -10869,9 +11056,6 @@
   },
   "sponsoredFamiliesLeaveCopy": {
     "message": "Если вы покинете или будете исключены из спонсорской организации, срок действия вашего плана Bitwarden Families истечет в следующую дату продления."
-  },
-  "acceptBitwardenFamiliesHelp": {
-    "message": "Примите предложение существующей организации или создайте новую организацию Bitwarden Families."
   },
   "acceptSponsoredFamiliesPlanHelp": {
     "message": "$ORGANIZATION$ спонсировала для вас бесплатный тарифный план Bitwarden Families! Вы можете применить этот бесплатный тариф к существующему семейному хранилищу или создать новое.",
@@ -10901,9 +11085,6 @@
         "example": "You must have at least one existing Families organization."
       }
     }
-  },
-  "sponsoredFamiliesOffer": {
-    "message": "Принять бесплатный план Bitwarden Families"
   },
   "acceptSponsoredFamiliesPlan": {
     "message": "Принять спонсорский план Family"
@@ -11076,18 +11257,11 @@
   "migratedKeyConnector": {
     "message": "Выполнена миграция на соединитель ключей"
   },
-  "paymentSponsored": {
-    "message": "Укажите способ оплаты для сопоставления с организацией. Не волнуйтесь, мы не будем ничего взимать с вас, если вы не выберете дополнительные функции или ваше спонсорское предложение не истечет. "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "Укажите способ оплаты для сопоставления с вашим семейным хранилищем. Не волнуйтесь, мы не будем ничего взимать с вас, если вы не выберете дополнительные функции или ваше спонсорское предложение не истечет.",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "Укажите способ оплаты для сопоставления с вашим семейным хранилищем. Не волнуйтесь, мы не будем ничего взимать с вас, если вы не выберете дополнительные функции или ваше спонсорское предложение не истечет."
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "Срок действия спонсорского предложения истек. Вы можете удалить созданную вами организацию, чтобы избежать списания средств по истечении 7-дневного пробного периода. В противном случае вы можете закрыть эту подсказку, чтобы сохранить организацию и принять на себя платежные обязательства."
-  },
-  "newFamiliesOrganization": {
-    "message": "Новая организация Bitwarden Families"
   },
   "createVault": {
     "message": "Создать хранилище"
@@ -11329,6 +11503,9 @@
   },
   "masterPassword": {
     "message": "Мастер-пароль"
+  },
+  "passkeys": {
+    "message": "Passkeys"
   },
   "security": {
     "message": "Безопасность"
@@ -11918,6 +12095,15 @@
   },
   "tooManyEmailsForRemainingSeats": {
     "message": "Осталось всего $COUNT$ мест. Удалите адрес email или перейдите на тарифный план более высокого уровня.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "Осталось всего $COUNT$ мест. Удалите некоторые адреса email или обратитесь в службу поддержки, чтобы добавить места.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -12525,20 +12711,11 @@
   "groupInfo": {
     "message": "Информация о группе"
   },
-  "editGroupMembersDesc": {
-    "message": "Предоставить участникам группы доступ к назначенным коллекциям."
-  },
   "editGroupMembersDescSharedFolders": {
     "message": "Предоставить участникам группы доступ к назначенным общим папкам."
   },
-  "editGroupCollectionsDesc": {
-    "message": "Предоставить доступ к коллекциям, при добавлении их в эту группу."
-  },
   "editGroupSharedFoldersDesc": {
     "message": "Предоставить доступ к общим папкам, при добавлении их в эту группу."
-  },
-  "restrictedCollectionAssignmentDesc": {
-    "message": "Вы можете назначать только те коллекции, которыми управляете."
   },
   "restrictedSharedFolderAssignmentDesc": {
     "message": "Вы можете назначать только те общие папки, которыми управляете."
@@ -12576,9 +12753,6 @@
   "noSharedFolder": {
     "message": "Нет общей папки",
     "description": "VFO1 terminology feature flag variant of noCollection"
-  },
-  "noCollectionsAdded": {
-    "message": "Нет добавленных коллекций"
   },
   "noSharedFoldersAdded": {
     "message": "Нет добавленных общих папок"
@@ -12784,6 +12958,18 @@
   },
   "needsConfirmation": {
     "message": "Требуется подтверждение"
+  },
+  "membersNeedConfirmation": {
+    "message": "$COUNT$ пользователей нуждаются в подтверждении",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "memberNeedsConfirmation": {
+    "message": "1 пользователь нуждается в подтверждении"
   },
   "memberRole": {
     "message": "Роль участника"
@@ -13030,37 +13216,37 @@
     "description": "'Privileged Controls' is a product name and should not be translated."
   },
   "privilegedControlsPurchaseDesc": {
-    "message": "Quickly and easily protect your privileged and business-critical accounts with this add-on for Bitwarden Password Manager.",
+    "message": "С помощью этого дополнения для менеджера паролей Bitwarden вы сможете быстро и легко защитить свои привилегированные и критически важные для бизнеса аккаунты.",
     "description": "'Bitwarden Password Manager' is a product name and should not be translated."
   },
   "privilegedControlsFeatureCredentialLeasing": {
-    "message": "Credential leasing"
+    "message": "Аренда учетных данных"
   },
   "privilegedControlsFeatureAccessRules": {
-    "message": "Advanced access rules"
+    "message": "Расширенные правила доступа"
   },
   "privilegedControlsFeatureRotation": {
-    "message": "Automated password rotation"
+    "message": "Автоматическая ротация паролей"
   },
   "privilegedControlsFeatureAuditLog": {
-    "message": "Compliance-ready audit logs"
+    "message": "Журналы аудита, соответствующие требованиям регулирования"
   },
   "privilegedControlsFeatureGovernanceDashboard": {
-    "message": "Governance dashboard"
+    "message": "Панель управления"
   },
   "addPrivilegedControls": {
-    "message": "Add Privileged Controls",
+    "message": "Добавить привилегированное управление",
     "description": "'Privileged Controls' is a product name and should not be translated."
   },
   "seatLimit": {
-    "message": "Seat limit",
+    "message": "Лимит мест",
     "description": "Upper limit of seats to allow through autoscaling"
   },
   "whatsIncluded": {
-    "message": "What's included"
+    "message": "Что включено"
   },
   "pricePerMember": {
-    "message": "$COST$ per member",
+    "message": "$COST$ за пользователя",
     "placeholders": {
       "cost": {
         "content": "$1",
@@ -13069,7 +13255,7 @@
     }
   },
   "privilegedControlsSeatsAbovePasswordManagerSeats": {
-    "message": "Seats can't be more than your Password Manager seats ($COUNT$).",
+    "message": "Количество мест не может превышать количество мест в вашем менеджере паролей ($COUNT$).",
     "description": "'Password Manager' is a product name and should not be translated.",
     "placeholders": {
       "count": {
@@ -13079,7 +13265,7 @@
     }
   },
   "privilegedControlsSeatLimitAbovePasswordManagerSeats": {
-    "message": "Seat limit can't be more than your Password Manager seats ($COUNT$).",
+    "message": "Количество мест не может превышать количество мест в вашем менеджере паролей ($COUNT$).",
     "description": "'Password Manager' is a product name and should not be translated.",
     "placeholders": {
       "count": {
@@ -13089,7 +13275,7 @@
     }
   },
   "privilegedControlsSeatLimitAbovePasswordManagerSeatLimit": {
-    "message": "Seat limit can't be more than your Password Manager seat limit ($COUNT$).",
+    "message": "Количество мест не может превышать лимит мест в вашем менеджере паролей ($COUNT$).",
     "description": "'Password Manager' is a product name and should not be translated.",
     "placeholders": {
       "count": {
@@ -13099,14 +13285,14 @@
     }
   },
   "privilegedControlsSeatLimitDesc": {
-    "message": "Set a seat limit for your Privileged Controls subscription. Once this limit is reached, you won't be able to give more members access to Privileged Controls.",
+    "message": "Установите ограничение на количество мест для вашей подписки на привилегированное управление. Как только этот лимит будет исчерпан, вы не сможете предоставить доступ к привилегированному управлению дополнительным пользователям.",
     "description": "'Privileged Controls' is a product name and should not be translated."
   },
   "privilegedControlsSeatLimitNotAboveSeats": {
-    "message": "Seat limit must be greater than the number of seats."
+    "message": "Ограничение по количеству мест должно быть больше, чем количество мест."
   },
   "privilegedControlsPurchased": {
-    "message": "Subscription updated. You now have Privileged Controls.",
+    "message": "Подписка обновлена. Теперь у вас есть привилегированное управление.",
     "description": "'Privileged Controls' is a product name and should not be translated."
   },
   "privilegedControlsAccessDescription": {
@@ -13575,10 +13761,6 @@
     "message": "Пользователям не нужен мастер-пароль при авторизации с помощью SSO. Мастер-пароль будет заменен ключом шифрования, хранящимся на устройстве, что сделает это устройство доверенным. Первое устройство, на котором участник создает аккаунт и авторизуется, будет доверенным. Новые устройства должны быть одобрены существующим доверенным устройством или администратором.",
     "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
-  "memberDecryptionOptionTdeDescLink1": {
-    "message": "одна организация",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
   "memberDecryptionOptionTdeDescVfo1Link1": {
     "message": "единое хранилище организации",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Part of the sentence: 'The [single organization vault], [SSO required], and [Account recovery administration] policies will turn on automatically.'"
@@ -13602,26 +13784,6 @@
   "memberDecryptionOptionTdeDescVfo1Part4": {
     "message": "будут включены автоматически.",
     "description": "VFO1 flag-on hint text for the SSO Trusted Devices option. Closing text after the final policy link."
-  },
-  "memberDecryptionOptionTdeDescPart2": {
-    "message": "политика,",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink2": {
-    "message": "Требуется SSO",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart3": {
-    "message": "политика, и",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescLink3": {
-    "message": "политика администрирования восстановления аккаунтов",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
-  },
-  "memberDecryptionOptionTdeDescPart4": {
-    "message": "будет включена при использовании этой опции.",
-    "description": "This will be used as part of a larger sentence, broken up to include links. The full sentence will read 'Members will not need a master password when logging in with SSO. Master password is replaced with an encryption key stored on the device, making that device trusted. The first device a member creates their account and logs into will be trusted. New devices will need to be approved by an existing trusted device or by an administrator. The single organization policy, SSO required policy, and account recovery administration policy will turn on when this option is used.'"
   },
   "orgPermissionsUpdatedMustSetPassword": {
     "message": "Права доступа организации были обновлены, требуется установить мастер-пароль.",
@@ -13656,11 +13818,33 @@
   "recoverAccount": {
     "message": "Восстановить аккаунт"
   },
+  "recover": {
+    "message": "Восстановить",
+    "description": "Button in a member's row that opens the account recovery dialog."
+  },
+  "recoverAccountForMember": {
+    "message": "Восстановить аккаунт для $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alice Smith"
+      }
+    }
+  },
+  "noActionsForMember": {
+    "message": "Нет опций для $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Alice Smith"
+      }
+    }
+  },
   "recoverAccountWarning": {
     "message": "При сбросе пароля или отключении двухэтапной аутентификации для этого пользователя он получит уведомление об изменении и будет разлогинен."
   },
-  "accountRecoveryPolicyDescV2": {
-    "message": "Восстановление аккаунтов в случае утери мастер-пароля, данных для двухэтапной аутентификации или списка доверенных устройств."
+  "recoverAccountRemovesFromOtherOrganizations": {
+    "message": "Восстановление этого аккаунта приведет к удалению пользователя из всех других организаций, за исключением тех, где он является единственным владельцем."
   },
   "accountRecoveryPolicyWarningV2": {
     "message": "Для существующих аккаунтов с мастер-паролями пользователям необходимо будет самостоятельно пройти процедуру регистрации, прежде чем администраторы смогут восстановить их аккаунты."
@@ -13861,7 +14045,7 @@
     "message": "Пригласить пользователей"
   },
   "secretsManagerPurchaseDesc": {
-    "message": "Enable your engineering and DevOps teams to centrally store, manage, and deploy secrets throughout the software development lifecycle."
+    "message": "Предоставьте вашим инженерным и DevOps-командам возможность централизованно хранить, управлять и развертывать секретные данные на всех этапах жизненного цикла разработки программного обеспечения."
   },
   "unlimitedSecrets": {
     "message": "Неограниченные секреты"
@@ -13897,7 +14081,7 @@
     }
   },
   "addSecretsManager": {
-    "message": "Add Secrets Manager",
+    "message": "Добавить Менеджер секретов",
     "description": "'Secrets Manager' is a product name and should not be translated."
   },
   "addSecretsManagerUpgradeDesc": {
@@ -13930,32 +14114,17 @@
   "sharedFolderManagement": {
     "message": "Настройки общих папок"
   },
-  "collectionManagementDescription": {
-    "message": "Конфигурация коллекций для организации"
-  },
   "sharedFolderManagementDescription": {
     "message": "Настройте поведение общих папок в хранилище организации."
-  },
-  "learnMoreAboutCollectionManagement": {
-    "message": "Узнайте больше о коллекциях"
   },
   "learnMoreAboutSharedFolderManagement": {
     "message": "Узнайте больше об общих папках"
   },
-  "allowAdminAccessToAllCollectionItemsDescription": {
-    "message": "Разрешить владельцам и администраторам управлять всеми коллекциями и элементами из консоли администратора"
-  },
   "allowAdminAccessToAllSharedFoldersDescription": {
     "message": "Разрешить владельцам и администраторам управлять всеми общими папками и элементами из консоли администратора"
   },
-  "restrictCollectionCreationDescription": {
-    "message": "Ограничить создание коллекций владельцами и администраторами"
-  },
   "restrictSharedFolderCreationDescription": {
     "message": "Ограничить создание общих папок владельцами и администраторами"
-  },
-  "restrictCollectionDeletionDescription": {
-    "message": "Ограничить удаление коллекций владельцами и администраторами"
   },
   "restrictSharedFolderDeletionDescription": {
     "message": "Ограничить удаление общих папок владельцами и администраторами"
@@ -13967,9 +14136,6 @@
   "restrictItemDeletionDescriptionEnd": {
     "message": " разрешением",
     "description": "This will be used as part of a larger sentence, broken up to allow styling of the middle portion. Full sentence: 'Restrict item deletion to members with the [Manage collection] permission'"
-  },
-  "updatedCollectionManagement": {
-    "message": "Настройки управления коллекцией обновлены"
   },
   "updatedSharedFolderManagement": {
     "message": "Настройки управления общими папками обновлены"
@@ -14005,9 +14171,6 @@
   "loggedInExclamation": {
     "message": "Выполнен вход!"
   },
-  "assignCollectionAccess": {
-    "message": "Назначить доступ к коллекциям"
-  },
   "assignSharedFolderAccess": {
     "message": "Назначить доступ",
     "description": "VFO1 terminology feature flag variant of assignCollectionAccess"
@@ -14018,15 +14181,9 @@
   "editedCollection": {
     "message": "Измененная коллекция"
   },
-  "collectionEdited": {
-    "message": "Коллекция изменена"
-  },
   "sharedFolderEdited": {
     "message": "Общая папка изменена",
     "description": "VFO1 terminology feature flag variant of collectionEdited"
-  },
-  "collectionsEdited": {
-    "message": "Коллекции изменены"
   },
   "sharedFoldersEdited": {
     "message": "Общие папки изменены",
@@ -14060,26 +14217,8 @@
   "passkeyNotCopiedAlert": {
     "message": "Passkey не будет скопирован в клонированный элемент. Продолжить клонирование этого элемента?"
   },
-  "modifiedCollectionManagement": {
-    "message": "Изменена настройка управления коллекцией $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "modifiedSharedFolderManagement": {
     "message": "Изменена настройка управления общими папками $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionCreationEnabled": {
-    "message": "Включен параметр ограничения создания коллекции $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14096,15 +14235,6 @@
       }
     }
   },
-  "limitCollectionCreationDisabled": {
-    "message": "Отключен параметр ограничения создания коллекции $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderCreationDisabled": {
     "message": "Отключен параметр создания общей папки $ID$.",
     "placeholders": {
@@ -14114,26 +14244,8 @@
       }
     }
   },
-  "limitCollectionDeletionEnabled": {
-    "message": "Включен параметр ограничения удаления коллекции $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "limitSharedFolderDeletionEnabled": {
     "message": "Включен параметр удаления общей папки $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "limitCollectionDeletionDisabled": {
-    "message": "Отключен параметр ограничения удаления коллекции $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14168,26 +14280,8 @@
       }
     }
   },
-  "allowAdminAccessToAllCollectionItemsEnabled": {
-    "message": "Включен параметр Разрешить владельцам и администраторам управлять всеми настройками коллекций и элементов $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
   "allowAdminAccessToAllSharedFolderItemsEnabled": {
     "message": "Включен параметр Разрешить владельцам и администраторам управлять всеми настройками общих папок и элементов $ID$.",
-    "placeholders": {
-      "id": {
-        "content": "$1",
-        "example": "Unique ID"
-      }
-    }
-  },
-  "allowAdminAccessToAllCollectionItemsDisabled": {
-    "message": "Отключен параметр Разрешить владельцам и администраторам управлять всеми настройками коллекций и элементов $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -14255,43 +14349,25 @@
   "collectionAccessRestricted": {
     "message": "Доступ к коллекции ограничен"
   },
-  "readOnlyCollectionAccess": {
-    "message": "У вас нет доступа к управлению этой коллекцией."
-  },
   "readOnlySharedFolderAccess": {
     "message": "У вас нет доступа к управлению этой общей папкой.",
     "description": "VFO1 terminology feature flag variant of readOnlyCollectionAccess"
-  },
-  "grantManageCollectionWarningTitle": {
-    "message": "Отсутствуют разрешения на управление коллекцией"
   },
   "grantManagePermissionsWarningTitle": {
     "message": "Отсутствуют права доступа к управлению",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarningTitle. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
   },
-  "grantManageCollectionWarning": {
-    "message": "Представить разрешения на управление коллекцией, включая ее удаление."
-  },
   "grantManagePermissionsWarning": {
     "message": "Предоставить права на управление, что разрешил полное распоряжение общими папками, включая их удаление.",
     "description": "VFO1 terminology feature flag variant of grantManageCollectionWarning. The Manage permission is shortened to 'Manage' rather than following the usual collection -> shared folder renaming pattern."
-  },
-  "grantCollectionAccess": {
-    "message": "Предоставить группам или участникам доступ к этой коллекции."
   },
   "grantSharedFolderAccess": {
     "message": "Предоставить группам или участникам доступ к этой общей папке.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccess"
   },
-  "grantCollectionAccessMembersOnly": {
-    "message": "Предоставить участникам доступ к этой коллекции."
-  },
   "grantSharedFolderAccessMembersOnly": {
     "message": "Предоставить участникам доступ к этой общей папке.",
     "description": "VFO1 terminology feature flag variant of grantCollectionAccessMembersOnly"
-  },
-  "adminCollectionAccess": {
-    "message": "Администраторы могут получать доступ к коллекциям и управлять ими."
   },
   "adminSharedFolderAccess": {
     "message": "Администраторы могут получать доступ и управлять общими папками.",
@@ -14347,9 +14423,6 @@
   },
   "confirmationDetails": {
     "message": "Детали подтверждения"
-  },
-  "smFreeTrialThankYou": {
-    "message": "Спасибо, что подписались на менеджер секретов Bitwarden!"
   },
   "smFreeTrialConfirmationEmail": {
     "message": "Мы отправили письмо с подтверждением на "
@@ -14494,9 +14567,6 @@
   "restrictedGroupAccess": {
     "message": "Нельзя добавить самого себя в группы."
   },
-  "cannotAddYourselfToCollections": {
-    "message": "Нельзя добавить самого себя в коллекции."
-  },
   "assign": {
     "message": "Назначить"
   },
@@ -14521,20 +14591,11 @@
   "assignToTheseCollections": {
     "message": "Назначить этим коллекциям"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Только члены организации, имеющие доступ к этим коллекциям, смогут видеть элементы."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Только пользователи хранилища, имеющие доступ к этим общим папкам, смогут видеть элемент."
   },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Только члены организации, имеющие доступ к этим коллекциям, смогут видеть элементы."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Только пользователи хранилища, имеющие доступ к этим общим папкам, смогут видеть элементы."
-  },
-  "selectCollectionsToAssign": {
-    "message": "Выбрать коллекции для назначения"
   },
   "noCollectionsAssigned": {
     "message": "Коллекции не назначены"
@@ -14545,26 +14606,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Общие папки успешно добавлены"
   },
-  "itemMovedToCollection": {
-    "message": "Элемент перемещен в коллекцию"
-  },
   "itemAddedToSharedFolder": {
     "message": "Элемент добавлен в общую папку"
-  },
-  "itemMovedToCollections": {
-    "message": "Элемент перемещен в коллекции"
   },
   "itemAddedToSharedFolders": {
     "message": "Элемент добавлен в общие папки"
   },
-  "itemsMovedToCollection": {
-    "message": "Элементы перемещены в коллекцию"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Элементы добавлены в общую папку"
-  },
-  "itemsMovedToCollections": {
-    "message": "Элементы перемещены в коллекции"
   },
   "itemsAddedToSharedFolders": {
     "message": "Элементы добавлены в общие папки"
@@ -15075,30 +15124,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Коллекция $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Моя папка $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Папка $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
       }
     }
   },
@@ -15150,20 +15181,11 @@
   "noAccess": {
     "message": "Нет доступа"
   },
-  "collectionAdminConsoleManaged": {
-    "message": "Эта коллекция доступна только из консоли администратора"
-  },
-  "organizationOptionsMenu": {
-    "message": "Переключить меню организации"
-  },
   "vaultOptions": {
     "message": "Настройки хранилища"
   },
   "vaultItemSelect": {
     "message": "Выбрать элемент хранилища"
-  },
-  "collectionItemSelect": {
-    "message": "Выбрать элемент коллекции"
   },
   "manageBillingFromProviderPortalMessage": {
     "message": "Управление биллингом на портале провайдера"
@@ -15275,9 +15297,6 @@
   "secureYourInfrastructure": {
     "message": "Защитите вашу инфраструктуру"
   },
-  "protectYourFamilyOrBusiness": {
-    "message": "Защитите свою семью или бизнес"
-  },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "Устранение пробелов в системе безопасности с помощью мониторинговых отчетов"
   },
@@ -15378,9 +15397,6 @@
   },
   "memberAccessReportDesc": {
     "message": "Убедитесь, что пользователи имеют доступ к необходимым им учетным данным, а их аккаунты надежно защищены. Используйте этот отчет, чтобы получить CSV-файл с данными о доступе пользователей и конфигурациях аккаунтов."
-  },
-  "memberAccessReportPageDesc": {
-    "message": "Аудит доступа членов организации к группам, коллекциям и элементам коллекций. Экспорт в формате CSV содержит подробную разбивку по членам, включая информацию о разрешениях на коллекции и конфигурациях учетных записей."
   },
   "memberAccessReportPageDescV3": {
     "message": "Проверяйте доступ пользователей к группам, общим папкам и элементам. Экспорт в формат CSV предоставляет подробную разбивку по каждому пользователю, включая информацию о правах доступа и настройках аккаунта."
@@ -15497,20 +15513,8 @@
   "selectFolder": {
     "message": "Выбрать папку"
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 элемент будет навсегда передан выбранной организации. Вы больше не будете владельцем этих элементов."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 элемент будет навсегда передан выбранному хранилищу. Вы больше не будете владельцем этих элементов."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ элементов будут навсегда переданы выбранной организации. Вы больше не будете владельцем этих элементов.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ элементов будут навсегда переданы выбранному хранилищу. Вы больше не будете владельцем этих элементов.",
@@ -15636,15 +15640,6 @@
   "optionalOnPremHosting": {
     "message": "Дополнительный локальный хостинг"
   },
-  "upgradeFreeOrganization": {
-    "message": "Обновление организации $NAME$ ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "Аутентификация SSO"
   },
@@ -15737,9 +15732,6 @@
   },
   "unlimitedSharing": {
     "message": "Делитесь без ограничений"
-  },
-  "unlimitedCollections": {
-    "message": "Неограниченное количество коллекций"
   },
   "unlimitedSharedFolders": {
     "message": "Неограниченное количество общих папок"
@@ -15879,20 +15871,6 @@
       },
       "description": "Title for the delete organization user dialog"
     }
-  },
-  "deleteOrganizationUserWarningDesc": {
-    "message": "Это приведет к окончательному удалению всех элементов, принадлежащих $NAME$. Элементы коллекции не затрагиваются.",
-    "description": "Warning description for the delete organization user dialog",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "John Doe"
-      }
-    }
-  },
-  "deleteManyOrganizationUsersWarningDesc": {
-    "message": "Это приведет к безвозвратному удалению всех предметов, принадлежащих следующим пользователям. Элементы коллекций не затрагиваются.",
-    "description": "Warning description for the bulk delete organization users dialog"
   },
   "organizationUserDeleted": {
     "message": "Аккаунт $NAME$ удален",
@@ -16438,17 +16416,8 @@
   "userkeyRotationDisclaimerTitle": {
     "message": "Недоверенные ключи шифрования"
   },
-  "atRiskPassword": {
-    "message": "Пароль, подверженный риску"
-  },
   "vulnerablePassword": {
     "message": "Уязвимый пароль."
-  },
-  "changeNow": {
-    "message": "Изменить сейчас"
-  },
-  "removeUnlockWithPinPolicyTitle": {
-    "message": "Отключить разблокировку PIN-кодом"
   },
   "removeUnlockWithPinPolicyTitleVfo1": {
     "message": "Отключить разблокировку PIN-кодом"
@@ -16468,9 +16437,6 @@
   "viewEvents": {
     "message": "Просмотр событий"
   },
-  "cannotCreateCollection": {
-    "message": "В бесплатных организациях может быть до 2 коллекций. Перейдите на платный план, чтобы добавить больше коллекций."
-  },
   "cannotCreateSharedFolder": {
     "message": "В бесплатных организациях может быть до 2 общих папок. Перейдите на платный план, чтобы добавить больше общих папок.",
     "description": "VFO1 terminology feature flag variant of cannotCreateCollection"
@@ -16485,6 +16451,27 @@
   "archiveVerb": {
     "message": "Архивировать",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Упорядочьте содержимое своего хранилища с помощью архива"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Скройте из результатов поиска и подсказок автозаполнения все лишнее. Эти элементы не пропадут насовсем."
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Отправляйте конфиденциальные файлы без риска"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Безопасно отправляйте файлы, такие как налоговые декларации, договоры и удостоверения личности, — и избегайте рискованных вложений в электронных письмах."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "Сквозное шифрование"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Автоистечение ссылок"
+  },
+  "fileSendUnlockSize": {
+    "message": "Отправка файлов до 500 МБ"
   },
   "unArchive": {
     "message": "Разархивировать"
@@ -16550,13 +16537,6 @@
   "archiveItemsPluralDescription": {
     "message": "После архивации этот элемент будет исключен из результатов поиска и предложений по автозаполнению."
   },
-  "archiveBulkItems": {
-    "message": "Архивировать элементы",
-    "description": "Verb"
-  },
-  "archiveBulkItemsConfirmDesc": {
-    "message": "Архивированные элементы исключены из общих результатов поиска и предложений автозаполнения. Вы уверены, что хотите архивировать эти элементы?"
-  },
   "businessUnit": {
     "message": "Бизнес-единица"
   },
@@ -16570,9 +16550,16 @@
     "message": "Безопасная отправка конфиденциальной информации",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "sendsTitleNoItemsV2": {
+    "message": "У вас нет Send",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "sendsBodyNoItems": {
     "message": "Безопасно обменивайтесь файлами и данными с кем угодно на любой платформе. Ваша информация надежно шифруется и доступ к ней ограничен.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "Безопасно делитесь текстовыми сообщениями или файлами с кем угодно. Ваша информация зашифрована сквозным шифрованием."
   },
   "generatorNudgeTitle": {
     "message": "Быстрое создание паролей"
@@ -16998,6 +16985,24 @@
   "familiesUnlimitedSharing": {
     "message": "Неограниченный доступ - выбирайте, кто и что видит"
   },
+  "builtInVerificationCodes": {
+    "message": "Встроенные коды подтверждения"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Отчеты о небезопасных паролях"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Безопасное хранение и обмен файлами"
+  },
+  "prioritySupport247": {
+    "message": "Приоритетная поддержка 24/7"
+  },
+  "premiumAccountsV2": {
+    "message": "6 Премиум-аккаунтов"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Неограниченный доступ для членов семьи"
+  },
   "familiesUnlimitedCollections": {
     "message": "Неограниченные семейные коллекции"
   },
@@ -17009,15 +17014,6 @@
   },
   "limitedUsersV2": {
     "message": "До $COUNT$ участников",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
-  "limitedCollectionsV2": {
-    "message": "До $COUNT$ коллекций",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -17100,6 +17096,9 @@
   "individualUpgradeDescriptionMessage": {
     "message": "Разблокируйте дополнительные функции безопасности с Премиум или начните делиться элементами с семьей"
   },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Разблокируйте дополнительные функции безопасности с Премиум или начните делиться элементами с семьей."
+  },
   "individualUpgradeTaxInformationMessage": {
     "message": "Цены указаны без учета налогов и оплачиваются ежегодно."
   },
@@ -17172,9 +17171,6 @@
   "blockClaimedDomainAccountCreationDescVfo1": {
     "message": "Запретить создание аккаунтов для заявленных доменов.",
     "description": "VFO1 terminology variant of 'blockClaimedDomainAccountCreationDesc', shown in the policies list"
-  },
-  "blockClaimedDomainAccountCreationDescV2": {
-    "message": "Запретить пользователям использовать заявленный вами домен для создания аккаунтов Bitwarden за пределами вашей организации."
   },
   "blockClaimedDomainAccountCreationDescV2Vfo1": {
     "message": "Запретить пользователям использовать заявленный вами домен для создания аккаунтов Bitwarden за пределами хранилища вашей организации.",
@@ -17387,8 +17383,8 @@
   "howToManageMyVault": {
     "message": "Как я могу управлять своим хранилищем?"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "Перенести элементы в $ORGANIZATION$",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "Перенести ваши элементы в $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -17396,17 +17392,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "$ORGANIZATION$ требует, чтобы все элементы принадлежали организации в целях безопасности и соблюдения нормативных требований.",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ теперь требует, чтобы все элементы пользователя принадлежали организации. Ваши личные элементы будут перемещены в папку Мои элементы, доступную только вам.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "Нажмите Принять, чтобы передать право собственности на ваши элементы."
   },
   "openTransferItemsHelpArticle": {
     "message": "Открыть статью помощь по передаче элементов"
@@ -17455,9 +17448,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "Уже есть подписка?"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "Откройте страницу подписки в своем аккаунте Bitwarden cloud и скачайте файл лицензии. Затем вернитесь на этот экран и загрузите его ниже."
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "Откройте страницу подписки в своем аккаунте Bitwarden и скачайте файл лицензии. Затем вернитесь на этот экран и загрузите его ниже."
@@ -17806,9 +17796,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Безопасно делитесь своими элементами"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Переместив элемент в коллекцию, вы можете безопасно поделиться им с другими людьми в вашей организации."
-  },
   "coachmarkMonitorSecurityTitle": {
     "message": "Контролируйте безопасность своего пароля"
   },
@@ -17913,11 +17900,11 @@
   "onePasswordCheckCredentials": {
     "message": "Произошла ошибка. Проверьте свои учетные данные и попробуйте еще раз."
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "Поддерживается только вход с использованием пароля."
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
     "message": "Поддерживается только вход с использованием пароля. Попробуйте еще раз или воспользуйтесь другим способом импорта."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "В этом аккаунте 1Password используется неподдерживаемый способ авторизации. Попробуйте еще раз или воспользуйтесь другим способом импорта."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Введите действительный адрес email или воспользуйтесь другим способом импорта."
@@ -17936,6 +17923,9 @@
   },
   "enterValidSignInAddress": {
     "message": "Введите действительный адрес входа."
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "Вы найдете это в своем 1Password Emergency."
   },
   "secretKeyIsRequired": {
     "message": "Требуется секретный ключ."
@@ -17958,6 +17948,9 @@
   "onePasswordEmailHint": {
     "message": "Введите адрес email, который вы используете для авторизации в 1Password"
   },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "Введите адрес email, который вы используете для входа в 1Password. Поддерживается авторизация только с помощью пароля."
+  },
   "secretKey": {
     "message": "Секретный ключ"
   },
@@ -17966,6 +17959,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "Ваш аккаунт защищен секретным ключом и паролем. Для продолжения необходимо ввести и то, и другое."
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "Войти с помощью SSO"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Перейдите на страницу входа через SSO, чтобы завершить импорт в Bitwarden."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "Передача ключа шифрования"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "Войдите в 1Password и перейдите в ожидающие входы, чтобы подтвердить этот запрос."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "Этот код не сработал. Попробуйте ввести новый код на другом устройстве."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "Страница входа через SSO была закрыта до того, как вы завершили авторизацию. Попробуйте еще раз, чтобы продолжить импорт."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "Это устройство не было подтверждено на другом вашем устройстве. Попробуйте еще раз или воспользуйтесь другим способом импорта."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Введено слишком много неверных кодов подтверждения. Попробуйте еще раз или воспользуйтесь другим способом импорта."
   },
   "keeperEmail": {
     "message": "Адрес email Keeper"
@@ -18271,9 +18288,6 @@
   "organizationUserNotificationPolicyDesc": {
     "message": "Создайте и запустите индивидуальный баннер, который все члены организации будут видеть на своей странице хранилища после авторизации."
   },
-  "singleOrgPrerequisite": {
-    "message": "Перед активацией этой политики необходимо включить политику Единого входа (SSO)."
-  },
   "singleOrgPrerequisiteVfo1": {
     "message": "Перед активацией этой политики необходимо включить политику членства в SSO."
   },
@@ -18425,7 +18439,7 @@
   "separateDomainsWithComma": {
     "message": "Разделять домены запятыми"
   },
-  "errorImportingMyItemsMultiCollection": {
+  "errorImportingMyItemsMultiCollectionV2": {
     "message": "В Мои элементы нельзя импортировать элементы, которые входят в несколько коллекций"
   },
   "searchDriversLicense": {
@@ -18788,8 +18802,8 @@
   "pamAuditKindAccessEndedByRequester": {
     "message": "Доступ закрыт инициатором"
   },
-  "pamAuditKindAccessRevoked": {
-    "message": "Доступ отозван"
+  "pamAuditKindAccessRevokedByApprover": {
+    "message": "Доступ отозван утверждающим"
   },
   "pamAuditLoadError": {
     "message": "Не удалось загрузить журнал аудита"
@@ -18903,6 +18917,9 @@
   "pamAuditKindRequestExpiredUnactivated": {
     "message": "Срок действия разрешения истек, оно не было использовано"
   },
+  "pamAuditKindRequestSubmissionRejected": {
+    "message": "Запрос отклонен"
+  },
   "pamAuditKindAccessActivated": {
     "message": "Доступ активирован"
   },
@@ -18920,6 +18937,12 @@
   },
   "pamAuditKindCredentialAccessDenied": {
     "message": "Доступ к учетным данным отказан"
+  },
+  "pamAuditKindCredentialUngated": {
+    "message": "Контролируемый доступ обходится"
+  },
+  "pamAuditKindVaultExported": {
+    "message": "Хранилище экспортировано"
   },
   "pamAuditKindRuleCreated": {
     "message": "Правило доступа создано"
@@ -19081,6 +19104,19 @@
   "pamUnavailableBannerBody": {
     "message": "Правило доступа к этим учетным данным не разрешает запросы из вашей текущей сети или в данный момент."
   },
+  "pamSlotTakenHeading": {
+    "message": "Кто-то другой использует эти учетные данные",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "Вы можете запросить доступ, но это не сохранит за вами эти учетные данные."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "Вы можете начать использовать доступ после того, как они будут завершены."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "Вы можете запросить доступ после того, как они будут завершены."
+  },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Готов к использованию"
   },
@@ -19164,8 +19200,8 @@
       }
     }
   },
-  "pamRequestAccessBannerMaxDurationAutomatic": {
-    "message": "Доступ до $DURATION$, мгновенное утверждение, если вы соответствуете условиям",
+  "pamRequestAccessBannerMaxDurationInstantApproval": {
+    "message": "Доступ на срок до $DURATION$. Если вы соответствуете условиям, вы получите мгновенное одобрение.",
     "placeholders": {
       "duration": {
         "content": "$1",
@@ -19422,14 +19458,46 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "В настоящее время нет запросов, ожидающих вашего решения."
+  "pamApprovalsEmptyDescription": {
+    "message": "На данный момент у вас нет запросов на доступ, которые необходимо рассмотреть и одобрить."
   },
-  "pamInboxEmptyTitle": {
-    "message": "Все обработано"
+  "pamApprovalsEmptyTitle": {
+    "message": "Нет запросов для одобрения"
   },
   "pamInboxLoadFailed": {
     "message": "Не удалось загрузить входящие"
+  },
+  "pamHistoryLoadFailed": {
+    "message": "Не удалось загрузить историю"
+  },
+  "pamHistoryRequestCount": {
+    "message": "Результатов: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "0"
+      }
+    }
+  },
+  "pamHistoryRequestCountSingular": {
+    "message": "1 запрос"
+  },
+  "pamHistoryRangeOfTotal": {
+    "message": "$START$–$END$ из $TOTAL$ запросов",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "1"
+      },
+      "end": {
+        "content": "$2",
+        "example": "10"
+      },
+      "total": {
+        "content": "$3",
+        "example": "42"
+      }
+    }
   },
   "pamInboxRequestReasonLabel": {
     "message": "Причина запроса"
@@ -19710,6 +19778,9 @@
   },
   "pamAccessRuleSaveErrorGeneric": {
     "message": "Произошла ошибка. Ваше правило не было сохранено, но ваша информация осталась."
+  },
+  "pamAccessRuleUnsupportedConditions": {
+    "message": "У этого правила есть условие, которое в данной версии Bitwarden изменить нельзя, поэтому его нельзя сохранить здесь."
   },
   "pamAccessRuleNameRequired": {
     "message": "Введите название."
@@ -20134,47 +20205,6 @@
   "resetToDefault": {
     "message": "Сбросить по умолчанию"
   },
-  "httpAuthenticationSettingLabel": {
-    "message": "Автозаполнение логинов в браузере",
-    "description": "Label for the item setting that lets the extension respond to HTTP basic authentication prompts shown by the browser"
-  },
-  "httpAuthenticationSettingDescription": {
-    "message": "Отвечайте на базовые запросы HTTP-аутентификации от сайтов, соответствующих данному элементу логина."
-  },
-  "openHttpAuthenticationHelpArticleSignpost": {
-    "message": "Открыть статью справки об автозаполнении запросов на авторизацию в браузере"
-  },
-  "httpAuthenticationSettingWarning": {
-    "message": "Сайты могут запускать эти запросы без вашего ведома, что может привести к раскрытию ваших учетных данных.",
-    "description": "Warning shown beneath the item setting that lets the extension respond to HTTP basic authentication prompts"
-  },
-  "httpAuthenticationSettingRequiresMatchDetectionGuidance": {
-    "message": "Чтобы использовать эту настройку, выберите опцию обнаружения совпадений, отличную от \"По умолчанию\", для каждого сайта, указанного для этого элемента входа."
-  },
-  "turnOnHttpAuthenticationTitle": {
-    "message": "Включить автозаполнение запросов на авторизацию в браузере?"
-  },
-  "turnOnHttpAuthenticationRepromptConflictPrompt": {
-    "message": "Повторный запрос мастер-пароля для этого элемента будет отключен. Обе настройки не могут быть включены одновременно."
-  },
-  "turnOnPasswordRepromptTitle": {
-    "message": "Включить запрос мастер-пароля?"
-  },
-  "turnOnPasswordRepromptHttpAuthenticationConflictPrompt": {
-    "message": "Для этого элемента автозаполнение запросов на авторизацию браузера будет отключено. Обе настройки не могут быть включены одновременно."
-  },
-  "useDefaultMatchDetectionTitle": {
-    "message": "Использовать метод обнаружения совпадений по умолчанию?"
-  },
-  "useDefaultMatchDetectionHttpAuthenticationConflictPrompt": {
-    "message": "Сайты, использующие определение совпадений по умолчанию, не могут использоваться с запросами на авторизацию в браузере. Автозаполнение запросов на авторизацию в браузере будет отключено для этого элемента."
-  },
-  "httpAuthenticationTurnedOffTitle": {
-    "message": "Автоматическое заполнение запросов на авторизацию в браузере отключено"
-  },
-  "httpAuthenticationTurnedOffNotice": {
-    "message": "В этом элементе включен запрос на повторный ввод мастер-пароля, поэтому автозаполнение запросов на авторизацию в браузере было отключено. Сохраните этот элемент, чтобы оставить это изменение."
-  },
   "pamRotation": {
     "message": "Ротация"
   },
@@ -20396,10 +20426,10 @@
     "message": "Тип"
   },
   "pamTargetSystemManagedCredentialsColumn": {
-    "message": "Managed credentials"
+    "message": "Управляемые учетные данные"
   },
   "pamTargetSystemNone": {
-    "message": "None"
+    "message": "Нет"
   },
   "pamTargetSystemSessionTerminationNo": {
     "message": "Не поддерживается"
@@ -20423,7 +20453,7 @@
     "message": "Bitwarden автоматически ротирует секрет приложения Microsoft Entra ID."
   },
   "pamTargetSystemTemplateActiveDirectorySummary": {
-    "message": "Bitwarden automatically rotates a domain account password on an Active Directory server you run."
+    "message": "Bitwarden автоматически ротирует пароль доменного аккаунта на сервере Active Directory, который вы используете."
   },
   "pamTargetSystemTemplateCustomScriptSummaryConnector": {
     "message": "Bitwarden автоматически ротирует учетные данные, запуская ваш скрипт на зарегистрированном коннекторе доступа."
@@ -20456,10 +20486,10 @@
     "message": "Все активные коннекторы доступа уже привязаны к этой целевой системе."
   },
   "pamTargetSystemAssignConnectorsManualHint": {
-    "message": "Only for automatic rotation."
+    "message": "Только для автоматической ротации."
   },
   "pamTargetSystemDeleteBlockedHint": {
-    "message": "Remove its managed credentials first."
+    "message": "Сначала удалите его управляемые учетные данные."
   },
   "pamTargetSystemAssignConnectorManual": {
     "message": "Коннекторы доступа могут быть назначены только целевым системам, настроенным на автоматическую ротацию."
@@ -20471,10 +20501,10 @@
     "message": "Нет активных коннекторов доступа для назначения. Зарегистрируйте один на вкладке коннектора доступа или активируйте существующий."
   },
   "pamTargetSystemDeactivateDialogTitle": {
-    "message": "Deactivate target system"
+    "message": "Деактивировать целевую систему"
   },
   "pamTargetSystemDeactivateDialogContent": {
-    "message": "No new rotations will start on this target system until you activate it. Rotations already in progress will finish, and pending ones are held."
+    "message": "Новые ротации в этой целевой системе не начнутся, пока вы ее не активируете. Уже запущенные ротации будут завершены, а ожидающие приостановлены."
   },
   "pamTargetSystemDeactivateConfirm": {
     "message": "Деактивировать"
@@ -20483,28 +20513,28 @@
     "message": "Целевая система деактивирована."
   },
   "pamTargetSystemDeactivateFailed": {
-    "message": "Couldn't deactivate. Try again."
+    "message": "Не удалось деактивировать. Попробуйте еще раз."
   },
   "pamTargetSystemActivateSuccess": {
     "message": "Целевая система активирована."
   },
   "pamTargetSystemActivateFailed": {
-    "message": "Couldn't activate. Try again."
+    "message": "Не удалось активировать. Попробуйте еще раз."
   },
   "pamTargetSystemDeleteDialogTitle": {
-    "message": "Delete target system"
+    "message": "Удалить целевую систему"
   },
   "pamTargetSystemDeleteDialogContent": {
-    "message": "This target system will be deleted."
+    "message": "Эта целевая система будет удалена."
   },
   "pamTargetSystemDeleteDialogContentDeactivateInstead": {
-    "message": "This target system will be deleted. To stop rotations but keep it, deactivate it instead."
+    "message": "Эта целевая система будет удалена. Чтобы приостановить ротацию, но сохранить систему, лучше деактивируйте ее."
   },
   "pamTargetSystemDeleteSuccess": {
     "message": "Целевая система удалена."
   },
   "pamTargetSystemDeleteFailed": {
-    "message": "Couldn't delete. Try again."
+    "message": "Не удалось удалить. Попробуйте еще раз."
   },
   "pamTargetSystemMethodAutomatic": {
     "message": "Автоматически"
@@ -20537,7 +20567,7 @@
     }
   },
   "pamTargetSystemRemoveConnector": {
-    "message": "Remove $NAME$",
+    "message": "Удалить $NAME$",
     "description": "Accessible label of the button that removes one access connector from a target system's chosen connectors.",
     "placeholders": {
       "name": {
@@ -20553,7 +20583,7 @@
     "message": "Неактивна"
   },
   "pamTargetSystemStatusNotConnected": {
-    "message": "Not connected"
+    "message": "Не подключена"
   },
   "pamTargetSystemStatusPendingSeal": {
     "message": "Настройка не завершена"
@@ -20598,16 +20628,16 @@
     "message": "Поддерживается"
   },
   "pamTargetSystemSessionTerminationUnsupportedHint": {
-    "message": "This integration cannot end sessions that are already open. Rotating the credential blocks new sign-ins, but existing sessions continue until they expire."
+    "message": "Данная интеграция не может завершать уже открытые сеансы. Ротация учетных данных блокирует новые авторизации, но существующие сессии продолжают работать до истечения их срока действия."
   },
   "pamTargetSystemSessionTerminationRetainedHint": {
-    "message": "This target system is recorded as supporting session termination, and its managed credentials can still use it. Saving here leaves that record as it is."
+    "message": "Эта целевая система зарегистрирована как поддерживающая завершение сессии, и управляемые учетные данные по-прежнему могут ее использовать. Сохранение в этом месте оставляет эту запись без изменений."
   },
   "pamTargetSystemCreated": {
     "message": "Целевая система создана."
   },
   "pamTargetSystemCreatedSuccess": {
-    "message": "Target system added."
+    "message": "Целевая система добавлена."
   },
   "pamTargetSystemSaved": {
     "message": "Целевая система сохранена."
@@ -20649,13 +20679,13 @@
     "message": "Зарегистрировать коннектор доступа"
   },
   "pamAccessConnectorsEmptyTitle": {
-    "message": "No access connectors yet"
+    "message": "Пока нет коннекторов доступа"
   },
   "pamAccessConnectorsEmptyDescription": {
-    "message": "Access connectors run inside your network and change passwords on your target systems. Register one to get started."
+    "message": "Коннекторы доступа работают внутри вашей сети и изменяют пароли на целевых системах. Зарегистрируйте один, чтобы начать."
   },
   "pamAccessConnectorTargetSystems": {
-    "message": "Target systems"
+    "message": "Целевые системы"
   },
   "pamAccessConnectorConnection": {
     "message": "Подключение"
@@ -20676,13 +20706,13 @@
     "message": "Активируйте этот коннектор доступа, чтобы назначить целевые системы."
   },
   "pamAccessConnectorEdit": {
-    "message": "Edit access connector"
+    "message": "Изменить коннектор доступа"
   },
   "pamAccessConnectorAssignTargetSystems": {
-    "message": "Assign target systems"
+    "message": "Назначить целевые системы"
   },
   "pamAccessConnectorDeleteAccessConnector": {
-    "message": "Удалить соединитель доступа"
+    "message": "Удалить коннектор доступа"
   },
   "pamAccessConnectorAssignTargetTitle": {
     "message": "Назначить целевую систему"
@@ -20733,55 +20763,55 @@
     "message": "Активировать"
   },
   "pamAccessConnectorDeactivateDialogTitle": {
-    "message": "Deactivate access connector"
+    "message": "Отключить коннектор доступа"
   },
   "pamAccessConnectorDeactivateDialogContent": {
-    "message": "This access connector won't take new rotations. Rotations in progress are released."
+    "message": "Этот коннектор доступа не принимает новые ротации. Текущие ротации будут отменены."
   },
   "pamAccessConnectorDeactivated": {
     "message": "Коннектор доступа деактивирован."
   },
   "pamAccessConnectorDeactivateFailed": {
-    "message": "Couldn't deactivate. Try again."
+    "message": "Не удалось деактивировать. Попробуйте еще раз."
   },
   "pamAccessConnectorActivated": {
     "message": "Коннектор доступа активирован."
   },
   "pamAccessConnectorDeleteDialogTitle": {
-    "message": "Delete access connector"
+    "message": "Удалить коннектор доступа"
   },
   "pamAccessConnectorDeleteDialogContent": {
-    "message": "Its token stops working, and rotations in progress are released. This can't be undone."
+    "message": "Его токен перестает действовать, а текущие ротации отменяются. Это действие нельзя отменить."
   },
   "pamAccessConnectorDeleted": {
     "message": "Коннектор доступа удален."
   },
   "pamAccessConnectorDeleteFailed": {
-    "message": "Couldn't delete. Try again."
+    "message": "Не удалось удалить. Попробуйте еще раз."
   },
   "pamAccessConnectorSaved": {
     "message": "Коннектор доступа сохранен."
   },
   "pamAccessConnectorSaveFailed": {
-    "message": "Access connector wasn't saved. Try again."
+    "message": "Не удалось сохранить коннектор доступа. Попробуйте еще раз."
   },
   "pamAccessConnectorSaveFailedCallout": {
-    "message": "Access connector wasn't saved. Check your connection, then select Save again."
+    "message": "Коннектор доступа не был сохранен. Проверьте соединение, затем выберите Сохранить снова."
   },
   "pamAccessConnectorRegisterTitle": {
     "message": "Зарегистрировать коннектор доступа"
   },
   "pamAccessConnectorRegisterDescription": {
-    "message": "You'll get a token to add to the access connector's configuration. It's shown only once."
+    "message": "Вы получите токен для добавления к конфигурации коннектора доступа. Он отображается только один раз."
   },
   "pamAccessConnectorNameRecognizableHint": {
-    "message": "Use a name your team will recognize, for example East datacenter."
+    "message": "Используйте название, которое будет понятно вашей команде, например East datacenter."
   },
   "pamAccessConnectorRegistered": {
     "message": "Коннектор доступа зарегистрирован."
   },
   "pamAccessConnectorRegisterFailed": {
-    "message": "Access connector wasn't registered. Try again."
+    "message": "Не удалось зарегистрировать коннектор доступа. Попробуйте еще раз."
   },
   "pamAccessConnectorDetailTitle": {
     "message": "Коннектор доступа"
@@ -20793,37 +20823,37 @@
     "message": "Конфигурация"
   },
   "pamAccessConnectorTabRotationHistory": {
-    "message": "Rotation history"
+    "message": "История ротации"
   },
   "pamAccessConnectorRotationHeading": {
-    "message": "Rotation"
+    "message": "Ротация"
   },
   "pamAccessConnectorTargetSystemsPlaceholder": {
-    "message": "Choose target systems"
+    "message": "Выберите целевые системы"
   },
   "pamAccessConnectorDisconnectedCallout": {
-    "message": "This access connector isn't connected, so it can't rotate passwords. Check that it's running on its machine and can reach Bitwarden."
+    "message": "Этот коннектор доступа не подключен, поэтому он не может ротировать пароли. Убедитесь, что он запущен на соответствующем компьютере и имеет доступ к Bitwarden."
   },
   "pamAccessConnectorNeverConnectedCallout": {
-    "message": "Finish setting up. Add the token and each target system's connection details to this access connector's configuration, then start it."
+    "message": "Завершите настройку. Добавьте токен и данные подключения каждой целевой системы в конфигурацию данного коннектора доступа, а затем запустите его."
   },
   "pamAccessConnectorTokenTitle": {
     "message": "Токен коннектора доступа"
   },
   "pamAccessConnectorTokenShownOnceWarning": {
-    "message": "Copy this token now, since you can't see it again after you close this."
+    "message": "Скопируйте этот токен сейчас, так как после закрытия этого окна вы больше не сможете его увидеть."
   },
   "pamAccessConnectorTokenConfigurationHint": {
-    "message": "Add it to the access connector's configuration to connect it."
+    "message": "Добавьте его в настройки коннектора доступа, чтобы подключить его."
   },
   "pamAccessConnectorTokenStored": {
-    "message": "I stored this token securely"
+    "message": "Я надежно сохранил этот токен"
   },
   "pamAccessConnectorTokenCopy": {
     "message": "Скопировать токен"
   },
   "pamTokenCopied": {
-    "message": "Token copied."
+    "message": "Токен скопирован."
   },
   "pamRotationConfigSearch": {
     "message": "Поиск управляемых учетных данных"
@@ -20832,22 +20862,22 @@
     "message": "Управляемые учетные данные не настроены"
   },
   "pamRotationConfigEmptyTitle": {
-    "message": "No managed credentials yet"
+    "message": "Пока нет управляемых учетных данных"
   },
   "pamRotationConfigEmptyStateDescription": {
     "message": "Добавьте управляемые учетные данные, чтобы начать их автоматическую ротацию."
   },
   "pamRotationConfigEmptyDescription": {
-    "message": "Managed credentials help you change passwords on a schedule or when someone's access ends."
+    "message": "Управляемые учетные данные помогают вам изменять пароли в расписании или по окончании доступа."
   },
   "pamTargetSystemCredentialsEmptyDescription": {
-    "message": "Managed credentials on this target system show here."
+    "message": "Управляемые учетные данные в этой целевой системе отображаются здесь."
   },
   "pamRotationConfigEmptyStateGetStarted": {
-    "message": "Managed credentials help you change passwords on a schedule or when someone's access ends. To get started, add an access connector and a target system."
+    "message": "Управляемые учетные данные помогут вам изменять пароли по расписанию или после окончания доступа. Чтобы начать, добавьте коннектор доступа и целевую систему."
   },
   "pamRotationConfigAddAccessConnectorCta": {
-    "message": "Add access connector"
+    "message": "Добавить коннектор доступа"
   },
   "pamRotationListLoadErrorTitle": {
     "message": "Не удалось загрузить"
@@ -20883,34 +20913,34 @@
     "message": "Приостановлена"
   },
   "pamRotationConfigStatusFailed": {
-    "message": "Failed"
+    "message": "Неудачно"
   },
   "pamRotationConfigStatusNotConnected": {
-    "message": "Not connected"
+    "message": "Не подключен"
   },
   "pamRotationConfigStatusManualRotation": {
-    "message": "Manual rotation"
+    "message": "Ручная ротация"
   },
   "pamRotationConfigColumnAccount": {
-    "message": "Account"
+    "message": "Аккаунт"
   },
   "pamRotationFilterTrigger": {
-    "message": "Rotation trigger"
+    "message": "Триггер ротации"
   },
   "pamRotationTriggerSchedule": {
-    "message": "On a schedule"
+    "message": "По расписанию"
   },
   "pamRotationTriggerAccessEnd": {
-    "message": "When access ends"
+    "message": "Когда доступ заканчивается"
   },
   "pamRotationTriggerOnDemand": {
-    "message": "Only on demand"
+    "message": "Только по запросу"
   },
   "pamRotationNextInProgress": {
-    "message": "In progress"
+    "message": "Выполняется"
   },
   "pamRotationNextNone": {
-    "message": "None"
+    "message": "Нет"
   },
   "pamRotationRelativeMinutesAgo": {
     "message": "$COUNT$ мин. назад",
@@ -20988,22 +21018,22 @@
     }
   },
   "pamRotationDetailNone": {
-    "message": "None"
+    "message": "Нет"
   },
   "pamRotationDetailCalloutPaused": {
-    "message": "Rotation is paused, so this credential won't rotate on its schedule or when someone's access ends."
+    "message": "Ротация приостановлена, поэтому эти учетные данные не будут обновляться ни в соответствии с графиком, ни по истечении срока доступа пользователя."
   },
   "pamRotationDetailCalloutRetrying": {
-    "message": "The first attempt failed, so Bitwarden is retrying. No action is needed unless all attempts fail."
+    "message": "Первая попытка завершилась неудачей, поэтому Bitwarden повторяет попытку. Никаких действий предпринимать не нужно, пока все попытки не закончатся неудачей."
   },
   "pamRotationDetailCalloutNoConnector": {
-    "message": "This target system has no access connector, so this credential can't rotate."
+    "message": "Эта целевая система не имеет коннектора доступа, поэтому учетные данные не могут ротироваться."
   },
   "pamRotationDetailCalloutDisconnected": {
-    "message": "The access connectors are disconnected, so this credential can't rotate."
+    "message": "Коннекторы доступа отключены, поэтому эти учетные данные не могут ротироваться."
   },
   "pamRotationDetailCalloutTimedOut": {
-    "message": "The last rotation didn't finish in time. Select $ACTION$ to try again.",
+    "message": "Последняя ротация не завершилась вовремя. Выберите $ACTION$, чтобы повторить попытку.",
     "placeholders": {
       "action": {
         "content": "$1",
@@ -21012,7 +21042,7 @@
     }
   },
   "pamRotationDetailCalloutDue": {
-    "message": "This credential was due $AGE$. Change its password, update the vault item, then mark it as rotated.",
+    "message": "Срок действия этих учетных данных истек $AGE$ назад. Измените пароль, обновите запись в хранилище, а затем пометьте их как сротированные.",
     "placeholders": {
       "age": {
         "content": "$1",
@@ -21021,28 +21051,28 @@
     }
   },
   "pamRotationDetailViewConnectors": {
-    "message": "View access connectors"
+    "message": "Просмотр коннекторов доступа"
   },
   "pamRotationDetailConnectorsLabel": {
-    "message": "Access connectors for this target system"
+    "message": "Коннекторы доступа для этой целевой системы"
   },
   "pamRotationDetailConnectorsHint": {
-    "message": "Every credential on this target system uses these."
+    "message": "Все учетные данные в этой целевой системе используют именно их."
   },
   "pamRotationDetailUsernameHintEntra": {
-    "message": "The account's sign-in name, for example name@company.onmicrosoft.com."
+    "message": "Логин аккаунта, например name@company.onmicrosoft.com."
   },
   "pamRotationDetailUsernameHintCustomScript": {
-    "message": "The value your script uses to identify the account, for example its username."
+    "message": "Значение, которое ваш скрипт использует для идентификации аккаунта, например, его имя пользователя."
   },
   "pamRotationDetailUsernameHintManual": {
-    "message": "The account's username on the target system, for your records. Bitwarden doesn't use it to rotate."
+    "message": "Имя пользователя аккаунта в целевой системе - для ваших записей. Bitwarden не использует его для ротации."
   },
   "pamRotationDetailUsernameHintDefault": {
-    "message": "The account's username on the target system, entered exactly as that system expects it."
+    "message": "Имя пользователя аккаунта в целевой системе, введенное в точном соответствии с требованиями этой системы."
   },
   "pamRotationDetailNextDue": {
-    "message": "Due $DATE$",
+    "message": "Истекает: $DATE$",
     "placeholders": {
       "date": {
         "content": "$1",
@@ -21051,22 +21081,22 @@
     }
   },
   "pamRotationDetailDueSchedule": {
-    "message": "Due schedule"
+    "message": "Срок выполнения"
   },
   "pamRotationHistoryColumnRotationTrigger": {
-    "message": "Rotation trigger"
+    "message": "Триггер ротации"
   },
   "pamRotationHistoryRetrySucceeded": {
-    "message": "The first attempt failed; the retry succeeded."
+    "message": "Первая попытка не удалась; повторная попытка прошла успешно."
   },
   "pamRotationHistoryColumnRotationStarted": {
-    "message": "Rotation started"
+    "message": "Ротация запущена"
   },
   "pamRotationHistoryColumnFinalResult": {
-    "message": "Final result"
+    "message": "Конечный результат"
   },
   "pamRotationHistoryAttemptFailed": {
-    "message": "Attempt $NUMBER$ failed.",
+    "message": "Попытка $NUMBER$ завершилась сбоем.",
     "placeholders": {
       "number": {
         "content": "$1",
@@ -21075,64 +21105,64 @@
     }
   },
   "pamRotationHistoryNoConnectorPickedUp": {
-    "message": "No access connector picked up this rotation."
+    "message": "В этом цикле не был обнаружен ни один коннектор доступа."
   },
   "pamRotationHistorySessionsEnded": {
-    "message": "Sessions ended"
+    "message": "Сессия завершена"
   },
   "pamRotationHistorySessionsNotEnded": {
-    "message": "Couldn't end sessions"
+    "message": "Не удалось завершить сессии"
   },
   "pamRotationDetailsDrawerTitle": {
-    "message": "Rotation details"
+    "message": "Детали ротации"
   },
   "pamRotationAttemptResultFailed": {
-    "message": "Failed"
+    "message": "Неудачно"
   },
   "pamRotationAttemptResultSucceeded": {
-    "message": "Succeeded"
+    "message": "Успешно"
   },
   "pamRotationAttemptCauseTargetUnreachable": {
-    "message": "The target system didn't respond."
+    "message": "Целевая система не ответила."
   },
   "pamRotationConfigRotateNowInProgress": {
-    "message": "A rotation is in progress."
+    "message": "Ротация выполняется."
   },
   "pamRotationConfigRotateNowPaused": {
-    "message": "Resume rotation to rotate now."
+    "message": "Запустите ротацию, чтобы выполнить ротацию сейчас."
   },
   "pamRotationConfigRotateNowNotConnected": {
-    "message": "No access connector is connected"
+    "message": "Нет подключенных коннекторов доступа"
   },
   "pamRotationConfigRemoveLockedReason": {
-    "message": "Available when the rotation finishes."
+    "message": "Станет доступно по завершении ротации."
   },
   "pamRotationConfigEditSettings": {
-    "message": "Edit rotation settings"
+    "message": "Изменить настройки ротации"
   },
   "pamRotationConfigViewHistory": {
-    "message": "View rotation history"
+    "message": "Просмотр истории ротации"
   },
   "pamRotationConfigRotateNowStarted": {
-    "message": "Rotation started."
+    "message": "Ротация запущена"
   },
   "pamRotationConfigRotateNowFailed": {
-    "message": "Rotation didn't start. Try again."
+    "message": "Ротация не запустилась. Попробуйте еще раз."
   },
   "pamRotationConfigMarkedRotated": {
-    "message": "Marked as rotated."
+    "message": "Помечено как сротированное."
   },
   "pamRotationConfigMarkRotatedFailed": {
-    "message": "Couldn't mark as rotated. Try again."
+    "message": "Не удалось пометить как сротированное. Попробуйте еще раз."
   },
   "pamRotationConfigPauseWhileRotatingSuccess": {
-    "message": "Rotation paused. The rotation in progress will finish."
+    "message": "Ротация приостановлена. Текущая ротация будет доведена до конца."
   },
   "pamRotationConfigPauseContent": {
-    "message": "This credential won't rotate on its schedule or when someone's access ends. A rotation already in progress will finish."
+    "message": "Данные учетные данные не будут ротироваться ни в соответствии с графиком, ни по истечении срока доступа пользователя. Уже начавшаяся процедура ротации будет доведена до конца."
   },
   "pamRotationConfigMarkRotatedContent": {
-    "message": "Only do this after you've changed the password on the target system and updated the vault item."
+    "message": "Делайте это только после того, как вы измените пароль на целевой системе и обновите элемент хранилища."
   },
   "pamRotationSubtitleManage": {
     "message": "Управление ротацией учетных данных через целевые системы, используя коннекторы доступа, работающие внутри вашей сети."
@@ -21177,7 +21207,7 @@
     "message": "Ротация приостановлена."
   },
   "pamRotationConfigPauseFailed": {
-    "message": "Rotation wasn't paused. Try again."
+    "message": "Ротация не была приостановлена. Попробуйте еще раз."
   },
   "pamRotationConfigResumeRotation": {
     "message": "Возобновить ротацию"
@@ -21189,13 +21219,13 @@
     "message": "Удалить управляемые учетные данные"
   },
   "pamRotationConfigRemoveConfirmTitle": {
-    "message": "Remove from rotation"
+    "message": "Удалить из ротации"
   },
   "pamRotationConfigDeleteConfirmContent": {
     "message": "Это приведет к отключению управления ротацией для этих учетных данных. Элемент останется в вашем хранилище, а история ротации сохранится в журнале аудита."
   },
   "pamRotationConfigRemoveConfirmContent": {
-    "message": "This credential and its settings will be removed from Managed credentials. The vault item won't change, and its history stays in the audit log."
+    "message": "Эти учетные данные и их настройки будут удалены из Управляемых учетных данных. Элемент хранилища не изменится и его история остается в журнале аудита."
   },
   "pamRotationConfigDeleteLockedTitle": {
     "message": "Невозможно удалить, пока идет ротация. Очищается по завершении текущего задания или по истечении времени ожидания."
@@ -21204,28 +21234,28 @@
     "message": "Управляемые учетные данные удалены."
   },
   "pamRotationConfigRemoveSuccess": {
-    "message": "Removed from rotation."
+    "message": "Удалено из ротации."
   },
   "pamRotationConfigRemoveFailed": {
-    "message": "Couldn't remove from rotation. Try again."
+    "message": "Не удалось удалить из ротации. Попробуйте еще раз."
   },
   "pamRotationConfigNeverRotated": {
     "message": "Никогда"
   },
   "pamRotationConfigHistoryEmptyTitle": {
-    "message": "No rotations yet"
+    "message": "Пока нет ротаций"
   },
   "pamRotationConfigAddEmptyCta": {
-    "message": "Add managed credential"
+    "message": "Добавить управляемые учетные данные"
   },
   "pamRotationConfigRotateNowConfirmContent": {
-    "message": "Rotating this credential will also sign out anyone still using the current password."
+    "message": "Ротация этих учетных данных также приведет к завершению сессий всех пользователей, которые по-прежнему используют текущий пароль."
   },
   "pamRotationConfigHistoryEmpty": {
     "message": "Пока что ротации не выполнялись."
   },
   "pamRotationConfigHistoryEmptyState": {
-    "message": "Rotations for this credential will show up here."
+    "message": "Ротации для этого учетных данных появятся здесь."
   },
   "pamRotationConfigCreateHeading": {
     "message": "Сведения об учетных данных"
@@ -21300,7 +21330,7 @@
     "message": "Время истекло"
   },
   "pamRotationJobStatusRetrying": {
-    "message": "Retrying"
+    "message": "Повторная попытка"
   },
   "pamRotationJobStatusUnknown": {
     "message": "Неизвестно"
@@ -21354,7 +21384,7 @@
     "message": "Аккаунт соединителя доступа не имеет права изменять этот пароль. Предоставьте ему право сбросить пароль целевого аккаунта, а затем выполните повторную ротацию пароля."
   },
   "pamRotationFailureCauseInvalidCredentials": {
-    "message": "Целевая система отклонила запрос на вход, поданный соединителем. Проверьте учетные данные, которые соединитель использует для этой целевой системы, а затем повторите попытку."
+    "message": "Целевая система отклонила запрос на вход, поданный соединителем. Проверьте учетные данные, которые коннектор использует для этой целевой системы, а затем повторите попытку."
   },
   "pamRotationFailureCausePasswordRejected": {
     "message": "Целевая система отклонила новый пароль. Убедитесь, что политика паролей для этих учетных данных соответствует правилам целевой системы, а затем повторите ротацию."
@@ -21366,7 +21396,7 @@
     "message": "Целевая система отказалась внести изменение. Обычно это означает, что новый пароль не соответствует правилам установки паролей или что соединение с целевой системой не было зашифровано."
   },
   "pamRotationFailureCauseTargetUnreachable": {
-    "message": "Соединитель доступа не смог установить связь с целевой системой. Проверьте адрес целевой системы и убедитесь, что соединитель может установить с ней связь по сети, а затем повторите ротацию."
+    "message": "Коннектор доступа не смог установить связь с целевой системой. Проверьте адрес целевой системы и убедитесь, что коннектор может установить с ней связь по сети, а затем повторите ротацию."
   },
   "pamRotationHistoryCaption": {
     "message": "Задания на ротацию, сначала самые новые"
@@ -21520,8 +21550,18 @@
   "pamAuditAccessConnector": {
     "message": "Коннектор доступа"
   },
+  "pamAuditRestricted": {
+    "message": "Ограничено",
+    "description": "Shown in an audit log cell when the event names an item or shared folder that is not in the viewer's vault, so its name cannot be read."
+  },
+  "pamAuditRestrictedItemTooltip": {
+    "message": "У вас нет доступа к этому элементу."
+  },
+  "pamAuditRestrictedSharedFolderTooltip": {
+    "message": "У вас нет доступа к этой общей папке."
+  },
   "pamAccessConnectorTargetSystemCountSingular": {
-    "message": "$COUNT$ target system",
+    "message": "Целевых систем: $COUNT$",
     "description": "Count of target systems assigned to an access connector, in the access connectors table.",
     "placeholders": {
       "count": {
@@ -21531,7 +21571,7 @@
     }
   },
   "pamAccessConnectorTargetSystemCount": {
-    "message": "$COUNT$ target systems",
+    "message": "Целевых систем: $COUNT$",
     "description": "Count of target systems assigned to an access connector, in the access connectors table.",
     "placeholders": {
       "count": {
@@ -21557,154 +21597,157 @@
     "message": "Не удалось загрузить соединители доступа для этой целевой системы."
   },
   "pamTargetSystemDeleteDialogAssignedConnectorsContent": {
-    "message": "This target system and its access connector assignments will be deleted."
+    "message": "Данная целевая система и назначенные к ней коннекторы доступа будут удалены."
   },
   "pamTargetSystemDeleteDialogAssignedConnectorsContentDeactivateInstead": {
-    "message": "This target system and its access connector assignments will be deleted. To stop rotations but keep it, deactivate it instead."
+    "message": "Данная целевая система и назначенные к ней коннекторы доступа будут удалены. Чтобы приостановить ротацию, но сохранить систему, деактивируйте ее."
   },
   "pamRotationConfigVaultItem": {
-    "message": "Vault item"
+    "message": "Элемент хранилища"
   },
   "pamRotationConfigCredentialName": {
-    "message": "Credential name"
+    "message": "Название учетных данных"
   },
   "pamRotationConfigCredentialPlaceholder": {
-    "message": "Select credential"
+    "message": "Выбрать учетные данные"
   },
   "pamRotationConfigCredentialHint": {
-    "message": "Credentials that are already in rotation aren't listed."
+    "message": "Учетные данные, которые уже находятся в ротации, не выведены."
   },
   "pamRotationConfigTargetSystemHint": {
-    "message": "The credential lives on the target system."
+    "message": "Учетные данные хранятся в целевой системе."
   },
   "pamRotationConfigTargetManual": {
-    "message": "Manual"
+    "message": "Вручную"
   },
   "pamRotationConfigTargetNoConnector": {
-    "message": "No connected access connector"
+    "message": "Нет подключенного коннектора доступа"
   },
   "pamRotationConfigCalloutTargetManual": {
-    "message": "This target system uses manual rotation. You'll change this credential's password yourself, then mark it as rotated."
+    "message": "Эта целевая система использует ручную ротацию. Вы смените пароль этого пользователя самостоятельно, а затем пометите его как сротированный."
   },
   "pamRotationConfigCalloutTargetNotConnected": {
-    "message": "This target system has no connected access connector, so this credential won't rotate yet. You can still save it."
+    "message": "У этой целевой системы нет подключенного коннектора доступа, поэтому эти учетные данные пока не будут ротироваться. Вы все равно можете их сохранить."
   },
   "pamRotationConfigAccountId": {
-    "message": "Account ID"
+    "message": "ID аккаунта"
   },
   "pamRotationConfigAccountIdPlaceholder": {
-    "message": "Enter an ID"
+    "message": "Введите ID"
   },
   "pamRotationConfigUsernameHint": {
-    "message": "The username on the target system, for example name@company.com."
+    "message": "Имя пользователя в целевой системе, например name@company.com."
   },
   "pamRotationConfigTriggersHeading": {
-    "message": "Rotation triggers"
+    "message": "Триггеры ротации"
   },
   "pamRotationConfigAfterRotationHeading": {
-    "message": "After rotation"
+    "message": "После ротации"
   },
   "pamRotationConfigScheduleLabel": {
     "message": "Расписание"
   },
   "pamRotationConfigRotateOnAccessEndHintAdd": {
-    "message": "Changes the password when someone's access ends, so the old password stops working."
+    "message": "Изменяет пароль по окончании срока доступа пользователя, в результате чего старый пароль перестает действовать."
   },
   "pamRotationConfigAutomaticOnly": {
-    "message": "Only available for automatic rotation."
+    "message": "Доступно только для автоматической ротации."
   },
   "pamRotationConfigEndSessions": {
-    "message": "End active sessions"
+    "message": "Завершить активные сессии"
   },
   "pamRotationConfigEndSessionsHint": {
-    "message": "Signs out anyone still using the old password after each rotation. If this fails, the rotation still counts."
+    "message": "После каждой ротации происходит завершение всех сессий пользователей, которые по-прежнему используют старый пароль. Если это не удается, ротация все равно считается выполненной."
   },
   "pamRotationConfigEndSessionsAvailableOnce": {
-    "message": "Available once you select a target system that supports it."
+    "message": "Станет доступно после выбора целевой системы, поддерживающей эту возможность."
   },
   "pamRotationConfigAddedSuccess": {
-    "message": "Managed credential added."
+    "message": "Управляемые учетные данные добавлены."
   },
   "pamTargetSystemAddedSuccess": {
-    "message": "Target system added."
+    "message": "Целевая система добавлена."
   },
   "pamTargetSystemNameHelp": {
-    "message": "Use a name your team will recognize, e.g. Entra ID production. It shows wherever you choose a target system."
+    "message": "Используйте название, которое будет понятно вашей команде, например Entra ID production. Оно будет отображаться при выборе любой целевой системы."
   },
   "pamTargetSystemMethodAutomaticDescription": {
-    "message": "An access connector changes passwords on this target system for you."
+    "message": "Коннектор доступа меняет пароли в этой целевой системе для вас."
   },
   "pamTargetSystemMethodManualDescription": {
-    "message": "You change passwords on this target system yourself, then mark them as rotated."
+    "message": "Вы сами меняете пароли в этой целевой системе и отмечаете их как сротированные."
   },
   "pamTargetSystemSystemTypeLabel": {
-    "message": "System type"
+    "message": "Тип системы"
   },
   "pamTargetSystemSystemTypeHint": {
-    "message": "Tells the access connector how to change passwords on this system."
+    "message": "Указывает коннектору доступа, как менять пароли в этой системе."
   },
   "pamTargetSystemEndingSessions": {
-    "message": "Ending sessions"
+    "message": "Завершение сессий"
   },
   "pamTargetSystemEndingSessionsEntraHint": {
-    "message": "Entra can sign out active sessions after rotation."
+    "message": "Entra может выйти из активных сессий после ротации."
   },
-  "pamTargetSystemEndingSessionsCustomScriptHint": {
-    "message": "This system type can't sign out active sessions after rotation."
+  "pamTargetSystemSignsOutSessionsHint": {
+    "message": "Управляемые учетные данные позволяют выходить из активных сессий после ротации. Включайте это только в том случае, если скрипт обрабатывает операцию завершения."
+  },
+  "pamTargetSystemSignsOutSessionsWithdrawnHint": {
+    "message": "Управляемые учетные данные, установленные для выхода из активных сеансов, будут отключены после сохранения."
   },
   "pamTargetSystemEndingSessionsUnsetHint": {
-    "message": "Shows once you choose a system type."
+    "message": "Показывает, когда вы выбираете тип системы."
   },
   "pamTargetSystemSystemTypePlaceholder": {
-    "message": "Select a system type"
+    "message": "Выберите тип системы"
   },
   "pamTargetSystemAccessConnectorsPlaceholder": {
-    "message": "Choose access connectors"
+    "message": "Выберите коннекторы доступа"
   },
   "pamTargetSystemAccessConnectors": {
-    "message": "Access connectors"
+    "message": "Коннекторы доступа"
   },
   "pamTargetSystemAccessConnectorFilter": {
-    "message": "Access connector"
+    "message": "Коннектор доступа"
   },
   "pamTargetSystemAccessConnectorsHint": {
-    "message": "Choose the access connectors that can rotate passwords on this target system. Choose more than one for a backup."
+    "message": "Выберите коннекторы доступа, которые могут ротировать пароли в этой целевой системе. Выберите несколько для резервирования."
   },
   "pamTargetSystemCalloutNoConnectorConnected": {
-    "message": "None of the chosen access connectors are connected, so this target system can't rotate yet. You can still save."
+    "message": "Ни один из выбранных коннекторов доступа не подключен, поэтому эта целевая система пока не может ротировать. Вы можете сохранить ее."
   },
   "pamTargetSystemCalloutNoConnectorConnectedEditing": {
-    "message": "None of the chosen access connectors are connected, so this target system can't rotate yet."
+    "message": "Ни один из выбранных коннекторов доступа не подключен, поэтому эта целевая система пока не может ротировать."
   },
   "pamTargetSystemAutomaticRotationHeading": {
-    "message": "Automatic rotation"
+    "message": "Автоматическая ротация"
   },
   "pamTargetSystemTabConfiguration": {
-    "message": "Configuration"
+    "message": "Конфигурация"
   },
   "pamTargetSystemInactiveCallout": {
-    "message": "This target system is inactive, so no new rotations start on it. Select Activate to start them again."
+    "message": "Эта целевая система неактивна, поэтому в ней не запускаются новые циклы. Нажмите Активировать, чтобы возобновить их работу."
   },
   "pamTargetSystemCalloutNoneAssigned": {
-    "message": "No access connectors are assigned, so choose at least one before this target system can rotate."
+    "message": "Нет назначенных коннекторов доступа, поэтому выберите по крайней мере один перед ротацией этой системы."
   },
   "pamTargetSystemEndingSessionsCustomScriptSupportedHint": {
-    "message": "This system type can sign out active sessions after rotation."
+    "message": "Этот тип системы может выйти из активных сессий после ротации."
   },
   "pamTargetSystemRemoveLastConnectorTitle": {
-    "message": "Remove last access connector"
+    "message": "Удалить последний коннектор доступа"
   },
   "pamTargetSystemRemoveLastConnectorConfirm": {
-    "message": "Remove access connector"
+    "message": "Удалить коннектор доступа"
   },
   "pamTargetSystemRemoveLastConnectorContentNone": {
-    "message": "This target system won't be able to rotate until another access connector is assigned."
+    "message": "Эта целевая система не сможет ротироваться до тех пор, пока не будет назначен другой коннектор доступа."
   },
   "pamTargetSystemRemoveLastConnectorContentOne": {
-    "message": "1 managed credential on this target system will stop rotating until another access connector is assigned."
+    "message": "1 управляемые учетные данные в этой целевой системе перестанут ротироваться, пока не будет назначен другой коннектор доступа."
   },
   "pamTargetSystemRemoveLastConnectorContent": {
-    "message": "$COUNT$ managed credentials on this target system will stop rotating until another access connector is assigned.",
+    "message": "$COUNT$ управляемых учетных данных в этой целевой системе перестанут ротироваться, пока не будет назначен другой коннектор доступа.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -21713,22 +21756,22 @@
     }
   },
   "pamTargetSystemCalloutNoConnectorsExist": {
-    "message": "There are no access connectors yet. They run in your network and rotate passwords for this target system. Save now, then add one from the Access connectors tab."
+    "message": "Коннекторы доступа пока не запущены. Они работают в вашей сети и сротируют пароли для данной целевой системы. Сохраните сейчас, затем добавьте один из вкладок коннекторов доступа."
   },
   "pamTargetSystemPolicyCharacters": {
-    "message": "Characters to include"
+    "message": "Символы, которые необходимо включить"
   },
   "pamTargetSystemPolicyUppercaseLetters": {
-    "message": "Uppercase letters"
+    "message": "Заглавные буквы"
   },
   "pamTargetSystemPolicyLowercaseLetters": {
-    "message": "Lowercase letters"
+    "message": "Строчные буквы"
   },
   "pamTargetSystemPolicyDigitsOption": {
-    "message": "Digits"
+    "message": "Цифры"
   },
   "pamTargetSystemPolicySymbolsOption": {
-    "message": "Symbols"
+    "message": "Символы"
   },
   "pamEventRequestedAccess": {
     "message": "Запрошен привилегированный доступ к элементу $ITEM$ (запрос $ID$).",
@@ -21847,6 +21890,15 @@
       }
     }
   },
+  "pamEventRejectedAccessRequestSubmission": {
+    "message": "Запрос на привилегированный доступ к элементу $ITEM$ был отклонен в соответствии с правилом доступа к нему.",
+    "placeholders": {
+      "item": {
+        "content": "$1",
+        "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
   "pamEventCreatedAccessRule": {
     "message": "Создано правило привилегированного доступа."
   },
@@ -21871,6 +21923,583 @@
       "item": {
         "content": "$1",
         "example": "<a><code>1a2b3c4d</code></a>"
+      }
+    }
+  },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Общий элемент удален",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Элемент в этой Send был удален, поэтому ссылка общего доступа больше не работает. Эта Send будет удалена автоматически через несколько минут.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "cancelAnytime": {
+    "message": "Отменить в любое время",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "subscriptionChangesBlocked": {
+    "message": "Вы не можете управлять своей подпиской, так как смена плана уже запланирована. Чтобы внести дополнительные изменения, обратитесь в службу поддержки."
+  },
+  "resendInvite": {
+    "message": "Пригласить повторно",
+    "description": "Bulk action that sends a new invite email to every selected invited member"
+  },
+  "inviteSentToast": {
+    "message": "Отправлено 1 приглашение"
+  },
+  "invitesSentToast": {
+    "message": "Отправлено $COUNT$ приглашений",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteDidNotSendTitle": {
+    "message": "Не отправлено 1 приглашение"
+  },
+  "invitesDidNotSendTitle": {
+    "message": "Не отправлено $COUNT$ приглашений",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRestoredToast": {
+    "message": "1 пользователь восстановлен"
+  },
+  "membersRestoredToast": {
+    "message": "$COUNT$ пользователей восстановлены",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccessNotRestoredTitle": {
+    "message": "1 доступ пользователя не был восстановлен"
+  },
+  "membersAccessNotRestoredTitle": {
+    "message": "$COUNT$ доступов пользователей не был восстановлен",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "addToSecretsManager": {
+    "message": "Добавить в Менеджер секретов",
+    "description": "Bulk action that gives the selected members access to Secrets Manager"
+  },
+  "addToPrivilegedControls": {
+    "message": "Добавить в привилегированное управление",
+    "description": "Bulk action that gives the selected members access to Privileged Controls"
+  },
+  "removeFromOrg": {
+    "message": "Удалить из организации",
+    "description": "Bulk action that removes the selected members from the organization"
+  },
+  "confirmMemberTitle": {
+    "message": "Подтвердить 1 пользователя",
+    "description": "Title of the dialog that lists the fingerprint phrase of the one member being confirmed"
+  },
+  "confirmMembersTitle": {
+    "message": "Подтвердить $COUNT$ пользователей",
+    "description": "Title of the dialog that lists the fingerprint phrase of each member being confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "fingerprintEnsureIntegrityVerifyEach": {
+    "message": "Чтобы обеспечить целостность ваших ключей шифрования, перед продолжением верифицируйте уникальную фразу отпечатка каждого пользователя.",
+    "description": "A 'fingerprint phrase' is a unique word phrase (similar to a passphrase) that a user can use to authenticate their public key with another user, for the purposes of sharing."
+  },
+  "confirmMembers": {
+    "message": "Подтвердить пользователей",
+    "description": "Button that confirms every member listed in the fingerprint phrase dialog"
+  },
+  "noPublicKeyAvailable": {
+    "message": "Открытый ключ отсутствует",
+    "description": "Why a member couldn't be confirmed: their account hasn't finished setting up its encryption keys"
+  },
+  "memberConfirmedToast": {
+    "message": "1 пользователь подтвержден"
+  },
+  "membersConfirmedToast": {
+    "message": "$COUNT$ пользователей подтверждены",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedTitle": {
+    "message": "1 пользователь не подтвержден"
+  },
+  "membersNotConfirmedTitle": {
+    "message": "$COUNT$ пользователей не подтверждены",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeAccessForMemberTitle": {
+    "message": "Аннулировать доступ для 1 участника"
+  },
+  "revokeAccessForMembersTitle": {
+    "message": "Аннулировать доступ для $COUNT$ участников",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberCountTitle": {
+    "message": "Удалить 1 участника"
+  },
+  "removeMembersCountTitle": {
+    "message": "Удалить $COUNT$ участников",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "deleteMemberAccountCountTitle": {
+    "message": "Удалить аккаунт 1 участника"
+  },
+  "deleteMemberAccountsCountTitle": {
+    "message": "Удалить аккаунты $COUNT$ участников",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberConfirmBody": {
+    "message": "Как только вы аннулируете доступ этого участника, он больше не будет иметь доступа к $ORGANIZATION$. Вы всегда сможете восстановить его доступ.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "revokeMembersConfirmBody": {
+    "message": "Как только вы аннулируете доступ этих участников, они больше не будут иметь доступа к $ORGANIZATION$. Вы всегда сможете восстановить их доступ.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMemberConfirmBody": {
+    "message": "После удаления этого участника его данные сохранятся, но он потеряет доступ к $ORGANIZATION$. Чтобы вернуть его в вашу организацию, необходимо повторно пригласить его.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "removeMembersConfirmBody": {
+    "message": "После удаления этих участников их данные сохранятся, но они потеряют доступ к $ORGANIZATION$. Чтобы вернуть их в вашу организацию, необходимо повторно пригласить их.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Corp"
+      }
+    }
+  },
+  "deleteMemberAccountConfirmBody": {
+    "message": "Вы удаляете аккаунт этого пользователя в Bitwarden, включая все элементы из его личного хранилища. Это действие нельзя отменить."
+  },
+  "deleteMemberAccountsConfirmBody": {
+    "message": "Вы удаляете аккаунты Bitwarden для $COUNT$ пользователей, включая все элементы в их личных хранилищах. Это действие нельзя отменить.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeMemberNoMasterPasswordWarning": {
+    "message": "У одного из пользователей отсутствует мастер-пароль. После аннулирования доступа ему будет закрыт доступ к аккаунту Bitwarden, если он предварительно не установит мастер-пароль."
+  },
+  "revokeMembersNoMasterPasswordWarning": {
+    "message": "$COUNT$ пользователей не имеют мастер-паролей. После отзыва доступа они не смогут войти в свои аккаунты Bitwarden, если для них предварительно не будут заданы мастер-пароли.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "removeMemberNoMasterPasswordWarning": {
+    "message": "У одного пользователя отсутствует мастер-пароль. После удаления ему будет закрыт доступ к аккаунту Bitwarden, если предварительно не установить мастер-пароль."
+  },
+  "removeMembersNoMasterPasswordWarning": {
+    "message": "У $COUNT$ пользователей нет мастер-паролей. После удаления они не смогут войти в свои аккаунты Bitwarden, если для них предварительно не будут заданы мастер-пароли.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "revokeThisMembersAccessTitle": {
+    "message": "Аннулировать доступ этого участника"
+  },
+  "revokeThisMemberNoMasterPasswordWarning": {
+    "message": "У этого пользователя отсутствует мастер-пароль. После аннулирования доступа ему будет закрыт доступ к аккаунту Bitwarden, если он предварительно не установит мастер-пароль."
+  },
+  "removeThisMemberNoMasterPasswordWarning": {
+    "message": "У этого пользователя отсутствует мастер-пароль. После удаления ему будет закрыт доступ к аккаунту Bitwarden, если предварительно не установить мастер-пароль."
+  },
+  "deleteMemberAccountTitle": {
+    "message": "Удалить аккаунт участника"
+  },
+  "viewEventLogs": {
+    "message": "Просмотр журнала событий"
+  },
+  "excludedCantRevokeSelf": {
+    "message": "Вы исключены, поскольку не можете самостоятельно отозвать свое согласие."
+  },
+  "excludedCantRemoveSelf": {
+    "message": "Вы исключены, поскольку не можете удалить самого себя."
+  },
+  "excludedCantDeleteSelf": {
+    "message": "Вы исключены, поскольку не можете удалить самого себя."
+  },
+  "memberRevokedToast": {
+    "message": "1 пользователь аннулирован"
+  },
+  "membersRevokedToast": {
+    "message": "$COUNT$ пользователей аннулированы",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRevokedTitle": {
+    "message": "1 пользователь не отозван"
+  },
+  "membersNotRevokedTitle": {
+    "message": "$COUNT$ пользователей не отозваны",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRemovedFromOrgToast": {
+    "message": "1 участник исключен из организации"
+  },
+  "membersRemovedFromOrgToast": {
+    "message": "$COUNT$ участников исключены из организации",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRemovedTitle": {
+    "message": "1 пользователь не удален"
+  },
+  "membersNotRemovedTitle": {
+    "message": "$COUNT$ пользователей не удалены",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAccountDeletedToast": {
+    "message": "1 аккаунт участника удален"
+  },
+  "memberAccountsDeletedToast": {
+    "message": "$COUNT$ аккаунтов участников удалены",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteSent": {
+    "message": "Приглашение отправлено",
+    "description": "Toast after an invite is sent to one member from their row on the Members page"
+  },
+  "memberConfirmed": {
+    "message": "Пользователь подтвержден",
+    "description": "Toast after one member is confirmed from their row on the Members page"
+  },
+  "memberRevoked": {
+    "message": "Пользователь аннулирован",
+    "description": "Toast after one member's access is revoked on the Members page"
+  },
+  "memberRestored": {
+    "message": "Пользователь восстановлен",
+    "description": "Toast after one member's access is restored on the Members page"
+  },
+  "memberRemovedFromOrg": {
+    "message": "Пользователь исключен из организации",
+    "description": "Toast after one member is removed from the organization on the Members page"
+  },
+  "memberAccountDeleted": {
+    "message": "Аккаунт пользователя удален",
+    "description": "Toast after one member's account is deleted on the Members page"
+  },
+  "memberEdited": {
+    "message": "Пользователь изменен",
+    "description": "Toast after a member's details are saved on the Members page"
+  },
+  "memberAccountRecovered": {
+    "message": "Аккаунт пользователя восстановлен",
+    "description": "Toast after an admin recovers a member's account on the Members page"
+  },
+  "memberNotDeletedTitle": {
+    "message": "1 пользователь не удален"
+  },
+  "membersNotDeletedTitle": {
+    "message": "$COUNT$ пользователей не удалены",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "addMemberToProductTitle": {
+    "message": "Добавить 1 участника к $PRODUCT$",
+    "description": "Title of the dialog that lists the member being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductTitle": {
+    "message": "Добавить $COUNT$ участников в $PRODUCT$",
+    "description": "Title of the dialog that lists the members being added to a product, such as Secrets Manager",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMemberToProductDesc": {
+    "message": "Предоставьте одному участнику доступ к $PRODUCT$. Роль, присвоенная ему в Password Manager, будет применяться и к $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembersToProductDesc": {
+    "message": "Предоставьте $COUNT$ пользователям доступ к $PRODUCT$. Роль, присвоенная им в Password Manager, будет применяться и к $PRODUCT$.",
+    "description": "'Password Manager' is a product name and should not be translated.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "addMembers": {
+    "message": "Добавить участников",
+    "description": "Button that adds the listed members to a product"
+  },
+  "memberAddedToProductToast": {
+    "message": "1 участник добавлен в $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersAddedToProductToast": {
+    "message": "$COUNT$ участников добавлены в $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "memberNotAddedToProductTitle": {
+    "message": "1 участник не был добавлен в $PRODUCT$",
+    "placeholders": {
+      "product": {
+        "content": "$1",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "membersNotAddedToProductTitle": {
+    "message": "$COUNT$ участников не были добавлены в $PRODUCT$",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      },
+      "product": {
+        "content": "$2",
+        "example": "Secrets Manager"
+      }
+    }
+  },
+  "reason": {
+    "message": "Причина",
+    "description": "Column header for why a bulk action failed for a member"
+  },
+  "inviteDidNotSendCount": {
+    "message": "Не отправлено 1 приглашение",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send"
+  },
+  "invitesDidNotSendCount": {
+    "message": "Не отправлено $COUNT$ приглашений",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that failed to send",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "inviteSentCount": {
+    "message": "Отправлено 1 приглашение",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent"
+  },
+  "invitesSentCount": {
+    "message": "Отправлено $COUNT$ приглашений",
+    "description": "Count in the summary of the dialog listing failed bulk actions: invites that sent",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotConfirmedCount": {
+    "message": "1 пользователь не подтвержден",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed"
+  },
+  "membersNotConfirmedCount": {
+    "message": "$COUNT$ пользователей не подтверждены",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberConfirmedCount": {
+    "message": "1 пользователь подтвержден",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed"
+  },
+  "membersConfirmedCount": {
+    "message": "$COUNT$ пользователей подтверждены",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were confirmed",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotRestoredCount": {
+    "message": "1 пользователь не восстановлен",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore"
+  },
+  "membersNotRestoredCount": {
+    "message": "$COUNT$ пользователей не восстановлены",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access failed to restore",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberRestoredCount": {
+    "message": "1 пользователь восстановлен",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored"
+  },
+  "membersRestoredCount": {
+    "message": "$COUNT$ пользователей восстановлены",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members whose access was restored",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberNotAddedCount": {
+    "message": "1 пользователь не добавлен",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product"
+  },
+  "membersNotAddedCount": {
+    "message": "$COUNT$ пользователей не добавлены",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who failed to be added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "memberAddedCount": {
+    "message": "1 пользователь добавлен",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product"
+  },
+  "membersAddedCount": {
+    "message": "$COUNT$ пользователей добавлены",
+    "description": "Count in the summary of the dialog listing failed bulk actions: members who were added to a product",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
       }
     }
   }

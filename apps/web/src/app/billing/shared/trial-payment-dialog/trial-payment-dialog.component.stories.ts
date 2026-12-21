@@ -5,6 +5,8 @@ import { of } from "rxjs";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization-api.service.abstraction";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
+import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
+import { OrganizationData } from "@bitwarden/common/admin-console/models/data/organization.data";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { OrganizationBillingApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/organizations/organization-billing-api.service.abstraction";
@@ -16,7 +18,6 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { BannerModule, DIALOG_DATA, DialogRef, ToastService } from "@bitwarden/components";
 import { Cart, CartSummaryComponent } from "@bitwarden/pricing";
-import { Vfo1I18nPipe, Vfo1TerminologyService } from "@bitwarden/vault";
 import { SubscriberBillingClient } from "@bitwarden/web-vault/app/billing/clients";
 import {
   EnterBillingAddressComponent,
@@ -33,9 +34,21 @@ import { PlanCardComponent } from "../plan-card/plan-card.component";
 
 import { TrialPaymentDialogComponent } from "./trial-payment-dialog.component";
 
+function buildTestOrganization(
+  def: Partial<Omit<Organization, "permissions" | "id">> & {
+    id?: string;
+    permissions?: Partial<PermissionsApi>;
+  } = {},
+): Organization {
+  const { permissions, ...rest } = def;
+  const org = Object.assign(new Organization(new OrganizationData({} as any, {} as any)), rest);
+  org.permissions = Object.assign(new PermissionsApi(), permissions ?? {});
+  return org;
+}
+
 const ORG_ID = "org-1" as OrganizationId;
 
-const mockOrganization = Object.assign(new Organization(), {
+const mockOrganization = buildTestOrganization({
   id: ORG_ID,
   name: "Acme Families",
   productTierType: ProductTierType.Families,
@@ -122,7 +135,6 @@ export default {
         CartSummaryComponent,
         EnterPaymentMethodComponent,
         EnterBillingAddressComponent,
-        Vfo1I18nPipe,
       ],
       providers: [
         { provide: DIALOG_DATA, useValue: mockDialogData },
@@ -156,28 +168,10 @@ type Story = StoryObj<TrialPaymentDialogComponent>;
 
 /**
  * Families trial payment dialog — the plan feature list includes "Create unlimited
- * collections".
+ * shared folders".
  */
 export const Default: Story = {
   render: () => ({
-    template: `<app-trial-payment-dialog></app-trial-payment-dialog>`,
-  }),
-};
-
-/**
- * With the VFO1 terminology flag on — the plan feature list renders "Create unlimited
- * shared folders" instead.
- */
-export const Vfo1Enabled: Story = {
-  render: () => ({
-    moduleMetadata: {
-      providers: [
-        {
-          provide: Vfo1TerminologyService,
-          useValue: { enabled: () => true, iconClass: (icon: string) => icon },
-        },
-      ],
-    },
     template: `<app-trial-payment-dialog></app-trial-payment-dialog>`,
   }),
 };

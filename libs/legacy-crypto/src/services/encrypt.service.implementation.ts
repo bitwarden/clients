@@ -3,7 +3,7 @@
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { LogService, measured, PerfTrackGroup } from "@bitwarden/logging";
-import { PureCrypto } from "@bitwarden/sdk-internal";
+import { PureCrypto, UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 import { CryptoFunctionService } from "../abstractions/crypto-function.service";
 import { EncryptService } from "../abstractions/encrypt.service";
@@ -90,7 +90,10 @@ export class EncryptServiceImplementation implements EncryptService {
 
     await SdkLoadService.Ready;
     return new EncString(
-      PureCrypto.wrap_decapsulation_key(decapsulationKeyPkcs8, wrappingKey.toEncoded()),
+      PureCrypto.wrap_public_key_encryption_private_key(
+        decapsulationKeyPkcs8,
+        wrappingKey.toEncoded(),
+      ),
     );
   }
 
@@ -109,7 +112,10 @@ export class EncryptServiceImplementation implements EncryptService {
 
     await SdkLoadService.Ready;
     return new EncString(
-      PureCrypto.wrap_encapsulation_key(encapsulationKeySpki, wrappingKey.toEncoded()),
+      PureCrypto.wrap_public_key_encryption_public_key(
+        encapsulationKeySpki,
+        wrappingKey.toEncoded(),
+      ),
     );
   }
 
@@ -149,7 +155,7 @@ export class EncryptServiceImplementation implements EncryptService {
     }
 
     await SdkLoadService.Ready;
-    return PureCrypto.unwrap_decapsulation_key(
+    return PureCrypto.unwrap_public_key_encryption_private_key(
       wrappedDecapsulationKey.encryptedString,
       wrappingKey.toEncoded(),
     );
@@ -170,7 +176,7 @@ export class EncryptServiceImplementation implements EncryptService {
     }
 
     await SdkLoadService.Ready;
-    return PureCrypto.unwrap_encapsulation_key(
+    return PureCrypto.unwrap_public_key_encryption_public_key(
       wrappedEncapsulationKey.encryptedString,
       wrappingKey.toEncoded(),
     );
@@ -206,6 +212,7 @@ export class EncryptServiceImplementation implements EncryptService {
   async encapsulateKeyUnsigned(
     sharedKey: SymmetricCryptoKey,
     encapsulationKey: Uint8Array,
+    namespace: UnsignedSharedKeyNamespace,
   ): Promise<EncString> {
     if (sharedKey == null) {
       throw new Error("No sharedKey provided for encapsulation");
@@ -215,7 +222,11 @@ export class EncryptServiceImplementation implements EncryptService {
     }
     await SdkLoadService.Ready;
     return new EncString(
-      PureCrypto.encapsulate_key_unsigned(sharedKey.toEncoded(), encapsulationKey),
+      PureCrypto.encapsulate_key_unsigned(
+        sharedKey.toSdk(),
+        Utils.fromBufferToB64(encapsulationKey),
+        namespace,
+      ),
     );
   }
 
@@ -223,6 +234,7 @@ export class EncryptServiceImplementation implements EncryptService {
   async decapsulateKeyUnsigned(
     encryptedSharedKey: EncString,
     decapsulationKey: Uint8Array,
+    namespace: UnsignedSharedKeyNamespace,
   ): Promise<SymmetricCryptoKey> {
     if (encryptedSharedKey == null) {
       throw new Error("No encryptedSharedKey provided for decapsulation");
@@ -232,10 +244,11 @@ export class EncryptServiceImplementation implements EncryptService {
     }
 
     await SdkLoadService.Ready;
-    const keyBytes = PureCrypto.decapsulate_key_unsigned(
+    const key = PureCrypto.decapsulate_key_unsigned(
       encryptedSharedKey.encryptedString,
       decapsulationKey,
+      namespace,
     );
-    return new SymmetricCryptoKey(keyBytes);
+    return SymmetricCryptoKey.fromSdk(key);
   }
 }

@@ -119,13 +119,10 @@ describe("AutofillService", () => {
   let enableAddedLoginPromptMock$: BehaviorSubject<boolean>;
   let userNotificationsSettings: MockProxy<UserNotificationSettingsServiceAbstraction>;
   let messageListener: MockProxy<MessageListener>;
-  let fillAssistFeatureFlagMock$: BehaviorSubject<boolean>;
   const autofillLifecycleService = mock<AutofillLifecycleService>();
 
   beforeEach(() => {
     configService = mock<ConfigService>();
-    fillAssistFeatureFlagMock$ = new BehaviorSubject(false);
-    configService.getFeatureFlag$.mockReturnValue(fillAssistFeatureFlagMock$);
 
     const mockEnvironment = mock<Environment>();
     mockEnvironment.getApiUrl.mockReturnValue("https://api.bitwarden.com");
@@ -138,6 +135,10 @@ describe("AutofillService", () => {
     // fillAssistPolicy$ (feeding resolvedEnableFillAssist$) subscribes to
     // policyService.policiesByType$; default the mock to an empty stream.
     policyService.policiesByType$.mockReturnValue(of([]));
+
+    // resolvedEnableFillAssist$ also subscribes to configService.getFeatureFlag$
+    // for FillAssistDefaultOn; default to a cold `false` stream.
+    configService.getFeatureFlag$.mockReturnValue(of(false));
 
     // Initialize domainSettingsService BEFORE it's used
     domainSettingsService = new DefaultDomainSettingsService(
@@ -1622,8 +1623,7 @@ describe("AutofillService", () => {
           .mockReturnValue(new AutofillScript());
       });
 
-      it("routes to the targeted fill path when the feature flag and user setting are both enabled", async () => {
-        fillAssistFeatureFlagMock$.next(true);
+      it("routes to the targeted fill path when the user setting is enabled", async () => {
         await domainSettingsService.setEnableFillAssist(true);
 
         await autofillService["generateFillScript"](targetedPageDetail, generateFillScriptOptions);
@@ -1635,22 +1635,7 @@ describe("AutofillService", () => {
         expect(generateLoginFillScriptSpy).not.toHaveBeenCalled();
       });
 
-      it("abandons the fill (returns null) when the feature flag is disabled", async () => {
-        fillAssistFeatureFlagMock$.next(false);
-        await domainSettingsService.setEnableFillAssist(true);
-
-        const result = await autofillService["generateFillScript"](
-          targetedPageDetail,
-          generateFillScriptOptions,
-        );
-
-        expect(result).toBeNull();
-        expect(generateTargetedFillScriptSpy).not.toHaveBeenCalled();
-        expect(generateLoginFillScriptSpy).not.toHaveBeenCalled();
-      });
-
       it("abandons the fill (returns null) when the user setting is disabled", async () => {
-        fillAssistFeatureFlagMock$.next(true);
         await domainSettingsService.setEnableFillAssist(false);
 
         const result = await autofillService["generateFillScript"](
@@ -3685,6 +3670,121 @@ describe("AutofillService", () => {
           ],
           untrustedIframe: false,
         });
+      });
+    });
+
+    describe("given no field matching a cardholder name keyword", () => {
+      const cardholderNameFill = expect.arrayContaining(["testCardholderName"]);
+      let cardNumberField: AutofillField;
+      let codeField: AutofillField;
+      let nameOnCardField: AutofillField;
+
+      beforeEach(() => {
+        cardNumberField = createAutofillFieldMock({
+          opid: "cardNumber",
+          form: "validFormId",
+          htmlName: "cc-number",
+        });
+        codeField = createAutofillFieldMock({ opid: "code", form: "validFormId", htmlName: "cvc" });
+        nameOnCardField = createAutofillFieldMock({
+          opid: "nameOnCard",
+          form: "validFormId",
+          htmlName: "nameOnCard",
+        });
+        options.cipher.card.cardholderName = "testCardholderName";
+        options.cipher.card.number = "testCardNumber";
+        options.cipher.card.code = "testCode";
+      });
+
+      it("fills the sole name-like field in the card form with the cardholder name", async () => {
+        pageDetails.fields = [nameOnCardField, cardNumberField, codeField];
+
+        const value = await autofillService["generateCardFillScript"](
+          fillScript,
+          pageDetails,
+          filledFields,
+          options,
+        );
+
+        expect(value.script).toContainEqual(["fill_by_opid", "nameOnCard", "testCardholderName"]);
+      });
+
+      it("does not fill a cardholder name when several fields in the card form look like names", async () => {
+        pageDetails.fields = [
+          createAutofillFieldMock({
+            opid: "firstName",
+            form: "validFormId",
+            htmlName: "firstName",
+          }),
+          createAutofillFieldMock({ opid: "lastName", form: "validFormId", htmlName: "lastName" }),
+          cardNumberField,
+          codeField,
+        ];
+
+        const value = await autofillService["generateCardFillScript"](
+          fillScript,
+          pageDetails,
+          filledFields,
+          options,
+        );
+
+        expect(value.script).not.toContainEqual(cardholderNameFill);
+      });
+
+      it("does not fill a cardholder name when the page has no CVV field", async () => {
+        pageDetails.fields = [nameOnCardField, cardNumberField];
+
+        const value = await autofillService["generateCardFillScript"](
+          fillScript,
+          pageDetails,
+          filledFields,
+          options,
+        );
+
+        expect(value.script).not.toContainEqual(cardholderNameFill);
+      });
+
+      it.each([
+        { htmlName: "firstName" },
+        { htmlName: "lastName" },
+        { htmlName: "field_1", autoCompleteType: "given-name" },
+      ])("does not fill a cardholder name into a lone partial name field %o", async (attrs) => {
+        pageDetails.fields = [
+          createAutofillFieldMock({ opid: "partialName", form: "validFormId", ...attrs }),
+          cardNumberField,
+          codeField,
+        ];
+
+        const value = await autofillService["generateCardFillScript"](
+          fillScript,
+          pageDetails,
+          filledFields,
+          options,
+        );
+
+        expect(value.script).not.toContainEqual(cardholderNameFill);
+      });
+
+      it("ignores name-like fields outside the card number's form", async () => {
+        pageDetails.fields = [
+          nameOnCardField,
+          createAutofillFieldMock({
+            opid: "shippingName",
+            form: "otherFormId",
+            htmlName: "shippingName",
+          }),
+          cardNumberField,
+          codeField,
+        ];
+
+        const value = await autofillService["generateCardFillScript"](
+          fillScript,
+          pageDetails,
+          filledFields,
+          options,
+        );
+
+        expect(value.script).toContainEqual(["fill_by_opid", "nameOnCard", "testCardholderName"]);
       });
     });
 

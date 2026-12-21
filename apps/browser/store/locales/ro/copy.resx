@@ -121,55 +121,46 @@
     <value>Bitwarden Password Manager</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>Acasă, la birou sau în deplasare, Bitwarden vă securizează cu ușurință toate parolele, cheile de acces și informațiile sensibile.</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>Recunoscut ca cel mai bun manager de parole de către PCMag, WIRED, The Verge, CNET, G2 și alții!
+    <value>Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.
 
-SECURIZAȚI-VĂ VIAȚA DIGITALĂ
-Securizați-vă viața digitală și protejați-vă împotriva breșelor de date generând și salvând parole unice și puternice pentru fiecare cont. Mențineți totul într-un seif de parole criptat end-to-end la care doar dvs. aveți acces.
+Recognized by PCMag, WIRED, The Verge, CNET, G2, and more!
 
-ACCESAȚI-VĂ DATELE, ORIUNDE, ORICÂND, PE ORICE DISPOZITIV
-Gestionați, stocați, securizați și partajați cu ușurință un număr nelimitat de parole pe un număr nelimitat de dispozitive fără restricții.
+AUTOFILL EVERYTHING INSTANTLY
+Never forget a password again. Autofill logins from anywhere, on any device.
 
-TOATĂ LUMEA AR TREBUI SĂ Aibă INSTRUMENTELE PENTRU A FI ÎN SIGURANȚĂ ONLINE
-Utilizați Bitwarden gratuit, fără reclame sau vânzarea datelor. Bitwarden crede că toată lumea ar trebui să aibă capacitatea de a fi în siguranță online. Planurile Premium oferă acces la funcții avansate.
+EASILY GENERATE STRONG PASSWORDS
+Protect all accounts with long, complex, and unique passwords. Generate usernames and email aliases for added security.
 
-ÎMPUTERNICIȚI-VĂ ECHIPELE CU BITWARDEN
-Planurile pentru Teams și Enterprise vin cu funcții profesionale de business. Câteva exemple includ integrare SSO, auto-găzduire, integrare director și provizionare SCIM, politici globale, acces API, jurnale de evenimente și multe altele.
+A SECURE VAULT FOR SENSITIVE INFORMATION
+Keep passkeys, payment cards, secure notes, identities, and more in the end-to-end encrypted vault that syncs everywhere.
 
-Utilizați Bitwarden pentru a vă securiza forța de muncă și a partaja informații sensibile cu colegii.
+SYNC PASSKEYS SECURELY
+Create and store passkeys for your logins that you can use across your devices, regardless of browser, mobile device, or computer OS.
 
+SHARE PASSWORDS SAFELY
+Share logins with family or friends in a shared vault or use a secure link to directly share encrypted text, or vault items and files with Premium, with strong security controls.
 
-Mai multe motive pentru a alege Bitwarden:
+ACCESS FROM ANY DEVICE
+Use Bitwarden on your phone, tablet, and computer, in every major browser. Store unlimited passwords and sync across unlimited devices.
 
-Criptare de clasă mondială
-Parolele sunt protejate cu criptare avansată end-to-end (AES-256 biți, hashing cu sare și PBKDF2 SHA-256) astfel încât datele dvs. rămân sigure și private.
+SECURITY YOU CAN VERIFY
+Bitwarden codebase is open source, meaning it can be viewed by anyone to ensure it functions securely. Third-party security audits are published annually. There’s nothing to hide.
 
-Audituri terțe
-Bitwarden efectuează în mod regulat audituri de securitate complete de terță parte cu firme de securitate notabile. Aceste audituri anuale includ evaluări ale codului sursă și teste de penetrare pe IP-urile, serverele și aplicațiile web Bitwarden.
+INDIVIDUALS AND FAMILIES
+Bitwarden offers plans for everyone, even a basic free plan. Premium plans have even more features to make security easier, and a Families plan gives six users premium features and a shared vault.
 
-2FA avansat
-Securizați-vă autentificarea cu un autentificator terț, coduri trimise prin e-mail sau acreditări FIDO2 WebAuthn, cum ar fi o cheie de securitate hardware sau o cheie de acces.
+TEAMS AND ENTERPRISE
+Bitwarden secures businesses around the world. Features like Login with SSO, role-based access controls, SCIM provisioning, enterprise policies, reporting, and centralized ownership secure organizations of any size.
 
-Bitwarden Send
-Transmiteți date direct altora menținând securitatea criptată end-to-end și limitând expunerea.
-
-Generator integrat
-Creați parole lungi, complexe și distincte și nume de utilizator unice pentru fiecare site pe care îl vizitați. Integrați-vă cu furnizori de aliasuri de e-mail pentru confidențialitate suplimentară.
-
-Traduceri globale
-Traducerile Bitwarden există pentru mai mult de 60 de limbi, traduse de comunitatea globală prin Crowdin.
-
-Aplicații multiplatformă
-Securizați și partajați date sensibile în seiful dvs. Bitwarden de pe orice browser, dispozitiv mobil sau OS desktop și multe altele.
-
-Bitwarden securizează mai mult decât parole
-Soluțiile de gestionare a acreditărilor criptate end-to-end de la Bitwarden împuternicesc organizațiile să securizeze totul, inclusiv secretele dezvoltatorilor și experiențele cu chei de acces. Vizitați Bitwarden.com pentru a afla mai multe despre Bitwarden Secrets Manager și Bitwarden Passwordless.dev!
+MORE FROM BITWARDEN
+For developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.
 </value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>Acasă, la birou sau în deplasare, Bitwarden vă securizează cu ușurință toate parolele, cheile de acces și informațiile sensibile.</value>
+    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
     <value>Sincronizează și accesează seiful dvs. de pe multiple dispozitive</value>

@@ -22,8 +22,7 @@ import { PolicyCategory } from "../pipes/policy-category";
 
 export class PasswordGeneratorPolicy extends BasePolicyEditDefinition {
   name = "passwordGenerator";
-  description = "passwordGeneratorPolicyDescV2";
-  descriptionVfo1 = "passwordGeneratorPolicyDescListVfo1";
+  description = "passwordGeneratorPolicyDescListVfo1";
   type = PolicyType.PasswordGenerator;
   category = PolicyCategory.VaultManagement;
   priority = 10;

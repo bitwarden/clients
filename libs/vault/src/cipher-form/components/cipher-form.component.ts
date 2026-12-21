@@ -16,10 +16,18 @@ import {
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormBuilder, FormGroup, ReactiveFormsModule } from "@angular/forms";
-import { BehaviorSubject, firstValueFrom, Subject, switchMap } from "rxjs";
+import {
+  BehaviorSubject,
+  distinctUntilChanged,
+  firstValueFrom,
+  map,
+  Subject,
+  switchMap,
+} from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { isDesktopAppUri } from "@bitwarden/common/desktop-native/models/desktop-autotype-pairing-uri";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { RestrictedCipherWriteError } from "@bitwarden/common/vault/abstractions/cipher.service";
@@ -39,7 +47,6 @@ import {
 import { CipherFormConfig } from "../abstractions/cipher-form-config.service";
 import { CipherFormService } from "../abstractions/cipher-form.service";
 import { CipherForm, CipherFormContainer } from "../cipher-form-container";
-import { CipherFormHTTPAuthenticationService } from "../services/cipher-form-http-authentication.service";
 import { CipherFormCacheService } from "../services/default-cipher-form-cache.service";
 
 import { AdditionalOptionsSectionComponent } from "./additional-options/additional-options-section.component";
@@ -65,9 +72,6 @@ import { SshKeySectionComponent } from "./sshkey-section/sshkey-section.componen
     },
     {
       provide: CipherFormCacheService,
-    },
-    {
-      provide: CipherFormHTTPAuthenticationService,
     },
   ],
   imports: [
@@ -159,15 +163,31 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
    */
   protected cipherForm = this.formBuilder.group<CipherForm>({});
 
+  private readonly updatedCipherSubject = new BehaviorSubject<CipherView | null>(null);
+  readonly organizationId$ = this.updatedCipherSubject.pipe(
+    map((cipher) => cipher?.organizationId ?? null),
+    distinctUntilChanged(),
+  );
+
   /**
    * The value of the updated cipher. Starts as a new cipher (or clone of originalCipher) and is updated
    * by child components via the `patchCipher` method.
    * @protected
    */
-  protected updatedCipherView: CipherView | null;
+  protected get updatedCipherView(): CipherView | null {
+    return this.updatedCipherSubject.value;
+  }
+
+  protected set updatedCipherView(cipher: CipherView | null) {
+    this.updatedCipherSubject.next(cipher);
+  }
 
   get website(): string | null {
-    return this.updatedCipherView?.login?.uris?.[0]?.uri ?? null;
+    // Skip desktop app URIs, as they aren't websites
+    return (
+      this.updatedCipherView?.login?.uris?.find((loginUri) => !isDesktopAppUri(loginUri.uri))
+        ?.uri ?? null
+    );
   }
 
   protected loading: boolean = true;
@@ -339,6 +359,12 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
       !this.updatedCipherView.id &&
       !cachedCipher.id &&
       this.updatedCipherView.type === cachedCipher.type;
+
+    if (isEditingExistingCipher) {
+      // Attachment changes happen outside the form and bump the revision date, so keep the fresh values
+      cachedCipher.revisionDate = this.updatedCipherView.revisionDate;
+      cachedCipher.attachments = this.updatedCipherView.attachments;
+    }
 
     if (isEditingExistingCipher || isCreatingNewCipher) {
       this.updatedCipherView = cachedCipher;

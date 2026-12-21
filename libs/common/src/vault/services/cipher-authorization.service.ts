@@ -122,7 +122,8 @@ export class DefaultCipherAuthorizationService implements CipherAuthorizationSer
   ): Observable<boolean> {
     return this.organization$(cipher).pipe(
       map((organization) => {
-        if (isAdminConsoleAction) {
+        // Admin Console rules only cover org ciphers; a personal cipher (e.g. a clone) has its own.
+        if (isAdminConsoleAction && cipher.organizationId != null) {
           // If the user is an admin, they can delete an unassigned cipher
           if (!cipher.collectionIds || cipher.collectionIds.length === 0) {
             return organization?.canEditUnassignedCiphers === true;
@@ -158,7 +159,8 @@ export class DefaultCipherAuthorizationService implements CipherAuthorizationSer
   ): Observable<boolean> {
     return this.organization$(cipher).pipe(
       map((organization) => {
-        if (isAdminConsoleAction) {
+        // Admin Console rules only cover org ciphers; a personal cipher (e.g. a clone) has its own.
+        if (isAdminConsoleAction && cipher.organizationId != null) {
           // If the user is an admin, they can restore an unassigned cipher
           if (!cipher.collectionIds || cipher.collectionIds.length === 0) {
             return organization?.canEditUnassignedCiphers === true;
@@ -191,7 +193,8 @@ export class DefaultCipherAuthorizationService implements CipherAuthorizationSer
   private editPermitted$(cipher: CipherLike, isAdminConsoleAction?: boolean): Observable<boolean> {
     return this.organization$(cipher).pipe(
       map((organization) => {
-        if (isAdminConsoleAction) {
+        // Admin Console rules only cover org ciphers; a personal cipher (e.g. a clone) has its own.
+        if (isAdminConsoleAction && cipher.organizationId != null) {
           // If the user is an admin, they can edit an unassigned cipher
           if (!cipher.collectionIds || cipher.collectionIds.length === 0) {
             return organization?.canEditUnassignedCiphers === true;

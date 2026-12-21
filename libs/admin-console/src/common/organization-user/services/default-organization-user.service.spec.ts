@@ -3,10 +3,10 @@ import { of } from "rxjs";
 
 import { OrganizationUserType } from "@bitwarden/common/admin-console/enums";
 import { PermissionsApi } from "@bitwarden/common/admin-console/models/api/permissions.api";
-import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { buildTestOrganization } from "@bitwarden/common/spec";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { OrgKey } from "@bitwarden/common/types/key";
 import { KeyService } from "@bitwarden/key-management";
@@ -17,6 +17,7 @@ import {
   EncString,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 import {
   OrganizationUserConfirmRequest,
@@ -36,8 +37,9 @@ describe("DefaultOrganizationUserService", () => {
   let accountService: jest.Mocked<AccountService>;
   let i18nService: jest.Mocked<I18nService>;
 
-  const mockOrganization = new Organization();
-  mockOrganization.id = "org-123" as OrganizationId;
+  const mockOrganization = buildTestOrganization({
+    id: "org-123" as OrganizationId,
+  });
 
   const mockUserId = "user-123";
   const mockPublicKey = new Uint8Array(64) as CsprngArray;
@@ -120,6 +122,7 @@ describe("DefaultOrganizationUserService", () => {
           expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
             mockOrgKey,
             mockPublicKey,
+            UnsignedSharedKeyNamespace.OrganizationKey,
           );
 
           expect(organizationUserApiService.postOrganizationUserConfirm).toHaveBeenCalledWith(
@@ -291,10 +294,11 @@ describe("DefaultOrganizationUserService", () => {
           permissions: mockPermissions,
         });
 
-        const org = new Organization();
-        org.id = mockOrganization.id;
-        org.useMyItems = true;
-        org.usePolicies = true;
+        const org = buildTestOrganization({
+          id: mockOrganization.id,
+          useMyItems: true,
+          usePolicies: true,
+        });
 
         service.updateUser(org, mockUserId, request).subscribe({
           next: () => {
@@ -321,10 +325,11 @@ describe("DefaultOrganizationUserService", () => {
           permissions: mockPermissions,
         });
 
-        const org = new Organization();
-        org.id = mockOrganization.id;
-        org.useMyItems = true;
-        org.usePolicies = true;
+        const org = buildTestOrganization({
+          id: mockOrganization.id,
+          useMyItems: true,
+          usePolicies: true,
+        });
 
         service.updateUser(org, mockUserId, request).subscribe({
           next: () => {
@@ -356,10 +361,11 @@ describe("DefaultOrganizationUserService", () => {
           permissions: mockPermissions,
         });
 
-        const org = new Organization();
-        org.id = mockOrganization.id;
-        org.useMyItems = false;
-        org.usePolicies = true;
+        const org = buildTestOrganization({
+          id: mockOrganization.id,
+          useMyItems: false,
+          usePolicies: true,
+        });
 
         service.updateUser(org, mockUserId, request).subscribe({
           next: () => {

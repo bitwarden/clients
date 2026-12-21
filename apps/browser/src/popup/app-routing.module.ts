@@ -69,6 +69,7 @@ import { autofillToolsDevFlagGuard } from "../autofill/popup/autofill-tools/auto
 import { DefaultPasswordManagerPromptComponent } from "../autofill/popup/default-password-manager/default-password-manager-prompt.component";
 import { DefaultPasswordManagerPromptGuard } from "../autofill/popup/default-password-manager/default-password-manager-prompt.guard";
 import { Fido2Component } from "../autofill/popup/fido2/fido2.component";
+import { HttpAuthenticationComponent } from "../autofill/popup/http-authentication/http-authentication.component";
 import { AutofillComponent } from "../autofill/popup/settings/autofill.component";
 import { BlockedDomainsComponent } from "../autofill/popup/settings/blocked-domains.component";
 import { ExcludedDomainsComponent } from "../autofill/popup/settings/excluded-domains.component";
@@ -115,7 +116,6 @@ import {
   canAccessAtRiskPasswords,
   hasAtRiskPasswords,
 } from "../vault/popup/guards/at-risk-passwords.guard";
-import { clearVaultStateGuard } from "../vault/popup/guards/clear-vault-state.guard";
 import { IntroCarouselGuard } from "../vault/popup/guards/intro-carousel.guard";
 import { restoreVaultScopeGuard } from "../vault/popup/guards/restore-vault-scope.guard";
 import { restrictedCipherGuard } from "../vault/popup/guards/restricted-cipher.guard";
@@ -181,6 +181,12 @@ const routes: Routes = [
     path: "fido2",
     component: Fido2Component,
     canActivate: [fido2AuthGuard],
+    data: { elevation: 1 } satisfies RouteDataProperties,
+  },
+  {
+    path: "http-authentication",
+    component: HttpAuthenticationComponent,
+    canActivate: [authGuard],
     data: { elevation: 1 } satisfies RouteDataProperties,
   },
   {
@@ -378,12 +384,7 @@ const routes: Routes = [
   {
     path: AuthExtensionRoute.SettingsPassword,
     component: ChangePasswordPageComponent,
-    canActivate: [
-      // TODO: PM-32419 - remove feature flag check
-      canAccessFeature(FeatureFlag.PM32413_MultiClientPasswordManagement),
-      authGuard,
-      hasPasswordGuard([`/${AuthExtensionRoute.AccountSecurity}`]),
-    ],
+    canActivate: [authGuard, hasPasswordGuard([`/${AuthExtensionRoute.AccountSecurity}`])],
     data: { elevation: 2 } satisfies RouteDataProperties,
   },
   {
@@ -842,7 +843,6 @@ const routes: Routes = [
         path: "vault",
         component: VaultComponent,
         canActivate: [authGuard, restoreVaultScopeGuard],
-        canDeactivate: [clearVaultStateGuard],
         data: { elevation: 0 } satisfies RouteDataProperties,
       },
       {
@@ -853,7 +853,6 @@ const routes: Routes = [
         path: "vault/:vaultId",
         component: VaultComponent,
         canActivate: [authGuard, vaultScopeGuard],
-        canDeactivate: [clearVaultStateGuard],
         data: { elevation: 0 } satisfies RouteDataProperties,
       },
       {
@@ -861,7 +860,6 @@ const routes: Routes = [
         path: `vault/:vaultId/${MY_ITEMS_ROUTE}`,
         component: VaultComponent,
         canActivate: [authGuard, vaultScopeGuard],
-        canDeactivate: [clearVaultStateGuard],
         data: { ...MY_ITEMS_ROUTE_DATA, elevation: 0 } satisfies RouteDataProperties,
       },
       {
