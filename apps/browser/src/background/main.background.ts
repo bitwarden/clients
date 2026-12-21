@@ -422,6 +422,7 @@ import { BrowserPlatformUtilsService } from "../platform/services/platform-utils
 import { PopupRouterCacheBackgroundService } from "../platform/services/popup-router-cache-background.service";
 import { PopupViewCacheBackgroundService } from "../platform/services/popup-view-cache-background.service";
 import { BrowserSdkLoadService } from "../platform/services/sdk/browser-sdk-load.service";
+import { SdkLoadFailureReloadService } from "../platform/services/sdk/sdk-load-failure-reload.service";
 import { BackgroundTaskSchedulerService } from "../platform/services/task-scheduler/background-task-scheduler.service";
 import { BackgroundMemoryStorageService } from "../platform/storage/background-memory-storage.service";
 import { BrowserStorageServiceProvider } from "../platform/storage/browser-storage-service.provider";
@@ -578,6 +579,7 @@ export default class MainBackground {
   sdkService: SdkService;
   registerSdkService: RegisterSdkService;
   sdkLoadService: SdkLoadService;
+  sdkLoadFailureReloadService: SdkLoadFailureReloadService;
   managedSettingsService: ManagedSettingsService;
   private managedConfigReader?: BrowserManagedConfigReader;
   private managedEnvironmentApplier: BrowserManagedEnvironmentApplier;
@@ -833,6 +835,11 @@ export default class MainBackground {
       ? new DefaultSdkClientFactory()
       : new NoopSdkClientFactory();
     this.sdkLoadService = new BrowserSdkLoadService(this.logService);
+    this.sdkLoadFailureReloadService = new SdkLoadFailureReloadService(
+      this.globalStateProvider,
+      this.logService,
+      () => BrowserApi.reloadExtension(),
+    );
 
     this.sdkService = new DefaultSdkService(
       sdkClientFactory,
@@ -1925,6 +1932,9 @@ export default class MainBackground {
     await this.managedConfigReader?.init();
 
     await this.sdkLoadService.loadAndInit();
+    await SdkLoadService.Ready.catch((error: unknown) =>
+      this.sdkLoadFailureReloadService.handleLoadFailure(error),
+    );
     // Only the "true" background should run migrations
     await this.migrationRunner.run();
 
