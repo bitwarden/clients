@@ -44,6 +44,7 @@ import { CoachmarkService } from "@bitwarden/vault";
 import { PremiumTrialBerryService, PremiumTrialItemCoachMark } from "./premium-trial-berry.service";
 import { PremiumTrialFirstRunService } from "./premium-trial-first-run.service";
 import { PremiumTrialItemMenuAnchors } from "./premium-trial-item-menu-anchors.service";
+import { PREMIUM_TRIAL_MENU_BERRIES } from "./premium-trial-menu-berry.component";
 import { PremiumTrialTourStop } from "./premium-trial-progress.service";
 import { BodyPart, INSERT_MARKS, splitBody, TOUR_STOPS } from "./premium-trial-tour-stops";
 import {
@@ -134,7 +135,11 @@ export class PremiumTrialTourComponent {
   private readonly logService = inject(LogService);
   private readonly popoverService = inject(PopoverService);
   private readonly itemMenuAnchors = inject(PremiumTrialItemMenuAnchors);
-  private readonly premiumTrialBerryService = inject(PremiumTrialBerryService);
+  // Optional, like the dots it brings in: pages and stories that do not provide it record no item.
+  private readonly premiumTrialBerryService = inject<PremiumTrialBerryService | null>(
+    PREMIUM_TRIAL_MENU_BERRIES,
+    { optional: true },
+  );
   private readonly premiumTrialTourService = inject(PremiumTrialTourService);
 
   /** Ready once the page has finished opening its own first-run prompts. */
@@ -320,7 +325,7 @@ export class PremiumTrialTourComponent {
       return anchor;
     }
     const itemId = this.itemMenuAnchors.itemOf(anchor);
-    if (itemId == null) {
+    if (itemId == null || this.premiumTrialBerryService == null) {
       return anchor;
     }
     await this.premiumTrialBerryService.pointAt(userId, coachMark, itemId);

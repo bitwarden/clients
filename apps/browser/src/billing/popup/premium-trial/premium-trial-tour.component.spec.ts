@@ -14,6 +14,7 @@ import { CoachmarkService } from "@bitwarden/vault";
 import { PremiumTrialBerryService } from "./premium-trial-berry.service";
 import { PremiumTrialFirstRunService } from "./premium-trial-first-run.service";
 import { PremiumTrialItemMenuAnchors } from "./premium-trial-item-menu-anchors.service";
+import { PREMIUM_TRIAL_MENU_BERRIES } from "./premium-trial-menu-berry.component";
 import { PremiumTrialTourStop } from "./premium-trial-progress.service";
 import { PremiumTrialTourComponent } from "./premium-trial-tour.component";
 import {
@@ -96,7 +97,7 @@ describe("PremiumTrialTourComponent", () => {
         { provide: LogService, useValue: logService },
         { provide: PopoverService, useValue: popoverService },
         { provide: PremiumTrialFirstRunService, useValue: { ready } },
-        { provide: PremiumTrialBerryService, useValue: premiumTrialBerryService },
+        { provide: PREMIUM_TRIAL_MENU_BERRIES, useValue: premiumTrialBerryService },
         { provide: PremiumTrialItemMenuAnchors, useValue: itemMenuAnchors },
         { provide: PremiumTrialTourService, useValue: premiumTrialTourService },
       ],
