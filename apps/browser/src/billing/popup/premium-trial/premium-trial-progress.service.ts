@@ -103,20 +103,25 @@ export class PremiumTrialProgressService {
 
   /**
    * The top features this user can open, in order. Health and sharing by link each have their own
-   * feature flag, and Health its own organization rules, all separate from the trial. A policy that
-   * turns Send off removes both Send features. A feature the user cannot open is not suggested to
-   * them.
+   * feature flag, and Health its own organization rules, all separate from the trial. Each Send
+   * feature is offered only when the Send policy allows its type. A feature the user cannot open is
+   * not suggested to them.
    */
   availableFeatures$(userId: UserId): Observable<PremiumTrialTourStop[]> {
     return combineLatest([
       this.healthAccessService.healthEnabled$(userId),
       this.configService.getFeatureFlag$(FeatureFlag.PM34203TemporaryItemSharing),
       this.sendPolicyService.disableSend$,
+      this.sendPolicyService.allowedSendTypes$,
     ]).pipe(
-      map(([healthEnabled, sharingEnabled, disableSend]) => [
+      map(([healthEnabled, sharingEnabled, disableSend, allowedSendTypes]) => [
         ...(healthEnabled ? [PremiumTrialTourStop.Health] : []),
-        ...(sharingEnabled && !disableSend ? [PremiumTrialTourStop.ShareViaLink] : []),
-        ...(disableSend ? [] : [PremiumTrialTourStop.SendFiles]),
+        ...(sharingEnabled && !disableSend && allowedSendTypes.includes(SendType.Item)
+          ? [PremiumTrialTourStop.ShareViaLink]
+          : []),
+        ...(!disableSend && allowedSendTypes.includes(SendType.File)
+          ? [PremiumTrialTourStop.SendFiles]
+          : []),
       ]),
     );
   }

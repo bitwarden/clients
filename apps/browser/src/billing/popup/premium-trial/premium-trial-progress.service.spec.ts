@@ -35,6 +35,7 @@ describe("PremiumTrialProgressService", () => {
   let hasRunHealthScan$: BehaviorSubject<boolean>;
   let healthEnabled$: BehaviorSubject<boolean>;
   let sharingEnabled$: BehaviorSubject<boolean>;
+  let allowedSendTypes$: BehaviorSubject<SendType[]>;
   let disableSend$: BehaviorSubject<boolean>;
   let stateProvider: FakeStateProvider;
   let logService: MockProxy<LogService>;
@@ -74,6 +75,11 @@ describe("PremiumTrialProgressService", () => {
     hasRunHealthScan$ = new BehaviorSubject<boolean>(false);
     healthEnabled$ = new BehaviorSubject<boolean>(true);
     sharingEnabled$ = new BehaviorSubject<boolean>(true);
+    allowedSendTypes$ = new BehaviorSubject<SendType[]>([
+      SendType.Text,
+      SendType.File,
+      SendType.Item,
+    ]);
     disableSend$ = new BehaviorSubject<boolean>(false);
     const accountService = mockAccountServiceWith(userId);
     stateProvider = new FakeStateProvider(accountService);
@@ -107,7 +113,7 @@ describe("PremiumTrialProgressService", () => {
           },
         },
         { provide: LogService, useValue: logService },
-        { provide: SendPolicyService, useValue: { disableSend$ } },
+        { provide: SendPolicyService, useValue: { allowedSendTypes$, disableSend$ } },
         { provide: SendService, useValue: { sends$ } },
         { provide: StateProvider, useValue: stateProvider },
       ],
@@ -446,6 +452,20 @@ describe("PremiumTrialProgressService", () => {
       disableSend$.next(true);
 
       expect(await available()).toEqual([Health]);
+    });
+
+    it("offers only the Send features the policy's Send types allow", async () => {
+      allowedSendTypes$.next([SendType.Text]);
+
+      expect(await available()).toEqual([Health]);
+
+      allowedSendTypes$.next([SendType.Text, SendType.File]);
+
+      expect(await available()).toEqual([Health, SendFiles]);
+
+      allowedSendTypes$.next([SendType.Text, SendType.Item]);
+
+      expect(await available()).toEqual([Health, ShareViaLink]);
     });
   });
 });
