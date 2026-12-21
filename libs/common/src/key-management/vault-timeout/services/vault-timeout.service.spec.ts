@@ -280,6 +280,24 @@ describe("VaultTimeoutService", () => {
       expectNoAction("2");
     });
 
+    it("does not lock an account with immediate timeout within 10 seconds", async () => {
+      setupAccounts(
+        {
+          1: {
+            authStatus: AuthenticationStatus.Unlocked,
+            isAuthenticated: true,
+            vaultTimeout: 0,
+            lastActive: new Date().getTime() - 5 * 1000,
+          },
+        },
+        { isViewFocused: false },
+      );
+
+      await vaultTimeoutService.checkVaultTimeout();
+
+      expectNoAction("1");
+    });
+
     it("should run action on an account that hasn't been active for greater than 1 minute and has a vault timeout for 1 minutes", async () => {
       setupAccounts(
         {
