@@ -51,6 +51,9 @@ const DEVELOPER_MODE_TOGGLE = "#devMode";
 const SKIP_DEFAULT_MANAGER_BUTTON = "#default-password-manager-prompt_button_skip-for-now";
 // Replaces the intro carousel when the pm-45335-extension-welcome-page flag is on.
 const WELCOME_PAGE_LOG_IN_BUTTON = "#welcome-page_button_log-in";
+// Opened in a new tab on install, see BrowserInitialInstallService.
+const INSTALL_WELCOME_URL = "https://bitwarden.com/browser-start/";
+const INSTALL_WELCOME_TIMEOUT_MS = 30_000;
 
 /**
  * Lock restarts the extension (chrome.runtime.reload), and Chromium turns a reloaded
@@ -278,6 +281,18 @@ export async function reopenPopup(
   }
 
   throw new Error("The extension popup never loaded again.");
+}
+
+/**
+ * Waits for the website tab the extension opens on install, then closes it. The tab opens at an
+ * arbitrary time after launch and takes focus, which fails a WebAuthn call in another tab.
+ */
+export async function closeInstallWelcomeTab(context: BrowserContext): Promise<void> {
+  const welcomeTab = (): Page | undefined =>
+    context.pages().find((page) => page.url().startsWith(INSTALL_WELCOME_URL));
+
+  await expect.poll(() => welcomeTab() != null, { timeout: INSTALL_WELCOME_TIMEOUT_MS }).toBe(true);
+  await welcomeTab()?.close();
 }
 
 /**
