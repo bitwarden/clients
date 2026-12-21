@@ -77,6 +77,7 @@ Use `gh pr view <number> --repo <owner/repo>` and `gh pr diff <number> --repo <o
 - List page object files that would need selector updates
 - Document specific elements that would need changes
 - Note new elements needed for new UI components
+- For CLI, skip page objects and list affected command extensions in `Bitwarden.CommandLine/Extensions/CommandExtensions/` in the Page Objects Affected table
 
 **Tests**:
 
@@ -197,7 +198,7 @@ List features added that don't have test coverage:
 
 2. **Follow-up Actions** (Medium/Low Risk):
    - Review Z tests after page object updates
-   - Consider adding tests for new feature W
+   - Automate new feature W with `/e2e-dotnet-automate-plan` once it has a Testmo case (Coverage Gaps aren't written by `/e2e-dotnet-maintain-execute`)
 
 3. **Manual Verification Needed**:
    - Confirm new modal structure matches expected behavior

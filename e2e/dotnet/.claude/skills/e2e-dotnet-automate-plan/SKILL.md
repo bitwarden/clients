@@ -105,6 +105,7 @@ See `e2e/dotnet/.claude/references/platform-scope.md` for platform detection key
    - Team attribute `[Team(Team.{TeamName})]`
    - Capability gates `[RequiresCapability(...)]` on the class **or any base fixture it inherits** (follow the `: BaseType` chain, the attribute is `Inherited`)
    - Feature scope (same page objects, same workflow area)
+   - Seeded tier: the candidate's tier folder, namespace and class-level `[Category]` match the lowest tier this test seeds (rule 02, Core Principle 8)
 
 **Decision Logic**:
 
@@ -163,13 +164,13 @@ Use `TaskCreate`/`TaskUpdate` to track analysis progress:
 #### Platform Detection
 
 - **Platform**: Web
-- **Detection Reason**: Keywords "navigate to", "click", "notification" point to Web Vault
+- **Detection Reason**: Keyword "web vault" maps to Web (per `platform-scope.md`)
 
 #### Test Class Decision
 
 - **Action**: Extend existing test / Add to existing class / Create new class
-- **Target File**: `e2e/dotnet/Bitwarden.Web.Tests/Vault/SettingsTests.cs`
-- **Reason**: Matches team (Vault), same feature area
+- **Target File**: `e2e/dotnet/Bitwarden.Web.Tests/FreeAccount/SettingsTests.cs`
+- **Reason**: Matches team (Vault), seeded tier (Free), and feature area
 - **Existing Tests in Class**: (list 2-3 test names for context)
 
 #### Page Object Assessment

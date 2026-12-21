@@ -69,7 +69,6 @@ Invoke `e2e-dotnet-test-writing` skill (auto-detects platform) to:
 
 - Update test logic where workflows changed
 - Fix assertions for modified behaviors
-- Add new tests for new features (using Testmo ID/metadata from the plan or ask user if not present)
 - Fix callers of any wrapper removed in Step 1
 
 Never edit a test to make failing product code pass. Changing an assertion, expected value, or wait, or removing a check, needs a stated reason that the test itself is wrong (e.g. the PR intentionally changed the behavior). Without one, leave the test as is and report the failure as a possible product bug.
@@ -120,4 +119,4 @@ Use `TaskCreate`/`TaskUpdate` to track execution progress:
 4. **Files Changed**: List of files created or modified with paths
 5. **Build Result**: Compilation pass/fail status
 6. **Run Result**: Per Testmo ID, passed, failed, or not run, with the reason when failed or not run
-7. **Recommendations**: Additional manual verification needed (only if genuinely necessary)
+7. **Recommendations**: Additional manual verification needed (only if genuinely necessary). List the plan's Coverage Gaps as candidates for `/e2e-dotnet-automate-plan`, which needs the Testmo case for each. This skill doesn't write new tests for them.
