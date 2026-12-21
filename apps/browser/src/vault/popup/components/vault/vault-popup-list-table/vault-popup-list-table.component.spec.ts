@@ -636,6 +636,21 @@ describe("VaultPopupListTableComponent", () => {
         ).toBe("importItems");
       });
 
+      it("leaves an empty My vault alone when the account has organization items", () => {
+        trialEmptyVaultCopy$.next({ title: "Trial title", description: "Trial description" });
+        nav$.next(PERSONAL_AND_ORG_VAULTS);
+        emptyVault$.next(false);
+        hasSearchText$.next(false);
+        filteredCiphers$.next([]);
+        listTableSvc.setScope({ type: VaultScopeType.MyVault });
+        fixture.detectChanges();
+
+        const text = fixture.nativeElement.textContent;
+        expect(text).toContain("noItemsInMyVault");
+        expect(text).not.toContain("Trial title");
+        expect(importButtonType()).toBe("secondary");
+      });
+
       it("shows the standard wording and a secondary import button to anyone else", () => {
         showEmptyPersonalVault();
 

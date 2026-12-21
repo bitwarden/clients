@@ -250,14 +250,15 @@ export class VaultPopupListTableComponent {
   );
 
   /**
-   * The empty vault's wording for a user in a reverse Premium trial, null for anyone else and for
-   * a folder or an organization, whose empty states are not the vault being empty.
+   * The empty vault's wording for a user in a reverse Premium trial, null for anyone else, for a
+   * folder or an organization, and for an empty My vault in an account that has other items: none
+   * of those is the vault being empty.
    */
   protected readonly trialEmptyVaultCopy = computed(() => {
     const scope = this.listTableService.vaultScope();
     const wholeVault =
       scope.type === VaultScopeType.MyVault || scope.type === VaultScopeType.AllItems;
-    return wholeVault ? this.trialCopy() : null;
+    return wholeVault && !this.hasItems() ? this.trialCopy() : null;
   });
 
   /** The scoped organization's name, for the empty state's "No items in {org}" copy. */
