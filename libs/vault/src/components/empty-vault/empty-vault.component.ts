@@ -119,7 +119,6 @@ export class EmptyVaultComponent {
   private readonly vaultEmptyStates: EMPTY_VAULT_STATE[] = [
     EMPTY_VAULT_STATE.emptyPersonalVault,
     EMPTY_VAULT_STATE.emptyMultipleVaults,
-    EMPTY_VAULT_STATE.emptyOrgVault,
   ];
 
   protected readonly emptyStateProperties: Signal<EmptyVaultProperties | null> = computed(() => {
