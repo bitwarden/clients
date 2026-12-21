@@ -18,6 +18,7 @@ import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 
 import { OrganizationWarningsService } from "../../../billing/organizations/warnings/services/organization-warnings.service";
 import { FreeFamiliesPolicyService } from "../../../billing/services/free-families-policy.service";
+import { ACCESS_INTELLIGENCE_ROUTE } from "../../../dirt/access-intelligence/access-intelligence-route.token";
 import { InviteLinkCalloutService } from "../members/services/invite-link-callout/invite-link-callout.service";
 import { NeedsConfirmationCountService } from "../members/services/needs-confirmation-count/needs-confirmation-count.service";
 
@@ -36,6 +37,7 @@ describe("OrganizationLayoutComponent", () => {
   let mockInviteLinkCalloutService: MockProxy<InviteLinkCalloutService>;
   let mockAccountService: ReturnType<typeof mockAccountServiceWith>;
   let mockNeedsConfirmationCountService: MockProxy<NeedsConfirmationCountService>;
+  let mockI18nService: MockProxy<I18nService>;
   let membersTableV2: boolean;
 
   let routeParamsSubject: BehaviorSubject<{ organizationId: OrganizationId }>;
@@ -95,7 +97,7 @@ describe("OrganizationLayoutComponent", () => {
     mockNeedsConfirmationCountService = mock<NeedsConfirmationCountService>();
     mockNeedsConfirmationCountService.count$.mockReturnValue(of(0));
     membersTableV2 = true;
-    const mockI18nService = mock<I18nService>();
+    mockI18nService = mock<I18nService>();
     mockI18nService.t.mockImplementation((key: string, ...args: unknown[]) =>
       [key, ...args].join(" "),
     );
@@ -108,6 +110,17 @@ describe("OrganizationLayoutComponent", () => {
     mockOrganizationWarningsService.getTaxIdWarning$.mockReturnValue(of(null));
     mockInviteLinkCalloutService.showIfEligible.mockResolvedValue(undefined);
 
+    await setUp();
+  });
+
+  /** Configures the testing module and creates the component. Without `accessIntelligenceRoute`,
+   *  `ACCESS_INTELLIGENCE_ROUTE` stays unprovided, as in an OSS-only build. */
+  async function setUp(
+    { accessIntelligenceRoute }: { accessIntelligenceRoute?: string } = {
+      accessIntelligenceRoute: "access-intelligence",
+    },
+  ) {
+    TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
       imports: [OrganizationLayoutComponent],
       providers: [
@@ -129,6 +142,9 @@ describe("OrganizationLayoutComponent", () => {
         },
         { provide: I18nService, useValue: mockI18nService },
         { provide: NeedsConfirmationCountService, useValue: mockNeedsConfirmationCountService },
+        ...(accessIntelligenceRoute == null
+          ? []
+          : [{ provide: ACCESS_INTELLIGENCE_ROUTE, useValue: accessIntelligenceRoute }]),
       ],
       schemas: [NO_ERRORS_SCHEMA],
     })
@@ -139,7 +155,7 @@ describe("OrganizationLayoutComponent", () => {
 
     fixture = TestBed.createComponent(OrganizationLayoutComponent);
     component = fixture.componentInstance;
-  });
+  }
 
   describe("organization$", () => {
     it("emits the organization matching the route param", async () => {
@@ -366,6 +382,13 @@ describe("OrganizationLayoutComponent", () => {
 
       it("returns false when canAccessReports is false", () => {
         const org = makeOrg({ canUseAccessIntelligence: true, canAccessReports: false });
+        expect(component.canShowAccessIntelligenceTab(org)).toBe(false);
+      });
+
+      it("returns false when ACCESS_INTELLIGENCE_ROUTE is not provided", async () => {
+        await setUp({ accessIntelligenceRoute: undefined });
+
+        const org = makeOrg({ canUseAccessIntelligence: true, canAccessReports: true });
         expect(component.canShowAccessIntelligenceTab(org)).toBe(false);
       });
     });
