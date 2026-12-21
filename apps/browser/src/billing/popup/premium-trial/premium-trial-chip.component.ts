@@ -37,28 +37,25 @@ export const PREMIUM_TRIAL_CHIP_SELECTOR = `[data-testid="${PREMIUM_TRIAL_CHIP_T
   host: { "[class.tw-hidden]": "!(visible() && trial())" },
   template: `
     @if (visible() && label(); as chipLabel) {
-      <span class="tw-relative tw-inline-flex">
-        <button
-          type="button"
-          bit-chip-action
-          variant="accent-primary"
-          startIcon="bwi-premium"
-          [attr.data-testid]="chipTestId"
-          [label]="chipLabel"
-          [attr.aria-label]="accessibleName()"
-          (click)="open()"
-        ></button>
+      <button
+        type="button"
+        bit-chip-action
+        variant="accent-primary"
+        startIcon="bwi-premium"
+        [attr.data-testid]="chipTestId"
+        [label]="chipLabel"
+        [attr.aria-label]="accessibleName()"
+        (click)="open()"
+      >
         @if (berry()) {
-          <!-- Decorative: pinned to the chip's top right corner and hidden from screen readers. -->
           <bit-berry
             type="status"
             variant="premium"
             aria-hidden="true"
             data-testid="premium-trial-berry"
-            class="tw-pointer-events-none tw-absolute -tw-right-1 -tw-top-1"
           ></bit-berry>
         }
-      </span>
+      </button>
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
