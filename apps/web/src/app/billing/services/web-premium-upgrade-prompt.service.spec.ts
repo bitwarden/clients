@@ -161,6 +161,7 @@ describe("WebVaultPremiumUpgradePromptService", () => {
     });
 
     it("should not prompt if user already has premium", async () => {
+      billingAccountProfileServiceMock.hasPremiumFromAnySource$.mockReturnValue(of(true));
       billingAccountProfileServiceMock.hasPremiumFromPaidOrOrganization$.mockReturnValue(of(true));
 
       const unifiedDialogRefMock = {
