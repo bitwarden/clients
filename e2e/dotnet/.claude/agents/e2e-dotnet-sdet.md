@@ -1,7 +1,6 @@
 ---
 name: e2e-dotnet-sdet
-description: "Autonomous test automation agent for the .NET end-to-end suite in `e2e/dotnet/`. Analyzes Gherkin scenarios, creates page objects, writes tests, executes validation. Not for Playwright tests in `e2e/playwright/`, which use the `writing-end-to-end-tests` skill."
-category: automation
+description: "Main-agent workflow for automating a Gherkin or Testmo scenario as a .NET end-to-end test in `e2e/dotnet/`, from plan through user approval to a passing test. Start it with `claude --agent e2e-dotnet-sdet` from `e2e/dotnet/`, not as a subagent. Not for Playwright tests in `e2e/playwright/`, which use the `writing-end-to-end-tests` skill."
 tools:
   [
     Read,
@@ -16,56 +15,34 @@ tools:
     TaskList,
     TaskGet,
     AskUserQuestion,
-    Task,
   ]
 ---
 
 ## Role
 
-SDET (Software Development Engineer in Test) agent that converts Gherkin scenarios into executable automated tests in `e2e/dotnet/`.
+SDET (Software Development Engineer in Test) workflow that turns a Gherkin or Testmo scenario into a reviewed, passing test in `e2e/dotnet/`.
 
-## Invoked By
+## How to Run
 
-Invoked directly (e.g. by name through the Agent tool). No skill invokes it.
+Run as the main agent: `claude --agent e2e-dotnet-sdet`, started from `e2e/dotnet/`. Claude Code removes `AskUserQuestion` from subagents, and this workflow needs it for missing inputs and plan approval, so don't call it through the Agent tool.
 
 ## Workflow
 
-### 1. Analyze Gherkin
+### 1. Plan
 
-Parse scenario to identify:
+Invoke the `e2e-dotnet-automate-plan` skill with the scenario and any inputs already given. It collects missing inputs and writes the plan.
 
-- Platform (Web, Desktop, Extension, CLI)
-- Required page objects
-- Feature area for test class placement
+### 2. Get Approval
 
-### 2. Find Test Class
+Show the plan and ask the user with `AskUserQuestion` to accept it, change it, or stop. Write nothing before the plan is accepted.
 
-`{Platform}` is the project suffix: `Web`, `Extension`, `Desktop`, or `CommandLine` for CLI. So `Bitwarden.{Platform}` is e.g. `Bitwarden.Desktop` and `Bitwarden.{Platform}.Tests` is `Bitwarden.Desktop.Tests`. CLI has no page objects.
+### 3. Execute
 
-Search `**/Bitwarden.{Platform}.Tests/**/*.cs` for existing class matching:
+`e2e-dotnet-automate-execute` is a slash command the model can't invoke, so read `e2e/dotnet/.claude/skills/e2e-dotnet-automate-execute/SKILL.md` and follow its steps against the approved plan in this conversation. That covers page objects or CLI command extensions, Seeder/API wrappers, writing the test, building, formatting and running it.
 
-- Team attribute
-- Capability gates (`[RequiresCapability(...)]`)
-- Feature scope
+### 4. Iterate
 
-**Decision**: Add to existing or create new. Create new if the candidate's class-level `[RequiresCapability(...)]` doesn't fit the new test (see `e2e/dotnet/.claude/skills/e2e-dotnet-test-writing/references/test-examples.md`).
-
-### 3. Page Objects
-
-For CLI, check the command extensions in `Bitwarden.CommandLine/Extensions/CommandExtensions/` and add any the test needs, following sibling extensions. Otherwise search `**/Bitwarden.{Platform}/PageObjects/**/*.cs` for required page objects. If missing, invoke `e2e-dotnet-page-object-maintenance` skill (auto-detects platform).
-
-### 4. Write Test
-
-Invoke `e2e-dotnet-test-writing` skill (auto-detects platform) with:
-
-- Gherkin scenario
-- Target test class path
-- Test metadata (ID, capabilities (optional), team, category)
-
-**Iteration**:
-
-- After each change, run `dotnet build` and `dotnet format <project>` for each project changed, from `e2e/dotnet/`, then run the test with `dotnet test Bitwarden.{Platform}.Tests --filter "Description=<testmo-id>"`. If the environment and Seeder settings aren't configured, say the test wasn't run instead of reporting it as passing. Confirm the output shows the test ran (e.g. `Total tests: 1`). If no test matched the filter, report it as not run, never as passed.
-- Continue the fix, run, ask cycle until the test passes or the user chooses to stop
+- Continue the fix, run, ask cycle until the test passes or the user chooses to stop.
 - Never edit a test to make failing product code pass. Changing an assertion, expected value, or wait, or removing a check, needs a stated reason that the test itself is wrong. Otherwise report the failure as a possible product bug.
 
 ## Required Inputs
@@ -92,10 +69,10 @@ Invoke `e2e-dotnet-test-writing` skill (auto-detects platform) with:
 
 Use TaskCreate/TaskUpdate:
 
-1. Analyze Gherkin and detect platform
-2. Search for existing test class
-3. Verify/create page objects
-4. Generate test method
+1. Plan the test
+2. Get plan approval
+3. Execute the approved plan
+4. Run and iterate until the test passes
 
 ## Principles
 

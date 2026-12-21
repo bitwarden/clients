@@ -39,7 +39,7 @@ Grep pattern: "WaitForFile|DirectoryHelper\.DownloadsDirectory"
 
 ### ✅ Correct Pattern - Found in Codebase
 
-**Location**: `e2e/dotnet/Bitwarden.Web.Tests/EnterpriseOrg/CollectionPermissions/ItemAccess/LimitItemDeletion/UserEditItemsDeleteRestrictedTests.cs:107`
+**Location**: `e2e/dotnet/Bitwarden.Web.Tests/EnterpriseOrg/CollectionPermissions/ItemAccess/LimitItemDeletion/UserEditItemsDeleteRestrictedTests.cs` (its `WaitForFile` call)
 
 ```csharp
 attachment.DownloadAttachment();
