@@ -1,4 +1,5 @@
-import { mock } from "jest-mock-extended";
+import { mock, MockProxy } from "jest-mock-extended";
+import { of } from "rxjs";
 
 import { LockService, UnlockService } from "@bitwarden/unlock";
 
@@ -16,13 +17,17 @@ describe("JsSharedUnlockDriver", () => {
   const userId = "00000000-0000-0000-0000-000000000001" as UserId;
   const lockedAt = 1_700_000_000_000;
 
+  const activeAt = 1_700_000_100_000;
+
+  let accountService: MockProxy<AccountService>;
   let stateProvider: FakeStateProvider;
   let driver: JsSharedUnlockDriver;
 
   beforeEach(() => {
+    accountService = mock<AccountService>();
     stateProvider = new FakeStateProvider(mockAccountServiceWith(userId));
     driver = new JsSharedUnlockDriver(
-      mock<AccountService>(),
+      accountService,
       mock<LockService>(),
       mock<UnlockService>(),
       mock<PlatformUtilsService>(),
@@ -49,6 +54,29 @@ describe("JsSharedUnlockDriver", () => {
       await driver.set_last_manual_lock(asUuid(userId), lockedAt);
 
       await expect(driver.get_last_manual_lock(asUuid(userId))).resolves.toBe(lockedAt);
+    });
+  });
+
+  describe("last activity", () => {
+    it("returns undefined when the user has no recorded activity", async () => {
+      accountService.accountActivity$ = of({} as Record<UserId, Date>);
+
+      await expect(driver.get_last_activity(asUuid(userId))).resolves.toBeUndefined();
+    });
+
+    it("returns the user's activity in milliseconds", async () => {
+      accountService.accountActivity$ = of({ [userId]: new Date(activeAt) } as Record<
+        UserId,
+        Date
+      >);
+
+      await expect(driver.get_last_activity(asUuid(userId))).resolves.toBe(activeAt);
+    });
+
+    it("records the activity reported by a peer", async () => {
+      await driver.set_last_activity(asUuid(userId), activeAt);
+
+      expect(accountService.setAccountActivity).toHaveBeenCalledWith(userId, new Date(activeAt));
     });
   });
 });

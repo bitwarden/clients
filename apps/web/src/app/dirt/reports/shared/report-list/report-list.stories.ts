@@ -17,6 +17,7 @@ import {
   SvgModule,
 } from "@bitwarden/components";
 
+import { WebPremiumUpgradeNudgeService } from "../../../../billing/services/web-premium-upgrade-nudge.service";
 import { PreloadedEnglishI18nModule } from "../../../../core/tests";
 import { reports } from "../../reports";
 import { ReportVariant } from "../models/report-variant";
@@ -41,6 +42,10 @@ export default {
       ],
       declarations: [ReportCardComponent],
       providers: [
+        {
+          provide: WebPremiumUpgradeNudgeService,
+          useValue: { openPremiumCheckout: async () => {} },
+        },
         { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
         {
           provide: AccountService,

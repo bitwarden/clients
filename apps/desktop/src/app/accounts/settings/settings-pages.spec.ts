@@ -35,6 +35,7 @@ describe("settings pages", () => {
       if (setting.descriptionKey) {
         keys.add(setting.descriptionKey);
       }
+      setting.keywords?.forEach((k) => keys.add(k));
     }
 
     const missing = [...keys].filter((k) => !(k in messages));

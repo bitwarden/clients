@@ -64,10 +64,11 @@ import { SyncOptions } from "./sync.service";
 const PERF_TRACK_GROUP = PerfTrackGroup.Sync;
 const PERF_TRACK = "Full Sync";
 
-/** The promises associated with one user's in-flight api calls. */
+/** The promises associated with one user's in-flight api calls and the processing of their response. */
 type InFlightApiCalls = {
   refreshToken: Promise<void> | null;
   sync: Promise<SyncResponse> | null;
+  processing: Promise<void> | null;
 };
 
 export class DefaultSyncService extends CoreSyncService {
@@ -165,29 +166,11 @@ export class DefaultSyncService extends CoreSyncService {
     try {
       const response = await this.fetchSyncResponse(userId, inFlightApiCalls, skipTokenRefresh);
 
-      const processMeasurement = this.logService.startMeasurement(
-        PERF_TRACK_GROUP,
-        PERF_TRACK,
-        "processResponse",
-      );
-
-      // The crypto sync handler *MUST* be the first sync handler to run. It reserves
-      // the option to reject a sync, should the data be inconsitent. In this case, it will throw.
-      await this.runCryptoSyncHandler(
-        response.profile.id,
-        response.profile,
-        response.userDecryption,
-      );
-
-      await this.syncProfile(response.profile);
-      await this.syncFolders(response.folders, response.profile.id);
-      await this.syncCollections(response.collections, response.profile.id);
-      await this.syncCiphers(response.ciphers, response.profile.id);
-      await this.syncSends(response.sends, response.profile.id);
-      await this.retryPendingSendDeletions(response.profile.id);
-      await this.syncSettings(response.domains, response.profile.id);
-      await this.syncPolicies(response.policiesNew, response.policies, response.profile.id);
-      processMeasurement.finish([["Ciphers", response.ciphers?.length ?? 0]]);
+      // Overlapping calls share the response, so process it once. Processing clears and then replaces
+      // the ciphers: a second run could clear the decrypted views after the first run's decrypt, then
+      // write unchanged ciphers, which triggers no new decrypt.
+      inFlightApiCalls.processing ??= this.processSyncResponse(response);
+      await inFlightApiCalls.processing;
 
       await this.setLastSync(now, userId);
       syncMeasurement.finish([["Forced", forceSync]]);
@@ -213,7 +196,7 @@ export class DefaultSyncService extends CoreSyncService {
   private getInFlightApiCalls(userId: UserId): InFlightApiCalls {
     let inFlightApiCalls = this.inFlightApiCalls.get(userId);
     if (inFlightApiCalls === undefined) {
-      inFlightApiCalls = { refreshToken: null, sync: null };
+      inFlightApiCalls = { refreshToken: null, sync: null, processing: null };
       this.inFlightApiCalls.set(userId, inFlightApiCalls);
     }
     return inFlightApiCalls;
@@ -250,6 +233,28 @@ export class DefaultSyncService extends CoreSyncService {
     const response = await inFlightApiCalls.sync;
     getSyncMeasurement.finish();
     return response;
+  }
+
+  private async processSyncResponse(response: SyncResponse): Promise<void> {
+    const processMeasurement = this.logService.startMeasurement(
+      PERF_TRACK_GROUP,
+      PERF_TRACK,
+      "processResponse",
+    );
+
+    // The crypto sync handler *MUST* be the first sync handler to run. It reserves
+    // the option to reject a sync, should the data be inconsitent. In this case, it will throw.
+    await this.runCryptoSyncHandler(response.profile.id, response.profile, response.userDecryption);
+
+    await this.syncProfile(response.profile);
+    await this.syncFolders(response.folders, response.profile.id);
+    await this.syncCollections(response.collections, response.profile.id);
+    await this.syncCiphers(response.ciphers, response.profile.id);
+    await this.syncSends(response.sends, response.profile.id);
+    await this.retryPendingSendDeletions(response.profile.id);
+    await this.syncSettings(response.domains, response.profile.id);
+    await this.syncPolicies(response.policiesNew, response.policies, response.profile.id);
+    processMeasurement.finish([["Ciphers", response.ciphers?.length ?? 0]]);
   }
 
   private async needsSyncing(forceSync: boolean, userId: UserId) {

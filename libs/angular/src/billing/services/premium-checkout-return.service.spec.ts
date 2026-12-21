@@ -8,6 +8,7 @@ import {
   PremiumCheckoutPendingService,
 } from "@bitwarden/common/billing/abstractions/account/premium-checkout-pending.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { UserId } from "@bitwarden/common/types/guid";
 import { DialogRef, DialogService, ToastService } from "@bitwarden/components";
@@ -22,6 +23,8 @@ const deferred = <T>() => {
   return { promise, resolve };
 };
 
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
 describe("PremiumCheckoutReturnService", () => {
   const userId = "user-1" as UserId;
   const featureNameKey = "totpFeatureName";
@@ -33,10 +36,17 @@ describe("PremiumCheckoutReturnService", () => {
   let billingAccountProfileStateService: MockProxy<BillingAccountProfileStateService>;
   let dialogService: MockProxy<DialogService>;
   let toastService: MockProxy<ToastService>;
+  let logService: MockProxy<LogService>;
   let dialogRef: MockProxy<DialogRef>;
   let premium$: BehaviorSubject<boolean>;
   let closed$: Subject<unknown>;
   let pendingState: PremiumCheckoutPending | null;
+
+  const closeSurface = async (): Promise<void> => {
+    closed$.next(undefined);
+    closed$.complete();
+    await flush();
+  };
 
   beforeEach(() => {
     pendingState = null;
@@ -66,6 +76,7 @@ describe("PremiumCheckoutReturnService", () => {
     dialogService.open.mockReturnValue(dialogRef);
 
     toastService = mock<ToastService>();
+    logService = mock<LogService>();
     const i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key: string) => key);
 
@@ -78,6 +89,7 @@ describe("PremiumCheckoutReturnService", () => {
         },
         { provide: DialogService, useValue: dialogService },
         { provide: I18nService, useValue: i18nService },
+        { provide: LogService, useValue: logService },
         { provide: PremiumCheckoutPendingService, useValue: premiumCheckoutPendingService },
         { provide: SyncService, useValue: syncService },
         { provide: ToastService, useValue: toastService },
@@ -161,7 +173,7 @@ describe("PremiumCheckoutReturnService", () => {
       expect(dialogService.open).not.toHaveBeenCalled();
     });
 
-    it("syncs once, clears, then opens the processing surface when Premium is still not reflected", async () => {
+    it("syncs once, then opens the processing surface without clearing when Premium is still not reflected", async () => {
       await service.handleReturn(userId);
 
       expect(syncService.fullSync).toHaveBeenCalledTimes(1);
@@ -171,18 +183,15 @@ describe("PremiumCheckoutReturnService", () => {
         PremiumCheckoutProcessingComponent,
         expect.objectContaining({ data: { featureNameKey } }),
       );
-      expect(
-        premiumCheckoutPendingService.clearCheckoutPending.mock.invocationCallOrder[0],
-      ).toBeLessThan(dialogService.open.mock.invocationCallOrder[0]);
+      expect(premiumCheckoutPendingService.clearCheckoutPending).not.toHaveBeenCalled();
       expect(toastService.showToast).not.toHaveBeenCalled();
     });
 
-    it("still clears and opens the processing surface when the sync fails", async () => {
+    it("still opens the processing surface when the sync fails", async () => {
       syncService.fullSync.mockResolvedValue(false);
 
       await service.handleReturn(userId);
 
-      expect(premiumCheckoutPendingService.clearCheckoutPending).toHaveBeenCalledWith(userId);
       expect(dialogService.open).toHaveBeenCalledTimes(1);
       expect(toastService.showToast).not.toHaveBeenCalled();
     });
@@ -192,8 +201,13 @@ describe("PremiumCheckoutReturnService", () => {
         await service.handleReturn(userId);
       });
 
-      it("shows the toast and closes the surface when Premium arrives for the handled user", () => {
+      it("keeps the pending checkout", () => {
+        expect(pendingState).toEqual({ featureNameKey });
+      });
+
+      it("shows the toast, closes the surface and clears when Premium arrives for the handled user", async () => {
         premium$.next(true);
+        await flush();
 
         expect(billingAccountProfileStateService.hasPremiumFromAnySource$).toHaveBeenLastCalledWith(
           userId,
@@ -201,13 +215,17 @@ describe("PremiumCheckoutReturnService", () => {
         expect(toastService.showToast).toHaveBeenCalledTimes(1);
         expect(toastService.showToast).toHaveBeenCalledWith(upgradedToast);
         expect(dialogRef.close).toHaveBeenCalledTimes(1);
+        expect(premiumCheckoutPendingService.clearCheckoutPending).toHaveBeenCalledWith(userId);
+        expect(dialogRef.close.mock.invocationCallOrder[0]).toBeLessThan(
+          premiumCheckoutPendingService.clearCheckoutPending.mock.invocationCallOrder[0],
+        );
       });
 
-      it("shows no toast when the user dismisses it before Premium arrives", () => {
-        closed$.next(undefined);
-        closed$.complete();
+      it("clears and shows no toast when the user dismisses it before Premium arrives", async () => {
+        await closeSurface();
         premium$.next(true);
 
+        expect(premiumCheckoutPendingService.clearCheckoutPending).toHaveBeenCalledWith(userId);
         expect(toastService.showToast).not.toHaveBeenCalled();
         expect(dialogRef.close).not.toHaveBeenCalled();
       });
@@ -229,7 +247,7 @@ describe("PremiumCheckoutReturnService", () => {
       expect(dialogService.open).toHaveBeenCalledTimes(1);
     });
 
-    it("does nothing on a later return once the surface has opened", async () => {
+    it("does nothing on a later return while the surface is open", async () => {
       pendingState = { featureNameKey };
 
       await service.handleReturn(userId);
@@ -237,6 +255,29 @@ describe("PremiumCheckoutReturnService", () => {
 
       expect(syncService.fullSync).toHaveBeenCalledTimes(1);
       expect(dialogService.open).toHaveBeenCalledTimes(1);
+    });
+
+    it("handles a later checkout once the surface has closed", async () => {
+      pendingState = { featureNameKey };
+      await service.handleReturn(userId);
+      await closeSurface();
+
+      pendingState = { featureNameKey };
+      await service.handleReturn(userId);
+
+      expect(syncService.fullSync).toHaveBeenCalledTimes(2);
+      expect(dialogService.open).toHaveBeenCalledTimes(2);
+    });
+
+    it("syncs again and reopens the surface when the popup reopens before the surface was closed", async () => {
+      pendingState = { featureNameKey };
+      await service.handleReturn(userId);
+
+      const reopened = TestBed.runInInjectionContext(() => new PremiumCheckoutReturnService());
+      await reopened.handleReturn(userId);
+
+      expect(syncService.fullSync).toHaveBeenCalledTimes(2);
+      expect(dialogService.open).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -254,20 +295,40 @@ describe("PremiumCheckoutReturnService", () => {
       expect(toastService.showToast).toHaveBeenCalledTimes(1);
     });
 
-    it("keeps the pending checkout when clearing fails, so the next return syncs again and opens the surface", async () => {
+    it("rejects without the toast when clearing fails, so the next return syncs again and shows it", async () => {
       const error = new Error("state write failed");
       pendingState = { featureNameKey };
+      premium$.next(true);
       premiumCheckoutPendingService.clearCheckoutPending.mockRejectedValueOnce(error);
 
       await expect(service.handleReturn(userId)).rejects.toBe(error);
 
-      expect(dialogService.open).not.toHaveBeenCalled();
       expect(toastService.showToast).not.toHaveBeenCalled();
 
       await service.handleReturn(userId);
 
       expect(syncService.fullSync).toHaveBeenCalledTimes(2);
-      expect(dialogService.open).toHaveBeenCalledTimes(1);
+      expect(toastService.showToast).toHaveBeenCalledTimes(1);
+    });
+
+    it("logs when clearing fails as the surface closes, so the next return syncs again and reopens it", async () => {
+      const error = new Error("state write failed");
+      pendingState = { featureNameKey };
+      premiumCheckoutPendingService.clearCheckoutPending.mockRejectedValueOnce(error);
+      await service.handleReturn(userId);
+
+      await closeSurface();
+
+      expect(logService.error).toHaveBeenCalledTimes(1);
+      expect(logService.error).toHaveBeenCalledWith(
+        "Failed to clear the pending premium checkout",
+        error,
+      );
+
+      await service.handleReturn(userId);
+
+      expect(syncService.fullSync).toHaveBeenCalledTimes(2);
+      expect(dialogService.open).toHaveBeenCalledTimes(2);
     });
   });
 });
