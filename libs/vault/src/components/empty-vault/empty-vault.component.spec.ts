@@ -81,6 +81,30 @@ describe("EmptyVaultComponent", () => {
       expect(fixture.nativeElement.textContent).toContain("emptyVaultsDescription");
     });
 
+    it("keeps the standard title when only a description is given", () => {
+      fixture.componentRef.setInput("vaultEmptyTitle", undefined);
+      fixture.componentRef.setInput("scope", { type: VaultScopeType.MyVault } satisfies VaultScope);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain("noItemsInMyVault");
+      expect(fixture.nativeElement.textContent).toContain("Override description");
+    });
+
+    it("applies overrides that arrive after the empty vault has rendered", () => {
+      fixture.componentRef.setInput("vaultEmptyTitle", undefined);
+      fixture.componentRef.setInput("vaultEmptyDescription", undefined);
+      fixture.componentRef.setInput("scope", { type: VaultScopeType.MyVault } satisfies VaultScope);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.textContent).toContain("noItemsInMyVault");
+
+      fixture.componentRef.setInput("vaultEmptyTitle", "Override title");
+      fixture.componentRef.setInput("vaultEmptyDescription", "Override description");
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain("Override title");
+      expect(fixture.nativeElement.textContent).toContain("Override description");
+    });
+
     it("replaces the multi-vault title and description when every vault is empty", () => {
       fixture.componentRef.setInput("scope", {
         type: VaultScopeType.AllItems,
@@ -92,15 +116,15 @@ describe("EmptyVaultComponent", () => {
       expect(fixture.nativeElement.textContent).not.toContain("noItemsInVaults");
     });
 
-    it("replaces the title and description of an empty organization vault", () => {
+    it("leaves an empty organization vault's title and description alone", () => {
       fixture.componentRef.setInput("scope", {
         type: VaultScopeType.AllItems,
       } satisfies VaultScope);
       fixture.componentRef.setInput("organizationName", "Acme Corp");
       fixture.detectChanges();
 
-      expect(fixture.nativeElement.textContent).toContain("Override title");
-      expect(fixture.nativeElement.textContent).not.toContain("noItemsInOrganizationVault");
+      expect(fixture.nativeElement.textContent).toContain("noItemsInOrganizationVault Acme Corp");
+      expect(fixture.nativeElement.textContent).not.toContain("Override title");
     });
 
     it("leaves an empty folder's title and description alone", () => {
@@ -120,6 +144,32 @@ describe("EmptyVaultComponent", () => {
       fixture.detectChanges();
 
       expect(fixture.nativeElement.textContent).toContain("noItemsInTrash");
+      expect(fixture.nativeElement.textContent).not.toContain("Override title");
+    });
+
+    it("leaves the My items title and description alone", () => {
+      const myItemsCollectionId = "aaaa1111-bbbb-4ccc-8ddd-eeee11112222" as any;
+      fixture.componentRef.setInput("scope", {
+        type: VaultScopeType.Organization,
+        organizationId: "org-1" as any,
+        collectionId: myItemsCollectionId,
+      } satisfies VaultScope);
+      fixture.componentRef.setInput("defaultCollectionId", myItemsCollectionId);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain("emptyMyItems");
+      expect(fixture.nativeElement.textContent).not.toContain("Override title");
+    });
+
+    it("leaves a shared folder's title and description alone", () => {
+      fixture.componentRef.setInput("scope", {
+        type: VaultScopeType.Organization,
+        organizationId: "org-1" as any,
+      } satisfies VaultScope);
+      fixture.componentRef.setInput("sharedFolderName", "Engineering");
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain("noItemsInSharedFolder");
       expect(fixture.nativeElement.textContent).not.toContain("Override title");
     });
 
