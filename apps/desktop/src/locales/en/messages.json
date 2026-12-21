@@ -8085,7 +8085,7 @@
     "description": "Comma-separated search synonyms for the session timeout setting. Not shown in the UI; translate as words a user might type to find this setting."
   },
   "settingsSearchKeywordsBiometrics": {
-    "message": "Biometrics, fingerprint, face recognition",
+    "message": "Biometrics, fingerprint, face recognition, touchid, touch id, windows hello, windows-hello, system unlock, system-unlock, polkit",
     "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
   }
 }

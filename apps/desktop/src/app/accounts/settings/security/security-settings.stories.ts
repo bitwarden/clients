@@ -75,8 +75,10 @@ export default {
 
 export const MacOS: Story = securityStory();
 
-/** Windows offers "require master password on app restart" under the biometric unlock switch. */
+/** Windows and Linux offer "require master password on app restart" under the biometric unlock switch. */
 export const Windows: Story = securityStory({ device: DeviceType.WindowsDesktop });
+
+export const Linux: Story = securityStory({ device: DeviceType.LinuxDesktop });
 
 /** A policy removes PIN unlock and biometrics aren't supported, so only Session timeout shows. */
 export const WithoutUnlockMethods: Story = securityStory({
