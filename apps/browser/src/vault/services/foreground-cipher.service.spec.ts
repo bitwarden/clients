@@ -20,6 +20,7 @@ describe("ForegroundCipherService", () => {
   let messages$: Subject<Message<Record<string, unknown>>>;
   let sendMessageWithResponse: jest.SpyInstance;
   let service: ForegroundCipherService;
+  let storedCiphersJson: jest.SpyInstance;
 
   const listViews = (name: string) => [{ id: "cipher-id", name }] as unknown as CipherListView[];
 
@@ -34,6 +35,7 @@ describe("ForegroundCipherService", () => {
       mock<any>(),
     ) as ConstructorParameters<typeof CipherService>;
     service = new ForegroundCipherService(new MessageListener(messages$), ...cipherServiceDeps);
+    storedCiphersJson = jest.spyOn(service as any, "storedCiphersJson").mockResolvedValue("{}");
   });
 
   afterEach(() => {
@@ -106,10 +108,25 @@ describe("ForegroundCipherService", () => {
 
     jest.spyOn(CipherService.prototype, "clearCache").mockResolvedValue(undefined);
     jest.spyOn(service["cipherSdkService"], "createWithServer").mockResolvedValue(new CipherView());
+    storedCiphersJson.mockResolvedValueOnce("{}").mockResolvedValueOnce('{"cipher-id":{}}');
     await service.createWithServer(new CipherView(), userId);
     await Promise.resolve();
 
     expect(sendMessageWithResponse).toHaveBeenCalledTimes(1);
+  });
+
+  // Nothing changes in the background, so it never announces new list views.
+  it("keeps the list views after a save that leaves the stored ciphers unchanged", async () => {
+    const emitted: (CipherListView[] | null)[] = [];
+    service.cipherListViewsIncludingRestricted$(userId).subscribe((views) => emitted.push(views));
+    await Promise.resolve();
+
+    jest.spyOn(CipherService.prototype, "clearCache").mockResolvedValue(undefined);
+    jest.spyOn(service["cipherSdkService"], "createWithServer").mockResolvedValue(new CipherView());
+    await service.createWithServer(new CipherView(), userId);
+    await Promise.resolve();
+
+    expect(emitted).toEqual([listViews("first"), null, listViews("first")]);
   });
 
   it("keeps list views the background announces while the base clear runs", async () => {

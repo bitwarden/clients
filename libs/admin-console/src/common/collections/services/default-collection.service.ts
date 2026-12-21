@@ -1,16 +1,20 @@
 import {
   catchError,
   combineLatest,
+  defer,
   delayWhen,
   filter,
   firstValueFrom,
   from,
   ignoreElements,
   map,
+  merge,
   Observable,
   of,
   shareReplay,
+  Subject,
   switchMap,
+  take,
   tap,
 } from "rxjs";
 
@@ -48,6 +52,9 @@ export class DefaultCollectionService implements CollectionService {
     private collectionEncryptionService: CollectionEncryptionService,
     private logService: LogService,
   ) {}
+
+  /** Emits a user's id after `replace`, which may store what was already there. */
+  private readonly replaced$ = new Subject<UserId>();
 
   private collectionViewCache = new Map<UserId, Observable<CollectionView[]>>();
 
@@ -124,7 +131,9 @@ export class DefaultCollectionService implements CollectionService {
           "Collections",
           "decryptMany",
         );
-        return this.collectionEncryptionService.decryptMany(collections ?? [], userId).pipe(
+        return defer(() =>
+          this.collectionEncryptionService.decryptMany(collections ?? [], userId),
+        ).pipe(
           tap((views) => decryptMeasurement.finish([["Items", views.length]])),
           map((views) => views.sort(Utils.getSortFunction(this.i18nService, "name"))),
           // Cache successful decryptions (delayWhen only runs on emitted values, so a failure
@@ -134,11 +143,18 @@ export class DefaultCollectionService implements CollectionService {
             this.setDecryptedCollections(decrypted, userId),
           ),
           ignoreElements(),
-          // A failed batch emits an empty list without caching it, so decryption is retried
-          // on the next input emission rather than serving a stale empty list.
-          catchError(() => {
-            return of([]);
-          }),
+          // A failed batch emits an empty list without caching it. Decryption is retried on the
+          // next input emission, or the next `replace` for when that leaves the input unchanged.
+          catchError((_error: unknown, retry$) =>
+            merge(
+              of([]),
+              this.replaced$.pipe(
+                filter((id) => id === userId),
+                take(1),
+                switchMap(() => retry$),
+              ),
+            ),
+          ),
         );
       }),
     );
@@ -188,6 +204,7 @@ export class DefaultCollectionService implements CollectionService {
   async replace(collections: Record<CollectionId, CollectionData>, userId: UserId): Promise<void> {
     await this.encryptedState(userId).update(() => collections);
     await this.decryptedState(userId).update(() => null);
+    this.replaced$.next(userId);
   }
 
   async delete(ids: CollectionId[], userId: UserId): Promise<any> {
