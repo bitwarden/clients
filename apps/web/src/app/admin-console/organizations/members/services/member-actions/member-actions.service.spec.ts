@@ -1313,10 +1313,9 @@ describe("MemberActionsService", () => {
 
   describe("recoverAccount", () => {
     const action = {
-      resetMasterPasswordAndTwoFactor: {
-        newMasterPassword: "new-master-password",
-        email: "member@example.com",
-      },
+      type: "resetMasterPasswordAndTwoFactor" as const,
+      newMasterPassword: "new-master-password",
+      email: "member@example.com",
     };
 
     it("passes the organization, member and action to the SDK", async () => {
@@ -1338,7 +1337,9 @@ describe("MemberActionsService", () => {
         sdkRequestFailure("Organization user is not enrolled in account recovery."),
       );
 
-      const result = await service.recoverAccount(organizationId, userIdToManage, "resetTwoFactor");
+      const result = await service.recoverAccount(organizationId, userIdToManage, {
+        type: "resetTwoFactor",
+      });
 
       expect(result).toEqual({
         success: false,
@@ -1349,7 +1350,7 @@ describe("MemberActionsService", () => {
     it("releases the SDK client after recovering", async () => {
       accountRecoveryAdministratorClient.recover_account.mockResolvedValue(undefined);
 
-      await service.recoverAccount(organizationId, userIdToManage, "resetTwoFactor");
+      await service.recoverAccount(organizationId, userIdToManage, { type: "resetTwoFactor" });
 
       expect(disposeClient).toHaveBeenCalled();
     });

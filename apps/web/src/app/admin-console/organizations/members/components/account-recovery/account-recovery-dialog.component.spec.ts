@@ -191,7 +191,7 @@ describe("AccountRecoveryDialogComponent", () => {
         expect(memberActionsService.recoverAccount).toHaveBeenCalledWith(
           dialogData.organizationId,
           dialogData.organizationUserId,
-          { resetMasterPassword: { newMasterPassword, email: dialogData.email } },
+          { type: "resetMasterPassword", newMasterPassword, email: dialogData.email },
         );
         expect(resetPasswordService.recoverAccount).not.toHaveBeenCalled();
       });
@@ -206,7 +206,7 @@ describe("AccountRecoveryDialogComponent", () => {
         expect(memberActionsService.recoverAccount).toHaveBeenCalledWith(
           dialogData.organizationId,
           dialogData.organizationUserId,
-          "resetTwoFactor",
+          { type: "resetTwoFactor" },
         );
         expect(resetPasswordService.recoverAccount).not.toHaveBeenCalled();
       });
@@ -220,7 +220,7 @@ describe("AccountRecoveryDialogComponent", () => {
         expect(memberActionsService.recoverAccount).toHaveBeenCalledWith(
           dialogData.organizationId,
           dialogData.organizationUserId,
-          { resetMasterPasswordAndTwoFactor: { newMasterPassword, email: dialogData.email } },
+          { type: "resetMasterPasswordAndTwoFactor", newMasterPassword, email: dialogData.email },
         );
         expect(resetPasswordService.recoverAccount).not.toHaveBeenCalled();
       });
@@ -243,6 +243,16 @@ describe("AccountRecoveryDialogComponent", () => {
         await submit();
 
         expect(memberActionsService.recoverAccount).not.toHaveBeenCalled();
+        expect(dialogRef.close).not.toHaveBeenCalled();
+      });
+
+      it("throws without calling the SDK when neither option is selected", async () => {
+        pickOptions(false, false);
+
+        await expect(submit()).rejects.toThrow("No account recovery option selected");
+
+        expect(memberActionsService.recoverAccount).not.toHaveBeenCalled();
+        expect(toastService.showToast).not.toHaveBeenCalled();
         expect(dialogRef.close).not.toHaveBeenCalled();
       });
 

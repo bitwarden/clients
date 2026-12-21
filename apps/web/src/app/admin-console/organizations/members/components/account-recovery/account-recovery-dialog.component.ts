@@ -1,5 +1,5 @@
 import { AsyncPipe, NgIf } from "@angular/common";
-import { ChangeDetectionStrategy, Component, Inject, inject, viewChild } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, viewChild } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { catchError, combineLatest, defer, map, of, startWith, switchMap } from "rxjs";
 
@@ -102,13 +102,19 @@ export type AccountRecoveryDialogResultType =
   ],
 })
 export class AccountRecoveryDialogComponent {
-  protected readonly inputPasswordComponent = viewChild(InputPasswordComponent);
-
-  // Injected with `inject()` rather than through the constructor: MemberActionsService imports
-  // MemberDialogManagerService, which imports this component, so the constructor parameter type
-  // would be read before the import cycle resolves.
+  protected readonly dialogData = inject<AccountRecoveryDialogData>(DIALOG_DATA);
+  private readonly accountService = inject(AccountService);
   private readonly configService = inject(ConfigService);
+  private readonly dialogRef = inject<DialogRef<AccountRecoveryDialogResultType>>(DialogRef);
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly i18nService = inject(I18nService);
   private readonly memberActionsService = inject(MemberActionsService);
+  private readonly organizationUserApiService = inject(OrganizationUserApiService);
+  private readonly policyService = inject(PolicyService);
+  private readonly resetPasswordService = inject(OrganizationUserResetPasswordService);
+  private readonly toastService = inject(ToastService);
+
+  protected readonly inputPasswordComponent = viewChild(InputPasswordComponent);
 
   /** True when the target user is exempt from policies (Admin or Owner role). */
   private readonly targetUserExemptFromPolicies =
@@ -180,18 +186,6 @@ export class AccountRecoveryDialogComponent {
     ),
   );
 
-  constructor(
-    @Inject(DIALOG_DATA) protected readonly dialogData: AccountRecoveryDialogData,
-    private readonly accountService: AccountService,
-    private readonly dialogRef: DialogRef<AccountRecoveryDialogResultType>,
-    private readonly formBuilder: FormBuilder,
-    private readonly i18nService: I18nService,
-    private readonly policyService: PolicyService,
-    private readonly resetPasswordService: OrganizationUserResetPasswordService,
-    private readonly toastService: ToastService,
-    private readonly organizationUserApiService: OrganizationUserApiService,
-  ) {}
-
   readonly handlePrimaryButtonClick = async () => {
     const { resetMasterPassword, resetTwoFactor } = this.form.value;
     let newPassword: string | undefined;
@@ -257,22 +251,23 @@ export class AccountRecoveryDialogComponent {
     resetTwoFactor: boolean,
     newMasterPassword: string | undefined,
   ): AccountRecoveryAction {
-    if (!resetMasterPassword) {
-      if (!resetTwoFactor) {
-        // The save button is disabled while neither option is checked
-        throw new Error("No account recovery option selected");
+    if (resetMasterPassword) {
+      if (newMasterPassword == null) {
+        throw new Error("A new master password is required to reset the master password");
       }
-      return "resetTwoFactor";
+      return {
+        type: resetTwoFactor ? "resetMasterPasswordAndTwoFactor" : "resetMasterPassword",
+        newMasterPassword,
+        email: this.dialogData.email,
+      };
     }
 
-    if (newMasterPassword == null) {
-      throw new Error("A new master password is required to reset the master password");
+    if (resetTwoFactor) {
+      return { type: "resetTwoFactor" };
     }
-    const masterPasswordReset = { newMasterPassword, email: this.dialogData.email };
 
-    return resetTwoFactor
-      ? { resetMasterPasswordAndTwoFactor: masterPasswordReset }
-      : { resetMasterPassword: masterPasswordReset };
+    // The save button is disabled while neither option is checked
+    throw new Error("No account recovery option selected");
   }
 
   /**
