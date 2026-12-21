@@ -45,6 +45,7 @@ import { DesktopPremiumTrialCardBodyComponent } from "./desktop-premium-trial-ca
           <app-desktop-premium-trial-card-body />
         </p>
         <button
+          id="desktop-premium-trial-card_button_keep-premium"
           type="button"
           bitButton
           buttonType="accentPrimary"
