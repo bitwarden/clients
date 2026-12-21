@@ -22044,22 +22044,6 @@
       }
     }
   },
-  "premiumTrialSubscriptionFeatureCodes": {
-    "message": "Built-in verification codes",
-    "description": "A feature included in Premium, listed on the subscription page for a free trial."
-  },
-  "premiumTrialSubscriptionFeatureEmergency": {
-    "message": "Trusted emergency contacts",
-    "description": "A feature included in Premium, listed on the subscription page for a free trial."
-  },
-  "premiumTrialSubscriptionFeatureReports": {
-    "message": "Reports on risky passwords",
-    "description": "A feature included in Premium, listed on the subscription page for a free trial."
-  },
-  "premiumTrialSubscriptionFeatureStorage": {
-    "message": "Secure file storage and sharing",
-    "description": "A feature included in Premium, listed on the subscription page for a free trial."
-  },
   "premiumTrialSubscriptionNoCharge": {
     "message": "There's no payment method on file, so you won't be charged.",
     "description": "Says a free trial of Premium will not charge the user."
