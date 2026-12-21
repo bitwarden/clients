@@ -7867,6 +7867,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "Aktualizovat nastavení šifrování"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Před aktualizací nastavení šifrování potřebuje Váš trezor pozornost. Spusťte diagnostiku pro identifikaci a opravu problému."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Některá z Vašich dat jsou ve stavu, který v tuto chvíli brání aktualizaci."
+  },
+  "runDiagnosticsAction": {
+    "message": "Spustit diagnostiku"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "Nové doporučené nastavení šifrování zlepší bezpečnost Vašeho účtu. Pokud chcete aktualizovat nyní, zadejte hlavní heslo."
   },
