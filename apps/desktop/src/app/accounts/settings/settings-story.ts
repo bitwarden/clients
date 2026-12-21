@@ -65,6 +65,20 @@ export function stored<T>(value: T): { $: BehaviorSubject<T>; set: (next: T) => 
   return { $, set: async (next: T) => $.next(next) };
 }
 
+/** Keeps the PIN's lock type in memory, starting from the story's stored unlock state. */
+function pinServiceMock(unlock: UnlockStoryState): Partial<PinServiceAbstraction> {
+  let pinLockType: Awaited<ReturnType<PinServiceAbstraction["getPinLockType"]>> = unlock.pinSet
+    ? "AfterFirstUnlock"
+    : undefined;
+  return {
+    isPinSet: async () => unlock.pinSet,
+    getPinLockType: async () => pinLockType,
+    setPinLockType: async (lockType) => {
+      pinLockType = lockType;
+    },
+  };
+}
+
 /**
  * The Settings view's routes and the services every page needs: Settings runs each page's setup
  * when it opens, whichever page is shown.
@@ -126,7 +140,7 @@ function baseProviders(page: SettingsPageId, device: DeviceType, unlock: UnlockS
         hasPersistentKey: async () => false,
       },
     },
-    { provide: PinServiceAbstraction, useValue: { isPinSet: async () => unlock.pinSet } },
+    { provide: PinServiceAbstraction, useValue: pinServiceMock(unlock) },
     {
       provide: UserVerificationService,
       useValue: { hasMasterPassword: async () => unlock.hasMasterPassword },

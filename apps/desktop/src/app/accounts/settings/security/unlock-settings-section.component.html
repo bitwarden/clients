@@ -1,6 +1,10 @@
 <div class="tw-flex tw-flex-col tw-gap-2">
   <app-settings-switch [setting]="settings.unlockWithPin" [control]="form.controls.pin" />
   <app-settings-switch
+    [setting]="settings.pinLockWithMasterPassword"
+    [control]="form.controls.pinLockWithMasterPassword"
+  />
+  <app-settings-switch
     [setting]="settings.unlockWithBiometrics"
     [control]="form.controls.biometric"
   />

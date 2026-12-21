@@ -39,6 +39,11 @@ export function showUnlockWithPin(state: UnlockSettingsState): boolean {
   return state.pinAllowedByPolicy || state.pin;
 }
 
+/** The PIN's lock type only matters when the master password can unlock after a restart. */
+export function showPinLockWithMasterPassword(state: UnlockSettingsState): boolean {
+  return state.pin && state.userHasMasterPassword;
+}
+
 export function showUnlockWithBiometrics(state: UnlockSettingsState): boolean {
   return state.supportsBiometric;
 }

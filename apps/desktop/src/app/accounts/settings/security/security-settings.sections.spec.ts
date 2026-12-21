@@ -123,6 +123,18 @@ describe("Security settings", () => {
       expect(pinVisible()).toBe(true);
     });
 
+    it("shows the PIN restart lock once a PIN is set, for a user with a master password", async () => {
+      userVerificationService.hasMasterPassword.mockResolvedValue(true);
+      const lockVisible = latest(searchSetup()["pinLockWithMasterPassword"].visible);
+      await flush();
+      expect(lockVisible()).toBe(false);
+
+      pinService.isPinSet.mockResolvedValue(true);
+      await refresh();
+
+      expect(lockVisible()).toBe(true);
+    });
+
     it("shows biometric settings only once a refresh finds biometrics are supported", async () => {
       vaultTimeoutSettingsService.isBiometricLockSet.mockResolvedValue(true);
       const bindings = searchSetup();

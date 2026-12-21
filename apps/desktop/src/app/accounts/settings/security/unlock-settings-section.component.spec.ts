@@ -172,6 +172,30 @@ describe("UnlockSettingsSectionComponent", () => {
       expect(pinServiceAbstraction.unsetPin).toHaveBeenCalledWith(mockUserId);
     });
 
+    test.each([
+      { value: true, lockType: "AfterFirstUnlock" },
+      { value: false, lockType: "BeforeFirstUnlock" },
+    ])(
+      "sets the PIN lock type to $lockType when locking with the master password is $value",
+      async ({ value, lockType }) => {
+        form().controls.pinLockWithMasterPassword.setValue(value);
+        await flush();
+
+        expect(pinServiceAbstraction.setPinLockType).toHaveBeenCalledWith(lockType, mockUserId);
+      },
+    );
+
+    it("reverts the PIN lock switch and shows the error when saving fails", async () => {
+      const error = new Error("Test error");
+      pinServiceAbstraction.setPinLockType.mockRejectedValue(error);
+
+      form().controls.pinLockWithMasterPassword.setValue(true);
+      await flush();
+
+      expect(form().controls.pinLockWithMasterPassword.value).toBe(false);
+      expect(validationService.showError).toHaveBeenCalledWith(error);
+    });
+
     it("turns biometric unlock off", async () => {
       form().controls.biometric.setValue(false);
       await flush();
@@ -263,6 +287,38 @@ describe("UnlockSettingsSectionComponent", () => {
             "requireMasterPasswordOnAppRestartWarningVfo1",
           );
         });
+      },
+    );
+  });
+
+  describe("lock PIN with master password on restart setting", () => {
+    test.each([
+      { pinSet: true, hasMasterPassword: true, expected: true },
+      { pinSet: true, hasMasterPassword: false, expected: false },
+      { pinSet: false, hasMasterPassword: true, expected: false },
+    ])(
+      "is shown: $expected when a PIN is set: $pinSet and the user has a master password: $hasMasterPassword",
+      async ({ pinSet, hasMasterPassword, expected }) => {
+        pinServiceAbstraction.isPinSet.mockResolvedValue(pinSet);
+        userVerificationService.hasMasterPassword.mockResolvedValue(hasMasterPassword);
+
+        await render();
+
+        expect(shown("pinLockWithMasterPassword")).toBe(expected);
+      },
+    );
+
+    test.each([
+      { lockType: "AfterFirstUnlock", expected: true },
+      { lockType: "BeforeFirstUnlock", expected: false },
+    ] as const)(
+      "is $expected when the PIN lock type is $lockType",
+      async ({ lockType, expected }) => {
+        pinServiceAbstraction.getPinLockType.mockResolvedValue(lockType);
+
+        await render();
+
+        expect(form().controls.pinLockWithMasterPassword.value).toBe(expected);
       },
     );
   });
@@ -364,6 +420,19 @@ describe("UnlockSettingsSectionComponent", () => {
           expect(pinServiceAbstraction.unsetPin).not.toHaveBeenCalled();
         },
       );
+
+      it("shows the lock type the PIN dialog chose", async () => {
+        jest.spyOn(SetPinComponent, "open").mockReturnValue({
+          closed: of(true),
+        } as DialogRef<boolean>);
+        pinServiceAbstraction.getPinLockType.mockResolvedValue("AfterFirstUnlock");
+
+        await component.ngOnInit();
+        await (component as any).updatePinHandler(true);
+
+        expect(form().controls.pinLockWithMasterPassword.value).toBe(true);
+        expect(pinServiceAbstraction.setPinLockType).not.toHaveBeenCalled();
+      });
     });
 
     describe("when updating to false", () => {

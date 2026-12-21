@@ -37,6 +37,10 @@ import { SettingsSwitchComponent } from "../shared/settings-switch.component";
 /** Biometric and restart labels depend on the device and PIN policy; the section's setup supplies them. */
 export const UNLOCK_SETTINGS = {
   unlockWithPin: { id: "unlockWithPin", labelKey: "unlockWithPin" },
+  pinLockWithMasterPassword: {
+    id: "pinLockWithMasterPassword",
+    labelKey: "lockWithMasterPassOnRestart1",
+  },
   unlockWithBiometrics: {
     id: "unlockWithBiometrics",
     labelKey: "unlockWithBiometrics",
@@ -113,6 +117,7 @@ export class UnlockSettingsSectionComponent implements OnInit {
 
   protected readonly form = this.formBuilder.nonNullable.group({
     pin: false,
+    pinLockWithMasterPassword: false,
     biometric: false,
     requireMasterPasswordOnAppRestart: true,
     autoPromptBiometrics: false,
@@ -131,20 +136,28 @@ export class UnlockSettingsSectionComponent implements OnInit {
 
   async ngOnInit() {
     const userId = this.currentUserId();
-    const [hasMasterPassword, pinSet, biometric, hasPersistentKey, autoPromptBiometrics] =
-      await Promise.all([
-        this.userVerificationService.hasMasterPassword(),
-        this.pinService.isPinSet(userId),
-        this.vaultTimeoutSettingsService.isBiometricLockSet(userId),
-        this.biometricsService.hasPersistentKey(userId),
-        firstValueFrom(this.biometricStateService.promptAutomatically$(userId)),
-      ]);
+    const [
+      hasMasterPassword,
+      pinSet,
+      pinLockType,
+      biometric,
+      hasPersistentKey,
+      autoPromptBiometrics,
+    ] = await Promise.all([
+      this.userVerificationService.hasMasterPassword(),
+      this.pinService.isPinSet(userId),
+      this.pinService.getPinLockType(userId),
+      this.vaultTimeoutSettingsService.isBiometricLockSet(userId),
+      this.biometricsService.hasPersistentKey(userId),
+      firstValueFrom(this.biometricStateService.promptAutomatically$(userId)),
+    ]);
     this.userHasMasterPassword.set(hasMasterPassword);
     this.userHasPinSet.set(pinSet);
 
     this.form.setValue(
       {
         pin: pinSet,
+        pinLockWithMasterPassword: pinLockType === "AfterFirstUnlock",
         biometric,
         requireMasterPasswordOnAppRestart: !hasPersistentKey,
         autoPromptBiometrics,
@@ -155,6 +168,9 @@ export class UnlockSettingsSectionComponent implements OnInit {
 
     const controls = this.form.controls;
     this.saveOnChange(controls.pin, (value) => this.updatePinHandler(value));
+    this.saveOnChange(controls.pinLockWithMasterPassword, (value) =>
+      this.updatePinLockWithMasterPasswordHandler(value),
+    );
     this.saveOnChange(controls.biometric, (value) => this.updateBiometricHandler(value));
     this.saveOnChange(controls.requireMasterPasswordOnAppRestart, (value) =>
       this.updateRequireMasterPasswordOnAppRestartHandler(value),
@@ -209,6 +225,13 @@ export class UnlockSettingsSectionComponent implements OnInit {
       const pinSet = await firstValueFrom(dialogRef.closed);
       this.userHasPinSet.set(pinSet ?? false);
       this.setWithoutSaving(this.form.controls.pin, this.userHasPinSet());
+      if (pinSet) {
+        const pinLockType = await this.pinService.getPinLockType(this.currentUserId());
+        this.setWithoutSaving(
+          this.form.controls.pinLockWithMasterPassword,
+          pinLockType === "AfterFirstUnlock",
+        );
+      }
     } else {
       const userId = this.currentUserId();
 
@@ -224,6 +247,19 @@ export class UnlockSettingsSectionComponent implements OnInit {
         await this.enrollPersistentBiometricIfNeeded(userId);
       }
       await this.pinService.unsetPin(userId);
+    }
+  }
+
+  private async updatePinLockWithMasterPasswordHandler(value: boolean) {
+    try {
+      await this.pinService.setPinLockType(
+        value ? "AfterFirstUnlock" : "BeforeFirstUnlock",
+        this.currentUserId(),
+      );
+    } catch (error) {
+      this.logService.error("Error updating the PIN lock type: ", error);
+      this.setWithoutSaving(this.form.controls.pinLockWithMasterPassword, !value);
+      this.validationService.showError(error);
     }
   }
 

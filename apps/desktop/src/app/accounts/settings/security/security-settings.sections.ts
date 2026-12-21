@@ -27,6 +27,7 @@ import {
   pinAllowedByPolicy$,
   requireMasterPasswordOnAppRestartLabelKey,
   showAutoPromptBiometrics,
+  showPinLockWithMasterPassword,
   showRequireMasterPasswordOnAppRestart,
   showUnlockWithBiometrics,
   showUnlockWithPin,
@@ -95,6 +96,7 @@ export const SECURITY_SETTINGS_SECTIONS: readonly SettingsSection[] = [
       );
       return {
         unlockWithPin: { visible: shownWhen(showUnlockWithPin) },
+        pinLockWithMasterPassword: { visible: shownWhen(showPinLockWithMasterPassword) },
         unlockWithBiometrics: {
           visible: shownWhen(showUnlockWithBiometrics),
           labelKey: biometricLabelKey == null ? undefined : signal(biometricLabelKey),
