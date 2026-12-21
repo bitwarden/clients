@@ -652,7 +652,7 @@
     "message": "Upgrade to unlock built-in TOTP codes."
   },
   "totpUpgradeTitle": {
-    "message": "Log in faster with built-in codes"
+    "message": "透過內建代碼加快登入"
   },
   "totpUpgradeDescription": {
     "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
@@ -1539,13 +1539,13 @@
     "message": "Upload and attach your important documents to items in your vault."
   },
   "attachmentsUnlockIds": {
-    "message": "Passports and other IDs"
+    "message": "護照及其他身分證明"
   },
   "attachmentsUnlockReceipts": {
-    "message": "Digital receipts"
+    "message": "電子收據"
   },
   "attachmentsUnlockTaxForms": {
-    "message": "Tax forms"
+    "message": "稅務表單"
   },
   "select": {
     "message": "選擇"
@@ -1912,6 +1912,12 @@
   "selectRow": {
     "message": "選取列"
   },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
   "showingItemRange": {
     "message": "顯示第 $START$ - $END$ 項，共 $TOTAL$ 項",
     "placeholders": {
@@ -2215,16 +2221,16 @@
     "message": "項目已移至垃圾桶"
   },
   "itemAddedToFolder": {
-    "message": "Item added to folder"
+    "message": "已將項目新增至資料夾"
   },
   "itemsAddedToFolder": {
-    "message": "Items added to folder"
+    "message": "已將項目新增至資料夾"
   },
   "itemNowHasNoFolder": {
-    "message": "Item now has no folder"
+    "message": "項目目前尚未有資料夾"
   },
   "itemsNowHaveNoFolder": {
-    "message": "Items now have no folder"
+    "message": "項目目前尚未有資料夾"
   },
   "overwritePasswordConfirmation": {
     "message": "您確定要覆寫目前的密碼嗎？"
@@ -3044,6 +3050,10 @@
   },
   "warning": {
     "message": "警告"
+  },
+  "info": {
+    "message": "資訊",
+    "description": "Screen reader label for an informational toast notification"
   },
   "confirmVaultExport": {
     "message": "確認匯出密碼庫"
@@ -3882,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "項目將被匯入至 $ORGANIZATION$。",
     "placeholders": {
@@ -3893,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "將所有項目移動至一個共享資料夾"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "匯入 $COUNT$ 項項目",
@@ -4535,7 +4539,7 @@
     "message": "Log in with your favorite 2FA provider"
   },
   "twoFactorUpgradeDescription": {
-    "message": "Connect a YubiKey or Duo code to protect your vault. No one gets in without the key."
+    "message": "連接 YubiKey 或 Duo 驗證碼以保護您的密碼庫。只有持金鑰的人才能進入。"
   },
   "twoStepLoginTeamsDesc": {
     "message": "爲您的組織啟用兩步驟登入。"
@@ -5691,6 +5695,9 @@
   "contactSupportShort": {
     "message": "聯絡客服"
   },
+  "contactSupportSentenceCase": {
+    "message": "Contact support"
+  },
   "updatedPaymentMethod": {
     "message": "已更新付款方式。"
   },
@@ -5732,9 +5739,6 @@
   },
   "businessName": {
     "message": "企業名稱"
-  },
-  "chooseYourPlan": {
-    "message": "選擇您的方案"
   },
   "choosePlan": {
     "message": "選擇方案"
@@ -5834,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "限制 $COUNT$ 個集合",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "最多 $COUNT$ 個共享資料夾",
     "placeholders": {
@@ -5863,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "新增並與無限位使用者共用"
-  },
-  "createUnlimitedCollections": {
-    "message": "建立無限個集合"
   },
   "createUnlimitedSharedFolders": {
     "message": "建立不限數量的共享資料夾"
@@ -10984,26 +10976,14 @@
   "sponsoredFamilies": {
     "message": "免費的 Bitwarden 家庭方案"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "受贊助家庭"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "非成員兌換"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "沒有受贊助家庭"
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "尚無兌換紀錄"
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "受贊助的非成員 Families 方案將顯示於此"
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "尚無非成員兌換贊助的 Families 方案。"
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "您組織的成員符合免費 Bitwarden 家庭方案資格。您可以為非 Bitwarden 組織成員的員工贊助免費 Bitwarden 家庭方案。贊助非成員需要您組織中有可用的座位。"
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "您的成員符合兌換贊助 Families 方案的資格。您可以為非 Bitwarden 組織成員的員工贊助 Families 方案，但組織內必須有可用席位。"
@@ -11011,26 +10991,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "當您移除有效的贊助後，該座位將在受贊助組織的續訂日期後於您的組織中可用。"
   },
-  "sponsoredFamiliesEligible": {
-    "message": "您與家庭成員可使用免費的 Bitwarden 家庭方案。就算不在上班時間，也可以使用您的私人電子郵件來兌換此方案，以保障您的資料安全。"
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "您和家人符合免費取得贊助 Families 方案的資格。請使用個人電子郵件地址兌換此方案，讓您的資料保持安全，並與 Bitwarden 工作帳戶分開。"
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "立即兌換您的免費 Bitwarden 家庭方案，即使不在上班時間也能夠保障您的資料安全。"
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "Bitwarden 家庭方案內容包含"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "Bitwarden Families 方案包含"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "最多 6 位使用者的付費方案存取權限"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "家庭成員的共享集合"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "供家庭成員使用的共享資料夾"
@@ -11277,12 +11248,8 @@
   "migratedKeyConnector": {
     "message": "已移轉至 Key Connector"
   },
-  "paymentSponsored": {
-    "message": "請提供一個與此組織關聯的付款方式。別擔心，我們不會向您收取任何費用，除非您選擇進階功能或您的贊助到期。 "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "請提供要與家庭密碼庫關聯的付款方式。別擔心，除非您選擇額外功能或贊助到期，否則我們不會向您收取任何費用。",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "請提供要與家庭密碼庫關聯的付款方式。別擔心，除非您選擇額外功能或贊助到期，否則我們不會向您收取任何費用。"
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "贊助邀請已逾期，您可以刪除您建立的組織，以避免在 7 天試用期結束後被收取費用。 您也可以關閉此提示以保留該組織並承擔計費責任。"
@@ -11529,7 +11496,7 @@
     "message": "主密碼"
   },
   "passkeys": {
-    "message": "Passkeys"
+    "message": "通行金鑰"
   },
   "security": {
     "message": "安全"
@@ -12119,6 +12086,15 @@
   },
   "tooManyEmailsForRemainingSeats": {
     "message": "僅剩 $COUNT$ 個席位。請移除一個電子郵件地址，或升級您的方案。",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "Only $COUNT$ seats left. Remove some email addresses, or contact support to add seats.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -15312,9 +15288,6 @@
   "secureYourInfrastructure": {
     "message": "保護你的基礎設施"
   },
-  "protectYourFamilyOrBusiness": {
-    "message": "保護你的家庭或企業"
-  },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "透過監控報告以彌補安全漏洞"
   },
@@ -15658,15 +15631,6 @@
   "optionalOnPremHosting": {
     "message": "可選擇自建託管"
   },
-  "upgradeFreeOrganization": {
-    "message": "升級你的 $NAME$ 組織",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "SSO 驗證"
   },
@@ -15759,9 +15723,6 @@
   },
   "unlimitedSharing": {
     "message": "無限制分享"
-  },
-  "unlimitedCollections": {
-    "message": "不限集合數量"
   },
   "unlimitedSharedFolders": {
     "message": "不限數量的共享資料夾"
@@ -17015,6 +16976,24 @@
   "familiesUnlimitedSharing": {
     "message": "不限分享—自訂誰能看到哪些內容"
   },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
+  },
+  "premiumAccountsV2": {
+    "message": "6 Premium accounts"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Unlimited sharing with family members"
+  },
   "familiesUnlimitedCollections": {
     "message": "不限家庭集合數量"
   },
@@ -17107,6 +17086,9 @@
   },
   "individualUpgradeDescriptionMessage": {
     "message": "升級進階版解鎖更多安全功能，或使用家庭方案開始分享項目"
+  },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Unlock more security features with Premium, or start sharing items with Families."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "價格不含稅，並以年繳計費。"
@@ -17457,9 +17439,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "已經有訂閱了嗎？"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "請在您的 Bitwarden 雲端帳號中開啟訂閱頁面並下載授權檔案，接著返回此畫面並於下方上傳。"
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "請在您的 Bitwarden 帳號中開啟訂閱頁面並下載授權檔案，接著返回此畫面並於下方上傳。"
@@ -19470,11 +19449,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "目前沒有等待您決定的要求。"
+  "pamApprovalsEmptyDescription": {
+    "message": "You have no access requests to review and approve at the moment."
   },
-  "pamInboxEmptyTitle": {
-    "message": "收件匣已清空"
+  "pamApprovalsEmptyTitle": {
+    "message": "No requests need approval"
   },
   "pamInboxLoadFailed": {
     "message": "無法載入收件匣"
@@ -21949,6 +21928,9 @@
   "cancelAnytime": {
     "message": "隨時取消",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "subscriptionChangesBlocked": {
+    "message": "You cannot manage your subscription because an update has already been scheduled. To make further changes, contact support."
   },
   "resendInvite": {
     "message": "重新發送邀請",

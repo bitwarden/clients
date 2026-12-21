@@ -719,6 +719,12 @@
     "message": "Archivovat",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "Uspořádejte si svůj trezor pomocí funkce Archiv"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Skryjte položky, které nechcete vidět ve výsledcích vyhledávání nebo v návrzích automatického vyplňování, aniž byste o ně navždy přišli."
+  },
   "unArchive": {
     "message": "Odebrat z archivu"
   },
@@ -1526,6 +1532,15 @@
   "aboutFillAssistLabelV2": {
     "message": "O asistentovi vyplňování"
   },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Automatické vyplňování nyní funguje na více stránkách"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "Asistent vyplňování je nyní zapnutý. Využívá pravidla vytvořená pro přihlašovací stránky oblíbených webů, aby Bitwarden mohl spolehlivěji vyplňovat údaje automaticky. Tuto funkci můžete kdykoli vypnout v nastavení."
+  },
+  "goToSettings": {
+    "message": "Přejít do Nastavení"
+  },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "Povolit webovým stránkám vyloučit pole pro automatické vyplňování"
   },
@@ -1695,6 +1710,9 @@
   "importSharedFolderRequired": {
     "message": "Je vyžadována sdílená složka."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Soubor obsahuje nepřiřazené položky. Chcete-li pokračovat, přesuňte soubor do sdílené složky."
+  },
   "importIntoOrganization": {
     "message": "Položky budou importovány do $ORGANIZATION$.",
     "placeholders": {
@@ -1706,15 +1724,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Přesunout všechny položky do sdílené složky"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Položky nelze importovat do $ORGANIZATION$ bez sdílené složky a žádné v ní nespravujete. Zvolte jiné umístění.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Importovat $COUNT$ položek",
@@ -1821,6 +1830,10 @@
   "warning": {
     "message": "VAROVÁNÍ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
+  },
+  "info": {
+    "message": "Informace",
+    "description": "Screen reader label for an informational toast notification"
   },
   "warningCapitalized": {
     "message": "Varování",
@@ -2944,6 +2957,18 @@
   "selectRow": {
     "message": "Vybrat řádek"
   },
+  "deselectAll": {
+    "message": "Odznačit vše"
+  },
+  "selectionOptions": {
+    "message": "Volby výběru"
+  },
+  "selectCurrentPage": {
+    "message": "Vybrat aktuální stránku"
+  },
+  "selectAll": {
+    "message": "Označit vše"
+  },
   "showingItemRange": {
     "message": "Zobrazování $START$ - $END$ z $TOTAL$",
     "placeholders": {
@@ -3857,6 +3882,14 @@
   },
   "sendTypeFile": {
     "message": "Soubor"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Odesílejte soubory bez rizika",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Odesílejte bezpečeně soubory, jako jsou daňová přiznání, smlouvy a doklady totožnosti a vyhněte se rizikovým přílohám v e-mailech.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Položka"
@@ -7283,7 +7316,7 @@
     "message": "Ověřovací klíč"
   },
   "authenticatorKeyDescription": {
-    "message": "Bitwarden ukládá ověřovací klíče, takže jsou v bezpečí, i když je Vaše zařízení ztraceno nebo odcizeno. S tarifem Premium získáte integrovanou funkci generování kódů TOTP."
+    "message": "Bitwarden ukládá ověřovací klíče, takže jsou v bezpečí, i když je Vaše zařízení ztraceno nebo odcizeno. S plánem Premium získáte integrovanou funkci generování kódů TOTP."
   },
   "deleteAuthenticatorKey": {
     "message": "Smazat ověřovací klíč"
@@ -8240,6 +8273,21 @@
   },
   "andMoreFeatures": {
     "message": "A ještě více!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Vestavěné ověřovací kódy"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Hlášení o ohrožených heslech"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Bezpečné ukládání a sdílení souborů"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Důvěryhodné nouzové kontakty"
+  },
+  "prioritySupport247": {
+    "message": "Prioritní podpora 24/7"
   },
   "advancedOnlineSecurity": {
     "message": "Pokročilé zabezpečení online"
@@ -9570,6 +9618,12 @@
   "itemRestoreFailed": {
     "message": "Došlo k chybě. Zkuste obnovit znovu.",
     "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Bezpečně ukládejte citlivé dokumenty"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Ukládejte do svého šifrovaného trezoru pasy, průkazy totožnosti, digitální účtenky a další dokumenty."
   },
   "confirmingYourUpgrade": {
     "message": "Potvrzujeme Vaši aktualizaci",

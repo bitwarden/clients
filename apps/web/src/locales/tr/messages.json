@@ -1912,6 +1912,12 @@
   "selectRow": {
     "message": "Satırı seç"
   },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
   "showingItemRange": {
     "message": "$START$ - $END$ / $TOTAL$ gösteriliyor",
     "placeholders": {
@@ -3045,6 +3051,10 @@
   "warning": {
     "message": "Uyarı"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Kasayı dışa aktarmayı onaylayın"
   },
@@ -3882,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "Paylaşılan bir klasör gereklidir."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Kayıtlar $ORGANIZATION$ kuruluşuna içe aktarılacak.",
     "placeholders": {
@@ -3893,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Tüm kayıtları paylaşılan bir klasöre taşı"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Paylaşılan bir klasör olmadan kayıtlar $ORGANIZATION$ kuruluşuna içe aktarılamaz ve orada yönettiğiniz bir klasör yok. Başka bir konum seçin.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "$COUNT$ kaydı içe aktar",
@@ -5691,6 +5695,9 @@
   "contactSupportShort": {
     "message": "Destek ekibiyle iletişime geç"
   },
+  "contactSupportSentenceCase": {
+    "message": "Contact support"
+  },
   "updatedPaymentMethod": {
     "message": "Ödeme yöntemi güncellendi."
   },
@@ -5732,9 +5739,6 @@
   },
   "businessName": {
     "message": "Firma adı"
-  },
-  "chooseYourPlan": {
-    "message": "Planınızı seçin"
   },
   "choosePlan": {
     "message": "Plan seçin"
@@ -5834,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "$COUNT$ koleksiyonla sınırlı",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "$COUNT$ paylaşılan klasörle sınırlı",
     "placeholders": {
@@ -5863,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "Sınırsız kullanıcı ekleyin ve paylaşın"
-  },
-  "createUnlimitedCollections": {
-    "message": "Sınırsız koleksiyon oluşturma"
   },
   "createUnlimitedSharedFolders": {
     "message": "Sınırsız paylaşılan klasör oluşturun"
@@ -10984,26 +10976,14 @@
   "sponsoredFamilies": {
     "message": "Ücretsiz Bitwarden Aile"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "Sponsorlu aileler"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "Üye olmayanların kullanımları"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "Sponsor aile yok"
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "Henüz kullanım yok"
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "Üye olmayanlara sponsor olunan Families paketleri burada görünecek"
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "Sponsorlu Families paketini henüz üye olmayan kimse kullanmadı."
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "Kuruluşunuzun üyeleri Ücretsiz Bitwarden Aileler'e hak kazanır. Bitwarden kuruluşunuzun üyesi olmayan çalışanlar için Ücretsiz Bitwarden Aileler'e sponsor olabilirsiniz. Üye olmayan bir kişiye sponsor olmak için kuruluşunuzda kullanılabilir bir yer olması gerekir."
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "Üyeleriniz Sponsorlu Families paketini kullanmaya hak kazanır. Bitwarden kuruluşunuzun üyesi olmayan çalışanlara da Families paketi sponsorluğu yapabilirsiniz, ancak bunun için kuruluşunuzda boş yer olması gerekir."
@@ -11011,26 +10991,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "Etkin bir sponsorluğu kaldırdığınızda, sponsorlu kuruluşun yenileme tarihinden sonra kuruluşunuzdaki bir yer boşalacaktır."
   },
-  "sponsoredFamiliesEligible": {
-    "message": "Siz ve aileniz Ücretsiz Bitwarden Aileleri için uygunsunuz. Verilerinizi işte olmadığınızda bile güvende tutmak için kişisel e-postanızla kullanın."
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "Siz ve aileniz ek bir ücret ödemeden Sponsorlu Families paketinden yararlanabilirsiniz. Verilerinizi güvende ve Bitwarden iş hesabınızdan ayrı tutmak için bu paketi kişisel e-posta adresinizle kullanın."
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "Verilerinizi evde de güvenle depolamak için Ücretsiz Bitwarden Aile paketinizi hemen kullanmaya başlayın."
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "Bitwarden Aile paketinin özellikleri"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "Bitwarden Families paketi şunları içerir"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "6 kullanıcı için premium erişim"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "Aile üyeleri için paylaşılan koleksiyonlar"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "Aile üyeleri için paylaşılan klasörler"
@@ -11277,12 +11248,8 @@
   "migratedKeyConnector": {
     "message": "Key Connector'a taşındı"
   },
-  "paymentSponsored": {
-    "message": "Lütfen kuruluşla ilişkilendirmek için bir ödeme yöntemi sağlayın. Merak etmeyin, ek özellikler seçmediğiniz veya sponsorluğunuz sona ermediği sürece sizden hiçbir ücret talep etmeyeceğiz. "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "Lütfen aile kasanızla ilişkilendirilecek bir ödeme yöntemi girin. Endişelenmeyin, ek özellikler seçmediğiniz veya sponsorluğunuzun süresi dolmadığı sürece sizden hiçbir ücret alınmaz.",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "Lütfen aile kasanızla ilişkilendirilecek bir ödeme yöntemi girin. Endişelenmeyin, ek özellikler seçmediğiniz veya sponsorluğunuzun süresi dolmadığı sürece sizden hiçbir ücret alınmaz."
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "Sponsorluk teklifinin süresi doldu. 7 günlük deneme sürenizin sonunda ücret ödememek için oluşturduğunuz organizasyonu silebilirsiniz. Aksi takdirde, kuruluşu korumak ve faturalandırma sorumluluğunu üstlenmek için bu istemi kapatabilirsiniz."
@@ -12119,6 +12086,15 @@
   },
   "tooManyEmailsForRemainingSeats": {
     "message": "Yalnızca $COUNT$ yer kaldı. Bir e-posta adresini kaldırın veya paketinizi yükseltin.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "Only $COUNT$ seats left. Remove some email addresses, or contact support to add seats.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -15312,9 +15288,6 @@
   "secureYourInfrastructure": {
     "message": "Altyapınızı güvence altına alın"
   },
-  "protectYourFamilyOrBusiness": {
-    "message": "Ailenizi veya işinizi koruyun"
-  },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "İzleme raporları ile güvenlik açıklarını kapatın"
   },
@@ -15658,15 +15631,6 @@
   "optionalOnPremHosting": {
     "message": "İsteğe bağlı şirket içi barındırma"
   },
-  "upgradeFreeOrganization": {
-    "message": "$NAME$ kuruluşunuzu yükseltin ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "SSO Kimlik Doğrulama"
   },
@@ -15759,9 +15723,6 @@
   },
   "unlimitedSharing": {
     "message": "Sınırsız paylaşım"
-  },
-  "unlimitedCollections": {
-    "message": "Sınırsız koleksiyon"
   },
   "unlimitedSharedFolders": {
     "message": "Sınırsız paylaşılan klasör"
@@ -17015,6 +16976,24 @@
   "familiesUnlimitedSharing": {
     "message": "Sınırsız paylaşım - kimin neyi göreceğini seçin"
   },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
+  },
+  "premiumAccountsV2": {
+    "message": "6 Premium accounts"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Unlimited sharing with family members"
+  },
   "familiesUnlimitedCollections": {
     "message": "Sınırsız aile koleksiyonları"
   },
@@ -17107,6 +17086,9 @@
   },
   "individualUpgradeDescriptionMessage": {
     "message": "Premium paketle daha fazla güvenlik özelliğine kavuşun veya Families paketiyle hesaplarınızı paylaşmaya başlayın"
+  },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Unlock more security features with Premium, or start sharing items with Families."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "Fiyatlara vergi dahil değildir ve yıllık olarak faturalandırılır."
@@ -17457,9 +17439,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "Halihazırda bir aboneliğiniz var mı?"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "Bitwarden bulut hesabınızda abonelik sayfasını açın ve lisans dosyanızı indirin. Ardından bu ekrana dönüp dosyayı aşağıya yükleyin."
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "Bitwarden hesabınızda abonelik sayfasını açın ve lisans dosyanızı indirin. Ardından bu ekrana dönüp dosyayı aşağıya yükleyin."
@@ -19470,11 +19449,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "Kararınızı bekleyen istek yok."
+  "pamApprovalsEmptyDescription": {
+    "message": "You have no access requests to review and approve at the moment."
   },
-  "pamInboxEmptyTitle": {
-    "message": "Gelen kutusu boş"
+  "pamApprovalsEmptyTitle": {
+    "message": "No requests need approval"
   },
   "pamInboxLoadFailed": {
     "message": "Gelen kutusu yüklenemedi"
@@ -21949,6 +21928,9 @@
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "subscriptionChangesBlocked": {
+    "message": "You cannot manage your subscription because an update has already been scheduled. To make further changes, contact support."
   },
   "resendInvite": {
     "message": "Resend invite",

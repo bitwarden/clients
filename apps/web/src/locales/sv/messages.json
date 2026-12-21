@@ -1912,6 +1912,12 @@
   "selectRow": {
     "message": "Välj rad"
   },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
   "showingItemRange": {
     "message": "Visar $START$ till $END$ av $TOTAL$",
     "placeholders": {
@@ -3045,6 +3051,10 @@
   "warning": {
     "message": "Varning"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Bekräfta export av valv"
   },
@@ -3882,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "En delad mapp krävs."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Posterna importeras till $ORGANIZATION$.",
     "placeholders": {
@@ -3893,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Flytta alla poster till en delad mapp"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Det går inte att importera poster till $ORGANIZATION$ utan en delad mapp, och du hanterar ingen sådan där. Välj en annan plats.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Importera $COUNT$ poster",
@@ -5691,6 +5695,9 @@
   "contactSupportShort": {
     "message": "Kontakta support"
   },
+  "contactSupportSentenceCase": {
+    "message": "Contact support"
+  },
   "updatedPaymentMethod": {
     "message": "Betalningsmetod uppdaterades."
   },
@@ -5732,9 +5739,6 @@
   },
   "businessName": {
     "message": "Företagsnamn"
-  },
-  "chooseYourPlan": {
-    "message": "Välj din plan"
   },
   "choosePlan": {
     "message": "Välj abonnemang"
@@ -5834,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "Begränsad till $COUNT$ samlingar",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "Begränsat till $COUNT$ delade mappar",
     "placeholders": {
@@ -5863,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "Lägg till och dela med ett obegränsat antal användare"
-  },
-  "createUnlimitedCollections": {
-    "message": "Skapa ett obegränsat antal samlingar"
   },
   "createUnlimitedSharedFolders": {
     "message": "Skapa obegränsat antal delade mappar"
@@ -10984,26 +10976,14 @@
   "sponsoredFamilies": {
     "message": "Gratis Bitwarden Familjer"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "Sponsrade familjer"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "Inlösen för personer som inte är medlemmar"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "Inga sponsrade familjer"
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "Inga inlösen ännu"
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "Sponsrade Families-abonnemang utan medlemmar visas här"
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "Ingen som inte är medlem har löst in det sponsrade Families-abonnemanget."
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "Medlemmar i din organisation är berättigade till Free Bitwarden Families. Du kan sponsra Free Bitwarden Families för anställda som inte är medlemmar i din Bitwarden-organisation. För att sponsra en icke-medlem krävs en ledig plats inom din organisation."
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "Medlemmarna kan lösa in ett sponsrat Families-abonnemang. Du kan sponsra ett Families-abonnemang för anställda som inte är medlemmar i Bitwarden-organisationen, men det kräver lediga platser i organisationen."
@@ -11011,26 +10991,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "När du tar bort ett aktivt sponsorskap kommer en plats inom din organisation att bli tillgänglig efter förnyelsedatumet för den sponsrade organisationen."
   },
-  "sponsoredFamiliesEligible": {
-    "message": "Du och din familj är berättigade till gratis Bitwarden Families. Lös in med din personliga e-post för att hålla dina uppgifter säkra även när du inte är på jobbet."
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "Du och din familj kan lösa in ett sponsrat Families-abonnemang utan extra kostnad. Använd din privata e-postadress när du löser in abonnemanget för att hålla data säkra och åtskilda från Bitwarden-kontot för arbetet."
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "Lös in din kostnadsfria Bitwarden for Families-plan idag för att skydda dina data även när du inte är på jobbet."
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "Bitwarden for Families-planen omfattar"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "Bitwarden Families-abonnemanget innehåller"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "Premiumåtkomst för upp till 6 användare"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "Delade samlingar för familjemedlemmar"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "Delade mappar för familjemedlemmar"
@@ -11277,12 +11248,8 @@
   "migratedKeyConnector": {
     "message": "Migrerad till Key Connector"
   },
-  "paymentSponsored": {
-    "message": "Ange en betalningsmetod som ska kopplas till organisationen. Oroa dig inte, vi kommer inte att debitera dig något om du inte väljer ytterligare funktioner eller om ditt sponsorskap upphör. "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "Ange en betalningsmetod som ska kopplas till familjevalvet. Du debiteras inte något om du inte väljer ytterligare funktioner eller sponsringen upphör.",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "Ange en betalningsmetod som ska kopplas till familjevalvet. Du debiteras inte något om du inte väljer ytterligare funktioner eller sponsringen upphör."
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "Sponsringserbjudandet har löpt ut. Du kan ta bort den organisation du skapade för att undvika en kostnad i slutet av din 7-dagars provperiod. Annars kan du stänga den här prompten för att behålla organisationen och ta på dig faktureringsansvaret."
@@ -12119,6 +12086,15 @@
   },
   "tooManyEmailsForRemainingSeats": {
     "message": "Endast $COUNT$ platser återstår. Ta bort en e-postadress eller uppgradera abonnemanget.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "Only $COUNT$ seats left. Remove some email addresses, or contact support to add seats.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -15312,9 +15288,6 @@
   "secureYourInfrastructure": {
     "message": "Säkra din infrastruktur"
   },
-  "protectYourFamilyOrBusiness": {
-    "message": "Skydda din familj eller ditt företag"
-  },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "Täta säkerhetsluckor med hjälp av övervakningsrapporter"
   },
@@ -15658,15 +15631,6 @@
   "optionalOnPremHosting": {
     "message": "Valfri lokal hosting"
   },
-  "upgradeFreeOrganization": {
-    "message": "Uppgradera din $NAME$-organisation ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "SSO-autentisering"
   },
@@ -15759,9 +15723,6 @@
   },
   "unlimitedSharing": {
     "message": "Obegränsad delning"
-  },
-  "unlimitedCollections": {
-    "message": "Obegränsat antal samlingar"
   },
   "unlimitedSharedFolders": {
     "message": "Obegränsat antal delade mappar"
@@ -17015,6 +16976,24 @@
   "familiesUnlimitedSharing": {
     "message": "Obegränsad delning - välj vem som ser vad"
   },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
+  },
+  "premiumAccountsV2": {
+    "message": "6 Premium accounts"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Unlimited sharing with family members"
+  },
   "familiesUnlimitedCollections": {
     "message": "Obegränsade familjesamlingar"
   },
@@ -17107,6 +17086,9 @@
   },
   "individualUpgradeDescriptionMessage": {
     "message": "Lås upp fler säkerhetsfunktioner med Premium, eller börja dela objekt med Families"
+  },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Unlock more security features with Premium, or start sharing items with Families."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "Priser exklusive moms och faktureras årligen."
@@ -17457,9 +17439,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "Har du redan ett abonnemang?"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "Öppna prenumerationssidan på ditt Bitwarden-molnkonto och ladda ner din licensfil. Återvänd sedan till den här skärmen och ladda upp den nedan."
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "Öppna prenumerationssidan i Bitwarden-kontot och hämta licensfilen. Gå sedan tillbaka till den här skärmen och ladda upp den nedan."
@@ -19470,11 +19449,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "Det finns inga begäranden som väntar på ditt beslut."
+  "pamApprovalsEmptyDescription": {
+    "message": "You have no access requests to review and approve at the moment."
   },
-  "pamInboxEmptyTitle": {
-    "message": "Inkorg noll"
+  "pamApprovalsEmptyTitle": {
+    "message": "No requests need approval"
   },
   "pamInboxLoadFailed": {
     "message": "Det gick inte att läsa in inkorgen"
@@ -21949,6 +21928,9 @@
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "subscriptionChangesBlocked": {
+    "message": "You cannot manage your subscription because an update has already been scheduled. To make further changes, contact support."
   },
   "resendInvite": {
     "message": "Resend invite",

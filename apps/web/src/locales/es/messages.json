@@ -1912,6 +1912,12 @@
   "selectRow": {
     "message": "Seleccionar fila"
   },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
   "showingItemRange": {
     "message": "Mostrando $START$ - $END$ de $TOTAL$",
     "placeholders": {
@@ -3045,6 +3051,10 @@
   "warning": {
     "message": "Advertencia"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Confirmar la exportación de la bóveda"
   },
@@ -3882,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "Se requiere una carpeta compartida."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Los elementos se importarán en $ORGANIZATION$.",
     "placeholders": {
@@ -3893,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Mover todos los elementos a una carpeta compartida"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "No se pueden importar elementos en $ORGANIZATION$ sin una carpeta compartida, y no gestionas ninguna en ella. Elige otra ubicación.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Importar $COUNT$ elementos",
@@ -5691,6 +5695,9 @@
   "contactSupportShort": {
     "message": "Contactar con soporte técnico"
   },
+  "contactSupportSentenceCase": {
+    "message": "Contact support"
+  },
   "updatedPaymentMethod": {
     "message": "Método de pago actualizado."
   },
@@ -5732,9 +5739,6 @@
   },
   "businessName": {
     "message": "Nombre de la empresa"
-  },
-  "chooseYourPlan": {
-    "message": "Elige tu plan"
   },
   "choosePlan": {
     "message": "Elegir plan"
@@ -5834,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "Limitado a $COUNT$ colecciones",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "Limitado a $COUNT$ carpetas compartidas",
     "placeholders": {
@@ -5863,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "Añade y comparte con usuarios ilimitados"
-  },
-  "createUnlimitedCollections": {
-    "message": "Crea colecciones ilimitadas"
   },
   "createUnlimitedSharedFolders": {
     "message": "Crea carpetas compartidas ilimitadas"
@@ -10984,26 +10976,14 @@
   "sponsoredFamilies": {
     "message": "Familias Bitwarden gratis"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "Sponsored families"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "Non-member redemptions"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "No sponsored families"
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "No redemptions yet"
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "Sponsored non-member families plans will display here"
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "No non-members have redeemed the Sponsored Family Plan."
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "Members of your organization are eligible for Free Bitwarden Families. You can sponsor Free Bitwarden Families for employees who are not a member of your Bitwarden organization. Sponsoring a non-member requires an available seat within your organization."
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "Your members are eligible to redeem a Sponsored Families Plan. You can sponsor a Families plan for employees who are not members of your Bitwarden organization, but this will require available seats within your organization."
@@ -11011,26 +10991,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "When you remove an active sponsorship, a seat within your organization will be available after the renewal date of the sponsored organization."
   },
-  "sponsoredFamiliesEligible": {
-    "message": "Usted y su familia son elegibles para Familias Bitwarden Gratis. Canjeé con su correo electrónico personal para mantener tus datos seguros incluso cuando no estés en el trabajo."
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "You and your family are eligible for a Sponsored Families Plan at no additional cost to you. Redeem this plan with your personal email to keep your data secure and separate from your Bitwarden work account."
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "Reclame su plan gratuito de Bitwarden para Familias, para mantener sus datos seguros, incluso cuando no se encuentra en el trabajo."
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "The Bitwarden for Families plan includes"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "The Bitwarden Families plan includes"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "Acceso Premium para hasta 6 usuarios"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "Colecciones compartidas para miembros familiares"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "Shared folders for family members"
@@ -11277,12 +11248,8 @@
   "migratedKeyConnector": {
     "message": "Migrado al Conector de Clave"
   },
-  "paymentSponsored": {
-    "message": "Por favor, proporcione un método de pago para asociar con la organización. No se preocupe, no le cobraremos nada a menos que elija características adicionales o que su patrocinio expire. "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "Indica un método de pago para asociarlo a tu caja fuerte familiar. No te preocupes: no te cobraremos nada salvo que selecciones funcionalidades adicionales o que tu patrocinio caduque.",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "Indica un método de pago para asociarlo a tu caja fuerte familiar. No te preocupes: no te cobraremos nada salvo que selecciones funcionalidades adicionales o que tu patrocinio caduque."
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "La oferta de patrocinio ha caducado. Puede eliminar la organización creada para evitar un cargo al final de su prueba de 7 días. De lo contrario, puede cerrar esta petición para mantener la organización y asumir la responsabilidad de facturar."
@@ -12119,6 +12086,15 @@
   },
   "tooManyEmailsForRemainingSeats": {
     "message": "Solo quedan $COUNT$ licencias. Quita una dirección de correo electrónico o mejora tu plan.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "Only $COUNT$ seats left. Remove some email addresses, or contact support to add seats.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -15312,9 +15288,6 @@
   "secureYourInfrastructure": {
     "message": "Secure your infrastructure"
   },
-  "protectYourFamilyOrBusiness": {
-    "message": "Protect your family or business"
-  },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "Close security gaps with monitoring reports"
   },
@@ -15658,15 +15631,6 @@
   "optionalOnPremHosting": {
     "message": "Optional on-premises hosting"
   },
-  "upgradeFreeOrganization": {
-    "message": "Upgrade your $NAME$ organization ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "SSO Authentication"
   },
@@ -15759,9 +15723,6 @@
   },
   "unlimitedSharing": {
     "message": "Unlimited sharing"
-  },
-  "unlimitedCollections": {
-    "message": "Unlimited collections"
   },
   "unlimitedSharedFolders": {
     "message": "Unlimited shared folders"
@@ -17015,6 +16976,24 @@
   "familiesUnlimitedSharing": {
     "message": "Unlimited sharing - choose who sees what"
   },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
+  },
+  "premiumAccountsV2": {
+    "message": "6 Premium accounts"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Unlimited sharing with family members"
+  },
   "familiesUnlimitedCollections": {
     "message": "Unlimited family collections"
   },
@@ -17107,6 +17086,9 @@
   },
   "individualUpgradeDescriptionMessage": {
     "message": "Unlock more security features with Premium, or start sharing items with Families"
+  },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Unlock more security features with Premium, or start sharing items with Families."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "Prices exclude tax and are billed annually."
@@ -17457,9 +17439,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "Already have a subscription?"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "Open the subscription page on your Bitwarden cloud account and download your license file. Then return to this screen and upload it below."
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "Open the subscription page on your Bitwarden account and download your license file. Then return to this screen and upload it below."
@@ -19470,11 +19449,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "There are no requests waiting for your decision."
+  "pamApprovalsEmptyDescription": {
+    "message": "You have no access requests to review and approve at the moment."
   },
-  "pamInboxEmptyTitle": {
-    "message": "Inbox zero"
+  "pamApprovalsEmptyTitle": {
+    "message": "No requests need approval"
   },
   "pamInboxLoadFailed": {
     "message": "Could not load inbox"
@@ -21949,6 +21928,9 @@
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "subscriptionChangesBlocked": {
+    "message": "You cannot manage your subscription because an update has already been scheduled. To make further changes, contact support."
   },
   "resendInvite": {
     "message": "Resend invite",

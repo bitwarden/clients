@@ -1,10 +1,8 @@
-import { Component, computed, inject, OnInit } from "@angular/core";
+import { Component, computed, OnInit } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute } from "@angular/router";
 import { map } from "rxjs";
 
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { isId, OrganizationId } from "@bitwarden/common/types/guid";
 import { BreadcrumbsModule } from "@bitwarden/components";
 import { ExportComponent } from "@bitwarden/vault-export-ui";
@@ -19,11 +17,6 @@ import { SharedModule } from "../../shared";
   imports: [BreadcrumbsModule, SharedModule, ExportComponent, HeaderModule],
 })
 export class OrganizationVaultExportComponent implements OnInit {
-  protected readonly showBreadcrumbs = toSignal(
-    inject(ConfigService).getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
-
   private readonly _orgIdFromRoute = toSignal(
     this.route.params.pipe(map((p) => p["organizationId"] as OrganizationId)),
     { initialValue: "" as OrganizationId },

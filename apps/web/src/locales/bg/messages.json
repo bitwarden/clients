@@ -1912,6 +1912,12 @@
   "selectRow": {
     "message": "Избиране на реда"
   },
+  "selectionOptions": {
+    "message": "Опции за избор"
+  },
+  "selectCurrentPage": {
+    "message": "Избиране на текущата страница"
+  },
   "showingItemRange": {
     "message": "Показани: $START$ – $END$ от $TOTAL$",
     "placeholders": {
@@ -3045,6 +3051,10 @@
   "warning": {
     "message": "Внимание"
   },
+  "info": {
+    "message": "Информация",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Потвърждаване на изнасянето на трезора"
   },
@@ -3882,6 +3892,9 @@
   "importSharedFolderRequired": {
     "message": "Необходима е споделена папка."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Файлът съдържа неназначени елементи. За да продължите, преместете файла си в споделена папка."
+  },
   "importIntoOrganization": {
     "message": "Елементите ще бъдат внесени в $ORGANIZATION$.",
     "placeholders": {
@@ -3893,15 +3906,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Преместване на всички елементи в споделена папка"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Елементите не могат да бъдат внесени в $ORGANIZATION$ без споделена папка, а Вие не управлявате никакви подобни в организацията. Изберете друго местоположение.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Внасяне на $COUNT$ елемента",
@@ -5691,6 +5695,9 @@
   "contactSupportShort": {
     "message": "Свържете се с поддръжката"
   },
+  "contactSupportSentenceCase": {
+    "message": "Свържете се с поддръжката"
+  },
   "updatedPaymentMethod": {
     "message": "Обновен метод за плащане."
   },
@@ -5732,9 +5739,6 @@
   },
   "businessName": {
     "message": "Име на организация"
-  },
-  "chooseYourPlan": {
-    "message": "Избор на план"
   },
   "choosePlan": {
     "message": "Изберете план"
@@ -5834,15 +5838,6 @@
       }
     }
   },
-  "limitedCollections": {
-    "message": "До максимум $COUNT$ колекции",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
-  },
   "limitedSharedFolders": {
     "message": "Ограничено до $COUNT$ споделени папки",
     "placeholders": {
@@ -5863,9 +5858,6 @@
   },
   "addShareUnlimitedUsers": {
     "message": "Добавяне и споделяне с неограничен брой потребители"
-  },
-  "createUnlimitedCollections": {
-    "message": "Неограничен брой колекции"
   },
   "createUnlimitedSharedFolders": {
     "message": "Създавайте неограничен брой споделени папки"
@@ -10984,26 +10976,14 @@
   "sponsoredFamilies": {
     "message": "Free Bitwarden Families"
   },
-  "sponsoredBitwardenFamilies": {
-    "message": "Sponsored families"
-  },
   "sponsoredBitwardenFamiliesV2": {
     "message": "Заявки от нечленуващи"
-  },
-  "noSponsoredFamiliesMessage": {
-    "message": "Няма спонсорирани семейни планове"
   },
   "noSponsoredFamiliesMessageV2": {
     "message": "Все още няма заявки"
   },
-  "noSponsoredFamiliesDetails": {
-    "message": "Спонсорираните семейни планове за не-членове ще се показват тук"
-  },
   "noSponsoredFamiliesDetailsV2": {
     "message": "Няма заявки от нечленуващи за спонсориран Семеен план."
-  },
-  "sponsorshipFreeBitwardenFamilies": {
-    "message": "Членовете на организацията Ви могат да се възползват от безплатен семеен план за Битуорден. Можете да спонсорирате безплатния семеен план и за служителите, които не са членове на организацията Ви в Битуорден. Спонсорирането на не-членове изисква свободно място в организацията Ви."
   },
   "sponsorshipFreeBitwardenFamiliesV2": {
     "message": "Вашите членове могат да се възползват от спонсориран Семеен план. Можете да спонсорирате Семеен план за служителите си, които не са членове на Вашата организация в Битуорден, но това ще изисква да има свободни места в организацията."
@@ -11011,26 +10991,17 @@
   "sponsoredFamiliesRemoveActiveSponsorship": {
     "message": "When you remove an active sponsorship, a seat within your organization will be available after the renewal date of the sponsored organization."
   },
-  "sponsoredFamiliesEligible": {
-    "message": "You and your family are eligible for Free Bitwarden Families. Redeem with your personal email to keep your data secure even when you are not at work."
-  },
   "sponsoredFamiliesEligibleV2": {
     "message": "Вие и Вашето семейство може да се възползвате от спонсориран Семеен план, който няма да Ви струва нищо. Заявете този план с личната си е-поща, за да запазите данните си на сигурно място и отделно от своя служебен акаунт в Битуорден."
   },
   "sponsoredFamiliesEligibleCard": {
     "message": "Redeem your Free Bitwarden for Families plan today to keep your data secure even when you are not at work."
   },
-  "sponsoredFamiliesIncludeMessage": {
-    "message": "Семейният план на Битуорден включва"
-  },
   "sponsoredFamiliesIncludeMessageV2": {
     "message": "Семейният план на Битуорден включва"
   },
   "sponsoredFamiliesPremiumAccess": {
     "message": "Premium access for up to 6 users"
-  },
-  "sponsoredFamiliesSharedCollectionsForFamilyMembers": {
-    "message": "Споделени колекции за членове на семейството"
   },
   "sponsoredFamiliesSharedFoldersForFamilyMembers": {
     "message": "Споделени папки за членове на семейството"
@@ -11277,12 +11248,8 @@
   "migratedKeyConnector": {
     "message": "Migrated to Key Connector"
   },
-  "paymentSponsored": {
-    "message": "Посочете метод за плащане, който да бъде свързан с организацията. Не се притеснявайте – от него няма да бъдат изискани никакви суми, докато не изберете допълнителни функционалности или докато не изтече периода на спонсорирането Ви. "
-  },
   "paymentSponsoredFamilyVault": {
-    "message": "Посочете метод за плащане, който да бъде свързан със семейния Ви трезор. Не се притеснявайте – от него няма да бъдат изискани никакви суми, докато не изберете допълнителни функционалности или докато не изтече периода на спонсорирането Ви.",
-    "description": "VFO1 variant of paymentSponsored: 'the organization' becomes 'your family vault'."
+    "message": "Посочете метод за плащане, който да бъде свързан със семейния Ви трезор. Не се притеснявайте – от него няма да бъдат изискани никакви суми, докато не изберете допълнителни функционалности или докато не изтече периода на спонсорирането Ви."
   },
   "orgCreatedSponsorshipInvalid": {
     "message": "The sponsorship offer has expired. You may delete the organization you created to avoid a charge at the end of your 7 day trial. Otherwise you may close this prompt to keep the organization and assume billing responsibility."
@@ -12119,6 +12086,15 @@
   },
   "tooManyEmailsForRemainingSeats": {
     "message": "Остават само още $COUNT$ места. Премахнете някоя е-поща, или надградете плана си.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "tooManyEmailsForRemainingSeatsWhileBlocked": {
+    "message": "Остават само $COUNT$ места. Премахнете някои от е-пощите или се свържете с поддръжката, за да добавите още места.",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -15312,9 +15288,6 @@
   "secureYourInfrastructure": {
     "message": "Подсигурете инфраструктурата си"
   },
-  "protectYourFamilyOrBusiness": {
-    "message": "Защитете семейството или бизнеса си"
-  },
   "upgradeOrganizationCloseSecurityGaps": {
     "message": "Отстранете пропуските в сигурността с докладите за наблюдение"
   },
@@ -15658,15 +15631,6 @@
   "optionalOnPremHosting": {
     "message": "Възможност за собствен хостинг"
   },
-  "upgradeFreeOrganization": {
-    "message": "Upgrade your $NAME$ organization ",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Teams"
-      }
-    }
-  },
   "includeSsoAuthenticationMessage": {
     "message": "Еднократно удостоверяване"
   },
@@ -15759,9 +15723,6 @@
   },
   "unlimitedSharing": {
     "message": "Неограничено споделяне"
-  },
-  "unlimitedCollections": {
-    "message": "Неограничен брой колекции"
   },
   "unlimitedSharedFolders": {
     "message": "Неограничен брой споделени папки"
@@ -17015,6 +16976,24 @@
   "familiesUnlimitedSharing": {
     "message": "Неограничено споделяне – изберете кой и какво може да вижда"
   },
+  "builtInVerificationCodes": {
+    "message": "Вградени кодове за потвърждаване"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Доклади за да рисковани пароли"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Сигурно съхранение и споделяне на файлове"
+  },
+  "prioritySupport247": {
+    "message": "24-часова приоритетна поддръжка"
+  },
+  "premiumAccountsV2": {
+    "message": "6 платени акаунта"
+  },
+  "familiesUnlimitedSharingWithMembers": {
+    "message": "Неограничено споделяне с членове на семейството"
+  },
   "familiesUnlimitedCollections": {
     "message": "Неограничен брой колекции за семейства"
   },
@@ -17107,6 +17086,9 @@
   },
   "individualUpgradeDescriptionMessage": {
     "message": "Отключете още функционалности свързани със сигурността, с Платения план; или започнете да споделяте данните в трезора си със Семейния план"
+  },
+  "individualUpgradeDescriptionMessageV2": {
+    "message": "Отключете още функционалности свързани със сигурността, с Платения план; или започнете да споделяте данните в трезора си със Семейния план."
   },
   "individualUpgradeTaxInformationMessage": {
     "message": "Цените не включват данък и се заплащат веднъж годишно."
@@ -17457,9 +17439,6 @@
   },
   "alreadyHaveSubscriptionQuestion": {
     "message": "Имате ли вече абонамент?"
-  },
-  "alreadyHaveSubscriptionSelfHostedMessage": {
-    "message": "Отворете страницата за абонаменти в облачния си акаунт за Битуорден и свалете лицензния си файл. След това се върнете на този екран и го качете по-долу."
   },
   "alreadyHaveSubscriptionSelfHostedMessageV2": {
     "message": "Отворете страницата за абонаменти в акаунта си за Битуорден и свалете лицензния си файл. След това се върнете на този екран и го качете по-долу."
@@ -19470,11 +19449,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "Няма заявки чакащи решението Ви."
+  "pamApprovalsEmptyDescription": {
+    "message": "You have no access requests to review and approve at the moment."
   },
-  "pamInboxEmptyTitle": {
-    "message": "Входяща кутия без име"
+  "pamApprovalsEmptyTitle": {
+    "message": "No requests need approval"
   },
   "pamInboxLoadFailed": {
     "message": "Входящата кутия не може да бъде заредена"
@@ -21949,6 +21928,9 @@
   "cancelAnytime": {
     "message": "Можете да се откажете по всяко време",
     "description": "Reassurance under the Premium upgrade button"
+  },
+  "subscriptionChangesBlocked": {
+    "message": "Не можете да управлявате абонамента си, тъй като вече е насрочена актуализация. Ако искате да направите промени, свържете се с поддръжката."
   },
   "resendInvite": {
     "message": "Повторно изпращане на поканата",
