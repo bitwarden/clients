@@ -1265,6 +1265,10 @@ export class CipherService implements CipherServiceAbstraction {
     // Some state storage providers (e.g. Electron) don't update the state immediately, wait for next tick
     // Otherwise, subscribers to cipherViews$ can get stale data
     await new Promise((resolve) => setTimeout(resolve, 0));
+    // The extension emits nothing when the written data is identical, which leaves the cleared
+    // views null. E.g. two notifications for the same cipher. Decrypts twice when data did change.
+    // TODO: Decrypt only once. Needs a larger refactor of how writes clear the views.
+    this.redecryptCipherViewsForUser$.next(userId);
     return res;
   }
 

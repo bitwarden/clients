@@ -648,6 +648,30 @@ describe("Cipher Service", () => {
         subscription.unsubscribe();
       });
 
+      // chrome.storage does not emit when the written value is identical.
+      it("decrypts list views again after an upsert that does not emit", async () => {
+        const stored = Object.assign(new CipherData(), cipherData);
+        const encrypted = stateProvider.singleUser.getFake(mockUserId, ENCRYPTED_CIPHERS);
+        jest
+          .spyOn(encrypted, "update")
+          .mockResolvedValueOnce({ [stored.id]: stored } as Record<CipherId, CipherData>);
+        const emitted: unknown[] = [];
+        const subscription = cipherService
+          .cipherListViewsIncludingRestricted$(mockUserId)
+          .subscribe((views) => emitted.push(views));
+        await new Promise((resolve) => setTimeout(resolve));
+
+        await cipherService.upsert(stored, mockUserId);
+        await new Promise((resolve) => setTimeout(resolve));
+
+        expect(emitted).toEqual([
+          [normalListView, partialListView],
+          null,
+          [normalListView, partialListView],
+        ]);
+        subscription.unsubscribe();
+      });
+
       // Lock clears the cache before the keys stream reports the lock.
       it("keeps list views cleared after a clear that is not part of a write", async () => {
         const emitted: unknown[] = [];
