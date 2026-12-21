@@ -64,7 +64,7 @@ Invoke `e2e-dotnet-test-writing` skill (auto-detects platform) with:
 
 **Iteration**:
 
-- After each change, run `dotnet build` and `dotnet format` from `e2e/dotnet/`, then run the test with `dotnet test Bitwarden.{Platform}.Tests --filter "Description=<testmo-id>"`. If the environment and Seeder settings aren't configured, say the test wasn't run instead of reporting it as passing. Confirm the output shows the test ran (e.g. `Total tests: 1`). If no test matched the filter, report it as not run, never as passed.
+- After each change, run `dotnet build` and `dotnet format <project>` for each project changed, from `e2e/dotnet/`, then run the test with `dotnet test Bitwarden.{Platform}.Tests --filter "Description=<testmo-id>"`. If the environment and Seeder settings aren't configured, say the test wasn't run instead of reporting it as passing. Confirm the output shows the test ran (e.g. `Total tests: 1`). If no test matched the filter, report it as not run, never as passed.
 - Continue the fix, run, ask cycle until the test passes or the user chooses to stop
 - Never edit a test to make failing product code pass. Changing an assertion, expected value, or wait, or removing a check, needs a stated reason that the test itself is wrong. Otherwise report the failure as a possible product bug.
 

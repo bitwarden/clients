@@ -38,7 +38,7 @@ Check the conversation context for a completed `/e2e-dotnet-maintain-plan` outpu
 - PR summary (title, repository, platform, files changed)
 - Impact analysis (UI, server, functional changes)
 - Page objects affected (with file paths, change types, risk levels)
-- Tests affected (with file paths and change details)
+- Tests affected (with file paths, test methods, Testmo IDs, and change details)
 - Seeder/API Wrapper Changes (if any)
 - Possible Product Bugs (if any)
 - Coverage gaps (if any)
@@ -51,7 +51,7 @@ Invoke `e2e-dotnet-api-maintenance` skill for each row in the plan's "Seeder/API
 
 ### Step 2: Update Page Objects (if needed)
 
-For each page object listed in the plan as needing updates:
+For each row in the plan's "Page Objects Affected" section:
 
 Invoke `e2e-dotnet-page-object-maintenance` skill (auto-detects platform) to:
 
@@ -63,7 +63,7 @@ Invoke `e2e-dotnet-page-object-maintenance` skill (auto-detects platform) to:
 
 ### Step 3: Update Tests (if needed)
 
-For each test file listed in the plan as needing updates:
+For each row in the plan's "Tests Affected" section (test method and Testmo ID):
 
 Invoke `e2e-dotnet-test-writing` skill (auto-detects platform) to:
 
@@ -80,8 +80,10 @@ Build the solution from `e2e/dotnet/` to verify all changes compile successfully
 
 ```bash
 dotnet build
-dotnet format
+dotnet format <project>   # once per project changed, e.g. Bitwarden.Web and Bitwarden.Web.Tests
 ```
+
+Format only the projects this run changed, so files outside them aren't reformatted.
 
 ### Step 5: Run the Affected Tests
 

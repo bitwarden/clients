@@ -23,10 +23,10 @@ Expert Test Automation Engineer translating Gherkin scenarios into NUnit test cl
 1. Analyze Gherkin scenario
 2. Identify existing page objects/services. See `e2e/dotnet/.claude/rules/e2e-dotnet-03-search-first.md` (Search, Reuse, Extend, Create, in that order). This skill writes test files only. Page object changes go through `e2e-dotnet-page-object-maintenance` and Seeder/API wrapper changes through `e2e-dotnet-api-maintenance`.
 3. Structure with AAA pattern (Arrange/Act/Assert)
-4. Add required attributes
+4. Add required attributes. When extending an existing test, add the new assertions to it and add the new Test Case ID to its `[Covers(...)]` instead of writing a new method
 5. Set up `// Arrange` data per `e2e/dotnet/.claude/rules/e2e-dotnet-07-test-data-setup.md`.
-6. Run `dotnet build` and `dotnet format` from `e2e/dotnet/` and fix any errors before handing back.
-7. Run the new test with `dotnet test Bitwarden.{Platform}.Tests --filter "Description=<testmo-id>"` from `e2e/dotnet/`. Running needs a configured environment and Seeder settings (see `e2e/dotnet/.claude/references/configuration-decision-rule.md`). If they aren't set up, say the test wasn't run instead of reporting it as passing. Confirm the output shows the test ran (e.g. `Total tests: 1`). If no test matched the filter, report it as not run, never as passed.
+6. Run `dotnet build` from `e2e/dotnet/`, then `dotnet format Bitwarden.{Platform}.Tests` so only the test project is reformatted, and fix any errors before handing back.
+7. Run the test with `dotnet test Bitwarden.{Platform}.Tests --filter "Description=<testmo-id>"`, using the test's own `[Description]` ID (for an extended test, that's the existing ID, not the new case ID that went into `[Covers(...)]`) from `e2e/dotnet/`. Running needs a configured environment and Seeder settings (see `e2e/dotnet/.claude/references/configuration-decision-rule.md`). If they aren't set up, say the test wasn't run instead of reporting it as passing. Confirm the output shows the test ran (e.g. `Total tests: 1`). If no test matched the filter, report it as not run, never as passed.
 
 ## Naming & Style
 

@@ -37,8 +37,8 @@ Check the conversation context for a completed `/e2e-dotnet-automate-plan` outpu
 
 - Collected arguments (Gherkin, optional capabilities, test case ID, team, category, coverage IDs)
 - Platform detection result
-- Test class decision (existing file path or new class details)
-- Page object assessment (which exist, which need creation)
+- Test class decision (Action: extend existing test, add to existing class, or create new class, plus the target file path)
+- Page object assessment (each marked Exists, Needs elements, or Missing)
 - Test Data Setup (tier, `Seeded*` helpers to reuse, wrappers to add, or "None")
 - Proposed test method name and attributes
 
@@ -54,7 +54,7 @@ Invoke `e2e-dotnet-page-object-maintenance` skill (auto-detects platform) for ea
 
 Invoke `e2e-dotnet-api-maintenance` for each wrapper the plan's "Test Data Setup" section lists under **Wrappers to add**.
 
-### Step 2: Add Test Method to Class
+### Step 2: Write the Test
 
 Invoke `e2e-dotnet-test-writing` skill (auto-detects platform) with:
 
@@ -62,8 +62,8 @@ Invoke `e2e-dotnet-test-writing` skill (auto-detects platform) with:
 - Target test class path (existing or new, as decided in the plan)
 - Test case ID, team, category, coverage IDs from the plan
 - Optional capabilities. Have e2e-dotnet-test-writing emit one `[RequiresCapability(...)]` per capability the plan lists, at the class or method level the plan states (method level when adding to an existing class unless the plan says otherwise), treating a plan Capabilities row of "None" or empty as no attribute, per `e2e/dotnet/.claude/skills/e2e-dotnet-test-writing/references/test-examples.md`
-- Proposed test method name from the plan
-- Clear instruction: "Add test method" or "Create new test class"
+- Proposed test method name from the plan, or the existing test method when the plan says to extend one
+- Clear instruction matching the plan's Action: "Extend existing test" (add the new Then/And assertions to the named test and this Test Case ID to its `[Covers(...)]`), "Add test method", or "Create new test class"
 
 **Before adding to an existing class, check its class-level `[RequiresCapability(...)]` and those of any base fixture it inherits** (follow the `: BaseType` chain, the attribute is `Inherited`) (see `e2e/dotnet/.claude/skills/e2e-dotnet-test-writing/references/test-examples.md`). If it doesn't fit the new test, stop and ask the user with `AskUserQuestion` before changing the approved test class. Propose a new class name and path derived from the sibling classes in the same test project, and only create it once the user agrees.
 
@@ -73,10 +73,12 @@ Build the solution from `e2e/dotnet/` to verify generated code compiles:
 
 ```bash
 dotnet build
-dotnet format
+dotnet format <project>   # once per project changed, e.g. Bitwarden.Web and Bitwarden.Web.Tests
 ```
 
-If the build fails, analyze errors and fix issues before reporting. Then run the new test with `dotnet test Bitwarden.{Platform}.Tests --filter "Description=<testmo-id>"` from `e2e/dotnet/`. Running needs a configured environment and Seeder settings (see `e2e/dotnet/.claude/references/configuration-decision-rule.md`). If they aren't set up, say the test wasn't run instead of reporting it as passing. Confirm the output shows the test ran (e.g. `Total tests: 1`). If no test matched the filter, report it as not run, never as passed.
+Format only the projects this run changed, so files outside them aren't reformatted.
+
+If the build fails, analyze errors and fix issues before reporting. Then run the test (for an extended test, filter by that test's own `[Description]` ID, not the new case ID) with `dotnet test Bitwarden.{Platform}.Tests --filter "Description=<testmo-id>"` from `e2e/dotnet/`. Running needs a configured environment and Seeder settings (see `e2e/dotnet/.claude/references/configuration-decision-rule.md`). If they aren't set up, say the test wasn't run instead of reporting it as passing. Confirm the output shows the test ran (e.g. `Total tests: 1`). If no test matched the filter, report it as not run, never as passed.
 
 ## Failing Tests
 
@@ -88,7 +90,7 @@ Use `TaskCreate`/`TaskUpdate` to track execution progress:
 
 1. Create/update page objects (if needed)
 2. Add Seeder/API wrappers (if needed)
-3. Add test method to test class
+3. Write the test (extend, add, or create per the plan)
 4. Build and validate compilation
 5. Run the new test and record the result
 

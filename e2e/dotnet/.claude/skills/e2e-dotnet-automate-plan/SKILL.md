@@ -120,11 +120,14 @@ Skip for CLI, which has no page objects (tests call `bw` through `Bitwarden.Comm
 1. List each page or component the Gherkin steps touch.
 2. Search `**/Bitwarden.{Platform}/PageObjects/**/*.cs` for each one, and read the matches to see which elements and methods already exist.
 3. Mark each as **Exists**, **Needs elements** (name the missing elements), or **Missing**. Don't guess selectors here. `e2e-dotnet-page-object-maintenance` finds them during execution.
-4. Plan the `// Arrange` data per `e2e/dotnet/.claude/rules/e2e-dotnet-07-test-data-setup.md`: the tier, the `Seeded*` helpers to reuse, and any Seeder scene or API controller wrapper that's missing and needs adding.
 
-### Step 4: Write the Plan
+### Step 4: Plan Test Data
 
-Fill in every section of the Output Format below from Steps 0 to 3, then stop. Don't write code. The user reviews the plan and runs `/e2e-dotnet-automate-execute`.
+For every platform, including CLI, plan the `// Arrange` data per `e2e/dotnet/.claude/rules/e2e-dotnet-07-test-data-setup.md`: the tier, the `Seeded*` helpers to reuse, and any Seeder scene or API controller wrapper that's missing and needs adding.
+
+### Step 5: Write the Plan
+
+Fill in every section of the Output Format below from Steps 0 to 4, then stop. Don't write code. The user reviews the plan and runs `/e2e-dotnet-automate-execute`.
 
 ## Task Management
 
@@ -133,7 +136,8 @@ Use `TaskCreate`/`TaskUpdate` to track analysis progress:
 1. Collect required arguments
 2. Analyze Gherkin and identify platform
 3. Search for existing test classes and page objects
-4. Generate automation plan
+4. Plan test data
+5. Generate automation plan
 
 ## Error Handling
 
@@ -184,7 +188,7 @@ Use `TaskCreate`/`TaskUpdate` to track analysis progress:
 
 #### Proposed Test Method
 
-- **Name**: `User_can_set_Vault_Timeout_to_15_minutes`
+- **Name**: `User_can_set_Vault_Timeout_to_15_minutes` (when extending, the existing test method and its Testmo ID; this case goes in its `[Covers(...)]`)
 - **Pattern**: Login, Navigate, Interact, Assert
 - **Attributes**: `[Description("45678")]`, `[Category("Regression")]`, `[Team(Team.Vault)]` (+ `[RequiresCapability(...)]` if gated, state class- or method-level)
 
