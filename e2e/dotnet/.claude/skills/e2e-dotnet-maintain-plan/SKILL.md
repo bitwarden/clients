@@ -77,7 +77,7 @@ Use `gh pr view <number> --repo <owner/repo>` and `gh pr diff <number> --repo <o
 - List page object files that would need selector updates
 - Document specific elements that would need changes
 - Note new elements needed for new UI components
-- For CLI, skip page objects and list affected command extensions in `Bitwarden.CommandLine/Extensions/CommandExtensions/` in the Page Objects Affected table
+- For CLI, skip page objects and list affected command extensions in `Bitwarden.CommandLine/Extensions/CommandExtensions/` in the CLI Command Extensions Affected section
 
 **Tests**:
 
@@ -157,6 +157,10 @@ Use `TaskCreate`/`TaskUpdate` to track analysis progress:
 - **Features Removed**: Deprecated functionality
 
 ### Test Automation Impact
+
+#### CLI Command Extensions Affected
+
+CLI only. List each command extension whose `bw` command, flags, or output the PR changes, with the file, the change, and the reason (or "None").
 
 #### Page Objects Affected
 

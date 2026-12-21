@@ -38,6 +38,7 @@ Check the conversation context for a completed `/e2e-dotnet-maintain-plan` outpu
 - PR summary (title, repository, platform, files changed)
 - Impact analysis (UI, server, functional changes)
 - Page objects affected (with file paths, change types, risk levels)
+- CLI command extensions affected (CLI only, or "None")
 - Tests affected (with file paths, test methods, Testmo IDs, and change details)
 - Seeder/API Wrapper Changes (if any)
 - Possible Product Bugs (if any)
@@ -60,6 +61,8 @@ Invoke `e2e-dotnet-page-object-maintenance` skill (auto-detects platform) to:
 - Remove elements for deleted UI components
 
 **Before modifying**: Re-verify the page object still matches the plan's assessment (files may have changed).
+
+For CLI, edit each row in the plan's "CLI Command Extensions Affected" section directly in `Bitwarden.CommandLine/Extensions/CommandExtensions/`. Page-object maintenance doesn't cover CLI, which has no page objects.
 
 ### Step 3: Update Tests (if needed)
 
@@ -95,7 +98,7 @@ If the build fails, analyze errors and fix issues before reporting.
 Use `TaskCreate`/`TaskUpdate` to track execution progress:
 
 1. Update Seeder wrappers (if needed)
-2. Update page objects (if needed)
+2. Update page objects or CLI command extensions (if needed)
 3. Update test methods (if needed)
 4. Build and validate compilation
 5. Run affected tests and record results

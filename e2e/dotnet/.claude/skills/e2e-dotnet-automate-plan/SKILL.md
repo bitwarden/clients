@@ -1,6 +1,6 @@
 ---
 name: e2e-dotnet-automate-plan
-description: "Analyzes Gherkin scenarios to plan a .NET end-to-end test in `e2e/dotnet/`. Identifies platform, finds existing test classes, assesses which page objects and elements exist. Outputs a structured plan for user review before code generation. Applies only to the .NET suite in `e2e/dotnet/`. Playwright tests in `e2e/playwright/` use `writing-end-to-end-tests` instead."
+description: "Use when the user wants to automate a Gherkin or Testmo scenario as a new .NET end-to-end test, e.g. 'automate Testmo case 20900' or 'plan an e2e/dotnet test for this Gherkin'. Plans before any code is written. Identifies platform, finds existing test classes, assesses which page objects and elements exist. Outputs a structured plan for user review before code generation. Applies only to the .NET suite in `e2e/dotnet/`. Playwright tests in `e2e/playwright/` use `writing-end-to-end-tests` instead."
 category: automation
 allowed-tools: [Read, Glob, Grep, AskUserQuestion, TaskCreate, TaskUpdate, TaskList, TaskGet]
 user-invocable: true
