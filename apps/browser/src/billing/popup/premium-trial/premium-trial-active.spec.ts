@@ -1,6 +1,6 @@
 import { Signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, Subject } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
@@ -55,6 +55,14 @@ describe("injectPremiumTrialActive", () => {
 
   it("is false once the trial has ended", () => {
     trials.get(userId)!.next(trial(PremiumTrialStatus.Ended));
+
+    expect(create()()).toBe(false);
+  });
+
+  it("is false until the trial has loaded", () => {
+    TestBed.overrideProvider(BillingAccountProfileStateService, {
+      useValue: { premiumTrial$: () => new Subject<PremiumTrial | null>() },
+    });
 
     expect(create()()).toBe(false);
   });
