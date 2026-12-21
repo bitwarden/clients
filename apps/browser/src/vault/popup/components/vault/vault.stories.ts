@@ -677,8 +677,9 @@ const buildProviders = (args: StoryArgs) => {
     {
       provide: PremiumTrialWelcomeService,
       useValue: {
+        // `undefined` is a welcome closed without a choice; `null` is no welcome.
         conditionallyOpen: async (): Promise<null | undefined> =>
-          args.premiumTrialWelcomeClosed ? null : undefined,
+          args.premiumTrialWelcomeClosed ? undefined : null,
       },
     },
     // The trial's teal dots: on the chip once the welcome has been shown.
