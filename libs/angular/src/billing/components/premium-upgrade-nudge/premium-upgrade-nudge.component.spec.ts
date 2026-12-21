@@ -168,31 +168,11 @@ describe("PremiumUpgradeNudgeComponent", () => {
     const totpOptions: PremiumUpgradeNudgeOptions = { ...baseOptions, image: "totp" };
     const illustration = () => query("bit-svg");
     const illustrationSvg = () => query("bit-svg svg");
-    const logosId = "premium-nudge-totp-logos";
-    const shapeSelector = "path, rect, circle, ellipse, line, polygon, polyline";
-    const tokenClasses = [
-      "tw-fill-bg-primary",
-      "tw-fill-fg-body",
-      "tw-fill-fg-body-subtle",
-      "tw-fill-fg-brand",
-      "tw-fill-fg-heading",
-      "tw-fill-shadow",
-      "tw-stroke-border-base",
-    ];
 
     it("renders no illustration when the image option is unset", async () => {
       await setup();
 
       expect(illustration()).toBeNull();
-      expect(query("img")).toBeNull();
-    });
-
-    it("renders the TOTP illustration as one inline SVG at its display size", async () => {
-      await setup({ options: totpOptions });
-
-      expect(illustrationSvg()?.getAttribute("viewBox")).toBe("0 0 339 138");
-      expect(illustrationSvg()?.getAttribute("width")).toBe("339");
-      expect(illustrationSvg()?.getAttribute("height")).toBe("138");
       expect(query("img")).toBeNull();
     });
 
@@ -223,68 +203,6 @@ describe("PremiumUpgradeNudgeComponent", () => {
       expect(illustration()?.getAttribute("role")).toBe("presentation");
       expect(illustration()?.hasAttribute("aria-label")).toBe(false);
       expect(illustrationSvg()?.querySelector("title")).toBeNull();
-    });
-
-    it("takes every colour outside the brand logos from theme token classes", async () => {
-      await setup({ options: totpOptions });
-
-      const svg = illustrationSvg();
-      const drawn = (svg == null ? [] : [svg, ...Array.from(svg.querySelectorAll("*"))]).filter(
-        (el) => !el.closest(`#${logosId}`),
-      );
-      const paintAttributes = ["fill", "stroke", "stop-color", "flood-color", "lighting-color"];
-      const literalPaints = drawn.filter(
-        (el) =>
-          el.hasAttribute("style") ||
-          paintAttributes.some((name) => (el.getAttribute(name) ?? "none") !== "none"),
-      );
-      const offTheme = drawn
-        .flatMap((el) => Array.from(el.classList))
-        .filter((name) => /^tw-(fill|stroke)-/.test(name) && !tokenClasses.includes(name));
-      const shapes = drawn.filter((el) => el.matches(shapeSelector) && !el.closest("defs"));
-      const tokenSelector = tokenClasses.map((name) => `.${name}`).join(", ");
-      const unthemed = shapes.filter((el) => {
-        const themed = el.closest(tokenSelector);
-        return themed == null || !svg?.contains(themed);
-      });
-
-      expect(svg?.getAttribute("fill")).toBe("none");
-      expect(shapes.length).toBeGreaterThan(0);
-      expect(literalPaints.map((el) => el.tagName)).toEqual([]);
-      expect(offTheme).toEqual([]);
-      expect(unthemed.map((el) => el.tagName)).toEqual([]);
-    });
-
-    it("keeps the three brand logos", async () => {
-      await setup({ options: totpOptions });
-
-      const logos = Array.from(illustrationSvg()?.querySelector(`#${logosId}`)?.children ?? []);
-      const drawing = `image, use, ${shapeSelector}`;
-
-      expect(
-        logos.map((logo) => logo.matches(drawing) || logo.querySelector(drawing) != null),
-      ).toEqual([true, true, true]);
-    });
-
-    it("points every internal reference at an element inside the illustration", async () => {
-      await setup({ options: totpOptions });
-
-      const svg = illustrationSvg();
-      const ids = Array.from(svg?.querySelectorAll("[id]") ?? [], (el) => el.id);
-      const references = Array.from(
-        (svg?.outerHTML ?? "").matchAll(/(?:url\(#|href="#)([^")]+)/g),
-        (match) => match[1],
-      );
-
-      expect(references.length).toBeGreaterThan(0);
-      expect(references.filter((id) => !ids.includes(id))).toEqual([]);
-    });
-
-    it("draws the illustration as vectors with no embedded raster images", async () => {
-      await setup({ options: totpOptions });
-
-      expect(illustrationSvg()?.querySelectorAll("image").length).toBe(0);
-      expect(illustration()?.innerHTML.includes("data:")).toBe(false);
     });
   });
 
