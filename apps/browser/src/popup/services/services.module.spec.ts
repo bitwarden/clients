@@ -13,6 +13,7 @@ import {
   PremiumTrialBerryService,
 } from "../../billing/popup/premium-trial/premium-trial-berry.service";
 import { PremiumTrialChipBerry } from "../../billing/popup/premium-trial/premium-trial-chip-berry";
+import { PREMIUM_TRIAL_MENU_BERRIES } from "../../billing/popup/premium-trial/premium-trial-menu-berry.component";
 import { PremiumTrialProgressService } from "../../billing/popup/premium-trial/premium-trial-progress.service";
 import { PremiumTrialTourService } from "../../billing/popup/premium-trial/premium-trial-tour.service";
 import { BrowserPremiumUpgradePromptService } from "../../billing/popup/services/browser-premium-upgrade-prompt.service";
@@ -60,5 +61,12 @@ describe("ServicesModule", () => {
   it("provides the trial chip's teal dot app-wide", () => {
     // Optional for the chip, so leaving this out would not throw: the dot would just never show.
     expect(TestBed.inject(PremiumTrialChipBerry)).toBeInstanceOf(BrowserPremiumTrialChipBerry);
+  });
+
+  it("provides the item menu's teal dots app-wide", () => {
+    // Optional for the item menu, so leaving this out would not throw: the dots would never show.
+    expect(TestBed.inject(PREMIUM_TRIAL_MENU_BERRIES)).toBe(
+      TestBed.inject(PremiumTrialBerryService),
+    );
   });
 });

@@ -10,7 +10,9 @@ import {
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { FakeStateProvider, mockAccountServiceWith } from "@bitwarden/common/spec";
-import { UserId } from "@bitwarden/common/types/guid";
+import { CipherId, UserId } from "@bitwarden/common/types/guid";
+import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { CipherData } from "@bitwarden/common/vault/models/data/cipher.data";
 import { StateProvider } from "@bitwarden/state";
 
 import {
@@ -18,6 +20,7 @@ import {
   PREMIUM_TRIAL_BERRIES_CLEARED,
   PremiumTrialBerry,
   PremiumTrialBerryService,
+  PremiumTrialItemCoachMark,
 } from "./premium-trial-berry.service";
 import {
   PremiumTrialTourStop,
@@ -45,7 +48,18 @@ describe("PremiumTrialBerryService", () => {
     daysRemaining: 0,
     lengthDays: 30,
   };
-  const { Chip, HealthTab, SendTab } = PremiumTrialBerry;
+  const {
+    Chip,
+    HealthTab,
+    SendTab,
+    ShareViaLinkMoreOptions,
+    AttachmentsMoreOptions,
+    AttachmentsEdit,
+    ArchiveMoreOptions,
+  } = PremiumTrialBerry;
+  const itemId = "item-1" as CipherId;
+  const otherItemId = "item-2" as CipherId;
+  const liveItem = { deletedDate: null, archivedDate: null } as unknown as CipherData;
   const nothingTried: PremiumTrialProgress = {
     health: false,
     shareViaLink: false,
@@ -58,6 +72,7 @@ describe("PremiumTrialBerryService", () => {
   let trial$: BehaviorSubject<PremiumTrial | null>;
   let progress$: BehaviorSubject<PremiumTrialProgress>;
   let progressSubscriptions: number;
+  let ciphers$: BehaviorSubject<Record<CipherId, CipherData>>;
   let stateProvider: FakeStateProvider;
   let sut: PremiumTrialBerryService;
 
@@ -71,6 +86,10 @@ describe("PremiumTrialBerryService", () => {
     trial$ = new BehaviorSubject<PremiumTrial | null>(activeTrial);
     progress$ = new BehaviorSubject<PremiumTrialProgress>(nothingTried);
     progressSubscriptions = 0;
+    ciphers$ = new BehaviorSubject<Record<CipherId, CipherData>>({
+      [itemId]: liveItem,
+      [otherItemId]: liveItem,
+    } as Record<CipherId, CipherData>);
     const accountService = mockAccountServiceWith(userId);
     stateProvider = new FakeStateProvider(accountService);
 
@@ -93,6 +112,7 @@ describe("PremiumTrialBerryService", () => {
               }),
           },
         },
+        { provide: CipherService, useValue: { ciphers$: () => ciphers$ } },
         { provide: StateProvider, useValue: stateProvider },
       ],
     });
@@ -159,10 +179,87 @@ describe("PremiumTrialBerryService", () => {
     expect(await visible()).toEqual([SendTab]);
   });
 
-  it("has no dot for the share via link coach mark, whose target cannot carry one yet", async () => {
+  it('puts no dot on an item\'s "..." before a coach mark has pointed at one', async () => {
     await coachMarksShown(PremiumTrialTourStop.ShareViaLink);
 
     expect(await visible()).toEqual([]);
+  });
+
+  it("puts a dot on the item the share via link coach mark pointed at", async () => {
+    await coachMarksShown(PremiumTrialTourStop.ShareViaLink);
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.ShareViaLink, itemId);
+
+    expect(await visible()).toEqual([ShareViaLinkMoreOptions]);
+  });
+
+  it("puts dots on the item's \"...\" and its menu's Edit once the File attachments coach mark has pointed at it", async () => {
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.FileAttachments, itemId);
+
+    expect(await visible()).toEqual([AttachmentsMoreOptions, AttachmentsEdit]);
+  });
+
+  it("puts a dot on the item the Archive coach mark pointed at", async () => {
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.Archive, itemId);
+
+    expect(await visible()).toEqual([ArchiveMoreOptions]);
+  });
+
+  it.each([
+    [PremiumTrialItemCoachMark.FileAttachments, "fileAttachments"],
+    [PremiumTrialItemCoachMark.Archive, "archive"],
+  ] as const)(
+    "drops the %s coach mark's dots once the feature has been tried",
+    async (coachMark, feature) => {
+      await sut.pointAt(userId, coachMark, itemId);
+      progress$.next({ ...nothingTried, [feature]: true });
+
+      expect(await visible()).toEqual([]);
+    },
+  );
+
+  it.each([
+    ["deleted", { deletedDate: "2026-12-01T00:00:00Z" }],
+    ["archived", { archivedDate: "2026-12-01T00:00:00Z" }],
+  ])("drops a coach mark's dots once the item it pointed at is %s", async (_, change) => {
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.Archive, itemId);
+    ciphers$.next({ [itemId]: { ...liveItem, ...change } } as Record<CipherId, CipherData>);
+
+    expect(await visible()).toEqual([]);
+  });
+
+  it("drops a coach mark's dots once the item it pointed at is gone, so later dots can show", async () => {
+    await coachMarksShown(PremiumTrialTourStop.ShareViaLink, PremiumTrialTourStop.SendFiles);
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.ShareViaLink, itemId);
+    ciphers$.next({});
+
+    expect(await visible()).toEqual([SendTab]);
+  });
+
+  it('keeps the File attachments dots when only the "..." dot has been cleared', async () => {
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.FileAttachments, itemId);
+
+    await sut.clear(userId, AttachmentsMoreOptions);
+
+    expect(await visible()).toEqual([AttachmentsEdit]);
+  });
+
+  it("moves a coach mark's dot to the item it points at when it opens again", async () => {
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.Archive, itemId);
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.Archive, otherItemId);
+
+    expect(await firstValueFrom(sut.itemMenuDots$(userId))).toEqual({
+      due: new Set([ArchiveMoreOptions]),
+      pointed: { archive: otherItemId },
+    });
+  });
+
+  it("gives the item menus the dots due and the item each one belongs on", async () => {
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.FileAttachments, itemId);
+
+    expect(await firstValueFrom(sut.itemMenuDots$(userId))).toEqual({
+      due: new Set([AttachmentsMoreOptions, AttachmentsEdit]),
+      pointed: { fileAttachments: itemId },
+    });
   });
 
   describe("showing dots one step after another", () => {

@@ -7,10 +7,13 @@ import { BehaviorSubject, of, Subject } from "rxjs";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { CipherId } from "@bitwarden/common/types/guid";
 import { PopoverComponent, PopoverRef, PopoverService } from "@bitwarden/components";
 import { CoachmarkService } from "@bitwarden/vault";
 
+import { PremiumTrialBerryService } from "./premium-trial-berry.service";
 import { PremiumTrialFirstRunService } from "./premium-trial-first-run.service";
+import { PremiumTrialItemMenuAnchors } from "./premium-trial-item-menu-anchors.service";
 import { PremiumTrialTourStop } from "./premium-trial-progress.service";
 import { PremiumTrialTourComponent } from "./premium-trial-tour.component";
 import {
@@ -26,6 +29,7 @@ import {
 class HostComponent {}
 
 describe("PremiumTrialTourComponent", () => {
+  const itemId = "item-1" as CipherId;
   const { Health, ShareViaLink, SendFiles } = PremiumTrialTourStop;
   const { FileAttachments, Archive } = PremiumTrialExploreCoachMark;
 
@@ -34,6 +38,8 @@ describe("PremiumTrialTourComponent", () => {
   let requested$: BehaviorSubject<PremiumTrialExploreCoachMark | null>;
   let afterAllClosed$: Subject<void> | undefined;
   let tourRunning: boolean;
+  let itemMenuAnchors: PremiumTrialItemMenuAnchors;
+  let premiumTrialBerryService: MockProxy<PremiumTrialBerryService>;
   let premiumTrialTourService: MockProxy<PremiumTrialTourService>;
   let popoverService: MockProxy<PopoverService>;
   let popoverRef: MockProxy<PopoverRef>;
@@ -90,6 +96,8 @@ describe("PremiumTrialTourComponent", () => {
         { provide: LogService, useValue: logService },
         { provide: PopoverService, useValue: popoverService },
         { provide: PremiumTrialFirstRunService, useValue: { ready } },
+        { provide: PremiumTrialBerryService, useValue: premiumTrialBerryService },
+        { provide: PremiumTrialItemMenuAnchors, useValue: itemMenuAnchors },
         { provide: PremiumTrialTourService, useValue: premiumTrialTourService },
       ],
     });
@@ -111,6 +119,9 @@ describe("PremiumTrialTourComponent", () => {
     afterAllClosed$ = undefined;
     tourRunning = false;
     requested$ = new BehaviorSubject<PremiumTrialExploreCoachMark | null>(null);
+    itemMenuAnchors = new PremiumTrialItemMenuAnchors();
+    premiumTrialBerryService = mock<PremiumTrialBerryService>();
+    premiumTrialBerryService.pointAt.mockResolvedValue();
     premiumTrialTourService = mock<PremiumTrialTourService>();
     Object.defineProperty(premiumTrialTourService, "requested$", { value: requested$ });
     premiumTrialTourService.clearRequest.mockImplementation(() => requested$.next(null));
@@ -144,6 +155,25 @@ describe("PremiumTrialTourComponent", () => {
     await render();
 
     expect(popoverService.open).toHaveBeenCalledWith(expect.anything(), tab, { position });
+  });
+
+  it("records the item the share via link coach mark points at", async () => {
+    const button = addItem();
+    itemMenuAnchors.register(itemId, button);
+    dueStop$.next(ShareViaLink);
+
+    await render();
+
+    expect(premiumTrialBerryService.pointAt).toHaveBeenCalledWith("user-1", ShareViaLink, itemId);
+  });
+
+  it("records no item for a coach mark that points at a tab", async () => {
+    addTab("/tabs/health");
+    dueStop$.next(Health);
+
+    await render();
+
+    expect(premiumTrialBerryService.pointAt).not.toHaveBeenCalled();
   });
 
   it("points the share via link coach mark at the first item's more options button", async () => {
@@ -278,6 +308,36 @@ describe("PremiumTrialTourComponent", () => {
       expect(popoverService.open).toHaveBeenCalledTimes(1);
       expect(premiumTrialTourService.clearRequest).toHaveBeenCalledTimes(1);
       expect(premiumTrialTourService.markShown).not.toHaveBeenCalled();
+    });
+
+    it("records the item it points at, which brings in that item's teal dot", async () => {
+      const button = addItem();
+      itemMenuAnchors.register(itemId, button);
+      requested$.next(Archive);
+      await render();
+
+      expect(premiumTrialBerryService.pointAt).toHaveBeenCalledWith("user-1", Archive, itemId);
+    });
+
+    it("follows the item it points at to the button built when its row comes back", async () => {
+      const button = addItem();
+      const remove = itemMenuAnchors.register(itemId, button);
+      requested$.next(Archive);
+      await render();
+
+      const target = popoverService.open.mock.calls[0][1] as () => HTMLElement | undefined;
+      remove();
+      expect(target()).toBeUndefined();
+      const rebuilt = document.createElement("button");
+      itemMenuAnchors.register(itemId, rebuilt);
+      expect(target()).toBe(rebuilt);
+    });
+
+    it("records nothing when there is no item to point at", async () => {
+      requested$.next(Archive);
+      await render();
+
+      expect(premiumTrialBerryService.pointAt).not.toHaveBeenCalled();
     });
 
     it("shows again each time it is asked for", async () => {

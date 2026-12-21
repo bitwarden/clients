@@ -10,6 +10,7 @@ import {
   map,
   Observable,
   of,
+  shareReplay,
   startWith,
   switchMap,
 } from "rxjs";
@@ -20,7 +21,8 @@ import {
   BillingAccountProfileStateService,
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
-import { UserId } from "@bitwarden/common/types/guid";
+import { CipherId, UserId } from "@bitwarden/common/types/guid";
+import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { BILLING_DISK, StateProvider, UserKeyDefinition } from "@bitwarden/state";
 
 import { PremiumTrialChipBerry } from "./premium-trial-chip-berry";
@@ -36,6 +38,13 @@ export const PremiumTrialBerry = Object.freeze({
   Chip: "chip",
   HealthTab: "healthTab",
   SendTab: "sendTab",
+  // The coach marks for item actions point at the first item's "..." button. Each feature's dot
+  // there is its own, so clearing one leaves the others due.
+  ShareViaLinkMoreOptions: "shareViaLinkMoreOptions",
+  AttachmentsMoreOptions: "attachmentsMoreOptions",
+  /** On "Edit" in an item's "..." menu, the way to the item's attachments. */
+  AttachmentsEdit: "attachmentsEdit",
+  ArchiveMoreOptions: "archiveMoreOptions",
 } as const);
 export type PremiumTrialBerry = (typeof PremiumTrialBerry)[keyof typeof PremiumTrialBerry];
 
@@ -53,19 +62,54 @@ export const PREMIUM_TRIAL_BERRIES_CLEARED = new UserKeyDefinition<PremiumTrialB
   },
 );
 
+/** The coach marks that point at an item's "..." button, each of which leaves a dot there. */
+export const PremiumTrialItemCoachMark = Object.freeze({
+  ShareViaLink: "shareViaLink",
+  FileAttachments: "fileAttachments",
+  Archive: "archive",
+} as const);
+export type PremiumTrialItemCoachMark =
+  (typeof PremiumTrialItemCoachMark)[keyof typeof PremiumTrialItemCoachMark];
+
+/** The dot each item coach mark leaves on the "..." button of the item it pointed at. */
+export const ITEM_COACH_MARK_BERRIES: Record<PremiumTrialItemCoachMark, PremiumTrialBerry> = {
+  shareViaLink: PremiumTrialBerry.ShareViaLinkMoreOptions,
+  fileAttachments: PremiumTrialBerry.AttachmentsMoreOptions,
+  archive: PremiumTrialBerry.ArchiveMoreOptions,
+};
+
+/**
+ * The item each item coach mark pointed at when it last opened for an account on this device. The
+ * item is chosen once, as the coach mark opens, so its dot stays on that item however the list is
+ * scrolled. Cleared on logout, like the vault's other per-item local data.
+ */
+export const PREMIUM_TRIAL_POINTED_ITEMS = new UserKeyDefinition<
+  Partial<Record<PremiumTrialItemCoachMark, CipherId>>
+>(BILLING_DISK, "premiumTrialPointedItems", {
+  deserializer: (pointed) => pointed,
+  clearOn: ["logout"],
+});
+
+/** The trial's dots that are due on an item's menu, and the item each "..." dot belongs on. */
+export type PremiumTrialItemMenuDots = {
+  due: ReadonlySet<PremiumTrialBerry>;
+  pointed: Partial<Record<PremiumTrialItemCoachMark, CipherId>>;
+};
+
 /**
  * Decides where the reverse Premium trial's teal dots show.
  *
  * A dot marks the way back to something the user was pointed at: the chip once the welcome has
- * been shown, the Health tab once its coach mark has been shown, the Send tab and "Create Send"
- * once theirs has. Dots show one step after another, not all at once: the next step's dots wait
- * until the one before has gone. A dot goes when the user selects what it sits on, or tries the
- * feature.
+ * been shown, a tab or an item's "..." button once the coach mark for its feature has been shown,
+ * and the item menu's "Edit" once the File attachments coach mark has been shown. Dots show one
+ * step after another, not all at once: the next step's dots wait until the one before has gone.
+ * A dot goes when the user selects what it sits on, or tries the feature.
  */
 @Injectable({ providedIn: "root" })
 export class PremiumTrialBerryService {
   private readonly accountService = inject(AccountService);
   private readonly billingAccountProfileStateService = inject(BillingAccountProfileStateService);
+  private readonly cipherService = inject(CipherService);
   private readonly premiumTrialProgressService = inject(PremiumTrialProgressService);
   private readonly router = inject(Router);
   private readonly stateProvider = inject(StateProvider);
@@ -113,14 +157,29 @@ export class PremiumTrialBerryService {
               this.stateProvider.getUser(userId, PREMIUM_TRIAL_TOUR).state$,
               this.premiumTrialProgressService.progress$(userId),
               this.stateProvider.getUser(userId, PREMIUM_TRIAL_BERRIES_CLEARED).state$,
+              this.pointedItems$(userId),
             ]).pipe(
-              map(([welcomeShown, tour, progress, cleared]) => {
+              map(([welcomeShown, tour, progress, cleared, pointed]) => {
                 const pointedAt = (feature: PremiumTrialTourStop) =>
                   (tour?.shown.includes(feature) ?? false) && !progress[feature];
+                // An item coach mark's dots are due while the item it pointed at is still in the
+                // vault and its feature is untried.
+                const pointedAtItem = (coachMark: PremiumTrialItemCoachMark) =>
+                  pointed[coachMark] != null && !progress[coachMark];
                 const steps: PremiumTrialBerry[][] = [
                   welcomeShown ? [PremiumTrialBerry.Chip] : [],
                   pointedAt(PremiumTrialTourStop.Health) ? [PremiumTrialBerry.HealthTab] : [],
+                  pointedAt(PremiumTrialTourStop.ShareViaLink) &&
+                  pointedAtItem(PremiumTrialItemCoachMark.ShareViaLink)
+                    ? [PremiumTrialBerry.ShareViaLinkMoreOptions]
+                    : [],
                   pointedAt(PremiumTrialTourStop.SendFiles) ? [PremiumTrialBerry.SendTab] : [],
+                  pointedAtItem(PremiumTrialItemCoachMark.FileAttachments)
+                    ? [PremiumTrialBerry.AttachmentsMoreOptions, PremiumTrialBerry.AttachmentsEdit]
+                    : [],
+                  pointedAtItem(PremiumTrialItemCoachMark.Archive)
+                    ? [PremiumTrialBerry.ArchiveMoreOptions]
+                    : [],
                 ];
                 return steps.map((step) =>
                   step.filter((berry) => !(cleared ?? []).includes(berry)),
@@ -128,6 +187,61 @@ export class PremiumTrialBerryService {
               }),
             )
           : of([] as PremiumTrialBerry[][]),
+      ),
+    );
+  }
+
+  /**
+   * Records the item an item coach mark is pointing at, which brings in its dots. A coach mark that
+   * opens again points at the item then on top, and its dot follows.
+   */
+  async pointAt(
+    userId: UserId,
+    coachMark: PremiumTrialItemCoachMark,
+    itemId: CipherId,
+  ): Promise<void> {
+    await this.stateProvider
+      .getUser(userId, PREMIUM_TRIAL_POINTED_ITEMS)
+      .update((pointed) => ({ ...pointed, [coachMark]: itemId }), {
+        shouldUpdate: (pointed) => pointed?.[coachMark] !== itemId,
+      });
+  }
+
+  /** One stream for each user, shared by every item's menu in the list. */
+  private readonly itemMenuDotsByUser = new Map<UserId, Observable<PremiumTrialItemMenuDots>>();
+
+  /** The dots due on items' menus now, with the item each "..." dot belongs on. */
+  itemMenuDots$(userId: UserId): Observable<PremiumTrialItemMenuDots> {
+    let dots$ = this.itemMenuDotsByUser.get(userId);
+    if (dots$ == null) {
+      dots$ = combineLatest([this.visible$(userId), this.pointedItems$(userId)]).pipe(
+        map(([due, pointed]) => ({ due, pointed })),
+        shareReplay({ bufferSize: 1, refCount: true }),
+      );
+      this.itemMenuDotsByUser.set(userId, dots$);
+    }
+    return dots$;
+  }
+
+  /**
+   * The items the item coach marks pointed at, leaving out any no longer in the vault, deleted or
+   * archived: its dot has nowhere to show, and is dropped rather than moved to another item. Only
+   * the ids and dates are read; nothing is decrypted.
+   */
+  private pointedItems$(
+    userId: UserId,
+  ): Observable<Partial<Record<PremiumTrialItemCoachMark, CipherId>>> {
+    return combineLatest([
+      this.stateProvider.getUser(userId, PREMIUM_TRIAL_POINTED_ITEMS).state$,
+      this.cipherService.ciphers$(userId),
+    ]).pipe(
+      map(([pointed, ciphers]) =>
+        Object.fromEntries(
+          Object.entries(pointed ?? {}).filter(([, itemId]) => {
+            const cipher = ciphers?.[itemId as CipherId];
+            return cipher != null && cipher.deletedDate == null && cipher.archivedDate == null;
+          }),
+        ),
       ),
     );
   }
