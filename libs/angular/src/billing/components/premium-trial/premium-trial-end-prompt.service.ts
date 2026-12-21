@@ -9,16 +9,20 @@ import {
   filter,
   firstValueFrom,
   from,
+  ignoreElements,
   map,
   Observable,
   of,
+  repeat,
   switchMap,
+  takeWhile,
   timer,
 } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   BillingAccountProfileStateService,
+  PREMIUM_TRIAL_REMINDER_DAYS,
   PremiumTrial,
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
@@ -36,8 +40,10 @@ import {
   PremiumTrialEndedResult,
 } from "./premium-trial-ended-dialog.component";
 import { PremiumTrialFreePlanDialogComponent } from "./premium-trial-free-plan-dialog.component";
-import { PREMIUM_TRIAL_ALMOST_OVER_DAYS } from "./premium-trial-hub.component";
 import { PremiumTrialReminderDialogComponent } from "./premium-trial-reminder-dialog.component";
+
+/** With this many days or fewer left, the trial is almost over. */
+export const PREMIUM_TRIAL_ALMOST_OVER_DAYS = 2;
 
 /**
  * The trial-ended prompt and chip are shown for this many days, counted from the first time this
@@ -51,11 +57,6 @@ export const PREMIUM_TRIAL_ENDED_PROMPT_DAYS = 7;
  * device, a fresh install or cleared site data would bring the prompt back months later.
  */
 export const PREMIUM_TRIAL_ENDED_MAX_AGE_DAYS = 30;
-
-/**
- * The reminder is shown once, the first time the app is opened with this many days or fewer left.
- */
-export const PREMIUM_TRIAL_REMINDER_DAYS = 5;
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -107,7 +108,7 @@ export const PREMIUM_TRIAL_REMINDER_SHOWN = new UserKeyDefinition<boolean>(
  * Whether the trial-ended prompt has been shown to the account since the app started. Held in
  * memory state, not in this service, because the browser extension builds a new popup, and a new
  * copy of this service, every time it is opened; memory state there belongs to the background and
- * lasts until the browser restarts.
+ * lasts until the browser restarts or the vault locks, which reloads the extension.
  */
 export const PREMIUM_TRIAL_ENDED_PROMPT_SHOWN = new UserKeyDefinition<boolean>(
   BILLING_MEMORY,
@@ -132,9 +133,9 @@ type DuePrompt =
  *   days left. In the last 2 days the trial hub carries the message instead.
  * - **Trial ended.** From the first time this client is opened after the trial ends, provided
  *   that is within 30 days of the trial ending, and for 7 days after that, until the user chooses
- *   the Free plan or buys premium. Until then it returns after each unlock on web and desktop,
- *   and each time the browser is started on the extension. An account that has bought premium, or
- *   gets it from an organization, has no trial to report and is not prompted.
+ *   the Free plan or buys premium. Until then it returns after each unlock, on the extension too,
+ *   because locking reloads it, and each time the browser is started. An account that has bought
+ *   premium, or gets it from an organization, has no trial to report and is not prompted.
  *
  * Everything this service remembers is kept on the client. Another client asks for itself.
  */
@@ -226,7 +227,7 @@ export class PremiumTrialEndPromptService {
     }
 
     await this.acknowledgedState(userId).update(() => true);
-    PremiumTrialFreePlanDialogComponent.open(this.dialogService);
+    await firstValueFrom(PremiumTrialFreePlanDialogComponent.open(this.dialogService).closed);
   }
 
   private duePrompt$(userId: UserId): Observable<DuePrompt> {
@@ -306,13 +307,11 @@ export class PremiumTrialEndPromptService {
       if (msRemaining <= 0) {
         return of(false);
       }
-      return concat(
-        of(true),
-        timer(Math.min(msRemaining, MAX_RECHECK_MS)).pipe(
-          switchMap(() => this.endPending$(trial, acknowledged, firstShown)),
-        ),
-      );
-    });
+      return concat(of(true), timer(Math.min(msRemaining, MAX_RECHECK_MS)).pipe(ignoreElements()));
+    }).pipe(
+      repeat(),
+      takeWhile((pending) => pending, true),
+    );
   }
 
   private acknowledgedState(userId: UserId) {

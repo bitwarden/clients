@@ -3,13 +3,12 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { Router, RouterModule } from "@angular/router";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject, of, EMPTY } from "rxjs";
+import { BehaviorSubject, of } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
-import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { DeviceType } from "@bitwarden/common/enums";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -36,6 +35,7 @@ import {
 } from "@bitwarden/vault";
 
 import { AccountSwitcherV2Component } from "../../auth/components/account-switcher/account-switcher-v2.component";
+import { SettingsNavComponent } from "../accounts/settings/settings-nav.component";
 import { SendFiltersNavComponent } from "../tools/send/send-filters-nav.component";
 
 import { DesktopLayoutComponent } from "./desktop-layout.component";
@@ -48,6 +48,13 @@ import { DesktopSideNavComponent } from "./desktop-side-nav.component";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class MockSendFiltersNavComponent {}
+
+@Component({
+  selector: "app-settings-nav",
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class MockSettingsNavComponent {}
 
 // Mock ResizeObserver
 global.ResizeObserver = class ResizeObserver {
@@ -149,11 +156,6 @@ describe("DesktopLayoutComponent", () => {
       imports: [DesktopLayoutComponent, RouterModule.forRoot([]), NavigationModule],
       providers: [
         { provide: I18nService, useValue: i18nService },
-        // Opens a dialog when a reverse Premium trial ends; not under test here.
-        {
-          provide: PremiumTrialEndPromptService,
-          useValue: { promptWhenTrialEnds$: EMPTY, chipVisible$: () => of(false) },
-        },
         { provide: GlobalStateProvider, useValue: fakeGlobalStateProvider },
         { provide: DialogService, useValue: mock<DialogService>() },
         { provide: SendPolicyService, useValue: { disableSend$: of(false) } },
@@ -176,13 +178,9 @@ describe("DesktopLayoutComponent", () => {
           }),
         },
         { provide: AccountService, useValue: { activeAccount$: of({ id: userId }) } },
-        // The side nav asks whether the user was given a reverse Premium trial.
-        {
-          provide: BillingAccountProfileStateService,
-          useValue: { premiumTrial$: () => of(null) },
-        },
         { provide: CipherArchiveService, useValue: cipherArchiveService },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
+        { provide: PremiumUpgradeNudgeService, useValue: mock<PremiumUpgradeNudgeService>() },
         { provide: PlatformUtilsService, useValue: platformUtilsService },
         {
           provide: CoachmarkService,
@@ -200,8 +198,8 @@ describe("DesktopLayoutComponent", () => {
       ],
     })
       .overrideComponent(DesktopLayoutComponent, {
-        remove: { imports: [SendFiltersNavComponent] },
-        add: { imports: [MockSendFiltersNavComponent] },
+        remove: { imports: [SendFiltersNavComponent, SettingsNavComponent] },
+        add: { imports: [MockSendFiltersNavComponent, MockSettingsNavComponent] },
       })
       .overrideComponent(DesktopSideNavComponent, {
         remove: { imports: [AccountSwitcherV2Component, VaultTourCalloutComponent] },
@@ -256,6 +254,14 @@ describe("DesktopLayoutComponent", () => {
       "archiveNoun",
       "trash",
     ]);
+  });
+
+  it("places the settings nav after Manage", () => {
+    const settingsNav = fixture.nativeElement.querySelector("app-settings-nav");
+    const manageSection = settingsNav.previousElementSibling as HTMLElement;
+
+    expect(manageSection.tagName.toLowerCase()).toBe("bit-nav-section");
+    expect(manageSection.querySelector("vault-manage-nav")).toBeTruthy();
   });
 
   it("keeps Send in Tools", () => {

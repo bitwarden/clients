@@ -93,12 +93,6 @@ export class EmptyVaultComponent {
   /** The user's own folder the current vault scope names. */
   readonly folderName = input<string>();
 
-  /** Replaces the title when the vault itself is empty, already localized. */
-  readonly vaultEmptyTitle = input<string>();
-
-  /** Replaces the description when the vault itself is empty, already localized. */
-  readonly vaultEmptyDescription = input<string>();
-
   /** Emitted when the user asks to clear the active search term. */
   readonly clearSearch = output<void>();
 
@@ -116,12 +110,6 @@ export class EmptyVaultComponent {
     EMPTY_VAULT_STATE.emptyMyItems,
   ];
 
-  private readonly vaultEmptyStates: EMPTY_VAULT_STATE[] = [
-    EMPTY_VAULT_STATE.emptyPersonalVault,
-    EMPTY_VAULT_STATE.emptyMultipleVaults,
-    EMPTY_VAULT_STATE.emptyOrgVault,
-  ];
-
   protected readonly emptyStateProperties: Signal<EmptyVaultProperties | null> = computed(() => {
     const emptyVaultState = this.emptyVaultState();
 
@@ -130,17 +118,8 @@ export class EmptyVaultComponent {
     }
 
     const emptyVaultProperties = this.getEmptyVaultProperties();
-    const properties = emptyVaultProperties.find((prop) => prop.key === emptyVaultState) || null;
 
-    if (properties == null || !this.vaultEmptyStates.includes(emptyVaultState)) {
-      return properties;
-    }
-
-    return {
-      ...properties,
-      title: this.vaultEmptyTitle() ?? properties.title,
-      description: this.vaultEmptyDescription() ?? properties.description,
-    };
+    return emptyVaultProperties.find((prop) => prop.key === emptyVaultState) || null;
   });
 
   private readonly emptyVaultState: Signal<EMPTY_VAULT_STATE | null> = computed(() => {

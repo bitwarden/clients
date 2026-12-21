@@ -9,17 +9,16 @@ import { BehaviorSubject, Observable, of } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { PremiumUpgradeDialogComponent } from "@bitwarden/angular/billing/components";
-import {
-  PremiumTrialEndPromptService,
-  PremiumTrialChipComponent,
-} from "@bitwarden/angular/billing/components/premium-trial";
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { NudgeType, NudgesService, PremiumUpsellService } from "@bitwarden/angular/vault";
 import {
   AutoConfirmExtensionSetupDialogComponent,
   AutomaticUserConfirmationService,
 } from "@bitwarden/auto-confirm/angular";
 import { CurrentAccountComponent } from "@bitwarden/browser/auth/popup/account-switching/current-account.component";
+import { FillAssistDefaultOnDialogService } from "@bitwarden/browser/autofill/popup/settings/fill-assist-default-on-dialog/fill-assist-default-on-dialog.service";
 import AutofillService from "@bitwarden/browser/autofill/services/autofill.service";
+import { PremiumTrialChipComponent } from "@bitwarden/browser/billing/popup/premium-trial/premium-trial-chip.component";
 import { PopOutComponent } from "@bitwarden/browser/platform/popup/components/pop-out.component";
 import { PopupHeaderComponent } from "@bitwarden/browser/platform/popup/layout/popup-header.component";
 import { PopupRouterCacheService } from "@bitwarden/browser/platform/popup/view-cache/popup-router-cache.service";
@@ -55,9 +54,6 @@ import {
   Vfo1TourCalloutService,
 } from "@bitwarden/vault";
 
-import { PremiumTrialChipPopoverComponent } from "../../../../billing/popup/premium-trial/premium-trial-chip-popover.component";
-import { PremiumTrialFirstRunService } from "../../../../billing/popup/premium-trial/premium-trial-first-run.service";
-import { PremiumTrialTourComponent } from "../../../../billing/popup/premium-trial/premium-trial-tour.component";
 import { PremiumTrialWelcomeResult } from "../../../../billing/popup/premium-trial/premium-trial-welcome-dialog.component";
 import { PremiumTrialWelcomeService } from "../../../../billing/popup/premium-trial/premium-trial-welcome.service";
 import { BrowserApi } from "../../../../platform/browser/browser-api";
@@ -124,24 +120,6 @@ class PopOutStubComponent {}
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class PremiumTrialChipStubComponent {}
-
-@Component({
-  selector: "app-premium-trial-tour",
-  standalone: true,
-  template: "",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-class PremiumTrialTourStubComponent {}
-
-@Component({
-  selector: "app-premium-trial-chip-popover",
-  standalone: true,
-  template: "",
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-class PremiumTrialChipPopoverStubComponent {
-  readonly show = input(false);
-}
 
 @Component({
   selector: "blocked-injection-banner",
@@ -288,6 +266,10 @@ describe("VaultComponent", () => {
     enforceOrganizationDataOwnership: jest.fn().mockResolvedValue(undefined),
   } as Partial<VaultItemsTransferService>;
 
+  const fillAssistDefaultOnDialogSvc = {
+    conditionallyOpen$: jest.fn().mockReturnValue(of(undefined)),
+  } as Partial<FillAssistDefaultOnDialogService>;
+
   function getObs<T = unknown>(cmp: any, key: string): Observable<T> {
     return cmp[key] as Observable<T>;
   }
@@ -312,7 +294,6 @@ describe("VaultComponent", () => {
   const importUpgradeNavigationSvc = mock<ImportUpgradeNavigationService>();
   const importConfirmationPopupSvc = mock<ImportConfirmationPopupService>();
   const premiumTrialWelcomeSvc = mock<PremiumTrialWelcomeService>();
-  const premiumTrialFirstRunSvc = mock<PremiumTrialFirstRunService>();
 
   const premiumUpsellSvc = {
     showUpsell: jest.fn().mockReturnValue(false),
@@ -332,9 +313,7 @@ describe("VaultComponent", () => {
     importConfirmationPopupSvc.conditionallyOpen.mockReset();
     importConfirmationPopupSvc.conditionallyOpen.mockResolvedValue(false);
     premiumTrialWelcomeSvc.conditionallyOpen.mockReset();
-    premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValue(undefined);
-    premiumTrialFirstRunSvc.promptsOpened.mockReset();
-    premiumTrialFirstRunSvc.promptsOpened.mockResolvedValue();
+    premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValue(null);
     premiumUpsellSvc.showUpsell.mockReturnValue(false);
     configSvc.getFeatureFlag$.mockImplementation(defaultGetFeatureFlag$);
     suspendedVault$.next(false);
@@ -450,8 +429,6 @@ describe("VaultComponent", () => {
           CurrentAccountComponent,
           PopOutComponent,
           PremiumTrialChipComponent,
-          PremiumTrialTourComponent,
-          PremiumTrialChipPopoverComponent,
           BlockedInjectionBanner,
           FillAssistActiveBannerComponent,
           AtRiskPasswordCalloutComponent,
@@ -461,7 +438,7 @@ describe("VaultComponent", () => {
         ],
         providers: [
           { provide: VaultItemsTransferService, useValue: DefaultVaultItemsTransferService },
-          PremiumTrialFirstRunService,
+          FillAssistDefaultOnDialogService,
         ],
       },
       add: {
@@ -470,8 +447,6 @@ describe("VaultComponent", () => {
           CurrentAccountStubComponent,
           PopOutStubComponent,
           PremiumTrialChipStubComponent,
-          PremiumTrialTourStubComponent,
-          PremiumTrialChipPopoverStubComponent,
           BlockedInjectionBannerStubComponent,
           FillAssistActiveBannerStubComponent,
           VaultAtRiskCalloutStubComponent,
@@ -481,7 +456,7 @@ describe("VaultComponent", () => {
         ],
         providers: [
           { provide: VaultItemsTransferService, useValue: vaultItemsTransferSvc },
-          { provide: PremiumTrialFirstRunService, useValue: premiumTrialFirstRunSvc },
+          { provide: FillAssistDefaultOnDialogService, useValue: fillAssistDefaultOnDialogSvc },
         ],
       },
     });
@@ -1173,71 +1148,12 @@ describe("VaultComponent", () => {
     }));
 
     it("holds the dialog back on an open that showed the reverse Premium trial welcome", fakeAsync(() => {
-      premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(null);
+      premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(undefined);
 
       initVault();
 
       expect(newExperienceDialogSpy).not.toHaveBeenCalled();
     }));
-
-    it.each([true, false])(
-      "tells the trial, once its prompts are done, whether an import result was shown: %s",
-      fakeAsync((showedImportResult: boolean) => {
-        importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(showedImportResult);
-
-        initVault();
-
-        expect(premiumTrialFirstRunSvc.promptsOpened).toHaveBeenCalledTimes(1);
-        expect(premiumTrialFirstRunSvc.promptsOpened).toHaveBeenCalledWith("user-1", {
-          showedImportResult,
-        });
-      }),
-    );
-
-    describe("after the trial welcome", () => {
-      const popoverShown = (fixture: ComponentFixture<VaultComponent>) =>
-        fixture.debugElement
-          .query(By.directive(PremiumTrialChipPopoverStubComponent))
-          .componentInstance.show() as boolean;
-
-      function initVaultWithFixture() {
-        const fixture = TestBed.createComponent(VaultComponent);
-        fixture.detectChanges();
-        tick();
-        fixture.detectChanges();
-        return fixture;
-      }
-
-      it("points at the trial chip when the welcome is closed without a choice", fakeAsync(() => {
-        premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(null);
-
-        const fixture = initVaultWithFixture();
-
-        expect(popoverShown(fixture)).toBe(true);
-        flush();
-      }));
-
-      it.each([PremiumTrialWelcomeResult.ImportItems, PremiumTrialWelcomeResult.AddItem])(
-        "does not point at the chip when the user chose %s",
-        fakeAsync((choice: PremiumTrialWelcomeResult) => {
-          configSvc.getFeatureFlag.mockResolvedValue(false);
-          jest.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
-          premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(choice);
-
-          const fixture = initVaultWithFixture();
-
-          expect(popoverShown(fixture)).toBe(false);
-          flush();
-        }),
-      );
-
-      it("does not point at the chip on an open that did not show the welcome", fakeAsync(() => {
-        const fixture = initVaultWithFixture();
-
-        expect(popoverShown(fixture)).toBe(false);
-        flush();
-      }));
-    });
 
     it("holds the trial welcome back on an open that showed the result of an import", fakeAsync(() => {
       importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(true);
@@ -1280,7 +1196,7 @@ describe("VaultComponent", () => {
 
     it("stays on the vault when the user closes the trial welcome without choosing", fakeAsync(() => {
       const navigate = jest.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
-      premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(null);
+      premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(undefined);
 
       initVault();
 
@@ -1394,6 +1310,44 @@ describe("VaultComponent", () => {
         NudgeType.Vfo1NewExperience,
         expect.anything(),
       );
+    }));
+  });
+
+  describe("FillAssistDefaultOnDialog", () => {
+    function initVault() {
+      const fixture = TestBed.createComponent(VaultComponent);
+      void fixture.componentInstance.ngOnInit();
+      tick();
+    }
+
+    beforeEach(() => {
+      (fillAssistDefaultOnDialogSvc.conditionallyOpen$ as jest.Mock).mockClear();
+      introCarouselState$.next(true);
+      serverSettings$.next(new ServerSettings());
+    });
+
+    it("subscribes to the fill assist flow when no import result is shown", fakeAsync(() => {
+      importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(false);
+
+      initVault();
+
+      expect(fillAssistDefaultOnDialogSvc.conditionallyOpen$).toHaveBeenCalledWith("user-1");
+    }));
+
+    it("skips the fill assist flow when an import result is shown", fakeAsync(() => {
+      importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(true);
+
+      initVault();
+
+      expect(fillAssistDefaultOnDialogSvc.conditionallyOpen$).not.toHaveBeenCalled();
+    }));
+
+    it("skips the fill assist flow on an open that showed the reverse Premium trial welcome", fakeAsync(() => {
+      premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(undefined);
+
+      initVault();
+
+      expect(fillAssistDefaultOnDialogSvc.conditionallyOpen$).not.toHaveBeenCalled();
     }));
   });
 });

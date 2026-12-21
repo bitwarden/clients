@@ -3,11 +3,8 @@ import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core
 import { toSignal } from "@angular/core/rxjs-interop";
 import { switchMap } from "rxjs";
 
-import { PremiumTrialChipComponent } from "@bitwarden/angular/billing/components/premium-trial";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import {
   SideNavHeaderBorder,
   SideNavVariant,
@@ -29,7 +26,6 @@ import { ProductSwitcherService } from "./product-switcher/shared/product-switch
     AccountMenuComponent,
     AsyncPipe,
     NavigationModule,
-    PremiumTrialChipComponent,
     ProductSwitcherModule,
     UpgradeCalloutComponent,
     VaultTourCalloutComponent,
@@ -47,15 +43,6 @@ export class WebSideNavComponent {
 
   protected readonly shouldShowPremiumUpgradeButton$ =
     this.productSwitcherService.shouldShowPremiumUpgradeButton$;
-
-  /**
-   * Whether the VFO1 Foundation flag is enabled. While it is off, the legacy header account menu
-   * is shown instead (see `WebHeaderComponent`).
-   */
-  protected readonly vfo1FoundationEnabled = toSignal(
-    inject(ConfigService).getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
 
   protected readonly tourCalloutClaimsSlot = toSignal(
     this.accountService.activeAccount$.pipe(

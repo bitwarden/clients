@@ -42,20 +42,10 @@
 }
 
 @if (showSubscriptionEndedMessaging()) {
-  <bit-callout
-    type="subtle"
-    [title]="
-      (premiumTrialEnded() ? 'premiumTrialEndedArchiveTitle' : 'premiumSubscriptionEnded') | i18n
-    "
-  >
-    <div>
-      {{
-        (premiumTrialEnded() ? "premiumTrialEndedArchiveDesc" : "premiumSubscriptionEndedDesc")
-          | i18n
-      }}
-    </div>
+  <bit-callout type="subtle" [title]="'premiumSubscriptionEnded' | i18n">
+    <div>{{ "premiumSubscriptionEndedDesc" | i18n }}</div>
     <a bitLink [routerLink]="['/settings/subscription/premium']">
-      {{ (premiumTrialEnded() ? "upgradeToPremium" : "restartPremium") | i18n }}
+      {{ "restartPremium" | i18n }}
     </a>
   </bit-callout>
 }

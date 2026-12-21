@@ -471,7 +471,6 @@ const buildProviders = (args: StoryArgs) => {
       useValue: {
         restoreFilters$: () => of(args.appliedFilters ?? {}),
         saveFilters: () => {},
-        clearFiltersRequests: signal(0),
         filterDialogOpen: signal(false),
         suspended$: () => of(false),
         selectedFilters$: of({

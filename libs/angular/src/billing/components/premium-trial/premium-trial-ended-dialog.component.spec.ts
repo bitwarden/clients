@@ -69,13 +69,11 @@ describe("PremiumTrialEndedDialogComponent", () => {
         {
           provide: SubscriptionPricingServiceAbstraction,
           useValue: {
-            getPersonalSubscriptionPricingTiers$: () =>
-              of([
-                {
-                  id: PersonalSubscriptionPricingTierIds.Premium,
-                  passwordManager: { annualPrice: 19.8 },
-                },
-              ]),
+            getPremiumSubscriptionPricingTier$: () =>
+              of({
+                id: PersonalSubscriptionPricingTierIds.Premium,
+                passwordManager: { annualPrice: 19.8 },
+              }),
           },
         },
         {
