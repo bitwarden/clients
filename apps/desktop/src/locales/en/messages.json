@@ -7936,7 +7936,7 @@
   "httpAuthenticationTurnedOffNotice": {
     "message": "This item has master password re-prompt turned on, so autofill for browser login prompts was turned off. Save the item to keep this change."
   },
-  "emergencyAccessBulkTrustDesc": {
+  "keyRotationBulkTrustDesc": {
     "message": "Review and confirm your trusted relationships so they retain access after your encryption settings are updated."
   },
   "emergencyAccessBulkTrustInfo": {
@@ -7944,6 +7944,12 @@
   },
   "emergencyAccessBulkTrustFingerprintDesc": {
     "message": "Ask them to confirm their account fingerprint phrase matches the following:"
+  },
+  "accountRecoveryBulkTrustInfo": {
+    "message": "The following organizations can recover your account. They will be updated to use your new encryption key."
+  },
+  "accountRecoveryBulkTrustFingerprintDesc": {
+    "message": "Ask your organization administrator to confirm the organization fingerprint phrase matches the following:"
   },
   "trustAndContinue": {
     "message": "Trust and continue"

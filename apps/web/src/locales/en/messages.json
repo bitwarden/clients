@@ -16380,30 +16380,6 @@
   "assignedExceedsAvailable": {
     "message": "Assigned seats exceed available seats."
   },
-  "userkeyRotationDisclaimerEmergencyAccessText": {
-    "message": "Fingerprint phrase for $NUM_USERS$ contacts for which you have enabled emergency access.",
-    "placeholders": {
-      "num_users": {
-        "content": "$1",
-        "example": "5"
-      }
-    }
-  },
-  "userkeyRotationDisclaimerAccountRecoveryOrgsText": {
-    "message": "Fingerprint phrase for the organization $ORG_NAME$ for which you have enabled account recovery.",
-    "placeholders": {
-      "org_name": {
-        "content": "$1",
-        "example": "My org"
-      }
-    }
-  },
-  "userkeyRotationDisclaimerDescription": {
-    "message": "Rotating your encryption keys will require you to trust keys of any organizations that can recover your account, and any contacts that you have enabled emergency access for. To continue, make sure you can verify the following:"
-  },
-  "userkeyRotationDisclaimerTitle": {
-    "message": "Untrusted encryption keys"
-  },
   "vulnerablePassword": {
     "message": "Vulnerable password."
   },
@@ -21914,7 +21890,7 @@
       }
     }
   },
-  "emergencyAccessBulkTrustDesc": {
+  "keyRotationBulkTrustDesc": {
     "message": "Review and confirm your trusted relationships so they retain access after your encryption settings are updated."
   },
   "emergencyAccessBulkTrustInfo": {
@@ -21922,6 +21898,12 @@
   },
   "emergencyAccessBulkTrustFingerprintDesc": {
     "message": "Ask them to confirm their account fingerprint phrase matches the following:"
+  },
+  "accountRecoveryBulkTrustInfo": {
+    "message": "The following organizations can recover your account. They will be updated to use your new encryption key."
+  },
+  "accountRecoveryBulkTrustFingerprintDesc": {
+    "message": "Ask your organization administrator to confirm the organization fingerprint phrase matches the following:"
   },
   "trustAndContinue": {
     "message": "Trust and continue"
