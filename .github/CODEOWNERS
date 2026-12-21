@@ -142,13 +142,9 @@ apps/web/src/translation-constants.ts  @bitwarden/team-platform-dev
 # Workflows
 .github/workflows/automatic-issue-responses.yml         @bitwarden/team-platform-dev
 .github/workflows/automatic-pull-request-responses.yml  @bitwarden/team-platform-dev
-.github/workflows/build-browser-target.yml              @bitwarden/team-platform-dev
 .github/workflows/build-browser.yml                     @bitwarden/team-platform-dev
-.github/workflows/build-cli-target.yml                  @bitwarden/team-platform-dev
 .github/workflows/build-cli.yml                         @bitwarden/team-platform-dev
-.github/workflows/build-desktop-target.yml              @bitwarden/team-platform-dev
 .github/workflows/build-desktop.yml                     @bitwarden/team-platform-dev
-.github/workflows/build-web-target.yml                  @bitwarden/team-platform-dev
 .github/workflows/build-web.yml                         @bitwarden/team-platform-dev
 .github/workflows/crowdin-pull.yml                      @bitwarden/team-platform-dev
 .github/workflows/enforce-pr-labels-sdlc.yml            @bitwarden/team-platform-dev
@@ -218,6 +214,7 @@ apps/desktop/src/services/encrypted-message-handler.service.ts   @bitwarden/team
 
 ## UI Foundation ##
 .github/workflows/chromatic.yml                                  @bitwarden/team-ui-foundation
+.github/workflows/chromatic-fork-pr.yml                          @bitwarden/team-ui-foundation
 .storybook                                                       @bitwarden/team-ui-foundation
 libs/components                                                  @bitwarden/team-ui-foundation
 libs/storybook                                                   @bitwarden/team-ui-foundation

@@ -1,0 +1,373 @@
+# Publishes to Chromatic for a pull request from a fork. Fork PRs do not have access to secrets, so
+# chromatic.yml only builds their Storybooks and uploads them as artifacts; without this workflow,
+# Chromatic's required "UI Review" and "UI Tests" statuses are never reported for them.
+# A user with write access starts this workflow from the Actions tab on `main` after reviewing the PR,
+# giving the PR number and the reviewed head commit SHA. The run stops if the PR head no longer
+# matches that SHA, so every new commit needs to be reviewed and run again.
+#
+# No code from the fork runs in this workflow. The Storybooks are built by the fork PR's own
+# chromatic.yml run, which has no secrets and a cache scope that trusted runs on `main` do not read.
+# That run uses the fork's copy of the workflow, package scripts and Storybook configuration, so the
+# artifacts are only as trustworthy as the review of the whole diff. When the PR changes any of those
+# build definition files, this workflow refuses to publish unless the dispatcher confirms they were
+# reviewed.
+# This workflow downloads the artifacts, fetches the Chromatic project tokens and uploads the built
+# Storybooks with a Chromatic configuration from this workflow, never from the fork. When the PR
+# changes no UI-related files, nothing is downloaded and Chromatic is told to skip, which marks its
+# checks as passing.
+# For fork PRs, the CL Storybook's Autofill reference points to the `main` Autofill Storybook, because
+# the fork PR's Autofill Storybook URL does not exist until after the CL Storybook is built.
+
+name: Chromatic (Fork PR)
+run-name: Chromatic (Fork PR) for PR #${{ inputs.pr_number }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Number of the fork pull request to run Chromatic for"
+        required: true
+        type: number
+      head_sha:
+        description: "Full SHA of the reviewed head commit of the pull request"
+        required: true
+        type: string
+      build_definition_changes_reviewed:
+        description: "The PR changes workflows, package manifests, Storybook or Chromatic configuration, and I reviewed those changes"
+        required: false
+        default: false
+        type: boolean
+
+permissions: {}
+
+concurrency:
+  group: chromatic-fork-pr-${{ inputs.pr_number }}
+  cancel-in-progress: true
+
+jobs:
+  resolve-pull-request:
+    name: Resolve pull request
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    outputs:
+      mode: ${{ steps.resolve.outputs.mode }}
+      branch_name: ${{ steps.validate.outputs.branch_name }}
+      head_sha: ${{ steps.validate.outputs.head_sha }}
+      build_run_id: ${{ steps.resolve.outputs.build_run_id }}
+    steps:
+      - name: Validate pull request
+        id: validate
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          _PR_NUMBER: ${{ inputs.pr_number }}
+          _HEAD_SHA: ${{ inputs.head_sha }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pullNumber = Number(process.env._PR_NUMBER);
+            const reviewedHeadSha = process.env._HEAD_SHA.trim().toLowerCase();
+
+            if (context.ref !== "refs/heads/main") {
+              core.setFailed(`Run this workflow from main, not ${context.ref}.`);
+              return;
+            }
+
+            const { data: pullRequest } = await github.rest.pulls.get({
+              owner,
+              repo,
+              pull_number: pullNumber,
+            });
+
+            if (pullRequest.state !== "open") {
+              core.setFailed(`PR #${pullNumber} is not open.`);
+              return;
+            }
+            if (pullRequest.head.repo?.full_name === `${owner}/${repo}`) {
+              core.setFailed(`PR #${pullNumber} is not from a fork. chromatic.yml runs for it.`);
+              return;
+            }
+            if (pullRequest.base.ref !== "main") {
+              core.setFailed(`PR #${pullNumber} targets ${pullRequest.base.ref}, not main.`);
+              return;
+            }
+            if (pullRequest.head.sha !== reviewedHeadSha) {
+              core.setFailed(
+                `The head of PR #${pullNumber} is ${pullRequest.head.sha}, not the reviewed ${reviewedHeadSha}. Review the new commits and run again with the current head SHA.`,
+              );
+              return;
+            }
+
+            // "owner:branch", the form GitHub uses to name the head of a fork PR
+            core.setOutput("branch_name", pullRequest.head.label);
+            core.setOutput("head_sha", pullRequest.head.sha);
+
+      # Only git history is read from this checkout; nothing from the fork is run
+      - name: Check out pull request head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.validate.outputs.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The pull request files API stops at 3000 files, so the full list comes from git. This is the
+      # same comparison GitHub shows for the PR: the head against its merge base with main.
+      - name: List changed files
+        env:
+          _HEAD_SHA: ${{ steps.validate.outputs.head_sha }}
+        run: |
+          MERGE_BASE=$(git merge-base origin/main "$_HEAD_SHA")
+          git diff --name-only --no-renames --no-ext-diff -z "$MERGE_BASE" "$_HEAD_SHA" \
+            > "$RUNNER_TEMP/changed-files"
+
+      # mode is "build" (publish the Storybooks built by the fork PR's chromatic.yml run) or "skip"
+      # (Chromatic is told to skip, which marks its checks as passing)
+      - name: Determine run mode and find Storybook build
+        id: resolve
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          _PR_NUMBER: ${{ inputs.pr_number }}
+          _HEAD_SHA: ${{ steps.validate.outputs.head_sha }}
+          _BUILD_DEFINITION_CHANGES_REVIEWED: ${{ inputs.build_definition_changes_reviewed }}
+        with:
+          script: |
+            const fs = require("fs");
+            const { owner, repo } = context.repo;
+            const pullNumber = Number(process.env._PR_NUMBER);
+            const headSha = process.env._HEAD_SHA;
+            const STORYBOOK_ARTIFACT_NAMES = ["autofill-storybook", "cl-storybook"];
+
+            const changedFiles = fs
+              .readFileSync(`${process.env.RUNNER_TEMP}/changed-files`, "utf8")
+              .split("\0")
+              .filter((path) => path.length > 0);
+
+            // Files that decide how the fork PR's chromatic.yml run builds and uploads the Storybooks
+            const isBuildDefinitionFile = (path) =>
+              path.startsWith(".github/") ||
+              path.startsWith(".storybook/") ||
+              path.includes("/.storybook/") ||
+              path.includes("/.lit-storybook/") ||
+              path.startsWith("libs/storybook/") ||
+              /(^|\/)(package\.json|package-lock\.json|angular\.json|project\.json|nx\.json|chromatic\.config\.json)$/.test(
+                path,
+              );
+
+            const buildDefinitionFiles = changedFiles.filter(isBuildDefinitionFile);
+            if (
+              buildDefinitionFiles.length > 0 &&
+              process.env._BUILD_DEFINITION_CHANGES_REVIEWED !== "true"
+            ) {
+              core.setFailed(
+                [
+                  `PR #${pullNumber} changes files that control how its Storybooks are built:`,
+                  ...buildDefinitionFiles.map((path) => `  ${path}`),
+                  "Review these changes, then run again with build_definition_changes_reviewed checked.",
+                ].join("\n"),
+              );
+              return;
+            }
+
+            // Keep in sync with the storyFiles filter in chromatic.yml
+            const isStoryFile = (path) =>
+              (path.startsWith("apps/") && !path.startsWith("apps/cli/")) ||
+              path.startsWith("bitwarden_license/bit-pam-components/") ||
+              path.startsWith("bitwarden_license/bit-web/src/app/") ||
+              (path.startsWith("libs/") && !path.startsWith("libs/eslint/")) ||
+              path === "package.json" ||
+              path.startsWith(".storybook/") ||
+              path === ".github/workflows/chromatic.yml";
+
+            const mode = changedFiles.some(isStoryFile) ? "build" : "skip";
+            core.info(`Run mode for PR #${pullNumber} at ${headSha}: ${mode}`);
+            core.setOutput("mode", mode);
+
+            if (mode !== "build") {
+              return;
+            }
+
+            // Newest first. Only runs of chromatic.yml for this exact commit from a pull_request
+            // event are accepted, so the artifacts were built from the reviewed SHA without secrets.
+            const { data: workflowRuns } = await github.rest.actions.listWorkflowRuns({
+              owner,
+              repo,
+              workflow_id: "chromatic.yml",
+              event: "pull_request",
+              head_sha: headSha,
+              status: "success",
+              per_page: 20,
+            });
+
+            let runWithoutStorybooks;
+            for (const workflowRun of workflowRuns.workflow_runs) {
+              if (
+                workflowRun.head_sha !== headSha ||
+                workflowRun.path !== ".github/workflows/chromatic.yml" ||
+                workflowRun.event !== "pull_request"
+              ) {
+                continue;
+              }
+
+              const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+                owner,
+                repo,
+                run_id: workflowRun.id,
+                per_page: 100,
+              });
+              const availableArtifactNames = new Set(
+                artifacts.filter((artifact) => !artifact.expired).map((artifact) => artifact.name),
+              );
+              if (STORYBOOK_ARTIFACT_NAMES.every((name) => availableArtifactNames.has(name))) {
+                core.info(`Using Storybooks from ${workflowRun.html_url}`);
+                core.setOutput("build_run_id", String(workflowRun.id));
+                return;
+              }
+              runWithoutStorybooks ??= workflowRun;
+            }
+
+            if (runWithoutStorybooks !== undefined) {
+              core.setFailed(
+                `${runWithoutStorybooks.html_url} succeeded for PR #${pullNumber} at ${headSha} but has no unexpired Storybook artifacts, although the PR changes UI-related files. That run only builds them when the PR is not a draft (or has the ci:chromatic label) and its changed-files check, which reads at most 3000 files, finds UI changes. Its artifacts also expire after 7 days. Re-run it or mark the PR ready for review, then run this workflow again.`,
+              );
+              return;
+            }
+
+            core.setFailed(
+              `No successful chromatic.yml run for PR #${pullNumber} at ${headSha} was found. Approve and run the PR's workflows (a draft PR also needs the ci:chromatic label or to be marked ready for review), then run this workflow again.`,
+            );
+
+  publish-autofill-chromatic:
+    name: Publish to Chromatic for Autofill
+    runs-on: ubuntu-22.04
+    needs: resolve-pull-request
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      # Gives Chromatic the git history it needs to find baselines. Nothing from this checkout is run,
+      # and the Chromatic configuration comes from the "Write trusted Chromatic config" step.
+      - name: Check out pull request head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.resolve-pull-request.outputs.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The Chromatic CLI otherwise reads chromatic.config.json from the fork's checkout
+      - name: Write trusted Chromatic config
+        run: echo '{}' > "$RUNNER_TEMP/chromatic.config.json"
+
+      - name: Download Autofill Storybook
+        if: needs.resolve-pull-request.outputs.mode == 'build'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: autofill-storybook
+          path: apps/browser/src/autofill/content/components/storybook-static
+          run-id: ${{ needs.resolve-pull-request.outputs.build_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Log in to Azure
+        uses: bitwarden/gh-actions/azure-login@main
+        with:
+          subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          tenant_id: ${{ secrets.AZURE_TENANT_ID }}
+          client_id: ${{ secrets.AZURE_CLIENT_ID }}
+
+      - name: Get Azure Key Vault secrets
+        id: get-kv-secrets
+        uses: bitwarden/gh-actions/get-keyvault-secrets@main
+        with:
+          keyvault: gh-clients
+          secrets: "CHROMATIC-PROJECT-TOKEN-AUTOFILL"
+
+      - name: Log out from Azure
+        uses: bitwarden/gh-actions/azure-logout@main
+
+      - name: Publish to Chromatic for Autofill
+        uses: chromaui/action@be7717762c5efa8c59c1e51b7ee173ae9968aa73 # v18.15.5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          projectToken: ${{ steps.get-kv-secrets.outputs.CHROMATIC-PROJECT-TOKEN-AUTOFILL }}
+          configFile: ${{ runner.temp }}/chromatic.config.json
+          chromaticSha: ${{ needs.resolve-pull-request.outputs.head_sha }}
+          branchName: ${{ needs.resolve-pull-request.outputs.branch_name }}
+          storybookBaseDir: ./apps/browser/src/autofill/content/components
+          storybookBuildDir: ./apps/browser/src/autofill/content/components/storybook-static
+          exitOnceUploaded: true
+          onlyChanged: true
+          skip: ${{ needs.resolve-pull-request.outputs.mode == 'skip' }}
+
+  publish-cl-chromatic:
+    name: Publish to Chromatic for CL
+    runs-on: ubuntu-22.04
+    needs: resolve-pull-request
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      # Gives Chromatic the git history it needs to find baselines. Nothing from this checkout is run,
+      # and the Chromatic configuration comes from the "Write trusted Chromatic config" step.
+      - name: Check out pull request head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.resolve-pull-request.outputs.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The Chromatic CLI otherwise reads chromatic.config.json from the fork's checkout
+      - name: Write trusted Chromatic config
+        run: echo '{}' > "$RUNNER_TEMP/chromatic.config.json"
+
+      - name: Download CL Storybook
+        if: needs.resolve-pull-request.outputs.mode == 'build'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cl-storybook
+          path: storybook-static
+          run-id: ${{ needs.resolve-pull-request.outputs.build_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Log in to Azure
+        uses: bitwarden/gh-actions/azure-login@main
+        with:
+          subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          tenant_id: ${{ secrets.AZURE_TENANT_ID }}
+          client_id: ${{ secrets.AZURE_CLIENT_ID }}
+
+      - name: Get Azure Key Vault secrets
+        id: get-kv-secrets
+        uses: bitwarden/gh-actions/get-keyvault-secrets@main
+        with:
+          keyvault: gh-clients
+          secrets: "CHROMATIC-PROJECT-TOKEN"
+
+      - name: Log out from Azure
+        uses: bitwarden/gh-actions/azure-logout@main
+
+      - name: Publish to Chromatic for CL
+        uses: chromaui/action@be7717762c5efa8c59c1e51b7ee173ae9968aa73 # v18.15.5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          projectToken: ${{ steps.get-kv-secrets.outputs.CHROMATIC-PROJECT-TOKEN }}
+          configFile: ${{ runner.temp }}/chromatic.config.json
+          chromaticSha: ${{ needs.resolve-pull-request.outputs.head_sha }}
+          branchName: ${{ needs.resolve-pull-request.outputs.branch_name }}
+          storybookBuildDir: ./storybook-static
+          exitOnceUploaded: true
+          onlyChanged: true
+          # Keep externals and untraced in sync with chromatic.yml
+          externals: |
+            libs/components/**/*.scss
+            libs/components/**/*.css
+            libs/components/tailwind.config*.js
+          untraced: |
+            apps/web/src/locales/en/messages.json
+            apps/browser/src/_locales/en/messages.json
+            apps/desktop/src/locales/en/messages.json
+          skip: ${{ needs.resolve-pull-request.outputs.mode == 'skip' }}

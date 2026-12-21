@@ -1,6 +1,5 @@
 # This workflow will run in the context of the source of the PR.
 # On a PR from a fork, the workflow will not have access to secrets, and so any parts of the build that require secrets will not run.
-# If additional artifacts are needed for a fork PR, review it and add the "ci:signed-build" label to run "build-web-target.yml".
 
 name: Build Web
 
@@ -79,7 +78,6 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-          allow-unsafe-pr-checkout: true
 
       - name: Get checked-out commit as version
         id: version
@@ -184,7 +182,6 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-          allow-unsafe-pr-checkout: true
 
       - name: Get Latest Server Version
         id: latest-server-version
@@ -600,7 +597,7 @@ jobs:
 
   bitwarden-lite-build:
     name: Trigger Bitwarden lite build
-    # Never for fork PRs: under pull_request_target the fork-built web image would end up in a signed Bitwarden lite image.
+    # Never for fork PRs: the fork-built web image would end up in a signed Bitwarden lite image.
     if: ${{ !github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-24.04
     needs: build-containers

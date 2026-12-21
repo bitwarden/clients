@@ -1,6 +1,5 @@
 # This workflow will run in the context of the source of the PR.
 # On a PR from a fork, the workflow will not have access to secrets, and so any parts of the build that require secrets will not run.
-# If signed artifacts are needed for a fork PR, review it and add the "ci:signed-build" label to run "build-cli-target.yml".
 
 name: Build CLI
 
@@ -70,7 +69,6 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-          allow-unsafe-pr-checkout: true
 
       - name: Get Package Version
         id: retrieve-package-version
@@ -125,7 +123,6 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-          allow-unsafe-pr-checkout: true
 
       - name: Setup Unix Vars
         run: |
@@ -348,7 +345,6 @@ jobs:
         with:
           ref: ${{  github.event.pull_request.head.sha }}
           persist-credentials: false
-          allow-unsafe-pr-checkout: true
 
       - name: Install AST
         run: dotnet tool install --global AzureSignTool --version 4.0.1
@@ -601,7 +597,6 @@ jobs:
         with:
           ref: ${{  github.event.pull_request.head.sha }}
           persist-credentials: false
-          allow-unsafe-pr-checkout: true
 
       - name: Print environment
         env:
