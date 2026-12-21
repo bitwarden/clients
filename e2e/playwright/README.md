@@ -82,6 +82,10 @@ url=http://localhost:5047
 `url` is optional. `E2E_SEEDER_USERNAME` and `E2E_SEEDER_PASSWORD` take precedence over the
 file, as a pair, and `E2E_SEEDER_URL` over `url`.
 
+Tests behind a server feature flag, such as the PAM tests, are skipped when the server's
+`/api/config` reports the flag off. A test cannot override a server flag the way it overrides a
+client flag. See `src/server-feature-flags.ts`.
+
 Every seeded user logs in, and a local Identity rate-limits each IP, to 10 token requests and
 60 requests in all a minute. A run of more than a handful of seeded tests trips it, and login
 hangs on a 429. Turn IP rate limiting off for localhost: set
