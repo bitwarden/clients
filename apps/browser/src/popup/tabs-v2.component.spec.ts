@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { provideRouter, Router, RouterModule } from "@angular/router";
+import { provideRouter, RouterModule } from "@angular/router";
 import { BehaviorSubject, Observable, of } from "rxjs";
 
 import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
@@ -35,12 +35,16 @@ describe("TabsV2Component", () => {
   let trialPromptSubscribers: number;
   let trialBerries$: BehaviorSubject<ReadonlySet<PremiumTrialBerry>>;
   let healthHasBeenOpened$: BehaviorSubject<boolean>;
-  let clearForUrl: jest.Mock;
+  let trialTabBerrySubscribers: number;
 
   beforeEach(async () => {
     trialBerries$ = new BehaviorSubject<ReadonlySet<PremiumTrialBerry>>(new Set());
     healthHasBeenOpened$ = new BehaviorSubject<boolean>(true);
-    clearForUrl = jest.fn().mockResolvedValue(undefined);
+    trialTabBerrySubscribers = 0;
+    const clearTabBerriesOnVisit$ = new Observable<void>(() => {
+      trialTabBerrySubscribers++;
+      return () => trialTabBerrySubscribers--;
+    });
     trialPromptSubscribers = 0;
     const promptWhenTrialEnds$ = new Observable<void>(() => {
       trialPromptSubscribers++;
@@ -62,7 +66,7 @@ describe("TabsV2Component", () => {
         { provide: I18nService, useValue: { t: (key: string) => key } },
         {
           provide: PremiumTrialBerryService,
-          useValue: { visible$: () => trialBerries$, clearForUrl },
+          useValue: { visible$: () => trialBerries$, clearTabBerriesOnVisit$ },
         },
         { provide: PremiumTrialEndPromptService, useValue: { promptWhenTrialEnds$ } },
         { provide: NudgesService, useValue: { hasActiveBadges$: () => of(false) } },
@@ -101,6 +105,14 @@ describe("TabsV2Component", () => {
     fixture.destroy();
 
     expect(trialPromptSubscribers).toBe(0);
+  });
+
+  it("clears the trial's tab dots on visits while the tabs are showing", () => {
+    expect(trialTabBerrySubscribers).toBe(1);
+
+    fixture.destroy();
+
+    expect(trialTabBerrySubscribers).toBe(0);
   });
 
   describe("reverse Premium trial dots", () => {
@@ -162,18 +174,6 @@ describe("TabsV2Component", () => {
       await render();
 
       expect(berryOn("/tabs/health")).toBe("danger");
-    });
-
-    it("tells the trial which tab the popup opened on", () => {
-      expect(clearForUrl).toHaveBeenCalledWith("user-1", TestBed.inject(Router).url);
-    });
-
-    it("tells the trial each tab the user moves to", async () => {
-      await TestBed.inject(Router).navigateByUrl("/tabs/health");
-      // Each visit is recorded in turn, after the one before it has been written.
-      await new Promise((resolve) => setTimeout(resolve, 0));
-
-      expect(clearForUrl).toHaveBeenLastCalledWith("user-1", "/tabs/health");
     });
   });
 });

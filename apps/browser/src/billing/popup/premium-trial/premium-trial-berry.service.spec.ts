@@ -1,6 +1,9 @@
+import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
+import { provideRouter, Router } from "@angular/router";
 import { BehaviorSubject, defer, firstValueFrom } from "rxjs";
 
+import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   BillingAccountProfileStateService,
   PremiumTrial,
@@ -25,6 +28,9 @@ import {
 } from "./premium-trial-progress.service";
 import { PREMIUM_TRIAL_TOUR } from "./premium-trial-tour.service";
 import { PREMIUM_TRIAL_WELCOME_SHOWN } from "./premium-trial-welcome.service";
+
+@Component({ template: "", changeDetection: ChangeDetectionStrategy.OnPush })
+class BlankPageComponent {}
 
 describe("PremiumTrialBerryService", () => {
   const userId = "00000000-0000-0000-0000-000000000001" as UserId;
@@ -73,11 +79,14 @@ describe("PremiumTrialBerryService", () => {
     progress$ = new BehaviorSubject<PremiumTrialProgress>(nothingTried);
     ciphers$ = new BehaviorSubject<Record<string, Cipher>>({});
     progressSubscriptions = 0;
-    stateProvider = new FakeStateProvider(mockAccountServiceWith(userId));
+    const accountService = mockAccountServiceWith(userId);
+    stateProvider = new FakeStateProvider(accountService);
 
     TestBed.configureTestingModule({
       providers: [
         BrowserPremiumTrialChipBerry,
+        provideRouter([{ path: "tabs/:tab", component: BlankPageComponent }]),
+        { provide: AccountService, useValue: accountService },
         {
           provide: BillingAccountProfileStateService,
           useValue: { premiumTrial$: () => trial$ },
@@ -278,22 +287,47 @@ describe("PremiumTrialBerryService", () => {
     });
 
     it("clears the Health tab's dot on arriving at Health", async () => {
-      await sut.clearForUrl(userId, "/tabs/health");
+      await sut["clearForUrl"](userId, "/tabs/health");
 
       expect(await visible()).toEqual([SendTab]);
     });
 
     it("clears the Send tab's dot on arriving at Send", async () => {
-      await sut.clearForUrl(userId, "/tabs/send");
-      await sut.clearForUrl(userId, "/tabs/health");
+      await sut["clearForUrl"](userId, "/tabs/send");
+      await sut["clearForUrl"](userId, "/tabs/health");
 
       expect(await visible()).toEqual([]);
     });
 
     it("clears nothing on any other tab", async () => {
-      await sut.clearForUrl(userId, "/tabs/vault");
+      await sut["clearForUrl"](userId, "/tabs/vault");
 
       expect(await visible()).toEqual([HealthTab]);
+    });
+  });
+
+  describe("clearTabBerriesOnVisit$", () => {
+    beforeEach(async () => {
+      await coachMarksShown(PremiumTrialTourStop.Health, PremiumTrialTourStop.SendFiles);
+    });
+
+    it("clears the dot of the tab the popup opens on", async () => {
+      await TestBed.inject(Router).navigateByUrl("/tabs/health");
+
+      await firstValueFrom(sut.clearTabBerriesOnVisit$);
+
+      expect(await visible()).toEqual([SendTab]);
+    });
+
+    it("clears the dot of each tab the user moves to", async () => {
+      const subscription = sut.clearTabBerriesOnVisit$.subscribe();
+
+      await TestBed.inject(Router).navigateByUrl("/tabs/health");
+      // Each visit is recorded in turn, after the one before it has been written.
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      subscription.unsubscribe();
+
+      expect(await visible()).toEqual([SendTab]);
     });
   });
 
@@ -302,7 +336,7 @@ describe("PremiumTrialBerryService", () => {
       firstValueFrom(stateProvider.getUser(userId, PREMIUM_TRIAL_BERRIES_CLEARED).state$);
 
     it("keeps the Health tab's dot for later when Health is visited before its coach mark", async () => {
-      await sut.clearForUrl(userId, "/tabs/health");
+      await sut["clearForUrl"](userId, "/tabs/health");
       await coachMarksShown(PremiumTrialTourStop.Health);
 
       expect(await cleared()).toBeNull();
@@ -311,7 +345,7 @@ describe("PremiumTrialBerryService", () => {
 
     it("keeps the Send tab's dot for later when Send is visited before its coach mark", async () => {
       await coachMarksShown(PremiumTrialTourStop.Health);
-      await sut.clearForUrl(userId, "/tabs/send");
+      await sut["clearForUrl"](userId, "/tabs/send");
       await coachMarksShown(PremiumTrialTourStop.Health, PremiumTrialTourStop.SendFiles);
 
       expect(await visible()).toEqual([HealthTab]);
@@ -323,7 +357,7 @@ describe("PremiumTrialBerryService", () => {
       trial$.next(null);
       await coachMarksShown(PremiumTrialTourStop.Health, PremiumTrialTourStop.SendFiles);
 
-      await sut.clearForUrl(userId, "/tabs/send");
+      await sut["clearForUrl"](userId, "/tabs/send");
 
       expect(await cleared()).toBeNull();
     });

@@ -1,15 +1,22 @@
 import { inject, Injectable } from "@angular/core";
+import { NavigationEnd, Router } from "@angular/router";
 import {
   combineLatest,
+  concatMap,
+  defer,
   distinctUntilChanged,
+  filter,
   firstValueFrom,
   map,
   Observable,
   of,
+  startWith,
   switchMap,
 } from "rxjs";
 
 import { PremiumTrialChipBerry } from "@bitwarden/angular/billing/components/premium-trial";
+import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import {
   BillingAccountProfileStateService,
   PremiumTrialStatus,
@@ -60,10 +67,27 @@ export const PREMIUM_TRIAL_BERRIES_CLEARED = new UserKeyDefinition<PremiumTrialB
  */
 @Injectable({ providedIn: "root" })
 export class PremiumTrialBerryService {
+  private readonly accountService = inject(AccountService);
   private readonly billingAccountProfileStateService = inject(BillingAccountProfileStateService);
   private readonly cipherService = inject(CipherService);
   private readonly premiumTrialProgressService = inject(PremiumTrialProgressService);
+  private readonly router = inject(Router);
   private readonly stateProvider = inject(StateProvider);
+
+  /**
+   * Clears a tab's dot when the active user arrives on that tab: the one the popup opens on, then
+   * each one they move to. For the popup's tabs to subscribe to while they show.
+   */
+  readonly clearTabBerriesOnVisit$: Observable<void> = defer(() =>
+    combineLatest([
+      this.accountService.activeAccount$.pipe(getUserId),
+      this.router.events.pipe(
+        filter((event) => event instanceof NavigationEnd),
+        map((event) => event.urlAfterRedirects),
+        startWith(this.router.url),
+      ),
+    ]),
+  ).pipe(concatMap(([userId, url]) => this.clearForUrl(userId, url)));
 
   /**
    * The dots to show this user now: those of the first step, in the order the user is taken through
@@ -145,7 +169,7 @@ export class PremiumTrialBerryService {
    * Only a dot that is showing is cleared. A visit to the tab before its coach mark has been shown
    * must not use up the dot the coach mark will leave behind.
    */
-  async clearForUrl(userId: UserId, url: string): Promise<void> {
+  private async clearForUrl(userId: UserId, url: string): Promise<void> {
     const berry = tabBerryForUrl(url);
     if (berry == null) {
       return;
