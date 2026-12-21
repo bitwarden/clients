@@ -1375,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "$ITEMNAME$ ವೀಕ್ಷಿಸಿ, ಹೊಸ ವಿಂಡೋದಲ್ಲಿ ತೆರೆಯುತ್ತದೆ",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "ಹೊಸ ಐಟಂ, ಹೊಸ ವಿಂಡೋದಲ್ಲಿ ತೆರೆಯುತ್ತದೆ",
@@ -1453,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "ಉತ್ತಮ ಕೆಲಸ! ನೀವು ಮತ್ತು $ORGANIZATION$ ಅನ್ನು ಹೆಚ್ಚು ಸುರಕ್ಷಿತಗೊಳಿಸಲು ಕ್ರಮಗಳನ್ನು ತೆಗೆದುಕೊಂಡಿದ್ದೀರಿ.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "$ORGANIZATION$ ಅನ್ನು ಹೆಚ್ಚು ಸುರಕ್ಷಿತಗೊಳಿಸಿದ್ದಕ್ಕಾಗಿ ಧನ್ಯವಾದಗಳು. ನೀವು ಇನ್ನೂ $TASK_COUNT$ ಪಾಸ್ವರ್ಡ್ಗಳನ್ನು ನವೀಕರಿಸಬೇಕಾಗಿದೆ.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1469,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "ಮುಂದಿನ ಪಾಸ್ವರ್ಡ್ ಬದಲಾಯಿಸಿ",
@@ -1899,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "ನಿಮ್ಮ ಎನ್ಕ್ರಿಪ್ಶನ್ ಸೆಟ್ಟಿಂಗ್ಗಳನ್ನು ನವೀಕರಿಸಿ"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "ಹೊಸ ಶಿಫಾರಸು ಮಾಡಿದ ಎನ್ಕ್ರಿಪ್ಶನ್ ಸೆಟ್ಟಿಂಗ್ಗಳು ನಿಮ್ಮ ಖಾತೆಯ ಭದ್ರತೆಯನ್ನು ಸುಧಾರಿಸುತ್ತವೆ. ಈಗ ನವೀಕರಿಸಲು ನಿಮ್ಮ ಮಾಸ್ಟರ್ ಪಾಸ್ವರ್ಡ್ ನಮೂದಿಸಿ."
@@ -3064,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ ಫಲಿತಾಂಶಗಳು",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "“$SEARCH$” ಗೆ ಯಾವುದೇ ಫಿಲ್ಟರ್ಗಳು ಹೊಂದಿಕೆಯಾಗುವುದಿಲ್ಲ",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "ಹುಡುಕಾಟವನ್ನು ತೆರವುಗೊಳಿಸಿ"
@@ -3735,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "ಈ ಸೈಟ್ಗಾಗಿ ನಿಮ್ಮ ಪಾಸ್ವರ್ಡ್ ಅಪಾಯದಲ್ಲಿದೆ. $ORGANIZATION$ ಅದನ್ನು ಬದಲಾಯಿಸಲು ವಿನಂತಿಸಿದೆ.",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "ಈ ಸೈಟ್ಗಾಗಿ ನಿಮ್ಮ ಪಾಸ್ವರ್ಡ್ ಅಪಾಯದಲ್ಲಿದೆ. $ORGANIZATION$ ನಿಮ್ಮ ಖಾತೆ ಸೆಟ್ಟಿಂಗ್ಗಳಿಗೆ ಹೋಗಿ ಅದನ್ನು ಬದಲಾಯಿಸಲು ವಿನಂತಿಸಿದೆ.",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "ಒಂದು ಅಪಾಯದಲ್ಲಿರುವ ಪಾಸ್ವರ್ಡ್ ಅನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಬದಲಾಯಿಸಿ"
@@ -8147,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "ಒಂದನ್ನು ಸೇರಿಸಿ",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "ವೆಬ್ಸೈಟ್",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "ಇದರಿಂದ ಈ ಲಾಗಿನ್ ಸ್ವಯಂ ಭರ್ತಿ ಸೂಚನೆಯಾಗಿ ಕಾಣಿಸುತ್ತದೆ.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "ಸುಗಮ ಆನ್ಲೈನ್ ಚೆಕ್ಔಟ್"
@@ -8183,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "ನಿಮ್ಮ ಕೀಗಳನ್ನು ಸಂಗ್ರಹಿಸಿ ಮತ್ತು ವೇಗದ, ಎನ್ಕ್ರಿಪ್ಟ್ ಮಾಡಿದ ದೃಢೀಕರಣಕ್ಕಾಗಿ SSH ಏಜೆಂಟ್ನೊಂದಿಗೆ ಸಂಪರ್ಕಿಸಿ.",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "SSH ಏಜೆಂಟ್ ಬಗ್ಗೆ ಇನ್ನಷ್ಟು ತಿಳಿಯಿರಿ",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "ಪಾಸ್ವರ್ಡ್ಗಳನ್ನು ತ್ವರಿತವಾಗಿ ರಚಿಸಿ"
   },
   "generatorNudgeBodyOne": {
     "message": "ಇದನ್ನು ಕ್ಲಿಕ್ ಮಾಡುವ ಮೂಲಕ ಬಲವಾದ ಮತ್ತು ಅನನ್ಯ ಪಾಸ್ವರ್ಡ್ಗಳನ್ನು ಸುಲಭವಾಗಿ ರಚಿಸಿ",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "ನಿಮ್ಮ ಲಾಗಿನ್ಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿಡಲು ಸಹಾಯ ಮಾಡಲು.",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "ನಿಮ್ಮ ಲಾಗಿನ್ಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿಡಲು ಸಹಾಯ ಮಾಡಲು ಪಾಸ್ವರ್ಡ್ ರಚಿಸಿ ಬಟನ್ ಕ್ಲಿಕ್ ಮಾಡುವ ಮೂಲಕ ಬಲವಾದ ಮತ್ತು ಅನನ್ಯ ಪಾಸ್ವರ್ಡ್ಗಳನ್ನು ಸುಲಭವಾಗಿ ರಚಿಸಿ.",

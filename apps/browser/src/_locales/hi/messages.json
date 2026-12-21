@@ -1375,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "$ITEMNAME$ देखें, नई विंडो में खुलता है",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "नया आइटम, नई विंडो में खुलता है",
@@ -1453,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "बहुत बढ़िया! आपने खुद को और $ORGANIZATION$ को अधिक सुरक्षित बनाने के लिए कदम उठाए।",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "$ORGANIZATION$ को अधिक सुरक्षित बनाने के लिए धन्यवाद। आपके पास अपडेट करने के लिए $TASK_COUNT$ और पासवर्ड हैं।",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1469,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "अगला पासवर्ड बदलें",
@@ -1899,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "अपनी एन्क्रिप्शन सेटिंग्स अपडेट करें"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "नई अनुशंसित एन्क्रिप्शन सेटिंग्स आपके खाते की सुरक्षा में सुधार करेंगी। अभी अपडेट करने के लिए अपना मास्टर पासवर्ड दर्ज करें।"
@@ -3064,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ परिणाम",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "कोई फ़िल्टर “$SEARCH$” से मेल नहीं खाता",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "खोज साफ़ करें"
@@ -3735,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "इस साइट के लिए आपका पासवर्ड जोखिम में है। $ORGANIZATION$ ने इसे बदलने का अनुरोध किया है।",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "इस साइट के लिए आपका पासवर्ड जोखिम में है। $ORGANIZATION$ ने अनुरोध किया है कि आप अपनी खाता सेटिंग्स पर जाएँ और इसे बदलें।",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "एक जोखिम वाले पासवर्ड की समीक्षा करें और बदलें"
@@ -8147,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "शामिल करें एक",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "वेबसाइट",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "ताकि यह लॉगिन ऑटोफ़िल सुझाव के रूप में दिखाई दे।",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "सहज ऑनलाइन चेकआउट"
@@ -8183,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "तेज़, एन्क्रिप्टेड प्रमाणीकरण के लिए अपनी कुंजियाँ संग्रहीत करें और SSH एजेंट से कनेक्ट करें।",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "SSH एजेंट के बारे में और जानें",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "जल्दी से पासवर्ड बनाएँ"
   },
   "generatorNudgeBodyOne": {
     "message": "क्लिक करके आसानी से मजबूत और अनोखे पासवर्ड बनाएँ",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "ताकि आप अपने लॉगिन सुरक्षित रख सकें।",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "अपने लॉगिन सुरक्षित रखने में मदद के लिए पासवर्ड जनरेट करें बटन पर क्लिक करके आसानी से मजबूत और अनोखे पासवर्ड बनाएँ।",

@@ -1375,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "$ITEMNAME$ వీక్షించు, కొత్త విండోలో తెరుస్తుంది",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "కొత్త ఐటమ్, కొత్త విండోలో తెరుస్తుంది",
@@ -1453,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "అద్భుతం! మిమ్మల్ని మరియు $ORGANIZATION$ను మరింత సురక్షితంగా చేయడానికి మీరు చర్యలు తీసుకున్నారు.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "$ORGANIZATION$ను మరింత సురక్షితంగా చేసినందుకు ధన్యవాదాలు. మీకు ఇంకా $TASK_COUNT$ పాస్‌వర్డ్‌లు అప్‌డేట్ చేయడానికి ఉన్నాయి.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1469,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "తదుపరి పాస్‌వర్డ్ మార్చు",
@@ -1899,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "మీ ఎన్‌క్రిప్షన్ సెట్టింగ్‌లను అప్‌డేట్ చేయండి"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "కొత్త సిఫార్సు చేయబడిన ఎన్‌క్రిప్షన్ సెట్టింగ్‌లు మీ ఖాతా భద్రతను మెరుగుపరుస్తాయి. ఇప్పుడు అప్‌డేట్ చేయడానికి మీ మాస్టర్ పాస్‌వర్డ్‌ను నమోదు చేయండి."
@@ -3064,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ ఫలితాలు",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "“$SEARCH$”కు సరిపోలే ఫిల్టర్‌లు లేవు",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "శోధనను క్లియర్ చేయి"
@@ -3735,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "ఈ సైట్ కోసం మీ పాస్‌వర్డ్ ప్రమాదంలో ఉంది. $ORGANIZATION$ దానిని మార్చమని అభ్యర్థించింది.",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "ఈ సైట్ కోసం మీ పాస్‌వర్డ్ ప్రమాదంలో ఉంది. $ORGANIZATION$ మీ ఖాతా సెట్టింగ్‌లకు వెళ్లి దానిని మార్చమని అభ్యర్థించింది.",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "ప్రమాదంలో ఉన్న ఒక పాస్‌వర్డ్‌ను సమీక్షించి మార్చండి"
@@ -8147,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "ఒకదాన్ని చేర్చు",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "వెబ్‌సైట్",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "తద్వారా ఈ లాగిన్ ఆటోఫిల్ సూచనగా కనిపిస్తుంది.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "సున్నితమైన ఆన్‌లైన్ చెక్అవుట్"
@@ -8183,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "వేగవంతమైన, ఎన్‌క్రిప్టెడ్ ప్రామాణీకరణ కోసం మీ కీలను నిల్వ చేయండి మరియు SSH ఏజెంట్‌తో కనెక్ట్ చేయండి.",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "SSH ఏజెంట్ గురించి మరింత తెలుసుకోండి",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "పాస్‌వర్డ్‌లను త్వరగా సృష్టించండి"
   },
   "generatorNudgeBodyOne": {
     "message": "దీనిపై క్లిక్ చేయడం ద్వారా బలమైన మరియు ప్రత్యేకమైన పాస్‌వర్డ్‌లను సులభంగా సృష్టించండి",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "మీ లాగిన్‌లను సురక్షితంగా ఉంచడంలో మీకు సహాయం చేయడానికి.",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "మీ లాగిన్‌లను సురక్షితంగా ఉంచడంలో మీకు సహాయం చేయడానికి పాస్‌వర్డ్ జనరేట్ చేయి బటన్‌పై క్లిక్ చేయడం ద్వారా బలమైన మరియు ప్రత్యేకమైన పాస్‌వర్డ్‌లను సులభంగా సృష్టించండి.",

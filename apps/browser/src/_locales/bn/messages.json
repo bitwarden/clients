@@ -1375,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "$ITEMNAME$ দেখুন, নতুন উইন্ডোতে খোলে",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "নতুন আইটেম, নতুন উইন্ডোতে খোলে",
@@ -1453,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "দারুণ! আপনি আপনি এবং $ORGANIZATION$ আরও সুরক্ষিত করতে পদক্ষেপ নিয়েছেন।",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "$ORGANIZATION$ আরও সুরক্ষিত করার জন্য ধন্যবাদ। আপনার আরও $TASK_COUNT$ পাসওয়ার্ড আপডেট করতে হবে।",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1469,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "পরবর্তী পাসওয়ার্ড পরিবর্তন করুন",
@@ -1899,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "আপনার এনক্রিপশন সেটিংস আপডেট করুন"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "নতুন সুপারিশকৃত এনক্রিপশন সেটিংস আপনার অ্যাকাউন্ট নিরাপত্তা উন্নত করবে। এখনই আপডেট করতে আপনার মাস্টার পাসওয়ার্ড লিখুন।"
@@ -3064,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ ফলাফল",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "“$SEARCH$” এর সাথে কোনো ফিল্টার মেলে না",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "অনুসন্ধান সাফ করুন"
@@ -3735,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "এই সাইটের জন্য আপনার পাসওয়ার্ড ঝুঁকিপূর্ণ। $ORGANIZATION$ এটি পরিবর্তন করার অনুরোধ করেছে।",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "এই সাইটের জন্য আপনার পাসওয়ার্ড ঝুঁকিপূর্ণ। $ORGANIZATION$ আপনার অ্যাকাউন্ট সেটিংসে গিয়ে এটি পরিবর্তন করার অনুরোধ করেছে।",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "একটি ঝুঁকিপূর্ণ পাসওয়ার্ড পর্যালোচনা এবং পরিবর্তন করুন"
@@ -8147,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "একটি অন্তর্ভুক্ত করুন",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "ওয়েবসাইট",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "যাতে এই লগইনটি অটোফিল সাজেশন হিসাবে উপস্থিত হয়।",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "নির্বিঘ্ন অনলাইন চেকআউট"
@@ -8183,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "আপনার কী সংরক্ষণ করুন এবং দ্রুত, এনক্রিপ্টেড প্রমাণীকরণের জন্য SSH এজেন্টের সাথে সংযোগ করুন।",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "SSH এজেন্ট সম্পর্কে আরও জানুন",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "দ্রুত পাসওয়ার্ড তৈরি করুন"
   },
   "generatorNudgeBodyOne": {
     "message": "ক্লিক করে সহজে শক্তিশালী এবং অনন্য পাসওয়ার্ড তৈরি করুন",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "আপনার লগইন নিরাপদ রাখতে সহায়তা করতে।",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "আপনার লগইন নিরাপদ রাখতে সহায়তা করতে পাসওয়ার্ড তৈরি করুন বোতামে ক্লিক করে সহজে শক্তিশালী এবং অনন্য পাসওয়ার্ড তৈরি করুন।",
