@@ -10,6 +10,7 @@ import {
   takeUntil,
   distinctUntilChanged,
   BehaviorSubject,
+  combineLatest,
   Observable,
   Subscription,
   last,
@@ -24,6 +25,8 @@ import {
   withLatestFrom,
   scan,
   skip,
+  startWith,
+  Subject,
   shareReplay,
   tap,
   switchMap,
@@ -48,21 +51,7 @@ import { UserStateSubjectDependencyProvider } from "./user-state-subject-depende
 
 type Constrained<State> = { constraints: Readonly<Constraints<State>>; state: State };
 
-// FIXME: The subject should always repeat the value when it's own `next` method is called.
-//
-// Chrome StateService only calls `next` when the underlying values changes. When enforcing,
-// say, a minimum constraint, any value beneath the minimum becomes the minimum. This prevents
-// invalid data received in sequence from calling `next` because the state provider doesn't
-// emit.
-//
-// The hack is pretty simple. Insert arbitrary data into the saved data to ensure
-// that it *always* changes.
-//
-// Any real fix will be fairly complex because it needs to recognize *fast* when it
-// is waiting. Alternatively, the kludge could become a format properly fed by random noise.
-//
-// NOTE: this only matters for plaintext objects; encrypted fields change with every
-//   update b/c their IVs change.
+/** Stripped from loaded state. No longer written. */
 const ALWAYS_UPDATE_KLUDGE = "$^$ALWAYS_UPDATE_KLUDGE_PROPERTY$^$";
 
 /** Default frame size for data packing */
@@ -162,10 +151,12 @@ export class UserStateSubject<
     // before any `next` value is processed
     this.outputSubscription = userState$
       .pipe(
-        switchMap((userState) => userState.state$),
+        switchMap((userState) =>
+          combineLatest([userState.state$, this.repeat$.pipe(startWith(undefined))]),
+        ),
+        map(([stored]) => stored),
         map((stored) => {
           if (stored && typeof stored === "object" && ALWAYS_UPDATE_KLUDGE in stored) {
-            // related: ALWAYS_UPDATE_KLUDGE FIXME
             delete stored[ALWAYS_UPDATE_KLUDGE];
           }
 
@@ -506,29 +497,29 @@ export class UserStateSubject<
     return this.output.asObservable();
   }
 
+  /**
+   * Emits the stored state again after a write that left it unchanged, which `state$` skips.
+   * E.g. with a maximum of 128 stored, `next` with 999 is adjusted to 128, and the caller needs
+   * the 128 to correct its form.
+   */
+  private readonly repeat$ = new Subject<void>();
+
   private inputSubscription: Unsubscribable;
   private outputSubscription: Unsubscribable;
 
-  private counter = 0;
-
   private onNext(value: unknown, state: SingleUserState<unknown>) {
+    let unchanged = false;
     state
-      .update(() => {
+      .update((current) => {
         this.log.debug("updating");
-
-        if (typeof value === "object") {
-          // related: ALWAYS_UPDATE_KLUDGE FIXME
-          const counter = this.counter++;
-          if (counter > Number.MAX_SAFE_INTEGER) {
-            this.counter = 0;
-          }
-
-          const kludge = { ...value } as any;
-          kludge[ALWAYS_UPDATE_KLUDGE] = counter;
-        }
-
+        unchanged = JSON.stringify(current ?? null) === JSON.stringify(value ?? null);
         this.log.debug("updated");
         return value;
+      })
+      .then(() => {
+        if (unchanged) {
+          this.repeat$.next();
+        }
       })
       .catch((e: any) => {
         this.log.error(e as object, "updating failed");

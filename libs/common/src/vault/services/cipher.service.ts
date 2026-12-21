@@ -295,22 +295,43 @@ export class CipherService implements CipherServiceAbstraction {
   }
 
   /**
-   * Clears the decrypted views before an SDK write. A failed write leaves encrypted state unchanged,
-   * so decrypt again rather than leave the views null.
+   * Clears the decrypted views before an SDK write. A write that fails, or that stores what was
+   * already there, leaves encrypted state unchanged, so decrypt again rather than leave the views
+   * null.
    */
   private async writeWithServer<T>(userId: UserId, write: () => Promise<T>): Promise<T> {
+    const before = await this.storedCiphersJson(userId);
     await this.clearCache(userId);
+
+    let result: T;
     try {
-      return await write();
+      result = await write();
     } catch (e) {
-      this.onWriteFailed(userId);
+      this.onStateUnchanged(userId);
       throw e;
     }
+
+    if ((await this.storedCiphersJson(userId)) === before) {
+      this.onStateUnchanged(userId);
+    }
+    return result;
   }
 
-  /** Runs after a server write fails. Encrypted state is unchanged, so this decrypts again. */
-  protected onWriteFailed(userId: UserId): void {
+  /** Runs after a write that left encrypted state unchanged. Decrypts the cleared views again. */
+  protected onStateUnchanged(userId: UserId): void {
     this.redecryptCipherViewsForUser$.next(userId);
+  }
+
+  /** The encrypted ciphers in storage, as JSON. Read through `update`: `state$` can lag a write. */
+  private async storedCiphersJson(userId: UserId): Promise<string> {
+    let json = "";
+    await this.encryptedCiphersState(userId).update((ciphers) => ciphers, {
+      shouldUpdate: (ciphers) => {
+        json = JSON.stringify(ciphers ?? null);
+        return false;
+      },
+    });
+    return json;
   }
 
   async clearCache(userId?: UserId): Promise<void> {
@@ -1297,16 +1318,24 @@ export class CipherService implements CipherServiceAbstraction {
 
     await this.clearCache(userId);
 
+    let unchanged = false;
     const updatedCiphers = await this.stateProvider
       .getUser(userId, ENCRYPTED_CIPHERS)
       .update((current) => {
+        // Serialize first: `update` may mutate `current`.
+        const before = JSON.stringify(current ?? null);
         const result = update(current ?? {});
+        unchanged = JSON.stringify(result) === before;
         return result;
       });
 
     // Some state storage providers (e.g. Electron) don't update the state immediately, wait for next tick
     // Otherwise, subscribers to cipherViews$ can get stale data
     await new Promise((resolve) => setTimeout(resolve, 0));
+
+    if (unchanged) {
+      this.onStateUnchanged(userId);
+    }
     return updatedCiphers;
   }
 

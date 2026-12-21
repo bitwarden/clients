@@ -370,7 +370,11 @@ describe("Cipher Service", () => {
 
     it("does not decrypt again after a successful server write", async () => {
       const redecrypt = jest.spyOn((cipherService as any).redecryptCipherViewsForUser$, "next");
-      cipherSdkService.deleteWithServer.mockResolvedValue(undefined);
+      const encryptedCiphers = stateProvider.singleUser.getFake(mockUserId, ENCRYPTED_CIPHERS);
+      encryptedCiphers.nextState({ [cipherData.id]: cipherData } as Record<CipherId, CipherData>);
+      cipherSdkService.deleteWithServer.mockImplementation(async () => {
+        await encryptedCiphers.update(() => ({}));
+      });
 
       await cipherService.deleteWithServer("id", mockUserId);
 

@@ -36,9 +36,9 @@ export class ForegroundCipherService extends CipherService {
         this.messageListener.allMessages$.pipe(
           filter((message) => message.command === CIPHER_LIST_VIEWS_CHANGED),
         ),
-        // A write that clears and then fails changes nothing in the background, so no
-        // announcement follows.
-        this.refetchListViews$.pipe(filter((failedUserId) => failedUserId === userId)),
+        // A write that clears but leaves the state unchanged changes nothing in the background,
+        // so no announcement follows.
+        this.refetchListViews$.pipe(filter((refetchUserId) => refetchUserId === userId)),
       ).pipe(
         startWith(null),
         switchMap(() =>
@@ -60,8 +60,8 @@ export class ForegroundCipherService extends CipherService {
   }
 
   /** Fetches the list views again, which the base clear before the write dropped. */
-  protected override onWriteFailed(userId: UserId): void {
-    super.onWriteFailed(userId);
+  protected override onStateUnchanged(userId: UserId): void {
+    super.onStateUnchanged(userId);
     this.refetchListViews$.next(userId);
   }
 }
