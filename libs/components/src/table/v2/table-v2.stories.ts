@@ -1847,6 +1847,50 @@ export const GroupedDescription: Story = {
   }),
 };
 
+/**
+ * Rows, group headers and descriptions grow when enlarged text needs more than their set heights,
+ * such as under a browser's minimum font size. Here CSS stands in for a 20px minimum.
+ */
+export const VirtualizedEnlargedText: Story = {
+  render: () => ({
+    props: {
+      table: groupedTable,
+      trackBy: (_: number, item: GroupedRow) => item.id,
+      isLoginOrCard: (row: GroupedRow) => row.type !== "note",
+      isCard: (row: GroupedRow) => row.type === "card",
+      isNote: (row: GroupedRow) => row.type === "note",
+    },
+    styles: [":host ::ng-deep * { font-size: max(1em, 20px) !important; }"],
+    template: `
+      <bit-layout>
+        <bit-table-v2
+          [tableDef]="table"
+          presentation="list"
+          [virtualRowHeight]="60"
+          [trackBy]="trackBy"
+          [height]="6"
+        >
+          <bit-column>
+            <bit-header-cell>Name</bit-header-cell>
+            <bit-cell *bitCellDef="table.columns.name; let row">
+              <div class="tw-flex tw-flex-col tw-py-2">
+                <span class="tw-text-sm">{{ row.name }}</span>
+                <span class="tw-text-xs tw-text-fg-body-subtle">{{ row.type }}</span>
+              </div>
+            </bit-cell>
+          </bit-column>
+
+          <bit-row-group [match]="isLoginOrCard" description="Items this site can autofill">
+            Suggestions
+            <bit-row-group [match]="isCard">Cards</bit-row-group>
+          </bit-row-group>
+          <bit-row-group [match]="isNote">Notes</bit-row-group>
+        </bit-table-v2>
+      </bit-layout>
+    `,
+  }),
+};
+
 type WideRow = {
   id: number;
   name: string;
