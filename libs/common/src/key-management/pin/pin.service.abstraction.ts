@@ -27,6 +27,12 @@ export abstract class PinServiceAbstraction {
   abstract setPin(pin: string, pinLockType: PinLockType, userId: UserId): Promise<void>;
 
   /**
+   * Changes the user's {@link PinLockType}, keeping the current PIN.
+   * @throws If the user is locked or has no PIN set
+   */
+  abstract setPinLockType(pinLockType: PinLockType, userId: UserId): Promise<void>;
+
+  /**
    * Clear pin unlock
    */
   abstract unsetPin(userId: UserId): Promise<void>;
