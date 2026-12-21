@@ -7867,6 +7867,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "Обновете настройките си за шифроване"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Трябва да обърнете внимание на трезора си, преди настройките за шифроване да могат да бъдат обновени. Стартирайте диагностиката, за да определите и отстраните проблема."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Част от данните Ви са в състояние, което не позволява обновяване в момента."
+  },
+  "runDiagnosticsAction": {
+    "message": "Стартиране на диагностиката"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "Новите препоръчани настройки за шифроване ще подобрят сигурността на акаунта Ви. Въведете главната си парола, за да ги обновите сега."
   },
@@ -19450,10 +19459,10 @@
     }
   },
   "pamApprovalsEmptyDescription": {
-    "message": "You have no access requests to review and approve at the moment."
+    "message": "В момента нямате заявки за вписване за преглед и одобряване."
   },
   "pamApprovalsEmptyTitle": {
-    "message": "No requests need approval"
+    "message": "Няма заявки за одобряване"
   },
   "pamInboxLoadFailed": {
     "message": "Входящата кутия не може да бъде заредена"

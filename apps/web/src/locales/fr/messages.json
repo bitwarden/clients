@@ -7867,6 +7867,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "Mettre à jour vos paramètres de chiffrement"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "runDiagnosticsAction": {
+    "message": "Run diagnostics"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "Les nouveaux paramètres de chiffrement recommandés amélioreront la sécurité de votre compte. Entrez votre mot de passe principal pour faire la mise à jour maintenant."
   },

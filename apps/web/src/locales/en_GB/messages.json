@@ -6551,7 +6551,7 @@
     }
   },
   "deletedItemSend": {
-    "message": "Deleted item Send$SENDID$",
+    "message": "Deleted file Send$SENDID$",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "sendid": {
@@ -6561,7 +6561,7 @@
     }
   },
   "accessedItemSend": {
-    "message": "Accessed item Send$SENDID$ created by $ID$",
+    "message": "Accessed file Send$SENDID$ created by $ID$",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
     "placeholders": {
       "sendid": {
@@ -7295,7 +7295,7 @@
     }
   },
   "unlinkedOrganizationId": {
-    "message": "Unlinked organization $ID$.",
+    "message": "Unliked organisation $ID$.",
     "placeholders": {
       "id": {
         "content": "$1",
@@ -7866,6 +7866,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "Update your encryption settings"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "runDiagnosticsAction": {
+    "message": "Run diagnostics"
   },
   "updateEncryptionSettingsDesc": {
     "message": "The new recommended encryption settings will improve your account security. Enter your master password to update now."
@@ -8581,7 +8590,7 @@
     "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
   },
   "passwordFlaggedByOrganization": {
-    "message": "Your organization asked you to change this password.",
+    "message": "Your organisation asked you to change this password.",
     "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
   },
   "weak": {
