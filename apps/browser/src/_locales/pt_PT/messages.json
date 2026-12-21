@@ -719,6 +719,12 @@
     "message": "Arquivar",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "Organize o seu cofre com o Arquivo"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Oculte os itens que não quer ver nos resultados de pesquisa ou nas sugestões de preenchimento automático, sem os perder definitivamente."
+  },
   "unArchive": {
     "message": "Desarquivar"
   },
@@ -1525,6 +1531,15 @@
   },
   "aboutFillAssistLabelV2": {
     "message": "Sobre o Fill assist"
+  },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "O preenchimento automático funciona agora em mais sites"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "O Fill assist está agora ativado. Utiliza regras criadas para as páginas de início de sessão de sites populares, ajudando o Bitwarden a preencher os dados automaticamente de forma mais fiável. Pode desativá-lo a qualquer momento nas Definições."
+  },
+  "goToSettings": {
+    "message": "Ir para as Definições"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "Permitir que os sites excluam campos do preenchimento automático"
@@ -2943,16 +2958,16 @@
     "message": "Selecionar linha"
   },
   "deselectAll": {
-    "message": "Deselect all"
+    "message": "Desmarcar tudo"
   },
   "selectionOptions": {
-    "message": "Selection options"
+    "message": "Opções de seleção"
   },
   "selectCurrentPage": {
-    "message": "Select current page"
+    "message": "Selecionar página atual"
   },
   "selectAll": {
-    "message": "Select all"
+    "message": "Selecionar tudo"
   },
   "showingItemRange": {
     "message": "A mostrar $START$ - $END$ de $TOTAL$",
@@ -3867,6 +3882,14 @@
   },
   "sendTypeFile": {
     "message": "Ficheiro"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Envie ficheiros em segurança",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Envie ficheiros como declarações de IRS, contratos e documentos de identificação em segurança, sem recorrer aos anexos de e-mail, que podem ser arriscados.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Item"
@@ -8010,7 +8033,7 @@
     "message": "Opções do cofre"
   },
   "emptyVaultsDescription": {
-    "message": "Adicione credenciais, identificações, cartões e outros itens para começar."
+    "message": "Adicione credenciais, documentos de identificação, cartões e outros itens para começar."
   },
   "emptySharedFolderDescription": {
     "message": "Adicione itens a esta pasta partilhada e, em seguida, dê acesso a outros membros de $VAULT_NAME$.",
@@ -9595,6 +9618,12 @@
   "itemRestoreFailed": {
     "message": "Ocorreu um erro. Tente repor o item.",
     "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Guarde documentos confidenciais em segurança"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Guarde passaportes, documentos de identificação, recibos digitais e muito mais no seu cofre, com encriptação."
   },
   "confirmingYourUpgrade": {
     "message": "A confirmar a sua atualização",
