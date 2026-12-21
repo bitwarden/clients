@@ -1,7 +1,6 @@
 import { Component, computed, inject } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
-import { NavigationEnd, Router } from "@angular/router";
-import { combineLatest, concatMap, filter, map, startWith, switchMap } from "rxjs";
+import { combineLatest, map, switchMap } from "rxjs";
 
 import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { NudgesService } from "@bitwarden/angular/vault";
@@ -47,27 +46,11 @@ export class TabsV2Component {
     private nudgesService: NudgesService,
     private accountService: AccountService,
     private autofillSettingsService: AutofillSettingsServiceAbstraction,
-  ) {
-    // A reverse Premium trial's teal dot on a tab goes once the user is on that tab.
-    combineLatest([
-      this.userId$,
-      this.router.events.pipe(
-        filter((event) => event instanceof NavigationEnd),
-        map((event) => event.urlAfterRedirects),
-        startWith(this.router.url),
-      ),
-    ])
-      .pipe(
-        concatMap(([userId, url]) => this.premiumTrialBerryService.clearForUrl(userId, url)),
-        takeUntilDestroyed(),
-      )
-      .subscribe();
-  }
+  ) {}
 
   private sendPolicyService = inject(SendPolicyService);
   private healthAccessService = inject(HealthAccessService);
   private readonly premiumTrialBerryService = inject(PremiumTrialBerryService);
-  private readonly router = inject(Router);
   private readonly listFiltersService = inject(VaultPopupListTableFiltersService);
   private readonly vaultBasePath = inject(VAULT_BASE_ROUTE);
 
@@ -77,6 +60,11 @@ export class TabsV2Component {
    */
   private readonly premiumTrialEndPrompt = inject(PremiumTrialEndPromptService)
     .promptWhenTrialEnds$.pipe(takeUntilDestroyed())
+    .subscribe();
+
+  /** Clears the reverse Premium trial's teal dot on a tab once the user is on that tab. */
+  private readonly premiumTrialTabBerries = this.premiumTrialBerryService.clearTabBerriesOnVisit$
+    .pipe(takeUntilDestroyed())
     .subscribe();
 
   private userId$ = this.accountService.activeAccount$.pipe(getUserId);
