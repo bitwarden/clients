@@ -174,7 +174,7 @@ describe("ArchiveComponent", () => {
       expect(notice().textContent).not.toContain("restartPremium");
     });
 
-    it("keeps the subscription wording while a reverse Premium trial is running", () => {
+    it("uses the trial wording only once the trial has ended", () => {
       premiumTrial$.next({
         endDate: new Date(Date.now() + 86_400_000),
         status: PremiumTrialStatus.Active,
