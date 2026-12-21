@@ -1,23 +1,25 @@
-// url=https://www.figma.com/design/Zt3YSeb6E6lebAffrNLa0h/Tailwind-Component-Library?node-id=30193-3688
+// url=https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/Bitwarden-Product-Design-System?node-id=40001048-6323
 // source=libs/components/src/switch/switch.component.ts
 // component=SwitchComponent
 import figma from "figma";
 
 const instance = figma.selectedInstance;
 
-const selected = instance.getEnum("Selected", { Off: false, On: true });
-// Default, Hover and Focus are interaction states with no input; only Disabled maps.
+const selected = instance.getEnum("Status", { Unselected: false, Selected: true });
+// Default, Hover and Focus are interaction states with no input; only Inactive maps.
 const disabled = instance.getEnum("State", {
   Default: false,
   Hover: false,
   Focus: false,
-  Disabled: true,
+  Inactive: true,
 });
 
 const label = instance.findText("Label");
 const labelText = label.type === "TEXT" ? label.textContent : "";
-const hint = instance.findText("Message", { traverseInstances: true });
-const hintText = hint.type === "TEXT" ? hint.textContent : "";
+// The hint's text layer is also named "Label", so look inside the Hint instance.
+const hintInstance = instance.getBoolean("Show hint") ? instance.findInstance("Hint") : null;
+const hint = hintInstance?.type === "INSTANCE" ? hintInstance.findText("Label") : null;
+const hintText = hint?.type === "TEXT" ? hint.textContent : "";
 
 export default {
   example: figma.code`<bit-form-control>
