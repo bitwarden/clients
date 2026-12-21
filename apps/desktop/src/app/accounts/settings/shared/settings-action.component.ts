@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  viewChild,
+} from "@angular/core";
 
 import { ControlCardComponent, FormFieldModule } from "@bitwarden/components";
 
@@ -29,21 +36,15 @@ export class SettingsActionComponent {
   readonly description = input<string>();
 
   private readonly settingsState = inject(SettingsStateService);
+  private readonly card = viewChild.required(ControlCardComponent);
 
   protected readonly elementId = computed(() => settingElementId(this.setting().id));
-  protected readonly labelId = computed(() => `${this.elementId()}-label`);
-  protected readonly descriptionId = computed(() => `${this.elementId()}-description`);
   protected readonly visible = computed(() => this.settingsState.isVisible()(this.setting().id));
-  private readonly text = settingText(this.setting);
-  protected readonly label = this.text.label;
+  protected readonly text = settingText(this.setting);
   protected readonly descriptionText = computed(
     () => this.description() ?? this.text.description(),
   );
 
   /** The ids of the label and description, for the action's `aria-describedby`. */
-  readonly describedBy = computed(() =>
-    [this.labelId(), this.descriptionText() != null && this.descriptionId()]
-      .filter(Boolean)
-      .join(" "),
-  );
+  readonly describedBy = computed(() => this.card().describedBy());
 }

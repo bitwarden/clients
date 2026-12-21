@@ -64,7 +64,7 @@ describe("SyncSettingsSectionComponent", () => {
 
   describe("last sync", () => {
     const lastSyncText = (): string =>
-      fixture.nativeElement.querySelector("#setting-syncVault-description").textContent.trim();
+      fixture.nativeElement.querySelector("#setting-syncVault bit-hint").textContent.trim();
 
     it("shows never when the vault has not synced", () => {
       expect(lastSyncText()).toBe("lastSyncLabel never");

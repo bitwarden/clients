@@ -99,10 +99,10 @@ describe("SettingsActionComponent", () => {
   });
 
   it("describes the action with the label alone when the setting has no description", () => {
+    const describedBy = query("#setting-undescribed button").getAttribute("aria-describedby")!;
+
     expect(query("#setting-undescribed bit-hint")).toBeNull();
-    expect(query("#setting-undescribed button").getAttribute("aria-describedby")).toBe(
-      "setting-undescribed-label",
-    );
+    expect(describedBy.split(" ").map((id) => text(`#${id}`))).toEqual(["undescribedLabel"]);
   });
 
   it("shows the description input in place of the declared description", () => {
