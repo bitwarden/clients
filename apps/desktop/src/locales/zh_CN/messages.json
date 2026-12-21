@@ -2366,7 +2366,7 @@
     "description": "Paste from clipboard"
   },
   "selectAll": {
-    "message": "选择所有"
+    "message": "全选"
   },
   "selectAllRows": {
     "message": "选择所有行"
@@ -7514,7 +7514,7 @@
     "message": "签发机构 / 部门"
   },
   "licenseClass": {
-    "message": "驾驶证等级"
+    "message": "驾驶证类别"
   },
   "cannotSaveItemNoConfirmedOrgs": {
     "message": "无法保存项目。您必须先通过组织确认才能保存项目。"
