@@ -3,11 +3,11 @@ import { Meta, StoryObj } from "@storybook/angular";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { DeviceType } from "@bitwarden/common/enums";
 import { SessionTimeoutTypeService } from "@bitwarden/common/key-management/session-timeout";
+import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { BiometricStateService, KeyService } from "@bitwarden/key-management";
 import { SessionTimeoutSettingsComponentService } from "@bitwarden/key-management-ui";
-import { AutoUnlockService } from "@bitwarden/unlock";
 
+import { BiometricUnlockSettingsService } from "../../../../key-management/biometrics/biometric-unlock-settings.service";
 import {
   SETTINGS_STORY_META,
   SettingsStoryOptions,
@@ -17,14 +17,12 @@ import {
 
 /** Mocks of the services the Security page's sections use. */
 function securityProviders() {
-  const promptAutomatically = stored(true);
   return [
     {
-      provide: BiometricStateService,
-      useValue: {
-        promptAutomatically$: () => promptAutomatically.$,
-        setPromptAutomatically: (value: boolean) => promptAutomatically.set(value),
-      },
+      provide: BiometricUnlockSettingsService,
+      useFactory: (vaultTimeoutSettingsService: VaultTimeoutSettingsService) =>
+        biometricUnlockSettingsMock(vaultTimeoutSettingsService),
+      deps: [VaultTimeoutSettingsService],
     },
     {
       provide: SessionTimeoutTypeService,
@@ -47,9 +45,34 @@ function securityProviders() {
         ),
       deps: [I18nService, SessionTimeoutTypeService, PolicyService],
     },
-    { provide: KeyService, useValue: {} },
-    { provide: AutoUnlockService, useValue: {} },
   ];
+}
+
+/** Keeps biometric unlock settings in memory, starting from the story's stored unlock state. */
+function biometricUnlockSettingsMock(
+  vaultTimeoutSettingsService: VaultTimeoutSettingsService,
+): Partial<BiometricUnlockSettingsService> {
+  let biometric: boolean | undefined;
+  const requireMasterPasswordOnAppRestart = stored(true);
+  const autoPromptBiometrics = stored(true);
+  return {
+    getSettings: async () => ({
+      biometric: (biometric ??= await vaultTimeoutSettingsService.isBiometricLockSet()),
+      requireMasterPasswordOnAppRestart: requireMasterPasswordOnAppRestart.$.value,
+      autoPromptBiometrics: autoPromptBiometrics.$.value,
+    }),
+    setUpIfNeeded: async () => "ready",
+    enable: async () => {
+      biometric = true;
+    },
+    disable: async () => {
+      biometric = false;
+    },
+    setRequireMasterPasswordOnAppRestart: (_userId, required) =>
+      requireMasterPasswordOnAppRestart.set(required),
+    setAutoPrompt: (_userId, enabled) => autoPromptBiometrics.set(enabled),
+    allowUnlockAfterRestartWithoutPin: async () => {},
+  };
 }
 
 function securityStory(options: Omit<SettingsStoryOptions, "page" | "providers"> = {}): Story {

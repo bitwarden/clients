@@ -19,14 +19,13 @@ import { ValidationService } from "@bitwarden/common/platform/abstractions/valid
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { FakeAccountService, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { PolicyId, UserId } from "@bitwarden/common/types/guid";
-import { UserKey } from "@bitwarden/common/types/key";
 import { DialogRef, DialogService } from "@bitwarden/components";
-import { BiometricStateService, BiometricsStatus, KeyService } from "@bitwarden/key-management";
-// eslint-disable-next-line no-restricted-imports
-import { SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
-import { AutoUnlockService } from "@bitwarden/unlock";
 
 import { SetPinComponent } from "../../../../auth/components/set-pin.component";
+import {
+  BiometricUnlockSettings,
+  BiometricUnlockSettingsService,
+} from "../../../../key-management/biometrics/biometric-unlock-settings.service";
 import { DesktopBiometricsService } from "../../../../key-management/biometrics/desktop.biometrics.service";
 import { settingElementId } from "../definitions/setting-definition";
 import { SETTINGS_STATE_PAGES, SettingsStateService } from "../definitions/settings-state.service";
@@ -60,7 +59,6 @@ describe("UnlockSettingsSectionComponent", () => {
   const mockUserId = Utils.newGuid() as UserId;
   const accountService: FakeAccountService = mockAccountServiceWith(mockUserId);
   const vaultTimeoutSettingsService = mock<VaultTimeoutSettingsService>();
-  const biometricStateService = mock<BiometricStateService>();
   const policyService = mock<PolicyService>();
   const i18nService = mock<I18nService>();
   const pinServiceAbstraction = mock<PinServiceAbstraction>();
@@ -69,14 +67,11 @@ describe("UnlockSettingsSectionComponent", () => {
   const logService = mock<LogService>();
   const validationService = mock<ValidationService>();
   const messagingService = mock<MessagingService>();
-  const keyService = mock<KeyService>();
-  const autoUnlockService = mock<AutoUnlockService>();
+  const biometricUnlockSettings = mock<BiometricUnlockSettingsService>();
   const dialogService = mock<DialogService>();
   const userVerificationService = mock<UserVerificationService>();
 
-  const mockUserKey = new SymmetricCryptoKey(new Uint8Array(64)) as UserKey;
-
-  /** The component reads the device while it is constructed. */
+  /** The section's setup reads the device when the component is created. */
   const createComponent = (device: DeviceType = DeviceType.MacOsDesktop) => {
     platformUtilsService.getDevice.mockReturnValue(device);
     fixture = TestBed.createComponent(UnlockSettingsSectionComponent);
@@ -109,6 +104,13 @@ describe("UnlockSettingsSectionComponent", () => {
 
   const form = () => (component as any).form;
 
+  const storedBiometricSettings = (settings: Partial<BiometricUnlockSettings> = {}) => ({
+    biometric: false,
+    requireMasterPasswordOnAppRestart: true,
+    autoPromptBiometrics: false,
+    ...settings,
+  });
+
   beforeEach(async () => {
     jest.resetAllMocks();
 
@@ -131,12 +133,10 @@ describe("UnlockSettingsSectionComponent", () => {
     await TestBed.configureTestingModule({
       providers: [
         { provide: AccountService, useValue: accountService },
-        { provide: AutoUnlockService, useValue: autoUnlockService },
-        { provide: BiometricStateService, useValue: biometricStateService },
         { provide: DesktopBiometricsService, useValue: desktopBiometricsService },
         { provide: DialogService, useValue: dialogService },
         { provide: I18nService, useValue: i18nService },
-        { provide: KeyService, useValue: keyService },
+        { provide: BiometricUnlockSettingsService, useValue: biometricUnlockSettings },
         { provide: LogService, useValue: logService },
         { provide: MessagingService, useValue: messagingService },
         { provide: PinServiceAbstraction, useValue: pinServiceAbstraction },
@@ -149,75 +149,18 @@ describe("UnlockSettingsSectionComponent", () => {
     }).compileComponents();
 
     // Set before the component is created: toSignal() subscribes during construction.
-    desktopBiometricsService.hasPersistentKey.mockResolvedValue(false);
     vaultTimeoutSettingsService.isBiometricLockSet.mockResolvedValue(false);
-    biometricStateService.promptAutomatically$.mockReturnValue(of(false));
+    desktopBiometricsService.canEnableBiometricUnlock.mockResolvedValue(false);
     pinServiceAbstraction.isPinSet.mockResolvedValue(false);
     policyService.policiesByType$.mockReturnValue(of([null]));
     userVerificationService.hasMasterPassword.mockResolvedValue(false);
-    keyService.userKey$.mockReturnValue(of(mockUserKey));
+    biometricUnlockSettings.getSettings.mockResolvedValue(storedBiometricSettings());
 
     createComponent();
   });
 
-  describe("when a setting is toggled", () => {
-    beforeEach(async () => {
-      await render();
-    });
-
-    it("turns PIN unlock off", async () => {
-      form().controls.pin.setValue(false);
-      await flush();
-
-      expect(pinServiceAbstraction.unsetPin).toHaveBeenCalledWith(mockUserId);
-    });
-
-    test.each([
-      { value: true, lockType: "AfterFirstUnlock" },
-      { value: false, lockType: "BeforeFirstUnlock" },
-    ])(
-      "sets the PIN lock type to $lockType when locking with the master password is $value",
-      async ({ value, lockType }) => {
-        form().controls.pinLockWithMasterPassword.setValue(value);
-        await flush();
-
-        expect(pinServiceAbstraction.setPinLockType).toHaveBeenCalledWith(lockType, mockUserId);
-      },
-    );
-
-    it("reverts the PIN lock switch and shows the error when saving fails", async () => {
-      const error = new Error("Test error");
-      pinServiceAbstraction.setPinLockType.mockRejectedValue(error);
-
-      form().controls.pinLockWithMasterPassword.setValue(true);
-      await flush();
-
-      expect(form().controls.pinLockWithMasterPassword.value).toBe(false);
-      expect(validationService.showError).toHaveBeenCalledWith(error);
-    });
-
-    it("turns biometric unlock off", async () => {
-      form().controls.biometric.setValue(false);
-      await flush();
-
-      expect(desktopBiometricsService.deleteBiometricUnlockKeyForUser).toHaveBeenCalledWith(
-        mockUserId,
-      );
-    });
-
-    it("allows biometric unlock on app restart when the requirement is turned off", async () => {
-      form().controls.requireMasterPasswordOnAppRestart.setValue(false);
-      await flush();
-
-      expect(desktopBiometricsService.enrollPersistent).toHaveBeenCalledWith(
-        mockUserId,
-        mockUserKey,
-      );
-    });
-  });
-
   describe("unlock with PIN setting", () => {
-    test.each([
+    it.each([
       { policy: "not set", policyEnabled: undefined, pinSet: false, expected: true },
       { policy: "disabled", policyEnabled: false, pinSet: false, expected: true },
       { policy: "enabled", policyEnabled: true, pinSet: false, expected: false },
@@ -292,7 +235,7 @@ describe("UnlockSettingsSectionComponent", () => {
   });
 
   describe("lock PIN with master password on restart setting", () => {
-    test.each([
+    it.each([
       { pinSet: true, hasMasterPassword: true, expected: true },
       { pinSet: true, hasMasterPassword: false, expected: false },
       { pinSet: false, hasMasterPassword: true, expected: false },
@@ -308,7 +251,7 @@ describe("UnlockSettingsSectionComponent", () => {
       },
     );
 
-    test.each([
+    it.each([
       { lockType: "AfterFirstUnlock", expected: true },
       { lockType: "BeforeFirstUnlock", expected: false },
     ] as const)(
@@ -327,15 +270,14 @@ describe("UnlockSettingsSectionComponent", () => {
     it("shows the restart setting once turning biometric unlock on has saved", async () => {
       createComponent(DeviceType.WindowsDesktop);
       desktopBiometricsService.canEnableBiometricUnlock.mockResolvedValue(true);
-      desktopBiometricsService.getBiometricsStatus.mockResolvedValue(BiometricsStatus.Available);
-      desktopBiometricsService.getBiometricsStatusForUser.mockResolvedValue(
-        BiometricsStatus.Available,
-      );
+      biometricUnlockSettings.setUpIfNeeded.mockResolvedValue("ready");
+      biometricUnlockSettings.enable.mockImplementation(async () => {
+        vaultTimeoutSettingsService.isBiometricLockSet.mockResolvedValue(true);
+      });
       userVerificationService.hasMasterPassword.mockResolvedValue(true);
       await render();
       expect(shown("requireMasterPasswordOnAppRestart")).toBe(false);
 
-      vaultTimeoutSettingsService.isBiometricLockSet.mockResolvedValue(true);
       form().controls.biometric.setValue(true);
       await render();
 
@@ -346,6 +288,8 @@ describe("UnlockSettingsSectionComponent", () => {
       jest.useFakeTimers();
       try {
         desktopBiometricsService.canEnableBiometricUnlock.mockResolvedValue(false);
+        // Created under fake timers, so they drive the polling.
+        createComponent();
         refreshState();
         fixture.detectChanges();
         await jest.advanceTimersByTimeAsync(0);
@@ -364,500 +308,220 @@ describe("UnlockSettingsSectionComponent", () => {
     });
   });
 
-  describe("updatePinHandler", () => {
-    test.each([
-      {
-        update: true,
-        fail: (error: Error) =>
-          jest.spyOn(SetPinComponent, "open").mockImplementation(() => {
-            throw error;
-          }),
-      },
-      {
-        update: false,
-        fail: (error: Error) => pinServiceAbstraction.unsetPin.mockRejectedValue(error),
-      },
-    ])(
-      "reverts the switch and shows the error when turning PIN unlock to $update fails",
-      async ({ update, fail }) => {
-        const error = new Error("Test error");
-        fail(error);
-
-        await component.ngOnInit();
-        await (component as any).updatePinHandler(update);
-
-        expect(logService.error).toHaveBeenCalled();
-        expect(form().controls.pin.value).toBe(!update);
-        expect(validationService.showError).toHaveBeenCalledWith(error);
-        expect(messagingService.send).toHaveBeenCalledWith("redrawMenu");
-      },
-    );
-
-    describe("when updating to true", () => {
-      it("sets pin form control to false when the PIN dialog is cancelled", async () => {
-        jest.spyOn(SetPinComponent, "open").mockReturnValue(null);
-
-        await component.ngOnInit();
-        await (component as any).updatePinHandler(true);
-
-        expect(form().controls.pin.value).toBe(false);
-        expect(pinServiceAbstraction.unsetPin).not.toHaveBeenCalled();
-        expect(messagingService.send).toHaveBeenCalledWith("redrawMenu");
-      });
-
-      test.each([true, false])(
-        "sets the pin form control to the dialog result %s",
-        async (dialogResult) => {
-          const mockDialogRef = {
-            closed: of(dialogResult),
-          } as DialogRef<boolean>;
-          jest.spyOn(SetPinComponent, "open").mockReturnValue(mockDialogRef);
-
-          await component.ngOnInit();
-          await (component as any).updatePinHandler(true);
-
-          expect(form().controls.pin.value).toBe(dialogResult);
-          expect(pinServiceAbstraction.unsetPin).not.toHaveBeenCalled();
-        },
+  describe("loading", () => {
+    it("shows the stored settings", async () => {
+      pinServiceAbstraction.isPinSet.mockResolvedValue(true);
+      pinServiceAbstraction.getPinLockType.mockResolvedValue("AfterFirstUnlock");
+      biometricUnlockSettings.getSettings.mockResolvedValue(
+        storedBiometricSettings({
+          biometric: true,
+          requireMasterPasswordOnAppRestart: false,
+          autoPromptBiometrics: true,
+        }),
       );
 
-      it("shows the lock type the PIN dialog chose", async () => {
+      await render();
+
+      expect(form().getRawValue()).toEqual({
+        pin: true,
+        pinLockWithMasterPassword: true,
+        biometric: true,
+        requireMasterPasswordOnAppRestart: false,
+        autoPromptBiometrics: true,
+      });
+      expect((component as any).showRestartWarning()).toBe(true);
+      expect(biometricUnlockSettings.getSettings).toHaveBeenCalledWith(mockUserId);
+    });
+  });
+
+  describe("saving", () => {
+    beforeEach(async () => {
+      await render();
+    });
+
+    /** Changes the switch and lets the save and the reload finish. */
+    const toggle = async (control: string, value: boolean) => {
+      form().controls[control].setValue(value);
+      await flush();
+    };
+
+    it.each([
+      { control: "pin", value: false },
+      { control: "pinLockWithMasterPassword", value: true },
+      { control: "biometric", value: false },
+      { control: "requireMasterPasswordOnAppRestart", value: false },
+      { control: "autoPromptBiometrics", value: true },
+    ])("reloads the switches and redraws the menu after $control changes", async (change) => {
+      biometricUnlockSettings.getSettings.mockClear();
+
+      await toggle(change.control, change.value);
+
+      expect(biometricUnlockSettings.getSettings).toHaveBeenCalledTimes(1);
+      expect(messagingService.send).toHaveBeenCalledWith("redrawMenu");
+    });
+
+    it("keeps saving changes after reading the switches back fails", async () => {
+      biometricUnlockSettings.getSettings.mockRejectedValueOnce(new Error("unavailable"));
+      await toggle("autoPromptBiometrics", true);
+      expect(logService.error).toHaveBeenCalled();
+
+      await toggle("autoPromptBiometrics", false);
+
+      expect(biometricUnlockSettings.setAutoPrompt).toHaveBeenLastCalledWith(mockUserId, false);
+    });
+
+    it("shows the stored value and the error when a save fails", async () => {
+      const error = new Error("Test error");
+      pinServiceAbstraction.setPinLockType.mockRejectedValue(error);
+      pinServiceAbstraction.getPinLockType.mockResolvedValue("BeforeFirstUnlock");
+
+      await toggle("pinLockWithMasterPassword", true);
+
+      expect(form().controls.pinLockWithMasterPassword.value).toBe(false);
+      expect(validationService.showError).toHaveBeenCalledWith(error);
+      expect(logService.error).toHaveBeenCalled();
+    });
+
+    describe("unlock with PIN", () => {
+      it("opens the PIN dialog and shows the stored result", async () => {
         jest.spyOn(SetPinComponent, "open").mockReturnValue({
           closed: of(true),
         } as DialogRef<boolean>);
+        pinServiceAbstraction.isPinSet.mockResolvedValue(true);
         pinServiceAbstraction.getPinLockType.mockResolvedValue("AfterFirstUnlock");
 
-        await component.ngOnInit();
-        await (component as any).updatePinHandler(true);
+        await toggle("pin", true);
 
+        expect(SetPinComponent.open).toHaveBeenCalledWith(dialogService);
+        expect(form().controls.pin.value).toBe(true);
         expect(form().controls.pinLockWithMasterPassword.value).toBe(true);
-        expect(pinServiceAbstraction.setPinLockType).not.toHaveBeenCalled();
+        expect(pinServiceAbstraction.unsetPin).not.toHaveBeenCalled();
       });
-    });
 
-    describe("when updating to false", () => {
-      /**
-       * Turns off PIN for a user that only has biometric unlock left, the state that needs a
-       * persistent biometric key. `overrides` changes one condition of that state.
-       */
-      const disablePin = async ({
-        device = DeviceType.WindowsDesktop,
-        supportsBiometric = true,
-        requireMasterPasswordOnAppRestart = true,
-        biometric = true,
-        userHasMasterPassword = false,
-      } = {}) => {
-        createComponent(device);
-        await component.ngOnInit();
-        form().controls.requireMasterPasswordOnAppRestart.setValue(
-          requireMasterPasswordOnAppRestart,
-          { emitEvent: false },
+      it("turns back off when the PIN dialog doesn't open", async () => {
+        jest.spyOn(SetPinComponent, "open").mockReturnValue(null);
+
+        await toggle("pin", true);
+
+        expect(form().controls.pin.value).toBe(false);
+      });
+
+      it("lets biometrics take over unlocking after a restart before removing the PIN", async () => {
+        pinServiceAbstraction.isPinSet.mockResolvedValue(true);
+        await render();
+        const calls: string[] = [];
+        biometricUnlockSettings.allowUnlockAfterRestartWithoutPin.mockImplementation(async () => {
+          calls.push("allow");
+        });
+        pinServiceAbstraction.unsetPin.mockImplementation(async () => {
+          calls.push("unset");
+        });
+
+        await toggle("pin", false);
+
+        expect(calls).toEqual(["allow", "unset"]);
+        expect(biometricUnlockSettings.allowUnlockAfterRestartWithoutPin).toHaveBeenCalledWith(
+          mockUserId,
         );
-        form().controls.biometric.setValue(biometric, { emitEvent: false });
-        (component as any).supportsBiometric.set(supportsBiometric);
-        (component as any).userHasMasterPassword.set(userHasMasterPassword);
+      });
 
-        await (component as any).updatePinHandler(false);
-      };
+      it("keeps the PIN and shows the error when biometrics can't take over", async () => {
+        pinServiceAbstraction.isPinSet.mockResolvedValue(true);
+        await render();
+        const error = new Error("Enrollment cancelled");
+        biometricUnlockSettings.allowUnlockAfterRestartWithoutPin.mockRejectedValue(error);
 
-      test.each(WINDOWS_AND_LINUX)(
-        "enrolls a persistent biometric key on $platform so biometrics can unlock after a restart",
-        async ({ device }) => {
-          await disablePin({ device });
+        await toggle("pin", false);
 
-          expect(desktopBiometricsService.enrollPersistent).toHaveBeenCalledWith(
-            mockUserId,
-            mockUserKey,
-          );
-          expect(form().controls.requireMasterPasswordOnAppRestart.value).toBe(false);
-          expect(form().controls.pin.value).toBe(false);
-          expect(pinServiceAbstraction.unsetPin).toHaveBeenCalledWith(mockUserId);
-          expect(messagingService.send).toHaveBeenCalledWith("redrawMenu");
+        expect(pinServiceAbstraction.unsetPin).not.toHaveBeenCalled();
+        expect(form().controls.pin.value).toBe(true);
+        expect(validationService.showError).toHaveBeenCalledWith(error);
+      });
+
+      it.each([
+        { value: true, lockType: "AfterFirstUnlock" },
+        { value: false, lockType: "BeforeFirstUnlock" },
+      ])(
+        "sets the PIN lock type to $lockType when locking with the master password is $value",
+        async ({ value, lockType }) => {
+          form().controls.pinLockWithMasterPassword.setValue(!value, { emitEvent: false });
+
+          await toggle("pinLockWithMasterPassword", value);
+
+          expect(pinServiceAbstraction.setPinLockType).toHaveBeenCalledWith(lockType, mockUserId);
         },
       );
-
-      it("keeps the requirement when a persistent biometric key is already enrolled", async () => {
-        desktopBiometricsService.hasPersistentKey.mockResolvedValue(true);
-
-        await disablePin();
-
-        expect(desktopBiometricsService.enrollPersistent).not.toHaveBeenCalled();
-        expect(form().controls.requireMasterPasswordOnAppRestart.value).toBe(true);
-        expect(pinServiceAbstraction.unsetPin).toHaveBeenCalledWith(mockUserId);
-      });
-
-      test.each([
-        { condition: "on macOS", overrides: { device: DeviceType.MacOsDesktop } },
-        { condition: "when biometrics are not supported", overrides: { supportsBiometric: false } },
-        {
-          condition: "when the restart requirement is off",
-          overrides: { requireMasterPasswordOnAppRestart: false },
-        },
-        { condition: "when biometric unlock is off", overrides: { biometric: false } },
-        {
-          condition: "when the user has a master password",
-          overrides: { userHasMasterPassword: true },
-        },
-      ])("does not enroll a persistent biometric key $condition", async ({ overrides }) => {
-        await disablePin(overrides);
-
-        expect(desktopBiometricsService.enrollPersistent).not.toHaveBeenCalled();
-        expect(pinServiceAbstraction.unsetPin).toHaveBeenCalledWith(mockUserId);
-      });
-    });
-  });
-
-  describe("updateBiometricHandler", () => {
-    describe("when updating to false", () => {
-      it("turns biometric unlock off and deletes the stored biometric unlock key", async () => {
-        await component.ngOnInit();
-
-        await (component as any).updateBiometricHandler(false);
-
-        expect(form().controls.biometric.value).toBe(false);
-        expect(biometricStateService.setBiometricUnlockEnabled).toHaveBeenLastCalledWith(
-          false,
-          mockUserId,
-        );
-        expect(desktopBiometricsService.deleteBiometricUnlockKeyForUser).toHaveBeenCalledWith(
-          mockUserId,
-        );
-        expect(autoUnlockService.refreshAutoUnlockKey).toHaveBeenCalledWith(mockUserId);
-        expect(messagingService.send).toHaveBeenCalledWith("redrawMenu");
-      });
     });
 
-    describe("when updating to true", () => {
-      /** Creates the component for `device` when given, then initializes it with biometric support. */
-      const initWithBiometricSupport = async (device?: DeviceType) => {
-        if (device != null) {
-          createComponent(device);
-        }
-        await component.ngOnInit();
-        (component as any).supportsBiometric.set(true);
-      };
+    describe("unlock with biometrics", () => {
+      it("turns biometric unlock off", async () => {
+        form().controls.biometric.setValue(true, { emitEvent: false });
 
-      beforeEach(async () => {
-        desktopBiometricsService.getBiometricsStatus.mockResolvedValue(BiometricsStatus.Available);
-        desktopBiometricsService.getBiometricsStatusForUser.mockResolvedValue(
-          BiometricsStatus.Available,
-        );
-        await initWithBiometricSupport();
+        await toggle("biometric", false);
+
+        expect(biometricUnlockSettings.disable).toHaveBeenCalledWith(mockUserId);
       });
 
-      it("turns biometric unlock off when biometrics are not supported", async () => {
-        (component as any).supportsBiometric.set(false);
-        await (component as any).updateBiometricHandler(true);
-
-        expect(form().controls.biometric.value).toBe(false);
-        expect(biometricStateService.setBiometricUnlockEnabled).toHaveBeenLastCalledWith(
-          false,
-          mockUserId,
-        );
-        expect(autoUnlockService.refreshAutoUnlockKey).toHaveBeenCalled();
-      });
-
-      test.each([true, false])(
-        `launches a dialog and exits when manual setup is needed, dialog result is %s`,
-        async (dialogResult) => {
-          dialogService.openSimpleDialog.mockResolvedValue(dialogResult);
-          desktopBiometricsService.getBiometricsStatus.mockResolvedValue(
-            BiometricsStatus.ManualSetupNeeded,
-          );
-
-          await (component as any).updateBiometricHandler(true);
-
-          expect(biometricStateService.setBiometricUnlockEnabled).not.toHaveBeenCalled();
-          expect(autoUnlockService.refreshAutoUnlockKey).not.toHaveBeenCalled();
-          expect(messagingService.send).toHaveBeenCalledWith("redrawMenu");
-
-          if (dialogResult) {
-            expect(platformUtilsService.launchUri).toHaveBeenCalledWith(
-              "https://bitwarden.com/help/biometrics/",
-            );
-          } else {
-            expect(platformUtilsService.launchUri).not.toHaveBeenCalled();
-          }
-        },
-      );
-
-      it("sets up biometrics when auto setup is needed", async () => {
-        desktopBiometricsService.getBiometricsStatus.mockResolvedValue(
-          BiometricsStatus.AutoSetupNeeded,
+      it("shows the stored state and the error when turning biometric unlock on partly fails", async () => {
+        const error = new Error("Enrollment cancelled");
+        biometricUnlockSettings.setUpIfNeeded.mockResolvedValue("ready");
+        biometricUnlockSettings.enable.mockRejectedValue(error);
+        biometricUnlockSettings.getSettings.mockResolvedValue(
+          storedBiometricSettings({ biometric: true }),
         );
 
-        await (component as any).updateBiometricHandler(true);
+        await toggle("biometric", true);
 
-        expect(desktopBiometricsService.setupBiometrics).toHaveBeenCalled();
-        expect(biometricStateService.setBiometricUnlockEnabled).toHaveBeenCalledWith(
-          true,
-          mockUserId,
-        );
+        expect(biometricUnlockSettings.enable).toHaveBeenCalledWith(mockUserId);
         expect(form().controls.biometric.value).toBe(true);
-        expect(autoUnlockService.refreshAutoUnlockKey).toHaveBeenCalledWith(mockUserId);
-        expect(desktopBiometricsService.setBiometricProtectedUnlockKeyForUser).toHaveBeenCalledWith(
-          mockUserId,
-          mockUserKey,
-        );
-        expect(messagingService.send).toHaveBeenCalledWith("redrawMenu");
-      });
-
-      it("disables biometric unlock and shows the error when storing the key fails", async () => {
-        const error = new Error("Keychain unavailable");
-        desktopBiometricsService.setBiometricProtectedUnlockKeyForUser.mockRejectedValue(error);
-
-        await (component as any).updateBiometricHandler(true);
-
-        expect(biometricStateService.setBiometricUnlockEnabled).toHaveBeenLastCalledWith(
-          false,
-          mockUserId,
-        );
-        expect(form().controls.biometric.value).toBe(false);
-        expect(logService.error).toHaveBeenCalled();
         expect(validationService.showError).toHaveBeenCalledWith(error);
-        expect(messagingService.send).toHaveBeenCalledWith("redrawMenu");
       });
 
-      test.each([BiometricsStatus.UnlockNeeded, BiometricsStatus.HardwareUnavailable])(
-        `disables biometric when biometrics status check for the user returns %s`,
-        async (status) => {
-          desktopBiometricsService.getBiometricsStatusForUser.mockResolvedValue(status);
+      it.each([true, false])(
+        "offers the setup guide instead when manual setup is needed, confirmed: %s",
+        async (confirmed) => {
+          biometricUnlockSettings.setUpIfNeeded.mockResolvedValue("manualSetupNeeded");
+          dialogService.openSimpleDialog.mockResolvedValue(confirmed);
 
-          await (component as any).updateBiometricHandler(true);
+          await toggle("biometric", true);
 
-          expect(autoUnlockService.refreshAutoUnlockKey).toHaveBeenCalledWith(mockUserId);
+          expect(biometricUnlockSettings.enable).not.toHaveBeenCalled();
+          expect(platformUtilsService.launchUri).toHaveBeenCalledTimes(confirmed ? 1 : 0);
           expect(form().controls.biometric.value).toBe(false);
-          expect(biometricStateService.setBiometricUnlockEnabled).toHaveBeenCalledWith(
-            true,
-            mockUserId,
-          );
-          expect(biometricStateService.setBiometricUnlockEnabled).toHaveBeenCalledTimes(2);
-          expect(biometricStateService.setBiometricUnlockEnabled).toHaveBeenLastCalledWith(
-            false,
-            mockUserId,
-          );
         },
       );
-
-      describe("on macOS", () => {
-        // Touch ID always persists the key, so the enrolled key id must be recorded.
-        it("enrolls the persistent biometric key", async () => {
-          await (component as any).updateBiometricHandler(true);
-
-          expect(desktopBiometricsService.enrollPersistent).toHaveBeenCalledWith(
-            mockUserId,
-            mockUserKey,
-          );
-          expect(form().controls.biometric.value).toBe(true);
-        });
-
-        // The key stored before enrollment still unlocks, so a failed enrollment is not fatal.
-        it("keeps biometric unlock enabled when enrollment fails", async () => {
-          const enrollmentError = new Error("Touch ID unavailable");
-          desktopBiometricsService.enrollPersistent.mockRejectedValue(enrollmentError);
-
-          await (component as any).updateBiometricHandler(true);
-
-          expect(validationService.showError).toHaveBeenCalledWith(enrollmentError);
-          expect(biometricStateService.setBiometricUnlockEnabled).not.toHaveBeenCalledWith(
-            false,
-            mockUserId,
-          );
-          expect(form().controls.biometric.value).toBe(true);
-        });
-      });
-
-      describe.each(WINDOWS_AND_LINUX)("on $platform", ({ device }) => {
-        beforeEach(async () => {
-          await initWithBiometricSupport(device);
-        });
-
-        it("turns off the automatic biometric prompt", async () => {
-          await (component as any).updateBiometricHandler(true);
-
-          expect(form().controls.autoPromptBiometrics.value).toBe(false);
-          expect(biometricStateService.setPromptAutomatically).toHaveBeenCalledWith(
-            false,
-            mockUserId,
-          );
-          expect(biometricStateService.setBiometricUnlockEnabled).toHaveBeenCalledWith(
-            true,
-            mockUserId,
-          );
-          expect(autoUnlockService.refreshAutoUnlockKey).toHaveBeenCalledWith(mockUserId);
-          expect(form().controls.biometric.value).toBe(true);
-        });
-
-        it("allows biometric unlock on app restart when the user has neither a master password nor a PIN", async () => {
-          (component as any).userHasMasterPassword.set(false);
-          (component as any).userHasPinSet.set(false);
-
-          await (component as any).updateBiometricHandler(true);
-
-          expect((component as any).showRestartWarning()).toBe(true);
-          expect(desktopBiometricsService.enrollPersistent).toHaveBeenCalledWith(
-            mockUserId,
-            mockUserKey,
-          );
-          expect(form().controls.requireMasterPasswordOnAppRestart.value).toBe(false);
-          expect(form().controls.biometric.value).toBe(true);
-        });
-
-        // A failed persistent enrollment (e.g. a cancelled Windows Hello prompt) must not skip
-        // storing the session biometric key, nor the validation that reverts the enabled flag.
-        it("still stores the biometric unlock key when persistent enrollment fails", async () => {
-          const enrollmentError = new Error("Windows Hello cancelled");
-          (component as any).userHasMasterPassword.set(false);
-          (component as any).userHasPinSet.set(false);
-          desktopBiometricsService.enrollPersistent.mockRejectedValue(enrollmentError);
-
-          await (component as any).updateBiometricHandler(true);
-
-          expect(validationService.showError).toHaveBeenCalledWith(enrollmentError);
-          expect(
-            desktopBiometricsService.setBiometricProtectedUnlockKeyForUser,
-          ).toHaveBeenCalledWith(mockUserId, mockUserKey);
-          expect(form().controls.requireMasterPasswordOnAppRestart.value).toBe(true);
-          expect(form().controls.biometric.value).toBe(true);
-        });
-
-        it("disables biometric unlock when persistent enrollment fails and the key is unusable", async () => {
-          (component as any).userHasMasterPassword.set(false);
-          (component as any).userHasPinSet.set(false);
-          desktopBiometricsService.enrollPersistent.mockRejectedValue(
-            new Error("Windows Hello cancelled"),
-          );
-          desktopBiometricsService.getBiometricsStatusForUser.mockResolvedValue(
-            BiometricsStatus.UnlockNeeded,
-          );
-
-          await (component as any).updateBiometricHandler(true);
-
-          expect(biometricStateService.setBiometricUnlockEnabled).toHaveBeenLastCalledWith(
-            false,
-            mockUserId,
-          );
-          expect(form().controls.biometric.value).toBe(false);
-        });
-
-        test.each([
-          [true, true],
-          [true, false],
-          [false, true],
-        ])(
-          "requires the master password or PIN on app restart when userHasMasterPassword is %s and userHasPinSet is %s",
-          async (userHasMasterPassword, userHasPinSet) => {
-            (component as any).userHasMasterPassword.set(userHasMasterPassword);
-            (component as any).userHasPinSet.set(userHasPinSet);
-
-            await (component as any).updateBiometricHandler(true);
-
-            expect(desktopBiometricsService.enrollPersistent).not.toHaveBeenCalled();
-            expect(form().controls.requireMasterPasswordOnAppRestart.value).toBe(true);
-            expect(desktopBiometricsService.deleteBiometricUnlockKeyForUser).toHaveBeenCalledWith(
-              mockUserId,
-            );
-            expect(
-              desktopBiometricsService.setBiometricProtectedUnlockKeyForUser,
-            ).toHaveBeenCalledWith(mockUserId, mockUserKey);
-            expect(form().controls.biometric.value).toBe(true);
-          },
-        );
-
-        // The status check fails while the key is deleted, which unchecks the box (PM-45438).
-        it("checks the biometrics status only after the key is deleted and stored again", async () => {
-          (component as any).userHasMasterPassword.set(true);
-          let resolveDelete!: () => void;
-          desktopBiometricsService.deleteBiometricUnlockKeyForUser.mockReturnValue(
-            new Promise((resolve) => (resolveDelete = resolve)),
-          );
-
-          const update = (component as any).updateBiometricHandler(true);
-          await flush();
-
-          expect(desktopBiometricsService.deleteBiometricUnlockKeyForUser).toHaveBeenCalledWith(
-            mockUserId,
-          );
-          expect(desktopBiometricsService.getBiometricsStatusForUser).not.toHaveBeenCalled();
-
-          resolveDelete();
-          await update;
-
-          const [lastStoreOrder] =
-            desktopBiometricsService.setBiometricProtectedUnlockKeyForUser.mock.invocationCallOrder.slice(
-              -1,
-            );
-          const [statusCheckOrder] =
-            desktopBiometricsService.getBiometricsStatusForUser.mock.invocationCallOrder;
-          expect(statusCheckOrder).toBeGreaterThan(lastStoreOrder);
-          expect(form().controls.biometric.value).toBe(true);
-        });
-      });
     });
-  });
 
-  describe("updateRequireMasterPasswordOnAppRestartHandler", () => {
-    test.each([
-      {
-        update: true,
-        fail: (error: Error) =>
-          desktopBiometricsService.deleteBiometricUnlockKeyForUser.mockRejectedValue(error),
-      },
-      {
-        update: false,
-        fail: (error: Error) => desktopBiometricsService.enrollPersistent.mockRejectedValue(error),
-      },
-    ])(
-      "shows the error when turning the requirement to $update fails",
-      async ({ update, fail }) => {
-        const error = new Error("Test error");
-        fail(error);
+    describe("require master password on app restart", () => {
+      it.each([true, false])("saves %s", async (required) => {
+        form().controls.requireMasterPasswordOnAppRestart.setValue(!required, {
+          emitEvent: false,
+        });
 
-        await component.ngOnInit();
-        await (component as any).updateRequireMasterPasswordOnAppRestartHandler(update);
+        await toggle("requireMasterPasswordOnAppRestart", required);
 
-        expect(logService.error).toHaveBeenCalled();
+        expect(biometricUnlockSettings.setRequireMasterPasswordOnAppRestart).toHaveBeenCalledWith(
+          mockUserId,
+          required,
+        );
+      });
+
+      it("stays on and shows the error when biometrics can't unlock after a restart", async () => {
+        const error = new Error("Enrollment cancelled");
+        biometricUnlockSettings.setRequireMasterPasswordOnAppRestart.mockRejectedValue(error);
+
+        await toggle("requireMasterPasswordOnAppRestart", false);
+
+        expect(form().controls.requireMasterPasswordOnAppRestart.value).toBe(true);
+        expect((component as any).showRestartWarning()).toBe(false);
         expect(validationService.showError).toHaveBeenCalledWith(error);
-      },
-    );
-
-    describe("when updating to true", () => {
-      it("deletes the biometric unlock key and stores it again", async () => {
-        await component.ngOnInit();
-        await (component as any).updateRequireMasterPasswordOnAppRestartHandler(true);
-
-        expect(keyService.userKey$).toHaveBeenCalledWith(mockUserId);
-        expect(desktopBiometricsService.deleteBiometricUnlockKeyForUser).toHaveBeenCalledWith(
-          mockUserId,
-        );
-        expect(desktopBiometricsService.setBiometricProtectedUnlockKeyForUser).toHaveBeenCalledWith(
-          mockUserId,
-          mockUserKey,
-        );
       });
     });
 
-    describe("when updating to false", () => {
-      it("enrolls a persistent biometric key when none is enrolled", async () => {
-        await component.ngOnInit();
-        await (component as any).updateRequireMasterPasswordOnAppRestartHandler(false);
+    it("saves the automatic biometric prompt", async () => {
+      await toggle("autoPromptBiometrics", true);
 
-        expect(desktopBiometricsService.enrollPersistent).toHaveBeenCalledWith(
-          mockUserId,
-          mockUserKey,
-        );
-        expect(form().controls.requireMasterPasswordOnAppRestart.value).toBe(false);
-      });
-
-      it("does not enroll a persistent biometric key when one is already enrolled", async () => {
-        desktopBiometricsService.hasPersistentKey.mockResolvedValue(true);
-        await component.ngOnInit();
-
-        await (component as any).updateRequireMasterPasswordOnAppRestartHandler(false);
-
-        expect(desktopBiometricsService.enrollPersistent).not.toHaveBeenCalled();
-        expect(keyService.userKey$).not.toHaveBeenCalled();
-      });
+      expect(biometricUnlockSettings.setAutoPrompt).toHaveBeenCalledWith(mockUserId, true);
     });
   });
 });

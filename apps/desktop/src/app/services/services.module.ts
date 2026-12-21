@@ -33,6 +33,7 @@ import {
 import {
   InternalUserDecryptionOptionsServiceAbstraction,
   LoginEmailService,
+  UserDecryptionOptionsServiceAbstraction,
 } from "@bitwarden/auth/common";
 import {
   AutomationCapability,
@@ -163,7 +164,7 @@ import {
   SHARE_PASSWORD_REPROMPT,
   ShareButtonComponent,
 } from "@bitwarden/tools-share";
-import { LockService, UnlockService } from "@bitwarden/unlock";
+import { AutoUnlockService, LockService, UnlockService } from "@bitwarden/unlock";
 import {
   AppPairingService,
   CIPHER_SHARE_ACCESS,
@@ -201,6 +202,7 @@ import { DesktopFido2UnsupportedUserVerificationService } from "../../autofill/s
 import { DesktopFido2UserInterfaceService } from "../../autofill/services/desktop-fido2-user-interface.service";
 import { DesktopFido2UserVerificationService } from "../../autofill/services/desktop-fido2-user-verification.service.abstraction";
 import { DesktopFido2WindowsUserVerificationService } from "../../autofill/services/desktop-fido2-windows-user-verification.service";
+import { BiometricUnlockSettingsService } from "../../key-management/biometrics/biometric-unlock-settings.service";
 import { DesktopBiometricsService } from "../../key-management/biometrics/desktop.biometrics.service";
 import { RendererBiometricsService } from "../../key-management/biometrics/renderer-biometrics.service";
 import { DesktopLockComponentService } from "../../key-management/lock/services/desktop-lock-component.service";
@@ -270,6 +272,20 @@ const safeProviders: SafeProvider[] = [
     provide: DesktopBiometricsService,
     useClass: RendererBiometricsService,
     deps: [TokenService, BiometricStateService, IpcService],
+  }),
+  safeProvider({
+    provide: BiometricUnlockSettingsService,
+    useClass: BiometricUnlockSettingsService,
+    deps: [
+      KeyService,
+      DesktopBiometricsService,
+      BiometricStateService,
+      AutoUnlockService,
+      VaultTimeoutSettingsService,
+      PinServiceAbstraction,
+      UserDecryptionOptionsServiceAbstraction,
+      PlatformUtilsServiceAbstraction,
+    ],
   }),
   safeProvider({
     provide: DeviceManagementComponentServiceAbstraction,
