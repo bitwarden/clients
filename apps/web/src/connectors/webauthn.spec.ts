@@ -374,6 +374,261 @@ describe("webauthn connector (main baseline)", () => {
 });
 
 // ---------------------------------------------------------------------------
+// Return-to-app gating on transient user activation (PM-45758)
+// ---------------------------------------------------------------------------
+describe("mobile return-to-app with transient user activation", () => {
+  beforeEach(() => {
+    document.body.innerHTML = `
+      <h1 id="webauthn-header"></h1>
+      <button id="webauthn-button"></button>
+    `;
+  });
+
+  afterEach(() => {
+    document.body.innerHTML = "";
+    // jsdom has no navigator.userActivation; remove any mock so other suites are unaffected
+    delete (navigator as { userActivation?: UserActivation }).userActivation;
+    jest.restoreAllMocks();
+    jest.resetModules();
+  });
+
+  function setWindowLocation(url: string) {
+    const parsed = new URL(url);
+    Object.defineProperty(window, "location", {
+      value: {
+        href: url,
+        hostname: parsed.hostname,
+        origin: parsed.origin,
+      },
+      writable: true,
+      configurable: true,
+    });
+  }
+
+  function mockUserActivation(isActive: boolean) {
+    Object.defineProperty(navigator, "userActivation", {
+      value: { isActive, hasBeenActive: true } as UserActivation,
+      configurable: true,
+    });
+  }
+
+  function mockCredentials(behavior: "reject" | "resolve") {
+    const buffer = new ArrayBuffer(8);
+    const credential = {
+      id: "test-credential-id",
+      rawId: buffer,
+      type: "public-key",
+      getClientExtensionResults: () => ({}),
+      response: {
+        authenticatorData: buffer,
+        clientDataJSON: buffer,
+        signature: buffer,
+      },
+      authenticatorAttachment: null,
+    } as unknown as PublicKeyCredential;
+    const mockGet =
+      behavior === "reject"
+        ? jest.fn().mockRejectedValue(new Error("user cancelled"))
+        : jest.fn().mockResolvedValue(credential);
+    Object.defineProperty(navigator, "credentials", {
+      value: { get: mockGet },
+      configurable: true,
+    });
+    return mockGet;
+  }
+
+  async function initFreshModule(): Promise<jest.Mock> {
+    let initFn!: () => void;
+    let navigateMock!: jest.Mock;
+    jest.isolateModules(() => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const commonMod = require("./common");
+      navigateMock = commonMod.navigateToUrl;
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const mod = require("./webauthn");
+      initFn = mod.init;
+    });
+    initFn();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    return navigateMock;
+  }
+
+  async function tapButton() {
+    document.getElementById("webauthn-button")!.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
+  function expectReturnButton() {
+    expect(document.getElementById("webauthn-button")!.innerText).toBe("Return");
+  }
+
+  const httpsConnectorUrl = (data: string) =>
+    `https://vault.bitwarden.com/webauthn-connector.html?v=2&data=${data}&deeplinkScheme=https`;
+  const customSchemeConnectorUrl = (data: string) =>
+    `https://vault.customer.com/webauthn-connector.html?v=2&data=${data}`;
+
+  describe("https callback", () => {
+    it("redirects automatically on success while user activation is active", async () => {
+      setWindowLocation(httpsConnectorUrl(buildV2DataParam({})));
+      mockCredentials("resolve");
+      mockUserActivation(true);
+
+      const navigateMock = await initFreshModule();
+      await tapButton();
+
+      expect(navigateMock).toHaveBeenCalledTimes(1);
+      expect(navigateMock).toHaveBeenCalledWith(
+        expect.stringContaining("https://bitwarden.com/webauthn-callback?data="),
+      );
+      expectReturnButton();
+    });
+
+    it("does not redirect on success when user activation has expired, and the return button navigates", async () => {
+      setWindowLocation(httpsConnectorUrl(buildV2DataParam({})));
+      mockCredentials("resolve");
+      mockUserActivation(false);
+
+      const navigateMock = await initFreshModule();
+      await tapButton();
+
+      expect(navigateMock).not.toHaveBeenCalled();
+      expectReturnButton();
+
+      await tapButton();
+
+      expect(navigateMock).toHaveBeenCalledTimes(1);
+      expect(navigateMock).toHaveBeenCalledWith(
+        expect.stringContaining("https://bitwarden.com/webauthn-callback?data="),
+      );
+    });
+
+    it("redirects automatically on credential error while user activation is active", async () => {
+      setWindowLocation(httpsConnectorUrl(buildV2DataParam({})));
+      mockCredentials("reject");
+      mockUserActivation(true);
+
+      const navigateMock = await initFreshModule();
+      await tapButton();
+
+      expect(navigateMock).toHaveBeenCalledWith(
+        expect.stringContaining("https://bitwarden.com/webauthn-callback?error="),
+      );
+    });
+
+    it("does not redirect on credential error when user activation has expired, and the return button navigates", async () => {
+      setWindowLocation(httpsConnectorUrl(buildV2DataParam({})));
+      mockCredentials("reject");
+      mockUserActivation(false);
+
+      const navigateMock = await initFreshModule();
+      await tapButton();
+
+      expect(navigateMock).not.toHaveBeenCalled();
+      expectReturnButton();
+
+      await tapButton();
+
+      expect(navigateMock).toHaveBeenCalledTimes(1);
+      expect(navigateMock).toHaveBeenCalledWith(
+        expect.stringContaining("https://bitwarden.com/webauthn-callback?error="),
+      );
+    });
+
+    it("does not redirect on a load-time error without user activation, and the return button navigates", async () => {
+      setWindowLocation(httpsConnectorUrl(buildV2DataParam({ data: "not-valid-json" })));
+      mockCredentials("resolve");
+      mockUserActivation(false);
+
+      const navigateMock = await initFreshModule();
+
+      expect(navigateMock).not.toHaveBeenCalled();
+      expectReturnButton();
+
+      await tapButton();
+
+      expect(navigateMock).toHaveBeenCalledWith(
+        expect.stringContaining("https://bitwarden.com/webauthn-callback?error="),
+      );
+    });
+
+    it("redirects automatically on a load-time error while user activation is active", async () => {
+      setWindowLocation(httpsConnectorUrl(buildV2DataParam({ data: "not-valid-json" })));
+      mockCredentials("resolve");
+      mockUserActivation(true);
+
+      const navigateMock = await initFreshModule();
+
+      expect(navigateMock).toHaveBeenCalledTimes(1);
+      expect(navigateMock).toHaveBeenCalledWith(
+        expect.stringContaining("https://bitwarden.com/webauthn-callback?error="),
+      );
+    });
+
+    it("redirects automatically when navigator.userActivation is not supported", async () => {
+      setWindowLocation(httpsConnectorUrl(buildV2DataParam({})));
+      mockCredentials("resolve");
+      expect("userActivation" in navigator).toBe(false);
+
+      const navigateMock = await initFreshModule();
+      await tapButton();
+
+      expect(navigateMock).toHaveBeenCalledWith(
+        expect.stringContaining("https://bitwarden.com/webauthn-callback?data="),
+      );
+    });
+  });
+
+  describe("iframe (postMessage) flow", () => {
+    it("posts the same message and does not read user activation when it has expired", async () => {
+      const parentUrl = encodeURIComponent("https://vault.bitwarden.com");
+      setWindowLocation(
+        `https://vault.bitwarden.com/webauthn-connector.html?v=2&data=${buildV2DataParam({})}&parent=${parentUrl}`,
+      );
+      mockCredentials("resolve");
+      mockUserActivation(false);
+      const postMessageSpy = jest.spyOn(window.parent, "postMessage");
+
+      const navigateMock = await initFreshModule();
+
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        expect.stringContaining("success|"),
+        "https://vault.bitwarden.com",
+      );
+      expect(navigateMock).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("custom-scheme (bitwarden://) callback", () => {
+    it("redirects automatically on success even when user activation has expired", async () => {
+      setWindowLocation(customSchemeConnectorUrl(buildV2DataParam({ mobile: true })));
+      mockCredentials("resolve");
+      mockUserActivation(false);
+
+      const navigateMock = await initFreshModule();
+      await tapButton();
+
+      expect(navigateMock).toHaveBeenCalledWith(
+        expect.stringContaining("bitwarden://webauthn-callback?data="),
+      );
+      expectReturnButton();
+    });
+
+    it("redirects automatically on credential error even when user activation has expired", async () => {
+      setWindowLocation(customSchemeConnectorUrl(buildV2DataParam({ mobile: true })));
+      mockCredentials("reject");
+      mockUserActivation(false);
+
+      const navigateMock = await initFreshModule();
+      await tapButton();
+
+      expect(navigateMock).toHaveBeenCalledWith(
+        expect.stringContaining("bitwarden://webauthn-callback?error="),
+      );
+    });
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Context-aware postMessage targetOrigin (PM-32091)
 // ---------------------------------------------------------------------------
 describe("context-aware postMessage targetOrigin", () => {

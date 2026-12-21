@@ -260,7 +260,9 @@ function onMessage() {
 function error(message: string) {
   if (callbackUri) {
     const uri = callbackUri + "?error=" + encodeURIComponent(message);
-    navigateToUrl(uri);
+    if (canAutoReturnToApp(uri)) {
+      navigateToUrl(uri);
+    }
     returnButton(uri);
   } else if (parentUrl) {
     parent.postMessage("error|" + message, postMessageOrigin);
@@ -277,12 +279,22 @@ function success(assertedCredential: PublicKeyCredential) {
 
   if (callbackUri) {
     const uri = callbackUri + "?data=" + encodeURIComponent(dataString);
-    navigateToUrl(uri);
+    if (canAutoReturnToApp(uri)) {
+      navigateToUrl(uri);
+    }
     returnButton(uri);
   } else if (parentUrl) {
     parent.postMessage("success|" + dataString, postMessageOrigin);
     sentSuccess = true;
   }
+}
+
+// App Links only open the app for a user-initiated https navigation (activation expires after about 5 s)
+function canAutoReturnToApp(uri: string): boolean {
+  if (!uri.startsWith("https:")) {
+    return true;
+  }
+  return navigator.userActivation?.isActive ?? true;
 }
 
 function info(message: string) {
@@ -294,7 +306,7 @@ function info(message: string) {
 }
 
 function returnButton(uri: string) {
-  // provides 'return' button in case scripted navigation is blocked
+  // provides 'return' button in case scripted navigation is blocked or skipped
   const button = document.getElementById("webauthn-button");
   button.innerText = decodeURI(btnReturnText);
   button.onclick = () => {
