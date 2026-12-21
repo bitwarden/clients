@@ -84,6 +84,7 @@ describe("injectPremiumTrialActive", () => {
     const active = create();
 
     activeAccount$.next({ id: otherUserId } as Account);
+    trials.get(userId)!.next(trial(PremiumTrialStatus.Active));
 
     expect(active()).toBe(false);
   });
