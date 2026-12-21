@@ -112,6 +112,16 @@ describe("PremiumTrialBerryService", () => {
     expect(await visible()).toEqual([]);
   });
 
+  it("shows a dot that becomes due while the popup is open", async () => {
+    const seen: PremiumTrialBerry[][] = [];
+    const subscription = sut.visible$(userId).subscribe((berries) => seen.push([...berries]));
+
+    await welcomeShown();
+
+    subscription.unsubscribe();
+    expect(seen.at(-1)).toEqual([Chip, ImportItems]);
+  });
+
   it.each([
     ["is not in a trial", null],
     ["has a trial that ended", endedTrial],
@@ -127,6 +137,14 @@ describe("PremiumTrialBerryService", () => {
 
   it("reads the user's progress once their trial is running", async () => {
     await visible();
+
+    expect(progressSubscriptions).toBe(1);
+  });
+
+  it("keeps the same progress subscription when the running trial emits again", () => {
+    const subscription = sut.visible$(userId).subscribe();
+    trial$.next({ ...activeTrial, daysRemaining: 29 });
+    subscription.unsubscribe();
 
     expect(progressSubscriptions).toBe(1);
   });

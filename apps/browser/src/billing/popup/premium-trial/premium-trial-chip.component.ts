@@ -2,10 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from "@angular/c
 import { toSignal } from "@angular/core/rxjs-interop";
 import { of, switchMap } from "rxjs";
 
-import {
-  PremiumTrialChipBerry,
-  PremiumTrialEndPromptService,
-} from "@bitwarden/angular/billing/components/premium-trial";
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   BillingAccountProfileStateService,
@@ -14,6 +11,7 @@ import {
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { BerryComponent, ChipActionComponent, DialogService } from "@bitwarden/components";
 
+import { PremiumTrialChipBerry } from "./premium-trial-chip-berry";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
 /** Finds the chip's button on the page, for something that points at it. */

@@ -2,10 +2,7 @@ import { APP_INITIALIZER, LOCALE_ID } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { mock } from "jest-mock-extended";
 
-import {
-  PremiumTrialChipBerry,
-  PremiumTrialHubFeatures,
-} from "@bitwarden/angular/billing/components/premium-trial";
+import { PremiumTrialHubFeatures } from "@bitwarden/angular/billing/components/premium-trial";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DialogService } from "@bitwarden/components";
@@ -15,6 +12,7 @@ import {
   BrowserPremiumTrialChipBerry,
   PremiumTrialBerryService,
 } from "../../billing/popup/premium-trial/premium-trial-berry.service";
+import { PremiumTrialChipBerry } from "../../billing/popup/premium-trial/premium-trial-chip-berry";
 import { PremiumTrialProgressService } from "../../billing/popup/premium-trial/premium-trial-progress.service";
 import { PremiumTrialTourService } from "../../billing/popup/premium-trial/premium-trial-tour.service";
 import { BrowserPremiumUpgradePromptService } from "../../billing/popup/services/browser-premium-upgrade-prompt.service";

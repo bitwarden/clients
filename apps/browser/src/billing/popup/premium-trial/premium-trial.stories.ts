@@ -5,7 +5,6 @@ import { Observable, of, throwError } from "rxjs";
 
 import {
   PremiumTrialEndedDialogComponent,
-  PremiumTrialChipBerry,
   PremiumTrialEndPromptService,
   PremiumTrialExploreFeatures,
   PremiumTrialFreePlanDialogComponent,
@@ -29,6 +28,7 @@ import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstraction
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { DIALOG_DATA, DialogRef, DialogService, I18nMockService } from "@bitwarden/components";
 
+import { PremiumTrialChipBerry } from "./premium-trial-chip-berry";
 import { PremiumTrialChipComponent } from "./premium-trial-chip.component";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
 
