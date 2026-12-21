@@ -1247,6 +1247,15 @@ export class CipherService implements CipherServiceAbstraction {
       return stored;
     }
 
+    // Same when the data is already stored, e.g. two notifications for the same cipher. The stored
+    // copy went through JSON, so the incoming one does too before comparing.
+    const isStored = (c: CipherData) =>
+      JSON.stringify(stored[c.id as CipherId]) ===
+      JSON.stringify(CipherData.fromJSON(JSON.parse(JSON.stringify(c))));
+    if (ciphers.length > 0 && ciphers.every(isStored)) {
+      return stored;
+    }
+
     const kept: CipherId[] = [];
     const res = await this.updateEncryptedCipherState((current) => {
       ciphers.forEach((c) => {

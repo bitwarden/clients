@@ -1776,6 +1776,43 @@ describe("Cipher Service", () => {
       ).not.toHaveBeenCalled();
     });
 
+    it("skips the write and keeps the cache when the data is already stored", async () => {
+      const incoming = stored(otherId, false);
+      // Storage returns a parsed copy, whose keys are in a different order.
+      const parsed = CipherData.fromJSON(JSON.parse(JSON.stringify(incoming)));
+      const state = stateProvider.singleUser.getFake(userId, ENCRYPTED_CIPHERS);
+      state.nextState({ [otherId]: parsed });
+      const clearCache = jest.spyOn(cipherService, "clearCache");
+
+      await cipherService.upsert(incoming, userId);
+
+      expect(clearCache).not.toHaveBeenCalled();
+      expect(state.nextMock).not.toHaveBeenCalled();
+    });
+
+    it("writes a changed cipher when another in the call is already stored", async () => {
+      stateProvider.singleUser.getFake(userId, ENCRYPTED_CIPHERS).nextState({
+        [restrictedId]: stored(restrictedId, true),
+        [otherId]: stored(otherId, false),
+      });
+      const changed = stored(otherId, false, "incoming");
+
+      await cipherService.upsert([stored(restrictedId, true), changed], userId);
+
+      expect((await state())[otherId]).toEqual(changed);
+    });
+
+    it("writes changed collections when the revision date is unchanged", async () => {
+      stateProvider.singleUser
+        .getFake(userId, ENCRYPTED_CIPHERS)
+        .nextState({ [otherId]: stored(otherId, false) });
+      const incoming = Object.assign(stored(otherId, false), { collectionIds: ["new"] });
+
+      await cipherService.upsert(incoming, userId);
+
+      expect((await state())[otherId].collectionIds).toEqual(["new"]);
+    });
+
     it("replaces a stored restricted copy with an incoming restricted copy", async () => {
       stateProvider.singleUser
         .getFake(userId, ENCRYPTED_CIPHERS)
