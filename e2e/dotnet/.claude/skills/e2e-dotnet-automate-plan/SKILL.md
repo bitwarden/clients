@@ -75,7 +75,7 @@ Any additional context the user provides.
 
 **BEFORE starting any work**, check that this session was started from `e2e/dotnet/`. `/e2e-dotnet-automate-execute` reads this plan from the same conversation and only runs in a session started there, so if this session started at the repo root, tell the user to restart Claude from `e2e/dotnet/` and plan there. Then verify ALL required arguments are provided:
 
-1. **Gherkin Test Case** - Must be provided
+1. **Gherkin Test Case** - If missing, read the case steps for the Test Case ID with Testmo tooling when available (e.g. the `bitwarden-testmo-tools` plugin), otherwise ask the user to paste them. Never guess the steps from the case title (rule 10)
 2. **Test Case ID** - If missing, ask user for Testmo test case ID
 3. **Team Category** - If missing, ask sequential single-select questions (max 4 options each) until every member of the `Team` enum has been offered, as specified in section 3
 4. **Test Category** - If missing, use `AskUserQuestion` with single-select showing Smoke/Regression

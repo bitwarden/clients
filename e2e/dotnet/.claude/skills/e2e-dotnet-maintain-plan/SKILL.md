@@ -48,7 +48,7 @@ Use `gh pr view <number> --repo <owner/repo>` and `gh pr diff <number> --repo <o
 
 - Changed files and diff
 - PR description/title for context
-- Platform affected (Web, Desktop, Extension, CLI)
+- Platform affected (Web, Desktop, Extension, CLI). `apps/<client>` changes map through the Client Source table in `platform-scope.md`. A change under shared `libs/` counts for every client that uses it: list each affected platform, and if that isn't clear from the diff, ask the user rather than picking one
 
 ### Step 2: Analyze Impact
 
