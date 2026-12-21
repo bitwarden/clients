@@ -72,8 +72,8 @@ export class PremiumTrialChipPopoverComponent {
     // The page may have another dialog up under the welcome, which this must not open over.
     await firstValueFrom(this.dialog.afterAllClosed);
     const chip = await findAnchor(this.document, PREMIUM_TRIAL_CHIP_SELECTOR, this.destroyed);
-    // The page was left while this waited.
-    if (chip == null || this.destroyed()) {
+    // Null when the chip never appeared or the page was left while this waited.
+    if (chip == null) {
       return;
     }
     this.popoverRef.set(this.popoverService.open(this.popover(), chip, { position: "below-end" }));
