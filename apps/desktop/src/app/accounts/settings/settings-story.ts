@@ -23,6 +23,7 @@ import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/pl
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { DialogModule } from "@bitwarden/components";
 
+import { BiometricUnlockSettingsService } from "../../../key-management/biometrics/biometric-unlock-settings.service";
 import { DesktopBiometricsService } from "../../../key-management/biometrics/desktop.biometrics.service";
 
 import { SettingsLayoutComponent } from "./settings-layout.component";
@@ -76,6 +77,33 @@ function pinServiceMock(unlock: UnlockStoryState): Partial<PinServiceAbstraction
     setPinLockType: async (lockType) => {
       pinLockType = lockType;
     },
+  };
+}
+
+/** Keeps biometric unlock settings in memory, starting from the story's stored unlock state. */
+function biometricUnlockSettingsMock(
+  unlock: UnlockStoryState,
+): Partial<BiometricUnlockSettingsService> {
+  const biometric = stored(unlock.biometricUnlock);
+  const requireMasterPasswordOnAppRestart = stored(true);
+  const autoPromptBiometrics = stored(true);
+  return {
+    getSettings: async () => ({
+      biometric: biometric.$.value,
+      requireMasterPasswordOnAppRestart: requireMasterPasswordOnAppRestart.$.value,
+      autoPromptBiometrics: autoPromptBiometrics.$.value,
+    }),
+    setUpIfNeeded: async () => "ready",
+    enable: () => biometric.set(true),
+    disable: () => biometric.set(false),
+    setRequireMasterPasswordOnAppRestart: async (_userId, required) => {
+      if (required) {
+        await autoPromptBiometrics.set(false);
+      }
+      await requireMasterPasswordOnAppRestart.set(required);
+    },
+    setAutoPrompt: (_userId, enabled) => autoPromptBiometrics.set(enabled),
+    allowUnlockAfterRestartWithoutPin: async () => {},
   };
 }
 
@@ -136,11 +164,10 @@ function baseProviders(page: SettingsPageId, device: DeviceType, unlock: UnlockS
     {
       provide: DesktopBiometricsService,
       useValue: {
-        canEnableBiometricUnlock: async () => unlock.biometricsSupported,
         canEnableBiometricUnlock$: () => of(unlock.biometricsSupported),
-        hasPersistentKey: async () => false,
       },
     },
+    { provide: BiometricUnlockSettingsService, useValue: biometricUnlockSettingsMock(unlock) },
     { provide: PinServiceAbstraction, useValue: pinServiceMock(unlock) },
     {
       provide: UserVerificationService,
@@ -149,7 +176,6 @@ function baseProviders(page: SettingsPageId, device: DeviceType, unlock: UnlockS
     {
       provide: VaultTimeoutSettingsService,
       useValue: {
-        isBiometricLockSet: async () => unlock.biometricUnlock,
         availableVaultTimeoutActions$: () =>
           of([VaultTimeoutAction.Lock, VaultTimeoutAction.LogOut]),
         getVaultTimeoutActionByUserId$: () => of(VaultTimeoutAction.Lock),

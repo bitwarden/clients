@@ -231,12 +231,19 @@ describe("BiometricUnlockSettingsService", () => {
       expect(calls).toEqual(["delete", "store"]);
     });
 
+    it("turns the automatic prompt off when required", async () => {
+      await sut.setRequireMasterPasswordOnAppRestart(userId, true);
+
+      expect(biometricStateService.setPromptAutomatically).toHaveBeenCalledWith(false, userId);
+    });
+
     it("enrolls for after a restart when not required", async () => {
       await expect(
         sut.setRequireMasterPasswordOnAppRestart(userId, false),
       ).resolves.toBeUndefined();
 
       expect(biometricsService.enrollPersistent).toHaveBeenCalledWith(userId, userKey);
+      expect(biometricStateService.setPromptAutomatically).not.toHaveBeenCalled();
     });
 
     it("leaves an existing enrollment alone when not required", async () => {

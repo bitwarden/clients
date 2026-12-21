@@ -2875,6 +2875,12 @@
   "autoPromptTouchId": {
     "message": "Ask for Touch ID on app start"
   },
+  "autoPromptWindowsHello": {
+    "message": "Ask for Windows Hello on app start"
+  },
+  "autoPromptPolkit": {
+    "message": "Ask for system authentication on app start"
+  },
   "lockWithMasterPassOnRestart1": {
     "message": "Lock with master password on restart"
   },

@@ -10,7 +10,6 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { UserVerificationService } from "@bitwarden/common/auth/abstractions/user-verification/user-verification.service.abstraction";
 import { DeviceType } from "@bitwarden/common/enums";
 import { PinServiceAbstraction } from "@bitwarden/common/key-management/pin/pin.service.abstraction";
-import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
@@ -58,7 +57,6 @@ describe("UnlockSettingsSectionComponent", () => {
 
   const mockUserId = Utils.newGuid() as UserId;
   const accountService: FakeAccountService = mockAccountServiceWith(mockUserId);
-  const vaultTimeoutSettingsService = mock<VaultTimeoutSettingsService>();
   const policyService = mock<PolicyService>();
   const i18nService = mock<I18nService>();
   const pinServiceAbstraction = mock<PinServiceAbstraction>();
@@ -145,12 +143,10 @@ describe("UnlockSettingsSectionComponent", () => {
         { provide: PolicyService, useValue: policyService },
         { provide: UserVerificationService, useValue: userVerificationService },
         { provide: ValidationService, useValue: validationService },
-        { provide: VaultTimeoutSettingsService, useValue: vaultTimeoutSettingsService },
       ],
     }).compileComponents();
 
     // Set before the component is created: toSignal() subscribes during construction.
-    vaultTimeoutSettingsService.isBiometricLockSet.mockResolvedValue(false);
     biometricsSupported$ = new BehaviorSubject(false);
     desktopBiometricsService.canEnableBiometricUnlock$.mockReturnValue(biometricsSupported$);
     pinServiceAbstraction.isPinSet.mockResolvedValue(false);
@@ -185,7 +181,9 @@ describe("UnlockSettingsSectionComponent", () => {
   describe("with biometric unlock on", () => {
     beforeEach(() => {
       biometricsSupported$.next(true);
-      vaultTimeoutSettingsService.isBiometricLockSet.mockResolvedValue(true);
+      biometricUnlockSettings.getSettings.mockResolvedValue(
+        storedBiometricSettings({ biometric: true }),
+      );
     });
 
     describe.each(WINDOWS_AND_LINUX)(
@@ -217,6 +215,27 @@ describe("UnlockSettingsSectionComponent", () => {
           await render();
 
           expect(restartShown()).toBe(false);
+        });
+
+        it("shows the automatic prompt once the requirement is turned off", async () => {
+          userVerificationService.hasMasterPassword.mockResolvedValue(true);
+          biometricUnlockSettings.setRequireMasterPasswordOnAppRestart.mockImplementation(
+            async (_userId, required) => {
+              biometricUnlockSettings.getSettings.mockResolvedValue(
+                storedBiometricSettings({
+                  biometric: true,
+                  requireMasterPasswordOnAppRestart: required,
+                }),
+              );
+            },
+          );
+          await render();
+          expect(shown("autoPromptBiometrics")).toBe(false);
+
+          form().controls.requireMasterPasswordOnAppRestart.setValue(false);
+          await render();
+
+          expect(shown("autoPromptBiometrics")).toBe(true);
         });
 
         it("shows a warning callout while the requirement is off", async () => {
@@ -274,7 +293,9 @@ describe("UnlockSettingsSectionComponent", () => {
       biometricsSupported$.next(true);
       biometricUnlockSettings.setUpIfNeeded.mockResolvedValue("ready");
       biometricUnlockSettings.enable.mockImplementation(async () => {
-        vaultTimeoutSettingsService.isBiometricLockSet.mockResolvedValue(true);
+        biometricUnlockSettings.getSettings.mockResolvedValue(
+          storedBiometricSettings({ biometric: true }),
+        );
       });
       userVerificationService.hasMasterPassword.mockResolvedValue(true);
       await render();
@@ -331,11 +352,12 @@ describe("UnlockSettingsSectionComponent", () => {
       { control: "requireMasterPasswordOnAppRestart", value: false },
       { control: "autoPromptBiometrics", value: true },
     ])("reloads the switches and redraws the menu after $control changes", async (change) => {
-      biometricUnlockSettings.getSettings.mockClear();
+      // Only reloading the form reads the PIN lock type.
+      pinServiceAbstraction.getPinLockType.mockClear();
 
       await toggle(change.control, change.value);
 
-      expect(biometricUnlockSettings.getSettings).toHaveBeenCalledTimes(1);
+      expect(pinServiceAbstraction.getPinLockType).toHaveBeenCalledTimes(1);
       expect(messagingService.send).toHaveBeenCalledWith("redrawMenu");
     });
 

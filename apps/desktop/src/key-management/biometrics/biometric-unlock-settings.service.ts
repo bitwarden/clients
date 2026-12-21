@@ -97,8 +97,10 @@ export class BiometricUnlockSettingsService {
     await this.autoUnlockService.refreshAutoUnlockKey(userId);
   }
 
+  /** Requiring it also turns off the automatic prompt, whose setting is then hidden. */
   async setRequireMasterPasswordOnAppRestart(userId: UserId, required: boolean): Promise<void> {
     if (required) {
+      await this.biometricStateService.setPromptAutomatically(false, userId);
       await this.removePersistent(userId);
     } else {
       await this.enrollPersistentIfNeeded(userId);

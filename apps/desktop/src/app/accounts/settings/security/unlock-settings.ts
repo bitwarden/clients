@@ -18,6 +18,8 @@ export interface UnlockSettingsState {
   readonly pin: boolean;
   /** Whether unlock with biometrics is turned on. */
   readonly biometric: boolean;
+  /** Whether biometrics can't unlock after an app restart. */
+  readonly requireMasterPasswordOnAppRestart: boolean;
   readonly userHasMasterPassword: boolean;
   readonly userHasPinSet: boolean;
 }
@@ -48,17 +50,31 @@ export function showUnlockWithBiometrics(state: UnlockSettingsState): boolean {
   return state.supportsBiometric;
 }
 
+function isWindowsOrLinux(device: DeviceType): boolean {
+  return device === DeviceType.WindowsDesktop || device === DeviceType.LinuxDesktop;
+}
+
 export function showRequireMasterPasswordOnAppRestart(state: UnlockSettingsState): boolean {
   return (
     state.supportsBiometric &&
     state.biometric &&
-    (state.device === DeviceType.WindowsDesktop || state.device === DeviceType.LinuxDesktop) &&
+    isWindowsOrLinux(state.device) &&
     (state.userHasMasterPassword || (state.pin && state.userHasPinSet))
   );
 }
 
+/**
+ * Touch ID can always prompt on app start. Windows Hello and Linux system authentication can only
+ * when they unlock after a restart.
+ */
 export function showAutoPromptBiometrics(state: UnlockSettingsState): boolean {
-  return state.supportsBiometric && state.biometric && state.device === DeviceType.MacOsDesktop;
+  if (!state.supportsBiometric || !state.biometric) {
+    return false;
+  }
+  return (
+    state.device === DeviceType.MacOsDesktop ||
+    (isWindowsOrLinux(state.device) && !state.requireMasterPasswordOnAppRestart)
+  );
 }
 
 /**
@@ -73,6 +89,23 @@ export function biometricUnlockLabelKey(device: DeviceType): string | undefined 
       return "unlockWithWindowsHello";
     case DeviceType.LinuxDesktop:
       return "unlockWithPolkit";
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * i18n key of the auto-prompt setting's label, which names the platform's mechanism. `undefined`
+ * on a device that is not a desktop.
+ */
+export function autoPromptBiometricsLabelKey(device: DeviceType): string | undefined {
+  switch (device) {
+    case DeviceType.MacOsDesktop:
+      return "autoPromptTouchId";
+    case DeviceType.WindowsDesktop:
+      return "autoPromptWindowsHello";
+    case DeviceType.LinuxDesktop:
+      return "autoPromptPolkit";
     default:
       return undefined;
   }

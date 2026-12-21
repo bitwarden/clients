@@ -27,7 +27,10 @@ import { SettingDeclaration } from "../definitions/setting-definition";
 import { SettingsSearchRefresh } from "../search/settings-search-refresh";
 import { SettingsSwitchComponent } from "../shared/settings-switch.component";
 
-/** Biometric and restart labels depend on the device and PIN policy; the section's setup supplies them. */
+/**
+ * Biometric, auto-prompt and restart labels depend on the device and PIN policy; the section's
+ * setup supplies them.
+ */
 export const UNLOCK_SETTINGS = {
   unlockWithPin: { id: "unlockWithPin", labelKey: "unlockWithPin" },
   pinLockWithMasterPassword: {
@@ -53,7 +56,7 @@ export const UNLOCK_SETTINGS = {
   autoPromptBiometrics: {
     id: "autoPromptBiometrics",
     labelKey: "autoPromptTouchId",
-    keywords: ["settingsSearchKeywordsBiometrics"],
+    keywords: ["autoPromptWindowsHello", "autoPromptPolkit", "settingsSearchKeywordsBiometrics"],
   },
 } satisfies Record<string, SettingDeclaration>;
 
