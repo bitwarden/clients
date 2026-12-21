@@ -277,7 +277,6 @@ export async function updateMasterPasswordAfterAccountRecovery(
       new URL(response.url()).pathname.endsWith(UPDATE_TEMP_PASSWORD_PATH),
     { timeout: CHANGE_PASSWORD_TIMEOUT_MS },
   );
-  // The submit button has neither a test id nor an id; Enter submits the form.
   await page.locator(NEW_PASSWORD_CONFIRM_INPUT).press("Enter");
   expect((await updated).ok()).toBe(true);
 
