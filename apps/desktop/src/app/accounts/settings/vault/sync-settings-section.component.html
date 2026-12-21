@@ -1,7 +1,7 @@
 <app-settings-action
   #action
   [setting]="settings.syncVault"
-  [description]="'lastSyncLabel' | i18n: lastSyncText()"
+  [description]="'lastSyncLabel' | i18n: (lastSync() | date: 'medium') ?? ('never' | i18n)"
 >
   <button
     type="button"

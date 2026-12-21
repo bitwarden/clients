@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
+import { DatePipe } from "@angular/common";
+import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { of } from "rxjs";
 import { switchMap } from "rxjs/operators";
@@ -22,7 +23,7 @@ export const SYNC_SETTINGS = {
   selector: "app-sync-settings-section",
   templateUrl: "sync-settings-section.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ButtonModule, I18nPipe, SettingsActionComponent],
+  imports: [ButtonModule, DatePipe, I18nPipe, SettingsActionComponent],
 })
 export class SyncSettingsSectionComponent {
   protected readonly settings = SYNC_SETTINGS;
@@ -33,21 +34,12 @@ export class SyncSettingsSectionComponent {
   private readonly syncService = inject(SyncService);
 
   protected readonly syncing = signal(false);
-  private readonly lastSync = toSignal(
+  protected readonly lastSync = toSignal(
     this.accountService.activeAccount$.pipe(
       switchMap((account) => (account == null ? of(null) : this.syncService.lastSync$(account.id))),
     ),
     { initialValue: null },
   );
-  protected readonly lastSyncText = computed(() => {
-    const last = this.lastSync();
-    return last
-      ? new Intl.DateTimeFormat(this.i18nService.translationLocale, {
-          dateStyle: "medium",
-          timeStyle: "short",
-        }).format(last)
-      : this.i18nService.t("never");
-  });
 
   protected async syncNow() {
     this.syncing.set(true);
