@@ -8,13 +8,18 @@
 # No code from the fork runs in this workflow. The Storybooks are built by the fork PR's own
 # chromatic.yml run, which has no secrets and a cache scope that trusted runs on `main` do not read.
 # That run uses the fork's copy of the workflow, package scripts and Storybook configuration, so the
-# artifacts are only as trustworthy as the review of the whole diff. When the PR changes any of those
-# build definition files, this workflow refuses to publish unless the dispatcher confirms they were
-# reviewed.
+# artifacts are only as trustworthy as the review of the whole diff. When the PR changes common build
+# definition files (workflows, package manifests, npm and Node settings, tooling, TypeScript, Storybook
+# and Chromatic configuration, and scripts), this workflow refuses to publish unless the dispatcher
+# confirms they were reviewed. That check is a prompt, not a complete list of files that run code
+# during the build. It always refuses PRs that add or change symlinks.
 # This workflow downloads the artifacts, fetches the Chromatic project tokens and uploads the built
-# Storybooks with a Chromatic configuration from this workflow, never from the fork. When the PR
-# changes no UI-related files, nothing is downloaded and Chromatic is told to skip, which marks its
-# checks as passing.
+# Storybooks. The Chromatic configuration file and Storybook config directory it gives the Chromatic
+# CLI come from this workflow, never from the fork. The fork checkouts are sparse: they set HEAD and
+# the index to the PR head for git history and TurboSnap, but write no fork files to disk other than
+# LICENSE.txt, so the Chromatic CLI cannot load or run anything from the fork. When the PR changes no
+# UI-related files, nothing is downloaded and Chromatic is told to skip, which marks its checks as
+# passing.
 # For fork PRs, the CL Storybook's Autofill reference points to the `main` Autofill Storybook, because
 # the fork PR's Autofill Storybook URL does not exist until after the CL Storybook is built.
 
@@ -33,7 +38,7 @@ on:
         required: true
         type: string
       build_definition_changes_reviewed:
-        description: "The PR changes workflows, package manifests, Storybook or Chromatic configuration, and I reviewed those changes"
+        description: "The PR changes workflows, package manifests, npm or Node settings, tooling, TypeScript, Storybook or Chromatic configuration, or scripts, and I reviewed those changes"
         required: false
         default: false
         type: boolean
@@ -104,13 +109,16 @@ jobs:
             core.setOutput("branch_name", pullRequest.head.label);
             core.setOutput("head_sha", pullRequest.head.sha);
 
-      # Only git history is read from this checkout; nothing from the fork is run
-      - name: Check out pull request head
+      # Only git history is read from this checkout, so it writes no fork files to disk; see the
+      # publish jobs for why LICENSE.txt is kept
+      - name: Check out pull request head without its files
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.validate.outputs.head_sha }}
           fetch-depth: 0
           persist-credentials: false
+          sparse-checkout: /LICENSE.txt
+          sparse-checkout-cone-mode: false
 
       # The pull request files API stops at 3000 files, so the full list comes from git. This is the
       # same comparison GitHub shows for the PR: the head against its merge base with main.
@@ -119,7 +127,7 @@ jobs:
           _HEAD_SHA: ${{ steps.validate.outputs.head_sha }}
         run: |
           MERGE_BASE=$(git merge-base origin/main "$_HEAD_SHA")
-          git diff --name-only --no-renames --no-ext-diff -z "$MERGE_BASE" "$_HEAD_SHA" \
+          git diff --raw --no-renames --no-ext-diff -z "$MERGE_BASE" "$_HEAD_SHA" \
             > "$RUNNER_TEMP/changed-files"
 
       # mode is "build" (publish the Storybooks built by the fork PR's chromatic.yml run) or "skip"
@@ -139,21 +147,58 @@ jobs:
             const headSha = process.env._HEAD_SHA;
             const STORYBOOK_ARTIFACT_NAMES = ["autofill-storybook", "cl-storybook"];
 
-            const changedFiles = fs
+            // `git diff --raw -z` writes ":<old mode> <new mode> <old sha> <new sha> <status>\0<path>\0"
+            // for each file
+            const rawDiffFields = fs
               .readFileSync(`${process.env.RUNNER_TEMP}/changed-files`, "utf8")
-              .split("\0")
-              .filter((path) => path.length > 0);
+              .split("\0");
+            const changes = [];
+            for (let index = 0; index + 1 < rawDiffFields.length; index += 2) {
+              const [, newMode] = rawDiffFields[index].slice(1).split(" ");
+              changes.push({ path: rawDiffFields[index + 1], newMode });
+            }
+            const changedFiles = changes.map((change) => change.path);
 
-            // Files that decide how the fork PR's chromatic.yml run builds and uploads the Storybooks
-            const isBuildDefinitionFile = (path) =>
-              path.startsWith(".github/") ||
-              path.startsWith(".storybook/") ||
-              path.includes("/.storybook/") ||
-              path.includes("/.lit-storybook/") ||
-              path.startsWith("libs/storybook/") ||
-              /(^|\/)(package\.json|package-lock\.json|angular\.json|project\.json|nx\.json|chromatic\.config\.json)$/.test(
-                path,
+            const SYMLINK_MODE = "120000";
+            const symlinks = changes.filter((change) => change.newMode === SYMLINK_MODE);
+            if (symlinks.length > 0) {
+              core.setFailed(
+                [
+                  `PR #${pullNumber} adds or changes symlinks, which this workflow does not publish:`,
+                  ...symlinks.map((change) => `  ${change.path}`),
+                ].join("\n"),
               );
+              return;
+            }
+
+            // Common files that decide how the fork PR's chromatic.yml run builds and uploads the
+            // Storybooks, or that the Chromatic CLI could load from the checkout. The list is not
+            // exhaustive: the build also runs code from any source file that a story imports.
+            const BUILD_DEFINITION_DIRECTORY_NAMES = new Set([
+              ".storybook",
+              ".lit-storybook",
+              "node_modules",
+              "scripts",
+            ]);
+            const BUILD_DEFINITION_FILE_NAME_PATTERNS = [
+              /^package(-lock)?\.json$/,
+              /^(angular|project|nx|chromatic\.config)\.json$/,
+              /^tsconfig.*\.json$/,
+              /^\.npmrc$/,
+              /^\.nvmrc$/,
+              /^(tailwind|postcss|babel)\.config\./,
+              /^\.babelrc/,
+            ];
+            const isBuildDefinitionFile = (path) => {
+              const segments = path.split("/");
+              const fileName = segments[segments.length - 1];
+              return (
+                path.startsWith(".github/") ||
+                path.startsWith("libs/storybook/") ||
+                segments.some((segment) => BUILD_DEFINITION_DIRECTORY_NAMES.has(segment)) ||
+                BUILD_DEFINITION_FILE_NAME_PATTERNS.some((pattern) => pattern.test(fileName))
+              );
+            };
 
             const buildDefinitionFiles = changedFiles.filter(isBuildDefinitionFile);
             if (
@@ -162,8 +207,9 @@ jobs:
             ) {
               core.setFailed(
                 [
-                  `PR #${pullNumber} changes files that control how its Storybooks are built:`,
+                  `PR #${pullNumber} changes files that commonly control how its Storybooks are built:`,
                   ...buildDefinitionFiles.map((path) => `  ${path}`),
+                  "This list is not exhaustive; the build also runs code from other files in the PR, so review the whole diff.",
                   "Review these changes, then run again with build_definition_changes_reviewed checked.",
                 ].join("\n"),
               );
@@ -245,21 +291,37 @@ jobs:
     permissions:
       actions: read
       contents: read
-      pull-requests: write
       id-token: write
     steps:
-      # Gives Chromatic the git history it needs to find baselines. Nothing from this checkout is run,
-      # and the Chromatic configuration comes from the "Write trusted Chromatic config" step.
-      - name: Check out pull request head
+      # The Chromatic CLI needs HEAD and the index at the PR head to find baselines and the files
+      # TurboSnap traces, but it also reads files such as lockfiles and package manager settings from
+      # the working directory and runs the detected package manager. The sparse checkout sets HEAD and
+      # the index without writing fork files to disk; Git treats files outside it as unchanged from
+      # the index. LICENSE.txt is kept only because a working tree with no files is not supported.
+      - name: Check out pull request head without its files
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.resolve-pull-request.outputs.head_sha }}
           fetch-depth: 0
           persist-credentials: false
+          sparse-checkout: /LICENSE.txt
+          sparse-checkout-cone-mode: false
 
-      # The Chromatic CLI otherwise reads chromatic.config.json from the fork's checkout
+      - name: Verify no fork files are on disk
+        run: |
+          UNEXPECTED_FILES=$(find . -path ./.git -prune -o \( -type f -o -type l \) ! -path ./LICENSE.txt -print)
+          if [[ -n "$UNEXPECTED_FILES" ]]; then
+            echo "::error::The checkout wrote fork files to disk:"
+            echo "$UNEXPECTED_FILES"
+            exit 1
+          fi
+
+      # Otherwise the Chromatic CLI reads chromatic.config.json from the fork's checkout and requires
+      # `main` from the Storybook config directory in it, even when given a built Storybook
       - name: Write trusted Chromatic config
-        run: echo '{}' > "$RUNNER_TEMP/chromatic.config.json"
+        run: |
+          echo '{}' > "$RUNNER_TEMP/chromatic.config.json"
+          mkdir -p "$RUNNER_TEMP/chromatic-storybook-config"
 
       - name: Download Autofill Storybook
         if: needs.resolve-pull-request.outputs.mode == 'build'
@@ -289,10 +351,13 @@ jobs:
 
       - name: Publish to Chromatic for Autofill
         uses: chromaui/action@be7717762c5efa8c59c1e51b7ee173ae9968aa73 # v18.15.5
+        # Yarn 1 otherwise runs the script named by a yarn-path setting when the CLI asks its version
+        env:
+          YARN_IGNORE_PATH: "1"
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
           projectToken: ${{ steps.get-kv-secrets.outputs.CHROMATIC-PROJECT-TOKEN-AUTOFILL }}
           configFile: ${{ runner.temp }}/chromatic.config.json
+          storybookConfigDir: ${{ runner.temp }}/chromatic-storybook-config
           chromaticSha: ${{ needs.resolve-pull-request.outputs.head_sha }}
           branchName: ${{ needs.resolve-pull-request.outputs.branch_name }}
           storybookBaseDir: ./apps/browser/src/autofill/content/components
@@ -308,21 +373,37 @@ jobs:
     permissions:
       actions: read
       contents: read
-      pull-requests: write
       id-token: write
     steps:
-      # Gives Chromatic the git history it needs to find baselines. Nothing from this checkout is run,
-      # and the Chromatic configuration comes from the "Write trusted Chromatic config" step.
-      - name: Check out pull request head
+      # The Chromatic CLI needs HEAD and the index at the PR head to find baselines and the files
+      # TurboSnap traces, but it also reads files such as lockfiles and package manager settings from
+      # the working directory and runs the detected package manager. The sparse checkout sets HEAD and
+      # the index without writing fork files to disk; Git treats files outside it as unchanged from
+      # the index. LICENSE.txt is kept only because a working tree with no files is not supported.
+      - name: Check out pull request head without its files
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.resolve-pull-request.outputs.head_sha }}
           fetch-depth: 0
           persist-credentials: false
+          sparse-checkout: /LICENSE.txt
+          sparse-checkout-cone-mode: false
 
-      # The Chromatic CLI otherwise reads chromatic.config.json from the fork's checkout
+      - name: Verify no fork files are on disk
+        run: |
+          UNEXPECTED_FILES=$(find . -path ./.git -prune -o \( -type f -o -type l \) ! -path ./LICENSE.txt -print)
+          if [[ -n "$UNEXPECTED_FILES" ]]; then
+            echo "::error::The checkout wrote fork files to disk:"
+            echo "$UNEXPECTED_FILES"
+            exit 1
+          fi
+
+      # Otherwise the Chromatic CLI reads chromatic.config.json from the fork's checkout and requires
+      # `main` from the Storybook config directory in it, even when given a built Storybook
       - name: Write trusted Chromatic config
-        run: echo '{}' > "$RUNNER_TEMP/chromatic.config.json"
+        run: |
+          echo '{}' > "$RUNNER_TEMP/chromatic.config.json"
+          mkdir -p "$RUNNER_TEMP/chromatic-storybook-config"
 
       - name: Download CL Storybook
         if: needs.resolve-pull-request.outputs.mode == 'build'
@@ -352,10 +433,13 @@ jobs:
 
       - name: Publish to Chromatic for CL
         uses: chromaui/action@be7717762c5efa8c59c1e51b7ee173ae9968aa73 # v18.15.5
+        # Yarn 1 otherwise runs the script named by a yarn-path setting when the CLI asks its version
+        env:
+          YARN_IGNORE_PATH: "1"
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
           projectToken: ${{ steps.get-kv-secrets.outputs.CHROMATIC-PROJECT-TOKEN }}
           configFile: ${{ runner.temp }}/chromatic.config.json
+          storybookConfigDir: ${{ runner.temp }}/chromatic-storybook-config
           chromaticSha: ${{ needs.resolve-pull-request.outputs.head_sha }}
           branchName: ${{ needs.resolve-pull-request.outputs.branch_name }}
           storybookBuildDir: ./storybook-static
