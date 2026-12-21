@@ -602,6 +602,21 @@ describe("VaultPopupListTableComponent", () => {
         expect(importButtonType()).toBe("primary");
       });
 
+      it("shows the trial's wording when every vault is empty", () => {
+        trialEmptyVaultCopy$.next({ title: "Trial title", description: "Trial description" });
+        nav$.next(PERSONAL_AND_ORG_VAULTS);
+        emptyVault$.next(true);
+        hasSearchText$.next(false);
+        filteredCiphers$.next([]);
+        listTableSvc.setScope({ type: VaultScopeType.AllItems });
+        fixture.detectChanges();
+
+        const text = fixture.nativeElement.textContent;
+        expect(text).toContain("Trial title");
+        expect(text).not.toContain("noItemsInVaults");
+        expect(importButtonType()).toBe("primary");
+      });
+
       it("leaves an empty organization vault alone", () => {
         trialEmptyVaultCopy$.next({ title: "Trial title", description: "Trial description" });
         nav$.next(PERSONAL_AND_ORG_VAULTS);
