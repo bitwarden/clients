@@ -53,12 +53,12 @@ import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto
 import {
   AccountRecoveryAction,
   AccountRecoveryEnrollmentVerification,
-  AccountRecoveryMemberClient,
   OrganizationId as SdkOrganizationId,
   OrganizationUserBulkResponse as SdkOrganizationUserBulkResponse,
   OrganizationUserId,
   OrganizationUserStatusType,
   OrganizationUsersManagementClient,
+  PasswordManagerClient,
   UnsignedSharedKeyNamespace,
 } from "@bitwarden/sdk-internal";
 import { ProviderUser } from "@bitwarden/web-vault/app/admin-console/common/people-table-data-source";
@@ -187,11 +187,10 @@ export class MemberActionsService {
   }
 
   reinviteUser(organization: Organization, userId: string): Observable<MemberActionResult> {
-    return this.withMembersManagementClient$((client) =>
-      client.reinvite(
-        asUuid<SdkOrganizationId>(organization.id),
-        asUuid<OrganizationUserId>(userId),
-      ),
+    return this.withSdk$((client) =>
+      client
+        .organization_users_management()
+        .reinvite(asUuid<SdkOrganizationId>(organization.id), asUuid<OrganizationUserId>(userId)),
     ).pipe(
       map((): MemberActionResult => ({ success: true })),
       catchError((error: unknown) =>
@@ -216,8 +215,8 @@ export class MemberActionsService {
    * the whole call, because seats are reserved once for the entire set.
    */
   bulkSendInvite(organization: Organization, userIds: string[]): Observable<BulkActionResult> {
-    return this.withMembersManagementClient$((client) =>
-      client.send_staged_invites(
+    return this.withSdk$((client) =>
+      client.organization_users_management().send_staged_invites(
         asUuid<SdkOrganizationId>(organization.id),
         userIds.map((id) => asUuid<OrganizationUserId>(id)),
       ),
@@ -267,7 +266,7 @@ export class MemberActionsService {
       client: OrganizationUsersManagementClient,
     ) => Promise<SdkOrganizationUserBulkResponse[]>,
   ): Observable<BulkActionResult> {
-    return this.withMembersManagementClient$(operation).pipe(
+    return this.withSdk$((client) => operation(client.organization_users_management())).pipe(
       map((rows) => partitionResults(rows.map(toBulkResult))),
       tap((result) => {
         if (result.successful.length > 0) {
@@ -393,8 +392,10 @@ export class MemberActionsService {
    */
   async getAccountRecoveryFingerprint(organizationId: OrganizationId): Promise<string> {
     return await firstValueFrom(
-      this.withAccountRecoveryMemberClient$((client) =>
-        client.get_organization_public_key_fingerprint(asUuid<SdkOrganizationId>(organizationId)),
+      this.withSdk$((client) =>
+        client
+          .account_recovery_member()
+          .get_organization_public_key_fingerprint(asUuid<SdkOrganizationId>(organizationId)),
       ),
     );
   }
@@ -438,12 +439,12 @@ export class MemberActionsService {
   ): Promise<MemberActionResult> {
     try {
       await firstValueFrom(
-        this.withAccountRecoveryMemberClient$((client) =>
-          client.enroll_in_account_recovery(
-            asUuid<SdkOrganizationId>(organizationId),
-            verification,
-            { manuallyTrustedFingerprint: { fingerprintPhrase } },
-          ),
+        this.withSdk$((client) =>
+          client
+            .account_recovery_member()
+            .enroll_in_account_recovery(asUuid<SdkOrganizationId>(organizationId), verification, {
+              manuallyTrustedFingerprint: { fingerprintPhrase },
+            }),
         ),
       );
       return { success: true };
@@ -468,12 +469,14 @@ export class MemberActionsService {
   ): Promise<MemberActionResult> {
     try {
       await firstValueFrom(
-        this.withMembersManagementClient$((client) =>
-          client.recover_account(
-            asUuid<SdkOrganizationId>(organizationId),
-            asUuid<OrganizationUserId>(organizationUserId),
-            action,
-          ),
+        this.withSdk$((client) =>
+          client
+            .account_recovery_administrator()
+            .recover_account(
+              asUuid<SdkOrganizationId>(organizationId),
+              asUuid<OrganizationUserId>(organizationUserId),
+              action,
+            ),
         ),
       );
       return { success: true };
@@ -493,8 +496,10 @@ export class MemberActionsService {
   async withdrawFromAccountRecovery(organizationId: OrganizationId): Promise<MemberActionResult> {
     try {
       await firstValueFrom(
-        this.withAccountRecoveryMemberClient$((client) =>
-          client.withdraw_from_account_recovery(asUuid<SdkOrganizationId>(organizationId)),
+        this.withSdk$((client) =>
+          client
+            .account_recovery_member()
+            .withdraw_from_account_recovery(asUuid<SdkOrganizationId>(organizationId)),
         ),
       );
       return { success: true };
@@ -626,8 +631,8 @@ export class MemberActionsService {
     { offerRetry = true }: { offerRetry?: boolean } = {},
   ): Observable<BulkActionResult> {
     return this.processBatched$(users, REQUESTS_PER_BATCH, (userBatch) =>
-      this.withMembersManagementClient$((client) =>
-        client.bulk_reinvite(
+      this.withSdk$((client) =>
+        client.organization_users_management().bulk_reinvite(
           asUuid<SdkOrganizationId>(organization.id),
           userBatch.map((u) => asUuid<OrganizationUserId>(u.id)),
         ),
@@ -757,37 +762,17 @@ export class MemberActionsService {
   }
 
   /**
-   * Runs an operation against the active user's organization users management SDK client, holding
-   * the client only for the duration of the operation. Keep this private.
+   * Runs an operation against the active user's SDK client, holding the client only for the
+   * duration of the operation. Keep this private.
    */
-  private withMembersManagementClient$<T>(
-    operation: (client: OrganizationUsersManagementClient) => Promise<T>,
-  ): Observable<T> {
+  private withSdk$<T>(operation: (client: PasswordManagerClient) => Promise<T>): Observable<T> {
     return this.accountService.activeAccount$.pipe(
       getUserId,
       take(1),
       switchMap((userId) => this.sdkService.userClient$(userId)),
       concatMap(async (sdk) => {
         using ref = sdk.take();
-        return await operation(ref.value.organization_users_management());
-      }),
-    );
-  }
-
-  /**
-   * Runs an operation against the active user's account recovery member SDK client, holding the
-   * client only for the duration of the operation. Keep this private.
-   */
-  private withAccountRecoveryMemberClient$<T>(
-    operation: (client: AccountRecoveryMemberClient) => Promise<T>,
-  ): Observable<T> {
-    return this.accountService.activeAccount$.pipe(
-      getUserId,
-      take(1),
-      switchMap((userId) => this.sdkService.userClient$(userId)),
-      concatMap(async (sdk) => {
-        using ref = sdk.take();
-        return await operation(ref.value.account_recovery_member());
+        return await operation(ref.value);
       }),
     );
   }
