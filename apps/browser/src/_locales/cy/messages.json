@@ -1375,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "Gweld $ITEMNAME$, yn agor mewn ffenestr newydd",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "Eitem Newydd, yn agor mewn ffenestr newydd",
@@ -1453,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "Gwaith gwych! Cymeroch y camau i wneud chi a $ORGANIZATION$ yn fwy diogel.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "Diolch am wneud $ORGANIZATION$ yn fwy diogel. Mae gennych $TASK_COUNT$ mwy o gyfrineiriau i'w diweddaru.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1469,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "Newid y cyfrinair nesaf",
@@ -1899,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "Diweddarwch eich gosodiadau cryptio"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "Bydd y gosodiadau cryptio newydd a argymhellir yn gwella diogelwch eich cyfrif. Rhowch eich prif gyfrinair i ddiweddaru nawr."
@@ -3064,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ canlyniad",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "Nid oes hidlwyr yn cyfateb i “$SEARCH$”",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "Clirio chwiliad"
@@ -3735,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "Mae eich cyfrinair ar gyfer y safle hwn mewn perygl. Mae $ORGANIZATION$ wedi gofyn i chi ei newid.",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "Mae eich cyfrinair ar gyfer y safle hwn mewn perygl. Mae $ORGANIZATION$ wedi gofyn i chi lywio i osodiadau eich cyfrif a'i newid.",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "Adolygu a newid un cyfrinair mewn perygl"
@@ -8147,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "Cynhwyswch",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "Gwefan",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "fel bod y mewngofnodi hwn yn ymddangos fel awgrym llenwi awtomatig.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "Talu ar-lein di-dor"
@@ -8183,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "Storiwch eich allweddi a chysylltwch â'r asiant SSH ar gyfer dilysu cyflym, wedi'i amgryptio.",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "Dysgwch fwy am asiant SSH",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "Crëwch gyfrineiriau'n gyflym"
   },
   "generatorNudgeBodyOne": {
     "message": "Crëwch gyfrineiriau cryf ac unigryw yn hawdd trwy glicio ar",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "i'ch helpu i gadw eich mewngofnodiadau'n ddiogel.",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "Crëwch gyfrineiriau cryf ac unigryw yn hawdd trwy glicio ar y botwm Cynhyrchu cyfrinair i'ch helpu i gadw eich mewngofnodiadau'n ddiogel.",
