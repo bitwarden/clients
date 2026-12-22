@@ -63,10 +63,15 @@ pub fn register() -> Result<(), RegisterError> {
                 "internal".to_string(),
                 "hybrid".to_string(),
             ])),
-            algorithms: Some(vec![PublicKeyCredentialParameters {
-                alg: -7,
-                typ: "public-key".to_string(),
-            }]),
+            algorithms: Some(
+                [-7, -35]
+                    .map(|alg| PublicKeyCredentialParameters {
+                        alg,
+                        typ: "public-key".to_string(),
+                    })
+                    .into_iter()
+                    .collect(),
+            ),
         },
         supported_rp_ids: None,
     };

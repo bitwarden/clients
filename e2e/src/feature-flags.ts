@@ -5,8 +5,10 @@ import { automationDriver } from "./automation-driver";
 /** Keys of `FeatureFlag` (libs/common/src/enums/feature-flag.enum.ts) the suites turn on. */
 export const FeatureFlag = Object.freeze({
   SharedUnlock: "innovation-sprint-shared-unlock-part-2",
-  // The redesigned vault, whose onboarding opens dialogs and the side nav on its own after login.
-  VFO1Foundation: "vfo1-foundation",
+  // Registers the web ↔ extension IPC content script; read once when the extension starts.
+  ContentScriptIpc: "content-script-ipc-channel-framework",
+  // Lets the authenticator create ES384 passkeys.
+  P384Passkeys: "p384-passkeys",
 } as const);
 export type FeatureFlag = (typeof FeatureFlag)[keyof typeof FeatureFlag];
 

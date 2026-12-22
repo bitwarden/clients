@@ -364,7 +364,6 @@ const safeProviders: SafeProvider[] = [
     provide: KeyService,
     useClass: DefaultKeyService,
     deps: [
-      CryptoFunctionService,
       EncryptService,
       PlatformUtilsService,
       LogService,

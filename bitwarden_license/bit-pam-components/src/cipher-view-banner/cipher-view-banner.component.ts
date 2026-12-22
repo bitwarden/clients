@@ -32,6 +32,7 @@ import {
 
 import {
   type AccessLeaseView,
+  type AccessPreCheckView,
   AccessLeaseSdkService,
   AccessRefreshService,
   AccessRequestSdkService,
@@ -265,14 +266,27 @@ export class CipherViewBannerComponent implements OnInit {
       !this.unavailable(),
   );
 
-  /** The governing rule's terms for the resting banner, from `preCheck`, since {@link state} carries none. */
-  protected readonly restingRequestTerms = toSignal<RequestTerms | null>(
-    toObservable(computed(() => (this.canRequestAccess() ? this.cipher().id : null))).pipe(
-      switchMap((cipherId) =>
-        cipherId == null
+  /**
+   * The governing rule's terms and its single-active-lease slot, from `preCheck`, since
+   * {@link state} carries neither. Keyed on the state itself, so every re-read asks again and a
+   * freed slot shows on the next refresh.
+   */
+  private readonly preCheck = toSignal<AccessPreCheckView | null>(
+    toObservable(
+      computed(() => {
+        const state = this.state();
+        if (state == null) {
+          return null;
+        }
+        const startable = this.unlicensed() === false && this.approvedRequest() != null;
+        const eligible = this.canRequestAccess() || startable;
+        return eligible ? state : null;
+      }),
+    ).pipe(
+      switchMap((state) =>
+        state == null
           ? of(null)
-          : from(this.accessRequestSdkService.preCheck(String(cipherId))).pipe(
-              map(requestTerms),
+          : from(this.accessRequestSdkService.preCheck(String(this.cipher().id))).pipe(
               catchError((e: unknown) => {
                 this.logService.error(e);
                 return of(null);
@@ -281,6 +295,27 @@ export class CipherViewBannerComponent implements OnInit {
       ),
     ),
     { initialValue: null },
+  );
+
+  /** The governing rule's terms for the resting banner. */
+  protected readonly restingRequestTerms = computed<RequestTerms | null>(() => {
+    const preCheck = this.preCheck();
+    return preCheck == null ? null : requestTerms(preCheck);
+  });
+
+  /**
+   * Another member holds the rule's single active lease. A hint: the server re-checks at start, and
+   * an unreadable pre-check reads as free.
+   */
+  protected readonly slotTaken = computed(() => this.preCheck()?.canStartLease === false);
+
+  /**
+   * Another member holds the slot under an auto-approving rule. The request would be accepted but
+   * could not start, so the Unavailable card shows instead. Request access stays clickable, since a
+   * freed slot sends this user nothing.
+   */
+  protected readonly requestBlockedBySlot = computed(
+    () => this.slotTaken() && this.preCheck()?.approvalMode === "automatic",
   );
 
   /**
@@ -358,6 +393,9 @@ export class CipherViewBannerComponent implements OnInit {
   }
 
   protected openRequest(): void {
+    if (!this.canRequestAccess()) {
+      return;
+    }
     if (this.popupLayout) {
       void this.openRequestSheet();
       return;

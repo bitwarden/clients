@@ -123,6 +123,18 @@
   "resetSearch": {
     "message": "Resetovať vyhľadávanie"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Na vymazanie kliknite sem alebo stlačte kláves Esc.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -5446,6 +5458,103 @@
   "filePasswordInvalid": {
     "message": "Zadajte platné heslo k súboru."
   },
+  "filePasswordInvalidV2": {
+    "message": "Neplatné heslo súboru."
+  },
+  "importPasteContent": {
+    "message": "Vložiť obsah"
+  },
+  "importFileLabel": {
+    "message": "Importovať súbor"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Vyberte exportovaný súbor z $VENDOR$ alebo skopírujte a vložte obsah súboru. Pred importom ho analyzujeme a zobrazíme vám náhľad.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Podrobné pokyny pre produkt $NAME$ nájdete na našom",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "stránka pomoci"
+  },
+  "importPasteContentRequired": {
+    "message": "Pridajte text, ktorý chcete importovať."
+  },
+  "importFileRequired": {
+    "message": "Vyberte súbor typu $TYPES$, ktorý chcete nahrať.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Tento typ súboru nie je podporovaný. Vyberte súbor typu $TYPES$.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Údaje sú nesprávne naformátované. Skopírujte a vložte údaje zo súboru."
+  },
+  "importFileStructureInvalid": {
+    "message": "Súbor má nesprávny formát. Skontrolujte súbor a skúste to znova."
+  },
+  "importFileEmpty": {
+    "message": "Súbor na import je prázdny"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Šifrovací kľúč sa nezhoduje s kľúčom použitým pri exporte."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Importovanie šifrovaných súborov momentálne nie je podporované."
+  },
+  "importTooMuchData": {
+    "message": "Tento súbor obsahuje príliš veľa položiek na to, aby sa dal importovať naraz. Rozdeľte ho na menšie súbory a skúste to znova."
+  },
+  "noSourcesMatch": {
+    "message": "Žiadne zdroje nezodpovedajú \"$VALUE$\"",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Zadajte platné heslo."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Zadajte platné heslo."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Viacfaktorové overenie bolo zrušené."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Viacfaktorové overenie zlyhalo."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Nenašli sa žiadne údaje z LastPassu."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Nesprávne používateľské meno alebo heslo."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "Nahraný súbor je chránený heslom. Zadajte heslo na pokračovanie."
   },
@@ -6745,6 +6854,12 @@
   "archiveVerb": {
     "message": "Archivovať",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Urobte si poriadok vo svojom trezore pomocou archívu"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Skryte položky, ktoré nechcete vidieť vo výsledkoch vyhľadávania alebo v návrhoch automatického vypĺňania, bez toho, aby ste o ne navždy prišli."
   },
   "unArchive": {
     "message": "Zrušiť archiváciu"

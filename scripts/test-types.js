@@ -1,4 +1,4 @@
-const concurrently = require("concurrently");
+const { concurrently } = require("concurrently");
 const os = require("os");
 const path = require("path");
 const fs = require("fs");

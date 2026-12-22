@@ -1444,6 +1444,22 @@ describe("ManagedCredentialsTabComponent table", () => {
       expect(item("managed-credentials-tab_button_pause_").hasAttribute("disabled")).toBe(false);
     });
 
+    it("shows the Rotating status at the top of the menu only while rotating", () => {
+      menuFor("CI pipeline token");
+      const header = document.querySelector<HTMLElement>(
+        '.bit-menu-panel [id^="managed-credentials-tab_menu-status_"]',
+      )!;
+      expect(text(header)).toContain("pamRotationConfigRotatingBadge");
+      expect(header.getAttribute("role")).toBe("presentation");
+    });
+
+    it("shows no status header for a credential that is not rotating", () => {
+      menuFor("Prod DB service account");
+      expect(
+        document.querySelector('.bit-menu-panel [id^="managed-credentials-tab_menu-status_"]'),
+      ).toBeNull();
+    });
+
     it("explains a missing access connector even though the SDK would allow rotating", () => {
       expect(menuFor("Edge firewall")).toEqual([
         "pamRotationConfigRotateNowpamRotationConfigRotateNowNotConnected",

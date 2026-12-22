@@ -2,7 +2,7 @@
   <ng-container bitDialogContent>
     <p>{{ "recoverAccountWarning" | i18n }}</p>
 
-    @if (showSoleOwnerCallout$ | async) {
+    @if (showOtherOrganizationsCallout$ | async) {
       <bit-callout type="warning">
         {{ "recoverAccountRemovesFromOtherOrganizations" | i18n }}
         <a

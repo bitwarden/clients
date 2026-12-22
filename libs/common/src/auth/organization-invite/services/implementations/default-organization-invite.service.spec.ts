@@ -766,7 +766,7 @@ describe("DefaultOrganizationInviteService", () => {
     const activeUserId = newGuid() as UserId;
     const organizationId = newGuid();
     // Callers pass their current page URL so the deep-link guard can replay
-    // it after re-auth on the MP-policy detour. Value is opaque to the SUT.
+    // it after re-authentication. Value is opaque to the SUT.
     const acceptOrgUrl = "/join/orgId/link-code?key=xyz";
     // Deep-mock chain returned by userClient.invite_link.mockDeep().user.mockDeep(); holds
     // .accept_and_optionally_confirm which our implementation calls.
@@ -776,7 +776,7 @@ describe("DefaultOrganizationInviteService", () => {
       const userClient = sdkService.simulate.userLogin(activeUserId);
       inviteLinkClient = userClient.invite_link.mockDeep().user.mockDeep();
       inviteLinkClient.accept_and_optionally_confirm.mockResolvedValue(undefined);
-      // Default: no MP-policy detour, no AR auto-enroll, VFO1 off. Individual tests
+      // Default: no org policies, no AR auto-enroll, VFO1 off. Individual tests
       // override.
       policyApiService.getPoliciesByInviteLinkCode.mockResolvedValue([]);
       configService.getFeatureFlag.mockResolvedValue(false);
@@ -835,6 +835,7 @@ describe("DefaultOrganizationInviteService", () => {
 
     it("returns accepted, calls the SDK with the expected args, refreshes the identity token, and clears any stashed invite on success", async () => {
       const open = createOpenOrgInvite({ organizationId });
+      await sut.setOrganizationInvite(open);
 
       const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
 
@@ -852,6 +853,7 @@ describe("DefaultOrganizationInviteService", () => {
 
     it("passes enrollIntoAccountRecovery=true when the org's ResetPassword policy has auto-enroll enabled", async () => {
       const open = createOpenOrgInvite({ organizationId });
+      await sut.setOrganizationInvite(open);
       policyApiService.getPoliciesByInviteLinkCode.mockResolvedValue([
         { type: PolicyType.ResetPassword, enabled: true } as Policy,
       ]);
@@ -873,6 +875,7 @@ describe("DefaultOrganizationInviteService", () => {
 
     it("passes enrollIntoAccountRecovery=false when the ResetPassword policy exists but autoEnrollEnabled is false", async () => {
       const open = createOpenOrgInvite({ organizationId });
+      await sut.setOrganizationInvite(open);
       policyApiService.getPoliciesByInviteLinkCode.mockResolvedValue([
         { type: PolicyType.ResetPassword, enabled: true } as Policy,
       ]);
@@ -897,6 +900,7 @@ describe("DefaultOrganizationInviteService", () => {
         flag === FeatureFlag.VFO1Foundation ? true : false,
       );
       const open = createOpenOrgInvite({ organizationId });
+      await sut.setOrganizationInvite(open);
 
       await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
 
@@ -911,66 +915,78 @@ describe("DefaultOrganizationInviteService", () => {
       );
     });
 
-    it("returns stashed-for-mp-policy-detour and does not call the SDK when the org enforces an unsatisfied MP policy", async () => {
-      const open = createOpenOrgInvite({ organizationId });
-      policyApiService.getPoliciesByInviteLinkCode.mockResolvedValue([
-        { type: PolicyType.MasterPassword, enabled: true } as Policy,
-      ]);
-
-      const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
-
-      expect(result).toEqual({ kind: "stashed-for-mp-policy-detour" });
+    /**
+     * Asserts the re-authentication outcome: the invite is stashed, the post-auth URL is
+     * persisted before logout (so logout side effects cannot wipe it), the user is logged
+     * out, and the SDK accept never runs.
+     */
+    const expectStashedForReauthentication = async (
+      result: OpenOrgInviteAcceptResult,
+      open: OpenOrganizationInvite,
+    ) => {
+      expect(result).toEqual({ kind: "stashed-for-reauthentication" });
+      expect(await sut.getOrganizationInvite()).toEqual(open);
+      expect(deepLinkRedirectService.persistPostLoginRedirectUrl).toHaveBeenCalledWith(
+        acceptOrgUrl,
+      );
       expect(logoutService.logout).toHaveBeenCalledWith(
         activeUserId,
-        "masterPasswordPolicyEnforcement",
+        "openOrgInviteOpenedInAuthenticatedSession",
       );
-      expect(deepLinkRedirectService.persistPostLoginRedirectUrl).toHaveBeenCalledWith(
-        acceptOrgUrl,
-      );
-      // Persist must happen before logout so any state-clearing side effects of logout
-      // cannot wipe the URL the deep-link guard will replay after re-auth.
       expect(
         deepLinkRedirectService.persistPostLoginRedirectUrl.mock.invocationCallOrder[0],
       ).toBeLessThan(logoutService.logout.mock.invocationCallOrder[0]);
-      expect(await sut.getOrganizationInvite()).toEqual(open);
       expect(inviteLinkClient.accept_and_optionally_confirm).not.toHaveBeenCalled();
+    };
+
+    it("returns stashed-for-reauthentication when no invite is stashed and the org has no policies", async () => {
+      const open = createOpenOrgInvite({ organizationId });
+
+      const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
+
+      await expectStashedForReauthentication(result, open);
     });
 
-    it("fires the master-password-policy detour even when a direct invite is stashed", async () => {
-      // A stash of the opposite kind must not count as "policy already checked" for
-      // the incoming open org invite — different invites can't share a detour breadcrumb.
-      const stashedDirect = createOrgInvite();
-      await sut.setOrganizationInvite(stashedDirect);
+    it("returns stashed-for-reauthentication when no invite is stashed and the org enforces an MP policy", async () => {
       const open = createOpenOrgInvite({ organizationId });
       policyApiService.getPoliciesByInviteLinkCode.mockResolvedValue([
         { type: PolicyType.MasterPassword, enabled: true } as Policy,
       ]);
-      // Prime so that if the detour is (incorrectly) skipped, the accept path
-      // reaches a clean "accepted" outcome — makes the test failure read as
-      // "invite accepted when detour should have fired" rather than an unrelated
-      // NPE deeper in the accept path.
-      policyService.getResetPasswordPolicyOptions.mockReturnValue([
-        { autoEnrollEnabled: false } as ResetPasswordPolicyOptions,
-        false,
-      ]);
 
       const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
 
-      expect(result).toEqual({ kind: "stashed-for-mp-policy-detour" });
-      expect(logoutService.logout).toHaveBeenCalled();
-      expect(deepLinkRedirectService.persistPostLoginRedirectUrl).toHaveBeenCalledWith(
-        acceptOrgUrl,
-      );
-      expect(
-        deepLinkRedirectService.persistPostLoginRedirectUrl.mock.invocationCallOrder[0],
-      ).toBeLessThan(logoutService.logout.mock.invocationCallOrder[0]);
-      expect(await sut.getOrganizationInvite()).toEqual(open);
-      expect(inviteLinkClient.accept_and_optionally_confirm).not.toHaveBeenCalled();
+      await expectStashedForReauthentication(result, open);
     });
 
-    it("accepts when the org enforces an MP policy but a matching open org invite is already stashed", async () => {
+    it("returns stashed-for-reauthentication when only a direct invite is stashed", async () => {
+      // A stash of the opposite kind must not count as a stash for the incoming open invite.
+      await sut.setOrganizationInvite(createOrgInvite());
       const open = createOpenOrgInvite({ organizationId });
-      // Pre-store the invite to indicate the user has already passed the MP policy check.
+
+      const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
+
+      await expectStashedForReauthentication(result, open);
+    });
+
+    it.each([
+      { mismatch: "inviteLinkCode", stashed: { inviteLinkCode: "different-link-code" } },
+      { mismatch: "organizationId", stashed: { organizationId: "different-org-id" } },
+    ])(
+      "returns stashed-for-reauthentication and replaces the stash when the stashed open invite has a different $mismatch",
+      async ({ stashed }) => {
+        await sut.setOrganizationInvite(createOpenOrgInvite({ organizationId, ...stashed }));
+        const open = createOpenOrgInvite({ organizationId });
+
+        const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
+
+        await expectStashedForReauthentication(result, open);
+      },
+    );
+
+    it("accepts when a matching open org invite is already stashed, even when the org enforces an MP policy", async () => {
+      const open = createOpenOrgInvite({ organizationId });
+      // The stash shows the user signed in from this invite's page, where login checked the
+      // org's MP policy.
       await sut.setOrganizationInvite(open);
       policyApiService.getPoliciesByInviteLinkCode.mockResolvedValue([
         { type: PolicyType.MasterPassword, enabled: true } as Policy,
@@ -984,20 +1000,14 @@ describe("DefaultOrganizationInviteService", () => {
 
       expect(result).toEqual({ kind: "accepted" });
       expect(logoutService.logout).not.toHaveBeenCalled();
+      expect(deepLinkRedirectService.persistPostLoginRedirectUrl).not.toHaveBeenCalled();
       expect(inviteLinkClient.accept_and_optionally_confirm).toHaveBeenCalled();
       expect(await sut.getOrganizationInvite()).toBeNull();
     });
 
-    it("accepts on the retry after email-not-verified without the MP-policy detour", async () => {
+    it("accepts on the retry after email-not-verified without re-authentication", async () => {
       const open = createOpenOrgInvite({ organizationId });
       await sut.setOrganizationInvite(open);
-      policyApiService.getPoliciesByInviteLinkCode.mockResolvedValue([
-        { type: PolicyType.MasterPassword, enabled: true } as Policy,
-      ]);
-      policyService.getResetPasswordPolicyOptions.mockReturnValue([
-        { autoEnrollEnabled: false } as ResetPasswordPolicyOptions,
-        false,
-      ]);
       inviteLinkClient.accept_and_optionally_confirm
         .mockRejectedValueOnce(makeSdkApiError(400, emailNotVerifiedMessage))
         .mockResolvedValueOnce(undefined);
@@ -1012,20 +1022,39 @@ describe("DefaultOrganizationInviteService", () => {
       expect(await sut.getOrganizationInvite()).toBeNull();
     });
 
-    it("clears the stored open org invite when a master password policy check is required but the stored open invite's inviteLinkCode doesn't match the provided one", async () => {
-      const stashedOpen = createOpenOrgInvite({ inviteLinkCode: "different-link-code" });
-      const providedOpen = createOpenOrgInvite({ organizationId });
-      await sut.setOrganizationInvite(stashedOpen);
-      policyApiService.getPoliciesByInviteLinkCode.mockResolvedValue([
-        { type: PolicyType.MasterPassword, enabled: true } as Policy,
-      ]);
+    it("accepts when the stashed open invite matches organizationId and inviteLinkCode but has a different organizationName", async () => {
+      // The stash and the incoming invite come from separate status fetches, so fields
+      // other than the invite's identity can differ (e.g., the org was renamed in between).
+      await sut.setOrganizationInvite(
+        createOpenOrgInvite({ organizationId, organizationName: "Old name" }),
+      );
+      const open = createOpenOrgInvite({ organizationId, organizationName: "New name" });
 
-      const result = await sut.acceptOpenOrgInvite(providedOpen, activeUserId, acceptOrgUrl);
+      const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
 
-      expect(result).toEqual({ kind: "stashed-for-mp-policy-detour" });
-      expect(logoutService.logout).toHaveBeenCalled();
-      expect(await sut.getOrganizationInvite()).toEqual(providedOpen);
-      expect(inviteLinkClient.accept_and_optionally_confirm).not.toHaveBeenCalled();
+      expect(result).toEqual({ kind: "accepted" });
+      expect(logoutService.logout).not.toHaveBeenCalled();
+      expect(inviteLinkClient.accept_and_optionally_confirm).toHaveBeenCalledTimes(1);
+    });
+
+    it("returns stashed-for-reauthentication on a later call after a failed accept clears the stash", async () => {
+      const open = createOpenOrgInvite({ organizationId });
+      await sut.setOrganizationInvite(open);
+      inviteLinkClient.accept_and_optionally_confirm.mockRejectedValueOnce(
+        makeSdkError("OrganizationHasNoAvailableSeats", "sdk english message"),
+      );
+
+      const failedAcceptResult = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
+      const laterResult = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
+
+      expect(failedAcceptResult).toEqual({ kind: "no-seats" });
+      expect(laterResult).toEqual({ kind: "stashed-for-reauthentication" });
+      expect(logoutService.logout).toHaveBeenCalledWith(
+        activeUserId,
+        "openOrgInviteOpenedInAuthenticatedSession",
+      );
+      expect(await sut.getOrganizationInvite()).toEqual(open);
+      expect(inviteLinkClient.accept_and_optionally_confirm).toHaveBeenCalledTimes(1);
     });
 
     /**

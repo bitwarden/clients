@@ -44,7 +44,6 @@ describe("AddEditFolderDialogComponent", () => {
     close,
   };
 
-  let vfo1Enabled$: BehaviorSubject<boolean>;
   let serverConfig$: BehaviorSubject<{ featureStates: { folderIcons: boolean } }>;
   let folders$: BehaviorSubject<FolderView[]>;
   let showCallout$: BehaviorSubject<boolean>;
@@ -54,7 +53,6 @@ describe("AddEditFolderDialogComponent", () => {
     Object.assign(new FolderView(), { id, name });
 
   beforeEach(async () => {
-    vfo1Enabled$ = new BehaviorSubject<boolean>(false);
     serverConfig$ = new BehaviorSubject({ featureStates: { folderIcons: false } });
     // Shared across specs; the edit variant sets it and would otherwise leak into later tests.
     delete dialogData.editFolderConfig;
@@ -94,7 +92,7 @@ describe("AddEditFolderDialogComponent", () => {
         { provide: ToastService, useValue: { showToast } },
         { provide: DIALOG_DATA, useValue: dialogData },
         { provide: DialogRef, useValue: dialogRef },
-        { provide: ConfigService, useValue: { getFeatureFlag$: () => vfo1Enabled$, serverConfig$ } },
+        { provide: ConfigService, useValue: { serverConfig$ } },
         {
           provide: PlatformUtilsService,
           useValue: { getClientType: () => ClientType.Desktop },
@@ -163,7 +161,7 @@ describe("AddEditFolderDialogComponent", () => {
       await component.submit();
 
       expect(showToast).toHaveBeenCalledWith({
-        message: "editedFolder",
+        message: "addedFolder",
         title: "",
         variant: "success",
       });
@@ -230,26 +228,22 @@ describe("AddEditFolderDialogComponent", () => {
     });
   });
 
-  describe("VFO1 name rules", () => {
-    it("applies the new rules when the flag resolves after construction", async () => {
-      vfo1Enabled$.next(true);
-      fixture.detectChanges();
-
+  describe("name rules", () => {
+    it("reports a missing name with its own message", async () => {
       await component.submit();
 
       const errors = component.folderForm.controls.name.errors ?? {};
-      // `bit-error` renders `Object.keys(errors)[0]`, so the VFO1 error has to win over the
-      // native `required` the input's attribute also registers.
+      // `bit-error` renders `Object.keys(errors)[0]`, so this error has to win over the native
+      // `required` the input's attribute also registers.
       expect(Object.keys(errors)[0]).toBe("folderNameRequired");
       expect(errors.folderNameRequired).toEqual({ message: "enterAName" });
       expect(encrypt).not.toHaveBeenCalled();
     });
   });
 
-  describe("VFO1 nesting", () => {
-    /** Builds a fresh dialog so the dialog data and flag are in place before it initializes. */
-    const createWithVfo1 = async () => {
-      vfo1Enabled$.next(true);
+  describe("nesting", () => {
+    /** Builds a fresh dialog so the dialog data is in place before it initializes. */
+    const createDialog = async () => {
       fixture = TestBed.createComponent(AddEditFolderDialogComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -271,7 +265,7 @@ describe("AddEditFolderDialogComponent", () => {
 
     describe("adding a folder", () => {
       it("offers every folder path, sorted, without the no-folder entry", async () => {
-        await createWithVfo1();
+        await createDialog();
 
         expect(parentOptions()).toEqual(["Family", "Family/House", "Family/House/Garage", "Work"]);
       });
@@ -279,7 +273,7 @@ describe("AddEditFolderDialogComponent", () => {
       it("prefills the parent from the folder it was opened from", async () => {
         dialogData.parentFolderId = "house";
 
-        await createWithVfo1();
+        await createDialog();
 
         expect(component.folderForm.controls.parent.value).toBe("Family/House");
       });
@@ -287,13 +281,13 @@ describe("AddEditFolderDialogComponent", () => {
       it("leaves the parent empty when the given folder does not exist", async () => {
         dialogData.parentFolderId = "missing";
 
-        await createWithVfo1();
+        await createDialog();
 
         expect(component.folderForm.controls.parent.value).toBeNull();
       });
 
       it("saves the name nested under the selected parent", async () => {
-        await createWithVfo1();
+        await createDialog();
         component.folderForm.patchValue({ name: " Kids ", parent: "Family" });
 
         await component.submit();
@@ -302,7 +296,7 @@ describe("AddEditFolderDialogComponent", () => {
       });
 
       it("saves a top-level folder when no parent is selected", async () => {
-        await createWithVfo1();
+        await createDialog();
         component.folderForm.patchValue({ name: "Kids" });
 
         await component.submit();
@@ -311,7 +305,7 @@ describe("AddEditFolderDialogComponent", () => {
       });
 
       it("rejects a slash in the name", async () => {
-        await createWithVfo1();
+        await createDialog();
         component.folderForm.controls.name.setValue("Family/Kids");
 
         await component.submit();
@@ -329,14 +323,14 @@ describe("AddEditFolderDialogComponent", () => {
       });
 
       it("splits the stored name across the name field and the parent select", async () => {
-        await createWithVfo1();
+        await createDialog();
 
         expect(component.folderForm.controls.name.value).toBe("House");
         expect(component.folderForm.controls.parent.value).toBe("Family");
       });
 
       it("does not offer the folder itself or anything nested under it", async () => {
-        await createWithVfo1();
+        await createDialog();
 
         expect(parentOptions()).toEqual(["Family", "Work"]);
       });
@@ -344,7 +338,7 @@ describe("AddEditFolderDialogComponent", () => {
       it("shows a parent that no folder holds as deleted rather than as an option", async () => {
         dialogData.editFolderConfig = { folder: buildFolder("kids", "Relatives/Kids") };
 
-        await createWithVfo1();
+        await createDialog();
 
         expect(component["deletedParent"]()).toBe("Relatives");
         expect(parentOptions()).not.toContain("Relatives");
@@ -353,7 +347,7 @@ describe("AddEditFolderDialogComponent", () => {
 
       it("keeps the deleted parent when saving without changes", async () => {
         dialogData.editFolderConfig = { folder: buildFolder("kids", "Relatives/Kids") };
-        await createWithVfo1();
+        await createDialog();
 
         await component.submit();
 
@@ -364,13 +358,13 @@ describe("AddEditFolderDialogComponent", () => {
       });
 
       it("has no deleted parent when the parent folder exists", async () => {
-        await createWithVfo1();
+        await createDialog();
 
         expect(component["deletedParent"]()).toBeUndefined();
       });
 
       it("saves the stored name unchanged when nothing was edited", async () => {
-        await createWithVfo1();
+        await createDialog();
 
         await component.submit();
 
@@ -381,7 +375,7 @@ describe("AddEditFolderDialogComponent", () => {
       });
 
       it("moves the folder when a different parent is selected", async () => {
-        await createWithVfo1();
+        await createDialog();
         component.folderForm.controls.parent.setValue("Work");
 
         await component.submit();
@@ -394,7 +388,7 @@ describe("AddEditFolderDialogComponent", () => {
       it("shows while the nudge is pending", async () => {
         showCallout$.next(true);
 
-        await createWithVfo1();
+        await createDialog();
 
         expect(component["showNestingCallout"]()).toBe(true);
         expect(nudgesService.showNudgeSpotlight$).toHaveBeenCalledWith(
@@ -404,20 +398,14 @@ describe("AddEditFolderDialogComponent", () => {
       });
 
       it("stays hidden once the nudge is dismissed", async () => {
-        await createWithVfo1();
-
-        expect(component["showNestingCallout"]()).toBe(false);
-      });
-
-      it("never shows without VFO1", () => {
-        showCallout$.next(true);
+        await createDialog();
 
         expect(component["showNestingCallout"]()).toBe(false);
       });
 
       it("dismisses the nudge from the close button", async () => {
         showCallout$.next(true);
-        await createWithVfo1();
+        await createDialog();
 
         await component["dismissNestingCallout"]();
 
@@ -426,15 +414,6 @@ describe("AddEditFolderDialogComponent", () => {
           "",
         );
       });
-    });
-
-    it("does not nest when VFO1 is off", async () => {
-      dialogData.editFolderConfig = { folder: buildFolder("house", "Family/House") };
-
-      await component.ngOnInit();
-
-      expect(component.folderForm.controls.name.value).toBe("Family/House");
-      expect(component.folderForm.controls.parent.value).toBeNull();
     });
   });
 });

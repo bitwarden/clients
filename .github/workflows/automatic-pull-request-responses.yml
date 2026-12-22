@@ -13,7 +13,7 @@ jobs:
       # Translation PR / Crowdin
       - if: github.event.label.name == 'translation-pr'
         name: Translation-PR
-        uses: peter-evans/close-issue@276d7966e389d888f011539a86c8920025ea0626  # v3.0.1
+        uses: peter-evans/close-issue@05dff7ca07116e5707cfb3a3cd4af7bb5e43524c  # v3.0.2
         with:
           comment: |
             We really appreciate you taking the time to improve our translations.

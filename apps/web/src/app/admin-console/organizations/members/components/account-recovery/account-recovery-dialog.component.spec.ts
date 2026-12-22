@@ -58,22 +58,22 @@ describe("AccountRecoveryDialogComponent", () => {
     component = TestBed.createComponent(AccountRecoveryDialogComponent).componentInstance;
   });
 
-  const mockDetails = (isSoleOwnerOfOtherOrganization: boolean) =>
+  const mockDetails = (isMemberOfOtherOrganizations: boolean) =>
     organizationUserApiService.getOrganizationUserResetPasswordDetails.mockResolvedValue(
       new OrganizationUserResetPasswordDetailsResponse({
-        IsSoleOwnerOfOtherOrganization: isSoleOwnerOfOtherOrganization,
+        IsMemberOfOtherOrganizations: isMemberOfOtherOrganizations,
       }),
     );
 
   /** Subscribes to the callout state and returns a function reading its latest value. */
   const watchCallout = () => {
     let latest: boolean | undefined;
-    const callout$: Observable<boolean> = component["showSoleOwnerCallout$"];
+    const callout$: Observable<boolean> = component["showOtherOrganizationsCallout$"];
     callout$.subscribe((value) => (latest = value));
     return () => latest;
   };
 
-  it("shows the callout when the user solely owns another organization", async () => {
+  it("shows the callout when the user belongs to another organization", async () => {
     mockDetails(true);
 
     const callout = watchCallout();
@@ -86,7 +86,7 @@ describe("AccountRecoveryDialogComponent", () => {
     );
   });
 
-  it("hides the callout when the user does not solely own another organization", async () => {
+  it("hides the callout when the user does not belong to another organization", async () => {
     mockDetails(false);
 
     const callout = watchCallout();
@@ -121,7 +121,7 @@ describe("AccountRecoveryDialogComponent", () => {
     expect(callout()).toBe(false);
   });
 
-  it("hides the callout when the server does not return sole ownership", async () => {
+  it("hides the callout when the server does not return other organization membership", async () => {
     organizationUserApiService.getOrganizationUserResetPasswordDetails.mockResolvedValue(
       new OrganizationUserResetPasswordDetailsResponse({}),
     );
