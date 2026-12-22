@@ -33,6 +33,16 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
   let play: jest.SpyInstance;
   let pause: jest.SpyInstance;
 
+  const mediaQueryList = (media: string, matches: boolean): MediaQueryList => ({
+    matches,
+    media,
+    onchange: null,
+    addListener: jest.fn(),
+    removeListener: jest.fn(),
+    addEventListener: jest.fn(),
+    removeEventListener: jest.fn(),
+    dispatchEvent: jest.fn(),
+  });
   const byTestId = (id: string) => fixture.debugElement.query(By.css(`[data-testid="${id}"]`));
 
   beforeEach(async () => {
@@ -41,6 +51,7 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
       disableClose: false,
       isDrawer: false,
     });
+    window.matchMedia = jest.fn((query: string) => mediaQueryList(query, false));
     // JSDOM does not implement media playback.
     play = jest.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
     pause = jest.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation();
@@ -149,6 +160,30 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
     ).toBe("true");
   });
 
+  it("renders when opened through the dialog service", async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        DialogService,
+        provideRouter([]),
+        {
+          provide: AuthService,
+          useValue: { getAuthStatus: () => of(AuthenticationStatus.Unlocked) },
+        },
+        { provide: LogService, useValue: mock<LogService>() },
+        { provide: I18nService, useValue: mock<I18nService>() },
+      ],
+    });
+
+    const ref = PremiumTrialWelcomeDialogComponent.open(TestBed.inject(DialogService), {
+      lengthDays: 30,
+    });
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(document.querySelector('[data-testid="premium-trial-welcome-title"]')).not.toBeNull();
+    await ref.close();
+  });
+
   describe("the vault animation", () => {
     it("plays once, without looping, when the sheet opens", () => {
       expect(play).toHaveBeenCalledTimes(1);
@@ -183,33 +218,14 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
       expect(animation().currentTime).toBe(8);
     });
 
-    it("renders when opened through the dialog service", async () => {
-      TestBed.resetTestingModule();
-      TestBed.configureTestingModule({
-        providers: [
-          DialogService,
-          provideRouter([]),
-          {
-            provide: AuthService,
-            useValue: { getAuthStatus: () => of(AuthenticationStatus.Unlocked) },
-          },
-          { provide: LogService, useValue: mock<LogService>() },
-          { provide: I18nService, useValue: mock<I18nService>() },
-        ],
-      });
-
-      PremiumTrialWelcomeDialogComponent.open(TestBed.inject(DialogService), { lengthDays: 30 });
-      await TestBed.inject(ApplicationRef).whenStable();
-
-      expect(document.querySelector('[data-testid="premium-trial-welcome-title"]')).not.toBeNull();
-    });
-
     it("is not played for a user who prefers reduced motion, and shows its end state", () => {
       TestBed.resetTestingModule();
       jest.restoreAllMocks();
       play = jest.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
       pause = jest.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation();
-      window.matchMedia = jest.fn().mockReturnValue({ matches: true });
+      window.matchMedia = jest.fn((query: string) =>
+        mediaQueryList(query, query === "(prefers-reduced-motion: reduce)"),
+      );
       TestBed.configureTestingModule({
         imports: [PremiumTrialWelcomeDialogComponent],
         providers: [

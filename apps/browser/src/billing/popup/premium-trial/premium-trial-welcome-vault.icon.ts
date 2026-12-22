@@ -1,14 +1,6 @@
 import { svg } from "@bitwarden/assets/svg";
 
-/**
- * The vault from the reverse Premium trial welcome sheet, in its animation's start state: the door
- * closed, with the premium diamond on its dial.
- *
- * Assembled from the designer's exported layers (Body, Hinges, Door with its dial and diamond).
- * The layers' colors are the theme's illustration colors, so they are drawn with those tokens
- * and follow the theme. The door sits exactly over the body's opening, which is the same size. The
- * hinges' position is not in the exported layers and was measured from the design.
- */
+/** The vault from the reverse Premium trial welcome sheet, with its door closed. */
 export const PremiumTrialWelcomeVault = svg`
   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 200 178">
     <path class="tw-fill-illustration-fill-tertiary" d="M100.002 177.54C155.231 177.54 200.004 173.971 200.004 169.569C200.004 165.166 155.231 161.598 100.002 161.598C44.7724 161.598 0 165.166 0 169.569C0 173.971 44.7724 177.54 100.002 177.54Z"/>

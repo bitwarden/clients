@@ -35,11 +35,8 @@ export type PremiumTrialWelcomeDialogData = {
 };
 
 /**
- * Welcomes a new user who was given a reverse Premium trial: says premium is unlocked for the
- * length of the trial with no card, and offers the two ways to get items into the vault. Its
- * illustration is the design's vault animation, played once. It jumps to its end state when a
- * choice is made, and is shown at its end state to a user who prefers reduced motion. Where video
- * is not supported a still of its start state is shown instead.
+ * Welcomes a new user who was given a reverse Premium trial, and offers the two ways to get items
+ * into the vault.
  */
 @Component({
   templateUrl: "./premium-trial-welcome-dialog.component.html",
@@ -53,7 +50,7 @@ export class PremiumTrialWelcomeDialogComponent {
     inject<PremiumTrialWelcomeDialogData>(DIALOG_DATA).lengthDays;
   protected readonly vaultIllustration = PremiumTrialWelcomeVault;
 
-  /** Set when the video cannot be loaded, so the still illustration is shown instead. */
+  /** Set when the video cannot be loaded. */
   protected readonly animationFailed = signal(false);
 
   private readonly animation = viewChild<ElementRef<HTMLVideoElement>>("vaultAnimation");
@@ -84,12 +81,12 @@ export class PremiumTrialWelcomeDialogComponent {
     if (video == null) {
       return;
     }
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       this.showEndState();
       return;
     }
     // A browser that blocks the video from playing leaves the end state, not a frozen first frame.
-    video.play()?.catch(() => this.showEndState());
+    video.play().catch(() => this.showEndState());
   }
 
   private showEndState(): void {
