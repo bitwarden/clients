@@ -62,6 +62,7 @@ export enum FeatureFlag {
   P384Passkeys = "p384-passkeys",
   P521Passkeys = "p521-passkeys",
   MlDsaPasskeys = "ml-dsa-passkeys",
+  PostQuantumE2eCryptoM1 = "post-quantum-e2e-crypto-m1",
 
   /* Tools */
   ImportUpgrade = "pm-35053-import-upgrade",
@@ -80,6 +81,7 @@ export enum FeatureFlag {
   Milestone11AppPageImprovements = "pm-30538-dirt-milestone-11-app-page-improvements",
   AccessIntelligenceNewArchitecture = "pm-31936-access-intelligence-new-architecture",
   PasskeyLoginReport = "inno-passkey-directory-report",
+  PasskeyLoginReportOrganizations = "inno-passkey-directory-report-organizations",
   AccessIntelligenceAdoptionUxImprovements = "pm-34723-access-intelligence-adoption-ux-improvements",
   BrowserExtensionHealthReport = "pm-35928-premium-user-health-reports",
   HealthReportExclusions = "pm-39196-health-report-exclusions",
@@ -165,6 +167,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.Milestone11AppPageImprovements]: FALSE,
   [FeatureFlag.AccessIntelligenceNewArchitecture]: FALSE,
   [FeatureFlag.PasskeyLoginReport]: FALSE,
+  [FeatureFlag.PasskeyLoginReportOrganizations]: FALSE,
   [FeatureFlag.AccessIntelligenceAdoptionUxImprovements]: FALSE,
   [FeatureFlag.BrowserExtensionHealthReport]: FALSE,
   [FeatureFlag.HealthReportExclusions]: FALSE,
@@ -204,6 +207,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.P384Passkeys]: FALSE,
   [FeatureFlag.P521Passkeys]: FALSE,
   [FeatureFlag.MlDsaPasskeys]: FALSE,
+  [FeatureFlag.PostQuantumE2eCryptoM1]: FALSE,
 
   /* Platform */
   [FeatureFlag.FedRampGovRegion]: FALSE,

@@ -18,11 +18,11 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { ValidationService } from "@bitwarden/common/platform/abstractions/validation.service";
 import { LayoutComponent, StorybookGlobalStateProvider, ToastService } from "@bitwarden/components";
-import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
-import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { GlobalStateProvider } from "@bitwarden/state";
 import { PreloadedEnglishI18nModule } from "@bitwarden/web-vault/app/core/tests";
 
@@ -66,11 +66,7 @@ function storyProviders(pendingRequests: PendingAuthRequestView[]) {
         useValue: { getFingerprint: async () => ["fingerprint", "phrase", "words"] },
       },
       {
-        provide: KeyService,
-        useValue: { orgKeys$: () => of({}) },
-      },
-      {
-        provide: EncryptService,
+        provide: SdkService,
         useValue: {},
       },
       {
