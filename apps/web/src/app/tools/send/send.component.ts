@@ -7,12 +7,9 @@ import { FormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
 import { lastValueFrom, switchMap, combineLatest, of } from "rxjs";
 
-import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
-import { PolicyType } from "@bitwarden/common/admin-console/enums";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
-import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
@@ -34,6 +31,7 @@ import {
   SendFormService,
   SendFormModule,
   SendListFiltersService,
+  SendPolicyService,
   SendTableV2Component,
 } from "@bitwarden/send-ui";
 import { I18nPipe } from "@bitwarden/ui-common";
@@ -94,15 +92,9 @@ export class SendComponent implements OnDestroy {
 
   protected readonly allSends = toSignal(this.sendService.sendViews$);
 
-  protected readonly disableSend = toSignal(
-    this.accountService.activeAccount$.pipe(
-      getUserId,
-      switchMap((userId) =>
-        this.policyService.policyAppliesToUser$(PolicyType.DisableSend, userId),
-      ),
-    ),
-    { initialValue: false },
-  );
+  protected readonly disableSend = toSignal(this.sendPolicyService.disableSend$, {
+    initialValue: false,
+  });
 
   protected readonly hasPremium$ = this.accountService.activeAccount$.pipe(
     switchMap((account) => {
@@ -115,7 +107,7 @@ export class SendComponent implements OnDestroy {
 
   constructor(
     private i18nService: I18nService,
-    private policyService: PolicyService,
+    private sendPolicyService: SendPolicyService,
     private dialogService: DialogService,
     private sendFormConfigService: DefaultSendFormConfigService,
     private accountService: AccountService,

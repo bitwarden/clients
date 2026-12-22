@@ -16,8 +16,8 @@ import {
   BillingAccountProfileStateService,
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import {
   AccordionComponent,
   BadgeModule,
@@ -63,7 +63,7 @@ export class PremiumTrialHubComponent {
   private readonly dialogRef = inject(DialogRef);
   private readonly hubFeatures = inject(PremiumTrialHubFeatures);
   private readonly i18nService = inject(I18nService);
-  private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
+  private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
   private readonly router = inject(Router);
 
   /** Supplied by the host app, which knows its own routes and which features this user can open. */
@@ -154,9 +154,9 @@ export class PremiumTrialHubComponent {
     if (lengthDays == null) {
       return this.i18nService.t("premiumTrialNoPaymentRequired");
     }
-    // The designs count the day as the days used so far: 25 days left is day 5, 2 days left is
-    // day 28, and the first day is day 1.
-    const day = Math.min(lengthDays, Math.max(1, lengthDays - trial.daysRemaining));
+    // The day and the days left always add up to one more than the trial's length: day 1 has
+    // 30 days left, day 28 has 3 and day 30 has 1.
+    const day = Math.min(lengthDays, Math.max(1, lengthDays + 1 - trial.daysRemaining));
     if (!this.almostOver()) {
       return this.i18nService.t("premiumTrialHubSubtitle", day, lengthDays);
     }
@@ -182,6 +182,6 @@ export class PremiumTrialHubComponent {
 
   protected async keepPremium(): Promise<void> {
     await this.dialogRef.close();
-    await this.premiumUpgradePromptService.promptForPremium();
+    await this.premiumUpgradeNudgeService.openPremiumCheckout();
   }
 }
