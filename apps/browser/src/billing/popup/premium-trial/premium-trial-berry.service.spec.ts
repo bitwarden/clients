@@ -299,6 +299,15 @@ describe("PremiumTrialBerryService", () => {
     });
   });
 
+  it("gives the item menus only the first step's dots", async () => {
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.FileAttachments, itemId);
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.Archive, itemId);
+
+    expect((await firstValueFrom(sut.itemMenuDots$(userId))).due).toEqual(
+      new Set([AttachmentsMoreOptions, AttachmentsEdit]),
+    );
+  });
+
   describe("showing dots one step after another", () => {
     it("shows only the chip's dot while the chip's is still there", async () => {
       await welcomeShown();
