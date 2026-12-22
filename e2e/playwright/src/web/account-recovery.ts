@@ -5,8 +5,8 @@ import { expect, Locator, Page } from "@playwright/test";
 import { Account } from "../credentials";
 import { enableFlags, FeatureFlag } from "../feature-flags";
 import { LoginPage, openLoginPage } from "../login";
-import { enableOrganizationPolicy, PolicyType } from "../organization-policies";
 import { Play } from "../seeder/play";
+import { OrganizationPolicyScene, PolicyType } from "../seeder/scenes/organization-policy.scene";
 import {
   OrganizationUserPermissions,
   OrganizationUserScene,
@@ -95,11 +95,18 @@ export async function seedAccountRecoveryOrganization(
   );
 
   // The account recovery administration policy requires the single organization policy.
-  const { organizationId, apiKey } = organization.result;
-  await enableOrganizationPolicy(organizationId, apiKey, PolicyType.SingleOrg, {});
-  await enableOrganizationPolicy(organizationId, apiKey, PolicyType.ResetPassword, {
-    autoEnrollEnabled: false,
-  });
+  const { organizationId } = organization.result;
+  await play.scene(
+    new OrganizationPolicyScene({ organizationId, type: PolicyType.SingleOrg, enabled: true }),
+  );
+  await play.scene(
+    new OrganizationPolicyScene({
+      organizationId,
+      type: PolicyType.ResetPassword,
+      enabled: true,
+      data: { autoEnrollEnabled: false },
+    }),
+  );
 
   return {
     owner: seededAccount(owner),
