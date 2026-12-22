@@ -131,7 +131,7 @@ export class PremiumTrialMenuBerryComponent {
     });
   }
 
-  /** Clears the dots that are showing, so a dot due later on this button can still show. */
+  /** Clears the dots that are showing. */
   private async clear(): Promise<void> {
     const service = this.premiumTrialBerryService;
     if (service == null) {

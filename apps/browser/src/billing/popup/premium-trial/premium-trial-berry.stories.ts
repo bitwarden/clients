@@ -15,6 +15,7 @@ import {
 } from "@bitwarden/assets/svg";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { CipherId } from "@bitwarden/common/types/guid";
 import {
   BerryComponent,
   BottomNavigationComponent,
@@ -24,7 +25,7 @@ import {
   MenuModule,
 } from "@bitwarden/components";
 
-import { PremiumTrialBerry } from "./premium-trial-berry.service";
+import { PremiumTrialBerry, PremiumTrialBerryService } from "./premium-trial-berry.service";
 import {
   PREMIUM_TRIAL_MENU_BERRIES,
   PremiumTrialMenuBerryComponent,
@@ -175,10 +176,10 @@ export const ItemMenuDots: StoryObj<PremiumTrialItemMenuBerryStoryComponent> = {
                   PremiumTrialBerry.AttachmentsMoreOptions,
                   PremiumTrialBerry.AttachmentsEdit,
                 ]),
-                pointed: { fileAttachments: "item-1" },
+                pointed: { fileAttachments: "item-1" as CipherId },
               }),
             clear: async (): Promise<void> => {},
-          },
+          } satisfies Pick<PremiumTrialBerryService, "itemMenuDots$" | "clear">,
         },
       ],
     }),

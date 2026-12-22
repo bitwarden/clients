@@ -1,12 +1,17 @@
 import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
+import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, of } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { CipherId } from "@bitwarden/common/types/guid";
 
-import { PremiumTrialBerry, PremiumTrialItemMenuDots } from "./premium-trial-berry.service";
+import {
+  PremiumTrialBerry,
+  PremiumTrialBerryService,
+  PremiumTrialItemMenuDots,
+} from "./premium-trial-berry.service";
 import { PremiumTrialItemMenuAnchors } from "./premium-trial-item-menu-anchors.service";
 import {
   PREMIUM_TRIAL_MENU_BERRIES,
@@ -16,7 +21,6 @@ import {
 const { ShareViaLinkMoreOptions, ArchiveMoreOptions, AttachmentsEdit } = PremiumTrialBerry;
 const pointedItem = "item-1" as CipherId;
 
-// Two items' "..." buttons and an Edit entry, as the vault list and the item menu render them.
 @Component({
   template: `
     <button type="button" data-testid="pointed">
@@ -38,7 +42,7 @@ class HostComponent {}
 describe("PremiumTrialMenuBerryComponent", () => {
   let fixture: ComponentFixture<HostComponent>;
   let dots$: BehaviorSubject<PremiumTrialItemMenuDots>;
-  let clear: jest.Mock;
+  let premiumTrialBerryService: MockProxy<PremiumTrialBerryService>;
   let anchors: PremiumTrialItemMenuAnchors;
 
   const dots = (due: PremiumTrialBerry[]): PremiumTrialItemMenuDots => ({
@@ -59,14 +63,16 @@ describe("PremiumTrialMenuBerryComponent", () => {
 
   beforeEach(() => {
     dots$ = new BehaviorSubject(dots([ShareViaLinkMoreOptions]));
-    clear = jest.fn().mockResolvedValue(undefined);
+    premiumTrialBerryService = mock<PremiumTrialBerryService>();
+    premiumTrialBerryService.itemMenuDots$.mockReturnValue(dots$);
+    premiumTrialBerryService.clear.mockResolvedValue();
     anchors = new PremiumTrialItemMenuAnchors();
     TestBed.configureTestingModule({
       imports: [HostComponent],
       providers: [
         { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" } as Account) } },
         { provide: PremiumTrialItemMenuAnchors, useValue: anchors },
-        { provide: PREMIUM_TRIAL_MENU_BERRIES, useValue: { itemMenuDots$: () => dots$, clear } },
+        { provide: PREMIUM_TRIAL_MENU_BERRIES, useValue: premiumTrialBerryService },
       ],
     });
   });
@@ -131,7 +137,7 @@ describe("PremiumTrialMenuBerryComponent", () => {
     // Each dot is cleared after the one before it has been written.
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(clear.mock.calls).toEqual([
+    expect(premiumTrialBerryService.clear.mock.calls).toEqual([
       ["user-1", ShareViaLinkMoreOptions],
       ["user-1", ArchiveMoreOptions],
     ]);
@@ -143,7 +149,7 @@ describe("PremiumTrialMenuBerryComponent", () => {
     button("other").click();
     await fixture.whenStable();
 
-    expect(clear).not.toHaveBeenCalled();
+    expect(premiumTrialBerryService.clear).not.toHaveBeenCalled();
   });
 
   it('gives each item\'s "..." button to coach marks, while it is on screen', async () => {

@@ -2,11 +2,7 @@ import { computed, Injectable, Signal, signal } from "@angular/core";
 
 import { CipherId } from "@bitwarden/common/types/guid";
 
-/**
- * The "..." buttons of the items on screen, by item. The vault list builds a row's button again
- * each time the row scrolls back into view, so a coach mark that points at an item finds its
- * button here rather than holding on to one element.
- */
+/** The "..." buttons of the items on screen, by item, kept current as rows scroll in and out. */
 @Injectable({ providedIn: "root" })
 export class PremiumTrialItemMenuAnchors {
   private readonly buttons = signal<ReadonlyMap<CipherId, HTMLElement>>(new Map());
