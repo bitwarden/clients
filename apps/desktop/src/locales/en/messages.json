@@ -2863,6 +2863,21 @@
   "settingsScopeDeviceDesc": {
     "message": "These settings apply to all Bitwarden accounts you use in the desktop app."
   },
+  "settingsScopeAccountDesc": {
+    "message": "These settings apply to your account on this device only."
+  },
+  "unlockMethodsHeader": {
+    "message": "Unlock options",
+    "description": "Section heading on the account security settings page for unlocking with a PIN or biometrics."
+  },
+  "requireMasterPasswordOnAppRestartDescVfo1": {
+    "message": "Helps prevent other apps on your computer from unlocking Bitwarden.",
+    "description": "Helper text under the checkbox that requires the master password when the app restarts."
+  },
+  "requireMasterPasswordOnAppRestartWarningVfo1": {
+    "message": "When this is off, other apps on your computer may be able to unlock Bitwarden and access your saved passwords.",
+    "description": "Warning shown when the option to require the master password on app restart is turned off."
+  },
   "touchIdConsentMessage": {
     "message": "unlock your vault"
   },
@@ -8073,5 +8088,13 @@
   "settingsSearchKeywordsTheme": {
     "message": "Dark mode, light mode, colors",
     "description": "Comma-separated search synonyms for the theme setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsTimeout": {
+    "message": "Lock, log out, auto-lock, idle",
+    "description": "Comma-separated search synonyms for the session timeout setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsBiometrics": {
+    "message": "Biometrics, fingerprint, face recognition, touchid, touch id, windows hello, windows-hello, system unlock, system-unlock, polkit",
+    "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
   }
 }
