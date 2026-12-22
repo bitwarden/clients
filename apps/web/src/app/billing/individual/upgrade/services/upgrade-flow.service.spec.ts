@@ -3,6 +3,7 @@ import { Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, firstValueFrom, of } from "rxjs";
 
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
@@ -25,6 +26,7 @@ describe("UpgradeFlowService", () => {
   let mockSyncService: MockProxy<SyncService>;
   let mockRouter: MockProxy<Router>;
   let mockPlatformUtilsService: MockProxy<PlatformUtilsService>;
+  let mockPremiumTrialEndPromptService: MockProxy<PremiumTrialEndPromptService>;
   let mockStateProvider: MockProxy<StateProvider>;
   let activeAccount$: BehaviorSubject<Account | null>;
 
@@ -45,12 +47,14 @@ describe("UpgradeFlowService", () => {
     mockSyncService = mock<SyncService>();
     mockRouter = mock<Router>();
     mockPlatformUtilsService = mock<PlatformUtilsService>();
+    mockPremiumTrialEndPromptService = mock<PremiumTrialEndPromptService>();
     mockStateProvider = mock<StateProvider>();
 
     activeAccount$ = new BehaviorSubject<Account | null>(mockAccount);
     mockAccountService.activeAccount$ = activeAccount$;
     mockPlatformUtilsService.isSelfHost.mockReturnValue(false);
     mockStateProvider.getUserState$.mockReturnValue(of(null));
+    mockPremiumTrialEndPromptService.trialEndPending$.mockReturnValue(of(false));
 
     TestBed.configureTestingModule({
       providers: [
@@ -60,6 +64,7 @@ describe("UpgradeFlowService", () => {
         { provide: SyncService, useValue: mockSyncService },
         { provide: Router, useValue: mockRouter },
         { provide: PlatformUtilsService, useValue: mockPlatformUtilsService },
+        { provide: PremiumTrialEndPromptService, useValue: mockPremiumTrialEndPromptService },
         { provide: StateProvider, useValue: mockStateProvider },
       ],
     });
@@ -159,11 +164,21 @@ describe("UpgradeFlowService", () => {
       expect(await firstValueFrom(service.calloutDismissed$)).toBe(true);
     });
 
+    it("emits true while the active user's ended trial is pending and nothing is stored", async () => {
+      mockPremiumTrialEndPromptService.trialEndPending$.mockReturnValue(of(true));
+
+      expect(await firstValueFrom(service.calloutDismissed$)).toBe(true);
+      expect(mockPremiumTrialEndPromptService.trialEndPending$).toHaveBeenCalledWith(
+        mockAccount.id,
+      );
+    });
+
     it("emits true when there is no active account", async () => {
       activeAccount$.next(null);
 
       expect(await firstValueFrom(service.calloutDismissed$)).toBe(true);
       expect(mockStateProvider.getUserState$).not.toHaveBeenCalled();
+      expect(mockPremiumTrialEndPromptService.trialEndPending$).not.toHaveBeenCalled();
     });
   });
 
