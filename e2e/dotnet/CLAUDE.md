@@ -85,7 +85,7 @@ In `.claude/rules/`. Claude Code loads them on demand: rules 03, 05 and 08 whene
 
 `e2e-dotnet-automate-plan` / `e2e-dotnet-automate-execute` (new test from Gherkin), `e2e-dotnet-maintain-plan` / `e2e-dotnet-maintain-execute` (update tests for a product PR), `e2e-dotnet-test-writing`, `e2e-dotnet-page-object-maintenance`, `e2e-dotnet-api-maintenance` (Seeder and API wrappers). Agent: `e2e-dotnet-sdet`.
 
-The skills, rules, references and agent live in `e2e/dotnet/.claude/`. When Claude is started from the repo root, it can use these skills on its own once it works with files here, but typing a `/e2e-dotnet-*` command needs Claude started from `e2e/dotnet/`. The `e2e-dotnet-sdet` agent runs as the main agent: `claude --agent e2e-dotnet-sdet` from `e2e/dotnet/`.
+The skills, rules, references and agent live in `e2e/dotnet/.claude/`. Claude Code picks them up once it works with a file here, whether it was started from the repo root or from `e2e/dotnet/`, and the `/e2e-dotnet-*` commands work in either case. The `e2e-dotnet-sdet` agent runs as the main agent: `claude --agent e2e-dotnet-sdet` from `e2e/dotnet/`.
 
 ## On-Demand References
 

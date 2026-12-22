@@ -73,7 +73,7 @@ Any additional context the user provides.
 
 ### Step 0: Collect Required Arguments
 
-**BEFORE starting any work**, check that this session was started from `e2e/dotnet/`. `/e2e-dotnet-automate-execute` reads this plan from the same conversation and only runs in a session started there, so if this session started at the repo root, tell the user to restart Claude from `e2e/dotnet/` and plan there. Then verify ALL required arguments are provided:
+**BEFORE starting any work**, verify ALL required arguments are provided:
 
 1. **Gherkin Test Case** - If missing, read the case steps for the Test Case ID with Testmo tooling when available (e.g. the `bitwarden-testmo-tools` plugin), otherwise ask the user to paste them. Never guess the steps from the case title (rule 10)
 2. **Test Case ID** - If missing, ask user for Testmo test case ID
