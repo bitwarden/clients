@@ -44,6 +44,21 @@ describe("PremiumTrialItemMenuAnchors", () => {
     expect(sut.button(itemId)()).toBe(newer);
   });
 
+  it("knows the item of every button when the item has more than one row", () => {
+    const favorites = document.createElement("button");
+    const removeFavorites = sut.register(itemId, favorites);
+    const allItems = document.createElement("button");
+    sut.register(itemId, allItems);
+
+    expect(sut.itemOf(favorites)).toBe(itemId);
+    expect(sut.itemOf(allItems)).toBe(itemId);
+    expect(sut.button(itemId)()).toBe(favorites);
+
+    removeFavorites();
+
+    expect(sut.button(itemId)()).toBe(allItems);
+  });
+
   it("knows no item for a button that is not registered", () => {
     expect(sut.itemOf(document.createElement("button"))).toBeUndefined();
   });
