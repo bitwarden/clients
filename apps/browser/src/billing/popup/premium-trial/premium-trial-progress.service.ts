@@ -14,6 +14,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { WhoCanAccessType } from "@bitwarden/common/tools/models/send-who-can-access-type";
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { UserId } from "@bitwarden/common/types/guid";
@@ -104,8 +105,9 @@ export class PremiumTrialProgressService {
   /**
    * The top features this user can open, in order. Health and sharing by link each have their own
    * feature flag, and Health its own organization rules, all separate from the trial. Each Send
-   * feature is offered only when the Send policy allows its type. A feature the user cannot open is
-   * not suggested to them.
+   * feature is offered only when the Send policy allows its type. Sharing by link creates an item
+   * Send that opens without a password, so it is also left out when the policy requires one. A
+   * feature the user cannot open is not suggested to them.
    */
   availableFeatures$(userId: UserId): Observable<PremiumTrialTourStop[]> {
     return combineLatest([
@@ -113,10 +115,14 @@ export class PremiumTrialProgressService {
       this.configService.getFeatureFlag$(FeatureFlag.PM34203TemporaryItemSharing),
       this.sendPolicyService.disableSend$,
       this.sendPolicyService.allowedSendTypes$,
+      this.sendPolicyService.whoCanAccess$,
     ]).pipe(
-      map(([healthEnabled, sharingEnabled, disableSend, allowedSendTypes]) => [
+      map(([healthEnabled, sharingEnabled, disableSend, allowedSendTypes, whoCanAccess]) => [
         ...(healthEnabled ? [PremiumTrialTourStop.Health] : []),
-        ...(sharingEnabled && !disableSend && allowedSendTypes.includes(SendType.Item)
+        ...(sharingEnabled &&
+        !disableSend &&
+        allowedSendTypes.includes(SendType.Item) &&
+        whoCanAccess !== WhoCanAccessType.PasswordProtected
           ? [PremiumTrialTourStop.ShareViaLink]
           : []),
         ...(!disableSend && allowedSendTypes.includes(SendType.File)
