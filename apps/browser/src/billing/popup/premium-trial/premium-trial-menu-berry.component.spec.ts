@@ -14,7 +14,7 @@ import {
 } from "./premium-trial-berry.service";
 import { PremiumTrialItemMenuAnchors } from "./premium-trial-item-menu-anchors.service";
 import {
-  PREMIUM_TRIAL_MENU_BERRIES,
+  OPTIONAL_PREMIUM_TRIAL_BERRY_SERVICE,
   PremiumTrialMenuBerryComponent,
 } from "./premium-trial-menu-berry.component";
 
@@ -72,7 +72,7 @@ describe("PremiumTrialMenuBerryComponent", () => {
       providers: [
         { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" } as Account) } },
         { provide: PremiumTrialItemMenuAnchors, useValue: anchors },
-        { provide: PREMIUM_TRIAL_MENU_BERRIES, useValue: premiumTrialBerryService },
+        { provide: OPTIONAL_PREMIUM_TRIAL_BERRY_SERVICE, useValue: premiumTrialBerryService },
       ],
     });
   });
@@ -122,7 +122,7 @@ describe("PremiumTrialMenuBerryComponent", () => {
   });
 
   it("shows no dot where the trial's dots are not provided", async () => {
-    TestBed.overrideProvider(PREMIUM_TRIAL_MENU_BERRIES, { useValue: null });
+    TestBed.overrideProvider(OPTIONAL_PREMIUM_TRIAL_BERRY_SERVICE, { useValue: null });
 
     await render();
 

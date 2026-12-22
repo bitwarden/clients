@@ -232,7 +232,7 @@ import {
   PremiumTrialBerryService,
 } from "../../billing/popup/premium-trial/premium-trial-berry.service";
 import { PremiumTrialChipBerry } from "../../billing/popup/premium-trial/premium-trial-chip-berry";
-import { PREMIUM_TRIAL_MENU_BERRIES } from "../../billing/popup/premium-trial/premium-trial-menu-berry.component";
+import { OPTIONAL_PREMIUM_TRIAL_BERRY_SERVICE } from "../../billing/popup/premium-trial/premium-trial-menu-berry.component";
 import { BrowserPremiumUpgradePromptService } from "../../billing/popup/services/browser-premium-upgrade-prompt.service";
 import { ForegroundEventUploadService } from "../../dirt/event-logs/foreground-event-upload.service";
 import { ForegroundBrowserBiometricsService } from "../../key-management/biometrics/foreground-browser-biometrics";
@@ -346,7 +346,7 @@ const safeProviders: SafeProvider[] = [
     deps: [],
   }),
   safeProvider({
-    provide: PREMIUM_TRIAL_MENU_BERRIES,
+    provide: OPTIONAL_PREMIUM_TRIAL_BERRY_SERVICE,
     useExisting: PremiumTrialBerryService,
   }),
   safeProvider({

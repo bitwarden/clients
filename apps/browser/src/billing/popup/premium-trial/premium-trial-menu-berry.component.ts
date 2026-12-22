@@ -28,12 +28,11 @@ import {
 import { PremiumTrialItemMenuAnchors } from "./premium-trial-item-menu-anchors.service";
 
 /**
- * The trial's dots for the item menu, provided app-wide by the extension's popup. Optional: pages,
- * tests and stories that do not provide it show no dot and build none of the trial's services.
+ * The trial's berry service, provided app-wide by the extension's popup. Optional: pages, tests
+ * and stories that do not provide it show no dot and build none of the trial's services.
  */
-export const PREMIUM_TRIAL_MENU_BERRIES = new SafeInjectionToken<PremiumTrialBerryService>(
-  "PREMIUM_TRIAL_MENU_BERRIES",
-);
+export const OPTIONAL_PREMIUM_TRIAL_BERRY_SERVICE =
+  new SafeInjectionToken<PremiumTrialBerryService>("OPTIONAL_PREMIUM_TRIAL_BERRY_SERVICE");
 
 /** The places in an item's menu that can carry the trial's teal dot. */
 export type PremiumTrialMenuBerryPlace = "moreOptions" | "edit";
@@ -78,7 +77,7 @@ export class PremiumTrialMenuBerryComponent {
   private readonly anchors = inject(PremiumTrialItemMenuAnchors);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly premiumTrialBerryService = inject<PremiumTrialBerryService | null>(
-    PREMIUM_TRIAL_MENU_BERRIES,
+    OPTIONAL_PREMIUM_TRIAL_BERRY_SERVICE,
     { optional: true },
   );
 

@@ -27,7 +27,7 @@ import {
 
 import { PremiumTrialBerry, PremiumTrialBerryService } from "./premium-trial-berry.service";
 import {
-  PREMIUM_TRIAL_MENU_BERRIES,
+  OPTIONAL_PREMIUM_TRIAL_BERRY_SERVICE,
   PremiumTrialMenuBerryComponent,
 } from "./premium-trial-menu-berry.component";
 
@@ -168,7 +168,7 @@ export const ItemMenuDots: StoryObj<PremiumTrialItemMenuBerryStoryComponent> = {
       providers: [
         { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
         {
-          provide: PREMIUM_TRIAL_MENU_BERRIES,
+          provide: OPTIONAL_PREMIUM_TRIAL_BERRY_SERVICE,
           useValue: {
             itemMenuDots$: () =>
               of({
