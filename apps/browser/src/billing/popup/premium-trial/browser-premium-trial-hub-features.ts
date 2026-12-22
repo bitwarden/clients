@@ -10,6 +10,8 @@ import {
 } from "@bitwarden/angular/billing/components/premium-trial";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { WhoCanAccessType } from "@bitwarden/common/tools/models/send-who-can-access-type";
+import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { UserId } from "@bitwarden/common/types/guid";
 import { SendPolicyService } from "@bitwarden/send-ui";
 
@@ -42,21 +44,38 @@ export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
     // Health has its own availability rules (a feature flag, and no organization above Free or
     // Families), separate from the trial. Its route guard turns away anyone who fails them, so
     // Health is only offered to users who can open it. Sharing an item by link is behind its own
-    // flag: while it is off no item offers it, so the row could never be completed. A policy that
-    // turns Send off removes both Send features.
+    // flag: while it is off no item offers it, so the row could never be completed. Sharing by link
+    // creates an item Send that opens without a password.
     return combineLatest([
       this.healthAccessService.healthEnabled$(userId),
       this.configService.getFeatureFlag$(FeatureFlag.PM34203TemporaryItemSharing),
       this.sendPolicyService.disableSend$,
+      this.sendPolicyService.allowedSendTypes$,
+      this.sendPolicyService.whoCanAccess$,
       this.premiumTrialProgressService.progress$(userId),
     ]).pipe(
-      map(([healthEnabled, sharingEnabled, disableSend, progress]) => [
-        ...(healthEnabled ? [{ ...this.health, completed: progress.health }] : []),
-        ...(sharingEnabled && !disableSend
-          ? [{ ...this.shareViaLink, completed: progress.shareViaLink }]
-          : []),
-        ...(disableSend ? [] : [{ ...this.sendFiles, completed: progress.sendFiles }]),
-      ]),
+      map(
+        ([
+          healthEnabled,
+          sharingEnabled,
+          disableSend,
+          allowedSendTypes,
+          whoCanAccess,
+          progress,
+        ]) => {
+          const canShare =
+            sharingEnabled &&
+            !disableSend &&
+            allowedSendTypes.includes(SendType.Item) &&
+            whoCanAccess !== WhoCanAccessType.PasswordProtected;
+          const canSendFiles = !disableSend && allowedSendTypes.includes(SendType.File);
+          return [
+            ...(healthEnabled ? [{ ...this.health, completed: progress.health }] : []),
+            ...(canShare ? [{ ...this.shareViaLink, completed: progress.shareViaLink }] : []),
+            ...(canSendFiles ? [{ ...this.sendFiles, completed: progress.sendFiles }] : []),
+          ];
+        },
+      ),
     );
   }
 

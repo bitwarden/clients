@@ -3,6 +3,8 @@ import { BehaviorSubject, firstValueFrom } from "rxjs";
 
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { WhoCanAccessType } from "@bitwarden/common/tools/models/send-who-can-access-type";
+import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { UserId } from "@bitwarden/common/types/guid";
 import { SendPolicyService } from "@bitwarden/send-ui";
 
@@ -16,17 +18,25 @@ import {
 
 describe("BrowserPremiumTrialHubFeatures", () => {
   const userId = "user-1" as UserId;
+  let allowedSendTypes$: BehaviorSubject<SendType[]>;
   let disableSend$: BehaviorSubject<boolean>;
   let healthEnabled$: BehaviorSubject<boolean>;
   let sharingEnabled$: BehaviorSubject<boolean>;
+  let whoCanAccess$: BehaviorSubject<WhoCanAccessType | null>;
   let getFeatureFlag$: jest.Mock;
   let progress$: BehaviorSubject<PremiumTrialProgress>;
   let sut: BrowserPremiumTrialHubFeatures;
 
   beforeEach(() => {
+    allowedSendTypes$ = new BehaviorSubject<SendType[]>([
+      SendType.Text,
+      SendType.File,
+      SendType.Item,
+    ]);
     disableSend$ = new BehaviorSubject<boolean>(false);
     healthEnabled$ = new BehaviorSubject<boolean>(true);
     sharingEnabled$ = new BehaviorSubject<boolean>(true);
+    whoCanAccess$ = new BehaviorSubject<WhoCanAccessType | null>(null);
     getFeatureFlag$ = jest.fn().mockReturnValue(sharingEnabled$);
     progress$ = new BehaviorSubject<PremiumTrialProgress>({
       health: false,
@@ -39,7 +49,10 @@ describe("BrowserPremiumTrialHubFeatures", () => {
         { provide: ConfigService, useValue: { getFeatureFlag$ } },
         { provide: HealthAccessService, useValue: { healthEnabled$: () => healthEnabled$ } },
         { provide: PremiumTrialProgressService, useValue: { progress$: () => progress$ } },
-        { provide: SendPolicyService, useValue: { disableSend$ } },
+        {
+          provide: SendPolicyService,
+          useValue: { allowedSendTypes$, disableSend$, whoCanAccess$ },
+        },
       ],
     });
     sut = TestBed.inject(BrowserPremiumTrialHubFeatures);
@@ -74,6 +87,24 @@ describe("BrowserPremiumTrialHubFeatures", () => {
     disableSend$.next(true);
 
     expect(await testIds()).toEqual(["premium-trial-hub-health"]);
+  });
+
+  it("leaves out share via link when a policy does not allow item Sends", async () => {
+    allowedSendTypes$.next([SendType.Text, SendType.File]);
+
+    expect(await testIds()).toEqual(["premium-trial-hub-health", "premium-trial-hub-send"]);
+  });
+
+  it("leaves out share via link when a policy requires a password on Sends", async () => {
+    whoCanAccess$.next(WhoCanAccessType.PasswordProtected);
+
+    expect(await testIds()).toEqual(["premium-trial-hub-health", "premium-trial-hub-send"]);
+  });
+
+  it("leaves out send files when a policy does not allow file Sends", async () => {
+    allowedSendTypes$.next([SendType.Text, SendType.Item]);
+
+    expect(await testIds()).toEqual(["premium-trial-hub-health", "premium-trial-hub-share"]);
   });
 
   it("points each feature at its extension tab", async () => {
