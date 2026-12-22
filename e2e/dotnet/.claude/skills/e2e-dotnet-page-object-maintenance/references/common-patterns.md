@@ -66,8 +66,8 @@ Give each test's download a unique file name so a file from another test can't s
 ### Web/Extension
 
 ```csharp
-var (filePath, fileName) = FileGenerator.GenerateRandomTextFile();
-FileInput.SendKeys(filePath);
+var file = FileGenerator.GenerateRandomTextFile(1); // size in KB
+FileInput.SendKeys(file.FullName);
 ```
 
 ### Platform Notes

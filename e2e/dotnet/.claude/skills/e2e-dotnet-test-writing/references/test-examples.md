@@ -29,8 +29,8 @@ public class Search : TestBase
     public void Search_Item_Using_Entire_Name()
     {
         // Arrange
-        var itemName = TestObjectNameGenerator.Cipher.Name;
-        var otherItemName = TestObjectNameGenerator.Cipher.Name;
+        var itemName = TestObjectNameGenerator.Cipher.AndRandomString(8).Name;
+        var otherItemName = TestObjectNameGenerator.Cipher.AndRandomString(8).Name;
         var account = SeededAccount.CreateFreeUser();
         account.AddLoginCipher(new LoginCipherOptions { Name = itemName });
         account.AddLoginCipher(new LoginCipherOptions { Name = otherItemName });
@@ -77,6 +77,8 @@ public class KeyboardShortcuts : TestBase
         // Arrange
         Login();
         var vaultPage = Desktop.GetPage<VaultPage>();
+        // The field must start unfocused, or the focus check below can pass without the shortcut
+        Desktop.Wait.Until(_ => !vaultPage.Toolbar.SearchField.IsFocused);
 
         // Act
         Desktop.Menu.View.SearchVault();
@@ -132,9 +134,9 @@ public class Search : TestBase
     {
         // Arrange
         var searchText = TestObjectNameGenerator.Cipher.AndRandomString(8).Name;
-        var note = new SecureNoteCipherOptions { Name = TestObjectNameGenerator.Cipher.Name, Notes = searchText };
+        var note = new SecureNoteCipherOptions { Name = TestObjectNameGenerator.Cipher.AndRandomString(8).Name, Notes = searchText };
         _account.AddSecureNoteCipher(note);
-        var otherNote = new SecureNoteCipherOptions { Name = TestObjectNameGenerator.Cipher.Name };
+        var otherNote = new SecureNoteCipherOptions { Name = TestObjectNameGenerator.Cipher.AndRandomString(8).Name };
         _account.AddSecureNoteCipher(otherNote);
         Login();
         var vaultPage = Browser.GoToPage<VaultPage>();

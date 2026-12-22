@@ -6,7 +6,6 @@ allowed-tools:
   - Read
   - Glob
   - Grep
-  - Write(**/Bitwarden.*/PageObjects/**)
   - Edit(**/Bitwarden.*/PageObjects/**)
   - Bash(dotnet build *)
   - Bash(dotnet format *)
@@ -27,7 +26,7 @@ Elements MUST be expression-bodied properties (`=>`), not field initializers (`=
 
 ## Browser Protocol
 
-For network interception, console/log capture, shadow DOM, preload scripts, or trusted input on Web, use `Browser.BiDi.*`, not CDP. See `e2e/dotnet/.claude/rules/e2e-dotnet-06-protocol-preference.md`.
+For network interception, console/log capture, shadow DOM, preload scripts, or trusted input, prefer WebDriver BiDi over CDP. Web currently has only a `Prompt` BiDi service, so those cases need a new Web BiDi service following the ones in `Bitwarden.Extension/Services/BiDi/`. See `e2e/dotnet/.claude/rules/e2e-dotnet-06-protocol-preference.md`.
 
 ## Selector Priority
 

@@ -10,6 +10,10 @@ Prefer **WebDriver BiDi** over **CDP** (Chrome DevTools Protocol) for: network i
 
 ## How to apply
 
-- **Entry point in tests**: `Browser.BiDi.<SubService>.<Method>()`. Sub-services are `Context`, `ShadowDom`, `Input`, `Script` so far.
+- **Entry point in tests**: `Browser.BiDi.<SubService>.<Method>()`. Services that exist today:
+  - **Extension**: `Context`, `Input`, `ShadowDom`, `Script`, `WebExtension`
+  - **Web**: `Prompt` only
+  - **Desktop**: none
+- If the project has no service for what you need, add one in `**/Bitwarden.{Platform}/Services/BiDi/`, following the Extension services, rather than reaching for CDP.
 - **Before reaching for `GetDevToolsSession()` or `ExecuteCdpCommand(...)`**, look under `**/Bitwarden.{Platform}/Services/BiDi/` for an existing helper (`BiDiService.cs` is the coordinator). Extend the BiDi services rather than introducing CDP.
 - **Selenium BiDi API reference**: https://github.com/SeleniumHQ/selenium/tree/trunk/dotnet/src/webdriver/BiDi. Use this for API shape questions.

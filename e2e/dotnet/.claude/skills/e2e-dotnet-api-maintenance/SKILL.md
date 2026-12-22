@@ -6,9 +6,7 @@ allowed-tools:
   - Read
   - Glob
   - Grep
-  - Write(**/Bitwarden.API/**)
   - Edit(**/Bitwarden.API/**)
-  - Write(**/Bitwarden.API.Admin/**)
   - Edit(**/Bitwarden.API.Admin/**)
   - Bash(dotnet build *)
   - Bash(dotnet format *)

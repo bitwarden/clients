@@ -4,19 +4,21 @@ Common utilities for the .NET end-to-end suite.
 
 ## Test Data Generation
 
-| Utility                                        | Usage                 | Output                      |
-| ---------------------------------------------- | --------------------- | --------------------------- |
-| `PlusAddressEmailGenerator.EmailWithId.Get()`  | Unique email per test | `base+id@domain.com`        |
-| `TotpGenerator.Generate(secret)`               | TOTP codes            | 6-digit code                |
-| `RandomGenerator.GenerateRandomString(length)` | Random strings        | Alphanumeric                |
-| `TestObjectNameGenerator.Generate(prefix)`     | Test object names     | `automated_{prefix}_{guid}` |
+| Utility                                                                          | Usage                    | Output                       |
+| -------------------------------------------------------------------------------- | ------------------------ | ---------------------------- |
+| `PlusAddressEmailGenerator.EmailWithId.Get()`                                    | Unique email per test    | `base+id@domain.com`         |
+| `new TotpGenerator().GenerateTotp(secretKey)`                                    | TOTP codes               | 6-digit code                 |
+| `RandomGenerator.CreateString(length)`                                           | Random strings           | Letters only                 |
+| `TestObjectNameGenerator.Cipher.Name` (also `Folder`, `Send`, `Collection`, ...) | Test object names        | `Cipher-{testmoId}`          |
+| `TestObjectNameGenerator.Cipher.AndRandomString(n).Name`                         | Unique test object names | `Cipher-{testmoId}-{random}` |
+
+`TestObjectNameGenerator` names repeat within a test unless you add `.AndRandomString(n)`, so use it whenever a test creates more than one object of a type.
 
 ## File Operations
 
 ```csharp
-// Generate test files
-var (filePath, fileName) = FileGenerator.GenerateRandomTextFile();
-var (filePath, fileName) = FileGenerator.GenerateRandomImageFile();
+// Generate a test file (returns a FileInfo)
+var file = FileGenerator.GenerateRandomTextFile(1); // size in KB
 
 // Directory helpers
 DirectoryHelper.DownloadsDirectory.Get()
