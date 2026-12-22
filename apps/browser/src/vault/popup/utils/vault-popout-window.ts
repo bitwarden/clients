@@ -1,5 +1,7 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
+import { Observable } from "rxjs";
+
 import { CipherType } from "@bitwarden/common/vault/enums";
 
 import { BrowserApi } from "../../../platform/browser/browser-api";
@@ -154,12 +156,14 @@ async function closeAddEditVaultItemPopout(delayClose = 0) {
 
 /**
  * Opens a popout window that facilitates FIDO2
- * authentication and passkey management.
+ * authentication and passkey management. Uses the toolbar popup instead when a
+ * popout window would hide the page, see {@link BrowserPopupUtils.openToolbarPopupIfFullscreen}.
  *
  * @param senderTab - The tab that sent the request.
  * @param options - Options passed as query params to the popout. `senderUrl` is the URL of the
  * frame that made the request, which differs from the tab's URL for a sub-frame request. It is
  * omitted from the query params when empty, so the popout treats the URL as absent.
+ * @returns The ID of the popout window, or undefined when the toolbar popup was used.
  */
 async function openFido2Popout(
   senderTab: chrome.tabs.Tab,
@@ -168,7 +172,7 @@ async function openFido2Popout(
     fallbackSupported: boolean;
     senderUrl: string | undefined;
   },
-): Promise<chrome.windows.Window["id"]> {
+): Promise<chrome.windows.Window["id"] | undefined> {
   const { sessionId, fallbackSupported, senderUrl } = options;
   let promptWindowPath =
     "popup/index.html#/fido2" +
@@ -180,8 +184,17 @@ async function openFido2Popout(
     promptWindowPath += `&senderUrl=${encodeURIComponent(senderUrl)}`;
   }
 
+  const singleActionKey = `${VaultPopoutType.fido2Popout}_${sessionId}`;
+  const openedToolbarPopup = await BrowserPopupUtils.openToolbarPopupIfFullscreen(
+    promptWindowPath,
+    { singleActionKey, senderWindowId: senderTab.windowId },
+  );
+  if (openedToolbarPopup) {
+    return undefined;
+  }
+
   const popoutWindow = await BrowserPopupUtils.openPopout(promptWindowPath, {
-    singleActionKey: `${VaultPopoutType.fido2Popout}_${sessionId}`,
+    singleActionKey,
     senderWindowId: senderTab.windowId,
     forceCloseExistingWindows: true,
     windowOptions: { height: 570 },
@@ -191,12 +204,27 @@ async function openFido2Popout(
 }
 
 /**
- * Closes the FIDO2 popout window associated with the passed session ID.
+ * Emits once when the FIDO2 toolbar popup associated with the passed session ID has closed.
+ *
+ * @param sessionId - The session ID of the popup to watch.
+ */
+function fido2ToolbarPopupClosed$(sessionId: string): Observable<void> {
+  return BrowserPopupUtils.singleActionToolbarPopupClosed$(
+    `${VaultPopoutType.fido2Popout}_${sessionId}`,
+  );
+}
+
+/**
+ * Closes the FIDO2 popout window or toolbar popup associated with the passed session ID.
  *
  * @param sessionId - The session ID of the popout to close.
  */
 async function closeFido2Popout(sessionId: string): Promise<void> {
-  await BrowserPopupUtils.closeSingleActionPopout(`${VaultPopoutType.fido2Popout}_${sessionId}`);
+  const singleActionKey = `${VaultPopoutType.fido2Popout}_${sessionId}`;
+  await BrowserPopupUtils.closeSingleActionPopout(singleActionKey);
+  // Not awaited, so that the session ends before its popup closes. A popup that closes during a
+  // session is treated as the user dismissing it.
+  void BrowserPopupUtils.closeSingleActionToolbarPopup(singleActionKey);
 }
 
 export {
@@ -208,4 +236,5 @@ export {
   closeAddEditVaultItemPopout,
   openFido2Popout,
   closeFido2Popout,
+  fido2ToolbarPopupClosed$,
 };

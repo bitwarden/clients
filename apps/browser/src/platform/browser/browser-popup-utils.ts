@@ -1,6 +1,20 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { filter, firstValueFrom, interval, of, switchMap, takeWhile, timeout } from "rxjs";
+import {
+  concatMap,
+  filter,
+  firstValueFrom,
+  interval,
+  map,
+  Observable,
+  of,
+  switchMap,
+  take,
+  takeWhile,
+  timeout,
+} from "rxjs";
+
+import { ExtensionPageUrls } from "@bitwarden/common/vault/enums";
 
 import { ScrollOptions } from "./abstractions/browser-popup-utils.abstractions";
 import { BrowserApi } from "./browser-api";
@@ -14,6 +28,13 @@ import {
 
 export { POPUP_WIDTH_STORAGE_KEY, PopupWidthOptions };
 export type { PopupWidthOption };
+
+/** Message asking the toolbar popup opened with the passed `singleActionKey` to close itself. */
+export const CLOSE_TOOLBAR_POPUP_COMMAND = "closeSingleActionToolbarPopup";
+
+const TOOLBAR_POPUP_POLL_INTERVAL_MS = 200;
+const TOOLBAR_POPUP_OPEN_ATTEMPTS = 10;
+const TOOLBAR_POPUP_CLOSE_ATTEMPTS = 25;
 
 export default class BrowserPopupUtils {
   /**
@@ -32,6 +53,16 @@ export default class BrowserPopupUtils {
    */
   static inPopout(win: Window): boolean {
     return BrowserPopupUtils.urlContainsSearchParams(win, "uilocation", "popout");
+  }
+
+  /**
+   * Identifies if the page is displayed in the toolbar popup, whatever its `uilocation` says.
+   * See {@link openToolbarPopupIfFullscreen} for when the two differ.
+   *
+   * @param win - The passed window object.
+   */
+  static inToolbarPopup(win: Window): boolean {
+    return BrowserApi.getExtensionViews({ type: "popup" }).includes(win);
   }
 
   /**
@@ -193,6 +224,118 @@ export default class BrowserPopupUtils {
   }
 
   /**
+   * Opens the toolbar popup on a page that would otherwise open in a popout window, for when a
+   * popout can't be shown next to the page. On macOS, a window created while the browser is
+   * fullscreen gets its own fullscreen space, which hides the page that needs the user's attention.
+   *
+   * The page keeps the popout URL, so that it behaves as it does in a popout. Code that acts on the
+   * window itself must check {@link inToolbarPopup}, as that window is the user's browser window.
+   *
+   * @param extensionUrlPath - A relative path to the extension page. Example: "popup/index.html#/tabs/vault"
+   * @param options - The key that identifies the popup, and the window to open it in.
+   * @returns Whether the popup opened. When it did not, the caller should open a popout instead.
+   */
+  static async openToolbarPopupIfFullscreen(
+    extensionUrlPath: string,
+    options: { senderWindowId: number; singleActionKey: string },
+  ): Promise<boolean> {
+    const { senderWindowId, singleActionKey } = options;
+
+    if (BrowserApi.isFirefox || BrowserApi.isSafariApi) {
+      return false;
+    }
+
+    const browserAction = BrowserApi.getBrowserAction() as typeof chrome.action;
+    if (typeof browserAction?.openPopup !== "function") {
+      return false;
+    }
+
+    if ((await BrowserApi.getPlatformInfo()).os !== "mac") {
+      return false;
+    }
+
+    if ((await BrowserApi.getWindow(senderWindowId))?.state !== "fullscreen") {
+      return false;
+    }
+
+    try {
+      await browserAction.setPopup({
+        popup: BrowserPopupUtils.buildPopoutUrl(extensionUrlPath, singleActionKey),
+      });
+      await browserAction.openPopup({ windowId: senderWindowId });
+    } catch {
+      return false;
+    } finally {
+      // Any subsequent opening of the popup should show the default page.
+      await browserAction.setPopup({ popup: ExtensionPageUrls.Index });
+    }
+
+    // The browser can report success without showing the popup, so confirm that it exists.
+    for (let attempt = 0; attempt < TOOLBAR_POPUP_OPEN_ATTEMPTS; attempt++) {
+      if (await BrowserPopupUtils.isSingleActionToolbarPopupOpen(singleActionKey)) {
+        return true;
+      }
+      await new Promise((resolve) => setTimeout(resolve, TOOLBAR_POPUP_POLL_INTERVAL_MS));
+    }
+
+    return false;
+  }
+
+  /**
+   * Emits once when the toolbar popup opened with the passed key is no longer open. The browser has
+   * no event for this, and the popup can be dismissed before the app in it has started.
+   *
+   * @param singleActionKey - The key the popup was opened with.
+   */
+  static singleActionToolbarPopupClosed$(singleActionKey: string): Observable<void> {
+    return interval(TOOLBAR_POPUP_POLL_INTERVAL_MS).pipe(
+      concatMap(() => BrowserPopupUtils.isSingleActionToolbarPopupOpen(singleActionKey)),
+      filter((open) => !open),
+      take(1),
+      map((): void => undefined),
+    );
+  }
+
+  /**
+   * Asks the toolbar popup opened with the passed key to close itself, which only the popup can do.
+   * Repeats the request for a while, as the app in the popup may not be listening yet.
+   *
+   * @param singleActionKey - The key the popup was opened with.
+   */
+  static async closeSingleActionToolbarPopup(singleActionKey: string): Promise<void> {
+    for (let attempt = 0; attempt < TOOLBAR_POPUP_CLOSE_ATTEMPTS; attempt++) {
+      if (!(await BrowserPopupUtils.isSingleActionToolbarPopupOpen(singleActionKey))) {
+        return;
+      }
+      try {
+        await BrowserApi.sendMessage(CLOSE_TOOLBAR_POPUP_COMMAND, { singleActionKey });
+      } catch {
+        // Nothing is listening, either because the app has not started or the popup has closed.
+      }
+      await new Promise((resolve) => setTimeout(resolve, TOOLBAR_POPUP_POLL_INTERVAL_MS));
+    }
+  }
+
+  /**
+   * Closes the passed window if it is the toolbar popup opened with the passed key.
+   *
+   * @param win - The passed window object.
+   * @param singleActionKey - The key the popup was opened with.
+   */
+  static closeIfSingleActionToolbarPopup(win: Window, singleActionKey: string): void {
+    if (
+      BrowserPopupUtils.inToolbarPopup(win) &&
+      BrowserPopupUtils.inSingleActionPopout(win, singleActionKey)
+    ) {
+      BrowserApi.closePopup(win);
+    }
+  }
+
+  private static isSingleActionToolbarPopupOpen(singleActionKey: string): Promise<boolean> {
+    return BrowserApi.isPopupOpenWithUrl(`singleActionPopout=${singleActionKey}`);
+  }
+
+  /**
    * Closes the single action popout window.
    *
    * @param popoutKey - The single action popout key used to identify the popout.
@@ -239,7 +382,7 @@ export default class BrowserPopupUtils {
    * @param win - The passed window object.
    */
   static async closeCurrentPopupOrPopout(win: Window): Promise<void> {
-    if (BrowserPopupUtils.inPopup(win)) {
+    if (BrowserPopupUtils.inPopup(win) || BrowserPopupUtils.inToolbarPopup(win)) {
       BrowserApi.closePopup(win);
       return;
     }
