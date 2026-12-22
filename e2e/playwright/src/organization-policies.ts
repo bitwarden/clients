@@ -19,7 +19,7 @@ export async function enableOrganizationPolicy(
   apiKey: string,
   type: PolicyType,
   data: Record<string, unknown>,
-) {
+): Promise<void> {
   const api = await request.newContext({ ignoreHTTPSErrors: IS_DEV_SERVER });
   try {
     const token = await api.post(`${WEB_VAULT_URL}/identity/connect/token`, {
