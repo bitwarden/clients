@@ -2244,7 +2244,7 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: OrganizationKeysService,
     useClass: DefaultOrganizationKeysService,
-    deps: [SdkService],
+    deps: [SdkService, KeyService, EncryptService],
   }),
   safeProvider({
     provide: NewDeviceVerificationComponentService,

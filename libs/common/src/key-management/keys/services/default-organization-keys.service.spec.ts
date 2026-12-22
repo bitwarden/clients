@@ -1,10 +1,19 @@
-import { mock } from "jest-mock-extended";
+import { mock, MockProxy } from "jest-mock-extended";
+import { of } from "rxjs";
 
-import { OrganizationCryptoManagementClient } from "@bitwarden/sdk-internal";
+// eslint-disable-next-line no-restricted-imports
+import { KeyService } from "@bitwarden/key-management";
+// eslint-disable-next-line no-restricted-imports
+import { EncryptService, EncString, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
+import {
+  OrganizationCryptoManagementClient,
+  UnsignedSharedKeyNamespace,
+} from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
 import { MockSdkService } from "../../../platform/spec/mock-sdk.service";
 import { OrganizationId } from "../../../types/guid";
+import { UserPrivateKey } from "../../../types/key";
 
 import { DefaultOrganizationKeysService } from "./default-organization-keys.service";
 
@@ -12,11 +21,17 @@ const USER_ID = "00000000-0000-0000-0000-000000000001" as UserId;
 const ORGANIZATION_ID = "00000000-0000-0000-0000-000000000002" as OrganizationId;
 const COLLECTION_NAME = "Default collection";
 
+const ENCAPSULATED_ORGANIZATION_KEY = "4.organization-key";
+const ENCRYPTED_COLLECTION_NAME = "2.collection-name";
+const USER_PRIVATE_KEY = new Uint8Array([1, 2, 3]) as UserPrivateKey;
+
 const KEY_PAIR = { publicKey: "public-key", wrappedPrivateKey: "2.wrapped-private-key" };
 
 describe("DefaultOrganizationKeysService", () => {
   let sdkService: MockSdkService;
   let organizationCryptoManagement: ReturnType<typeof mock<OrganizationCryptoManagementClient>>;
+  let keyService: MockProxy<KeyService>;
+  let encryptService: MockProxy<EncryptService>;
   let service: DefaultOrganizationKeysService;
 
   beforeEach(() => {
@@ -25,26 +40,49 @@ describe("DefaultOrganizationKeysService", () => {
     sdkService.simulate
       .userLogin(USER_ID)
       .organization_crypto_management.mockReturnValue(organizationCryptoManagement);
-    service = new DefaultOrganizationKeysService(sdkService);
+    keyService = mock<KeyService>();
+    encryptService = mock<EncryptService>();
+    service = new DefaultOrganizationKeysService(sdkService, keyService, encryptService);
   });
 
   describe("makeOrganizationKeys", () => {
-    it("returns the SDK's keys and encrypted collection name", async () => {
+    beforeEach(() => {
       organizationCryptoManagement.make_org_keys.mockResolvedValue({
-        organizationKey: "organization-key",
+        organizationKey: ENCAPSULATED_ORGANIZATION_KEY,
         keyPair: KEY_PAIR,
-        defaultCollectionName: "2.collection-name",
       } as any);
+    });
+
+    it("returns the SDK's keys and the collection name encrypted with the organization key", async () => {
+      const organizationKey = new SymmetricCryptoKey(new Uint8Array(64));
+      keyService.userPrivateKey$.mockReturnValue(of(USER_PRIVATE_KEY));
+      encryptService.decapsulateKeyUnsigned.mockResolvedValue(organizationKey);
+      encryptService.encryptString.mockResolvedValue(new EncString(ENCRYPTED_COLLECTION_NAME));
 
       const keys = await service.makeOrganizationKeys(USER_ID, COLLECTION_NAME);
 
-      expect(organizationCryptoManagement.make_org_keys).toHaveBeenCalledWith(COLLECTION_NAME);
+      expect(keyService.userPrivateKey$).toHaveBeenCalledWith(USER_ID);
+      expect(encryptService.decapsulateKeyUnsigned).toHaveBeenCalledWith(
+        new EncString(ENCAPSULATED_ORGANIZATION_KEY),
+        USER_PRIVATE_KEY,
+        UnsignedSharedKeyNamespace.OrganizationKey,
+      );
+      expect(encryptService.encryptString).toHaveBeenCalledWith(COLLECTION_NAME, organizationKey);
       expect(keys).toEqual({
-        encryptedOrganizationKey: "organization-key",
+        encryptedOrganizationKey: ENCAPSULATED_ORGANIZATION_KEY,
         publicKey: KEY_PAIR.publicKey,
         encryptedPrivateKey: KEY_PAIR.wrappedPrivateKey,
-        encryptedCollectionName: "2.collection-name",
+        encryptedCollectionName: ENCRYPTED_COLLECTION_NAME,
       });
+    });
+
+    it("throws when the user has no private key", async () => {
+      keyService.userPrivateKey$.mockReturnValue(of(null));
+
+      await expect(service.makeOrganizationKeys(USER_ID, COLLECTION_NAME)).rejects.toThrow(
+        "No user private key",
+      );
+      expect(encryptService.encryptString).not.toHaveBeenCalled();
     });
   });
 
