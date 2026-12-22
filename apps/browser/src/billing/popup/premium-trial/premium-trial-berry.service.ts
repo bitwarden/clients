@@ -30,17 +30,16 @@ import {
   PremiumTrialTourStop,
   PremiumTrialProgressService,
 } from "./premium-trial-progress.service";
-import { PREMIUM_TRIAL_TOUR } from "./premium-trial-tour.service";
+import { PREMIUM_TRIAL_TOUR, PremiumTrialExploreCoachMark } from "./premium-trial-tour.service";
 import { PREMIUM_TRIAL_WELCOME_SHOWN } from "./premium-trial-welcome.service";
 
 /** The places in the extension that can carry the trial's teal dot. */
 export const PremiumTrialBerry = Object.freeze({
   Chip: "chip",
   HealthTab: "healthTab",
-  SendTab: "sendTab",
-  // The coach marks for item actions point at the first item's "..." button. Each feature's dot
-  // there is its own, so clearing one leaves the others due.
+  // Each feature's dot on an item's "..." button is cleared on its own.
   ShareViaLinkMoreOptions: "shareViaLinkMoreOptions",
+  SendTab: "sendTab",
   AttachmentsMoreOptions: "attachmentsMoreOptions",
   /** On "Edit" in an item's "..." menu, the way to the item's attachments. */
   AttachmentsEdit: "attachmentsEdit",
@@ -64,24 +63,23 @@ export const PREMIUM_TRIAL_BERRIES_CLEARED = new UserKeyDefinition<PremiumTrialB
 
 /** The coach marks that point at an item's "..." button, each of which leaves a dot there. */
 export const PremiumTrialItemCoachMark = Object.freeze({
-  ShareViaLink: "shareViaLink",
-  FileAttachments: "fileAttachments",
-  Archive: "archive",
+  ShareViaLink: PremiumTrialTourStop.ShareViaLink,
+  FileAttachments: PremiumTrialExploreCoachMark.FileAttachments,
+  Archive: PremiumTrialExploreCoachMark.Archive,
 } as const);
 export type PremiumTrialItemCoachMark =
   (typeof PremiumTrialItemCoachMark)[keyof typeof PremiumTrialItemCoachMark];
 
 /** The dot each item coach mark leaves on the "..." button of the item it pointed at. */
 export const ITEM_COACH_MARK_BERRIES: Record<PremiumTrialItemCoachMark, PremiumTrialBerry> = {
-  shareViaLink: PremiumTrialBerry.ShareViaLinkMoreOptions,
-  fileAttachments: PremiumTrialBerry.AttachmentsMoreOptions,
-  archive: PremiumTrialBerry.ArchiveMoreOptions,
+  [PremiumTrialItemCoachMark.ShareViaLink]: PremiumTrialBerry.ShareViaLinkMoreOptions,
+  [PremiumTrialItemCoachMark.FileAttachments]: PremiumTrialBerry.AttachmentsMoreOptions,
+  [PremiumTrialItemCoachMark.Archive]: PremiumTrialBerry.ArchiveMoreOptions,
 };
 
 /**
- * The item each item coach mark pointed at when it last opened for an account on this device. The
- * item is chosen once, as the coach mark opens, so its dot stays on that item however the list is
- * scrolled. Cleared on logout, like the vault's other per-item local data.
+ * The item each item coach mark pointed at when it last opened for an account on this device.
+ * Cleared on logout, like the vault's other per-item local data.
  */
 export const PREMIUM_TRIAL_POINTED_ITEMS = new UserKeyDefinition<
   Partial<Record<PremiumTrialItemCoachMark, CipherId>>
@@ -114,6 +112,9 @@ export class PremiumTrialBerryService {
   private readonly router = inject(Router);
   private readonly stateProvider = inject(StateProvider);
 
+  /** One stream for each user, shared by every item's menu in the list. */
+  private readonly itemMenuDotsByUser = new Map<UserId, Observable<PremiumTrialItemMenuDots>>();
+
   /**
    * Clears a tab's dot when the active user arrives on that tab: the one the popup opens on, then
    * each one they move to. For the popup's tabs to subscribe to while they show.
@@ -134,10 +135,7 @@ export class PremiumTrialBerryService {
    * the Premium features, that still has one due. Empty for anyone not in a running trial.
    */
   visible$(userId: UserId): Observable<ReadonlySet<PremiumTrialBerry>> {
-    return this.due$(userId).pipe(
-      map((steps) => new Set(steps.find((step) => step.length > 0) ?? [])),
-      distinctUntilChanged(sameBerries),
-    );
+    return this.due$(userId).pipe(map(firstDueStep), distinctUntilChanged(sameBerries));
   }
 
   /**
@@ -145,6 +143,14 @@ export class PremiumTrialBerryService {
    * dots of one feature, which show together.
    */
   private due$(userId: UserId): Observable<PremiumTrialBerry[][]> {
+    return this.dueWithPointedItems$(userId).pipe(map(({ steps }) => steps));
+  }
+
+  /** The dots that are due, grouped into steps, with the item each item coach mark pointed at. */
+  private dueWithPointedItems$(userId: UserId): Observable<{
+    steps: PremiumTrialBerry[][];
+    pointed: Partial<Record<PremiumTrialItemCoachMark, CipherId>>;
+  }> {
     // The trial is checked first: this is subscribed on every page of the popup for every user,
     // and the user's progress reads their items and Sends, which only a running trial needs.
     return this.billingAccountProfileStateService.premiumTrial$(userId).pipe(
@@ -162,14 +168,11 @@ export class PremiumTrialBerryService {
               map(([welcomeShown, tour, progress, cleared, pointed]) => {
                 const pointedAt = (feature: PremiumTrialTourStop) =>
                   (tour?.shown.includes(feature) ?? false) && !progress[feature];
-                // An item coach mark's dots are due while the item it pointed at is still in the
-                // vault and its feature is untried.
                 const pointedAtItem = (coachMark: PremiumTrialItemCoachMark) =>
                   pointed[coachMark] != null && !progress[coachMark];
                 const steps: PremiumTrialBerry[][] = [
                   welcomeShown ? [PremiumTrialBerry.Chip] : [],
                   pointedAt(PremiumTrialTourStop.Health) ? [PremiumTrialBerry.HealthTab] : [],
-                  pointedAt(PremiumTrialTourStop.ShareViaLink) &&
                   pointedAtItem(PremiumTrialItemCoachMark.ShareViaLink)
                     ? [PremiumTrialBerry.ShareViaLinkMoreOptions]
                     : [],
@@ -181,12 +184,15 @@ export class PremiumTrialBerryService {
                     ? [PremiumTrialBerry.ArchiveMoreOptions]
                     : [],
                 ];
-                return steps.map((step) =>
-                  step.filter((berry) => !(cleared ?? []).includes(berry)),
-                );
+                return {
+                  steps: steps.map((step) =>
+                    step.filter((berry) => !(cleared ?? []).includes(berry)),
+                  ),
+                  pointed,
+                };
               }),
             )
-          : of([] as PremiumTrialBerry[][]),
+          : of({ steps: [] as PremiumTrialBerry[][], pointed: {} }),
       ),
     );
   }
@@ -207,15 +213,12 @@ export class PremiumTrialBerryService {
       });
   }
 
-  /** One stream for each user, shared by every item's menu in the list. */
-  private readonly itemMenuDotsByUser = new Map<UserId, Observable<PremiumTrialItemMenuDots>>();
-
   /** The dots due on items' menus now, with the item each "..." dot belongs on. */
   itemMenuDots$(userId: UserId): Observable<PremiumTrialItemMenuDots> {
     let dots$ = this.itemMenuDotsByUser.get(userId);
     if (dots$ == null) {
-      dots$ = combineLatest([this.visible$(userId), this.pointedItems$(userId)]).pipe(
-        map(([due, pointed]) => ({ due, pointed })),
+      dots$ = this.dueWithPointedItems$(userId).pipe(
+        map(({ steps, pointed }) => ({ due: firstDueStep(steps), pointed })),
         shareReplay({ bufferSize: 1, refCount: true }),
       );
       this.itemMenuDotsByUser.set(userId, dots$);
@@ -297,6 +300,10 @@ export class BrowserPremiumTrialChipBerry implements PremiumTrialChipBerry {
   clear(userId: UserId): Promise<void> {
     return this.premiumTrialBerryService.clear(userId, PremiumTrialBerry.Chip);
   }
+}
+
+function firstDueStep(steps: PremiumTrialBerry[][]): ReadonlySet<PremiumTrialBerry> {
+  return new Set(steps.find((step) => step.length > 0) ?? []);
 }
 
 function sameBerries(

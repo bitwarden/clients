@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { provideRouter, Router } from "@angular/router";
+import { mock } from "jest-mock-extended";
 import { BehaviorSubject, defer, firstValueFrom } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -59,7 +60,7 @@ describe("PremiumTrialBerryService", () => {
   } = PremiumTrialBerry;
   const itemId = "item-1" as CipherId;
   const otherItemId = "item-2" as CipherId;
-  const liveItem = { deletedDate: null, archivedDate: null } as unknown as CipherData;
+  const liveItem = new CipherData();
   const nothingTried: PremiumTrialProgress = {
     health: false,
     shareViaLink: false,
@@ -73,6 +74,7 @@ describe("PremiumTrialBerryService", () => {
   let progress$: BehaviorSubject<PremiumTrialProgress>;
   let progressSubscriptions: number;
   let ciphers$: BehaviorSubject<Record<CipherId, CipherData>>;
+  let ciphersSubscriptions: number;
   let stateProvider: FakeStateProvider;
   let sut: PremiumTrialBerryService;
 
@@ -86,10 +88,18 @@ describe("PremiumTrialBerryService", () => {
     trial$ = new BehaviorSubject<PremiumTrial | null>(activeTrial);
     progress$ = new BehaviorSubject<PremiumTrialProgress>(nothingTried);
     progressSubscriptions = 0;
+    ciphersSubscriptions = 0;
     ciphers$ = new BehaviorSubject<Record<CipherId, CipherData>>({
       [itemId]: liveItem,
       [otherItemId]: liveItem,
     } as Record<CipherId, CipherData>);
+    const cipherService = mock<CipherService>();
+    cipherService.ciphers$.mockReturnValue(
+      defer(() => {
+        ciphersSubscriptions++;
+        return ciphers$;
+      }),
+    );
     const accountService = mockAccountServiceWith(userId);
     stateProvider = new FakeStateProvider(accountService);
 
@@ -112,7 +122,7 @@ describe("PremiumTrialBerryService", () => {
               }),
           },
         },
-        { provide: CipherService, useValue: { ciphers$: () => ciphers$ } },
+        { provide: CipherService, useValue: cipherService },
         { provide: StateProvider, useValue: stateProvider },
       ],
     });
@@ -144,6 +154,20 @@ describe("PremiumTrialBerryService", () => {
     expect(await visible()).toEqual([]);
     // The user's progress reads their items and Sends, which only a running trial needs.
     expect(progressSubscriptions).toBe(0);
+  });
+
+  it.each([
+    ["is not in a trial", null],
+    ["has a trial that ended", endedTrial],
+  ])("gives no item menu dots and does not read the items of a user who %s", async (_, trial) => {
+    trial$.next(trial);
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.Archive, itemId);
+
+    expect(await firstValueFrom(sut.itemMenuDots$(userId))).toEqual({
+      due: new Set(),
+      pointed: {},
+    });
+    expect(ciphersSubscriptions).toBe(0);
   });
 
   it("reads the user's progress once their trial is running", async () => {
@@ -285,6 +309,44 @@ describe("PremiumTrialBerryService", () => {
       await sut.clear(userId, HealthTab);
 
       expect(await visible()).toEqual([SendTab]);
+    });
+
+    it("keeps the share via link dot waiting behind the Health tab's", async () => {
+      await coachMarksShown(PremiumTrialTourStop.Health, PremiumTrialTourStop.ShareViaLink);
+      await sut.pointAt(userId, PremiumTrialItemCoachMark.ShareViaLink, itemId);
+
+      expect(await visible()).toEqual([HealthTab]);
+      await sut.clear(userId, HealthTab);
+      expect(await visible()).toEqual([ShareViaLinkMoreOptions]);
+    });
+
+    it("keeps the Send tab's dot waiting behind the share via link dot", async () => {
+      await coachMarksShown(PremiumTrialTourStop.ShareViaLink, PremiumTrialTourStop.SendFiles);
+      await sut.pointAt(userId, PremiumTrialItemCoachMark.ShareViaLink, itemId);
+
+      expect(await visible()).toEqual([ShareViaLinkMoreOptions]);
+      await sut.clear(userId, ShareViaLinkMoreOptions);
+      expect(await visible()).toEqual([SendTab]);
+    });
+
+    it("keeps the File attachments dots waiting behind the Send tab's", async () => {
+      await coachMarksShown(PremiumTrialTourStop.SendFiles);
+      await sut.pointAt(userId, PremiumTrialItemCoachMark.FileAttachments, itemId);
+
+      expect(await visible()).toEqual([SendTab]);
+      await sut.clear(userId, SendTab);
+      expect(await visible()).toEqual([AttachmentsMoreOptions, AttachmentsEdit]);
+    });
+
+    it("keeps the Archive dot waiting behind both File attachments dots", async () => {
+      await sut.pointAt(userId, PremiumTrialItemCoachMark.FileAttachments, itemId);
+      await sut.pointAt(userId, PremiumTrialItemCoachMark.Archive, itemId);
+
+      expect(await visible()).toEqual([AttachmentsMoreOptions, AttachmentsEdit]);
+      await sut.clear(userId, AttachmentsMoreOptions);
+      expect(await visible()).toEqual([AttachmentsEdit]);
+      await sut.clear(userId, AttachmentsEdit);
+      expect(await visible()).toEqual([ArchiveMoreOptions]);
     });
 
     it("moves on when the feature before is tried", async () => {
