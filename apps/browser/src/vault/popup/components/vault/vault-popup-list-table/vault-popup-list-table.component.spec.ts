@@ -27,6 +27,7 @@ import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/ciphe
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
+import { VaultSettingsService } from "@bitwarden/common/vault/abstractions/vault-settings/vault-settings.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { CipherAuthorizationService } from "@bitwarden/common/vault/services/cipher-authorization.service";
@@ -122,6 +123,7 @@ describe("VaultPopupListTableComponent", () => {
   const emptyVault$ = new BehaviorSubject<boolean>(false);
   const hasFilterApplied$ = new BehaviorSubject<boolean>(false);
   const autofillAllowed$ = new BehaviorSubject<boolean>(true);
+  const clickItemsToAutofillVaultView$ = new BehaviorSubject<boolean>(true);
   const liveAnnouncer = mock<LiveAnnouncer>();
 
   const configService = {
@@ -259,6 +261,8 @@ describe("VaultPopupListTableComponent", () => {
     hasSearchText$.next(false);
     hasFilterApplied$.next(false);
     autofillAllowed$.next(true);
+    clickItemsToAutofillVaultView$.next(true);
+    configService.getFeatureFlag$.mockReturnValue(of(false));
     compactModeEnabled$.next(false);
     cipherTypes$.next([]);
     organizations$.next([]);
@@ -303,6 +307,7 @@ describe("VaultPopupListTableComponent", () => {
         { provide: VAULT_ROW_ICON, useFactory: () => rowIcon },
         { provide: ImportUpgradeNavigationService, useValue: importUpgradeNavigationService },
         { provide: VaultPopupAutofillService, useValue: vaultPopupAutofillService },
+        { provide: VaultSettingsService, useValue: { clickItemsToAutofillVaultView$ } },
         { provide: VaultPopupItemsService, useValue: vaultPopupItemsService },
         { provide: VaultPopupLoadingService, useValue: vaultPopupLoadingService },
         { provide: VaultPopupSectionService, useValue: vaultPopupSectionService },
@@ -1524,6 +1529,48 @@ describe("VaultPopupListTableComponent", () => {
       compactModeEnabled$.next(true);
       fixture.detectChanges();
       expect(component["itemHeight"]()).toBe(53);
+    });
+  });
+
+  describe("autofill Fill chip", () => {
+    const chip = (): HTMLButtonElement | null =>
+      fixture.nativeElement.querySelector("button[bit-chip-action]");
+
+    const render = async (settingFlagOn: boolean, clickToAutofill: boolean) => {
+      configService.getFeatureFlag$.mockReturnValue(of(settingFlagOn));
+      clickItemsToAutofillVaultView$.next(clickToAutofill);
+      TestBed.resetTestingModule();
+      await createFixture();
+      autoFillCiphers$.next([makeCipher({ id: "auto-1", name: "Autofill item" })]);
+      filteredCiphers$.next([makeCipher({ id: "auto-1", name: "Autofill item" })]);
+      fixture.nativeElement.style.height = "600px";
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+
+    it("shows the chip, and the chip fills, when the flag is on and click-to-autofill is off", async () => {
+      await render(true, false);
+
+      expect(chip()).not.toBeNull();
+      expect(chip()?.getAttribute("aria-label")).toBe("autofillTitle");
+      const doAutofill = jest
+        .spyOn(component["listTableService"], "doAutofill")
+        .mockResolvedValue();
+      chip()?.click();
+      expect(doAutofill).toHaveBeenCalled();
+    });
+
+    it("shows no chip when click-to-autofill is on", async () => {
+      await render(true, true);
+
+      expect(chip()).toBeNull();
+    });
+
+    it("shows no chip when the flag is off, whatever the stored setting", async () => {
+      await render(false, false);
+
+      expect(chip()).toBeNull();
     });
   });
 

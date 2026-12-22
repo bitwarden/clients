@@ -9,12 +9,14 @@ import { BadgeSettingsServiceAbstraction } from "@bitwarden/common/autofill/serv
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { AnimationControlService } from "@bitwarden/common/platform/abstractions/animation-control.service";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ThemeType } from "@bitwarden/common/platform/enums";
 import { ThemeStateService } from "@bitwarden/common/platform/theming/theme-state.service";
 import { VaultSettingsService } from "@bitwarden/common/vault/abstractions/vault-settings/vault-settings.service";
+import { FormControlComponent } from "@bitwarden/components";
 import { VaultCopyButtonsService } from "@bitwarden/vault";
 
 import { PopupCompactModeService } from "../../../platform/popup/layout/popup-compact-mode.service";
@@ -61,6 +63,7 @@ describe("AppearanceComponent", () => {
   const enableRoutingAnimation$ = new BehaviorSubject<boolean>(true);
   const enableCompactMode$ = new BehaviorSubject<boolean>(false);
   const showQuickCopyActions$ = new BehaviorSubject<boolean>(false);
+  const clickItemsToAutofillSettingEnabled$ = new BehaviorSubject<boolean>(true);
   const hasPremiumFromAnySource$ = new BehaviorSubject<boolean>(false);
   const setSelectedTheme = jest.fn().mockResolvedValue(undefined);
   const setShowFavicons = jest.fn().mockResolvedValue(undefined);
@@ -69,6 +72,7 @@ describe("AppearanceComponent", () => {
   const setEnableCompactMode = jest.fn().mockResolvedValue(undefined);
   const setShowQuickCopyActions = jest.fn().mockResolvedValue(undefined);
   const setShowAtRiskPasswordNotifications = jest.fn().mockResolvedValue(undefined);
+  const setClickItemsToAutofillVaultView = jest.fn().mockResolvedValue(undefined);
 
   const mockWidthService: Partial<PopupSizeService> = {
     width$: new BehaviorSubject("default"),
@@ -81,6 +85,9 @@ describe("AppearanceComponent", () => {
     setEnableBadgeCounter.mockClear();
     setEnableRoutingAnimation.mockClear();
     setShowAtRiskPasswordNotifications.mockClear();
+    setClickItemsToAutofillVaultView.mockClear();
+    clickItemsToAutofillSettingEnabled$.next(true);
+    hasPremiumFromAnySource$.next(false);
 
     await TestBed.configureTestingModule({
       imports: [AppearanceComponent],
@@ -117,8 +124,14 @@ describe("AppearanceComponent", () => {
           provide: VaultSettingsService,
           useValue: {
             showAtRiskPasswordNotifications$: of(true),
+            clickItemsToAutofillVaultView$: of(true),
+            setClickItemsToAutofillVaultView,
             setShowAtRiskPasswordNotifications,
           },
+        },
+        {
+          provide: ConfigService,
+          useValue: { getFeatureFlag$: () => clickItemsToAutofillSettingEnabled$ },
         },
         {
           provide: AccountService,
@@ -163,6 +176,7 @@ describe("AppearanceComponent", () => {
       enableCompactMode: false,
       showQuickCopyActions: false,
       width: "default",
+      clickItemsToAutofillVaultView: true,
       showAtRiskNotifications: true,
     });
   });
@@ -209,6 +223,58 @@ describe("AppearanceComponent", () => {
 
       expect(mockWidthService.setWidth).toHaveBeenCalledWith("wide");
     });
+  });
+
+  describe("clickItemsToAutofillVaultView", () => {
+    it("loads the stored setting into the form", async () => {
+      await component.ngOnInit();
+
+      expect(component.appearanceForm.controls.clickItemsToAutofillVaultView.value).toBe(true);
+    });
+
+    it("updates the clickItemsToAutofillVaultView setting when changed", async () => {
+      await component.ngOnInit();
+
+      component.appearanceForm.controls.clickItemsToAutofillVaultView.setValue(false);
+
+      expect(setClickItemsToAutofillVaultView).toHaveBeenCalledWith(false);
+    });
+
+    const checkbox = () =>
+      fixture.debugElement.query(By.css('input[formControlName="clickItemsToAutofillVaultView"]'));
+    const marginDisabled = (formControlName: string) =>
+      fixture.debugElement
+        .queryAll(By.directive(FormControlComponent))
+        .find((c) => c.query(By.css(`input[formControlName="${formControlName}"]`)))
+        ?.componentInstance.base.disableMargin();
+
+    it("renders the checkbox when the flag is on", () => {
+      expect(checkbox()).not.toBeNull();
+    });
+
+    it("hides the checkbox when the flag is off", () => {
+      clickItemsToAutofillSettingEnabled$.next(false);
+      fixture.detectChanges();
+
+      expect(checkbox()).toBeNull();
+    });
+
+    it.each([
+      { flag: true, premium: false, quickCopy: false, click: true },
+      { flag: true, premium: true, quickCopy: false, click: false },
+      { flag: false, premium: false, quickCopy: true, click: undefined },
+      { flag: false, premium: true, quickCopy: false, click: undefined },
+    ])(
+      "only removes the bottom margin from the last checkbox (flag $flag, premium $premium)",
+      ({ flag, premium, quickCopy, click }) => {
+        clickItemsToAutofillSettingEnabled$.next(flag);
+        hasPremiumFromAnySource$.next(premium);
+        fixture.detectChanges();
+
+        expect(marginDisabled("showQuickCopyActions")).toBe(quickCopy);
+        expect(marginDisabled("clickItemsToAutofillVaultView")).toBe(click);
+      },
+    );
   });
 
   describe("showAtRiskNotifications", () => {

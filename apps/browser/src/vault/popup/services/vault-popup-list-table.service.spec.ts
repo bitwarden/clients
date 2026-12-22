@@ -4,8 +4,10 @@ import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject, firstValueFrom, map, of, Subject } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { VaultSettingsService } from "@bitwarden/common/vault/abstractions/vault-settings/vault-settings.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { SearchTextDebounceInterval } from "@bitwarden/common/vault/services/search.service";
 import { CipherViewLikeUtils } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
@@ -45,6 +47,8 @@ describe("VaultPopupListTableService", () => {
   const applyScopedFilter = jest.fn();
 
   const currentTabIsOnBlocklist$ = new BehaviorSubject<boolean>(false);
+  const clickItemsToAutofillVaultView$ = new BehaviorSubject<boolean>(true);
+  const clickItemsToAutofillSettingEnabled$ = new BehaviorSubject<boolean>(true);
   /** The chip selection, as the table's `filterValues` reports it. */
   const selectedFilters$ = new BehaviorSubject<{
     cipherType: CipherType | null;
@@ -70,6 +74,8 @@ describe("VaultPopupListTableService", () => {
     hasFilterApplied$.next(false);
     autofillAllowed$.next(true);
     currentTabIsOnBlocklist$.next(false);
+    clickItemsToAutofillVaultView$.next(true);
+    clickItemsToAutofillSettingEnabled$.next(true);
     selectedFilters$.next({ cipherType: null, organization: [], collection: [], folder: [] });
     memberOrganizations$.next([]);
 
@@ -109,6 +115,14 @@ describe("VaultPopupListTableService", () => {
         { provide: DialogService, useValue: mock<DialogService>() },
         { provide: Router, useValue: router },
         { provide: VaultPopupAutofillService, useValue: vaultPopupAutofillService },
+        {
+          provide: VaultSettingsService,
+          useValue: { clickItemsToAutofillVaultView$ },
+        },
+        {
+          provide: ConfigService,
+          useValue: { getFeatureFlag$: () => clickItemsToAutofillSettingEnabled$ },
+        },
         {
           provide: VaultPopupListTableFiltersService,
           useValue: {
@@ -473,6 +487,57 @@ describe("VaultPopupListTableService", () => {
           showAutofillInMenu: true,
           showViewInMenu: false,
         });
+      });
+
+      it("views on click and shows the Fill chip when click-to-autofill is off", async () => {
+        clickItemsToAutofillVaultView$.next(false);
+        expect(autofillRow()).toMatchObject({
+          primaryAutofill: false,
+          showFillOnHover: false,
+          showAutofillBadge: true,
+          showLaunch: false,
+          showAutofillInMenu: false,
+          showViewInMenu: false,
+        });
+      });
+
+      it("ignores a stored click-to-autofill off and keeps click-to-autofill when the flag is off", async () => {
+        clickItemsToAutofillSettingEnabled$.next(false);
+        clickItemsToAutofillVaultView$.next(false);
+        expect(autofillRow()).toMatchObject({
+          primaryAutofill: true,
+          showFillOnHover: true,
+          showAutofillBadge: false,
+          showLaunch: false,
+          showAutofillInMenu: false,
+          showViewInMenu: true,
+        });
+      });
+
+      it("honors a stored click-to-autofill off when the flag is on", async () => {
+        clickItemsToAutofillSettingEnabled$.next(true);
+        clickItemsToAutofillVaultView$.next(false);
+        expect(autofillRow()).toMatchObject({ primaryAutofill: false, showAutofillBadge: true });
+      });
+
+      it("does not show the Fill chip when click-to-autofill is on", async () => {
+        expect(autofillRow()).toMatchObject({ showAutofillBadge: false });
+      });
+
+      it("does not change favorites/all-items rows when click-to-autofill is off", async () => {
+        clickItemsToAutofillVaultView$.next(false);
+        expect(sectionRow("favorites")).toMatchObject({
+          primaryAutofill: false,
+          showAutofillBadge: false,
+          showLaunch: true,
+          showAutofillInMenu: true,
+        });
+      });
+
+      it("shows no Fill chip when the current URI is blocked and click-to-autofill is off", async () => {
+        clickItemsToAutofillVaultView$.next(false);
+        currentTabIsOnBlocklist$.next(true);
+        expect(autofillRow()).toMatchObject({ primaryAutofill: false, showAutofillBadge: false });
       });
 
       it("never fills on click when the current URI is blocked", async () => {

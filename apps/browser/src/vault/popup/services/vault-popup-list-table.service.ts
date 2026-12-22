@@ -18,9 +18,12 @@ import {
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { CipherId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { VaultSettingsService } from "@bitwarden/common/vault/abstractions/vault-settings/vault-settings.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { SearchTextDebounceInterval } from "@bitwarden/common/vault/services/search.service";
 import {
@@ -64,6 +67,8 @@ export interface VaultRowActions {
   primaryAutofill: boolean;
   /** Reveal the "Fill" text on hover. */
   showFillOnHover: boolean;
+  /** Show the standalone primary "Fill" chip, when click-to-autofill is off. */
+  showAutofillBadge: boolean;
   /** Show the launch-in-new-tab button (still gated on the cipher being launchable). */
   showLaunch: boolean;
   /** Show the quick copy actions. */
@@ -86,6 +91,7 @@ export type VaultTableRow = {
 /** Inputs that decide a row's action affordances. */
 interface RowActionContext {
   currentUriIsBlocked: boolean;
+  clickItemsToAutofillVaultView: boolean;
 }
 
 /**
@@ -107,6 +113,8 @@ export class VaultPopupListTableService {
   private readonly router = inject(Router);
   private readonly vaultPopupAutofillService = inject(VaultPopupAutofillService);
   private readonly listFiltersService = inject(VaultPopupListTableFiltersService);
+  private readonly vaultSettingsService = inject(VaultSettingsService);
+  private readonly configService = inject(ConfigService);
 
   /**
    * The vault the page's `:vaultId` route segment narrows to.
@@ -165,15 +173,22 @@ export class VaultPopupListTableService {
   );
 
   /**
-   * The inputs that decide each row's action affordances. The `startWith` default keeps
-   * {@link rows$} emitting promptly: the blocklist stream resolves asynchronously, so without a
-   * seed the whole list would wait on it before first render.
+   * The inputs that decide each row's action affordances. The blocklist `startWith` default
+   * keeps {@link rows$} emitting promptly: that stream resolves asynchronously, so without a seed
+   * the whole list would wait on it before first render. The setting and its flag are not seeded,
+   * so rows never render with a guessed click action that could fill the page in View mode.
    */
-  private readonly rowActionContext$: Observable<RowActionContext> =
-    this.vaultPopupAutofillService.currentTabIsOnBlocklist$.pipe(
-      startWith(false),
-      map((currentUriIsBlocked) => ({ currentUriIsBlocked })),
-    );
+  private readonly rowActionContext$: Observable<RowActionContext> = combineLatest([
+    this.vaultPopupAutofillService.currentTabIsOnBlocklist$.pipe(startWith(false)),
+    this.vaultSettingsService.clickItemsToAutofillVaultView$,
+    this.configService.getFeatureFlag$(FeatureFlag.PM41453_ClickItemsToAutofillSetting),
+  ]).pipe(
+    map(([currentUriIsBlocked, clickItemsToAutofillVaultView, settingEnabled]) => ({
+      currentUriIsBlocked,
+      // With the flag off the stored setting is ignored and rows always autofill on click.
+      clickItemsToAutofillVaultView: settingEnabled ? clickItemsToAutofillVaultView : true,
+    })),
+  );
 
   /**
    * The rows to render, in display order. When a search is active the list collapses to a single
@@ -290,15 +305,20 @@ export class VaultPopupListTableService {
   private resolveActions(
     cipher: PopupCipherViewLike,
     section: VaultSection,
-    { currentUriIsBlocked }: RowActionContext,
+    { currentUriIsBlocked, clickItemsToAutofillVaultView }: RowActionContext,
   ): VaultRowActions {
     const isAutofill = section === "autofill";
     // The list swaps a revealed view in for its restricted row, so a restricted row has nothing
     // revealed: the server withholds its credentials.
     const gated = RestrictedCipherPolicy.isRestricted(cipher as CipherViewLike);
 
-    // Whether clicking the row autofills: the autofill section fills unless the URI is blocked.
-    const primaryAutofill = !gated && isAutofill && !currentUriIsBlocked;
+    // Whether clicking the row autofills: the autofill section fills when the user's
+    // click-to-autofill setting is on, and never when the URI is blocked.
+    const primaryAutofill =
+      !gated && isAutofill && !currentUriIsBlocked && clickItemsToAutofillVaultView;
+    // Standalone "Fill" chip: autofill rows when click-to-autofill is off and the URI isn't blocked.
+    const showAutofillBadge =
+      !gated && isAutofill && !currentUriIsBlocked && !clickItemsToAutofillVaultView;
 
     const login = CipherViewLikeUtils.getLogin(cipher as CipherViewLike);
     const titleBase = primaryAutofill ? "autofillTitle" : "viewItemTitle";
@@ -306,9 +326,11 @@ export class VaultPopupListTableService {
     return {
       primaryAutofill,
       showFillOnHover: primaryAutofill,
+      showAutofillBadge,
       showLaunch: !isAutofill && !gated,
       showCopyActions: !gated,
-      showAutofillInMenu: !gated && !primaryAutofill,
+      // The chip already offers autofill, so the menu doesn't repeat it.
+      showAutofillInMenu: !gated && !primaryAutofill && !showAutofillBadge,
       showViewInMenu: primaryAutofill,
       // Name the login's username field in the label when it has one.
       titleKey: login?.username != null ? `${titleBase}WithField` : titleBase,
