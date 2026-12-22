@@ -1,5 +1,5 @@
 import { LiveAnnouncer } from "@angular/cdk/a11y";
-import { ChangeDetectionStrategy, Component, input, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input, output, signal } from "@angular/core";
 import { ComponentFixture, TestBed, fakeAsync, tick } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
@@ -61,8 +61,8 @@ import {
   VaultsNavViewModel,
 } from "@bitwarden/vault";
 
-import { PremiumTrialBerryAnchorComponent } from "../../../../../billing/popup/premium-trial/premium-trial-berry-anchor.component";
 import { PremiumTrialEmptyVaultService } from "../../../../../billing/popup/premium-trial/premium-trial-empty-vault.service";
+import { PremiumTrialImportItemsComponent } from "../../../../../billing/popup/premium-trial/premium-trial-import-items.component";
 import { ImportUpgradeNavigationService } from "../../../../../tools/popup/settings/import/import-upgrade-navigation.service";
 import { VaultPopupAutofillService } from "../../../services/vault-popup-autofill.service";
 import { VaultPopupItemsService } from "../../../services/vault-popup-items.service";
@@ -112,12 +112,12 @@ class TestRowIconComponent {
 }
 
 @Component({
-  selector: "app-premium-trial-berry-anchor",
+  selector: "app-premium-trial-import-items",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<ng-content></ng-content>`,
+  template: "",
 })
-class TestPremiumTrialBerryAnchorComponent {
-  readonly berry = input<string | null>();
+class TestPremiumTrialImportItemsComponent {
+  readonly selected = output<void>();
 }
 
 describe("VaultPopupListTableComponent", () => {
@@ -375,8 +375,8 @@ describe("VaultPopupListTableComponent", () => {
       ],
     })
       .overrideComponent(VaultPopupListTableComponent, {
-        remove: { imports: [PremiumTrialBerryAnchorComponent] },
-        add: { imports: [TestPremiumTrialBerryAnchorComponent] },
+        remove: { imports: [PremiumTrialImportItemsComponent] },
+        add: { imports: [TestPremiumTrialImportItemsComponent] },
       })
       .compileComponents();
 
@@ -575,12 +575,14 @@ describe("VaultPopupListTableComponent", () => {
     });
 
     describe("for a user in a reverse Premium trial", () => {
-      const importButtonType = () => {
-        const button = fixture.debugElement
+      const vaultImportButton = () =>
+        fixture.debugElement
           .queryAll(By.directive(ButtonComponent))
           .find((el) => el.nativeElement.textContent.includes("importItems"));
-        return button!.injector.get(BaseButtonDirective).buttonType();
-      };
+      const vaultImportButtonType = () =>
+        vaultImportButton()!.injector.get(BaseButtonDirective).buttonType();
+      const trialImportItems = () =>
+        fixture.debugElement.query(By.directive(TestPremiumTrialImportItemsComponent));
 
       const showEmptyPersonalVault = () => {
         nav$.next({ vaults: [], organizationDataOwnership: false });
@@ -591,7 +593,7 @@ describe("VaultPopupListTableComponent", () => {
         fixture.detectChanges();
       };
 
-      it("shows the trial's wording and a primary import button", () => {
+      it("shows the trial's wording and the trial's Import items button", () => {
         trialEmptyVaultCopy$.next({ title: "Trial title", description: "Trial description" });
         showEmptyPersonalVault();
 
@@ -599,7 +601,8 @@ describe("VaultPopupListTableComponent", () => {
         expect(text).toContain("Trial title");
         expect(text).toContain("Trial description");
         expect(text).not.toContain("noItemsInMyVault");
-        expect(importButtonType()).toBe("primary");
+        expect(trialImportItems()).not.toBeNull();
+        expect(vaultImportButton()).toBeUndefined();
       });
 
       it("shows the trial's wording when every vault is empty", () => {
@@ -614,7 +617,8 @@ describe("VaultPopupListTableComponent", () => {
         const text = fixture.nativeElement.textContent;
         expect(text).toContain("Trial title");
         expect(text).not.toContain("noItemsInVaults");
-        expect(importButtonType()).toBe("primary");
+        expect(trialImportItems()).not.toBeNull();
+        expect(vaultImportButton()).toBeUndefined();
       });
 
       it("leaves an empty organization vault alone", () => {
@@ -632,23 +636,20 @@ describe("VaultPopupListTableComponent", () => {
         const text = fixture.nativeElement.textContent;
         expect(text).toContain("noItemsInOrganizationVault");
         expect(text).not.toContain("Trial title");
-        expect(importButtonType()).toBe("secondary");
-        expect(
-          fixture.debugElement
-            .query(By.directive(TestPremiumTrialBerryAnchorComponent))
-            .componentInstance.berry(),
-        ).toBeNull();
+        expect(vaultImportButtonType()).toBe("secondary");
+        expect(trialImportItems()).toBeNull();
       });
 
-      it("gives the import button the Import items dot in an empty vault", () => {
+      it("opens the importer when the trial's Import items button is selected", () => {
         trialEmptyVaultCopy$.next({ title: "Trial title", description: "Trial description" });
         showEmptyPersonalVault();
+        const navigateToImport = jest.spyOn(component, "navigateToImport").mockResolvedValue();
 
-        expect(
-          fixture.debugElement
-            .query(By.directive(TestPremiumTrialBerryAnchorComponent))
-            .componentInstance.berry(),
-        ).toBe("importItems");
+        (
+          trialImportItems().componentInstance as TestPremiumTrialImportItemsComponent
+        ).selected.emit();
+
+        expect(navigateToImport).toHaveBeenCalledTimes(1);
       });
 
       it("leaves an empty My vault alone when the account has organization items", () => {
@@ -663,16 +664,18 @@ describe("VaultPopupListTableComponent", () => {
         const text = fixture.nativeElement.textContent;
         expect(text).toContain("noItemsInMyVault");
         expect(text).not.toContain("Trial title");
-        expect(importButtonType()).toBe("secondary");
+        expect(vaultImportButtonType()).toBe("secondary");
+        expect(trialImportItems()).toBeNull();
       });
 
-      it("shows the standard wording and a secondary import button to anyone else", () => {
+      it("shows the standard wording and Vault's Import items button to anyone else", () => {
         showEmptyPersonalVault();
 
         const text = fixture.nativeElement.textContent;
         expect(text).toContain("noItemsInMyVault");
         expect(text).not.toContain("Trial title");
-        expect(importButtonType()).toBe("secondary");
+        expect(vaultImportButtonType()).toBe("secondary");
+        expect(trialImportItems()).toBeNull();
       });
     });
 

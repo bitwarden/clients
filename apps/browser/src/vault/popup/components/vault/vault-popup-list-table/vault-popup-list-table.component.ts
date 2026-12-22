@@ -81,8 +81,8 @@ import {
   VaultScopeType,
 } from "@bitwarden/vault";
 
-import { PremiumTrialBerryAnchorComponent } from "../../../../../billing/popup/premium-trial/premium-trial-berry-anchor.component";
 import { PremiumTrialEmptyVaultService } from "../../../../../billing/popup/premium-trial/premium-trial-empty-vault.service";
+import { PremiumTrialImportItemsComponent } from "../../../../../billing/popup/premium-trial/premium-trial-import-items.component";
 import BrowserPopupUtils from "../../../../../platform/browser/browser-popup-utils";
 import { ImportUpgradeNavigationService } from "../../../../../tools/popup/settings/import/import-upgrade-navigation.service";
 import { VaultPopupAutofillService } from "../../../services/vault-popup-autofill.service";
@@ -166,7 +166,7 @@ function contributedFilter(filter: VaultItemFilter | null): VaultItemFilter | nu
     SvgComponent,
     TypographyModule,
     EmptyVaultComponent,
-    PremiumTrialBerryAnchorComponent,
+    PremiumTrialImportItemsComponent,
     ItemCopyActionsComponent,
     ItemMoreOptionsComponent,
     VaultRowSubtitleComponent,
