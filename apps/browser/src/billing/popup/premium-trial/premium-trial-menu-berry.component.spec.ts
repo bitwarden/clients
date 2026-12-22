@@ -152,6 +152,16 @@ describe("PremiumTrialMenuBerryComponent", () => {
     expect(premiumTrialBerryService.clear).not.toHaveBeenCalled();
   });
 
+  it("clears the Edit dot when Edit is selected", async () => {
+    dots$.next(dots([AttachmentsEdit]));
+    await render();
+
+    button("edit").click();
+    await fixture.whenStable();
+
+    expect(premiumTrialBerryService.clear).toHaveBeenCalledWith("user-1", AttachmentsEdit);
+  });
+
   it('gives each item\'s "..." button to coach marks, while it is on screen', async () => {
     await render();
 
