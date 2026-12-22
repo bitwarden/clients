@@ -7,12 +7,16 @@ import {
   firstValueFrom,
   from,
   map,
+  merge,
   Observable,
   of,
+  skip,
   startWith,
   Subject,
   switchMap,
+  takeUntil,
   tap,
+  timer,
 } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
@@ -22,6 +26,7 @@ import { KeyService } from "@bitwarden/key-management";
 import { EncArrayBuffer, EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { Measurement, PerfTrackGroup } from "@bitwarden/logging";
 import { CipherListView } from "@bitwarden/sdk-internal";
+import { StateProvider } from "@bitwarden/state";
 
 import { ApiService } from "../../abstractions/api.service";
 import { AccountService } from "../../auth/abstractions/account.service";
@@ -34,7 +39,6 @@ import { I18nService } from "../../platform/abstractions/i18n.service";
 import { LogService } from "../../platform/abstractions/log.service";
 import { uuidAsString } from "../../platform/abstractions/sdk/sdk.service";
 import { FileUploadType } from "../../platform/enums";
-import { StateProvider } from "../../platform/state";
 import { CipherId, CollectionId, OrganizationId, UserId } from "../../types/guid";
 import { OrgKey, UserKey } from "../../types/key";
 import { filterOutNullish, perUserCache$ } from "../../vault/utils/observable-utilities";
@@ -66,6 +70,9 @@ import {
   FAILED_DECRYPTED_CIPHERS,
   LOCAL_DATA_KEY,
 } from "./key-state/ciphers.state";
+
+/** How long cleared views may stay empty before they are loaded again. */
+export const CLEARED_VIEWS_RECOVERY_MS = 5000;
 
 const PERF_TRACK_GROUP = PerfTrackGroup.Unlock;
 const PERF_TRACK = "Vault Items";
@@ -287,10 +294,34 @@ export class CipherService implements CipherServiceAbstraction {
   }
 
   private redecryptTrigger$(userId: UserId): Observable<void> {
-    return this.redecryptCipherViewsForUser$.pipe(
-      filter((id) => id === userId),
+    const requested$ = this.redecryptCipherViewsForUser$.pipe(filter((id) => id === userId));
+
+    return merge(requested$, this.clearedWithoutChange$(userId, requested$)).pipe(
       map((): void => undefined),
       startWith(undefined),
+    );
+  }
+
+  /**
+   * Emits when the views were cleared and nothing decrypted them again. A write of identical data
+   * does this in the extension: chrome.storage.onChanged only fires when the value changes.
+   * https://developer.chrome.com/docs/extensions/reference/api/storage#event-onChanged
+   *
+   *   clear -> write -> onChanged -> decrypt         timer cancelled
+   *   clear -> identical write -> (no onChanged)     timer fires -> decrypt
+   */
+  private clearedWithoutChange$(
+    userId: UserId,
+    requested$: Observable<UserId>,
+  ): Observable<unknown> {
+    // Skips the replayed current value.
+    const changed$ = this.encryptedCiphersState(userId).state$.pipe(skip(1));
+
+    return this.clearCipherViewsForUser$.pipe(
+      filter((id) => id === userId),
+      switchMap(() =>
+        timer(CLEARED_VIEWS_RECOVERY_MS).pipe(takeUntil(merge(changed$, requested$))),
+      ),
     );
   }
 
@@ -1247,6 +1278,23 @@ export class CipherService implements CipherServiceAbstraction {
       return stored;
     }
 
+    // Bug: saving identical data leaves the decrypted views null, and the popup keeps loading.
+    // E.g. two notifications for one cipher both fetch and save the same version:
+    //   save 1: clear views -> write -> onChanged -> decrypt views
+    //   save 2: clear views -> identical write -> no onChanged, views stay null
+    // chrome.storage only fires onChanged when the value changes:
+    // https://developer.chrome.com/docs/extensions/reference/api/storage#event-onChanged
+    //
+    // Workaround: skip both the clear and the write when every cipher is already stored. The stored
+    // copy went through JSON, which changes key order, so the incoming one does too before comparing.
+    // The check and the write are not atomic: overlapping saves can still both write.
+    const isStored = (c: CipherData) =>
+      JSON.stringify(stored[c.id as CipherId]) ===
+      JSON.stringify(CipherData.fromJSON(JSON.parse(JSON.stringify(c))));
+    if (ciphers.length > 0 && ciphers.every(isStored)) {
+      return stored;
+    }
+
     const kept: CipherId[] = [];
     const res = await this.updateEncryptedCipherState((current) => {
       ciphers.forEach((c) => {
@@ -1297,17 +1345,32 @@ export class CipherService implements CipherServiceAbstraction {
 
     await this.clearCache(userId);
 
-    const updatedCiphers = await this.stateProvider
-      .getUser(userId, ENCRYPTED_CIPHERS)
-      .update((current) => {
-        const result = update(current ?? {});
-        return result;
-      });
+    // Some storage, e.g. chrome.storage in the extension, emits nothing when the written value is
+    // identical. Then nothing decrypts the cleared views again, so detect that case here.
+    // `state$` replays the current value, so `skip(1)` counts only emissions after this point.
+    let stateEmitted = false;
+    const watch = this.encryptedCiphersState(userId)
+      .state$.pipe(skip(1))
+      .subscribe(() => (stateEmitted = true));
 
-    // Some state storage providers (e.g. Electron) don't update the state immediately, wait for next tick
-    // Otherwise, subscribers to cipherViews$ can get stale data
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    return updatedCiphers;
+    try {
+      const updatedCiphers = await this.stateProvider
+        .getUser(userId, ENCRYPTED_CIPHERS)
+        .update((current) => {
+          const result = update(current ?? {});
+          return result;
+        });
+
+      // Some state storage providers (e.g. Electron) don't update the state immediately, wait for next tick
+      // Otherwise, subscribers to cipherViews$ can get stale data
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      if (!stateEmitted) {
+        this.redecryptCipherViewsForUser$.next(userId);
+      }
+      return updatedCiphers;
+    } finally {
+      watch.unsubscribe();
+    }
   }
 
   async clear(userId?: UserId): Promise<void> {
