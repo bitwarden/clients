@@ -119,10 +119,9 @@ describe("PremiumTrialHubComponent", () => {
 
   it.each([
     [30, 1],
-    [29, 2],
-    [25, 6],
-    [3, 28],
-    [1, 30],
+    [25, 5],
+    [2, 28],
+    [1, 29],
     [31, 1],
     [-1, 30],
   ])("shows the day of the trial: %i days remaining is day %i of 30", async (days, day) => {
@@ -141,7 +140,7 @@ describe("PremiumTrialHubComponent", () => {
     await render();
 
     expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
-      "premiumTrialHubSubtitle:5:14",
+      "premiumTrialHubSubtitle:4:14",
     );
   });
 
