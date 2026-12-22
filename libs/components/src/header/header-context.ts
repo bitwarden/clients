@@ -1,9 +1,4 @@
-import { computed, inject, Injectable, Signal, signal, ViewContainerRef } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
-import { of } from "rxjs";
-
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
+import { computed, Injectable, Signal, signal, ViewContainerRef } from "@angular/core";
 
 /**
  * Coordinates `bit-header` with a `bit-breadcrumbs` projected into it.
@@ -16,19 +11,6 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
  */
 @Injectable()
 export class HeaderContext {
-  private readonly configService = inject(ConfigService, { optional: true });
-
-  /**
-   * Whether a projected `bit-breadcrumbs` should promote its active crumb to the page `<h1>`.
-   *
-   * Remove when the VFO1 flag is removed — promotion then follows solely from the presence of a
-   * `HeaderContext`.
-   */
-  readonly promoteActiveBreadcrumb = toSignal(
-    this.configService?.getFeatureFlag$(FeatureFlag.VFO1Foundation) ?? of(false),
-    { initialValue: false },
-  );
-
   private readonly promotedHeading = signal<Signal<boolean> | undefined>(undefined);
 
   private readonly titleSuffixOutletSource = signal<

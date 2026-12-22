@@ -23,7 +23,6 @@ import { KeyService } from "@bitwarden/key-management";
 import { EncryptService, EncString } from "@bitwarden/legacy-crypto";
 import { LogService } from "@bitwarden/logging";
 import { CartSummaryComponent } from "@bitwarden/pricing";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { AccountBillingClient } from "../../../clients/account-billing.client";
 import { SubscriberBillingClient } from "../../../clients/subscriber-billing.client";
@@ -207,10 +206,6 @@ describe("PremiumOrgUpgradePaymentComponent", () => {
         {
           provide: SyncService,
           useValue: { fullSync: jest.fn().mockResolvedValue(undefined) },
-        },
-        {
-          provide: Vfo1TerminologyService,
-          useValue: { enabled: () => false, iconClass: (icon: string) => icon },
         },
       ],
     })

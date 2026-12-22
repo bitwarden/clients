@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Enw'r ffolder"
   },
-  "folderHintText": {
-    "message": "Gallwch nythu ffolder drwy ychwanegu enw ffolder arall wedi'i olynu gan \"/\". Enghraifft: Cymdeithasol/Fforymau"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Dim ffolderi wedi'u hychwanegu"
-  },
-  "createFoldersToOrganize": {
-    "message": "Crëwch ffolderi i drefnu eich eitemau cist"
   },
   "deleteFolderPermanently": {
     "message": "Ydych chi'n siŵr eich bod am ddileu'r ffolder hwn yn barhaol?"
@@ -727,6 +718,12 @@
   "archiveVerb": {
     "message": "Archifo",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
   },
   "unArchive": {
     "message": "Dad-archifo"
@@ -1378,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "Gweld $ITEMNAME$, yn agor mewn ffenestr newydd",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "Eitem Newydd, yn agor mewn ffenestr newydd",
@@ -1456,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "Gwaith gwych! Cymeroch y camau i wneud chi a $ORGANIZATION$ yn fwy diogel.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "Diolch am wneud $ORGANIZATION$ yn fwy diogel. Mae gennych $TASK_COUNT$ mwy o gyfrineiriau i'w diweddaru.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1472,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "Newid y cyfrinair nesaf",
@@ -1534,6 +1531,15 @@
   },
   "aboutFillAssistLabelV2": {
     "message": "Am gymorth llenwi"
+  },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Autofill now works on more sites"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "Fill assist is now on. It uses rules built for popular sites' login pages to help Bitwarden autofill more reliably. You can turn it off anytime in Settings."
+  },
+  "goToSettings": {
+    "message": "Go to Settings"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "Caniatáu i wefannau eithrio meysydd i'w llenwi'n awtomatig"
@@ -1704,6 +1710,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -1715,15 +1724,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -1831,6 +1831,10 @@
     "message": "RHYBUDD",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "Rhybudd",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1871,9 +1875,6 @@
   "bitwardenForBusinessPageDesc": {
     "message": "Mae Bitwarden ar gyfer Busnes yn gadael i chi rannu eitemau eich cist ag eraill trwy ddefnyddio sefydliad. Dysgwch fwy ar wefan bitwarden.com."
   },
-  "moveToOrganization": {
-    "message": "Symud i sefydliad"
-  },
   "movedItemToOrg": {
     "message": "Symudwyd $ITEMNAME$ i $ORGNAME$",
     "placeholders": {
@@ -1898,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "Diweddarwch eich gosodiadau cryptio"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "Bydd y gosodiadau cryptio newydd a argymhellir yn gwella diogelwch eich cyfrif. Rhowch eich prif gyfrinair i ddiweddaru nawr."
@@ -2956,6 +2966,18 @@
   "selectRow": {
     "message": "Dewis rhes"
   },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
+  },
   "showingItemRange": {
     "message": "Yn dangos $START$ - $END$ o $TOTAL$",
     "placeholders": {
@@ -3051,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ canlyniad",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "Nid oes hidlwyr yn cyfateb i “$SEARCH$”",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "Clirio chwiliad"
@@ -3078,6 +3100,9 @@
   "selectedLowercase": {
     "message": "wedi'i ddewis",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "Gweithredoedd swmp"
@@ -3719,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "Mae eich cyfrinair ar gyfer y safle hwn mewn perygl. Mae $ORGANIZATION$ wedi gofyn i chi ei newid.",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "Mae eich cyfrinair ar gyfer y safle hwn mewn perygl. Mae $ORGANIZATION$ wedi gofyn i chi lywio i osodiadau eich cyfrif a'i newid.",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "Adolygu a newid un cyfrinair mewn perygl"
@@ -3866,6 +3891,14 @@
   },
   "sendTypeFile": {
     "message": "Ffeil"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send files without the risk",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Item"
@@ -6897,9 +6930,6 @@
   "autofillSuggestionsTip": {
     "message": "Cadwch eitem fewngofnodi i'w llewni'n awtomatig ar y wefan hon"
   },
-  "yourVaultIsEmpty": {
-    "message": "Mae eich cist yn wag"
-  },
   "noItemsMatchSearch": {
     "message": "Nid oes eitemau yn cyfateb i'ch chwiliad"
   },
@@ -7151,39 +7181,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Casgliad $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Fy ffolder $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Ffolder $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Perchennog $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7293,21 +7296,6 @@
   "filters": {
     "message": "Hidlwyr"
   },
-  "filterVault": {
-    "message": "Hidlo'r gell"
-  },
-  "filterApplied": {
-    "message": "Un hidlydd wedi'i gymhwyso"
-  },
-  "filterAppliedPlural": {
-    "message": "$COUNT$ hidlydd wedi'u cymhwyso",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "Manylion personol"
   },
@@ -7335,6 +7323,30 @@
   },
   "authenticatorKey": {
     "message": "Allwedd dilysu"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
   },
   "autofillOptions": {
     "message": "Opsiynau llenwi awtomatig"
@@ -7369,6 +7381,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Gwefan wedi'i hychwanegu"
@@ -7465,14 +7481,8 @@
   "assign": {
     "message": "Neilltuo"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Dim ond aelodau o'r sefydliad sydd â mynediad at y casgliadau hyn fydd yn gallu gweld yr eitem."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Dim ond aelodau cist sydd â mynediad at y ffolderi a rennir hyn fydd yn gallu gweld yr eitem."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Dim ond aelodau o'r sefydliad sydd â mynediad at y casgliadau hyn fydd yn gallu gweld yr eitemau."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Dim ond aelodau cist sydd â mynediad at y ffolderi a rennir hyn fydd yn gallu gweld yr eitemau."
@@ -7575,23 +7585,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Dewiswch gasgliadau i'w neilltuo"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "Bydd 1 eitem yn cael ei throsglwyddo'n barhaol i'r sefydliad a ddewiswyd. Ni fyddwch bellach yn berchen ar yr eitem hon."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "Bydd 1 eitem yn cael ei throsglwyddo'n barhaol i'r gist a ddewiswyd. Ni fyddwch bellach yn berchen ar yr eitem hon."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "Bydd $PERSONAL_ITEMS_COUNT$ eitem yn cael eu trosglwyddo'n barhaol i'r sefydliad a ddewiswyd. Ni fyddwch bellach yn berchen ar yr eitemau hyn.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "Bydd $PERSONAL_ITEMS_COUNT$ eitem yn cael eu trosglwyddo'n barhaol i'r gist a ddewiswyd. Ni fyddwch bellach yn berchen ar yr eitemau hyn.",
@@ -7630,26 +7625,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Ffolderi a rennir wedi'u hychwanegu'n llwyddiannus"
   },
-  "itemMovedToCollection": {
-    "message": "Eitem wedi'i symud i gasgliad"
-  },
   "itemAddedToSharedFolder": {
     "message": "Eitem wedi'i hychwanegu at ffolder a rennir"
-  },
-  "itemMovedToCollections": {
-    "message": "Eitem wedi'i symud i gasgliadau"
   },
   "itemAddedToSharedFolders": {
     "message": "Eitem wedi'i hychwanegu at ffolderi a rennir"
   },
-  "itemsMovedToCollection": {
-    "message": "Eitemau wedi'u symud i gasgliad"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Eitemau wedi'u hychwanegu at ffolder a rennir"
-  },
-  "itemsMovedToCollections": {
-    "message": "Eitemau wedi'u symud i gasgliadau"
   },
   "itemsAddedToSharedFolders": {
     "message": "Eitemau wedi'u hychwanegu at ffolderi a rennir"
@@ -7784,9 +7767,6 @@
   },
   "noItemsInTrash": {
     "message": "Dim eitemau yn y bin"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Bydd eitemau a ddilewch yn ymddangos yma ac yn cael eu dileu'n barhaol ar ôl 30 diwrnod"
   },
   "noItemsInTrashDescription": {
     "message": "Bydd eitemau a ddilewch yn ymddangos yma ac yn cael eu dileu'n barhaol ar ôl 30 diwrnod."
@@ -8061,9 +8041,6 @@
   "settingsVaultOptions": {
     "message": "Dewisiadau'r gell"
   },
-  "emptyVaultDescription": {
-    "message": "Mae'r gist yn diogelu mwy na'ch cyfrineiriau yn unig. Storiwch fewngofnodiadau diogel, IDau, cardiau a nodiadau'n ddiogel yma."
-  },
   "emptyVaultsDescription": {
     "message": "Ychwanegwch fewngofnodiadau, IDau, cardiau, ac eitemau eraill i gychwyn."
   },
@@ -8179,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "Cynhwyswch",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "Gwefan",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "fel bod y mewngofnodi hwn yn ymddangos fel awgrym llenwi awtomatig.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "Talu ar-lein di-dor"
@@ -8215,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "Storiwch eich allweddi a chysylltwch â'r asiant SSH ar gyfer dilysu cyflym, wedi'i amgryptio.",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "Dysgwch fwy am asiant SSH",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "Crëwch gyfrineiriau'n gyflym"
   },
   "generatorNudgeBodyOne": {
     "message": "Crëwch gyfrineiriau cryf ac unigryw yn hawdd trwy glicio ar",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "i'ch helpu i gadw eich mewngofnodiadau'n ddiogel.",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "Crëwch gyfrineiriau cryf ac unigryw yn hawdd trwy glicio ar y botwm Cynhyrchu cyfrinair i'ch helpu i gadw eich mewngofnodiadau'n ddiogel.",
@@ -8305,6 +8275,21 @@
   },
   "andMoreFeatures": {
     "message": "A rhagor!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "Diogelwch ar-lein uwch"
@@ -9601,6 +9586,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9615,5 +9608,57 @@
   },
   "month": {
     "message": "month"
+  },
+  "excludedFromList": {
+    "message": "Excluded from list",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Store passports, IDs, digital receipts, and more in your vault with encryption."
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

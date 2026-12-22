@@ -26,6 +26,11 @@ export abstract class ConfigService {
   /** The cloud region of the currently active user */
   cloudRegion$: Observable<Region>;
   /**
+   * The feature flags of the currently active user for the SDK: the server config's boolean flags
+   * with the local overrides applied.
+   */
+  sdkFeatureFlags$: Observable<Map<string, boolean>>;
+  /**
    * Retrieves the value of a feature flag for the currently active user
    * @param key The feature flag to retrieve
    * @returns An observable that emits the value of the feature flag, updates as the server config changes
