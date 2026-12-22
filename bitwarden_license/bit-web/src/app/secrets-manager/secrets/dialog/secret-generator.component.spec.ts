@@ -102,15 +102,25 @@ describe("SecretGeneratorComponent", () => {
     expect(component["preview"]()).toBe("");
   });
 
-  it("disables generation when no character set is selected", () => {
-    component["settingsForm"].patchValue({
-      uppercase: false,
-      lowercase: false,
-      number: false,
-      special: false,
-    });
+  it("re-enables uppercase and lowercase when the last character set is unchecked", () => {
+    const form = component["settingsForm"];
+    form.patchValue({ uppercase: false, lowercase: false, special: false });
 
-    expect(component["canGenerate"]).toBe(false);
+    form.controls.number.setValue(false);
+
+    expect(form.value).toEqual(
+      expect.objectContaining({ uppercase: true, lowercase: true, number: false, special: false }),
+    );
+  });
+
+  it("leaves the selection alone while at least one character set is checked", () => {
+    const form = component["settingsForm"];
+
+    form.patchValue({ uppercase: false, lowercase: false, special: false });
+
+    expect(form.value).toEqual(
+      expect.objectContaining({ uppercase: false, lowercase: false, number: true, special: false }),
+    );
   });
 
   it("opens the panel and generates a preview when toggled", async () => {

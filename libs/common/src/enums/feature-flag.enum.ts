@@ -71,9 +71,6 @@ export enum FeatureFlag {
   /* Provider and Business Unit Portals */
   ProviderPortalEvents = "pm-44611-provider-portal-events",
 
-  /* Secrets Manager */
-  SmGenerateSecret = "sm-1955-add-value-generator-to-secret-dialog",
-
   /* DIRT */
   EventManagementForBlumira = "event-management-for-blumira",
   EventManagementForDataDogAndCrowdStrike = "event-management-for-datadog-and-crowdstrike",
@@ -108,6 +105,7 @@ export enum FeatureFlag {
   SecretVersioning = "sm-1587-secrets-versioning",
   SmCli = "sm-2107-cli",
   SmTableV2 = "sm-2034-table-v-2",
+  SmGenerateSecret = "sm-2069-add-value-generator",
 
   /* PAM */
   Pam = "pm-37044-pam-v-0",
@@ -159,9 +157,6 @@ export const DefaultFeatureFlagValue = {
 
   /* Provider and Business Unit Portals */
   [FeatureFlag.ProviderPortalEvents]: FALSE,
-
-  /* Secrets Manager */
-  [FeatureFlag.SmGenerateSecret]: FALSE,
 
   /* DIRT */
   [FeatureFlag.EventManagementForBlumira]: FALSE,
@@ -226,6 +221,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.SecretVersioning]: FALSE,
   [FeatureFlag.SmCli]: FALSE,
   [FeatureFlag.SmTableV2]: FALSE,
+  [FeatureFlag.SmGenerateSecret]: FALSE,
 
   /* PAM */
   [FeatureFlag.Pam]: FALSE,

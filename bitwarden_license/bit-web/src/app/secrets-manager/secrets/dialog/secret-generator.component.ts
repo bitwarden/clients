@@ -67,17 +67,22 @@ export class SecretGeneratorComponent implements OnInit {
   // recent request writes the preview, preventing a stale value when settings change mid-generation.
   private readonly latestRequest = signal(0);
 
-  protected get canGenerate(): boolean {
-    const { uppercase, lowercase, number, special } = this.settingsForm.value;
-    return !!(uppercase || lowercase || number || special);
-  }
-
   ngOnInit() {
+    // Matches the Password Manager generator: unchecking the last character set re-enables
+    // uppercase and lowercase, so a generatable set is always selected.
+    this.settingsForm.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ uppercase, lowercase, number, special }) => {
+        if (!uppercase && !lowercase && !number && !special) {
+          this.settingsForm.patchValue({ uppercase: true, lowercase: true });
+        }
+      });
+
     // Regenerate as settings change while the panel is open.
     this.settingsForm.valueChanges
       .pipe(debounceTime(SETTINGS_WAIT_MS), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
-        if (this.isOpen() && this.canGenerate) {
+        if (this.isOpen()) {
           void this.generate();
         }
       });
