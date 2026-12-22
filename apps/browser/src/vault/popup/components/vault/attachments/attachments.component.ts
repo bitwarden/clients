@@ -64,7 +64,6 @@ export class AttachmentsComponent implements OnInit {
   /** Id of the cipher */
   cipherId: CipherId;
 
-  /** During a reverse Premium trial the header says attachments are included in it. */
   protected readonly premiumTrialActive = injectPremiumTrialActive();
 
   private readonly configService = inject(ConfigService);

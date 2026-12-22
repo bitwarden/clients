@@ -6,18 +6,8 @@ import { I18nPipe } from "@bitwarden/ui-common";
 import { injectPremiumTrialActive } from "./premium-trial-active";
 
 /**
- * A small teal tile with a diamond, set after the name of a premium feature to show a user in an
- * active reverse Premium trial that the feature is included in their trial. Renders nothing, and
- * takes no space, for anyone else.
- *
- * It is not the premium badge: that badge offers an upgrade and stays hidden during a trial. This
- * tile only marks a feature, so it is not interactive.
- *
- * It is drawn in the trial chip's colors rather than as a `bit-icon-tile`, whose teal is the
- * decorative teal and is set inline, so it cannot take the accent tokens the design uses.
- *
- * Screen readers announce it as "Included in your trial". Set `decorative` where that text is
- * already shown beside it, so it is not announced twice.
+ * A diamond tile marking a premium feature as included in the user's active reverse Premium trial.
+ * Renders nothing, and takes no space, for anyone else.
  */
 @Component({
   selector: "app-premium-trial-feature-tile",
@@ -28,6 +18,7 @@ import { injectPremiumTrialActive } from "./premium-trial-active";
     "[class.tw-inline-flex]": "active()",
     "[class.tw-hidden]": "!active()",
   },
+  // Not a `bit-icon-tile`: its teal is set inline and cannot take the accent tokens the design uses.
   template: `
     @if (active()) {
       <span

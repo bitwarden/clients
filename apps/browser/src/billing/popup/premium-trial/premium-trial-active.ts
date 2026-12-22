@@ -8,11 +8,7 @@ import {
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 
-/**
- * Whether the active user is in an active reverse Premium trial. `false` for a user with premium
- * personally or from an organization, whose trial is not reported, and once the trial has ended.
- * Call from an injection context.
- */
+/** Whether the active user is in an active reverse Premium trial. Call from an injection context. */
 export function injectPremiumTrialActive(): Signal<boolean> {
   const accountService = inject(AccountService);
   const billingAccountProfileStateService = inject(BillingAccountProfileStateService);

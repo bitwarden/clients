@@ -737,7 +737,6 @@ const buildProviders = (args: StoryArgs) => {
     },
     {
       provide: BillingAccountProfileStateService,
-      // No reverse Premium trial, so the item menu shows no trial tiles.
       useValue: { hasPremiumFromAnySource$: () => of(true), premiumTrial$: () => of(null) },
     },
     { provide: Router, useValue: { navigate: () => Promise.resolve(true) } },
