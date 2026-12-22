@@ -37,7 +37,7 @@ For network interception, console/log capture, shadow DOM, preload scripts, or t
 4. CSS selector
 5. XPath (last resort; text XPath such as `//button[normalize-space()='Submit']` breaks when copy is translated)
 
-The suite now lives in `clients`, so prefer adding a `data-testid` to the app template in the same change over a fragile selector. That attribute is the only app edit this skill makes. It is outside the pre-approved paths, so expect a permission prompt. The Playwright skill (`writing-end-to-end-tests`) also adds a `data-testid` to the component template when it needs one. Same order as `e2e/dotnet/.claude/references/platform-scope.md`.
+The suite now lives in `clients`, so prefer adding a `data-testid` to the app template in the same change over a fragile selector. That attribute is the only app edit this skill makes. It is outside the pre-approved paths, so expect a permission prompt. A new `data-testid` exists only in app builds that include this change, so run the test against such a build. Against an older deployment the element is missing, which is not a product bug: report the test as not run until a build with the attribute is deployed. The Playwright skill (`writing-end-to-end-tests`) also adds a `data-testid` to the component template when it needs one. Same order as `e2e/dotnet/.claude/references/platform-scope.md`.
 
 ## Method Naming
 
