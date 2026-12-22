@@ -433,9 +433,6 @@
   "folderName": {
     "message": "資料夾名稱"
   },
-  "folderHintText": {
-    "message": "在資料夾名稱後面使用「/」來建立樹狀結構。\n例如：社交網路/論壇"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "未新增資料夾"
-  },
-  "createFoldersToOrganize": {
-    "message": "建立資料夾來管理您的密碼庫項目"
   },
   "deleteFolderPermanently": {
     "message": "您確定要永久刪除此資料夾嗎？"
@@ -727,6 +718,12 @@
   "archiveVerb": {
     "message": "封存",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
   },
   "unArchive": {
     "message": "取消封存"
@@ -1378,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "檢視 $ITEMNAME$（於新視窗中開啟）",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "新增項目（於新視窗中開啟）",
@@ -1456,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "做得好！你已採取行動，讓你與 $ORGANIZATION$ 更加安全。",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "感謝你讓 $ORGANIZATION$ 更加安全。你還有 $TASK_COUNT$ 個密碼需要更新。",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1472,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "變更下一個密碼",
@@ -1534,6 +1531,15 @@
   },
   "aboutFillAssistLabelV2": {
     "message": "關於填入輔助"
+  },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Autofill now works on more sites"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "Fill assist is now on. It uses rules built for popular sites' login pages to help Bitwarden autofill more reliably. You can turn it off anytime in Settings."
+  },
+  "goToSettings": {
+    "message": "Go to Settings"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "允許網站排除不自動填入的欄位"
@@ -1704,6 +1710,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -1715,15 +1724,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -1831,6 +1831,10 @@
     "message": "警告",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "警告",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1871,9 +1875,6 @@
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden 可讓您透過組織與其他人共用您的密碼庫項目。請造訪 bitwarden.com 網站以了解更多資訊。"
   },
-  "moveToOrganization": {
-    "message": "移動至組織 "
-  },
   "movedItemToOrg": {
     "message": "已將 $ITEMNAME$ 移至 $ORGNAME$",
     "placeholders": {
@@ -1898,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "更新您的加密設定"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "新的建議加密設定將提升您的帳戶安全性。請輸入主密碼以立即更新。"
@@ -2956,6 +2966,18 @@
   "selectRow": {
     "message": "選取列"
   },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
+  },
   "showingItemRange": {
     "message": "顯示第 $START$ - $END$ 項，共 $TOTAL$ 項",
     "placeholders": {
@@ -3051,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ 個結果",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "沒有篩選條件符合「$SEARCH$」",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "清除搜尋"
@@ -3078,6 +3100,9 @@
   "selectedLowercase": {
     "message": "已選取",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "大量操作"
@@ -3719,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "你在此網站的密碼存在風險，$ORGANIZATION$ 已要求你變更該密碼。",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "此網站的密碼存在風險。$ORGANIZATION$ 已要求您前往帳戶設定並進行變更。",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "檢視並變更一組有風險的密碼"
@@ -3866,6 +3891,14 @@
   },
   "sendTypeFile": {
     "message": "檔案"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send files without the risk",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Item"
@@ -6897,9 +6930,6 @@
   "autofillSuggestionsTip": {
     "message": "對此網站儲存登入項目為自動填入"
   },
-  "yourVaultIsEmpty": {
-    "message": "您的密碼庫是空的"
-  },
   "noItemsMatchSearch": {
     "message": "沒有找到相符的項目。"
   },
@@ -7151,39 +7181,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "收藏集 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "我的資料夾 $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "資料夾 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "擁有者 $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7293,21 +7296,6 @@
   "filters": {
     "message": "篩選器"
   },
-  "filterVault": {
-    "message": "過濾密碼庫"
-  },
-  "filterApplied": {
-    "message": "套用了一個過濾條件"
-  },
-  "filterAppliedPlural": {
-    "message": "套用了 $COUNT$ 個過濾條件",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "個人資訊"
   },
@@ -7335,6 +7323,30 @@
   },
   "authenticatorKey": {
     "message": "驗證器金鑰"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
   },
   "autofillOptions": {
     "message": "自動填入選項"
@@ -7369,6 +7381,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "網站已新增"
@@ -7465,14 +7481,8 @@
   "assign": {
     "message": "指定"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "只有可以檢視集合的組織成員才能看到其中的項目。"
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "只有可存取這些共享資料夾的保管庫成員才能看到此項目。"
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "只有可以檢視集合的組織成員才能看到其中的項目。"
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "只有可存取這些共享資料夾的保管庫成員才能看到這些項目。"
@@ -7575,23 +7585,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "選擇要指派的集合"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 個項目會被永久移到選擇的組織。您將不再擁有此項目。"
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 個項目將永久移轉至所選保管庫。您將不再擁有此項目。"
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ 個項目會被永久移到選擇的組織。您將不再擁有這些項目。",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ 個項目將永久移轉至所選保管庫。您將不再擁有這些項目。",
@@ -7630,26 +7625,14 @@
   "successfullyAddedSharedFolders": {
     "message": "已成功新增共享資料夾"
   },
-  "itemMovedToCollection": {
-    "message": "項目已移至收藏集"
-  },
   "itemAddedToSharedFolder": {
     "message": "項目已新增至共享資料夾"
-  },
-  "itemMovedToCollections": {
-    "message": "項目已移至收藏集"
   },
   "itemAddedToSharedFolders": {
     "message": "項目已新增至共享資料夾"
   },
-  "itemsMovedToCollection": {
-    "message": "項目已移至收藏集"
-  },
   "itemsAddedToSharedFolder": {
     "message": "項目已新增至共享資料夾"
-  },
-  "itemsMovedToCollections": {
-    "message": "項目已移至收藏集"
   },
   "itemsAddedToSharedFolders": {
     "message": "項目已新增至共享資料夾"
@@ -7784,9 +7767,6 @@
   },
   "noItemsInTrash": {
     "message": "垃圾桶中沒有項目"
-  },
-  "noItemsInTrashDesc": {
-    "message": "您刪除的項目會在此顯示，並會在 30 天之後永久刪除"
   },
   "noItemsInTrashDescription": {
     "message": "您刪除的項目會顯示在這裡，並在 30 天後永久刪除。"
@@ -8061,9 +8041,6 @@
   "settingsVaultOptions": {
     "message": "密碼庫選項"
   },
-  "emptyVaultDescription": {
-    "message": "除了密碼之外，您也可以儲存安全的登入資訊、身分資訊、信用卡及筆記在您的密碼庫。"
-  },
   "emptyVaultsDescription": {
     "message": "新增登入資訊、身分證件、卡片和其他項目以開始使用。"
   },
@@ -8179,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "包含",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "網頁",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "讓此登入顯示為自動填入建議。",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "流暢的線上結帳體驗"
@@ -8215,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "儲存你的金鑰並透過 SSH 代理程式進行快速、加密的驗證。",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "深入了解 SSH 代理程式",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "快速建立密碼"
   },
   "generatorNudgeBodyOne": {
     "message": "點擊即可輕鬆產生強且唯一的密碼。",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "協助你維持登入資訊的安全。",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "點擊「產生密碼」按鈕即可輕鬆建立強且唯一的密碼，協助你確保登入資訊的安全。",
@@ -8305,6 +8275,21 @@
   },
   "andMoreFeatures": {
     "message": "以及其他功能功能！"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "進階線上安全防護"
@@ -9601,6 +9586,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9615,5 +9608,57 @@
   },
   "month": {
     "message": "month"
+  },
+  "excludedFromList": {
+    "message": "Excluded from list",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Store passports, IDs, digital receipts, and more in your vault with encryption."
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

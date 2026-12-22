@@ -54,14 +54,17 @@ import {
   DefaultAutomaticUserConfirmationService,
 } from "@bitwarden/auto-confirm";
 import {
+  ActivityCapability,
   AutomationCapability,
   AutomationDriver,
+  EncryptedMigratorCapability,
   FeatureFlagsCapability,
   LockCapability,
   LoggingCapability,
   LoginCapability,
   SdkCapability,
   StateCapability,
+  VaultTimeoutCapability,
 } from "@bitwarden/automation-driver";
 import { ApiService as ApiServiceAbstraction } from "@bitwarden/common/abstractions/api.service";
 import { AuditService as AuditServiceAbstraction } from "@bitwarden/common/abstractions/audit.service";
@@ -933,6 +936,7 @@ const safeProviders: SafeProvider[] = [
       AccountCryptographicStateService,
       BiometricsService,
       SdkService,
+      V2UpgradeTokenStateService,
     ],
   }),
   safeProvider({
@@ -1019,7 +1023,7 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: SendDecryptionService,
     useClass: SendDecryptionService,
-    deps: [SdkService, LegacyCompatKeyService],
+    deps: [SdkService, KeyGenerationService],
   }),
   safeProvider({
     provide: InternalSendService,
@@ -1674,6 +1678,22 @@ const safeProviders: SafeProvider[] = [
   }),
   safeProvider({
     provide: AutomationCapability,
+    useFactory: (accountService: AccountServiceAbstraction) =>
+      new ActivityCapability(accountService),
+    deps: [AccountServiceAbstraction],
+    multi: true,
+  }),
+  safeProvider({
+    provide: AutomationCapability,
+    useFactory: (
+      vaultTimeoutSettingsService: VaultTimeoutSettingsService,
+      messagingService: MessagingServiceAbstraction,
+    ) => new VaultTimeoutCapability(vaultTimeoutSettingsService, messagingService),
+    deps: [VaultTimeoutSettingsService, MessagingServiceAbstraction],
+    multi: true,
+  }),
+  safeProvider({
+    provide: AutomationCapability,
     useFactory: (
       loginStrategyService: LoginStrategyServiceAbstraction,
       loginSuccessHandlerService: LoginSuccessHandlerService,
@@ -1702,10 +1722,14 @@ const safeProviders: SafeProvider[] = [
   }),
   safeProvider({
     provide: AutomationCapability,
-    // Hands out a user's unlocked SDK client, so it exists only in development builds.
-    useFactory: (platformUtilsService: PlatformUtilsServiceAbstraction, sdkService: SdkService) =>
-      platformUtilsService.isDev() ? new SdkCapability(sdkService) : null,
-    deps: [PlatformUtilsServiceAbstraction, SdkService],
+    useFactory: (sdkService: SdkService) => new SdkCapability(sdkService),
+    deps: [SdkService],
+    multi: true,
+  }),
+  safeProvider({
+    provide: AutomationCapability,
+    useFactory: () => new EncryptedMigratorCapability(),
+    deps: [],
     multi: true,
   }),
   safeProvider({

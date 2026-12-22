@@ -248,7 +248,6 @@ const safeProviders: SafeProvider[] = [
       I18nServiceAbstraction,
       GlobalStateProvider,
       SdkService,
-      ConfigService,
       DeepLinkRedirectService,
     ],
   }),
@@ -573,9 +572,13 @@ const safeProviders: SafeProvider[] = [
     ],
   }),
   safeProvider({
-    provide: PremiumUpgradeNudgeService,
+    provide: WebPremiumUpgradeNudgeService,
     useClass: WebPremiumUpgradeNudgeService,
     deps: [],
+  }),
+  safeProvider({
+    provide: PremiumUpgradeNudgeService,
+    useExisting: WebPremiumUpgradeNudgeService,
   }),
   safeProvider({
     provide: PremiumInterestStateService,

@@ -21,6 +21,8 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { uuidAsString } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { CipherId } from "@bitwarden/common/types/guid";
@@ -52,7 +54,6 @@ import {
   PasswordRepromptService,
   uniqueContributedActions,
   VAULT_ROW_ACTIONS,
-  Vfo1I18nPipe,
 } from "@bitwarden/vault";
 
 import { VaultPopupAutofillService } from "../../../services/vault-popup-autofill.service";
@@ -90,7 +91,6 @@ const BUILT_IN_ACTION_IDS: ReadonlySet<string> = new Set([
     RouterModule,
     PremiumBadgeComponent,
     IconModule,
-    Vfo1I18nPipe,
     ShareLinkMenuItemDirective,
   ],
   providers: [
@@ -130,6 +130,12 @@ export class ItemMoreOptionsComponent {
 
   protected readonly RestrictedCipherAction = RestrictedCipherAction;
   private readonly revealedCipherService = inject(RevealedCipherService);
+  private readonly configService = inject(ConfigService);
+
+  protected readonly featureBasedUpgradePaths = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
+    { initialValue: false },
+  );
 
   /** Actions another feature adds (`VAULT_ROW_ACTIONS`), shown after View. */
   protected readonly contributedActions = uniqueContributedActions(
@@ -479,5 +485,9 @@ export class ItemMoreOptionsComponent {
       variant: "success",
       message: this.i18nService.t("itemArchiveToast"),
     });
+  }
+
+  protected async navigateToArchive(): Promise<void> {
+    await this.router.navigate(["/archive"]);
   }
 }

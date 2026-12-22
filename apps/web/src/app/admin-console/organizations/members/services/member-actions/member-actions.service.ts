@@ -56,8 +56,9 @@ import {
   OrganizationId as SdkOrganizationId,
   OrganizationUserBulkResponse as SdkOrganizationUserBulkResponse,
   OrganizationUserId,
-  OrganizationUsersManagementClient,
   OrganizationUserStatusType,
+  OrganizationUsersManagementClient,
+  UnsignedSharedKeyNamespace,
 } from "@bitwarden/sdk-internal";
 import { ProviderUser } from "@bitwarden/web-vault/app/admin-console/common/people-table-data-source";
 
@@ -451,6 +452,27 @@ export class MemberActionsService {
   }
 
   /**
+   * Clears the account recovery key the organization holds for the member, leaving it unable to
+   * reset their master password.
+   *
+   * Unlike {@link enrollInAccountRecovery} this takes no verification: the request only ever
+   * removes the caller's own key, and the access token the request is authenticated with already
+   * identifies them.
+   */
+  async withdrawFromAccountRecovery(organizationId: OrganizationId): Promise<MemberActionResult> {
+    try {
+      await firstValueFrom(
+        this.withAccountRecoveryMemberClient$((client) =>
+          client.withdraw_from_account_recovery(asUuid<SdkOrganizationId>(organizationId)),
+        ),
+      );
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: this.sdkErrorMessage(error) };
+    }
+  }
+
+  /**
    * Confirms the members in one request, wrapping the org key with the exact public key bytes each
    * member's fingerprint phrase was made from. The request also carries the encrypted default
    * collection name. If the org key can't be loaded or any wrap fails, nothing is sent and every
@@ -547,7 +569,11 @@ export class MemberActionsService {
 
     return await Promise.all(
       withKey.map(async ({ id, publicKey }) => {
-        const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(orgKey, publicKey);
+        const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(
+          orgKey,
+          publicKey,
+          UnsignedSharedKeyNamespace.OrganizationKey,
+        );
         if (encryptedKey?.encryptedString == null) {
           throw new Error("Wrapped key is empty.");
         }

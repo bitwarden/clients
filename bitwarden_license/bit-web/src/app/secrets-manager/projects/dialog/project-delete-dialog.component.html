@@ -1,15 +1,16 @@
-<form [formGroup]="formGroup" [bitSubmit]="submit" bit-dialog dialogSize="default">
+<form
+  [formGroup]="formGroup"
+  [bitSubmit]="submit"
+  bit-dialog
+  [subtitle]="
+    data.projects.length == 1
+      ? data.projects[0].name
+      : data.projects.length + ' ' + ('projects' | i18n)
+  "
+  dialogSize="default"
+>
   <ng-container bitDialogTitle>
     <span>{{ title | i18n }}</span>
-    <span class="tw-text-sm tw-normal-case tw-text-muted">
-      <ng-container *ngIf="data.projects.length == 1">
-        {{ data.projects[0].name }}
-      </ng-container>
-      <ng-container *ngIf="data.projects.length > 1">
-        {{ data.projects.length }}
-        {{ "projects" | i18n }}
-      </ng-container>
-    </span>
   </ng-container>
 
   <div bitDialogContent>

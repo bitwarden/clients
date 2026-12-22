@@ -1,0 +1,48 @@
+<bit-page>
+  <app-header>
+    <bit-breadcrumbs slot="breadcrumbs">
+      <bit-breadcrumb [route]="['/settings']" icon="bwi-cog">{{
+        "settings" | i18n
+      }}</bit-breadcrumb>
+      <bit-breadcrumb [route]="[]">{{ page.labelKey | i18n }}</bit-breadcrumb>
+    </bit-breadcrumbs>
+    <app-settings-search
+      class="tw-w-44 md:tw-w-80"
+      [entries]="settingsState.entries()"
+      (selected)="searchSelected.emit($event)"
+      (focusin)="searchRefresh.refresh()"
+    />
+  </app-header>
+
+  <!-- px/-mx keeps overflow-y-auto from clipping the cards' focus ring. -->
+  <div
+    class="-tw-mx-1 tw-min-h-0 tw-min-w-0 tw-flex-1 tw-overflow-y-auto tw-px-1 tw-pb-8"
+    data-testid="settings"
+  >
+    <section
+      #pageContent
+      id="settings-page"
+      tabindex="-1"
+      class="tw-max-w-2xl focus:tw-outline-none"
+      aria-describedby="settings-page-description"
+      [attr.aria-label]="page.labelKey | i18n"
+    >
+      <p id="settings-page-description" class="tw-mb-8 tw-text-sm tw-text-fg-body-subtle">
+        {{ page.descriptionKey | i18n }}
+      </p>
+      @for (section of shownSections(); track section.id; let last = $last) {
+        <bit-section
+          role="group"
+          [disableMargin]="last"
+          [attr.aria-labelledby]="headingId(section)"
+          [attr.data-testid]="'settings-section-' + section.id"
+        >
+          <h2 [id]="headingId(section)" bitTypography="h6">
+            {{ section.headingKey | i18n }}
+          </h2>
+          <ng-container *ngComponentOutlet="section.component" />
+        </bit-section>
+      }
+    </section>
+  </div>
+</bit-page>
