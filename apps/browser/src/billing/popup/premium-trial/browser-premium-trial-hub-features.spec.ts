@@ -95,9 +95,13 @@ describe("BrowserPremiumTrialHubFeatures", () => {
       undefined,
       undefined,
     ]);
-    expect(
-      explore.slice(2).every((f) => f.learnMoreUrl?.startsWith("https://bitwarden.com/")),
-    ).toBe(true);
+    expect(explore.map((f) => f.learnMoreUrl)).toEqual([
+      undefined,
+      undefined,
+      "https://bitwarden.com/help/integrated-authenticator/",
+      "https://bitwarden.com/help/emergency-access/",
+      "https://bitwarden.com/contact/",
+    ]);
   });
 
   it("starts with no Explore more row completed", async () => {
