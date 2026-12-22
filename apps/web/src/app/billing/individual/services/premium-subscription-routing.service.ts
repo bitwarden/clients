@@ -62,7 +62,6 @@ export class PremiumSubscriptionRoutingService {
       showsPremiumTrial$,
     ]).pipe(
       map(([hasSubscription, hasPremiumFromAnyOrganization, showsPremiumTrial]) => {
-        // A user in a reverse Premium trial has no subscription, and the page shows the trial.
         if (showsPremiumTrial) {
           return "settings/subscription/user-subscription";
         }

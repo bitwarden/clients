@@ -41,7 +41,6 @@ export class SubscriptionComponent implements OnInit {
       }),
     );
 
-    // A user in a reverse Premium trial has no subscription, and the page shows the trial.
     const showsPremiumTrial$ = accountService.activeAccount$.pipe(
       switchMap((account) =>
         account ? premiumTrialEndPromptService.chipVisible$(account.id) : of(false),
