@@ -2,6 +2,7 @@ import { signal } from "@angular/core";
 import { fakeAsync, TestBed, tick } from "@angular/core/testing";
 import { BehaviorSubject, of } from "rxjs";
 
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { AutomaticUserConfirmationService } from "@bitwarden/auto-confirm";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
@@ -48,6 +49,7 @@ describe("WebVaultPromptService", () => {
   const upsertAutoConfirm = jest.fn().mockResolvedValue(undefined);
   const organizations$ = jest.fn().mockReturnValue(of([]));
   const displayUpgradePromptConditionally = jest.fn().mockResolvedValue(false);
+  const promptIfDue = jest.fn().mockResolvedValue(false);
   const enforceOrganizationDataOwnership = jest.fn().mockResolvedValue(undefined);
   const conditionallyShowWelcomeDialog = jest.fn().mockResolvedValue(false);
   const logError = jest.fn();
@@ -78,6 +80,7 @@ describe("WebVaultPromptService", () => {
       providers: [
         WebVaultPromptService,
         { provide: UnifiedUpgradePromptService, useValue: { displayUpgradePromptConditionally } },
+        { provide: PremiumTrialEndPromptService, useValue: { promptIfDue } },
         { provide: VaultItemsTransferService, useValue: { enforceOrganizationDataOwnership } },
         { provide: PolicyService, useValue: { policies$ } },
         { provide: AccountService, useValue: { activeAccount$ } },
@@ -143,8 +146,60 @@ describe("WebVaultPromptService", () => {
       expect(displayUpgradePromptConditionally).not.toHaveBeenCalled();
       expect(conditionallyShowWelcomeDialog).not.toHaveBeenCalled();
       expect(conditionallyOpenNewExperience).not.toHaveBeenCalled();
+      expect(promptIfDue).not.toHaveBeenCalled();
       expect(conditionallyPromptUserForExtension).not.toHaveBeenCalled();
     });
+
+    it("shows a due trial prompt in place of the upgrade and extension prompts", async () => {
+      promptIfDue.mockResolvedValueOnce(true);
+
+      await service.conditionallyPromptUser();
+
+      expect(promptIfDue).toHaveBeenCalledWith(mockUserId);
+      expect(displayUpgradePromptConditionally).not.toHaveBeenCalled();
+      expect(conditionallyPromptUserForExtension).not.toHaveBeenCalled();
+    });
+
+    it("does not show a trial prompt after the welcome dialog", async () => {
+      conditionallyShowWelcomeDialog.mockResolvedValueOnce(true);
+
+      await service.conditionallyPromptUser();
+
+      expect(promptIfDue).not.toHaveBeenCalled();
+    });
+
+    it("does not show a trial prompt after the new experience dialog", async () => {
+      conditionallyOpenNewExperience.mockResolvedValueOnce(NewExperienceDialogResult.Explore);
+
+      await service.conditionallyPromptUser();
+
+      expect(promptIfDue).not.toHaveBeenCalled();
+    });
+
+    it("does not show a trial prompt after the auto-confirm dialog", fakeAsync(() => {
+      configurationAutoConfirm$.mockReturnValueOnce(
+        of({ showSetupDialog: true, enabled: false, showBrowserNotification: false }),
+      );
+      policies$.mockReturnValueOnce(of([]));
+      organizations$.mockReturnValueOnce(
+        of([
+          {
+            id: mockOrganizationId,
+            canManagePolicies: true,
+            canEnableAutoConfirmPolicy: true,
+          } as Organization,
+        ]),
+      );
+      const openSpy = jest.spyOn(MultiStepPolicyEditModalComponent, "open").mockReturnValue({
+        closed: of(null),
+      } as unknown as DialogRef<PolicyEditDialogResult>);
+
+      void service.conditionallyPromptUser();
+      tick();
+
+      expect(openSpy).toHaveBeenCalled();
+      expect(promptIfDue).not.toHaveBeenCalled();
+    }));
 
     it("skips onboarding prompts but not policy flows while a tour is running", async () => {
       tourRunning.set(true);
@@ -155,6 +210,7 @@ describe("WebVaultPromptService", () => {
       expect(displayUpgradePromptConditionally).not.toHaveBeenCalled();
       expect(conditionallyShowWelcomeDialog).not.toHaveBeenCalled();
       expect(conditionallyOpenNewExperience).not.toHaveBeenCalled();
+      expect(promptIfDue).not.toHaveBeenCalled();
       expect(conditionallyPromptUserForExtension).not.toHaveBeenCalled();
     });
   });
