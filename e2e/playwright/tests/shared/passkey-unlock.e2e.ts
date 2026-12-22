@@ -1,6 +1,5 @@
 import { lockNow } from "../../src/browser/account-switcher";
 import {
-  closeInstallWelcomeTab,
   expect,
   popupUrl,
   reachLoginPage,
@@ -37,8 +36,6 @@ const PASSKEY_NAME_CELL = "passkey-name";
 
 test("unlocks the extension with a passkey registered on the web vault", async ({ context }) => {
   test.setTimeout(300_000);
-
-  await closeInstallWelcomeTab(context);
 
   const user = account();
   const tab = await context.newPage();
