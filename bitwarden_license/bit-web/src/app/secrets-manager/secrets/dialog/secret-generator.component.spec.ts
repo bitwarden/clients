@@ -134,6 +134,19 @@ describe("SecretGeneratorComponent", () => {
     expect(component["preview"]()).toBe("generated-password");
   });
 
+  it("keeps the collapsed panel out of the tab order and accessibility tree", async () => {
+    const panel: HTMLElement = fixture.nativeElement.querySelector(".tw-grid");
+    expect(panel.hasAttribute("inert")).toBe(true);
+    expect(panel.getAttribute("aria-hidden")).toBe("true");
+
+    component["toggle"]();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(panel.hasAttribute("inert")).toBe(false);
+    expect(panel.getAttribute("aria-hidden")).toBe("false");
+  });
+
   it("closes the panel when toggled while open", async () => {
     component["toggle"]();
     await fixture.whenStable();
