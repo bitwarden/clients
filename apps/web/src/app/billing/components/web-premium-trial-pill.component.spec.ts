@@ -86,6 +86,13 @@ describe("WebPremiumTrialPillComponent", () => {
     expect(pill().nativeElement.textContent.trim()).toBe("premiumTrialPillOneDayLeft");
   });
 
+  it("uses the plural wording with two days left", async () => {
+    trial$.next(activeTrial(2));
+    await render();
+
+    expect(pill().nativeElement.textContent.trim()).toBe("premiumTrialPillDaysLeft|2");
+  });
+
   it("says the trial has ended once it has", async () => {
     trial$.next(endedTrial);
     await render();
@@ -99,7 +106,8 @@ describe("WebPremiumTrialPillComponent", () => {
     expect(pill().nativeElement.getAttribute("href")).toBe("/settings/subscription");
   });
 
-  it("renders nothing when the pill is not to be shown", async () => {
+  it("renders nothing once the ended trial's pill is no longer shown", async () => {
+    trial$.next(endedTrial);
     chipVisible$.next(false);
     await render();
 
@@ -109,6 +117,7 @@ describe("WebPremiumTrialPillComponent", () => {
 
   it("renders nothing for a user with no trial", async () => {
     trial$.next(null);
+    chipVisible$.next(false);
     await render();
 
     expect(pill()).toBeNull();
