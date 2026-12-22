@@ -27,6 +27,7 @@ import { PremiumTrialBerryAnchorComponent } from "./premium-trial-berry-anchor.c
         (click)="selected.emit()"
       >
         {{ "importItems" | i18n }}
+        <span class="tw-sr-only">{{ "popOutNewWindow" | i18n }}</span>
       </button>
     </app-premium-trial-berry-anchor>
   `,

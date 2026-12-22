@@ -47,6 +47,12 @@ describe("PremiumTrialImportItemsComponent", () => {
     expect(buttonDebug().injector.get(BaseButtonDirective).buttonType()).toBe("primary");
   });
 
+  it("tells a screen reader that the importer opens in a new window", () => {
+    const hidden = button().querySelector(".tw-sr-only")!;
+
+    expect(hidden.textContent).toBe("popOutNewWindow");
+  });
+
   it("emits selected when the button is selected", () => {
     button().click();
 
