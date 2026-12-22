@@ -1247,8 +1247,16 @@ export class CipherService implements CipherServiceAbstraction {
       return stored;
     }
 
-    // Same when the data is already stored, e.g. two notifications for the same cipher. The stored
-    // copy went through JSON, so the incoming one does too before comparing.
+    // Bug: saving identical data leaves the decrypted views null, and the popup keeps loading.
+    // E.g. two notifications for one cipher both fetch and save the same version:
+    //   save 1: clear views -> write -> onChanged -> decrypt views
+    //   save 2: clear views -> identical write -> no onChanged, views stay null
+    // chrome.storage only fires onChanged when the value changes:
+    // https://developer.chrome.com/docs/extensions/reference/api/storage#event-onChanged
+    //
+    // Workaround: skip both the clear and the write when every cipher is already stored. The stored
+    // copy went through JSON, which changes key order, so the incoming one does too before comparing.
+    // The check and the write are not atomic: overlapping saves can still both write.
     const isStored = (c: CipherData) =>
       JSON.stringify(stored[c.id as CipherId]) ===
       JSON.stringify(CipherData.fromJSON(JSON.parse(JSON.stringify(c))));
