@@ -16,9 +16,8 @@ import { I18nPipe } from "@bitwarden/ui-common";
 import { DesktopPremiumTrialCardBodyComponent } from "./desktop-premium-trial-card-body.component";
 
 /**
- * The card at the bottom of the side navigation that tells a user in a reverse Premium trial how
- * many days are left, or that it has ended, and offers Keep Premium. Renders nothing, and takes no
- * space, for anyone else.
+ * Tells a user in a reverse Premium trial how many days are left, or that it has ended, and offers
+ * Keep Premium. Renders nothing, and takes no space, for anyone else.
  */
 @Component({
   selector: "app-desktop-premium-trial-card",
