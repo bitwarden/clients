@@ -4,6 +4,7 @@ import { createChromeTabMock } from "../../autofill/spec/autofill-mocks";
 
 import { BrowserApi } from "./browser-api";
 import BrowserPopupUtils, {
+  CLOSE_TOOLBAR_POPUP_COMMAND,
   POPUP_WIDTH_STORAGE_KEY,
   PopupWidthOptions,
 } from "./browser-popup-utils";
@@ -534,6 +535,10 @@ describe("BrowserPopupUtils", () => {
   describe("closeCurrentPopupOrPopout", () => {
     const win = {} as Window;
 
+    beforeEach(() => {
+      jest.spyOn(BrowserApi, "getExtensionViews").mockReturnValue([]);
+    });
+
     it("closes the browser action popup when the view is a popup", async () => {
       jest.spyOn(BrowserPopupUtils, "inPopup").mockReturnValue(true);
       jest.spyOn(BrowserPopupUtils, "inPopout").mockReturnValue(false);
@@ -561,6 +566,19 @@ describe("BrowserPopupUtils", () => {
       expect(BrowserApi.closePopup).not.toHaveBeenCalled();
     });
 
+    it("closes only the popup when a popout page is shown in the toolbar popup", async () => {
+      jest.spyOn(BrowserPopupUtils, "inPopup").mockReturnValue(false);
+      jest.spyOn(BrowserPopupUtils, "inPopout").mockReturnValue(true);
+      jest.spyOn(BrowserPopupUtils, "inToolbarPopup").mockReturnValueOnce(true);
+      jest.spyOn(BrowserApi, "closePopup").mockImplementation();
+      jest.spyOn(BrowserApi, "removeWindow").mockResolvedValue();
+
+      await BrowserPopupUtils.closeCurrentPopupOrPopout(win);
+
+      expect(BrowserApi.closePopup).toHaveBeenCalledWith(win);
+      expect(BrowserApi.removeWindow).not.toHaveBeenCalled();
+    });
+
     it("does nothing when the view is neither a popup nor a popout", async () => {
       jest.spyOn(BrowserPopupUtils, "inPopup").mockReturnValue(false);
       jest.spyOn(BrowserPopupUtils, "inPopout").mockReturnValue(false);
@@ -573,6 +591,172 @@ describe("BrowserPopupUtils", () => {
       expect(BrowserApi.closePopup).not.toHaveBeenCalled();
       expect(BrowserApi.getWindow).not.toHaveBeenCalled();
       expect(BrowserApi.removeWindow).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("toolbar popup in place of a popout", () => {
+    const singleActionKey = "vault_Fido2Popout_session";
+    const path = "popup/index.html#/fido2?sessionId=session";
+    const options = { senderWindowId: 2, singleActionKey };
+    const setPopup = jest.fn();
+    const openPopup = jest.fn();
+    let isPopupOpenWithUrl: jest.SpyInstance;
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      setPopup.mockReset().mockResolvedValue(undefined);
+      openPopup.mockReset().mockResolvedValue(undefined);
+      jest.replaceProperty(BrowserApi, "isFirefox", false);
+      jest.replaceProperty(BrowserApi, "isSafariApi", false);
+      jest
+        .spyOn(BrowserApi, "getBrowserAction")
+        .mockReturnValue({ setPopup, openPopup } as unknown as typeof chrome.action);
+      jest
+        .spyOn(BrowserApi, "getPlatformInfo")
+        .mockResolvedValue(mock<chrome.runtime.PlatformInfo>({ os: "mac" }));
+      jest
+        .spyOn(BrowserApi, "getWindow")
+        .mockResolvedValue(mock<chrome.windows.Window>({ id: 2, state: "fullscreen" }));
+      isPopupOpenWithUrl = jest.spyOn(BrowserApi, "isPopupOpenWithUrl").mockResolvedValue(true);
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+      jest.restoreAllMocks();
+    });
+
+    describe("openToolbarPopupIfFullscreen", () => {
+      it("opens the page in the sender window, then restores the default page", async () => {
+        const opened = await BrowserPopupUtils.openToolbarPopupIfFullscreen(path, options);
+
+        expect(opened).toBe(true);
+        expect(setPopup).toHaveBeenCalledTimes(2);
+        const url = new URL(setPopup.mock.calls[0][0].popup);
+        expect(url.searchParams.get("uilocation")).toBe("popout");
+        expect(url.searchParams.get("singleActionPopout")).toBe(singleActionKey);
+        expect(url.hash).toBe("#/fido2?sessionId=session");
+        expect(openPopup).toHaveBeenCalledWith({ windowId: 2 });
+        expect(setPopup).toHaveBeenLastCalledWith({ popup: "popup/index.html#/" });
+        expect(isPopupOpenWithUrl).toHaveBeenCalledWith(`singleActionPopout=${singleActionKey}`);
+      });
+
+      it.each(["normal", "maximized"] as const)(
+        "leaves the popup alone when the sender window is %s",
+        async (state) => {
+          jest
+            .spyOn(BrowserApi, "getWindow")
+            .mockResolvedValue(mock<chrome.windows.Window>({ id: 2, state }));
+
+          expect(await BrowserPopupUtils.openToolbarPopupIfFullscreen(path, options)).toBe(false);
+          expect(setPopup).not.toHaveBeenCalled();
+        },
+      );
+
+      it.each(["win", "linux"] as const)("leaves the popup alone on %s", async (os) => {
+        jest
+          .spyOn(BrowserApi, "getPlatformInfo")
+          .mockResolvedValue(mock<chrome.runtime.PlatformInfo>({ os }));
+
+        expect(await BrowserPopupUtils.openToolbarPopupIfFullscreen(path, options)).toBe(false);
+        expect(setPopup).not.toHaveBeenCalled();
+      });
+
+      it.each(["isFirefox", "isSafariApi"] as const)(
+        "leaves the popup alone when %s",
+        async (browser) => {
+          jest.replaceProperty(BrowserApi, browser, true);
+
+          expect(await BrowserPopupUtils.openToolbarPopupIfFullscreen(path, options)).toBe(false);
+          expect(setPopup).not.toHaveBeenCalled();
+        },
+      );
+
+      it("leaves the popup alone when the browser cannot open it", async () => {
+        jest
+          .spyOn(BrowserApi, "getBrowserAction")
+          .mockReturnValue({ setPopup } as unknown as typeof chrome.action);
+
+        expect(await BrowserPopupUtils.openToolbarPopupIfFullscreen(path, options)).toBe(false);
+        expect(setPopup).not.toHaveBeenCalled();
+      });
+
+      it("reports failure and restores the default page when opening throws", async () => {
+        openPopup.mockRejectedValue(new Error("Failed to open popup."));
+
+        expect(await BrowserPopupUtils.openToolbarPopupIfFullscreen(path, options)).toBe(false);
+        expect(setPopup).toHaveBeenLastCalledWith({ popup: "popup/index.html#/" });
+      });
+
+      it("reports failure when the popup never appears", async () => {
+        isPopupOpenWithUrl.mockResolvedValue(false);
+
+        const opened = BrowserPopupUtils.openToolbarPopupIfFullscreen(path, options);
+        await jest.advanceTimersByTimeAsync(5000);
+
+        expect(await opened).toBe(false);
+      });
+    });
+
+    describe("singleActionToolbarPopupClosed$", () => {
+      it("emits once, when the popup is no longer open", async () => {
+        const closed = jest.fn();
+        BrowserPopupUtils.singleActionToolbarPopupClosed$(singleActionKey).subscribe(closed);
+
+        await jest.advanceTimersByTimeAsync(1000);
+        expect(closed).not.toHaveBeenCalled();
+
+        isPopupOpenWithUrl.mockResolvedValue(false);
+        await jest.advanceTimersByTimeAsync(1000);
+        expect(closed).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    describe("closeSingleActionToolbarPopup", () => {
+      it("sends nothing when the popup is not open", async () => {
+        isPopupOpenWithUrl.mockResolvedValue(false);
+        const sendMessage = jest.spyOn(BrowserApi, "sendMessage").mockResolvedValue(undefined);
+
+        await BrowserPopupUtils.closeSingleActionToolbarPopup(singleActionKey);
+
+        expect(sendMessage).not.toHaveBeenCalled();
+      });
+
+      it("repeats the request until the popup has closed", async () => {
+        isPopupOpenWithUrl
+          .mockResolvedValueOnce(true)
+          .mockResolvedValueOnce(true)
+          .mockResolvedValue(false);
+        const sendMessage = jest
+          .spyOn(BrowserApi, "sendMessage")
+          .mockRejectedValueOnce(new Error("Could not establish connection."))
+          .mockResolvedValue(undefined);
+
+        const closing = BrowserPopupUtils.closeSingleActionToolbarPopup(singleActionKey);
+        await jest.advanceTimersByTimeAsync(5000);
+        await closing;
+
+        expect(sendMessage).toHaveBeenCalledTimes(2);
+        expect(sendMessage).toHaveBeenCalledWith(CLOSE_TOOLBAR_POPUP_COMMAND, { singleActionKey });
+      });
+    });
+
+    describe("closeIfSingleActionToolbarPopup", () => {
+      const win = {
+        location: { href: `https://jest-testing.com?singleActionPopout=${singleActionKey}` },
+      } as Window;
+
+      it.each([
+        { views: [win], key: singleActionKey, closes: true },
+        { views: [win], key: "vault_Fido2Popout_other", closes: false },
+        { views: [], key: singleActionKey, closes: false },
+      ])("closes=$closes for key $key", ({ views, key, closes }) => {
+        jest.spyOn(BrowserApi, "getExtensionViews").mockReturnValue(views);
+        const closePopup = jest.spyOn(BrowserApi, "closePopup").mockImplementation();
+
+        BrowserPopupUtils.closeIfSingleActionToolbarPopup(win, key);
+
+        expect(closePopup).toHaveBeenCalledTimes(closes ? 1 : 0);
+      });
     });
   });
 

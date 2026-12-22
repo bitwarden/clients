@@ -29,7 +29,11 @@ import { BrowserApi } from "../../../platform/browser/browser-api";
 import { fromChromeEvent } from "../../../platform/browser/from-chrome-event";
 // FIXME (PM-22628): Popup imports are forbidden in background
 // eslint-disable-next-line no-restricted-imports
-import { closeFido2Popout, openFido2Popout } from "../../../vault/popup/utils/vault-popout-window";
+import {
+  closeFido2Popout,
+  fido2ToolbarPopupClosed$,
+  openFido2Popout,
+} from "../../../vault/popup/utils/vault-popout-window";
 
 const BrowserFido2MessageName = "BrowserFido2UserInterfaceServiceMessage";
 
@@ -379,17 +383,20 @@ export class BrowserFido2UserInterfaceSession implements Fido2UserInterfaceSessi
       senderUrl: this.tab.requestFrameUrl,
     });
 
-    this.windowClosed$
-      .pipe(
-        filter((windowId) => {
-          return popoutId === windowId;
-        }),
-        takeUntil(this.destroy$),
-      )
-      .subscribe(() => {
+    if (this.closed) {
+      // The session ended while the prompt was opening, before there was anything to close
+      await closeFido2Popout(this.sessionId);
+    } else {
+      const promptClosed$: Observable<unknown> =
+        popoutId === undefined
+          ? fido2ToolbarPopupClosed$(this.sessionId)
+          : this.windowClosed$.pipe(filter((windowId) => popoutId === windowId));
+
+      promptClosed$.pipe(takeUntil(this.destroy$)).subscribe(() => {
         void this.close();
         void this.abort(true);
       });
+    }
 
     await connectPromise;
   }
