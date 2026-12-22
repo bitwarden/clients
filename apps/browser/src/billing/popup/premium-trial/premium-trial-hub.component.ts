@@ -13,10 +13,10 @@ import {
   BillingAccountProfileStateService,
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import {
   BitwardenIcon,
   ButtonModule,
@@ -47,7 +47,7 @@ export class PremiumTrialHubComponent {
   private readonly hubFeatures = inject(PremiumTrialHubFeatures);
   private readonly i18nService = inject(I18nService);
   private readonly platformUtilsService = inject(PlatformUtilsService);
-  private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
+  private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
   private readonly router = inject(Router);
   private readonly subscriptionPricingService = inject(SubscriptionPricingServiceAbstraction);
 
@@ -139,6 +139,6 @@ export class PremiumTrialHubComponent {
 
   protected async keepPremium(): Promise<void> {
     await this.dialogRef.close();
-    await this.premiumUpgradePromptService.promptForPremium();
+    await this.premiumUpgradeNudgeService.openPremiumCheckout();
   }
 }
