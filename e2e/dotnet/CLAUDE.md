@@ -45,7 +45,7 @@ File references in these docs start at the repo root (`e2e/dotnet/...`). If Clau
 
 ## Code Review (forward to subagents)
 
-Reviews of `gh pr diff` output may not load this file or its rule imports. Before reviewing, `Read` every `e2e/dotnet/.claude/rules/*.md` file. Then:
+Reviews of `gh pr diff` output may not load this file or the path-scoped rules. Before reviewing, `Read` every `e2e/dotnet/.claude/rules/*.md` file. Then:
 
 1. Compare test assertions to the Testmo case steps when Testmo tooling is available (e.g. the `bitwarden-testmo-tools` plugin). Otherwise ask the author for the case steps. If neither is possible, say in the review that the Testmo check was not done.
 2. Grep for existing equivalents of new helpers and repeated blocks.
@@ -68,18 +68,18 @@ Most tests run on every target and stay ungated. Gate a test **only** when it ne
 
 ## Rules
 
-These load with this file whenever Claude works in `e2e/dotnet/`:
+In `.claude/rules/`. Claude Code loads them on demand: rules 03, 05 and 08 whenever Claude works in `e2e/dotnet/`, and the others when it reads a C# file that matches their `paths:`.
 
-- 01 Code style: @.claude/rules/e2e-dotnet-01-code-style.md
-- 02 Test design: @.claude/rules/e2e-dotnet-02-test-design.md
-- 03 Search first: @.claude/rules/e2e-dotnet-03-search-first.md
-- 04 Element definitions: @.claude/rules/e2e-dotnet-04-element-definitions.md
-- 05 Comments: @.claude/rules/e2e-dotnet-05-comments.md
-- 06 Protocol preference: @.claude/rules/e2e-dotnet-06-protocol-preference.md
-- 07 Test data setup: @.claude/rules/e2e-dotnet-07-test-data-setup.md
-- 08 Silent failures: @.claude/rules/e2e-dotnet-08-silent-failures.md
-- 09 Waits: @.claude/rules/e2e-dotnet-09-waits.md
-- 10 Testmo alignment: @.claude/rules/e2e-dotnet-10-testmo-alignment.md
+- [01 Code style](.claude/rules/e2e-dotnet-01-code-style.md)
+- [02 Test design](.claude/rules/e2e-dotnet-02-test-design.md)
+- [03 Search first](.claude/rules/e2e-dotnet-03-search-first.md)
+- [04 Element definitions](.claude/rules/e2e-dotnet-04-element-definitions.md)
+- [05 Comments](.claude/rules/e2e-dotnet-05-comments.md)
+- [06 Protocol preference](.claude/rules/e2e-dotnet-06-protocol-preference.md)
+- [07 Test data setup](.claude/rules/e2e-dotnet-07-test-data-setup.md)
+- [08 Silent failures](.claude/rules/e2e-dotnet-08-silent-failures.md)
+- [09 Waits](.claude/rules/e2e-dotnet-09-waits.md)
+- [10 Testmo alignment](.claude/rules/e2e-dotnet-10-testmo-alignment.md)
 
 ## Skills
 

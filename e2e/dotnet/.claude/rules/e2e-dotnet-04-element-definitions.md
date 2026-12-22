@@ -1,3 +1,8 @@
+---
+paths:
+  - "**/Bitwarden.*/PageObjects/**/*.cs"
+---
+
 # Element Definition Rules
 
 ## Property Pattern (CORRECT)

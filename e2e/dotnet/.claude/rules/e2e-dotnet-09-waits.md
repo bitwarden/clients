@@ -1,3 +1,10 @@
+---
+paths:
+  - "**/Bitwarden.Web*/**/*.cs"
+  - "**/Bitwarden.Extension*/**/*.cs"
+  - "**/Bitwarden.Desktop*/**/*.cs"
+---
+
 # Wait Rules
 
 - Don't assert on a one-time read of async data (`RowExists`, `.Value`, `.Text`, `GetComponent`). Assert with a polling constraint, e.g. `Assert.That(() => page.Table.RowExists(name), Is.True.After(10000, 250))`, for every value asserted.

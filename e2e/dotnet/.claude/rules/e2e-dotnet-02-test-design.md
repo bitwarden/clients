@@ -1,3 +1,8 @@
+---
+paths:
+  - "**/Bitwarden.*.Tests/**/*.cs"
+---
+
 # Test Design Rules
 
 Principles for writing reliable, maintainable tests.

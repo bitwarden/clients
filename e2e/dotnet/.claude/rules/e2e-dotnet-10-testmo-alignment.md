@@ -1,3 +1,8 @@
+---
+paths:
+  - "**/Bitwarden.*.Tests/**/*.cs"
+---
+
 # Testmo Alignment Rules
 
 The Testmo case in `[Description]` is the spec.

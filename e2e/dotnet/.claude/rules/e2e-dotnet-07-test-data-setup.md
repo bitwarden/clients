@@ -1,3 +1,9 @@
+---
+paths:
+  - "**/Bitwarden.*.Tests/**/*.cs"
+  - "**/Bitwarden.API/Helpers/Seeder/**/*.cs"
+---
+
 # Test Data Setup Rule
 
 Applies to `// Arrange` server data (accounts, orgs, ciphers, policies). Logging in and navigating to the page under test are client state: do them through page objects on top of the seeded data. Driving the UI in `// Act` is the test, not a workaround.

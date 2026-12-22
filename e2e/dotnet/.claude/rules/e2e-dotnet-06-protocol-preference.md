@@ -1,3 +1,10 @@
+---
+paths:
+  - "**/Bitwarden.Web*/**/*.cs"
+  - "**/Bitwarden.Extension*/**/*.cs"
+  - "**/Bitwarden.Desktop*/**/*.cs"
+---
+
 # Browser Protocol Preference Rule
 
 Prefer **WebDriver BiDi** over **CDP** (Chrome DevTools Protocol) for: network interception, preload-script injection, trusted input, console/log capture, shadow-DOM access, browsing-context (tab/frame) tracking.

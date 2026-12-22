@@ -1,3 +1,8 @@
+---
+paths:
+  - "**/*.cs"
+---
+
 # Code Style Rules
 
 C# conventions for the .NET end-to-end suite.
