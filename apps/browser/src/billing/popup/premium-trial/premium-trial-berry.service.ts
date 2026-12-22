@@ -165,11 +165,14 @@ export class PremiumTrialBerryService {
               this.stateProvider.getUser(userId, PREMIUM_TRIAL_BERRIES_CLEARED).state$,
               this.pointedItems$(userId),
             ]).pipe(
-              map(([welcomeShown, tour, progress, cleared, pointed]) => {
+              map(([welcomeShown, tour, progress, cleared, { all, present: pointed }]) => {
                 const pointedAt = (feature: PremiumTrialTourStop) =>
                   (tour?.shown.includes(feature) ?? false) && !progress[feature];
                 const pointedAtItem = (coachMark: PremiumTrialItemCoachMark) =>
                   pointed[coachMark] != null && !progress[coachMark];
+                const attachmentsPointedAt =
+                  all[PremiumTrialItemCoachMark.FileAttachments] != null &&
+                  !progress[PremiumTrialItemCoachMark.FileAttachments];
                 const steps: PremiumTrialBerry[][] = [
                   welcomeShown ? [PremiumTrialBerry.Chip] : [],
                   pointedAt(PremiumTrialTourStop.Health) ? [PremiumTrialBerry.HealthTab] : [],
@@ -177,8 +180,13 @@ export class PremiumTrialBerryService {
                     ? [PremiumTrialBerry.ShareViaLinkMoreOptions]
                     : [],
                   pointedAt(PremiumTrialTourStop.SendFiles) ? [PremiumTrialBerry.SendTab] : [],
-                  pointedAtItem(PremiumTrialItemCoachMark.FileAttachments)
-                    ? [PremiumTrialBerry.AttachmentsMoreOptions, PremiumTrialBerry.AttachmentsEdit]
+                  attachmentsPointedAt
+                    ? [
+                        ...(pointedAtItem(PremiumTrialItemCoachMark.FileAttachments)
+                          ? [PremiumTrialBerry.AttachmentsMoreOptions]
+                          : []),
+                        PremiumTrialBerry.AttachmentsEdit,
+                      ]
                     : [],
                   pointedAtItem(PremiumTrialItemCoachMark.Archive)
                     ? [PremiumTrialBerry.ArchiveMoreOptions]
@@ -227,25 +235,28 @@ export class PremiumTrialBerryService {
   }
 
   /**
-   * The items the item coach marks pointed at, leaving out any no longer in the vault, deleted or
-   * archived: its dot has nowhere to show, and is dropped rather than moved to another item. Only
-   * the ids and dates are read; nothing is decrypted.
+   * The items the item coach marks pointed at (`all`), and those still in the vault, neither
+   * deleted nor archived (`present`). A "..." dot whose item is gone has nowhere to show, and is
+   * dropped rather than moved to another item. Only the ids and dates are read; nothing is
+   * decrypted.
    */
-  private pointedItems$(
-    userId: UserId,
-  ): Observable<Partial<Record<PremiumTrialItemCoachMark, CipherId>>> {
+  private pointedItems$(userId: UserId): Observable<{
+    all: Partial<Record<PremiumTrialItemCoachMark, CipherId>>;
+    present: Partial<Record<PremiumTrialItemCoachMark, CipherId>>;
+  }> {
     return combineLatest([
       this.stateProvider.getUser(userId, PREMIUM_TRIAL_POINTED_ITEMS).state$,
       this.cipherService.ciphers$(userId),
     ]).pipe(
-      map(([pointed, ciphers]) =>
-        Object.fromEntries(
+      map(([pointed, ciphers]) => ({
+        all: pointed ?? {},
+        present: Object.fromEntries(
           Object.entries(pointed ?? {}).filter(([, itemId]) => {
             const cipher = ciphers?.[itemId as CipherId];
             return cipher != null && cipher.deletedDate == null && cipher.archivedDate == null;
           }),
         ),
-      ),
+      })),
     );
   }
 

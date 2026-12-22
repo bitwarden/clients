@@ -251,6 +251,19 @@ describe("PremiumTrialBerryService", () => {
     expect(await visible()).toEqual([]);
   });
 
+  it.each([
+    ["deleted", { deletedDate: "2026-12-01T00:00:00Z" }],
+    ["archived", { archivedDate: "2026-12-01T00:00:00Z" }],
+  ])(
+    "keeps the Edit dot when the item the File attachments coach mark pointed at is %s",
+    async (_, change) => {
+      await sut.pointAt(userId, PremiumTrialItemCoachMark.FileAttachments, itemId);
+      ciphers$.next({ [itemId]: { ...liveItem, ...change } } as Record<CipherId, CipherData>);
+
+      expect(await visible()).toEqual([AttachmentsEdit]);
+    },
+  );
+
   it("drops a coach mark's dots once the item it pointed at is gone, so later dots can show", async () => {
     await coachMarksShown(PremiumTrialTourStop.ShareViaLink, PremiumTrialTourStop.SendFiles);
     await sut.pointAt(userId, PremiumTrialItemCoachMark.ShareViaLink, itemId);
