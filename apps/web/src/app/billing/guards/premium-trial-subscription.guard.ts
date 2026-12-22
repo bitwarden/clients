@@ -9,8 +9,7 @@ import { SubscriptionPreviewService } from "@bitwarden/web-vault/app/billing/ser
 
 /**
  * Matches while the trial pill is shown, during a reverse Premium trial and for the days after it
- * ends, unless the user has a subscription. The subscription page shows the trial for exactly as
- * long as the pill leads to it.
+ * ends, unless the user has a subscription.
  */
 export const premiumTrialSubscriptionGuard: CanMatchFn = () => {
   const accountService = inject(AccountService);
