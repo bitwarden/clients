@@ -247,6 +247,7 @@ e2e/playwright/tests/shared/web-browser               @bitwarden/team-key-manage
 e2e/playwright/tests/web/login                        @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
 e2e/playwright/tests/web/passkey.e2e.ts               @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
 apps/desktop/src/key-management                   @bitwarden/team-key-management-dev
+apps/desktop/src/app/accounts/settings/security   @bitwarden/team-key-management-dev
 apps/web/src/app/key-management                   @bitwarden/team-key-management-dev
 apps/browser/src/key-management                   @bitwarden/team-key-management-dev
 apps/cli/src/key-management                       @bitwarden/team-key-management-dev
