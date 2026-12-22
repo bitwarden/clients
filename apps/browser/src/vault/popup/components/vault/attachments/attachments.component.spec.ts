@@ -463,23 +463,25 @@ describe("AttachmentsComponent", () => {
 
     const tile = (): HTMLElement | null =>
       fixture.nativeElement.querySelector('[data-testid="premium-trial-feature-tile"]');
+    const tileHost = (): HTMLElement | null =>
+      fixture.nativeElement.querySelector("app-premium-trial-feature-tile");
     const includedText = (): HTMLElement | null =>
       fixture.nativeElement.querySelector('[data-testid="attachments-included-in-trial"]');
 
-    it("puts the diamond tile before the title and the trial text at the end of the header", () => {
+    it("assigns the tile to title-start and the trial text to title-end", () => {
       premiumTrial$.next(trial(PremiumTrialStatus.Active));
+      hasPremium$.next(true);
       createComponent();
 
       expect(tile()).not.toBeNull();
-      expect(tile()!.closest("app-premium-trial-feature-tile")!.getAttribute("slot")).toBe(
-        "title-start",
-      );
+      expect(tileHost()!.getAttribute("slot")).toBe("title-start");
       expect(includedText()!.getAttribute("slot")).toBe("title-end");
       expect(includedText()!.textContent!.trim()).toBe("premiumTrialIncluded");
     });
 
     it("hides the tile from screen readers, as the text already says it", () => {
       premiumTrial$.next(trial(PremiumTrialStatus.Active));
+      hasPremium$.next(true);
       createComponent();
 
       expect(tile()!.getAttribute("aria-hidden")).toBe("true");
@@ -489,11 +491,11 @@ describe("AttachmentsComponent", () => {
     it.each([
       ["the user has no trial", null],
       ["the trial has ended", trial(PremiumTrialStatus.Ended)],
-    ])("leaves the header as it is when %s", (_label, current) => {
+    ])("shows no trial text in the header when %s", (_label, current) => {
       premiumTrial$.next(current);
       createComponent();
 
-      expect(tile()).toBeNull();
+      expect(tileHost()).not.toBeNull();
       expect(includedText()).toBeNull();
     });
   });

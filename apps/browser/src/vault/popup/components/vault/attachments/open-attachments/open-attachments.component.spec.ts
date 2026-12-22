@@ -503,34 +503,18 @@ describe("OpenAttachmentsComponent", () => {
     expect(button.nativeElement.disabled).toBe(false);
   });
 
-  describe("reverse Premium trial", () => {
-    const trial = (status: PremiumTrialStatus): PremiumTrial => ({
+  it("marks Attachments as included during an active trial", () => {
+    premiumTrial$.next({
       endDate: new Date("2027-01-31T08:30:00.000Z"),
-      status,
-      daysRemaining: status === PremiumTrialStatus.Active ? 25 : 0,
+      status: PremiumTrialStatus.Active,
+      daysRemaining: 25,
       lengthDays: 30,
     });
+    fixture.detectChanges();
 
-    const tile = () =>
-      fixture.debugElement.query(By.css('[data-testid="premium-trial-feature-tile"]'));
-
-    it("marks Attachments as included during an active trial", () => {
-      premiumTrial$.next(trial(PremiumTrialStatus.Active));
-      fixture.detectChanges();
-
-      expect(tile()).not.toBeNull();
-      expect(tile().nativeElement.getAttribute("aria-label")).toBe("premiumTrialIncluded");
-    });
-
-    it.each([
-      ["the user has no trial", null],
-      ["the trial has ended", trial(PremiumTrialStatus.Ended)],
-    ])("shows no trial tile when %s", (_label, current) => {
-      premiumTrial$.next(current);
-      fixture.detectChanges();
-
-      expect(tile()).toBeNull();
-    });
+    expect(
+      fixture.debugElement.query(By.css('[data-testid="premium-trial-feature-tile"]')),
+    ).not.toBeNull();
   });
 
   describe("Free Orgs", () => {

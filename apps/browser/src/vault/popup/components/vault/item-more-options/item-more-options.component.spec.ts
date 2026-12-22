@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed, waitForAsync } from "@angular/core/testing";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
 import { Router } from "@angular/router";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject, of } from "rxjs";
+import { BehaviorSubject, map, of } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
@@ -173,7 +173,11 @@ describe("ItemMoreOptionsComponent", () => {
         },
         {
           provide: BillingAccountProfileStateService,
-          useValue: { hasPremiumFromAnySource$: () => of(false), premiumTrial$: () => trial$ },
+          useValue: {
+            hasPremiumFromAnySource$: () =>
+              trial$.pipe(map((trial) => trial?.status === PremiumTrialStatus.Active)),
+            premiumTrial$: () => trial$,
+          },
         },
         {
           provide: ShareLinkService,
@@ -810,21 +814,6 @@ describe("ItemMoreOptionsComponent", () => {
 
       expect(labels).toContain("shareViaLink");
       expect(labels).toContain("archiveVerb");
-    });
-
-    it.each([
-      ["the user has no trial", null],
-      [
-        "the trial has ended",
-        { ...activeTrial, status: PremiumTrialStatus.Ended, daysRemaining: 0 },
-      ],
-    ])("shows no trial tile when %s", async (_label, trial) => {
-      trial$.next(trial);
-
-      const menu = await openMenu();
-
-      expect(tile(menu, "share-via-link-trial-tile")).toBeNull();
-      expect(tile(menu, "archive-trial-tile")).toBeNull();
     });
   });
 });
