@@ -514,6 +514,7 @@ const safeProviders: SafeProvider[] = [
       UnlockService,
       ConfigService,
       StateProvider,
+      AuthService,
     ],
   }),
   safeProvider({

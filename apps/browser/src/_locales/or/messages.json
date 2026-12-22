@@ -1375,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "$ITEMNAME$ ଦେଖନ୍ତୁ, ନୂତନ ୱିଣ୍ଡୋରେ ଖୋଲେ",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "ନୂତନ ଆଇଟମ୍, ନୂତନ ୱିଣ୍ଡୋରେ ଖୋଲେ",
@@ -1453,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "ବହୁତ ଭଲ! ଆପଣ ଏବଂ $ORGANIZATION$ କୁ ଅଧିକ ସୁରକ୍ଷିତ କରିବାକୁ ପଦକ୍ଷେପ ନେଇଛନ୍ତି।",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "$ORGANIZATION$ କୁ ଅଧିକ ସୁରକ୍ଷିତ କରିବା ପାଇଁ ଧନ୍ୟବାଦ। ଆପଣଙ୍କର $TASK_COUNT$ ଅଧିକ ପାସୱାର୍ଡ ଅପଡେଟ୍ କରିବାକୁ ଅଛି।",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1469,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "ପରବର୍ତ୍ତୀ ପାସୱାର୍ଡ ପରିବର୍ତ୍ତନ କରନ୍ତୁ",
@@ -1899,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "ଆପଣଙ୍କର ଏନକ୍ରିପ୍ସନ୍ ସେଟିଂସ୍ ଅପଡେଟ୍ କରନ୍ତୁ"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "ନୂତନ ପ୍ରସ୍ତାବିତ ଏନକ୍ରିପ୍ସନ୍ ସେଟିଂସ୍ ଆପଣଙ୍କର ଖାତା ସୁରକ୍ଷା ଉନ୍ନତ କରିବ। ଏବେ ଅପଡେଟ୍ କରିବାକୁ ଆପଣଙ୍କର ମାଷ୍ଟର ପାସୱାର୍ଡ ପ୍ରବେଶ କରନ୍ତୁ।"
@@ -3064,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ ଫଳାଫଳ",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "“$SEARCH$” ସହିତ କୌଣସି ଫିଲ୍ଟର ମେଳ ଖାଉନାହିଁ",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "ସନ୍ଧାନ ସଫା କରନ୍ତୁ"
@@ -3735,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "ଏହି ସାଇଟ୍ ପାଇଁ ଆପଣଙ୍କର ପାସୱାର୍ଡ ବିପଦରେ ଅଛି। $ORGANIZATION$ ଆପଣଙ୍କୁ ଏହା ପରିବର୍ତ୍ତନ କରିବାକୁ ଅନୁରୋଧ କରିଛି।",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "ଏହି ସାଇଟ୍ ପାଇଁ ଆପଣଙ୍କର ପାସୱାର୍ଡ ବିପଦରେ ଅଛି। $ORGANIZATION$ ଆପଣଙ୍କୁ ଆପଣଙ୍କର ଖାତା ସେଟିଂସ୍‌କୁ ଯାଇ ଏହା ପରିବର୍ତ୍ତନ କରିବାକୁ ଅନୁରୋଧ କରିଛି।",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "ଗୋଟିଏ ବିପଦରେ ଥିବା ପାସୱାର୍ଡ ସମୀକ୍ଷା କରନ୍ତୁ ଏବଂ ପରିବର୍ତ୍ତନ କରନ୍ତୁ"
@@ -8147,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "ଏକ ଅନ୍ତର୍ଭୁକ୍ତ କରନ୍ତୁ",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "ୱେବସାଇଟ୍",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "ଯାହା ଦ୍ୱାରା ଏହି ଲଗଇନ୍ ଏକ ସ୍ୱତଃ ପୂରଣ ସୂଚନା ଭାବରେ ଦେଖାଯାଏ।",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "ସୁଗମ ଅନଲାଇନ୍ ଚେକଆଉଟ୍"
@@ -8183,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "ଶୀଘ୍ର, ଏନକ୍ରିପ୍ଟ ପ୍ରମାଣିକରଣ ପାଇଁ ଆପଣଙ୍କର କୀ ସଞ୍ଚୟ କରନ୍ତୁ ଏବଂ SSH ଏଜେଣ୍ଟ ସହିତ ସଂଯୋଗ କରନ୍ତୁ।",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "SSH ଏଜେଣ୍ଟ ବିଷୟରେ ଅଧିକ ଜାଣନ୍ତୁ",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "ଶୀଘ୍ର ପାସୱାର୍ଡ ସୃଷ୍ଟି କରନ୍ତୁ"
   },
   "generatorNudgeBodyOne": {
     "message": "ଏଥିରେ କ୍ଲିକ୍ କରି ସହଜରେ ଶକ୍ତିଶାଳୀ ଏବଂ ଅନନ୍ୟ ପାସୱାର୍ଡ ସୃଷ୍ଟି କରନ୍ତୁ",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "ଆପଣଙ୍କର ଲଗଇନଗୁଡ଼ିକୁ ସୁରକ୍ଷିତ ରଖିବାରେ ସାହାଯ୍ୟ କରିବାକୁ।",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "ଆପଣଙ୍କର ଲଗଇନଗୁଡ଼ିକୁ ସୁରକ୍ଷିତ ରଖିବାରେ ସାହାଯ୍ୟ କରିବାକୁ ପାସୱାର୍ଡ ସୃଷ୍ଟି କରନ୍ତୁ ବଟନରେ କ୍ଲିକ୍ କରି ସହଜରେ ଶକ୍ତିଶାଳୀ ଏବଂ ଅନନ୍ୟ ପାସୱାର୍ଡ ସୃଷ୍ଟି କରନ୍ତୁ।",
