@@ -9,6 +9,7 @@ import {
   map,
   Observable,
   of,
+  skip,
   startWith,
   Subject,
   switchMap,
@@ -22,6 +23,7 @@ import { KeyService } from "@bitwarden/key-management";
 import { EncArrayBuffer, EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { Measurement, PerfTrackGroup } from "@bitwarden/logging";
 import { CipherListView } from "@bitwarden/sdk-internal";
+import { StateProvider } from "@bitwarden/state";
 
 import { ApiService } from "../../abstractions/api.service";
 import { AccountService } from "../../auth/abstractions/account.service";
@@ -34,7 +36,6 @@ import { I18nService } from "../../platform/abstractions/i18n.service";
 import { LogService } from "../../platform/abstractions/log.service";
 import { uuidAsString } from "../../platform/abstractions/sdk/sdk.service";
 import { FileUploadType } from "../../platform/enums";
-import { StateProvider } from "../../platform/state";
 import { CipherId, CollectionId, OrganizationId, UserId } from "../../types/guid";
 import { OrgKey, UserKey } from "../../types/key";
 import { filterOutNullish, perUserCache$ } from "../../vault/utils/observable-utilities";
@@ -1297,17 +1298,32 @@ export class CipherService implements CipherServiceAbstraction {
 
     await this.clearCache(userId);
 
-    const updatedCiphers = await this.stateProvider
-      .getUser(userId, ENCRYPTED_CIPHERS)
-      .update((current) => {
-        const result = update(current ?? {});
-        return result;
-      });
+    // Some storage, e.g. chrome.storage in the extension, emits nothing when the written value is
+    // identical. Then nothing decrypts the cleared views again, so detect that case here.
+    // `state$` replays the current value, so `skip(1)` counts only emissions after this point.
+    let stateEmitted = false;
+    const watch = this.encryptedCiphersState(userId)
+      .state$.pipe(skip(1))
+      .subscribe(() => (stateEmitted = true));
 
-    // Some state storage providers (e.g. Electron) don't update the state immediately, wait for next tick
-    // Otherwise, subscribers to cipherViews$ can get stale data
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    return updatedCiphers;
+    try {
+      const updatedCiphers = await this.stateProvider
+        .getUser(userId, ENCRYPTED_CIPHERS)
+        .update((current) => {
+          const result = update(current ?? {});
+          return result;
+        });
+
+      // Some state storage providers (e.g. Electron) don't update the state immediately, wait for next tick
+      // Otherwise, subscribers to cipherViews$ can get stale data
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      if (!stateEmitted) {
+        this.redecryptCipherViewsForUser$.next(userId);
+      }
+      return updatedCiphers;
+    } finally {
+      watch.unsubscribe();
+    }
   }
 
   async clear(userId?: UserId): Promise<void> {
