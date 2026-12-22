@@ -72,8 +72,7 @@ const withTrial = (trial: PremiumTrial | null) =>
           hasPremiumFromPaidOrOrganization$: (): Observable<boolean> => of(false),
         },
       },
-      // In production the side nav and the pill ask this service whether the pill has anything to
-      // show; here it is visible whenever there is a trial.
+      // Here the pill shows whenever there is a trial, and a trial end is pending once it has ended.
       {
         provide: PremiumTrialEndPromptService,
         useValue: {
@@ -123,7 +122,7 @@ export default {
     docs: {
       description: {
         component:
-          "The web vault's side navigation with the reverse Premium trial pill. The pill is only added for a user who was given a trial, and leads to the subscription page. The pill sits in the side navigation's callout slot, above the account row.",
+          "The web vault's side navigation with the reverse Premium trial pill. The pill shows only for a user who was given a trial, and leads to the subscription page. The pill sits in the side navigation's callout slot, above the account row.",
       },
     },
   },
@@ -230,5 +229,5 @@ export const NoTrial: Story = { decorators: [withTrial(null)] };
 /** The last day uses the singular. */
 export const OneDay: Story = { decorators: [withTrial(activeTrial(1))] };
 
-/** For 7 days after the end date the pill says the trial has ended. */
+/** After the trial ends, until the user chooses or the trial-ended window closes. */
 export const TrialEnded: Story = { decorators: [withTrial(endedTrial)] };

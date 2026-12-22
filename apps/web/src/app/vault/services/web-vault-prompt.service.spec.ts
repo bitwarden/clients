@@ -146,6 +146,7 @@ describe("WebVaultPromptService", () => {
       expect(displayUpgradePromptConditionally).not.toHaveBeenCalled();
       expect(conditionallyShowWelcomeDialog).not.toHaveBeenCalled();
       expect(conditionallyOpenNewExperience).not.toHaveBeenCalled();
+      expect(promptIfDue).not.toHaveBeenCalled();
       expect(conditionallyPromptUserForExtension).not.toHaveBeenCalled();
     });
 
@@ -167,13 +168,38 @@ describe("WebVaultPromptService", () => {
       expect(promptIfDue).not.toHaveBeenCalled();
     });
 
-    it("does not show a trial prompt when suppressOnboardingInterstitials is enabled", async () => {
-      serverSettings$.next(new ServerSettings({ suppressOnboardingInterstitials: true }));
+    it("does not show a trial prompt after the new experience dialog", async () => {
+      conditionallyOpenNewExperience.mockResolvedValueOnce(NewExperienceDialogResult.Explore);
 
       await service.conditionallyPromptUser();
 
       expect(promptIfDue).not.toHaveBeenCalled();
     });
+
+    it("does not show a trial prompt after the auto-confirm dialog", fakeAsync(() => {
+      configurationAutoConfirm$.mockReturnValueOnce(
+        of({ showSetupDialog: true, enabled: false, showBrowserNotification: false }),
+      );
+      policies$.mockReturnValueOnce(of([]));
+      organizations$.mockReturnValueOnce(
+        of([
+          {
+            id: mockOrganizationId,
+            canManagePolicies: true,
+            canEnableAutoConfirmPolicy: true,
+          } as Organization,
+        ]),
+      );
+      const openSpy = jest.spyOn(MultiStepPolicyEditModalComponent, "open").mockReturnValue({
+        closed: of(null),
+      } as unknown as DialogRef<PolicyEditDialogResult>);
+
+      void service.conditionallyPromptUser();
+      tick();
+
+      expect(openSpy).toHaveBeenCalled();
+      expect(promptIfDue).not.toHaveBeenCalled();
+    }));
 
     it("skips onboarding prompts but not policy flows while a tour is running", async () => {
       tourRunning.set(true);
@@ -184,6 +210,7 @@ describe("WebVaultPromptService", () => {
       expect(displayUpgradePromptConditionally).not.toHaveBeenCalled();
       expect(conditionallyShowWelcomeDialog).not.toHaveBeenCalled();
       expect(conditionallyOpenNewExperience).not.toHaveBeenCalled();
+      expect(promptIfDue).not.toHaveBeenCalled();
       expect(conditionallyPromptUserForExtension).not.toHaveBeenCalled();
     });
   });
