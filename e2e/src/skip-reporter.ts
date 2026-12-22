@@ -11,7 +11,7 @@ function escapeData(message: string): string {
 
 /**
  * Lists skipped tests by reason when the run ends. Built-in reporters only count them, which
- * hides a suite that stopped running because a server flag is off or the SeederApi is missing.
+ * hides a suite that stopped running, for example because the SeederApi is missing.
  * On GitHub Actions, each reason is also a warning on the run's summary.
  */
 export default class SkipReporter implements Reporter {
