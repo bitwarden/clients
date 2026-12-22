@@ -70,7 +70,7 @@ Assert.That(() => page.OldButton, Throws.InstanceOf<NoSuchElementException>());
 
 ## Assertion Structure
 
-No assertions in Arrange or Act. Capture values into locals and check them in one `Assert.Multiple` at the end, so one failure doesn't hide the rest.
+No assertions in Arrange or Act. Check everything in one `Assert.Multiple` at the end, so one failure doesn't hide the rest. Values that are already settled can be captured into locals first. Async values are asserted with a polling constraint inside the `Assert.Multiple` (rule 09), not read once into a local.
 
 Two exceptions: transient UI such as toasts is checked right after the triggering action (rule 09), and waits that confirm the starting state before the action are fine (rule 08, item 4).
 
