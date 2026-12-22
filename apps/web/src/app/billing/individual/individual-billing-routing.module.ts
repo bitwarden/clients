@@ -41,7 +41,7 @@ const routes: Routes = [
       {
         path: "user-subscription",
         component: PremiumTrialSubscriptionComponent,
-        data: { titleId: "premiumTrialSubscriptionCardTitle" },
+        data: { titleId: "premiumMembership" },
         canMatch: [premiumTrialSubscriptionGuard],
       },
       {
