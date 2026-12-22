@@ -9987,5 +9987,11 @@
         "example": "Archive"
       }
     }
+  },
+  "premiumTrialEmptyVaultTitle": {
+    "message": "Your vault is empty"
+  },
+  "premiumTrialEmptyVaultDescription": {
+    "message": "Add logins, IDs, cards, and other items to get started using Premium features."
   }
 }
