@@ -66,6 +66,12 @@ export const Linux: Story = securityStory({ device: DeviceType.LinuxDesktop });
 /** With a PIN set, "lock with master password on restart" shows under the PIN unlock switch. */
 export const WithPin: Story = securityStory({ unlock: { pinSet: true } });
 
+/** With a PIN and Windows Hello, the PIN and biometric restart settings both show. */
+export const WindowsWithPin: Story = securityStory({
+  device: DeviceType.WindowsDesktop,
+  unlock: { pinSet: true },
+});
+
 /** A policy removes PIN unlock and biometrics aren't supported, so only Session timeout shows. */
 export const WithoutUnlockMethods: Story = securityStory({
   unlock: { pinRemovedByPolicy: true, biometricsSupported: false, biometricUnlock: false },
