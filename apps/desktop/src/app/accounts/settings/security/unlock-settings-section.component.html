@@ -1,6 +1,7 @@
 <div class="tw-flex tw-flex-col tw-gap-2">
   <app-settings-switch [setting]="settings.unlockWithPin" [control]="form.controls.pin" />
   <app-settings-switch
+    class="tw-ps-6"
     [setting]="settings.pinLockWithMasterPassword"
     [control]="form.controls.pinLockWithMasterPassword"
   />
@@ -9,6 +10,7 @@
     [control]="form.controls.biometric"
   />
   <app-settings-switch
+    class="tw-ps-6"
     [setting]="settings.requireMasterPasswordOnAppRestart"
     [control]="form.controls.requireMasterPasswordOnAppRestart"
   >
@@ -19,6 +21,7 @@
     }
   </app-settings-switch>
   <app-settings-switch
+    class="tw-ps-6"
     [setting]="settings.autoPromptBiometrics"
     [control]="form.controls.autoPromptBiometrics"
   />
