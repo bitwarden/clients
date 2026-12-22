@@ -18,8 +18,8 @@
 
   @if (failed()) {
     <dirt-health-scan-error
-      titleKey="passkeyOpportunitiesFailed"
-      descriptionKey="passkeyOpportunitiesFailedDesc"
+      [titleKey]="failureCopy().titleKey"
+      [descriptionKey]="failureCopy().descriptionKey"
       (retry)="handleRetry()"
     />
   } @else if (empty()) {
@@ -42,7 +42,7 @@
         [folderOptions]="folderOptions()"
         (filtersChange)="onFiltersChange($event)"
         (open)="openRow($event)"
-        (setUp)="setUp($event)"
+        (launch)="launch($event)"
       />
     </div>
   }

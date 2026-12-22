@@ -50,7 +50,7 @@ describe("DefaultPasskeyOpportunityService", () => {
   }
 
   function opportunity(id: string, instructions?: string): PasskeyOpportunity {
-    return { id, supportsPasskeyLogin: true, supportsPasskeyMfa: false, instructions };
+    return { id, supportsPasskeyLogin: true, instructions };
   }
 
   function stateOf(user: UserId = userId) {
@@ -134,6 +134,17 @@ describe("DefaultPasskeyOpportunityService", () => {
       status: VaultHealthReportStatus.Success,
       opportunities: [opportunity("a", "https://example.com/passkeys")],
     });
+  });
+
+  it("leaves out sites that take a passkey only for two-step login", async () => {
+    findOpportunities.mockResolvedValue([
+      opportunity("login"),
+      { id: "two-step", supportsPasskeyLogin: false, supportsPasskeyMfa: true },
+    ]);
+
+    await service.findPasskeyOpportunities([login("login"), login("two-step")], userId);
+
+    expect((await stateOf()).opportunities).toEqual([opportunity("login")]);
   });
 
   it.each(["javascript:alert(1)", "not a url", "ftp://example.com/x"])(

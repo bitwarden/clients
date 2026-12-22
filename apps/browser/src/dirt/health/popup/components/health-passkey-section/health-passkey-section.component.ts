@@ -74,6 +74,13 @@ export class HealthPasskeySectionComponent {
     { initialValue: PASSKEY_OPPORTUNITIES_IDLE },
   );
 
+  protected readonly failure = toSignal(
+    toObservable(this.activeUserId).pipe(
+      switchMap((userId) => (userId ? this.healthPasskeyScanService.failure$(userId) : of(null))),
+    ),
+    { initialValue: null },
+  );
+
   private readonly ciphers = toSignal(
     toObservable(this.activeUserId).pipe(
       switchMap((userId) => (userId ? this.cipherService.cipherViews$(userId) : of([]))),

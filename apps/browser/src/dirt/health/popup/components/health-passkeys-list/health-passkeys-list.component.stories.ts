@@ -13,7 +13,7 @@ import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view
 import { CompactModeService, DialogService, I18nMockService } from "@bitwarden/components";
 import { ConsoleLogService, LogService } from "@bitwarden/logging";
 
-import { PasskeyGroup, PasskeyListRow } from "../../services/passkey-list";
+import { PasskeyListRow, PasskeyRowAction } from "../../services/passkey-list";
 
 import { HealthPasskeysListComponent } from "./health-passkeys-list.component";
 
@@ -21,8 +21,8 @@ function row(
   name: string,
   secondary: string | undefined,
   host: string,
-  group: PasskeyGroup = PasskeyGroup.Login,
   folderId: string | null = null,
+  action: PasskeyRowAction | undefined = { kind: "setUp", url: `https://${host}/passkeys` },
 ): PasskeyListRow {
   const cipher = new CipherView();
   cipher.id = name;
@@ -34,23 +34,24 @@ function row(
   return {
     id: name,
     cipher,
-    group,
     name,
     secondary,
-    setUpUrl: `https://${host}/passkeys`,
+    action,
     folderId,
     searchText: `${name} ${secondary ?? ""} ${host}`.toLowerCase(),
   };
 }
 
 const rows: PasskeyListRow[] = [
-  row("Amazon", "gina@example.com", "amazon.com", PasskeyGroup.Login, "shopping"),
+  row("Amazon", "gina@example.com", "amazon.com", "shopping"),
   row("Apple", "kim@icloud.example", "apple.com"),
-  row("Dropbox", "frank@example.com", "dropbox.com", PasskeyGroup.Login, "work"),
-  row("GitHub", "jordan@example.com", "github.com", PasskeyGroup.Login, "work"),
-  row("PayPal", undefined, "paypal.com"),
-  row("123-reg", "nina2", "123-reg.co.uk", PasskeyGroup.TwoStep),
-  row("Coinbase", "sam@example.com", "coinbase.com", PasskeyGroup.TwoStep),
+  row("Dropbox", "frank@example.com", "dropbox.com", "work"),
+  row("GitHub", "jordan@example.com", "github.com", "work"),
+  row("PayPal", undefined, "paypal.com", null, { kind: "goToSite", url: "https://paypal.com" }),
+  row("Coinbase", "sam@example.com", "coinbase.com", null, {
+    kind: "goToSite",
+    url: "https://coinbase.com",
+  }),
 ];
 
 export default {
@@ -78,11 +79,8 @@ export default {
               viewItemTitleWithField: "View item - __$1__ - __$2__",
               setUpPasskey: "Set up",
               setUpPasskeyFor: "Set up a passkey for __$1__, opens in a new tab",
-              passkeyLoginGroup: "Log in with a passkey",
-              passkeyLoginGroupDesc: "Use a passkey instead of your password.",
-              passkeyTwoStepGroup: "Two-step login with a passkey",
-              passkeyTwoStepGroupDesc:
-                "Use a passkey as your second step. You'll still use your password.",
+              goToSite: "Go to site",
+              goToSiteFor: "Go to __$1__, opens in a new tab",
             }),
         },
         { provide: CompactModeService, useValue: { enabled$: of(false) } },
@@ -130,10 +128,10 @@ export default {
 
 type Story = StoryObj<HealthPasskeysListComponent>;
 
-/** Sites that support passkey login first, then two-step-only sites, each A to Z. */
+/** One flat list, A to Z, with Set up or Go to site on each row. */
 export const Default: Story = {};
 
-/** A saved search restored on return; the two-step group hides with no matches. */
+/** A saved search restored on return. */
 export const Searching: Story = {
   args: { filtersToRestore: { search: "drop" } },
 };

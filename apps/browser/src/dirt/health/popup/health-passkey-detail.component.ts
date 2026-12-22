@@ -42,6 +42,7 @@ import { PopupPageComponent } from "../../../platform/popup/layout/popup-page.co
 import { HealthPasskeysListComponent } from "./components/health-passkeys-list/health-passkeys-list.component";
 import { HealthScanErrorComponent } from "./components/health-scan-error/health-scan-error.component";
 import { HealthPasskeyScanService } from "./services/health-passkey-scan.service";
+import { passkeyFailureCopy } from "./services/passkey-failure";
 import {
   buildPasskeyListRows,
   isFilteringPasskeys,
@@ -164,6 +165,16 @@ export class HealthPasskeyDetailComponent {
   /** No result yet: the first check is running or about to start. */
   protected readonly loading = computed(() => this.opportunities() == null && !this.failed());
 
+  private readonly failure = toSignal(
+    toObservable(this.userId).pipe(
+      switchMap((userId) => (userId ? this.healthPasskeyScanService.failure$(userId) : of(null))),
+    ),
+    { initialValue: null },
+  );
+
+  /** The failure's title and body, by cause. */
+  protected readonly failureCopy = computed(() => passkeyFailureCopy(this.failure()));
+
   protected readonly failed = computed(
     () => this.state().status === VaultHealthReportStatus.Error && this.opportunities() == null,
   );
@@ -265,9 +276,9 @@ export class HealthPasskeyDetailComponent {
   }
 
   /** Opens the site's passkey instructions, or the site; only http(s) links reach this. */
-  protected setUp(row: PasskeyListRow): void {
-    if (row.setUpUrl) {
-      this.platformUtilsService.launchUri(row.setUpUrl);
+  protected launch(row: PasskeyListRow): void {
+    if (row.action) {
+      this.platformUtilsService.launchUri(row.action.url);
     }
   }
 

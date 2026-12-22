@@ -12,7 +12,7 @@ import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { CompactModeService, DialogService } from "@bitwarden/components";
 import { LogService } from "@bitwarden/logging";
 
-import { PasskeyGroup, PasskeyListRow } from "../../services/passkey-list";
+import { PasskeyListRow, PasskeyRowAction } from "../../services/passkey-list";
 import { HEALTH_LIST_ROW_ATTRIBUTE } from "../../shared/health-list";
 
 import { HealthPasskeysListComponent } from "./health-passkeys-list.component";
@@ -30,16 +30,18 @@ class MockAppVaultIcon {
 
 function row(
   name: string,
-  init: Partial<Pick<PasskeyListRow, "group" | "secondary" | "setUpUrl" | "folderId">> = {},
+  init: Partial<Pick<PasskeyListRow, "secondary" | "action" | "folderId">> = {},
 ): PasskeyListRow {
   const secondary = "secondary" in init ? init.secondary : `${name.toLowerCase()}@example.com`;
   return {
     id: name,
     cipher: new CipherView(),
-    group: init.group ?? PasskeyGroup.Login,
     name,
     secondary,
-    setUpUrl: "setUpUrl" in init ? init.setUpUrl : `https://${name.toLowerCase()}.example/pk`,
+    action:
+      "action" in init
+        ? init.action
+        : { kind: "setUp", url: `https://${name.toLowerCase()}.example/pk` },
     folderId: init.folderId ?? null,
     searchText: `${name} ${secondary ?? ""}`.toLowerCase(),
   };
@@ -71,8 +73,8 @@ describe("HealthPasskeysListComponent", () => {
     return rowButtons().map((b) => b.getAttribute(HEALTH_LIST_ROW_ATTRIBUTE));
   }
 
-  function setUpButton(id: string): HTMLButtonElement | null {
-    return fixture.nativeElement.querySelector(`#health-passkeys-list_button_set-up-${id}`);
+  function actionButton(id: string): HTMLButtonElement | null {
+    return fixture.nativeElement.querySelector(`#health-passkeys-list_button_action-${id}`);
   }
 
   function text(): string {
@@ -106,25 +108,16 @@ describe("HealthPasskeysListComponent", () => {
   });
 
   // jsdom gives the virtual viewport little height, so each case keeps to the rows it renders.
-  it("puts the login group before the two-step group, whatever the names", async () => {
-    await render([row("Apple", { group: PasskeyGroup.TwoStep }), row("Zoom")]);
-
-    expect(rowIds()[0]).toBe("Zoom");
-    expect(text()).toContain("passkeyLoginGroupDesc");
-    expect(text()).toContain("passkeyTwoStepGroupDesc");
-    expect(text().indexOf("passkeyLoginGroup")).toBeLessThan(text().indexOf("passkeyTwoStepGroup"));
-  });
-
-  it("sorts a group by name A to Z, ignoring case", async () => {
+  it("lists rows flat, sorted by name A to Z, ignoring case", async () => {
     await render([row("dropbox"), row("Amazon")]);
 
     expect(rowIds()).toEqual(["Amazon", "dropbox"]);
   });
 
-  it("hides a group with no rows", async () => {
+  it("shows no group headers", async () => {
     await render([row("Amazon")]);
 
-    expect(text()).toContain("passkeyLoginGroup");
+    expect(text()).not.toContain("passkeyLoginGroup");
     expect(text()).not.toContain("passkeyTwoStepGroup");
   });
 
@@ -163,34 +156,52 @@ describe("HealthPasskeysListComponent", () => {
     expect(opened).toHaveBeenCalledWith(expect.objectContaining({ id: "Amazon" }));
   });
 
-  describe("Set up", () => {
-    it("is a borderless text link with no icon, labelled for the item and the new tab", async () => {
+  describe("row action", () => {
+    it("is a secondary button reading Set up with an external-link icon, labelled for the item and the new tab", async () => {
       await render([row("Amazon")]);
 
-      const button = setUpButton("Amazon")!;
-      expect(button.hasAttribute("bitLink")).toBe(true);
+      const button = actionButton("Amazon")!;
+      expect(button.hasAttribute("bitButton")).toBe(true);
       expect(button.textContent?.trim()).toBe("setUpPasskey");
-      expect(button.querySelector("bit-icon, i")).toBeNull();
+      expect(button.querySelector("i.bwi-external-link")).not.toBeNull();
       expect(button.getAttribute("aria-label")).toBe("setUpPasskeyFor Amazon");
     });
 
-    it("emits setUp, not open, when pressed", async () => {
+    it("reads Go to site when there are no instructions", async () => {
+      const goToSite: PasskeyRowAction = { kind: "goToSite", url: "https://amazon.example" };
+      await render([row("Amazon", { action: goToSite })]);
+
+      const button = actionButton("Amazon")!;
+      expect(button.textContent?.trim()).toBe("goToSite");
+      expect(button.querySelector("i.bwi-external-link")).not.toBeNull();
+      expect(button.getAttribute("aria-label")).toBe("goToSiteFor Amazon");
+    });
+
+    it("comes after View item in tab order", async () => {
+      await render([row("Amazon")]);
+
+      const view = rowButtons()[0];
+      const action = actionButton("Amazon")!;
+      expect(view.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it("emits launch, not open, when pressed", async () => {
       await render([row("Amazon")]);
       const opened = jest.fn();
-      const setUp = jest.fn();
+      const launch = jest.fn();
       fixture.componentInstance.open.subscribe(opened);
-      fixture.componentInstance.setUp.subscribe(setUp);
+      fixture.componentInstance.launch.subscribe(launch);
 
-      setUpButton("Amazon")!.click();
+      actionButton("Amazon")!.click();
 
-      expect(setUp).toHaveBeenCalledWith(expect.objectContaining({ id: "Amazon" }));
+      expect(launch).toHaveBeenCalledWith(expect.objectContaining({ id: "Amazon" }));
       expect(opened).not.toHaveBeenCalled();
     });
 
     it("is left out when there is nowhere to go", async () => {
-      await render([row("Amazon", { setUpUrl: undefined })]);
+      await render([row("Amazon", { action: undefined })]);
 
-      expect(setUpButton("Amazon")).toBeNull();
+      expect(actionButton("Amazon")).toBeNull();
       expect(rowButtons()).toHaveLength(1);
     });
   });

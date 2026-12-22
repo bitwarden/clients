@@ -63,27 +63,24 @@
           }}</span>
         </div>
       </button>
-      @if (row.setUpUrl) {
+      @if (row.action; as action) {
         <div slot="end" class="tw-flex tw-items-center tw-shrink-0 tw-relative tw-z-10">
           <button
             type="button"
-            bitLink
-            linkType="primary"
-            [id]="'health-passkeys-list_button_set-up-' + row.id"
-            [attr.aria-label]="'setUpPasskeyFor' | i18n: row.name"
-            (click)="setUp.emit(row)"
+            bitButton
+            buttonType="secondary"
+            size="small"
+            endIcon="bwi-external-link"
+            [id]="'health-passkeys-list_button_action-' + row.id"
+            [attr.aria-label]="
+              (action.kind === 'setUp' ? 'setUpPasskeyFor' : 'goToSiteFor') | i18n: row.name
+            "
+            (click)="launch.emit(row)"
           >
-            {{ "setUpPasskey" | i18n }}
+            {{ (action.kind === "setUp" ? "setUpPasskey" : "goToSite") | i18n }}
           </button>
         </div>
       }
     </bit-cell>
   </bit-column>
-
-  <bit-row-group collapsible [match]="isLogin" [description]="'passkeyLoginGroupDesc' | i18n">
-    {{ "passkeyLoginGroup" | i18n }}
-  </bit-row-group>
-  <bit-row-group collapsible [match]="isTwoStep" [description]="'passkeyTwoStepGroupDesc' | i18n">
-    {{ "passkeyTwoStepGroup" | i18n }}
-  </bit-row-group>
 </bit-table-v2>

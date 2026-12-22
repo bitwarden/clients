@@ -1,6 +1,6 @@
 @if (visible()) {
   <bit-section-header>
-    <h2 bitTypography="h6">{{ "healthRecommendations" | i18n }}</h2>
+    <h2 bitTypography="h6">{{ "healthPasskeysSection" | i18n }}</h2>
   </bit-section-header>
 
   <bit-item-group>
@@ -9,6 +9,7 @@
         [status]="state().status"
         [count]="count()"
         [locked]="locked()"
+        [failure]="failure()"
         (retry)="handleRetry()"
       />
     </bit-item>

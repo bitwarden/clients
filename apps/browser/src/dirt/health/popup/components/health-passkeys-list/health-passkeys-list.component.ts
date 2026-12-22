@@ -19,7 +19,6 @@ import {
   BitCellDefDirective,
   BitColumnComponent,
   BitHeaderCellComponent,
-  BitRowGroupComponent,
   BitTableToolbarComponent,
   BitTableV2Component,
   ButtonModule,
@@ -27,7 +26,6 @@ import {
   defineTable,
   FilterMenuModule,
   FilterOptionNode,
-  LinkModule,
   ScrollCollapseSourceDirective,
   SearchModule,
   SortState,
@@ -39,7 +37,6 @@ import { I18nPipe } from "@bitwarden/ui-common";
 import {
   matchesPasskeyFilters,
   passkeyComparator,
-  PasskeyGroup,
   PasskeyListFilters,
   PasskeyListRow,
 } from "../../services/passkey-list";
@@ -51,9 +48,8 @@ import {
 
 /**
  * The passkey opportunities as a `bit-table-v2` list: virtual
- * two-line rows at the vault's height, a toolbar with search and a Folder chip that collapses on
- * scroll, and two row groups that say what each site supports, so rows carry no badges. Sorted
- * by name A to Z with no sort control.
+ * two-line rows at the vault's height and a toolbar with search and a Folder chip that collapses on
+ * scroll. A flat list with no groups or badges, sorted by name A to Z with no sort control.
  *
  * The page owns the data and the saved view state; this renders it and reports what happens.
  */
@@ -67,14 +63,12 @@ import {
     BitCellDefDirective,
     BitColumnComponent,
     BitHeaderCellComponent,
-    BitRowGroupComponent,
     BitTableToolbarComponent,
     BitTableV2Component,
     ButtonModule,
     CollapseOnScrollDirective,
     FilterMenuModule,
     I18nPipe,
-    LinkModule,
     ScrollCollapseSourceDirective,
     SearchModule,
     StatusLockupComponent,
@@ -96,8 +90,8 @@ export class HealthPasskeysListComponent {
   readonly filtersChange = output<PasskeyListFilters>();
   /** A row was opened. */
   readonly open = output<PasskeyListRow>();
-  /** A row's "Set up" was pressed. */
-  readonly setUp = output<PasskeyListRow>();
+  /** A row's "Set up" or "Go to site" button was pressed. */
+  readonly launch = output<PasskeyListRow>();
 
   private readonly tableEl = viewChild(BitTableV2Component);
 
@@ -116,9 +110,6 @@ export class HealthPasskeysListComponent {
       fn: (a: unknown, b: unknown) => compare(a as PasskeyListRow, b as PasskeyListRow),
     };
   });
-
-  protected readonly isLogin = (row: PasskeyListRow) => row.group === PasskeyGroup.Login;
-  protected readonly isTwoStep = (row: PasskeyListRow) => row.group === PasskeyGroup.TwoStep;
 
   protected readonly trackRow = (_: number, row: PasskeyListRow) => row.id;
 

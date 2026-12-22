@@ -77,7 +77,10 @@ export class DefaultPasskeyOpportunityService implements PasskeyOpportunityServi
       }
       state.next({
         status: VaultHealthReportStatus.Success,
-        opportunities: opportunities.map((o) => this.withSafeInstructions(o)),
+        // The report is about logging in with a passkey, so two-step-only sites are left out.
+        opportunities: opportunities
+          .filter((o) => o.supportsPasskeyLogin)
+          .map((o) => this.withSafeInstructions(o)),
       });
     } catch (error) {
       // No vault data is logged: the error comes from the directory fetch or the SDK.

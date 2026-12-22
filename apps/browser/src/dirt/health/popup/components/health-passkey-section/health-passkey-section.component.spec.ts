@@ -30,6 +30,7 @@ class MockNavItemComponent {
   readonly status = input<VaultHealthReportStatus>();
   readonly count = input<number | null>();
   readonly locked = input(false);
+  readonly failure = input<unknown>(null);
   readonly retry = output<void>();
 }
 
@@ -72,6 +73,7 @@ describe("HealthPasskeySectionComponent", () => {
     cipherService.cipherViews$.mockReturnValue(of(["a", "b"].map(cipher)));
     scanService = mock<HealthPasskeyScanService>();
     scanService.keepPasskeysCurrent$.mockReturnValue(NEVER);
+    scanService.failure$.mockReturnValue(of(null));
     // `enabled$` is a property, not a method, so the mock has to hold the stream itself.
     (scanService as { enabled$: unknown }).enabled$ = flag$;
 
@@ -95,7 +97,7 @@ describe("HealthPasskeySectionComponent", () => {
   it("renders the heading and an unlocked row, and starts the check, for a Premium user", async () => {
     await init(false);
 
-    expect(fixture.nativeElement.textContent).toContain("healthRecommendations");
+    expect(fixture.nativeElement.textContent).toContain("healthPasskeysSection");
     expect(navItem()!.locked()).toBe(false);
     expect(scanService.keepPasskeysCurrent$).toHaveBeenCalledWith(userId);
   });
@@ -111,7 +113,7 @@ describe("HealthPasskeySectionComponent", () => {
   it("renders a locked row for a free user without checking the directory", async () => {
     await init(true);
 
-    expect(fixture.nativeElement.textContent).toContain("healthRecommendations");
+    expect(fixture.nativeElement.textContent).toContain("healthPasskeysSection");
     expect(navItem()!.locked()).toBe(true);
     expect(scanService.keepPasskeysCurrent$).not.toHaveBeenCalled();
     expect(opportunityService.getPasskeyOpportunities$).not.toHaveBeenCalled();
@@ -135,8 +137,8 @@ describe("HealthPasskeySectionComponent", () => {
     state$.next({
       status: VaultHealthReportStatus.Success,
       opportunities: [
-        { id: "a", supportsPasskeyLogin: true, supportsPasskeyMfa: false },
-        { id: "deleted", supportsPasskeyLogin: true, supportsPasskeyMfa: false },
+        { id: "a", supportsPasskeyLogin: true },
+        { id: "deleted", supportsPasskeyLogin: true },
       ],
     });
     fixture.detectChanges();
@@ -152,8 +154,8 @@ describe("HealthPasskeySectionComponent", () => {
     state$.next({
       status: VaultHealthReportStatus.Success,
       opportunities: [
-        { id: "a", supportsPasskeyLogin: true, supportsPasskeyMfa: false },
-        { id: "b", supportsPasskeyLogin: false, supportsPasskeyMfa: true },
+        { id: "a", supportsPasskeyLogin: true },
+        { id: "b", supportsPasskeyLogin: true },
       ],
     });
     fixture.detectChanges();

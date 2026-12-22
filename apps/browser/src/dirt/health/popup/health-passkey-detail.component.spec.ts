@@ -41,7 +41,7 @@ import { HealthPasskeysListComponent } from "./components/health-passkeys-list/h
 import { HealthScanErrorComponent } from "./components/health-scan-error/health-scan-error.component";
 import { HealthPasskeyDetailComponent } from "./health-passkey-detail.component";
 import { HealthPasskeyScanService } from "./services/health-passkey-scan.service";
-import { PasskeyGroup, PasskeyListFilters, PasskeyListRow } from "./services/passkey-list";
+import { PasskeyListFilters, PasskeyListRow } from "./services/passkey-list";
 import { HEALTH_LIST_ANNOUNCE_DEBOUNCE_MS } from "./shared/health-list";
 
 @Component({
@@ -93,7 +93,7 @@ class MockListComponent {
   readonly folderOptions = input<FilterOptionNode<string>[]>([]);
   readonly filtersChange = output<PasskeyListFilters>();
   readonly open = output<PasskeyListRow>();
-  readonly setUp = output<PasskeyListRow>();
+  readonly launch = output<PasskeyListRow>();
 }
 
 const userId = "user-id" as UserId;
@@ -112,7 +112,6 @@ function opportunity(id: string, init: Partial<PasskeyOpportunity> = {}): Passke
   return {
     id,
     supportsPasskeyLogin: true,
-    supportsPasskeyMfa: false,
     instructions: `https://${id}.example/pk`,
     ...init,
   };
@@ -185,6 +184,7 @@ describe("HealthPasskeyDetailComponent", () => {
 
     scanService = mock<HealthPasskeyScanService>();
     scanService.keepPasskeysCurrent$.mockReturnValue(NEVER);
+    scanService.failure$.mockReturnValue(of(null));
     router = mock<Router>();
     router.navigate.mockResolvedValue(true);
     passwordRepromptService = mock<PasswordRepromptService>();
@@ -275,6 +275,23 @@ describe("HealthPasskeyDetailComponent", () => {
     },
   );
 
+  it("words a failure by its cause", async () => {
+    scanService.failure$.mockReturnValue(of({ kind: "offline", retried: false }));
+    publish(null, VaultHealthReportStatus.Error);
+    await render();
+
+    expect(scanError()!.descriptionKey()).toBe("passkeyOpportunitiesFailedOfflineDesc");
+  });
+
+  it("says so when a retry failed again", async () => {
+    scanService.failure$.mockReturnValue(of({ kind: "unknown", retried: true }));
+    publish(null, VaultHealthReportStatus.Error);
+    await render();
+
+    expect(scanError()!.titleKey()).toBe("passkeyOpportunitiesStillFailed");
+    expect(scanError()!.descriptionKey()).toBe("passkeyOpportunitiesStillFailedDesc");
+  });
+
   describe("when the first check failed", () => {
     beforeEach(async () => {
       publish(null, VaultHealthReportStatus.Error);
@@ -316,19 +333,12 @@ describe("HealthPasskeyDetailComponent", () => {
     expect(list()).toBeNull();
   });
 
-  it("joins opportunities to their logins, in groups, dropping any whose login is gone", async () => {
-    publish([
-      opportunity("amazon"),
-      opportunity("dropbox", { supportsPasskeyLogin: false, supportsPasskeyMfa: true }),
-      opportunity("deleted"),
-    ]);
+  it("joins opportunities to their logins, dropping any whose login is gone", async () => {
+    publish([opportunity("amazon"), opportunity("dropbox"), opportunity("deleted")]);
     await render();
 
     const rows = list()!.rows();
-    expect(rows.map((row) => [row.id, row.group])).toEqual([
-      ["amazon", PasskeyGroup.Login],
-      ["dropbox", PasskeyGroup.TwoStep],
-    ]);
+    expect(rows.map((row) => row.id)).toEqual(["amazon", "dropbox"]);
     expect(list()!.loading()).toBe(false);
   });
 
@@ -365,11 +375,11 @@ describe("HealthPasskeyDetailComponent", () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
-  it("opens the site's instructions when Set up is pressed", async () => {
+  it("opens the site's instructions when the row button is pressed", async () => {
     publish([opportunity("amazon")]);
     await render();
 
-    list()!.setUp.emit(list()!.rows()[0]);
+    list()!.launch.emit(list()!.rows()[0]);
 
     expect(platformUtilsService.launchUri).toHaveBeenCalledWith("https://amazon.example/pk");
   });

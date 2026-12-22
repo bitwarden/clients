@@ -1,11 +1,13 @@
 import { inject, Injectable } from "@angular/core";
 import {
+  BehaviorSubject,
   catchError,
   combineLatest,
   concatMap,
   debounceTime,
   defer,
   EMPTY,
+  firstValueFrom,
   map,
   merge,
   Observable,
@@ -14,6 +16,7 @@ import {
   switchMap,
 } from "rxjs";
 
+import { VaultHealthReportStatus } from "@bitwarden/common/dirt/vault-health/models";
 import { PasskeyOpportunityService } from "@bitwarden/common/dirt/vault-health/services";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -21,6 +24,8 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { filterOutNullish } from "@bitwarden/common/vault/utils/observable-utilities";
+
+import { classifyPasskeyFailure, PasskeyFailure } from "./passkey-failure";
 
 /** A sync rewrites many ciphers across several ticks; a burst is collapsed into one check. */
 const VAULT_CHANGE_DEBOUNCE_MS = 300;
@@ -57,6 +62,17 @@ export class HealthPasskeyScanService {
   /** Per user, because this service outlives an account switch. */
   private readonly retries = new Map<UserId, Subject<void>>();
 
+  /** Per user, why the last check failed; null while it has not. */
+  private readonly failures = new Map<UserId, BehaviorSubject<PasskeyFailure | null>>();
+
+  /**
+   * Why the passkey check last failed, or null. `retried` is set when the user asked to try
+   * again and it failed again, so the views can say so.
+   */
+  failure$(userId: UserId): Observable<PasskeyFailure | null> {
+    return this.failureFor(userId).asObservable();
+  }
+
   /** Checks now, then again on every vault change, until the caller unsubscribes. */
   keepPasskeysCurrent$(userId: UserId): Observable<void> {
     return merge(of(false), this.retriesFor(userId).pipe(map(() => true))).pipe(
@@ -68,14 +84,20 @@ export class HealthPasskeyScanService {
           filterOutNullish(),
           debounceTime(VAULT_CHANGE_DEBOUNCE_MS),
           concatMap((ciphers, index) =>
-            defer(() =>
-              this.passkeyOpportunityService.findPasskeyOpportunities(ciphers, userId, {
-                reloadDirectory: reloadDirectory && index === 0,
-              }),
-            ),
+            defer(async () => {
+              const retried = reloadDirectory && index === 0;
+              await this.passkeyOpportunityService.findPasskeyOpportunities(ciphers, userId, {
+                reloadDirectory: retried,
+              });
+              await this.recordOutcome(userId, retried);
+            }),
           ),
           catchError((error: unknown) => {
             this.logService.error("Passkey opportunity pipeline failed", error);
+            this.failureFor(userId).next({
+              kind: classifyPasskeyFailure(error),
+              retried: reloadDirectory,
+            });
             return EMPTY;
           }),
         ),
@@ -86,6 +108,27 @@ export class HealthPasskeyScanService {
   /** Requests another check with a fresh directory. Only `userId`'s subscribed pipeline reacts. */
   retry(userId: UserId): void {
     this.retriesFor(userId).next();
+  }
+
+  /** Publishes why the check just run failed, or clears the failure if it succeeded. */
+  private async recordOutcome(userId: UserId, retried: boolean): Promise<void> {
+    const state = await firstValueFrom(
+      this.passkeyOpportunityService.getPasskeyOpportunities$(userId),
+    );
+    this.failureFor(userId).next(
+      state.status === VaultHealthReportStatus.Error
+        ? { kind: classifyPasskeyFailure(), retried }
+        : null,
+    );
+  }
+
+  private failureFor(userId: UserId): BehaviorSubject<PasskeyFailure | null> {
+    let failure = this.failures.get(userId);
+    if (failure == null) {
+      failure = new BehaviorSubject<PasskeyFailure | null>(null);
+      this.failures.set(userId, failure);
+    }
+    return failure;
   }
 
   private retriesFor(userId: UserId): Subject<void> {

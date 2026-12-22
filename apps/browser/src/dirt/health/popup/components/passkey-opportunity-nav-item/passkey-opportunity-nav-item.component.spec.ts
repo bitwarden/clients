@@ -69,6 +69,18 @@ describe("PasskeyOpportunityNavItemComponent", () => {
     expect(link()).toBeNull();
   });
 
+  it.each([
+    [{ kind: "offline", retried: false }, "passkeyOpportunitiesFailedOfflineDesc"],
+    [{ kind: "directory", retried: false }, "passkeyOpportunitiesFailedDirectoryDesc"],
+    [{ kind: "unknown", retried: true }, "passkeyOpportunitiesStillFailedDesc"],
+  ])("words the failure by its cause (%p)", async (failure, descriptionKey) => {
+    fixture.componentRef.setInput("failure", failure);
+    await render(VaultHealthReportStatus.Error, null);
+
+    expect(text()).toContain(descriptionKey);
+    expect(retryButton()).not.toBeNull();
+  });
+
   it("emits retry when the retry button is pressed", async () => {
     await render(VaultHealthReportStatus.Error, null);
     const retry = jest.fn();

@@ -1,7 +1,12 @@
 import { TestBed } from "@angular/core/testing";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, Subscription } from "rxjs";
+import { BehaviorSubject, of, Subscription } from "rxjs";
 
+import {
+  PASSKEY_OPPORTUNITIES_IDLE,
+  PasskeyOpportunitiesState,
+  VaultHealthReportStatus,
+} from "@bitwarden/common/dirt/vault-health/models";
 import { PasskeyOpportunityService } from "@bitwarden/common/dirt/vault-health/services";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -35,6 +40,7 @@ describe("HealthPasskeyScanService", () => {
     cipherService.cipherViews$.mockReturnValue(cipherViews$ as never);
     opportunityService = mock<PasskeyOpportunityService>();
     opportunityService.findPasskeyOpportunities.mockResolvedValue();
+    opportunityService.getPasskeyOpportunities$.mockReturnValue(of(PASSKEY_OPPORTUNITIES_IDLE));
     logService = mock<LogService>();
     flags = {
       [FeatureFlag.PM35248_BrowserPasskeyReport]: new BehaviorSubject(true),
@@ -171,5 +177,61 @@ describe("HealthPasskeyScanService", () => {
       "Passkey opportunity pipeline failed",
       expect.any(Error),
     );
+  });
+
+  describe("failure$", () => {
+    const failedState: PasskeyOpportunitiesState = {
+      status: VaultHealthReportStatus.Error,
+      opportunities: null,
+    };
+    let failure: unknown;
+
+    beforeEach(() => {
+      failure = undefined;
+      service.failure$(userId).subscribe((f) => (failure = f));
+    });
+
+    afterEach(() => jest.restoreAllMocks());
+
+    it("is null while checks succeed", async () => {
+      subscription = service.keepPasskeysCurrent$(userId).subscribe();
+      await flush();
+
+      expect(failure).toBeNull();
+    });
+
+    it("reports an unknown failure that was not a retry", async () => {
+      jest.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+      opportunityService.getPasskeyOpportunities$.mockReturnValue(of(failedState));
+      subscription = service.keepPasskeysCurrent$(userId).subscribe();
+      await flush();
+
+      expect(failure).toEqual({ kind: "unknown", retried: false });
+    });
+
+    it("reports offline when the browser is offline", async () => {
+      jest.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+      opportunityService.getPasskeyOpportunities$.mockReturnValue(of(failedState));
+      subscription = service.keepPasskeysCurrent$(userId).subscribe();
+      await flush();
+
+      expect(failure).toEqual({ kind: "offline", retried: false });
+    });
+
+    it("marks a failure after Try again as retried, and clears it once a check succeeds", async () => {
+      jest.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+      opportunityService.getPasskeyOpportunities$.mockReturnValue(of(failedState));
+      subscription = service.keepPasskeysCurrent$(userId).subscribe();
+      await flush();
+
+      service.retry(userId);
+      await flush();
+      expect(failure).toEqual({ kind: "unknown", retried: true });
+
+      opportunityService.getPasskeyOpportunities$.mockReturnValue(of(PASSKEY_OPPORTUNITIES_IDLE));
+      cipherViews$.next([cipher("b")]);
+      await flush();
+      expect(failure).toBeNull();
+    });
   });
 });

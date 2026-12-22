@@ -36,11 +36,13 @@ export type PasskeyDirectoryEntry = {
   supportsPasskeyMfa: boolean;
 };
 
-/** A login whose site supports passkeys and that has none saved yet. */
+/**
+ * A login whose site lets the user log in with a passkey and that has none saved yet. Sites
+ * that take a passkey only as a second step are not opportunities.
+ */
 export type PasskeyOpportunity = {
   id: string;
   supportsPasskeyLogin: boolean;
-  supportsPasskeyMfa: boolean;
   /** The site's passkey setup instructions; the clients only keep http(s) URLs. */
   instructions?: string;
 };

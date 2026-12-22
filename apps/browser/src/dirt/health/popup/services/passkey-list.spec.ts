@@ -8,10 +8,8 @@ import {
   isFilteringPasskeys,
   matchesPasskeyFilters,
   passkeyComparator,
-  passkeyGroupOf,
-  PasskeyGroup,
   PasskeyListRow,
-  passkeySetUpUrl,
+  passkeyRowAction,
 } from "./passkey-list";
 
 function login(
@@ -33,38 +31,29 @@ function login(
 }
 
 function opportunity(id: string, init: Partial<PasskeyOpportunity> = {}): PasskeyOpportunity {
-  return { id, supportsPasskeyLogin: true, supportsPasskeyMfa: false, ...init };
+  return { id, supportsPasskeyLogin: true, ...init };
 }
 
 function rowsFor(ciphers: CipherView[], opportunities: PasskeyOpportunity[]): PasskeyListRow[] {
   return buildPasskeyListRows(opportunities, new Map(ciphers.map((c) => [c.id, c])));
 }
 
-describe("passkeyGroupOf", () => {
-  it.each([
-    [true, false, PasskeyGroup.Login],
-    [true, true, PasskeyGroup.Login],
-    [false, true, PasskeyGroup.TwoStep],
-  ])("login %s and two-step %s go in %s", (supportsPasskeyLogin, supportsPasskeyMfa, group) => {
-    expect(passkeyGroupOf(opportunity("a", { supportsPasskeyLogin, supportsPasskeyMfa }))).toBe(
-      group,
-    );
-  });
-});
-
-describe("passkeySetUpUrl", () => {
-  it("prefers the site's passkey instructions", () => {
+describe("passkeyRowAction", () => {
+  it("sets up from the site's passkey instructions when it has them", () => {
     const cipher = login("a", { uris: ["https://example.com/login"] });
 
     expect(
-      passkeySetUpUrl(opportunity("a", { instructions: "https://example.com/pk" }), cipher),
-    ).toBe("https://example.com/pk");
+      passkeyRowAction(opportunity("a", { instructions: "https://example.com/pk" }), cipher),
+    ).toEqual({ kind: "setUp", url: "https://example.com/pk" });
   });
 
-  it("falls back to the login's own site without instructions", () => {
+  it("goes to the login's own site without instructions", () => {
     const cipher = login("a", { uris: ["example.com"] });
 
-    expect(passkeySetUpUrl(opportunity("a"), cipher)).toBe("http://example.com");
+    expect(passkeyRowAction(opportunity("a"), cipher)).toEqual({
+      kind: "goToSite",
+      url: "http://example.com",
+    });
   });
 
   it.each(["javascript:alert(1)", "ftp://example.com"])(
@@ -72,12 +61,12 @@ describe("passkeySetUpUrl", () => {
     (unsafe) => {
       const cipher = login("a", { uris: [unsafe] });
 
-      expect(passkeySetUpUrl(opportunity("a", { instructions: unsafe }), cipher)).toBeUndefined();
+      expect(passkeyRowAction(opportunity("a", { instructions: unsafe }), cipher)).toBeUndefined();
     },
   );
 
   it("is undefined with neither instructions nor a site", () => {
-    expect(passkeySetUpUrl(opportunity("a"), login("a"))).toBeUndefined();
+    expect(passkeyRowAction(opportunity("a"), login("a"))).toBeUndefined();
   });
 });
 
@@ -105,13 +94,9 @@ describe("buildPasskeyListRows", () => {
     ]);
   });
 
-  it("puts each row in one group and keeps its folder", () => {
-    const [row] = rowsFor(
-      [login("a", { folderId: "work" })],
-      [opportunity("a", { supportsPasskeyLogin: false, supportsPasskeyMfa: true })],
-    );
+  it("keeps the login's folder", () => {
+    const [row] = rowsFor([login("a", { folderId: "work" })], [opportunity("a")]);
 
-    expect(row.group).toBe(PasskeyGroup.TwoStep);
     expect(row.folderId).toBe("work");
   });
 });

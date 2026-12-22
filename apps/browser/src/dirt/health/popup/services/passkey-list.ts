@@ -2,39 +2,25 @@ import { PasskeyOpportunity } from "@bitwarden/common/dirt/vault-health/models";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 
-/** The groups the passkey list splits logins into, in the order it shows them. */
-export const PasskeyGroup = Object.freeze({
-  /** The site lets the user log in with a passkey instead of a password. */
-  Login: "login",
-  /** The site takes a passkey only as a second step, after the password. */
-  TwoStep: "twoStep",
-} as const);
-
-export type PasskeyGroup = (typeof PasskeyGroup)[keyof typeof PasskeyGroup];
-
 /**
- * Which group an opportunity belongs in, first match wins: passkey login (whether or not the
- * site also takes a passkey for two-step login), otherwise two-step login. Login comes first
- * because it is the bigger benefit: it replaces the password.
- *
- * The one place this rule lives, so it can move to the SDK as a field on `PasskeyOpportunity`
- * without the list changing.
+ * The row's button: "Set up" opens the site's passkey instructions, "Go to site" opens the
+ * login's own site when the directory has no instructions for it.
  */
-export function passkeyGroupOf(opportunity: PasskeyOpportunity): PasskeyGroup {
-  return opportunity.supportsPasskeyLogin ? PasskeyGroup.Login : PasskeyGroup.TwoStep;
-}
+export type PasskeyRowAction = Readonly<{
+  kind: "setUp" | "goToSite";
+  url: string;
+}>;
 
 /** One list row: an opportunity joined to its login, with what the row shows worked out once. */
 export type PasskeyListRow = Readonly<{
   /** The cipher id, which is also the opportunity's id. */
   id: string;
   cipher: CipherView;
-  group: PasskeyGroup;
   name: string;
   /** The username, or the site's hostname when there is none; undefined when neither exists. */
   secondary: string | undefined;
-  /** Where "Set up" goes: the site's passkey instructions, or the login's own site. */
-  setUpUrl: string | undefined;
+  /** What the row's button does, or undefined when there is nowhere to send the user. */
+  action: PasskeyRowAction | undefined;
   folderId: string | null;
   /** Lower-cased name, username and site hostnames, for search. */
   searchText: string;
@@ -66,20 +52,20 @@ function hostnames(cipher: CipherView): string[] {
 }
 
 /**
- * Where "Set up" opens: the site's passkey instructions when the directory has them, otherwise
- * the login's own site, where passkeys are usually added in account settings. Only http(s)
- * links, since the popup launches them. Undefined when there is neither; the row still opens
- * the item.
+ * What the row's button does: open the site's passkey instructions when the directory has them,
+ * otherwise the login's own site, where passkeys are usually added in account settings. Only
+ * http(s) links, since the popup launches them. Undefined when there is neither; the row still
+ * opens the item.
  */
-export function passkeySetUpUrl(
+export function passkeyRowAction(
   opportunity: PasskeyOpportunity,
   cipher: CipherView,
-): string | undefined {
+): PasskeyRowAction | undefined {
   if (isHttpUrl(opportunity.instructions)) {
-    return opportunity.instructions;
+    return { kind: "setUp", url: opportunity.instructions };
   }
   const launchUri = cipher.login?.launchUri;
-  return isHttpUrl(launchUri) ? launchUri : undefined;
+  return isHttpUrl(launchUri) ? { kind: "goToSite", url: launchUri } : undefined;
 }
 
 /**
@@ -101,10 +87,9 @@ export function buildPasskeyListRows(
       {
         id: opportunity.id,
         cipher,
-        group: passkeyGroupOf(opportunity),
         name: cipher.name ?? "",
         secondary: username ?? hosts[0],
-        setUpUrl: passkeySetUpUrl(opportunity, cipher),
+        action: passkeyRowAction(opportunity, cipher),
         folderId: cipher.folderId ?? null,
         searchText: [cipher.name, username, ...hosts].filter(Boolean).join(" ").toLowerCase(),
       },

@@ -4,6 +4,7 @@ import { VaultHealthReportStatus } from "@bitwarden/common/dirt/vault-health/mod
 import { ButtonModule, IconComponent, IconTileComponent, ItemModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { PasskeyFailure, passkeyFailureCopy } from "../../services/passkey-failure";
 import { RiskCategoryNavItemComponent } from "../risk-category-nav-item/risk-category-nav-item.component";
 
 /** Router path of the passkey opportunities detail page. */
@@ -45,10 +46,15 @@ export class PasskeyOpportunityNavItemComponent {
    */
   readonly locked = input(false);
 
+  /** Why the check failed, for the error copy; unknown when not given. */
+  readonly failure = input<PasskeyFailure | null>(null);
+
   /** The user asked to check again after a failure. */
   readonly retry = output<void>();
 
   protected readonly route = HEALTH_PASSKEYS_ROUTE;
+
+  protected readonly failureCopy = computed(() => passkeyFailureCopy(this.failure()));
 
   protected readonly state = computed<"locked" | "result" | "error" | "loading">(() => {
     if (this.locked()) {
