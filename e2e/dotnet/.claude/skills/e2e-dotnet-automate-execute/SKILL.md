@@ -1,7 +1,6 @@
 ---
 name: e2e-dotnet-automate-execute
 description: "Executes the test automation plan from /e2e-dotnet-automate-plan. Creates page objects and generates test code in the .NET end-to-end suite. Applies only to `e2e/dotnet/`. Playwright tests in `e2e/playwright/` use `writing-end-to-end-tests` instead."
-category: automation
 allowed-tools:
   [
     Read,
@@ -9,7 +8,17 @@ allowed-tools:
     Glob,
     Grep,
     Bash(dotnet build),
-    Bash(dotnet format *),
+    Bash(dotnet format Bitwarden.Core),
+    Bash(dotnet format Bitwarden.API),
+    Bash(dotnet format Bitwarden.API.Admin),
+    Bash(dotnet format Bitwarden.Web),
+    Bash(dotnet format Bitwarden.Extension),
+    Bash(dotnet format Bitwarden.Desktop),
+    Bash(dotnet format Bitwarden.CommandLine),
+    Bash(dotnet format Bitwarden.Web.Tests),
+    Bash(dotnet format Bitwarden.Extension.Tests),
+    Bash(dotnet format Bitwarden.Desktop.Tests),
+    Bash(dotnet format Bitwarden.CommandLine.Tests),
     Skill,
     AskUserQuestion,
     TaskCreate,

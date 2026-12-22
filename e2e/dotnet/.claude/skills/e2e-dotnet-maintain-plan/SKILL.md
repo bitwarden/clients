@@ -1,7 +1,6 @@
 ---
 name: e2e-dotnet-maintain-plan
 description: "Use when a product PR may break or need new .NET end-to-end tests, e.g. 'which e2e/dotnet tests does this PR affect?' or 'plan e2e/dotnet test updates for PR 12345'. Analyzes GitHub PRs from Bitwarden repos to identify affected .NET end-to-end test code in `e2e/dotnet/` without making changes. Outputs a structured plan for user review before applying updates. Applies only to `e2e/dotnet/`. Playwright tests in `e2e/playwright/` use `writing-end-to-end-tests` instead."
-category: maintenance
 allowed-tools:
   [
     Read,

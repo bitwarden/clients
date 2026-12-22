@@ -1,7 +1,6 @@
 ---
 name: e2e-dotnet-api-maintenance
 description: "Use when adding, updating, or removing client wrappers in `e2e/dotnet/Bitwarden.API` or `Bitwarden.API.Admin`: seeder scenes, seeder queries, Seeded* factory/Add* methods, API controllers, and their request/response models. Use when a .NET end-to-end test needs server state or an endpoint the server supports but the suite does not wrap yet. Applies only to the .NET suite in `e2e/dotnet/`. Playwright tests in `e2e/playwright/` use `writing-end-to-end-tests` instead."
-category: automation
 allowed-tools:
   - Read
   - Glob
@@ -9,7 +8,8 @@ allowed-tools:
   - Edit(**/Bitwarden.API/**/*.cs)
   - Edit(**/Bitwarden.API.Admin/**/*.cs)
   - Bash(dotnet build)
-  - Bash(dotnet format *)
+  - Bash(dotnet format Bitwarden.API)
+  - Bash(dotnet format Bitwarden.API.Admin)
 ---
 
 # API Maintenance

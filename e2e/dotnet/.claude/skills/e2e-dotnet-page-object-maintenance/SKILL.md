@@ -1,14 +1,15 @@
 ---
 name: e2e-dotnet-page-object-maintenance
 description: "Use when creating or updating C# page objects, components, or element selectors under `e2e/dotnet/Bitwarden.{Web,Desktop,Extension}/PageObjects/` in the .NET end-to-end suite, e.g. 'add a button to the .NET Web vault page object', 'create an e2e/dotnet page object for X', 'update this selector in e2e/dotnet'. Not for Angular feature work in `apps/` or `libs/`. The one app edit it may make is adding a `data-testid` attribute to a component template. Playwright page helpers in `e2e/playwright/` use `writing-end-to-end-tests` instead."
-category: automation
 allowed-tools:
   - Read
   - Glob
   - Grep
   - Edit(**/Bitwarden.*/PageObjects/**/*.cs)
   - Bash(dotnet build)
-  - Bash(dotnet format *)
+  - Bash(dotnet format Bitwarden.Web)
+  - Bash(dotnet format Bitwarden.Extension)
+  - Bash(dotnet format Bitwarden.Desktop)
 user-invocable: false
 ---
 
