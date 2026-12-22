@@ -2471,6 +2471,9 @@ describe("Cipher Service", () => {
     const stored = () => ({ [cipherData.id]: same() }) as Record<CipherId, CipherData>;
     const changed = () => Object.assign(new CipherData(), { ...cipherData, name: "Changed" });
     const tick = () => new Promise((resolve) => setTimeout(resolve));
+    // `upsert` and `replace` skip data that is already stored, so call their shared write directly.
+    const writeSame = () =>
+      (cipherService as any).updateEncryptedCipherState(() => stored(), mockUserId);
 
     let fakeState: FakeSingleUserState<Record<CipherId, CipherData>>;
     let update: jest.SpyInstance;
@@ -2509,7 +2512,7 @@ describe("Cipher Service", () => {
     });
 
     it("decrypts again after an identical write", async () => {
-      await cipherService.upsert(same(), mockUserId);
+      await writeSame();
       await tick();
 
       expect(emitted).toEqual([[listView], null, [listView]]);
@@ -2528,10 +2531,7 @@ describe("Cipher Service", () => {
     });
 
     it("decrypts again after overlapping identical writes", async () => {
-      await Promise.all([
-        cipherService.upsert(same(), mockUserId),
-        cipherService.upsert(same(), mockUserId),
-      ]);
+      await Promise.all([writeSame(), writeSame()]);
       await tick();
 
       expect(update).toHaveBeenCalledTimes(2);
@@ -2547,7 +2547,7 @@ describe("Cipher Service", () => {
         return configure(current, undefined);
       });
 
-      await cipherService.upsert(same(), mockUserId);
+      await writeSame();
       await tick();
 
       expect(redecrypt).not.toHaveBeenCalled();
