@@ -1777,6 +1777,84 @@ describe("Cipher Service", () => {
       ).not.toHaveBeenCalled();
     });
 
+    it("skips the write and keeps the cache when the data is already stored", async () => {
+      const incoming = stored(otherId, false);
+      // Storage returns a parsed copy, whose keys are in a different order.
+      const parsed = CipherData.fromJSON(JSON.parse(JSON.stringify(incoming)));
+      const state = stateProvider.singleUser.getFake(userId, ENCRYPTED_CIPHERS);
+      state.nextState({ [otherId]: parsed });
+      const clearCache = jest.spyOn(cipherService, "clearCache");
+
+      await cipherService.upsert(incoming, userId);
+
+      expect(clearCache).not.toHaveBeenCalled();
+      expect(state.nextMock).not.toHaveBeenCalled();
+    });
+
+    // Two notifications for one cipher both pass the revision check, then save the same version:
+    //   save 1: clear views -> write -> storage event -> decrypt views
+    //   save 2: clear views -> identical write -> no storage event
+    it("keeps the list views when a second notification saves the same cipher", async () => {
+      const raceUserId = Utils.newGuid() as UserId;
+      const view = { id: otherId, name: "decrypted" } as unknown as CipherListView;
+      keyService.cipherDecryptionKeys$.mockReturnValue(of({} as CipherDecryptionKeys));
+      cipherEncryptionService.decryptManyWithFailures.mockResolvedValue([[view], []]);
+
+      // Like chrome.storage.onChanged, emit only when the serialized data differs.
+      // https://developer.chrome.com/docs/extensions/reference/api/storage#event-onChanged
+      const fake = stateProvider.singleUser.getFake(raceUserId, ENCRYPTED_CIPHERS);
+      const emit = fake.nextState.bind(fake);
+      let saved: string | undefined;
+      jest.spyOn(fake, "nextState").mockImplementation((next) => {
+        const serialized = JSON.stringify(next);
+        if (serialized === saved) {
+          return;
+        }
+        saved = serialized;
+        emit(JSON.parse(serialized));
+      });
+      fake.nextState({ [otherId]: stored(otherId, false, "old") });
+
+      let latest: unknown;
+      const sub = cipherService.cipherListViews$(raceUserId).subscribe((views) => {
+        latest = views;
+      });
+      const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+      await cipherService.upsert(stored(otherId, false, "new"), raceUserId);
+      await settle();
+      expect(latest).toEqual([view]);
+
+      await cipherService.upsert(stored(otherId, false, "new"), raceUserId);
+      await settle();
+      expect(latest).toEqual([view]);
+
+      sub.unsubscribe();
+    });
+
+    it("writes a changed cipher when another in the call is already stored", async () => {
+      stateProvider.singleUser.getFake(userId, ENCRYPTED_CIPHERS).nextState({
+        [restrictedId]: stored(restrictedId, true),
+        [otherId]: stored(otherId, false),
+      });
+      const changed = stored(otherId, false, "incoming");
+
+      await cipherService.upsert([stored(restrictedId, true), changed], userId);
+
+      expect((await state())[otherId]).toEqual(changed);
+    });
+
+    it("writes changed collections when the revision date is unchanged", async () => {
+      stateProvider.singleUser
+        .getFake(userId, ENCRYPTED_CIPHERS)
+        .nextState({ [otherId]: stored(otherId, false) });
+      const incoming = Object.assign(stored(otherId, false), { collectionIds: ["new"] });
+
+      await cipherService.upsert(incoming, userId);
+
+      expect((await state())[otherId].collectionIds).toEqual(["new"]);
+    });
+
     it("replaces a stored restricted copy with an incoming restricted copy", async () => {
       stateProvider.singleUser
         .getFake(userId, ENCRYPTED_CIPHERS)
