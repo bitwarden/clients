@@ -7,13 +7,16 @@ import {
   firstValueFrom,
   from,
   map,
+  merge,
   Observable,
   of,
   skip,
   startWith,
   Subject,
   switchMap,
+  takeUntil,
   tap,
+  timer,
 } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
@@ -67,6 +70,9 @@ import {
   FAILED_DECRYPTED_CIPHERS,
   LOCAL_DATA_KEY,
 } from "./key-state/ciphers.state";
+
+/** How long cleared views may stay empty before they are loaded again. */
+export const CLEARED_VIEWS_RECOVERY_MS = 5000;
 
 const PERF_TRACK_GROUP = PerfTrackGroup.Unlock;
 const PERF_TRACK = "Vault Items";
@@ -288,10 +294,34 @@ export class CipherService implements CipherServiceAbstraction {
   }
 
   private redecryptTrigger$(userId: UserId): Observable<void> {
-    return this.redecryptCipherViewsForUser$.pipe(
-      filter((id) => id === userId),
+    const requested$ = this.redecryptCipherViewsForUser$.pipe(filter((id) => id === userId));
+
+    return merge(requested$, this.clearedWithoutChange$(userId, requested$)).pipe(
       map((): void => undefined),
       startWith(undefined),
+    );
+  }
+
+  /**
+   * Emits when the views were cleared and nothing decrypted them again. A write of identical data
+   * does this in the extension: chrome.storage.onChanged only fires when the value changes.
+   * https://developer.chrome.com/docs/extensions/reference/api/storage#event-onChanged
+   *
+   *   clear -> write -> onChanged -> decrypt         timer cancelled
+   *   clear -> identical write -> (no onChanged)     timer fires -> decrypt
+   */
+  private clearedWithoutChange$(
+    userId: UserId,
+    requested$: Observable<UserId>,
+  ): Observable<unknown> {
+    // Skips the replayed current value.
+    const changed$ = this.encryptedCiphersState(userId).state$.pipe(skip(1));
+
+    return this.clearCipherViewsForUser$.pipe(
+      filter((id) => id === userId),
+      switchMap(() =>
+        timer(CLEARED_VIEWS_RECOVERY_MS).pipe(takeUntil(merge(changed$, requested$))),
+      ),
     );
   }
 
