@@ -1,3 +1,5 @@
+import { urlOriginsMatch } from "@bitwarden/platform/util";
+
 /**
  * Returns true when the connector page is served from a Bitwarden-managed domain.
  * Determined by window.location.hostname, which reflects the actual serving domain.
@@ -14,15 +16,24 @@ export function isKnownCloudOrigin(): boolean {
   return managedSuffixes.some((suffix) => hostname.endsWith(suffix));
 }
 
+/** Origin of the desktop app when it serves its bundle from a custom scheme. */
+export const desktopBundleOrigin = "bw-desktop-file://bundle";
+
+/** Returns true when the parent is the desktop app's bundle. */
+export function isDesktopBundleParent(parentUrl: string | null): boolean {
+  return !!parentUrl && urlOriginsMatch(desktopBundleOrigin, parentUrl);
+}
+
 /**
  * Determines the targetOrigin for postMessage calls from the connector.
  *
- * Desktop (file:// parent): preserves the provided parentUrl for Electron compatibility.
+ * Desktop (file:// or bw-desktop-file://bundle parent): preserves the provided parentUrl for
+ * Electron compatibility.
  */
 export function resolvePostMessageOrigin(parentUrl: string | null): string | null {
   if (parentUrl) {
     try {
-      if (new URL(parentUrl).protocol === "file:") {
+      if (new URL(parentUrl).protocol === "file:" || isDesktopBundleParent(parentUrl)) {
         return parentUrl;
       }
     } catch {

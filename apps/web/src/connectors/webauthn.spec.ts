@@ -898,6 +898,71 @@ describe("context-aware postMessage targetOrigin", () => {
     });
   });
 
+  describe("desktop compatibility (bw-desktop-file://bundle parent)", () => {
+    function setDesktopLocation(parentUrl: string) {
+      setWindowLocation(
+        `https://vault.bitwarden.com/webauthn-connector.html?v=2&data=${buildV2DataParam({})}&parent=${encodeURIComponent(parentUrl)}`,
+      );
+    }
+
+    /**
+     * Returns the fresh module's own message handler without registering it. Listeners from
+     * earlier tests stay on window, so a dispatched event would reach them too.
+     */
+    async function initAndCaptureMessageHandler(): Promise<(event: MessageEvent) => void> {
+      const addEventListener = jest.spyOn(window, "addEventListener").mockImplementation(() => {});
+      await initFreshModule();
+      const call = addEventListener.mock.calls.find(([type]) => type === "message");
+      return call![1] as (event: MessageEvent) => void;
+    }
+
+    /** Sends "stop" from the given origin and reports whether the connector acted on it. */
+    async function stopAccepted(parentUrl: string, origin: string): Promise<boolean> {
+      setDesktopLocation(parentUrl);
+      mockCredentials("resolve");
+      const onMessage = await initAndCaptureMessageHandler();
+
+      onMessage(new MessageEvent("message", { data: "stop", origin }));
+
+      const credentialGet = mockCredentials("resolve");
+      document.getElementById("webauthn-button")!.click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      return credentialGet.mock.calls.length === 0;
+    }
+
+    it("posts the success message to the parent URL", async () => {
+      setDesktopLocation("bw-desktop-file://bundle/index.html");
+      mockCredentials("resolve");
+      const postMessageSpy = jest.spyOn(window.parent, "postMessage");
+
+      await initFreshModule();
+
+      expect(postMessageSpy).toHaveBeenCalledWith(
+        expect.stringContaining("success|"),
+        "bw-desktop-file://bundle/index.html",
+      );
+    });
+
+    it("accepts stop messages from bw-desktop-file://bundle", async () => {
+      expect(
+        await stopAccepted("bw-desktop-file://bundle/index.html", "bw-desktop-file://bundle"),
+      ).toBe(true);
+    });
+
+    it.each(["https://unrelated.example.com", "null"])(
+      "rejects stop messages from %s",
+      async (origin) => {
+        expect(await stopAccepted("bw-desktop-file://bundle/index.html", origin)).toBe(false);
+      },
+    );
+
+    it("rejects stop messages from a bw-desktop-file parent with another host", async () => {
+      expect(
+        await stopAccepted("bw-desktop-file://evil/index.html", "bw-desktop-file://evil"),
+      ).toBe(false);
+    });
+  });
+
   describe("incoming message validation", () => {
     it("rejects messages from a non-matching origin on managed domains", async () => {
       const data = buildV2DataParam({});
