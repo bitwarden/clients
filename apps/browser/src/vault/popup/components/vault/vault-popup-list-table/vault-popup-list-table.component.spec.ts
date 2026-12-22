@@ -624,7 +624,7 @@ describe("VaultPopupListTableComponent", () => {
       it("leaves an empty organization vault alone", () => {
         trialEmptyVaultCopy$.next({ title: "Trial title", description: "Trial description" });
         nav$.next(PERSONAL_AND_ORG_VAULTS);
-        emptyVault$.next(false);
+        emptyVault$.next(true);
         hasSearchText$.next(false);
         filteredCiphers$.next([]);
         listTableSvc.setScope({
