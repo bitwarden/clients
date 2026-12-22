@@ -528,6 +528,22 @@ describe("VaultPopupListTableComponent", () => {
       expect(text).not.toContain("noItemsMatchSearchTerm");
     });
 
+    it("tells a screen reader that the import button opens a new window", () => {
+      nav$.next(PERSONAL_AND_ORG_VAULTS);
+      emptyVault$.next(true);
+      hasSearchText$.next(false);
+      filteredCiphers$.next([]);
+      fixture.detectChanges();
+
+      const importButton = fixture.debugElement
+        .queryAll(By.css("button"))
+        .find((el) => el.nativeElement.textContent.includes("importItems"));
+
+      expect(importButton!.nativeElement.querySelector(".tw-sr-only").textContent).toBe(
+        "popOutNewWindow",
+      );
+    });
+
     /**
      * The scoped-vault empty states read the live scope, not the account-wide one: a member whose
      * personal vault has items can still scope to an empty organization, and the plural "your
