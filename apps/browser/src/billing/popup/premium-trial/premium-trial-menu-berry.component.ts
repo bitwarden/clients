@@ -52,7 +52,7 @@ function moreOptionsDots(dots: PremiumTrialItemMenuDots, itemId: CipherId): Prem
  * due, and clears it the first time the button is selected.
  *
  * On the "..." button the dot pulses, as dots on buttons do, and shows only on the item a coach
- * mark pointed at, on the row where the coach mark finds it: the item's first button on screen.
+ * mark pointed at, on the row where the coach mark finds it: the item's topmost button on screen.
  * On "Edit" the dot is static, as on menu entries, and shows in any item's menu.
  */
 @Component({

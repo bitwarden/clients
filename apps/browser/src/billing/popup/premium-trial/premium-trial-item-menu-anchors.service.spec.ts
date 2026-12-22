@@ -46,9 +46,10 @@ describe("PremiumTrialItemMenuAnchors", () => {
 
   it("knows the item of every button when the item has more than one row", () => {
     const favorites = document.createElement("button");
-    const removeFavorites = sut.register(itemId, favorites);
     const allItems = document.createElement("button");
+    document.createElement("div").append(favorites, allItems);
     sut.register(itemId, allItems);
+    const removeFavorites = sut.register(itemId, favorites);
 
     expect(sut.itemOf(favorites)).toBe(itemId);
     expect(sut.itemOf(allItems)).toBe(itemId);

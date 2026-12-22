@@ -87,14 +87,14 @@ describe("PremiumTrialMenuBerryComponent", () => {
     expect(berryIn("other")).toBeNull();
   });
 
-  it('shows the dot only on the pointed item\'s first "..." button when the item has two rows', async () => {
+  it('shows the dot only on the pointed item\'s topmost "..." button when the item has two rows', async () => {
     await render();
 
     expect(berryIn("pointed")).not.toBeNull();
     expect(berryIn("pointed-second-row")).toBeNull();
   });
 
-  it("moves the dot to the pointed item's other row when its first row leaves the screen", async () => {
+  it("moves the dot to the pointed item's other row when its topmost row leaves the screen", async () => {
     await render();
 
     anchors.register(pointedItem, button("pointed"))();

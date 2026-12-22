@@ -23,8 +23,16 @@ export class PremiumTrialItemMenuAnchors {
     return this.buttons().get(button);
   }
 
-  /** The item's first button on screen, `undefined` while it has none. */
+  /** The item's topmost button on screen, `undefined` while it has none. */
   button(itemId: CipherId): Signal<HTMLElement | undefined> {
-    return computed(() => [...this.buttons()].find(([, id]) => id === itemId)?.[0]);
+    return computed(
+      () =>
+        [...this.buttons()]
+          .filter(([, id]) => id === itemId)
+          .map(([button]) => button)
+          .sort((a, b) =>
+            a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+          )[0],
+    );
   }
 }
