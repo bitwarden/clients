@@ -1,5 +1,5 @@
 import { mock } from "jest-mock-extended";
-import { Observable, Subscription, firstValueFrom, of, throwError } from "rxjs";
+import { BehaviorSubject, Observable, Subscription, firstValueFrom, of, throwError } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
@@ -46,7 +46,7 @@ import { CipherView } from "../models/view/cipher.view";
 import { LoginUriView } from "../models/view/login-uri.view";
 import { LoginView } from "../models/view/login.view";
 
-import { CipherService } from "./cipher.service";
+import { CipherService, CLEARED_VIEWS_RECOVERY_MS } from "./cipher.service";
 import { ENCRYPTED_CIPHERS, LOCAL_DATA_KEY } from "./key-state/ciphers.state";
 
 const ENCRYPTED_TEXT = "This data has been encrypted";
@@ -1818,6 +1818,75 @@ describe("Cipher Service", () => {
       const result = await state();
       expect(result[restrictedId]).toEqual(kept);
       expect(result[otherId]).toEqual(written);
+    });
+  });
+
+  describe("recovery of cleared views", () => {
+    const view = { id: cipherData.id, name: "decrypted" } as unknown as CipherListView;
+    let recoveryUserId: UserId;
+    let latest: unknown;
+    let sub: Subscription;
+
+    const setStored = (name: string) =>
+      stateProvider.singleUser.getFake(recoveryUserId, ENCRYPTED_CIPHERS).nextState({
+        [cipherData.id as CipherId]: { ...cipherData, name } as CipherData,
+      });
+
+    beforeEach(async () => {
+      jest.useFakeTimers();
+      recoveryUserId = Utils.newGuid() as UserId;
+      keyService.cipherDecryptionKeys$.mockReturnValue(of({} as CipherDecryptionKeys));
+      cipherEncryptionService.decryptManyWithFailures.mockResolvedValue([[view], []]);
+      setStored("old");
+      sub = cipherService.cipherListViews$(recoveryUserId).subscribe((views) => {
+        latest = views;
+      });
+      await jest.advanceTimersByTimeAsync(0);
+      cipherEncryptionService.decryptManyWithFailures.mockClear();
+    });
+
+    afterEach(() => {
+      sub.unsubscribe();
+      jest.useRealTimers();
+    });
+
+    it("decrypts again when no cipher change follows a clear", async () => {
+      await cipherService.clearCache(recoveryUserId);
+      expect(latest).toBeNull();
+
+      await jest.advanceTimersByTimeAsync(CLEARED_VIEWS_RECOVERY_MS);
+
+      expect(latest).toEqual([view]);
+      expect(cipherEncryptionService.decryptManyWithFailures).toHaveBeenCalledTimes(1);
+    });
+
+    it("decrypts once when a cipher change follows a clear", async () => {
+      await cipherService.clearCache(recoveryUserId);
+      setStored("new");
+
+      await jest.advanceTimersByTimeAsync(CLEARED_VIEWS_RECOVERY_MS);
+
+      expect(latest).toEqual([view]);
+      expect(cipherEncryptionService.decryptManyWithFailures).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps the views cleared while the vault is locked", async () => {
+      const keys$ = new BehaviorSubject<CipherDecryptionKeys | null>({} as CipherDecryptionKeys);
+      keyService.cipherDecryptionKeys$.mockReturnValue(keys$);
+      recoveryUserId = Utils.newGuid() as UserId;
+      setStored("old");
+      sub.unsubscribe();
+      sub = cipherService.cipherListViews$(recoveryUserId).subscribe((views) => {
+        latest = views;
+      });
+      await jest.advanceTimersByTimeAsync(0);
+      expect(latest).toEqual([view]);
+
+      await cipherService.clearCache(recoveryUserId);
+      keys$.next(null);
+      await jest.advanceTimersByTimeAsync(CLEARED_VIEWS_RECOVERY_MS);
+
+      expect(latest).toBeNull();
     });
   });
 
