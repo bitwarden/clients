@@ -5,11 +5,11 @@ import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
 import { ClientType } from "@bitwarden/client-type";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DIALOG_DATA, DialogRef } from "@bitwarden/components";
 
 import { PremiumTrialReminderDialogComponent } from "./premium-trial-reminder-dialog.component";
@@ -17,7 +17,7 @@ import { PremiumTrialReminderDialogComponent } from "./premium-trial-reminder-di
 describe("PremiumTrialReminderDialogComponent", () => {
   let fixture: ComponentFixture<PremiumTrialReminderDialogComponent>;
   let dialogRef: MockProxy<DialogRef>;
-  let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
+  let premiumUpgradeNudgeService: MockProxy<PremiumUpgradeNudgeService>;
 
   let clientType: ClientType;
 
@@ -26,7 +26,7 @@ describe("PremiumTrialReminderDialogComponent", () => {
   beforeEach(async () => {
     clientType = ClientType.Browser;
     dialogRef = mock<DialogRef>();
-    premiumUpgradePromptService = mock<PremiumUpgradePromptService>();
+    premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
     const i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key, ...args) =>
       [key, ...args.filter((a) => a != null && a !== "")].join(":"),
@@ -55,7 +55,7 @@ describe("PremiumTrialReminderDialogComponent", () => {
         { provide: DialogRef, useValue: dialogRef },
         { provide: I18nService, useValue: i18nService },
         // Provided by the host app's root injector in production.
-        { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
+        { provide: PremiumUpgradeNudgeService, useValue: premiumUpgradeNudgeService },
       ],
     }).compileComponents();
 
@@ -111,17 +111,17 @@ describe("PremiumTrialReminderDialogComponent", () => {
     );
   });
 
-  it("closes and opens the upgrade prompt when the user chooses to keep premium", async () => {
+  it("closes and opens Premium checkout when the user chooses to keep premium", async () => {
     byTestId("premium-trial-reminder-keep-premium").nativeElement.click();
     await fixture.whenStable();
 
     expect(dialogRef.close).toHaveBeenCalled();
-    expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalled();
+    expect(premiumUpgradeNudgeService.openPremiumCheckout).toHaveBeenCalled();
   });
 
-  it("does not open the upgrade prompt when the user chooses not now", () => {
+  it("does not open Premium checkout when the user chooses not now", () => {
     byTestId("premium-trial-reminder-not-now").nativeElement.click();
 
-    expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+    expect(premiumUpgradeNudgeService.openPremiumCheckout).not.toHaveBeenCalled();
   });
 });
