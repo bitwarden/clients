@@ -70,6 +70,21 @@ describe("PremiumTrialImportItemsComponent", () => {
     expect(berry()).not.toBeNull();
   });
 
+  it("shows the dot pulsing and hidden from screen readers", () => {
+    visible$.next(new Set([PremiumTrialBerry.ImportItems]));
+    fixture.detectChanges();
+
+    expect(berry().query(By.css("bit-pulse"))).not.toBeNull();
+    expect(berry().attributes["aria-hidden"]).toBe("true");
+  });
+
+  it("clears nothing when the dot is not showing", () => {
+    button().click();
+
+    expect(berryService.clear).not.toHaveBeenCalled();
+    expect(selected).toHaveBeenCalledTimes(1);
+  });
+
   it("clears Import items' dot when the button is selected", () => {
     visible$.next(new Set([PremiumTrialBerry.ImportItems]));
     fixture.detectChanges();
