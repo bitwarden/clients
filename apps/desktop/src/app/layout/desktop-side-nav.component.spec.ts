@@ -103,7 +103,6 @@ describe("DesktopSideNavComponent", () => {
     expect(component.variant()).toBe("secondary");
   });
 
-  // The side nav renders only its callout slot at the bottom of the navigation.
   it("puts the trial card in the callout slot", () => {
     expect(
       fixture.nativeElement.querySelector("[data-footer] app-desktop-premium-trial-card"),

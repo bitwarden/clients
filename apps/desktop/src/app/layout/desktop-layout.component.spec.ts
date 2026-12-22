@@ -9,9 +9,7 @@ import { CollectionService } from "@bitwarden/admin-console/common";
 import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
-import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import { DeviceType } from "@bitwarden/common/enums";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -38,6 +36,7 @@ import {
 } from "@bitwarden/vault";
 
 import { AccountSwitcherV2Component } from "../../auth/components/account-switcher/account-switcher-v2.component";
+import { DesktopPremiumTrialCardComponent } from "../../billing/components/desktop-premium-trial-card.component";
 import { SettingsNavComponent } from "../accounts/settings/settings-nav.component";
 import { SendFiltersNavComponent } from "../tools/send/send-filters-nav.component";
 
@@ -159,10 +158,9 @@ describe("DesktopLayoutComponent", () => {
       imports: [DesktopLayoutComponent, RouterModule.forRoot([]), NavigationModule],
       providers: [
         { provide: I18nService, useValue: i18nService },
-        // Opens a dialog when a reverse Premium trial ends.
         {
           provide: PremiumTrialEndPromptService,
-          useValue: { promptWhenTrialEnds$: new Subject<void>(), chipVisible$: () => of(false) },
+          useValue: { promptWhenTrialEnds$: new Subject<void>() },
         },
         { provide: GlobalStateProvider, useValue: fakeGlobalStateProvider },
         { provide: DialogService, useValue: mock<DialogService>() },
@@ -186,18 +184,9 @@ describe("DesktopLayoutComponent", () => {
           }),
         },
         { provide: AccountService, useValue: { activeAccount$: of({ id: userId }) } },
-        // The side nav asks whether the user was given a reverse Premium trial.
-        {
-          provide: BillingAccountProfileStateService,
-          useValue: { premiumTrial$: () => of(null) },
-        },
         { provide: CipherArchiveService, useValue: cipherArchiveService },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
         { provide: PremiumUpgradeNudgeService, useValue: mock<PremiumUpgradeNudgeService>() },
-        {
-          provide: SubscriptionPricingServiceAbstraction,
-          useValue: { getPersonalSubscriptionPricingTiers$: () => of([]) },
-        },
         { provide: PlatformUtilsService, useValue: platformUtilsService },
         {
           provide: CoachmarkService,
@@ -219,7 +208,13 @@ describe("DesktopLayoutComponent", () => {
         add: { imports: [MockSendFiltersNavComponent, MockSettingsNavComponent] },
       })
       .overrideComponent(DesktopSideNavComponent, {
-        remove: { imports: [AccountSwitcherV2Component, VaultTourCalloutComponent] },
+        remove: {
+          imports: [
+            AccountSwitcherV2Component,
+            DesktopPremiumTrialCardComponent,
+            VaultTourCalloutComponent,
+          ],
+        },
         add: { schemas: [CUSTOM_ELEMENTS_SCHEMA] },
       })
       .compileComponents();
