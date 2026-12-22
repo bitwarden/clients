@@ -1,11 +1,13 @@
 import { inject } from "@angular/core";
-import { map, Observable } from "rxjs";
+import { combineLatest, map, Observable } from "rxjs";
 
 import {
   PremiumTrialHubFeatures,
   PremiumTrialTopFeature,
   PremiumTrialTopFeatures,
 } from "@bitwarden/angular/billing/components/premium-trial";
+import { WhoCanAccessType } from "@bitwarden/common/tools/models/send-who-can-access-type";
+import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { UserId } from "@bitwarden/common/types/guid";
 import { SendPolicyService } from "@bitwarden/send-ui";
 
@@ -20,11 +22,25 @@ export class WebPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
 
   // The web vault opens one account at a time, and SendPolicyService reads the active account.
   topFeatures$(_userId: UserId): Observable<PremiumTrialTopFeature[]> {
-    // A policy that turns Send off also blocks sharing by link, which creates a Send.
-    return this.sendPolicyService.disableSend$.pipe(
-      map((disableSend) =>
-        disableSend ? [this.health] : [this.health, this.shareViaLink, this.sendFiles],
-      ),
+    return combineLatest([
+      this.sendPolicyService.disableSend$,
+      this.sendPolicyService.allowedSendTypes$,
+      this.sendPolicyService.whoCanAccess$,
+    ]).pipe(
+      map(([disableSend, allowedSendTypes, whoCanAccess]) => {
+        if (disableSend) {
+          return [this.health];
+        }
+        // Sharing by link creates an item Send that opens without a password.
+        const canShare =
+          allowedSendTypes.includes(SendType.Item) &&
+          whoCanAccess !== WhoCanAccessType.PasswordProtected;
+        return [
+          this.health,
+          ...(canShare ? [this.shareViaLink] : []),
+          ...(allowedSendTypes.includes(SendType.File) ? [this.sendFiles] : []),
+        ];
+      }),
     );
   }
 }
