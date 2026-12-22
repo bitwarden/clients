@@ -1,7 +1,15 @@
 import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-import { BrowserContext, CDPSession, Page, chromium, expect, test as base } from "@playwright/test";
+import {
+  BrowserContext,
+  CDPSession,
+  Page,
+  chromium,
+  errors,
+  expect,
+  test as base,
+} from "@playwright/test";
 
 import { pruneVideo, videoDir } from "../artifacts";
 import {
@@ -48,11 +56,13 @@ const EXTENSION_SCHEME = "chrome-extension://";
 const CHROMIUM_CHANNEL = "chromium";
 const SERVICE_WORKER_TIMEOUT_MS = 30_000;
 const ONBOARDING_TIMEOUT_MS = 60_000;
+const ONBOARDING_CLICK_TIMEOUT_MS = 1_000;
 const EXTENSIONS_PAGE = "chrome://extensions";
 const DEVELOPER_MODE_TOGGLE = "#devMode";
 const SKIP_DEFAULT_MANAGER_BUTTON = "#default-password-manager-prompt_button_skip-for-now";
 // Replaces the intro carousel when the pm-45335-extension-welcome-page flag is on.
 const WELCOME_PAGE_LOG_IN_BUTTON = "#welcome-page_button_log-in";
+const INSTALL_WELCOME_TIMEOUT_MS = 30_000;
 
 /**
  * Lock restarts the extension (chrome.runtime.reload), and Chromium turns a reloaded
@@ -72,6 +82,28 @@ async function enableDeveloperMode(context: BrowserContext) {
   await expect(toggle).toBeChecked();
 
   await page.close();
+}
+
+/**
+ * Waits for the website tab the extension opens on install (BrowserInitialInstallService), then
+ * closes it. The tab opens at an arbitrary time after launch. It takes focus, which fails a
+ * WebAuthn call in another tab, and a test that waits for a new page can receive it instead of
+ * its own.
+ *
+ * Call it before the test opens a page: any page besides the browser's initial one is the welcome
+ * tab. Its URL depends on the website's response, e.g. an error page when it is unreachable, so it
+ * cannot identify the tab.
+ */
+async function closeInstallWelcomeTab(context: BrowserContext): Promise<void> {
+  const welcomeTab = (): Page | undefined => context.pages()[1];
+
+  await expect
+    .poll(() => welcomeTab() != null, {
+      message: "The extension opens its welcome tab on install",
+      timeout: INSTALL_WELCOME_TIMEOUT_MS,
+    })
+    .toBe(true);
+  await welcomeTab()?.close();
 }
 
 /** Whether the extension holds the optional nativeMessaging permission it needs to reach desktop. */
@@ -354,7 +386,13 @@ export async function reachLoginPage(page: Page) {
 
     for (const step of steps) {
       if (await step.isVisible()) {
-        await step.click();
+        // The popup can ignore a click on a step it just rendered, so the loop clicks a step until
+        // the next one shows. The step can be gone by then, hence the short timeout.
+        await step.click({ timeout: ONBOARDING_CLICK_TIMEOUT_MS }).catch((error: unknown): void => {
+          if (!(error instanceof errors.TimeoutError)) {
+            throw error;
+          }
+        });
         break;
       }
     }
@@ -385,6 +423,7 @@ export const test = base.extend<{
       await enableDeveloperMode(context);
     }
     contextBrowsers.set(context, extensionBrowser);
+    await closeInstallWelcomeTab(context);
 
     await use(context);
 
