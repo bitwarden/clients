@@ -154,6 +154,48 @@ export const SingleDataPoint: Story = {
   },
 };
 
+function daysAgo(days: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() - days);
+  return date.toISOString();
+}
+
+/**
+ * Every count is 0. Dates are relative because Chart.js ignores points outside the period.
+ */
+export const AllZeroCounts: Story = {
+  args: {
+    data: {
+      timeframe: TimePeriod.PastMonth,
+      dataView: "applications",
+      dataPoints: [
+        { timestamp: daysAgo(10), atRisk: 0, total: 0 },
+        { timestamp: daysAgo(3), atRisk: 0, total: 0 },
+      ],
+    },
+    loading: false,
+    error: null,
+  },
+};
+
+/**
+ * Highest count is 3.
+ */
+export const SmallCounts: Story = {
+  args: {
+    data: {
+      timeframe: TimePeriod.PastMonth,
+      dataView: "applications",
+      dataPoints: [
+        { timestamp: daysAgo(10), atRisk: 1, total: 2 },
+        { timestamp: daysAgo(3), atRisk: 2, total: 3 },
+      ],
+    },
+    loading: false,
+    error: null,
+  },
+};
+
 /**
  * Two data points.
  */
