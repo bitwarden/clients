@@ -1790,6 +1790,47 @@ describe("Cipher Service", () => {
       expect(state.nextMock).not.toHaveBeenCalled();
     });
 
+    // Two notifications for one cipher both pass the revision check, then save the same version:
+    //   save 1: clear views -> write -> storage event -> decrypt views
+    //   save 2: clear views -> identical write -> no storage event
+    it("keeps the list views when a second notification saves the same cipher", async () => {
+      const raceUserId = Utils.newGuid() as UserId;
+      const view = { id: otherId, name: "decrypted" } as unknown as CipherListView;
+      keyService.cipherDecryptionKeys$.mockReturnValue(of({} as CipherDecryptionKeys));
+      cipherEncryptionService.decryptManyWithFailures.mockResolvedValue([[view], []]);
+
+      // Like chrome.storage.onChanged, emit only when the serialized data differs.
+      // https://developer.chrome.com/docs/extensions/reference/api/storage#event-onChanged
+      const fake = stateProvider.singleUser.getFake(raceUserId, ENCRYPTED_CIPHERS);
+      const emit = fake.nextState.bind(fake);
+      let saved: string | undefined;
+      jest.spyOn(fake, "nextState").mockImplementation((next) => {
+        const serialized = JSON.stringify(next);
+        if (serialized === saved) {
+          return;
+        }
+        saved = serialized;
+        emit(JSON.parse(serialized));
+      });
+      fake.nextState({ [otherId]: stored(otherId, false, "old") });
+
+      let latest: unknown;
+      const sub = cipherService.cipherListViews$(raceUserId).subscribe((views) => {
+        latest = views;
+      });
+      const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+      await cipherService.upsert(stored(otherId, false, "new"), raceUserId);
+      await settle();
+      expect(latest).toEqual([view]);
+
+      await cipherService.upsert(stored(otherId, false, "new"), raceUserId);
+      await settle();
+      expect(latest).toEqual([view]);
+
+      sub.unsubscribe();
+    });
+
     it("writes a changed cipher when another in the call is already stored", async () => {
       stateProvider.singleUser.getFake(userId, ENCRYPTED_CIPHERS).nextState({
         [restrictedId]: stored(restrictedId, true),
