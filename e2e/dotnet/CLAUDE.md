@@ -47,7 +47,7 @@ File references in these docs start at the repo root (`e2e/dotnet/...`). If Clau
 
 Reviews of `gh pr diff` output may not load this file or the path-scoped rules. Before reviewing, `Read` every `e2e/dotnet/.claude/rules/*.md` file. Then:
 
-1. Compare test assertions to the Testmo case steps when Testmo tooling is available (e.g. the `bitwarden-testmo-tools` plugin). Otherwise ask the author for the case steps. If neither is possible, say in the review that the Testmo check was not done.
+1. Compare test assertions to the Testmo case steps when a tool that can read a case's steps is available. Otherwise ask the author for the case steps. If neither is possible, say in the review that the Testmo check was not done.
 2. Grep for existing equivalents of new helpers and repeated blocks.
 3. List callers of changed shared code.
 4. Require proof the changed tests pass after the last test change, such as a CI run link or a screenshot of passing results.

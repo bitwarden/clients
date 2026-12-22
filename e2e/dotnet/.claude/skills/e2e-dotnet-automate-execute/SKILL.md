@@ -5,10 +5,10 @@ category: automation
 allowed-tools:
   [
     Read,
-    Edit(**/Bitwarden.*/**),
+    Edit(**/Bitwarden.*/**/*.cs),
     Glob,
     Grep,
-    Bash(dotnet build *),
+    Bash(dotnet build),
     Bash(dotnet format *),
     Skill,
     AskUserQuestion,

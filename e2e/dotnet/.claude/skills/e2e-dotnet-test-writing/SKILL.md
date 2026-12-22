@@ -6,8 +6,8 @@ allowed-tools:
   - Read
   - Glob
   - Grep
-  - Edit(**/Bitwarden.*.Tests/**)
-  - Bash(dotnet build *)
+  - Edit(**/Bitwarden.*.Tests/**/*.cs)
+  - Bash(dotnet build)
   - Bash(dotnet format *)
 user-invocable: false
 ---
