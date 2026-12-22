@@ -2,37 +2,29 @@ import { computed, Injectable, Signal, signal } from "@angular/core";
 
 import { CipherId } from "@bitwarden/common/types/guid";
 
-/** The "..." buttons of the items on screen, by item, kept current as rows scroll in and out. */
+/** The "..." buttons on screen and their items, kept current as rows scroll in and out. */
 @Injectable({ providedIn: "root" })
 export class PremiumTrialItemMenuAnchors {
-  private readonly buttons = signal<ReadonlyMap<CipherId, HTMLElement>>(new Map());
+  private readonly buttons = signal<ReadonlyMap<HTMLElement, CipherId>>(new Map());
 
   /** Adds an item's button while it is on screen. Returns the call that removes it again. */
   register(itemId: CipherId, button: HTMLElement): () => void {
-    this.buttons.update((buttons) => new Map(buttons).set(itemId, button));
+    this.buttons.update((buttons) => new Map(buttons).set(button, itemId));
     return () =>
       this.buttons.update((buttons) => {
-        if (buttons.get(itemId) !== button) {
-          return buttons;
-        }
         const next = new Map(buttons);
-        next.delete(itemId);
+        next.delete(button);
         return next;
       });
   }
 
   /** The item whose button this is, if it is on screen. */
   itemOf(button: HTMLElement): CipherId | undefined {
-    for (const [itemId, registered] of this.buttons()) {
-      if (registered === button) {
-        return itemId;
-      }
-    }
-    return undefined;
+    return this.buttons().get(button);
   }
 
-  /** The item's button while it is on screen, `undefined` while it is not. */
+  /** The item's first button on screen, `undefined` while it has none. */
   button(itemId: CipherId): Signal<HTMLElement | undefined> {
-    return computed(() => this.buttons().get(itemId));
+    return computed(() => [...this.buttons()].find(([, id]) => id === itemId)?.[0]);
   }
 }
