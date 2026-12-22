@@ -1375,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "$ITEMNAME$ കാണുക, പുതിയ വിൻഡോയിൽ തുറക്കും",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "പുതിയ ഇനം, പുതിയ വിൻഡോയിൽ തുറക്കും",
@@ -1453,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "മികച്ച ജോലി! നിങ്ങളെയും $ORGANIZATION$-നെയും കൂടുതൽ സുരക്ഷിതമാക്കാൻ നിങ്ങൾ നടപടികൾ സ്വീകരിച്ചു.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "$ORGANIZATION$-നെ കൂടുതൽ സുരക്ഷിതമാക്കിയതിന് നന്ദി. അപ്‌ഡേറ്റ് ചെയ്യാൻ നിങ്ങൾക്ക് ഇനി $TASK_COUNT$ പാസ്‌വേഡുകളുണ്ട്.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1469,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "അടുത്ത പാസ്‌വേഡ് മാറ്റുക",
@@ -1899,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "നിങ്ങളുടെ എൻക്രിപ്ഷൻ ക്രമീകരണങ്ങൾ അപ്‌ഡേറ്റ് ചെയ്യുക"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "പുതിയ ശുപാർശ ചെയ്യുന്ന എൻക്രിപ്ഷൻ ക്രമീകരണങ്ങൾ നിങ്ങളുടെ അക്കൗണ്ട് സുരക്ഷ മെച്ചപ്പെടുത്തും. ഇപ്പോൾ അപ്‌ഡേറ്റ് ചെയ്യാൻ നിങ്ങളുടെ മാസ്റ്റർ പാസ്‌വേഡ് നൽകുക."
@@ -3064,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ ഫലങ്ങൾ",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "“$SEARCH$” എന്നതുമായി ഫിൽട്ടറുകളൊന്നും പൊരുത്തപ്പെടുന്നില്ല",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "തിരയൽ മായ്ക്കുക"
@@ -3735,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "ഈ സൈറ്റിനായുള്ള നിങ്ങളുടെ പാസ്‌വേഡ് അപകടസാധ്യതയിലാണ്. അത് മാറ്റാൻ $ORGANIZATION$ അഭ്യർത്ഥിച്ചിരിക്കുന്നു.",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "ഈ സൈറ്റിനായുള്ള നിങ്ങളുടെ പാസ്‌വേഡ് അപകടസാധ്യതയിലാണ്. നിങ്ങളുടെ അക്കൗണ്ട് ക്രമീകരണങ്ങളിലേക്ക് പോയി അത് മാറ്റാൻ $ORGANIZATION$ അഭ്യർത്ഥിച്ചിരിക്കുന്നു.",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "ഒരു അപകടസാധ്യതയുള്ള പാസ്‌വേഡ് അവലോകനം ചെയ്ത് മാറ്റുക"
@@ -8147,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "ഒരു",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "വെബ്‌സൈറ്റ്",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "ഉൾപ്പെടുത്തുക, അതുവഴി ഈ ലോഗിൻ ഒരു ഓട്ടോഫിൽ നിർദ്ദേശമായി ദൃശ്യമാകും.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "തടസ്സമില്ലാത്ത ഓൺലൈൻ ചെക്ക്ഔട്ട്"
@@ -8183,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "നിങ്ങളുടെ കീകൾ സംഭരിക്കുകയും വേഗതയേറിയതും എൻക്രിപ്റ്റ് ചെയ്തതുമായ സ്ഥിരീകരണത്തിനായി SSH ഏജന്റുമായി കണക്റ്റ് ചെയ്യുകയും ചെയ്യുക.",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "SSH ഏജന്റിനെക്കുറിച്ച് കൂടുതലറിയുക",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "പാസ്‌വേഡുകൾ വേഗത്തിൽ സൃഷ്ടിക്കുക"
   },
   "generatorNudgeBodyOne": {
     "message": "ഇതിൽ ക്ലിക്ക് ചെയ്ത് ശക്തവും അദ്വിതീയവുമായ പാസ്‌വേഡുകൾ എളുപ്പത്തിൽ സൃഷ്ടിക്കുക",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "നിങ്ങളുടെ ലോഗിനുകൾ സുരക്ഷിതമായി സൂക്ഷിക്കാൻ സഹായിക്കാൻ.",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "നിങ്ങളുടെ ലോഗിനുകൾ സുരക്ഷിതമായി സൂക്ഷിക്കാൻ സഹായിക്കാൻ Generate password ബട്ടണിൽ ക്ലിക്ക് ചെയ്ത് ശക്തവും അദ്വിതീയവുമായ പാസ്‌വേഡുകൾ എളുപ്പത്തിൽ സൃഷ്ടിക്കുക.",

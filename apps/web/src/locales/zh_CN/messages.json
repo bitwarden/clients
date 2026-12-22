@@ -7867,6 +7867,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "更新您的加密设置"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "runDiagnosticsAction": {
+    "message": "Run diagnostics"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "新推荐的加密设置将提高您的账户安全性。输入您的主密码以立即更新。"
   },

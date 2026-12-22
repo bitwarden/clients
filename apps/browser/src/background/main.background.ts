@@ -1800,6 +1800,7 @@ export default class MainBackground {
       this.vaultTimeoutSettingsService,
       this.lockService,
       logoutService,
+      this.messageListener,
     );
 
     this.usernameGenerationService = legacyUsernameGenerationServiceFactory(

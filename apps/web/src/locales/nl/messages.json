@@ -7867,6 +7867,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "Je versleutelingsinstellingen bijwerken"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Je kluis heeft aandacht nodig voordat je encryptie-instellingen kunnen worden bijgewerkt. Voer diagnostiek uit om het probleem te identificeren en op te lossen."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Sommige van je gegevens bevinden zich in een staat die een upgrade op dit moment verhindert."
+  },
+  "runDiagnosticsAction": {
+    "message": "Diagnose uitvoeren"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "De nieuwe aanbevolen versleutelingsinstellingen verbeteren de beveiliging van je account. Voer je hoofdwachtwoord in om nu bij te werken."
   },

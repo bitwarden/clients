@@ -7867,6 +7867,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "Atualize as suas definições de encriptação"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "O seu cofre precisa de atenção antes de poder atualizar as definições de encriptação. Execute o diagnóstico para identificar e corrigir o problema."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Alguns dos seus dados encontram-se num estado que impede a atualização neste momento."
+  },
+  "runDiagnosticsAction": {
+    "message": "Executar diagnóstico"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "As novas definições de encriptação recomendadas irão melhorar a segurança da sua conta. Introduza a sua palavra-passe mestra para atualizar agora."
   },

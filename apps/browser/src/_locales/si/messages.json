@@ -1375,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "$ITEMNAME$ බලන්න, නව කවුළුවක විවෘත වේ",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "නව අයිතමය, නව කවුළුවක විවෘත වේ",
@@ -1453,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "නියමයි! ඔබ සහ $ORGANIZATION$ වඩාත් ආරක්ෂිත කිරීමට පියවර ගත්තා.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "$ORGANIZATION$ වඩාත් ආරක්ෂිත කිරීම ගැන ස්තූතියි. ඔබට තවත් යාවත්කාලීන කිරීමට මුරපද $TASK_COUNT$ක් ඇත.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1469,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "ඊළඟ මුරපදය වෙනස් කරන්න",
@@ -1899,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "ඔබේ සංකේතන සැකසුම් යාවත්කාලීන කරන්න"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "නව නිර්දේශිත සංකේතන සැකසුම් ඔබේ ගිණුම් ආරක්ෂාව වැඩිදියුණු කරයි. දැන් යාවත්කාලීන කිරීමට ඔබේ ප්‍රධාන මුරපදය ඇතුළත් කරන්න."
@@ -3064,23 +3073,23 @@
   },
   "filterResults": {
     "message": "ප්‍රතිඵල $COUNT$",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "“$SEARCH$” ට ගැළපෙන පෙරහන් නැත",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "සෙවීම හිස් කරන්න"
@@ -3735,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "මෙම අඩවිය සඳහා ඔබේ මුරපදය අවදානම්. එය වෙනස් කරන ලෙස $ORGANIZATION$ ඉල්ලා ඇත.",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "මෙම අඩවිය සඳහා ඔබේ මුරපදය අවදානම්. ඔබේ ගිණුම් සැකසුම් වෙත ගොස් එය වෙනස් කරන ලෙස $ORGANIZATION$ ඉල්ලා ඇත.",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "එක් අවදානම් මුරපදයක් සමාලෝචනය කර වෙනස් කරන්න"
@@ -8147,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "ඇතුළත් කරන්න",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "වෙබ් අඩවිය",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "එවිට මෙම පිවිසුම ස්වයං පිරවුම් යෝජනාවක් ලෙස දිස්වේ.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "බාධාවකින් තොර මාර්ගගත ගෙවීම්"
@@ -8183,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "ඔබේ යතුරු ගබඩා කර වේගවත්, සංකේතිත සත්‍යාපනය සඳහා SSH නියෝජිතයා සමඟ සම්බන්ධ වන්න.",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "SSH නියෝජිතයා ගැන තවත් දැනගන්න",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "ඉක්මනින් මුරපද සාදන්න"
   },
   "generatorNudgeBodyOne": {
     "message": "මත ක්ලික් කිරීමෙන් ශක්තිමත් සහ අනන්‍ය මුරපද පහසුවෙන් සාදන්න",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "ඔබේ පිවිසුම් ආරක්ෂිතව තබා ගැනීමට උදව් කිරීමට.",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "ඔබේ පිවිසුම් ආරක්ෂිතව තබා ගැනීමට උදව් කිරීමට මුරපදය උත්පාදනය කරන්න බොත්තම මත ක්ලික් කිරීමෙන් ශක්තිමත් සහ අනන්‍ය මුරපද පහසුවෙන් සාදන්න.",

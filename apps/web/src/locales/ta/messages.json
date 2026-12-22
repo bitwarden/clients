@@ -7867,6 +7867,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "உங்கள் மறைகுறியாக்க அமைப்புகளைப் புதுப்பிக்கவும்"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "runDiagnosticsAction": {
+    "message": "Run diagnostics"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "புதிய பரிந்துரைக்கப்பட்ட மறைகுறியாக்க அமைப்புகள் உங்கள் கணக்கின் பாதுகாப்பை மேம்படுத்தும். இப்போது புதுப்பிக்க உங்கள் முதன்மைக் கடவுச்சொல்லை உள்ளிடவும்."
   },
