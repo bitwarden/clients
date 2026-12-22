@@ -2,7 +2,7 @@
   <ng-container bitDialogContent>
     <p>{{ "recoverAccountWarning" | i18n }}</p>
 
-    @if (showSoleOwnerCallout$ | async) {
+    @if (showOtherOrganizationsCallout$ | async) {
       <bit-callout type="warning">
         {{ "recoverAccountRemovesFromOtherOrganizations" | i18n }}
         <a
@@ -41,6 +41,7 @@
 
   <ng-container bitDialogFooter>
     <button
+      data-testid="account-recovery-dialog-save-button"
       type="button"
       bitButton
       buttonType="primary"

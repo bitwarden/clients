@@ -1,4 +1,3 @@
-import { LiveAnnouncer } from "@angular/cdk/a11y";
 import { DOCUMENT } from "@angular/common";
 import {
   ChangeDetectionStrategy,
@@ -6,7 +5,6 @@ import {
   computed,
   DestroyRef,
   effect,
-  ElementRef,
   inject,
   input,
   output,
@@ -61,7 +59,9 @@ import {
   ImportResult,
   ImportResultError,
   ImportResultErrorKey,
+  SdkImportCredentials,
 } from "../../models";
+import { isEmptySdkSummary } from "../../sdk";
 import {
   cloneImportResult,
   countAfterRemoval,
@@ -76,9 +76,13 @@ import { ImportErrorDialogComponent } from "../dialog";
 import { errorName } from "../error-name";
 import { ImportOutcomePresenter } from "../import-confirmation/import-outcome-presenter";
 import { FinishedImportOutcome } from "../import-controls/import-outcome";
+import { KdbxFailure, kdbxFailureFor } from "../import-controls/kdbx-failure";
 import { presentImportOutcome } from "../import-controls/present-import-outcome";
 import { ImportProgressComponent } from "../import-progress";
 import { resolveImportReturnDestination } from "../import-return-destination";
+
+/** Thrown once the import has been handed back to the step that chose the file: nothing to show. */
+class ReturnedToFileStep extends Error {}
 
 /** What an import runs on: parsed items to write, or an SDK import that parses as it writes. */
 type PreparedImport =
@@ -134,7 +138,6 @@ export class ImportDestinationComponent {
   private readonly syncService = inject(SyncService);
   private readonly presenter = inject(ImportOutcomePresenter);
   private readonly document = inject(DOCUMENT);
-  private readonly liveAnnouncer = inject(LiveAnnouncer);
   private readonly destinationService = inject(ImportDestinationServiceAbstraction);
   private readonly stagingService = inject(ImportStagingServiceAbstraction);
   private readonly importService = inject(ImportUpgradeServiceAbstraction);
@@ -196,9 +199,6 @@ export class ImportDestinationComponent {
     Validators.required,
   ]);
 
-  private readonly moveToSharedFolderInput = viewChild("moveToSharedFolder", {
-    read: ElementRef<HTMLInputElement>,
-  });
   private readonly sharedFolderSelect = viewChild(SelectComponent);
 
   protected readonly formGroup = new FormGroup({
@@ -272,9 +272,6 @@ export class ImportDestinationComponent {
     () => this.showMoveToSharedFolder() && this.moveToSharedFolder(),
   );
 
-  /** The refusal for an org the user has no shared folder in; unset until Import is refused. */
-  protected readonly noSharedFolderError = signal<string | undefined>(undefined);
-
   protected readonly moveToSharedFolderLabel = computed(() => {
     // The admin console is already in the organization, so its label doesn't name it.
     if (this.selectedOption()?.lockedToOrganization) {
@@ -340,7 +337,6 @@ export class ImportDestinationComponent {
     this.destinationControl.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
       this.moveToSharedFolderControl.reset(false);
       this.sharedFolderControl.reset(null);
-      this.noSharedFolderError.set(undefined);
     });
 
     effect(() => {
@@ -568,43 +564,48 @@ export class ImportDestinationComponent {
     return { sharedFolderRequired: { message: this.i18nService.t("importSharedFolderRequired") } };
   }
 
-  // Shows the inline error on the control the user can act on, and focuses it: the dropdown when
-  // the box is checked, otherwise the checkbox, since the dropdown is hidden until it is checked.
-  // An org with no shared folder to choose has neither, so the error goes in a callout.
+  // With the box checked, the inline error goes on the dropdown, which is focused. Otherwise the
+  // checkbox is optional, or the org has no shared folder to choose, so the refusal is a toast.
   private requireSharedFolder(): void {
-    if (!this.showMoveToSharedFolder()) {
-      const message = this.i18nService.t(
-        "importNoSharedFoldersForOrg",
-        this.selectedOption()?.organizationName ?? "",
-      );
-      this.noSharedFolderError.set(message);
-      void this.liveAnnouncer.announce(message, "assertive");
-      return;
-    }
     if (this.showSharedFolder()) {
       this.sharedFolderControl.markAsTouched();
       this.sharedFolderSelect()?.select().focus();
       return;
     }
-    this.moveToSharedFolderControl.setErrors(this.sharedFolderRequiredError());
-    this.moveToSharedFolderControl.markAsTouched();
-    this.moveToSharedFolderInput()?.nativeElement.focus();
-    // The checkbox's error text has no live region, so screen readers need it announced.
-    void this.liveAnnouncer.announce(this.i18nService.t("importSharedFolderRequired"), "assertive");
+    this.toastService.showToast({
+      variant: "error",
+      title: undefined,
+      message: this.i18nService.t("importUnassignedItemsRequireSharedFolder"),
+    });
   }
 
   private reportFailure(error: unknown): void {
-    // Set only by the encrypted Bitwarden JSON importer; shown as a toast, as in credential parsing.
-    if (
-      error instanceof ImportResultError &&
-      error.errorKey === ImportResultErrorKey.AccountMismatch
-    ) {
-      this.toastService.showToast({
-        variant: "error",
-        title: undefined,
-        message: this.i18nService.t("importAccountMismatchError"),
-      });
+    if (error instanceof ReturnedToFileStep) {
       return;
+    }
+    // Shown as toasts, as in credential parsing. A mismatch comes only from the encrypted Bitwarden
+    // JSON importer.
+    if (error instanceof ImportResultError) {
+      let toastKey: string | undefined;
+      switch (error.errorKey) {
+        case ImportResultErrorKey.AccountMismatch:
+          toastKey = "importAccountMismatchError";
+          break;
+        case ImportResultErrorKey.TooMuchData:
+          toastKey = "importTooMuchData";
+          break;
+        case ImportResultErrorKey.NothingImported:
+          toastKey = "importFileEmpty";
+          break;
+      }
+      if (toastKey != null) {
+        this.toastService.showToast({
+          variant: "error",
+          title: undefined,
+          message: this.i18nService.t(toastKey),
+        });
+        return;
+      }
     }
     this.logService.error("Import failed:", errorName(error));
     // The dialog reads .message; an unmapped SDK rejection may not be an Error.
@@ -670,16 +671,46 @@ export class ImportDestinationComponent {
         target,
         canAccessImportExport,
       );
+      if (isEmptySdkSummary(sdkSummary)) {
+        throw new ImportResultError(
+          this.i18nService.t("importFileEmpty"),
+          ImportResultErrorKey.NothingImported,
+        );
+      }
       return { kind: "importedWithSdk", sdkSummary };
     } catch (error) {
+      if (error instanceof ImportResultError) {
+        throw error;
+      }
       this.logService.error("SDK importer error:", errorName(error));
       const messageKey = this.importService.sdkErrorMessageKey(staged.format, error);
-      if (messageKey === "invalidFilePassword") {
-        // Only the kdbx importer maps to this key; its password is checked here, not while parsing.
-        throw new Error(this.i18nService.t("kdbxPasswordInvalid"));
+      // Only the kdbx importer maps to these keys; its file and password are only checked here.
+      const failure = kdbxFailureFor(messageKey);
+      if (failure != null && staged.credentials.kind === "passwordWithKeyFile") {
+        this.returnToFileStep(staged, staged.credentials, failure);
+        throw new ReturnedToFileStep();
       }
       throw messageKey != null ? new Error(this.i18nService.t(messageKey)) : error;
     }
+  }
+
+  // The user fixes it where the file was chosen. The bytes are copied first: leaving this step
+  // zeroes the staged ones.
+  private returnToFileStep(
+    staged: Extract<StagedImport, { kind: "sdk" }>,
+    credentials: Extract<SdkImportCredentials, { kind: "passwordWithKeyFile" }>,
+    failure: KdbxFailure,
+  ): void {
+    this.stagingService.returnToFileStep({
+      format: staged.format,
+      file: { name: staged.importedFile?.name ?? "export.kdbx", bytes: staged.file.slice() },
+      password: credentials.password,
+      keyFile: credentials.keyFile
+        ? { name: credentials.keyFileName ?? "key file", bytes: credentials.keyFile.slice() }
+        : null,
+      error: failure,
+    });
+    this.onBack();
   }
 
   // A default collection gets the user icon, as in the legacy import. In an admin console import

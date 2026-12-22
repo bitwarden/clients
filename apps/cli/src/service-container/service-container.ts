@@ -179,6 +179,7 @@ import { FolderService } from "@bitwarden/common/vault/services/folder/folder.se
 import { NoopRevealedCipherService } from "@bitwarden/common/vault/services/noop-revealed-cipher.service";
 import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/restricted-item-types.service";
 import { SearchService } from "@bitwarden/common/vault/services/search.service";
+import { SshKeyImporter } from "@bitwarden/common/vault/services/ssh-key-importer";
 import { TotpService } from "@bitwarden/common/vault/services/totp.service";
 import {
   legacyPasswordGenerationServiceFactory,
@@ -390,6 +391,7 @@ export class ServiceContainer {
   registerSdkService: RegisterSdkService;
   sdkLoadService: SdkLoadService;
   cipherAuthorizationService: CipherAuthorizationService;
+  sshKeyImporter: SshKeyImporter;
   ssoUrlService: SsoUrlService;
   masterPasswordApiService: MasterPasswordApiServiceAbstraction;
   cipherEncryptionService: CipherEncryptionService;
@@ -608,7 +610,6 @@ export class ServiceContainer {
     );
 
     this.keyService = new KeyService(
-      this.cryptoFunctionService,
       this.encryptService,
       this.platformUtilsService,
       this.logService,
@@ -617,6 +618,7 @@ export class ServiceContainer {
       this.accountCryptographicStateService,
       this.biometricsService,
       this.sdkService,
+      this.v2UpgradeTokenStateService,
     );
 
     this.autoUnlockService = new DefaultAutoUnlockService(
@@ -740,7 +742,7 @@ export class ServiceContainer {
 
     this.sendDecryptionService = new SendDecryptionService(
       this.sdkService,
-      this.legacyCompatKeyService,
+      this.keyGenerationService,
     );
 
     this.sendService = new SendService(
@@ -750,7 +752,6 @@ export class ServiceContainer {
       this.keyGenerationService,
       this.sendStateProvider,
       this.encryptService,
-      this.sdkService,
       this.sendDecryptionService,
     );
 
@@ -897,7 +898,6 @@ export class ServiceContainer {
 
     this.devicesApiService = new DevicesApiServiceImplementation(this.apiService);
     this.deviceTrustService = new DeviceTrustService(
-      this.cryptoFunctionService,
       this.keyService,
       this.encryptService,
       this.appIdService,
@@ -1228,6 +1228,8 @@ export class ServiceContainer {
       this.accountService,
       this.revealedCipherService,
     );
+
+    this.sshKeyImporter = new SshKeyImporter(this.configService);
 
     this.masterPasswordApiService = new MasterPasswordApiService(this.apiService, this.logService);
     this.encryptedMigrator = new DefaultEncryptedMigrator(

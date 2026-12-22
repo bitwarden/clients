@@ -158,6 +158,8 @@ describe("AccessAuditComponent", () => {
             pamAuditColumnDetail: "Detail",
             pamAuditDurationExtendedTo: "Extended to __$1__",
             pamAuditSystem: "System",
+            pamAuditRestricted: "Restricted",
+            pamAuditRestrictedItemTooltip: "You don't have access to this item.",
             pamAuditIncomplete: "Incomplete",
             pamAuditOutcomeUnconfirmedTooltip: "Outcome never confirmed.",
             pamAuditKindRequestSubmitted: "Access requested",
@@ -166,10 +168,11 @@ describe("AccessAuditComponent", () => {
             pamAuditKindRequestCanceled: "Request canceled",
             pamAuditKindRequestExpiredUnanswered: "Request expired without a decision",
             pamAuditKindRequestExpiredUnactivated: "Approval expired unused",
+            pamAuditKindRequestSubmissionRejected: "Request rejected",
             pamAuditKindAccessActivated: "Access activated",
             pamAuditKindLeaseActivationRejected: "Activation rejected",
             pamAuditKindAccessExtended: "Access extended",
-            pamAuditKindAccessRevoked: "Access revoked",
+            pamAuditKindAccessRevokedByApprover: "Access revoked by approver",
             pamAuditKindAccessExpired: "Access expired",
             pamAuditKindCredentialAccessed: "Credential accessed",
             pamAuditKindCredentialAccessDenied: "Credential access denied",
@@ -587,27 +590,43 @@ describe("AccessAuditComponent", () => {
     expect(lastFilter().kinds).toEqual(["leaseActivated"]);
   });
 
-  // The server records a holder-ended lease as LeaseRevoked, with the holder as actor.
-  it("folds a holder-ended lease into the Access revoked filter, and still labels the row its own way", async () => {
+  it("offers Access revoked by approver and Access ended by requester as separate filters", async () => {
     returnsTrail([
       event({ Kind: "leaseRevoked", ActorId: "user-1", ActorName: "Ada", RequesterId: "user-2" }),
-      event({ Kind: "leaseRevoked", ActorId: "user-2", ActorName: "Grace", RequesterId: "user-2" }),
+      event({
+        Kind: "leaseEndedByRequestor",
+        ActorId: "user-2",
+        ActorName: "Grace",
+        RequesterId: "user-2",
+      }),
     ]);
     await renderReady();
 
-    expect(component().kindOptions()).not.toContainEqual(
-      expect.objectContaining({ label: "Access ended by requester" }),
-    );
+    const options = component().kindOptions();
+    expect(options).toContainEqual({ label: "Access revoked by approver", value: "leaseRevoked" });
+    expect(options).toContainEqual({
+      label: "Access ended by requester",
+      value: "leaseEndedByRequestor",
+    });
     expect(
       component()
         .rows()
         .map((row: any) => row.kindLabelKey),
-    ).toEqual(["pamAuditKindAccessRevoked", "pamAuditKindAccessEndedByRequester"]);
+    ).toEqual(["pamAuditKindAccessRevokedByApprover", "pamAuditKindAccessEndedByRequester"]);
 
-    selectFilter("kind", ["leaseRevoked"]);
+    selectFilter("kind", ["leaseEndedByRequestor"]);
     await fixture.whenStable();
 
-    expect(lastFilter().kinds).toEqual(["leaseRevoked"]);
+    expect(lastFilter().kinds).toEqual(["leaseEndedByRequestor"]);
+  });
+
+  it("still labels a holder-ended lease stored as leaseRevoked as ended by the requester", async () => {
+    returnsTrail([
+      event({ Kind: "leaseRevoked", ActorId: "user-2", ActorName: "Grace", RequesterId: "user-2" }),
+    ]);
+    await renderReady();
+
+    expect(component().rows()[0].kindLabelKey).toBe("pamAuditKindAccessEndedByRequester");
   });
 
   it("sends every selected actor, so several can be followed at once", async () => {
@@ -1838,10 +1857,16 @@ describe("AccessAuditComponent", () => {
       expect(text(ITEM)).toBe("prod-postgres-01");
     });
 
-    it("leaves an item that did not decrypt unlinked", async () => {
+    it("leaves an item that did not decrypt unlinked and reads Restricted", async () => {
       await render([event({ CipherId: "cipher-1", CollectionId: "col-1" })]);
 
       expect(link("item")).toBeNull();
+      expect(text(ITEM)).toBe("Restricted");
+    });
+
+    it("reads a dash for an event that names no item", async () => {
+      await render([event({ CipherId: null, CollectionId: null })]);
+
       expect(text(ITEM)).toBe("—");
     });
 

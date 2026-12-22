@@ -123,6 +123,18 @@
   "resetSearch": {
     "message": "Atiestatīt meklēšanu"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Notīrīt ar klikšķināšanu šeit vai Est nospiešanu.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -168,7 +180,7 @@
     }
   },
   "foldersInParent": {
-    "message": "Folders in $NAME$",
+    "message": "$NAME$ mapes",
     "description": "Titles the grid of the user's own folders nested directly inside the folder being viewed.",
     "placeholders": {
       "name": {
@@ -178,7 +190,7 @@
     }
   },
   "folderCount": {
-    "message": "$COUNT$ folders",
+    "message": "Mapju skaits: $COUNT$",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -187,7 +199,7 @@
     }
   },
   "folderSingular": {
-    "message": "$COUNT$ folder",
+    "message": "$COUNT$ mape",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -210,7 +222,7 @@
     "description": "Subtitle under a shared folder's name when exactly one shared folder is directly inside it."
   },
   "nestedFolderCount": {
-    "message": "$COUNT$ nested folders",
+    "message": "Apakšmapju skaits: $COUNT$",
     "description": "Subtitle under a folder's name in My folders, counting the folders directly inside it.",
     "placeholders": {
       "count": {
@@ -220,7 +232,7 @@
     }
   },
   "nestedFolderSingular": {
-    "message": "1 nested folder",
+    "message": "1 apakšmape",
     "description": "Subtitle under a folder's name in My folders when exactly one folder is directly inside it."
   },
   "myFolder": {
@@ -240,21 +252,6 @@
   },
   "addSharedFolder": {
     "message": "Pievienot kopīgotu mapi"
-  },
-  "searchSharedFolder": {
-    "message": "Meklēt kopīgotajā mapē"
-  },
-  "searchMyFolder": {
-    "message": "Meklēt manās mapēs"
-  },
-  "viewSharedFolderWithName": {
-    "message": "Skatīt kopīgoto mapi - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
   },
   "deleteSharedFolder": {
     "message": "Dzēst kopīgoto mapi"
@@ -286,9 +283,6 @@
   "share": {
     "message": "Kopīgot"
   },
-  "moveToOrganization": {
-    "message": "Pārvietot uz apvienību"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ pārvietots uz $ORGNAME$",
     "placeholders": {
@@ -314,20 +308,23 @@
   "attachments": {
     "message": "Pielikumi"
   },
-  "attachmentsNeedFix": {
-    "message": "Šim vienumam ir veci datņu pielikumi, kas ir jāsalabo."
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Upload and attach your important documents to items in your vault."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passports and other IDs"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digital receipts"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Tax forms"
   },
   "viewItem": {
     "message": "Apskatīt vienumu"
-  },
-  "viewCollectionWithName": {
-    "message": "Skatīt kolekciju - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "Apskatīt pieteikšanās vienumu",
@@ -944,16 +941,40 @@
     "message": "Labot"
   },
   "editInfo": {
-    "message": "Edit info"
+    "message": "Labot informāciju"
   },
   "editAccess": {
-    "message": "Edit access"
+    "message": "Labot piekļuvi"
   },
   "authenticatorKeyTotp": {
     "message": "Autentificētāja atslēga (TOTP)"
   },
   "authenticatorKey": {
     "message": "Autentificētāja atslēga"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
   },
   "autofillOptions": {
     "message": "Automātiskās aizpildes iespējas"
@@ -989,6 +1010,10 @@
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
+  },
   "websiteAdded": {
     "message": "Tīmekļvietne pievienota"
   },
@@ -1022,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Krājums $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Mana mape $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Mape $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Īpašnieks $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1197,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Dzēst atlasītos"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "Atlasītie vienumi un kolekcijas tiks neatgriezeniski dzēsti."
   },
   "deleteFolder": {
     "message": "Dzēst mapi"
@@ -1396,18 +1391,8 @@
     "message": "Veidotāja iespējām tika piemērotas uzņēmējdarbības nosacījumu prasības.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Meklēt krājumā"
-  },
   "searchFolder": {
     "message": "Meklēt mapē"
-  },
-  "searchFavorites": {
-    "message": "Meklēt izlasē"
-  },
-  "searchType": {
-    "message": "Meklēt veidu",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Pievienot jaunu pielikumu"
@@ -2437,9 +2422,6 @@
   "clearAll": {
     "message": "Notīrīt visu"
   },
-  "done": {
-    "message": "Darīts"
-  },
   "filter": {
     "message": "Filtrs"
   },
@@ -2515,6 +2497,9 @@
   "selectedLowercase": {
     "message": "atlasīti",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "Grupas darbības"
@@ -2752,6 +2737,9 @@
   "filePasswordConfirmationMismatch": {
     "message": "“Datnes parole” un “Apstiprināt datnes paroli” vērtības nesakrīt."
   },
+  "done": {
+    "message": "Darīts"
+  },
   "warning": {
     "message": "UZMANĪBU",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
@@ -2866,7 +2854,7 @@
     "message": "Jūs esat vismaz vienas organizācijas īpašnieks. Dzēšot savu kontu, tiks dzēstas arī visas organizācijas, kuru vienīgais īpašnieks esat."
   },
   "cannotDeleteAccountOrganizationOwnerDesc": {
-    "message": "Jūs nevarat dzēst savu kontu, kamēr esat organizācijas īpašnieks. Vispirms nododiet īpašumtiesības vai dzēsiet organizāciju."
+    "message": "Tu nevari izdzēst savu kontu, kamēr esi apvienības īpašnieks. Vispirms jānodod īpašumtiesības vai jāizdzēš apvienība."
   },
   "cannotDeleteAccount": {
     "message": "Nevar izdzēst kontu"
@@ -2946,27 +2934,6 @@
     "message": "Atkritne",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Meklēt atkritnē"
-  },
-  "searchArchive": {
-    "message": "Meklēt arhīvā"
-  },
-  "searchLogin": {
-    "message": "Meklēt pieteikumu"
-  },
-  "searchCard": {
-    "message": "Meklēt karti"
-  },
-  "searchIdentity": {
-    "message": "Meklēt identitāti"
-  },
-  "searchSecureNote": {
-    "message": "Meklēt drošu piezīmi"
-  },
-  "searchSshKey": {
-    "message": "Meklēt SSH atslēgu"
-  },
   "permanentlyDeleteItem": {
     "message": "Neatgriezeniski izdzēst vienumu"
   },
@@ -3000,17 +2967,17 @@
   "deletedCollections": {
     "message": "Dzēstās kolekcijas"
   },
-  "collectionDeleted": {
-    "message": "Kolekcija dzēsta"
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "collectionsDeleted": {
-    "message": "Kolekcijas dzēstas"
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
   },
-  "movedItem": {
-    "message": "Vienums pārvietots"
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
   },
-  "movedItems": {
-    "message": "Vienumi pārvietoti"
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Atteikšanās noņems piekļuvi glabātavai un pieprasīs tiešsaistes pieteikšanos pēc noildzes laika. Vai tiešām izmantot šo iestatījumu?"
@@ -3691,9 +3658,6 @@
   "options": {
     "message": "Iespējas"
   },
-  "moreOptions": {
-    "message": "Vairāk iespēju"
-  },
   "optionsForItem": {
     "message": "$NAME$ iespējas",
     "placeholders": {
@@ -3879,12 +3843,6 @@
   },
   "allVaults": {
     "message": "Visas glabātavas"
-  },
-  "searchOrganization": {
-    "message": "Meklēt apvienībā"
-  },
-  "searchMyVault": {
-    "message": "Meklēt manā glabātavā"
   },
   "forwardedEmail": {
     "message": "Pārvirzīto e-pastu aizstājvārds"
@@ -4992,6 +4950,10 @@
   "chooseFile": {
     "message": "Izvēlēties datni"
   },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
+  },
   "chooseFileSentenceCase": {
     "message": "Izvēlēties datni"
   },
@@ -5445,6 +5407,103 @@
   },
   "filePasswordInvalid": {
     "message": "Enter a valid file password."
+  },
+  "filePasswordInvalidV2": {
+    "message": "Invalid file password."
+  },
+  "importPasteContent": {
+    "message": "Paste content"
+  },
+  "importFileLabel": {
+    "message": "Import file"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "See detailed $NAME$ instructions on our",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "help site"
+  },
+  "importPasteContentRequired": {
+    "message": "Add the text you want to import."
+  },
+  "importFileRequired": {
+    "message": "Select a $TYPES$ file to upload.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is formatted incorrectly. Copy and paste the file data."
+  },
+  "importFileStructureInvalid": {
+    "message": "File formatted incorrectly. Check your file and try again."
+  },
+  "importFileEmpty": {
+    "message": "Import file is empty"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryption key does not match the key used to export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Importing encrypted files is currently not supported."
+  },
+  "importTooMuchData": {
+    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+  },
+  "noSourcesMatch": {
+    "message": "No sources match “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifactor authentication cancelled."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifactor authentication failed."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "No LastPass data found."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Incorrect username or password."
   },
   "filePasswordProtectedSubtitle": {
     "message": "The file uploaded is password protected. Enter the password to continue."
@@ -6338,9 +6397,6 @@
   "folderName": {
     "message": "Mapes nosaukums"
   },
-  "folderHintText": {
-    "message": "Apakšmapes var izveidot, ja pievieno iekļaujošās mapes nosaukumu, aiz kura ir \"/\". Piemēram: Tīklošanās/Forumi"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -6481,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "Piešķirt šiem krājumiem"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Vienumu varēs redzēt tikai apvnienības dalībnieki ar piekļuvi šiem krājumiem."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Tikai glabātavas dalībnieki ar piekļuvi šīm kopīgotajām mapēm varēs redzēt vienumu."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Vienumus varēs redzēt tikai apvnienības dalībnieki ar piekļuvi šiem krājumiem."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Tikai glabātavas dalībnieki ar piekļuvi šīm kopīgotajām mapēm varēs redzēt vienumus."
@@ -6513,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Atlasīt krājumus, lai piešķirtu"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ tiks neatgriezeniski nodoti atlasītajai apvienībai. Šie vienumi Tev vairs nepiederēs.",
@@ -6548,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 vienums tiks neatgriezeniski nodots atlasītajai apvienībai. Šis vienums Tev vairs nepiederēs."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 vienums tiks neatgriezeniski pārcelts uz atlasīto glabātavu. Tev vairs nepiederēs šis vienums."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ vienumi tiks neatgriezeniski pārsūtīti uz atlasīto organizāciju. Jūs vairs nebūsiet šo vienumu īpašnieks.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ vienumi(s) tiks neatgriezeniski pārcelti uz atlasīto glabātavu. Tev vairs nepiederēs šis vienums.",
@@ -6591,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Veiksmīgi pievienotas kopīgotās mapes"
   },
-  "itemMovedToCollection": {
-    "message": "Vienums pārvietots uz kolekciju"
-  },
   "itemAddedToSharedFolder": {
     "message": "Vienums pievienots kopīgotajai mapei"
-  },
-  "itemMovedToCollections": {
-    "message": "Vienums pārvietots uz kolekcijām"
   },
   "itemAddedToSharedFolders": {
     "message": "Vienums pievienots kopīgotajām mapēm"
   },
-  "itemsMovedToCollection": {
-    "message": "Vienumi pārvietoti uz kolekciju"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Vienumi pievienoti kopīgotajai mapei"
-  },
-  "itemsMovedToCollections": {
-    "message": "Vienumi pārvietoti uz kolekcijām"
   },
   "itemsAddedToSharedFolders": {
     "message": "Vienumi pievienoti kopīgotajām mapēm"
@@ -6745,6 +6768,12 @@
   "archiveVerb": {
     "message": "Arhivēt",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
   },
   "unArchive": {
     "message": "Atcelt arhivēšanu"
@@ -7032,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "Organizācija ir apturēta"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "Nevar piekļūt vienumiem apturētajās organizācijās. Sazinieties ar organizācijas īpašnieku."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% pabeigts",
     "placeholders": {
@@ -7047,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "Nav vienumu miskastē"
   },
-  "noItemsInTrashDesc": {
-    "message": "Jūsu dzēstie vienumi parādīsies šeit un pēc 30 dienām tiks neatgriezeniski dzēsti"
-  },
   "noItemsInTrashDescription": {
     "message": "Items you delete will appear here and be permanently deleted after 30 days."
-  },
-  "noItemsInVault": {
-    "message": "Glabātavā nav neviena vienuma"
   },
   "noItemsInMyVault": {
     "message": "No items in My vault"
@@ -7109,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "Glabātuve aizsargā vairāk nekā tikai jūsu paroles. Glabājiet drošus pieteikumus, identifikācijas dokumentus, kartes un piezīmes droši šeit."
-  },
   "emptySharedFolderDescription": {
     "message": "Add items to this shared folder, then give access to other $VAULT_NAME$ members.",
     "placeholders": {
@@ -7138,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Add logins, IDs, cards, and other items to get started."
-  },
-  "emptyFavorites": {
-    "message": "Jūs neesat atzīmējis nevienu vienumu kā iecienītu"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Pievienojiet bieži lietotos vienumus iecienītajiem, lai ātri piekļūtu."
   },
   "noSearchResults": {
     "message": "Nav meklēšanas rezultātu"
@@ -7321,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "Bankas kontaktpersonas tālrunis"
-  },
-  "searchBankAccount": {
-    "message": "Meklēt bankas kontu"
-  },
-  "searchPassport": {
-    "message": "Meklēt pases"
   },
   "copyAccountNumber": {
     "message": "Kopēt konta numuru"
@@ -7528,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Dzēst kolekciju"
-  },
-  "deleteCollectionsCount": {
-    "message": "Dzēst $COUNT$ kolekcijas",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Šī kolekcija tiks neatgriezeniski dzēsta."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Šīs kolekcijas tiks neatgriezeniski dzēstas."
   },
   "duplicateAttachmentNameError": {
     "message": "Vienumiem nevar būt vairāki pielikumi ar vienādu datnes nosaukumu"
@@ -7783,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Safely share items with others"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "By moving an item into a collection, you can securely share it with other people in your organization."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "By moving an item into a shared folder, you can securely share it with other vault members."
   },
@@ -7870,8 +7857,108 @@
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

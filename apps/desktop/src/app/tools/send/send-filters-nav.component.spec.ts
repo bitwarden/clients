@@ -2,17 +2,13 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { Router, provideRouter } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
-import { BehaviorSubject, of } from "rxjs";
+import { BehaviorSubject } from "rxjs";
 
-import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
-import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { FakeGlobalStateProvider } from "@bitwarden/common/spec";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
-import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { NavigationModule } from "@bitwarden/components";
-import { SendListFiltersService, SendPolicyService } from "@bitwarden/send-ui";
+import { SendListFiltersService } from "@bitwarden/send-ui";
 import { GlobalStateProvider } from "@bitwarden/state";
 
 import { SendFiltersNavComponent } from "./send-filters-nav.component";
@@ -35,21 +31,12 @@ Object.defineProperty(window, "matchMedia", {
 });
 
 describe("SendFiltersNavComponent", () => {
+  const fakeGlobalStateProvider = new FakeGlobalStateProvider();
   let component: SendFiltersNavComponent;
   let fixture: ComponentFixture<SendFiltersNavComponent>;
   let harness: RouterTestingHarness;
   let filterFormValueSubject: BehaviorSubject<{ sendType: SendType | null }>;
   let mockSendListFiltersService: Partial<SendListFiltersService>;
-  let mockSendPolicyService: Partial<SendPolicyService>;
-  let mockConfigService: Partial<ConfigService>;
-  const allowedSendTypes = new BehaviorSubject<SendType[]>([
-    SendType.Text,
-    SendType.File,
-    SendType.Item,
-  ]);
-  const vfo1FoudationFF = new BehaviorSubject<boolean>(false);
-
-  const fakeGlobalStateProvider = new FakeGlobalStateProvider();
 
   beforeEach(async () => {
     filterFormValueSubject = new BehaviorSubject<{ sendType: SendType | null }>({
@@ -71,16 +58,6 @@ describe("SendFiltersNavComponent", () => {
       filters$: filterFormValueSubject.asObservable(),
     };
 
-    // Reset allowed Send types and feature flag for every test
-    allowedSendTypes.next([SendType.Text, SendType.File, SendType.Item]);
-    vfo1FoudationFF.next(false);
-    mockSendPolicyService = {
-      allowedSendTypes$: allowedSendTypes,
-    };
-    mockConfigService = {
-      getFeatureFlag$: jest.fn().mockReturnValue(vfo1FoudationFF),
-    };
-
     await TestBed.configureTestingModule({
       imports: [SendFiltersNavComponent, NavigationModule],
       providers: [
@@ -88,7 +65,7 @@ describe("SendFiltersNavComponent", () => {
           { path: "vault", component: DummyComponent },
           { path: "send", component: DummyComponent },
         ]),
-        { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
+        { provide: GlobalStateProvider, useValue: fakeGlobalStateProvider },
         {
           provide: SendListFiltersService,
           useValue: mockSendListFiltersService,
@@ -98,32 +75,6 @@ describe("SendFiltersNavComponent", () => {
           useValue: {
             t: jest.fn((key) => key),
           },
-        },
-        {
-          provide: GlobalStateProvider,
-          useValue: fakeGlobalStateProvider,
-        },
-        {
-          provide: PremiumUpgradePromptService,
-          useValue: { promptForPremium: jest.fn() },
-        },
-        {
-          provide: BillingAccountProfileStateService,
-          useValue: {
-            hasPremiumFromAnySource$: jest.fn().mockReturnValue(new BehaviorSubject(false)),
-          },
-        },
-        {
-          provide: AccountService,
-          useValue: { activeAccount$: new BehaviorSubject({ id: "test-user-id" }) },
-        },
-        {
-          provide: SendPolicyService,
-          useValue: mockSendPolicyService,
-        },
-        {
-          provide: ConfigService,
-          useValue: mockConfigService,
         },
       ],
     }).compileComponents();
@@ -141,57 +92,11 @@ describe("SendFiltersNavComponent", () => {
     expect(component).toBeTruthy();
   });
 
-  it("renders bit-nav-group with Send icon and text", () => {
-    const compiled = fixture.nativeElement;
-    const navGroup = compiled.querySelector("bit-nav-group");
+  it("renders a bit-nav-item with the Send icon", () => {
+    const navItem = fixture.nativeElement.querySelector("bit-nav-item");
 
-    expect(navGroup).toBeTruthy();
-    expect(navGroup.getAttribute("icon")).toBe("bwi-send");
-  });
-
-  it("component exposes SendType enum for template", () => {
-    expect(component["SendType"]).toBe(SendType);
-  });
-
-  describe("isSendRouteActive", () => {
-    it("returns true when on /send route", async () => {
-      await harness.navigateByUrl("/send");
-      fixture.detectChanges();
-
-      expect(component["isSendRouteActive"]()).toBe(true);
-    });
-
-    it("returns false when not on /send route", () => {
-      expect(component["isSendRouteActive"]()).toBe(false);
-    });
-  });
-
-  describe("activeSendType", () => {
-    it("returns the active send type when on send route and filter type is set", async () => {
-      await harness.navigateByUrl("/send");
-      mockSendListFiltersService.filterForm.value = { sendType: SendType.Text };
-      filterFormValueSubject.next({ sendType: SendType.Text });
-      fixture.detectChanges();
-
-      expect(component["activeSendType"]()).toBe(SendType.Text);
-    });
-
-    it("returns undefined when not on send route", () => {
-      mockSendListFiltersService.filterForm.value = { sendType: SendType.Text };
-      filterFormValueSubject.next({ sendType: SendType.Text });
-      fixture.detectChanges();
-
-      expect(component["activeSendType"]()).toBeUndefined();
-    });
-
-    it("returns null when on send route but no type is selected", async () => {
-      await harness.navigateByUrl("/send");
-      mockSendListFiltersService.filterForm.value = { sendType: null };
-      filterFormValueSubject.next({ sendType: null });
-      fixture.detectChanges();
-
-      expect(component["activeSendType"]()).toBeNull();
-    });
+    expect(navItem).toBeTruthy();
+    expect(navItem.getAttribute("icon")).toBe("bwi-send");
   });
 
   describe("selectTypeAndNavigate", () => {
@@ -253,31 +158,5 @@ describe("SendFiltersNavComponent", () => {
         sendType: null,
       });
     });
-  });
-
-  it("shows Send nav item instead of group when Send type is restricted by policy to a single type", async () => {
-    expect(fixture.debugElement.children.length).toEqual(1);
-    expect(fixture.debugElement.children[0].name).toEqual("bit-nav-group");
-    expect(fixture.debugElement.children[0].attributes["icon"]).toEqual("bwi-send");
-
-    allowedSendTypes.next([SendType.Text]);
-    fixture.detectChanges();
-
-    expect(fixture.debugElement.children.length).toEqual(1);
-    expect(fixture.debugElement.children[0].name).toEqual("bit-nav-item");
-    expect(fixture.debugElement.children[0].attributes["icon"]).toEqual("bwi-send");
-  });
-
-  it("shows Send nav item instead of group when VFO1Foundation feature flag is enabled", async () => {
-    expect(fixture.debugElement.children.length).toEqual(1);
-    expect(fixture.debugElement.children[0].name).toEqual("bit-nav-group");
-    expect(fixture.debugElement.children[0].attributes["icon"]).toEqual("bwi-send");
-
-    vfo1FoudationFF.next(true);
-    fixture.detectChanges();
-
-    expect(fixture.debugElement.children.length).toEqual(1);
-    expect(fixture.debugElement.children[0].name).toEqual("bit-nav-item");
-    expect(fixture.debugElement.children[0].attributes["icon"]).toEqual("bwi-send");
   });
 });

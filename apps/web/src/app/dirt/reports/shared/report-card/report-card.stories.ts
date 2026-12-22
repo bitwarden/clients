@@ -13,11 +13,13 @@ import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstraction
 import {
   BadgeModule,
   BaseCardComponent,
+  ButtonModule,
   CardContentComponent,
   I18nMockService,
   SvgModule,
 } from "@bitwarden/components";
 
+import { WebPremiumUpgradeNudgeService } from "../../../../billing/services/web-premium-upgrade-nudge.service";
 import { PreloadedEnglishI18nModule } from "../../../../core/tests";
 import { ReportVariant } from "../models/report-variant";
 
@@ -31,6 +33,7 @@ export default {
       imports: [
         JslibModule,
         BadgeModule,
+        ButtonModule,
         CardContentComponent,
         SvgModule,
         RouterTestingModule,
@@ -38,6 +41,10 @@ export default {
         BaseCardComponent,
       ],
       providers: [
+        {
+          provide: WebPremiumUpgradeNudgeService,
+          useValue: { openPremiumCheckout: async () => {} },
+        },
         { provide: ConfigService, useValue: { getFeatureFlag$: () => of(false) } },
         {
           provide: AccountService,
@@ -53,6 +60,8 @@ export default {
             return new I18nMockService({
               premium: "Premium",
               upgrade: "Upgrade",
+              upgradeNow: "Upgrade now",
+              reportsRunReport: "Run report",
             });
           },
         },
@@ -96,5 +105,23 @@ export const RequiresPremium: Story = {
 export const RequiresUpgrade: Story = {
   args: {
     variant: ReportVariant.RequiresUpgrade,
+  },
+};
+
+export const EnabledWithUpgradePaths: Story = {
+  args: {
+    layout: "personal",
+  },
+};
+
+export const RequiresPremiumWithUpgradePaths: Story = {
+  decorators: [
+    moduleMetadata({
+      providers: [{ provide: ConfigService, useValue: { getFeatureFlag$: () => of(true) } }],
+    }),
+  ],
+  args: {
+    variant: ReportVariant.RequiresPremium,
+    layout: "personal",
   },
 };

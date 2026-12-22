@@ -1,5 +1,4 @@
 import { Component, OnDestroy, OnInit } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute } from "@angular/router";
 import { Subject, takeUntil } from "rxjs";
 import { first } from "rxjs/operators";
@@ -10,10 +9,7 @@ import {
   ProductTierType,
   ProductType,
 } from "@bitwarden/common/billing/enums";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { BreadcrumbsModule } from "@bitwarden/components";
-import { Vfo1I18nPipe } from "@bitwarden/vault";
 
 import { OrganizationPlansComponent } from "../../billing";
 import { HeaderModule } from "../../layouts/header/header.module";
@@ -23,13 +19,7 @@ import { SharedModule } from "../../shared";
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
   templateUrl: "create-organization.component.html",
-  imports: [
-    SharedModule,
-    OrganizationPlansComponent,
-    HeaderModule,
-    BreadcrumbsModule,
-    Vfo1I18nPipe,
-  ],
+  imports: [SharedModule, OrganizationPlansComponent, HeaderModule, BreadcrumbsModule],
 })
 export class CreateOrganizationComponent implements OnInit, OnDestroy {
   protected secretsManager = false;
@@ -38,15 +28,7 @@ export class CreateOrganizationComponent implements OnInit, OnDestroy {
   protected trialLength?: number;
   protected initiationPath: InitiationPath = InitiationPath.NewOrganizationCreationInProduct;
 
-  protected readonly showBreadcrumbs = toSignal(
-    this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
-
-  constructor(
-    private route: ActivatedRoute,
-    private configService: ConfigService,
-  ) {}
+  constructor(private route: ActivatedRoute) {}
 
   private destroy$ = new Subject<void>();
 

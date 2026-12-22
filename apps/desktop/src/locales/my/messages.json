@@ -123,6 +123,18 @@
   "resetSearch": {
     "message": "ရှာဖွေမှုကို ပြန်လည်သတ်မှတ်ရန်"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Clear by clicking here or pressing Esc.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -241,21 +253,6 @@
   "addSharedFolder": {
     "message": "မျှဝေထားသော ဖိုလ်ဒါထည့်ရန်"
   },
-  "searchSharedFolder": {
-    "message": "မျှဝေထားသော ဖိုလ်ဒါကို ရှာဖွေရန်"
-  },
-  "searchMyFolder": {
-    "message": "ကျွန်ုပ်၏ဖိုလ်ဒါများကို ရှာဖွေရန်"
-  },
-  "viewSharedFolderWithName": {
-    "message": "မျှဝေထားသော ဖိုလ်ဒါကို ကြည့်ရန် - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "မျှဝေထားသော ဖိုလ်ဒါဖျက်ရန်"
   },
@@ -286,9 +283,6 @@
   "share": {
     "message": "မျှဝေရန်"
   },
-  "moveToOrganization": {
-    "message": "အဖွဲ့အစည်းသို့ ပြောင်းရွှေ့ရန်"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ ကို $ORGNAME$ သို့ ပြောင်းရွှေ့ခဲ့သည်",
     "placeholders": {
@@ -314,20 +308,23 @@
   "attachments": {
     "message": "ပူးတွဲပစ္စည်းများ"
   },
-  "attachmentsNeedFix": {
-    "message": "ဤပစ္စည်းတွင် ပြုပြင်ရန်လိုအပ်သော ဖိုင်ပူးတွဲပစ္စည်းဟောင်းများရှိသည်။"
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Upload and attach your important documents to items in your vault."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passports and other IDs"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digital receipts"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Tax forms"
   },
   "viewItem": {
     "message": "ပစ္စည်းကြည့်ရန်"
-  },
-  "viewCollectionWithName": {
-    "message": "စုစည်းမှုကို ကြည့်ရန် - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "ဝင်ရောက်မှုကို ကြည့်ရန်",
@@ -955,6 +952,30 @@
   "authenticatorKey": {
     "message": "အထောက်အထားစိစစ်ကိရိယာသော့"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "အလိုအလျောက်ဖြည့်သွင်းခြင်းရွေးချယ်မှုများ"
   },
@@ -989,6 +1010,10 @@
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
+  },
   "websiteAdded": {
     "message": "ဝက်ဘ်ဆိုက် ထည့်သွင်းပြီး"
   },
@@ -1022,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "စုစည်းမှု $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "ကျွန်ုပ်၏ဖိုလ်ဒါ $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "ဖိုလ်ဒါ $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "ပိုင်ရှင် $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1197,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "ရွေးချယ်မှုကို ဖျက်ရန်"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "ရွေးချယ်ထားသော ပစ္စည်းများနှင့် စုစည်းမှုများကို အပြီးအပိုင်ဖျက်မည်။"
   },
   "deleteFolder": {
     "message": "ဖိုလ်ဒါဖျက်ရန်"
@@ -1396,18 +1391,8 @@
     "message": "လုပ်ငန်းမူဝါဒလိုအပ်ချက်များကို သင်၏ထုတ်လုပ်ရေးရွေးချယ်မှုများတွင် အသုံးပြုထားသည်။",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "စုစည်းမှုကို ရှာဖွေရန်"
-  },
   "searchFolder": {
     "message": "ဖိုလ်ဒါကို ရှာဖွေရန်"
-  },
-  "searchFavorites": {
-    "message": "အကြိုက်ဆုံးများကို ရှာဖွေရန်"
-  },
-  "searchType": {
-    "message": "အမျိုးအစားရှာဖွေရန်",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "ပူးတွဲပစ္စည်းအသစ်ထည့်ရန်"
@@ -2437,9 +2422,6 @@
   "clearAll": {
     "message": "အားလုံးရှင်းလင်းရန်"
   },
-  "done": {
-    "message": "ပြီးပါပြီ"
-  },
   "filter": {
     "message": "စစ်ထုတ်ရန်"
   },
@@ -2515,6 +2497,9 @@
   "selectedLowercase": {
     "message": "ရွေးချယ်ထားသည်",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "အစုလိုက်လုပ်ဆောင်ချက်များ"
@@ -2752,6 +2737,9 @@
   "filePasswordConfirmationMismatch": {
     "message": "“File password” နှင့် “Confirm file password” မကိုက်ညီပါ။"
   },
+  "done": {
+    "message": "ပြီးပါပြီ"
+  },
   "warning": {
     "message": "သတိပေးချက်",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
@@ -2946,27 +2934,6 @@
     "message": "အမှိုက်ပုံး",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "အမှိုက်ပုံးကို ရှာဖွေရန်"
-  },
-  "searchArchive": {
-    "message": "မော်ကွန်းကို ရှာဖွေရန်"
-  },
-  "searchLogin": {
-    "message": "ဝင်ရောက်မှုကို ရှာဖွေရန်"
-  },
-  "searchCard": {
-    "message": "ကတ်ကို ရှာဖွေရန်"
-  },
-  "searchIdentity": {
-    "message": "ကိုယ်ရေးအချက်အလက်ကို ရှာဖွေရန်"
-  },
-  "searchSecureNote": {
-    "message": "လုံခြုံသောမှတ်စုကို ရှာဖွေရန်"
-  },
-  "searchSshKey": {
-    "message": "SSH သော့ကို ရှာဖွေရန်"
-  },
   "permanentlyDeleteItem": {
     "message": "ပစ္စည်းကို အပြီးအပိုင်ဖျက်ရန်"
   },
@@ -3000,17 +2967,17 @@
   "deletedCollections": {
     "message": "စုစည်းမှုများကို ဖျက်ပြီး"
   },
-  "collectionDeleted": {
-    "message": "စုစည်းမှုဖျက်ပြီး"
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "collectionsDeleted": {
-    "message": "စုစည်းမှုများဖျက်ပြီး"
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
   },
-  "movedItem": {
-    "message": "ပစ္စည်းပြောင်းရွှေ့ပြီး"
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
   },
-  "movedItems": {
-    "message": "ပစ္စည်းများ ပြောင်းရွှေ့ပြီး"
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "ထွက်ခြင်းသည် သင့်လုံခြုံသိုလှောင်ခန်းသို့ ဝင်ရောက်ခွင့်အားလုံးကို ဖယ်ရှားမည်ဖြစ်ပြီး အချိန်ကုန်ကာလပြီးနောက် အွန်လိုင်းအထောက်အထားစိစစ်ခြင်း လိုအပ်မည်။ ဤဆက်တင်ကို အသုံးပြုရန် သေချာပါသလား။"
@@ -3691,9 +3658,6 @@
   "options": {
     "message": "ရွေးချယ်မှုများ"
   },
-  "moreOptions": {
-    "message": "နောက်ထပ်ရွေးချယ်မှုများ"
-  },
   "optionsForItem": {
     "message": "$NAME$ အတွက် ရွေးချယ်မှုများ",
     "placeholders": {
@@ -3879,12 +3843,6 @@
   },
   "allVaults": {
     "message": "လုံခြုံသိုလှောင်ခန်းအားလုံး"
-  },
-  "searchOrganization": {
-    "message": "အဖွဲ့အစည်းကို ရှာဖွေရန်"
-  },
-  "searchMyVault": {
-    "message": "ကျွန်ုပ်၏လုံခြုံသိုလှောင်ခန်းကို ရှာဖွေရန်"
   },
   "forwardedEmail": {
     "message": "ပြန်ပို့ထားသော အီးမေးလ်အမည်တူ"
@@ -4992,6 +4950,10 @@
   "chooseFile": {
     "message": "ဖိုင်ရွေးချယ်ရန်"
   },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
+  },
   "chooseFileSentenceCase": {
     "message": "ဖိုင်ရွေးချယ်ပါ"
   },
@@ -5445,6 +5407,103 @@
   },
   "filePasswordInvalid": {
     "message": "Enter a valid file password."
+  },
+  "filePasswordInvalidV2": {
+    "message": "Invalid file password."
+  },
+  "importPasteContent": {
+    "message": "Paste content"
+  },
+  "importFileLabel": {
+    "message": "Import file"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "See detailed $NAME$ instructions on our",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "help site"
+  },
+  "importPasteContentRequired": {
+    "message": "Add the text you want to import."
+  },
+  "importFileRequired": {
+    "message": "Select a $TYPES$ file to upload.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is formatted incorrectly. Copy and paste the file data."
+  },
+  "importFileStructureInvalid": {
+    "message": "File formatted incorrectly. Check your file and try again."
+  },
+  "importFileEmpty": {
+    "message": "Import file is empty"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryption key does not match the key used to export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Importing encrypted files is currently not supported."
+  },
+  "importTooMuchData": {
+    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+  },
+  "noSourcesMatch": {
+    "message": "No sources match “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifactor authentication cancelled."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifactor authentication failed."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "No LastPass data found."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Incorrect username or password."
   },
   "filePasswordProtectedSubtitle": {
     "message": "The file uploaded is password protected. Enter the password to continue."
@@ -6338,9 +6397,6 @@
   "folderName": {
     "message": "ဖိုလ်ဒါအမည်"
   },
-  "folderHintText": {
-    "message": "မိခင်ဖိုလ်ဒါ၏အမည်နောက်တွင် “/” ထည့်ခြင်းဖြင့် ဖိုလ်ဒါတစ်ခုကို အသိုက်လုပ်ပါ။ ဥပမာ- လူမှုရေး/ဖိုရမ်များ"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -6481,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "ဤစုစည်းမှုများသို့ သတ်မှတ်ရန်"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "ဤစုစည်းမှုများသို့ ဝင်ရောက်ခွင့်ရှိသော အဖွဲ့အစည်းအဖွဲ့ဝင်များသာ ပစ္စည်းကို မြင်နိုင်မည်။"
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "ဤမျှဝေထားသောဖိုလ်ဒါများသို့ ဝင်ရောက်ခွင့်ရှိသော လုံခြုံသိုလှောင်ခန်းအဖွဲ့ဝင်များသာ ပစ္စည်းကို မြင်နိုင်မည်။"
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "ဤစုစည်းမှုများသို့ ဝင်ရောက်ခွင့်ရှိသော အဖွဲ့အစည်းအဖွဲ့ဝင်များသာ ပစ္စည်းများကို မြင်နိုင်မည်။"
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "ဤမျှဝေထားသောဖိုလ်ဒါများသို့ ဝင်ရောက်ခွင့်ရှိသော လုံခြုံသိုလှောင်ခန်းအဖွဲ့ဝင်များသာ ပစ္စည်းများကို မြင်နိုင်မည်။"
@@ -6513,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "သတ်မှတ်ရန် စုစည်းမှုများကို ရွေးချယ်ပါ"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ ကို ရွေးချယ်ထားသော အဖွဲ့အစည်းသို့ အပြီးအပိုင်လွှဲပြောင်းမည်။ သင်သည် ဤပစ္စည်းများကို ပိုင်ဆိုင်တော့မည်မဟုတ်ပါ။",
@@ -6548,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "ပစ္စည်း ၁ ခုကို ရွေးချယ်ထားသော အဖွဲ့အစည်းသို့ အပြီးအပိုင်လွှဲပြောင်းမည်။ သင်သည် ဤပစ္စည်းကို ပိုင်ဆိုင်တော့မည်မဟုတ်ပါ။"
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "ပစ္စည်း ၁ ခုကို ရွေးချယ်ထားသော လုံခြုံသိုလှောင်ခန်းသို့ အပြီးအပိုင်လွှဲပြောင်းမည်။ သင်သည် ဤပစ္စည်းကို ပိုင်ဆိုင်တော့မည်မဟုတ်ပါ။"
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "ပစ္စည်း $PERSONAL_ITEMS_COUNT$ ခုကို ရွေးချယ်ထားသော အဖွဲ့အစည်းသို့ အပြီးအပိုင်လွှဲပြောင်းမည်။ သင်သည် ဤပစ္စည်းများကို ပိုင်ဆိုင်တော့မည်မဟုတ်ပါ။",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "ပစ္စည်း $PERSONAL_ITEMS_COUNT$ ခုကို ရွေးချယ်ထားသော လုံခြုံသိုလှောင်ခန်းသို့ အပြီးအပိုင်လွှဲပြောင်းမည်။ သင်သည် ဤပစ္စည်းများကို ပိုင်ဆိုင်တော့မည်မဟုတ်ပါ။",
@@ -6591,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "မျှဝေထားသော ဖိုလ်ဒါများကို အောင်မြင်စွာ ထည့်သွင်းပြီး"
   },
-  "itemMovedToCollection": {
-    "message": "ပစ္စည်းကို စုစည်းမှုသို့ ပြောင်းရွှေ့ပြီး"
-  },
   "itemAddedToSharedFolder": {
     "message": "ပစ္စည်းကို မျှဝေထားသော ဖိုလ်ဒါသို့ ထည့်ပြီး"
-  },
-  "itemMovedToCollections": {
-    "message": "ပစ္စည်းကို စုစည်းမှုများသို့ ပြောင်းရွှေ့ပြီး"
   },
   "itemAddedToSharedFolders": {
     "message": "ပစ္စည်းကို မျှဝေထားသော ဖိုလ်ဒါများသို့ ထည့်ပြီး"
   },
-  "itemsMovedToCollection": {
-    "message": "ပစ္စည်းများကို စုစည်းမှုသို့ ပြောင်းရွှေ့ပြီး"
-  },
   "itemsAddedToSharedFolder": {
     "message": "ပစ္စည်းများကို မျှဝေထားသော ဖိုလ်ဒါသို့ ထည့်ပြီး"
-  },
-  "itemsMovedToCollections": {
-    "message": "ပစ္စည်းများကို စုစည်းမှုများသို့ ပြောင်းရွှေ့ပြီး"
   },
   "itemsAddedToSharedFolders": {
     "message": "ပစ္စည်းများကို မျှဝေထားသော ဖိုလ်ဒါများသို့ ထည့်ပြီး"
@@ -6745,6 +6768,12 @@
   "archiveVerb": {
     "message": "မော်ကွန်းတင်ရန်",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
   },
   "unArchive": {
     "message": "မော်ကွန်းမှ ထုတ်ရန်"
@@ -7032,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "အဖွဲ့အစည်းကို ဆိုင်းငံ့ထားသည်"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "ဆိုင်းငံ့ထားသောအဖွဲ့အစည်းများရှိ ပစ္စည်းများကို ဝင်ရောက်၍မရပါ။ အကူအညီအတွက် သင့်အဖွဲ့အစည်းပိုင်ရှင်ကို ဆက်သွယ်ပါ။"
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% ပြီးဆုံးပြီး",
     "placeholders": {
@@ -7047,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "အမှိုက်ပုံးတွင် ပစ္စည်းများမရှိပါ"
   },
-  "noItemsInTrashDesc": {
-    "message": "သင်ဖျက်သော ပစ္စည်းများသည် ဤနေရာတွင် ပေါ်လာပြီး ၃၀ ရက်ကြာပြီးနောက် အပြီးအပိုင်ဖျက်မည်"
-  },
   "noItemsInTrashDescription": {
     "message": "Items you delete will appear here and be permanently deleted after 30 days."
-  },
-  "noItemsInVault": {
-    "message": "လုံခြုံသိုလှောင်ခန်းတွင် ပစ္စည်းများမရှိပါ"
   },
   "noItemsInMyVault": {
     "message": "No items in My vault"
@@ -7109,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "လုံခြုံသိုလှောင်ခန်းသည် သင့်စကားဝှက်များထက် ပိုမိုကာကွယ်ပေးသည်။ လုံခြုံသော ဝင်ရောက်မှုများ၊ မှတ်ပုံတင်များ၊ ကတ်များနှင့် မှတ်စုများကို ဤနေရာတွင် လုံခြုံစွာ သိမ်းဆည်းပါ။"
-  },
   "emptySharedFolderDescription": {
     "message": "Add items to this shared folder, then give access to other $VAULT_NAME$ members.",
     "placeholders": {
@@ -7138,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Add logins, IDs, cards, and other items to get started."
-  },
-  "emptyFavorites": {
-    "message": "သင်မည်သည့်ပစ္စည်းကိုမှ အကြိုက်ဆုံးအဖြစ် မသတ်မှတ်ရသေးပါ"
-  },
-  "emptyFavoritesDesc": {
-    "message": "မြန်ဆန်စွာဝင်ရောက်နိုင်ရန် မကြာခဏအသုံးပြုသော ပစ္စည်းများကို အကြိုက်ဆုံးသို့ ထည့်ပါ။"
   },
   "noSearchResults": {
     "message": "ရှာဖွေမှုရလဒ်များ မရှိပါ"
@@ -7321,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "ဘဏ်ဆက်သွယ်ရန်ဖုန်း"
-  },
-  "searchBankAccount": {
-    "message": "ဘဏ်အကောင့်ကို ရှာဖွေရန်"
-  },
-  "searchPassport": {
-    "message": "ပတ်စ်ပို့များကို ရှာဖွေရန်"
   },
   "copyAccountNumber": {
     "message": "အကောင့်နံပါတ်ကူးယူရန်"
@@ -7528,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "စုစည်းမှုဖျက်ရန်"
-  },
-  "deleteCollectionsCount": {
-    "message": "စုစည်းမှု $COUNT$ ခုဖျက်ရန်",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "ဤစုစည်းမှုကို အပြီးအပိုင်ဖျက်မည်။"
-  },
-  "deleteCollectionsDesc": {
-    "message": "ဤစုစည်းမှုများကို အပြီးအပိုင်ဖျက်မည်။"
   },
   "duplicateAttachmentNameError": {
     "message": "ပစ္စည်းများတွင် ဖိုင်အမည်တူ ပူးတွဲပစ္စည်းများစွာ မရှိနိုင်ပါ"
@@ -7783,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Safely share items with others"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "By moving an item into a collection, you can securely share it with other people in your organization."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "By moving an item into a shared folder, you can securely share it with other vault members."
   },
@@ -7870,8 +7857,108 @@
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

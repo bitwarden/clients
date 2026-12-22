@@ -13,8 +13,8 @@
     "message": "Bitwarden - Менеджер паролей Beta",
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
-  "extDesc": {
-    "message": "Дома, на работе или в пути - Bitwarden всегда защитит ваши пароли, passkeys и конфиденциальную информацию",
+  "extDescV2": {
+    "message": "Безопасно храните, передавайте и автоматически вводите пароли и ключи доступа где угодно.",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {
@@ -433,9 +433,6 @@
   "folderName": {
     "message": "Название папки"
   },
-  "folderHintText": {
-    "message": "Создайте вложенную папку, добавив название родительской папки и символ \"/\". Пример: Сообщества/Форумы"
-  },
   "nestFolderUnder": {
     "message": "Создать папку в подкаталоге"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "Нет добавленных папок"
-  },
-  "createFoldersToOrganize": {
-    "message": "Создавайте папки для упорядочивания элементов хранилища"
   },
   "deleteFolderPermanently": {
     "message": "Вы действительно хотите безвозвратно удалить эту папку?"
@@ -704,6 +695,18 @@
   "resetSearch": {
     "message": "Сбросить поиск"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Чтобы очистить, нажмите здесь или клавишу Esc.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -715,6 +718,12 @@
   "archiveVerb": {
     "message": "Архивировать",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Упорядочьте содержимое своего хранилища с помощью архива"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Скройте из результатов поиска и подсказок автозаполнения все лишнее. Эти элементы не пропадут насовсем."
   },
   "unArchive": {
     "message": "Разархивировать"
@@ -1366,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "Просмотр $ITEMNAME$, откроется в новом окне",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "Новый элемент, откроется в новом окне",
@@ -1444,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "Отличная работа! Вы предприняли шаги, чтобы сделать себя и $ORGANIZATION$ более защищенными.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "Спасибо, что сделали $ORGANIZATION$ более защищенной. У вас есть еще $TASK_COUNT$ паролей для обновления.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1460,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "Изменить следующий пароль",
@@ -1522,6 +1531,15 @@
   },
   "aboutFillAssistLabelV2": {
     "message": "О помощнике по заполнению"
+  },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Автозаполнение теперь работает на большем количестве сайтов"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "Теперь включен ассистент по заполнению. Он использует правила, разработанные для страниц входа на популярные сайты, чтобы помочь Bitwarden более надежно выполнять автозаполнение. Вы можете отключить эту функцию в любое время в настройках."
+  },
+  "goToSettings": {
+    "message": "Перейти в настройки"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "Разрешить сайтам исключать поля для автозаполнения"
@@ -1692,6 +1710,9 @@
   "importSharedFolderRequired": {
     "message": "Требуется общая папка."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Файл содержит неназначенные элементы. Чтобы продолжить, переместите файл в общую папку."
+  },
   "importIntoOrganization": {
     "message": "Элементы будут импортированы в $ORGANIZATION$.",
     "placeholders": {
@@ -1703,15 +1724,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Переместить все элементы в общую папку"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Без общей папки невозможно импортировать элементы в $ORGANIZATION$, и вы не управляете ни одной общей папкой. Выберите другое расположение.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Импортировать элементов: $COUNT$",
@@ -1819,6 +1831,10 @@
     "message": "ВНИМАНИЕ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Информация",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "Предупреждение",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1859,9 +1875,6 @@
   "bitwardenForBusinessPageDesc": {
     "message": "Bitwarden для Бизнеса позволяет предоставлять доступ к элементам вашего хранилища другим пользователям с помощью организации. Более подробную информацию можно найти на сайте bitwarden.com."
   },
-  "moveToOrganization": {
-    "message": "Переместить в организацию"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ перемещен в $ORGNAME$",
     "placeholders": {
@@ -1886,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "Обновите настройки шифрования"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Прежде чем обновить настройки шифрования, необходимо устранить неполадки в хранилище. Запустите диагностику, чтобы выявить и устранить проблему."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Некоторые из ваших данных находятся в состоянии, которое на данный момент не позволяет выполнить изменение плана."
+  },
+  "openWebApp": {
+    "message": "Открыть веб-приложение"
   },
   "updateEncryptionSettingsDesc": {
     "message": "Новые рекомендуемые настройки шифрования повысят безопасность вашего аккаунта. Введите мастер-пароль, чтобы обновить сейчас."
@@ -2306,6 +2328,9 @@
   },
   "showInlineMenuLabel": {
     "message": "Показывать предположения автозаполнения в полях формы"
+  },
+  "filterInlineMenuByFieldValueLabel": {
+    "message": "Фильтровать предложения по введенным значениям полей"
   },
   "howDoesBitwardenProtectFromPhishing": {
     "message": "Как Bitwarden защищает ваши данные от фишинга?"
@@ -2941,6 +2966,18 @@
   "selectRow": {
     "message": "Выбрать строку"
   },
+  "deselectAll": {
+    "message": "Отменить выбор"
+  },
+  "selectionOptions": {
+    "message": "Варианты выбора"
+  },
+  "selectCurrentPage": {
+    "message": "Выбрать текущую страницу"
+  },
+  "selectAll": {
+    "message": "Выбрать все"
+  },
   "showingItemRange": {
     "message": "Показаны $START$ - $END$ из $TOTAL$",
     "placeholders": {
@@ -3036,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ результатов",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "Нет фильтров, соответствующих “$SEARCH$”",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "Очистить поиск"
@@ -3063,6 +3100,9 @@
   "selectedLowercase": {
     "message": "выбрано",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "Доступных действий нет"
   },
   "bulkActionsBar": {
     "message": "Массовые действия"
@@ -3704,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "Ваш пароль для этого сайта подвержен риску. Организация $ORGANIZATION$ попросила вас изменить его.",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "Ваш пароль для этого сайта подвержен риску. Организация $ORGANIZATION$ просит вас перейти в настройки аккаунта и изменить его.",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "Проверить и изменить один пароль, подверженный риску"
@@ -3851,6 +3891,14 @@
   },
   "sendTypeFile": {
     "message": "Файл"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Отправляйте файлы без риска",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Безопасно отправляйте файлы, такие как налоговые декларации, договоры и удостоверения личности, — и избегайте рискованных вложений в электронных письмах.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Элемент"
@@ -5235,6 +5283,10 @@
     "message": "Новый элемент",
     "description": "Button text to display in overlay when there are no matching items"
   },
+  "inlineMenuShowAllItems": {
+    "message": "Показать все элементы",
+    "description": "Button text to display in overlay when suggestions are filtered by the entered field value"
+  },
   "addNewVaultItem": {
     "message": "Добавить новый элемент в хранилище",
     "description": "Screen reader text (aria-label) for new item button in overlay"
@@ -5992,6 +6044,103 @@
   },
   "filePasswordInvalid": {
     "message": "Введите правильный пароль файла."
+  },
+  "filePasswordInvalidV2": {
+    "message": "Неверный пароль файла."
+  },
+  "importPasteContent": {
+    "message": "Вставить содержимое"
+  },
+  "importFileLabel": {
+    "message": "Импорт файла"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Выберите файл экспорта из $VENDOR$ или скопируйте и вставьте его содержимое. Мы обработаем его и покажем вам предварительный просмотр перед импортом.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "Ознакомьтесь с подробной инструкцией по $NAME$ на нашем сайте",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "сайт помощи"
+  },
+  "importPasteContentRequired": {
+    "message": "Добавьте текст, который вы хотите импортировать."
+  },
+  "importFileRequired": {
+    "message": "Выберите файл $TYPES$ для загрузки.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "Этот тип файла не поддерживается. Выберите файл $TYPES$.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Данные отформатированы неверно. Скопируйте и вставьте данные файла."
+  },
+  "importFileStructureInvalid": {
+    "message": "Файл отформатирован неверно. Проверьте файл и повторите попытку."
+  },
+  "importFileEmpty": {
+    "message": "Импортируемый файл пуст"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Ключ шифрования не совпадает с ключом, используемым для экспорта."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Импорт зашифрованных файлов в настоящее время не поддерживается."
+  },
+  "importTooMuchData": {
+    "message": "В этом файле слишком много элементов для импорта. Разделите на меньшие файлы и повторите попытку."
+  },
+  "noSourcesMatch": {
+    "message": "Нет источников, совпадающих с “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Введите правильный пароль."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Введите правильный пароль."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Многофакторная аутентификация отменена."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Сбой многофакторной аутентификации."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "Данные LastPass не найдены."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Неверное имя пользователя или пароль."
   },
   "filePasswordProtectedSubtitle": {
     "message": "Загруженный файл защищен паролем. Для продолжения введите пароль."
@@ -6781,9 +6930,6 @@
   "autofillSuggestionsTip": {
     "message": "Сохранить логин для этого сайта для автозаполнения"
   },
-  "yourVaultIsEmpty": {
-    "message": "Ваше хранилище пусто"
-  },
   "noItemsMatchSearch": {
     "message": "Нет элементов, соответствующих вашему запросу"
   },
@@ -7035,39 +7181,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Коллекция $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Моя папка $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Папка $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Владелец $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7177,21 +7296,6 @@
   "filters": {
     "message": "Фильтры"
   },
-  "filterVault": {
-    "message": "Фильтр хранилища"
-  },
-  "filterApplied": {
-    "message": "Применен один фильтр"
-  },
-  "filterAppliedPlural": {
-    "message": "Применено фильтров: $COUNT$",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "Личные данные"
   },
@@ -7219,6 +7323,30 @@
   },
   "authenticatorKey": {
     "message": "Ключ аутентификатора"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden хранит ключи аутентификатора, поэтому они остаются в безопасности даже в случае потери или кражи вашего устройства. В рамках тарифного плана Премиум вы получаете встроенную функцию генерации кодов TOTP."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Удалить ключ аутентификатора"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "Ключ аутентификатора будет окончательно удален из вашего элемента логина. После удаления коды TOTP больше генерироваться не будут."
+  },
+  "totpCode": {
+    "message": "Код TOTP"
+  },
+  "totpCodeInactive": {
+    "message": "Код TOTP будет неактивным до тех пор, пока вы не добавите ключ аутентификатора."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Перейдите на другой тарифный план, чтобы разблокировать встроенные коды TOTP."
+  },
+  "totpUpgradeTitle": {
+    "message": "Авторизуйтесь быстрее с помощью встроенных кодов"
+  },
+  "totpUpgradeDescription": {
+    "message": "В версии Премиум коды подтверждения TOTP добавляются к данным логина в вашем хранилище. Отдельное приложение-аутентификатор не требуется."
   },
   "autofillOptions": {
     "message": "Параметры автозаполнения"
@@ -7253,6 +7381,10 @@
   "invalidAppPairing": {
     "message": "Неверное сопряжение приложения",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Сопряжение неподдерживаемого приложения",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "Сайт добавлен"
@@ -7349,14 +7481,8 @@
   "assign": {
     "message": "Назначить"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Только члены организации, имеющие доступ к этим коллекциям, смогут видеть элементы."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Только пользователи хранилища, имеющие доступ к этим общим папкам, смогут видеть элемент."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Только члены организации, имеющие доступ к этим коллекциям, смогут видеть элементы."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Только пользователи хранилища, имеющие доступ к этим общим папкам, смогут видеть элементы."
@@ -7459,23 +7585,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "Выбрать коллекции для назначения"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "1 элемент будет навсегда передан выбранной организации. Вы больше не будете владельцем этих элементов."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 элемент будет навсегда передан выбранному хранилищу. Вы больше не будете владельцем этих элементов."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ элементов будут навсегда переданы выбранной организации. Вы больше не будете владельцем этих элементов.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ элементов будут навсегда переданы выбранному хранилищу. Вы больше не будете владельцем этих элементов.",
@@ -7514,26 +7625,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Общие папки успешно добавлены"
   },
-  "itemMovedToCollection": {
-    "message": "Элемент перемещен в коллекцию"
-  },
   "itemAddedToSharedFolder": {
     "message": "Элемент добавлен в общую папку"
-  },
-  "itemMovedToCollections": {
-    "message": "Элемент перемещен в коллекции"
   },
   "itemAddedToSharedFolders": {
     "message": "Элемент добавлен в общие папки"
   },
-  "itemsMovedToCollection": {
-    "message": "Элементы перемещены в коллекцию"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Элементы добавлены в общую папку"
-  },
-  "itemsMovedToCollections": {
-    "message": "Элементы перемещены в коллекции"
   },
   "itemsAddedToSharedFolders": {
     "message": "Элементы добавлены в общие папки"
@@ -7668,9 +7767,6 @@
   },
   "noItemsInTrash": {
     "message": "Нет элементов в корзине"
-  },
-  "noItemsInTrashDesc": {
-    "message": "Элементы, которые вы удаляете, появятся здесь и будут удалены навсегда через 30 дней"
   },
   "noItemsInTrashDescription": {
     "message": "Элементы, которые вы удаляете, появятся здесь и будут удалены навсегда через 30 дней."
@@ -7945,9 +8041,6 @@
   "settingsVaultOptions": {
     "message": "Настройки хранилища"
   },
-  "emptyVaultDescription": {
-    "message": "Хранилище защищает не только ваши пароли. Логины, идентификаторы, карты и заметки в нем надежно защищены."
-  },
   "emptyVaultsDescription": {
     "message": "Чтобы начать, добавьте логины, ID, карты и другие элементы."
   },
@@ -8063,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "Включите",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "сайт",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "чтобы этот логин отображался в качестве предложения для автозаполнения.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "Оформление заказа через интернет"
@@ -8099,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "Храните свои ключи и подключайтесь с помощью агента SSH для быстрой и зашифрованной аутентификации.",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "Узнайте больше об агенте SSH",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "Быстрое создание паролей"
   },
   "generatorNudgeBodyOne": {
     "message": "Легко создавайте надежные и уникальные пароли, нажатием на кнопку,",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "чтобы обеспечить безопасность ваших логинов.",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "Легко создавайте надежные и уникальные пароли, нажатием на кнопку 'Сгенерировать пароль', чтобы обеспечить безопасность ваших логинов.",
@@ -8189,6 +8275,21 @@
   },
   "andMoreFeatures": {
     "message": "И многое другое!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Встроенные коды подтверждения"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Отчеты о небезопасных паролях"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Безопасное хранение и обмен файлами"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Надежные контакты для экстренных ситуаций"
+  },
+  "prioritySupport247": {
+    "message": "Приоритетная поддержка 24/7"
   },
   "advancedOnlineSecurity": {
     "message": "Расширенная онлайн-безопасность"
@@ -9006,23 +9107,23 @@
     "message": "Сбросить по умолчанию"
   },
   "fillLoginPopUpPromptsLabel": {
-    "message": "Fill browser login pop-up prompts",
+    "message": "Заполнение всплывающих форм входа в браузере",
     "description": "Label for the login item setting that lets the browser extension fill the username and password prompt that a browser shows for HTTP authentication"
   },
   "fillLoginPopUpPromptsTitle": {
-    "message": "Filling pop-up prompts",
+    "message": "Заполнение всплывающих форм входа",
     "description": "Title of the warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsWarning": {
-    "message": "When this setting is on, the browser may use your credentials again without prompting after the first fill.",
+    "message": "Если этот параметр включен, браузер может повторно использовать ваши учетные данные без запроса после первого автозаполнения.",
     "description": "Warning shown before turning on the setting that fills browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsHelpArticleSignpost": {
-    "message": "Learn more about filling pop-up prompts (opens in a new tab)",
+    "message": "Узнайте больше о заполнении всплывающих форм (откроется в новой вкладке)",
     "description": "Accessible label for the Learn more link in the warning about filling browser login pop-up prompts"
   },
   "fillLoginPopUpPromptsLogInTo": {
-    "message": "Log in to $ORIGIN$",
+    "message": "Войти в $ORIGIN$",
     "description": "Title of the window that asks which login to use for a website's browser login pop-up prompt",
     "placeholders": {
       "origin": {
@@ -9032,7 +9133,7 @@
     }
   },
   "fillLoginPopUpPromptsChooseLogin": {
-    "message": "Choose a login for $ORIGIN$",
+    "message": "Выберите логин для $ORIGIN$",
     "description": "Label for the list of logins offered for a website's browser login pop-up prompt",
     "placeholders": {
       "origin": {
@@ -9042,7 +9143,7 @@
     }
   },
   "fillLoginPopUpPromptsUseBrowserInstead": {
-    "message": "Use browser instead",
+    "message": "Вместо этого воспользуйтесь браузером",
     "description": "Button that closes the Bitwarden window and shows the browser's own login pop-up prompt instead"
   },
   "vaultItem": {
@@ -9253,6 +9354,19 @@
   },
   "pamUnavailableBannerBody": {
     "message": "Правило доступа к этим учетным данным не разрешает запросы из вашей текущей сети или в данный момент."
+  },
+  "pamSlotTakenHeading": {
+    "message": "Кто-то другой использует эти учетные данные",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "Вы можете запросить доступ, но это не сохранит за вами эти учетные данные."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "Вы можете начать использовать доступ после того, как они будут завершены."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "Вы можете запросить доступ после того, как они будут завершены."
   },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Готов к использованию"
@@ -9472,6 +9586,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Доступ запрошен"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Общий элемент удален",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "Элемент в этой Send был удален, поэтому ссылка общего доступа больше не работает. Эта Send будет удалена автоматически через несколько минут.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Отменить в любое время",
     "description": "Reassurance under the Premium upgrade button"
@@ -9486,5 +9608,57 @@
   },
   "month": {
     "message": "месяц"
+  },
+  "excludedFromList": {
+    "message": "Исключено из списка",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Элемент восстановлен в списке",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Произошла ошибка. Попробуйте восстановить снова.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Надежно храните конфиденциальные документы"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Храните паспорта, удостоверения личности, электронные чеки и другие документы в своем зашифрованном хранилище."
+  },
+  "confirmingYourUpgrade": {
+    "message": "Подтверждение перехода на новый тарифный план",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "Мы проверяем ваш платеж. Если он прошел успешно, в ближайшее время вам станут доступны возможности Премиум, такие как $FEATURE$.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Обновлено до Премиум",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "Код подтверждения TOTP",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "файловые send",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "вложения",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "архив",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

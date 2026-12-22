@@ -9,7 +9,6 @@ import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { getById } from "@bitwarden/common/platform/misc";
-import { Vfo1I18nPipe } from "@bitwarden/vault";
 
 import {
   ReportVariant,
@@ -17,6 +16,7 @@ import {
   ReportType,
   ReportEntry,
   ReportsSharedModule,
+  canAccessOrgPasskeyReport,
 } from "../../../dirt/reports";
 import { HeaderModule } from "../../../layouts/header/header.module";
 import { SharedModule } from "../../../shared/shared.module";
@@ -26,7 +26,7 @@ import { SharedModule } from "../../../shared/shared.module";
 @Component({
   selector: "app-org-reports-home",
   templateUrl: "reports-home.component.html",
-  imports: [SharedModule, ReportsSharedModule, HeaderModule, Vfo1I18nPipe, RouterModule],
+  imports: [SharedModule, ReportsSharedModule, HeaderModule, RouterModule],
 })
 export class ReportsHomeComponent {
   private readonly route = inject(ActivatedRoute);
@@ -85,11 +85,14 @@ export class ReportsHomeComponent {
       },
     ];
 
-    const passkeyReportEnabled = await firstValueFrom(
-      this.configService.getFeatureFlag$(FeatureFlag.PasskeyLoginReport),
-    );
+    const [baseEnabled, organizationsEnabled] = await Promise.all([
+      firstValueFrom(this.configService.getFeatureFlag$(FeatureFlag.PasskeyLoginReport)),
+      firstValueFrom(
+        this.configService.getFeatureFlag$(FeatureFlag.PasskeyLoginReportOrganizations),
+      ),
+    ]);
 
-    if (passkeyReportEnabled) {
+    if (canAccessOrgPasskeyReport(productType, baseEnabled, organizationsEnabled)) {
       reportsArray.push({
         ...reports[ReportType.PasskeyLogin],
         variant: reportRequiresUpgrade,

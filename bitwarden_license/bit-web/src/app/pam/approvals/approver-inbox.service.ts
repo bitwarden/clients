@@ -147,10 +147,7 @@ export class ApproverInboxService {
       ...approved
         .filter(
           (request) =>
-            isUnstartedApproval(request) &&
-            // An approved extension mints no lease of its own; it moves its parent's end instead.
-            request.extensionOfLeaseId == null &&
-            Date.parse(request.leaseNotAfter) > now.getTime(),
+            isUnstartedApproval(request) && Date.parse(request.leaseNotAfter) > now.getTime(),
         )
         .map((request) => fromUnstartedApproval(request, names, this.locale))
         .sort((a, b) => a.windowStartMs - b.windowStartMs),

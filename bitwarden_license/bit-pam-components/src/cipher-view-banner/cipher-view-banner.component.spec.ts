@@ -26,8 +26,9 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { buildTestOrganization } from "@bitwarden/common/spec";
-import { CipherId } from "@bitwarden/common/types/guid";
+import { MessageSender } from "@bitwarden/common/platform/messaging";
+import { mockAccountServiceWith, buildTestOrganization } from "@bitwarden/common/spec";
+import { UserId, CipherId } from "@bitwarden/common/types/guid";
 import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { ButtonComponent, DialogRef, DialogService, ToastService } from "@bitwarden/components";
@@ -210,10 +211,14 @@ describe("CipherViewBannerComponent", () => {
     myLeases.hasActiveLease$.mockReturnValue(of(false));
 
     // Uses the real fan-out, not a mock, since notify-then-re-read is the behavior under test.
-    const accessRefresh = new DefaultAccessRefreshService({
-      accessChanged$: () => NEVER,
-      approverInboxChanged$: () => NEVER,
-    });
+    const accessRefresh = new DefaultAccessRefreshService(
+      {
+        accessChanged$: () => NEVER,
+        approverInboxChanged$: () => NEVER,
+      },
+      mockAccountServiceWith("user-id" as UserId),
+      mock<MessageSender>(),
+    );
     const logService = mock<LogService>();
     const i18nService = {
       t: (key: string, ...args: unknown[]) => [key, ...args].join(" "),
@@ -1032,6 +1037,112 @@ describe("CipherViewBannerComponent", () => {
       await create(gatedCipher());
 
       expect(requestsApi.preCheck).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("while another member holds the single active lease", () => {
+    const TOGGLE = "#pam-cipher-view-banner_button_request-toggle";
+
+    function takeSlot(approvalMode: AccessPreCheckView["approvalMode"]): void {
+      requestsApi.preCheck.mockResolvedValue(
+        preCheck({
+          approvalMode,
+          canStartLease: false,
+          slotFreesAt: new Date(Date.now() + 3600_000).toISOString(),
+        } as Partial<AccessPreCheckView>),
+      );
+    }
+
+    it("still offers the request when the rule needs an approver, saying it won't reserve the slot", async () => {
+      takeSlot("human");
+
+      await create(gatedCipher());
+
+      const card = query('bit-card[data-testid="cipher-view-banner-request"]');
+      expect(
+        card?.querySelector(`bit-icon-tile bit-icon.${ACCESS_BADGE_LOOK.unavailable.icon}`),
+      ).not.toBeNull();
+      expect(text()).toContain("pamSlotTakenHeading");
+      expect(text()).toContain("pamSlotTakenRequestBody");
+      expect(text()).not.toContain("pamRequestAccessBannerHeading");
+      expect(query('[data-testid="cipher-view-banner-max-duration"]')).not.toBeNull();
+      expect(query(TOGGLE)).not.toBeNull();
+    });
+
+    it("shows the Unavailable card, asking to request later, when the rule auto-approves", async () => {
+      takeSlot("automatic");
+
+      await create(gatedCipher());
+
+      const card = query('[data-testid="cipher-view-banner-unavailable"]');
+      expect(card).not.toBeNull();
+      expect(text()).toContain("pamSlotTakenHeading");
+      expect(text()).toContain("pamSlotTakenRequestLaterBody");
+      expect(text()).not.toContain("pamUnavailableBannerBody");
+      expect(query('[data-testid="cipher-view-banner-request"]')).toBeNull();
+    });
+
+    it("offers no Request access on the rule's own refusal", async () => {
+      requestsApi.getCipherAccessState.mockResolvedValue(
+        accessState({ badgeState: "unavailable" }),
+      );
+
+      await create(gatedCipher());
+
+      expect(query(TOGGLE)).toBeNull();
+    });
+
+    it("keeps the rule's own refusal copy when the slot is free", async () => {
+      requestsApi.getCipherAccessState.mockResolvedValue(
+        accessState({ badgeState: "unavailable" }),
+      );
+
+      await create(gatedCipher());
+
+      expect(text()).toContain("pamUnavailableBannerHeading");
+      expect(text()).not.toContain("pamSlotTakenHeading");
+    });
+
+    it("shows the slot-taken card on an approved request, keeping the approved window", async () => {
+      requestsApi.getCipherAccessState.mockResolvedValue(
+        accessState({ approvedRequest: requestView(grantedWindow(3600)) }),
+      );
+      takeSlot("human");
+
+      await create(gatedCipher());
+
+      const card = query('bit-card[data-testid="cipher-view-banner-approved"]');
+      expect(
+        card?.querySelector(`bit-icon-tile bit-icon.${ACCESS_BADGE_LOOK.unavailable.icon}`),
+      ).not.toBeNull();
+      expect(text()).toContain("pamSlotTakenHeading");
+      expect(text()).not.toContain("pamApprovedRequestBannerHeadingV2");
+      const hint = query('[data-testid="cipher-view-banner-approved-hint"]')?.textContent;
+      expect(hint).toContain("pamSlotTakenStartBody");
+      expect(hint).toContain("pamApprovedAccessUntil");
+    });
+
+    it("shows the approved card again once a refresh finds the slot free", async () => {
+      const approved = accessState({ approvedRequest: requestView(grantedWindow(3600)) });
+      requestsApi.getCipherAccessState.mockResolvedValue(approved);
+      takeSlot("human");
+      await create(gatedCipher());
+
+      requestsApi.preCheck.mockResolvedValue(preCheck({ approvalMode: "human" }));
+      await refreshTo(accessState({ approvedRequest: requestView(grantedWindow(3600)) }));
+
+      expect(text()).toContain("pamApprovedRequestBannerHeadingV2");
+    });
+
+    it("reads a failed pre-check as free, keeping the approved card", async () => {
+      requestsApi.getCipherAccessState.mockResolvedValue(
+        accessState({ approvedRequest: requestView(grantedWindow(3600)) }),
+      );
+      requestsApi.preCheck.mockRejectedValue(new Error("boom"));
+
+      await create(gatedCipher());
+
+      expect(text()).toContain("pamApprovedRequestBannerHeadingV2");
     });
   });
 

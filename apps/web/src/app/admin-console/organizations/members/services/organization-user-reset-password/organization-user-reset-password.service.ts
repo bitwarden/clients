@@ -1,38 +1,39 @@
 import { Injectable } from "@angular/core";
-import { firstValueFrom, map, switchMap } from "rxjs";
+import { firstValueFrom, map } from "rxjs";
 
 import {
   OrganizationUserApiService,
   OrganizationUserResetPasswordRequest,
-  OrganizationUserResetPasswordWithIdRequest,
 } from "@bitwarden/admin-console/common";
 import { OrganizationApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization-api.service.abstraction";
-import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { MasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
 import {
+  fromSdkAuthenticationData,
   MasterPasswordAuthenticationData,
   MasterPasswordSalt,
   MasterPasswordUnlockData,
 } from "@bitwarden/common/key-management/master-password/types/master-password.types";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { asUuid, SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
-import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
+import { OrganizationId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
-import { UserKeyRotationKeyRecoveryProvider, KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import {
   Argon2KdfConfig,
   EncryptedString,
   EncryptService,
-  EncString,
   KdfConfig,
   KdfType,
   PBKDF2KdfConfig,
 } from "@bitwarden/legacy-crypto";
-
-import { OrganizationUserResetPasswordEntry } from "./organization-user-reset-password-entry";
+import {
+  EncString as SdkEncString,
+  OrganizationId as SdkOrganizationId,
+  UnsignedSharedKeyNamespace,
+} from "@bitwarden/sdk-internal";
 
 export type RecoverAccountRequest = {
   organizationUserId: string;
@@ -48,19 +49,15 @@ export type RecoverAccountRequest = {
 @Injectable({
   providedIn: "root",
 })
-export class OrganizationUserResetPasswordService implements UserKeyRotationKeyRecoveryProvider<
-  OrganizationUserResetPasswordWithIdRequest,
-  OrganizationUserResetPasswordEntry
-> {
+export class OrganizationUserResetPasswordService {
   constructor(
-    private keyService: KeyService,
     private encryptService: EncryptService,
-    private organizationService: OrganizationService,
     private organizationUserApiService: OrganizationUserApiService,
     private organizationApiService: OrganizationApiServiceAbstraction,
     private i18nService: I18nService,
     private accountService: AccountService,
     private masterPasswordService: MasterPasswordServiceAbstraction,
+    private sdkService: SdkService,
   ) {}
 
   /**
@@ -96,7 +93,11 @@ export class OrganizationUserResetPasswordService implements UserKeyRotationKeyR
     }
 
     // RSA Encrypt user key with organization's public key
-    const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(userKey, publicKey);
+    const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(
+      userKey,
+      publicKey,
+      UnsignedSharedKeyNamespace.AccountRecovery,
+    );
 
     return encryptedKey.encryptedString;
   }
@@ -124,63 +125,6 @@ export class OrganizationUserResetPasswordService implements UserKeyRotationKeyR
     );
   }
 
-  async getPublicKeys(userId: UserId): Promise<OrganizationUserResetPasswordEntry[]> {
-    const allOrgs = (await firstValueFrom(this.organizationService.organizations$(userId))).filter(
-      (org) => org.resetPasswordEnrolled,
-    );
-
-    const entries: OrganizationUserResetPasswordEntry[] = [];
-    for (const org of allOrgs) {
-      const publicKey = await this.organizationApiService.getKeys(org.id);
-      const encodedPublicKey = Utils.fromB64ToArray(publicKey.publicKey);
-      const entry = new OrganizationUserResetPasswordEntry(org.id, encodedPublicKey, org.name);
-      entries.push(entry);
-    }
-    return entries;
-  }
-
-  /**
-   * Returns existing account recovery keys re-encrypted with the new user key.
-   * @param originalUserKey the original user key
-   * @param newUserKey the new user key
-   * @param userId the user id
-   * @throws Error if new user key is null
-   * @returns a list of account recovery keys that have been re-encrypted with the new user key
-   */
-  async getRotatedData(
-    newUserKey: UserKey,
-    trustedPublicKeys: Uint8Array[],
-    userId: UserId,
-  ): Promise<OrganizationUserResetPasswordWithIdRequest[]> {
-    if (newUserKey == null) {
-      throw new Error("New user key is required for rotation.");
-    }
-
-    const allOrgs = await firstValueFrom(this.organizationService.organizations$(userId));
-    if (!allOrgs) {
-      throw new Error("Could not get organizations");
-    }
-
-    const requests: OrganizationUserResetPasswordWithIdRequest[] = [];
-    for (const org of allOrgs) {
-      // If not already enrolled, skip
-      if (!org.resetPasswordEnrolled) {
-        continue;
-      }
-
-      // Re-enroll - encrypt user key with organization public key
-      const encryptedKey = await this.buildRecoveryKey(org.id, newUserKey, trustedPublicKeys);
-
-      // Create/Execute request
-      const request = new OrganizationUserResetPasswordWithIdRequest(org.id);
-      request.resetPasswordKey = encryptedKey;
-      request.masterPasswordHash = "ignored";
-
-      requests.push(request);
-    }
-    return requests;
-  }
-
   /** Constructs the appropriate KDF config from reset password details response. */
   private buildKdfConfig(response: {
     kdf: KdfType;
@@ -203,34 +147,6 @@ export class OrganizationUserResetPasswordService implements UserKeyRotationKeyR
       default:
         throw new Error("Unsupported KDF type");
     }
-  }
-
-  /** Decrypts the user's UserKey using the organization's private key and the stored reset password key. */
-  private async decryptUserKey(
-    response: { encryptedPrivateKey: string; resetPasswordKey: string },
-    orgId: OrganizationId,
-  ): Promise<UserKey> {
-    const orgSymKey = await firstValueFrom(
-      this.accountService.activeAccount$.pipe(
-        getUserId,
-        switchMap((userId) => this.keyService.orgKeys$(userId)),
-        map((orgKeys) => orgKeys?.[orgId as OrganizationId] ?? null),
-      ),
-    );
-
-    if (orgSymKey == null) {
-      throw new Error("No org key found");
-    }
-
-    const decPrivateKey = await this.encryptService.unwrapDecapsulationKey(
-      new EncString(response.encryptedPrivateKey),
-      orgSymKey,
-    );
-
-    return (await this.encryptService.decapsulateKeyUnsigned(
-      new EncString(response.resetPasswordKey),
-      decPrivateKey,
-    )) as UserKey;
   }
 
   private async makeAuthAndUnlockData(request: RecoverAccountRequest): Promise<{
@@ -258,7 +174,6 @@ export class OrganizationUserResetPasswordService implements UserKeyRotationKeyR
     }
 
     const kdfConfig = this.buildKdfConfig(resetPasswordDetails);
-    const existingUserKey = await this.decryptUserKey(resetPasswordDetails, request.organizationId);
 
     // Prefer server-provided salt; fallback to normalized email for legacy servers
     // that don't yet return MasterPasswordSalt in the account-recovery details response.
@@ -268,20 +183,35 @@ export class OrganizationUserResetPasswordService implements UserKeyRotationKeyR
         ? (resetPasswordDetails.masterPasswordSalt as MasterPasswordSalt)
         : this.masterPasswordService.emailToSalt(email);
 
-    const authenticationData =
-      await this.masterPasswordService.makeMasterPasswordAuthenticationData(
-        newMasterPassword,
-        kdfConfig,
-        salt,
-      );
+    const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
 
-    const unlockData = await this.masterPasswordService.makeMasterPasswordUnlockData(
-      newMasterPassword,
-      kdfConfig,
-      salt,
-      existingUserKey,
+    // The SDK recovers the member's current user key, also when the account recovery key still
+    // holds the V1 user key of a member who upgraded to V2.
+    return await firstValueFrom(
+      this.sdkService.userClient$(userId).pipe(
+        map((sdk) => {
+          using ref = sdk.take();
+          const response = ref.value
+            .account_recovery_administrator()
+            .make_account_recovery_master_password(
+              asUuid<SdkOrganizationId>(request.organizationId),
+              {
+                wrappedOrganizationPrivateKey:
+                  resetPasswordDetails.encryptedPrivateKey as SdkEncString,
+                accountRecoveryKey: resetPasswordDetails.resetPasswordKey,
+                v2UpgradeToken: resetPasswordDetails.v2UpgradeToken?.toV2UpgradeToken(),
+                kdf: kdfConfig.toSdkConfig(),
+                salt,
+                newMasterPassword,
+              },
+            );
+
+          return {
+            authenticationData: fromSdkAuthenticationData(response.authenticationData),
+            unlockData: MasterPasswordUnlockData.fromSdk(response.unlockData),
+          };
+        }),
+      ),
     );
-
-    return { authenticationData, unlockData };
   }
 }

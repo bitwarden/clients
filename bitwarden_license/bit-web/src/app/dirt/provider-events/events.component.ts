@@ -10,15 +10,17 @@ import { OrganizationService } from "@bitwarden/common/admin-console/abstraction
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { EventResponse } from "@bitwarden/common/dirt/event-logs";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { FileDownloadService } from "@bitwarden/common/platform/abstractions/file-download/file-download.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { ProviderApiServiceAbstraction, ProviderService } from "@bitwarden/common/provider";
 import { ToastService } from "@bitwarden/components";
-import { EventService, BaseEventsComponent } from "@bitwarden/web-vault/app/dirt/event-logs";
+import {
+  EventService,
+  BaseEventsComponent,
+  getSystemUserName,
+} from "@bitwarden/web-vault/app/dirt/event-logs";
 import { EventExportService } from "@bitwarden/web-vault/app/tools/event-export";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
@@ -54,7 +56,6 @@ export class EventsComponent extends BaseEventsComponent implements OnInit {
     toastService: ToastService,
     accountService: AccountService,
     organizationService: OrganizationService,
-    private configService: ConfigService,
   ) {
     super(
       eventService,
@@ -100,16 +101,12 @@ export class EventsComponent extends BaseEventsComponent implements OnInit {
       this.providerUsersUserIdMap.set(u.userId, { name: name, email: u.email });
     });
 
-    // Only needed to personalize event copy with the client org name, which is gated behind this
-    // flag, so skip the extra request entirely when it's off.
-    if (await this.configService.getFeatureFlag(FeatureFlag.VFO1Foundation)) {
-      const providerOrganizations = await this.providerApiService.getProviderOrganizations(
-        this.providerId,
-      );
-      providerOrganizations.data.forEach((o) => {
-        this.providerOrganizationNameMap.set(o.id, o.organizationName);
-      });
-    }
+    const providerOrganizations = await this.providerApiService.getProviderOrganizations(
+      this.providerId,
+    );
+    providerOrganizations.data.forEach((o) => {
+      this.providerOrganizationNameMap.set(o.id, o.organizationName);
+    });
 
     await this.refreshEvents();
     this.loaded.set(true);
@@ -126,11 +123,15 @@ export class EventsComponent extends BaseEventsComponent implements OnInit {
 
   protected getUserName(r: EventResponse, userId: string) {
     if (r.installationId != null) {
-      return `Installation: ${r.installationId}`;
+      return { name: `Installation: ${r.installationId}` };
     }
 
     if (userId != null && this.providerUsersUserIdMap.has(userId)) {
       return this.providerUsersUserIdMap.get(userId);
+    }
+
+    if (r.systemUser != null) {
+      return getSystemUserName(r.systemUser, this.i18nService);
     }
 
     return null;

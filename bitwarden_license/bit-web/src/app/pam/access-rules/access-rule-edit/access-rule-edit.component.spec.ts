@@ -162,7 +162,10 @@ describe("AccessRuleEditComponent: page furniture", () => {
       ),
     });
 
-    jest.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
+    const router = TestBed.inject(Router);
+    jest.spyOn(router, "navigate").mockResolvedValue(true);
+    // At the test router's `/`, the list crumb's `..` matches and would take over the heading.
+    jest.spyOn(router, "isActive").mockReturnValue(false);
     const fixture = TestBed.createComponent(AccessRuleEditComponent);
     await fixture.whenStable();
     fixture.detectChanges();
@@ -208,7 +211,7 @@ describe("AccessRuleEditComponent: page furniture", () => {
     expect(trail.textContent).toContain("pamAccessRules");
   });
 
-  it("badges the saved rule as on, inside the heading", async () => {
+  it("badges the saved rule as on, in the header", async () => {
     const fixture = await render(
       { params: { accessRuleId: "11111111-1111-1111-1111-111111111111" } },
       {
@@ -220,7 +223,7 @@ describe("AccessRuleEditComponent: page furniture", () => {
       } as unknown as AccessRuleView,
     );
 
-    const badge = fixture.nativeElement.querySelector("h1 #access-rule-edit_badge_status");
+    const badge = fixture.nativeElement.querySelector("header #access-rule-edit_badge_status");
     expect(badge).not.toBeNull();
     expect(badge.textContent.trim()).toBe("on");
   });
@@ -465,7 +468,7 @@ describe("AccessRuleEditComponent: load, collections, and submit", () => {
     ]);
   });
 
-  it("carries forward condition kinds this client doesn't model when editing a rule", async () => {
+  it("withholds saving a rule that holds a condition kind this client doesn't model", async () => {
     // `time_of_day` stands in for any condition kind the SDK passes through unrecognised.
     const existingRule = {
       id: "11111111-1111-1111-1111-111111111111",
@@ -479,17 +482,29 @@ describe("AccessRuleEditComponent: load, collections, and submit", () => {
 
     await setup({ params: { accessRuleId: "11111111-1111-1111-1111-111111111111" } }, existingRule);
 
-    // Edit an unrelated field to exercise the round-trip.
-    controls().description.setValue("updated description");
+    expect(component["hasUnknownConditions"]()).toBe(true);
 
+    // The server refuses a kind it doesn't know, so the editor doesn't send one.
+    controls().description.setValue("updated description");
+    await component["submit"]();
+
+    expect(pamApi.updateAccessRule).not.toHaveBeenCalled();
+  });
+
+  it("allows saving a rule whose conditions are all known", async () => {
+    await setup({ params: { accessRuleId: "11111111-1111-1111-1111-111111111111" } }, {
+      id: "11111111-1111-1111-1111-111111111111",
+      name: "Existing rule",
+      collections: ["col-2"],
+      conditions: [{ kind: "human_approval" }],
+    } as unknown as AccessRuleView);
+
+    expect(component["hasUnknownConditions"]()).toBe(false);
+
+    controls().description.setValue("updated description");
     await component["submit"]();
 
     expect(pamApi.updateAccessRule).toHaveBeenCalledTimes(1);
-    const [, , request] = pamApi.updateAccessRule.mock.calls[0];
-    expect(request.conditions).toEqual(
-      expect.arrayContaining([{ kind: "time_of_day", tz: "UTC", windows: [] }]),
-    );
-    expect(request.conditions).toEqual(expect.arrayContaining([{ kind: "human_approval" }]));
   });
 
   it("does not carry a condition stash when creating a new rule (no applyRule)", async () => {

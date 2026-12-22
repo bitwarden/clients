@@ -261,38 +261,40 @@ describe("HealthAccessService", () => {
     });
   });
 
-  describe("healthNavButton$", () => {
-    beforeEach(() => {
-      setFeatureFlag(true);
-      setOrganizations([]);
+  describe("upgradeNudgeShown$", () => {
+    it("emits false when the User has never been shown the upgrade nudge", async () => {
+      const shown = await firstValueFrom(service.upgradeNudgeShown$(userId));
+
+      expect(shown).toBe(false);
     });
 
-    it("builds the Health tab when the User has access", async () => {
-      const button = await firstValueFrom(service.healthNavButton$(userId));
+    it("emits true once the User has been shown the upgrade nudge", async () => {
+      await service.setUpgradeNudgeShown(userId);
 
-      expect(button).toEqual(expect.objectContaining({ label: "health", page: "/tabs/health" }));
+      const shown = await firstValueFrom(service.upgradeNudgeShown$(userId));
+
+      expect(shown).toBe(true);
     });
 
-    it("shows a berry until the User has opened the Health report", async () => {
-      const button = await firstValueFrom(service.healthNavButton$(userId));
+    it("reads the state scoped to the provided User", async () => {
+      await firstValueFrom(service.upgradeNudgeShown$(userId));
 
-      expect(button?.showBerry).toBe(true);
+      expect(stateProvider.mock.getUserState$).toHaveBeenCalledWith(
+        expect.objectContaining({ key: "healthUpgradeNudgeShown" }),
+        userId,
+      );
     });
+  });
 
-    it("hides the berry once the User has opened the Health report", async () => {
-      await service.setHealthHasBeenOpened(userId);
+  describe("setUpgradeNudgeShown", () => {
+    it("persists the flag for the provided User", async () => {
+      await service.setUpgradeNudgeShown(userId);
 
-      const button = await firstValueFrom(service.healthNavButton$(userId));
-
-      expect(button?.showBerry).toBe(false);
-    });
-
-    it("builds no tab when the User does not have access", async () => {
-      setOrganizations([teamsOrganization]);
-
-      const button = await firstValueFrom(service.healthNavButton$(userId));
-
-      expect(button).toBeUndefined();
+      expect(stateProvider.mock.setUserState).toHaveBeenCalledWith(
+        expect.objectContaining({ key: "healthUpgradeNudgeShown" }),
+        true,
+        userId,
+      );
     });
   });
 

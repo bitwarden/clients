@@ -1,5 +1,5 @@
 import { AsyncPipe, NgIf } from "@angular/common";
-import { ChangeDetectionStrategy, Component, Inject, viewChild } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Inject, inject, viewChild } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
 import { catchError, combineLatest, defer, map, of, startWith, switchMap } from "rxjs";
 
@@ -9,6 +9,8 @@ import { PolicyService } from "@bitwarden/common/admin-console/abstractions/poli
 import { OrganizationUserType, PolicyType } from "@bitwarden/common/admin-console/enums";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import {
@@ -149,21 +151,28 @@ export class AccountRecoveryDialogComponent {
     resetTwoFactor: [{ value: false, disabled: !this.dialogData.twoFactorEnabled }],
   });
 
-  protected readonly showSoleOwnerCallout$ = combineLatest([
+  protected readonly showOtherOrganizationsCallout$ = combineLatest([
     defer(() =>
       this.organizationUserApiService.getOrganizationUserResetPasswordDetails(
         this.dialogData.organizationId,
         this.dialogData.organizationUserId,
       ),
     ).pipe(
-      map((details) => details.isSoleOwnerOfOtherOrganization),
+      map((details) => details.isMemberOfOtherOrganizations),
       // Submitting fetches the details again and surfaces any error there
       catchError(() => of(false)),
     ),
     this.form.controls.resetMasterPassword.valueChanges.pipe(
       startWith(this.form.controls.resetMasterPassword.value),
     ),
-  ]).pipe(map(([isSoleOwner, resetMasterPassword]) => isSoleOwner && resetMasterPassword === true));
+  ]).pipe(
+    map(
+      ([isMemberOfOtherOrganizations, resetMasterPassword]) =>
+        isMemberOfOtherOrganizations && resetMasterPassword === true,
+    ),
+  );
+
+  private readonly configService = inject(ConfigService);
 
   constructor(
     @Inject(DIALOG_DATA) protected readonly dialogData: AccountRecoveryDialogData,
@@ -206,7 +215,12 @@ export class AccountRecoveryDialogComponent {
     this.toastService.showToast({
       variant: "success",
       title: "",
-      message: this.i18nService.t("recoverAccountSuccess"),
+      // The Members v2 page uses the "Member {actioned}" copy; the v1 page keeps its copy.
+      message: this.i18nService.t(
+        (await this.configService.getFeatureFlag(FeatureFlag.MembersTableV2))
+          ? "memberAccountRecovered"
+          : "recoverAccountSuccess",
+      ),
     });
 
     await this.dialogRef.close(AccountRecoveryDialogResultType.Ok);
