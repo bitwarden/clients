@@ -13,9 +13,8 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { IconModule, TypographyModule } from "@bitwarden/components";
 
 /**
- * The pill at the bottom of the side navigation that tells a user in a reverse Premium trial how
- * many days are left, or that it has ended, and leads to the subscription page. Renders nothing,
- * and takes no space, for anyone else.
+ * Tells a user in a reverse Premium trial how many days are left, or that it has ended, and leads
+ * to the subscription page. Renders nothing, and takes no space, for anyone else.
  */
 @Component({
   selector: "app-web-premium-trial-pill",

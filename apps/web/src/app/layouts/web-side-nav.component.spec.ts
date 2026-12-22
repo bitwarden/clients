@@ -66,10 +66,10 @@ describe("WebSideNavComponent", () => {
           imports: [
             AccountMenuComponent,
             NavigationModule,
-            WebPremiumTrialPillComponent,
             ProductSwitcherModule,
             UpgradeCalloutComponent,
             VaultTourCalloutComponent,
+            WebPremiumTrialPillComponent,
           ],
         },
         add: {

@@ -28,10 +28,10 @@ import { ProductSwitcherService } from "./product-switcher/shared/product-switch
     AccountMenuComponent,
     AsyncPipe,
     NavigationModule,
-    WebPremiumTrialPillComponent,
     ProductSwitcherModule,
     UpgradeCalloutComponent,
     VaultTourCalloutComponent,
+    WebPremiumTrialPillComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -45,7 +45,7 @@ export class WebSideNavComponent {
   private readonly tourCalloutService = inject(Vfo1TourCalloutService);
   private readonly premiumTrialEndPromptService = inject(PremiumTrialEndPromptService);
 
-  /** The upgrade callout, held back while the trial-ended pill is asking the user to choose. */
+  /** Whether to show the upgrade callout. Not while a trial end is pending. */
   protected readonly shouldShowPremiumUpgradeButton$ = this.accountService.activeAccount$.pipe(
     getUserId,
     switchMap((userId) =>
