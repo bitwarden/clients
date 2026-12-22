@@ -139,7 +139,6 @@ const NEW_EXPERIENCE_DARK_IMG = "../../../../images/new-experience/new-experienc
 export class VaultComponent implements OnInit, OnDestroy {
   NudgeType = NudgeType;
   cipherType = CipherType;
-
   private readonly vaultFab = viewChild(AppVaultFabComponent);
   private activeUserId$ = this.accountService.activeAccount$.pipe(getUserId);
   showEmptyVaultSpotlight$: Observable<boolean> = this.activeUserId$.pipe(
@@ -441,7 +440,7 @@ export class VaultComponent implements OnInit, OnDestroy {
       this.activeUserId,
     );
     if (!showedImportResult) {
-      // One prompt for each open of the popup: the trial welcome is not followed by another.
+      // The trial welcome is not followed by the new experience or fill assist prompts.
       const showedTrialWelcome = await this.openPremiumTrialWelcome(this.activeUserId);
       if (!showedTrialWelcome) {
         await this.openNewExperienceDialog(this.activeUserId, onboardingWelcomeDismissed);

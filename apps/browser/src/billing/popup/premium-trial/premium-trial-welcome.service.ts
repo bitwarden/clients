@@ -16,10 +16,7 @@ import {
   PremiumTrialWelcomeResult,
 } from "./premium-trial-welcome-dialog.component";
 
-/**
- * Whether this device has already shown the account the reverse Premium trial welcome. Kept
- * through logout, so signing out and back in does not show the welcome again.
- */
+/** Whether this device has already shown the account the reverse Premium trial welcome. */
 export const PREMIUM_TRIAL_WELCOME_SHOWN = new UserKeyDefinition<boolean>(
   BILLING_DISK,
   "premiumTrialWelcomeShown",
@@ -56,10 +53,7 @@ export class PremiumTrialWelcomeService {
     if (trial?.status !== PremiumTrialStatus.Active || trial.lengthDays == null) {
       return null;
     }
-    // In the trial's last days the user is told it is ending. "We've unlocked Premium for your
-    // first 30 days" on top of that would contradict it, so the welcome is not shown that late.
-    // This is reached when the trial is turned on for an account part-way through one, or on a
-    // new install late in the trial.
+    // In the trial's last days the user is told it is ending, which the welcome would contradict.
     if (trial.daysRemaining <= PREMIUM_TRIAL_REMINDER_DAYS) {
       return null;
     }

@@ -21,7 +21,6 @@ const meta: Meta<PremiumTrialWelcomeDialogComponent> = {
     moduleMetadata({
       providers: [
         { provide: DialogRef, useValue: { close: async (): Promise<void> => {}, closed: NEVER } },
-        // The welcome is told the trial's length by whoever opens it.
         { provide: DIALOG_DATA, useValue: { lengthDays: 30 } },
         {
           provide: I18nService,

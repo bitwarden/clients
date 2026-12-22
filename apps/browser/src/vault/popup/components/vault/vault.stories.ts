@@ -643,7 +643,7 @@ const buildProviders = (args: StoryArgs) => {
       provide: PremiumTrialEndPromptService,
       useValue: { chipVisible$: () => of(false) },
     },
-    // Welcomes a new reverse Premium trial user once; the stories have no trial.
+    // The stories have no trial.
     {
       provide: PremiumTrialWelcomeService,
       useValue: { conditionallyOpen: async (): Promise<null> => null },
