@@ -40,7 +40,12 @@ jest.mock("@bitwarden/desktop-napi", () => ({
 }));
 
 import { isSnapStore } from "./platform-utils.main";
-import { isConfinedSnap, shouldBypassXdgPortalFileDialogs, WindowMain } from "./window.main";
+import {
+  forceLeftToRightWindowButtonsOnMac,
+  isConfinedSnap,
+  shouldBypassXdgPortalFileDialogs,
+  WindowMain,
+} from "./window.main";
 
 describe("WindowMain", () => {
   describe("isLocalBundleUrl", () => {
@@ -609,5 +614,38 @@ describe("shouldBypassXdgPortalFileDialogs", () => {
       "0::/user.slice/user-1000.slice/user@1000.service/app.slice/snap.bitwarden.bitwarden.f0e1d2c3.scope\n",
     );
     expect(shouldBypassXdgPortalFileDialogs()).toBe(false);
+  });
+});
+
+describe("forceLeftToRightWindowButtonsOnMac", () => {
+  const originalPlatform = process.platform;
+  const appendSwitch = jest.fn();
+
+  const setPlatform = (platform: NodeJS.Platform) => {
+    Object.defineProperty(process, "platform", { value: platform, configurable: true });
+  };
+
+  beforeEach(() => {
+    appendSwitch.mockReset();
+    (app as unknown as { commandLine: unknown }).commandLine = { appendSwitch };
+  });
+
+  afterEach(() => {
+    Object.defineProperty(process, "platform", { value: originalPlatform, configurable: true });
+    delete (app as unknown as { commandLine?: unknown }).commandLine;
+  });
+
+  // Electron moves the window buttons to the right for a right-to-left locale, but the app's
+  // layout is always left to right (https://github.com/bitwarden/clients/issues/19359).
+  it("pins Chromium's UI direction to left to right on macOS", () => {
+    setPlatform("darwin");
+    forceLeftToRightWindowButtonsOnMac();
+    expect(appendSwitch).toHaveBeenCalledWith("force-ui-direction", "ltr");
+  });
+
+  it.each(["win32", "linux"] as NodeJS.Platform[])("does nothing on %s", (platform) => {
+    setPlatform(platform);
+    forceLeftToRightWindowButtonsOnMac();
+    expect(appendSwitch).not.toHaveBeenCalled();
   });
 });
