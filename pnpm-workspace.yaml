@@ -12,9 +12,9 @@ saveExact: true
 # This applies to all scripts run through pnpm in this repository.
 nodeOptions: "--max-old-space-size=8192"
 
-# Wait one day before installing newly published versions, except for our own SDK
+# Wait seven days before installing newly published versions, except for our own SDK
 # packages, which are published and consumed continuously.
-minimumReleaseAge: 1440
+minimumReleaseAge: 10080
 minimumReleaseAgeExclude:
   - "@bitwarden/sdk-internal"
   - "@bitwarden/commercial-sdk-internal"
