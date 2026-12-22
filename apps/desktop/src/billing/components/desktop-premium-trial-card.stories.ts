@@ -1,5 +1,5 @@
 import { moduleMetadata, Meta, StoryObj } from "@storybook/angular";
-import { of, throwError } from "rxjs";
+import { Observable, of, throwError } from "rxjs";
 
 import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -9,7 +9,11 @@ import {
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
-import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
+import {
+  PersonalSubscriptionPricingTier,
+  PersonalSubscriptionPricingTierIds,
+  SubscriptionCadenceIds,
+} from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { I18nMockService } from "@bitwarden/components";
@@ -31,10 +35,25 @@ const endedTrial: PremiumTrial = {
   lengthDays: 30,
 };
 
-const priceLoads = () =>
-  of({ id: PersonalSubscriptionPricingTierIds.Premium, passwordManager: { annualPrice: 19.8 } });
+const priceLoads = (): Observable<PersonalSubscriptionPricingTier> =>
+  of({
+    id: PersonalSubscriptionPricingTierIds.Premium,
+    name: "Premium",
+    description: "",
+    availableCadences: [SubscriptionCadenceIds.Annually],
+    passwordManager: {
+      type: "standalone",
+      annualPrice: 19.8,
+      annualPricePerAdditionalStorageGB: 4,
+      providedStorageGB: 1,
+      features: [],
+    },
+  });
 
-const withTrial = (trial: PremiumTrial | null, pricingTiers = priceLoads) =>
+const withTrial = (
+  trial: PremiumTrial | null,
+  pricingTiers: () => Observable<PersonalSubscriptionPricingTier> = priceLoads,
+) =>
   moduleMetadata({
     providers: [
       { provide: BillingAccountProfileStateService, useValue: { premiumTrial$: () => of(trial) } },
@@ -92,7 +111,7 @@ export const ThirtyDays: Story = { decorators: [withTrial(activeTrial(30))] };
 /** The last day uses the singular. */
 export const OneDay: Story = { decorators: [withTrial(activeTrial(1))] };
 
-/** For 7 days after the end date the card says the trial has ended. */
+/** After the trial ends, until the user chooses or the trial-ended window closes. */
 export const TrialEnded: Story = { decorators: [withTrial(endedTrial)] };
 
 /** When the price cannot be loaded the card still offers Keep Premium. */

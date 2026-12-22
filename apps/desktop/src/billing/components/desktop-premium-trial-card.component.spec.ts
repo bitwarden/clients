@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, of, throwError } from "rxjs";
+import { BehaviorSubject, Observable, of, throwError } from "rxjs";
 
 import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -11,7 +11,11 @@ import {
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
-import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
+import {
+  PersonalSubscriptionPricingTier,
+  PersonalSubscriptionPricingTierIds,
+  SubscriptionCadenceIds,
+} from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 
@@ -44,7 +48,9 @@ describe("DesktopPremiumTrialCardComponent", () => {
       ?.nativeElement.textContent.trim();
   const card = () => fixture.debugElement.query(By.css('[data-testid="premium-trial-card"]'));
 
-  async function render(pricing$: unknown = of(premiumTier(19.8))) {
+  async function render(
+    pricing$: Observable<PersonalSubscriptionPricingTier> = of(premiumTier(19.8)),
+  ) {
     const accountService = mock<AccountService>();
     accountService.activeAccount$ = of({ id: "user-1" } as Account);
 
@@ -55,9 +61,7 @@ describe("DesktopPremiumTrialCardComponent", () => {
     premiumTrialEndPromptService.chipVisible$.mockReturnValue(chipVisible$);
 
     subscriptionPricingService = mock<SubscriptionPricingServiceAbstraction>();
-    (subscriptionPricingService.getPremiumSubscriptionPricingTier$ as jest.Mock).mockReturnValue(
-      pricing$,
-    );
+    subscriptionPricingService.getPremiumSubscriptionPricingTier$.mockReturnValue(pricing$);
 
     const i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key: string, ...args: unknown[]) => [key, ...args].join("|"));
@@ -83,9 +87,18 @@ describe("DesktopPremiumTrialCardComponent", () => {
     fixture.detectChanges();
   }
 
-  const premiumTier = (annualPrice: number) => ({
+  const premiumTier = (annualPrice: number): PersonalSubscriptionPricingTier => ({
     id: PersonalSubscriptionPricingTierIds.Premium,
-    passwordManager: { annualPrice },
+    name: "Premium",
+    description: "",
+    availableCadences: [SubscriptionCadenceIds.Annually],
+    passwordManager: {
+      type: "standalone",
+      annualPrice,
+      annualPricePerAdditionalStorageGB: 4,
+      providedStorageGB: 1,
+      features: [],
+    },
   });
 
   beforeEach(() => {
@@ -108,6 +121,13 @@ describe("DesktopPremiumTrialCardComponent", () => {
     expect(text("premium-trial-card-title")).toBe("premiumTrialCardOneDayLeft");
   });
 
+  it("uses the plural wording with two days left", async () => {
+    trial$.next(activeTrial(2));
+    await render();
+
+    expect(text("premium-trial-card-title")).toBe("premiumTrialCardDaysLeft|2");
+  });
+
   it("says the trial has ended once it has", async () => {
     trial$.next(endedTrial);
     await render();
@@ -127,8 +147,10 @@ describe("DesktopPremiumTrialCardComponent", () => {
     fixture.debugElement
       .query(By.css('[data-testid="premium-trial-card-keep-premium"]'))
       .nativeElement.click();
+    await fixture.whenStable();
 
     expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalledTimes(1);
+    expect(TestBed.inject(PremiumTrialEndPromptService).openTrialEnded).not.toHaveBeenCalled();
   });
 
   it("reopens the trial-ended choice when Keep Premium is selected after the trial has ended", async () => {
@@ -146,7 +168,8 @@ describe("DesktopPremiumTrialCardComponent", () => {
     expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
   });
 
-  it("renders nothing when the card is not to be shown", async () => {
+  it("renders nothing once the ended trial's card is no longer shown", async () => {
+    trial$.next(endedTrial);
     chipVisible$.next(false);
     await render();
 
@@ -155,6 +178,7 @@ describe("DesktopPremiumTrialCardComponent", () => {
   });
 
   it("does not read pricing while the card is not shown", async () => {
+    trial$.next(endedTrial);
     chipVisible$.next(false);
     await render();
 
@@ -163,6 +187,7 @@ describe("DesktopPremiumTrialCardComponent", () => {
 
   it("renders nothing for a user with no trial", async () => {
     trial$.next(null);
+    chipVisible$.next(false);
     await render();
 
     expect(card()).toBeNull();
