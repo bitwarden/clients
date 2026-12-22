@@ -444,6 +444,11 @@ export class AccountSecurityComponent implements OnInit, OnDestroy {
     const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
     await this.sharedUnlockSettingsService.setAllowSharingUnlockStateWithDesktop(enabled, userId);
 
+    // A suppression granted by the desktop peer must not outlive the sharing it came from.
+    if (!enabled) {
+      await this.vaultTimeoutSettingsService.clearVaultTimeoutSuppression(userId);
+    }
+
     if (enabled && !hadPermission) {
       // The nativeMessaging permission was just granted. The extension must reload to register
       // the native messaging host. State is saved above so it survives the reload. The background

@@ -10,6 +10,7 @@ import { ProviderId } from "@bitwarden/common/types/guid";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { ProviderUser } from "@bitwarden/web-vault/app/admin-console/common/people-table-data-source";
 import { MemberActionResult } from "@bitwarden/web-vault/app/admin-console/organizations/members/services/member-actions/member-actions.types";
 
@@ -73,7 +74,11 @@ export class ProviderActionsService {
       );
       assertNonNullish(providerKey, "Provider key not found");
 
-      const key = await this.encryptService.encapsulateKeyUnsigned(providerKey, publicKey);
+      const key = await this.encryptService.encapsulateKeyUnsigned(
+        providerKey,
+        publicKey,
+        UnsignedSharedKeyNamespace.ProviderKey,
+      );
       assertNonNullish(key.encryptedString, "No key was provided");
 
       const request = new ProviderUserConfirmRequest(key.encryptedString);

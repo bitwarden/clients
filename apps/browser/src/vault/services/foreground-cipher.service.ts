@@ -1,8 +1,21 @@
-import { filter, map, startWith, Subject, switchMap } from "rxjs";
+import {
+  filter,
+  map,
+  merge,
+  Observable,
+  startWith,
+  Subject,
+  switchMap,
+  takeUntil,
+  timer,
+} from "rxjs";
 
 import { MessageListener } from "@bitwarden/common/platform/messaging";
 import { UserId } from "@bitwarden/common/types/guid";
-import { CipherService } from "@bitwarden/common/vault/services/cipher.service";
+import {
+  CipherService,
+  CLEARED_VIEWS_RECOVERY_MS,
+} from "@bitwarden/common/vault/services/cipher.service";
 import { perUserCache$ } from "@bitwarden/common/vault/utils/observable-utilities";
 import { CipherListView } from "@bitwarden/sdk-internal";
 
@@ -19,6 +32,10 @@ export const CIPHER_LIST_VIEWS_CHANGED = "cipherListViewsChanged";
  */
 export class ForegroundCipherService extends CipherService {
   private readonly clearListViews$ = new Subject<UserId | null>();
+  private readonly refetchListViews$ = new Subject<UserId>();
+  private readonly announced$ = this.messageListener.allMessages$.pipe(
+    filter((message) => message.command === CIPHER_LIST_VIEWS_CHANGED),
+  );
 
   constructor(
     private readonly messageListener: MessageListener,
@@ -31,8 +48,13 @@ export class ForegroundCipherService extends CipherService {
   // never asks before the background caught up with a change.
   override cipherListViewsIncludingRestricted$ = perUserCache$(
     (userId: UserId) =>
-      this.messageListener.allMessages$.pipe(
-        filter((message) => message.command === CIPHER_LIST_VIEWS_CHANGED),
+      merge(
+        this.announced$,
+        // A write that clears and then fails changes nothing in the background, so no
+        // announcement follows.
+        this.refetchListViews$.pipe(filter((failedUserId) => failedUserId === userId)),
+        this.clearedWithoutAnnouncement$(userId),
+      ).pipe(
         startWith(null),
         switchMap(() =>
           BrowserApi.sendMessageWithResponse<{ result: CipherListView[] }>(GET_CIPHER_LIST_VIEWS, {
@@ -46,9 +68,26 @@ export class ForegroundCipherService extends CipherService {
     this.clearListViews$,
   );
 
-  /** Drops the popup's copy of the list views too, e.g. on lock. */
+  /**
+   * Emits when the popup dropped its list views and the background announced no new ones, e.g. after
+   * a save that changed nothing.
+   */
+  private clearedWithoutAnnouncement$(userId: UserId): Observable<unknown> {
+    return this.clearListViews$.pipe(
+      filter((clearedUserId) => clearedUserId === userId || clearedUserId === null),
+      switchMap(() => timer(CLEARED_VIEWS_RECOVERY_MS).pipe(takeUntil(this.announced$))),
+    );
+  }
+
+  /** Drops the popup's copy of the list views too. */
   override async clearCache(userId?: UserId): Promise<void> {
-    await super.clearCache(userId);
     this.clearListViews$.next(userId ?? null);
+    await super.clearCache(userId);
+  }
+
+  /** Fetches the list views again, which the base clear before the write dropped. */
+  protected override onWriteFailed(userId: UserId): void {
+    super.onWriteFailed(userId);
+    this.refetchListViews$.next(userId);
   }
 }

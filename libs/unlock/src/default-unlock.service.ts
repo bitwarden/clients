@@ -307,6 +307,8 @@ export class DefaultUnlockService implements UnlockService {
     client: Ref<PasswordManagerClient>,
     method: UnlockMethod,
   ): Promise<void> {
+    await this.accountService.setAccountActivity(userId, new Date());
+
     let userKey: SymmetricCryptoKey;
     try {
       userKey = SymmetricCryptoKey.fromString(

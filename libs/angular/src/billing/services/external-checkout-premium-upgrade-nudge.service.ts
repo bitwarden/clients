@@ -21,6 +21,7 @@ import { EnvironmentService } from "@bitwarden/common/platform/abstractions/envi
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { SyncService } from "@bitwarden/common/platform/sync";
 import { UserId } from "@bitwarden/common/types/guid";
 import { DialogService, ToastService } from "@bitwarden/components";
 
@@ -39,28 +40,59 @@ export class ExternalCheckoutPremiumUpgradeNudgeService implements PremiumUpgrad
   private readonly toastService = inject(ToastService);
   private readonly i18nService = inject(I18nService);
   private readonly logService = inject(LogService);
+  private readonly syncService = inject(SyncService);
 
-  async hasPremiumOrShowUpgradeNudge(options: PremiumUpgradeNudgeOptions): Promise<boolean> {
+  async hasPremiumOrShowUpgradeNudge(
+    options: PremiumUpgradeNudgeOptions,
+    onDismissed?: () => void,
+  ): Promise<boolean> {
     const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+    // Read before Premium: a checkout return syncs Premium before it clears this record.
+    const pending = await this.premiumCheckoutPendingService.getCheckoutPending(userId);
+    if (pending?.acknowledged) {
+      // The user may have paid and missed the Premium push, so check before offering an upgrade.
+      await this.syncService.fullSync(false);
+    }
     const hasPremium = await firstValueFrom(
       this.billingAccountProfileStateService.hasPremiumFromAnySource$(userId),
     );
     if (hasPremium) {
       return true;
     }
+    if (pending?.featureNameKey != null && !pending.acknowledged) {
+      return false;
+    }
 
-    PremiumUpgradeNudgeComponent.open(this.dialogService, {
+    let checkoutStarted = false;
+    const dialogRef = PremiumUpgradeNudgeComponent.open(this.dialogService, {
       data: {
         options,
-        upgrade: () =>
-          this.launchCheckout(userId, { featureNameKey: options.checkoutFeatureNameKey }),
+        upgrade: async () => {
+          checkoutStarted = await this.launchCheckout(userId, {
+            featureNameKey: options.checkoutFeatureNameKey,
+          });
+        },
       },
-      disableClose: this.platformUtilsService.getClientType() === ClientType.Browser,
+      disableClose:
+        this.platformUtilsService.getClientType() === ClientType.Browser &&
+        !options.closeOnBackdropClick,
     });
+    if (onDismissed != null) {
+      void firstValueFrom(dialogRef.closed).then(() => {
+        if (!checkoutStarted) {
+          onDismissed();
+        }
+      });
+    }
     return false;
   }
 
-  private async launchCheckout(userId: UserId, context: PremiumCheckoutPending): Promise<void> {
+  async openPremiumCheckout(checkoutFeatureNameKey?: string): Promise<void> {
+    const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+    await this.launchCheckout(userId, { featureNameKey: checkoutFeatureNameKey });
+  }
+
+  private async launchCheckout(userId: UserId, context: PremiumCheckoutPending): Promise<boolean> {
     try {
       const environment = await firstValueFrom(this.environmentService.environment$);
       const checkoutFlagEnabled = await this.configService.getFeatureFlag(
@@ -92,6 +124,7 @@ export class ExternalCheckoutPremiumUpgradeNudgeService implements PremiumUpgrad
             "/#/settings/subscription/premium?callToAction=upgradeToPremium",
         );
       }
+      return true;
     } catch (error: unknown) {
       this.toastService.showToast({
         variant: "error",
@@ -99,6 +132,7 @@ export class ExternalCheckoutPremiumUpgradeNudgeService implements PremiumUpgrad
         message: this.i18nService.t("unexpectedError"),
       });
       this.logService.error("Failed to start premium upgrade", error);
+      return false;
     }
   }
 

@@ -719,6 +719,12 @@
     "message": "සංරක්ෂණය කරන්න",
     "description": "Verb"
   },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
+  },
   "unArchive": {
     "message": "සංරක්ෂණය ඉවත් කරන්න"
   },
@@ -1369,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "$ITEMNAME$ බලන්න, නව කවුළුවක විවෘත වේ",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "නව අයිතමය, නව කවුළුවක විවෘත වේ",
@@ -1447,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "නියමයි! ඔබ සහ $ORGANIZATION$ වඩාත් ආරක්ෂිත කිරීමට පියවර ගත්තා.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "$ORGANIZATION$ වඩාත් ආරක්ෂිත කිරීම ගැන ස්තූතියි. ඔබට තවත් යාවත්කාලීන කිරීමට මුරපද $TASK_COUNT$ක් ඇත.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1463,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "ඊළඟ මුරපදය වෙනස් කරන්න",
@@ -1525,6 +1531,15 @@
   },
   "aboutFillAssistLabelV2": {
     "message": "පිරවුම් සහාය ගැන"
+  },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Autofill now works on more sites"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "Fill assist is now on. It uses rules built for popular sites' login pages to help Bitwarden autofill more reliably. You can turn it off anytime in Settings."
+  },
+  "goToSettings": {
+    "message": "Go to Settings"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "ස්වයං පිරවීමෙන් ක්ෂේත්‍ර බැහැර කිරීමට වෙබ් අඩවිවලට ඉඩ දෙන්න"
@@ -1695,6 +1710,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -1706,15 +1724,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -1822,6 +1831,10 @@
     "message": "අවවාදයයි",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "අවවාදයයි",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1886,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "ඔබේ සංකේතන සැකසුම් යාවත්කාලීන කරන්න"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "නව නිර්දේශිත සංකේතන සැකසුම් ඔබේ ගිණුම් ආරක්ෂාව වැඩිදියුණු කරයි. දැන් යාවත්කාලීන කිරීමට ඔබේ ප්‍රධාන මුරපදය ඇතුළත් කරන්න."
@@ -2944,6 +2966,18 @@
   "selectRow": {
     "message": "පේළිය තෝරන්න"
   },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
+  },
   "showingItemRange": {
     "message": "$TOTAL$ න් $START$ - $END$ පෙන්වමින්",
     "placeholders": {
@@ -3039,23 +3073,23 @@
   },
   "filterResults": {
     "message": "ප්‍රතිඵල $COUNT$",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "“$SEARCH$” ට ගැළපෙන පෙරහන් නැත",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "සෙවීම හිස් කරන්න"
@@ -3710,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "මෙම අඩවිය සඳහා ඔබේ මුරපදය අවදානම්. එය වෙනස් කරන ලෙස $ORGANIZATION$ ඉල්ලා ඇත.",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "මෙම අඩවිය සඳහා ඔබේ මුරපදය අවදානම්. ඔබේ ගිණුම් සැකසුම් වෙත ගොස් එය වෙනස් කරන ලෙස $ORGANIZATION$ ඉල්ලා ඇත.",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "එක් අවදානම් මුරපදයක් සමාලෝචනය කර වෙනස් කරන්න"
@@ -3857,6 +3891,14 @@
   },
   "sendTypeFile": {
     "message": "ගොනුව"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send files without the risk",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Item"
@@ -8114,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "ඇතුළත් කරන්න",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "වෙබ් අඩවිය",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "එවිට මෙම පිවිසුම ස්වයං පිරවුම් යෝජනාවක් ලෙස දිස්වේ.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "බාධාවකින් තොර මාර්ගගත ගෙවීම්"
@@ -8150,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "ඔබේ යතුරු ගබඩා කර වේගවත්, සංකේතිත සත්‍යාපනය සඳහා SSH නියෝජිතයා සමඟ සම්බන්ධ වන්න.",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "SSH නියෝජිතයා ගැන තවත් දැනගන්න",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "ඉක්මනින් මුරපද සාදන්න"
   },
   "generatorNudgeBodyOne": {
     "message": "මත ක්ලික් කිරීමෙන් ශක්තිමත් සහ අනන්‍ය මුරපද පහසුවෙන් සාදන්න",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "ඔබේ පිවිසුම් ආරක්ෂිතව තබා ගැනීමට උදව් කිරීමට.",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "ඔබේ පිවිසුම් ආරක්ෂිතව තබා ගැනීමට උදව් කිරීමට මුරපදය උත්පාදනය කරන්න බොත්තම මත ක්ලික් කිරීමෙන් ශක්තිමත් සහ අනන්‍ය මුරපද පහසුවෙන් සාදන්න.",
@@ -8240,6 +8275,21 @@
   },
   "andMoreFeatures": {
     "message": "සහ තවත්!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "උසස් මාර්ගගත ආරක්ෂාව"
@@ -9570,6 +9620,12 @@
   "itemRestoreFailed": {
     "message": "Error occurred. Try restoring again.",
     "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Store passports, IDs, digital receipts, and more in your vault with encryption."
   },
   "confirmingYourUpgrade": {
     "message": "Confirming your upgrade",

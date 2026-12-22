@@ -5,8 +5,15 @@ import { init_sdk, LogLevel } from "@bitwarden/sdk-internal";
 import type { SdkService } from "./sdk.service";
 
 export class SdkLoadFailedError extends Error {
+  /**
+   * The error that made the SDK fail to load. Set manually because the TS lib target predates
+   * the Error `cause` constructor option.
+   */
+  readonly cause: unknown;
+
   constructor(error: unknown) {
     super(`SDK loading failed: ${error}`);
+    this.cause = error;
   }
 }
 
