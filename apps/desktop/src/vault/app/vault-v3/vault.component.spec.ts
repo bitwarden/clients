@@ -17,6 +17,66 @@ import { VaultComponent } from "./vault.component";
 const organizationId = "5bb2e4b0-5d4e-4a58-9a6a-3a5f5b8c2f11" as OrganizationId;
 const sharedFolderId = "9c1d7e2a-3b4f-4c5d-8e6f-7a8b9c0d1e2f";
 
+describe("VaultComponent search focus", () => {
+  let host: HTMLElement;
+  let search: HTMLInputElement;
+  let component: {
+    focusSearch(selectText?: boolean): void;
+    showingModal: boolean;
+    activeDrawerRef?: object;
+  };
+
+  beforeEach(() => {
+    host = document.createElement("div");
+    search = document.createElement("input");
+    host.appendChild(document.createElement("bit-search")).appendChild(search);
+    document.body.appendChild(host);
+    component = Object.assign(Object.create(VaultComponent.prototype), {
+      elementRef: { nativeElement: host },
+    });
+  });
+
+  afterEach(() => host.remove());
+
+  it("focuses the vault search without changing the current selection", () => {
+    search.value = "example";
+    search.setSelectionRange(2, 2);
+    component.focusSearch();
+
+    expect(document.activeElement).toBe(search);
+    expect(search.selectionStart).toBe(2);
+    expect(search.selectionEnd).toBe(2);
+  });
+
+  it("selects the current query for an explicit Find command", () => {
+    search.value = "example";
+    component.focusSearch(true);
+
+    expect(document.activeElement).toBe(search);
+    expect(search.selectionStart).toBe(0);
+    expect(search.selectionEnd).toBe(search.value.length);
+  });
+
+  it("leaves another editable field focused on window restore", () => {
+    const field = host.appendChild(document.createElement("input"));
+    field.focus();
+    component.focusSearch();
+
+    expect(document.activeElement).toBe(field);
+  });
+
+  it("does not move focus behind a modal or item drawer", () => {
+    component.showingModal = true;
+    component.focusSearch();
+    expect(document.activeElement).not.toBe(search);
+
+    component.showingModal = false;
+    component.activeDrawerRef = {};
+    component.focusSearch();
+    expect(document.activeElement).not.toBe(search);
+  });
+});
+
 // The component injects dozens of services for the whole vault page. `openImport` uses five of
 // them, so it is run on the component's prototype with just those.
 describe("VaultComponent openImport", () => {

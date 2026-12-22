@@ -65,6 +65,7 @@ import { VaultPopupItemsService } from "../../../services/vault-popup-items.serv
 import { VaultPopupListTableFiltersService } from "../../../services/vault-popup-list-table-filters.service";
 import { VaultPopupListTableService } from "../../../services/vault-popup-list-table.service";
 import { VaultPopupLoadingService } from "../../../services/vault-popup-loading.service";
+import { VaultPopupScrollPositionService } from "../../../services/vault-popup-scroll-position.service";
 import { VaultPopupSectionService } from "../../../services/vault-popup-section.service";
 import { VaultPopupTourService } from "../../../services/vault-popup-tour.service";
 import { PopupCipherViewLike } from "../../../views/popup-cipher.view";
@@ -365,6 +366,51 @@ describe("VaultPopupListTableComponent", () => {
     router = TestBed.inject(Router);
     jest.spyOn(router, "navigate").mockResolvedValue(true);
   }
+
+  describe("search focus", () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    async function openFirefoxPopup(focused: boolean) {
+      fixture.destroy();
+      jest.spyOn(TestBed.inject(PlatformUtilsService), "isFirefox").mockReturnValue(true);
+      const hasFocus = jest.spyOn(document, "hasFocus").mockReturnValue(focused);
+      fixture = TestBed.createComponent(VaultPopupListTableComponent);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      const search = fixture.nativeElement.querySelector("bit-search input") as HTMLInputElement;
+      return { search, hasFocus };
+    }
+
+    it("focuses search when unlocking in a focused Firefox popup", async () => {
+      const { search } = await openFirefoxPopup(true);
+      expect(document.activeElement).toBe(search);
+    });
+
+    it("waits for Firefox to focus the popup and only autofocuses once", async () => {
+      const { search, hasFocus } = await openFirefoxPopup(false);
+      expect(document.activeElement).not.toBe(search);
+
+      hasFocus.mockReturnValue(true);
+      window.dispatchEvent(new FocusEvent("focus"));
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(search);
+
+      search.blur();
+      window.dispatchEvent(new FocusEvent("focus"));
+      await fixture.whenStable();
+      expect(document.activeElement).not.toBe(search);
+    });
+
+    it("leaves a restored collapsed toolbar alone", async () => {
+      jest
+        .spyOn(TestBed.inject(VaultPopupScrollPositionService), "restoresCollapse")
+        .mockReturnValue(true);
+      const { search } = await openFirefoxPopup(true);
+      expect(document.activeElement).not.toBe(search);
+    });
+  });
 
   describe("collapsible sections", () => {
     const headerToggle = (label: string): HTMLButtonElement | undefined =>

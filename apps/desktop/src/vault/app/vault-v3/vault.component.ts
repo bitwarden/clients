@@ -7,6 +7,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   inject,
   Injector,
   NgZone,
@@ -176,6 +177,7 @@ const NEW_EXPERIENCE_DARK_IMG = "images/new-experience/new-experience.dark.png";
   ],
 })
 export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestroy {
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private i18nService = inject(I18nService);
@@ -445,6 +447,9 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   );
 
   async ngOnInit() {
+    // Focus once on vault entry (including unlock), not on every table refresh or scope change.
+    afterNextRender(() => this.focusSearch(), { injector: this.injector });
+
     const activeUserId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
     this.activeUserId = activeUserId;
 
@@ -476,7 +481,13 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
               await this.addCipher(CipherType.SshKey);
               break;
             case "focusSearch":
-              (document.querySelector("bit-search input") as HTMLInputElement)?.select();
+              this.focusSearch(true);
+              detectChanges = false;
+              break;
+            case "windowIsFocused":
+              if (message.windowIsFocused === true) {
+                this.focusSearch();
+              }
               detectChanges = false;
               break;
             case "syncCompleted":
@@ -671,6 +682,31 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     }
     if (newExperienceResult != null) {
       this.sideNavService.open.set(true);
+    }
+  }
+
+  private focusSearch(selectText = false) {
+    if (this.showingModal || this.activeDrawerRef) {
+      return;
+    }
+
+    const search =
+      this.elementRef.nativeElement.querySelector<HTMLInputElement>("bit-search input");
+    if (!search || search.closest('[inert], [aria-hidden="true"]')) {
+      return;
+    }
+
+    // Restoring the window should leave an in-progress edit or search selection alone.
+    if (
+      !selectText &&
+      document.activeElement?.matches("input, textarea, select, [contenteditable]")
+    ) {
+      return;
+    }
+
+    search.focus();
+    if (selectText) {
+      search.select();
     }
   }
 
