@@ -19,6 +19,7 @@ import { StateProvider } from "@bitwarden/state";
 import {
   BrowserPremiumTrialChipBerry,
   PREMIUM_TRIAL_BERRIES_CLEARED,
+  PREMIUM_TRIAL_POINTED_ITEMS,
   PremiumTrialBerry,
   PremiumTrialBerryService,
   PremiumTrialItemCoachMark,
@@ -521,5 +522,11 @@ describe("PremiumTrialBerryService", () => {
 
       expect(await firstValueFrom(chipBerry.visible$(userId))).toBe(false);
     });
+  });
+});
+
+describe("PREMIUM_TRIAL_POINTED_ITEMS", () => {
+  it("keeps the pointed items through logout", () => {
+    expect(PREMIUM_TRIAL_POINTED_ITEMS.clearOn).toEqual([]);
   });
 });

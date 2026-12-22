@@ -79,13 +79,13 @@ export const ITEM_COACH_MARK_BERRIES: Record<PremiumTrialItemCoachMark, PremiumT
 
 /**
  * The item each item coach mark pointed at when it last opened for an account on this device.
- * Cleared on logout, like the vault's other per-item local data.
+ * Kept through logout like the rest of the trial's per-device state.
  */
 export const PREMIUM_TRIAL_POINTED_ITEMS = new UserKeyDefinition<
   Partial<Record<PremiumTrialItemCoachMark, CipherId>>
 >(BILLING_DISK, "premiumTrialPointedItems", {
   deserializer: (pointed) => pointed,
-  clearOn: ["logout"],
+  clearOn: [],
 });
 
 /** The trial's dots that are due on an item's menu, and the item each "..." dot belongs on. */
