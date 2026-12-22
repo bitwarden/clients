@@ -14,10 +14,10 @@
   "author": "Bitwarden Inc. <hello@bitwarden.com> (https://bitwarden.com)",
   "license": "GPL-3.0",
   "dependencies": {
-    "@bitwarden/common": "file:../../../libs/common",
-    "@bitwarden/node": "file:../../../libs/node",
-    "@bitwarden/storage-core": "file:../../../libs/storage-core",
-    "@bitwarden/logging": "dist/libs/logging/src",
+    "@bitwarden/common": "link:../../../libs/common",
+    "@bitwarden/node": "link:../../../libs/node",
+    "@bitwarden/storage-core": "link:../../../libs/storage-core",
+    "@bitwarden/logging": "link:dist/libs/logging/src",
     "module-alias": "2.3.4",
     "ts-node": "10.9.2",
     "yargs": "18.0.0"
@@ -39,5 +39,6 @@
     "@bitwarden/serialization": "dist/libs/serialization/src",
     "@bitwarden/scheduling": "dist/libs/scheduling/src",
     "@bitwarden/unlock": "dist/libs/unlock/src"
-  }
+  },
+  "packageManager": "pnpm@12.21.0+sha512.66fd8278ee28935ce951792d34367ff3af5c432a2756445823029533835b8da529bbe0be5130afd56ed0713fb8789e47bad82d93bd5ae2fe54b15562d6276ef0"
 }

@@ -34,8 +34,8 @@ description: Pull request creation workflow for Bitwarden Clients. Use when crea
 
 ## Pre-PR Checklist
 
-1. **All tests pass**: Run `npm test`
-2. **Lint clean**: Run `npm run lint`
+1. **All tests pass**: Run `pnpm test`
+2. **Lint clean**: Run `pnpm run lint`
 3. **No unintended changes**: Check `git diff origin/main...HEAD` for unexpected files
 4. **Branch up to date**: Rebase on `main` if needed
 

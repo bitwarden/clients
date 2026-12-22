@@ -54,10 +54,16 @@ fi
 # Fix ownership of anonymous volume mount points (created as root by Docker)
 sudo chown node:node /workspace/node_modules /workspace/apps/desktop/desktop_native/target
 
+# Activate the pnpm version pinned (with its integrity hash) in package.json's packageManager field.
+# `corepack enable` writes shims next to the Node binary, which needs root.
+echo "Setting up pnpm with Corepack..."
+sudo corepack enable
+corepack prepare --activate
+
+# RUN_NPM_CI keeps its name so existing .env files continue to work.
 if [ "$RUN_NPM_CI" = "yes" ]; then
-    # Install npm dependencies
-    echo "Running npm ci..."
-    npm ci
+    echo "Running pnpm install --frozen-lockfile..."
+    pnpm install --frozen-lockfile
 fi
 
 if [ "$SETUP_DESKTOP_NATIVE" = "yes" ]; then
@@ -79,7 +85,7 @@ if [ "$SETUP_DESKTOP_NATIVE" = "yes" ]; then
     # Build the desktop native module
     echo "Building desktop native module..."
     cd /workspace/apps/desktop/desktop_native/napi
-    npm run build
+    pnpm run build
     cd /workspace
 fi
 

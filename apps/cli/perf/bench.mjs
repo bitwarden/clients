@@ -1,6 +1,6 @@
 // End-to-end CLI performance harness: times the prod build of `bw` as a user runs it.
 //
-//   variant worktree ──► apps/cli/build/bw.js (npm run build:oss:prod)
+//   variant worktree ──► apps/cli/build/bw.js (pnpm run build:oss:prod)
 //          │
 //          ├─ setup (untimed): own data dir, config server, login, session key
 //          │

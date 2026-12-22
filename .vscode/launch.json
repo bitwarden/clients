@@ -56,7 +56,7 @@
       "presentation": { "hidden": true }
     },
     {
-      // Attaches to the Chrome instance launched by `npm run debug:browser`. The target tree
+      // Attaches to the Chrome instance launched by `pnpm run debug:browser`. The target tree
       // covers every extension context: popup, tab pages, and the background service worker.
       "type": "chrome",
       "request": "attach",

@@ -5,19 +5,21 @@ ARG NODE_VERSION=24
 FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-alpine AS node-build
 
 WORKDIR /source
-COPY package*.json ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+# Activate the pnpm version pinned (with its integrity hash) in package.json's packageManager field.
+RUN corepack enable && corepack prepare --activate
 COPY . .
-RUN npm ci
+RUN pnpm install --frozen-lockfile
 
 # Override SDK if custom artifacts are present
 RUN if [ -d "sdk-internal" ]; then \
       echo "Overriding SDK with custom artifacts from sdk-internal" ; \
-      npm link ./sdk-internal ; \
+      pnpm link ./sdk-internal ; \
     fi
 
 RUN if [ -d "commercial-sdk-internal" ]; then \
       echo "Overriding Commercial SDK with custom artifacts from commercial-sdk-internal" ; \
-      npm link ./commercial-sdk-internal ; \
+      pnpm link ./commercial-sdk-internal ; \
     fi
 
 # Remove commercial packages if LICENSE_TYPE is not 'commercial'
@@ -28,7 +30,7 @@ RUN if [ "${LICENSE_TYPE}" != "commercial" ] ; then \
 
 WORKDIR /source/apps/web
 ARG NPM_COMMAND=dist:bit:selfhost
-RUN npm run ${NPM_COMMAND}
+RUN pnpm run ${NPM_COMMAND}
 
 ###############################################
 #                Build stage 2                #

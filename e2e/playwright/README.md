@@ -6,19 +6,19 @@ Playwright end-to-end suites for the web, browser extension and desktop clients,
 Install the browser once:
 
 ```
-npx playwright install chromium
+pnpm exec playwright install chromium
 ```
 
 ```
-npm run test:e2e:web       # webpack dev server + chromium
-npm run test:e2e:browser   # builds the chrome extension, loads it unpacked
-npm run test:e2e:browser:firefox  # builds the firefox extension, loads it as a temporary add-on
-npm run test:e2e:desktop   # builds electron main/renderer/preload, launches the app
-npm run test:e2e:shared    # web + extension, extension + desktop, e.g. shared unlock
-npm run test:e2e:all       # all four, sequentially
+pnpm run test:e2e:web       # webpack dev server + chromium
+pnpm run test:e2e:browser   # builds the chrome extension, loads it unpacked
+pnpm run test:e2e:browser:firefox  # builds the firefox extension, loads it as a temporary add-on
+pnpm run test:e2e:desktop   # builds electron main/renderer/preload, launches the app
+pnpm run test:e2e:shared    # web + extension, extension + desktop, e.g. shared unlock
+pnpm run test:e2e:all       # all four, sequentially
 ```
 
-Failing tests keep a video and a trace (`npx playwright show-trace <trace.zip>`).
+Failing tests keep a video and a trace (`pnpm exec playwright show-trace <trace.zip>`).
 Set `E2E_VIDEO=1` to record every test; both land in `e2e/playwright/test-results/<test>/`.
 
 ## Credentials
@@ -48,7 +48,7 @@ The web suite builds and serves the client itself when `server` is the dev serve
 `https://localhost:8080`. Any other `server` must be a deployed vault:
 
 ```
-E2E_ACCOUNT=usdev-e2e npm run test:e2e:web
+E2E_ACCOUNT=usdev-e2e pnpm run test:e2e:web
 ```
 
 `E2E_EMAIL`, `E2E_PASSWORD` and `E2E_SERVER` take precedence over the file when all
@@ -138,7 +138,7 @@ extension for its browser into `apps/browser/build`.
 Install Firefox once:
 
 ```
-npx playwright install firefox
+pnpm exec playwright install firefox
 ```
 
 The Firefox protocol of Playwright (Juggler) does not attach to `moz-extension://` pages, so a
@@ -176,7 +176,7 @@ open a window:
 On a Linux CI runner, wrap them in a virtual display:
 
 ```
-xvfb-run -a npm run test:e2e:browser
-xvfb-run -a npm run test:e2e:desktop
-xvfb-run -a npm run test:e2e:shared
+xvfb-run -a pnpm run test:e2e:browser
+xvfb-run -a pnpm run test:e2e:desktop
+xvfb-run -a pnpm run test:e2e:shared
 ```

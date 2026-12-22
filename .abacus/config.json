@@ -1,8 +1,8 @@
 {
   "abacus_version": 1,
   "default_branch": "main",
-  "gate": "npx nx affected -t test --base=origin/main",
-  "fast_check": "npx prettier --check .",
+  "gate": "pnpm exec nx affected -t test --base=origin/main",
+  "fast_check": "pnpm exec prettier --check .",
   "fix_rounds": {
     "lite": 1,
     "full": 2

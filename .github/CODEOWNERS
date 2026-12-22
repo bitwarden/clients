@@ -320,9 +320,9 @@ apps/web/src/locales/en/messages.json
 **/tsconfig.json   @bitwarden/team-platform-dev
 **/jest.config.js  @bitwarden/team-platform-dev
 **/project.json    @bitwarden/team-platform-dev
-# Platform override specifically for the package-lock.json in
+# Platform override specifically for the pnpm-lock.yaml in
 # native-messaging-test-runner so that Platform can manage all lock file updates
-apps/desktop/native-messaging-test-runner/package-lock.json  @bitwarden/team-platform-dev
+apps/desktop/native-messaging-test-runner/pnpm-lock.yaml  @bitwarden/team-platform-dev
 
 # Claude related files
 .claude/                           @bitwarden/team-ai-sme @bitwarden/tech-leads

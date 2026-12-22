@@ -402,8 +402,9 @@ module.exports.buildConfig = function buildConfig(params) {
     },
     resolve: {
       extensions: [".ts", ".js"],
-      symlinks: false,
-      modules: [path.resolve(__dirname, "../../node_modules")],
+      // Follow pnpm symlinks to real paths, and fall back to hierarchical lookup so a package
+      // can resolve its own dependencies, which pnpm keeps next to it rather than at the root.
+      modules: [path.resolve(__dirname, "../../node_modules"), "node_modules"],
       fallback: {
         assert: false,
         buffer: require.resolve("buffer/"),
@@ -541,8 +542,8 @@ module.exports.buildConfig = function buildConfig(params) {
       },
       resolve: {
         extensions: [".ts", ".js"],
-        symlinks: false,
-        modules: [path.resolve(__dirname, "../../node_modules")],
+        // See the matching resolve block above: follow pnpm symlinks and allow hierarchical lookup.
+        modules: [path.resolve(__dirname, "../../node_modules"), "node_modules"],
         plugins: [new TsconfigPathsPlugin()],
         fallback: {
           fs: false,

@@ -140,12 +140,26 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          cache: 'npm'
-          cache-dependency-path: '**/package-lock.json'
           node-version: ${{ env._NODE_VERSION }}
 
+      - name: Set up pnpm with Corepack
+        run: corepack enable && corepack prepare --activate
+
+      - name: Get pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-${{ runner.arch }}-
+
       - name: Install
-        run: npm ci
+        run: pnpm install --frozen-lockfile
         working-directory: ./
 
       - name: Remove commercial packages
@@ -171,7 +185,7 @@ jobs:
         working-directory: ./
         run: |
           ls -l ../
-          npm link ../sdk-internal
+          pnpm link ../sdk-internal
 
       - name: Download Commercial SDK Artifacts
         if: ${{ inputs.sdk_branch != '' && needs.setup.outputs.has_secrets == 'true' && matrix.license_type.type == 'commercial' }}
@@ -190,12 +204,12 @@ jobs:
         if: ${{ inputs.sdk_branch != '' && needs.setup.outputs.has_secrets == 'true' && matrix.license_type.type == 'commercial' }}
         working-directory: ./
         run: |
-          npm link ../commercial-sdk-internal
+          pnpm link ../commercial-sdk-internal
 
       - name: Build & Package Unix
         env:
           _SHORT_RUNNER_OS: ${{ env.SHORT_RUNNER_OS }}
-        run: npm run "dist:${{ matrix.license_type.build_prefix }}:$_SHORT_RUNNER_OS${{ matrix.os.target_suffix }}" --quiet
+        run: pnpm run "dist:${{ matrix.license_type.build_prefix }}:$_SHORT_RUNNER_OS${{ matrix.os.target_suffix }}"
 
       - name: Login to Azure
         if: ${{ matrix.os.base == 'mac' && needs.setup.outputs.has_secrets == 'true' }}
@@ -305,14 +319,16 @@ jobs:
           if-no-files-found: error
 
       # We want to confirm the CLI is runnable using the dependencies defined in `apps/cli/package.json`.
-      - name: Remove node_modules (root)
-        run: rm -rf node_modules
+      # The pnpm-created apps/cli/node_modules only holds links into the root store, so remove both.
+      - name: Remove node_modules (root and CLI)
+        run: rm -rf node_modules apps/cli/node_modules
         working-directory: ./
 
       - name: Remove package.json (root)
         run: rm package.json
         working-directory: ./
 
+      # Deliberately npm: the CLI is published to the npm registry, so install it the way its users do.
       - name: Install (CLI)
         run: npm i
 
@@ -359,9 +375,23 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          cache: 'npm'
-          cache-dependency-path: '**/package-lock.json'
           node-version: ${{ env._NODE_VERSION }}
+
+      - name: Set up pnpm with Corepack
+        run: corepack enable && corepack prepare --activate
+
+      - name: Get pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Get pkg-fetch
         shell: pwsh
@@ -425,7 +455,7 @@ jobs:
           ResourceHacker -open %WIN_PKG_BUILT% -save %WIN_PKG_BUILT% -action addoverwrite -resource version-info.res || exit /b 1
 
       - name: Install
-        run: npm ci
+        run: pnpm install --frozen-lockfile
         working-directory: ./
 
       - name: Remove commercial packages
@@ -451,7 +481,7 @@ jobs:
         working-directory: ./
         run: |
           ls -l ../
-          npm link ../sdk-internal
+          pnpm link ../sdk-internal
 
       - name: Download Commercial SDK Artifacts
         if: ${{ inputs.sdk_branch != '' && needs.setup.outputs.has_secrets == 'true' && matrix.license_type.type == 'commercial' }}
@@ -470,10 +500,10 @@ jobs:
         if: ${{ inputs.sdk_branch != '' && needs.setup.outputs.has_secrets == 'true' && matrix.license_type.type == 'commercial' }}
         working-directory: ./
         run: |
-          npm link ../commercial-sdk-internal
+          pnpm link ../commercial-sdk-internal
 
       - name: Build & Package Windows
-        run: npm run dist:${{ matrix.license_type.build_prefix }}:win --quiet
+        run: pnpm run dist:${{ matrix.license_type.build_prefix }}:win
 
       # Retrieve signing secrets and mint a signing access token only after dependencies are installed and the build has finished.
       - name: Log in to Azure for signing

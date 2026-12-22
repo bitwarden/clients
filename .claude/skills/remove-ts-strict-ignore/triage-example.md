@@ -263,7 +263,7 @@ add the missing annotations in the subclass. Check for other subclasses before c
 ## Verification (per ticket)
 
 1. Remove `@ts-strict-ignore` from the affected files
-2. Run: `npx nx lint web` (or `npx nx lint @bitwarden/admin-console`) — no new lint errors
-3. Run: `npx tsc-strict` — no strict type errors (plain `tsc` cannot detect them; see SKILL.md step 2)
-4. Run relevant tests: `npx nx test web --testFile=<path>` for any spec files
+2. Run: `pnpm exec nx lint web` (or `pnpm exec nx lint @bitwarden/admin-console`) — no new lint errors
+3. Run: `pnpm exec tsc-strict` — no strict type errors (plain `tsc` cannot detect them; see SKILL.md step 2)
+4. Run relevant tests: `pnpm exec nx test web --testFile=<path>` for any spec files
 5. For model/view changes, grep for usages and verify callers compile cleanly

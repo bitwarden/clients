@@ -49,7 +49,7 @@ The plugin is included as a development dependency in the project. If you're wor
 clone of the repository, it will be installed when you run:
 
 ```bash
-npm install
+pnpm install
 ```
 
 No additional setup is required to use the generators provided by the plugin.
@@ -70,7 +70,7 @@ generator if there is any amount of value added. If you need to create a new
 generator please do so by running
 
 ```bash
-npx nx generate @nx/plugin:generator libs/nx-plugin/src/generators/your-generator-name-here}
+pnpm exec nx generate @nx/plugin:generator libs/nx-plugin/src/generators/your-generator-name-here}
 ```
 
 This will create a basic generator structure for you to get started with.

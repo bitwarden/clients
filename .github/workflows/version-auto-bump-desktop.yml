@@ -31,6 +31,14 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Set up pnpm with Corepack
+        run: corepack enable && corepack prepare --activate
+
       - name: Get current Desktop version
         id: current-desktop-version
         working-directory: apps/desktop
@@ -47,13 +55,13 @@ jobs:
       - name: Bump Desktop Version - Root
         env:
           VERSION: ${{ steps.calculate-next-desktop-version.outputs.version }}
-        run: npm version --workspace=@bitwarden/desktop --no-git-tag-version "$VERSION"
+        run: pnpm --filter @bitwarden/desktop version "$VERSION" --no-git-tag-version --no-git-checks
 
       - name: Bump Desktop Version - App
         working-directory: apps/desktop/src
         env:
           VERSION: ${{ steps.calculate-next-desktop-version.outputs.version }}
-        run: npm version --no-git-tag-version "$VERSION"
+        run: pnpm version "$VERSION" --no-git-tag-version --no-git-checks
 
       - name: Upload modified files
         id: upload

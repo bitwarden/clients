@@ -1,7 +1,7 @@
 ---
 name: fix-angular-fixmes
 description: Resolves eslint-disable suppression comments throughout the Bitwarden clients codebase by fixing the underlying issue. Use when the user asks to "fix FIXMEs", "fix eslint suppressions", "clean up eslint-disable-next-line", "resolve CL-764", "resolve CL-903", "fix OnPush eslint suppressions", "fix Signals eslint suppressions", or reduce linting suppressions.
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash(npx ng generate:*), Bash(npm run lint:fix), Bash(npm run test)
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash(pnpm exec ng generate:*), Bash(pnpm run lint:fix), Bash(pnpm run test)
 ---
 
 ## Key rules
@@ -271,7 +271,7 @@ try {
 
 This disables ALL rules for the next line, which is always wrong. Steps:
 
-1. Remove the suppression and run `npm run lint:fix` to see which specific rule triggers.
+1. Remove the suppression and run `pnpm run lint:fix` to see which specific rule triggers.
 2. Fix the underlying issue using the appropriate section above.
 3. If the violation truly cannot be fixed (rare), replace the bare disable with a specific named rule.
 
@@ -307,7 +307,7 @@ This disables ALL rules for the next line, which is always wrong. Steps:
 ## Step 3: Validate
 
 ```bash
-npm run lint:fix
+pnpm run lint:fix
 ```
 
-Fix any errors that remain. Run `npm run test` if behaviour-critical code was changed.
+Fix any errors that remain. Run `pnpm run test` if behaviour-critical code was changed.

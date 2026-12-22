@@ -107,13 +107,30 @@ jobs:
         if: steps.gate.outputs.skip == 'false'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          cache: "npm"
-          cache-dependency-path: "**/package-lock.json"
           node-version: ${{ steps.retrieve-node-version.outputs.node_version }}
+
+      - name: Set up pnpm with Corepack
+        if: steps.gate.outputs.skip == 'false'
+        run: corepack enable && corepack prepare --activate
+
+      - name: Get pnpm store path
+        if: steps.gate.outputs.skip == 'false'
+        id: pnpm-store
+        shell: bash
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        if: steps.gate.outputs.skip == 'false'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Install Node dependencies
         if: steps.gate.outputs.skip == 'false'
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       # Agent commits use their own identity so sdk-update.yml's author guard freezes the branch until
       # the fix is reviewed and merged, the same way a human fix commit does. claude-code-action sets
@@ -132,7 +149,7 @@ jobs:
 
           # `set +e` covers the type check alone: a compile break has to reach the agent, not end the job.
           set +e
-          npm run test:types > "$_LOG" 2>&1
+          pnpm run test:types > "$_LOG" 2>&1
           _EXIT=$?
           set -e
 
@@ -164,14 +181,14 @@ jobs:
           prompt: |
             PR #${{ github.event.pull_request.number }} in ${{ github.repository }} bumps the Bitwarden SDK to ${{ steps.gate.outputs.version }}. Evaluate it yourself using the `evaluating-sdk-internal-updates` skill's Identify steps (1-8).
 
-            `bitwarden/sdk-internal` is already cloned as a sibling directory at `${{ github.workspace }}/../sdk-internal`; use it directly, do not re-clone. `npm ci` has already run. A baseline type check has already been run for you and its output is at `${{ steps.baseline.outputs.log }}`; read it rather than running your own baseline. It exited with code ${{ steps.baseline.outputs.exit_code }}. If that code is non-zero and the log contains no TypeScript diagnostics, the type check failed without reporting any break, so the log says nothing about this bump: replace the sticky PR comment with that finding and the tail of the log, and stop without evaluating further.
+            `bitwarden/sdk-internal` is already cloned as a sibling directory at `${{ github.workspace }}/../sdk-internal`; use it directly, do not re-clone. `pnpm install --frozen-lockfile` has already run. A baseline type check has already been run for you and its output is at `${{ steps.baseline.outputs.log }}`; read it rather than running your own baseline. It exited with code ${{ steps.baseline.outputs.exit_code }}. If that code is non-zero and the log contains no TypeScript diagnostics, the type check failed without reporting any break, so the log says nothing about this bump: replace the sticky PR comment with that finding and the tail of the log, and stop without evaluating further.
 
             If step 8 turns up anything to resolve, dispatch a single subagent on the `bitwarden-software-engineer` agent to invoke `Skill(evaluating-sdk-internal-updates)` itself and carry out its Resolve steps (9-10) for every finding in one pass — decide the fix, implement it, and commit on the current branch (already checked out) using `Skill(bitwarden-delivery-tools:committing-changes)` for the message. Hand the subagent all the findings (commit, symbol, call sites for each) so it doesn't redo the investigation, dispatching it once for every finding rather than once per finding. Do not push; the workflow pushes separately. Have it report back the commit SHA and each finding's disposition. Skip the subagent entirely if step 8 finds nothing to resolve.
 
             Once the subagent has reported back — or immediately, if there was nothing to resolve — update the sticky PR comment yourself, replacing it with the step 8 report, structured as: "## SDK bump evaluated" (old → new version and sdk-internal SHA, commit count), "## Compile-time breaks" (found-and-fixed, or "none found"), "## Runtime considerations" (behavioral, serialization or wire-value notes worth flagging; omit the section if there are none), "## Everything else in range — confirmed safe" (brief, one line per commit or group), and "## Commit" (the SHA, or "no commit — nothing needed fixing"). State whether the verifying type check passed. Always post this, even when the conclusion is that nothing needs fixing — the comment is the audit trail that the check ran.
           claude_args: |
             --model opus
-            --allowedTools "Agent,Bash(node .claude/skills/evaluating-sdk-internal-updates/sdk-surface-diff.mjs *),Bash(npm run test:types),Bash(npm run lint:fix),Bash(npm test -- *),Bash(npx prettier *),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(git -C * log *),Bash(git -C * show *),Bash(git -C * diff *),Bash(git add:*),Bash(git commit:*),Bash(git log:*),Bash(git show:*),Bash(git diff:*),Bash(git status:*),Bash(git grep:*),Bash(grep:*),Read,Grep,Glob,Edit,Write,Skill(evaluating-sdk-internal-updates),Skill(writing-client-code),Skill(bitwarden-delivery-tools:committing-changes),mcp__github_comment__update_claude_comment"
+            --allowedTools "Agent,Bash(node .claude/skills/evaluating-sdk-internal-updates/sdk-surface-diff.mjs *),Bash(pnpm run test:types),Bash(pnpm run lint:fix),Bash(pnpm test *),Bash(pnpm exec prettier *),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(git -C * log *),Bash(git -C * show *),Bash(git -C * diff *),Bash(git add:*),Bash(git commit:*),Bash(git log:*),Bash(git show:*),Bash(git diff:*),Bash(git status:*),Bash(git grep:*),Bash(grep:*),Read,Grep,Glob,Edit,Write,Skill(evaluating-sdk-internal-updates),Skill(writing-client-code),Skill(bitwarden-delivery-tools:committing-changes),mcp__github_comment__update_claude_comment"
             --disallowedTools "Read(**/.git/**),Edit(**/.git/**),Write(**/.git/**),Edit(.github/**),Write(.github/**),Edit(.claude/**),Write(.claude/**)"
 
       - name: Push any resolved fix
@@ -180,7 +197,7 @@ jobs:
           _BRANCH_NAME: ${{ github.event.pull_request.head.ref }}
           _TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-          # --untracked-files=no is required: npm leaves untracked, non-gitignored paths that a bare
+          # --untracked-files=no is required: the install leaves untracked, non-gitignored paths that a bare
           # --porcelain would report, tripping this guard.
           if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
             echo "::error::Claude left uncommitted changes to tracked files; nothing was pushed."

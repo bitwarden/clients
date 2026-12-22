@@ -24,8 +24,9 @@ module.exports = {
   testEnvironment: path.resolve(__dirname, "jsdom-configurable.environment.ts"),
 
   // oauth4webapi is ESM-only; allow jest-preset-angular's transformer to compile it.
+  // `\.pnpm/` skips the store segment of pnpm paths so the rule applies to the package itself.
   transformIgnorePatterns: [
-    "node_modules/(?!(.*\\.mjs$|@angular/common/locales/.*\\.js$|oauth4webapi/.*))",
+    "node_modules/(?!(\\.pnpm/|.*\\.mjs$|@angular/common/locales/.*\\.js$|oauth4webapi/.*))",
   ],
 
   setupFiles: [path.resolve(__dirname, "polyfill-node-globals.ts")],

@@ -300,14 +300,28 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          cache: 'npm'
-          cache-dependency-path: '**/package-lock.json'
           node-version: ${{ env._NODE_VERSION }}
+
+      - name: Set up pnpm with Corepack
+        run: corepack enable && corepack prepare --activate
+
+      - name: Get pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Print environment
         run: |
           node --version
-          npm --version
+          pnpm --version
 
       - name: Download browser source
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -322,7 +336,7 @@ jobs:
           rm "${_SOURCE_ARCHIVE_NAME_PREFIX}browser-source.zip"
 
       - name: NPM setup
-        run: npm ci
+        run: pnpm install --frozen-lockfile
         working-directory: browser-source/
 
       - name: Remove commercial packages
@@ -346,7 +360,7 @@ jobs:
       - name: Override SDK
         if: ${{ inputs.sdk_branch != '' && matrix.license_type.type != 'commercial' }}
         working-directory: browser-source/
-        run: npm link ../sdk-internal
+        run: pnpm link ../sdk-internal
 
       - name: Download Commercial SDK Artifacts
         if: ${{ inputs.sdk_branch != '' && matrix.license_type.type == 'commercial' }}
@@ -364,7 +378,7 @@ jobs:
       - name: Override Commercial SDK
         if: ${{ inputs.sdk_branch != '' && matrix.license_type.type == 'commercial' }}
         working-directory: browser-source/
-        run: npm link ../commercial-sdk-internal
+        run: pnpm link ../commercial-sdk-internal
 
       - name: Check source file size
         if: ${{ startsWith(matrix.browser.name, 'firefox') }}
@@ -394,7 +408,7 @@ jobs:
       - name: Build extension
         env:
           BETA_NUMBER: ${{ needs.setup.outputs.beta_number }}
-        run: npm run ${{matrix.license_type.npm_command_prefix}}${{ matrix.browser.npm_command_suffix }}
+        run: pnpm run ${{matrix.license_type.npm_command_prefix}}${{ matrix.browser.npm_command_suffix }}
         working-directory: browser-source/apps/browser
 
       - name: Upload extension artifact
@@ -406,7 +420,7 @@ jobs:
 
       - name: Package dev extension
         if: ${{ matrix.browser.archive_name_dev != '' }}
-        run: npm run ${{ matrix.license_type.npm_package_dev_prefix }}${{ matrix.browser.npm_command_suffix }}
+        run: pnpm run ${{ matrix.license_type.npm_package_dev_prefix }}${{ matrix.browser.npm_command_suffix }}
         working-directory: browser-source/apps/browser
 
       - name: Upload dev extension artifact
@@ -457,14 +471,28 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          cache: 'npm'
-          cache-dependency-path: '**/package-lock.json'
           node-version: ${{ env._NODE_VERSION }}
+
+      - name: Set up pnpm with Corepack
+        run: corepack enable && corepack prepare --activate
+
+      - name: Get pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Print environment
         run: |
           node --version
-          npm --version
+          pnpm --version
 
       - name: Log in to Azure
         uses: bitwarden/gh-actions/azure-login@main
@@ -534,7 +562,7 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" build.keychain
 
       - name: NPM setup
-        run: npm ci
+        run: pnpm install --frozen-lockfile
         working-directory: ./
 
       - name: Remove commercial packages
@@ -559,7 +587,7 @@ jobs:
         if: ${{ inputs.sdk_branch != '' && matrix.license_type.type != 'commercial' }}
         working-directory: ./
         run: |
-          npm link ../sdk-internal
+          pnpm link ../sdk-internal
 
       - name: Download Commercial SDK Artifacts
         if: ${{ inputs.sdk_branch != '' && matrix.license_type.type == 'commercial' }}
@@ -578,10 +606,10 @@ jobs:
         if: ${{ inputs.sdk_branch != '' && matrix.license_type.type == 'commercial' }}
         working-directory: ./
         run: |
-          npm link ../commercial-sdk-internal
+          pnpm link ../commercial-sdk-internal
 
       - name: Build Safari extension
-        run: npm run ${{matrix.license_type.npm_command_prefix}}safari
+        run: pnpm run ${{matrix.license_type.npm_command_prefix}}safari
         working-directory: apps/browser
 
       - name: Zip Safari build artifact

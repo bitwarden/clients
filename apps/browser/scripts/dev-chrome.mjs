@@ -25,7 +25,7 @@ const BROWSER_DIR = resolve(SCRIPT_DIR, "..");
 const BUILD_DIR = join(BROWSER_DIR, "build");
 const REPO_ROOT = resolve(BROWSER_DIR, "../..");
 
-// Shared with `npm run debug:desktop`, which writes the desktop client's native messaging
+// Shared with `pnpm run debug:desktop`, which writes the desktop client's native messaging
 // manifest into this profile so the two debug instances can reach each other.
 const PROFILE_DIR = join(REPO_ROOT, ".debug", "chrome-profile");
 
@@ -43,7 +43,7 @@ const SERVICE_WORKER = "service_worker";
 const EXTENSION_SCHEME = "chrome-extension://";
 
 const BUILD_SCRIPT = "build:chrome";
-const NPM = process.platform === "win32" ? "npm.cmd" : "npm";
+const PNPM = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
 
 const require = createRequire(import.meta.url);
 
@@ -64,7 +64,8 @@ function loadDeps() {
   } catch {
     throw new Error(
       "Missing dev dependencies. Install them first:\n" +
-        "  npm install --no-save puppeteer-core @puppeteer/browsers",
+        "  pnpm add -w -D puppeteer-core @puppeteer/browsers\n" +
+        "(Do not commit the resulting package.json or pnpm-lock.yaml changes.)",
     );
   }
 }
@@ -73,7 +74,7 @@ function loadDeps() {
 function build() {
   console.log("Building extension...");
 
-  const result = spawnSync(NPM, ["run", BUILD_SCRIPT], {
+  const result = spawnSync(PNPM, ["run", BUILD_SCRIPT], {
     cwd: BROWSER_DIR,
     stdio: "inherit",
     shell: process.platform === "win32",
@@ -84,7 +85,7 @@ function build() {
   }
 
   if (result.status !== 0) {
-    throw new Error(`npm run ${BUILD_SCRIPT} failed.`);
+    throw new Error(`pnpm run ${BUILD_SCRIPT} failed.`);
   }
 }
 

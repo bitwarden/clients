@@ -37,7 +37,7 @@ process.env.NODE_ENV = "development";
 
 const INSPECT_FLAG = "--inspect=5858";
 
-// `npm run electron` in this checkout runs the very same Electron binary (electron/cli.js just
+// `pnpm run electron` in this checkout runs the very same Electron binary (electron/cli.js just
 // spawns `require("electron")`) with the same debug ports, so neither the binary path nor a port
 // can tell the two sessions apart. This marker is what killStrayClients matches on. The main
 // process only ever scans argv for known flags, so an extra one is inert.
@@ -56,7 +56,7 @@ function watchCommand(configName) {
 
 function killStrayClients() {
   try {
-    // Match on the marker, not just the binary: a plain `npm run electron` session runs the
+    // Match on the marker, not just the binary: a plain `pnpm run electron` session runs the
     // same binary against the real app data dir and must be left alone.
     execFileSync("pkill", ["-9", "-f", `${electronBinary}.*${DEBUG_MARKER}`]);
   } catch {
@@ -73,7 +73,7 @@ const { commands } = concurrently(
   [
     {
       name: "Main",
-      command: `npm run build-native -- --features=file_secure_storage && ${watchCommand("main")}`,
+      command: `pnpm run build-native --features=file_secure_storage && ${watchCommand("main")}`,
       prefixColor: "yellow",
     },
     {
@@ -88,7 +88,7 @@ const { commands } = concurrently(
     },
     {
       name: "Elec",
-      command: `npx wait-on ./build/main.js ./build/index.html ./build/app/main.js && ${EXEC}"${electronBinary}" --no-sandbox ${INSPECT_FLAG} --remote-debugging-port=9222 ${DEBUG_MARKER} ${args.join(
+      command: `pnpm exec wait-on ./build/main.js ./build/index.html ./build/app/main.js && ${EXEC}"${electronBinary}" --no-sandbox ${INSPECT_FLAG} --remote-debugging-port=9222 ${DEBUG_MARKER} ${args.join(
         " ",
       )} ./build`,
       prefixColor: "green",

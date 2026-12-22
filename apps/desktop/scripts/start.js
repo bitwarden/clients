@@ -10,22 +10,22 @@ concurrently(
   [
     {
       name: "Main",
-      command: "npm run build:main:watch",
+      command: "pnpm run build:main:watch",
       prefixColor: "yellow",
     },
     {
       name: "Prel",
-      command: "npm run build:preload:watch",
+      command: "pnpm run build:preload:watch",
       prefixColor: "magenta",
     },
     {
       name: "Rend",
-      command: "npm run build:renderer:watch",
+      command: "pnpm run build:renderer:watch",
       prefixColor: "cyan",
     },
     {
       name: "Elec",
-      command: `npx wait-on ./build/main.js ./build/index.html ./build/app/main.js && npx electron --no-sandbox --inspect=5858 --remote-debugging-port=9222 ${args.join(
+      command: `pnpm exec wait-on ./build/main.js ./build/index.html ./build/app/main.js && pnpm exec electron --no-sandbox --inspect=5858 --remote-debugging-port=9222 ${args.join(
         " ",
       )} ./build --watch`,
       prefixColor: "green",

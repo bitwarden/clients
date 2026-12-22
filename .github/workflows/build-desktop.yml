@@ -235,9 +235,23 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          cache: 'npm'
-          cache-dependency-path: '**/package-lock.json'
           node-version: ${{ env._NODE_VERSION }}
+
+      - name: Set up pnpm with Corepack
+        run: corepack enable && corepack prepare --activate
+
+      - name: Get pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -257,12 +271,12 @@ jobs:
       - name: Print environment
         run: |
           node --version
-          npm --version
+          pnpm --version
           snap --version
           snapcraft --version || echo 'snapcraft unavailable'
 
       - name: Install Node dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
         working-directory: ./
 
       - name: Download SDK Artifacts
@@ -283,7 +297,7 @@ jobs:
         working-directory: ./
         run: |
           ls -l ../
-          npm link ../sdk-internal
+          pnpm link ../sdk-internal
 
       - name: Download Commercial SDK Artifacts
         if: ${{ inputs.sdk_branch != '' && matrix.license_type == 'commercial' }}
@@ -302,7 +316,7 @@ jobs:
         if: ${{ inputs.sdk_branch != '' && matrix.license_type == 'commercial' }}
         working-directory: ./
         run: |
-          npm link ../commercial-sdk-internal
+          pnpm link ../commercial-sdk-internal
 
       - name: Cache Native Module
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -313,7 +327,7 @@ jobs:
             apps/desktop/desktop_native/dist/*
             ${{ env.RUNNER_TEMP }}/.cargo/registry
             ${{ env.RUNNER_TEMP }}/.cargo/git
-          key: rust-${{ runner.os }}-${{ hashFiles('apps/desktop/desktop_native/**/*', 'package-lock.json') }}
+          key: rust-${{ runner.os }}-${{ hashFiles('apps/desktop/desktop_native/**/*', 'pnpm-lock.yaml') }}
 
       - name: Build Native Module
         if: steps.cache.outputs.cache-hit != 'true'
@@ -336,7 +350,7 @@ jobs:
           mv electron-builder.json.tmp electron-builder.json
 
       - name: Build application
-        run: npm run dist:${{ matrix.variant }}:lin
+        run: pnpm run dist:${{ matrix.variant }}:lin
 
       - name: Upload tar.gz artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -384,7 +398,7 @@ jobs:
         working-directory: apps/desktop
         run: |
           sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-          sudo npm run pack:lin:flatpak
+          sudo env "PATH=$PATH" pnpm run pack:lin:flatpak
 
       - name: Upload flatpak artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -430,9 +444,23 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          cache: 'npm'
-          cache-dependency-path: '**/package-lock.json'
           node-version: ${{ env._NODE_VERSION }}
+
+      - name: Set up pnpm with Corepack
+        run: corepack enable && corepack prepare --activate
+
+      - name: Get pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -459,12 +487,12 @@ jobs:
       - name: Print environment
         run: |
           node --version
-          npm --version
+          pnpm --version
           snap --version
           snapcraft --version
 
       - name: Install Node dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
         working-directory: ./
 
       - name: Download SDK Artifacts
@@ -485,7 +513,7 @@ jobs:
         working-directory: ./
         run: |
           ls -l ../
-          npm link ../sdk-internal
+          pnpm link ../sdk-internal
 
       - name: Download Commercial SDK Artifacts
         if: ${{ inputs.sdk_branch != '' && matrix.license_type == 'commercial' }}
@@ -504,7 +532,7 @@ jobs:
         if: ${{ inputs.sdk_branch != '' && matrix.license_type == 'commercial' }}
         working-directory: ./
         run: |
-          npm link ../commercial-sdk-internal
+          pnpm link ../commercial-sdk-internal
 
       - name: Cache Native Module
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -515,7 +543,7 @@ jobs:
             apps/desktop/desktop_native/dist/*
             ${{ env.RUNNER_TEMP }}/.cargo/registry
             ${{ env.RUNNER_TEMP }}/.cargo/git
-          key: rust-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/desktop/desktop_native/**/*', 'package-lock.json') }}
+          key: rust-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('apps/desktop/desktop_native/**/*', 'pnpm-lock.yaml') }}
 
       - name: Build Native Module
         if: steps.cache.outputs.cache-hit != 'true'
@@ -551,7 +579,7 @@ jobs:
           # Snapcraft environment variables to bypass LXD requirement on ARM64
           SNAPCRAFT_BUILD_ENVIRONMENT: host
           USE_SYSTEM_FPM: true
-        run: npm run dist:${{ matrix.variant }}:lin:arm64
+        run: pnpm run dist:${{ matrix.variant }}:lin:arm64
 
       - name: Upload .snap artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -571,7 +599,7 @@ jobs:
         working-directory: apps/desktop
         run: |
           sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-          sudo npm run pack:lin:flatpak
+          sudo env "PATH=$PATH" pnpm run pack:lin:flatpak
 
       - name: Upload flatpak artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -617,9 +645,23 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          cache: 'npm'
-          cache-dependency-path: '**/package-lock.json'
           node-version: ${{ env._NODE_VERSION }}
+
+      - name: Set up pnpm with Corepack
+        run: corepack enable && corepack prepare --activate
+
+      - name: Get pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -634,12 +676,12 @@ jobs:
       - name: Print environment
         run: |
           node --version
-          npm --version
+          pnpm --version
           choco --version
           rustup show
 
       - name: Install Node dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
         working-directory: ./
 
       - name: Download SDK Artifacts
@@ -660,7 +702,7 @@ jobs:
         working-directory: ./
         run: |
           ls -l ../
-          npm link ../sdk-internal
+          pnpm link ../sdk-internal
 
       - name: Download Commercial SDK Artifacts
         if: ${{ inputs.sdk_branch != '' && needs.setup.outputs.has_secrets == 'true' && matrix.license_type == 'commercial' }}
@@ -679,7 +721,7 @@ jobs:
         if: ${{ inputs.sdk_branch != '' && needs.setup.outputs.has_secrets == 'true' && matrix.license_type == 'commercial' }}
         working-directory: ./
         run: |
-          npm link ../commercial-sdk-internal
+          pnpm link ../commercial-sdk-internal
 
       - name: Cache Native Module
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -688,7 +730,7 @@ jobs:
           path: |
             apps/desktop/desktop_native/napi/*.node
             apps/desktop/desktop_native/dist/*
-          key: rust-${{ runner.os }}-${{ hashFiles('apps/desktop/desktop_native/**/*', 'package-lock.json') }}
+          key: rust-${{ runner.os }}-${{ hashFiles('apps/desktop/desktop_native/**/*', 'pnpm-lock.yaml') }}
 
       - name: Build Native Module
         if: steps.cache.outputs.cache-hit != 'true'
@@ -698,7 +740,7 @@ jobs:
         run: node build.js cross-platform "$env:MODE"
 
       - name: Build
-        run: npm run build:${{ matrix.variant }}
+        run: pnpm run build:${{ matrix.variant }}
 
       # Retrieve signing secrets and mint a signing access token only after dependencies are installed and the build has finished.
       - name: Log in to Azure for signing
@@ -759,7 +801,7 @@ jobs:
       - name: Pack
         if: ${{ needs.setup.outputs.has_secrets == 'false' }}
         run: |
-          npm run pack:win
+          pnpm run pack:win
 
       - name: Pack & Sign
         if: ${{ needs.setup.outputs.has_secrets == 'true' }}
@@ -769,7 +811,7 @@ jobs:
           SIGNING_ACCESS_TOKEN: ${{ steps.signing-token.outputs.token }}
           SIGNING_CERT_NAME: ${{ steps.retrieve-secrets.outputs.CODE-SIGNING-CERT-NAME }}
         run: |
-          npm run pack:win
+          pnpm run pack:win
 
       - name: Verify helper exe thumbprint matches hardcoded value
         if: ${{ needs.setup.outputs.has_secrets == 'true' }}
@@ -1042,9 +1084,23 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          cache: 'npm'
-          cache-dependency-path: '**/package-lock.json'
           node-version: ${{ env._NODE_VERSION }}
+
+      - name: Set up pnpm with Corepack
+        run: corepack enable && corepack prepare --activate
+
+      - name: Get pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -1059,12 +1115,12 @@ jobs:
       - name: Print environment
         run: |
           node --version
-          npm --version
+          pnpm --version
           choco --version
           rustup show
 
       - name: Install Node dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
         working-directory: ./
 
       - name: Download SDK Artifacts
@@ -1085,7 +1141,7 @@ jobs:
         working-directory: ./
         run: |
           ls -l ../
-          npm link ../sdk-internal
+          pnpm link ../sdk-internal
 
       - name: Download Commercial SDK Artifacts
         if: ${{ inputs.sdk_branch != '' && needs.setup.outputs.has_secrets == 'true' && matrix.license_type == 'commercial' }}
@@ -1104,7 +1160,7 @@ jobs:
         if: ${{ inputs.sdk_branch != '' && needs.setup.outputs.has_secrets == 'true' && matrix.license_type == 'commercial' }}
         working-directory: ./
         run: |
-          npm link ../commercial-sdk-internal
+          pnpm link ../commercial-sdk-internal
 
       - name: Cache Native Module
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -1113,7 +1169,7 @@ jobs:
           path: |
             apps/desktop/desktop_native/napi/*.node
             apps/desktop/desktop_native/dist/*
-          key: rust-${{ runner.os }}-${{ hashFiles('apps/desktop/desktop_native/**/*', 'package-lock.json') }}
+          key: rust-${{ runner.os }}-${{ hashFiles('apps/desktop/desktop_native/**/*', 'pnpm-lock.yaml') }}
 
       - name: Build Native Module
         if: steps.cache.outputs.cache-hit != 'true'
@@ -1125,7 +1181,7 @@ jobs:
       - name: Build
         env:
           CHANNEL: beta
-        run: npm run build:${{ matrix.variant }}
+        run: pnpm run build:${{ matrix.variant }}
 
       # pack:win:beta stamps BETA_PACKAGE_VERSION into the built package.json, which
       # electron-builder reads for artifact names and the channel file. The `-beta.N`
@@ -1190,7 +1246,7 @@ jobs:
         if: ${{ needs.setup.outputs.has_secrets == 'false' }}
         env:
           BETA_PACKAGE_VERSION: ${{ env._PACKAGE_VERSION }}
-        run: npm run pack:win:beta
+        run: pnpm run pack:win:beta
 
       - name: Pack & Sign
         if: ${{ needs.setup.outputs.has_secrets == 'true' }}
@@ -1200,7 +1256,7 @@ jobs:
           SIGNING_VAULT_URL: ${{ steps.retrieve-secrets.outputs.CODE-SIGNING-VAULT-URL }}
           SIGNING_ACCESS_TOKEN: ${{ steps.signing-token.outputs.token }}
           SIGNING_CERT_NAME: ${{ steps.retrieve-secrets.outputs.CODE-SIGNING-CERT-NAME }}
-        run: npm run pack:win:beta
+        run: pnpm run pack:win:beta
 
       - name: Verify helper exe thumbprint matches hardcoded value
         if: ${{ needs.setup.outputs.has_secrets == 'true' }}
@@ -1411,9 +1467,23 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          cache: 'npm'
-          cache-dependency-path: '**/package-lock.json'
           node-version: ${{ env._NODE_VERSION }}
+
+      - name: Set up pnpm with Corepack
+        run: corepack enable && corepack prepare --activate
+
+      - name: Get pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -1433,7 +1503,7 @@ jobs:
       - name: Print environment
         run: |
           node --version
-          npm --version
+          pnpm --version
           rustup show
           echo "GitHub ref: $GITHUB_REF"
           echo "GitHub event: $GITHUB_EVENT"
@@ -1556,7 +1626,7 @@ jobs:
           "### MacOS build number: $env:BUILD_NUMBER" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
       - name: Install Node dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
         working-directory: ./
 
       - name: Download SDK Artifacts
@@ -1577,7 +1647,7 @@ jobs:
         working-directory: ./
         run: |
           ls -l ../
-          npm link ../sdk-internal
+          pnpm link ../sdk-internal
 
       - name: Download Commercial SDK Artifacts
         if: ${{ inputs.sdk_branch != '' && needs.setup.outputs.has_secrets == 'true' && matrix.license_type == 'commercial' }}
@@ -1596,7 +1666,7 @@ jobs:
         if: ${{ inputs.sdk_branch != '' && needs.setup.outputs.has_secrets == 'true' && matrix.license_type == 'commercial' }}
         working-directory: ./
         run: |
-          npm link ../commercial-sdk-internal
+          pnpm link ../commercial-sdk-internal
 
       - name: Cache Native Module
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -1605,7 +1675,7 @@ jobs:
           path: |
             apps/desktop/desktop_native/napi/*.node
             apps/desktop/desktop_native/dist/*
-          key: rust-${{ runner.os }}-${{ hashFiles('apps/desktop/desktop_native/**/*', 'package-lock.json') }}
+          key: rust-${{ runner.os }}-${{ hashFiles('apps/desktop/desktop_native/**/*', 'pnpm-lock.yaml') }}
 
       - name: Build Native Module
         if: steps.cache.outputs.cache-hit != 'true'
@@ -1615,7 +1685,7 @@ jobs:
         run: node build.js cross-platform "$MODE"
 
       - name: Build application (dev)
-        run: npm run build:${{ matrix.variant }}
+        run: pnpm run build:${{ matrix.variant }}
 
   browser-build:
     name: Browser Build
@@ -1671,9 +1741,23 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          cache: 'npm'
-          cache-dependency-path: '**/package-lock.json'
           node-version: ${{ env._NODE_VERSION }}
+
+      - name: Set up pnpm with Corepack
+        run: corepack enable && corepack prepare --activate
+
+      - name: Get pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -1693,7 +1777,7 @@ jobs:
       - name: Print environment
         run: |
           node --version
-          npm --version
+          pnpm --version
           rustup show
           echo "GitHub ref: $GITHUB_REF"
           echo "GitHub event: $GITHUB_EVENT"
@@ -1724,7 +1808,7 @@ jobs:
           Write-Output "### MacOS GitHub build number: $env:BUILD_NUMBER"
 
       - name: Install Node dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
         working-directory: ./
 
       - name: Download SDK Artifacts
@@ -1745,7 +1829,7 @@ jobs:
         working-directory: ./
         run: |
           ls -l ../
-          npm link ../sdk-internal
+          pnpm link ../sdk-internal
 
       - name: Download Commercial SDK Artifacts
         if: ${{ inputs.sdk_branch != '' && matrix.license_type == 'commercial' }}
@@ -1764,7 +1848,7 @@ jobs:
         if: ${{ inputs.sdk_branch != '' && matrix.license_type == 'commercial' }}
         working-directory: ./
         run: |
-          npm link ../commercial-sdk-internal
+          pnpm link ../commercial-sdk-internal
 
       - name: Cache Native Module
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -1773,7 +1857,7 @@ jobs:
           path: |
             apps/desktop/desktop_native/napi/*.node
             apps/desktop/desktop_native/dist/*
-          key: rust-${{ runner.os }}-${{ hashFiles('apps/desktop/desktop_native/**/*', 'package-lock.json') }}
+          key: rust-${{ runner.os }}-${{ hashFiles('apps/desktop/desktop_native/**/*', 'pnpm-lock.yaml') }}
 
       - name: Build Native Module
         if: steps.cache.outputs.cache-hit != 'true'
@@ -1784,7 +1868,7 @@ jobs:
 
       - name: Build
         if: steps.build-cache.outputs.cache-hit != 'true'
-        run: npm run build:${{ matrix.variant }}
+        run: pnpm run build:${{ matrix.variant }}
 
       - name: Download Browser artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -1913,7 +1997,7 @@ jobs:
           APP_STORE_CONNECT_AUTH_KEY_ID: ${{ steps.get-kv-secrets.outputs.APP-STORE-CONNECT-AUTH-ID }}
           APP_STORE_CONNECT_AUTH_KEY_PATH: ${{ steps.setup-auth-key.outputs.auth-key-path }}
           CSC_FOR_PULL_REQUEST: true
-        run: npm run pack:mac
+        run: pnpm run pack:mac
 
       - name: Upload .zip artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1980,9 +2064,23 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          cache: 'npm'
-          cache-dependency-path: '**/package-lock.json'
           node-version: ${{ env._NODE_VERSION }}
+
+      - name: Set up pnpm with Corepack
+        run: corepack enable && corepack prepare --activate
+
+      - name: Get pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -2002,14 +2100,14 @@ jobs:
       - name: Print environment
         run: |
           node --version
-          npm --version
+          pnpm --version
           rustup show
           echo "GitHub ref: $GITHUB_REF"
           echo "GitHub event: $GITHUB_EVENT"
           xcodebuild -showsdks
 
       - name: Install Node dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
         working-directory: ./
 
       - name: Download SDK Artifacts
@@ -2030,7 +2128,7 @@ jobs:
         working-directory: ./
         run: |
           ls -l ../
-          npm link ../sdk-internal
+          pnpm link ../sdk-internal
 
       - name: Download Commercial SDK Artifacts
         if: ${{ inputs.sdk_branch != '' && matrix.license_type == 'commercial' }}
@@ -2049,7 +2147,7 @@ jobs:
         if: ${{ inputs.sdk_branch != '' && matrix.license_type == 'commercial' }}
         working-directory: ./
         run: |
-          npm link ../commercial-sdk-internal
+          pnpm link ../commercial-sdk-internal
 
       - name: Cache Native Module
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -2058,7 +2156,7 @@ jobs:
           path: |
             apps/desktop/desktop_native/napi/*.node
             apps/desktop/desktop_native/dist/*
-          key: rust-${{ runner.os }}-${{ hashFiles('apps/desktop/desktop_native/**/*', 'package-lock.json') }}
+          key: rust-${{ runner.os }}-${{ hashFiles('apps/desktop/desktop_native/**/*', 'pnpm-lock.yaml') }}
 
       - name: Build Native Module
         if: steps.cache.outputs.cache-hit != 'true'
@@ -2070,7 +2168,7 @@ jobs:
       - name: Build
         env:
           CHANNEL: beta
-        run: npm run build:${{ matrix.variant }}
+        run: pnpm run build:${{ matrix.variant }}
 
       # Retrieve signing secrets only after dependencies are installed and the build has finished.
       - name: Log in to Azure
@@ -2182,7 +2280,7 @@ jobs:
           # Skip notarization to save our daily Apple notarization quota while the macOS beta
           # isn't being distributed. Remove before shipping a macOS beta release.
           APPLE_NOTARIZE: false
-        run: npm run pack:mac:beta
+        run: pnpm run pack:mac:beta
 
       - name: Upload .zip artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -2250,9 +2348,23 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          cache: 'npm'
-          cache-dependency-path: '**/package-lock.json'
           node-version: ${{ env._NODE_VERSION }}
+
+      - name: Set up pnpm with Corepack
+        run: corepack enable && corepack prepare --activate
+
+      - name: Get pnpm store path
+        id: pnpm-store
+        shell: bash
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: pnpm-store-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            pnpm-store-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -2272,7 +2384,7 @@ jobs:
       - name: Print environment
         run: |
           node --version
-          npm --version
+          pnpm --version
           rustup show
           echo "GitHub ref: $GITHUB_REF"
           echo "GitHub event: $GITHUB_EVENT"
@@ -2304,7 +2416,7 @@ jobs:
           Write-Output "### MacOS App Store build number: $env:BUILD_NUMBER"
 
       - name: Install Node dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
         working-directory: ./
 
       - name: Download SDK Artifacts
@@ -2325,7 +2437,7 @@ jobs:
         working-directory: ./
         run: |
           ls -l ../
-          npm link ../sdk-internal
+          pnpm link ../sdk-internal
 
       - name: Download Commercial SDK Artifacts
         if: ${{ inputs.sdk_branch != '' && matrix.license_type == 'commercial' }}
@@ -2344,7 +2456,7 @@ jobs:
         if: ${{ inputs.sdk_branch != '' && matrix.license_type == 'commercial' }}
         working-directory: ./
         run: |
-          npm link ../commercial-sdk-internal
+          pnpm link ../commercial-sdk-internal
 
       - name: Cache Native Module
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -2353,7 +2465,7 @@ jobs:
           path: |
             apps/desktop/desktop_native/napi/*.node
             apps/desktop/desktop_native/dist/*
-          key: rust-${{ runner.os }}-${{ hashFiles('apps/desktop/desktop_native/**/*', 'package-lock.json') }}
+          key: rust-${{ runner.os }}-${{ hashFiles('apps/desktop/desktop_native/**/*', 'pnpm-lock.yaml') }}
 
       - name: Build Native Module
         if: steps.cache.outputs.cache-hit != 'true'
@@ -2364,7 +2476,7 @@ jobs:
 
       - name: Build
         if: steps.build-cache.outputs.cache-hit != 'true'
-        run: npm run build:${{ matrix.variant }}
+        run: pnpm run build:${{ matrix.variant }}
 
       - name: Download Browser artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -2484,7 +2596,7 @@ jobs:
           APP_STORE_CONNECT_AUTH_KEY_ID: ${{ steps.get-kv-secrets.outputs.APP-STORE-CONNECT-AUTH-ID }}
           APP_STORE_CONNECT_AUTH_KEY_PATH: ${{ steps.setup-auth-key.outputs.auth-key-path }}
           CSC_FOR_PULL_REQUEST: true
-        run: npm run pack:mac:mas
+        run: pnpm run pack:mac:mas
 
       - name: Create MacOS App Store build number artifact
         shell: pwsh
