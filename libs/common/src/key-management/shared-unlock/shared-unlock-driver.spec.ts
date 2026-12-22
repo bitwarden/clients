@@ -5,6 +5,8 @@ import { LockService, UnlockService } from "@bitwarden/unlock";
 
 import { FakeStateProvider, mockAccountServiceWith } from "../../../spec";
 import { AccountService } from "../../auth/abstractions/account.service";
+import { AuthService } from "../../auth/abstractions/auth.service";
+import { AuthenticationStatus } from "../../auth/enums/authentication-status";
 import { EnvironmentService } from "../../platform/abstractions/environment.service";
 import { PlatformUtilsService } from "../../platform/abstractions/platform-utils.service";
 import { asUuid } from "../../platform/abstractions/sdk/sdk.service";
@@ -20,11 +22,13 @@ describe("JsSharedUnlockDriver", () => {
   const activeAt = 1_700_000_100_000;
 
   let accountService: MockProxy<AccountService>;
+  let authService: MockProxy<AuthService>;
   let stateProvider: FakeStateProvider;
   let driver: JsSharedUnlockDriver;
 
   beforeEach(() => {
     accountService = mock<AccountService>();
+    authService = mock<AuthService>();
     stateProvider = new FakeStateProvider(mockAccountServiceWith(userId));
     driver = new JsSharedUnlockDriver(
       accountService,
@@ -34,7 +38,23 @@ describe("JsSharedUnlockDriver", () => {
       mock<VaultTimeoutSettingsService>(),
       mock<EnvironmentService>(),
       stateProvider,
+      authService,
     );
+  });
+
+  describe("list_users", () => {
+    const lockedUserId = "00000000-0000-0000-0000-000000000002" as UserId;
+    const loggedOutUserId = "00000000-0000-0000-0000-000000000003" as UserId;
+
+    it("returns locked and unlocked users, but not logged-out ones", async () => {
+      authService.authStatuses$ = of({
+        [userId]: AuthenticationStatus.Unlocked,
+        [lockedUserId]: AuthenticationStatus.Locked,
+        [loggedOutUserId]: AuthenticationStatus.LoggedOut,
+      });
+
+      await expect(driver.list_users()).resolves.toEqual([userId, lockedUserId]);
+    });
   });
 
   describe("last manual lock", () => {
