@@ -25,7 +25,6 @@ import { PremiumTrialBerry, PremiumTrialBerryService } from "./premium-trial-ber
   template: `
     <ng-content></ng-content>
     @if (visible()) {
-      <!-- Decorative: pinned to the button's top end corner and hidden from screen readers. -->
       <bit-berry
         type="status"
         variant="premium"

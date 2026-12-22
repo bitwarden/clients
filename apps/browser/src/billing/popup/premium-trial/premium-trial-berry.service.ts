@@ -63,7 +63,7 @@ export const PREMIUM_TRIAL_BERRIES_CLEARED = new UserKeyDefinition<PremiumTrialB
  * shown, the Send tab and "Create Send" once theirs has. Dots show one step after another, not all
  * at once: the next step's dots wait until the one before has gone. A dot goes when the user
  * selects what it sits on, or tries the feature. Import items' dot also goes once the vault has
- * items, since a user with items never sees the empty vault it sits on.
+ * items.
  */
 @Injectable({ providedIn: "root" })
 export class PremiumTrialBerryService {
