@@ -38,10 +38,9 @@ import { GlobalStateProvider } from "@bitwarden/state";
 import { LockService } from "@bitwarden/unlock";
 import { CoachmarkService, Vfo1TourCalloutService } from "@bitwarden/vault";
 
-import { UpgradeFlowService } from "../billing/individual/upgrade/services/upgrade-flow.service";
-
-import { ProductSwitcherService } from "./product-switcher/shared/product-switcher.service";
-import { WebSideNavComponent } from "./web-side-nav.component";
+import { ProductSwitcherService } from "../../layouts/product-switcher/shared/product-switcher.service";
+import { WebSideNavComponent } from "../../layouts/web-side-nav.component";
+import { UpgradeFlowService } from "../individual/upgrade/services/upgrade-flow.service";
 
 // A fixed date keeps the stories identical from one run to the next.
 const END_DATE = new Date("2027-01-31T08:30:00.000Z");
@@ -116,7 +115,7 @@ const translations: Record<string, string> = {
 };
 
 export default {
-  title: "Web/Side Nav/Premium Trial Pill",
+  title: "Billing/Premium Trial Pill",
   component: WebSideNavComponent,
   parameters: {
     docs: {

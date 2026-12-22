@@ -1,9 +1,8 @@
 import { AsyncPipe } from "@angular/common";
 import { ChangeDetectionStrategy, Component, inject, input } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { combineLatest, map, switchMap } from "rxjs";
+import { switchMap } from "rxjs";
 
-import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import {
@@ -43,19 +42,9 @@ export class WebSideNavComponent {
   private readonly productSwitcherService = inject(ProductSwitcherService);
   private readonly accountService = inject(AccountService);
   private readonly tourCalloutService = inject(Vfo1TourCalloutService);
-  private readonly premiumTrialEndPromptService = inject(PremiumTrialEndPromptService);
 
-  /** Whether to show the upgrade callout. Not while a trial end is pending. */
-  protected readonly shouldShowPremiumUpgradeButton$ = this.accountService.activeAccount$.pipe(
-    getUserId,
-    switchMap((userId) =>
-      combineLatest([
-        this.productSwitcherService.shouldShowPremiumUpgradeButton$,
-        this.premiumTrialEndPromptService.trialEndPending$(userId),
-      ]),
-    ),
-    map(([shouldShow, trialEndPending]) => shouldShow && !trialEndPending),
-  );
+  protected readonly shouldShowPremiumUpgradeButton$ =
+    this.productSwitcherService.shouldShowPremiumUpgradeButton$;
 
   protected readonly tourCalloutClaimsSlot = toSignal(
     this.accountService.activeAccount$.pipe(

@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, NO_ERRORS_SCHEMA } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { BehaviorSubject, of } from "rxjs";
+import { of } from "rxjs";
 
-import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import { NavigationModule, SideNavService } from "@bitwarden/components";
@@ -38,24 +37,15 @@ describe("WebSideNavComponent", () => {
   const pills = () => fixture.nativeElement.querySelectorAll("app-web-premium-trial-pill");
   const pillInCallout = () =>
     fixture.nativeElement.querySelector("[data-slot=callout] app-web-premium-trial-pill");
-  const upgradeCallout = () => fixture.nativeElement.querySelector("app-upgrade-callout");
-  let shouldShowPremiumUpgradeButton$: BehaviorSubject<boolean>;
-  let trialEndPending$: BehaviorSubject<boolean>;
 
   beforeEach(async () => {
-    shouldShowPremiumUpgradeButton$ = new BehaviorSubject(false);
-    trialEndPending$ = new BehaviorSubject(false);
     await TestBed.configureTestingModule({
       imports: [WebSideNavComponent],
       providers: [
         { provide: SideNavService, useValue: { open: () => true } },
         {
           provide: ProductSwitcherService,
-          useValue: { shouldShowPremiumUpgradeButton$ },
-        },
-        {
-          provide: PremiumTrialEndPromptService,
-          useValue: { trialEndPending$: () => trialEndPending$ },
+          useValue: { shouldShowPremiumUpgradeButton$: of(false) },
         },
         { provide: AccountService, useValue: { activeAccount$: of({ id: userId }) } },
         { provide: Vfo1TourCalloutService, useValue: { claimsSlot$: () => of(false) } },
@@ -88,20 +78,5 @@ describe("WebSideNavComponent", () => {
 
     expect(pillInCallout()).not.toBeNull();
     expect(pills()).toHaveLength(1);
-  });
-
-  it("shows the upgrade callout to a user without premium whose trial is not pending", () => {
-    shouldShowPremiumUpgradeButton$.next(true);
-    fixture.detectChanges();
-
-    expect(upgradeCallout()).not.toBeNull();
-  });
-
-  it("hides the upgrade callout while an ended trial is still pending", () => {
-    shouldShowPremiumUpgradeButton$.next(true);
-    trialEndPending$.next(true);
-    fixture.detectChanges();
-
-    expect(upgradeCallout()).toBeNull();
   });
 });
