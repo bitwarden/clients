@@ -1,12 +1,5 @@
 import { CurrencyPipe } from "@angular/common";
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  LOCALE_ID,
-} from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
 import { catchError, map, of, switchMap } from "rxjs";
@@ -53,7 +46,6 @@ export class PremiumTrialHubComponent {
   private readonly dialogRef = inject(DialogRef);
   private readonly hubFeatures = inject(PremiumTrialHubFeatures);
   private readonly i18nService = inject(I18nService);
-  private readonly locale = inject(LOCALE_ID);
   private readonly platformUtilsService = inject(PlatformUtilsService);
   private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
   private readonly router = inject(Router);
@@ -95,17 +87,20 @@ export class PremiumTrialHubComponent {
     });
   }
 
-  /** "Access to Premium ends Jan 31 · No payment required", or `null` with no trial. */
+  /** "Day 5 of 30 · No payment required". `null` when there is no trial to describe. */
   protected readonly subtitle = computed(() => {
     const trial = this.trial();
     if (trial == null) {
       return null;
     }
-    const endDate = trial.endDate.toLocaleDateString(this.locale, {
-      month: "short",
-      day: "numeric",
-    });
-    return this.i18nService.t("premiumTrialHubSubtitle", endDate);
+    const lengthDays = trial.lengthDays;
+    if (lengthDays == null) {
+      return this.i18nService.t("premiumTrialNoPaymentRequired");
+    }
+    // The day and the days left always add up to one more than the trial's length: day 1 has
+    // 30 days left, day 28 has 3 and day 30 has 1.
+    const day = Math.min(lengthDays, Math.max(1, lengthDays + 1 - trial.daysRemaining));
+    return this.i18nService.t("premiumTrialHubSubtitle", day, lengthDays);
   });
 
   /** The premium plan is billed yearly; the design quotes it per month. Null until it loads. */

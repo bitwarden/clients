@@ -117,27 +117,42 @@ describe("PremiumTrialHubComponent", () => {
     dialogRef = mock<DialogRef>();
   });
 
-  it("shows the day the trial ends", async () => {
-    trial$.next({ ...trialWith(25), endDate: new Date("2027-01-21T12:00:00.000Z") });
+  it.each([
+    [30, 1],
+    [29, 2],
+    [25, 6],
+    [3, 28],
+    [1, 30],
+    [31, 1],
+    [-1, 30],
+  ])("shows the day of the trial: %i days remaining is day %i of 30", async (days, day) => {
+    trial$.next(trialWith(days));
 
     await render();
 
     expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
-      "premiumTrialHubSubtitle:Jan 21",
+      `premiumTrialHubSubtitle:${day}:30`,
     );
   });
 
-  it.each([
-    ["just after midnight", new Date(2027, 0, 21, 0, 30)],
-    ["just before midnight", new Date(2027, 0, 21, 23, 30)],
-  ])("shows the end day in the user's own time zone when the trial ends %s", async (_, endDate) => {
-    trial$.next({ ...trialWith(25), endDate });
+  it("follows the length of the trial the server gave", async () => {
+    trial$.next({ ...trialWith(10), lengthDays: 14 });
 
     await render();
 
     expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
-      "premiumTrialHubSubtitle:Jan 21",
+      "premiumTrialHubSubtitle:5:14",
     );
+  });
+
+  it("leaves out the day of the trial when its length is not known", async () => {
+    trial$.next({ ...trialWith(10), lengthDays: null });
+
+    await render();
+
+    const subtitle = byTestId("bit-dialog-title").nativeElement.textContent;
+    expect(subtitle).toContain("premiumTrialNoPaymentRequired");
+    expect(subtitle).not.toContain("premiumTrialHubSubtitle");
   });
 
   it("closes when the trial ends while it is open", async () => {
