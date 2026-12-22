@@ -7,6 +7,7 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { FakeStateProvider, mockAccountServiceWith } from "@bitwarden/common/spec";
+import { WhoCanAccessType } from "@bitwarden/common/tools/models/send-who-can-access-type";
 import { Send } from "@bitwarden/common/tools/send/models/domain/send";
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
@@ -35,7 +36,9 @@ describe("PremiumTrialProgressService", () => {
   let hasRunHealthScan$: BehaviorSubject<boolean>;
   let healthEnabled$: BehaviorSubject<boolean>;
   let sharingEnabled$: BehaviorSubject<boolean>;
+  let allowedSendTypes$: BehaviorSubject<SendType[]>;
   let disableSend$: BehaviorSubject<boolean>;
+  let whoCanAccess$: BehaviorSubject<WhoCanAccessType | null>;
   let stateProvider: FakeStateProvider;
   let logService: MockProxy<LogService>;
   let sut: PremiumTrialProgressService;
@@ -74,7 +77,13 @@ describe("PremiumTrialProgressService", () => {
     hasRunHealthScan$ = new BehaviorSubject<boolean>(false);
     healthEnabled$ = new BehaviorSubject<boolean>(true);
     sharingEnabled$ = new BehaviorSubject<boolean>(true);
+    allowedSendTypes$ = new BehaviorSubject<SendType[]>([
+      SendType.Text,
+      SendType.File,
+      SendType.Item,
+    ]);
     disableSend$ = new BehaviorSubject<boolean>(false);
+    whoCanAccess$ = new BehaviorSubject<WhoCanAccessType | null>(null);
     const accountService = mockAccountServiceWith(userId);
     stateProvider = new FakeStateProvider(accountService);
     logService = mock<LogService>();
@@ -107,7 +116,10 @@ describe("PremiumTrialProgressService", () => {
           },
         },
         { provide: LogService, useValue: logService },
-        { provide: SendPolicyService, useValue: { disableSend$ } },
+        {
+          provide: SendPolicyService,
+          useValue: { allowedSendTypes$, disableSend$, whoCanAccess$ },
+        },
         { provide: SendService, useValue: { sends$ } },
         { provide: StateProvider, useValue: stateProvider },
       ],
@@ -446,6 +458,26 @@ describe("PremiumTrialProgressService", () => {
       disableSend$.next(true);
 
       expect(await available()).toEqual([Health]);
+    });
+
+    it("offers only the Send features the policy's Send types allow", async () => {
+      allowedSendTypes$.next([SendType.Text]);
+
+      expect(await available()).toEqual([Health]);
+
+      allowedSendTypes$.next([SendType.Text, SendType.File]);
+
+      expect(await available()).toEqual([Health, SendFiles]);
+
+      allowedSendTypes$.next([SendType.Text, SendType.Item]);
+
+      expect(await available()).toEqual([Health, ShareViaLink]);
+    });
+
+    it("leaves out share via link when a policy requires a password on Sends", async () => {
+      whoCanAccess$.next(WhoCanAccessType.PasswordProtected);
+
+      expect(await available()).toEqual([Health, SendFiles]);
     });
   });
 });

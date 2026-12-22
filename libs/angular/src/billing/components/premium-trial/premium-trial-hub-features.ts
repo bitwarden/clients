@@ -9,10 +9,7 @@ export type PremiumTrialTopFeature = {
   /** Where selecting the feature takes the user. */
   route: string[];
   testId: string;
-  /**
-   * Whether the user has tried the feature during the trial. The hub greys out a tried feature and
-   * marks it "Completed". Left unset by a client that does not track this.
-   */
+  /** Whether the user has tried the feature during the trial. */
   completed?: boolean;
 };
 
@@ -21,13 +18,20 @@ export type PremiumTrialExploreFeature = {
   titleKey: string;
   descriptionKey: string;
   testId: string;
-  /** Where selecting the feature takes the user, for a feature that can be tried in this client. */
-  route?: string[];
   /** The user has tried the feature. Only for a feature whose use this client can see. */
   completed?: boolean;
-  /** A help article about the feature, for one that cannot be tried from the hub. */
-  learnMoreUrl?: string;
-};
+} & (
+  | {
+      /** Where selecting the feature takes the user, for a feature that can be tried here. */
+      route: string[];
+      learnMoreUrl?: never;
+    }
+  | {
+      /** A help article about the feature, for one that cannot be tried from the hub. */
+      learnMoreUrl: string;
+      route?: never;
+    }
+);
 
 /**
  * Supplies the trial hub's "Top Premium features" for one client. Each client has its own routes,
