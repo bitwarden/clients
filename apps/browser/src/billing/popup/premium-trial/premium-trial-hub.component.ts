@@ -186,7 +186,7 @@ export class PremiumTrialHubComponent {
   private async openRoute(route: string[], beforeOpen?: () => void | Promise<void>): Promise<void> {
     await this.dialogRef.close();
     await beforeOpen?.();
-    await this.router.navigate(route);
+    await this.router.navigate(route, { onSameUrlNavigation: "ignore" });
   }
 
   protected async keepPremium(): Promise<void> {

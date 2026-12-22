@@ -371,7 +371,7 @@ describe("PremiumTrialHubComponent", () => {
     await fixture.whenStable();
 
     expect(dialogRef.close).toHaveBeenCalled();
-    expect(navigate).toHaveBeenCalledWith(route);
+    expect(navigate).toHaveBeenCalledWith(route, { onSameUrlNavigation: "ignore" });
   });
 
   it("closes and opens the upgrade prompt from the upgrade button", async () => {
@@ -537,7 +537,7 @@ describe("PremiumTrialHubComponent", () => {
       await fixture.whenStable();
 
       expect(dialogRef.close).toHaveBeenCalled();
-      expect(navigate).toHaveBeenCalledWith(["/archive"]);
+      expect(navigate).toHaveBeenCalledWith(["/archive"], { onSameUrlNavigation: "ignore" });
     });
 
     it("runs a client's introduction to an explore feature after closing and before its route", async () => {
