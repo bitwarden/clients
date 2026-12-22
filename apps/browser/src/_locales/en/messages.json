@@ -9647,22 +9647,14 @@
     "message": "Bitwarden Premium trial"
   },
   "premiumTrialHubSubtitle": {
-    "message": "Day $DAY$ of $TOTAL$ · No payment required",
-    "description": "Shown under the title of the Premium trial hub. DAY is the current day of the trial and TOTAL is its length in days.",
+    "message": "Access to Premium ends $DATE$ · No payment required",
+    "description": "Shown under the title of the Premium trial hub. DATE is the day the trial ends, such as Jan 21.",
     "placeholders": {
-      "day": {
+      "date": {
         "content": "$1",
-        "example": "5"
-      },
-      "total": {
-        "content": "$2",
-        "example": "30"
+        "example": "Jan 21"
       }
     }
-  },
-  "premiumTrialNoPaymentRequired": {
-    "message": "No payment required",
-    "description": "Shown under the title of the Premium trial hub when the day of the trial cannot be worked out."
   },
   "premiumTrialTopFeatures": {
     "message": "Top Premium features"

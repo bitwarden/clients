@@ -58,8 +58,7 @@ const i18n = () =>
     premiumTrialChipOneDayLabel: "Premium trial, 1 day left",
     premiumTrialChipEndedLabel: "Premium trial ended",
     premiumTrialHubTitle: "Bitwarden Premium trial",
-    premiumTrialHubSubtitle: "Day __$1__ of __$2__ · No payment required",
-    premiumTrialNoPaymentRequired: "No payment required",
+    premiumTrialHubSubtitle: "Access to Premium ends __$1__ · No payment required",
     premiumTrialTopFeatures: "Top Premium features",
     premiumTrialHealthReports: "Health reports",
     premiumTrialHealthReportsDesc: "Check for weak, reused, or exposed passwords.",
@@ -174,7 +173,7 @@ const hub = () => ({
 
 type HubStory = StoryObj<PremiumTrialHubComponent>;
 
-/** Day 5 of 30, with the monthly price loaded. */
+/** 25 days left, with the monthly price loaded. */
 export const Hub: HubStory = {
   decorators: [
     applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
