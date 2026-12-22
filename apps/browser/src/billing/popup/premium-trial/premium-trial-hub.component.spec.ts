@@ -96,10 +96,7 @@ describe("PremiumTrialHubComponent", () => {
         },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
         { provide: I18nService, useValue: i18nService },
-        {
-          provide: PlatformUtilsService,
-          useValue: { isSafari: () => isSafari },
-        },
+        { provide: PlatformUtilsService, useValue: { isSafari: () => isSafari } },
         // Components inside the dialog read the real router, so it is provided and spied on.
         provideRouter([]),
       ],

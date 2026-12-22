@@ -26,9 +26,8 @@ export type PremiumTrialFeaturesTried = Pick<PremiumTrialProgress, "shareViaLink
 const REMEMBERED_FEATURES: (keyof PremiumTrialFeaturesTried)[] = ["shareViaLink", "sendFiles"];
 
 /**
- * The features an account has been seen to have tried on this device. Remembered so a feature
- * stays "Completed" after the link or Send that proved it is deleted or expires, and kept through
- * logout like the rest of the trial's per-device state.
+ * The features an account has been seen to have tried on this device, kept after the Send that
+ * proved it is deleted or expires. Kept through logout like the rest of the trial's per-device state.
  */
 export const PREMIUM_TRIAL_FEATURES_TRIED = new UserKeyDefinition<PremiumTrialFeaturesTried>(
   BILLING_DISK,
@@ -40,13 +39,8 @@ export const PREMIUM_TRIAL_FEATURES_TRIED = new UserKeyDefinition<PremiumTrialFe
 );
 
 /**
- * Works out which top premium features a user in a reverse Premium trial has tried.
- *
- * Nothing is recorded at the moment a feature is used. Instead the user's own data is read for
- * the evidence: a Health scan that has been run, a Send that shares an item, a Send that carries a
- * file. That keeps the trial out of the code of the features themselves, and counts a feature
- * tried in another window or on another device once its Send has synced. Only the type of each
- * Send is read, from its Protected Data form; nothing is decrypted.
+ * Works out which top premium features a user in a reverse Premium trial has tried, from their
+ * Health scans and the type of each Send. Nothing is decrypted.
  */
 @Injectable({ providedIn: "root" })
 export class PremiumTrialProgressService {
