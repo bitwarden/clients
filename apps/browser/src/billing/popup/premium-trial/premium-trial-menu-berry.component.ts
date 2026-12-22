@@ -14,6 +14,7 @@ import { combineLatest, firstValueFrom, map, of, switchMap } from "rxjs";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { CipherId } from "@bitwarden/common/types/guid";
+import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { BerryComponent } from "@bitwarden/components";
 import { SafeInjectionToken } from "@bitwarden/ui-common";
 
@@ -85,7 +86,7 @@ export class PremiumTrialMenuBerryComponent {
   readonly place = input.required<PremiumTrialMenuBerryPlace>();
 
   /** The id of the item whose menu this is. Needed on the "..." button. */
-  readonly itemId = input<string>();
+  readonly itemId = input<CipherViewLike["id"]>();
 
   private readonly dueBerries = toSignal(
     combineLatest([
