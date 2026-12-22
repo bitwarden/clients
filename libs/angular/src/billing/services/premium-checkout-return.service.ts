@@ -22,27 +22,37 @@ export class PremiumCheckoutReturnService {
   private readonly syncService = inject(SyncService);
   private readonly toastService = inject(ToastService);
 
-  private handling = false;
+  private reconciling = false;
+  private rechecking = false;
+  private processingSurfaceOpen = false;
 
+  /**
+   * Call whenever the user may be back from checkout, such as when the app opens or regains focus.
+   * Does nothing while an earlier return is being reconciled or its processing surface is open.
+   */
   async handleReturn(userId: UserId): Promise<void> {
-    if (this.handling) {
+    if (this.reconciling || this.processingSurfaceOpen) {
       return;
     }
-    this.handling = true;
-    let processingSurfaceOpened = false;
+    this.reconciling = true;
     try {
-      processingSurfaceOpened = await this.reconcile(userId);
+      await this.reconcile(userId);
     } finally {
-      if (!processingSurfaceOpened) {
-        this.handling = false;
-      }
+      this.reconciling = false;
     }
   }
 
-  private async reconcile(userId: UserId): Promise<boolean> {
+  private async reconcile(userId: UserId): Promise<void> {
     const pending = await this.premiumCheckoutPendingService.getCheckoutPending(userId);
     if (pending == null) {
-      return false;
+      return;
+    }
+
+    if (pending.acknowledged) {
+      // Not awaited: this runs on every return until Premium arrives, and the browser popup waits
+      // for handleReturn before it finishes starting up.
+      void this.recheckAcknowledged(userId);
+      return;
     }
 
     // Sync even if Premium is already reflected; desktop only refreshes its app menu after a sync.
@@ -51,22 +61,43 @@ export class PremiumCheckoutReturnService {
     const featureNameKey = pending.featureNameKey;
     if (featureNameKey == null) {
       await this.premiumCheckoutPendingService.clearCheckoutPending(userId);
-      return false;
+      return;
     }
     if (await this.hasPremium(userId)) {
       await this.premiumCheckoutPendingService.clearCheckoutPending(userId);
       this.showUpgradedToast();
-      return false;
+      return;
     }
     this.openProcessingSurface(userId, featureNameKey);
-    return true;
+  }
+
+  /** Looks for Premium that arrived after the user closed the processing surface. */
+  private async recheckAcknowledged(userId: UserId): Promise<void> {
+    if (this.rechecking) {
+      return;
+    }
+    this.rechecking = true;
+    try {
+      // Not forced: granting Premium bumps the account revision date, so this only runs a full
+      // sync when something has changed.
+      await this.syncService.fullSync(false);
+      if (await this.hasPremium(userId)) {
+        await this.premiumCheckoutPendingService.clearCheckoutPending(userId);
+        this.showUpgradedToast();
+      }
+    } catch (e) {
+      this.logService.error("Failed to recheck the acknowledged premium checkout", e);
+    } finally {
+      this.rechecking = false;
+    }
   }
 
   private openProcessingSurface(userId: UserId, featureNameKey: string): void {
     const dialogRef = PremiumCheckoutProcessingComponent.open(this.dialogService, {
       featureNameKey,
     });
-    // Cleared on close, not before: the record keeps upgrade nudges closed while the surface is open.
+    this.processingSurfaceOpen = true;
+    // Updated on close, not before: the record keeps upgrade nudges closed while the surface is open.
     dialogRef.closed.pipe(finalize(() => void this.finishReturn(userId))).subscribe();
     this.billingAccountProfileStateService
       .hasPremiumFromAnySource$(userId)
@@ -86,11 +117,16 @@ export class PremiumCheckoutReturnService {
 
   private async finishReturn(userId: UserId): Promise<void> {
     try {
-      await this.premiumCheckoutPendingService.clearCheckoutPending(userId);
+      if (await this.hasPremium(userId)) {
+        await this.premiumCheckoutPendingService.clearCheckoutPending(userId);
+      } else {
+        // Kept, so that later returns still pick up Premium if its push notification is missed.
+        await this.premiumCheckoutPendingService.acknowledgeCheckoutPending(userId);
+      }
     } catch (e) {
-      this.logService.error("Failed to clear the pending premium checkout", e);
+      this.logService.error("Failed to update the pending premium checkout", e);
     } finally {
-      this.handling = false;
+      this.processingSurfaceOpen = false;
     }
   }
 
