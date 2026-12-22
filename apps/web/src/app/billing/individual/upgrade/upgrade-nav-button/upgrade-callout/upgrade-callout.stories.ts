@@ -1,6 +1,8 @@
 import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
+import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { I18nMockService } from "@bitwarden/components";
 import { UpgradeFlowService } from "@bitwarden/web-vault/app/billing/individual/upgrade/services/upgrade-flow.service";
@@ -12,6 +14,7 @@ export default {
   decorators: [
     moduleMetadata({
       providers: [
+        { provide: AccountService, useValue: { activeAccount$: of({ id: "user-1" }) } },
         {
           provide: I18nService,
           useFactory: () => {
@@ -31,6 +34,10 @@ export default {
             upgrade: () => Promise.resolve(),
             dismissCallout: () => Promise.resolve(),
           },
+        },
+        {
+          provide: PremiumTrialEndPromptService,
+          useValue: { trialEndPending$: () => of(false) },
         },
       ],
     }),
