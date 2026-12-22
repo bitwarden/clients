@@ -27,6 +27,7 @@ import { DialogService, ToastService } from "@bitwarden/components";
 import { LogService } from "@bitwarden/logging";
 
 import { EncryptedMigrationsSchedulerService } from "./encrypted-migrations-scheduler.service.abstraction";
+import { PromptDataRecoveryComponent } from "./prompt-data-recovery.component";
 import { PromptMigrationPasswordComponent } from "./prompt-migration-password.component";
 
 export const ENCRYPTED_MIGRATION_DISMISSED = new UserKeyDefinition<Date>(
@@ -121,28 +122,39 @@ export class DefaultEncryptedMigrationsSchedulerService implements EncryptedMigr
     }
 
     this.isMigrating = true;
-    switch (await this.encryptedMigrator.needsMigrations(userId)) {
-      case "noMigrationNeeded":
-        this.logService.info(
-          `[EncryptedMigrationsScheduler] No migrations needed for user ${userId}`,
-        );
-        break;
-      case "needsMigrationWithMasterPassword":
-        this.logService.info(
-          `[EncryptedMigrationsScheduler] User ${userId} needs migrations with master password`,
-        );
-        // If the user is unlocked, we can run migrations with the master password
-        await this.runMigrationsWithInteraction(userId);
-        break;
-      case "needsMigration":
-        this.logService.info(
-          `[EncryptedMigrationsScheduler] User ${userId} needs migrations with master password`,
-        );
-        // If the user is unlocked, we can prompt for the master password
-        await this.runMigrationsWithoutInteraction(userId);
-        break;
+    try {
+      const requirement = await this.encryptedMigrator.needsMigrations(userId);
+      switch (requirement) {
+        case "noMigrationNeeded":
+          this.logService.info(
+            `[EncryptedMigrationsScheduler] No migrations needed for user ${userId}`,
+          );
+          break;
+        case "needsMigrationWithMasterPassword":
+          this.logService.info(
+            `[EncryptedMigrationsScheduler] User ${userId} needs migrations with master password`,
+          );
+          // If the user is unlocked, we can prompt for the master password
+          await this.runMigrationsWithInteraction(userId);
+          break;
+        case "needsMigration":
+          this.logService.info(
+            `[EncryptedMigrationsScheduler] User ${userId} needs migrations without master password`,
+          );
+          // If the user is unlocked, we can run migrations without the master password
+          await this.runMigrationsWithoutInteraction(userId);
+          break;
+        case "needsDataRecovery":
+          await this.promptDataRecovery(userId);
+          break;
+        default: {
+          const _exhaustive: never = requirement;
+          throw new Error(`[EncryptedMigrationsScheduler] Unhandled requirement: ${_exhaustive}`);
+        }
+      }
+    } finally {
+      this.isMigrating = false;
     }
-    this.isMigrating = false;
   }
 
   private async runMigrationsWithoutInteraction(userId: UserId): Promise<void> {
@@ -193,6 +205,25 @@ export class DefaultEncryptedMigrationsSchedulerService implements EncryptedMigr
         variant: "error",
         message: this.i18nService.t("migrationsFailed"),
       });
+    }
+  }
+
+  /**
+   * Tells the user that vault data must be repaired before the migration can run. Every way of
+   * closing the prompt dismisses it, so it does not show again on the next sync.
+   */
+  private async promptDataRecovery(userId: UserId): Promise<void> {
+    this.logService.info(`[EncryptedMigrationsScheduler] User ${userId} needs data recovery`);
+    try {
+      const dialog = PromptDataRecoveryComponent.open(this.dialogService);
+      await firstValueFrom(dialog.closed);
+    } catch (error) {
+      this.logService.error(
+        "[EncryptedMigrationsScheduler] Error during data recovery prompt",
+        error,
+      );
+    } finally {
+      await this.stateProvider.setUserState(ENCRYPTED_MIGRATION_DISMISSED, new Date(), userId);
     }
   }
 }

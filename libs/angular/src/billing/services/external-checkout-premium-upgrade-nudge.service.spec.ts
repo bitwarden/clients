@@ -48,6 +48,7 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
   let toastService: MockProxy<ToastService>;
   let i18nService: MockProxy<I18nService>;
   let logService: MockProxy<LogService>;
+  let syncService: MockProxy<SyncService>;
 
   let activeAccount$: BehaviorSubject<Account | null>;
   let environment: MockProxy<Environment>;
@@ -87,6 +88,8 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
     toastService = mock<ToastService>();
     i18nService = mock<I18nService>();
     logService = mock<LogService>();
+    syncService = mock<SyncService>();
+    syncService.fullSync.mockResolvedValue(true);
 
     activeAccount$ = new BehaviorSubject<Account | null>(account);
     accountService.activeAccount$ = activeAccount$;
@@ -126,6 +129,7 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
       { provide: ToastService, useValue: toastService },
       { provide: I18nService, useValue: i18nService },
       { provide: LogService, useValue: logService },
+      { provide: SyncService, useValue: syncService },
     ];
 
     TestBed.configureTestingModule({ providers: sharedProviders });
@@ -247,6 +251,55 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
       await service.hasPremiumOrShowUpgradeNudge(options);
 
       expect(openSpy.mock.calls[0][1].disableClose).toBe(false);
+    });
+
+    it("opens the nudge without disableClose on the browser extension when closeOnBackdropClick is set", async () => {
+      await service.hasPremiumOrShowUpgradeNudge({ ...options, closeOnBackdropClick: true });
+
+      expect(openSpy.mock.calls[0][1].disableClose).toBe(false);
+    });
+  });
+
+  describe("openPremiumCheckout", () => {
+    it("launches checkout and marks it launched with the feature", async () => {
+      flags[FeatureFlag.PM34515_BrowserDesktopCheckout] = true;
+
+      await service.openPremiumCheckout("authenticatorFeature");
+
+      expect(billingApiService.createPremiumCheckoutSession).toHaveBeenCalledWith({
+        platform: "browser",
+      });
+      expect(platformUtilsService.launchUri).toHaveBeenCalledWith(checkoutSessionUrl);
+      expect(premiumCheckoutPendingService.markCheckoutLaunched).toHaveBeenCalledWith(userId, {
+        featureNameKey: "authenticatorFeature",
+      });
+    });
+
+    it("marks checkout launched with an undefined feature when none is given", async () => {
+      flags[FeatureFlag.PM34515_BrowserDesktopCheckout] = true;
+
+      await service.openPremiumCheckout();
+
+      expect(premiumCheckoutPendingService.markCheckoutLaunched).toHaveBeenCalledWith(userId, {
+        featureNameKey: undefined,
+      });
+    });
+
+    it("launches the web vault subscription page when external checkout is disabled", async () => {
+      await service.openPremiumCheckout("authenticatorFeature");
+
+      expect(billingApiService.createPremiumCheckoutSession).not.toHaveBeenCalled();
+      expect(platformUtilsService.launchUri).toHaveBeenCalledWith(webVaultSubscriptionUrl);
+    });
+
+    it("rejects without launching anything when there is no active account", async () => {
+      activeAccount$.next(null);
+
+      await expect(service.openPremiumCheckout("authenticatorFeature")).rejects.toThrow(
+        "Null or undefined account",
+      );
+
+      expect(platformUtilsService.launchUri).not.toHaveBeenCalled();
     });
   });
 
@@ -523,7 +576,6 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
 
   describe("with the real checkout return service", () => {
     const featureNameKey = "authenticatorFeature";
-    let syncService: MockProxy<SyncService>;
     let returnService: PremiumCheckoutReturnService;
     let pendingState: PremiumCheckoutPending | null;
     let premium$: BehaviorSubject<boolean>;
@@ -537,9 +589,9 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
       premiumCheckoutPendingService.clearCheckoutPending.mockImplementation(async () => {
         pendingState = null;
       });
-
-      syncService = mock<SyncService>();
-      syncService.fullSync.mockResolvedValue(true);
+      premiumCheckoutPendingService.acknowledgeCheckoutPending.mockImplementation(async () => {
+        pendingState = pendingState && { ...pendingState, acknowledged: true };
+      });
 
       processingClosed$ = new Subject<unknown>();
       const dialogRef = mock<DialogRef>();
@@ -548,11 +600,7 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
 
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({
-        providers: [
-          ...sharedProviders,
-          PremiumCheckoutReturnService,
-          { provide: SyncService, useValue: syncService },
-        ],
+        providers: [...sharedProviders, PremiumCheckoutReturnService],
       });
 
       returnService = TestBed.inject(PremiumCheckoutReturnService);
@@ -592,6 +640,21 @@ describe("ExternalCheckoutPremiumUpgradeNudgeService", () => {
       await expect(service.hasPremiumOrShowUpgradeNudge(options)).resolves.toBe(false);
 
       expect(openSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("resolves true for a user who closed the processing surface and missed the Premium push", async () => {
+      await returnService.handleReturn(userId);
+      processingClosed$.next(undefined);
+      processingClosed$.complete();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      syncService.fullSync.mockImplementation(async () => {
+        premium$.next(true);
+        return true;
+      });
+
+      await expect(service.hasPremiumOrShowUpgradeNudge(options)).resolves.toBe(true);
+
+      expect(openSpy).not.toHaveBeenCalled();
     });
 
     it("resolves true and opens nothing once the return's sync has brought Premium", async () => {

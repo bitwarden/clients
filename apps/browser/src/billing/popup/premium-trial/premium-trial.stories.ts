@@ -18,6 +18,7 @@ import {
   PremiumTrial,
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -120,6 +121,7 @@ const sharedProviders = [
   { provide: DialogService, useValue: { open: () => {} } },
   // Provided by the host app's root injector in production.
   { provide: PremiumUpgradePromptService, useValue: { promptForPremium: async () => {} } },
+  { provide: PremiumUpgradeNudgeService, useValue: { openPremiumCheckout: async () => {} } },
 ];
 
 const chipOnNavBar = () => ({
