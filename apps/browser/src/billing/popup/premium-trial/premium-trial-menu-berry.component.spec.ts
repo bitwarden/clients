@@ -29,6 +29,9 @@ const pointedItem = "item-1" as CipherId;
     <button type="button" data-testid="other">
       <app-premium-trial-menu-berry place="moreOptions" itemId="item-2" />
     </button>
+    <button type="button" data-testid="pointed-second-row">
+      <app-premium-trial-menu-berry place="moreOptions" itemId="item-1" />
+    </button>
     <button type="button" data-testid="edit">
       <app-premium-trial-menu-berry place="edit" />
     </button>
@@ -82,6 +85,22 @@ describe("PremiumTrialMenuBerryComponent", () => {
 
     expect(berryIn("pointed")).not.toBeNull();
     expect(berryIn("other")).toBeNull();
+  });
+
+  it('shows the dot only on the pointed item\'s first "..." button when the item has two rows', async () => {
+    await render();
+
+    expect(berryIn("pointed")).not.toBeNull();
+    expect(berryIn("pointed-second-row")).toBeNull();
+  });
+
+  it("moves the dot to the pointed item's other row when its first row leaves the screen", async () => {
+    await render();
+
+    anchors.register(pointedItem, button("pointed"))();
+    fixture.detectChanges();
+
+    expect(berryIn("pointed-second-row")).not.toBeNull();
   });
 
   it('shows no "..." dot while none of the item\'s dots is due', async () => {
@@ -147,6 +166,15 @@ describe("PremiumTrialMenuBerryComponent", () => {
     await render();
 
     button("other").click();
+    await fixture.whenStable();
+
+    expect(premiumTrialBerryService.clear).not.toHaveBeenCalled();
+  });
+
+  it("clears nothing from the pointed item's row that does not show the dot", async () => {
+    await render();
+
+    button("pointed-second-row").click();
     await fixture.whenStable();
 
     expect(premiumTrialBerryService.clear).not.toHaveBeenCalled();

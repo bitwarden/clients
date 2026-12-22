@@ -582,7 +582,9 @@ describe("ItemMoreOptionsComponent", () => {
       overlayContainer.ngOnDestroy();
     });
 
-    it('puts the trial\'s dots on the "..." button and on Edit', () => {
+    it('puts the trial\'s dots on the "..." button and on Edit', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
       fixture.detectChanges();
       const trigger = fixture.nativeElement.querySelector('button[biticonbutton="bwi-ellipsis-v"]');
 

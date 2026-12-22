@@ -7,6 +7,7 @@ import {
   ElementRef,
   inject,
   input,
+  signal,
 } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { combineLatest, firstValueFrom, map, of, switchMap } from "rxjs";
@@ -51,8 +52,8 @@ function moreOptionsDots(dots: PremiumTrialItemMenuDots, itemId: CipherId): Prem
  * due, and clears it the first time the button is selected.
  *
  * On the "..." button the dot pulses, as dots on buttons do, and shows only on the item a coach
- * mark pointed at; the button is also where that coach mark finds the item. On "Edit" the dot is
- * static, as on menu entries, and shows in any item's menu.
+ * mark pointed at, on the row where the coach mark finds it: the item's first button on screen.
+ * On "Edit" the dot is static, as on menu entries, and shows in any item's menu.
  */
 @Component({
   selector: "app-premium-trial-menu-berry",
@@ -112,7 +113,17 @@ export class PremiumTrialMenuBerryComponent {
     { initialValue: [] as PremiumTrialBerry[] },
   );
 
-  protected readonly visible = computed(() => this.dueBerries().length > 0);
+  private readonly button = signal<HTMLElement | undefined>(undefined);
+
+  private readonly onPointedRow = computed(() => {
+    const itemId = this.itemId();
+    const button = this.button();
+    return itemId != null && button != null && this.anchors.button(itemId as CipherId)() === button;
+  });
+
+  protected readonly visible = computed(
+    () => this.dueBerries().length > 0 && (this.place() === "edit" || this.onPointedRow()),
+  );
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -121,6 +132,7 @@ export class PremiumTrialMenuBerryComponent {
       if (button == null) {
         return;
       }
+      this.button.set(button);
       const itemId = this.itemId();
       if (this.place() === "moreOptions" && itemId != null) {
         destroyRef.onDestroy(this.anchors.register(itemId as CipherId, button));
@@ -137,7 +149,7 @@ export class PremiumTrialMenuBerryComponent {
     if (service == null) {
       return;
     }
-    const due = this.dueBerries();
+    const due = this.visible() ? this.dueBerries() : [];
     const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
     for (const berry of due) {
       await service.clear(userId, berry);
