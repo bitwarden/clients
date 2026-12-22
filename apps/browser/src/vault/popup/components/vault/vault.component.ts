@@ -10,7 +10,6 @@ import {
   Injector,
   OnDestroy,
   OnInit,
-  signal,
   viewChild,
 } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
@@ -264,10 +263,6 @@ export class VaultComponent implements OnInit, OnDestroy {
   private readonly newExperienceDialogService = inject(NewExperienceDialogService);
   private readonly premiumTrialWelcomeService = inject(PremiumTrialWelcomeService);
   private readonly premiumTrialFirstRunService = inject(PremiumTrialFirstRunService);
-
-  /** Set when the trial welcome is closed without a choice, which brings in the chip's popover. */
-  protected readonly explorePremiumAnytime = signal(false);
-
   private readonly vaultTourService = inject(VaultPopupTourService);
 
   /** The account's vaults; `undefined` until they load. */
@@ -483,9 +478,6 @@ export class VaultComponent implements OnInit, OnDestroy {
       await this.navigateToImport();
     } else if (result === PremiumTrialWelcomeResult.AddItem) {
       this.vaultFab()?.openNewItemMenu();
-    } else {
-      // Closed without choosing: point out where the trial can be found again.
-      this.explorePremiumAnytime.set(true);
     }
     return true;
   }

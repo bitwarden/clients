@@ -676,9 +676,11 @@ const buildProviders = (args: StoryArgs) => {
     {
       provide: PremiumTrialWelcomeService,
       useValue: {
+        chipPointedTo: () => {},
         // `undefined` is a welcome closed without a choice; `null` is no welcome.
         conditionallyOpen: async (): Promise<null | undefined> =>
           args.premiumTrialWelcomeClosed ? undefined : null,
+        pointToChip: signal(!!args.premiumTrialWelcomeClosed),
       },
     },
     // The trial's teal dots: on the chip and Import items once the welcome has been shown.

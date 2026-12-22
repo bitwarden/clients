@@ -6,7 +6,6 @@ import {
   DestroyRef,
   effect,
   inject,
-  input,
   signal,
   untracked,
   viewChild,
@@ -18,6 +17,7 @@ import { I18nPipe } from "@bitwarden/ui-common";
 
 import { findAnchor } from "./find-anchor";
 import { PREMIUM_TRIAL_CHIP_SELECTOR } from "./premium-trial-chip.component";
+import { PremiumTrialWelcomeService } from "./premium-trial-welcome.service";
 
 /**
  * Tells a user who closed the reverse Premium trial welcome without choosing anything where the
@@ -43,26 +43,20 @@ export class PremiumTrialChipPopoverComponent {
   private readonly dialog = inject(Dialog);
   private readonly document = inject(DOCUMENT);
   private readonly popoverService = inject(PopoverService);
-
-  /** Set by the page when the popover should open. It opens once. */
-  readonly show = input(false);
+  private readonly premiumTrialWelcomeService = inject(PremiumTrialWelcomeService);
 
   private readonly popover = viewChild.required(PopoverComponent);
   private readonly popoverRef = signal<PopoverRef | undefined>(undefined);
-  private readonly opened = signal(false);
   private readonly destroyed = signal(false);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.destroyed.set(true));
     effect(() => {
-      if (!this.show()) {
+      if (!this.premiumTrialWelcomeService.pointToChip()) {
         return;
       }
       untracked(() => {
-        if (this.opened()) {
-          return;
-        }
-        this.opened.set(true);
+        this.premiumTrialWelcomeService.chipPointedTo();
         void this.open();
       });
     });

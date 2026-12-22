@@ -138,9 +138,7 @@ class PremiumTrialTourStubComponent {}
   template: "",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-class PremiumTrialChipPopoverStubComponent {
-  readonly show = input(false);
-}
+class PremiumTrialChipPopoverStubComponent {}
 
 @Component({
   selector: "blocked-injection-banner",
@@ -453,8 +451,8 @@ describe("VaultComponent", () => {
           CurrentAccountComponent,
           PopOutComponent,
           PremiumTrialChipComponent,
-          PremiumTrialTourComponent,
           PremiumTrialChipPopoverComponent,
+          PremiumTrialTourComponent,
           BlockedInjectionBanner,
           FillAssistActiveBannerComponent,
           AtRiskPasswordCalloutComponent,
@@ -474,8 +472,8 @@ describe("VaultComponent", () => {
           CurrentAccountStubComponent,
           PopOutStubComponent,
           PremiumTrialChipStubComponent,
-          PremiumTrialTourStubComponent,
           PremiumTrialChipPopoverStubComponent,
+          PremiumTrialTourStubComponent,
           BlockedInjectionBannerStubComponent,
           FillAssistActiveBannerStubComponent,
           VaultAtRiskCalloutStubComponent,
@@ -1210,51 +1208,6 @@ describe("VaultComponent", () => {
       );
       expect(told).toBeGreaterThan(newExperienceDialogSpy.mock.invocationCallOrder[0]);
     }));
-
-    describe("after the trial welcome", () => {
-      const popoverShown = (fixture: ComponentFixture<VaultComponent>) =>
-        fixture.debugElement
-          .query(By.directive(PremiumTrialChipPopoverStubComponent))
-          .componentInstance.show() as boolean;
-
-      function initVaultWithFixture() {
-        const fixture = TestBed.createComponent(VaultComponent);
-        fixture.detectChanges();
-        tick();
-        fixture.detectChanges();
-        return fixture;
-      }
-
-      it("points at the trial chip when the welcome is closed without a choice", fakeAsync(() => {
-        premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(undefined);
-
-        const fixture = initVaultWithFixture();
-
-        expect(popoverShown(fixture)).toBe(true);
-        flush();
-      }));
-
-      it.each([PremiumTrialWelcomeResult.ImportItems, PremiumTrialWelcomeResult.AddItem])(
-        "does not point at the chip when the user chose %s",
-        fakeAsync((choice: PremiumTrialWelcomeResult) => {
-          configSvc.getFeatureFlag.mockResolvedValue(false);
-          jest.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
-          premiumTrialWelcomeSvc.conditionallyOpen.mockResolvedValueOnce(choice);
-
-          const fixture = initVaultWithFixture();
-
-          expect(popoverShown(fixture)).toBe(false);
-          flush();
-        }),
-      );
-
-      it("does not point at the chip on an open that did not show the welcome", fakeAsync(() => {
-        const fixture = initVaultWithFixture();
-
-        expect(popoverShown(fixture)).toBe(false);
-        flush();
-      }));
-    });
 
     it("holds the trial welcome back on an open that showed the result of an import", fakeAsync(() => {
       importConfirmationPopupSvc.conditionallyOpen.mockResolvedValueOnce(true);

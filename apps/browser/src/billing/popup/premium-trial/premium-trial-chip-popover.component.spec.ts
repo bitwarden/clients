@@ -1,5 +1,5 @@
 import { Dialog } from "@angular/cdk/dialog";
-import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, signal, WritableSignal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
@@ -10,15 +10,14 @@ import { PopoverComponent, PopoverRef, PopoverService } from "@bitwarden/compone
 
 import { PremiumTrialChipPopoverComponent } from "./premium-trial-chip-popover.component";
 import { PREMIUM_TRIAL_CHIP_TEST_ID } from "./premium-trial-chip.component";
+import { PremiumTrialWelcomeService } from "./premium-trial-welcome.service";
 
 @Component({
-  template: `<app-premium-trial-chip-popover [show]="show()"></app-premium-trial-chip-popover>`,
+  template: `<app-premium-trial-chip-popover></app-premium-trial-chip-popover>`,
   imports: [PremiumTrialChipPopoverComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-class HostComponent {
-  readonly show = signal(false);
-}
+class HostComponent {}
 
 describe("PremiumTrialChipPopoverComponent", () => {
   let fixture: ComponentFixture<HostComponent>;
@@ -26,6 +25,8 @@ describe("PremiumTrialChipPopoverComponent", () => {
   let chip: HTMLElement | undefined;
   /** Stands for the popup's dialogs: emits once none is open. No dialog is open by default. */
   let afterAllClosed$: Observable<void>;
+  let pointToChip: WritableSignal<boolean>;
+  let chipPointedTo: jest.Mock;
 
   /** Puts the trial chip on the page, as the page's header does. */
   const addChip = () => {
@@ -35,14 +36,17 @@ describe("PremiumTrialChipPopoverComponent", () => {
     return chip;
   };
 
+  /** Stands for the welcome being closed without a choice. */
   const show = async () => {
-    fixture.componentInstance.show.set(true);
+    pointToChip.set(true);
     fixture.detectChanges();
     await new Promise((resolve) => setTimeout(resolve, 0));
   };
 
   beforeEach(async () => {
     afterAllClosed$ = of(undefined);
+    pointToChip = signal(false);
+    chipPointedTo = jest.fn(() => pointToChip.set(false));
     popoverService = mock<PopoverService>();
     popoverService.open.mockReturnValue(mock<PopoverRef>());
     const i18nService = mock<I18nService>();
@@ -61,6 +65,10 @@ describe("PremiumTrialChipPopoverComponent", () => {
         },
         { provide: I18nService, useValue: i18nService },
         { provide: PopoverService, useValue: popoverService },
+        {
+          provide: PremiumTrialWelcomeService,
+          useValue: { chipPointedTo, pointToChip: pointToChip.asReadonly() },
+        },
       ],
     }).compileComponents();
 
@@ -73,15 +81,15 @@ describe("PremiumTrialChipPopoverComponent", () => {
     chip = undefined;
   });
 
-  it("stays closed until the page asks for it", async () => {
+  it("stays closed while the welcome has not been closed without a choice", async () => {
     addChip();
-    // Longer than the wait between looks for the chip, so an open that ignored the page shows.
+    // Longer than the wait between looks for the chip, so an open that ignored the welcome shows.
     await new Promise((resolve) => setTimeout(resolve, 150));
 
     expect(popoverService.open).not.toHaveBeenCalled();
   });
 
-  it("opens under the trial chip when the page asks for it", async () => {
+  it("opens under the trial chip once the welcome is closed without a choice", async () => {
     const anchor = addChip();
 
     await show();
@@ -138,14 +146,12 @@ describe("PremiumTrialChipPopoverComponent", () => {
     expect(body.hasAttribute("tabindex")).toBe(false);
   });
 
-  it("opens once", async () => {
+  it("tells the welcome service the chip has been pointed at, so it opens once", async () => {
     addChip();
     await show();
 
-    fixture.componentInstance.show.set(false);
-    fixture.detectChanges();
-    await show();
-
+    expect(chipPointedTo).toHaveBeenCalledTimes(1);
+    expect(pointToChip()).toBe(false);
     expect(popoverService.open).toHaveBeenCalledTimes(1);
   });
 
@@ -164,7 +170,7 @@ describe("PremiumTrialChipPopoverComponent", () => {
   it("does not open when the page has no trial chip", async () => {
     jest.useFakeTimers();
     try {
-      fixture.componentInstance.show.set(true);
+      pointToChip.set(true);
       fixture.detectChanges();
 
       await jest.advanceTimersByTimeAsync(5000);
