@@ -22090,10 +22090,6 @@
     "message": "You have a Premium trial",
     "description": "Title of the subscription page during a free trial of Premium."
   },
-  "premiumTrialSubscriptionTrialBadge": {
-    "message": "Trial",
-    "description": "Badge on the subscription page card during a free trial of Premium."
-  },
   "premiumTrialSubscriptionWhatChanged": {
     "message": "What changed",
     "description": "Heading above what stopped working after a free trial of Premium ended."

@@ -1,7 +1,7 @@
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { provideRouter } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
-import { of } from "rxjs";
+import { Observable, of } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
@@ -10,7 +10,11 @@ import {
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
-import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
+import {
+  PersonalSubscriptionPricingTier,
+  PersonalSubscriptionPricingTierIds,
+  SubscriptionCadenceIds,
+} from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
 import { DialogService, I18nMockService } from "@bitwarden/components";
@@ -18,7 +22,7 @@ import { DialogService, I18nMockService } from "@bitwarden/components";
 import { PremiumTrialSubscriptionComponent } from "./premium-trial-subscription.component";
 
 // A fixed date keeps the stories identical from one run to the next.
-const END_DATE = new Date("2027-01-02T12:00:00.000Z");
+const END_DATE = new Date(2027, 0, 2, 12);
 
 const activeTrial = (daysRemaining: number): PremiumTrial => ({
   endDate: END_DATE,
@@ -59,14 +63,23 @@ export default {
         {
           provide: SubscriptionPricingServiceAbstraction,
           useValue: {
-            getPremiumSubscriptionPricingTier$: () =>
+            getPremiumSubscriptionPricingTier$: (): Observable<PersonalSubscriptionPricingTier> =>
               of({
                 id: PersonalSubscriptionPricingTierIds.Premium,
-                passwordManager: { annualPrice: 19.8 },
+                name: "Premium",
+                description: "",
+                availableCadences: [SubscriptionCadenceIds.Annually],
+                passwordManager: {
+                  type: "standalone",
+                  annualPrice: 19.8,
+                  annualPricePerAdditionalStorageGB: 4,
+                  providedStorageGB: 1,
+                  features: [],
+                },
               }),
           },
         },
-        { provide: DialogService, useValue: { open: (): void => {} } },
+        { provide: DialogService, useValue: { open: () => ({ closed: of(undefined) }) } },
         { provide: SyncService, useValue: { fullSync: async (): Promise<boolean> => true } },
         {
           provide: I18nService,
@@ -77,7 +90,7 @@ export default {
               premiumTrialSubscriptionEndedTitle: "You're on the Free plan",
               premiumTrialSubscriptionEndedSubtitle: "View your plan and upgrade anytime",
               premiumTrialSubscriptionCardTitle: "Premium trial",
-              premiumTrialSubscriptionTrialBadge: "Trial",
+              trial: "Trial",
               premiumTrialSubscriptionEndedBadge: "Ended",
               premiumTrialSubscriptionEndsOn: "Your free trial ends on __$1__ (__$2__ days left)",
               premiumTrialSubscriptionEndsOnOneDay: "Your free trial ends on __$1__ (1 day left)",

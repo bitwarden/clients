@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, of } from "rxjs";
+import { BehaviorSubject, Observable, of, throwError } from "rxjs";
 
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
@@ -11,7 +11,11 @@ import {
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
-import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
+import {
+  PersonalSubscriptionPricingTier,
+  PersonalSubscriptionPricingTierIds,
+  SubscriptionCadenceIds,
+} from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
@@ -55,7 +59,21 @@ describe("PremiumTrialSubscriptionComponent", () => {
       .queryAll(By.css('[data-testid="premium-trial-subscription-changes"] li'))
       .map((li) => li.nativeElement.textContent.replace(/\s+/g, " ").trim());
 
-  async function render() {
+  const premiumTier: PersonalSubscriptionPricingTier = {
+    id: PersonalSubscriptionPricingTierIds.Premium,
+    name: "Premium",
+    description: "",
+    availableCadences: [SubscriptionCadenceIds.Annually],
+    passwordManager: {
+      type: "standalone",
+      annualPrice: 19.8,
+      annualPricePerAdditionalStorageGB: 4,
+      providedStorageGB: 1,
+      features: [],
+    },
+  };
+
+  async function render(pricing$: Observable<PersonalSubscriptionPricingTier> = of(premiumTier)) {
     const accountService = mock<AccountService>();
     accountService.activeAccount$ = of(account);
 
@@ -63,12 +81,7 @@ describe("PremiumTrialSubscriptionComponent", () => {
     billingAccountProfileStateService.premiumTrial$.mockReturnValue(trial$);
 
     const pricing = mock<SubscriptionPricingServiceAbstraction>();
-    (pricing.getPremiumSubscriptionPricingTier$ as jest.Mock).mockReturnValue(
-      of({
-        id: PersonalSubscriptionPricingTierIds.Premium,
-        passwordManager: { annualPrice: 19.8 },
-      }),
-    );
+    pricing.getPremiumSubscriptionPricingTier$.mockReturnValue(pricing$);
 
     const i18nService = mock<I18nService>();
     // The i18n pipe passes its three optional arguments on even when they are not given.
@@ -110,7 +123,7 @@ describe("PremiumTrialSubscriptionComponent", () => {
     await render();
 
     expect(text("premium-trial-subscription-title")).toBe("premiumTrialSubscriptionTitle");
-    expect(text("premium-trial-subscription-badge")).toBe("premiumTrialSubscriptionTrialBadge");
+    expect(text("premium-trial-subscription-badge")).toBe("trial");
     expect(text("premium-trial-subscription-dates")).toBe(
       "premiumTrialSubscriptionEndsOn|January 2, 2027|24",
     );
@@ -145,6 +158,13 @@ describe("PremiumTrialSubscriptionComponent", () => {
     await render();
 
     expect(text("premium-trial-subscription-price")).toBe("premiumTrialSubscriptionPrice|$1.65");
+  });
+
+  it("leaves the price out, and shows the rest of the card, when the price cannot be loaded", async () => {
+    await render(throwError(() => new Error("no pricing")));
+
+    expect(text("premium-trial-subscription-price")).toBeUndefined();
+    expect(text("premium-trial-subscription-upgrade")).toBe("premiumTrialKeepPremium");
   });
 
   it("offers Keep Premium during the trial", async () => {

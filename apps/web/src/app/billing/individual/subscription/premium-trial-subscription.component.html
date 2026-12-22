@@ -27,10 +27,7 @@
         [startIcon]="null"
         data-testid="premium-trial-subscription-badge"
       >
-        {{
-          (ended() ? "premiumTrialSubscriptionEndedBadge" : "premiumTrialSubscriptionTrialBadge")
-            | i18n
-        }}
+        {{ (ended() ? "premiumTrialSubscriptionEndedBadge" : "trial") | i18n }}
       </span>
     </div>
 
