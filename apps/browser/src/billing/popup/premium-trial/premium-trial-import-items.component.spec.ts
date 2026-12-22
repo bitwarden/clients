@@ -78,4 +78,18 @@ describe("PremiumTrialImportItemsComponent", () => {
 
     expect(berryService.clear).toHaveBeenCalledWith("user-1", PremiumTrialBerry.ImportItems);
   });
+
+  it("clears the dot before it emits selected", async () => {
+    visible$.next(new Set([PremiumTrialBerry.ImportItems]));
+    fixture.detectChanges();
+    let finishClear = () => {};
+    berryService.clear.mockReturnValue(new Promise((resolve) => (finishClear = resolve)));
+
+    button().click();
+    expect(selected).not.toHaveBeenCalled();
+
+    finishClear();
+    await fixture.whenStable();
+    expect(selected).toHaveBeenCalledTimes(1);
+  });
 });
