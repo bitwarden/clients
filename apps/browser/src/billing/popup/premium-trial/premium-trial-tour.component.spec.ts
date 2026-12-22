@@ -168,6 +168,20 @@ describe("PremiumTrialTourComponent", () => {
     expect(premiumTrialBerryService.pointAt).toHaveBeenCalledWith("user-1", ShareViaLink, itemId);
   });
 
+  it("follows the share via link coach mark's item to the button built when its row comes back", async () => {
+    const button = addItem();
+    const remove = itemMenuAnchors.register(itemId, button);
+    dueStop$.next(ShareViaLink);
+    await render();
+
+    const target = popoverService.open.mock.calls[0][1] as () => HTMLElement | undefined;
+    remove();
+    expect(target()).toBeUndefined();
+    const rebuilt = document.createElement("button");
+    itemMenuAnchors.register(itemId, rebuilt);
+    expect(target()).toBe(rebuilt);
+  });
+
   it("records no item for a coach mark that points at a tab", async () => {
     addTab("/tabs/health");
     dueStop$.next(Health);

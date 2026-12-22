@@ -132,9 +132,9 @@ export class PremiumTrialTourComponent {
   private readonly dialog = inject(Dialog);
   private readonly document = inject(DOCUMENT);
   private readonly i18nService = inject(I18nService);
+  private readonly itemMenuAnchors = inject(PremiumTrialItemMenuAnchors);
   private readonly logService = inject(LogService);
   private readonly popoverService = inject(PopoverService);
-  private readonly itemMenuAnchors = inject(PremiumTrialItemMenuAnchors);
   // Optional, like the dots it brings in: pages and stories that do not provide it record no item.
   private readonly premiumTrialBerryService = inject<PremiumTrialBerryService | null>(
     PREMIUM_TRIAL_MENU_BERRIES,
