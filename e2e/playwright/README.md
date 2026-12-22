@@ -69,6 +69,9 @@ a deployed vault is paired with a local SeederApi. With an account configured, t
 must be running: every test importing `test` from `src/seeder/fixtures.ts` fails without it,
 including ones that seed nothing.
 
+A run ends with the skipped tests listed by reason, which on CI are also warnings on the run's
+summary.
+
 It takes a basic-auth account from its `seederSettings:accounts`. Give the suite the same one
 in a `[seeder]` section:
 
