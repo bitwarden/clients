@@ -3,11 +3,19 @@ import { Provider, importProvidersFrom } from "@angular/core";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { RouterOutlet, provideRouter } from "@angular/router";
 import { Meta, StoryObj, applicationConfig, moduleMetadata } from "@storybook/angular";
-import { BehaviorSubject, of } from "rxjs";
+import { BehaviorSubject, Observable, of } from "rxjs";
 
+import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
+import { PolicyType } from "@bitwarden/common/admin-console/enums";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { UserVerificationService } from "@bitwarden/common/auth/abstractions/user-verification/user-verification.service.abstraction";
 import { ClientType, DeviceType } from "@bitwarden/common/enums";
 import { DefaultFeatureFlagValue, FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { PinServiceAbstraction } from "@bitwarden/common/key-management/pin/pin.service.abstraction";
+import {
+  VaultTimeoutAction,
+  VaultTimeoutSettingsService,
+} from "@bitwarden/common/key-management/vault-timeout";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
@@ -16,6 +24,7 @@ import { ValidationService } from "@bitwarden/common/platform/abstractions/valid
 import { DialogModule } from "@bitwarden/components";
 
 import { DesktopAutofillService } from "../../../autofill/services/desktop-autofill.service";
+import { DesktopBiometricsService } from "../../../key-management/biometrics/desktop.biometrics.service";
 import { DesktopSettingsService } from "../../../platform/services/desktop-settings.service";
 
 import { SettingsLayoutComponent } from "./settings-layout.component";
@@ -25,10 +34,29 @@ import { SETTINGS_ROUTES } from "./settings.routes";
 // The open at login setting reads the preload bridge directly.
 (globalThis as { ipc?: unknown }).ipc = { platform: { isDev: false, isWindowsStore: false } };
 
+/** The stored unlock state that the Security page's setup reads. */
+export interface UnlockStoryState {
+  biometricsSupported: boolean;
+  biometricUnlock: boolean;
+  pinSet: boolean;
+  /** Whether the RemoveUnlockWithPin policy applies. */
+  pinRemovedByPolicy: boolean;
+  hasMasterPassword: boolean;
+}
+
+const DEFAULT_UNLOCK_STATE: UnlockStoryState = {
+  biometricsSupported: true,
+  biometricUnlock: true,
+  pinSet: false,
+  pinRemovedByPolicy: false,
+  hasMasterPassword: true,
+};
+
 export interface SettingsStoryOptions {
   /** The page the story opens. */
   page: SettingsPageId;
   device?: DeviceType;
+  unlock?: Partial<UnlockStoryState>;
   /** Feature flags, on top of the defaults. */
   flags?: Partial<Record<FeatureFlag, unknown>>;
   /** Members of the `DesktopSettingsService` mock, which every page's sections share. */
@@ -50,9 +78,11 @@ export function stored<T>(value: T): { $: BehaviorSubject<T>; set: (next: T) => 
 function baseProviders({
   page,
   device = DeviceType.MacOsDesktop,
+  unlock: storyUnlock,
   flags: storyFlags,
   desktopSettings,
 }: SettingsStoryOptions) {
+  const unlock = { ...DEFAULT_UNLOCK_STATE, ...storyUnlock };
   const account = { id: "user-id", email: "user@example.com", name: "Story User" };
   // The Settings view renders in the app shell of the vfo1-foundation flag.
   const flags: Partial<Record<FeatureFlag, unknown>> = {
@@ -83,6 +113,17 @@ function baseProviders({
     },
     { provide: AccountService, useValue: { activeAccount$: of(account) } },
     {
+      provide: PolicyService,
+      useValue: {
+        policiesByType$: (type: PolicyType) =>
+          of(
+            type === PolicyType.RemoveUnlockWithPin && unlock.pinRemovedByPolicy
+              ? [{ type, enabled: true }]
+              : [],
+          ),
+      },
+    },
+    {
       provide: PlatformUtilsService,
       useValue: {
         getDevice: () => device,
@@ -101,6 +142,29 @@ function baseProviders({
     {
       provide: DesktopAutofillService,
       useValue: { getPasskeyProviderState: async () => ({ registered: false, enabled: false }) },
+    },
+    {
+      provide: DesktopBiometricsService,
+      useValue: {
+        canEnableBiometricUnlock: async () => unlock.biometricsSupported,
+        hasPersistentKey: async () => false,
+      },
+    },
+    { provide: PinServiceAbstraction, useValue: { isPinSet: async () => unlock.pinSet } },
+    {
+      provide: UserVerificationService,
+      useValue: { hasMasterPassword: async () => unlock.hasMasterPassword },
+    },
+    {
+      provide: VaultTimeoutSettingsService,
+      useValue: {
+        isBiometricLockSet: async () => unlock.biometricUnlock,
+        availableVaultTimeoutActions$: () =>
+          of([VaultTimeoutAction.Lock, VaultTimeoutAction.LogOut]),
+        getVaultTimeoutActionByUserId$: () => of(VaultTimeoutAction.Lock),
+        getVaultTimeoutByUserId$: () => of(15),
+        isVaultTimeoutSuppressed$: (): Observable<boolean> => of(false),
+      },
     },
   ];
 }

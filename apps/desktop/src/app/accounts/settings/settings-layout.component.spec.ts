@@ -83,7 +83,7 @@ describe("SettingsLayoutComponent", () => {
     it("opens the first page by default", async () => {
       await open();
 
-      expect(TestBed.inject(Router).url).toBe("/settings/vault");
+      expect(TestBed.inject(Router).url).toBe("/settings/security");
     });
 
     it("leaves focus alone when settings opens", async () => {
