@@ -459,8 +459,7 @@ export class MemberActionsService {
    *
    * The SDK decrypts the member's account recovery key with the organization's private key,
    * derives the new master password's authentication and unlock data from it, and posts the
-   * request. This replaces `OrganizationUserResetPasswordService.recoverAccount`, which does the
-   * same work in TypeScript.
+   * request.
    */
   async recoverAccount(
     organizationId: OrganizationId,
