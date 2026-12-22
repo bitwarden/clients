@@ -4,6 +4,33 @@ import type { Tick } from "chart.js";
 import { ChartConfig, LineChartComponent } from "./line-chart.component";
 
 describe("LineChartComponent", () => {
+  describe("y-axis options", () => {
+    function getYScale(config: Partial<ChartConfig> = {}) {
+      TestBed.configureTestingModule({ imports: [LineChartComponent] });
+      const fixture = TestBed.createComponent(LineChartComponent);
+      const options = (fixture.componentInstance as any).buildOptions({
+        xAxisType: "default",
+        ...config,
+      });
+      return options.scales.y;
+    }
+
+    it("passes the configured tick precision and suggested max to Chart.js", () => {
+      const y = getYScale({ yTickPrecision: 0, ySuggestedMax: 5 });
+
+      expect(y.ticks.precision).toBe(0);
+      expect(y.suggestedMax).toBe(5);
+      expect(y.beginAtZero).toBe(true);
+    });
+
+    it("leaves the Chart.js defaults in place when neither option is set", () => {
+      const y = getYScale();
+
+      expect(y.ticks.precision).toBeUndefined();
+      expect(y.suggestedMax).toBeUndefined();
+    });
+  });
+
   describe("afterBuildTicks hook", () => {
     function getHook(config: Partial<ChartConfig> = {}) {
       TestBed.configureTestingModule({ imports: [LineChartComponent] });
