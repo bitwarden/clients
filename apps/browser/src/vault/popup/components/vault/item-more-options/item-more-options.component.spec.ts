@@ -595,6 +595,7 @@ describe("ItemMoreOptionsComponent", () => {
       ).find((item) => item.textContent?.trim() === "edit");
 
       expect(edit?.querySelector("bit-berry")).not.toBeNull();
+      expect(edit?.querySelector(".tw-truncate bit-berry")).toBeNull();
     });
   });
 
