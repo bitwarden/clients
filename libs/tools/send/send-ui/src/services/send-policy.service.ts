@@ -158,6 +158,16 @@ export class SendPolicyService {
     shareReplay({ bufferSize: 1, refCount: true }),
   );
 
+  /**
+   * Emits `true` when the active user may create a Send of the given type: Send is not disabled by
+   * policy and the type is among {@link allowedSendTypes$}.
+   */
+  canCreateSend$(type: SendType): Observable<boolean> {
+    return combineLatest([this.disableSend$, this.allowedSendTypes$]).pipe(
+      map(([disableSend, allowedSendTypes]) => !disableSend && allowedSendTypes.includes(type)),
+    );
+  }
+
   async sendDisabledReason(send: SendView | Send) {
     if (!send.disabled) {
       return SendDisabledReason.None;

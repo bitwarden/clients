@@ -317,6 +317,49 @@ describe("SendPolicyService", () => {
     });
   });
 
+  describe("canCreateSend$", () => {
+    function givenPolicies(sendControls: Policy[], legacyDisableSend = false) {
+      policyServiceMock.policiesByType$
+        .calledWith(PolicyType.SendControls, userId)
+        .mockReturnValue(of(sendControls));
+      policyServiceMock.policyAppliesToUser$
+        .calledWith(PolicyType.DisableSend, userId)
+        .mockReturnValue(of(legacyDisableSend));
+    }
+
+    it("emits true for every type when no policy applies", async () => {
+      givenPolicies([]);
+
+      expect(await firstValueFrom(service.canCreateSend$(SendType.Text))).toBe(true);
+      expect(await firstValueFrom(service.canCreateSend$(SendType.File))).toBe(true);
+      expect(await firstValueFrom(service.canCreateSend$(SendType.Item))).toBe(true);
+    });
+
+    it("emits true for a type the Send Controls policy allows", async () => {
+      givenPolicies([makePolicy({ allowedSendTypes: [SendType.Text] })]);
+
+      expect(await firstValueFrom(service.canCreateSend$(SendType.Text))).toBe(true);
+    });
+
+    it("emits false for a type the Send Controls policy does not allow", async () => {
+      givenPolicies([makePolicy({ allowedSendTypes: [SendType.Text] })]);
+
+      expect(await firstValueFrom(service.canCreateSend$(SendType.File))).toBe(false);
+    });
+
+    it("emits false for an allowed type when the Send Controls policy disables Send", async () => {
+      givenPolicies([makePolicy({ disableSend: true, allowedSendTypes: [SendType.Text] })]);
+
+      expect(await firstValueFrom(service.canCreateSend$(SendType.Text))).toBe(false);
+    });
+
+    it("emits false when the legacy Disable Send policy applies", async () => {
+      givenPolicies([], true);
+
+      expect(await firstValueFrom(service.canCreateSend$(SendType.Text))).toBe(false);
+    });
+  });
+
   describe("sendDisabledReason", () => {
     it("returns RestrictedType for a disabled Send when restrictions don't overlap", async () => {
       policyServiceMock.policiesByType$
