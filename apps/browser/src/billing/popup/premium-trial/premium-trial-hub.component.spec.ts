@@ -20,6 +20,7 @@ import {
   PremiumTrialTopFeature,
   PremiumTrialTopFeatures,
 } from "@bitwarden/angular/billing/components/premium-trial";
+import { ClientType } from "@bitwarden/client-type";
 import { Account, AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import {
   BillingAccountProfileStateService,
@@ -86,7 +87,10 @@ describe("PremiumTrialHubComponent", () => {
         { provide: PremiumTrialHubFeatures, useValue: { topFeatures$: () => topFeatures$ } },
         { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
         { provide: I18nService, useValue: i18nService },
-        { provide: PlatformUtilsService, useValue: { isSafari: () => isSafari } },
+        {
+          provide: PlatformUtilsService,
+          useValue: { getClientType: () => ClientType.Browser, isSafari: () => isSafari },
+        },
         // Components inside the dialog read the real router, so it is provided and spied on.
         provideRouter([]),
       ],
