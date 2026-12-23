@@ -165,7 +165,8 @@ build has a service worker, and an MV2 build, such as the Firefox build, has a b
 `.github/workflows/test-e2e-usdev.yml` runs every suite against usdev nightly, and on
 a PR when it is labeled `ci:km-e2e-tests`. The web suite drives the deployed usdev
 vault, so a PR's web changes are not under test; the others build their client from
-the PR.
+the PR. Tests that seed use the usdev SeederApi, with its URL and CI account from the
+`gh-clients` Key Vault.
 
 ## Headless
 
