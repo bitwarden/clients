@@ -58,6 +58,9 @@ describe("PremiumCheckoutReturnService", () => {
     premiumCheckoutPendingService.clearCheckoutPending.mockImplementation(async () => {
       pendingState = null;
     });
+    premiumCheckoutPendingService.acknowledgeCheckoutPending.mockImplementation(async () => {
+      pendingState = pendingState && { ...pendingState, acknowledged: true };
+    });
 
     syncService = mock<SyncService>();
     syncService.fullSync.mockResolvedValue(true);
@@ -221,14 +224,87 @@ describe("PremiumCheckoutReturnService", () => {
         );
       });
 
-      it("clears and shows no toast when the user dismisses it before Premium arrives", async () => {
+      it("acknowledges the checkout when the user dismisses it before Premium arrives", async () => {
         await closeSurface();
-        premium$.next(true);
 
-        expect(premiumCheckoutPendingService.clearCheckoutPending).toHaveBeenCalledWith(userId);
-        expect(toastService.showToast).not.toHaveBeenCalled();
-        expect(dialogRef.close).not.toHaveBeenCalled();
+        expect(premiumCheckoutPendingService.acknowledgeCheckoutPending).toHaveBeenCalledWith(
+          userId,
+        );
+        expect(pendingState).toEqual({ featureNameKey, acknowledged: true });
       });
+    });
+  });
+
+  describe("an acknowledged checkout", () => {
+    beforeEach(() => {
+      pendingState = { featureNameKey, acknowledged: true };
+    });
+
+    it("clears and shows the toast when the sync brings Premium", async () => {
+      syncService.fullSync.mockImplementation(async () => {
+        premium$.next(true);
+        return true;
+      });
+
+      await service.handleReturn(userId);
+      await flush();
+
+      expect(syncService.fullSync).toHaveBeenCalledTimes(1);
+      expect(syncService.fullSync).toHaveBeenCalledWith(false);
+      expect(pendingState).toBeNull();
+      expect(toastService.showToast).toHaveBeenCalledTimes(1);
+      expect(toastService.showToast).toHaveBeenCalledWith(upgradedToast);
+    });
+
+    it("checks again on each return, without reopening the surface, until Premium arrives", async () => {
+      await service.handleReturn(userId);
+      await flush();
+      await service.handleReturn(userId);
+      await flush();
+
+      expect(syncService.fullSync).toHaveBeenCalledTimes(2);
+      expect(pendingState).toEqual({ featureNameKey, acknowledged: true });
+      expect(dialogService.open).not.toHaveBeenCalled();
+    });
+
+    it("resolves before the sync finishes", async () => {
+      const sync = deferred<boolean>();
+      syncService.fullSync.mockReturnValue(sync.promise);
+
+      await expect(service.handleReturn(userId)).resolves.toBeUndefined();
+
+      sync.resolve(true);
+      await flush();
+    });
+
+    it("shows the toast once when returns overlap", async () => {
+      const sync = deferred<boolean>();
+      syncService.fullSync.mockReturnValue(sync.promise);
+
+      await service.handleReturn(userId);
+      await service.handleReturn(userId);
+      premium$.next(true);
+      sync.resolve(true);
+      await flush();
+
+      expect(syncService.fullSync).toHaveBeenCalledTimes(1);
+      expect(toastService.showToast).toHaveBeenCalledTimes(1);
+    });
+
+    it("logs a failed check and lets the next return run", async () => {
+      const error = new Error("sync failed");
+      syncService.fullSync.mockRejectedValueOnce(error);
+
+      await service.handleReturn(userId);
+      await flush();
+
+      expect(logService.error).toHaveBeenCalledWith(
+        "Failed to recheck the acknowledged premium checkout",
+        error,
+      );
+
+      await service.handleReturn(userId);
+      expect(syncService.fullSync).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -311,17 +387,17 @@ describe("PremiumCheckoutReturnService", () => {
       expect(toastService.showToast).toHaveBeenCalledTimes(1);
     });
 
-    it("logs when clearing fails as the surface closes, so the next return syncs again and reopens it", async () => {
+    it("logs when acknowledging fails as the surface closes, so the next return syncs again and reopens it", async () => {
       const error = new Error("state write failed");
       pendingState = { featureNameKey };
-      premiumCheckoutPendingService.clearCheckoutPending.mockRejectedValueOnce(error);
+      premiumCheckoutPendingService.acknowledgeCheckoutPending.mockRejectedValueOnce(error);
       await service.handleReturn(userId);
 
       await closeSurface();
 
       expect(logService.error).toHaveBeenCalledTimes(1);
       expect(logService.error).toHaveBeenCalledWith(
-        "Failed to clear the pending premium checkout",
+        "Failed to update the pending premium checkout",
         error,
       );
 
