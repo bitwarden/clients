@@ -103,9 +103,10 @@ const i18n = () =>
     premiumTrialReminderBody:
       "Upgrade now to keep using the Premium features you love. If you choose not to, you'll be downgraded to the Free plan.",
     premiumTrialAlmostOverTitle: "Your Premium trial is almost over",
-    premiumTrialAlmostOverSubtitle: "Day __$1__ of __$2__ · Access to Premium ends in __$3__ days",
+    premiumTrialAlmostOverSubtitle:
+      "Day __$1__ of __$2__ · Your access to Premium ends in __$3__ days",
     premiumTrialAlmostOverSubtitleOneDay:
-      "Day __$1__ of __$2__ · Your access to Premium features will end in 1 day.",
+      "Day __$1__ of __$2__ · Your access to Premium ends in 1 day",
     gotIt: "Got it",
     notNow: "Not now",
     premiumTrialKeepPremiumPerMonth: "Keep Premium – __$1__ / month",
