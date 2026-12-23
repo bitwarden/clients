@@ -1900,6 +1900,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "Update your encryption settings"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "The new recommended encryption settings will improve your account security. Enter your master password to update now."
   },
@@ -8859,6 +8868,18 @@
   "upgradeToViewPasswords": {
     "message": "Upgrade to view passwords"
   },
+  "healthUpgradeTitle": {
+    "message": "Find and fix risky passwords",
+    "description": "Title of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthUpgradeDescription": {
+    "message": "Health reports scan your vault and flag the exposed, weak, and reused passwords so you can fix them.",
+    "description": "Body of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthFeatureName": {
+    "message": "Health",
+    "description": "Name of the Health feature, inserted into the message shown while a Premium upgrade is confirmed, e.g. 'Premium features like Health will be available soon'"
+  },
   "categoryHealthy": {
     "message": "No items need attention",
     "description": "Accessible label for the checkmark shown on a risk category with a count of zero."
@@ -9790,11 +9811,11 @@
     "message": "Your Premium trial is almost over"
   },
   "premiumTrialAlmostOverSubtitle": {
-    "message": "Day $DAY$ of $TOTAL$ · Access to Premium ends in $DAYS$ days",
+    "message": "Day $DAY$ of $TOTAL$ · Your access to Premium ends in $DAYS$ days",
     "placeholders": {
       "day": {
         "content": "$1",
-        "example": "28"
+        "example": "29"
       },
       "total": {
         "content": "$2",
@@ -9807,11 +9828,11 @@
     }
   },
   "premiumTrialAlmostOverSubtitleOneDay": {
-    "message": "Day $DAY$ of $TOTAL$ · Your access to Premium features will end in 1 day.",
+    "message": "Day $DAY$ of $TOTAL$ · Your access to Premium ends in 1 day",
     "placeholders": {
       "day": {
         "content": "$1",
-        "example": "29"
+        "example": "30"
       },
       "total": {
         "content": "$2",
