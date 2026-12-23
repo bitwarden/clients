@@ -447,8 +447,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   );
 
   async ngOnInit() {
-    // Focus once on vault entry (including unlock), not on every table refresh or scope change.
-    afterNextRender(() => this.focusSearch(), { injector: this.injector });
+    afterNextRender(() => this.focusSearch("initial"), { injector: this.injector });
 
     const activeUserId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
     this.activeUserId = activeUserId;
@@ -481,12 +480,12 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
               await this.addCipher(CipherType.SshKey);
               break;
             case "focusSearch":
-              this.focusSearch(true);
+              this.focusSearch("find");
               detectChanges = false;
               break;
             case "windowIsFocused":
               if (message.windowIsFocused === true) {
-                this.focusSearch();
+                this.focusSearch("restore");
               }
               detectChanges = false;
               break;
@@ -685,7 +684,7 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     }
   }
 
-  private focusSearch(selectText = false) {
+  private focusSearch(reason: "initial" | "restore" | "find") {
     if (this.showingModal || this.activeDrawerRef) {
       return;
     }
@@ -696,16 +695,22 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
       return;
     }
 
+    // Let the shared table own first render when it declares autofocus. Restoring a mounted
+    // window does not re-create the directive, so that notification still needs handling.
+    if (reason === "initial" && search.closest("[appAutofocus], [bitAutofocus]")) {
+      return;
+    }
+
     // Restoring the window should leave an in-progress edit or search selection alone.
     if (
-      !selectText &&
+      reason !== "find" &&
       document.activeElement?.matches("input, textarea, select, [contenteditable]")
     ) {
       return;
     }
 
     search.focus();
-    if (selectText) {
+    if (reason === "find") {
       search.select();
     }
   }
