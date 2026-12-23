@@ -21972,6 +21972,24 @@
       }
     }
   },
+  "premiumTrialPillDaysLeft": {
+    "message": "Premium trial • $COUNT$ days left",
+    "description": "Text of the side navigation pill for a free trial of Premium. The number of days left in the trial.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "25"
+      }
+    }
+  },
+  "premiumTrialPillEnded": {
+    "message": "Premium trial has ended",
+    "description": "Text of the side navigation pill after a free trial of Premium has ended."
+  },
+  "premiumTrialPillOneDayLeft": {
+    "message": "Premium trial • 1 day left",
+    "description": "Text of the side navigation pill for a free trial of Premium when one day is left."
+  },
   "notNow": {
     "message": "Not now",
     "description": "Dismisses the Premium upgrade prompt"

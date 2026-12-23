@@ -14,6 +14,7 @@
   </ng-container>
 
   <ng-container slot="callout">
+    <app-web-premium-trial-pill class="tw-block"></app-web-premium-trial-pill>
     <vault-tour-callout></vault-tour-callout>
     @if (!tourCalloutClaimsSlot() && (shouldShowPremiumUpgradeButton$ | async)) {
       <app-upgrade-callout></app-upgrade-callout>

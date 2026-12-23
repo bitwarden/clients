@@ -13,6 +13,7 @@ import {
 } from "@bitwarden/components";
 import { Vfo1TourCalloutService, VaultTourCalloutComponent } from "@bitwarden/vault";
 
+import { WebPremiumTrialPillComponent } from "../billing/components/web-premium-trial-pill.component";
 import { UpgradeCalloutComponent } from "../billing/individual/upgrade/upgrade-nav-button/upgrade-callout/upgrade-callout.component";
 
 import { AccountMenuComponent } from "./header/account-menu.component";
@@ -29,6 +30,7 @@ import { ProductSwitcherService } from "./product-switcher/shared/product-switch
     ProductSwitcherModule,
     UpgradeCalloutComponent,
     VaultTourCalloutComponent,
+    WebPremiumTrialPillComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
