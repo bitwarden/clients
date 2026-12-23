@@ -98,8 +98,6 @@ The catalog below isn't exhaustive. Everything exported is in `libs/components/s
 - `anon-layout`: unauthenticated pages. Design marks it to be deprecated; no replacement exists yet.
 - `landing-layout`: full-screen landing pages with header, hero, card and footer. No guidance yet.
 - `bottom-navigation`: tab bar for the browser extension popup.
-- `overflow-list`: a non-wrapping row that hides items that don't fit, for a "More" menu. No
-  guidance yet.
 - `navigation`: side nav sections; `side-nav.md` covers the side nav itself.
 - `breadcrumbs`: where the user is in a hierarchy.
 - `tabs`: content in the same context that doesn't need to be seen at once.
