@@ -70,10 +70,14 @@ describe("BrowserPremiumTrialHubFeatures", () => {
     expect((await topFeatures()).map((f) => f.completed)).toEqual([false, false, false]);
   });
 
-  it("marks each feature completed from the user's progress", async () => {
-    progress$.next({ ...nothingTried, health: true, sendFiles: true });
+  it.each([
+    ["health", [true, false, false]],
+    ["shareViaLink", [false, true, false]],
+    ["sendFiles", [false, false, true]],
+  ])("marks only the matching feature completed when %s was tried", async (tried, completed) => {
+    progress$.next({ ...nothingTried, [tried]: true });
 
-    expect((await topFeatures()).map((f) => f.completed)).toEqual([true, false, true]);
+    expect((await topFeatures()).map((f) => f.completed)).toEqual(completed);
   });
 
   const exploreMore = () => firstValueFrom(sut.exploreMoreFeatures$(userId));

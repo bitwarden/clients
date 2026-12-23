@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 
-import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import {
   ButtonModule,
   DIALOG_DATA,
@@ -30,7 +30,7 @@ export type PremiumTrialReminderDialogData = {
 })
 export class PremiumTrialReminderDialogComponent {
   private readonly dialogRef = inject(DialogRef);
-  private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
+  private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
 
   protected readonly data = inject<PremiumTrialReminderDialogData>(DIALOG_DATA);
   protected readonly keepPremiumLabel = injectKeepPremiumLabel();
@@ -42,6 +42,6 @@ export class PremiumTrialReminderDialogComponent {
 
   protected async keepPremium(): Promise<void> {
     await this.dialogRef.close();
-    await this.premiumUpgradePromptService.promptForPremium();
+    await this.premiumUpgradeNudgeService.openPremiumCheckout();
   }
 }
