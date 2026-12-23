@@ -10,6 +10,7 @@ import {
 import { account } from "../../src/credentials";
 import { LockScreen } from "../../src/lock-screen";
 import { LoginPage, logInToWebVault } from "../../src/login";
+import { newWebVaultPage } from "../../src/web/fixtures";
 import { PasskeySettingsPage } from "../../src/web/passkey-settings";
 import { VirtualAuthenticator } from "../../src/web/virtual-authenticator";
 
@@ -38,7 +39,7 @@ test("unlocks the extension with a passkey registered on the web vault", async (
   test.setTimeout(300_000);
 
   const user = account();
-  const tab = await context.newPage();
+  const tab = await newWebVaultPage(context);
   const authenticator = await VirtualAuthenticator.attach(tab);
 
   // 1. Register a passkey with vault encryption on the web vault.
@@ -74,7 +75,7 @@ test("unlocks the extension with a passkey registered on the web vault", async (
 
   // The virtual authenticator dies with the test; drop its server-side twin.
   await authenticator.detach();
-  const cleanup = await context.newPage();
+  const cleanup = await newWebVaultPage(context);
   await logInToWebVault(cleanup);
   const cleanupSettings = new PasskeySettingsPage(cleanup);
   await cleanupSettings.open();

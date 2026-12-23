@@ -1,8 +1,9 @@
-import { BrowserContext, Page, test as base } from "@playwright/test";
+import { BrowserContext, Page } from "@playwright/test";
 
 import { pruneVideo, videoDir } from "../artifacts";
 import { hasSeederAccount, seederAccount } from "../credentials";
 import { IS_DEV_SERVER, WEB_VAULT_URL } from "../server";
+import { newWebVaultPage, test as base } from "../web/fixtures";
 
 import { Play } from "./play";
 import { PLAY_ID_HEADER, SeederApi } from "./seeder-api";
@@ -77,7 +78,7 @@ export const test = base.extend<SeederFixtures>({
       contexts.push(context);
       await tagRequests(context, play.id);
 
-      return context.newPage();
+      return newWebVaultPage(context);
     });
 
     await Promise.all(contexts.map((context) => context.close()));

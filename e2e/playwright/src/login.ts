@@ -1,7 +1,6 @@
 import { expect, Page } from "@playwright/test";
 
 import { Account, account } from "./credentials";
-import { SETUP_EXTENSION_URL, skipExtensionSetup, skipOnboardingDialogs } from "./web/onboarding";
 
 // Desktop and browser share a button-triggered selector that offers self-hosted. Web's
 // selector is a link that only switches region, since its server is baked into the build.
@@ -9,8 +8,7 @@ const ENV_MENU_TRIGGER = 'environment-selector button[aria-haspopup="menu"]';
 const SELF_HOSTED_MENU_ITEM = /self-hosted/i;
 const BASE_URL_INPUT = "#self_hosted_env_settings_form_input_base_url";
 
-// Web lands on the vault, or on the extension pitch until it is dismissed once.
-const WEB_POST_LOGIN_URL = new RegExp(`#\\/vault|${SETUP_EXTENSION_URL.source}`);
+const WEB_VAULT_ROUTE = /#\/vault/;
 const WEB_POST_LOGIN_TIMEOUT_MS = 60_000;
 
 /** Opens the web vault's login page, once the web vault has attached its automation driver. */
@@ -20,7 +18,7 @@ export async function openLoginPage(page: Page): Promise<void> {
 }
 
 /**
- * Logs in to the web vault and skips onboarding, leaving the page on the vault.
+ * Logs in to the web vault, leaving the page on the vault.
  *
  * @param beforeLogIn - Runs on the login page after it loads. Use it for a setting that a page
  *   load resets, such as the SDK encrypted migrator's.
@@ -30,12 +28,10 @@ export async function logInToWebVault(
   targetAccount: Account = account(),
   { beforeLogIn }: { beforeLogIn?: (page: Page) => Promise<void> } = {},
 ): Promise<void> {
-  await skipOnboardingDialogs(page);
   await openLoginPage(page);
   await beforeLogIn?.(page);
   await new LoginPage(page).logIn(targetAccount);
-  await page.waitForURL(WEB_POST_LOGIN_URL, { timeout: WEB_POST_LOGIN_TIMEOUT_MS });
-  await skipExtensionSetup(page);
+  await page.waitForURL(WEB_VAULT_ROUTE, { timeout: WEB_POST_LOGIN_TIMEOUT_MS });
 }
 
 /**
