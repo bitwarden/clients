@@ -1,7 +1,6 @@
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
-// eslint-disable-next-line no-restricted-imports
-import { EncString } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKey } from "@bitwarden/sdk-internal";
 
 import { AdminAuthRequestUpdateRequest } from "./admin-auth-request-update.request";
 import { BulkDenyAuthRequestsRequest } from "./bulk-deny-auth-requests.request";
@@ -52,12 +51,12 @@ export class OrganizationAuthRequestApiService {
   async approvePendingRequest(
     organizationId: string,
     requestId: string,
-    encryptedKey: EncString,
+    encryptedUserKey: UnsignedSharedKey,
   ): Promise<void> {
     await this.apiService.send(
       "POST",
       `/organizations/${organizationId}/auth-requests/${requestId}`,
-      new AdminAuthRequestUpdateRequest(true, encryptedKey.encryptedString),
+      new AdminAuthRequestUpdateRequest(true, encryptedUserKey),
       true,
       false,
     );

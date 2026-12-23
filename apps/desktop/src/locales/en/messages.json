@@ -253,21 +253,6 @@
   "addSharedFolder": {
     "message": "Add shared folder"
   },
-  "searchSharedFolder": {
-    "message": "Search shared folder"
-  },
-  "searchMyFolder": {
-    "message": "Search My folders"
-  },
-  "viewSharedFolderWithName": {
-    "message": "View shared folder - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Delete shared folder"
   },
@@ -298,9 +283,6 @@
   "share": {
     "message": "Share"
   },
-  "moveToOrganization": {
-    "message": "Move to organization"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ moved to $ORGNAME$",
     "placeholders": {
@@ -326,20 +308,23 @@
   "attachments": {
     "message": "Attachments"
   },
-  "attachmentsNeedFix": {
-    "message": "This item has old file attachments that need to be fixed."
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Upload and attach your important documents to items in your vault."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passports and other IDs"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digital receipts"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Tax forms"
   },
   "viewItem": {
     "message": "View item"
-  },
-  "viewCollectionWithName": {
-    "message": "View collection - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "View Login",
@@ -597,9 +582,6 @@
   },
   "launch": {
     "message": "Launch"
-  },
-  "launchWebsite": {
-    "message": "Launch website"
   },
   "launchWebsite": {
     "message": "Launch website"
@@ -970,6 +952,30 @@
   "authenticatorKey": {
     "message": "Authenticator key"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "Autofill options"
   },
@@ -1004,6 +1010,10 @@
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
+  },
   "websiteAdded": {
     "message": "Website added"
   },
@@ -1037,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Collection $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "My folder $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Folder $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Owner $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1212,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Delete selection"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "The selected items and collections will be permanently deleted."
   },
   "deleteFolder": {
     "message": "Delete folder"
@@ -1411,18 +1391,8 @@
     "message": "Enterprise policy requirements have been applied to your generator options.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Search collection"
-  },
   "searchFolder": {
     "message": "Search folder"
-  },
-  "searchFavorites": {
-    "message": "Search favorites"
-  },
-  "searchType": {
-    "message": "Search type",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Add new attachment"
@@ -1912,6 +1882,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "Update your encryption settings"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "The new recommended encryption settings will improve your account security. Enter your master password to update now."
   },
@@ -2163,6 +2142,12 @@
   "showIconsChangePasswordUrls": {
     "message": "Show website icons and retrieve change password URLs"
   },
+  "showIconsChangePasswordUrlsDesc": {
+    "message": "Use saved login URIs to find icons and change password URLs. No information is collected or saved."
+  },
+  "showQuickCopyActionsInVaultDesc": {
+    "message": "Show buttons next to items to copy your username, password, or verification code."
+  },
   "showQuickCopyActionsInVault": {
     "message": "Show quick copy actions in vault"
   },
@@ -2404,6 +2389,15 @@
   "selectRow": {
     "message": "Select row"
   },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
   "showingItemRange": {
     "message": "Showing $START$ - $END$ of $TOTAL$",
     "placeholders": {
@@ -2451,9 +2445,6 @@
   },
   "clearAll": {
     "message": "Clear all"
-  },
-  "done": {
-    "message": "Done"
   },
   "filter": {
     "message": "Filter"
@@ -2530,6 +2521,9 @@
   "selectedLowercase": {
     "message": "selected",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "Bulk actions"
@@ -2774,6 +2768,10 @@
     "message": "WARNING",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Confirm vault export"
   },
@@ -2849,6 +2847,36 @@
   },
   "additionalTouchIdSettings": {
     "message": "Additional Touch ID settings"
+  },
+  "vaultDisplayHeader": {
+    "message": "Vault display",
+    "description": "Section heading on the device settings page for options that change how the vault is displayed."
+  },
+  "appearanceHeader": {
+    "message": "Appearance",
+    "description": "Section heading on the device settings page for theme and appearance options."
+  },
+  "startupHeader": {
+    "message": "Startup and background",
+    "description": "Section heading on the device settings page for options that control launching the app at login and running in the background."
+  },
+  "settingsScopeDeviceDesc": {
+    "message": "These settings apply to all Bitwarden accounts you use in the desktop app."
+  },
+  "settingsScopeAccountDesc": {
+    "message": "These settings apply to your account on this device only."
+  },
+  "unlockMethodsHeader": {
+    "message": "Unlock options",
+    "description": "Section heading on the account security settings page for unlocking with a PIN or biometrics."
+  },
+  "requireMasterPasswordOnAppRestartDescVfo1": {
+    "message": "Helps prevent other apps on your computer from unlocking Bitwarden.",
+    "description": "Helper text under the checkbox that requires the master password when the app restarts."
+  },
+  "requireMasterPasswordOnAppRestartWarningVfo1": {
+    "message": "When this is off, other apps on your computer may be able to unlock Bitwarden and access your saved passwords.",
+    "description": "Warning shown when the option to require the master password on app restart is turned off."
   },
   "touchIdConsentMessage": {
     "message": "unlock your vault"
@@ -2964,27 +2992,6 @@
     "message": "Trash",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Search trash"
-  },
-  "searchArchive": {
-    "message": "Search archive"
-  },
-  "searchLogin": {
-    "message": "Search login"
-  },
-  "searchCard": {
-    "message": "Search card"
-  },
-  "searchIdentity": {
-    "message": "Search identity"
-  },
-  "searchSecureNote": {
-    "message": "Search secure note"
-  },
-  "searchSshKey": {
-    "message": "Search SSH key"
-  },
   "permanentlyDeleteItem": {
     "message": "Permanently delete item"
   },
@@ -3018,17 +3025,17 @@
   "deletedCollections": {
     "message": "Deleted collections"
   },
-  "collectionDeleted": {
-    "message": "Collection deleted"
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "collectionsDeleted": {
-    "message": "Collections deleted"
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
   },
-  "movedItem": {
-    "message": "Item moved"
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
   },
-  "movedItems": {
-    "message": "Items moved"
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Logging out will remove all access to your vault and requires online authentication after the timeout period. Are you sure you want to use this setting?"
@@ -3709,9 +3716,6 @@
   "options": {
     "message": "Options"
   },
-  "moreOptions": {
-    "message": "More options"
-  },
   "optionsForItem": {
     "message": "Options for $NAME$",
     "placeholders": {
@@ -3897,12 +3901,6 @@
   },
   "allVaults": {
     "message": "All vaults"
-  },
-  "searchOrganization": {
-    "message": "Search organization"
-  },
-  "searchMyVault": {
-    "message": "Search my vault"
   },
   "forwardedEmail": {
     "message": "Forwarded email alias"
@@ -4914,6 +4912,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -4925,15 +4926,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -5009,6 +5001,10 @@
   },
   "chooseFile": {
     "message": "Choose File"
+  },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "Choose file"
@@ -6453,9 +6449,6 @@
   "folderName": {
     "message": "Folder Name"
   },
-  "folderHintText": {
-    "message": "Nest a folder by adding the parent folder's name followed by a “/”. Example: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -6596,14 +6589,8 @@
   "assignToTheseCollections": {
     "message": "Assign to these collections"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Only organization members with access to these collections will be able to see the item."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Only vault members with access to these shared folders will be able to see the item."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Only organization members with access to these collections will be able to see the items."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Only vault members with access to these shared folders will be able to see the items."
@@ -6628,9 +6615,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Select collections to assign"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ will be permanently transferred to the selected organization. You will no longer own these items.",
@@ -6663,20 +6647,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 item will be permanently transferred to the selected organization. You will no longer own this item."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 item will be permanently transferred to the selected vault. You will no longer own this item."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ items will be permanently transferred to the selected organization. You will no longer own these items.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ items will be permanently transferred to the selected vault. You will no longer own these items.",
@@ -6706,26 +6678,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Successfully added shared folders"
   },
-  "itemMovedToCollection": {
-    "message": "Item moved to collection"
-  },
   "itemAddedToSharedFolder": {
     "message": "Item added to shared folder"
-  },
-  "itemMovedToCollections": {
-    "message": "Item moved to collections"
   },
   "itemAddedToSharedFolders": {
     "message": "Item added to shared folders"
   },
-  "itemsMovedToCollection": {
-    "message": "Items moved to collection"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Items added to shared folder"
-  },
-  "itemsMovedToCollections": {
-    "message": "Items moved to collections"
   },
   "itemsAddedToSharedFolders": {
     "message": "Items added to shared folders"
@@ -6853,6 +6813,31 @@
   "editShortcut": {
     "message": "Edit shortcut"
   },
+  "enableAppAutofill": {
+    "message": "Enable app autofill"
+  },
+  "enableAppAutofillShortcut": {
+    "message": "Enable app autofill shortcut:"
+  },
+  "autotypeUpgradeTitle": {
+    "message": "Log in to desktop apps instantly"
+  },
+  "autotypeUpgradeDescription": {
+    "message": "With Premium, you can log in to desktop apps using autofill."
+  },
+  "autotypeUnlockConnectApps": {
+    "message": "Connect your desktop apps to Bitwarden"
+  },
+  "autotypeUnlockFillInstantly": {
+    "message": "Fill usernames and passwords instantly from your encrypted vault"
+  },
+  "autotypeUnlockSaveTime": {
+    "message": "Save time on every login, across every app"
+  },
+  "autotypeFeatureName": {
+    "message": "autofill",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
   "archiveNoun": {
     "message": "Archive",
     "description": "Noun"
@@ -6967,6 +6952,21 @@
   },
   "andMoreFeatures": {
     "message": "And more!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "Advanced online security"
@@ -7153,9 +7153,6 @@
   "organizationIsSuspended": {
     "message": "Organization is suspended"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "Items in suspended organizations cannot be accessed. Contact your organization owner for assistance."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% complete",
     "placeholders": {
@@ -7168,14 +7165,8 @@
   "noItemsInTrash": {
     "message": "No items in trash"
   },
-  "noItemsInTrashDesc": {
-    "message": "Items you delete will appear here and be permanently deleted after 30 days"
-  },
   "noItemsInTrashDescription": {
     "message": "Items you delete will appear here and be permanently deleted after 30 days."
-  },
-  "noItemsInVault": {
-    "message": "No items in the vault"
   },
   "noItemsInMyVault": {
     "message": "No items in My vault"
@@ -7230,9 +7221,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "The vault protects more than just your passwords. Store secure logins, IDs, cards and notes securely here."
-  },
   "emptySharedFolderDescription": {
     "message": "Add items to this shared folder, then give access to other $VAULT_NAME$ members.",
     "placeholders": {
@@ -7259,12 +7247,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Add logins, IDs, cards, and other items to get started."
-  },
-  "emptyFavorites": {
-    "message": "You haven't favorited any items"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Add frequently used items to favorites for quick access."
   },
   "noSearchResults": {
     "message": "No search results returned"
@@ -7442,12 +7424,6 @@
   },
   "bankContactPhone": {
     "message": "Bank contact phone"
-  },
-  "searchBankAccount": {
-    "message": "Search bank account"
-  },
-  "searchPassport": {
-    "message": "Search passports"
   },
   "copyAccountNumber": {
     "message": "Copy account number"
@@ -7649,21 +7625,6 @@
   },
   "deleteCollection": {
     "message": "Delete collection"
-  },
-  "deleteCollectionsCount": {
-    "message": "Delete $COUNT$ collections",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "This collection will be permanently deleted."
-  },
-  "deleteCollectionsDesc": {
-    "message": "These collections will be permanently deleted."
   },
   "duplicateAttachmentNameError": {
     "message": "Items cannot have multiple attachments with the same file name"
@@ -7904,9 +7865,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Safely share items with others"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "By moving an item into a collection, you can securely share it with other people in your organization."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "By moving an item into a shared folder, you can securely share it with other vault members."
   },
@@ -7991,8 +7949,152 @@
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "languageDescVfo1": {
+    "message": "Change the language used by the app. Restart is required."
+  },
+  "themeDescVfo1": {
+    "message": "Change the app's color theme."
+  },
+  "searchSettings": {
+    "message": "Search settings",
+    "description": "Accessible label and placeholder of the search field in the header of the desktop Settings pages."
+  },
+  "settingsSearchResults": {
+    "message": "Settings search results",
+    "description": "Accessible name of the list of matching settings shown under the Settings search field."
+  },
+  "settingsSearchNoResults": {
+    "message": "No settings found",
+    "description": "Empty state shown (and announced to screen readers) when no setting matches the Settings search text."
+  },
+  "settingsSearchOneResult": {
+    "message": "1 setting found",
+    "description": "Screen reader announcement when exactly one setting matches the Settings search text."
+  },
+  "settingsSearchResultCount": {
+    "message": "$COUNT$ settings found",
+    "description": "Screen reader announcement of how many settings match the Settings search text. Used for 2 or more results.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "settingsSearchKeywordsTheme": {
+    "message": "Dark mode, light mode, colors",
+    "description": "Comma-separated search synonyms for the theme setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsTimeout": {
+    "message": "Lock, log out, auto-lock, idle",
+    "description": "Comma-separated search synonyms for the session timeout setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsBiometrics": {
+    "message": "Biometrics, fingerprint, face recognition, touchid, touch id, windows hello, windows-hello, system unlock, system-unlock, polkit",
+    "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
   }
 }

@@ -2,7 +2,6 @@ import { inject, Injectable } from "@angular/core";
 import { CanActivateFn, Router } from "@angular/router";
 import { Observable, of, combineLatest, map, switchMap } from "rxjs";
 
-import { HealthActive, HealthInactive } from "@bitwarden/assets/svg";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
@@ -11,7 +10,7 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { UserId } from "@bitwarden/common/types/guid";
-import { BottomNavigationButton, ToastService } from "@bitwarden/components";
+import { ToastService } from "@bitwarden/components";
 import { BROWSER_HEALTH_DISK, StateProvider, UserKeyDefinition } from "@bitwarden/state";
 
 /**
@@ -101,25 +100,26 @@ export class HealthAccessService {
   }
 
   /**
-   * Given a UserId, returns an observable that emits the Health tab's entry in the popup's bottom navigation.
+   * Given a UserId, returns an observable that emits true/false based on whether the User has been shown the
+   * Premium upgrade nudge over their Health report. It is shown once, so a later visit gets the locked report alone.
    *
    * @param userId A User's ID.
-   * @returns An observable that emits the Health tab button, or `undefined` when the User does not have access to the Health report feature.
+   * @returns An observable that emits true if the User has been shown the upgrade nudge, false otherwise.
    */
-  healthNavButton$(userId: UserId): Observable<BottomNavigationButton | undefined> {
-    return combineLatest([this.healthEnabled$(userId), this.healthHasBeenOpened$(userId)]).pipe(
-      map(([healthEnabled, healthTabOpened]) =>
-        healthEnabled
-          ? ({
-              label: "health",
-              page: "/tabs/health",
-              icon: HealthInactive,
-              iconActive: HealthActive,
-              showBerry: !healthTabOpened,
-            } as BottomNavigationButton)
-          : undefined,
-      ),
-    );
+  upgradeNudgeShown$(userId: UserId): Observable<boolean> {
+    return this.stateProvider
+      .getUserState$(UPGRADE_NUDGE_SHOWN_KEY, userId)
+      .pipe(map((shown) => shown ?? false));
+  }
+
+  /**
+   * For the provided UserId, updates a flag that indicates the User has been shown the Premium upgrade nudge over
+   * their Health report.
+   *
+   * @param userId - A User's ID.
+   */
+  async setUpgradeNudgeShown(userId: UserId): Promise<void> {
+    await this.stateProvider.setUserState(UPGRADE_NUDGE_SHOWN_KEY, true, userId);
   }
 }
 
@@ -136,6 +136,15 @@ const HEALTH_TAB_OPENED_KEY = new UserKeyDefinition<boolean>(
 const RUN_HEALTH_SCAN_KEY = new UserKeyDefinition<boolean>(
   BROWSER_HEALTH_DISK,
   "hasRunHealthScan",
+  {
+    deserializer: (value) => value ?? false,
+    clearOn: [],
+  },
+);
+
+const UPGRADE_NUDGE_SHOWN_KEY = new UserKeyDefinition<boolean>(
+  BROWSER_HEALTH_DISK,
+  "healthUpgradeNudgeShown",
   {
     deserializer: (value) => value ?? false,
     clearOn: [],

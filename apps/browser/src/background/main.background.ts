@@ -308,7 +308,7 @@ import {
   ManagedSettingsService,
 } from "@bitwarden/managed-settings";
 import { BackgroundSyncService } from "@bitwarden/platform/background-sync";
-import { FlightRecorderClient } from "@bitwarden/sdk-internal";
+import { enableFlightRecorderCollection, FlightRecorderClient } from "@bitwarden/sdk-internal";
 import {
   ActiveUserStateProvider,
   DerivedStateProvider,
@@ -412,6 +412,7 @@ import { BrowserEnvironmentService } from "../platform/services/browser-environm
 import BrowserInitialInstallService from "../platform/services/browser-initial-install.service";
 import BrowserLocalStorageService from "../platform/services/browser-local-storage.service";
 import { BrowserManagedConfigReader } from "../platform/services/browser-managed-config-reader";
+import { BrowserManagedEnvironmentApplier } from "../platform/services/browser-managed-environment-applier";
 import BrowserMemoryStorageService from "../platform/services/browser-memory-storage.service";
 import { BrowserScriptInjectorService } from "../platform/services/browser-script-injector.service";
 import I18nService from "../platform/services/i18n.service";
@@ -421,6 +422,7 @@ import { BrowserPlatformUtilsService } from "../platform/services/platform-utils
 import { PopupRouterCacheBackgroundService } from "../platform/services/popup-router-cache-background.service";
 import { PopupViewCacheBackgroundService } from "../platform/services/popup-view-cache-background.service";
 import { BrowserSdkLoadService } from "../platform/services/sdk/browser-sdk-load.service";
+import { SdkLoadFailureReloadService } from "../platform/services/sdk/sdk-load-failure-reload.service";
 import { BackgroundTaskSchedulerService } from "../platform/services/task-scheduler/background-task-scheduler.service";
 import { BackgroundMemoryStorageService } from "../platform/storage/background-memory-storage.service";
 import { BrowserStorageServiceProvider } from "../platform/storage/browser-storage-service.provider";
@@ -577,8 +579,10 @@ export default class MainBackground {
   sdkService: SdkService;
   registerSdkService: RegisterSdkService;
   sdkLoadService: SdkLoadService;
+  sdkLoadFailureReloadService: SdkLoadFailureReloadService;
   managedSettingsService: ManagedSettingsService;
   private managedConfigReader?: BrowserManagedConfigReader;
+  private managedEnvironmentApplier: BrowserManagedEnvironmentApplier;
   cipherAuthorizationService: CipherAuthorizationService;
   endUserNotificationService: EndUserNotificationService;
   inlineMenuFieldQualificationService: InlineMenuFieldQualificationService;
@@ -602,6 +606,12 @@ export default class MainBackground {
   atRiskCipherUpdaterService: AtRiskCipherBadgeUpdaterService;
 
   changeLoginPasswordService: ChangeLoginPasswordService;
+
+  /**
+   * Whether {@link bootstrap} got through every startup step. The sync it defers by 500ms runs
+   * after this is set, so this says the extension is wired up, not that it holds server data.
+   */
+  initializationCompleted = false;
 
   onUpdatedRan: boolean;
   onReplacedRan: boolean;
@@ -787,20 +797,9 @@ export default class MainBackground {
     this.backgroundSyncService = new BackgroundSyncService(this.taskSchedulerService);
     this.backgroundSyncService.register(() => this.fullSync());
 
-    this.environmentService = new BrowserEnvironmentService(
-      this.logService,
-      this.stateProvider,
-      this.accountService,
-      process.env.ADDITIONAL_REGIONS as unknown as RegionConfig[],
-    );
-
-    this.appIdService = new AppIdService(this.storageService, this.logService);
-
-    const sdkClientFactory = flagEnabled("sdk")
-      ? new DefaultSdkClientFactory()
-      : new NoopSdkClientFactory();
-    this.sdkLoadService = new BrowserSdkLoadService(this.logService);
-
+    // Built this early because `BrowserEnvironmentService` reads its managed `environment.*`
+    // settings from it. Keep it above the environment service, or the managed environment reads as
+    // absent. It injects nothing itself, so there is no ordering constraint the other way.
     if (devFlagEnabled("managedSettingsDevSource")) {
       // The dev source replaces host acquisition rather than layering on top of it. Left running,
       // the reader would find no policy on the developer's machine and clear the pushed profile.
@@ -816,6 +815,31 @@ export default class MainBackground {
         this.logService,
       );
     }
+
+    this.environmentService = new BrowserEnvironmentService(
+      this.stateProvider,
+      this.accountService,
+      this.managedSettingsService,
+      process.env.ADDITIONAL_REGIONS as unknown as RegionConfig[],
+    );
+
+    this.managedEnvironmentApplier = new BrowserManagedEnvironmentApplier(
+      this.environmentService,
+      this.stateProvider,
+      this.logService,
+    );
+
+    this.appIdService = new AppIdService(this.storageService, this.logService);
+
+    const sdkClientFactory = flagEnabled("sdk")
+      ? new DefaultSdkClientFactory()
+      : new NoopSdkClientFactory();
+    this.sdkLoadService = new BrowserSdkLoadService(this.logService);
+    this.sdkLoadFailureReloadService = new SdkLoadFailureReloadService(
+      this.globalStateProvider,
+      this.logService,
+      () => BrowserApi.reloadExtension(),
+    );
 
     this.sdkService = new DefaultSdkService(
       sdkClientFactory,
@@ -896,7 +920,6 @@ export default class MainBackground {
     this.biometricsService = browserBiometricsService;
 
     this.keyService = new DefaultKeyService(
-      this.cryptoFunctionService,
       this.encryptService,
       this.platformUtilsService,
       this.logService,
@@ -905,6 +928,7 @@ export default class MainBackground {
       this.accountCryptographicStateService,
       browserBiometricsService,
       this.sdkService,
+      this.v2UpgradeTokenStateService,
     );
 
     this.autoUnlockService = new DefaultAutoUnlockService(
@@ -1124,7 +1148,6 @@ export default class MainBackground {
 
     this.devicesApiService = new DevicesApiServiceImplementation(this.apiService);
     this.deviceTrustService = new DeviceTrustService(
-      this.cryptoFunctionService,
       this.keyService,
       this.encryptService,
       this.appIdService,
@@ -1297,7 +1320,7 @@ export default class MainBackground {
 
     this.sendDecryptionService = new SendDecryptionService(
       this.sdkService,
-      this.legacyCompatKeyService,
+      this.keyGenerationService,
     );
     this.sendStateProvider = new SendStateProvider(this.stateProvider);
     this.sendService = new SendService(
@@ -1777,6 +1800,7 @@ export default class MainBackground {
       this.vaultTimeoutSettingsService,
       this.lockService,
       logoutService,
+      this.messageListener,
     );
 
     this.usernameGenerationService = legacyUsernameGenerationServiceFactory(
@@ -1869,6 +1893,7 @@ export default class MainBackground {
       this.unlockService,
       this.configService,
       this.stateProvider,
+      this.authService,
     );
 
     this.endUserNotificationService = new DefaultEndUserNotificationService(
@@ -1909,8 +1934,15 @@ export default class MainBackground {
     await this.managedConfigReader?.init();
 
     await this.sdkLoadService.loadAndInit();
+    await SdkLoadService.Ready.catch((error: unknown) =>
+      this.sdkLoadFailureReloadService.handleLoadFailure(error),
+    );
     // Only the "true" background should run migrations
     await this.migrationRunner.run();
+
+    // Started after the reader, so the first emission carries the acquired profile rather than an
+    // empty one, and after the migrations, which own the shape of the environment state it writes.
+    this.managedEnvironmentApplier.init();
 
     // This is here instead of in the InitService b/c we don't plan for
     // side effects to run in the Browser InitService.
@@ -1921,6 +1953,13 @@ export default class MainBackground {
     // Shared unlock starts before auto unlock, so the peer's unlock hook reports the restored unlock.
     await this.ipcContentScriptManagerService.init();
     await this.ipcService.init();
+    // Collects the flight recorder events of extension pages. Not flag-gated: the pages check the
+    // flag before forwarding.
+    try {
+      await enableFlightRecorderCollection(this.ipcService.client, "BrowserBackground");
+    } catch (e) {
+      this.logService.error("[FlightRecorder] Failed to enable collection", e);
+    }
     await this.sharedUnlockPeerService.start();
 
     for (const userId of userIds) {
@@ -1977,6 +2016,7 @@ export default class MainBackground {
 
     await this.initOverlayAndTabsBackground();
     this.badgeService.startListening();
+    this.initializationCompleted = true;
 
     return new Promise<void>((resolve) => {
       setTimeout(async () => {

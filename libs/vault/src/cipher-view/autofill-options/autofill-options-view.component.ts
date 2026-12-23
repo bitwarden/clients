@@ -68,7 +68,7 @@ export class AutofillOptionsViewComponent {
 
   /**
    * The login URIs to show. A desktop app URI is shown by the name of its paired desktop app, or
-   * as an invalid app pairing, and its pairing URI is never shown.
+   * as an unsupported or invalid app pairing, and its pairing URI is never shown.
    */
   protected readonly uris = computed(() =>
     (this.loginUris() ?? []).map((login) => ({
@@ -93,17 +93,22 @@ export class AutofillOptionsViewComponent {
   }
 
   /**
-   * Returns the name of the paired desktop app, a label for an invalid app pairing when the desktop
-   * app URI isn't a valid pairing URI, or `null` when the URI isn't a desktop app URI.
+   * Returns the name of the paired desktop app, a label for an unsupported or invalid app pairing
+   * when the desktop app URI isn't a valid pairing URI, or `null` when the URI isn't a desktop app
+   * URI.
    */
   private getDesktopAppName(login: LoginUriView): string | null {
     if (!login.uri?.startsWith(DESKTOP_APP_URI_PREFIX)) {
       return null;
     }
 
-    return (
-      DesktopAutotypePairingUri.fromString(login.uri)?.data.appData.name ??
-      this.i18nService.t("invalidAppPairing")
-    );
+    const pairingUri = DesktopAutotypePairingUri.fromString(login.uri);
+    if (pairingUri != null) {
+      return pairingUri.data.appData.name;
+    }
+
+    return DesktopAutotypePairingUri.hasUnsupportedVersion(login.uri)
+      ? this.i18nService.t("unsupportedAppPairing")
+      : this.i18nService.t("invalidAppPairing");
   }
 }

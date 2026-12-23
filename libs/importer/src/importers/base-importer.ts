@@ -19,7 +19,9 @@ import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
 import { LoginUriView } from "@bitwarden/common/vault/models/view/login-uri.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
 import { SecureNoteView } from "@bitwarden/common/vault/models/view/secure-note.view";
+import { SshKeyImportFailure } from "@bitwarden/common/vault/services/ssh-key-importer";
 
+import { ImportRecordErrorReason } from "../models/import-record-error";
 import { ImportResult } from "../models/import-result";
 
 export abstract class BaseImporter {
@@ -524,6 +526,19 @@ export abstract class BaseImporter {
         return BankAccountType.Savings;
       default:
         return BankAccountType.Other;
+    }
+  }
+
+  /** The {@link ImportRecordErrorReason} reported for an SSH key that failed to import. */
+  protected sshKeyErrorReason(failure: SshKeyImportFailure): ImportRecordErrorReason {
+    switch (failure) {
+      case SshKeyImportFailure.UnsupportedKeyType:
+      case SshKeyImportFailure.EcdsaDisabled:
+        return ImportRecordErrorReason.UnsupportedType;
+      case SshKeyImportFailure.Parsing:
+        return ImportRecordErrorReason.SshKeyParseFailed;
+      default:
+        return ImportRecordErrorReason.Error;
     }
   }
 }

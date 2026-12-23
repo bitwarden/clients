@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal } from "@angular/core";
+import { signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, RouterModule } from "@angular/router";
@@ -13,25 +13,13 @@ import {
   PopoverAnchorForDirective,
   SideNavService,
 } from "@bitwarden/components";
-// FIXME: remove `src` and fix import
-// eslint-disable-next-line no-restricted-imports
-import { NavItemComponent } from "@bitwarden/components/src/navigation/nav-item.component";
 import { GlobalStateProvider } from "@bitwarden/state";
 import { I18nPipe } from "@bitwarden/ui-common";
 import { CoachmarkService, CoachmarkStepId } from "@bitwarden/vault";
 
-import { UpgradeNavButtonComponent } from "../../../billing/individual/upgrade/upgrade-nav-button/upgrade-nav-button/upgrade-nav-button.component";
 import { ProductSwitcherItem, ProductSwitcherService } from "../shared/product-switcher.service";
 
 import { NavigationProductSwitcherComponent } from "./navigation-switcher.component";
-
-@Component({
-  selector: "app-upgrade-nav-button",
-  template: "<div>Upgrade Nav Button</div>",
-  standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-class MockUpgradeNavButtonComponent {}
 
 Object.defineProperty(window, "matchMedia", {
   writable: true,
@@ -59,8 +47,6 @@ describe("NavigationProductSwitcherComponent", () => {
     other: [],
   });
 
-  const mockShouldShowPremiumUpgradeButton$ = new BehaviorSubject<boolean>(false);
-
   const activeStepId = signal<CoachmarkStepId | null>(null);
   const coachmarkService = {
     isStepActive: (stepId: CoachmarkStepId) => activeStepId() === stepId,
@@ -75,7 +61,6 @@ describe("NavigationProductSwitcherComponent", () => {
   beforeEach(async () => {
     productSwitcherService = mock<ProductSwitcherService>();
     productSwitcherService.products$ = mockProducts$;
-    productSwitcherService.shouldShowPremiumUpgradeButton$ = mockShouldShowPremiumUpgradeButton$;
     mockProducts$.next({ bento: [], other: [] });
     activeStepId.set(null);
 
@@ -105,20 +90,27 @@ describe("NavigationProductSwitcherComponent", () => {
           useValue: fakeGlobalStateProvider,
         },
       ],
-    })
-      .overrideComponent(NavigationProductSwitcherComponent, {
-        remove: { imports: [UpgradeNavButtonComponent] },
-        add: { imports: [MockUpgradeNavButtonComponent] },
-      })
-      .compileComponents();
+    }).compileComponents();
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(NavigationProductSwitcherComponent);
     // SideNavService.open starts false (managed by LayoutComponent's ResizeObserver in a real
-    // app). Set it to true so NavItemComponent renders text labels (used in text-content checks).
+    // app). Set it to true so the switcher button renders the active product's name.
     TestBed.inject(SideNavService).open.set(true);
     fixture.detectChanges();
+  });
+
+  /** Products render inside the switcher's menu, which lives in a CDK overlay outside the fixture. */
+  const openMenu = () => {
+    (fixture.nativeElement.querySelector("button") as HTMLButtonElement).click();
+    fixture.detectChanges();
+  };
+  const menuLinks = () =>
+    Array.from(document.querySelectorAll<HTMLAnchorElement>(".cdk-overlay-container a"));
+
+  afterEach(() => {
+    document.querySelectorAll(".cdk-overlay-container").forEach((el) => el.remove());
   });
 
   describe("other products", () => {
@@ -137,35 +129,13 @@ describe("NavigationProductSwitcherComponent", () => {
           },
         ],
       });
-
       fixture.detectChanges();
+      openMenu();
 
-      const link = fixture.nativeElement.querySelector("a");
-
-      expect(link.getAttribute("href")).toBe("https://www.example.com/");
+      expect(menuLinks()[0].getAttribute("href")).toBe("https://www.example.com/");
     });
 
     it("uses `otherProductOverrides` when available", () => {
-      mockProducts$.next({
-        bento: [],
-        other: [
-          {
-            isActive: false,
-            name: "Other Product",
-            icon: "bwi-lock",
-            marketingRoute: {
-              route: "https://www.example.com/",
-              external: true,
-            },
-            otherProductOverrides: { name: "Alternate name" },
-          },
-        ],
-      });
-
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector("a").textContent.trim()).toBe("Alternate name");
-
       mockProducts$.next({
         bento: [],
         other: [
@@ -181,87 +151,17 @@ describe("NavigationProductSwitcherComponent", () => {
           },
         ],
       });
-
       fixture.detectChanges();
+      openMenu();
 
-      expect(fixture.nativeElement.querySelector("a").textContent.trim().replace(/\s+/g, " ")).toBe(
+      expect(menuLinks()[0].textContent!.trim().replace(/\s+/g, " ")).toBe(
         "Alternate name Supporting Text",
       );
-    });
-
-    it("shows Organizations first in the other products list", () => {
-      mockProducts$.next({
-        bento: [],
-        other: [
-          {
-            name: "AA Product",
-            icon: "bwi-lock",
-            marketingRoute: {
-              route: "https://www.example.com/",
-              external: true,
-            },
-          },
-          {
-            name: "Test Product",
-            icon: "bwi-lock",
-            marketingRoute: {
-              route: "https://www.example.com/",
-              external: true,
-            },
-          },
-          {
-            name: "Organizations",
-            icon: "bwi-lock",
-            marketingRoute: { route: "https://www.example.com/", external: true },
-          },
-        ],
-      });
-
-      fixture.detectChanges();
-
-      const links = fixture.nativeElement.querySelectorAll("a");
-
-      expect(links.length).toBe(3);
-
-      expect(links[0].textContent).toContain("Organizations");
-      expect(links[1].textContent).toContain("AA Product");
-      expect(links[2].textContent).toContain("Test Product");
-    });
-
-    it('shows the nav item as active when "isActive" is true', () => {
-      mockProducts$.next({
-        bento: [
-          {
-            name: "Organizations",
-            icon: "bwi-lock",
-            marketingRoute: {
-              route: "https://www.example.com/",
-              external: true,
-            },
-            isActive: true,
-          },
-          {
-            name: "Test Product",
-            icon: "bwi-lock",
-            marketingRoute: {
-              route: "https://www.example.com/",
-              external: true,
-            },
-          },
-        ],
-        other: [],
-      });
-
-      fixture.detectChanges();
-
-      const navItem = fixture.debugElement.queryAll(By.directive(NavItemComponent));
-
-      expect(navItem[0].componentInstance.forceActiveStyles()).toBe(true);
     });
   });
 
   describe("available products", () => {
-    it("shows all products", () => {
+    beforeEach(() => {
       mockProducts$.next({
         bento: [
           { isActive: true, name: "Password Manager", icon: "bwi-lock", appRoute: "/vault" },
@@ -269,66 +169,26 @@ describe("NavigationProductSwitcherComponent", () => {
         ],
         other: [],
       });
-
       fixture.detectChanges();
-
-      const links = fixture.nativeElement.querySelectorAll("a");
-
-      expect(links.length).toBe(2);
-
-      expect(links[0].textContent).toContain("Password Manager");
-      expect(links[1].textContent).toContain("Secret Manager");
     });
 
-    it("does not show products list when there is only one item", () => {
-      mockProducts$.next({
-        bento: [{ isActive: true, name: "Password Manager", icon: "bwi-lock", appRoute: "/vault" }],
-        other: [],
-      });
-
-      fixture.detectChanges();
-
-      const navItems = fixture.debugElement.queryAll(By.directive(NavItemComponent));
-
-      expect(navItems.length).toBe(0);
-    });
-  });
-
-  it("links to `appRoute`", () => {
-    mockProducts$.next({
-      bento: [
-        { isActive: true, name: "Password Manager", icon: "bwi-lock", appRoute: "/vault" },
-        { isActive: false, name: "Secret Manager", icon: "bwi-lock", appRoute: "/sm" },
-      ],
-      other: [],
+    it("shows the active product on the switcher button", () => {
+      expect(fixture.nativeElement.querySelector("button").textContent).toContain(
+        "Password Manager",
+      );
     });
 
-    fixture.detectChanges();
+    it("lists every product, linking to `appRoute` and marking the active one", () => {
+      openMenu();
 
-    const links = fixture.nativeElement.querySelectorAll("a");
-
-    expect(links[0].getAttribute("href")).toBe("/vault");
-  });
-
-  describe("upgrade nav button", () => {
-    it("shows upgrade nav button when shouldShowPremiumUpgradeButton$ is true", () => {
-      mockShouldShowPremiumUpgradeButton$.next(true);
-      mockProducts$.next({
-        bento: [],
-        other: [
-          {
-            name: "Organizations",
-            icon: "bwi-lock",
-            marketingRoute: { route: "https://www.example.com/", external: true },
-          },
-        ],
-      });
-
-      fixture.detectChanges();
-
-      const upgradeButton = fixture.nativeElement.querySelector("app-upgrade-nav-button");
-
-      expect(upgradeButton).toBeTruthy();
+      const links = menuLinks();
+      expect(links.map((link) => link.textContent!.trim())).toEqual([
+        "Password Manager",
+        "Secret Manager",
+      ]);
+      expect(links[0].getAttribute("href")).toBe("/vault");
+      expect(links[0].getAttribute("aria-current")).toBe("page");
+      expect(links[1].hasAttribute("aria-current")).toBe(false);
     });
   });
 
@@ -339,7 +199,6 @@ describe("NavigationProductSwitcherComponent", () => {
         .filter((el) => el.injector.get(PopoverAnchorForDirective).popoverOpen());
 
     beforeEach(() => {
-      TestBed.inject(SideNavService).version.set("vfo1");
       mockProducts$.next({
         bento: [
           { isActive: true, name: "Password Manager", icon: "bwi-lock" } as ProductSwitcherItem,

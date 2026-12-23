@@ -54,14 +54,17 @@ import {
   DefaultAutomaticUserConfirmationService,
 } from "@bitwarden/auto-confirm";
 import {
+  ActivityCapability,
   AutomationCapability,
   AutomationDriver,
+  EncryptedMigratorCapability,
   FeatureFlagsCapability,
   LockCapability,
   LoggingCapability,
   LoginCapability,
   SdkCapability,
   StateCapability,
+  VaultTimeoutCapability,
 } from "@bitwarden/automation-driver";
 import { ApiService as ApiServiceAbstraction } from "@bitwarden/common/abstractions/api.service";
 import { AuditService as AuditServiceAbstraction } from "@bitwarden/common/abstractions/audit.service";
@@ -485,6 +488,7 @@ import {
 } from "../auth/registration";
 import { DeviceTrustToastService as DeviceTrustToastServiceAbstraction } from "../auth/services/device-trust-toast.service.abstraction";
 import { DeviceTrustToastService } from "../auth/services/device-trust-toast.service.implementation";
+import { PremiumCheckoutReturnService } from "../billing/services/premium-checkout-return.service";
 import { NoopPremiumInterestStateService } from "../billing/services/premium-interest/noop-premium-interest-state.service";
 import { PremiumInterestStateService } from "../billing/services/premium-interest/premium-interest-state.service.abstraction";
 import { DefaultEncryptedMigrationsSchedulerService } from "../key-management/encrypted-migration/encrypted-migrations-scheduler.service";
@@ -923,7 +927,6 @@ const safeProviders: SafeProvider[] = [
     provide: KeyService,
     useClass: DefaultKeyService,
     deps: [
-      CryptoFunctionServiceAbstraction,
       EncryptService,
       PlatformUtilsServiceAbstraction,
       LogService,
@@ -932,6 +935,7 @@ const safeProviders: SafeProvider[] = [
       AccountCryptographicStateService,
       BiometricsService,
       SdkService,
+      V2UpgradeTokenStateService,
     ],
   }),
   safeProvider({
@@ -1018,7 +1022,7 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: SendDecryptionService,
     useClass: SendDecryptionService,
-    deps: [SdkService, LegacyCompatKeyService],
+    deps: [SdkService, KeyGenerationService],
   }),
   safeProvider({
     provide: InternalSendService,
@@ -1576,7 +1580,6 @@ const safeProviders: SafeProvider[] = [
     provide: DeviceTrustServiceAbstraction,
     useClass: DeviceTrustService,
     deps: [
-      CryptoFunctionServiceAbstraction,
       KeyService,
       EncryptService,
       AppIdServiceAbstraction,
@@ -1674,6 +1677,22 @@ const safeProviders: SafeProvider[] = [
   }),
   safeProvider({
     provide: AutomationCapability,
+    useFactory: (accountService: AccountServiceAbstraction) =>
+      new ActivityCapability(accountService),
+    deps: [AccountServiceAbstraction],
+    multi: true,
+  }),
+  safeProvider({
+    provide: AutomationCapability,
+    useFactory: (
+      vaultTimeoutSettingsService: VaultTimeoutSettingsService,
+      messagingService: MessagingServiceAbstraction,
+    ) => new VaultTimeoutCapability(vaultTimeoutSettingsService, messagingService),
+    deps: [VaultTimeoutSettingsService, MessagingServiceAbstraction],
+    multi: true,
+  }),
+  safeProvider({
+    provide: AutomationCapability,
     useFactory: (
       loginStrategyService: LoginStrategyServiceAbstraction,
       loginSuccessHandlerService: LoginSuccessHandlerService,
@@ -1702,10 +1721,14 @@ const safeProviders: SafeProvider[] = [
   }),
   safeProvider({
     provide: AutomationCapability,
-    // Hands out a user's unlocked SDK client, so it exists only in development builds.
-    useFactory: (platformUtilsService: PlatformUtilsServiceAbstraction, sdkService: SdkService) =>
-      platformUtilsService.isDev() ? new SdkCapability(sdkService) : null,
-    deps: [PlatformUtilsServiceAbstraction, SdkService],
+    useFactory: (sdkService: SdkService) => new SdkCapability(sdkService),
+    deps: [SdkService],
+    multi: true,
+  }),
+  safeProvider({
+    provide: AutomationCapability,
+    useFactory: () => new EncryptedMigratorCapability(),
+    deps: [],
     multi: true,
   }),
   safeProvider({
@@ -1764,7 +1787,6 @@ const safeProviders: SafeProvider[] = [
       I18nServiceAbstraction,
       OrganizationApiServiceAbstraction,
       SyncService,
-      ConfigService,
     ],
   }),
   safeProvider({
@@ -1822,6 +1844,11 @@ const safeProviders: SafeProvider[] = [
     provide: PremiumCheckoutPendingService,
     useClass: DefaultPremiumCheckoutPendingService,
     deps: [StateProvider],
+  }),
+  safeProvider({
+    provide: PremiumCheckoutReturnService,
+    useClass: PremiumCheckoutReturnService,
+    deps: [],
   }),
   safeProvider({
     provide: SubscriptionPricingServiceAbstraction,
@@ -1898,6 +1925,8 @@ const safeProviders: SafeProvider[] = [
       AccountCryptographicStateService,
       SsoJitProvisionFinishService,
       UnlockService,
+      ConfigService,
+      SdkService,
     ],
   }),
   safeProvider({

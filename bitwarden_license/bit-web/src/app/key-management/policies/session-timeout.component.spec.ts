@@ -21,7 +21,7 @@ import { DialogCloseRef, DialogRef, DialogService } from "@bitwarden/components"
 import { KeyService } from "@bitwarden/key-management";
 
 import { SessionTimeoutConfirmationNeverComponent } from "./session-timeout-confirmation-never.component";
-import { SessionTimeoutPolicyComponent } from "./session-timeout.component";
+import { SessionTimeoutPolicy, SessionTimeoutPolicyComponent } from "./session-timeout.component";
 
 // Mock DialogRef, so we can mock "readonly closed" property.
 class MockDialogRef extends DialogRef {
@@ -37,6 +37,15 @@ class MockDialogRef extends DialogRef {
   disableClose: boolean | undefined;
   isDrawer: boolean = false;
 }
+
+describe("SessionTimeoutPolicy", () => {
+  const policy = new SessionTimeoutPolicy();
+
+  it("uses the current description and prerequisite copy", () => {
+    expect(policy.description).toBe("sessionTimeoutPolicyDescriptionListVfo1");
+    expect(policy.prerequisiteKey).toBe("requireSsoPolicyReqV2Vfo1");
+  });
+});
 
 describe("SessionTimeoutPolicyComponent", () => {
   let component: SessionTimeoutPolicyComponent;

@@ -31,7 +31,7 @@ import {
   AttachmentDialogResult,
   AttachmentsV2Component,
 } from "../cipher-view/attachments/attachments-v2.component";
-import { ARCHIVE_NUDGE_OPTIONS } from "../premium-upgrade-nudge-options";
+import { ARCHIVE_NUDGE_OPTIONS, ATTACHMENTS_NUDGE_OPTIONS } from "../premium-upgrade-nudge-options";
 import { deleteFailureMessageKey } from "../utils/delete-failure-message";
 
 import { ArchiveCipherUtilitiesService } from "./archive-cipher-utilities.service";
@@ -253,11 +253,18 @@ export class CipherActionService {
    */
   private async canAccessAttachments(organizationId: OrganizationId | undefined): Promise<boolean> {
     if (organizationId == null) {
-      if (this.userHasPremium()) {
-        return true;
+      if (
+        !(await this.configService.getFeatureFlag(FeatureFlag.PM42214_FeatureBasedUpgradePaths))
+      ) {
+        if (this.userHasPremium()) {
+          return true;
+        }
+        await this.premiumUpgradePromptService.promptForPremium();
+        return false;
       }
-      await this.premiumUpgradePromptService.promptForPremium();
-      return false;
+      return await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(
+        ATTACHMENTS_NUDGE_OPTIONS,
+      );
     }
 
     const organization = this.organizations().find((o) => o.id === organizationId);
