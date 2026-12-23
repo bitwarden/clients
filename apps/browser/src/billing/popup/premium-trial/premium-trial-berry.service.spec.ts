@@ -144,6 +144,18 @@ describe("PremiumTrialBerryService", () => {
     expect(seen.at(-1)).toEqual([Chip]);
   });
 
+  it("moves the dot from the chip to the Health tab while the popup is open", async () => {
+    await welcomeShown();
+    await coachMarksShown(PremiumTrialTourStop.Health);
+    const seen: PremiumTrialBerry[][] = [];
+    const subscription = sut.visible$(userId).subscribe((berries) => seen.push([...berries]));
+
+    await sut.clear(userId, Chip);
+
+    subscription.unsubscribe();
+    expect(seen.at(-1)).toEqual([HealthTab]);
+  });
+
   it.each([
     ["is not in a trial", null],
     ["has a trial that ended", endedTrial],
@@ -405,6 +417,10 @@ describe("PremiumTrialBerryService", () => {
     expect(
       await firstValueFrom(stateProvider.getUser(userId, PREMIUM_TRIAL_BERRIES_CLEARED).state$),
     ).toEqual([Chip]);
+  });
+
+  it("remembers the cleared dots through a lock and a logout", () => {
+    expect(PREMIUM_TRIAL_BERRIES_CLEARED.clearOn).toEqual([]);
   });
 
   it.each([

@@ -273,8 +273,8 @@ export class PremiumTrialBerryService {
    * Clears a tab's dot when the user arrives on that tab. Selecting the tab is the usual way
    * there, and arriving another way, such as from the trial hub, is as good.
    *
-   * Only a dot that is showing is cleared. A visit to the tab before its coach mark has been shown
-   * must not use up the dot the coach mark will leave behind.
+   * Only a dot that is due is cleared, even if it waits behind an earlier step. A visit to the tab
+   * before its coach mark has been shown must not use up the dot the coach mark will leave behind.
    */
   private async clearForUrl(userId: UserId, url: string): Promise<void> {
     const berry = tabBerryForUrl(url);
@@ -298,7 +298,7 @@ function tabBerryForUrl(url: string): PremiumTrialBerry | undefined {
   return undefined;
 }
 
-/** Gives the shared trial chip its teal dot in the browser extension. */
+/** Gives the trial chip its teal dot. */
 export class BrowserPremiumTrialChipBerry implements PremiumTrialChipBerry {
   private readonly premiumTrialBerryService = inject(PremiumTrialBerryService);
 
