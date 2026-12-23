@@ -10,6 +10,7 @@ import {
   input,
   viewChild,
   inject,
+  ViewEncapsulation,
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 
@@ -30,6 +31,9 @@ export type SideNavHeaderBorder = "always" | "scrolled";
  */
 @Component({
   selector: "bit-side-nav",
+  // Unencapsulated to keep the existing `bit-side-nav` selector working as-is.
+  styleUrl: "./side-nav.component.css",
+  encapsulation: ViewEncapsulation.None,
   templateUrl: "side-nav.component.html",
   imports: [
     CdkTrapFocus,

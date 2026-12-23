@@ -73,6 +73,7 @@ jobs:
               - "bitwarden_license/bit-web/src/app/**"
               - "libs/!(eslint)/**"
               - "package.json"
+              - "tailwind.config.js"
               - ".storybook/**"
               - "apps/browser/src/autofill/content/components/**"
               - ".github/workflows/chromatic.yml"
@@ -216,10 +217,23 @@ jobs:
           storybookBuildDir: ./storybook-static
           exitOnceUploaded: true
           onlyChanged: true
+          # Storybook loads these through angular.json "styles" or PostCSS, outside the webpack graph
+          # TurboSnap traces, so a change to any of them retests every story. Only list files that
+          # affect every story. Component-specific CSS belongs in the component's styleUrl, where
+          # TurboSnap traces it to that component's stories.
           externals: |
-            libs/components/**/*.scss
-            libs/components/**/*.css
-            libs/components/tailwind.config*.js
+            libs/components/src/styles.css
+            libs/components/src/styles.scss
+            libs/components/src/variables.scss
+            libs/components/src/tw-theme-preflight.css
+            libs/components/src/tw-theme.css
+            libs/components/src/theme.css
+            libs/components/src/reset.css
+            libs/components/src/webfonts/**
+            libs/components/src/toast/toast.tokens.css
+            libs/components/tailwind.config.base.js
+            tailwind.config.js
+            libs/angular/src/scss/**
           # preview.tsx imports these. test-locales forbids changing existing strings, so only a new key with
           # different text in a higher-precedence catalog changes a story without retesting it.
           untraced: |

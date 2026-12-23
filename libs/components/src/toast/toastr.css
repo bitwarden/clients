@@ -1,5 +1,3 @@
-@import "./toast.tokens.css";
-
 /*
  * Chrome 152+ bug workaround: don't import "ngx-toastr/toastr" until Chrome fixes it.
  *

@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  ViewEncapsulation,
+} from "@angular/core";
 
 import { TypographyModule } from "../../typography";
 
@@ -23,6 +30,10 @@ import { TABLE_PRESENTATION } from "./table-presentation";
  */
 @Component({
   selector: "bit-cell, [bit-cell]",
+  // Loads the item end-slot spacing for cells marked `data-bit-item-end-slot`. Shared with
+  // `ItemComponent`; see the comment there.
+  styleUrl: "../../item/item.component.css",
+  encapsulation: ViewEncapsulation.None,
   templateUrl: "./bit-cell.component.html",
   imports: [TypographyModule],
   host: {
