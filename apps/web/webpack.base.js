@@ -77,7 +77,27 @@ module.exports.buildConfig = function buildConfig(params) {
       type: "asset/resource",
     },
     {
+      // Component stylesheets (`styleUrl`). Angular inlines these into each component, so they're
+      // returned as a string instead of being extracted into the global stylesheet.
+      test: /\.s?css$/,
+      resourceQuery: /ngResource/,
+      use: [
+        { loader: "css-loader", options: { exportType: "string" } },
+        {
+          loader: "postcss-loader",
+          options: { postcssOptions: { config: path.resolve(__dirname, "postcss.config.js") } },
+        },
+      ],
+    },
+    {
+      // Adds Sass in front of the rule above; webpack chains the loaders of every matching rule.
+      test: /\.scss$/,
+      resourceQuery: /ngResource/,
+      use: ["sass-loader"],
+    },
+    {
       test: /\.css$/,
+      resourceQuery: { not: [/ngResource/] },
       use: [
         {
           loader: MiniCssExtractPlugin.loader,
