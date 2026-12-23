@@ -410,4 +410,53 @@ mod tests {
             let _ = std::fs::remove_file(path);
         }
     }
+
+    #[tokio::test]
+    async fn send_to_reaches_only_the_addressed_client() {
+        let path = std::env::temp_dir().join(format!(
+            "bw-ipc-server-send-to-test-{}.sock",
+            std::process::id()
+        ));
+        let (server_send, mut server_recv) = mpsc::channel(MESSAGE_CHANNEL_BUFFER);
+        let server = Server::start(vec![path.clone()], server_send).expect("server start");
+
+        let connect = || async {
+            let name = path
+                .as_os_str()
+                .to_fs_name::<GenericFilePath>()
+                .expect("name");
+            let stream = Stream::connect(name).await.expect("connect");
+            let mut stream = crate::ipc::internal_ipc_codec(stream);
+            stream
+                .send(Bytes::from_static(
+                    r#"{"clientType":"autofill"}"#.as_bytes(),
+                ))
+                .await
+                .expect("send");
+            stream
+        };
+
+        // Each client is registered for targeted messages before its `Connected` is reported, so
+        // waiting for it guarantees `send_to` can reach the client.
+        let mut addressed = connect().await;
+        let addressed_id = server_recv.recv().await.expect("connected").client_id;
+        let mut other = connect().await;
+        let other_id = server_recv.recv().await.expect("connected").client_id;
+
+        server
+            .send_to(addressed_id, "for addressed".to_owned())
+            .expect("send_to addressed");
+        server
+            .send_to(other_id, "for other".to_owned())
+            .expect("send_to other");
+
+        // Each client reads only the message addressed to it.
+        let frame = addressed.next().await.expect("frame").expect("bytes");
+        assert_eq!(&frame[..], b"for addressed");
+        let frame = other.next().await.expect("frame").expect("bytes");
+        assert_eq!(&frame[..], b"for other");
+
+        server.stop();
+        let _ = std::fs::remove_file(path);
+    }
 }
