@@ -106,7 +106,7 @@ export async function seedAccountRecoveryOrganization(
       organizationId,
       type: PolicyType.ResetPassword,
       enabled: true,
-      data: { autoEnrollEnabled: false },
+      policySettings: { autoEnrollEnabled: false },
     }),
   );
 

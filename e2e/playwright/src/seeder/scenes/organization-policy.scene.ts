@@ -7,8 +7,7 @@ export type OrganizationPolicyArgs = {
   organizationId: string;
   type: PolicyType;
   enabled: boolean;
-  /** The policy's settings. Unset clears them. */
-  data?: Record<string, unknown>;
+  policySettings?: Record<string, unknown>;
 };
 
 /**
