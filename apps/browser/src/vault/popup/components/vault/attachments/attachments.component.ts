@@ -20,11 +20,11 @@ import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.servic
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { CipherId } from "@bitwarden/common/types/guid";
 import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
-import { ButtonModule, ToastService, TypographyModule } from "@bitwarden/components";
+import { ButtonModule, ToastService } from "@bitwarden/components";
 import { CipherAttachmentsComponent } from "@bitwarden/vault";
 
-import { injectPremiumTrialActive } from "../../../../../billing/popup/premium-trial/premium-trial-active";
 import { PremiumTrialFeatureTileComponent } from "../../../../../billing/popup/premium-trial/premium-trial-feature-tile.component";
+import { PremiumTrialIncludedLabelComponent } from "../../../../../billing/popup/premium-trial/premium-trial-included-label.component";
 import { PopOutComponent } from "../../../../../platform/popup/components/pop-out.component";
 import { PopupFooterComponent } from "../../../../../platform/popup/layout/popup-footer.component";
 import { PopupHeaderComponent } from "../../../../../platform/popup/layout/popup-header.component";
@@ -54,7 +54,7 @@ const BROWSER_ATTACHMENTS_NUDGE_OPTIONS: PremiumUpgradeNudgeOptions = {
     PopupFooterComponent,
     PopOutComponent,
     PremiumTrialFeatureTileComponent,
-    TypographyModule,
+    PremiumTrialIncludedLabelComponent,
   ],
 })
 export class AttachmentsComponent implements OnInit {
@@ -63,8 +63,6 @@ export class AttachmentsComponent implements OnInit {
 
   /** Id of the cipher */
   cipherId: CipherId;
-
-  protected readonly premiumTrialActive = injectPremiumTrialActive();
 
   private readonly configService = inject(ConfigService);
   private readonly accountService = inject(AccountService);

@@ -45,6 +45,8 @@ import {
 } from "@bitwarden/send-ui";
 import { I18nPipe } from "@bitwarden/ui-common";
 
+import { PremiumTrialFeatureTileComponent } from "../../../../billing/popup/premium-trial/premium-trial-feature-tile.component";
+import { PremiumTrialIncludedLabelComponent } from "../../../../billing/popup/premium-trial/premium-trial-included-label.component";
 import { PopupFooterComponent } from "../../../../platform/popup/layout/popup-footer.component";
 import { PopupHeaderComponent } from "../../../../platform/popup/layout/popup-header.component";
 import { PopupPageComponent } from "../../../../platform/popup/layout/popup-page.component";
@@ -114,9 +116,13 @@ const FILE_SEND_EXTENSION_NUDGE_OPTIONS: PremiumUpgradeNudgeOptions = {
     SendFormModule,
     AsyncActionsModule,
     CalloutComponent,
+    PremiumTrialFeatureTileComponent,
+    PremiumTrialIncludedLabelComponent,
   ],
 })
 export class SendAddEditComponent {
+  protected readonly SendType = SendType;
+
   /**
    * The header text for the component.
    */

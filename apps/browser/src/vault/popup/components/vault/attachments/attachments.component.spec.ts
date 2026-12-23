@@ -3,16 +3,12 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from "@angular/core/testin
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, NEVER, throwError } from "rxjs";
+import { BehaviorSubject, NEVER, of, throwError } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
-import {
-  PremiumTrial,
-  PremiumTrialStatus,
-} from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -64,7 +60,6 @@ describe("AttachmentsComponent", () => {
   const back = jest.fn().mockResolvedValue(undefined);
 
   const mockUserId = Utils.newGuid() as UserId;
-  const premiumTrial$ = new BehaviorSubject<PremiumTrial | null>(null);
   const revealedCipherService = mock<RevealedCipherService>();
   let accountService: FakeAccountService;
   let logService: MockProxy<LogService>;
@@ -79,7 +74,6 @@ describe("AttachmentsComponent", () => {
     back.mockReset().mockResolvedValue(undefined);
     navigate.mockReset().mockResolvedValue(true);
     queryParams.next({ cipherId: "5555-444-3333" });
-    premiumTrial$.next(null);
     revealedCipherService.isRevealed.mockReset().mockReturnValue(false);
     revealedCipherService.refresh.mockReset().mockResolvedValue();
     accountService = mockAccountServiceWith(mockUserId);
@@ -91,7 +85,7 @@ describe("AttachmentsComponent", () => {
     configService.getFeatureFlag$.mockReturnValue(upgradePathsEnabled$);
     billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
     billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(hasPremium$);
-    billingAccountProfileStateService.premiumTrial$.mockReturnValue(premiumTrial$);
+    billingAccountProfileStateService.premiumTrial$.mockReturnValue(of(null));
     premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
     premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(false);
 
@@ -453,51 +447,14 @@ describe("AttachmentsComponent", () => {
     });
   });
 
-  describe("reverse Premium trial", () => {
-    const trial = (status: PremiumTrialStatus): PremiumTrial => ({
-      endDate: new Date("2027-01-31T08:30:00.000Z"),
-      status,
-      daysRemaining: status === PremiumTrialStatus.Active ? 25 : 0,
-      lengthDays: 30,
-    });
+  it("marks the title bar as a trial feature", () => {
+    createComponent();
 
-    const tile = (): HTMLElement | null =>
-      fixture.nativeElement.querySelector('[data-testid="premium-trial-feature-tile"]');
-    const tileHost = (): HTMLElement | null =>
-      fixture.nativeElement.querySelector("app-premium-trial-feature-tile");
-    const includedText = (): HTMLElement | null =>
-      fixture.nativeElement.querySelector('[data-testid="attachments-included-in-trial"]');
-
-    it("assigns the tile to title-start and the trial text to title-end", () => {
-      premiumTrial$.next(trial(PremiumTrialStatus.Active));
-      hasPremium$.next(true);
-      createComponent();
-
-      expect(tile()).not.toBeNull();
-      expect(tileHost()!.getAttribute("slot")).toBe("title-start");
-      expect(includedText()!.getAttribute("slot")).toBe("title-end");
-      expect(includedText()!.textContent!.trim()).toBe("premiumTrialIncluded");
-    });
-
-    it("hides the tile from screen readers, as the text already says it", () => {
-      premiumTrial$.next(trial(PremiumTrialStatus.Active));
-      hasPremium$.next(true);
-      createComponent();
-
-      expect(tile()!.getAttribute("aria-hidden")).toBe("true");
-      expect(tile()!.hasAttribute("aria-label")).toBe(false);
-    });
-
-    it.each([
-      ["the user has no trial", null],
-      ["the trial has ended", trial(PremiumTrialStatus.Ended)],
-    ])("shows no trial text in the header when %s", (_label, current) => {
-      premiumTrial$.next(current);
-      createComponent();
-
-      expect(tileHost()).not.toBeNull();
-      expect(includedText()).toBeNull();
-    });
+    const tile = fixture.nativeElement.querySelector("app-premium-trial-feature-tile");
+    const label = fixture.nativeElement.querySelector("app-premium-trial-included-label");
+    expect(tile.getAttribute("slot")).toBe("title-start");
+    expect(tile.hasAttribute("decorative")).toBe(true);
+    expect(label.getAttribute("slot")).toBe("title-end");
   });
 
   describe("when the cipher is revealed", () => {
