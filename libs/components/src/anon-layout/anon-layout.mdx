@@ -1,8 +1,9 @@
 import { Canvas, Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
 import * as stories from "./anon-layout.stories";
-import usage from "./guidance/usage.md?raw";
-import why from "./guidance/why.md?raw";
+import guidance from "./guidance/guidance.md?raw";
 
 <Meta of={stories} />
 
@@ -16,7 +17,7 @@ import { AnonLayoutWrapperComponent, AnonLayoutWrapperData } from "@bitwarden/co
 
 <Controls />
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
 ## Examples
 
@@ -24,4 +25,4 @@ import { AnonLayoutWrapperComponent, AnonLayoutWrapperData } from "@bitwarden/co
 
 <Canvas of={stories.SecondaryContent} />
 
-<Markdown>{why}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>

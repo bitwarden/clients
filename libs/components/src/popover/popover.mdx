@@ -1,10 +1,9 @@
 import { Canvas, Markdown, Meta, Primary } from "@storybook/addon-docs/blocks";
 
-import accessibility from "./guidance/accessibility.md?raw";
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
+import guidance from "./guidance/guidance.md?raw";
 import anchoring from "./guidance/anchoring.md?raw";
-import content from "./guidance/content.md?raw";
-import usage from "./guidance/usage.md?raw";
-import why from "./guidance/why.md?raw";
 import * as stories from "./popover.stories";
 
 <Meta of={stories} />
@@ -13,7 +12,7 @@ import * as stories from "./popover.stories";
 
 <Primary />
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
 ## Examples
 
@@ -42,8 +41,4 @@ The trigger is near the right edge, so `right-*` positions don't fit and the pop
 
 <Markdown>{anchoring}</Markdown>
 
-<Markdown>{content}</Markdown>
-
-<Markdown>{accessibility}</Markdown>
-
-<Markdown>{why}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>

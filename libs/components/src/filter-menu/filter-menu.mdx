@@ -1,11 +1,10 @@
 import { Canvas, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
 import * as stories from "./filter-menu.stories";
-import accessibility from "./guidance/accessibility.md?raw";
-import content from "./guidance/content.md?raw";
+import guidance from "./guidance/guidance.md?raw";
 import nesting from "./guidance/nesting.md?raw";
-import usage from "./guidance/usage.md?raw";
-import why from "./guidance/why.md?raw";
 
 <Meta of={stories} />
 
@@ -13,7 +12,7 @@ import why from "./guidance/why.md?raw";
 
 <Primary />
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
 <Markdown>{nesting}</Markdown>
 
@@ -31,8 +30,4 @@ import why from "./guidance/why.md?raw";
 
 <Canvas of={stories.IconTiles} />
 
-<Markdown>{content}</Markdown>
-
-<Markdown>{accessibility}</Markdown>
-
-<Markdown>{why}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>

@@ -1,7 +1,8 @@
 import { Canvas, Markdown, Meta, Title } from "@storybook/addon-docs/blocks";
 
-import accessibility from "./guidance/accessibility.md?raw";
-import usage from "./guidance/usage.md?raw";
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
+import guidance from "./guidance/guidance.md?raw";
 import * as stories from "./typography.stories";
 
 <Meta of={stories} />
@@ -12,7 +13,7 @@ import { TypographyModule } from "@bitwarden/components";
 
 <Title />
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
 ## Examples
 
@@ -20,4 +21,4 @@ import { TypographyModule } from "@bitwarden/components";
 
 <Canvas of={stories.Default} />
 
-<Markdown>{accessibility}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>

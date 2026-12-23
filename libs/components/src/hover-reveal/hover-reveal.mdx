@@ -1,7 +1,8 @@
 import { Canvas, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
-import accessibility from "./guidance/accessibility.md?raw";
-import usage from "./guidance/usage.md?raw";
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
+import guidance from "./guidance/guidance.md?raw";
 import * as stories from "./hover-reveal.stories";
 
 <Meta of={stories} />
@@ -18,7 +19,7 @@ import {
 
 <Primary />
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
 ## Examples
 
@@ -34,4 +35,4 @@ import {
 
 <Canvas of={stories.Boundary} />
 
-<Markdown>{accessibility}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>

@@ -9,7 +9,7 @@ paths:
 
 How to use `@bitwarden/components` in apps and feature libraries. Rules for building components inside the library live in [libs/components/CODE_STYLE.md](../../libs/components/CODE_STYLE.md).
 
-Before using a component, read its `guidance/` folder (under `libs/components/src/`). `usage.md` says when to use it and what to use instead; `accessibility.md` says what you have to do; `why.md` gives the reasons behind rules. Read topic files (such as `table/v2/guidance/filters.md`) when your task touches that topic.
+Before using a component, read `guidance/guidance.md` in its folder (under `libs/components/src/`). Usage says when to use it and what to use instead; Accessibility says what you have to do; Why gives the reasons behind rules. Read topic files (such as `table/v2/guidance/filters.md`) when your task touches that topic.
 
 The catalog below isn't exhaustive. Everything exported is in `libs/components/src/index.ts`; check there before concluding nothing fits. Entries marked "no guidance yet" have no `guidance/` folder: use the component, and read its code comments and stories for how.
 
@@ -19,7 +19,7 @@ The catalog below isn't exhaustive. Everything exported is in `libs/components/s
 - Use each component's default variant, type and size unless the scenario or design guidance calls for another. An option that nothing uses yet is still available. Don't pick one without a reason.
 - Don't use components marked `@deprecated`; use the replacement the tag names. If it names none, ask before using it.
 - Implement each component's documented states and accessibility requirements.
-- When a rule's reason in `why.md` doesn't hold for your task, follow the rule and flag the mismatch in your summary. Don't deviate silently.
+- When a rule's reason under Why doesn't hold for your task, follow the rule and flag the mismatch in your summary. Don't deviate silently.
 - Don't reach into a component's internals through the DOM (`querySelector`, `data-*` selectors, `::ng-deep`, polling). If you need something it doesn't expose, add it to the component in a separate pull request.
 - `[confirm: …]` in a guidance file marks a draft nobody has checked yet. Treat it as a likely answer, and say in your summary if you relied on it.
 - Use `bitTypography` for text that matches a typography style, not Tailwind font-size or weight classes on a plain element.
@@ -49,10 +49,10 @@ The catalog below isn't exhaustive. Everything exported is in `libs/components/s
 - `checkbox`: an option saved with a form.
 - `form-control`: `bit-form-control` or `bit-form-control-card` around a checkbox or
   `input[type=radio][bitRadio]`; `bit-radio-group` for radio buttons. Field vs card and radio
-  rules are in `form/guidance/usage.md`. `radio-button` (`bit-radio-button`) is deprecated.
+  rules are in `form/guidance/guidance.md`. `radio-button` (`bit-radio-button`) is deprecated.
 - `control-card`: a card in a list of form control cards whose trailing content is an action, not
-  a control. See `form-control/guidance/control-card-usage.md`.
-- `multi-select`: pick several values from a list in a form. See `select/guidance/usage.md`.
+  a control. See `form-control/guidance/control-card-guidance.md`.
+- `multi-select`: pick several values from a list in a form. See `select/guidance/guidance.md`.
 - `switch`: an on/off setting that takes effect immediately.
 - `toggle-group`: a quick filter where exactly one option is active.
 - `search`: filter or search a page, list or table.

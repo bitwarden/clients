@@ -1,8 +1,9 @@
 import { Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
 import * as stories from "./autofocus.stories";
-import accessibility from "./guidance/autofocus-accessibility.md?raw";
-import usage from "./guidance/autofocus-usage.md?raw";
+import guidance from "./guidance/autofocus-guidance.md?raw";
 
 <Meta of={stories} />
 
@@ -16,6 +17,6 @@ import { AutofocusDirective } from "@bitwarden/components";
 
 <Controls />
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
-<Markdown>{accessibility}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>

@@ -1,7 +1,9 @@
 import { Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
+import { guidanceSection } from "@bitwarden/storybook";
+
 import * as stories from "./base-card.stories";
-import usage from "./guidance/usage.md?raw";
+import guidance from "./guidance/guidance.md?raw";
 
 <Meta of={stories} />
 
@@ -13,4 +15,4 @@ import { BaseCardComponent } from "@bitwarden/components";
 
 <Primary />
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>

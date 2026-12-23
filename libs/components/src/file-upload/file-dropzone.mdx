@@ -1,9 +1,10 @@
 import { Canvas, Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
 import * as stories from "./file-dropzone.stories";
-import accessibility from "./guidance/accessibility.md?raw";
-import content from "./guidance/content.md?raw";
-import usage from "./guidance/file-dropzone-usage.md?raw";
+import guidance from "./guidance/file-dropzone-guidance.md?raw";
+import sharedGuidance from "./guidance/guidance.md?raw";
 import fileValidation from "./guidance/file-validation.md?raw";
 
 <Meta of={stories} />
@@ -18,7 +19,7 @@ import { FileDropzoneComponent } from "@bitwarden/components";
 
 <Controls />
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
 <Markdown>{fileValidation}</Markdown>
 
@@ -48,6 +49,4 @@ import { FileDropzoneComponent } from "@bitwarden/components";
 
 <Canvas of={stories.LongFileNames} />
 
-<Markdown>{content}</Markdown>
-
-<Markdown>{accessibility}</Markdown>
+<Markdown>{guidanceWithoutSection(sharedGuidance, "Usage")}</Markdown>

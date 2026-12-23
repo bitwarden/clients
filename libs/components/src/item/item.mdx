@@ -1,9 +1,8 @@
 import { Canvas, Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
-import accessibility from "./guidance/accessibility.md?raw";
-import content from "./guidance/content.md?raw";
-import usage from "./guidance/usage.md?raw";
-import why from "./guidance/why.md?raw";
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
+import guidance from "./guidance/guidance.md?raw";
 import * as stories from "./item.stories";
 
 <Meta of={stories} />
@@ -18,7 +17,7 @@ import { ItemModule } from "@bitwarden/components";
 
 <Controls />
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
 ## Examples
 
@@ -58,8 +57,4 @@ import { ItemModule } from "@bitwarden/components";
 
 <Canvas of={stories.VirtualScrolling} />
 
-<Markdown>{content}</Markdown>
-
-<Markdown>{accessibility}</Markdown>
-
-<Markdown>{why}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>

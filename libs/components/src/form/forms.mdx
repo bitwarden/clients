@@ -1,5 +1,7 @@
 import { Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
 
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
 import * as formStories from "./form.stories";
 import * as fieldStories from "../form-field/form-field.stories";
 import * as passwordToggleStories from "../form-field/password-input-toggle.stories";
@@ -8,10 +10,7 @@ import * as selectStories from "../select/select.stories";
 import * as multiSelectStories from "../form-field/multi-select.stories";
 import * as radioStories from "../radio-button/radio-button.stories";
 import * as checkboxStories from "../checkbox/checkbox.stories";
-import accessibility from "./guidance/accessibility.md?raw";
-import content from "./guidance/content.md?raw";
-import usage from "./guidance/usage.md?raw";
-import why from "./guidance/why.md?raw";
+import guidance from "./guidance/guidance.md?raw";
 
 <Meta title="Component Library/Form" />
 
@@ -19,7 +18,7 @@ import why from "./guidance/why.md?raw";
 
 <Canvas of={formStories.FullExample} />
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
 ## Examples
 
@@ -59,8 +58,4 @@ import why from "./guidance/why.md?raw";
 
 <Canvas of={formStories.Validations} />
 
-<Markdown>{content}</Markdown>
-
-<Markdown>{accessibility}</Markdown>
-
-<Markdown>{why}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>

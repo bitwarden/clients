@@ -1,12 +1,13 @@
 import { Markdown, Meta } from "@storybook/addon-docs/blocks";
 
-import usage from "./guidance/usage.md?raw";
-import why from "./guidance/why.md?raw";
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
+import guidance from "./guidance/guidance.md?raw";
 
 <Meta title="Documentation/Router Focus Management" />
 
 # Router focus management
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
-<Markdown>{why}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>

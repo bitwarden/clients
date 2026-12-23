@@ -1,7 +1,8 @@
 import { Canvas, Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
-import accessibility from "./guidance/accessibility.md?raw";
-import usage from "./guidance/usage.md?raw";
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
+import guidance from "./guidance/guidance.md?raw";
 import * as stories from "./section.stories";
 
 <Meta of={stories} />
@@ -16,7 +17,7 @@ import { SectionComponent, SectionHeaderComponent } from "@bitwarden/components"
 
 <Controls />
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
 ## Examples
 
@@ -36,4 +37,4 @@ import { SectionComponent, SectionHeaderComponent } from "@bitwarden/components"
 
 <Canvas of={stories.HeaderEndSlotVariants} />
 
-<Markdown>{accessibility}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>

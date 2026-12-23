@@ -1,9 +1,9 @@
 import { Canvas, Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
-import accessibility from "./guidance/accessibility.md?raw";
-import content from "./guidance/content.md?raw";
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
+import guidance from "./guidance/guidance.md?raw";
 import pageHeading from "./guidance/page-heading.md?raw";
-import usage from "./guidance/usage.md?raw";
 import * as stories from "./header.stories";
 
 <Meta of={stories} />
@@ -18,7 +18,7 @@ import { HeaderComponent } from "@bitwarden/components";
 
 <Controls />
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
 <Markdown>{pageHeading}</Markdown>
 
@@ -56,6 +56,4 @@ import { HeaderComponent } from "@bitwarden/components";
 
 <Canvas of={stories.WithTabs} />
 
-<Markdown>{content}</Markdown>
-
-<Markdown>{accessibility}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>

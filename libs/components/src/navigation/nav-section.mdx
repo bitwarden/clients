@@ -1,8 +1,9 @@
 import { Canvas, Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
-import content from "./guidance/content.md?raw";
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
+import guidance from "./guidance/guidance.md?raw";
 import sideNav from "./guidance/side-nav.md?raw";
-import usage from "./guidance/usage.md?raw";
 import * as stories from "./nav-section.stories";
 
 <Meta of={stories} />
@@ -17,7 +18,7 @@ import { NavigationModule } from "@bitwarden/components";
 
 <Controls />
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
 <Markdown>{sideNav}</Markdown>
 
@@ -27,4 +28,4 @@ import { NavigationModule } from "@bitwarden/components";
 
 <Canvas of={stories.EmptyState} />
 
-<Markdown>{content}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>

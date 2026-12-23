@@ -1,9 +1,10 @@
 import { Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
 
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
 import * as stories from "./dialog.service.stories";
-import accessibility from "./guidance/accessibility.md?raw";
+import guidance from "./guidance/guidance.md?raw";
 import drawers from "./guidance/drawers.md?raw";
-import usage from "./guidance/usage.md?raw";
 
 <Meta title="Component Library/Dialogs" />
 
@@ -13,7 +14,7 @@ import { DialogModule } from "@bitwarden/components";
 
 # Dialog
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
 ## Examples
 
@@ -23,4 +24,4 @@ import { DialogModule } from "@bitwarden/components";
 
 <Markdown>{drawers}</Markdown>
 
-<Markdown>{accessibility}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>

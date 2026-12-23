@@ -1,18 +1,18 @@
 import { Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
 
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
 import * as actionChipStories from "./chip-action/chip-action.stories";
 import * as filterChipStories from "./chip-filter/chip-filter.stories";
 import * as chipGroupStories from "./chip-group/chip-group.stories";
 import * as chipStories from "./chip/chip.stories";
-import accessibility from "./guidance/accessibility.md?raw";
-import content from "./guidance/content.md?raw";
-import usage from "./guidance/usage.md?raw";
+import guidance from "./guidance/guidance.md?raw";
 
 <Meta title="Component Library/Chips" />
 
 # Chips
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
 ## Examples
 
@@ -36,6 +36,4 @@ import usage from "./guidance/usage.md?raw";
 
 <Canvas of={chipStories.WithLongLabel} />
 
-<Markdown>{content}</Markdown>
-
-<Markdown>{accessibility}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>

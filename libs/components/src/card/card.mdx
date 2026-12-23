@@ -1,8 +1,9 @@
 import { Canvas, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
 import * as stories from "./card.stories";
-import content from "./guidance/content.md?raw";
-import usage from "./guidance/usage.md?raw";
+import guidance from "./guidance/guidance.md?raw";
 
 <Meta of={stories} />
 
@@ -14,7 +15,7 @@ import { CardComponent, CardContentComponent, SegmentedCardComponent } from "@bi
 
 <Primary />
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
 ## Examples
 
@@ -26,4 +27,4 @@ import { CardComponent, CardContentComponent, SegmentedCardComponent } from "@bi
 
 <Canvas of={stories.Segmented} />
 
-<Markdown>{content}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>

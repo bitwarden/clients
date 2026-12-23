@@ -1,8 +1,9 @@
 import { Canvas, Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
 import * as stories from "./simple-dialog.stories";
-import content from "./guidance/content.md?raw";
-import usage from "./guidance/usage.md?raw";
+import guidance from "./guidance/guidance.md?raw";
 
 <Meta of={stories} />
 
@@ -16,7 +17,7 @@ import { DialogModule, DialogService } from "@bitwarden/components";
 
 <Controls />
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
 ## Examples
 
@@ -24,4 +25,4 @@ import { DialogModule, DialogService } from "@bitwarden/components";
 
 <Canvas of={stories.ScrollingContent} />
 
-<Markdown>{content}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>

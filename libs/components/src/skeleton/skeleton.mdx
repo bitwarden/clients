@@ -1,8 +1,8 @@
 import { Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks";
 
-import accessibility from "./guidance/accessibility.md?raw";
-import usage from "./guidance/usage.md?raw";
-import why from "./guidance/why.md?raw";
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
+import guidance from "./guidance/guidance.md?raw";
 import * as skeletonGroupStories from "./skeleton-group.stories";
 import * as skeletonTextStories from "./skeleton-text.stories";
 import * as skeletonStories from "./skeleton.stories";
@@ -11,7 +11,7 @@ import * as skeletonStories from "./skeleton.stories";
 
 # Skeleton loading
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
 ## Examples
 
@@ -35,6 +35,4 @@ import * as skeletonStories from "./skeleton.stories";
 
 <Canvas of={skeletonGroupStories.Default} />
 
-<Markdown>{accessibility}</Markdown>
-
-<Markdown>{why}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>

@@ -19,19 +19,22 @@
 
 ## Component Docs
 
-Each component's docs are a short MDX page plus plain Markdown files in a `guidance/` folder. Agents
-read the Markdown directly; the MDX shows it in Storybook with `<Markdown>`. See `button/` for the
+Each component's docs are a short MDX page plus plain Markdown in a `guidance/` folder. Agents read
+the Markdown directly; the MDX shows it in Storybook with `<Markdown>`. See `button/` for the
 pattern.
 
-- `<name>.mdx`: title, live examples, Controls, and a `<Markdown>` block for each guidance file
-  (imported with `?raw`).
-- `guidance/usage.md`: when to use it, when not to (naming the alternative), types, placement.
-- `guidance/content.md`: label and copy rules, only for components the consumer writes text for.
-- `guidance/accessibility.md`: only what the developer using the component has to do.
-- `guidance/why.md`: for rules a consumer might question, the reason, what it assumes, and when to
-  raise it instead.
-- `guidance/<topic>.md`: a "how do I…" topic too big for `usage.md`, such as `popover/anchoring.md`.
+- `<name>.mdx`: title, Controls, live examples, and the guidance (imported with `?raw`). Render
+  `guidanceSection(guidance, "Usage")` above the examples and
+  `guidanceWithoutSection(guidance, "Usage")` below them; both come from `@bitwarden/storybook`.
+- `guidance/guidance.md`: these `##` sections, in this order, omitting any that don't apply:
+  - `## Usage`: when to use it, when not to (naming the alternative), types, placement.
+  - `## Content`: label and copy rules, only for components the consumer writes text for.
+  - `## Accessibility`: only what the developer using the component has to do.
+  - `## Why`: for rules a consumer might question, the reason, what it assumes, and when to raise
+    it instead.
+- `guidance/<topic>.md`: a "how do I…" topic too big for Usage, such as `popover/anchoring.md`.
+- A second page in the same folder gets `<page>-guidance.md`.
 
-Guidance files are plain Markdown: start at `##`, no JSX, and don't repeat a heading used elsewhere on
-the same page. Write each sentence in one place. Don't restate inputs, types or defaults; Controls
+Guidance is plain Markdown: `##` for the sections above and `###` within them, no JSX, and don't
+repeat a heading used elsewhere on the same page. Write each sentence in one place. Don't restate inputs, types or defaults; Controls
 and the code show those. Add the component to `.claude/rules/component-library.md`.

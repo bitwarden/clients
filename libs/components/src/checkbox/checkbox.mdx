@@ -1,10 +1,9 @@
 import { Canvas, Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
 import * as stories from "./checkbox.stories";
-import accessibility from "./guidance/accessibility.md?raw";
-import content from "./guidance/content.md?raw";
-import usage from "./guidance/usage.md?raw";
-import why from "./guidance/why.md?raw";
+import guidance from "./guidance/guidance.md?raw";
 
 <Meta of={stories} />
 
@@ -18,7 +17,7 @@ import { CheckboxModule } from "@bitwarden/components";
 
 <Controls />
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
 ## Examples
 
@@ -50,8 +49,4 @@ import { CheckboxModule } from "@bitwarden/components";
 
 <Canvas of={stories.FormControlCardCustomSlot} />
 
-<Markdown>{content}</Markdown>
-
-<Markdown>{accessibility}</Markdown>
-
-<Markdown>{why}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>

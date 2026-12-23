@@ -1,10 +1,10 @@
 import { Canvas, Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
 import * as dialogStories from "../dialog/dialog/dialog.stories";
 
-import accessibility from "./guidance/accessibility.md?raw";
-import content from "./guidance/content.md?raw";
-import usage from "./guidance/usage.md?raw";
+import guidance from "./guidance/guidance.md?raw";
 import * as stories from "./tabs.stories";
 
 <Meta of={stories} />
@@ -19,7 +19,7 @@ import { TabsModule } from "@bitwarden/components";
 
 <Controls />
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
 ## Examples
 
@@ -51,6 +51,4 @@ import { TabsModule } from "@bitwarden/components";
 
 <Canvas of={stories.KeyboardNavigation} />
 
-<Markdown>{content}</Markdown>
-
-<Markdown>{accessibility}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>

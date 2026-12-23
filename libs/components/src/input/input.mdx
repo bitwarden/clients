@@ -1,9 +1,11 @@
 import { Markdown, Meta } from "@storybook/addon-docs/blocks";
 
-import usage from "./guidance/usage.md?raw";
+import { guidanceSection } from "@bitwarden/storybook";
+
+import guidance from "./guidance/guidance.md?raw";
 
 <Meta title="Component Library/Form/Input Directive" />
 
 # Input
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>

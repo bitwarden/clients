@@ -1,7 +1,8 @@
 import { Canvas, Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
-import content from "./guidance/progress-bar-lockup-content.md?raw";
-import usage from "./guidance/progress-bar-lockup-usage.md?raw";
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
+import guidance from "./guidance/progress-bar-lockup-guidance.md?raw";
 import * as stories from "./progress-bar-lockup.stories";
 
 <Meta of={stories} />
@@ -16,7 +17,7 @@ import { ProgressBarLockupComponent } from "@bitwarden/components";
 
 <Controls />
 
-<Markdown>{usage}</Markdown>
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
 ## Examples
 
@@ -24,4 +25,4 @@ import { ProgressBarLockupComponent } from "@bitwarden/components";
 
 <Canvas of={stories.WithoutIllustration} />
 
-<Markdown>{content}</Markdown>
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>
