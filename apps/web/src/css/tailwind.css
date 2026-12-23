@@ -3,7 +3,6 @@
 @import "@angular/cdk/text-field-prebuilt.css";
 @import "../../../../libs/angular/src/scss/bwicons/styles/style.css";
 @import "../../../../libs/angular/src/scss/icons.css";
-@import "../../../../libs/components/src/multi-select/scss/bw.theme.css";
 
 @import "./braintree.css";
 @import "./vault-filters.css";
