@@ -227,6 +227,8 @@ import { InlineMenuFieldQualificationService } from "../../autofill/services/inl
 import { NoopAutofillLifecycleService } from "../../autofill/services/noop-autofill-lifecycle.service";
 import { WebmapperDraftService } from "../../autofill/services/webmapper-draft.service";
 import { BrowserPremiumTrialHubFeatures } from "../../billing/popup/premium-trial/browser-premium-trial-hub-features";
+import { BrowserPremiumTrialChipBerry } from "../../billing/popup/premium-trial/premium-trial-berry.service";
+import { PremiumTrialChipBerry } from "../../billing/popup/premium-trial/premium-trial-chip-berry";
 import { BrowserPremiumUpgradePromptService } from "../../billing/popup/services/browser-premium-upgrade-prompt.service";
 import { ForegroundEventUploadService } from "../../dirt/event-logs/foreground-event-upload.service";
 import { ForegroundBrowserBiometricsService } from "../../key-management/biometrics/foreground-browser-biometrics";
@@ -332,6 +334,11 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: PremiumTrialHubFeatures,
     useClass: BrowserPremiumTrialHubFeatures,
+    deps: [],
+  }),
+  safeProvider({
+    provide: PremiumTrialChipBerry,
+    useClass: BrowserPremiumTrialChipBerry,
     deps: [],
   }),
   safeProvider({
