@@ -680,11 +680,14 @@ describe("BrowserPopupUtils", () => {
         expect(setPopup).not.toHaveBeenCalled();
       });
 
-      it("reports failure and restores the default page when opening throws", async () => {
-        openPopup.mockRejectedValue(new Error("Failed to open popup."));
+      it("logs the error, reports failure and restores the default page when opening throws", async () => {
+        const error = new Error("Failed to open popup.");
+        const consoleWarn = jest.spyOn(console, "warn").mockImplementation();
+        openPopup.mockRejectedValue(error);
 
         expect(await BrowserPopupUtils.openToolbarPopupIfFullscreen(path, options)).toBe(false);
         expect(setPopup).toHaveBeenLastCalledWith({ popup: "popup/index.html#/" });
+        expect(consoleWarn).toHaveBeenCalledWith(expect.any(String), error);
       });
 
       it("reports failure when the popup never appears", async () => {

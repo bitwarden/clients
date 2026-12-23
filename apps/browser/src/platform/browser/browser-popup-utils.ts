@@ -263,7 +263,9 @@ export default class BrowserPopupUtils {
         popup: BrowserPopupUtils.buildPopoutUrl(extensionUrlPath, singleActionKey),
       });
       await browserAction.openPopup({ windowId: senderWindowId });
-    } catch {
+    } catch (error) {
+      // eslint-disable-next-line no-console
+      console.warn("Failed to open the toolbar popup, using a popout window instead", error);
       return false;
     } finally {
       // Any subsequent opening of the popup should show the default page.
