@@ -80,6 +80,7 @@ const meta: Meta<DesktopPremiumTrialCardComponent> = {
           provide: I18nService,
           useFactory: () =>
             new I18nMockService({
+              close: "Close",
               premiumTrialCardDaysLeft: "Premium trial • __$1__ days left",
               premiumTrialCardOneDayLeft: "Premium trial • 1 day left",
               premiumTrialCardEnded: "Premium trial has ended",

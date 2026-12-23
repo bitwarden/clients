@@ -47,6 +47,7 @@ describe("DesktopPremiumTrialCardComponent", () => {
       .query(By.css(`[data-testid="${testId}"]`))
       ?.nativeElement.textContent.trim();
   const card = () => fixture.debugElement.query(By.css('[data-testid="premium-trial-card"]'));
+  const title = () => card().query(By.css("header")).nativeElement.textContent.trim();
 
   async function render(
     pricing$: Observable<PersonalSubscriptionPricingTier> = of(premiumTier(19.8)),
@@ -109,7 +110,7 @@ describe("DesktopPremiumTrialCardComponent", () => {
   it("shows the days left and the monthly price", async () => {
     await render();
 
-    expect(text("premium-trial-card-title")).toBe("premiumTrialCardDaysLeft|25");
+    expect(title()).toBe("premiumTrialCardDaysLeft|25");
     expect(text("premium-trial-card-body")).toBe("premiumTrialCardBody|$1.65");
     expect(fixture.nativeElement.classList).not.toContain("tw-hidden");
   });
@@ -118,21 +119,21 @@ describe("DesktopPremiumTrialCardComponent", () => {
     trial$.next(activeTrial(1));
     await render();
 
-    expect(text("premium-trial-card-title")).toBe("premiumTrialCardOneDayLeft");
+    expect(title()).toBe("premiumTrialCardOneDayLeft");
   });
 
   it("uses the plural wording with two days left", async () => {
     trial$.next(activeTrial(2));
     await render();
 
-    expect(text("premium-trial-card-title")).toBe("premiumTrialCardDaysLeft|2");
+    expect(title()).toBe("premiumTrialCardDaysLeft|2");
   });
 
   it("says the trial has ended once it has", async () => {
     trial$.next(endedTrial);
     await render();
 
-    expect(text("premium-trial-card-title")).toBe("premiumTrialCardEnded");
+    expect(title()).toBe("premiumTrialCardEnded");
   });
 
   it("leaves the price out when it cannot be loaded", async () => {

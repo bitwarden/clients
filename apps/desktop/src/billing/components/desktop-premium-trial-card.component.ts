@@ -10,7 +10,7 @@ import {
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
-import { ButtonModule, IconModule, TypographyModule } from "@bitwarden/components";
+import { ButtonModule, CalloutModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { DesktopPremiumTrialCardBodyComponent } from "./desktop-premium-trial-card-body.component";
@@ -24,49 +24,32 @@ import { DesktopPremiumTrialCardBodyComponent } from "./desktop-premium-trial-ca
   host: { "[class.tw-hidden]": "!(visible() && trial())" },
   template: `
     @if (visible() && title(); as cardTitle) {
-      <section
-        class="tw-flex tw-flex-col tw-gap-2 tw-rounded-lg tw-border tw-border-solid tw-border-border-accent-primary-soft tw-bg-bg-accent-primary-soft tw-p-3"
+      <bit-callout
+        type="accent-primary"
+        icon="bwi-premium"
+        class="[&_aside]:!tw-m-0"
         data-testid="premium-trial-card"
+        [title]="cardTitle"
       >
-        <h2
-          bitTypography="body1"
-          class="tw-m-0 tw-flex tw-items-center tw-gap-2 tw-font-medium tw-text-fg-accent-primary-strong"
-          data-testid="premium-trial-card-title"
-        >
-          <bit-icon name="bwi-premium" aria-hidden="true"></bit-icon>
-          {{ cardTitle }}
-        </h2>
-        <p
-          bitTypography="body2"
-          class="tw-m-0 tw-text-fg-accent-primary-strong"
-          data-testid="premium-trial-card-body"
-        >
-          <app-desktop-premium-trial-card-body />
-        </p>
+        <app-desktop-premium-trial-card-body data-testid="premium-trial-card-body" />
         <button
+          slot="end"
           id="desktop-premium-trial-card_button_keep-premium"
           type="button"
           bitButton
           buttonType="accentPrimary"
           size="small"
           endIcon="bwi-arrow-right"
-          class="tw-self-start"
           data-testid="premium-trial-card-keep-premium"
           (click)="keepPremium()"
         >
           {{ "premiumTrialKeepPremium" | i18n }}
         </button>
-      </section>
+      </bit-callout>
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    ButtonModule,
-    DesktopPremiumTrialCardBodyComponent,
-    I18nPipe,
-    IconModule,
-    TypographyModule,
-  ],
+  imports: [ButtonModule, CalloutModule, DesktopPremiumTrialCardBodyComponent, I18nPipe],
 })
 export class DesktopPremiumTrialCardComponent {
   private readonly accountService = inject(AccountService);
