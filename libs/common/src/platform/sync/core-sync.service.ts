@@ -12,17 +12,16 @@ import { AccountService } from "../../auth/abstractions/account.service";
 import { AuthService } from "../../auth/abstractions/auth.service";
 import { TokenService } from "../../auth/abstractions/token.service";
 import { AuthenticationStatus } from "../../auth/enums/authentication-status";
-import { FeatureFlag } from "../../enums/feature-flag.enum";
 import { withPasswordManagerSdk } from "../../key-management/utils";
 import {
   SyncCipherNotification,
+  SyncCipherUserFieldsNotification,
   SyncFolderNotification,
   SyncSendNotification,
 } from "../../models/response/notification.response";
-import { SendData } from "../../tools/send/models/data/send.data";
 import { SendApiService } from "../../tools/send/services/send-api.service.abstraction";
 import { InternalSendService } from "../../tools/send/services/send.service.abstraction";
-import { UserId } from "../../types/guid";
+import { CipherId, UserId } from "../../types/guid";
 import { CipherService } from "../../vault/abstractions/cipher.service";
 import { FolderApiServiceAbstraction } from "../../vault/abstractions/folder/folder-api.service.abstraction";
 import { InternalFolderService } from "../../vault/abstractions/folder/folder.service.abstraction";
@@ -225,6 +224,35 @@ export abstract class CoreSyncService implements SyncService {
     return this.syncCompleted(false, userId);
   }
 
+  async syncCipherUserFields(
+    notification: SyncCipherUserFieldsNotification,
+    userId: UserId,
+  ): Promise<boolean> {
+    this.syncStarted();
+
+    const authStatus = await firstValueFrom(this.authService.authStatusFor$(userId));
+    if (authStatus >= AuthenticationStatus.Locked) {
+      try {
+        const updated = await this.cipherService.updateUserFields(
+          notification.id as CipherId,
+          {
+            folderId: notification.folderId,
+            favorite: notification.favorite,
+            archivedDate: notification.archivedDate,
+          },
+          userId,
+        );
+        if (updated) {
+          this.messageSender.send("syncedUpsertedCipher", { cipherId: notification.id });
+          return this.syncCompleted(true, userId);
+        }
+      } catch (e) {
+        this.logService.error(e);
+      }
+    }
+    return this.syncCompleted(false, userId);
+  }
+
   async syncUpsertSend(notification: SyncSendNotification, isEdit: boolean): Promise<boolean> {
     this.syncStarted();
     const [activeUserId, status] = await firstValueFrom(
@@ -246,24 +274,13 @@ export abstract class CoreSyncService implements SyncService {
           (!isEdit && localSend == null) ||
           (isEdit && localSend != null && localSend.revisionDate < notification.revisionDate)
         ) {
-          const useSdk = await this.configService.getFeatureFlag(FeatureFlag.Pm30110SdkSendsApi);
-          if (useSdk) {
-            // sdk.sends().fetch() already persists into SEND_USER_ENCRYPTED, so no explicit
-            // upsert here.
-            const sdkSend = await withPasswordManagerSdk(activeUserId, this.sdkService, (sdk) =>
-              sdk.sends().fetch(asUuid<SdkSendId>(notification.id)),
-            );
-            if (sdkSend != null) {
-              this.messageSender.send("syncedUpsertedSend", { sendId: notification.id });
-              return this.syncCompleted(true, activeUserId);
-            }
-          } else {
-            const remoteSend = await this.sendApiService.getSend(notification.id);
-            if (remoteSend != null) {
-              await this.sendService.upsert(new SendData(remoteSend));
-              this.messageSender.send("syncedUpsertedSend", { sendId: notification.id });
-              return this.syncCompleted(true, activeUserId);
-            }
+          // fetch() persists into SEND_USER_ENCRYPTED itself, so no upsert is needed.
+          const sdkSend = await withPasswordManagerSdk(activeUserId, this.sdkService, (sdk) =>
+            sdk.sends().fetch(asUuid<SdkSendId>(notification.id)),
+          );
+          if (sdkSend != null) {
+            this.messageSender.send("syncedUpsertedSend", { sendId: notification.id });
+            return this.syncCompleted(true, activeUserId);
           }
         }
       } catch (e) {

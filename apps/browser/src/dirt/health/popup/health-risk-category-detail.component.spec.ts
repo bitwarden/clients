@@ -15,6 +15,8 @@ import {
   VaultHealthReportView,
 } from "@bitwarden/common/dirt/vault-health/models";
 import { VaultHealthReportService } from "@bitwarden/common/dirt/vault-health/services";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
@@ -30,6 +32,7 @@ import {
   DialogRef,
   DialogService,
   ScrollLayoutHostDirective,
+  ToastService,
 } from "@bitwarden/components";
 import { PasswordRepromptService } from "@bitwarden/vault";
 
@@ -39,6 +42,8 @@ import { PopupHeaderComponent } from "../../../platform/popup/layout/popup-heade
 import { PopupPageComponent } from "../../../platform/popup/layout/popup-page.component";
 
 import { HealthDeleteAtRiskItemDialogComponent } from "./components/health-delete-at-risk-item-dialog/health-delete-at-risk-item-dialog.component";
+import { HealthExcludeAtRiskItemDialogComponent } from "./components/health-exclude-at-risk-item-dialog/health-exclude-at-risk-item-dialog.component";
+import { HealthExcludedItemsListComponent } from "./components/health-excluded-items-list/health-excluded-items-list.component";
 import { HealthScanErrorComponent } from "./components/health-scan-error/health-scan-error.component";
 import { HealthScanningComponent } from "./components/health-scanning/health-scanning.component";
 import { HealthRiskCategoryDetailComponent } from "./health-risk-category-detail.component";
@@ -158,6 +163,7 @@ describe("HealthRiskCategoryDetailComponent", () => {
   let status$: BehaviorSubject<VaultHealthReportStatus | null>;
   let cipherViews$: BehaviorSubject<CipherView[]>;
   let compactEnabled$: BehaviorSubject<boolean>;
+  let exclusionsEnabled$: BehaviorSubject<boolean>;
   let logService: MockProxy<LogService>;
   let reportService: MockProxy<VaultHealthReportService>;
   let cipherService: MockProxy<CipherService>;
@@ -167,6 +173,7 @@ describe("HealthRiskCategoryDetailComponent", () => {
   let platformUtilsService: MockProxy<PlatformUtilsService>;
   let dialogService: MockProxy<DialogService>;
   let compactModeService: MockProxy<CompactModeService>;
+  let toastService: MockProxy<ToastService>;
 
   /**
    * `login.uri` is a getter over `login.uris`, so fixtures have to be real views — an object
@@ -332,6 +339,25 @@ describe("HealthRiskCategoryDetailComponent", () => {
     return fixture.nativeElement.querySelector("bit-section-header span[slot=end]")?.textContent;
   }
 
+  /** The excluded items list, rendered only while the exclusions flag is on. */
+  function excludedList(): HTMLElement | null {
+    return fixture.nativeElement.querySelector("dirt-health-excluded-items-list");
+  }
+
+  /** Expands the excluded items list, which starts collapsed. */
+  async function expandExcludedList() {
+    excludedList()!.querySelector<HTMLButtonElement>("bit-section-header button")!.click();
+    await settle();
+  }
+
+  /** The restore button on the given excluded item. */
+  function restoreButton(index: number): HTMLButtonElement | undefined {
+    const items = excludedList()!.querySelectorAll("bit-item");
+    return Array.from(items[index].querySelectorAll<HTMLButtonElement>("button")).find((button) =>
+      button.textContent?.includes("restore"),
+    );
+  }
+
   beforeEach(async () => {
     params$ = new BehaviorSubject<Params>({ category: RiskCategory.Exposed });
 
@@ -353,6 +379,7 @@ describe("HealthRiskCategoryDetailComponent", () => {
     reportService.buildVaultHealthReport.mockResolvedValue(undefined);
     // The auto-mock returns undefined, which the refresh pipeline cannot consume.
     reportService.refreshVaultHealthReport.mockResolvedValue(undefined);
+    reportService.restoreExcludedCipher.mockResolvedValue(undefined);
 
     cipherViews$ = new BehaviorSubject<CipherView[]>([]);
     cipherService = mock<CipherService>();
@@ -386,6 +413,15 @@ describe("HealthRiskCategoryDetailComponent", () => {
     compactModeService = mock<CompactModeService>();
     compactModeService.enabled$ = compactEnabled$;
 
+    exclusionsEnabled$ = new BehaviorSubject<boolean>(true);
+    const configService = mock<ConfigService>();
+    configService.getFeatureFlag$
+      .calledWith(FeatureFlag.HealthReportExclusions)
+      .mockReturnValue(exclusionsEnabled$);
+    configService.getFeatureFlag$.mockReturnValue(exclusionsEnabled$);
+
+    toastService = mock<ToastService>();
+
     await TestBed.configureTestingModule({
       imports: [HealthRiskCategoryDetailComponent],
       providers: [
@@ -401,9 +437,12 @@ describe("HealthRiskCategoryDetailComponent", () => {
         { provide: PasswordRepromptService, useValue: passwordRepromptService },
         { provide: DialogService, useValue: dialogService },
         { provide: I18nService, useValue: { t: (key: string) => key } },
+        { provide: ConfigService, useValue: configService },
         { provide: PlatformUtilsService, useValue: platformUtilsService },
         { provide: LogService, useValue: logService },
         { provide: CompactModeService, useValue: compactModeService },
+        { provide: ConfigService, useValue: configService },
+        { provide: ToastService, useValue: toastService },
       ],
     })
       .overrideComponent(HealthRiskCategoryDetailComponent, {
@@ -429,6 +468,11 @@ describe("HealthRiskCategoryDetailComponent", () => {
             MockHealthScanErrorComponent,
           ],
         },
+      })
+      // The excluded list renders vault icons once expanded, which need the same stand-in.
+      .overrideComponent(HealthExcludedItemsListComponent, {
+        remove: { imports: [AppVaultIconComponent] },
+        add: { imports: [MockAppVaultIcon] },
       })
       .compileComponents();
   });
@@ -888,7 +932,7 @@ describe("HealthRiskCategoryDetailComponent", () => {
     });
 
     // The risk flags on the passed view are placeholders today, so only the item's identity and
-    // the category are asserted — the hierarchy they drive is covered in the dialog's own spec.
+    // the category are asserted — the hierarchy they drive is covered in the additional risks spec.
     it("passes the clicked item and the current category to the dialog", async () => {
       params$.next({ category: RiskCategory.Exposed });
       setReport(RiskCategory.Exposed, [
@@ -911,6 +955,120 @@ describe("HealthRiskCategoryDetailComponent", () => {
           }),
         }),
       );
+    });
+
+    it("renders the exclude from list entry when exclusions are enabled", async () => {
+      setReport(RiskCategory.Exposed, [buildLogin({ id: "cipher-1" })]);
+      await initComponent();
+
+      openMenu(0);
+
+      expect(menuItem("excludeFromList")).toBeDefined();
+    });
+
+    it("hides the exclude from list entry when exclusions are disabled", async () => {
+      exclusionsEnabled$.next(false);
+      setReport(RiskCategory.Exposed, [buildLogin({ id: "cipher-1" })]);
+      await initComponent();
+
+      openMenu(0);
+
+      expect(menuItem("excludeFromList")).toBeUndefined();
+      expect(menuItem("deleteItem")).toBeDefined();
+    });
+
+    it("opens the exclude dialog when the menu entry is clicked", async () => {
+      setReport(RiskCategory.Exposed, [buildLogin({ id: "cipher-1" })]);
+      await initComponent();
+      openMenu(0);
+
+      menuItem("excludeFromList")!.click();
+      await fixture.whenStable();
+
+      expect(dialogService.open).toHaveBeenCalledTimes(1);
+      expect(dialogService.open).toHaveBeenCalledWith(
+        HealthExcludeAtRiskItemDialogComponent,
+        expect.anything(),
+      );
+    });
+
+    it("passes the clicked item and the current category to the exclude dialog", async () => {
+      setReport(RiskCategory.Exposed, [
+        buildLogin({ id: "cipher-1" }),
+        buildLogin({ id: "cipher-2" }),
+        buildLogin({ id: "cipher-3" }),
+      ]);
+      await initComponent();
+      openMenu(1);
+
+      menuItem("excludeFromList")!.click();
+      await fixture.whenStable();
+
+      expect(dialogService.open).toHaveBeenCalledWith(
+        HealthExcludeAtRiskItemDialogComponent,
+        expect.objectContaining({
+          data: expect.objectContaining({
+            currentCategory: RiskCategory.Exposed,
+            item: expect.objectContaining({ cipherId: "cipher-2" }),
+          }),
+        }),
+      );
+    });
+  });
+
+  describe("restoring an excluded item", () => {
+    beforeEach(() => {
+      setReport(RiskCategory.Exposed, [
+        buildLogin({ id: "cipher-1" }),
+        buildLogin({ id: "cipher-2" }),
+      ]);
+    });
+
+    it("does not render the excluded items list when exclusions are disabled", async () => {
+      exclusionsEnabled$.next(false);
+
+      await initComponent();
+
+      expect(excludedList()).toBeNull();
+    });
+
+    it("restores the clicked item through the vault health report service", async () => {
+      await initComponent();
+      await expandExcludedList();
+
+      restoreButton(1)!.click();
+      await fixture.whenStable();
+
+      expect(reportService.restoreExcludedCipher).toHaveBeenCalledTimes(1);
+      expect(reportService.restoreExcludedCipher).toHaveBeenCalledWith("cipher-2");
+    });
+
+    it("shows a success toast once the item is restored", async () => {
+      await initComponent();
+      await expandExcludedList();
+
+      restoreButton(0)!.click();
+      await fixture.whenStable();
+
+      expect(toastService.showToast).toHaveBeenCalledWith({
+        message: "itemRestoredToList",
+        variant: "success",
+      });
+    });
+
+    it("shows an error toast when the restore fails", async () => {
+      reportService.restoreExcludedCipher.mockRejectedValue(new Error("restore failed"));
+      await initComponent();
+      await expandExcludedList();
+
+      restoreButton(0)!.click();
+      await fixture.whenStable();
+
+      expect(toastService.showToast).toHaveBeenCalledTimes(1);
+      expect(toastService.showToast).toHaveBeenCalledWith({
+        message: "itemRestoreFailed",
+        variant: "error",
+      });
     });
   });
 });

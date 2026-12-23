@@ -1,5 +1,5 @@
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, firstValueFrom, of } from "rxjs";
+import { BehaviorSubject, firstValueFrom, Observable, of } from "rxjs";
 
 import { FakeStateProvider, FakeAccountService, mockAccountServiceWith } from "../../../spec";
 import { PolicyService } from "../../admin-console/abstractions/policy/policy.service.abstraction";
@@ -28,8 +28,8 @@ describe("DefaultDomainSettingsService", () => {
   let fakeStateProvider: FakeStateProvider;
   let environmentService: MockProxy<EnvironmentService>;
   let authService: MockProxy<AuthService>;
-  let fillAssistFeatureFlagMock$: BehaviorSubject<boolean>;
   let fillAssistPolicyMock$: BehaviorSubject<Policy[]>;
+  let fillAssistDefaultOnMock$: BehaviorSubject<boolean>;
   let serverConfigMock$: BehaviorSubject<any>;
 
   const makeFillAssistPolicy = (data: unknown, enabled: boolean = true): Policy =>
@@ -59,21 +59,26 @@ describe("DefaultDomainSettingsService", () => {
     authService = mock<AuthService>();
     authService.authStatusFor$.mockReturnValue(of(AuthenticationStatus.Unlocked));
 
-    fillAssistFeatureFlagMock$ = new BehaviorSubject(false);
-    configService.getFeatureFlag$
-      .calledWith(FeatureFlag.FillAssistTargetingRules)
-      .mockReturnValue(fillAssistFeatureFlagMock$);
-
     fillAssistPolicyMock$ = new BehaviorSubject<Policy[]>([]);
     // Broadly mock so any call returns the fill assist mock; other policy-type
     // consumers (e.g. defaultUriMatchStrategyPolicy$) stay cold unless a test
     // subscribes to them.
     policyService.policiesByType$.mockReturnValue(fillAssistPolicyMock$);
 
+    fillAssistDefaultOnMock$ = new BehaviorSubject<boolean>(false);
+    configService.getFeatureFlag$.mockImplementation((flag) => {
+      if (flag === FeatureFlag.FillAssistDefaultOn) {
+        return fillAssistDefaultOnMock$ as Observable<boolean>;
+      }
+      throw new Error(`Unmocked feature flag in DomainSettingsService spec: ${String(flag)}`);
+    });
+
     // effectiveFillAssistRulesUrl$ subscribes to serverConfig$; default the
-    // mock to an empty environment so the URL derivation falls back to the
-    // hardcoded default.
-    serverConfigMock$ = new BehaviorSubject<any>({ environment: {} });
+    // mock to a server-supplied URL so targeting rules have a cache key to
+    // read and write under.
+    serverConfigMock$ = new BehaviorSubject<any>({
+      environment: { fillAssistRules: "https://server.example.com/rules" },
+    });
     (configService as any).serverConfig$ = serverConfigMock$;
 
     domainSettingsService = new DefaultDomainSettingsService(
@@ -143,7 +148,6 @@ describe("DefaultDomainSettingsService", () => {
     };
 
     beforeEach(() => {
-      fillAssistFeatureFlagMock$.next(true);
       accountService.activeAccountSubject.next({ id: mockUserId } as any);
     });
 
@@ -441,6 +445,75 @@ describe("DefaultDomainSettingsService", () => {
       });
     });
 
+    describe("resolves fragments", () => {
+      const formsFor = (id: string): FormContent[] => [
+        { category: FormPurposeCategories.AccountLogin, fields: { username: [`input#${id}`] } },
+      ];
+      const pageFragmentForms = formsFor("page-fragment");
+      const pageForms = formsFor("page");
+      const siteWideForms = formsFor("site");
+      const hostnameForms = formsFor("host");
+
+      const rules: TargetingRulesByDomain = {
+        "example.com": {
+          forms: hostnameForms,
+          fragments: {
+            "#login": { forms: siteWideForms },
+            "#help": null,
+          },
+          pathnames: {
+            "/": {
+              fragments: {
+                "#login": { forms: pageFragmentForms },
+                "#caf%C3%A9": { forms: pageFragmentForms },
+              },
+            },
+            "/account": { forms: pageForms },
+            "/auth": {
+              forms: pageForms,
+              fragments: { "#recover": { forms: pageFragmentForms } },
+            },
+            "/app": { fragments: { "#/login": { forms: pageFragmentForms } } },
+            "/status": {
+              forms: pageForms,
+              fragments: { "#login": null },
+            },
+            "/blank": { fragments: {} },
+            "/legal": null,
+          },
+        },
+        "fragments-only.example": {
+          fragments: { "#login": { forms: siteWideForms } },
+        },
+      };
+
+      it.each([
+        ["https://example.com#login", pageFragmentForms],
+        ["https://example.com/account#login", pageForms],
+        ["https://example.com/auth#recover", pageFragmentForms],
+        ["https://example.com/auth#login", pageForms],
+        ["https://example.com/status#login", []],
+        ["https://example.com/app?q=1#/login", pageFragmentForms],
+        ["https://example.com/app#login", siteWideForms],
+        ["https://example.com/app#missing", null],
+        ["https://example.com/any#login", siteWideForms],
+        ["https://example.com/any#help", []],
+        ["https://example.com/any#other", hostnameForms],
+        ["https://example.com/legal#login", []],
+        ["https://example.com/blank#login", []],
+        ["https://example.com/#%2Flogin", null],
+        ["https://example.com/#café", pageFragmentForms],
+        ["https://fragments-only.example/page", null],
+        ["https://fragments-only.example/page#login", siteWideForms],
+      ])("resolves %s", async (url, expected) => {
+        await setupRules(rules);
+
+        const result = await domainSettingsService.getTargetingRulesForUrl(url);
+
+        expect(result).toEqual(expected);
+      });
+    });
+
     describe("defensively handles schema-violating data", () => {
       it("returns empty array when host is an empty object (no forms or pathnames)", async () => {
         await setupRules({
@@ -663,20 +736,7 @@ describe("DefaultDomainSettingsService", () => {
     });
 
     describe("handles state gates", () => {
-      it("returns null when feature flag is disabled", async () => {
-        fillAssistFeatureFlagMock$.next(false);
-        await domainSettingsService.setEnableFillAssist(true);
-        await setupRules(mockRules);
-
-        const result = await domainSettingsService.getTargetingRulesForUrl(
-          "https://example.com/login",
-        );
-
-        expect(result).toBeNull();
-      });
-
       it("returns null when fill assist setting is disabled", async () => {
-        fillAssistFeatureFlagMock$.next(true);
         await domainSettingsService.setEnableFillAssist(false);
         await domainSettingsService.setTargetingRules(mockRules);
 
@@ -688,7 +748,6 @@ describe("DefaultDomainSettingsService", () => {
       });
 
       it("returns null when no active account (logged out)", async () => {
-        fillAssistFeatureFlagMock$.next(true);
         await domainSettingsService.setEnableFillAssist(true);
         accountService.activeAccountSubject.next(null);
         await setupRules(mockRules);
@@ -701,7 +760,6 @@ describe("DefaultDomainSettingsService", () => {
       });
 
       it("returns null when no rules exist in state", async () => {
-        fillAssistFeatureFlagMock$.next(true);
         await domainSettingsService.setEnableFillAssist(true);
         await domainSettingsService.setTargetingRules({});
 
@@ -816,19 +874,37 @@ describe("DefaultDomainSettingsService", () => {
   });
 
   describe("effectiveFillAssistRulesUrl$", () => {
-    const DEFAULT_URL_TRAILING = "https://fillassist.bitwarden.com/";
-
     beforeEach(() => {
       accountService.activeAccountSubject.next({ id: mockUserId } as any);
     });
 
-    it("falls back to the hardcoded default when no policy URL and no server config URL", async () => {
+    it("emits undefined when no policy URL and no server config URL", async () => {
       fillAssistPolicyMock$.next([]);
       serverConfigMock$.next({ environment: {} });
 
       const url = await firstValueFrom(domainSettingsService.effectiveFillAssistRulesUrl$);
 
-      expect(url).toBe(DEFAULT_URL_TRAILING);
+      expect(url).toBeUndefined();
+    });
+
+    it("emits undefined when the server config URL is whitespace", async () => {
+      fillAssistPolicyMock$.next([]);
+      serverConfigMock$.next({ environment: { fillAssistRules: "   " } });
+
+      const url = await firstValueFrom(domainSettingsService.effectiveFillAssistRulesUrl$);
+
+      expect(url).toBeUndefined();
+    });
+
+    it("emits undefined when the policy URL is the default sentinel and server config has no URL", async () => {
+      fillAssistPolicyMock$.next([
+        makeFillAssistPolicy({ rulesUrl: "https://fillassist.bitwarden.com" }),
+      ]);
+      serverConfigMock$.next({ environment: {} });
+
+      const url = await firstValueFrom(domainSettingsService.effectiveFillAssistRulesUrl$);
+
+      expect(url).toBeUndefined();
     });
 
     it("uses the server config URL when no policy URL is set", async () => {
@@ -943,7 +1019,6 @@ describe("DefaultDomainSettingsService", () => {
     };
 
     beforeEach(() => {
-      fillAssistFeatureFlagMock$.next(true);
       accountService.activeAccountSubject.next({ id: mockUserId } as any);
     });
 
@@ -981,22 +1056,32 @@ describe("DefaultDomainSettingsService", () => {
 
       expect(result).not.toBeNull();
     });
+
+    it("does not write when no snapshot is passed and no effective URL resolves", async () => {
+      fillAssistPolicyMock$.next([]);
+      serverConfigMock$.next({ environment: {} });
+      await domainSettingsService.setEnableFillAssist(true);
+      const getGlobalSpy = jest.spyOn(fakeStateProvider, "getGlobal");
+
+      await domainSettingsService.setTargetingRules(mockRulesForUrlTest);
+
+      expect(getGlobalSpy).not.toHaveBeenCalled();
+    });
+
+    it("reads no rules when no effective URL resolves", async () => {
+      await domainSettingsService.setEnableFillAssist(true);
+      await domainSettingsService.setTargetingRules(mockRulesForUrlTest);
+
+      serverConfigMock$.next({ environment: {} });
+      const result = await firstValueFrom(domainSettingsService.targetingRules$);
+
+      expect(result).toBeNull();
+    });
   });
 
   describe("resolvedEnableFillAssist$ (user-explicit-wins semantics)", () => {
     beforeEach(() => {
       accountService.activeAccountSubject.next({ id: mockUserId } as any);
-      fillAssistFeatureFlagMock$.next(true);
-    });
-
-    it("returns false when feature flag is off, regardless of user setting or policy", async () => {
-      fillAssistFeatureFlagMock$.next(false);
-      await domainSettingsService.setEnableFillAssist(true);
-      fillAssistPolicyMock$.next([makeFillAssistPolicy({ rulesUrl: "https://example.com/rules" })]);
-
-      const result = await firstValueFrom(domainSettingsService.resolvedEnableFillAssist$);
-
-      expect(result).toBe(false);
     });
 
     it("returns false when user is pristine (untouched) and no policy applies", async () => {
@@ -1051,6 +1136,227 @@ describe("DefaultDomainSettingsService", () => {
       const result = await firstValueFrom(domainSettingsService.resolvedEnableFillAssist$);
 
       expect(result).toBe(false);
+    });
+
+    it("returns true when pristine and no policy and FillAssistDefaultOn is true", async () => {
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(true);
+
+      const result = await firstValueFrom(domainSettingsService.resolvedEnableFillAssist$);
+
+      expect(result).toBe(true);
+    });
+
+    it("returns false when pristine and no policy and FillAssistDefaultOn is false", async () => {
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(false);
+
+      const result = await firstValueFrom(domainSettingsService.resolvedEnableFillAssist$);
+
+      expect(result).toBe(false);
+    });
+
+    it("returns true when pristine and policy applies regardless of FillAssistDefaultOn (policy wins, flag false)", async () => {
+      fillAssistPolicyMock$.next([makeFillAssistPolicy({ rulesUrl: "https://example.com/rules" })]);
+      fillAssistDefaultOnMock$.next(false);
+
+      const result = await firstValueFrom(domainSettingsService.resolvedEnableFillAssist$);
+
+      expect(result).toBe(true);
+    });
+
+    it("returns true when pristine and policy applies regardless of FillAssistDefaultOn (policy wins, flag true)", async () => {
+      fillAssistPolicyMock$.next([makeFillAssistPolicy({ rulesUrl: "https://example.com/rules" })]);
+      fillAssistDefaultOnMock$.next(true);
+
+      const result = await firstValueFrom(domainSettingsService.resolvedEnableFillAssist$);
+
+      expect(result).toBe(true);
+    });
+
+    it("returns true when user has explicitly set true even if FillAssistDefaultOn is false (user-explicit-wins)", async () => {
+      await domainSettingsService.setEnableFillAssist(true);
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(false);
+
+      const result = await firstValueFrom(domainSettingsService.resolvedEnableFillAssist$);
+
+      expect(result).toBe(true);
+    });
+
+    it("returns false when user has explicitly set false even if FillAssistDefaultOn is true (user-explicit-wins)", async () => {
+      await domainSettingsService.setEnableFillAssist(false);
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(true);
+
+      const result = await firstValueFrom(domainSettingsService.resolvedEnableFillAssist$);
+
+      expect(result).toBe(false);
+    });
+
+    it("re-emits when FillAssistDefaultOn flips mid-session (kill-switch)", () => {
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(true);
+
+      const emissions: boolean[] = [];
+      const sub = domainSettingsService.resolvedEnableFillAssist$.subscribe((v) =>
+        emissions.push(v),
+      );
+
+      fillAssistDefaultOnMock$.next(false);
+      sub.unsubscribe();
+
+      expect(emissions).toEqual([true, false]);
+    });
+  });
+
+  describe("defaultOnNotificationShouldShow$ gate", () => {
+    beforeEach(() => {
+      accountService.activeAccountSubject.next({ id: mockUserId } as any);
+    });
+
+    const collectEmissions = async (): Promise<void[]> => {
+      const emissions: void[] = [];
+      const sub = domainSettingsService.defaultOnNotificationShouldShow$.subscribe((v) =>
+        emissions.push(v),
+      );
+      // Flush pending microtasks so state writes propagate.
+      await Promise.resolve();
+      await Promise.resolve();
+      sub.unsubscribe();
+      return emissions;
+    };
+
+    it("emits when pristine, no policy, flag true, marker unset, install not suppressed", async () => {
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(true);
+
+      const emissions = await collectEmissions();
+
+      expect(emissions).toHaveLength(1);
+    });
+
+    it("does not emit when the per-user shown marker is already set", async () => {
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(true);
+      await domainSettingsService.markDefaultOnNotificationShown();
+
+      const emissions = await collectEmissions();
+
+      expect(emissions).toHaveLength(0);
+    });
+
+    it("does not emit when the user has explicitly set fill assist (non-pristine)", async () => {
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(true);
+      await domainSettingsService.setEnableFillAssist(true);
+
+      const emissions = await collectEmissions();
+
+      expect(emissions).toHaveLength(0);
+    });
+
+    it("does not emit when a fill assist policy applies (policy, not flag, is the reason resolved is true)", async () => {
+      fillAssistPolicyMock$.next([makeFillAssistPolicy({ rulesUrl: "https://example.com/rules" })]);
+      fillAssistDefaultOnMock$.next(true);
+
+      const emissions = await collectEmissions();
+
+      expect(emissions).toHaveLength(0);
+    });
+
+    it("does not emit when the install is marked as a fresh install", async () => {
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(true);
+      await domainSettingsService.suppressDefaultOnNotificationForFreshInstall();
+
+      const emissions = await collectEmissions();
+
+      expect(emissions).toHaveLength(0);
+    });
+
+    it("does not emit when the FillAssistDefaultOn flag is false", async () => {
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(false);
+
+      const emissions = await collectEmissions();
+
+      expect(emissions).toHaveLength(0);
+    });
+
+    it("stops emitting after the consumer calls markDefaultOnNotificationShown", async () => {
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(true);
+
+      const emissions: void[] = [];
+      const sub = domainSettingsService.defaultOnNotificationShouldShow$.subscribe((v) =>
+        emissions.push(v),
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+      const emissionsBeforeMark = emissions.length;
+
+      await domainSettingsService.markDefaultOnNotificationShown();
+      await Promise.resolve();
+      await Promise.resolve();
+      sub.unsubscribe();
+
+      expect(emissionsBeforeMark).toBe(1);
+      expect(emissions).toHaveLength(1);
+    });
+
+    // Scoping by account (two accounts on one install each get notified
+    // once) is enforced by `FILL_ASSIST_DEFAULT_ON_NOTIFICATION_SHOWN` being
+    // a `UserKeyDefinition` registered via `getActive`. FakeStateProvider
+    // caches a single state per key across users, so a behavioral test
+    // would only exercise the fake, not real isolation. The key definition
+    // is the guarantee.
+  });
+
+  describe("markDefaultOnNotificationShown", () => {
+    beforeEach(() => {
+      accountService.activeAccountSubject.next({ id: mockUserId } as any);
+    });
+
+    // Concurrent calls to `update()` are serialized by the state provider.
+    // FakeStateProvider does not reproduce that serialization, so the
+    // "exactly one caller wins" property is verified here serially (first
+    // returns true, second false) rather than via Promise.all in the fake.
+    it("returns true on first call and false on subsequent calls", async () => {
+      const first = await domainSettingsService.markDefaultOnNotificationShown();
+      const second = await domainSettingsService.markDefaultOnNotificationShown();
+
+      expect(first).toBe(true);
+      expect(second).toBe(false);
+    });
+  });
+
+  describe("suppressDefaultOnNotificationForFreshInstall", () => {
+    beforeEach(() => {
+      accountService.activeAccountSubject.next({ id: mockUserId } as any);
+    });
+
+    it("is idempotent across repeated calls", async () => {
+      await domainSettingsService.suppressDefaultOnNotificationForFreshInstall();
+      await expect(
+        domainSettingsService.suppressDefaultOnNotificationForFreshInstall(),
+      ).resolves.toBeUndefined();
+    });
+
+    it("blocks the observable even when all other gate conditions are met", async () => {
+      await domainSettingsService.suppressDefaultOnNotificationForFreshInstall();
+      fillAssistPolicyMock$.next([]);
+      fillAssistDefaultOnMock$.next(true);
+
+      const emissions: void[] = [];
+      const sub = domainSettingsService.defaultOnNotificationShouldShow$.subscribe((v) =>
+        emissions.push(v),
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+      sub.unsubscribe();
+
+      expect(emissions).toHaveLength(0);
     });
   });
 });

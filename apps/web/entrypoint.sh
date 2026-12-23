@@ -31,8 +31,6 @@ if [ "$(id -u)" = "0" ]; then
     # The rest...
 
     chown -R $USERNAME:$GROUPNAME /etc/bitwarden
-    chown -R $USERNAME:$GROUPNAME /app
-    chown -R $USERNAME:$GROUPNAME /bitwarden_server
 
     gosu_cmd="gosu $USERNAME:$GROUPNAME"
 else

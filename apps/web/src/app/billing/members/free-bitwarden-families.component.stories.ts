@@ -3,13 +3,12 @@ import { ActivatedRoute, convertToParamMap, Router } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
-import { LogoutService } from "@bitwarden/auth/common";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
-import { ProviderService } from "@bitwarden/common/admin-console/abstractions/provider.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AvatarService } from "@bitwarden/common/auth/abstractions/avatar.service";
+import { LogoutService } from "@bitwarden/common/auth/logout";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { OrganizationSponsorshipApiServiceAbstraction } from "@bitwarden/common/billing/abstractions/organizations/organization-sponsorship-api.service.abstraction";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
@@ -18,12 +17,12 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { StateProvider } from "@bitwarden/common/platform/state";
 import { SyncService } from "@bitwarden/common/platform/sync";
+import { ProviderService } from "@bitwarden/common/provider";
 import { DialogService, ToastService } from "@bitwarden/components";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService } from "@bitwarden/legacy-crypto";
 import { LockService } from "@bitwarden/unlock";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { PreloadedEnglishI18nModule } from "../../core/tests";
 import { HeaderModule } from "../../layouts/header/header.module";
@@ -106,27 +105,5 @@ export default {
 
 type Story = StoryObj<FreeBitwardenFamiliesComponent>;
 
-/** Free Bitwarden Families sponsorship page — includes the "shared collections" info bullet. */
+/** Free Bitwarden Families sponsorship page — includes the "shared folders" info bullet. */
 export const Default: Story = {};
-
-/**
- * With the VFO1 terminology flag on — renders the updated "Sponsored Families Plan" copy
- * (intro paragraph and "The Bitwarden Families plan includes" heading), the info bullet
- * renders "Shared folders for family members" instead of "Shared collections for family
- * members", the table section heading renders "Non-member redemptions" instead of
- * "Sponsored families", and the empty state renders "No redemptions yet" / "No non-members
- * have redeemed the Sponsored Family Plan." instead of "No sponsored families" / "Sponsored
- * non-member families plans will display here".
- */
-export const Vfo1Enabled: Story = {
-  decorators: [
-    moduleMetadata({
-      providers: [
-        {
-          provide: Vfo1TerminologyService,
-          useValue: { enabled: () => true, iconClass: (icon: string) => icon },
-        },
-      ],
-    }),
-  ],
-};

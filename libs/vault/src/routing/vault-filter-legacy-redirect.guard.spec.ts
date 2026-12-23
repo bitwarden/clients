@@ -10,9 +10,9 @@ import {
 import { mock, MockProxy } from "jest-mock-extended";
 
 import { Unassigned } from "@bitwarden/common/admin-console/models/collections";
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
+
+import { VAULT_ITEM_FILTER, VaultItemFilter } from "../tokens/vault-item-filter.token";
 
 import { vaultFilterLegacyRedirectGuard } from "./vault-filter-legacy-redirect.guard";
 
@@ -22,7 +22,6 @@ jest.mock("@angular/router", () => ({
 }));
 
 describe("vaultFilterLegacyRedirectGuard", () => {
-  let configService: MockProxy<ConfigService>;
   let router: MockProxy<Router>;
 
   const state = mock<RouterStateSnapshot>();
@@ -42,16 +41,12 @@ describe("vaultFilterLegacyRedirectGuard", () => {
   }
 
   beforeEach(() => {
-    configService = mock<ConfigService>();
     router = mock<Router>();
     router.createUrlTree.mockReturnValue(mockScopeUrlTree);
     jest.mocked(createUrlTreeFromSnapshot).mockReturnValue(mockUrlTree);
 
     TestBed.configureTestingModule({
-      providers: [
-        { provide: ConfigService, useValue: configService },
-        { provide: Router, useValue: router },
-      ],
+      providers: [{ provide: Router, useValue: router }],
     });
   });
 
@@ -59,37 +54,7 @@ describe("vaultFilterLegacyRedirectGuard", () => {
     jest.clearAllMocks();
   });
 
-  describe("when VFO1Foundation is disabled", () => {
-    beforeEach(() => {
-      configService.getFeatureFlag.mockResolvedValue(false);
-    });
-
-    it("returns true without redirecting", async () => {
-      const result = await runGuard(makeRoute({ type: "login" }));
-
-      expect(result).toBe(true);
-      expect(createUrlTreeFromSnapshot).not.toHaveBeenCalled();
-    });
-
-    it("returns true without redirecting a scope type", async () => {
-      const result = await runGuard(makeRoute({ type: "trash" }));
-
-      expect(result).toBe(true);
-      expect(router.createUrlTree).not.toHaveBeenCalled();
-    });
-
-    it("verifies the guard checked the correct feature flag", async () => {
-      await runGuard(makeRoute({ type: "login" }));
-
-      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.VFO1Foundation);
-    });
-  });
-
-  describe("when VFO1Foundation is enabled", () => {
-    beforeEach(() => {
-      configService.getFeatureFlag.mockResolvedValue(true);
-    });
-
+  describe("legacy params", () => {
     describe("with no legacy params", () => {
       it("returns true when no query params are present", async () => {
         expect(await runGuard(makeRoute({}))).toBe(true);
@@ -266,13 +231,6 @@ describe("vaultFilterLegacyRedirectGuard", () => {
 
         expect(router.createUrlTree).not.toHaveBeenCalled();
       });
-
-      it("does not redirect when VFO1Foundation is disabled", async () => {
-        configService.getFeatureFlag.mockResolvedValue(false);
-
-        expect(await runGuard(makeRoute({ folderId: FOLDER_ID }))).toBe(true);
-        expect(router.createUrlTree).not.toHaveBeenCalled();
-      });
     });
 
     describe("folder mapping", () => {
@@ -364,6 +322,57 @@ describe("vaultFilterLegacyRedirectGuard", () => {
 
         const [, , queryParams] = jest.mocked(createUrlTreeFromSnapshot).mock.calls[0];
         expect(queryParams).toEqual(expect.objectContaining({ "vault.search": "hello world" }));
+      });
+    });
+
+    describe("contributed filter mapping (VAULT_ITEM_FILTER)", () => {
+      function provideItemFilter(key: string): void {
+        TestBed.overrideProvider(VAULT_ITEM_FILTER, {
+          useValue: mock<VaultItemFilter>({ key }),
+        });
+      }
+
+      it("maps ?controlledAccess → ?vault.controlledAccess when the filter's key is controlledAccess", async () => {
+        provideItemFilter("controlledAccess");
+
+        await runGuard(makeRoute({ controlledAccess: "privileged" }));
+
+        const [, , queryParams] = jest.mocked(createUrlTreeFromSnapshot).mock.calls[0];
+        expect(queryParams).toEqual(
+          expect.objectContaining({ "vault.controlledAccess": "privileged" }),
+        );
+      });
+
+      it("strips the legacy key from the redirect URL", async () => {
+        provideItemFilter("controlledAccess");
+
+        await runGuard(makeRoute({ controlledAccess: "privileged" }));
+
+        const [, , queryParams] = jest.mocked(createUrlTreeFromSnapshot).mock.calls[0];
+        expect(Object.keys(queryParams ?? {})).toEqual(["vault.controlledAccess"]);
+      });
+
+      it("does not map ?controlledAccess without a provider", async () => {
+        const result = await runGuard(makeRoute({ controlledAccess: "privileged" }));
+
+        expect(result).toBe(true);
+        expect(createUrlTreeFromSnapshot).not.toHaveBeenCalled();
+      });
+
+      it("leaves ?controlledAccess in place when another legacy param redirects without a provider", async () => {
+        await runGuard(makeRoute({ type: "login", controlledAccess: "privileged" }));
+
+        const [, , queryParams] = jest.mocked(createUrlTreeFromSnapshot).mock.calls[0];
+        expect(queryParams).toEqual({ controlledAccess: "privileged", "vault.type": "1" });
+      });
+
+      it("does not map a provider key that is a built-in key", async () => {
+        provideItemFilter("folder");
+
+        const result = await runGuard(makeRoute({ folder: "x" }));
+
+        expect(result).toBe(true);
+        expect(createUrlTreeFromSnapshot).not.toHaveBeenCalled();
       });
     });
 

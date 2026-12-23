@@ -34,8 +34,20 @@ export class ImportCommand {
     private i18nService: I18nService,
   ) {}
 
-  async run(format: ImportType, filepath: string, options: OptionValues): Promise<Response> {
-    const organizationId = options.organizationid;
+  async run(
+    format: ImportType | undefined,
+    filepath: string | undefined,
+    options: OptionValues,
+  ): Promise<Response> {
+    if (options.organizationid && process.env.BW_QUIET !== "true") {
+      CliUtils.writeLn(
+        "--organizationid is deprecated and will be removed in a future CLI release. Use --vaultid instead",
+        false,
+        true,
+      );
+    }
+
+    const organizationId = options.vaultid ?? options.organizationid;
     if (organizationId != null) {
       const userId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
       if (!userId) {
@@ -47,14 +59,12 @@ export class ImportCommand {
 
       if (organization == null) {
         return Response.badRequest(
-          `You do not belong to an organization with the ID of ${organizationId}. Check the organization ID and sync your vault.`,
+          `You do not belong to a vault with the ID of ${organizationId}. Check the vault ID and sync your vault.`,
         );
       }
 
       if (!organization.canAccessImport) {
-        return Response.badRequest(
-          "You are not authorized to import into the provided organization.",
-        );
+        return Response.badRequest("You are not authorized to import into the provided vault.");
       }
     }
 

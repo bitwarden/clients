@@ -10,11 +10,13 @@ import {
 import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
 import { OrganizationUserStatusType } from "@bitwarden/common/admin-console/enums";
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
-import { ProviderUserBulkPublicKeyResponse } from "@bitwarden/common/admin-console/models/response/provider/provider-user-bulk-public-key.response";
-import { ProviderUserBulkResponse } from "@bitwarden/common/admin-console/models/response/provider/provider-user-bulk.response";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
+import {
+  ProviderUserBulkPublicKeyResponse,
+  ProviderUserBulkResponse,
+} from "@bitwarden/common/provider";
 import { OrgKey } from "@bitwarden/common/types/key";
 import {
   AsyncActionsModule,
@@ -30,6 +32,7 @@ import {
 } from "@bitwarden/components";
 // eslint-disable-next-line no-restricted-imports
 import { SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { AvatarIdPipe } from "../../pipes/avatar-id.pipe";
@@ -87,6 +90,8 @@ export class BulkConfirmDialogComponent extends BaseBulkConfirmComponent {
       }),
     );
   }
+
+  protected readonly keyNamespace = UnsignedSharedKeyNamespace.OrganizationKey;
 
   protected readonly getCryptoKey = async (): Promise<SymmetricCryptoKey> =>
     await firstValueFrom(this.organizationKey$);

@@ -1,5 +1,8 @@
+// Type-only: master-password.types imports KdfConfig from this package, so a value import would be circular.
+import type { MasterPasswordSalt } from "@bitwarden/common/key-management/master-password/types/master-password.types";
 import { UserId } from "@bitwarden/common/types/guid";
 import { UserKey, MasterKey, OrgKey, ProviderKey } from "@bitwarden/common/types/key";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 import { EncString } from "../models/enc-string";
 import { KdfConfig } from "../models/kdf-config";
@@ -42,11 +45,15 @@ export abstract class LegacyCompatKeyService {
    * Generates a master key from the provided password
    * @deprecated Interacting with the master key directly is prohibited.
    * @param password The user's master password
-   * @param email The user's email
+   * @param salt The user's master password salt
    * @param KdfConfig The user's key derivation function configuration
    * @returns A master key derived from the provided password
    */
-  abstract makeMasterKey(password: string, email: string, kdfConfig: KdfConfig): Promise<MasterKey>;
+  abstract makeMasterKey(
+    password: string,
+    salt: MasterPasswordSalt,
+    kdfConfig: KdfConfig,
+  ): Promise<MasterKey>;
 
   /**
    * Encrypts the provided user key with the provided master key.
@@ -88,11 +95,15 @@ export abstract class LegacyCompatKeyService {
    * This method can also return Provider keys for creating new Provider users.
    * @deprecated New use-cases of this function are prohibited. Low-level cryptographic constructions and initialization should be done in the SDK.
    * @param userId The user id of the target user's public key to use.
+   * @param namespace OrganizationKey for an OrgKey, ProviderKey for a ProviderKey.
    * @throws Error when userId is null or undefined.
    * @throws Error when no public key is found for the target user.
    * @returns The new encrypted OrgKey | ProviderKey and the decrypted key itself
    */
-  abstract makeOrgKey<T extends OrgKey | ProviderKey>(userId: UserId): Promise<[EncString, T]>;
+  abstract makeOrgKey<T extends OrgKey | ProviderKey>(
+    userId: UserId,
+    namespace: UnsignedSharedKeyNamespace,
+  ): Promise<[EncString, T]>;
 
   /**
    * Generates a fingerprint phrase for the public key provided.
@@ -113,11 +124,4 @@ export abstract class LegacyCompatKeyService {
    * @throws If the provided key is a null-ish value.
    */
   abstract makeKeyPair(key: SymmetricCryptoKey): Promise<[string, EncString]>;
-
-  /**
-   * @deprecated New use-cases of this function are prohibited. Low-level cryptographic constructions and initialization should be done in the SDK.
-   * @param keyMaterial The key material to derive the send key from
-   * @returns A new send key
-   */
-  abstract makeSendKey(keyMaterial: Uint8Array): Promise<SymmetricCryptoKey>;
 }

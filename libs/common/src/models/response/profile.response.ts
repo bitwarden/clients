@@ -2,9 +2,9 @@
 import { EncString } from "@bitwarden/legacy-crypto";
 
 import { ProfileOrganizationResponse } from "../../admin-console/models/response/profile-organization.response";
-import { ProfileProviderOrganizationResponse } from "../../admin-console/models/response/profile-provider-organization.response";
-import { ProfileProviderResponse } from "../../admin-console/models/response/profile-provider.response";
 import { PrivateKeysResponseModel } from "../../key-management/keys/response/private-keys.response";
+import { ProfileProviderOrganizationResponse } from "../../provider/models/response/profile-provider-organization.response";
+import { ProfileProviderResponse } from "../../provider/models/response/profile-provider.response";
 import { UserId } from "../../types/guid";
 
 import { BaseResponse } from "./base.response";
@@ -16,6 +16,11 @@ export class ProfileResponse extends BaseResponse {
   emailVerified: boolean;
   premiumPersonally: boolean;
   premiumFromOrganization: boolean;
+  /**
+   * When the user's reverse Premium trial ends or ended. Absent unless the user was given a trial
+   * and has no premium personally or from an organization.
+   */
+  premiumTrialEndDate?: string;
   culture: string;
   twoFactorEnabled: boolean;
   key?: EncString;
@@ -48,6 +53,7 @@ export class ProfileResponse extends BaseResponse {
     this.emailVerified = this.getResponseProperty("EmailVerified");
     this.premiumPersonally = this.getResponseProperty("Premium");
     this.premiumFromOrganization = this.getResponseProperty("PremiumFromOrganization");
+    this.premiumTrialEndDate = this.getResponseProperty("PremiumTrialEndDate") ?? undefined;
     this.culture = this.getResponseProperty("Culture");
     this.twoFactorEnabled = this.getResponseProperty("TwoFactorEnabled");
 

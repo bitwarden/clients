@@ -3,21 +3,20 @@ import { ActivatedRoute, convertToParamMap, Router } from "@angular/router";
 import { applicationConfig, Meta, moduleMetadata, StoryObj } from "@storybook/angular";
 import { of } from "rxjs";
 
-import { LogoutService } from "@bitwarden/auth/common";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
-import { ProviderService } from "@bitwarden/common/admin-console/abstractions/provider.service";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { AvatarService } from "@bitwarden/common/auth/abstractions/avatar.service";
+import { LogoutService } from "@bitwarden/common/auth/logout";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
+import { ProviderService } from "@bitwarden/common/provider";
 import { ToastService } from "@bitwarden/components";
 import { LockService } from "@bitwarden/unlock";
-import { Vfo1TerminologyService } from "@bitwarden/vault";
 
 import { PreloadedEnglishI18nModule } from "../../core/tests";
 import { HeaderModule } from "../../layouts/header/header.module";
@@ -91,24 +90,5 @@ export default {
 
 type Story = StoryObj<SponsoredFamiliesComponent>;
 
-/** Sponsored families settings page — includes the "shared collections" info bullet. */
+/** Sponsored families settings page — includes the "shared folders" info bullet. */
 export const Default: Story = {};
-
-/**
- * With the VFO1 terminology flag on — renders the updated "Sponsored Families Plan" copy
- * (intro paragraph and "The Bitwarden Families plan includes" heading) and the info bullet
- * renders "Shared folders for family members" instead of "Shared collections for family
- * members".
- */
-export const Vfo1Enabled: Story = {
-  decorators: [
-    moduleMetadata({
-      providers: [
-        {
-          provide: Vfo1TerminologyService,
-          useValue: { enabled: () => true, iconClass: (icon: string) => icon },
-        },
-      ],
-    }),
-  ],
-};

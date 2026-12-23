@@ -10,18 +10,30 @@ import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-
 import { V2UpgradeTokenStateService } from "@bitwarden/common/key-management/upgrade-token/abstractions/v2-upgrade-token-state.service.abstraction";
 import { RegisterSdkService } from "@bitwarden/common/platform/abstractions/sdk/register-sdk.service";
 import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
+import {
+  SdkClientUnavailableError,
+  SdkService,
+} from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
+import { Rc } from "@bitwarden/common/platform/misc/reference-counting/rc";
 import { USER_EVER_HAD_USER_KEY } from "@bitwarden/common/platform/services/key-state/user-key.state";
-import { UserId } from "@bitwarden/common/types/guid";
+import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
 import {
   BiometricsService,
   BiometricStateService,
   KdfConfigService,
+  KeyService,
 } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { CsprngArray, SymmetricCryptoKey } from "@bitwarden/legacy-crypto";
 import { LogService } from "@bitwarden/logging";
-import { EncString, PureCrypto, V2UpgradeToken } from "@bitwarden/sdk-internal";
+import {
+  EncString,
+  PasswordManagerClient,
+  PureCrypto,
+  UnsignedSharedKey,
+  V2UpgradeToken,
+} from "@bitwarden/sdk-internal";
 import { StateProvider } from "@bitwarden/state";
 
 import { AutoUnlockService } from "./auto-unlock.service";
@@ -51,6 +63,8 @@ describe("DefaultUnlockService", () => {
   const biometricsService = mock<BiometricsService>();
   const biometricStateService = mock<BiometricStateService>();
   const v2UpgradeTokenStateService = mock<V2UpgradeTokenStateService>();
+  const keyService = mock<KeyService>();
+  const sdkService = mock<SdkService>();
   const autoUnlockService = mock<AutoUnlockService>();
 
   let service: DefaultUnlockService;
@@ -94,6 +108,10 @@ describe("DefaultUnlockService", () => {
     biometricsService.setBiometricProtectedUnlockKeyForUser.mockResolvedValue(undefined);
     biometricStateService.biometricUnlockEnabled$.mockReturnValue(of(true));
     v2UpgradeTokenStateService.v2UpgradeToken$.mockReturnValue(of(null));
+    sdkService.unlock.mockResolvedValue(null);
+    sdkService.setOrgKeys.mockResolvedValue(undefined);
+    sdkService.cryptoReady$.mockReturnValue(of(true));
+    keyService.buildSdkUnlockData.mockResolvedValue(null);
 
     Object.defineProperty(SdkLoadService, "Ready", {
       value: Promise.resolve(),
@@ -118,6 +136,8 @@ describe("DefaultUnlockService", () => {
       biometricsService,
       biometricStateService,
       v2UpgradeTokenStateService,
+      keyService,
+      sdkService,
       autoUnlockService,
     );
   });
@@ -350,6 +370,237 @@ describe("DefaultUnlockService", () => {
       await expect(
         service.unlockWithKeyConnector(mockUserId, mockKeyConnectorUnlockData),
       ).rejects.toThrow("SDK not available");
+    });
+  });
+
+  describe("long-lived SDK client", () => {
+    const liveUserKey = new SymmetricCryptoKey(new Uint8Array(64) as CsprngArray) as UserKey;
+    let liveCrypto: { get_user_encryption_key: jest.Mock };
+
+    /** The long-lived client as `SdkService.unlock` returns it once it has unlocked. */
+    function liveClient(): Rc<PasswordManagerClient> {
+      liveCrypto = {
+        get_user_encryption_key: jest.fn().mockResolvedValue(liveUserKey.toBase64()),
+      };
+      const liveRef = {
+        value: { crypto: jest.fn().mockReturnValue(liveCrypto) },
+        [Symbol.dispose]: jest.fn(),
+      };
+      return { take: jest.fn().mockReturnValue(liveRef) } as unknown as Rc<PasswordManagerClient>;
+    }
+
+    it("unlocks the long-lived client with the request built without email, KDF, or upgrade token", async () => {
+      await service.unlockWithPin(mockUserId, mockPin);
+
+      expect(sdkService.unlock).toHaveBeenCalledWith(mockUserId, {
+        userId: mockUserId,
+        accountCryptographicState: mockAccountCryptographicState,
+        method: { pinState: { pin: mockPin } },
+      });
+    });
+
+    it("falls back to the register client when the long-lived client is not used", async () => {
+      sdkService.unlock.mockResolvedValue(null);
+
+      await service.unlockWithPin(mockUserId, mockPin);
+
+      expect(registerSdkService.registerClient$).toHaveBeenCalledWith(mockUserId);
+      expect(mockCrypto.initialize_user_crypto).toHaveBeenCalled();
+      expect(sdkService.unlock.mock.invocationCallOrder[0]).toBeLessThan(
+        mockCrypto.initialize_user_crypto.mock.invocationCallOrder[0],
+      );
+    });
+
+    it("reads the user key off the long-lived client and skips the register client when it handles the unlock", async () => {
+      sdkService.unlock.mockResolvedValue(liveClient());
+      const action = jest.fn().mockResolvedValue(undefined);
+      service.registerOnUnlockAction(action);
+
+      await service.unlockWithPin(mockUserId, mockPin);
+
+      expect(registerSdkService.registerClient$).not.toHaveBeenCalled();
+      expect(mockCrypto.initialize_user_crypto).not.toHaveBeenCalled();
+      expect(autoUnlockService.setAutoUnlockKey).toHaveBeenCalledWith(
+        mockUserId,
+        expect.objectContaining({ keyB64: liveUserKey.toBase64() }),
+      );
+      expect(keyService.buildSdkUnlockData).toHaveBeenCalledWith(
+        mockUserId,
+        expect.objectContaining({ keyB64: liveUserKey.toBase64() }),
+      );
+      expect(action).toHaveBeenCalledWith(
+        mockUserId,
+        expect.objectContaining({ keyB64: liveUserKey.toBase64() }),
+        UnlockMethod.Pin,
+      );
+      expect(sdkService.lock).not.toHaveBeenCalled();
+    });
+
+    it("locks the long-lived client and rethrows when reading the user key off it fails", async () => {
+      sdkService.unlock.mockResolvedValue(liveClient());
+      sdkService.lock.mockResolvedValue(undefined);
+      const error = new Error("no user key");
+      liveCrypto.get_user_encryption_key.mockRejectedValue(error);
+
+      await expect(service.unlockWithPin(mockUserId, mockPin)).rejects.toBe(error);
+
+      expect(sdkService.lock).toHaveBeenCalledWith(mockUserId);
+      expect(sdkService.setOrgKeys).not.toHaveBeenCalled();
+    });
+
+    it("locks the long-lived client and rethrows when an unlock side effect fails", async () => {
+      sdkService.unlock.mockResolvedValue(liveClient());
+      sdkService.lock.mockResolvedValue(undefined);
+      const error = new Error("biometric key write failed");
+      biometricsService.setBiometricProtectedUnlockKeyForUser.mockRejectedValue(error);
+
+      await expect(service.unlockWithPin(mockUserId, mockPin)).rejects.toBe(error);
+
+      expect(sdkService.lock).toHaveBeenCalledWith(mockUserId);
+      expect(sdkService.setOrgKeys).not.toHaveBeenCalled();
+    });
+
+    it("locks the long-lived client and rethrows when applying the organization keys fails", async () => {
+      sdkService.unlock.mockResolvedValue(liveClient());
+      sdkService.lock.mockResolvedValue(undefined);
+      const error = new Error("org keys failed");
+      sdkService.setOrgKeys.mockRejectedValue(error);
+
+      await expect(service.unlockWithPin(mockUserId, mockPin)).rejects.toBe(error);
+
+      expect(sdkService.lock).toHaveBeenCalledWith(mockUserId);
+    });
+
+    it("fails the unlock and locks the long-lived client when a lock lands before the organization keys are applied", async () => {
+      sdkService.unlock.mockResolvedValue(liveClient());
+      sdkService.lock.mockResolvedValue(undefined);
+      const error = new SdkClientUnavailableError(mockUserId, "locked");
+      sdkService.setOrgKeys.mockRejectedValue(error);
+      const action = jest.fn().mockResolvedValue(undefined);
+      service.registerOnUnlockAction(action);
+      const otherProcess = jest.spyOn(service as any, "runUnlockActionInOtherProcess");
+
+      await expect(service.unlockWithPin(mockUserId, mockPin)).rejects.toBe(error);
+
+      expect(sdkService.lock).toHaveBeenCalledWith(mockUserId);
+      expect(action).not.toHaveBeenCalled();
+      expect(otherProcess).not.toHaveBeenCalled();
+    });
+
+    it("fails the unlock and locks the long-lived client when a lock leaves it not ready", async () => {
+      sdkService.unlock.mockResolvedValue(liveClient());
+      sdkService.lock.mockResolvedValue(undefined);
+      // A lock landed after the organization keys were applied.
+      sdkService.cryptoReady$.mockReturnValue(of(false));
+      const action = jest.fn().mockResolvedValue(undefined);
+      service.registerOnUnlockAction(action);
+      const otherProcess = jest.spyOn(service as any, "runUnlockActionInOtherProcess");
+
+      await expect(service.unlockWithPin(mockUserId, mockPin)).rejects.toThrow(
+        "was locked during unlock",
+      );
+
+      expect(sdkService.setOrgKeys).toHaveBeenCalled();
+      expect(sdkService.lock).toHaveBeenCalledWith(mockUserId);
+      expect(action).not.toHaveBeenCalled();
+      expect(otherProcess).not.toHaveBeenCalled();
+    });
+
+    it("leaves the long-lived client unlocked and rethrows when an unlock action fails", async () => {
+      sdkService.unlock.mockResolvedValue(liveClient());
+      const error = new Error("unlock action failed");
+      service.registerOnUnlockAction(jest.fn().mockRejectedValue(error));
+
+      await expect(service.unlockWithPin(mockUserId, mockPin)).rejects.toBe(error);
+
+      expect(sdkService.setOrgKeys).toHaveBeenCalled();
+      expect(sdkService.lock).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("organization key push", () => {
+    const orgKeys = { ["org-id" as OrganizationId]: "2.org-key" as UnsignedSharedKey };
+
+    it("builds the unlock data from the unlocked user key and pushes its organization keys", async () => {
+      const userEncryptionKey = new SymmetricCryptoKey(new Uint8Array(64) as CsprngArray);
+      mockCrypto.get_user_encryption_key.mockResolvedValue(userEncryptionKey.toBase64());
+      keyService.buildSdkUnlockData.mockResolvedValue({ request: {} as any, orgKeys });
+
+      await service.unlockWithPin(mockUserId, mockPin);
+
+      expect(keyService.buildSdkUnlockData).toHaveBeenCalledWith(
+        mockUserId,
+        expect.objectContaining({ keyB64: userEncryptionKey.toBase64() }),
+      );
+      expect(sdkService.setOrgKeys).toHaveBeenCalledWith(mockUserId, orgKeys);
+    });
+
+    it("pushes the organization keys before the unlock actions run", async () => {
+      keyService.buildSdkUnlockData.mockResolvedValue({ request: {} as any, orgKeys });
+      const action = jest.fn().mockResolvedValue(undefined);
+      service.registerOnUnlockAction(action);
+
+      await service.unlockWithPin(mockUserId, mockPin);
+
+      expect(autoUnlockService.setAutoUnlockKey.mock.invocationCallOrder[0]).toBeLessThan(
+        sdkService.setOrgKeys.mock.invocationCallOrder[0],
+      );
+      expect(sdkService.setOrgKeys.mock.invocationCallOrder[0]).toBeLessThan(
+        action.mock.invocationCallOrder[0],
+      );
+    });
+
+    it("warns and pushes empty organization keys when the unlock data is unavailable", async () => {
+      keyService.buildSdkUnlockData.mockResolvedValue(null);
+
+      await service.unlockWithPin(mockUserId, mockPin);
+
+      expect(logService.warning).toHaveBeenCalled();
+      expect(sdkService.setOrgKeys).toHaveBeenCalledWith(mockUserId, {});
+    });
+
+    it("logs, pushes empty organization keys, and completes the unlock when building the unlock data throws", async () => {
+      keyService.buildSdkUnlockData.mockRejectedValue(new Error("private key decryption failed"));
+      const action = jest.fn().mockResolvedValue(undefined);
+      service.registerOnUnlockAction(action);
+
+      await service.unlockWithPin(mockUserId, mockPin);
+
+      expect(logService.error).toHaveBeenCalled();
+      expect(sdkService.setOrgKeys).toHaveBeenCalledWith(mockUserId, {});
+      expect(stateProvider.setUserState).toHaveBeenCalledWith(
+        USER_EVER_HAD_USER_KEY,
+        true,
+        mockUserId,
+      );
+      expect(action).toHaveBeenCalled();
+    });
+  });
+
+  describe("activity", () => {
+    it("records activity for the user before the unlock actions run", async () => {
+      const action = jest.fn().mockResolvedValue(undefined);
+      service.registerOnUnlockAction(action);
+
+      await service.unlockWithPin(mockUserId, mockPin);
+
+      expect(accountService.setAccountActivity).toHaveBeenCalledWith(mockUserId, expect.any(Date));
+      expect(accountService.setAccountActivity.mock.invocationCallOrder[0]).toBeLessThan(
+        action.mock.invocationCallOrder[0],
+      );
+    });
+
+    // The user counts as unlocked once the SDK holds the key; a vault timeout check during the
+    // side effects (biometrics IPC, org keys) must see the unlock's activity.
+    it("records activity before the unlock side effects run", async () => {
+      let recorded: boolean | undefined;
+      biometricsService.setBiometricProtectedUnlockKeyForUser.mockImplementation(async () => {
+        recorded = accountService.setAccountActivity.mock.calls.length > 0;
+      });
+
+      await service.unlockWithPin(mockUserId, mockPin);
+
+      expect(recorded).toBe(true);
     });
   });
 

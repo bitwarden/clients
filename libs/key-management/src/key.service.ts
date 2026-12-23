@@ -16,18 +16,27 @@ import {
 import { EncryptedOrganizationKeyData } from "@bitwarden/common/admin-console/models/data/encrypted-organization-key.data";
 import { BaseEncryptedOrganizationKey } from "@bitwarden/common/admin-console/models/domain/encrypted-organization-key";
 import { ProfileOrganizationResponse } from "@bitwarden/common/admin-console/models/response/profile-organization.response";
-import { ProfileProviderOrganizationResponse } from "@bitwarden/common/admin-console/models/response/profile-provider-organization.response";
-import { ProfileProviderResponse } from "@bitwarden/common/admin-console/models/response/profile-provider.response";
 import { AccountCryptographicStateService } from "@bitwarden/common/key-management/account-cryptography/account-cryptographic-state.service";
 import { USER_KEY } from "@bitwarden/common/key-management/state-definitions";
+import { V2UpgradeTokenStateService } from "@bitwarden/common/key-management/upgrade-token/abstractions/v2-upgrade-token-state.service.abstraction";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
+import {
+  asUuid,
+  SdkClientUnavailableError,
+  SdkService,
+} from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { StateService } from "@bitwarden/common/platform/abstractions/state.service";
 import { convertValues } from "@bitwarden/common/platform/misc/convert-values";
 import { USER_ENCRYPTED_ORGANIZATION_KEYS } from "@bitwarden/common/platform/services/key-state/org-keys.state";
 import { USER_ENCRYPTED_PROVIDER_KEYS } from "@bitwarden/common/platform/services/key-state/provider-keys.state";
 import { USER_EVER_HAD_USER_KEY } from "@bitwarden/common/platform/services/key-state/user-key.state";
 import { StateProvider } from "@bitwarden/common/platform/state";
+import {
+  ProfileProviderOrganizationResponse,
+  ProfileProviderResponse,
+} from "@bitwarden/common/provider";
 import { OrganizationId, ProviderId, UserId } from "@bitwarden/common/types/guid";
 import {
   OrgKey,
@@ -39,18 +48,23 @@ import {
 } from "@bitwarden/common/types/key";
 // eslint-disable-next-line no-restricted-imports
 import {
-  CryptoFunctionService,
   EncryptedString,
   EncryptService,
   EncString,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
 import { measured, PerfTrackGroup } from "@bitwarden/logging";
-import { WrappedAccountCryptographicState } from "@bitwarden/sdk-internal";
+import {
+  PureCrypto,
+  UnsignedSharedKey,
+  UnsignedSharedKeyNamespace,
+  WrappedAccountCryptographicState,
+} from "@bitwarden/sdk-internal";
 
 import {
   CipherDecryptionKeys,
   KeyService as KeyServiceAbstraction,
+  SdkUnlockData,
 } from "./abstractions/key.service";
 import { BiometricsService } from "./biometrics/biometric.service";
 
@@ -68,7 +82,6 @@ export class DefaultKeyService implements KeyServiceAbstraction {
   private readonly activeUserOrgKeys$: Observable<Record<OrganizationId, OrgKey>>;
 
   constructor(
-    protected cryptoFunctionService: CryptoFunctionService,
     protected encryptService: EncryptService,
     protected platformUtilService: PlatformUtilsService,
     protected logService: LogService,
@@ -76,6 +89,8 @@ export class DefaultKeyService implements KeyServiceAbstraction {
     protected stateProvider: StateProvider,
     protected accountCryptographyStateService: AccountCryptographicStateService,
     protected biometricsService: BiometricsService,
+    protected sdkService: SdkService,
+    protected v2UpgradeTokenStateService: V2UpgradeTokenStateService,
   ) {
     this.activeUserOrgKeys$ = this.stateProvider.activeUserId$.pipe(
       switchMap((userId) => (userId != null ? this.orgKeys$(userId) : NEVER)),
@@ -126,25 +141,110 @@ export class DefaultKeyService implements KeyServiceAbstraction {
     providerOrgs: ProfileProviderOrganizationResponse[],
     userId: UserId,
   ): Promise<void> {
-    await this.stateProvider.getUser(userId, USER_ENCRYPTED_ORGANIZATION_KEYS).update(() => {
-      const encOrgKeyData: { [orgId: string]: EncryptedOrganizationKeyData } = {};
+    const encOrgKeyData: Record<OrganizationId, EncryptedOrganizationKeyData> = {};
 
-      for (const org of orgs) {
-        encOrgKeyData[org.id] = {
-          type: "organization",
-          key: org.key,
-        };
+    for (const org of orgs) {
+      encOrgKeyData[org.id as OrganizationId] = {
+        type: "organization",
+        key: org.key,
+      };
+    }
+
+    for (const org of providerOrgs) {
+      encOrgKeyData[org.id as OrganizationId] = {
+        type: "provider",
+        providerId: org.providerId,
+        key: org.key,
+      };
+    }
+
+    // The SDK client receives the keys before they are persisted. Built from `encOrgKeyData`
+    // because reading the state back right after the update is not guaranteed to be fresh.
+    const sdkOrgKeys = await this.buildSdkOrgKeys(userId, encOrgKeyData);
+    if (sdkOrgKeys != null) {
+      try {
+        await this.sdkService.setOrgKeys(userId, sdkOrgKeys);
+      } catch (e) {
+        // A sync can land while the client is locked, being created or missing. The keys are
+        // still written to state below, and the next unlock applies them from state.
+        if (!(e instanceof SdkClientUnavailableError)) {
+          throw e;
+        }
+        this.logService.info(
+          `Organization keys were not applied to the SDK client of user ${userId}: ${e.reason}`,
+        );
+      }
+    }
+
+    await this.stateProvider
+      .getUser(userId, USER_ENCRYPTED_ORGANIZATION_KEYS)
+      .update(() => encOrgKeyData);
+  }
+
+  /**
+   * Converts the given encrypted organization keys into the form the SDK client accepts.
+   * Returns `null` when the user's private key is not available or the conversion fails, since
+   * neither may prevent the keys from being persisted.
+   */
+  private async buildSdkOrgKeys(
+    userId: UserId,
+    encOrgKeyData: Record<OrganizationId, EncryptedOrganizationKeyData>,
+  ): Promise<Record<OrganizationId, UnsignedSharedKey> | null> {
+    try {
+      const userPrivateKey = await firstValueFrom(this.userPrivateKey$(userId));
+      if (userPrivateKey == null) {
+        return null;
       }
 
-      for (const org of providerOrgs) {
-        encOrgKeyData[org.id] = {
-          type: "provider",
-          providerId: org.providerId,
-          key: org.key,
-        };
-      }
-      return encOrgKeyData;
-    });
+      const providerKeys = await firstValueFrom(this.providerKeysHelper$(userId, userPrivateKey));
+      return this.toSdkOrgKeys(
+        await this.toUserEncryptedOrgKeys(encOrgKeyData, userPrivateKey, providerKeys),
+      );
+    } catch (e) {
+      this.logService.error(`Failed to build the SDK organization keys for user ${userId}`, e);
+      return null;
+    }
+  }
+
+  async buildSdkUnlockData(userId: UserId, userKey: UserKey): Promise<SdkUnlockData | null> {
+    const accountCryptographicState = await firstValueFrom(
+      this.accountCryptographyStateService.accountCryptographicState$(userId),
+    );
+    if (accountCryptographicState == null) {
+      return null;
+    }
+
+    // Decrypted with the given key: during unlock, the user key is not in state yet.
+    const encPrivateKey = await firstValueFrom(this.userEncryptedPrivateKey$(userId));
+    const userPrivateKey = await this.decryptPrivateKey(encPrivateKey, userKey);
+    const providerKeys =
+      userPrivateKey != null
+        ? await firstValueFrom(this.providerKeysHelper$(userId, userPrivateKey))
+        : null;
+    const encOrgKeys = await firstValueFrom(
+      this.stateProvider.getUser(userId, USER_ENCRYPTED_ORGANIZATION_KEYS).state$,
+    );
+
+    return {
+      request: {
+        userId: asUuid(userId),
+        method: { decryptedKey: { decrypted_user_key: userKey.toSdk() } },
+        accountCryptographicState,
+      },
+      orgKeys: this.toSdkOrgKeys(
+        await this.toUserEncryptedOrgKeys(encOrgKeys ?? {}, userPrivateKey, providerKeys),
+      ),
+    };
+  }
+
+  private toSdkOrgKeys(
+    orgKeys: Record<OrganizationId, EncString>,
+  ): Record<OrganizationId, UnsignedSharedKey> {
+    const result: Record<OrganizationId, UnsignedSharedKey> = {};
+    for (const [orgId, orgKey] of Object.entries(orgKeys) as [OrganizationId, EncString][]) {
+      result[orgId] = orgKey.toJSON() as UnsignedSharedKey;
+    }
+    return result;
   }
 
   async getOrgKey(orgId: OrganizationId): Promise<OrgKey | null> {
@@ -211,35 +311,45 @@ export class DefaultKeyService implements KeyServiceAbstraction {
       return false;
     }
 
-    try {
-      const encPrivateKey = await firstValueFrom(this.userEncryptedPrivateKey$(userId));
-
-      if (encPrivateKey == null) {
-        return false;
-      }
-
-      // Can decrypt private key
-      const privateKey = await this.decryptPrivateKey(encPrivateKey, key);
-
-      if (privateKey == null) {
-        // failed to decrypt
-        return false;
-      }
-
-      // Can successfully derive public key
-      const publicKey = await this.derivePublicKey(privateKey);
-
-      if (publicKey == null) {
-        // failed to decrypt
-        return false;
-      }
-      // FIXME: Remove when updating file. Eslint update
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (e) {
+    const encPrivateKey = await firstValueFrom(this.userEncryptedPrivateKey$(userId));
+    if (encPrivateKey == null) {
       return false;
     }
 
-    return true;
+    if (await this.decryptsPrivateKey(encPrivateKey, key)) {
+      return true;
+    }
+
+    // A V1 user key stored before the V2 upgrade, e.g. for the "Never" session timeout, unwraps
+    // the V2 user key from the V2 upgrade token. The SDK unlock performs the same unwrap.
+    const v2UpgradeToken = await firstValueFrom(
+      this.v2UpgradeTokenStateService.v2UpgradeToken$(userId),
+    );
+    if (v2UpgradeToken == null) {
+      return false;
+    }
+
+    try {
+      const v2UserKey = await this.encryptService.unwrapSymmetricKey(
+        new EncString(v2UpgradeToken.wrapped_user_key_2),
+        key,
+      );
+      return await this.decryptsPrivateKey(encPrivateKey, v2UserKey);
+    } catch {
+      return false;
+    }
+  }
+
+  private async decryptsPrivateKey(
+    encPrivateKey: EncryptedString,
+    key: SymmetricCryptoKey,
+  ): Promise<boolean> {
+    try {
+      const privateKey = await this.decryptPrivateKey(encPrivateKey, key);
+      return (await this.derivePublicKey(privateKey)) != null;
+    } catch {
+      return false;
+    }
   }
 
   async clearAllStoredUserKeys(userId: UserId): Promise<void> {
@@ -267,7 +377,8 @@ export class DefaultKeyService implements KeyServiceAbstraction {
       return null;
     }
 
-    return await this.cryptoFunctionService.rsaExtractPublicKey(privateKey);
+    await SdkLoadService.Ready;
+    return PureCrypto.derive_public_key_encryption_public_key(privateKey);
   }
 
   userPrivateKey$(userId: UserId): Observable<UserPrivateKey | null> {
@@ -381,6 +492,7 @@ export class DefaultKeyService implements KeyServiceAbstraction {
         const decapsulatedKey = await this.encryptService.decapsulateKeyUnsigned(
           new EncString(value),
           userPrivateKey,
+          UnsignedSharedKeyNamespace.ProviderKey,
         );
         return decapsulatedKey as ProviderKey;
       }),
@@ -422,39 +534,11 @@ export class DefaultKeyService implements KeyServiceAbstraction {
               "Crypto",
               "Reencrypt Organization Keys",
             );
-            const userPubKey = await this.derivePublicKey(userPrivateKey);
-
-            const result: Record<OrganizationId, EncString> = {};
-            encryptedOrgKeys = encryptedOrgKeys ?? {};
-            for (const orgId of Object.keys(encryptedOrgKeys) as OrganizationId[]) {
-              if (result[orgId] != null) {
-                continue;
-              }
-              const encrypted = BaseEncryptedOrganizationKey.fromData(encryptedOrgKeys[orgId]);
-              if (encrypted == null) {
-                continue;
-              }
-
-              let orgKey: EncString;
-
-              // Because the SDK only supports user encrypted org keys, we need to re-encrypt
-              // any provider encrypted org keys with the user's public key. This should be removed
-              // once the SDK has support for provider keys.
-              if (BaseEncryptedOrganizationKey.isProviderEncrypted(encrypted)) {
-                if (providerKeys == null) {
-                  continue;
-                }
-                orgKey = await this.encryptService.encapsulateKeyUnsigned(
-                  await encrypted.decrypt(this.encryptService, providerKeys!),
-                  userPubKey!,
-                );
-              } else {
-                orgKey = encrypted.encryptedOrganizationKey;
-              }
-
-              result[orgId] = orgKey;
-            }
-
+            const result = await this.toUserEncryptedOrgKeys(
+              encryptedOrgKeys ?? {},
+              userPrivateKey,
+              providerKeys,
+            );
             measurement.finish([["Organizations", Object.keys(result).length]]);
             return result;
           }),
@@ -470,8 +554,67 @@ export class DefaultKeyService implements KeyServiceAbstraction {
     );
   }
 
+  /**
+   * Converts stored encrypted organization keys into the user-encrypted form the SDK accepts.
+   * Provider-encrypted organization keys are skipped when no provider keys are available.
+   *
+   * @param userPrivateKey Nullable because callers may not have a private key. Without one,
+   * no organization keys can be produced and an empty record is returned.
+   */
+  private async toUserEncryptedOrgKeys(
+    encryptedOrgKeys: Record<OrganizationId, EncryptedOrganizationKeyData>,
+    userPrivateKey: UserPrivateKey | null,
+    providerKeys: Record<ProviderId, ProviderKey> | null,
+  ): Promise<Record<OrganizationId, EncString>> {
+    if (userPrivateKey == null) {
+      return {};
+    }
+
+    const userPubKey = await this.derivePublicKey(userPrivateKey);
+
+    const result: Record<OrganizationId, EncString> = {};
+    for (const orgId of Object.keys(encryptedOrgKeys) as OrganizationId[]) {
+      const encrypted = BaseEncryptedOrganizationKey.fromData(encryptedOrgKeys[orgId]);
+      if (encrypted == null) {
+        continue;
+      }
+
+      let orgKey: EncString;
+
+      // Because the SDK only supports user encrypted org keys, we need to re-encrypt
+      // any provider encrypted org keys with the user's public key. This should be removed
+      // once the SDK has support for provider keys.
+      if (BaseEncryptedOrganizationKey.isProviderEncrypted(encrypted)) {
+        if (providerKeys == null) {
+          continue;
+        }
+        orgKey = await this.encryptService.encapsulateKeyUnsigned(
+          await encrypted.decrypt(this.encryptService, providerKeys!),
+          userPubKey!,
+          UnsignedSharedKeyNamespace.OrganizationKey,
+        );
+      } else {
+        orgKey = encrypted.encryptedOrganizationKey;
+      }
+
+      result[orgId] = orgKey;
+    }
+
+    return result;
+  }
+
   cipherDecryptionKeys$(userId: UserId): Observable<CipherDecryptionKeys | null> {
-    return this.userPrivateKeyHelper$(userId)?.pipe(
+    return this.sdkService.cryptoReady$(userId).pipe(
+      distinctUntilChanged(),
+      // Keys are held back until the SDK client can decrypt with them, so consumers keep their
+      // previous value through an unlock. `null` passes through regardless, so a lock is seen right away.
+      // Gated here and not on userPrivateKeyHelper$: setOrgKeys awaits the private key before it
+      // marks the client ready.
+      switchMap((ready) =>
+        ready
+          ? this.userPrivateKeyHelper$(userId)
+          : this.userPrivateKeyHelper$(userId).pipe(filter((userKeys) => userKeys == null)),
+      ),
       switchMap((userKeys) => {
         if (userKeys == null) {
           return of(null);

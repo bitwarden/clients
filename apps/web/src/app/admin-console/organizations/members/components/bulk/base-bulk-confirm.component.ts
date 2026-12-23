@@ -4,11 +4,13 @@ import {
   OrganizationUserBulkPublicKeyResponse,
   OrganizationUserBulkResponse,
 } from "@bitwarden/admin-console/common";
-import { ProviderUserBulkPublicKeyResponse } from "@bitwarden/common/admin-console/models/response/provider/provider-user-bulk-public-key.response";
-import { ProviderUserBulkResponse } from "@bitwarden/common/admin-console/models/response/provider/provider-user-bulk.response";
 import { ListResponse } from "@bitwarden/common/models/response/list.response";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
+import {
+  ProviderUserBulkPublicKeyResponse,
+  ProviderUserBulkResponse,
+} from "@bitwarden/common/provider";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import {
@@ -16,6 +18,7 @@ import {
   LegacyCompatKeyService,
   SymmetricCryptoKey,
 } from "@bitwarden/legacy-crypto";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 
 import { BulkUserDetails } from "./bulk-status.component";
 
@@ -85,7 +88,11 @@ export abstract class BaseBulkConfirmComponent implements OnInit {
           continue;
         }
 
-        const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(key, publicKey);
+        const encryptedKey = await this.encryptService.encapsulateKeyUnsigned(
+          key,
+          publicKey,
+          this.keyNamespace,
+        );
 
         if (encryptedKey.encryptedString == null) {
           throw new Error("Key not found.");
@@ -114,6 +121,8 @@ export abstract class BaseBulkConfirmComponent implements OnInit {
   };
 
   protected abstract getCryptoKey(): Promise<SymmetricCryptoKey>;
+  /** Namespace the key from {@link getCryptoKey} is encapsulated under. */
+  protected abstract readonly keyNamespace: UnsignedSharedKeyNamespace;
   protected abstract getPublicKeys(): Promise<
     ListResponse<OrganizationUserBulkPublicKeyResponse | ProviderUserBulkPublicKeyResponse>
   >;

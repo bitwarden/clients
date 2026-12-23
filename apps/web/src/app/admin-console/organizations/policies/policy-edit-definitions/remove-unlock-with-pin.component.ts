@@ -6,8 +6,7 @@ import { PolicyCategory } from "../pipes/policy-category";
 import { SimpleTogglePolicyComponent } from "./simple-toggle-policy.component";
 
 export class RemoveUnlockWithPinPolicy extends BasePolicyEditDefinition {
-  name = "removeUnlockWithPinPolicyTitle";
-  nameVfo1 = "removeUnlockWithPinPolicyTitleVfo1";
+  name = "removeUnlockWithPinPolicyTitleVfo1";
   description = "removeUnlockWithPinPolicyDescV2";
   type = PolicyType.RemoveUnlockWithPin;
   category = PolicyCategory.Authentication;

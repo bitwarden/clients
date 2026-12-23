@@ -3,6 +3,7 @@
 import {
   combineLatest,
   distinctUntilChanged,
+  filter,
   firstValueFrom,
   map,
   Observable,
@@ -103,6 +104,29 @@ const ENABLE_FILL_ASSIST = new KeyDefinition<boolean | null>(
   },
 );
 
+// One marker per account per install. The same user on two installs sees
+// the notification on each. Two accounts sharing an install each see it
+// once.
+const FILL_ASSIST_DEFAULT_ON_NOTIFICATION_SHOWN = new UserKeyDefinition<boolean>(
+  DOMAIN_SETTINGS_DISK,
+  "fillAssistDefaultOnNotificationShown",
+  {
+    deserializer: (value) => value ?? false,
+    clearOn: [],
+  },
+);
+
+// One flag per install. Set in the `onInstalled` handler for new installs
+// so no account on this install is ever notified. A new install has no
+// prior default to compare against.
+const FILL_ASSIST_DEFAULT_ON_FRESH_INSTALL_SUPPRESSED = new KeyDefinition<boolean>(
+  DOMAIN_SETTINGS_DISK,
+  "fillAssistDefaultOnFreshInstallSuppressed",
+  {
+    deserializer: (value) => value ?? false,
+  },
+);
+
 /**
  * The Domain Settings service; provides client settings state for "active client view" URI concerns
  */
@@ -177,19 +201,47 @@ export abstract class DomainSettingsService {
   /**
    * The effective fill assist rules-feed URL, in priority order: org policy's
    * custom URL (if it differs from the Bitwarden default) → server config's
-   * URL → hardcoded default. Always ends with a trailing slash.
+   * URL. Emits `undefined` when neither source supplies a URL. When defined,
+   * always ends with a trailing slash.
    */
-  effectiveFillAssistRulesUrl$: Observable<string>;
+  effectiveFillAssistRulesUrl$: Observable<string | undefined>;
 
   /**
-   * Resolved state for enabling fill assist, combining the feature flag, the
-   * user setting, and the org policy with user-explicit-wins semantics: if the
-   * user has explicitly set the toggle (true or false), their choice wins. If
-   * the user has never touched the toggle ("pristine"), the org policy default
-   * applies when active. Gated on the {@link FeatureFlag.FillAssistTargetingRules}
-   * flag.
+   * Resolved state for enabling fill assist, combining the user setting, the
+   * org policy, and the FillAssistDefaultOn feature flag. If the user has
+   * explicitly set the toggle (true or false), their choice wins. If the user
+   * has never touched the toggle ("pristine"), the org policy default applies
+   * when active. Otherwise the feature flag's value is the resolved default.
    */
   resolvedEnableFillAssist$: Observable<boolean>;
+
+  /**
+   * Fires each time the "default-on notification" gate is open for the active
+   * user: pristine with no fill assist policy, resolved value is true because
+   * of the FillAssistDefaultOn flag, the user's shown marker is unset, and
+   * this install has not been marked as a fresh install.
+   *
+   * The consumer must call {@link markDefaultOnNotificationShown} once the
+   * notification is dismissed by user interaction so future emissions are
+   * suppressed. The setter is atomic and idempotent; the first call wins
+   * the transition, later calls no-op.
+   */
+  defaultOnNotificationShouldShow$: Observable<void>;
+
+  /**
+   * Atomically transitions the active user's "default-on notification
+   * shown" marker from unset to `true`. Returns `true` when this call made
+   * the transition, `false` when the marker was already set. Safe to call
+   * concurrently. Exactly one caller wins the transition.
+   */
+  markDefaultOnNotificationShown: () => Promise<boolean>;
+
+  /**
+   * Suppresses the default-on notification on this install for every
+   * account that ever signs in. Call once from the extension's
+   * `onInstalled` handler when the install reason is `"install"`.
+   */
+  suppressDefaultOnNotificationForFreshInstall: () => Promise<void>;
 
   /**
    * Observable of all cached autofill targeting rules, keyed by normalized URL
@@ -237,8 +289,12 @@ export class DefaultDomainSettingsService implements DomainSettingsService {
   private enableFillAssistState: GlobalState<boolean | null>;
   readonly enableFillAssist$: Observable<boolean>;
   readonly fillAssistPolicy$: Observable<{ rulesUrl?: string } | null>;
-  readonly effectiveFillAssistRulesUrl$: Observable<string>;
+  readonly effectiveFillAssistRulesUrl$: Observable<string | undefined>;
   readonly resolvedEnableFillAssist$: Observable<boolean>;
+
+  private defaultOnNotificationShownState: ActiveUserState<boolean>;
+  private freshInstallSuppressedState: GlobalState<boolean>;
+  readonly defaultOnNotificationShouldShow$: Observable<void>;
 
   readonly targetingRules$: Observable<TargetingRulesByDomain | null>;
 
@@ -323,8 +379,11 @@ export class DefaultDomainSettingsService implements DomainSettingsService {
         if (!isDefault) {
           return withSlash(policyUrl);
         }
-        const serverUrl = serverConfig?.environment?.fillAssistRules;
-        return serverUrl ? withSlash(serverUrl) : defaultUrl;
+        const serverUrl = serverConfig?.environment?.fillAssistRules?.trim();
+        if (!serverUrl) {
+          return undefined;
+        }
+        return withSlash(serverUrl);
       }),
       distinctUntilChanged(),
       shareReplay({ bufferSize: 1, refCount: true }),
@@ -335,20 +394,49 @@ export class DefaultDomainSettingsService implements DomainSettingsService {
     this.resolvedEnableFillAssist$ = combineLatest([
       this.enableFillAssistState.state$,
       this.fillAssistPolicy$,
-      this.configService.getFeatureFlag$(FeatureFlag.FillAssistTargetingRules),
+      this.configService.getFeatureFlag$(FeatureFlag.FillAssistDefaultOn),
     ]).pipe(
-      map(([rawUserSetting, policy, featureFlag]) => {
-        if (!featureFlag) {
-          return false;
-        }
+      map(([rawUserSetting, policy, defaultOn]) => {
         if (rawUserSetting == null) {
-          // Pristine — policy default applies
-          return policy != null;
+          if (policy != null) {
+            return true;
+          }
+          return defaultOn;
         }
-        // User has explicitly set — respect their choice
         return rawUserSetting;
       }),
       distinctUntilChanged(),
+      shareReplay({ bufferSize: 1, refCount: true }),
+    );
+
+    this.defaultOnNotificationShownState = this.stateProvider.getActive(
+      FILL_ASSIST_DEFAULT_ON_NOTIFICATION_SHOWN,
+    );
+    this.freshInstallSuppressedState = this.stateProvider.getGlobal(
+      FILL_ASSIST_DEFAULT_ON_FRESH_INSTALL_SUPPRESSED,
+    );
+
+    // Read the flag directly instead of via `resolvedEnableFillAssist$`.
+    // The resolved observable's inputs overlap with raw state and policy, so
+    // a single change would fire this combineLatest twice. Reading directly
+    // is equivalent because when raw and policy are both null, the flag
+    // value equals the resolved value.
+    this.defaultOnNotificationShouldShow$ = combineLatest([
+      this.enableFillAssistState.state$,
+      this.fillAssistPolicy$,
+      this.configService.getFeatureFlag$(FeatureFlag.FillAssistDefaultOn),
+      this.defaultOnNotificationShownState.state$,
+      this.freshInstallSuppressedState.state$,
+    ]).pipe(
+      filter(
+        ([rawUserSetting, policy, defaultOn, shown, freshInstallSuppressed]) =>
+          rawUserSetting == null &&
+          policy == null &&
+          defaultOn === true &&
+          shown !== true &&
+          freshInstallSuppressed !== true,
+      ),
+      map((): void => undefined),
       shareReplay({ bufferSize: 1, refCount: true }),
     );
 
@@ -356,16 +444,20 @@ export class DefaultDomainSettingsService implements DomainSettingsService {
       this.environmentService.environment$,
       this.effectiveFillAssistRulesUrl$,
     ]).pipe(
-      switchMap(([env, effectiveUrl]) =>
-        this.stateProvider
+      switchMap(([env, effectiveUrl]) => {
+        // No rules-feed URL means no cache entry to read.
+        if (!effectiveUrl) {
+          return of(null);
+        }
+        return this.stateProvider
           .getGlobal(SERVER_TARGETING_RULES)
           .state$.pipe(
             map(
               (records) =>
                 records?.[fillAssistRulesCacheKey(env.getApiUrl(), effectiveUrl)] ?? null,
             ),
-          ),
-      ),
+          );
+      }),
       shareReplay({ bufferSize: 1, refCount: true }),
     );
 
@@ -438,9 +530,32 @@ export class DefaultDomainSettingsService implements DomainSettingsService {
     });
   }
 
+  async markDefaultOnNotificationShown(): Promise<boolean> {
+    let transitioned = false;
+    await this.defaultOnNotificationShownState.update(() => true, {
+      shouldUpdate: (current) => {
+        if (current === true) {
+          return false;
+        }
+        transitioned = true;
+        return true;
+      },
+    });
+    return transitioned;
+  }
+
+  async suppressDefaultOnNotificationForFreshInstall(): Promise<void> {
+    await this.freshInstallSuppressedState.update(() => true, {
+      shouldUpdate: (current) => current !== true,
+    });
+  }
+
   async setTargetingRules(rules: TargetingRulesByDomain, effectiveUrl?: string): Promise<void> {
     const env = await firstValueFrom(this.environmentService.environment$);
     const url = effectiveUrl ?? (await firstValueFrom(this.effectiveFillAssistRulesUrl$));
+    if (!url) {
+      return;
+    }
     const key = fillAssistRulesCacheKey(env.getApiUrl(), url);
     await this.stateProvider
       .getGlobal(SERVER_TARGETING_RULES)

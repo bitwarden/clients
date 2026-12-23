@@ -123,6 +123,18 @@
   "resetSearch": {
     "message": "തിരയൽ പുനഃസജ്ജമാക്കുക"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Clear by clicking here or pressing Esc.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -167,6 +179,34 @@
       }
     }
   },
+  "foldersInParent": {
+    "message": "Folders in $NAME$",
+    "description": "Titles the grid of the user's own folders nested directly inside the folder being viewed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Banking"
+      }
+    }
+  },
+  "folderCount": {
+    "message": "$COUNT$ folders",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "16"
+      }
+    }
+  },
+  "folderSingular": {
+    "message": "$COUNT$ folder",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "1"
+      }
+    }
+  },
   "nestedSharedFolderCount": {
     "message": "$COUNT$ nested shared folders",
     "description": "Subtitle under a shared folder's name, counting the shared folders directly inside it.",
@@ -180,6 +220,20 @@
   "nestedSharedFolderSingular": {
     "message": "1 nested shared folder",
     "description": "Subtitle under a shared folder's name when exactly one shared folder is directly inside it."
+  },
+  "nestedFolderCount": {
+    "message": "$COUNT$ nested folders",
+    "description": "Subtitle under a folder's name in My folders, counting the folders directly inside it.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "nestedFolderSingular": {
+    "message": "1 nested folder",
+    "description": "Subtitle under a folder's name in My folders when exactly one folder is directly inside it."
   },
   "myFolder": {
     "message": "എന്റെ ഫോൾഡർ"
@@ -198,21 +252,6 @@
   },
   "addSharedFolder": {
     "message": "പങ്കിട്ട ഫോൾഡർ ചേർക്കുക"
-  },
-  "searchSharedFolder": {
-    "message": "പങ്കിട്ട ഫോൾഡർ തിരയുക"
-  },
-  "searchMyFolder": {
-    "message": "എന്റെ ഫോൾഡറുകൾ തിരയുക"
-  },
-  "viewSharedFolderWithName": {
-    "message": "പങ്കിട്ട ഫോൾഡർ കാണുക - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
   },
   "deleteSharedFolder": {
     "message": "പങ്കിട്ട ഫോൾഡർ ഇല്ലാതാക്കുക"
@@ -244,9 +283,6 @@
   "share": {
     "message": "പങ്കിടുക"
   },
-  "moveToOrganization": {
-    "message": "സംഘടനയിലേക്ക് മാറുക"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ $ORGNAME$-യിലേക്ക് മാറ്റി",
     "placeholders": {
@@ -272,20 +308,23 @@
   "attachments": {
     "message": "അറ്റാച്ചുമെന്റുകൾ"
   },
-  "attachmentsNeedFix": {
-    "message": "ഈ ഇനത്തിന് പരിഹരിക്കേണ്ട പഴയ ഫയൽ അറ്റാച്ച്മെന്റുകൾ ഉണ്ട്."
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Upload and attach your important documents to items in your vault."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passports and other IDs"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digital receipts"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Tax forms"
   },
   "viewItem": {
     "message": "ഇനം കാണുക"
-  },
-  "viewCollectionWithName": {
-    "message": "ശേഖരം കാണുക - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "പ്രവേശനം കാണുക",
@@ -901,11 +940,41 @@
   "edit": {
     "message": "തിരുത്തുക"
   },
+  "editInfo": {
+    "message": "Edit info"
+  },
+  "editAccess": {
+    "message": "Edit access"
+  },
   "authenticatorKeyTotp": {
     "message": "ഓതന്റിക്കേറ്റർ കീ (TOTP)"
   },
   "authenticatorKey": {
     "message": "ഓതന്റിക്കേറ്റർ കീ"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
   },
   "autofillOptions": {
     "message": "ഓട്ടോഫിൽ ഓപ്ഷനുകൾ"
@@ -923,18 +992,27 @@
       }
     }
   },
-  "appUri": {
-    "message": "ആപ്പ് (URI)"
+  "desktopApp": {
+    "message": "Desktop app",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. Also the menu option that adds one."
   },
-  "appUriCount": {
-    "message": "ആപ്പ് (URI) $COUNT$",
-    "description": "Label for an input field that contains an app URI. The input field is part of a list of fields, and the count indicates the position of the field in the list.",
+  "desktopAppCount": {
+    "message": "Desktop app $COUNT$",
+    "description": "Label for a field that shows an application installed on the computer that the item is paired with. The field is part of a list of fields, and the count indicates the position of the field in the list.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "2"
       }
     }
+  },
+  "invalidAppPairing": {
+    "message": "Invalid app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "വെബ്സൈറ്റ് ചേർത്തു"
@@ -944,9 +1022,6 @@
   },
   "addWebsiteOrApp": {
     "message": "വെബ്സൈറ്റ് അല്ലെങ്കിൽ ആപ്പ് ചേർക്കുക"
-  },
-  "app": {
-    "message": "ആപ്പ്"
   },
   "deleteWebsite": {
     "message": "വെബ്സൈറ്റ് ഇല്ലാതാക്കുക"
@@ -972,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "ശേഖരം $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "എന്റെ ഫോൾഡർ $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "ഫോൾഡർ $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "ഉടമ $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1148,9 +1196,6 @@
   "deleteSelection": {
     "message": "തിരഞ്ഞെടുപ്പ് ഇല്ലാതാക്കുക"
   },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "തിരഞ്ഞെടുത്ത ഇനങ്ങളും ശേഖരങ്ങളും സ്ഥിരമായി ഇല്ലാതാക്കപ്പെടും."
-  },
   "deleteFolder": {
     "message": "ഫോൾഡർ ഇല്ലാതാക്കുക"
   },
@@ -1180,6 +1225,15 @@
   },
   "deletedItem": {
     "message": "ഇനം ട്രാഷിലേക്ക് അയച്ചു"
+  },
+  "deleteItemError": {
+    "message": "Couldn't delete the item."
+  },
+  "restrictedItemChangeRefused": {
+    "message": "This item is restricted. Your change was not saved."
+  },
+  "controlledAccess": {
+    "message": "Controlled access"
   },
   "overwritePasswordConfirmation": {
     "message": "നിലവിലെ പാസ്‌വേഡ് പുനരാലേഖനം ചെയ്യണമെന്ന് നിങ്ങൾക്ക് ഉറപ്പാണോ?"
@@ -1337,18 +1391,8 @@
     "message": "എന്റർപ്രൈസ് പോളിസി ആവശ്യകതകൾ നിങ്ങളുടെ ജനറേറ്റർ ഓപ്ഷനുകളിൽ പ്രയോഗിച്ചു.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "കളക്ഷൻസ് തിരയുക"
-  },
   "searchFolder": {
     "message": "ഫോൾഡറുകൾ തിരയുക"
-  },
-  "searchFavorites": {
-    "message": "പ്രിയങ്കരങ്ങൾ തിരയുക"
-  },
-  "searchType": {
-    "message": "തരം തിരയുക",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "പുതിയ അറ്റാച്ചുമെന്റ് ചേർക്കുക"
@@ -1943,17 +1987,8 @@
   "syncNow": {
     "message": "ഇപ്പോൾ സമന്വയിപ്പിക്കുക"
   },
-  "changeMasterPass": {
-    "message": "പ്രാഥമിക പാസ്‌വേഡ് മാറ്റുക"
-  },
   "changeMasterPassword": {
     "message": "മാസ്റ്റർ പാസ്വേഡ് മാറ്റുക"
-  },
-  "continueToWebApp": {
-    "message": "വെബ് ആപ്പിലേക്ക് തുടരണോ?"
-  },
-  "changeMasterPasswordOnWebConfirmation": {
-    "message": "നിങ്ങൾക്ക് Bitwarden വെബ് ആപ്പിൽ നിങ്ങളുടെ മാസ്റ്റർ പാസ്വേഡ് മാറ്റാം."
   },
   "fingerprintPhrase": {
     "message": "ഫിംഗർപ്രിന്റ് ഫ്രേസ്‌",
@@ -2377,14 +2412,15 @@
       }
     }
   },
+  "itemSingular": {
+    "message": "1 item",
+    "description": "Count of exactly one item, e.g. on a folder card holding a single item."
+  },
   "all": {
     "message": "എല്ലാം"
   },
   "clearAll": {
     "message": "എല്ലാം മായ്ക്കുക"
-  },
-  "done": {
-    "message": "പൂർത്തിയായി"
   },
   "filter": {
     "message": "ഫിൽട്ടർ"
@@ -2461,6 +2497,9 @@
   "selectedLowercase": {
     "message": "തിരഞ്ഞെടുത്തു",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "ബൾക്ക് പ്രവർത്തനങ്ങൾ"
@@ -2698,6 +2737,9 @@
   "filePasswordConfirmationMismatch": {
     "message": "“File password” ഉം “Confirm file password” ഉം പൊരുത്തപ്പെടുന്നില്ല."
   },
+  "done": {
+    "message": "പൂർത്തിയായി"
+  },
   "warning": {
     "message": "മുന്നറിയിപ്പ്",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
@@ -2892,27 +2934,6 @@
     "message": "ട്രാഷ്",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "ട്രാഷ് തിരയുക"
-  },
-  "searchArchive": {
-    "message": "ആർക്കൈവ് തിരയുക"
-  },
-  "searchLogin": {
-    "message": "പ്രവേശനം തിരയുക"
-  },
-  "searchCard": {
-    "message": "കാർഡ് തിരയുക"
-  },
-  "searchIdentity": {
-    "message": "ഐഡന്റിറ്റി തിരയുക"
-  },
-  "searchSecureNote": {
-    "message": "സുരക്ഷിത കുറിപ്പ് തിരയുക"
-  },
-  "searchSshKey": {
-    "message": "SSH കീ തിരയുക"
-  },
   "permanentlyDeleteItem": {
     "message": "ഇനം എന്നെന്നേക്കുമായി നീക്കം ചെയ്യുക"
   },
@@ -2946,17 +2967,17 @@
   "deletedCollections": {
     "message": "ഇല്ലാതാക്കിയ ശേഖരങ്ങൾ"
   },
-  "collectionDeleted": {
-    "message": "ശേഖരം ഇല്ലാതാക്കി"
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "collectionsDeleted": {
-    "message": "ശേഖരങ്ങൾ ഇല്ലാതാക്കി"
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
   },
-  "movedItem": {
-    "message": "ഇനം മാറ്റി"
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
   },
-  "movedItems": {
-    "message": "ഇനങ്ങൾ മാറ്റി"
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "ലോഗ് ഔട്ട് ചെയ്യുന്നത് തങ്ങളുടെ വാൾട്ടിലേക്കുള്ള എല്ലാ ആക്സസും നീക്കംചെയ്യുകയും. കാലയളവിനുശേഷം ഓൺലൈൻ ഓതന്റിക്കേറ്റർ ആവശ്യമാണ്. ഈ ക്രമീകരണം ഉപയോഗിക്കാൻ നിങ്ങൾ ആഗ്രഹിക്കുന്നുണ്ടോ?"
@@ -3318,6 +3339,10 @@
   "custom": {
     "message": "ഇഷ്ടാനുസൃതം"
   },
+  "deleteSend": {
+    "message": "Delete Send",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "deleteSendConfirmation": {
     "message": "ഈ Send ഇല്ലാതാക്കണമെന്ന് തീർച്ചയാണോ?",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
@@ -3347,14 +3372,34 @@
   "disabled": {
     "message": "നിർജ്ജീവമാക്കി"
   },
+  "removeAuth": {
+    "message": "Remove password or email verification"
+  },
+  "removedAuth": {
+    "message": "Password or email verification removed"
+  },
+  "removeAuthConfirmation": {
+    "message": "Are you sure you want to remove the password or email verification requirement from this Send?"
+  },
   "removePassword": {
     "message": "പാസ്വേഡ് നീക്കം ചെയ്യുക"
+  },
+  "removeEmailVerification": {
+    "message": "Remove email verification"
   },
   "removedPassword": {
     "message": "പാസ്വേഡ് നീക്കം ചെയ്തു"
   },
-  "removePasswordConfirmation": {
-    "message": "പാസ്വേഡ് നീക്കം ചെയ്യണമെന്ന് തീർച്ചയാണോ?"
+  "removedEmailVerification": {
+    "message": "Email verification removed"
+  },
+  "removeSendPasswordConfirmation": {
+    "message": "Are you sure you want to remove the password requirement from this Send?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "removeSendEmailVerificationConfirmation": {
+    "message": "Are you sure you want to remove the email verification requirement from this Send?",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "maxAccessCountReached": {
     "message": "പരമാവധി പ്രവേശന എണ്ണം എത്തി"
@@ -3613,9 +3658,6 @@
   "options": {
     "message": "ഓപ്ഷനുകൾ"
   },
-  "moreOptions": {
-    "message": "കൂടുതൽ ഓപ്ഷനുകൾ"
-  },
   "optionsForItem": {
     "message": "$NAME$ എന്നതിനുള്ള ഓപ്ഷനുകൾ",
     "placeholders": {
@@ -3801,12 +3843,6 @@
   },
   "allVaults": {
     "message": "എല്ലാ വോൾട്ടുകളും"
-  },
-  "searchOrganization": {
-    "message": "സംഘടന തിരയുക"
-  },
-  "searchMyVault": {
-    "message": "എന്റെ വോൾട്ട് തിരയുക"
   },
   "forwardedEmail": {
     "message": "ഫോർവേഡ് ചെയ്ത ഇമെയിൽ അലിയാസ്"
@@ -4539,6 +4575,42 @@
       }
     }
   },
+  "importSuccessful": {
+    "message": "Import successful"
+  },
+  "importConfirmationBody": {
+    "message": "You’ve successfully imported $AMOUNT$ items into Bitwarden.",
+    "placeholders": {
+      "amount": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importConfirmationBodySingular": {
+    "message": "You’ve successfully imported 1 item into Bitwarden."
+  },
+  "importConfirmationTipLabel": {
+    "message": "Tip:"
+  },
+  "importDeleteFileTip": {
+    "message": "Don't forget to delete $FILENAME$. It contains sensitive data and may be unencrypted.",
+    "placeholders": {
+      "filename": {
+        "content": "$1",
+        "example": "bitwarden_export.json"
+      }
+    }
+  },
+  "importDeleteFileTipGeneric": {
+    "message": "Don't forget to delete your import file. It contains sensitive data and may be unencrypted."
+  },
+  "importingTitle": {
+    "message": "Importing"
+  },
+  "importingDescription": {
+    "message": "This process may take a few minutes."
+  },
   "total": {
     "message": "ആകെ"
   },
@@ -4714,8 +4786,173 @@
       }
     }
   },
+  "selectVault": {
+    "message": "Select vault",
+    "description": "Progress label of the import step where the user picks which vault to import into."
+  },
+  "selectLocation": {
+    "message": "Select location",
+    "description": "Progress label of the import step where the user picks where to import to. Used instead of 'Select vault' when a My items card is offered."
+  },
+  "selectAVaultTitle": {
+    "message": "Select a vault"
+  },
+  "selectALocationTitle": {
+    "message": "Select a location"
+  },
+  "importDestinationDescription": {
+    "message": "Choose where to import these items."
+  },
+  "importMyItemsOption": {
+    "message": "My items",
+    "description": "Card title for the user's own collection inside an organization that centralizes ownership."
+  },
+  "importVisibleOnlyToYou": {
+    "message": "Visible only to you"
+  },
+  "importMyItemsOwnedBy": {
+    "message": "Owned by $ORGANIZATION$, but visible only to you",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importOrganizationVault": {
+    "message": "Organization vault"
+  },
+  "importSharedWithOnePerson": {
+    "message": "Shared with one person"
+  },
+  "importFamilyVault": {
+    "message": "Family vault"
+  },
+  "importMoveAllItemsIntoSharedFolderA": {
+    "message": "Move all items into a $ORGANIZATION$ shared folder",
+    "description": "Checkbox label. Used when the organization name starts with a consonant; the 'An' variant is used for vowels.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importMoveAllItemsIntoSharedFolderAn": {
+    "message": "Move all items into an $ORGANIZATION$ shared folder",
+    "description": "Checkbox label. Used when the organization name starts with a vowel; the 'A' variant is used for consonants.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importSharedFolderHint": {
+    "message": "Move everything to a parent folder, the nested folder structure will be maintained."
+  },
+  "importSharedFolderRequired": {
+    "message": "A shared folder is required."
+  },
+  "importIntoOrganization": {
+    "message": "Items will be imported into $ORGANIZATION$.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importMoveAllItemsIntoSharedFolder": {
+    "message": "Move all items into a shared folder"
+  },
+  "importNoSharedFoldersForOrg": {
+    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importItemsCount": {
+    "message": "Import $COUNT$ items",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "74"
+      }
+    }
+  },
+  "importItemsSingular": {
+    "message": "Import 1 item"
+  },
+  "importToOrganization": {
+    "message": "Import to $ORGANIZATION$",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      }
+    }
+  },
+  "importDataMayBeShared": {
+    "message": "Your data may be shared with members of this organization."
+  },
+  "importItemTypesRestricted": {
+    "message": "$ORGANIZATION$ doesn’t allow you to import $ITEM_TYPES$. If they are in your import, they will be skipped.",
+    "placeholders": {
+      "organization": {
+        "content": "$1",
+        "example": "Acme Co"
+      },
+      "item_types": {
+        "content": "$2",
+        "example": "cards and passports"
+      }
+    }
+  },
+  "importRestrictedTypeLogin": {
+    "message": "logins",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeSecureNote": {
+    "message": "secure notes",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeCard": {
+    "message": "cards",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeIdentity": {
+    "message": "identities",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeSshKey": {
+    "message": "SSH keys",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeBankAccount": {
+    "message": "bank accounts",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypeDriversLicense": {
+    "message": "licenses",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "importRestrictedTypePassport": {
+    "message": "passports",
+    "description": "Lowercase plural, used inside a sentence listing the item types an organization doesn't allow."
+  },
+  "goToAccessIntelligence": {
+    "message": "Go to Access Intelligence"
+  },
   "chooseFile": {
     "message": "ഫയൽ തിരഞ്ഞെടുക്കുക"
+  },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
   },
   "chooseFileSentenceCase": {
     "message": "ഫയൽ തിരഞ്ഞെടുക്കുക"
@@ -4910,6 +5147,30 @@
   },
   "importDataEverythingTransfersBody": {
     "message": "Logins, cards, identities, secure notes, and TOTPs with their folder structure preserved."
+  },
+  "importDataSecureByDesignTitleV2": {
+    "message": "Fast and secure"
+  },
+  "importDataSecureByDesignBodyV2": {
+    "message": "This process is end-to-end encrypted. No export file needed."
+  },
+  "importDataLoginInfoTitleV2": {
+    "message": "All you need is your login"
+  },
+  "importDataLoginInfoBodyV2": {
+    "message": "In the next step, you'll enter your $VENDOR$ login details.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importDataAutomaticTransferTitle": {
+    "message": "What will transfer"
+  },
+  "importDataAutomaticTransferBody": {
+    "message": "Your logins, other items, and folders will transfer. Passkeys and attachments may be excluded."
   },
   "importAcceptedFormats": {
     "message": "Accepted: $FORMATS$",
@@ -5147,6 +5408,103 @@
   "filePasswordInvalid": {
     "message": "Enter a valid file password."
   },
+  "filePasswordInvalidV2": {
+    "message": "Invalid file password."
+  },
+  "importPasteContent": {
+    "message": "Paste content"
+  },
+  "importFileLabel": {
+    "message": "Import file"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "See detailed $NAME$ instructions on our",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "help site"
+  },
+  "importPasteContentRequired": {
+    "message": "Add the text you want to import."
+  },
+  "importFileRequired": {
+    "message": "Select a $TYPES$ file to upload.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is formatted incorrectly. Copy and paste the file data."
+  },
+  "importFileStructureInvalid": {
+    "message": "File formatted incorrectly. Check your file and try again."
+  },
+  "importFileEmpty": {
+    "message": "Import file is empty"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryption key does not match the key used to export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Importing encrypted files is currently not supported."
+  },
+  "importTooMuchData": {
+    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+  },
+  "noSourcesMatch": {
+    "message": "No sources match “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifactor authentication cancelled."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifactor authentication failed."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "No LastPass data found."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Incorrect username or password."
+  },
   "filePasswordProtectedSubtitle": {
     "message": "The file uploaded is password protected. Enter the password to continue."
   },
@@ -5192,6 +5550,18 @@
   "exportSuccessSkippedAttachment": {
     "message": "എക്സ്പോർട്ട് സമയത്ത് 1 കേടായ അറ്റാച്ച്മെന്റ് ഒഴിവാക്കി. മറ്റെല്ലാ വോൾട്ട് ഡാറ്റയും അറ്റാച്ച്മെന്റുകളും വിജയകരമായി എക്സ്പോർട്ട് ചെയ്തു."
   },
+  "exportExcludedGatedItem": {
+    "message": "1 item was not included in this export. It is protected by a privileged access rule, so its credentials are not available on this device."
+  },
+  "exportExcludedGatedItems": {
+    "message": "$COUNT$ items were not included in this export. They are protected by privileged access rules, so their credentials are not available on this device.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
   "exportSuccessSkippedAttachments": {
     "message": "എക്സ്പോർട്ട് സമയത്ത് $COUNT$ കേടായ അറ്റാച്ച്മെന്റുകൾ ഒഴിവാക്കി. മറ്റെല്ലാ വോൾട്ട് ഡാറ്റയും അറ്റാച്ച്മെന്റുകളും വിജയകരമായി എക്സ്പോർട്ട് ചെയ്തു.",
     "placeholders": {
@@ -5231,8 +5601,92 @@
   "lastPassEmail": {
     "message": "LastPass ഇമെയിൽ"
   },
+  "lastPassLoginEmailRequired": {
+    "message": "Email is required."
+  },
+  "lastPassLoginEmailInvalid": {
+    "message": "Enter a valid email address."
+  },
+  "lastPassLoginPasswordRequired": {
+    "message": "Password is required."
+  },
+  "lastPassLoginPasswordInvalid": {
+    "message": "Enter a valid password"
+  },
+  "lastPassLoginCodeInvalid": {
+    "message": "Enter a valid verification code."
+  },
+  "lastPassLoginPasswordDesc": {
+    "message": "Please enter your LastPass master password."
+  },
+  "lastPassLoginCodeDesc": {
+    "message": "Please enter the verification code below."
+  },
+  "lastPassLoginWaitingForSso": {
+    "message": "Waiting for SSO authentication"
+  },
+  "lastPassLoginWaitingForSsoDesc": {
+    "message": "Once signed in, we’ll continue your import automatically."
+  },
   "importingYourAccount": {
     "message": "നിങ്ങളുടെ അക്കൗണ്ട് ഇറക്കുമതി ചെയ്യുന്നു..."
+  },
+  "keeperLoginServerLabel": {
+    "message": "Server"
+  },
+  "keeperLoginEmailRequired": {
+    "message": "Email is required."
+  },
+  "keeperLoginEmailInvalid": {
+    "message": "Enter a valid email address."
+  },
+  "keeperLoginUnsupportedTwoFactor": {
+    "message": "Unsupported two-factor method. Switch methods or import manually."
+  },
+  "keeperLoginApprovalMethod": {
+    "message": "Device approval method"
+  },
+  "keeperLoginCodeInvalid": {
+    "message": "Enter a valid verification code."
+  },
+  "keeperLoginCodeResent": {
+    "message": "Resent verification code"
+  },
+  "keeperLoginPushSentDesc": {
+    "message": "Keeper Push notification sent to approved device."
+  },
+  "keeperLoginApprovalMethodDesc": {
+    "message": "Approve this device by selecting a method below."
+  },
+  "keeperLoginEmailCodeDesc": {
+    "message": "Please check your email and enter the verification code below."
+  },
+  "keeperLoginAuthenticatorDesc": {
+    "message": "Please enter the code from your authenticator app."
+  },
+  "keeperLoginSmsDesc": {
+    "message": "Please enter the code sent as a text message."
+  },
+  "keeperLoginPasswordDesc": {
+    "message": "Please enter your Keeper master password."
+  },
+  "keeperLoginDnaSent": {
+    "message": "Keeper DNA sent"
+  },
+  "keeperLoginDnaSentDesc": {
+    "message": "Approve the Keeper DNA notification on your device."
+  },
+  "keeperLoginCancelRequestDesc": {
+    "message": "Your approval request will be canceled. Are you sure you want to proceed?"
+  },
+  "keeperLoginAdminRequestedDesc": {
+    "message": "We’ve sent an admin approval request to your admin."
+  },
+  "keeperLoginPasswordRequired": {
+    "message": "Password is required."
+  },
+  "keeperLoginPasswordInvalid": {
+    "message": "Enter a valid password."
   },
   "lastPassMFARequired": {
     "message": "LastPass മൾട്ടിഫാക്ടർ ആധികാരികത ആവശ്യമാണ്"
@@ -5291,11 +5745,11 @@
   "onePasswordCheckCredentials": {
     "message": "An error has occurred. Check your credentials and try again."
   },
-  "onePasswordOnlyPasswordLogin": {
-    "message": "Only login with password is supported."
-  },
   "onePasswordOnlyPasswordLoginTryAgain": {
     "message": "Only login with password is supported. Try again or use a different import method."
+  },
+  "onePasswordUnsupportedSignIn": {
+    "message": "This 1Password account uses a sign-in method that is not supported. Try again or use a different import method."
   },
   "enterValidEmailOrUseDifferentImportMethod": {
     "message": "Enter a valid email address or use a different import method."
@@ -5314,6 +5768,9 @@
   },
   "enterValidSignInAddress": {
     "message": "Enter a valid sign-in address."
+  },
+  "onePasswordSignInAddressHint": {
+    "message": "Find this in your 1Password Emergency Kit."
   },
   "secretKeyIsRequired": {
     "message": "Secret key is required."
@@ -5336,6 +5793,9 @@
   "onePasswordEmailHint": {
     "message": "Enter the email you use to log in to 1Password"
   },
+  "onePasswordEmailHintPasswordLoginOnly": {
+    "message": "Enter the email you use to log in to 1Password. Only login with password is supported."
+  },
   "secretKey": {
     "message": "Secret key"
   },
@@ -5344,6 +5804,30 @@
   },
   "secretKeyAndPasswordDesc": {
     "message": "Your account is secured with a Secret Key and password. You will need to enter both to continue."
+  },
+  "onePasswordSsoLogInTitle": {
+    "message": "Log in with SSO"
+  },
+  "onePasswordSsoSwitchToSignInPage": {
+    "message": "Switch to the SSO sign-in page to finish importing into Bitwarden."
+  },
+  "onePasswordSsoEncryptionKeyTransfer": {
+    "message": "Encryption key transfer"
+  },
+  "onePasswordSsoVerifyInPendingSignIns": {
+    "message": "Log in to 1Password and navigate to Pending Sign-ins to verify this request."
+  },
+  "onePasswordSsoCodeDidNotWork": {
+    "message": "That code didn't work. Check your other device for a new one."
+  },
+  "onePasswordSsoSignInClosed": {
+    "message": "The SSO sign-in page was closed before you finished signing in. Try again to continue importing."
+  },
+  "onePasswordSsoDeviceDenied": {
+    "message": "This device was not approved on your other device. Try again or use a different import method."
+  },
+  "onePasswordSsoTooManyWrongCodes": {
+    "message": "Too many incorrect verification codes. Try again or use a different import method."
   },
   "keeperEmail": {
     "message": "Keeper ഇമെയിൽ"
@@ -5883,9 +6367,6 @@
   "vulnerablePassword": {
     "message": "കേടായ പാസ്വേഡ്."
   },
-  "changeNow": {
-    "message": "ഇപ്പോൾ മാറ്റുക"
-  },
   "missingPermissions": {
     "message": "ഈ പ്രവർത്തനം നിർവഹിക്കുന്നതിന് ആവശ്യമായ അനുമതികൾ നിങ്ങൾക്ക് ഇല്ല."
   },
@@ -5916,11 +6397,35 @@
   "folderName": {
     "message": "ഫോൾഡറിന്റെ പേര്"
   },
-  "folderHintText": {
-    "message": "പാരന്റ് ഫോൾഡറിന്റെ പേരിന് ശേഷം “/” ചേർത്ത് ഒരു ഫോൾഡർ നെസ്റ്റ് ചെയ്യുക. ഉദാഹരണം: Social/Forums"
+  "nestFolderUnder": {
+    "message": "Nest folder under"
+  },
+  "nestFolderUnderNone": {
+    "message": "None",
+    "description": "Option in the 'Nest folder under' select for a folder that is not nested under another folder."
+  },
+  "folderNameSlashNotAllowed": {
+    "message": "/ is not allowed in folder names. Remove the /."
+  },
+  "folderNestingCalloutDesc": {
+    "message": "To nest a folder, choose its parent from the Nest folder under field. You no longer need to add a slash to the name."
+  },
+  "deletedParentFolder": {
+    "message": "$NAME$ (Deleted)",
+    "description": "A parent folder in the Nest folder under list that no longer exists, for example because it was renamed.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Family"
+      }
+    }
   },
   "sendsTitleNoItems": {
     "message": "സെൻസിറ്റീവ് വിവരങ്ങൾ സുരക്ഷിതമായി അയയ്ക്കുക",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsTitleNoItemsV2": {
+    "message": "You have no Sends",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
   "sendsTitleNoSearchResults": {
@@ -5929,6 +6434,9 @@
   "sendsBodyNoItems": {
     "message": "ഏത് പ്ലാറ്റ്ഫോമിലും ആർക്കും സുരക്ഷിതമായി ഫയലുകളും ഡാറ്റയും പങ്കിടുക. തുറന്നുകാണൽ പരിമിതപ്പെടുത്തുമ്പോൾ നിങ്ങളുടെ വിവരങ്ങൾ എൻഡ്-ടു-എൻഡ് എൻക്രിപ്റ്റ് ചെയ്ത നിലയിൽ തുടരും.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "sendsBodyNoItemsV2": {
+    "message": "Share text or files securely with anyone. Your information will be end-to-end encrypted."
   },
   "sendsBodyNoSearchResults": {
     "message": "ഫിൽട്ടറുകൾ മായ്ക്കുക അല്ലെങ്കിൽ മറ്റൊരു തിരയൽ പദം പരീക്ഷിക്കുക"
@@ -6020,20 +6528,17 @@
   "itemLower": {
     "message": "ഇനം"
   },
+  "itemUpper": {
+    "message": "Item"
+  },
   "itemsLower": {
     "message": "ഇനങ്ങൾ"
   },
   "assignToTheseCollections": {
     "message": "ഈ ശേഖരങ്ങളിലേക്ക് അസൈൻ ചെയ്യുക"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "ഈ ശേഖരങ്ങളിലേക്ക് പ്രവേശനമുള്ള സംഘടന അംഗങ്ങൾക്ക് മാത്രമേ ഇനം കാണാൻ കഴിയൂ."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "ഈ പങ്കിട്ട ഫോൾഡറുകളിലേക്ക് പ്രവേശനമുള്ള വോൾട്ട് അംഗങ്ങൾക്ക് മാത്രമേ ഇനം കാണാൻ കഴിയൂ."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "ഈ ശേഖരങ്ങളിലേക്ക് പ്രവേശനമുള്ള സംഘടന അംഗങ്ങൾക്ക് മാത്രമേ ഇനങ്ങൾ കാണാൻ കഴിയൂ."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "ഈ പങ്കിട്ട ഫോൾഡറുകളിലേക്ക് പ്രവേശനമുള്ള വോൾട്ട് അംഗങ്ങൾക്ക് മാത്രമേ ഇനങ്ങൾ കാണാൻ കഴിയൂ."
@@ -6058,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "അസൈൻ ചെയ്യാനുള്ള ശേഖരങ്ങൾ തിരഞ്ഞെടുക്കുക"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ തിരഞ്ഞെടുത്ത സംഘടനയിലേക്ക് സ്ഥിരമായി കൈമാറപ്പെടും. ഈ ഇനങ്ങളുടെ ഉടമ നിങ്ങൾ ഇനി ആയിരിക്കില്ല.",
@@ -6093,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 ഇനം തിരഞ്ഞെടുത്ത സംഘടനയിലേക്ക് സ്ഥിരമായി കൈമാറപ്പെടും. ഈ ഇനത്തിന്റെ ഉടമ നിങ്ങൾ ഇനി ആയിരിക്കില്ല."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 ഇനം തിരഞ്ഞെടുത്ത വോൾട്ടിലേക്ക് സ്ഥിരമായി കൈമാറപ്പെടും. ഈ ഇനത്തിന്റെ ഉടമ നിങ്ങൾ ഇനി ആയിരിക്കില്ല."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ ഇനങ്ങൾ തിരഞ്ഞെടുത്ത സംഘടനയിലേക്ക് സ്ഥിരമായി കൈമാറപ്പെടും. ഈ ഇനങ്ങളുടെ ഉടമ നിങ്ങൾ ഇനി ആയിരിക്കില്ല.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ ഇനങ്ങൾ തിരഞ്ഞെടുത്ത വോൾട്ടിലേക്ക് സ്ഥിരമായി കൈമാറപ്പെടും. ഈ ഇനങ്ങളുടെ ഉടമ നിങ്ങൾ ഇനി ആയിരിക്കില്ല.",
@@ -6136,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "പങ്കിട്ട ഫോൾഡറുകൾ വിജയകരമായി ചേർത്തു"
   },
-  "itemMovedToCollection": {
-    "message": "ഇനം ശേഖരത്തിലേക്ക് മാറ്റി"
-  },
   "itemAddedToSharedFolder": {
     "message": "ഇനം പങ്കിട്ട ഫോൾഡറിലേക്ക് ചേർത്തു"
-  },
-  "itemMovedToCollections": {
-    "message": "ഇനം ശേഖരങ്ങളിലേക്ക് മാറ്റി"
   },
   "itemAddedToSharedFolders": {
     "message": "ഇനം പങ്കിട്ട ഫോൾഡറുകളിലേക്ക് ചേർത്തു"
   },
-  "itemsMovedToCollection": {
-    "message": "ഇനങ്ങൾ ശേഖരത്തിലേക്ക് മാറ്റി"
-  },
   "itemsAddedToSharedFolder": {
     "message": "ഇനങ്ങൾ പങ്കിട്ട ഫോൾഡറിലേക്ക് ചേർത്തു"
-  },
-  "itemsMovedToCollections": {
-    "message": "ഇനങ്ങൾ ശേഖരങ്ങളിലേക്ക് മാറ്റി"
   },
   "itemsAddedToSharedFolders": {
     "message": "ഇനങ്ങൾ പങ്കിട്ട ഫോൾഡറുകളിലേക്ക് ചേർത്തു"
@@ -6290,6 +6768,12 @@
   "archiveVerb": {
     "message": "ആർക്കൈവ് ചെയ്യുക",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
   },
   "unArchive": {
     "message": "ആർക്കൈവിൽ നിന്ന് പുറത്തെടുക്കുക"
@@ -6547,8 +7031,8 @@
   "howToManageMyVault": {
     "message": "ഞാൻ എങ്ങനെ എന്റെ വോൾട്ട് കൈകാര്യം ചെയ്യും?"
   },
-  "transferItemsToOrganizationTitle": {
-    "message": "ഇനങ്ങൾ $ORGANIZATION$ എന്നതിലേക്ക് കൈമാറുക",
+  "transferYourItemsToOrganizationTitle": {
+    "message": "Transfer your items to $ORGANIZATION$",
     "placeholders": {
       "organization": {
         "content": "$1",
@@ -6556,17 +7040,14 @@
       }
     }
   },
-  "transferItemsToOrganizationDescription": {
-    "message": "സുരക്ഷയ്ക്കും അനുസരണത്തിനുമായി എല്ലാ ഇനങ്ങളും സംഘടനയുടെ ഉടമസ്ഥതയിലായിരിക്കണമെന്ന് $ORGANIZATION$ ആവശ്യപ്പെടുന്നു.",
+  "transferItemsToOrganizationRequiredDescription": {
+    "message": "$ORGANIZATION$ now requires all member items to be owned by the organization. Your personal items will move to a folder called My items that only you can see.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "My Org Name"
       }
     }
-  },
-  "transferItemsToOrganizationAction": {
-    "message": "നിങ്ങളുടെ ഇനങ്ങളുടെ ഉടമസ്ഥാവകാശം കൈമാറാൻ accept ക്ലിക്ക് ചെയ്യുക."
   },
   "openTransferItemsHelpArticle": {
     "message": "ഇനങ്ങൾ കൈമാറുന്നതിനെ കുറിച്ചുള്ള സഹായ ലേഖനം തുറക്കുക"
@@ -6580,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "സംഘടന സസ്പെൻഡ് ചെയ്തിരിക്കുന്നു"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "സസ്പെൻഡ് ചെയ്ത സംഘടനകളിലെ ഇനങ്ങൾ ആക്സസ് ചെയ്യാൻ കഴിയില്ല. സഹായത്തിനായി നിങ്ങളുടെ സംഘടന ഉടമയെ ബന്ധപ്പെടുക."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% പൂർത്തിയായി",
     "placeholders": {
@@ -6595,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "ട്രാഷിൽ ഇനങ്ങളൊന്നുമില്ല"
   },
-  "noItemsInTrashDesc": {
-    "message": "നിങ്ങൾ ഇല്ലാതാക്കുന്ന ഇനങ്ങൾ ഇവിടെ ദൃശ്യമാകും, 30 ദിവസത്തിന് ശേഷം സ്ഥിരമായി ഇല്ലാതാക്കപ്പെടും"
-  },
   "noItemsInTrashDescription": {
     "message": "Items you delete will appear here and be permanently deleted after 30 days."
-  },
-  "noItemsInVault": {
-    "message": "വോൾട്ടിൽ ഇനങ്ങളൊന്നുമില്ല"
   },
   "noItemsInMyVault": {
     "message": "No items in My vault"
@@ -6625,6 +7097,20 @@
       }
     }
   },
+  "noItemsInFolder": {
+    "message": "No items in $FOLDER_NAME$",
+    "description": "Title of the empty state shown on one of the user's own folders when it holds no items.",
+    "placeholders": {
+      "folder_name": {
+        "content": "$1",
+        "example": "Banking"
+      }
+    }
+  },
+  "emptyFolderDescription": {
+    "message": "Add items to this folder. You’ll be able to quickly access them using vault filters.",
+    "description": "Description of the empty state shown on one of the user's own folders when it holds no items."
+  },
   "emptyMyItems": {
     "message": "No items in My items"
   },
@@ -6642,9 +7128,6 @@
         "example": "example search"
       }
     }
-  },
-  "emptyVaultDescription": {
-    "message": "വോൾട്ട് നിങ്ങളുടെ പാസ്വേഡുകളെ മാത്രമല്ല സംരക്ഷിക്കുന്നത്. സുരക്ഷിത ലോഗിനുകൾ, ഐഡികൾ, കാർഡുകൾ, കുറിപ്പുകൾ എന്നിവ ഇവിടെ സുരക്ഷിതമായി സംഭരിക്കുക."
   },
   "emptySharedFolderDescription": {
     "message": "Add items to this shared folder, then give access to other $VAULT_NAME$ members.",
@@ -6673,12 +7156,6 @@
   "emptyVaultsDescription": {
     "message": "Add logins, IDs, cards, and other items to get started."
   },
-  "emptyFavorites": {
-    "message": "നിങ്ങൾ ഒരു ഇനവും പ്രിയങ്കരമാക്കിയിട്ടില്ല"
-  },
-  "emptyFavoritesDesc": {
-    "message": "പെട്ടെന്നുള്ള പ്രവേശനത്തിനായി പതിവായി ഉപയോഗിക്കുന്ന ഇനങ്ങൾ പ്രിയങ്കരങ്ങളിലേക്ക് ചേർക്കുക."
-  },
   "noSearchResults": {
     "message": "തിരയൽ ഫലങ്ങളൊന്നും തിരികെ ലഭിച്ചില്ല"
   },
@@ -6690,6 +7167,49 @@
   },
   "noSharedFoldersAddedDescription": {
     "message": "Add a shared folder to securely share vault items with other members."
+  },
+  "pinned": {
+    "message": "Pinned",
+    "description": "Heading of the side navigation section that lists the shared folders the user pinned."
+  },
+  "pinToSidebar": {
+    "message": "Pin to sidebar",
+    "description": "Menu action that adds a shared folder to the Pinned section of the side navigation."
+  },
+  "unpinFromSidebar": {
+    "message": "Unpin from sidebar",
+    "description": "Menu action that removes a shared folder from the Pinned section of the side navigation."
+  },
+  "folderPinnedToSidebar": {
+    "message": "$NAME$ pinned to sidebar",
+    "description": "Toast shown after a shared folder is added to the Pinned section of the side navigation. $NAME$ is the name of the folder.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "folderUnpinnedFromSidebar": {
+    "message": "$NAME$ unpinned from sidebar",
+    "description": "Toast shown after a shared folder is removed from the Pinned section of the side navigation. $NAME$ is the name of the folder.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Engineering"
+      }
+    }
+  },
+  "pinnedEmptyStatePrefix": {
+    "message": "Find a shared folder in this vault and select",
+    "description": "First part of the hint shown in an empty Pinned section. 'Pin to sidebar' is shown in bold after it, followed by the pinnedEmptyStateSuffix string."
+  },
+  "pinnedEmptyStateSuffix": {
+    "message": "from the Options menu.",
+    "description": "Last part of the hint shown in an empty Pinned section. It follows the bold 'Pin to sidebar' text."
+  },
+  "noPinnedFoldersTooltip": {
+    "message": "Pin shared folders to the sidebar to filter them here."
   },
   "sendPasswordHelperText": {
     "message": "വ്യക്തികൾക്ക് ഈ Send കാണുന്നതിന് പാസ്വേഡ് നൽകേണ്ടതുണ്ട്",
@@ -6812,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "ബാങ്ക് കോൺടാക്റ്റ് ഫോൺ"
-  },
-  "searchBankAccount": {
-    "message": "ബാങ്ക് അക്കൗണ്ട് തിരയുക"
-  },
-  "searchPassport": {
-    "message": "പാസ്പോർട്ടുകൾ തിരയുക"
   },
   "copyAccountNumber": {
     "message": "അക്കൗണ്ട് നമ്പർ പകർത്തുക"
@@ -6957,8 +7471,8 @@
   "makeACopy": {
     "message": "ഒരു പകർപ്പ് ഉണ്ടാക്കുക"
   },
-  "errorImportingMyItemsMultiCollection": {
-    "message": "ഒന്നിലധികം ശേഖരങ്ങളുടെ ഭാഗമായ ഇനങ്ങൾ My Items എന്നതിലേക്ക് ഇറക്കുമതി ചെയ്യാൻ കഴിയില്ല"
+  "errorImportingMyItemsMultiCollectionV2": {
+    "message": "You cannot import items into My items that are part of multiple collections"
   },
   "driversLicenseDetails": {
     "message": "ലൈസൻസ് വിവരങ്ങൾ"
@@ -7019,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "ശേഖരം ഇല്ലാതാക്കുക"
-  },
-  "deleteCollectionsCount": {
-    "message": "$COUNT$ ശേഖരങ്ങൾ ഇല്ലാതാക്കുക",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "ഈ ശേഖരം സ്ഥിരമായി ഇല്ലാതാക്കപ്പെടും."
-  },
-  "deleteCollectionsDesc": {
-    "message": "ഈ ശേഖരങ്ങൾ സ്ഥിരമായി ഇല്ലാതാക്കപ്പെടും."
   },
   "duplicateAttachmentNameError": {
     "message": "ഇനങ്ങൾക്ക് ഒരേ ഫയൽ നാമത്തിൽ ഒന്നിലധികം അറ്റാച്ച്മെന്റുകൾ ഉണ്ടാകാൻ കഴിയില്ല"
@@ -7222,6 +7721,15 @@
   "unknownCipher": {
     "message": "Unknown item, you may need to request permission to access this item."
   },
+  "viewSharedItem": {
+    "message": "View shared item"
+  },
+  "copyShareLink": {
+    "message": "Copy share link"
+  },
+  "unableToDetermineItemId": {
+    "message": "Unable to determine item ID"
+  },
   "newExperienceDialogTitle": {
     "message": "Bitwarden has a new look",
     "description": "Title of the dialog that introduces the redesigned vault to existing users."
@@ -7265,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Safely share items with others"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "By moving an item into a collection, you can securely share it with other people in your organization."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "By moving an item into a shared folder, you can securely share it with other vault members."
   },
@@ -7286,14 +7791,20 @@
   "coachmarkVaultListTitle": {
     "message": "All your vaults in one place"
   },
-  "coachmarkVaultListDescription": {
-    "message": "Personal, family, and business vaults are listed here now."
+  "coachmarkVaultListDescriptionV2": {
+    "message": "Quickly see personal items or items in a vault you share with others."
   },
   "coachmarkSharedFoldersTitle": {
     "message": "Collections and folders have new names"
   },
   "coachmarkSharedFoldersDescription": {
     "message": "Same features, clearer names. Collections are now called shared folders. Folders are now My folders."
+  },
+  "coachmarkFiltersTitle": {
+    "message": "Mix and match filters"
+  },
+  "coachmarkFiltersDescription": {
+    "message": "Select multiple filters at once to narrow down to exactly the results you want. They'll stay applied even when you navigate away."
   },
   "coachmarkStepsIndicator": {
     "message": "$CURRENT$ of $TOTAL$",
@@ -7307,5 +7818,147 @@
         "example": "4"
       }
     }
+  },
+  "reused": {
+    "message": "Reused",
+    "description": "ex. A password that is reused across multiple logins."
+  },
+  "exposed": {
+    "message": "Exposed",
+    "description": "ex. A password that has been exposed in a data breach."
+  },
+  "changePassword": {
+    "message": "Change password"
+  },
+  "passwordExposedInDataBreach": {
+    "message": "Password exposed in data breach.",
+    "description": "Tooltip for the exposed password risk badge on the view login page."
+  },
+  "passwordTooShortOrSimple": {
+    "message": "Password is too short or simple.",
+    "description": "Tooltip for the weak password risk badge on the view login page."
+  },
+  "passwordReusedForSeveralLogins": {
+    "message": "Password reused for several logins.",
+    "description": "Tooltip for the reused password risk badge on the view login page."
+  },
+  "passwordAtRisk": {
+    "message": "At risk",
+    "description": "Label for the risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "passwordFlaggedByOrganization": {
+    "message": "Your organization asked you to change this password.",
+    "description": "Tooltip for the at-risk badge on the view login page when an organization has asked the user to change the password."
+  },
+  "item": {
+    "message": "Item"
+  },
+  "cancelAnytime": {
+    "message": "Cancel anytime",
+    "description": "Reassurance under the Premium upgrade button"
+  },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "secureCheckoutViaStripe": {
+    "message": "Secure checkout via Stripe",
+    "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

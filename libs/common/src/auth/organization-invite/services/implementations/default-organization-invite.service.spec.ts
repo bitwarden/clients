@@ -4,9 +4,6 @@ import { BehaviorSubject, firstValueFrom } from "rxjs";
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
 import { OrganizationUserApiService } from "@bitwarden/admin-console/common";
-// This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
-// eslint-disable-next-line no-restricted-imports
-import { LogoutService } from "@bitwarden/auth/common";
 import { newGuid } from "@bitwarden/guid";
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
@@ -14,6 +11,7 @@ import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, EncString, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { OrganizationInviteLinkApiService } from "@bitwarden/organization-invite-link";
+import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
 import { FakeGlobalStateProvider } from "../../../../../spec";
@@ -26,15 +24,14 @@ import { MasterPasswordPolicyOptions } from "../../../../admin-console/models/do
 import { Policy } from "../../../../admin-console/models/domain/policy";
 import { ResetPasswordPolicyOptions } from "../../../../admin-console/models/domain/reset-password-policy-options";
 import { OrganizationKeysResponse } from "../../../../admin-console/models/response/organization-keys.response";
-import { FeatureFlag } from "../../../../enums/feature-flag.enum";
 import { ErrorResponse } from "../../../../models/response/error.response";
-import { ConfigService } from "../../../../platform/abstractions/config/config.service";
 import { I18nService } from "../../../../platform/abstractions/i18n.service";
 import { LogService } from "../../../../platform/abstractions/log.service";
 import { Utils } from "../../../../platform/misc/utils";
 import { MockSdkService } from "../../../../platform/spec/mock-sdk.service";
 import { OrgKey } from "../../../../types/key";
 import { DeepLinkRedirectService } from "../../../deep-link-redirect";
+import { LogoutService } from "../../../logout";
 import { OrgInviteKind } from "../../enums/org-invite-kind.enum";
 import { DirectOrganizationInvite } from "../../models/direct-organization-invite";
 import { OpenOrganizationInvite } from "../../models/open-organization-invite";
@@ -59,7 +56,6 @@ describe("DefaultOrganizationInviteService", () => {
   let i18nService: MockProxy<I18nService>;
   let globalStateProvider: FakeGlobalStateProvider;
   let sdkService: MockSdkService;
-  let configService: MockProxy<ConfigService>;
   // Deep-mock chain returned by sdkService.client.auth.mockDeep().registration.mockDeep().
   let registrationClient: any;
   let deepLinkRedirectService: MockProxy<DeepLinkRedirectService>;
@@ -79,7 +75,6 @@ describe("DefaultOrganizationInviteService", () => {
     i18nService = mock();
     globalStateProvider = new FakeGlobalStateProvider();
     sdkService = new MockSdkService();
-    configService = mock();
     // Prime the deep-mock chain the service walks at seal/unseal time
     // (client.auth().registration()) so tests can inspect calls on the same mock instance.
     registrationClient = sdkService.client.auth.mockDeep().registration.mockDeep();
@@ -100,7 +95,6 @@ describe("DefaultOrganizationInviteService", () => {
       i18nService,
       globalStateProvider,
       sdkService,
-      configService,
       deepLinkRedirectService,
     );
   });
@@ -230,7 +224,10 @@ describe("DefaultOrganizationInviteService", () => {
 
       expect(result).toBe(true);
       expect(organizationUserApiService.postOrganizationUserAcceptInit).toHaveBeenCalled();
-      expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(activeUserId);
+      expect(legacyCompatKeyService.makeOrgKey).toHaveBeenCalledWith(
+        activeUserId,
+        UnsignedSharedKeyNamespace.OrganizationKey,
+      );
       expect(legacyCompatKeyService.makeKeyPair).toHaveBeenCalledWith(mockOrgKey);
       expect(apiService.refreshIdentityToken).toHaveBeenCalled();
       expect(organizationUserApiService.postOrganizationUserAccept).not.toHaveBeenCalled();
@@ -239,7 +236,7 @@ describe("DefaultOrganizationInviteService", () => {
       expect(stored).toBeNull();
     });
 
-    it("names the default collection using the collection terminology when the VFO1 flag is off", async () => {
+    it("names the default collection using the shared-folder terminology", async () => {
       legacyCompatKeyService.makeOrgKey.mockResolvedValue([
         { encryptedString: "string" } as EncString,
         "orgPrivateKey" as unknown as OrgKey,
@@ -249,7 +246,6 @@ describe("DefaultOrganizationInviteService", () => {
         { encryptedString: "string" } as EncString,
       ]);
       encryptService.encryptString.mockResolvedValue({ encryptedString: "string" } as EncString);
-      configService.getFeatureFlag.mockResolvedValue(false);
 
       await sut.validateAndAcceptDirectOrgInvite(
         createOrgInvite({ initOrganization: true }),
@@ -257,29 +253,6 @@ describe("DefaultOrganizationInviteService", () => {
         acceptOrgUrl,
       );
 
-      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.VFO1Foundation);
-      expect(i18nService.t).toHaveBeenCalledWith("defaultCollection");
-    });
-
-    it("names the default collection using the shared-folder terminology when the VFO1 flag is on", async () => {
-      legacyCompatKeyService.makeOrgKey.mockResolvedValue([
-        { encryptedString: "string" } as EncString,
-        "orgPrivateKey" as unknown as OrgKey,
-      ]);
-      legacyCompatKeyService.makeKeyPair.mockResolvedValue([
-        "orgPublicKey",
-        { encryptedString: "string" } as EncString,
-      ]);
-      encryptService.encryptString.mockResolvedValue({ encryptedString: "string" } as EncString);
-      configService.getFeatureFlag.mockResolvedValue(true);
-
-      await sut.validateAndAcceptDirectOrgInvite(
-        createOrgInvite({ initOrganization: true }),
-        activeUserId,
-        acceptOrgUrl,
-      );
-
-      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.VFO1Foundation);
       expect(i18nService.t).toHaveBeenCalledWith("defaultSharedFolder");
     });
 
@@ -461,6 +434,7 @@ describe("DefaultOrganizationInviteService", () => {
       expect(encryptService.encapsulateKeyUnsigned).toHaveBeenCalledWith(
         { key: "userKey" },
         Utils.fromB64ToArray("publicKey"),
+        UnsignedSharedKeyNamespace.AccountRecovery,
       );
       expect(organizationUserApiService.postOrganizationUserAccept).toHaveBeenCalled();
       expect(organizationUserApiService.postOrganizationUserAcceptInit).not.toHaveBeenCalled();
@@ -768,20 +742,18 @@ describe("DefaultOrganizationInviteService", () => {
     const activeUserId = newGuid() as UserId;
     const organizationId = newGuid();
     // Callers pass their current page URL so the deep-link guard can replay
-    // it after re-auth on the MP-policy detour. Value is opaque to the SUT.
+    // it after re-authentication. Value is opaque to the SUT.
     const acceptOrgUrl = "/join/orgId/link-code?key=xyz";
-    // Deep-mock chain returned by userClient.invite_link.mockDeep(); holds
+    // Deep-mock chain returned by userClient.invite_link.mockDeep().user.mockDeep(); holds
     // .accept_and_optionally_confirm which our implementation calls.
     let inviteLinkClient: any;
 
     beforeEach(() => {
       const userClient = sdkService.simulate.userLogin(activeUserId);
-      inviteLinkClient = userClient.invite_link.mockDeep();
+      inviteLinkClient = userClient.invite_link.mockDeep().user.mockDeep();
       inviteLinkClient.accept_and_optionally_confirm.mockResolvedValue(undefined);
-      // Default: no MP-policy detour, no AR auto-enroll, VFO1 off. Individual tests
-      // override.
+      // Default: no org policies, no AR auto-enroll. Individual tests override.
       policyApiService.getPoliciesByInviteLinkCode.mockResolvedValue([]);
-      configService.getFeatureFlag.mockResolvedValue(false);
       i18nService.t.mockImplementation((key: string) => key);
     });
 
@@ -831,8 +803,13 @@ describe("DefaultOrganizationInviteService", () => {
       return err;
     };
 
+    // Mirrors the server's `EmailNotVerified` error message.
+    const emailNotVerifiedMessage =
+      "You must verify your email address before joining an organization.";
+
     it("returns accepted, calls the SDK with the expected args, refreshes the identity token, and clears any stashed invite on success", async () => {
       const open = createOpenOrgInvite({ organizationId });
+      await sut.setOrganizationInvite(open);
 
       const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
 
@@ -841,7 +818,7 @@ describe("DefaultOrganizationInviteService", () => {
         organizationId,
         open.inviteLinkCode,
         open.inviteKey,
-        "defaultCollection",
+        "defaultSharedFolder",
         false,
       );
       expect(apiService.refreshIdentityToken).toHaveBeenCalled();
@@ -850,6 +827,7 @@ describe("DefaultOrganizationInviteService", () => {
 
     it("passes enrollIntoAccountRecovery=true when the org's ResetPassword policy has auto-enroll enabled", async () => {
       const open = createOpenOrgInvite({ organizationId });
+      await sut.setOrganizationInvite(open);
       policyApiService.getPoliciesByInviteLinkCode.mockResolvedValue([
         { type: PolicyType.ResetPassword, enabled: true } as Policy,
       ]);
@@ -864,13 +842,14 @@ describe("DefaultOrganizationInviteService", () => {
         organizationId,
         open.inviteLinkCode,
         open.inviteKey,
-        "defaultCollection",
+        "defaultSharedFolder",
         true,
       );
     });
 
     it("passes enrollIntoAccountRecovery=false when the ResetPassword policy exists but autoEnrollEnabled is false", async () => {
       const open = createOpenOrgInvite({ organizationId });
+      await sut.setOrganizationInvite(open);
       policyApiService.getPoliciesByInviteLinkCode.mockResolvedValue([
         { type: PolicyType.ResetPassword, enabled: true } as Policy,
       ]);
@@ -890,16 +869,12 @@ describe("DefaultOrganizationInviteService", () => {
       );
     });
 
-    it("passes defaultSharedFolder as the default collection name when the VFO1 flag is on", async () => {
-      configService.getFeatureFlag.mockImplementation(async (flag) =>
-        flag === FeatureFlag.VFO1Foundation ? true : false,
-      );
+    it("passes defaultSharedFolder as the default collection name", async () => {
       const open = createOpenOrgInvite({ organizationId });
+      await sut.setOrganizationInvite(open);
 
       await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
 
-      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.VFO1Foundation);
-      expect(i18nService.t).toHaveBeenCalledWith("defaultSharedFolder");
       expect(inviteLinkClient.accept_and_optionally_confirm).toHaveBeenCalledWith(
         organizationId,
         expect.any(String),
@@ -909,66 +884,78 @@ describe("DefaultOrganizationInviteService", () => {
       );
     });
 
-    it("returns stashed-for-mp-policy-detour and does not call the SDK when the org enforces an unsatisfied MP policy", async () => {
-      const open = createOpenOrgInvite({ organizationId });
-      policyApiService.getPoliciesByInviteLinkCode.mockResolvedValue([
-        { type: PolicyType.MasterPassword, enabled: true } as Policy,
-      ]);
-
-      const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
-
-      expect(result).toEqual({ kind: "stashed-for-mp-policy-detour" });
+    /**
+     * Asserts the re-authentication outcome: the invite is stashed, the post-auth URL is
+     * persisted before logout (so logout side effects cannot wipe it), the user is logged
+     * out, and the SDK accept never runs.
+     */
+    const expectStashedForReauthentication = async (
+      result: OpenOrgInviteAcceptResult,
+      open: OpenOrganizationInvite,
+    ) => {
+      expect(result).toEqual({ kind: "stashed-for-reauthentication" });
+      expect(await sut.getOrganizationInvite()).toEqual(open);
+      expect(deepLinkRedirectService.persistPostLoginRedirectUrl).toHaveBeenCalledWith(
+        acceptOrgUrl,
+      );
       expect(logoutService.logout).toHaveBeenCalledWith(
         activeUserId,
-        "masterPasswordPolicyEnforcement",
+        "openOrgInviteOpenedInAuthenticatedSession",
       );
-      expect(deepLinkRedirectService.persistPostLoginRedirectUrl).toHaveBeenCalledWith(
-        acceptOrgUrl,
-      );
-      // Persist must happen before logout so any state-clearing side effects of logout
-      // cannot wipe the URL the deep-link guard will replay after re-auth.
       expect(
         deepLinkRedirectService.persistPostLoginRedirectUrl.mock.invocationCallOrder[0],
       ).toBeLessThan(logoutService.logout.mock.invocationCallOrder[0]);
-      expect(await sut.getOrganizationInvite()).toEqual(open);
       expect(inviteLinkClient.accept_and_optionally_confirm).not.toHaveBeenCalled();
+    };
+
+    it("returns stashed-for-reauthentication when no invite is stashed and the org has no policies", async () => {
+      const open = createOpenOrgInvite({ organizationId });
+
+      const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
+
+      await expectStashedForReauthentication(result, open);
     });
 
-    it("fires the master-password-policy detour even when a direct invite is stashed", async () => {
-      // A stash of the opposite kind must not count as "policy already checked" for
-      // the incoming open org invite — different invites can't share a detour breadcrumb.
-      const stashedDirect = createOrgInvite();
-      await sut.setOrganizationInvite(stashedDirect);
+    it("returns stashed-for-reauthentication when no invite is stashed and the org enforces an MP policy", async () => {
       const open = createOpenOrgInvite({ organizationId });
       policyApiService.getPoliciesByInviteLinkCode.mockResolvedValue([
         { type: PolicyType.MasterPassword, enabled: true } as Policy,
       ]);
-      // Prime so that if the detour is (incorrectly) skipped, the accept path
-      // reaches a clean "accepted" outcome — makes the test failure read as
-      // "invite accepted when detour should have fired" rather than an unrelated
-      // NPE deeper in the accept path.
-      policyService.getResetPasswordPolicyOptions.mockReturnValue([
-        { autoEnrollEnabled: false } as ResetPasswordPolicyOptions,
-        false,
-      ]);
 
       const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
 
-      expect(result).toEqual({ kind: "stashed-for-mp-policy-detour" });
-      expect(logoutService.logout).toHaveBeenCalled();
-      expect(deepLinkRedirectService.persistPostLoginRedirectUrl).toHaveBeenCalledWith(
-        acceptOrgUrl,
-      );
-      expect(
-        deepLinkRedirectService.persistPostLoginRedirectUrl.mock.invocationCallOrder[0],
-      ).toBeLessThan(logoutService.logout.mock.invocationCallOrder[0]);
-      expect(await sut.getOrganizationInvite()).toEqual(open);
-      expect(inviteLinkClient.accept_and_optionally_confirm).not.toHaveBeenCalled();
+      await expectStashedForReauthentication(result, open);
     });
 
-    it("accepts when the org enforces an MP policy but a matching open org invite is already stashed", async () => {
+    it("returns stashed-for-reauthentication when only a direct invite is stashed", async () => {
+      // A stash of the opposite kind must not count as a stash for the incoming open invite.
+      await sut.setOrganizationInvite(createOrgInvite());
       const open = createOpenOrgInvite({ organizationId });
-      // Pre-store the invite to indicate the user has already passed the MP policy check.
+
+      const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
+
+      await expectStashedForReauthentication(result, open);
+    });
+
+    it.each([
+      { mismatch: "inviteLinkCode", stashed: { inviteLinkCode: "different-link-code" } },
+      { mismatch: "organizationId", stashed: { organizationId: "different-org-id" } },
+    ])(
+      "returns stashed-for-reauthentication and replaces the stash when the stashed open invite has a different $mismatch",
+      async ({ stashed }) => {
+        await sut.setOrganizationInvite(createOpenOrgInvite({ organizationId, ...stashed }));
+        const open = createOpenOrgInvite({ organizationId });
+
+        const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
+
+        await expectStashedForReauthentication(result, open);
+      },
+    );
+
+    it("accepts when a matching open org invite is already stashed, even when the org enforces an MP policy", async () => {
+      const open = createOpenOrgInvite({ organizationId });
+      // The stash shows the user signed in from this invite's page, where login checked the
+      // org's MP policy.
       await sut.setOrganizationInvite(open);
       policyApiService.getPoliciesByInviteLinkCode.mockResolvedValue([
         { type: PolicyType.MasterPassword, enabled: true } as Policy,
@@ -982,29 +969,67 @@ describe("DefaultOrganizationInviteService", () => {
 
       expect(result).toEqual({ kind: "accepted" });
       expect(logoutService.logout).not.toHaveBeenCalled();
+      expect(deepLinkRedirectService.persistPostLoginRedirectUrl).not.toHaveBeenCalled();
       expect(inviteLinkClient.accept_and_optionally_confirm).toHaveBeenCalled();
       expect(await sut.getOrganizationInvite()).toBeNull();
     });
 
-    it("clears the stored open org invite when a master password policy check is required but the stored open invite's inviteLinkCode doesn't match the provided one", async () => {
-      const stashedOpen = createOpenOrgInvite({ inviteLinkCode: "different-link-code" });
-      const providedOpen = createOpenOrgInvite({ organizationId });
-      await sut.setOrganizationInvite(stashedOpen);
-      policyApiService.getPoliciesByInviteLinkCode.mockResolvedValue([
-        { type: PolicyType.MasterPassword, enabled: true } as Policy,
-      ]);
+    it("accepts on the retry after email-not-verified without re-authentication", async () => {
+      const open = createOpenOrgInvite({ organizationId });
+      await sut.setOrganizationInvite(open);
+      inviteLinkClient.accept_and_optionally_confirm
+        .mockRejectedValueOnce(makeSdkApiError(400, emailNotVerifiedMessage))
+        .mockResolvedValueOnce(undefined);
 
-      const result = await sut.acceptOpenOrgInvite(providedOpen, activeUserId, acceptOrgUrl);
+      const firstAcceptResult = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
+      const retryAcceptResult = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
 
-      expect(result).toEqual({ kind: "stashed-for-mp-policy-detour" });
-      expect(logoutService.logout).toHaveBeenCalled();
-      expect(await sut.getOrganizationInvite()).toEqual(providedOpen);
-      expect(inviteLinkClient.accept_and_optionally_confirm).not.toHaveBeenCalled();
+      expect(firstAcceptResult).toEqual({ kind: "email-not-verified" });
+      expect(retryAcceptResult).toEqual({ kind: "accepted" });
+      expect(logoutService.logout).not.toHaveBeenCalled();
+      expect(inviteLinkClient.accept_and_optionally_confirm).toHaveBeenCalledTimes(2);
+      expect(await sut.getOrganizationInvite()).toBeNull();
+    });
+
+    it("accepts when the stashed open invite matches organizationId and inviteLinkCode but has a different organizationName", async () => {
+      // The stash and the incoming invite come from separate status fetches, so fields
+      // other than the invite's identity can differ (e.g., the org was renamed in between).
+      await sut.setOrganizationInvite(
+        createOpenOrgInvite({ organizationId, organizationName: "Old name" }),
+      );
+      const open = createOpenOrgInvite({ organizationId, organizationName: "New name" });
+
+      const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
+
+      expect(result).toEqual({ kind: "accepted" });
+      expect(logoutService.logout).not.toHaveBeenCalled();
+      expect(inviteLinkClient.accept_and_optionally_confirm).toHaveBeenCalledTimes(1);
+    });
+
+    it("returns stashed-for-reauthentication on a later call after a failed accept clears the stash", async () => {
+      const open = createOpenOrgInvite({ organizationId });
+      await sut.setOrganizationInvite(open);
+      inviteLinkClient.accept_and_optionally_confirm.mockRejectedValueOnce(
+        makeSdkError("OrganizationHasNoAvailableSeats", "sdk english message"),
+      );
+
+      const failedAcceptResult = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
+      const laterResult = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
+
+      expect(failedAcceptResult).toEqual({ kind: "no-seats" });
+      expect(laterResult).toEqual({ kind: "stashed-for-reauthentication" });
+      expect(logoutService.logout).toHaveBeenCalledWith(
+        activeUserId,
+        "openOrgInviteOpenedInAuthenticatedSession",
+      );
+      expect(await sut.getOrganizationInvite()).toEqual(open);
+      expect(inviteLinkClient.accept_and_optionally_confirm).toHaveBeenCalledTimes(1);
     });
 
     /**
      * Classifier cases — each rejection maps to a kind on {@link OpenOrgInviteAcceptResult}.
-     * The 400-branch server messages mirror the strings defined in
+     * Typed SDK variants map straight to a kind. The `Api` variant carries the legacy
+     * server error body, whose 400-branch messages mirror the strings defined in
      * `server/src/Core/AdminConsole/OrganizationFeatures/InviteLinks/Errors.cs` (and the
      * sibling AcceptMembership/AutoConfirmUser/SingleOrganizationPolicy error files); a
      * copy change on the server fails the corresponding test here alongside the
@@ -1013,9 +1038,10 @@ describe("DefaultOrganizationInviteService", () => {
     describe("classifies accept-endpoint rejections", () => {
       const runWithRejection = async (err: unknown) => {
         const open = createOpenOrgInvite({ organizationId });
-        // Pre-stash so every rejection case proves the catch-block clear happened
-        // (asserted below) alongside its classifier result — a per-branch refactor
-        // that drops the clear on any variant then fails its row.
+        // Pre-stash so every rejection case routed through this helper proves the
+        // catch-block clear happened (asserted below) alongside its classifier result —
+        // a per-branch refactor that drops the clear on any variant then fails its row.
+        // `email-not-verified` keeps the stash, so its case does not use this helper.
         await sut.setOrganizationInvite(open);
         inviteLinkClient.accept_and_optionally_confirm.mockRejectedValue(err);
         const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
@@ -1081,12 +1107,6 @@ describe("DefaultOrganizationInviteService", () => {
           expectedKind: "two-factor-required",
         },
         {
-          serverErrorName: "UserEmailNotVerified",
-          statusCode: 400,
-          message: "You must verify your email address before joining an organization.",
-          expectedKind: "email-not-verified",
-        },
-        {
           serverErrorName: "UserIsAMemberOfAnotherOrganization",
           statusCode: 400,
           message:
@@ -1139,6 +1159,107 @@ describe("DefaultOrganizationInviteService", () => {
           expect(result).toEqual({ kind: expectedKind });
         },
       );
+
+      it.each([
+        {
+          rejection: "the legacy Api error",
+          err: () => makeSdkApiError(400, emailNotVerifiedMessage),
+        },
+        {
+          rejection: "the typed SDK variant EmailNotVerified",
+          err: () => makeSdkError("EmailNotVerified", "sdk english message"),
+        },
+      ])(
+        "returns email-not-verified for $rejection and keeps the stashed open invite",
+        async ({ err }) => {
+          const open = createOpenOrgInvite({ organizationId });
+          await sut.setOrganizationInvite(open);
+          inviteLinkClient.accept_and_optionally_confirm.mockRejectedValue(err());
+
+          const result = await sut.acceptOpenOrgInvite(open, activeUserId, acceptOrgUrl);
+
+          expect(result).toEqual({ kind: "email-not-verified" });
+          expect(await sut.getOrganizationInvite()).toEqual(open);
+        },
+      );
+
+      it.each<{
+        variant: string;
+        expectedKind: OpenOrgInviteAcceptResult["kind"];
+      }>([
+        { variant: "RecoveryKeyMismatch", expectedKind: "recovery-key-mismatch" },
+        { variant: "LinkNotFound", expectedKind: "link-not-found" },
+        { variant: "InviteLinkNotAvailable", expectedKind: "plan-not-supported" },
+        { variant: "EmailDomainNotAllowed", expectedKind: "email-domain-not-allowed" },
+        { variant: "ProviderUsersCannotJoin", expectedKind: "provider-users-disallowed" },
+        { variant: "OrganizationAccessRevoked", expectedKind: "org-access-revoked" },
+        { variant: "AlreadyOrganizationMember", expectedKind: "already-member" },
+        { variant: "OrganizationHasNoAvailableSeats", expectedKind: "no-seats" },
+        { variant: "SeatAddFailed", expectedKind: "no-seats" },
+        { variant: "ResetPasswordKeyRequired", expectedKind: "reset-password-key-required" },
+        {
+          variant: "MemberOfAnotherOrganization",
+          expectedKind: "single-org-policy-violation-target-org",
+        },
+        {
+          variant: "SingleOrganizationPolicy",
+          expectedKind: "single-org-policy-violation-other-org",
+        },
+        {
+          variant: "AutoConfirmPolicyViolationTargetOrg",
+          expectedKind: "auto-confirm-policy-violation-target-org",
+        },
+        {
+          variant: "AutoConfirmPolicyViolationOtherOrg",
+          expectedKind: "auto-confirm-policy-violation-other-org",
+        },
+        { variant: "TwoFactorRequiredForMembership", expectedKind: "two-factor-required" },
+        {
+          variant: "OnlyOneFreeOrganizationAdminAllowed",
+          expectedKind: "free-admin-limit-reached",
+        },
+      ])(
+        "classifies the typed SDK variant $variant as $expectedKind",
+        async ({ variant, expectedKind }) => {
+          const result = await runWithRejection(makeSdkError(variant, "sdk english message"));
+          expect(result).toEqual({ kind: expectedKind });
+        },
+      );
+
+      it("returns unexpected with the server's detail text for the SDK Unknown variant", async () => {
+        const result = await runWithRejection(
+          makeSdkError("Unknown", "The server's detail for a code this SDK doesn't know"),
+        );
+        expect(result).toEqual({
+          kind: "unexpected",
+          errorMessage: "The server's detail for a code this SDK doesn't know",
+        });
+      });
+
+      it("returns unexpected for the SDK InviteLinkConfirmationNotSupported variant", async () => {
+        const result = await runWithRejection(
+          makeSdkError(
+            "InviteLinkConfirmationNotSupported",
+            "The invite link does not support confirmation",
+          ),
+        );
+        expect(result).toEqual({
+          kind: "unexpected",
+          errorMessage: "The invite link does not support confirmation",
+        });
+      });
+
+      it("returns unexpected for the SDK ParseFailure variant", async () => {
+        const result = await runWithRejection(
+          makeSdkError("ParseFailure", "Failed to parse `code`"),
+        );
+        expect(result).toEqual({ kind: "unexpected", errorMessage: "Failed to parse `code`" });
+      });
+
+      it("returns unexpected for a variant a future SDK version adds", async () => {
+        const result = await runWithRejection(makeSdkError("SomeFutureVariant", "future error"));
+        expect(result).toEqual({ kind: "unexpected", errorMessage: "future error" });
+      });
 
       it("returns recovery-key-mismatch for the SDK-native RecoveryKeyMismatch variant", async () => {
         const result = await runWithRejection(
@@ -1209,7 +1330,7 @@ describe("DefaultOrganizationInviteService", () => {
         // Body extraction is delimited by first `{` / last `}` so a trailing suffix
         // outside those braces doesn't derail classification.
         const body = JSON.stringify({
-          message: "You must verify your email address before joining an organization.",
+          message: "Your organization's plan does not support invite links.",
           validationErrors: null,
           exceptionMessage: null,
           exceptionStackTrace: null,
@@ -1218,7 +1339,7 @@ describe("DefaultOrganizationInviteService", () => {
         });
         const err = makeSdkApiErrorWithRawBody(400, `${body} (trailing suffix)`);
         const result = await runWithRejection(err);
-        expect(result).toEqual({ kind: "email-not-verified" });
+        expect(result).toEqual({ kind: "plan-not-supported" });
       });
 
       it("returns unexpected for non-SDK Error throws (network layer, unrelated exception)", async () => {
@@ -1548,7 +1669,6 @@ describe("DefaultOrganizationInviteService", () => {
       });
 
       it("overwrites an existing entry for the same email without touching others", async () => {
-        configService.getFeatureFlag.mockResolvedValue(true);
         await writeRecord({
           "user@example.com": { highEntropySecret: "old-hes", createdAtMs: NOW - 60_000 },
           "other@example.com": { highEntropySecret: "keep", createdAtMs: NOW - 60_000 },
@@ -1654,7 +1774,6 @@ describe("DefaultOrganizationInviteService", () => {
       // server-canonicalized account email.
 
       it("sealOpenOrgInvite writes under the normalized email key", async () => {
-        configService.getFeatureFlag.mockResolvedValue(true);
         registrationClient.seal_open_org_invite_data.mockReturnValue({
           sealedData: "sealed-blob",
           highEntropySecret: "hes-abc",

@@ -3,6 +3,7 @@
   bit-dialog
   dialogSize="large"
   [title]="'settingsTitle' | i18n: currentUserEmail()"
+  data-testid="settings-dialog"
 >
   <ng-container bitDialogContent>
     <bit-tab-group>
@@ -17,7 +18,12 @@
 
         @if (pinEnabled() || form.value.pin) {
           <bit-form-control class="tw-mt-4">
-            <input type="checkbox" bitCheckbox formControlName="pin" />
+            <input
+              type="checkbox"
+              bitCheckbox
+              formControlName="pin"
+              data-testid="settings-pin-checkbox"
+            />
             <bit-label>{{ "unlockWithPin" | i18n }}</bit-label>
           </bit-form-control>
         }
@@ -137,17 +143,27 @@
         }
 
         @if (showEnableAutotype()) {
-          <bit-form-control>
+          <bit-form-control
+            (click)="openAutotypeUpgradeNudge(form.controls.enableAutotype, $event)"
+          >
             <input
               type="checkbox"
               bitCheckbox
+              class="disabled:tw-pointer-events-none"
               formControlName="enableAutotype"
               (change)="saveEnableAutotype()"
             />
             <bit-label>
               <span class="tw-flex tw-items-center tw-gap-2">
-                {{ "enableAutotypeShortcutPreview" | i18n }}
-                <code>{{ form.value.autotypeShortcut }}</code>
+                @if (!featureBasedUpgradePaths()) {
+                  {{ "enableAutotypeShortcutPreview" | i18n }}
+                  <code>{{ form.value.autotypeShortcut }}</code>
+                } @else if (form.controls.enableAutotype.value) {
+                  {{ "enableAppAutofillShortcut" | i18n }}
+                  <code>{{ form.value.autotypeShortcut }}</code>
+                } @else {
+                  {{ "enableAppAutofill" | i18n }}
+                }
                 <app-premium-badge />
               </span>
             </bit-label>
@@ -170,17 +186,27 @@
         }
 
         @if (showEnableAutotypeGa()) {
-          <bit-form-control>
+          <bit-form-control
+            (click)="openAutotypeUpgradeNudge(form.controls.enableAutotypeGa, $event)"
+          >
             <input
               type="checkbox"
               bitCheckbox
+              class="disabled:tw-pointer-events-none"
               formControlName="enableAutotypeGa"
               (change)="saveEnableAutotypeGa()"
             />
             <bit-label>
               <span class="tw-flex tw-items-center tw-gap-2">
-                {{ "enableAutotypeGaShortcut" | i18n }}
-                <code>{{ form.value.autotypeGaShortcut }}</code>
+                @if (!featureBasedUpgradePaths()) {
+                  {{ "enableAutotypeGaShortcut" | i18n }}
+                  <code>{{ form.value.autotypeGaShortcut }}</code>
+                } @else if (form.controls.enableAutotypeGa.value) {
+                  {{ "enableAppAutofillShortcut" | i18n }}
+                  <code>{{ form.value.autotypeGaShortcut }}</code>
+                } @else {
+                  {{ "enableAppAutofill" | i18n }}
+                }
                 <app-premium-badge />
               </span>
             </bit-label>
@@ -219,6 +245,7 @@
             bitCheckbox
             formControlName="enableSshAgent"
             (change)="saveSshAgent()"
+            data-testid="settings-ssh-agent-checkbox"
           />
           <bit-label>{{ "enableSshAgent" | i18n }}</bit-label>
           <bit-hint>{{ "enableSshAgentDesc" | i18n }}</bit-hint>

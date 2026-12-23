@@ -3,15 +3,13 @@
 import { MockProxy, mock } from "jest-mock-extended";
 import { BehaviorSubject, from, of } from "rxjs";
 
-// This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
-// eslint-disable-next-line no-restricted-imports
-import { LogoutService } from "@bitwarden/auth/common";
 import { LockService, LockSource } from "@bitwarden/unlock";
 
 import { FakeAccountService, mockAccountServiceWith, mockAccountInfoWith } from "../../../../spec";
 import { AccountInfo } from "../../../auth/abstractions/account.service";
 import { AuthService } from "../../../auth/abstractions/auth.service";
 import { AuthenticationStatus } from "../../../auth/enums/authentication-status";
+import { LogoutService } from "../../../auth/logout";
 import { LogService } from "../../../platform/abstractions/log.service";
 import { PlatformUtilsService } from "../../../platform/abstractions/platform-utils.service";
 import { Utils } from "../../../platform/misc/utils";
@@ -227,6 +225,31 @@ describe("VaultTimeoutService", () => {
       },
     );
 
+    it("skips a check while the previous one still runs the timeout action", async () => {
+      setupAccounts(
+        {
+          1: {
+            authStatus: AuthenticationStatus.Unlocked,
+            isAuthenticated: true,
+            vaultTimeout: 0,
+            lastActive: new Date().getTime() - 10 * 1000,
+          },
+        },
+        { isViewFocused: false },
+      );
+      let finishLock: () => void;
+      lockService.lock.mockReturnValue(new Promise<void>((resolve) => (finishLock = resolve)));
+
+      const first = vaultTimeoutService.checkVaultTimeout();
+      await new Promise(process.nextTick);
+      const second = vaultTimeoutService.checkVaultTimeout();
+      await new Promise(process.nextTick);
+      finishLock();
+      await Promise.all([first, second]);
+
+      expect(lockService.lock).toHaveBeenCalledTimes(1);
+    });
+
     it("should lock an account that isn't active and has immediate as their timeout when view is not open", async () => {
       // Arrange
       setupAccounts(
@@ -255,6 +278,24 @@ describe("VaultTimeoutService", () => {
       // Assert
       expectUserToHaveLocked("1");
       expectNoAction("2");
+    });
+
+    it("does not lock an account with immediate timeout within 10 seconds", async () => {
+      setupAccounts(
+        {
+          1: {
+            authStatus: AuthenticationStatus.Unlocked,
+            isAuthenticated: true,
+            vaultTimeout: 0,
+            lastActive: new Date().getTime() - 5 * 1000,
+          },
+        },
+        { isViewFocused: false },
+      );
+
+      await vaultTimeoutService.checkVaultTimeout();
+
+      expectNoAction("1");
     });
 
     it("should run action on an account that hasn't been active for greater than 1 minute and has a vault timeout for 1 minutes", async () => {

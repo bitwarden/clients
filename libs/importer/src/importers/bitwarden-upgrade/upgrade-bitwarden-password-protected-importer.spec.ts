@@ -2,7 +2,9 @@ import { mock, MockProxy } from "jest-mock-extended";
 import { of } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { mockAccountInfoWith } from "@bitwarden/common/spec";
 import { emptyGuid, OrganizationId } from "@bitwarden/common/types/guid";
@@ -32,6 +34,7 @@ describe("UpgradeBitwardenPasswordProtectedImporter", () => {
   let cipherService: MockProxy<CipherService>;
   let keyGenerationService: MockProxy<KeyGenerationService>;
   let accountService: MockProxy<AccountService>;
+  let configService: MockProxy<ConfigService>;
   const password = Utils.newGuid();
   const promptForPassword_callback = async () => {
     return password;
@@ -44,6 +47,8 @@ describe("UpgradeBitwardenPasswordProtectedImporter", () => {
     cipherService = mock<CipherService>();
     keyGenerationService = mock<KeyGenerationService>();
     accountService = mock<AccountService>();
+    configService = mock<ConfigService>();
+    configService.getFeatureFlag.mockResolvedValue(false);
 
     accountService.activeAccount$ = of({
       id: emptyGuid as UserId,
@@ -81,6 +86,8 @@ describe("UpgradeBitwardenPasswordProtectedImporter", () => {
       keyGenerationService,
       accountService,
       promptForPassword_callback,
+      configService,
+      mock<LogService>(),
     );
   });
 
@@ -124,6 +131,8 @@ describe("UpgradeBitwardenPasswordProtectedImporter", () => {
         keyGenerationService,
         accountService,
         promptForPassword_callback,
+        configService,
+        mock<LogService>(),
       );
     });
 

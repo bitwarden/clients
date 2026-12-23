@@ -1,9 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
 
-import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
-import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
-
+import { ButtonGroupComponent } from "../../../button-group";
 import { DialogService } from "../../../dialog";
 import { KitchenSinkSharedModule } from "../kitchen-sink-shared.module";
 
@@ -13,7 +10,6 @@ import {
   KitchenSinkDialogWithAutofocusComponent,
 } from "./kitchen-sink-main.component";
 import { KitchenSinkTableV2Component } from "./kitchen-sink-table-v2.component";
-import { KitchenSinkTableComponent } from "./kitchen-sink-table.component";
 import { KitchenSinkToggleListComponent } from "./kitchen-sink-toggle-list.component";
 import { KitchenSinkTourService } from "./kitchen-sink-tour.service";
 
@@ -22,7 +18,7 @@ import { KitchenSinkTourService } from "./kitchen-sink-tour.service";
   selector: "bit-kitchen-sink-vault",
   imports: [
     KitchenSinkSharedModule,
-    KitchenSinkTableComponent,
+    ButtonGroupComponent,
     KitchenSinkTableV2Component,
     KitchenSinkToggleListComponent,
     KitchenSinkFormComponent,
@@ -30,25 +26,26 @@ import { KitchenSinkTourService } from "./kitchen-sink-tour.service";
   template: `
     <bit-section>
       <h2 bitTypography="h2" class="tw-mb-6">Table Example</h2>
-      @if (vfo1Enabled()) {
-        <bit-kitchen-sink-table-v2></bit-kitchen-sink-table-v2>
-      } @else {
-        <bit-kitchen-sink-table></bit-kitchen-sink-table>
-      }
+      <bit-kitchen-sink-table-v2></bit-kitchen-sink-table-v2>
 
-      <button
-        type="button"
-        bitButton
-        (click)="openDialog()"
-        [bitPopoverAnchorFor]="tourStep2"
-        [popoverOpen]="tourService.tourStep() === 2"
-        [spotlight]="true"
-        [position]="'below-start'"
-      >
-        Open Dialog
-      </button>
-      <button type="button" bitButton (click)="openDrawer()">Open Drawer</button>
-      <button type="button" bitButton [bitMenuTriggerFor]="focusMenu">Open Dialog from Menu</button>
+      <bit-button-group class="tw-mt-4" orientation="auto">
+        <button
+          type="button"
+          bitButton
+          (click)="openDialog()"
+          [bitPopoverAnchorFor]="tourStep2"
+          [popoverOpen]="tourService.tourStep() === 2"
+          [spotlight]="true"
+          [position]="'below-start'"
+        >
+          Open Dialog
+        </button>
+        <button type="button" bitButton (click)="openDrawer()">Open Drawer</button>
+        <button type="button" bitButton [bitMenuTriggerFor]="focusMenu">
+          Open Dialog from Menu
+        </button>
+        <button bitButton type="button" (click)="tourService.startTour()">Start Tour</button>
+      </bit-button-group>
       <bit-menu #focusMenu>
         <button type="button" bitMenuItem (click)="openDialog()">Open Dialog</button>
         <button type="button" bitMenuItem (click)="openDialogWithAutofocus()">
@@ -56,7 +53,6 @@ import { KitchenSinkTourService } from "./kitchen-sink-tour.service";
         </button>
         <button type="button" bitMenuItem (click)="openSimpleDialog()">Open Simple Dialog</button>
       </bit-menu>
-      <button bitButton type="button" (click)="tourService.startTour()">Start Tour</button>
     </bit-section>
     <bit-section>
       <h2 bitTypography="h2" class="tw-mb-6">Companies using Bitwarden</h2>
@@ -107,13 +103,6 @@ import { KitchenSinkTourService } from "./kitchen-sink-tour.service";
 export class KitchenSinkVaultComponent {
   protected readonly dialogService = inject(DialogService);
   protected readonly tourService = inject(KitchenSinkTourService);
-  private readonly configService = inject(ConfigService);
-
-  // remove when VFO1 flag is removed
-  protected readonly vfo1Enabled = toSignal(
-    this.configService.getFeatureFlag$(FeatureFlag.VFO1Foundation),
-    { initialValue: false },
-  );
 
   openDialog() {
     this.dialogService.open(KitchenSinkDialogComponent);

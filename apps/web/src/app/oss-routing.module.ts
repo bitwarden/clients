@@ -1,6 +1,6 @@
 import { inject, NgModule } from "@angular/core";
-import { Route, Router, RouterModule, Routes } from "@angular/router";
-import { map, switchMap } from "rxjs";
+import { LoadChildrenCallback, Route, RouterModule, Routes } from "@angular/router";
+import { map } from "rxjs";
 
 import { organizationPolicyGuard } from "@bitwarden/angular/admin-console/guards";
 import { AuthenticationTimeoutComponent } from "@bitwarden/angular/auth/components/authentication-timeout.component";
@@ -16,6 +16,13 @@ import {
 import { LoginViaWebAuthnComponent } from "@bitwarden/angular/auth/login-via-webauthn/login-via-webauthn.component";
 import { ChangePasswordComponent } from "@bitwarden/angular/auth/password-management/change-password";
 import { SetInitialPasswordComponent } from "@bitwarden/angular/auth/password-management/set-initial-password/set-initial-password.component";
+import {
+  RegistrationFinishComponent,
+  RegistrationStartComponent,
+  RegistrationStartSecondaryComponent,
+  RegistrationStartSecondaryComponentData,
+  RegistrationLinkExpiredComponent,
+} from "@bitwarden/angular/auth/registration";
 import { canAccessFeature } from "@bitwarden/angular/platform/guard/feature-flag.guard";
 import {
   DevicesIcon,
@@ -36,11 +43,6 @@ import {
 } from "@bitwarden/assets/svg";
 import {
   PasswordHintComponent,
-  RegistrationFinishComponent,
-  RegistrationStartComponent,
-  RegistrationStartSecondaryComponent,
-  RegistrationStartSecondaryComponentData,
-  RegistrationLinkExpiredComponent,
   LoginComponent,
   LoginSecondaryContentComponent,
   LoginViaAuthRequestComponent,
@@ -55,8 +57,15 @@ import { PolicyType } from "@bitwarden/common/admin-console/enums";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { AnonLayoutWrapperComponent, AnonLayoutWrapperData } from "@bitwarden/components";
-import { canActivateImportType } from "@bitwarden/importer-ui";
+import { canActivateImportType, IMPORT_DESTINATION_ROUTE_PATH } from "@bitwarden/importer-ui";
 import { LockComponent, RemovePasswordComponent } from "@bitwarden/key-management-ui";
+import {
+  FOLDER_ID_PARAM,
+  FOLDERS_ROUTE,
+  vaultFilterRestoreGuard,
+  vaultScopeGuard,
+  type VaultScopeRouteData,
+} from "@bitwarden/vault";
 import { premiumInterestRedirectGuard } from "@bitwarden/web-vault/app/vault/guards/premium-interest-redirect/premium-interest-redirect.guard";
 
 import { flagEnabled, Flags } from "../utils/flags";
@@ -92,6 +101,7 @@ import { DataRecoveryComponent } from "./key-management/data-recovery/data-recov
 import { ConfirmKeyConnectorDomainComponent } from "./key-management/key-connector/confirm-key-connector-domain.component";
 import { FrontendLayoutComponent } from "./layouts/frontend-layout.component";
 import { UserLayoutComponent } from "./layouts/user-layout.component";
+import { PAM_ROUTES } from "./pam/pam-routes.token";
 import { RequestSMAccessComponent } from "./secrets-manager/secrets-manager-landing/request-sm-access.component";
 import { SMLandingComponent } from "./secrets-manager/secrets-manager-landing/sm-landing.component";
 import { AppearanceComponent } from "./settings/appearance.component";
@@ -626,6 +636,18 @@ const routes: Routes = [
         } satisfies AnonLayoutWrapperData,
       },
       {
+        path: "privileged-controls-trial-initiation",
+        canActivate: [unauthGuardFn()],
+        component: CompleteTrialInitiationComponent,
+        resolve: {
+          pageTitle: freeTrialTextResolver,
+        },
+        data: {
+          maxWidth: "3xl",
+          pageIcon: BusinessWelcome,
+        } satisfies AnonLayoutWrapperData,
+      },
+      {
         path: "browser-extension-prompt",
         data: {
           pageIcon: BrowserExtensionIcon,
@@ -687,26 +709,23 @@ const routes: Routes = [
         loadChildren: () => VaultModule,
       },
       {
+        // A child of the shared user shell, since a second layout instance would re-base the side
+        // nav's relative routerLinks.
+        path: "pam",
+        canMatch: [() => inject(PAM_ROUTES, { optional: true }) != null],
+        canActivate: [canAccessFeature(FeatureFlag.Pam)],
+        // inject() infers `unknown` from a SafeInjectionToken, hence the explicit type argument.
+        loadChildren: () => inject<LoadChildrenCallback>(PAM_ROUTES)(),
+      },
+      {
         path: "sends",
         component: SendComponent,
         data: { titleId: "send" } satisfies RouteDataProperties,
         canActivate: [
-          organizationPolicyGuard((userId, policyService, configService) =>
-            configService
-              .getFeatureFlag$(FeatureFlag.SendControls)
-              .pipe(
-                switchMap((sendControlsEnabled) =>
-                  sendControlsEnabled
-                    ? policyService
-                        .policiesByType$(PolicyType.SendControls, userId)
-                        .pipe(
-                          map((policies) => !policies?.some((p) => p.data?.disableSend === true)),
-                        )
-                    : policyService
-                        .policyAppliesToUser$(PolicyType.DisableSend, userId)
-                        .pipe(map((policyApplies) => !policyApplies)),
-                ),
-              ),
+          organizationPolicyGuard((userId, policyService, _configService) =>
+            policyService
+              .policiesByType$(PolicyType.SendControls, userId)
+              .pipe(map((policies) => !policies?.some((p) => p.data?.disableSend === true))),
           ),
         ],
         canDeactivate: [unsavedSendEditsGuard],
@@ -714,8 +733,16 @@ const routes: Routes = [
       {
         path: "folders",
         component: MyFoldersComponent,
-        canActivate: [canAccessFeature(FeatureFlag.VFO1Foundation, true, "/vault")],
         data: { titleId: "myFolders" } satisfies RouteDataProperties,
+      },
+      // One of the user's folders.
+      {
+        path: `${FOLDERS_ROUTE}/:${FOLDER_ID_PARAM}`,
+        loadComponent: () =>
+          import("./vault/individual-vault/vault.component").then((mod) => mod.VaultComponent),
+        canActivate: [vaultScopeGuard, vaultFilterRestoreGuard],
+        data: { titleId: "vaults", vaultFilterScope: true } satisfies RouteDataProperties &
+          VaultScopeRouteData,
       },
       {
         path: "sm-landing",
@@ -801,7 +828,6 @@ const routes: Routes = [
               import("./tools/vault-export/export-web.component").then(
                 (mod) => mod.ExportWebComponent,
               ),
-            canActivate: [canAccessFeature(FeatureFlag.VFO1Foundation)],
             data: {
               titleId: "exportNoun",
             } satisfies RouteDataProperties,
@@ -849,6 +875,17 @@ const routes: Routes = [
                   titleId: "importNoun",
                 } satisfies RouteDataProperties,
               },
+              {
+                path: IMPORT_DESTINATION_ROUTE_PATH,
+                canActivate: [canActivateImportType("/tools/import")],
+                loadComponent: () =>
+                  import("./tools/import/import-destination-web.component").then(
+                    (mod) => mod.ImportDestinationWebComponent,
+                  ),
+                data: {
+                  titleId: "importNoun",
+                } satisfies RouteDataProperties,
+              },
             ],
           },
           {
@@ -859,17 +896,7 @@ const routes: Routes = [
               titleId: "importNoun",
             } satisfies RouteDataProperties,
           },
-          {
-            path: "export",
-            loadComponent: () =>
-              import("./tools/vault-export/export-web.component").then(
-                (mod) => mod.ExportWebComponent,
-              ),
-            canActivate: [vfo1ConditionalRedirect],
-            data: {
-              titleId: "exportNoun",
-            } satisfies RouteDataProperties,
-          },
+          { path: "export", redirectTo: "/settings/export" },
           {
             path: "generator",
             component: CredentialGeneratorComponent,
@@ -884,7 +911,6 @@ const routes: Routes = [
       {
         path: "setup/families-for-enterprise",
         component: FamiliesForEnterpriseSetupComponent,
-        // Tab title is VFO1-gated: the legacy page keeps the default title until the switch.
         resolve: { title: sponsoredFamiliesTitleResolver },
       },
     ],
@@ -895,14 +921,6 @@ const routes: Routes = [
       import("./admin-console/organizations/organization.module").then((m) => m.OrganizationModule),
   },
 ];
-
-function vfo1ConditionalRedirect() {
-  const configService = inject(ConfigService);
-  const router = inject(Router);
-  return configService
-    .getFeatureFlag$(FeatureFlag.VFO1Foundation)
-    .pipe(map((isEnabled) => (isEnabled ? router.parseUrl("/settings/export") : true)));
-}
 
 @NgModule({
   imports: [

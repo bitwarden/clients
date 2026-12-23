@@ -15,6 +15,32 @@ import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { firstValueFrom, map, switchMap } from "rxjs";
 
 import { CollectionAdminService } from "@bitwarden/admin-console/common";
+import {
+  AccessRuleId,
+  AccessRuleView,
+  AccessCondition,
+  ACCESS_RULE_DESCRIPTION_MAX_LENGTH,
+  ACCESS_RULE_DURATION_PRESETS,
+  ACCESS_RULE_NAME_MAX_LENGTH,
+  accessRuleErrorMessageKey,
+  accessRuleToFormValue,
+  AccessRuleSdkService,
+  AccessRuleErrorField,
+  AccessRuleErrorOutcome,
+  classifyAccessRuleError,
+  conflictingCollectionIds,
+  DEFAULT_MAX_EXTENSION_DURATION_SECONDS,
+  EXTENSION_DURATION_OPTIONS,
+  formValueToRequest,
+  isAccessRuleNotFound,
+  isIpAllowlist,
+  isKnownAccessCondition,
+  NO_DURATION_CAP,
+  resolveCollectionNames,
+  snapToNearestAccessRuleDuration,
+  withStoredDurations,
+} from "@bitwarden/bit-pam";
+import { accessRuleDeleteConfirmOptions, DurationLongPipe } from "@bitwarden/bit-pam-components";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
@@ -48,31 +74,6 @@ import {
 import { isGuid } from "@bitwarden/guid";
 import { I18nPipe } from "@bitwarden/ui-common";
 
-import {
-  AccessRuleId,
-  AccessRuleView,
-  AccessCondition,
-  ACCESS_RULE_DESCRIPTION_MAX_LENGTH,
-  ACCESS_RULE_DURATION_PRESETS,
-  ACCESS_RULE_NAME_MAX_LENGTH,
-  accessRuleDeleteConfirmOptions,
-  accessRuleErrorMessageKey,
-  accessRuleToFormValue,
-  AccessRuleSdkService,
-  AccessRuleErrorField,
-  AccessRuleErrorOutcome,
-  classifyAccessRuleError,
-  conflictingCollectionIds,
-  DEFAULT_MAX_EXTENSION_DURATION_SECONDS,
-  EXTENSION_DURATION_OPTIONS,
-  formValueToRequest,
-  isAccessRuleNotFound,
-  isIpAllowlist,
-  isKnownAccessCondition,
-  NO_DURATION_CAP,
-  resolveCollectionNames,
-  snapToNearestAccessRuleDuration,
-} from "../..";
 import { GovernedCollectionsService } from "../../services/governed-collections.service";
 import { HasUnsavedChangesDialog } from "../../unsaved-changes.guard";
 import { ACCESS_RULE_TEMPLATES } from "../access-rule-templates";
@@ -114,6 +115,7 @@ import {
     SpinnerComponent,
     TypographyModule,
     I18nPipe,
+    DurationLongPipe,
     ContainerComponent,
   ],
 })
@@ -143,12 +145,22 @@ export class AccessRuleEditComponent implements HasUnsavedChangesDialog {
   protected readonly renaming = this.route.snapshot.queryParams.renaming != null;
 
   protected readonly editing = this.accessRuleId != null;
-  protected readonly durationOptions = ACCESS_RULE_DURATION_PRESETS;
-  protected readonly extensionDurationOptions = EXTENSION_DURATION_OPTIONS;
   protected readonly noDurationCap = NO_DURATION_CAP;
 
   /** Null while loading or in create mode. */
   protected readonly existing = signal<AccessRuleView | null>(null);
+
+  /** The presets plus the rule's stored durations, so one set outside them isn't snapped away. */
+  protected readonly durationOptions = computed(() =>
+    withStoredDurations(
+      ACCESS_RULE_DURATION_PRESETS,
+      this.existing()?.defaultLeaseDurationSeconds,
+      this.existing()?.maxLeaseDurationSeconds,
+    ),
+  );
+  protected readonly extensionDurationOptions = computed(() =>
+    withStoredDurations(EXTENSION_DURATION_OPTIONS, this.existing()?.maxExtensionDurationSeconds),
+  );
   protected readonly loading = signal(true);
 
   /**
@@ -219,10 +231,16 @@ export class AccessRuleEditComponent implements HasUnsavedChangesDialog {
   });
 
   /**
-   * Condition kinds this client doesn't model, carried through `submit()` unchanged so saving the
-   * rule doesn't drop them.
+   * Condition kinds this client doesn't model. The server only accepts kinds it knows, so a rule
+   * holding one can't be saved from here.
    */
   private readonly unknownConditions = signal<AccessCondition[]>([]);
+
+  /**
+   * Whether the rule holds a condition this client can't edit. The editor says so and withholds
+   * Save, rather than sending the rule into a certain server rejection.
+   */
+  protected readonly hasUnknownConditions = computed(() => this.unknownConditions().length > 0);
 
   private readonly allCollections = signal<{ id: string; name: string }[]>([]);
   private readonly allCollectionsLoading = signal(true);
@@ -389,7 +407,7 @@ export class AccessRuleEditComponent implements HasUnsavedChangesDialog {
       // rejection would go unseen.
       this.toastService.showToast({
         variant: "error",
-        message: this.i18nService.t("pamAccessRuleCollectionsLoadError"),
+        message: this.i18nService.t("pamAccessRuleSharedFoldersLoadError"),
       });
     } finally {
       this.allCollectionsLoading.set(false);
@@ -461,14 +479,14 @@ export class AccessRuleEditComponent implements HasUnsavedChangesDialog {
 
   /** Names the collections at fault, since the server reports only that a conflict exists. */
   private async fieldSaveErrorMessage(messageKey: string): Promise<string> {
-    if (messageKey !== "pamAccessRuleErrorCollectionsGoverned") {
+    if (messageKey !== "pamAccessRuleErrorSharedFoldersGoverned") {
       return this.i18nService.t(messageKey);
     }
 
     const names = await this.conflictingCollectionNames();
     return names.length === 0
       ? this.i18nService.t(messageKey)
-      : this.i18nService.t("pamAccessRuleErrorCollectionsGovernedNamed", names.join(", "));
+      : this.i18nService.t("pamAccessRuleErrorSharedFoldersGovernedNamed", names.join(", "));
   }
 
   /**
@@ -491,6 +509,9 @@ export class AccessRuleEditComponent implements HasUnsavedChangesDialog {
 
   protected readonly submit = async (): Promise<void> => {
     this.saveError.set(null);
+    if (this.hasUnknownConditions()) {
+      return;
+    }
     this.formGroup.markAllAsTouched();
     if (this.formGroup.invalid) {
       return;
@@ -544,9 +565,7 @@ export class AccessRuleEditComponent implements HasUnsavedChangesDialog {
       return;
     }
 
-    const confirmed = await this.dialogService.openSimpleDialog(
-      accessRuleDeleteConfirmOptions(existing.name),
-    );
+    const confirmed = await this.dialogService.openSimpleDialog(accessRuleDeleteConfirmOptions());
     if (!confirmed) {
       return;
     }

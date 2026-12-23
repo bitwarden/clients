@@ -10,13 +10,37 @@ import {
 
 import { DeviceType } from "../../../enums";
 import { OrganizationId, UserId } from "../../../types/guid";
-import { UserKey } from "../../../types/key";
 import { Rc } from "../../misc/reference-counting/rc";
 import { Utils } from "../../misc/utils";
 
 export class UserNotLoggedInError extends Error {
   constructor(userId: UserId) {
     super(`User (${userId}) is not logged in`);
+  }
+}
+
+/**
+ * Why the user's long-lived SDK client cannot take a push right now.
+ *
+ * - `locked`: the client holds no user key, or is still being created and will start locked.
+ * - `missing`: the user has no client, because the user logged out, the client was never created,
+ *   or its creation failed.
+ */
+export type SdkClientUnavailableReason = "locked" | "missing";
+
+/**
+ * The user's long-lived SDK client cannot take a push right now. Only thrown on the long-lived
+ * path. A caller that keeps the pushed data in state can catch it, because the client loads that
+ * state when it is created or unlocked.
+ */
+export class SdkClientUnavailableError extends Error {
+  constructor(
+    readonly userId: UserId,
+    readonly reason: SdkClientUnavailableReason,
+    readonly cause?: unknown,
+  ) {
+    super(`The SDK client of user (${userId}) is unavailable: ${reason}`);
+    this.name = "SdkClientUnavailableError";
   }
 }
 
@@ -138,12 +162,30 @@ export abstract class SdkService {
   abstract userClient$(userId: UserId): Observable<Rc<PasswordManagerClient>>;
 
   /**
+   * Whether the user's client can decrypt: user crypto initialized **and** organization keys applied.
+   * False from the start of an {@link unlock} until {@link setOrgKeys} completes it, and after
+   * {@link lock} or {@link logout}. Always true while the long-lived client rollout is off.
+   *
+   * The user key appearing in state is not a readiness signal: it is written partway through
+   * {@link unlock}, before {@link setOrgKeys} has run.
+   * @param userId The user whose client to check
+   */
+  abstract cryptoReady$(userId: UserId): Observable<boolean>;
+
+  /**
    * Unlock the user's live client.
+   *
+   * Returns the unlocked client, or `null` when the live client is not used and the caller should
+   * fall back to the register client.
+   *
    * @param userId The user whose client to unlock
    * @param request The data needed to unlock the client
-   * @returns The user key, or `null` if no client was unlocked
+   * @returns The unlocked client, or `null` to fall back to the register client
    */
-  abstract unlock(userId: UserId, request: SdkUnlockRequest): Promise<UserKey | null>;
+  abstract unlock(
+    userId: UserId,
+    request: SdkUnlockRequest,
+  ): Promise<Rc<PasswordManagerClient> | null>;
 
   /**
    * Clear the in-memory user key (lock).
@@ -152,20 +194,26 @@ export abstract class SdkService {
   abstract lock(userId: UserId): Promise<void>;
 
   /**
-   * Dispose the user's client and complete its `userClient$` (logout).
-   * @param userId The user whose client to dispose
+   * Log the user out of the SDK. Once this resolves, the user's client holds none of the user's
+   * keys.
+   * @param userId The user to log out
    */
-  abstract logout(userId: UserId): void;
+  abstract logout(userId: UserId): Promise<void>;
 
   /**
-   * Apply feature flags to the user's live client.
+   * Apply feature flags to the user's long-lived client. Waits for a client that is being
+   * created. Does nothing on the short-lived path.
    * @param userId The user whose client to update
    * @param flags The feature flags to apply
+   * @throws {SdkClientUnavailableError} with reason `missing` if the user has no client
    */
   abstract setFlags(userId: UserId, flags: Map<string, boolean>): Promise<void>;
 
   /**
-   * Apply organization keys to the user's live client.
+   * Apply organization keys to the user's long-lived client. Does nothing on the short-lived
+   * path.
+   * @throws {SdkClientUnavailableError} with reason `locked` if the client is locked or being
+   * created, and `missing` if the user has no client
    * @param userId The user whose client to update
    * @param orgKeys The organization keys, each encapsulated to the user's public key
    */

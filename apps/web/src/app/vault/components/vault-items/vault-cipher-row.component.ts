@@ -19,6 +19,9 @@ import { CollectionView } from "@bitwarden/common/admin-console/models/collectio
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
+import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { CipherId } from "@bitwarden/common/types/guid";
@@ -28,7 +31,7 @@ import {
   CipherViewLikeUtils,
 } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import { MenuTriggerForDirective } from "@bitwarden/components";
-import { VaultCopyButtonsService, Vfo1TerminologyService } from "@bitwarden/vault";
+import { ARCHIVE_NUDGE_OPTIONS, VaultCopyButtonsService } from "@bitwarden/vault";
 
 import {
   CollectionPermission,
@@ -38,6 +41,7 @@ import {
 } from "./../../../admin-console/organizations/shared/components/access-selector/access-selector.models";
 import { VaultItemEvent } from "./vault-item-event";
 import { RowHeightClass } from "./vault-items.component";
+import { VaultRowAccessActionsService } from "./vault-row-access-actions.service";
 import { VAULT_ROW_LEASE_BADGE, VaultRowLeaseBadge } from "./vault-row-lease-badge.token";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
@@ -49,11 +53,17 @@ import { VAULT_ROW_LEASE_BADGE, VaultRowLeaseBadge } from "./vault-row-lease-bad
   host: { class: "tw-group/cipher-row" },
 })
 export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit {
-  private readonly vfo1TerminologyService = inject(Vfo1TerminologyService);
   private readonly vaultCopyButtonsService = inject(VaultCopyButtonsService);
+  private readonly configService = inject(ConfigService);
+  private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
 
   protected readonly showQuickCopyActions = toSignal(
     this.vaultCopyButtonsService.showQuickCopyActions$,
+    { initialValue: false },
+  );
+
+  protected readonly featureBasedUpgradePaths = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
     { initialValue: false },
   );
 
@@ -143,7 +153,7 @@ export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit
 
   private permissionList = getPermissionList();
   // Ordered highest to lowest priority; compared against `CollectionPermission` values (not
-  // label ids) so the priority is unaffected by which terminology (VFO1 or legacy) is displayed.
+  // label ids) so the priority is unaffected by the displayed label.
   private permissionPriority = [
     CollectionPermission.Manage,
     CollectionPermission.Edit,
@@ -159,6 +169,7 @@ export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit
     private cipherService: CipherService,
     private platformUtilsService: PlatformUtilsService,
     @Optional() @Inject(VAULT_ROW_LEASE_BADGE) protected leaseBadge: VaultRowLeaseBadge | null,
+    @Optional() protected accessActions: VaultRowAccessActionsService | null,
   ) {}
 
   /**
@@ -225,6 +236,11 @@ export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit
     return CipherViewLikeUtils.getLaunchUri(this.cipher);
   }
 
+  /** A gated row withholds every other action, so the menu surfaces launch on its own. */
+  protected get showLaunchInMenu() {
+    return this.isPartial && this.canLaunch;
+  }
+
   protected get subtitle() {
     return CipherViewLikeUtils.subtitle(this.cipher, this.i18nService);
   }
@@ -237,9 +253,12 @@ export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit
     return CipherViewLikeUtils.decryptionFailure(this.cipher);
   }
 
-  /** Gated ("partial") rows are read-only: not selectable, no modify actions. */
+  /**
+   * True for a PAM-gated ("partial") cipher, whose sensitive fields the server suppressed. The
+   * row is read-only: not selectable and offering no modify action.
+   */
   protected get isPartial() {
-    return CipherViewLikeUtils.isPartial(this.cipher);
+    return CipherViewLikeUtils.isRestricted(this.cipher);
   }
 
   protected get showAssignToCollections() {
@@ -287,9 +306,7 @@ export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit
         const permission = this.permissionList.find(
           (p) => p.perm === convertToPermission(collection),
         );
-        const label = this.i18nService.t(
-          permissionLabelId(permission, this.vfo1TerminologyService.enabled()),
-        );
+        const label = this.i18nService.t(permissionLabelId(permission, true));
         return `${collection.name}: ${label}`;
       })
       .join("\n");
@@ -300,9 +317,7 @@ export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit
       const managePermission = this.permissionList.find(
         (p) => p.perm === CollectionPermission.Manage,
       );
-      return this.i18nService.t(
-        permissionLabelId(managePermission, this.vfo1TerminologyService.enabled()),
-      );
+      return this.i18nService.t(permissionLabelId(managePermission, true));
     }
 
     const filteredCollections = this.collections.filter((collection) => {
@@ -319,18 +334,14 @@ export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit
       const permission = this.permissionList.find(
         (p) => p.perm === convertToPermission(filteredCollections[0]),
       );
-      return this.i18nService.t(
-        permissionLabelId(permission, this.vfo1TerminologyService.enabled()),
-      );
+      return this.i18nService.t(permissionLabelId(permission, true));
     }
 
     if (filteredCollections?.length > 1) {
       const perms = filteredCollections.map((collection) => convertToPermission(collection));
       const highestPerm = this.permissionPriority.find((perm) => perms.includes(perm));
       const permission = this.permissionList.find((p) => p.perm === highestPerm);
-      return this.i18nService.t(
-        permissionLabelId(permission, this.vfo1TerminologyService.enabled()),
-      );
+      return this.i18nService.t(permissionLabelId(permission, true));
     }
 
     return this.i18nService.t("noAccess");
@@ -346,6 +357,15 @@ export class VaultCipherRowComponent<C extends CipherViewLike> implements OnInit
 
   protected archive() {
     this.onEvent.emit({ type: "archive", items: [this.cipher] });
+  }
+
+  protected async onArchiveUpgrade() {
+    if (
+      !(await this.premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge(ARCHIVE_NUDGE_OPTIONS))
+    ) {
+      return;
+    }
+    this.archive();
   }
 
   protected unarchive() {

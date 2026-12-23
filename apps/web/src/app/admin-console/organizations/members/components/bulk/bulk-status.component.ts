@@ -1,22 +1,28 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
 
 import { UserNamePipe } from "@bitwarden/angular/pipes/user-name.pipe";
-import {
-  OrganizationUserStatusType,
-  ProviderUserStatusType,
-} from "@bitwarden/common/admin-console/enums";
-import { ProviderUserUserDetailsResponse } from "@bitwarden/common/admin-console/models/response/provider/provider-user.response";
+import { OrganizationUserStatusType } from "@bitwarden/common/admin-console/enums";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import {
+  ProviderUserStatusType,
+  ProviderUserUserDetailsResponse,
+} from "@bitwarden/common/provider";
+import {
   AvatarModule,
+  BitCellComponent,
+  BitCellDefDirective,
+  BitColumnComponent,
+  BitHeaderCellComponent,
+  BitTableV2Component,
   ButtonModule,
-  CalloutModule,
+  defineTable,
   DIALOG_DATA,
   DialogConfig,
   DialogModule,
   DialogService,
-  TableModule,
+  IconComponent,
+  TypographyModule,
 } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
@@ -54,11 +60,25 @@ export type BulkStatusResult = {
   error?: string;
 };
 
-type BulkStatusDialogData = {
+export type BulkStatusDialogData = {
   users: Array<OrganizationUserView | ProviderUserUserDetailsResponse>;
   filteredUsers: Array<OrganizationUserView | ProviderUserUserDetailsResponse>;
   request: Promise<BulkStatusResult[]>;
   successfulMessage: string;
+  /** Replaces the default "Bulk action status" title. */
+  title?: string;
+  /** The counts above the members, such as "1 invite didn't send" and "1 invite sent". */
+  summary?: BulkStatusSummary;
+  /**
+   * Adds a primary button with this label that closes the dialog with `true`, so the caller can
+   * retry the failed members. Close becomes the secondary button.
+   */
+  retryLabel?: string;
+};
+
+export type BulkStatusSummary = {
+  failed: string;
+  succeeded: string;
 };
 
 @Component({
@@ -69,11 +89,16 @@ type BulkStatusDialogData = {
   imports: [
     AvatarIdPipe,
     AvatarModule,
+    BitCellComponent,
+    BitCellDefDirective,
+    BitColumnComponent,
+    BitHeaderCellComponent,
+    BitTableV2Component,
     ButtonModule,
-    CalloutModule,
     DialogModule,
     I18nPipe,
-    TableModule,
+    IconComponent,
+    TypographyModule,
     UserNamePipe,
   ],
 })
@@ -82,8 +107,21 @@ export class BulkStatusComponent {
   private readonly i18nService = inject(I18nService);
   private readonly logService = inject(LogService);
 
+  protected readonly title = this.data.title ?? this.i18nService.t("bulkConfirmStatus");
+  protected readonly summary = this.data.summary;
+  protected readonly retryLabel = this.data.retryLabel;
   protected readonly users = signal<BulkStatusEntry[] | undefined>(undefined);
   protected readonly loading = signal(false);
+
+  protected readonly table = defineTable<BulkStatusEntry, "member" | "status">(
+    computed(() => this.users() ?? []),
+  );
+
+  /** Every row failed, so the column explains why rather than reporting an outcome. */
+  protected readonly allFailed = computed(() => {
+    const users = this.users() ?? [];
+    return users.length > 0 && users.every((entry) => entry.error);
+  });
 
   constructor() {
     void this.showBulkStatus(this.data);

@@ -11,6 +11,7 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { AvatarService } from "@bitwarden/common/auth/abstractions/avatar.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
@@ -411,9 +412,9 @@ const rowActions: VaultItemsTableRowAction<CipherView>[] = [
   { id: "attachments", label: "Attachments", icon: "bwi-paperclip", run: () => {} },
   { id: "clone", label: "Clone", icon: "bwi-files", run: () => {} },
   {
-    id: "assign-to-collections",
-    label: "Assign to collections",
-    icon: "bwi-collection-shared",
+    id: "addToSharedFolder",
+    label: "Add to shared folder",
+    icon: "bwi-shared-folder",
     run: () => {},
   },
   {
@@ -606,6 +607,9 @@ export default {
               upgradeToPremium: "Upgrade to premium",
               // Bulk-action bar chrome
               bulkActionsBar: "Bulk actions",
+              keyEscape: "Esc",
+              keyControl: "Ctrl",
+              keyCommand: "Command",
               bulkActionsBarAnnouncement: (count, shortcut) =>
                 `${count} item(s) selected. The bulk actions bar is now available at the bottom of the screen. Press ${shortcut} to toggle focus to the bulk action bar.`,
               selectedLowercase: "selected",
@@ -633,9 +637,12 @@ export default {
               noItemsInVaults: "Your vaults are empty",
               noItemsInOrganizationVault: (name) => `No items in ${name}`,
               noItemsInSharedFolder: (name) => `No items in ${name}`,
+              noItemsInFolder: (name) => `No items in ${name}`,
               emptyVaultsDescription: "Add logins, IDs, cards, and other items to get started.",
               emptySharedFolderDescription: (name) =>
                 `Add items to this shared folder, then give access to other ${name} members.`,
+              emptyFolderDescription:
+                "Add items to this folder. You’ll be able to quickly access them using vault filters.",
               noItemsInTrash: "No items in trash",
               noItemsInTrashDescription:
                 "Items you delete will appear here and be permanently deleted after 30 days.",
@@ -746,6 +753,15 @@ export default {
         {
           provide: PremiumUpgradePromptService,
           useValue: { promptForPremium: () => action("PremiumUpgradePrompt") },
+        },
+        {
+          provide: PremiumUpgradeNudgeService,
+          useValue: {
+            hasPremiumOrShowUpgradeNudge: () => {
+              action("PremiumUpgradeNudge")();
+              return Promise.resolve(false);
+            },
+          },
         },
         // The batch bar service, so checking rows drives the same `can*` permission signals and
         // bulk-action bar a client gets. Its collaborators below are the ones its permission checks
