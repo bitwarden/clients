@@ -640,6 +640,22 @@ describe("VaultPopupListTableComponent", () => {
         expect(trialImportItems()).toBeNull();
       });
 
+      it("leaves All items alone when the account's one empty vault is an organization's", () => {
+        trialEmptyVaultCopy$.next({ title: "Trial title", description: "Trial description" });
+        nav$.next({ vaults: [PERSONAL_AND_ORG_VAULTS.vaults[1]], organizationDataOwnership: true });
+        emptyVault$.next(true);
+        hasSearchText$.next(false);
+        filteredCiphers$.next([]);
+        listTableSvc.setScope({ type: VaultScopeType.AllItems });
+        fixture.detectChanges();
+
+        const text = fixture.nativeElement.textContent;
+        expect(text).toContain("noItemsInOrganizationVault");
+        expect(text).not.toContain("Trial title");
+        expect(vaultImportButtonType()).toBe("secondary");
+        expect(trialImportItems()).toBeNull();
+      });
+
       it("opens the importer when the trial's Import items button is selected", () => {
         trialEmptyVaultCopy$.next({ title: "Trial title", description: "Trial description" });
         showEmptyPersonalVault();
