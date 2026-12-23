@@ -4,6 +4,7 @@ import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { ActivatedRoute, convertToParamMap, Router } from "@angular/router";
 import { applicationConfig, componentWrapperDecorator, Meta, StoryObj } from "@storybook/angular";
 import { BehaviorSubject, NEVER, of } from "rxjs";
+import { findByTestId } from "storybook/test";
 
 import { CollectionService, OrganizationUserApiService } from "@bitwarden/admin-console/common";
 import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
@@ -1025,6 +1026,12 @@ export const EmptyVaultAfterPremiumTrialWelcome: Story = {
     popupViewportFrame,
   ],
   render: () => ({ template: `<app-vault></app-vault>` }),
+  // The chip grows when the fonts load, which can be after the popover has been placed against it.
+  play: async () => {
+    await findByTestId(document.body, "premium-trial-chip-popover-body", {}, { timeout: 10000 });
+    await document.fonts.ready;
+    window.dispatchEvent(new Event("resize"));
+  },
   parameters: {
     chromatic: {
       modes: {
