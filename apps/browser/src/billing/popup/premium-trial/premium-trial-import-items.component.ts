@@ -24,7 +24,7 @@ import { PremiumTrialBerry, PremiumTrialBerryService } from "./premium-trial-ber
       type="button"
       bitButton
       buttonType="primary"
-      startIcon="bwi-external-link"
+      endIcon="bwi-popout"
       data-testid="premium-trial-import-items"
       (click)="select()"
     >
