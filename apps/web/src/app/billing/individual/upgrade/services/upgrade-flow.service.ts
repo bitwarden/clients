@@ -1,7 +1,8 @@
 import { inject, Injectable } from "@angular/core";
 import { Router } from "@angular/router";
-import { firstValueFrom, lastValueFrom, map, Observable, of, switchMap } from "rxjs";
+import { combineLatest, firstValueFrom, lastValueFrom, map, Observable, of, switchMap } from "rxjs";
 
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { SyncService } from "@bitwarden/common/platform/sync";
@@ -36,15 +37,18 @@ export class UpgradeFlowService {
   private readonly syncService = inject(SyncService);
   private readonly router = inject(Router);
   private readonly platformUtilsService = inject(PlatformUtilsService);
+  private readonly premiumTrialEndPromptService = inject(PremiumTrialEndPromptService);
   private readonly stateProvider = inject(StateProvider);
 
+  /** Whether to hide the callout: the user dismissed it, or an ended trial is still pending. */
   readonly calloutDismissed$: Observable<boolean> = this.accountService.activeAccount$.pipe(
     switchMap((account) =>
       account == null
         ? of(true)
-        : this.stateProvider
-            .getUserState$(UPGRADE_CALLOUT_DISMISSED_KEY, account.id)
-            .pipe(map((dismissed) => dismissed ?? false)),
+        : combineLatest([
+            this.stateProvider.getUserState$(UPGRADE_CALLOUT_DISMISSED_KEY, account.id),
+            this.premiumTrialEndPromptService.trialEndPending$(account.id),
+          ]).pipe(map(([dismissed, trialEndPending]) => (dismissed ?? false) || trialEndPending)),
     ),
   );
 

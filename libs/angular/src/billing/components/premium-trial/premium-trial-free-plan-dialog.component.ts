@@ -45,14 +45,15 @@ import { I18nPipe } from "@bitwarden/ui-common";
 export class PremiumTrialFreePlanDialogComponent {
   private readonly i18nService = inject(I18nService);
 
-  /** The upgrade instructions, split so that the names of the tab and setting are bold. A client whose copy does not name them shows plain text. */
+  /** The names each client's copy can use for where to upgrade, in placeholder order. */
+  private readonly placeNames = ["settings", "moreFromBitwarden", "subscription"].map((key) =>
+    this.i18nService.t(key),
+  );
+
+  /** The upgrade instructions, split so that the names of places are bold. A client whose copy does not name any shows plain text. */
   protected readonly howToUpgradeParts = this.splitNames(
-    this.i18nService.t(
-      "premiumTrialFreePlanHowToUpgrade",
-      this.i18nService.t("settings"),
-      this.i18nService.t("moreFromBitwarden"),
-    ),
-    [this.i18nService.t("settings"), this.i18nService.t("moreFromBitwarden")],
+    this.i18nService.t("premiumTrialFreePlanHowToUpgrade", ...this.placeNames),
+    this.placeNames,
   );
 
   private splitNames(text: string, names: string[]): { text: string; bold: boolean }[] {

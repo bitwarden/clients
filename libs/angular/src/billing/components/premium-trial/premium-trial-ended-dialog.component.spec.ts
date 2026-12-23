@@ -6,12 +6,12 @@ import { BehaviorSubject, of } from "rxjs";
 
 import { ClientType } from "@bitwarden/client-type";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
-import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { DialogRef } from "@bitwarden/components";
@@ -29,7 +29,7 @@ import {
 describe("PremiumTrialEndedDialogComponent", () => {
   let fixture: ComponentFixture<PremiumTrialEndedDialogComponent>;
   let dialogRef: MockProxy<DialogRef<PremiumTrialEndedResult>>;
-  let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
+  let premiumUpgradeNudgeService: MockProxy<PremiumUpgradeNudgeService>;
   let ciphers$: BehaviorSubject<CipherView[]>;
   let topFeatures$: BehaviorSubject<PremiumTrialTopFeature[]>;
 
@@ -48,7 +48,7 @@ describe("PremiumTrialEndedDialogComponent", () => {
   beforeEach(async () => {
     clientType = ClientType.Browser;
     dialogRef = mock<DialogRef<PremiumTrialEndedResult>>();
-    premiumUpgradePromptService = mock<PremiumUpgradePromptService>();
+    premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
     ciphers$ = new BehaviorSubject<CipherView[]>([]);
     topFeatures$ = new BehaviorSubject<PremiumTrialTopFeature[]>([
       PremiumTrialTopFeatures.health(["/health"]),
@@ -85,7 +85,7 @@ describe("PremiumTrialEndedDialogComponent", () => {
         { provide: I18nService, useValue: i18nService },
         // Provided by the host app's root injector in production.
         { provide: PremiumTrialHubFeatures, useValue: { topFeatures$: () => topFeatures$ } },
-        { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
+        { provide: PremiumUpgradeNudgeService, useValue: premiumUpgradeNudgeService },
       ],
     }).compileComponents();
 
@@ -183,19 +183,19 @@ describe("PremiumTrialEndedDialogComponent", () => {
     });
   });
 
-  it("closes with the keep premium choice and opens the upgrade prompt", async () => {
+  it("closes with the keep premium choice and opens Premium checkout", async () => {
     byTestId("premium-trial-ended-keep-premium").nativeElement.click();
     await fixture.whenStable();
 
     expect(dialogRef.close).toHaveBeenCalledWith(PremiumTrialEndedResult.KeepPremium);
-    expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalled();
+    expect(premiumUpgradeNudgeService.openPremiumCheckout).toHaveBeenCalled();
   });
 
-  it("closes with the Free plan choice and does not open the upgrade prompt", async () => {
+  it("closes with the Free plan choice and does not open Premium checkout", async () => {
     byTestId("premium-trial-ended-downgrade").nativeElement.click();
     await fixture.whenStable();
 
     expect(dialogRef.close).toHaveBeenCalledWith(PremiumTrialEndedResult.DowngradeToFree);
-    expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+    expect(premiumUpgradeNudgeService.openPremiumCheckout).not.toHaveBeenCalled();
   });
 });

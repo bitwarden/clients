@@ -3,9 +3,9 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { catchError, map, of, switchMap } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
-import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import {
   BitwardenIcon,
@@ -53,7 +53,7 @@ export class PremiumTrialEndedDialogComponent {
   private readonly dialogRef = inject<DialogRef<PremiumTrialEndedResult>>(DialogRef);
   private readonly hubFeatures = inject(PremiumTrialHubFeatures);
   private readonly i18nService = inject(I18nService);
-  private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
+  private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
 
   protected readonly keepPremiumLabel = injectKeepPremiumLabel();
   protected readonly keepPremiumIcon = injectKeepPremiumIcon();
@@ -116,7 +116,7 @@ export class PremiumTrialEndedDialogComponent {
 
   protected async keepPremium(): Promise<void> {
     await this.dialogRef.close(PremiumTrialEndedResult.KeepPremium);
-    await this.premiumUpgradePromptService.promptForPremium();
+    await this.premiumUpgradeNudgeService.openPremiumCheckout();
   }
 
   protected async downgradeToFree(): Promise<void> {
