@@ -9,17 +9,19 @@ import { PremiumTrialFreePlanDialogComponent } from "./premium-trial-free-plan-d
 
 describe("PremiumTrialFreePlanDialogComponent", () => {
   let fixture: ComponentFixture<PremiumTrialFreePlanDialogComponent>;
-  let namesInCopy: boolean;
+  let howToUpgrade: (...names: unknown[]) => string;
 
   beforeEach(async () => {
-    namesInCopy = true;
+    howToUpgrade = (settings, more) => `To upgrade, go to ${settings} and select ${more}.`;
     const i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key, ...args) => {
-      const names: Record<string, string> = { settings: "Settings", moreFromBitwarden: "More" };
+      const names: Record<string, string> = {
+        settings: "Settings",
+        moreFromBitwarden: "More",
+        subscription: "Subscription",
+      };
       if (key === "premiumTrialFreePlanHowToUpgrade") {
-        return namesInCopy
-          ? `To upgrade, go to ${args[0]} and select ${args[1]}.`
-          : "You can upgrade to Premium at any time.";
+        return howToUpgrade(...args);
       }
       return names[key] ?? "";
     });
@@ -49,8 +51,24 @@ describe("PremiumTrialFreePlanDialogComponent", () => {
     ).toEqual(["Settings", "More"]);
   });
 
+  it("shows Settings and Subscription in bold on a client whose copy names those", () => {
+    howToUpgrade = (settings, _more, subscription) =>
+      `To upgrade, go to ${settings} and select ${subscription}.`;
+    render();
+
+    const instructions = fixture.debugElement.query(
+      By.css('[data-testid="premium-trial-free-plan-how-to-upgrade"]'),
+    ).nativeElement as HTMLElement;
+    expect(instructions.textContent?.replace(/\s+/g, " ").trim()).toBe(
+      "To upgrade, go to Settings and select Subscription.",
+    );
+    expect(
+      Array.from(instructions.querySelectorAll(".tw-font-bold")).map((e) => e.textContent),
+    ).toEqual(["Settings", "Subscription"]);
+  });
+
   it("shows plain text on a client whose copy names neither the tab nor the setting", () => {
-    namesInCopy = false;
+    howToUpgrade = () => "You can upgrade to Premium at any time.";
     render();
 
     const instructions = fixture.debugElement.query(
