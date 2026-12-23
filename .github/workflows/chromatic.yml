@@ -7,9 +7,9 @@
 #     review. While the label is on the PR, the full build runs on every commit. Remove the label
 #     to stop.
 # Pushes to main, rc and hotfix-rc run the full build without a label to keep baselines current.
-# On a PR from a fork, the pull_request workflow is skipped because the fork will not have access to
-# secrets. To run Chromatic for a fork PR, review it and add the "ci:signed-build" label to run
-# "chromatic-target.yml".
+# On a PR from a fork, which has no access to secrets, the same rules decide whether to build, but the
+# Storybooks are only built and uploaded as artifacts; nothing is published to Chromatic. To publish
+# them, review the PR and run "chromatic-fork-pr.yml" with its number and head SHA.
 
 name: Chromatic
 
@@ -21,8 +21,6 @@ on:
       - "hotfix-rc"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, labeled]
-  workflow_call:
-    inputs: {}
 
 permissions:
   contents: read
@@ -31,18 +29,13 @@ jobs:
   check-run-mode:
     name: Check run mode
     runs-on: ubuntu-24.04
-    # Only run on events other than pull_request, and if it is a pull_request event, only run if
-    # the PR comes from an internal contributor
-    # This check avoids running the workflow twice for external/forked PRs that are already running
-    # the pull_request_target workflow
     # Adding a label only runs anything when it is "ci:chromatic" on a draft PR. A PR that is ready
     # for review has already run for its latest commit
     # Marking a labeled draft PR ready for review does not run anything for the same reason
     # A draft PR opened with the label fires both `opened` and `labeled`; only `labeled` runs
     if: >-
       github.event_name != 'pull_request'
-      || (github.event.pull_request.head.repo.full_name == github.repository
-        && (github.event.action != 'labeled'
+      || ((github.event.action != 'labeled'
           || (github.event.label.name == 'ci:chromatic' && github.event.pull_request.draft))
         && (github.event.action != 'ready_for_review'
           || !contains(github.event.pull_request.labels.*.name, 'ci:chromatic'))
@@ -62,6 +55,7 @@ jobs:
         with:
           persist-credentials: false
 
+      # Keep storyFiles in sync with the story file check in chromatic-fork-pr.yml
       - name: Get changed files
         id: get-changed-files
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
@@ -98,8 +92,11 @@ jobs:
           echo "mode=$MODE" >> "$GITHUB_OUTPUT"
 
       # Posted once per PR to explain the process. It is never updated with run results.
+      # Fork PRs get a read-only token, which cannot comment.
       - name: Comment Chromatic instructions on draft PR
-        if: steps.mode.outputs.mode == 'wait'
+        if: >-
+          steps.mode.outputs.mode == 'wait'
+          && github.event.pull_request.head.repo.full_name == github.repository
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
@@ -125,7 +122,11 @@ jobs:
     runs-on: ubuntu-22.04
     needs: check-run-mode
     # A job-level `if` posts nothing to Chromatic, which is what keeps its checks pending
-    if: needs.check-run-mode.outputs.mode != 'wait'
+    # Fork PRs have no access to secrets; build-fork-storybooks runs for them instead
+    if: >-
+      needs.check-run-mode.outputs.mode != 'wait'
+      && (github.event_name != 'pull_request'
+        || github.event.pull_request.head.repo.full_name == github.repository)
     permissions:
       contents: read
       pull-requests: write
@@ -138,7 +139,6 @@ jobs:
           ref: ${{  github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
-          allow-unsafe-pr-checkout: true
 
       - name: Get Node version
         id: retrieve-node-version
@@ -228,3 +228,64 @@ jobs:
             apps/desktop/src/locales/en/messages.json
           # Rather than use an `if` check on the whole publish step, we need to tell Chromatic to skip so that any Chromatic-spawned actions are properly skipped
           skip: ${{ needs.check-run-mode.outputs.mode == 'skip' }}
+
+  # Builds the Storybooks for a fork PR without secrets and uploads them for chromatic-fork-pr.yml to
+  # publish. Runs in the PR's cache scope, which trusted runs on main do not read. A fork PR runs its
+  # own copy of this workflow, so chromatic-fork-pr.yml refuses to publish when the PR changes it
+  # (or other build definition files) unless the dispatcher confirms those changes were reviewed.
+  build-fork-storybooks:
+    name: Build Storybooks for fork PR
+    runs-on: ubuntu-22.04
+    needs: check-run-mode
+    if: >-
+      needs.check-run-mode.outputs.mode == 'build'
+      && github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name != github.repository
+    permissions:
+      contents: read
+    steps:
+      # Build the PR head rather than the merge commit, so the artifacts match the SHA that
+      # chromatic-fork-pr.yml publishes
+      - name: Check out PR head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Cache NPM
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: "~/.npm"
+          key: ${{ runner.os }}-npm-chromatic-${{ hashFiles('**/package-lock.json') }}
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      # Manually build the Storybook to resolve a bug related to TurboSnap
+      - name: Build Autofill Storybook
+        run: npm run build-storybook:autofill:ci
+
+      # AUTOFILL_CHROMATIC_URL is unset, so the CL Storybook references the main Autofill Storybook
+      - name: Build CL Storybook
+        run: npm run build-storybook:ci
+
+      - name: Upload Autofill Storybook
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: autofill-storybook
+          path: apps/browser/src/autofill/content/components/storybook-static
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload CL Storybook
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cl-storybook
+          path: storybook-static
+          if-no-files-found: error
+          retention-days: 7
