@@ -188,12 +188,8 @@ const routes: Routes = [
   { path: "**", component: PageComponent },
 ];
 
-/** Lets promise and router work queued so far settle. */
-const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
-
 describe("RouterLogService", () => {
   let logService: MockProxy<LogService>;
-  let decide: (enabled: boolean) => void;
   let router: Router;
   let harness: RouterTestingHarness;
 
@@ -210,11 +206,6 @@ describe("RouterLogService", () => {
 
   async function setup(options: { routes?: Routes; features?: RouterFeatures[] } = {}) {
     logService = mock<LogService>();
-    logService.recorderEnabled.mockReturnValue(
-      new Promise<boolean>((resolve) => {
-        decide = resolve;
-      }),
-    );
 
     TestBed.configureTestingModule({
       providers: [
@@ -227,12 +218,6 @@ describe("RouterLogService", () => {
     // Started explicitly, as each client's InitService does.
     TestBed.inject(RouterLogService).start();
     harness = await RouterTestingHarness.create();
-  }
-
-  /** Enables recording and lets the service pick that up. */
-  async function enable() {
-    decide(true);
-    await settle();
   }
 
   /** Navigates, swallowing the rejection a failed navigation produces. */
@@ -260,94 +245,17 @@ describe("RouterLogService", () => {
     }
   }
 
-  describe("gating on the recorder", () => {
-    it("logs nothing when the recorder is disabled", async () => {
-      await setup();
-      decide(false);
-      await harness.navigateByUrl("/vault");
-      await navigate("/blocked");
-      await navigate("/guard-throws");
+  it("logs at info level", async () => {
+    await setup();
 
-      expect(logService.write).not.toHaveBeenCalled();
-    });
+    await harness.navigateByUrl("/vault");
 
-    it("logs nothing while the recorder is undecided", async () => {
-      await setup();
-      await harness.navigateByUrl("/vault");
-
-      expect(logService.write).not.toHaveBeenCalled();
-    });
-
-    it("logs the current route when enabled after the first navigation", async () => {
-      await setup();
-      await harness.navigateByUrl("/vault");
-
-      await enable();
-      await harness.navigateByUrl("/settings");
-
-      expect(lines()).toEqual([
-        "Info [Router] Navigated to /vault",
-        "Info [Router] Navigated to /settings",
-      ]);
-    });
-
-    it("logs the first navigation once when enabled before it", async () => {
-      await setup();
-      await enable();
-
-      await harness.navigateByUrl("/vault");
-
-      expect(lines()).toEqual(["Info [Router] Navigated to /vault"]);
-    });
-
-    it("logs the first navigation once when enabled while it is in progress", async () => {
-      await setup();
-      const guardsChecking = firstValueFrom(
-        router.events.pipe(filter((event) => event instanceof GuardsCheckStart)),
-      );
-      const navigation = router.navigateByUrl("/held");
-      await guardsChecking;
-
-      await enable();
-      releaseGuard?.(true);
-      await navigation;
-
-      expect(lines()).toEqual(["Info [Router] Navigated to /held"]);
-    });
-
-    it("logs the current route, then the next one, when enabled during a later navigation", async () => {
-      await setup();
-      await harness.navigateByUrl("/vault");
-      const guardsChecking = firstValueFrom(
-        router.events.pipe(filter((event) => event instanceof GuardsCheckStart)),
-      );
-      const navigation = router.navigateByUrl("/held");
-      await guardsChecking;
-
-      await enable();
-      releaseGuard?.(true);
-      await navigation;
-
-      expect(lines()).toEqual([
-        "Info [Router] Navigated to /vault",
-        "Info [Router] Navigated to /held",
-      ]);
-    });
-
-    it("logs at info level", async () => {
-      await setup();
-      await enable();
-
-      await harness.navigateByUrl("/vault");
-
-      expect(logService.write).toHaveBeenCalledWith(LogLevel.Info, "[Router] Navigated to /vault");
-    });
+    expect(logService.write).toHaveBeenCalledWith(LogLevel.Info, "[Router] Navigated to /vault");
   });
 
   describe("skipping repeats", () => {
     beforeEach(async () => {
       await setup();
-      await enable();
     });
 
     it("logs a search that only changes the query once", async () => {
@@ -395,7 +303,6 @@ describe("RouterLogService", () => {
 
   it("skips same-URL reloads", async () => {
     await setup({ features: [withRouterConfig({ onSameUrlNavigation: "reload" })] });
-    await enable();
 
     await harness.navigateByUrl("/vault");
     await navigate("/vault");
@@ -407,7 +314,6 @@ describe("RouterLogService", () => {
   describe("route patterns", () => {
     beforeEach(async () => {
       await setup();
-      await enable();
     });
 
     it("follows the primary outlet past named outlets", async () => {
@@ -474,7 +380,6 @@ describe("RouterLogService", () => {
 
   it("logs the same pattern with hash location", async () => {
     await setup({ features: [withHashLocation()] });
-    await enable();
 
     await harness.navigateByUrl(`/send/send-id/${SEND_KEY}`);
 
@@ -484,7 +389,6 @@ describe("RouterLogService", () => {
   describe("cancelled navigations", () => {
     beforeEach(async () => {
       await setup();
-      await enable();
     });
 
     it("logs a guard rejection by its code", async () => {
@@ -544,7 +448,6 @@ describe("RouterLogService", () => {
   describe("failed navigations", () => {
     beforeEach(async () => {
       await setup();
-      await enable();
     });
 
     it("logs a warning with the error name and pattern, without the message", async () => {
@@ -615,7 +518,6 @@ describe("RouterLogService", () => {
 
   it("logs the Angular error code for an unmatched route, without the URL", async () => {
     await setup({ routes: [{ path: "vault", component: PageComponent }] });
-    await enable();
 
     await navigate(`/unknown/${SEND_KEY}`);
 

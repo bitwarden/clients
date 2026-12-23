@@ -45,10 +45,6 @@ export class FlightRecorderLogRecorder implements LogRecorder {
   private queue: QueuedRecord[] = [];
   /** `null` until {@link setEnabled} is called. */
   private enabled: boolean | null = null;
-  private resolveDecision!: (enabled: boolean) => void;
-  private readonly decision = new Promise<boolean>((resolve) => {
-    this.resolveDecision = resolve;
-  });
 
   /**
    * @param clientReady Resolves with the client once the SDK WASM is loaded. If it
@@ -68,7 +64,6 @@ export class FlightRecorderLogRecorder implements LogRecorder {
       () => {
         this.enabled = false;
         this.queue = [];
-        this.resolveDecision(false);
       },
     );
   }
@@ -79,17 +74,12 @@ export class FlightRecorderLogRecorder implements LogRecorder {
     }
 
     this.enabled = enabled;
-    this.resolveDecision(enabled);
 
     if (enabled) {
       this.flush();
     } else {
       this.queue = [];
     }
-  }
-
-  isEnabled(): Promise<boolean> {
-    return this.decision;
   }
 
   record(level: LogLevel, message?: any, ...optionalParams: any[]): void {

@@ -9,7 +9,7 @@ import {
   NavigationError,
   Router,
 } from "@angular/router";
-import { concat, defer, EMPTY, filter, from, map, Observable, of, switchMap } from "rxjs";
+import { filter, map } from "rxjs";
 
 import { LogLevel, LogService } from "@bitwarden/logging";
 
@@ -39,8 +39,9 @@ const LOGGED_CANCELLATIONS: ReadonlySet<NavigationCancellationCode> = new Set([
  * A route can list param values that are safe to show, such as `/vault/trash`; see
  * {@link LoggableRouteParamsData}.
  *
- * Logs nothing unless the Flight Recorder records, since `LogService` also writes to the
- * console and, on desktop, to the log file.
+ * Lines go through `LogService` like any other log, so the Flight Recorder keeps them only
+ * while `PM30935_FlightRecorderTsLogging` is on; they still reach the console and, on
+ * desktop, the log file.
  */
 @Injectable({ providedIn: "root" })
 export class RouterLogService {
@@ -58,32 +59,13 @@ export class RouterLogService {
    * the first navigation.
    */
   start(): void {
-    // Remove the gate with PM30935_FlightRecorderTsLogging, see PM-44113.
-    from(this.logService.recorderEnabled())
+    this.router.events
       .pipe(
-        switchMap((enabled) => (enabled ? this.lines$() : EMPTY)),
+        map((event) => skipOnError(() => this.toLogLine(event))),
+        filter((line) => line != null),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(({ level, message }) => this.logService.write(level, message));
-  }
-
-  private lines$(): Observable<RouteLogLine> {
-    // The recorder is decided after the first navigation has usually finished, so start
-    // with the route the user is already on.
-    const current$ = defer(() => {
-      if (!this.router.navigated) {
-        return EMPTY;
-      }
-
-      const root = this.router.routerState.snapshot.root;
-      const initialRoute = skipOnError(() => this.arrived(root));
-      return of(initialRoute);
-    });
-    const events$ = this.router.events.pipe(
-      map((event) => skipOnError(() => this.toLogLine(event))),
-    );
-
-    return concat(current$, events$).pipe(filter((line) => line != null));
   }
 
   private toLogLine(event: Event): RouteLogLine | undefined {
