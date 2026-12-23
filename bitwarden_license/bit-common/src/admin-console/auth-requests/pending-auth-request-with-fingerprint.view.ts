@@ -16,10 +16,14 @@ export class PendingAuthRequestWithFingerprintView extends PendingAuthRequestVie
     ) as PendingAuthRequestWithFingerprintView;
 
     await SdkLoadService.Ready;
-    requestWithDetailsView.fingerprintPhrase = PureCrypto.calculate_fingerprint(
-      requestWithDetailsView.email,
-      Utils.fromB64ToArray(requestWithDetailsView.publicKey),
-    );
+    try {
+      requestWithDetailsView.fingerprintPhrase = PureCrypto.calculate_fingerprint(
+        requestWithDetailsView.email,
+        Utils.fromB64ToArray(requestWithDetailsView.publicKey),
+      );
+    } catch {
+      // The SDK rejects malformed keys. The phrase stays empty so an admin can still deny the request.
+    }
 
     return requestWithDetailsView;
   }

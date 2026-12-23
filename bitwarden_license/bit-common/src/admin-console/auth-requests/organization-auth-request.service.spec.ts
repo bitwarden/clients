@@ -150,6 +150,34 @@ describe("OrganizationAuthRequestService", () => {
       );
     });
 
+    it("lists a request with a malformed public key without a fingerprint phrase", async () => {
+      const malformed = Object.assign(new PendingAuthRequestView(), {
+        id: "malformed",
+        email: "malformed@example.com",
+        publicKey: "bWFsZm9ybWVk",
+      });
+      const valid = Object.assign(new PendingAuthRequestView(), {
+        id: "valid",
+        email: "valid@example.com",
+        publicKey: "dmFsaWQ=",
+      });
+      organizationAuthRequestApiService.listPendingRequests.mockResolvedValue([malformed, valid]);
+      jest.spyOn(PureCrypto, "calculate_fingerprint").mockImplementation((email) => {
+        if (email === malformed.email) {
+          throw new Error("The provided key is not the expected type");
+        }
+        return "fingerprint-phrase" as Fingerprint;
+      });
+
+      const result =
+        await organizationAuthRequestService.listPendingRequestsWithFingerprint(organizationId);
+
+      expect(result).toEqual([
+        { ...malformed, fingerprintPhrase: "" },
+        { ...valid, fingerprintPhrase: "fingerprint-phrase" },
+      ]);
+    });
+
     it("should return empty list if no results and not call keyService", async () => {
       jest.spyOn(organizationAuthRequestApiService, "listPendingRequests");
       jest.spyOn(PureCrypto, "calculate_fingerprint");

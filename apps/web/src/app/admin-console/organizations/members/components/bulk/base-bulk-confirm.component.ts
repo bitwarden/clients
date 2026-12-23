@@ -55,8 +55,13 @@ export abstract class BaseBulkConfirmComponent implements OnInit {
       await SdkLoadService.Ready;
       for (const entry of publicKeysResponse.data) {
         const publicKey = Utils.fromB64ToArray(entry.key);
+        try {
+          newFingerprints.set(entry.id, PureCrypto.calculate_fingerprint(entry.userId, publicKey));
+        } catch {
+          // The SDK rejects malformed keys. Without a public key, submit skips the member.
+          continue;
+        }
         newPublicKeys.set(entry.id, publicKey);
-        newFingerprints.set(entry.id, PureCrypto.calculate_fingerprint(entry.userId, publicKey));
       }
       this.publicKeys.set(newPublicKeys);
       this.fingerprints.set(newFingerprints);
