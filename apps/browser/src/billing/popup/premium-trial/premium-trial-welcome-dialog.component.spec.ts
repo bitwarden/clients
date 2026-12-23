@@ -198,6 +198,10 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
       expect(animation().loop).toBe(false);
     });
 
+    it("is muted, which browsers require of a video that plays without a click", () => {
+      expect(animation().muted).toBe(true);
+    });
+
     it.each([
       [ThemeTypes.Light, "vault-welcome-animation.mp4"],
       [ThemeTypes.Dark, "vault-welcome-animation.dark.mp4"],
