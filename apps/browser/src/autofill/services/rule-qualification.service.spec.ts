@@ -88,7 +88,11 @@ describe("DefaultRuleQualificationService", () => {
           elements.push(element);
         }
       });
-      return { elements: elements as never[], unresolvedHosts: new Set<Element>() };
+      return {
+        elements: elements as never[],
+        unresolvedHosts: new Set<Element>(),
+        skippedRootless: false,
+      };
     });
     domElementVisibilityService = mock<DomElementVisibilityService>();
     domElementVisibilityService.isElementHiddenByCss.mockReturnValue(false);
@@ -514,6 +518,7 @@ describe("DefaultRuleQualificationService", () => {
           return {
             elements: [user, shadowPassword] as never[],
             unresolvedHosts: new Set<Element>(),
+            skippedRootless: false,
           };
         }
         const elements: Element[] = [];
@@ -522,7 +527,11 @@ describe("DefaultRuleQualificationService", () => {
             elements.push(element);
           }
         });
-        return { elements: elements as never[], unresolvedHosts: new Set<Element>() };
+        return {
+          elements: elements as never[],
+          unresolvedHosts: new Set<Element>(),
+          skippedRootless: false,
+        };
       });
 
       const result = await service.qualifyRule("https://example.com", usernameOnlyRule);

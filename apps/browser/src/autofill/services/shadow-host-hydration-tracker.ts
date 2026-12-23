@@ -329,7 +329,8 @@ export class ShadowHostHydrationTracker {
   }
 
   // Residual gap: a plain (non-custom) element given `attachShadow()` later is never
-  // a candidate and emits no mutation. Custom elements are covered by the re-scans.
+  // a candidate and emits no mutation. Custom elements are covered by the re-scans; plain ones by
+  // the collection walk, which may defer a recently checked element until the page settles.
   private collectAddedShadowRootCandidates(mutations: MutationRecord[]): void {
     if (this.pendingMutationAddedElementsOverflowed) {
       return;

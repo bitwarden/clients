@@ -90,6 +90,136 @@ describe("DomQueryService", () => {
       }
     });
 
+    describe("repeated page walks", () => {
+      let now: number;
+      let lookup: jest.Mock<ShadowRoot | null, [Element]>;
+      let container: HTMLElement;
+      const isInput = (el: Element) => el.tagName === "INPUT";
+      const passiveWalk = () =>
+        domQueryService.queryWithUnresolvedShadowHosts(container, isInput, undefined, true);
+      const walk = () => passiveWalk().elements;
+
+      beforeEach(() => {
+        now = 1000;
+        jest.spyOn(performance, "now").mockImplementation(() => now);
+        lookup = jest.fn<ShadowRoot | null, [Element]>().mockReturnValue(null);
+        jest.replaceProperty(globalThis, "chrome", {
+          ...chrome,
+          dom: { openOrClosedShadowRoot: lookup },
+        } as typeof chrome);
+        container = document.createElement("main");
+        for (let i = 0; i < 50; i++) {
+          container.appendChild(document.createElement("div"));
+        }
+        domQueryService["pageContainsShadowDom"] = true;
+      });
+
+      afterEach(() => {
+        jest.restoreAllMocks();
+      });
+
+      it("does not ask again about plain elements that just had no root", () => {
+        for (let i = 0; i < 10; i++) {
+          walk();
+          now += 100;
+        }
+        expect(lookup).toHaveBeenCalledTimes(51);
+      });
+
+      it("backs off rechecks but caps the wait", () => {
+        const askedAt: number[] = [];
+        for (let elapsed = 0; elapsed <= 90; elapsed++) {
+          lookup.mockClear();
+          walk();
+          if (lookup.mock.calls.length) {
+            expect(lookup).toHaveBeenCalledTimes(51);
+            askedAt.push(elapsed);
+          }
+          now += 1000;
+        }
+        expect(askedAt).toEqual([0, 2, 6, 14, 30, 60, 90]);
+      });
+
+      it("finds a closed root attached later once the wait expires", () => {
+        const host = container.children[7];
+        walk();
+        const root = host.attachShadow({ mode: "closed" });
+        const field = root.appendChild(document.createElement("input"));
+        lookup.mockImplementation((el) => (el === host ? root : null));
+        expect(walk()).toEqual([]);
+        now += 2000;
+        expect(walk()).toEqual([field]);
+      });
+
+      it("reports whether it skipped anything", () => {
+        expect(passiveWalk().skippedRootless).toBe(false);
+        expect(passiveWalk().skippedRootless).toBe(true);
+      });
+
+      it("finds a root at once after an added-node scan discovered it", () => {
+        const host = container.children[7];
+        walk();
+        const root = host.attachShadow({ mode: "closed" });
+        const field = root.appendChild(document.createElement("input"));
+        lookup.mockImplementation((el) => (el === host ? root : null));
+        expect(domQueryService.checkForNewShadowRoots([host], mutationObserver).foundNewRoot).toBe(
+          true,
+        );
+        expect(walk()).toEqual([field]);
+      });
+
+      it("does not let a scan's miss suppress the first walk", () => {
+        const host = container.children[7];
+        domQueryService.checkForNewShadowRoots([host], mutationObserver);
+        const root = host.attachShadow({ mode: "closed" });
+        const field = root.appendChild(document.createElement("input"));
+        lookup.mockImplementation((el) => (el === host ? root : null));
+        expect(walk()).toEqual([field]);
+      });
+
+      it("never skips for ordinary queries, such as the insecure password check", () => {
+        const host = container.children[7];
+        walk();
+        const root = host.attachShadow({ mode: "closed" });
+        const field = root.appendChild(document.createElement("input"));
+        lookup.mockImplementation((el) => (el === host ? root : null));
+        expect(domQueryService.query(container, "input", isInput)).toEqual([field]);
+      });
+
+      it.each(["forgetRootlessElements", "resetObservedShadowRoots"] as const)(
+        "asks again at once after %s",
+        (method) => {
+          walk();
+          lookup.mockClear();
+          domQueryService[method]();
+          walk();
+          expect(lookup).toHaveBeenCalledTimes(51);
+        },
+      );
+
+      it("finds it at once when the cache is dropped", () => {
+        const host = container.children[7];
+        walk();
+        const root = host.attachShadow({ mode: "closed" });
+        const field = root.appendChild(document.createElement("input"));
+        lookup.mockImplementation((el) => (el === host ? root : null));
+        domQueryService.forgetRootlessElements();
+        expect(walk()).toEqual([field]);
+      });
+
+      it("still sees new elements, open roots and custom elements immediately", () => {
+        walk();
+        lookup.mockClear();
+        const open = container.children[3].attachShadow({ mode: "open" });
+        const field = open.appendChild(document.createElement("input"));
+        const added = container.appendChild(document.createElement("div"));
+        const custom = container.appendChild(document.createElement("late-host"));
+        expect(walk()).toEqual([field]);
+        walk();
+        expect(lookup.mock.calls.map(([el]) => el)).toEqual([added, custom, custom]);
+      });
+    });
+
     it("queries form field elements that are nested within a ShadowDOM", () => {
       const root = document.createElement("div");
       const shadowRoot = root.attachShadow({ mode: "open" });
