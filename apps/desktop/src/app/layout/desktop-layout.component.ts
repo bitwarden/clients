@@ -1,8 +1,9 @@
 import { Component, inject } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { RouterModule } from "@angular/router";
 import { map } from "rxjs";
 
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { PasswordManagerLogo } from "@bitwarden/assets/svg";
 import { DeviceType } from "@bitwarden/common/enums";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
@@ -41,6 +42,14 @@ export class DesktopLayoutComponent {
   private platformUtilsService = inject(PlatformUtilsService);
 
   protected readonly logo = PasswordManagerLogo;
+
+  /**
+   * Shows the reverse Premium trial's reminder and trial-ended prompts. Subscribed here because
+   * this screen is only shown to a signed-in user with an unlocked vault.
+   */
+  private readonly premiumTrialEndPrompt = inject(PremiumTrialEndPromptService)
+    .promptWhenTrialEnds$.pipe(takeUntilDestroyed())
+    .subscribe();
 
   protected readonly sendEnabled = toSignal(
     this.sendPolicyService.disableSend$.pipe(map((disableSend) => !disableSend)),

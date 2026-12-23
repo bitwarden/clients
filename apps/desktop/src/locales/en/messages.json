@@ -7961,6 +7961,66 @@
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
   },
+  "premiumTrialShareViaLink": {
+    "message": "Share via link"
+  },
+  "premiumTrialSendFiles": {
+    "message": "Send files"
+  },
+  "premiumTrialVerificationCodes": {
+    "message": "Verification codes"
+  },
+  "premiumTrialFileAttachments": {
+    "message": "File attachments"
+  },
+  "premiumTrialArchive": {
+    "message": "Archive",
+    "description": "Noun. The Premium feature that moves items out of the vault without deleting them."
+  },
+  "premiumTrialKeepPremium": {
+    "message": "Keep Premium"
+  },
+  "premiumTrialKeepPremiumPerMonth": {
+    "message": "Keep Premium – $PRICE$ / month",
+    "placeholders": {
+      "price": {
+        "content": "$1",
+        "example": "$1.65"
+      }
+    }
+  },
+  "premiumTrialCardBody": {
+    "message": "Keep your Premium features for $PRICE$ / month.",
+    "description": "Shown in the side navigation card for a free trial of Premium, above the Keep Premium button.",
+    "placeholders": {
+      "price": {
+        "content": "$1",
+        "example": "$1.65"
+      }
+    }
+  },
+  "premiumTrialCardBodyNoPrice": {
+    "message": "Keep your Premium features.",
+    "description": "Shown in the side navigation card for a free trial of Premium when the price could not be loaded."
+  },
+  "premiumTrialCardDaysLeft": {
+    "message": "Premium trial • $COUNT$ days left",
+    "description": "Title of the side navigation card for a free trial of Premium. The number of days left in the trial.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "25"
+      }
+    }
+  },
+  "premiumTrialCardEnded": {
+    "message": "Premium trial has ended",
+    "description": "Title of the side navigation card after a free trial of Premium has ended."
+  },
+  "premiumTrialCardOneDayLeft": {
+    "message": "Premium trial • 1 day left",
+    "description": "Title of the side navigation card for a free trial of Premium when one day is left."
+  },
   "sendCreatedDescriptionEmail": {
     "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
@@ -8052,6 +8112,58 @@
   "archiveFeatureName": {
     "message": "archive",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "notNow": {
+    "message": "Not now",
+    "description": "Dismisses the Premium upgrade prompt"
+  },
+  "premiumTrialEndedTitle": {
+    "message": "Your Premium trial has ended"
+  },
+  "premiumTrialEndedBody": {
+    "message": "You can still upgrade to keep using the Premium features you love, or downgrade to the Bitwarden Free plan."
+  },
+  "gotIt": {
+    "message": "Got it"
+  },
+  "premiumTrialReminderTitle": {
+    "message": "Your Premium trial ends in $DAYS$ days",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "premiumTrialReminderBody": {
+    "message": "Upgrade now to keep using the Premium features you love. If you choose not to, you'll be downgraded to the Free plan."
+  },
+  "premiumTrialEndedLoseAccess": {
+    "message": "You'll lose access to"
+  },
+  "premiumTrialEndedDowngrade": {
+    "message": "Downgrade to Free"
+  },
+  "premiumTrialEndedTotpWarning": {
+    "message": "Verification codes for $COUNT$ logins will stop generating",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "premiumTrialEndedTotpWarningOne": {
+    "message": "Verification codes for 1 login will stop generating"
+  },
+  "premiumTrialFreePlanTitle": {
+    "message": "You're on a Free plan now"
+  },
+  "premiumTrialFreePlanBody": {
+    "message": "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off."
+  },
+  "premiumTrialFreePlanHowToUpgrade": {
+    "message": "You can upgrade to Premium at any time."
   },
   "languageDescVfo1": {
     "message": "Change the language used by the app. Restart is required."

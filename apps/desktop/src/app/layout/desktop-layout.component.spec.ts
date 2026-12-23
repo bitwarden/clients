@@ -3,9 +3,10 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { Router, RouterModule } from "@angular/router";
 import { mock } from "jest-mock-extended";
-import { BehaviorSubject, of } from "rxjs";
+import { BehaviorSubject, of, Subject } from "rxjs";
 
 import { CollectionService } from "@bitwarden/admin-console/common";
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
@@ -35,6 +36,7 @@ import {
 } from "@bitwarden/vault";
 
 import { AccountSwitcherV2Component } from "../../auth/components/account-switcher/account-switcher-v2.component";
+import { DesktopPremiumTrialCardComponent } from "../../billing/components/desktop-premium-trial-card.component";
 import { SettingsNavComponent } from "../accounts/settings/settings-nav.component";
 import { SendFiltersNavComponent } from "../tools/send/send-filters-nav.component";
 
@@ -156,6 +158,10 @@ describe("DesktopLayoutComponent", () => {
       imports: [DesktopLayoutComponent, RouterModule.forRoot([]), NavigationModule],
       providers: [
         { provide: I18nService, useValue: i18nService },
+        {
+          provide: PremiumTrialEndPromptService,
+          useValue: { promptWhenTrialEnds$: new Subject<void>() },
+        },
         { provide: GlobalStateProvider, useValue: fakeGlobalStateProvider },
         { provide: DialogService, useValue: mock<DialogService>() },
         { provide: SendPolicyService, useValue: { disableSend$: of(false) } },
@@ -202,7 +208,13 @@ describe("DesktopLayoutComponent", () => {
         add: { imports: [MockSendFiltersNavComponent, MockSettingsNavComponent] },
       })
       .overrideComponent(DesktopSideNavComponent, {
-        remove: { imports: [AccountSwitcherV2Component, VaultTourCalloutComponent] },
+        remove: {
+          imports: [
+            AccountSwitcherV2Component,
+            DesktopPremiumTrialCardComponent,
+            VaultTourCalloutComponent,
+          ],
+        },
         add: { schemas: [CUSTOM_ELEMENTS_SCHEMA] },
       })
       .compileComponents();
@@ -266,6 +278,16 @@ describe("DesktopLayoutComponent", () => {
 
   it("keeps Send in Tools", () => {
     expect(fixture.nativeElement.querySelector("app-send-filters-nav")).toBeTruthy();
+  });
+
+  it("watches for reverse Premium trial prompts until it is destroyed", () => {
+    const prompts$ = TestBed.inject(PremiumTrialEndPromptService)
+      .promptWhenTrialEnds$ as Subject<void>;
+    expect(prompts$.observed).toBe(true);
+
+    fixture.destroy();
+
+    expect(prompts$.observed).toBe(false);
   });
 
   it("rounds the layout on macOS", () => {
