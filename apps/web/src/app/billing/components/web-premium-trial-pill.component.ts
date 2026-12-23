@@ -24,12 +24,16 @@ import { IconModule, TypographyModule } from "@bitwarden/components";
       <a
         routerLink="/settings/subscription"
         bitTypography="body2"
-        class="tw-flex tw-w-full tw-items-center tw-gap-2 tw-rounded-lg tw-border tw-border-solid tw-border-border-accent-primary-soft tw-bg-bg-accent-primary-soft tw-px-3 tw-py-2 tw-font-medium tw-text-fg-accent-primary-strong hover:tw-bg-bg-accent-primary-medium hover:tw-no-underline"
+        class="tw-flex tw-min-h-12 tw-w-full tw-items-center tw-gap-2 tw-rounded-xl tw-border tw-border-solid tw-border-border-accent-primary-soft tw-bg-bg-accent-primary-soft tw-py-1.5 tw-pe-2 tw-ps-4 tw-text-fg-accent-primary-strong hover:tw-bg-bg-accent-primary-medium hover:tw-no-underline tw-outline-none focus-visible:tw-ring focus-visible:tw-ring-border-nav-focus"
         data-testid="premium-trial-pill"
       >
         <bit-icon name="bwi-premium" aria-hidden="true"></bit-icon>
         <span class="tw-flex-1">{{ pillTitle }}</span>
-        <bit-icon name="bwi-angle-right" aria-hidden="true"></bit-icon>
+        <bit-icon
+          name="bwi-angle-right"
+          class="tw-w-8 tw-text-center tw-text-xl tw-text-fg-heading"
+          aria-hidden="true"
+        ></bit-icon>
       </a>
     }
   `,

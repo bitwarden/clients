@@ -7867,6 +7867,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "Update your encryption settings"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "runDiagnosticsAction": {
+    "message": "Run diagnostics"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "The new recommended encryption settings will improve your account security. Enter your master password to update now."
   },
@@ -19449,11 +19458,11 @@
       }
     }
   },
-  "pamInboxEmptyDescription": {
-    "message": "There are no requests waiting for your decision."
+  "pamApprovalsEmptyDescription": {
+    "message": "You have no access requests to review and approve at the moment."
   },
-  "pamInboxEmptyTitle": {
-    "message": "Inbox zero"
+  "pamApprovalsEmptyTitle": {
+    "message": "No requests need approval"
   },
   "pamInboxLoadFailed": {
     "message": "Could not load inbox"
@@ -22121,7 +22130,7 @@
     "message": "Downgrade to Free"
   },
   "premiumTrialEndedTotpWarning": {
-    "message": "Verification codes for $COUNT$ logins will stop generating",
+    "message": "Verification codes for $COUNT$ logins will also stop generating",
     "placeholders": {
       "count": {
         "content": "$1",
@@ -22130,7 +22139,7 @@
     }
   },
   "premiumTrialEndedTotpWarningOne": {
-    "message": "Verification codes for 1 login will stop generating"
+    "message": "Verification codes for 1 login will also stop generating"
   },
   "premiumTrialFreePlanTitle": {
     "message": "You're on a Free plan now"
@@ -22139,7 +22148,18 @@
     "message": "Nothing was deleted. Your Premium data is just paused. Upgrade anytime to pick up where you left off."
   },
   "premiumTrialFreePlanHowToUpgrade": {
-    "message": "You can upgrade to Premium at any time."
+    "message": "To upgrade, go to $SETTINGS$ and select $SUBSCRIPTION$.",
+    "description": "Tells a user on the Free plan how to upgrade. SETTINGS is the name of the Settings section and SUBSCRIPTION is the name of the Subscription page; both are shown in bold.",
+    "placeholders": {
+      "settings": {
+        "content": "$1",
+        "example": "Settings"
+      },
+      "subscription": {
+        "content": "$3",
+        "example": "Subscription"
+      }
+    }
   },
   "subscriptionChangesBlocked": {
     "message": "You cannot manage your subscription because an update has already been scheduled. To make further changes, contact support."

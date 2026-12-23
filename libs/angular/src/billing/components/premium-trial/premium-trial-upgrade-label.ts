@@ -46,7 +46,10 @@ export function injectKeepPremiumLabel(): Signal<string> {
       return i18nService.t("premiumTrialKeepPremium");
     }
     // A "$1" in a substitution crashes the Safari extension, as in `premium-v2.component.ts`.
-    const safePrice = platformUtilsService.isSafari() ? price.replace("$", "$$$") : price;
+    const isSafariExtension =
+      platformUtilsService.isSafari() &&
+      platformUtilsService.getClientType() === ClientType.Browser;
+    const safePrice = isSafariExtension ? price.replace("$", "$$$") : price;
     return i18nService.t("premiumTrialKeepPremiumPerMonth", safePrice);
   });
 }
