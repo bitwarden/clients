@@ -1,6 +1,6 @@
 @if (trial()) {
-  <div class="tw-flex tw-flex-col tw-gap-3 tw-pb-6 tw-pt-8">
-    <h1 bitTypography="h1" class="tw-m-0" data-testid="premium-trial-subscription-title">
+  <div class="tw-flex tw-flex-col tw-gap-3 tw-pb-6 tw-pt-2">
+    <h1 bitTypography="h1" noMargin class="tw-m-0" data-testid="premium-trial-subscription-title">
       {{
         (ended() ? "premiumTrialSubscriptionEndedTitle" : "premiumTrialSubscriptionTitle") | i18n
       }}
@@ -18,7 +18,9 @@
     data-testid="premium-trial-subscription-card"
   >
     <div class="tw-flex tw-items-center tw-justify-between">
-      <h2 bitTypography="h3" class="tw-m-0">{{ "premiumTrialSubscriptionCardTitle" | i18n }}</h2>
+      <h2 bitTypography="h3" noMargin class="tw-m-0">
+        {{ "premiumTrialSubscriptionCardTitle" | i18n }}
+      </h2>
       <span
         bitBadge
         [variant]="ended() ? 'danger' : 'accent-primary'"
