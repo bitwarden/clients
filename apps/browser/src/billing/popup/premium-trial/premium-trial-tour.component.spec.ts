@@ -182,6 +182,17 @@ describe("PremiumTrialTourComponent", () => {
     expect(target()).toBe(rebuilt);
   });
 
+  it("points at the item's button itself where the trial's dots are not provided", async () => {
+    const button = addItem();
+    itemMenuAnchors.register(itemId, button);
+    TestBed.overrideProvider(OPTIONAL_PREMIUM_TRIAL_BERRY_SERVICE, { useValue: null });
+    dueStop$.next(ShareViaLink);
+
+    await render();
+
+    expect(popoverService.open.mock.calls[0][1]).toBe(button);
+  });
+
   it("records no item for a coach mark that points at a tab", async () => {
     addTab("/tabs/health");
     dueStop$.next(Health);
@@ -615,6 +626,23 @@ describe("PremiumTrialTourComponent", () => {
       recorded();
       await afterAnchorPoll();
 
+      expect(popoverService.open).not.toHaveBeenCalled();
+    });
+
+    it("does not open a coach mark asked for from the hub whose item was still being recorded", async () => {
+      let recorded!: () => void;
+      premiumTrialBerryService.pointAt.mockReturnValue(
+        new Promise<void>((resolve) => (recorded = resolve)),
+      );
+      itemMenuAnchors.register(itemId, addItem());
+      requested$.next(Archive);
+      await render();
+
+      fixture.destroy();
+      recorded();
+      await afterAnchorPoll();
+
+      expect(premiumTrialBerryService.pointAt).toHaveBeenCalled();
       expect(popoverService.open).not.toHaveBeenCalled();
     });
 

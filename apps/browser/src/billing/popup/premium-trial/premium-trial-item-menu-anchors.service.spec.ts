@@ -60,6 +60,16 @@ describe("PremiumTrialItemMenuAnchors", () => {
     expect(sut.button(itemId)()).toBe(allItems);
   });
 
+  it("finds the item's own button when another item's button is above it", () => {
+    const above = document.createElement("button");
+    const button = document.createElement("button");
+    document.createElement("div").append(above, button);
+    sut.register("item-2" as CipherId, above);
+    sut.register(itemId, button);
+
+    expect(sut.button(itemId)()).toBe(button);
+  });
+
   it("knows no item for a button that is not registered", () => {
     expect(sut.itemOf(document.createElement("button"))).toBeUndefined();
   });
