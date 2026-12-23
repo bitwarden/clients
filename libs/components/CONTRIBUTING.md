@@ -16,3 +16,25 @@
 ## Checking Downstream Impact
 
 "No API change" doesn't mean no consumers are affected. Before changing a component's defaults, styles, or runtime behavior, search `apps/` and `libs/` for its usages and check how each is affected.
+
+## Component Docs
+
+Each component's docs are a short MDX page plus plain Markdown in a `guidance/` folder. Agents read
+the Markdown directly; the MDX shows it in Storybook with `<Markdown>`. See `button/` for the
+pattern.
+
+- `<name>.mdx`: title, Controls, live examples, and the guidance (imported with `?raw`). Render
+  `guidanceSection(guidance, "Usage")` above the examples and
+  `guidanceWithoutSection(guidance, "Usage")` below them; both come from `@bitwarden/storybook`.
+- `guidance/guidance.md`: these `##` sections, in this order, omitting any that don't apply:
+  - `## Usage`: when to use it, when not to (naming the alternative), types, placement.
+  - `## Content`: label and copy rules, only for components the consumer writes text for.
+  - `## Accessibility`: only what the developer using the component has to do.
+  - `## Why`: for rules a consumer might question, the reason, what it assumes, and when to raise
+    it instead.
+- `guidance/<topic>.md`: a "how do I…" topic too big for Usage, such as `popover/anchoring.md`.
+- A second page in the same folder gets `<page>-guidance.md`.
+
+Guidance is plain Markdown: `##` for the sections above and `###` within them, no JSX, and don't
+repeat a heading used elsewhere on the same page. Write each sentence in one place. Don't restate inputs, types or defaults; Controls
+and the code show those. Add the component to `.claude/rules/component-library.md`.

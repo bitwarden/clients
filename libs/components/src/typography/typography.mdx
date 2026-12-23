@@ -1,5 +1,8 @@
-import { Meta, Story, Canvas } from "@storybook/addon-docs/blocks";
+import { Canvas, Markdown, Meta, Title } from "@storybook/addon-docs/blocks";
 
+import { guidanceSection, guidanceWithoutSection } from "@bitwarden/storybook";
+
+import guidance from "./guidance/guidance.md?raw";
 import * as stories from "./typography.stories";
 
 <Meta of={stories} />
@@ -8,18 +11,14 @@ import * as stories from "./typography.stories";
 import { TypographyModule } from "@bitwarden/components";
 ```
 
-# Typography
+<Title />
 
-The `bitTypography` directive applies text styles to its host element.
+<Markdown>{guidanceSection(guidance, "Usage")}</Markdown>
 
-```html
-<h1 bitTypography="h1">H1</h1>
-```
+## Examples
 
-For headings, note that the semantic element and the text style may not always be in sync:
-
-```html
-<h2 bitTypography="h5">Semantically, I am an h2, but I use h5 styles.</h2>
-```
+### All styles
 
 <Canvas of={stories.Default} />
+
+<Markdown>{guidanceWithoutSection(guidance, "Usage")}</Markdown>
