@@ -56,7 +56,8 @@ export default class BrowserInitialInstallService {
     if (
       isUserInitiatedInstall &&
       !devFlagEnabled("skipWelcomeOnInstall") &&
-      !flagEnabled("prereleaseBuild")
+      !flagEnabled("prereleaseBuild") &&
+      !flagEnabled("suppressOnboarding")
     ) {
       void BrowserApi.createNewTab(WELCOME_PAGE_URL);
     }
