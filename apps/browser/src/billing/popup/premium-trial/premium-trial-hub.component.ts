@@ -1,10 +1,11 @@
-import { CurrencyPipe } from "@angular/common";
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { Router } from "@angular/router";
-import { catchError, map, of, switchMap } from "rxjs";
+import { of, switchMap } from "rxjs";
 
 import {
+  injectKeepPremiumLabel,
+  PREMIUM_TRIAL_ALMOST_OVER_DAYS,
   PremiumTrialHubFeatures,
   PremiumTrialTopFeature,
 } from "@bitwarden/angular/billing/components/premium-trial";
@@ -14,9 +15,7 @@ import {
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
-import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import {
   BitwardenIcon,
   ButtonModule,
@@ -37,19 +36,15 @@ import { I18nPipe } from "@bitwarden/ui-common";
   templateUrl: "./premium-trial-hub.component.html",
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ButtonModule, DialogModule, I18nPipe, IconModule, ItemModule, TypographyModule],
-  providers: [CurrencyPipe],
 })
 export class PremiumTrialHubComponent {
   private readonly accountService = inject(AccountService);
   private readonly billingAccountProfileStateService = inject(BillingAccountProfileStateService);
-  private readonly currencyPipe = inject(CurrencyPipe);
   private readonly dialogRef = inject(DialogRef);
   private readonly hubFeatures = inject(PremiumTrialHubFeatures);
   private readonly i18nService = inject(I18nService);
-  private readonly platformUtilsService = inject(PlatformUtilsService);
   private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
   private readonly router = inject(Router);
-  private readonly subscriptionPricingService = inject(SubscriptionPricingServiceAbstraction);
 
   /** Supplied by the host app, which knows its own routes and which features this user can open. */
   protected readonly topFeatures = toSignal(
@@ -87,7 +82,20 @@ export class PremiumTrialHubComponent {
     });
   }
 
-  /** "Day 5 of 30 · No payment required". `null` when there is no trial to describe. */
+  /** In the last days of the trial the hub says so in its title. */
+  private readonly almostOver = computed(() => {
+    const trial = this.trial();
+    return trial != null && trial.daysRemaining <= PREMIUM_TRIAL_ALMOST_OVER_DAYS;
+  });
+
+  protected readonly title = computed(() =>
+    this.i18nService.t(this.almostOver() ? "premiumTrialAlmostOverTitle" : "premiumTrialHubTitle"),
+  );
+
+  /**
+   * "Day 5 of 30 · No payment required", or in the last days how long until access ends. `null`
+   * when there is no trial to describe.
+   */
   protected readonly subtitle = computed(() => {
     const trial = this.trial();
     if (trial == null) {
@@ -100,33 +108,15 @@ export class PremiumTrialHubComponent {
     // The day and the days left always add up to one more than the trial's length: day 1 has
     // 30 days left, day 28 has 3 and day 30 has 1.
     const day = Math.min(lengthDays, Math.max(1, lengthDays + 1 - trial.daysRemaining));
-    return this.i18nService.t("premiumTrialHubSubtitle", day, lengthDays);
-  });
-
-  /** The premium plan is billed yearly; the design quotes it per month. Null until it loads. */
-  private readonly monthlyPrice = toSignal(
-    this.subscriptionPricingService.getPremiumSubscriptionPricingTier$().pipe(
-      map((tier) => tier.passwordManager.annualPrice),
-      map((annualPrice) =>
-        annualPrice == null
-          ? null
-          : this.currencyPipe.transform(annualPrice / 12, "USD", "symbol", "1.2-2"),
-      ),
-      // The hub is still useful without the price, so a failed lookup only drops it from the button.
-      catchError(() => of(null)),
-    ),
-    { initialValue: null },
-  );
-
-  protected readonly keepPremiumLabel = computed(() => {
-    const price = this.monthlyPrice();
-    if (price == null) {
-      return this.i18nService.t("premiumTrialKeepPremium");
+    if (!this.almostOver()) {
+      return this.i18nService.t("premiumTrialHubSubtitle", day, lengthDays);
     }
-    // A "$1" in a substitution crashes the Safari extension, as in `premium-v2.component.ts`.
-    const safePrice = this.platformUtilsService.isSafari() ? price.replace("$", "$$$") : price;
-    return this.i18nService.t("premiumTrialKeepPremiumPerMonth", safePrice);
+    return trial.daysRemaining <= 1
+      ? this.i18nService.t("premiumTrialAlmostOverSubtitleOneDay", day, lengthDays)
+      : this.i18nService.t("premiumTrialAlmostOverSubtitle", day, lengthDays, trial.daysRemaining);
   });
+
+  protected readonly keepPremiumLabel = injectKeepPremiumLabel();
 
   static open(dialogService: DialogService) {
     return dialogService.open(PremiumTrialHubComponent);

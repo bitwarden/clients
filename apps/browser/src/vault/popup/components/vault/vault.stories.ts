@@ -6,6 +6,7 @@ import { applicationConfig, componentWrapperDecorator, Meta, StoryObj } from "@s
 import { BehaviorSubject, of } from "rxjs";
 
 import { CollectionService, OrganizationUserApiService } from "@bitwarden/admin-console/common";
+import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
 import { WINDOW } from "@bitwarden/angular/services/injection-tokens";
 import { NudgesService, NudgeType, PremiumUpsellService } from "@bitwarden/angular/vault";
 import { AutomaticUserConfirmationService } from "@bitwarden/auto-confirm/angular";
@@ -636,6 +637,11 @@ const buildProviders = (args: StoryArgs) => {
     },
     // The trial chip in the header gets this from the app's root injector.
     { provide: PremiumUpgradePromptService, useValue: { promptForPremium: async () => {} } },
+    // Opens a dialog when a reverse Premium trial ends; the stories have no trial.
+    {
+      provide: PremiumTrialEndPromptService,
+      useValue: { chipVisible$: () => of(false) },
+    },
     {
       provide: OrganizationService,
       useValue: { hasOrganizations: () => of(false), memberOrganizations$: () => of([]) },
