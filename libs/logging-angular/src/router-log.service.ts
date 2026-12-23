@@ -64,11 +64,15 @@ export class RouterLogService {
   private lines$(): Observable<RouteLogLine> {
     // The recorder is decided after the first navigation has usually finished, so start
     // with the route the user is already on.
-    const current$ = defer(() =>
-      this.router.navigated
-        ? of(skipOnError(() => this.arrived(this.router.routerState.snapshot.root)))
-        : EMPTY,
-    );
+    const current$ = defer(() => {
+      if (!this.router.navigated) {
+        return EMPTY;
+      }
+
+      const root = this.router.routerState.snapshot.root;
+      const initialRoute = skipOnError(() => this.arrived(root));
+      return of(initialRoute);
+    });
     const events$ = this.router.events.pipe(
       map((event) => skipOnError(() => this.toLogLine(event))),
     );
