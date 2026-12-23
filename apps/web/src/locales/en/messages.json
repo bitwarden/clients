@@ -21990,6 +21990,114 @@
     "message": "Premium trial • 1 day left",
     "description": "Text of the side navigation pill for a free trial of Premium when one day is left."
   },
+  "premiumTrialSubscriptionCardTitle": {
+    "message": "Premium trial",
+    "description": "Title of the card on the subscription page for a free trial of Premium."
+  },
+  "premiumTrialSubscriptionDataKept": {
+    "message": "Your data is kept, including archived items and attachments.",
+    "description": "Says what happens to a user's data after a free trial of Premium has ended."
+  },
+  "premiumTrialSubscriptionEndedBadge": {
+    "message": "Ended",
+    "description": "Badge on the subscription page card after a free trial of Premium has ended."
+  },
+  "premiumTrialSubscriptionEndedOn": {
+    "message": "Your free trial ended on $DATE$",
+    "description": "Says when a free trial of Premium ended.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "January 2, 2027"
+      }
+    }
+  },
+  "premiumTrialSubscriptionEndedSubtitle": {
+    "message": "View your plan and upgrade anytime",
+    "description": "Subtitle of the subscription page after a free trial of Premium has ended."
+  },
+  "premiumTrialSubscriptionEndedTitle": {
+    "message": "You're on the Free plan",
+    "description": "Title of the subscription page after a free trial of Premium has ended."
+  },
+  "premiumTrialSubscriptionEndsOn": {
+    "message": "Your free trial ends on $DATE$ ($DAYS$ days left)",
+    "description": "Says when a free trial of Premium ends and how many days are left.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "January 2, 2027"
+      },
+      "days": {
+        "content": "$2",
+        "example": "24"
+      }
+    }
+  },
+  "premiumTrialSubscriptionEndsOnOneDay": {
+    "message": "Your free trial ends on $DATE$ (1 day left)",
+    "description": "Says when a free trial of Premium ends when one day is left.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "January 2, 2027"
+      }
+    }
+  },
+  "premiumTrialSubscriptionNoCharge": {
+    "message": "There's no payment method on file, so you won't be charged.",
+    "description": "Says a free trial of Premium will not charge the user."
+  },
+  "premiumTrialSubscriptionPaused": {
+    "message": "Premium features like TOTP codes, file attachments and Send are paused.",
+    "description": "Says what stopped working after a free trial of Premium ended."
+  },
+  "premiumTrialSubscriptionPrice": {
+    "message": "Premium is $PRICE$ / month, billed yearly. Upgrading ends your free trial.",
+    "description": "The price of Premium on the subscription page during a free trial.",
+    "placeholders": {
+      "price": {
+        "content": "$1",
+        "example": "$1.65"
+      }
+    }
+  },
+  "premiumTrialSubscriptionPriceEnded": {
+    "message": "Premium is $PRICE$ / month, billed yearly.",
+    "description": "The price of Premium on the subscription page after a free trial has ended.",
+    "placeholders": {
+      "price": {
+        "content": "$1",
+        "example": "$1.65"
+      }
+    }
+  },
+  "premiumTrialSubscriptionSubtitle": {
+    "message": "View and manage your Premium trial",
+    "description": "Subtitle of the subscription page during a free trial of Premium."
+  },
+  "premiumTrialSubscriptionSwitchToFree": {
+    "message": "On $DATE$, you'll switch to the Free plan. All your data is kept.",
+    "description": "Says what happens when a free trial of Premium ends.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "January 2, 2027"
+      }
+    }
+  },
+  "premiumTrialSubscriptionTitle": {
+    "message": "You have a Premium trial",
+    "description": "Title of the subscription page during a free trial of Premium."
+  },
+  "premiumTrialSubscriptionWhatChanged": {
+    "message": "What changed",
+    "description": "Heading above what stopped working after a free trial of Premium ended."
+  },
+  "premiumTrialSubscriptionWhatNext": {
+    "message": "What happens next",
+    "description": "Heading above what happens when a free trial of Premium ends."
+  },
   "notNow": {
     "message": "Not now",
     "description": "Dismisses the Premium upgrade prompt"
