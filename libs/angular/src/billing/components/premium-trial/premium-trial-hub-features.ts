@@ -18,6 +18,8 @@ export type PremiumTrialExploreFeature = {
   titleKey: string;
   descriptionKey: string;
   testId: string;
+  /** The user has tried the feature. Only for a feature whose use this client can see. */
+  completed?: boolean;
 } & (
   | {
       /** Where selecting the feature takes the user, for a feature that can be tried here. */
