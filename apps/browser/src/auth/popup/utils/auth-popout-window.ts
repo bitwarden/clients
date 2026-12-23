@@ -68,6 +68,8 @@ async function openSsoAuthResultPopout(resultData: { code: string; state: string
 
   await BrowserPopupUtils.openPopout(authResultUrl, {
     singleActionKey: AuthPopoutType.ssoAuthResult,
+    // Without this, a window left open by a failed attempt is only focused and this result is lost.
+    forceCloseExistingWindows: true,
   });
 }
 
