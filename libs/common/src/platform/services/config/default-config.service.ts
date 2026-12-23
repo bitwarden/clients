@@ -33,7 +33,7 @@ import { ServerConfig } from "../../abstractions/config/server-config";
 import { Environment, EnvironmentService, Region } from "../../abstractions/environment.service";
 import { LogService } from "../../abstractions/log.service";
 import { SdkService } from "../../abstractions/sdk/sdk.service";
-import { devFlagEnabled, devFlagValue } from "../../misc/flags";
+import { devFlagEnabled, devFlagValue, flagEnabled } from "../../misc/flags";
 import { ServerConfigData } from "../../models/data/server-config.data";
 import { ServerSettings } from "../../models/domain/server-settings";
 import { ServerConfigResponse } from "../../models/response/server-config.response";
@@ -193,6 +193,11 @@ export class DefaultConfigService implements ConfigService {
 
     this.serverSettings$ = this.serverConfig$.pipe(
       map((config) => config?.settings ?? new ServerSettings()),
+      map((settings) =>
+        flagEnabled("suppressOnboarding")
+          ? new ServerSettings({ ...settings, suppressOnboardingInterstitials: true })
+          : settings,
+      ),
     );
 
     this.featureFlagOverrides$ = this.stateProvider.getGlobal(GLOBAL_FEATURE_FLAG_OVERRIDES).state$;

@@ -41,6 +41,8 @@
     "build:bit:prod:opera": "cross-env NODE_ENV=production npm run build:bit:opera",
     "build:prod:safari": "cross-env NODE_ENV=production npm run build:safari",
     "build:bit:prod:safari": "cross-env NODE_ENV=production npm run build:bit:safari",
+    "build:e2e:chrome": "cross-env CHANNEL=e2e npm run build:prod:chrome",
+    "build:e2e:firefox": "cross-env CHANNEL=e2e npm run build:prod:firefox",
     "build:beta:chrome": "cross-env CHANNEL=beta npm run build:prod:chrome",
     "build:bit:beta:chrome": "cross-env CHANNEL=beta npm run build:bit:prod:chrome",
     "build:beta:firefox": "cross-env CHANNEL=beta npm run build:prod:firefox",

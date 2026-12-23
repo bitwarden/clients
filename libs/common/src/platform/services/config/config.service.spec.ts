@@ -26,6 +26,7 @@ import { LogService } from "../../abstractions/log.service";
 import { SdkService } from "../../abstractions/sdk/sdk.service";
 import { Utils } from "../../misc/utils";
 import { ServerConfigData } from "../../models/data/server-config.data";
+import { ServerSettings } from "../../models/domain/server-settings";
 import {
   EnvironmentServerConfigResponse,
   ServerConfigResponse,
@@ -544,6 +545,57 @@ describe("ConfigService", () => {
       expect(values[0]).toBe(undefined);
       expect(values[1]).toBe(true);
       expect(values[2]).toBe(false);
+    });
+  });
+
+  describe("serverSettings$", () => {
+    const originalFlags = process.env.FLAGS;
+    let sut: DefaultConfigService;
+
+    beforeAll(async () => {
+      await accountService.switchAccount(null);
+    });
+
+    beforeEach(() => {
+      environmentService.globalEnvironment$ = new BehaviorSubject(environmentFactory(activeApiUrl));
+
+      const config = serverConfigFactory(activeApiUrl);
+      config.settings = new ServerSettings({ disableUserRegistration: true });
+      globalState.stateSubject.next({ [activeApiUrl]: config });
+
+      sut = new DefaultConfigService(
+        configApiService,
+        environmentService,
+        logService,
+        stateProvider,
+        authService,
+        sdkService,
+      );
+    });
+
+    afterEach(() => {
+      if (originalFlags === undefined) {
+        delete process.env.FLAGS;
+      } else {
+        process.env.FLAGS = originalFlags;
+      }
+    });
+
+    it("returns the server's settings", async () => {
+      expect(await firstValueFrom(sut.serverSettings$)).toEqual(
+        new ServerSettings({ disableUserRegistration: true }),
+      );
+    });
+
+    it("suppresses onboarding and keeps the other settings when the suppressOnboarding flag is on", async () => {
+      process.env.FLAGS = JSON.stringify({ suppressOnboarding: true });
+
+      expect(await firstValueFrom(sut.serverSettings$)).toEqual(
+        new ServerSettings({
+          disableUserRegistration: true,
+          suppressOnboardingInterstitials: true,
+        }),
+      );
     });
   });
 
