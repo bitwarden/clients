@@ -18,7 +18,7 @@ export class ConsoleLogService implements LogService {
   }
 
   recorderEnabled(): Promise<boolean> {
-    return this.recorder?.whenDecided() ?? Promise.resolve(false);
+    return this.recorder?.isEnabled() ?? Promise.resolve(false);
   }
 
   debug(message?: any, ...optionalParams: any[]) {

@@ -224,8 +224,8 @@ describe("RouterLogService", () => {
     });
 
     router = TestBed.inject(Router);
-    // Created eagerly, as the app initializer does.
-    TestBed.inject(RouterLogService);
+    // Started explicitly, as each client's InitService does.
+    TestBed.inject(RouterLogService).start();
     harness = await RouterTestingHarness.create();
   }
 

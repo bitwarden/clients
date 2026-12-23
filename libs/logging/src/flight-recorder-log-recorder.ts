@@ -88,7 +88,7 @@ export class FlightRecorderLogRecorder implements LogRecorder {
     }
   }
 
-  whenDecided(): Promise<boolean> {
+  isEnabled(): Promise<boolean> {
     return this.decision;
   }
 

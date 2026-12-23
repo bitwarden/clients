@@ -27,5 +27,5 @@ export interface LogRecorder {
    * example when the SDK can't load). Stays pending until then. A failure after the first
    * call doesn't change the result.
    */
-  whenDecided(): Promise<boolean>;
+  isEnabled(): Promise<boolean>;
 }

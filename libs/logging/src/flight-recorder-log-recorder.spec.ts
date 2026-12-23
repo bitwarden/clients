@@ -242,7 +242,7 @@ describe("FlightRecorderLogRecorder", () => {
     });
   });
 
-  describe("whenDecided", () => {
+  describe("isEnabled", () => {
     let undecided: FlightRecorderLogRecorder;
     let rejectUndecided: (reason: unknown) => void;
     let decided: jest.Mock;
@@ -254,7 +254,7 @@ describe("FlightRecorderLogRecorder", () => {
         }),
       );
       decided = jest.fn();
-      void undecided.whenDecided().then(decided);
+      void undecided.isEnabled().then(decided);
     });
 
     it("stays pending until the flag is known", async () => {

@@ -47,16 +47,22 @@ export class RouterLogService {
   private readonly router = inject(Router);
   private readonly logService = inject(LogService);
 
+  private readonly destroyRef = inject(DestroyRef);
+
   private lastPattern: string | undefined;
   /** The matched path, kept in memory to tell param changes apart. Never logged. */
   private lastPath: string | undefined;
 
-  constructor() {
+  /**
+   * Starts logging route changes. Each client calls this once from its `InitService`, before
+   * the first navigation.
+   */
+  start(): void {
     // Remove the gate with PM30935_FlightRecorderTsLogging, see PM-44113.
     from(this.logService.recorderEnabled())
       .pipe(
         switchMap((enabled) => (enabled ? this.lines$() : EMPTY)),
-        takeUntilDestroyed(inject(DestroyRef)),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe(({ level, message }) => this.logService.write(level, message));
   }

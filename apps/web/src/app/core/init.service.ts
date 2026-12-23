@@ -1,4 +1,4 @@
-import { Inject, Injectable, DOCUMENT } from "@angular/core";
+import { inject, Inject, Injectable, DOCUMENT } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 
 import { AbstractThemingService } from "@bitwarden/angular/platform/services/theming/theming.service.abstraction";
@@ -24,12 +24,15 @@ import { KeyService as KeyServiceAbstraction } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { limitPerformanceMeasurements, LogService } from "@bitwarden/logging";
+import { RouterLogService } from "@bitwarden/logging-angular";
 import { UnlockService } from "@bitwarden/unlock";
 
 import { VersionService } from "../platform/version.service";
 
 @Injectable()
 export class InitService {
+  private readonly routerLogService = inject(RouterLogService);
+
   constructor(
     @Inject(WINDOW) private win: Window,
     private serverNotificationsService: ServerNotificationsService,
@@ -59,6 +62,7 @@ export class InitService {
   init() {
     return async () => {
       limitPerformanceMeasurements();
+      this.routerLogService.start();
       await this.sdkLoadService.loadAndInit();
       await this.migrationRunner.run();
 

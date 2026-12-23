@@ -412,7 +412,6 @@ import {
 import {
   FlightRecorderLogRecorderService,
   FlightRecorderService,
-  RouterLogService,
 } from "@bitwarden/logging-angular";
 import {
   DefaultManagedSettingsService,
@@ -2209,13 +2208,6 @@ const safeProviders: SafeProvider[] = [
     provide: APP_INITIALIZER as SafeInjectionToken<() => Promise<void>>,
     useFactory: (encryptedMigrationsScheduler: EncryptedMigrationsSchedulerService) => () => {},
     deps: [EncryptedMigrationsSchedulerService],
-    multi: true,
-  }),
-  safeProvider({
-    // Nothing injects RouterLogService, so create it at startup.
-    provide: APP_INITIALIZER as SafeInjectionToken<() => Promise<void>>,
-    useFactory: (routerLogService: RouterLogService) => () => {},
-    deps: [RouterLogService],
     multi: true,
   }),
   safeProvider({

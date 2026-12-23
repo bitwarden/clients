@@ -96,7 +96,7 @@ describe("ConsoleLogService", () => {
 
   it("reports the recorder's decision from recorderEnabled", async () => {
     const decidingRecorder = mock<LogRecorder>();
-    decidingRecorder.whenDecided.mockResolvedValue(true);
+    decidingRecorder.isEnabled.mockResolvedValue(true);
     const service = new ConsoleLogService(true, null, decidingRecorder);
 
     await expect(service.recorderEnabled()).resolves.toBe(true);
