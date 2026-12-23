@@ -9811,11 +9811,11 @@
     "message": "Your Premium trial is almost over"
   },
   "premiumTrialAlmostOverSubtitle": {
-    "message": "Day $DAY$ of $TOTAL$ · Access to Premium ends in $DAYS$ days",
+    "message": "Day $DAY$ of $TOTAL$ · Your access to Premium ends in $DAYS$ days",
     "placeholders": {
       "day": {
         "content": "$1",
-        "example": "28"
+        "example": "29"
       },
       "total": {
         "content": "$2",
@@ -9828,11 +9828,11 @@
     }
   },
   "premiumTrialAlmostOverSubtitleOneDay": {
-    "message": "Day $DAY$ of $TOTAL$ · Your access to Premium features will end in 1 day.",
+    "message": "Day $DAY$ of $TOTAL$ · Your access to Premium ends in 1 day",
     "placeholders": {
       "day": {
         "content": "$1",
-        "example": "29"
+        "example": "30"
       },
       "total": {
         "content": "$2",

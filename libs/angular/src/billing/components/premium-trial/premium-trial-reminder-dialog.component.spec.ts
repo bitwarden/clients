@@ -25,7 +25,7 @@ describe("PremiumTrialReminderDialogComponent", () => {
 
   beforeEach(async () => {
     clientType = ClientType.Browser;
-    dialogRef = mock<DialogRef>();
+    dialogRef = mock<DialogRef>({ disableClose: false });
     premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
     const i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key, ...args) =>
@@ -119,9 +119,11 @@ describe("PremiumTrialReminderDialogComponent", () => {
     expect(premiumUpgradeNudgeService.openPremiumCheckout).toHaveBeenCalled();
   });
 
-  it("does not open Premium checkout when the user chooses not now", () => {
+  it("closes and does not open Premium checkout when the user chooses not now", async () => {
     byTestId("premium-trial-reminder-not-now").nativeElement.click();
+    await fixture.whenStable();
 
+    expect(dialogRef.close).toHaveBeenCalled();
     expect(premiumUpgradeNudgeService.openPremiumCheckout).not.toHaveBeenCalled();
   });
 });
