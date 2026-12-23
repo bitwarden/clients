@@ -13,8 +13,8 @@
     "message": "Bitwarden මුරපද කළමනාකරු බීටා",
     "description": "Extension name for the beta channel, MUST be less than 40 characters (Safari restriction)"
   },
-  "extDesc": {
-    "message": "නිවසේ, කාර්යාලයේ, හෝ ගමනේදී, Bitwarden ඔබේ සියලු මුරපද, පාස්කී සහ සංවේදී තොරතුරු පහසුවෙන් ආරක්ෂා කරයි",
+  "extDescV2": {
+    "message": "Securely store, share, and autofill passwords and passkeys anywhere.",
     "description": "Extension description, MUST be less than 112 characters (Safari restriction)"
   },
   "loginOrCreateNewAccount": {
@@ -433,9 +433,6 @@
   "folderName": {
     "message": "ෆෝල්ඩර නම"
   },
-  "folderHintText": {
-    "message": "මව් ෆෝල්ඩරයේ නමට පසුව \"/\" එකතු කිරීමෙන් ෆෝල්ඩරයක් කැදලි කරන්න. උදාහරණය: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -458,12 +455,6 @@
         "example": "Family"
       }
     }
-  },
-  "noFoldersAdded": {
-    "message": "ෆෝල්ඩර එකතු කර නැත"
-  },
-  "createFoldersToOrganize": {
-    "message": "ඔබේ භාණ්ඩාගාර අයිතම සංවිධානය කිරීමට ෆෝල්ඩර සාදන්න"
   },
   "deleteFolderPermanently": {
     "message": "ඔබට මෙම ෆෝල්ඩරය ස්ථිරවම මැකීමට අවශ්‍යද?"
@@ -704,6 +695,18 @@
   "resetSearch": {
     "message": "සෙවීම නැවත සකසන්න"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Clear by clicking here or pressing Esc.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -715,6 +718,12 @@
   "archiveVerb": {
     "message": "සංරක්ෂණය කරන්න",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
   },
   "unArchive": {
     "message": "සංරක්ෂණය ඉවත් කරන්න"
@@ -1366,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "$ITEMNAME$ බලන්න, නව කවුළුවක විවෘත වේ",
+    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    },
-    "description": "Aria label for the view button in notification bar confirmation message"
+    }
   },
   "notificationNewItemAria": {
     "message": "නව අයිතමය, නව කවුළුවක විවෘත වේ",
@@ -1444,15 +1453,16 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "නියමයි! ඔබ සහ $ORGANIZATION$ වඩාත් ආරක්ෂිත කිරීමට පියවර ගත්තා.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "$ORGANIZATION$ වඩාත් ආරක්ෂිත කිරීම ගැන ස්තූතියි. ඔබට තවත් යාවත්කාලීන කිරීමට මුරපද $TASK_COUNT$ක් ඇත.",
+    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1460,8 +1470,7 @@
       "task_count": {
         "content": "$2"
       }
-    },
-    "description": "Shown to user after login is updated."
+    }
   },
   "nextSecurityTaskAction": {
     "message": "ඊළඟ මුරපදය වෙනස් කරන්න",
@@ -1522,6 +1531,15 @@
   },
   "aboutFillAssistLabelV2": {
     "message": "පිරවුම් සහාය ගැන"
+  },
+  "fillAssistDefaultOnDialogTitle": {
+    "message": "Autofill now works on more sites"
+  },
+  "fillAssistDefaultOnDialogBody": {
+    "message": "Fill assist is now on. It uses rules built for popular sites' login pages to help Bitwarden autofill more reliably. You can turn it off anytime in Settings."
+  },
+  "goToSettings": {
+    "message": "Go to Settings"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "ස්වයං පිරවීමෙන් ක්ෂේත්‍ර බැහැර කිරීමට වෙබ් අඩවිවලට ඉඩ දෙන්න"
@@ -1692,6 +1710,9 @@
   "importSharedFolderRequired": {
     "message": "A shared folder is required."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "Items will be imported into $ORGANIZATION$.",
     "placeholders": {
@@ -1703,15 +1724,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Move all items into a shared folder"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Items can't be imported into $ORGANIZATION$ without a shared folder, and you don't manage any in it. Choose another location.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Import $COUNT$ items",
@@ -1819,6 +1831,10 @@
     "message": "අවවාදයයි",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Info",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "warningCapitalized": {
     "message": "අවවාදයයි",
     "description": "Warning (should maintain locale-relevant capitalization)"
@@ -1859,9 +1875,6 @@
   "bitwardenForBusinessPageDesc": {
     "message": "ව්‍යාපාර සඳහා Bitwarden මඟින් සංවිධානයක් භාවිතා කර ඔබේ භාණ්ඩාගාර අයිතම අන් අය සමඟ බෙදාගැනීමට ඉඩ සලසයි. bitwarden.com වෙබ් අඩවියේ තවත් දැනගන්න."
   },
-  "moveToOrganization": {
-    "message": "සංවිධානය වෙත ගෙනයන්න"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ $ORGNAME$වෙත ගෙන ගියේය",
     "placeholders": {
@@ -1886,6 +1899,15 @@
   },
   "updateEncryptionSettingsTitle": {
     "message": "ඔබේ සංකේතන සැකසුම් යාවත්කාලීන කරන්න"
+  },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "Open web app"
   },
   "updateEncryptionSettingsDesc": {
     "message": "නව නිර්දේශිත සංකේතන සැකසුම් ඔබේ ගිණුම් ආරක්ෂාව වැඩිදියුණු කරයි. දැන් යාවත්කාලීන කිරීමට ඔබේ ප්‍රධාන මුරපදය ඇතුළත් කරන්න."
@@ -2306,6 +2328,9 @@
   },
   "showInlineMenuLabel": {
     "message": "පෝරම ක්ෂේත්‍රවල ස්වයං පිරවුම් යෝජනා පෙන්වන්න"
+  },
+  "filterInlineMenuByFieldValueLabel": {
+    "message": "Filter suggestions by entered field values"
   },
   "howDoesBitwardenProtectFromPhishing": {
     "message": "Bitwarden ඔබේ දත්ත ෆිෂින් වලින් ආරක්ෂා කරන්නේ කෙසේද?"
@@ -2941,6 +2966,18 @@
   "selectRow": {
     "message": "පේළිය තෝරන්න"
   },
+  "deselectAll": {
+    "message": "Deselect all"
+  },
+  "selectionOptions": {
+    "message": "Selection options"
+  },
+  "selectCurrentPage": {
+    "message": "Select current page"
+  },
+  "selectAll": {
+    "message": "Select all"
+  },
   "showingItemRange": {
     "message": "$TOTAL$ න් $START$ - $END$ පෙන්වමින්",
     "placeholders": {
@@ -3036,23 +3073,23 @@
   },
   "filterResults": {
     "message": "ප්‍රතිඵල $COUNT$",
+    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    },
-    "description": "Shown above a filter menu's option list when a search matches more than one option."
+    }
   },
   "noFiltersMatchTerm": {
     "message": "“$SEARCH$” ට ගැළපෙන පෙරහන් නැත",
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    },
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
+    }
   },
   "clearSearch": {
     "message": "සෙවීම හිස් කරන්න"
@@ -3063,6 +3100,9 @@
   "selectedLowercase": {
     "message": "තෝරා ඇත",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "තොග ක්‍රියා"
@@ -3704,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "මෙම අඩවිය සඳහා ඔබේ මුරපදය අවදානම්. එය වෙනස් කරන ලෙස $ORGANIZATION$ ඉල්ලා ඇත.",
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
+    }
   },
   "atRiskNavigatePromptV2": {
     "message": "මෙම අඩවිය සඳහා ඔබේ මුරපදය අවදානම්. ඔබේ ගිණුම් සැකසුම් වෙත ගොස් එය වෙනස් කරන ලෙස $ORGANIZATION$ ඉල්ලා ඇත.",
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    },
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
+    }
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "එක් අවදානම් මුරපදයක් සමාලෝචනය කර වෙනස් කරන්න"
@@ -3851,6 +3891,14 @@
   },
   "sendTypeFile": {
     "message": "ගොනුව"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send files without the risk",
+    "description": "Title of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated."
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments.",
+    "description": "Body of the Premium upgrade prompt shown when a user without Premium starts creating a File Send. In this message 'Send' is a verb, not the feature name 'Bitwarden Send'. It should be translated. 'IDs' means identity documents."
   },
   "item": {
     "message": "Item"
@@ -5235,6 +5283,10 @@
     "message": "නව අයිතමය",
     "description": "Button text to display in overlay when there are no matching items"
   },
+  "inlineMenuShowAllItems": {
+    "message": "Show all items",
+    "description": "Button text to display in overlay when suggestions are filtered by the entered field value"
+  },
   "addNewVaultItem": {
     "message": "නව භාණ්ඩාගාර අයිතමය එක් කරන්න",
     "description": "Screen reader text (aria-label) for new item button in overlay"
@@ -5992,6 +6044,103 @@
   },
   "filePasswordInvalid": {
     "message": "Enter a valid file password."
+  },
+  "filePasswordInvalidV2": {
+    "message": "Invalid file password."
+  },
+  "importPasteContent": {
+    "message": "Paste content"
+  },
+  "importFileLabel": {
+    "message": "Import file"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "See detailed $NAME$ instructions on our",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "help site"
+  },
+  "importPasteContentRequired": {
+    "message": "Add the text you want to import."
+  },
+  "importFileRequired": {
+    "message": "Select a $TYPES$ file to upload.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is formatted incorrectly. Copy and paste the file data."
+  },
+  "importFileStructureInvalid": {
+    "message": "File formatted incorrectly. Check your file and try again."
+  },
+  "importFileEmpty": {
+    "message": "Import file is empty"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryption key does not match the key used to export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Importing encrypted files is currently not supported."
+  },
+  "importTooMuchData": {
+    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+  },
+  "noSourcesMatch": {
+    "message": "No sources match “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifactor authentication cancelled."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifactor authentication failed."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "No LastPass data found."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Incorrect username or password."
   },
   "filePasswordProtectedSubtitle": {
     "message": "The file uploaded is password protected. Enter the password to continue."
@@ -6781,9 +6930,6 @@
   "autofillSuggestionsTip": {
     "message": "ස්වයං පිරවීමට මෙම අඩවිය සඳහා පිවිසුම් අයිතමයක් සුරකින්න"
   },
-  "yourVaultIsEmpty": {
-    "message": "ඔබේ භාණ්ඩාගාරය හිස්ය"
-  },
   "noItemsMatchSearch": {
     "message": "ඔබේ සෙවුමට ගැළපෙන අයිතම නැත"
   },
@@ -7035,39 +7181,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "එකතුව $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "මගේ ෆෝල්ඩරය $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "ෆෝල්ඩරය $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "හිමිකරු $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -7177,21 +7296,6 @@
   "filters": {
     "message": "පෙරහන්"
   },
-  "filterVault": {
-    "message": "භාණ්ඩාගාරය පෙරහන් කරන්න"
-  },
-  "filterApplied": {
-    "message": "එක් පෙරහනක් යොදා ඇත"
-  },
-  "filterAppliedPlural": {
-    "message": "පෙරහන් $COUNT$ක් යොදා ඇත",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
   "personalDetails": {
     "message": "පුද්ගලික විස්තර"
   },
@@ -7219,6 +7323,30 @@
   },
   "authenticatorKey": {
     "message": "සත්‍යාපන යතුර"
+  },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
   },
   "autofillOptions": {
     "message": "ස්වයං පිරවුම් විකල්ප"
@@ -7253,6 +7381,10 @@
   "invalidAppPairing": {
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
+  },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
   },
   "websiteAdded": {
     "message": "වෙබ් අඩවිය එකතු කරන ලදී"
@@ -7349,14 +7481,8 @@
   "assign": {
     "message": "පවරන්න"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "මෙම එකතු කිරීම් වෙත ප්‍රවේශය ඇති සංවිධාන සාමාජිකයන්ට පමණක් අයිතමය බැලීමට හැකි වේ."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "මෙම බෙදාගත් ෆෝල්ඩර වෙත ප්‍රවේශය ඇති භාණ්ඩාගාර සාමාජිකයන්ට පමණක් අයිතමය බැලීමට හැකි වේ."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "මෙම එකතු කිරීම් වෙත ප්‍රවේශය ඇති සංවිධාන සාමාජිකයන්ට පමණක් අයිතම බැලීමට හැකි වේ."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "මෙම බෙදාගත් ෆෝල්ඩර වෙත ප්‍රවේශය ඇති භාණ්ඩාගාර සාමාජිකයන්ට පමණක් අයිතම බැලීමට හැකි වේ."
@@ -7459,23 +7585,8 @@
       }
     }
   },
-  "selectCollectionsToAssign": {
-    "message": "පැවරීමට එකතු කිරීම් තෝරන්න"
-  },
-  "personalItemTransferWarningSingular": {
-    "message": "අයිතම 1ක් තෝරාගත් සංවිධානයට ස්ථිරවම මාරු කරනු ලැබේ. ඔබ තවදුරටත් මෙම අයිතමයේ හිමිකරු නොවේ."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "අයිතම 1ක් තෝරාගත් භාණ්ඩාගාරයට ස්ථිරවම මාරු කරනු ලැබේ. ඔබ තවදුරටත් මෙම අයිතමයේ හිමිකරු නොවේ."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "අයිතම $PERSONAL_ITEMS_COUNT$ක් තෝරාගත් සංවිධානයට ස්ථිරවම මාරු කරනු ලැබේ. ඔබ තවදුරටත් මෙම අයිතමවල හිමිකරු නොවේ.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "අයිතම $PERSONAL_ITEMS_COUNT$ක් තෝරාගත් භාණ්ඩාගාරයට ස්ථිරවම මාරු කරනු ලැබේ. ඔබ තවදුරටත් මෙම අයිතමවල හිමිකරු නොවේ.",
@@ -7514,26 +7625,14 @@
   "successfullyAddedSharedFolders": {
     "message": "බෙදාගත් ෆෝල්ඩර සාර්ථකව එකතු කරන ලදී"
   },
-  "itemMovedToCollection": {
-    "message": "අයිතමය එකතුවට ගෙන යන ලදී"
-  },
   "itemAddedToSharedFolder": {
     "message": "අයිතමය බෙදාගත් ෆෝල්ඩරයට එකතු කරන ලදී"
-  },
-  "itemMovedToCollections": {
-    "message": "අයිතමය එකතු කිරීම්වලට ගෙන යන ලදී"
   },
   "itemAddedToSharedFolders": {
     "message": "අයිතමය බෙදාගත් ෆෝල්ඩරවලට එකතු කරන ලදී"
   },
-  "itemsMovedToCollection": {
-    "message": "අයිතම එකතුවට ගෙන යන ලදී"
-  },
   "itemsAddedToSharedFolder": {
     "message": "අයිතම බෙදාගත් ෆෝල්ඩරයට එකතු කරන ලදී"
-  },
-  "itemsMovedToCollections": {
-    "message": "අයිතම එකතු කිරීම්වලට ගෙන යන ලදී"
   },
   "itemsAddedToSharedFolders": {
     "message": "අයිතම බෙදාගත් ෆෝල්ඩරවලට එකතු කරන ලදී"
@@ -7668,9 +7767,6 @@
   },
   "noItemsInTrash": {
     "message": "කුණු කූඩයේ අයිතම නැත"
-  },
-  "noItemsInTrashDesc": {
-    "message": "ඔබ මකන අයිතම මෙහි දිස්වන අතර දින 30කට පසු ස්ථිරවම මකනු ලැබේ"
   },
   "noItemsInTrashDescription": {
     "message": "ඔබ මකන අයිතම මෙහි දිස්වන අතර දින 30කට පසු ස්ථිරවම මකනු ලැබේ."
@@ -7945,9 +8041,6 @@
   "settingsVaultOptions": {
     "message": "භාණ්ඩාගාර විකල්ප"
   },
-  "emptyVaultDescription": {
-    "message": "භාණ්ඩාගාරය ඔබේ මුරපදවලට වඩා ආරක්ෂා කරයි. ආරක්ෂිත පිවිසුම්, හැඳුනුම්පත්, කාඩ්පත් සහ සටහන් මෙහි ආරක්ෂිතව ගබඩා කරන්න."
-  },
   "emptyVaultsDescription": {
     "message": "ආරම්භ කිරීමට පිවිසුම්, හැඳුනුම්පත්, කාඩ්පත් සහ අනෙකුත් අයිතම එක් කරන්න."
   },
@@ -8063,18 +8156,15 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "ඇතුළත් කරන්න",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyBold": {
     "message": "වෙබ් අඩවිය",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newLoginNudgeBodyTwo": {
     "message": "එවිට මෙම පිවිසුම ස්වයං පිරවුම් යෝජනාවක් ලෙස දිස්වේ.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
-    "example": "Include a Website so this login appears as an autofill suggestion."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
   },
   "newCardNudgeTitle": {
     "message": "බාධාවකින් තොර මාර්ගගත ගෙවීම්"
@@ -8099,26 +8189,22 @@
   },
   "newSshNudgeBodyOne": {
     "message": "ඔබේ යතුරු ගබඩා කර වේගවත්, සංකේතිත සත්‍යාපනය සඳහා SSH නියෝජිතයා සමඟ සම්බන්ධ වන්න.",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "newSshNudgeBodyTwo": {
     "message": "SSH නියෝජිතයා ගැන තවත් දැනගන්න",
-    "description": "Two part message",
-    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
+    "description": "Two part message"
   },
   "generatorNudgeTitle": {
     "message": "ඉක්මනින් මුරපද සාදන්න"
   },
   "generatorNudgeBodyOne": {
     "message": "මත ක්ලික් කිරීමෙන් ශක්තිමත් සහ අනන්‍ය මුරපද පහසුවෙන් සාදන්න",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyTwo": {
     "message": "ඔබේ පිවිසුම් ආරක්ෂිතව තබා ගැනීමට උදව් කිරීමට.",
-    "description": "Two part message",
-    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
+    "description": "Two part message"
   },
   "generatorNudgeBodyAria": {
     "message": "ඔබේ පිවිසුම් ආරක්ෂිතව තබා ගැනීමට උදව් කිරීමට මුරපදය උත්පාදනය කරන්න බොත්තම මත ක්ලික් කිරීමෙන් ශක්තිමත් සහ අනන්‍ය මුරපද පහසුවෙන් සාදන්න.",
@@ -8189,6 +8275,21 @@
   },
   "andMoreFeatures": {
     "message": "සහ තවත්!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Built-in verification codes"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Reports on risky passwords"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Secure file storage and sharing"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Trusted emergency contacts"
+  },
+  "prioritySupport247": {
+    "message": "24/7 priority support"
   },
   "advancedOnlineSecurity": {
     "message": "උසස් මාර්ගගත ආරක්ෂාව"
@@ -9254,6 +9355,19 @@
   "pamUnavailableBannerBody": {
     "message": "This credential's access rule doesn't allow requests from your current network or at this time."
   },
+  "pamSlotTakenHeading": {
+    "message": "Someone else is using this credential",
+    "description": "Heading on a privileged item while another member has access and the access rule allows only one member at a time."
+  },
+  "pamSlotTakenRequestBody": {
+    "message": "You can request access, but it won't reserve this credential for you."
+  },
+  "pamSlotTakenStartBody": {
+    "message": "You can start access once they're done."
+  },
+  "pamSlotTakenRequestLaterBody": {
+    "message": "You can request access once they're done."
+  },
   "pamApprovedRequestBannerHeadingV2": {
     "message": "Ready to use"
   },
@@ -9472,6 +9586,14 @@
   "requestAccessModalRequestCreatedSuccessV2": {
     "message": "Access requested"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "cancelAnytime": {
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
@@ -9486,5 +9608,57 @@
   },
   "month": {
     "message": "month"
+  },
+  "excludedFromList": {
+    "message": "Excluded from list",
+    "description": "Section header for items excluded from vault health reports"
+  },
+  "itemRestoredToList": {
+    "message": "Item restored to list",
+    "description": "Toast message shown after an item is successfully restored from exclusion to the vault health report"
+  },
+  "itemRestoreFailed": {
+    "message": "Error occurred. Try restoring again.",
+    "description": "Toast message shown when an attempt fails to restore an excluded item to the vault health report"
+  },
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Store passports, IDs, digital receipts, and more in your vault with encryption."
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

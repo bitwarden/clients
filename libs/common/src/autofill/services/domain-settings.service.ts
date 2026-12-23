@@ -3,6 +3,7 @@
 import {
   combineLatest,
   distinctUntilChanged,
+  filter,
   firstValueFrom,
   map,
   Observable,
@@ -19,6 +20,7 @@ import { AccountService } from "../../auth/abstractions/account.service";
 import { AuthService } from "../../auth/abstractions/auth.service";
 import { AuthenticationStatus } from "../../auth/enums/authentication-status";
 import { getUserId } from "../../auth/services/account.service";
+import { FeatureFlag } from "../../enums/feature-flag.enum";
 import {
   NeverDomains,
   EquivalentDomains,
@@ -102,6 +104,29 @@ const ENABLE_FILL_ASSIST = new KeyDefinition<boolean | null>(
   },
 );
 
+// One marker per account per install. The same user on two installs sees
+// the notification on each. Two accounts sharing an install each see it
+// once.
+const FILL_ASSIST_DEFAULT_ON_NOTIFICATION_SHOWN = new UserKeyDefinition<boolean>(
+  DOMAIN_SETTINGS_DISK,
+  "fillAssistDefaultOnNotificationShown",
+  {
+    deserializer: (value) => value ?? false,
+    clearOn: [],
+  },
+);
+
+// One flag per install. Set in the `onInstalled` handler for new installs
+// so no account on this install is ever notified. A new install has no
+// prior default to compare against.
+const FILL_ASSIST_DEFAULT_ON_FRESH_INSTALL_SUPPRESSED = new KeyDefinition<boolean>(
+  DOMAIN_SETTINGS_DISK,
+  "fillAssistDefaultOnFreshInstallSuppressed",
+  {
+    deserializer: (value) => value ?? false,
+  },
+);
+
 /**
  * The Domain Settings service; provides client settings state for "active client view" URI concerns
  */
@@ -182,13 +207,41 @@ export abstract class DomainSettingsService {
   effectiveFillAssistRulesUrl$: Observable<string | undefined>;
 
   /**
-   * Resolved state for enabling fill assist, combining the user setting and
-   * the org policy with user-explicit-wins semantics: if the user has
+   * Resolved state for enabling fill assist, combining the user setting, the
+   * org policy, and the FillAssistDefaultOn feature flag. If the user has
    * explicitly set the toggle (true or false), their choice wins. If the user
    * has never touched the toggle ("pristine"), the org policy default applies
-   * when active.
+   * when active. Otherwise the feature flag's value is the resolved default.
    */
   resolvedEnableFillAssist$: Observable<boolean>;
+
+  /**
+   * Fires each time the "default-on notification" gate is open for the active
+   * user: pristine with no fill assist policy, resolved value is true because
+   * of the FillAssistDefaultOn flag, the user's shown marker is unset, and
+   * this install has not been marked as a fresh install.
+   *
+   * The consumer must call {@link markDefaultOnNotificationShown} once the
+   * notification is dismissed by user interaction so future emissions are
+   * suppressed. The setter is atomic and idempotent; the first call wins
+   * the transition, later calls no-op.
+   */
+  defaultOnNotificationShouldShow$: Observable<void>;
+
+  /**
+   * Atomically transitions the active user's "default-on notification
+   * shown" marker from unset to `true`. Returns `true` when this call made
+   * the transition, `false` when the marker was already set. Safe to call
+   * concurrently. Exactly one caller wins the transition.
+   */
+  markDefaultOnNotificationShown: () => Promise<boolean>;
+
+  /**
+   * Suppresses the default-on notification on this install for every
+   * account that ever signs in. Call once from the extension's
+   * `onInstalled` handler when the install reason is `"install"`.
+   */
+  suppressDefaultOnNotificationForFreshInstall: () => Promise<void>;
 
   /**
    * Observable of all cached autofill targeting rules, keyed by normalized URL
@@ -238,6 +291,10 @@ export class DefaultDomainSettingsService implements DomainSettingsService {
   readonly fillAssistPolicy$: Observable<{ rulesUrl?: string } | null>;
   readonly effectiveFillAssistRulesUrl$: Observable<string | undefined>;
   readonly resolvedEnableFillAssist$: Observable<boolean>;
+
+  private defaultOnNotificationShownState: ActiveUserState<boolean>;
+  private freshInstallSuppressedState: GlobalState<boolean>;
+  readonly defaultOnNotificationShouldShow$: Observable<void>;
 
   readonly targetingRules$: Observable<TargetingRulesByDomain | null>;
 
@@ -337,16 +394,49 @@ export class DefaultDomainSettingsService implements DomainSettingsService {
     this.resolvedEnableFillAssist$ = combineLatest([
       this.enableFillAssistState.state$,
       this.fillAssistPolicy$,
+      this.configService.getFeatureFlag$(FeatureFlag.FillAssistDefaultOn),
     ]).pipe(
-      map(([rawUserSetting, policy]) => {
+      map(([rawUserSetting, policy, defaultOn]) => {
         if (rawUserSetting == null) {
-          // Pristine — policy default applies
-          return policy != null;
+          if (policy != null) {
+            return true;
+          }
+          return defaultOn;
         }
-        // User has explicitly set — respect their choice
         return rawUserSetting;
       }),
       distinctUntilChanged(),
+      shareReplay({ bufferSize: 1, refCount: true }),
+    );
+
+    this.defaultOnNotificationShownState = this.stateProvider.getActive(
+      FILL_ASSIST_DEFAULT_ON_NOTIFICATION_SHOWN,
+    );
+    this.freshInstallSuppressedState = this.stateProvider.getGlobal(
+      FILL_ASSIST_DEFAULT_ON_FRESH_INSTALL_SUPPRESSED,
+    );
+
+    // Read the flag directly instead of via `resolvedEnableFillAssist$`.
+    // The resolved observable's inputs overlap with raw state and policy, so
+    // a single change would fire this combineLatest twice. Reading directly
+    // is equivalent because when raw and policy are both null, the flag
+    // value equals the resolved value.
+    this.defaultOnNotificationShouldShow$ = combineLatest([
+      this.enableFillAssistState.state$,
+      this.fillAssistPolicy$,
+      this.configService.getFeatureFlag$(FeatureFlag.FillAssistDefaultOn),
+      this.defaultOnNotificationShownState.state$,
+      this.freshInstallSuppressedState.state$,
+    ]).pipe(
+      filter(
+        ([rawUserSetting, policy, defaultOn, shown, freshInstallSuppressed]) =>
+          rawUserSetting == null &&
+          policy == null &&
+          defaultOn === true &&
+          shown !== true &&
+          freshInstallSuppressed !== true,
+      ),
+      map((): void => undefined),
       shareReplay({ bufferSize: 1, refCount: true }),
     );
 
@@ -437,6 +527,26 @@ export class DefaultDomainSettingsService implements DomainSettingsService {
   async setEnableFillAssist(newValue: boolean): Promise<void> {
     await this.enableFillAssistState.update(() => newValue, {
       shouldUpdate: (current) => current !== newValue,
+    });
+  }
+
+  async markDefaultOnNotificationShown(): Promise<boolean> {
+    let transitioned = false;
+    await this.defaultOnNotificationShownState.update(() => true, {
+      shouldUpdate: (current) => {
+        if (current === true) {
+          return false;
+        }
+        transitioned = true;
+        return true;
+      },
+    });
+    return transitioned;
+  }
+
+  async suppressDefaultOnNotificationForFreshInstall(): Promise<void> {
+    await this.freshInstallSuppressedState.update(() => true, {
+      shouldUpdate: (current) => current !== true,
     });
   }
 

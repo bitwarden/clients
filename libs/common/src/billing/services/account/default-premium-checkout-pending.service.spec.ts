@@ -39,28 +39,40 @@ describe("DefaultPremiumCheckoutPendingService", () => {
     });
   });
 
+  describe("acknowledgeCheckoutPending", () => {
+    it("marks the pending checkout as acknowledged and keeps its feature context", async () => {
+      await sut.markCheckoutLaunched(userId, { featureNameKey: "premiumFeature" });
+
+      await sut.acknowledgeCheckoutPending(userId);
+
+      expect(await sut.getCheckoutPending(userId)).toEqual({
+        featureNameKey: "premiumFeature",
+        acknowledged: true,
+      });
+    });
+
+    it("leaves the state empty when no checkout is pending", async () => {
+      await sut.acknowledgeCheckoutPending(userId);
+
+      expect(await sut.getCheckoutPending(userId)).toBeNull();
+    });
+
+    it("is reset by a new checkout", async () => {
+      await sut.markCheckoutLaunched(userId, { featureNameKey: "premiumFeature" });
+      await sut.acknowledgeCheckoutPending(userId);
+
+      await sut.markCheckoutLaunched(userId, { featureNameKey: "otherFeature" });
+
+      expect(await sut.getCheckoutPending(userId)).toEqual({ featureNameKey: "otherFeature" });
+    });
+  });
+
   describe("clearCheckoutPending", () => {
     it("clears the pending checkout so the next read returns null", async () => {
       await sut.markCheckoutLaunched(userId, { featureNameKey: "premiumFeature" });
 
       await sut.clearCheckoutPending(userId);
 
-      expect(await sut.getCheckoutPending(userId)).toBeNull();
-    });
-  });
-
-  describe("consumeCheckoutPending", () => {
-    it("returns null when no checkout is pending", async () => {
-      expect(await sut.consumeCheckoutPending(userId)).toBeNull();
-    });
-
-    it("returns the pending checkout and clears it", async () => {
-      await sut.markCheckoutLaunched(userId, { featureNameKey: "premiumFeature" });
-
-      expect(await sut.consumeCheckoutPending(userId)).toEqual({
-        featureNameKey: "premiumFeature",
-      });
-      expect(await sut.consumeCheckoutPending(userId)).toBeNull();
       expect(await sut.getCheckoutPending(userId)).toBeNull();
     });
   });

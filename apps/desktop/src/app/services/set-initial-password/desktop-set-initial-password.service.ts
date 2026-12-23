@@ -12,8 +12,10 @@ import { MasterPasswordApiService } from "@bitwarden/common/auth/abstractions/ma
 import { SsoJitProvisionFinishService } from "@bitwarden/common/auth/sso-jit-provision-finish";
 import { AccountCryptographicStateService } from "@bitwarden/common/key-management/account-cryptography/account-cryptographic-state.service";
 import { InternalMasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { MessagingService } from "@bitwarden/common/platform/abstractions/messaging.service";
+import { SdkService } from "@bitwarden/common/platform/abstractions/sdk/sdk.service";
 import { UserId } from "@bitwarden/common/types/guid";
 import { KeyService } from "@bitwarden/key-management";
 // eslint-disable-next-line no-restricted-imports
@@ -38,6 +40,8 @@ export class DesktopSetInitialPasswordService
     protected accountCryptographicStateService: AccountCryptographicStateService,
     protected ssoJitProvisionFinishService: SsoJitProvisionFinishService,
     protected unlockService: UnlockService,
+    protected configService: ConfigService,
+    protected sdkService: SdkService,
   ) {
     super(
       apiService,
@@ -52,6 +56,8 @@ export class DesktopSetInitialPasswordService
       accountCryptographicStateService,
       ssoJitProvisionFinishService,
       unlockService,
+      configService,
+      sdkService,
     );
   }
 

@@ -20,11 +20,8 @@ pub fn verify_signature(path: &Path) -> Result<bool> {
 
     info!("verifying signature of: {}", path.display());
 
-    let verifier = CodeSignVerifier::for_file(path)
-        .map_err(|e| anyhow!("verifysign init failed for {}: {:?}", path.display(), e))?;
-
-    let signature = verifier
-        .verify()
+    let signature = CodeSignVerifier::default()
+        .verify_file(path)
         .map_err(|e| anyhow!("verifysign verify failed for {}: {:?}", path.display(), e))?;
 
     // Dump signature fields for debugging/inspection

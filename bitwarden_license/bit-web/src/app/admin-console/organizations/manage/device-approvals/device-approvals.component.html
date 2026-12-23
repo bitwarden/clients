@@ -30,11 +30,13 @@
             size="small"
             type="button"
             label="{{ 'options' | i18n }}"
+            data-testid="device-approvals-options-button"
           ></button>
           <bit-menu #headerMenu>
             <button
               type="button"
               bitMenuItem
+              data-testid="device-approvals-approve-all-menu-item"
               (click)="approveAllRequests(organizationId)"
               [disabled]="actionInProgress()"
             >
@@ -76,11 +78,13 @@
               size="small"
               type="button"
               label="{{ 'options' | i18n }}"
+              [attr.data-testid]="'device-approvals-request-options-button-' + r.id"
             ></button>
             <bit-menu #rowMenu>
               <button
                 type="button"
                 bitMenuItem
+                [attr.data-testid]="'device-approvals-approve-request-menu-item-' + r.id"
                 (click)="approveRequest(organizationId, r)"
                 [disabled]="actionInProgress()"
               >

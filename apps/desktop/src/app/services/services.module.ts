@@ -84,6 +84,7 @@ import {
   DefaultSharedUnlockSettingsService,
 } from "@bitwarden/common/key-management/shared-unlock";
 import { DefaultSharedUnlockPeerService } from "@bitwarden/common/key-management/shared-unlock/default-shared-unlock-peer.service";
+import { V2UpgradeTokenStateService } from "@bitwarden/common/key-management/upgrade-token/abstractions/v2-upgrade-token-state.service.abstraction";
 import {
   VaultTimeoutSettingsService,
   VaultTimeoutStringType,
@@ -163,6 +164,7 @@ import {
 } from "@bitwarden/tools-share";
 import { LockService, UnlockService } from "@bitwarden/unlock";
 import {
+  AppPairingService,
   CIPHER_SHARE_ACCESS,
   CipherFormGenerationService,
   DefaultSshImportPromptService,
@@ -186,6 +188,7 @@ import {
 import { DesktopLoginComponentService } from "../../auth/login/desktop-login-component.service";
 import { DesktopAuthRequestAnsweringService } from "../../auth/services/auth-request-answering/desktop-auth-request-answering.service";
 import { DesktopTwoFactorAuthDuoComponentService } from "../../auth/services/desktop-two-factor-auth-duo-component.service";
+import { DesktopAppPairingService } from "../../autofill/services/desktop-app-pairing.service";
 import { DesktopAutofillSettingsService } from "../../autofill/services/desktop-autofill-settings.service";
 import { DesktopAutofillService } from "../../autofill/services/desktop-autofill.service";
 import { DesktopAutotypeGaPolicyService } from "../../autofill/services/desktop-autotype-ga-policy.service";
@@ -232,6 +235,7 @@ import { DesktopShareItemPresenter } from "../tools/share-item/desktop-share-ite
 
 import { DesktopFileDownloadService } from "./desktop-file-download.service";
 import { InitService } from "./init.service";
+import { NativeFilePickerService } from "./native-file-picker.service";
 import { NativeMessagingManifestService } from "./native-messaging-manifest.service";
 import { DesktopSetInitialPasswordService } from "./set-initial-password/desktop-set-initial-password.service";
 
@@ -249,6 +253,11 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: CipherFormGenerationService,
     useClass: DesktopCredentialGenerationService,
+    deps: [],
+  }),
+  safeProvider({
+    provide: AppPairingService,
+    useClass: DesktopAppPairingService,
     deps: [],
   }),
   safeProvider({
@@ -410,6 +419,11 @@ const safeProviders: SafeProvider[] = [
     deps: [],
   }),
   safeProvider({
+    provide: NativeFilePickerService,
+    useClass: NativeFilePickerService,
+    deps: [],
+  }),
+  safeProvider({
     provide: SYSTEM_THEME_OBSERVABLE,
     useFactory: () => fromIpcSystemTheme(),
     deps: [],
@@ -430,7 +444,6 @@ const safeProviders: SafeProvider[] = [
     deps: [
       StateServiceAbstraction,
       EncryptService,
-      CryptoFunctionServiceAbstraction,
       MessagingServiceAbstraction,
       EncryptedMessageHandlerService,
       DialogService,
@@ -446,7 +459,6 @@ const safeProviders: SafeProvider[] = [
     provide: KeyServiceAbstraction,
     useClass: DefaultKeyService,
     deps: [
-      CryptoFunctionServiceAbstraction,
       EncryptService,
       PlatformUtilsServiceAbstraction,
       LogService,
@@ -455,6 +467,7 @@ const safeProviders: SafeProvider[] = [
       AccountCryptographicStateService,
       BiometricsService,
       SdkService,
+      V2UpgradeTokenStateService,
     ],
   }),
   safeProvider({
@@ -482,6 +495,7 @@ const safeProviders: SafeProvider[] = [
       UnlockService,
       ConfigService,
       StateProvider,
+      AuthService,
     ],
   }),
   safeProvider({
@@ -513,7 +527,6 @@ const safeProviders: SafeProvider[] = [
     deps: [
       LogService,
       CipherServiceAbstraction,
-      ConfigService,
       Fido2AuthenticatorServiceAbstraction,
       AccountService,
       AuthService,
@@ -570,6 +583,7 @@ const safeProviders: SafeProvider[] = [
       SyncService,
       AccountService,
       RevealedCipherService,
+      ConfigService,
       LogService,
     ],
   }),
@@ -617,6 +631,8 @@ const safeProviders: SafeProvider[] = [
       AccountCryptographicStateService,
       SsoJitProvisionFinishService,
       UnlockService,
+      ConfigService,
+      SdkService,
     ],
   }),
   safeProvider({

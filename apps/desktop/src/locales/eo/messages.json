@@ -123,6 +123,18 @@
   "resetSearch": {
     "message": "Nuligi serĉon"
   },
+  "keyEscape": {
+    "message": "Esc",
+    "description": "Keyboard key label shown in a shortcut hint. The abbreviation printed on the Escape key of a local keyboard, e.g. Échap on French keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyControl": {
+    "message": "Ctrl",
+    "description": "Keyboard key label shown in a shortcut hint and read aloud by screen readers. The abbreviation printed on the Control key of a local keyboard, e.g. Strg on German keyboards. Keep it short — it renders inside a small key-shaped badge."
+  },
+  "keyCommand": {
+    "message": "Command",
+    "description": "Name of the macOS Command key, read aloud by screen readers. The key itself is shown as the locale-independent glyph ⌘, so this string is spoken rather than displayed."
+  },
   "clearSearchTooltip": {
     "message": "Por nuligi, klaku ĉi tie aŭ premi la eskapo-klavon.",
     "description": "Tooltip on the button that clears the search field. \"Esc\" is the Escape key on the keyboard — use the abbreviation printed on local keyboards."
@@ -241,21 +253,6 @@
   "addSharedFolder": {
     "message": "Aldoni komunan dosierujon"
   },
-  "searchSharedFolder": {
-    "message": "Traserĉi komunan dosierujon"
-  },
-  "searchMyFolder": {
-    "message": "Serĉi Miaj dosierujoj"
-  },
-  "viewSharedFolderWithName": {
-    "message": "Vidi komunan dosierujon - $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Shared folder 1"
-      }
-    }
-  },
   "deleteSharedFolder": {
     "message": "Forigi komunan dosierujon"
   },
@@ -286,9 +283,6 @@
   "share": {
     "message": "Konigi"
   },
-  "moveToOrganization": {
-    "message": "Movi al organizaĵo"
-  },
   "movedItemToOrg": {
     "message": "$ITEMNAME$ movita al $ORGNAME$",
     "placeholders": {
@@ -314,20 +308,23 @@
   "attachments": {
     "message": "Aldonaĵoj"
   },
-  "attachmentsNeedFix": {
-    "message": "Tiu ĉi ero havas malnovajn dosiero-kunsendaĵojn kiuj riparendas."
+  "attachmentsUpgradeTitle": {
+    "message": "Store sensitive documents safely"
+  },
+  "attachmentsUpgradeDescription": {
+    "message": "Upload and attach your important documents to items in your vault."
+  },
+  "attachmentsUnlockIds": {
+    "message": "Passports and other IDs"
+  },
+  "attachmentsUnlockReceipts": {
+    "message": "Digital receipts"
+  },
+  "attachmentsUnlockTaxForms": {
+    "message": "Tax forms"
   },
   "viewItem": {
     "message": "Vidi la eron"
-  },
-  "viewCollectionWithName": {
-    "message": "Vidi aron $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "Collection1"
-      }
-    }
   },
   "viewItemHeaderLogin": {
     "message": "Vidi salutilon",
@@ -955,6 +952,30 @@
   "authenticatorKey": {
     "message": "Aŭtentiga ŝlosilo"
   },
+  "authenticatorKeyDescription": {
+    "message": "Bitwarden stores authenticator keys, so they're safe even if your device is lost or stolen. With Premium, you get built-in TOTP code generation."
+  },
+  "deleteAuthenticatorKey": {
+    "message": "Delete authenticator key"
+  },
+  "deleteAuthenticatorKeyConfirmation": {
+    "message": "The authenticator key will be permanently deleted from your login item. Once it's deleted, TOTP codes will no longer generate."
+  },
+  "totpCode": {
+    "message": "TOTP code"
+  },
+  "totpCodeInactive": {
+    "message": "TOTP code is inactive until you add an authenticator key."
+  },
+  "upgradeToUnlockBuiltInTotpCodes": {
+    "message": "Upgrade to unlock built-in TOTP codes."
+  },
+  "totpUpgradeTitle": {
+    "message": "Log in faster with built-in codes"
+  },
+  "totpUpgradeDescription": {
+    "message": "Premium adds TOTP verification codes to logins in your vault. No separate authenticator app needed."
+  },
   "autofillOptions": {
     "message": "Aŭtomplenigo-opcioj"
   },
@@ -989,6 +1010,10 @@
     "message": "Invalid app pairing",
     "description": "Shown instead of an application name when the saved desktop app pairing is invalid."
   },
+  "unsupportedAppPairing": {
+    "message": "Unsupported app pairing",
+    "description": "Shown instead of an application name when the saved desktop app pairing uses a format version that this version of Bitwarden doesn't support."
+  },
   "websiteAdded": {
     "message": "Retejo aldoniĝos"
   },
@@ -1022,39 +1047,12 @@
       }
     }
   },
-  "collectionAriaLabel": {
-    "message": "Aro $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "marketing"
-      }
-    }
-  },
   "myFolderAriaLabel": {
     "message": "Mia dosierujo $NAME$",
     "placeholders": {
       "name": {
         "content": "$1",
         "example": "banking"
-      }
-    }
-  },
-  "folderAriaLabel": {
-    "message": "Dosierujo $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "networking"
-      }
-    }
-  },
-  "ownerAriaLabel": {
-    "message": "Posedanto $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1",
-        "example": "My Org Name"
       }
     }
   },
@@ -1197,9 +1195,6 @@
   },
   "deleteSelection": {
     "message": "Forigi elekton"
-  },
-  "deleteItemsAndCollectionsDesc": {
-    "message": "La elektitaj eroj kaj kolektoj estos permanente forigitaj."
   },
   "deleteFolder": {
     "message": "Forigi la dosierujon"
@@ -1396,18 +1391,8 @@
     "message": "Entreprenaj politikaj postuloj estis aplikitaj al viaj generatoraj opcioj.",
     "description": "Indicates that a policy limits the credential generator screen."
   },
-  "searchCollection": {
-    "message": "Serĉi en la kolekto"
-  },
   "searchFolder": {
     "message": "Serĉi en la dosierujo"
-  },
-  "searchFavorites": {
-    "message": "Serĉi en la favoratoj"
-  },
-  "searchType": {
-    "message": "Serĉi en la tipo",
-    "description": "Search item type"
   },
   "newAttachment": {
     "message": "Aldoni novan aldonaĵon"
@@ -2437,9 +2422,6 @@
   "clearAll": {
     "message": "Viŝi ĉion"
   },
-  "done": {
-    "message": "Preta"
-  },
   "filter": {
     "message": "Filtri"
   },
@@ -2515,6 +2497,9 @@
   "selectedLowercase": {
     "message": "elektitaj",
     "description": "Lowercase 'selected' used inline after a count in the bulk-actions bar, e.g. '4 selected'."
+  },
+  "noActionsAvailable": {
+    "message": "No actions available"
   },
   "bulkActionsBar": {
     "message": "Amasaj agoj"
@@ -2752,6 +2737,9 @@
   "filePasswordConfirmationMismatch": {
     "message": "“Dosiera pasvorto” kaj “Konfirmu dosieran pasvorton” ne kongruas."
   },
+  "done": {
+    "message": "Preta"
+  },
   "warning": {
     "message": "AVERTO",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
@@ -2946,27 +2934,6 @@
     "message": "Rubujo",
     "description": "Noun: a special folder to hold deleted items"
   },
-  "searchTrash": {
-    "message": "Serĉi en la rubujo"
-  },
-  "searchArchive": {
-    "message": "Serĉi arkivon"
-  },
-  "searchLogin": {
-    "message": "Serĉi ensaluton"
-  },
-  "searchCard": {
-    "message": "Serĉi karton"
-  },
-  "searchIdentity": {
-    "message": "Serĉi identecon"
-  },
-  "searchSecureNote": {
-    "message": "Serĉi sekuran noton"
-  },
-  "searchSshKey": {
-    "message": "Serĉi SSH-ŝlosilon"
-  },
   "permanentlyDeleteItem": {
     "message": "Poreterne forviŝi eron"
   },
@@ -3000,17 +2967,17 @@
   "deletedCollections": {
     "message": "Forigitaj kolektoj"
   },
-  "collectionDeleted": {
-    "message": "Kolekto forigita"
+  "itemAddedToFolder": {
+    "message": "Item added to folder"
   },
-  "collectionsDeleted": {
-    "message": "Kolektoj forigitaj"
+  "itemsAddedToFolder": {
+    "message": "Items added to folder"
   },
-  "movedItem": {
-    "message": "Ero movita"
+  "itemNowHasNoFolder": {
+    "message": "Item now has no folder"
   },
-  "movedItems": {
-    "message": "Eroj movitaj"
+  "itemsNowHaveNoFolder": {
+    "message": "Items now have no folder"
   },
   "vaultTimeoutLogOutConfirmation": {
     "message": "Elsaluti forigos ĉiun aliron al via trezoro kaj postulas retan aŭtentigon post la tempolima periodo. Ĉu vi certas, ke vi volas uzi ĉi tiun agordon?"
@@ -3691,9 +3658,6 @@
   "options": {
     "message": "Elektebloj"
   },
-  "moreOptions": {
-    "message": "Pliaj opcioj"
-  },
   "optionsForItem": {
     "message": "Opcioj por $NAME$",
     "placeholders": {
@@ -3879,12 +3843,6 @@
   },
   "allVaults": {
     "message": "Ĉiuj trezorejoj"
-  },
-  "searchOrganization": {
-    "message": "Serĉi organizon"
-  },
-  "searchMyVault": {
-    "message": "Traserĉi mian trezorejon"
   },
   "forwardedEmail": {
     "message": "Plusendinta alinomo retpoŝta"
@@ -4992,6 +4950,10 @@
   "chooseFile": {
     "message": "Elekti dosieron"
   },
+  "allFiles": {
+    "message": "All files",
+    "description": "Entry in a file picker's file type list that shows every file."
+  },
   "chooseFileSentenceCase": {
     "message": "Elekti dosieron"
   },
@@ -5445,6 +5407,103 @@
   },
   "filePasswordInvalid": {
     "message": "Enigu validan dosieran pasvorton."
+  },
+  "filePasswordInvalidV2": {
+    "message": "Invalid file password."
+  },
+  "importPasteContent": {
+    "message": "Paste content"
+  },
+  "importFileLabel": {
+    "message": "Import file"
+  },
+  "importDataManualSubtitleV2": {
+    "message": "Select the export file from $VENDOR$ or copy and paste the file content. We'll parse it and show you a preview before importing.",
+    "placeholders": {
+      "vendor": {
+        "content": "$1",
+        "example": "1Password"
+      }
+    }
+  },
+  "importHelpSiteInstructions": {
+    "message": "See detailed $NAME$ instructions on our",
+    "description": "Followed by a hyperlink whose text is importHelpSiteLinkText, e.g. 'See detailed Safari instructions on our help site'.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Safari"
+      }
+    }
+  },
+  "importHelpSiteLinkText": {
+    "message": "help site"
+  },
+  "importPasteContentRequired": {
+    "message": "Add the text you want to import."
+  },
+  "importFileRequired": {
+    "message": "Select a $TYPES$ file to upload.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "fileTypeNotSupportedV2": {
+    "message": "This file type isn't supported. Select a $TYPES$ file.",
+    "placeholders": {
+      "types": {
+        "content": "$1",
+        "example": ".json, .csv, or .1pux"
+      }
+    }
+  },
+  "importDataFormatInvalid": {
+    "message": "Data is formatted incorrectly. Copy and paste the file data."
+  },
+  "importFileStructureInvalid": {
+    "message": "File formatted incorrectly. Check your file and try again."
+  },
+  "importFileEmpty": {
+    "message": "Import file is empty"
+  },
+  "importEncryptionKeyMismatch": {
+    "message": "Encryption key does not match the key used to export."
+  },
+  "unsupportedEncryptedImport": {
+    "message": "Importing encrypted files is currently not supported."
+  },
+  "importTooMuchData": {
+    "message": "This file has too many items to import at once. Split it into smaller files and try again."
+  },
+  "noSourcesMatch": {
+    "message": "No sources match “$VALUE$”",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Other"
+      }
+    }
+  },
+  "kdbxPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "lastPassLoginPasswordInvalidV2": {
+    "message": "Enter a valid password."
+  },
+  "multifactorAuthenticationCancelledV2": {
+    "message": "Multifactor authentication cancelled."
+  },
+  "multifactorAuthenticationFailedV2": {
+    "message": "Multifactor authentication failed."
+  },
+  "noLastPassDataFoundV2": {
+    "message": "No LastPass data found."
+  },
+  "incorrectUsernameOrPasswordV2": {
+    "message": "Incorrect username or password."
   },
   "filePasswordProtectedSubtitle": {
     "message": "La alŝutita dosiero estas ŝlosita de pasvorto. Enigu la pasvorton por daŭrigi."
@@ -6338,9 +6397,6 @@
   "folderName": {
     "message": "Nomo de dosierujo"
   },
-  "folderHintText": {
-    "message": "Kreu subdosierujon aldonante la nomon de la patra dosierujo, sekvatan de “/”. Ekzemplo: Social/Forums"
-  },
   "nestFolderUnder": {
     "message": "Nest folder under"
   },
@@ -6481,14 +6537,8 @@
   "assignToTheseCollections": {
     "message": "Asigni al ĉi tiuj kolektoj"
   },
-  "bulkCollectionAssignmentDialogDescriptionSingular": {
-    "message": "Nur organizaj membroj kun aliro al ĉi tiuj kolektoj povos vidi la eron."
-  },
   "bulkVaultSharedFolderAssignmentDialogDescriptionSingular": {
     "message": "Nur trezoraj membroj kun aliro al ĉi tiuj komunaj dosierujoj povos vidi la eron."
-  },
-  "bulkCollectionAssignmentDialogDescriptionPlural": {
-    "message": "Nur organizaj membroj kun aliro al ĉi tiuj kolektoj povos vidi la erojn."
   },
   "bulkVaultSharedFolderAssignmentDialogDescriptionPlural": {
     "message": "Nur trezoraj membroj kun aliro al ĉi tiuj komunaj dosierujoj povos vidi la erojn."
@@ -6513,9 +6563,6 @@
         "content": "$2"
       }
     }
-  },
-  "selectCollectionsToAssign": {
-    "message": "Elekti kolektojn por asigni"
   },
   "personalItemsTransferWarning": {
     "message": "$PERSONAL_ITEMS_COUNT$ estos permanente transigitaj al la elektita organizo. Vi ne plu posedos ĉi tiujn erojn.",
@@ -6548,20 +6595,8 @@
       }
     }
   },
-  "personalItemTransferWarningSingular": {
-    "message": "1 ero estos permanente transigita al la elektita organizo. Vi ne plu posedos ĉi tiun eron."
-  },
   "personalItemVaultTransferWarningSingular": {
     "message": "1 ero estos permanente transigita al la elektita trezoro. Vi ne plu posedos ĉi tiun eron."
-  },
-  "personalItemsTransferWarningPlural": {
-    "message": "$PERSONAL_ITEMS_COUNT$ eroj estos permanente transigitaj al la elektita organizo. Vi ne plu posedos ĉi tiujn erojn.",
-    "placeholders": {
-      "personal_items_count": {
-        "content": "$1",
-        "example": "2"
-      }
-    }
   },
   "personalItemsVaultTransferWarningPlural": {
     "message": "$PERSONAL_ITEMS_COUNT$ eroj estos permanente transigitaj al la elektita trezoro. Vi ne plu posedos ĉi tiujn erojn.",
@@ -6591,26 +6626,14 @@
   "successfullyAddedSharedFolders": {
     "message": "Sukcese aldonitaj komunaj dosierujoj"
   },
-  "itemMovedToCollection": {
-    "message": "Ero movita al kolekto"
-  },
   "itemAddedToSharedFolder": {
     "message": "Ero aldonita al komuna dosierujo"
-  },
-  "itemMovedToCollections": {
-    "message": "Ero movita al kolektoj"
   },
   "itemAddedToSharedFolders": {
     "message": "Ero aldonita al komunaj dosierujoj"
   },
-  "itemsMovedToCollection": {
-    "message": "Eroj movitaj al kolekto"
-  },
   "itemsAddedToSharedFolder": {
     "message": "Eroj aldonitaj al komuna dosierujo"
-  },
-  "itemsMovedToCollections": {
-    "message": "Eroj movitaj al kolektoj"
   },
   "itemsAddedToSharedFolders": {
     "message": "Eroj aldonitaj al komunaj dosierujoj"
@@ -6745,6 +6768,12 @@
   "archiveVerb": {
     "message": "Arkivi",
     "description": "Verb"
+  },
+  "archiveUpgradeTitle": {
+    "message": "Declutter your vault with Archive"
+  },
+  "archiveUpgradeDescription": {
+    "message": "Tuck away items you don't want to see in search results or autofill suggestions without losing them forever."
   },
   "unArchive": {
     "message": "Malarkivigi"
@@ -7032,9 +7061,6 @@
   "organizationIsSuspended": {
     "message": "Organizo estas suspendita"
   },
-  "organizationIsSuspendedDesc": {
-    "message": "Eroj en suspenditaj organizoj ne povas esti aliritaj. Kontaktu vian organizan posedanton por helpo."
-  },
   "percentageCompleted": {
     "message": "$PERCENT$% finita",
     "placeholders": {
@@ -7047,14 +7073,8 @@
   "noItemsInTrash": {
     "message": "Neniuj eroj en rubujo"
   },
-  "noItemsInTrashDesc": {
-    "message": "Eroj, kiujn vi forigos, aperos ĉi tie kaj estos permanente forigitaj post 30 tagoj"
-  },
   "noItemsInTrashDescription": {
     "message": "Eroj, kiujn vi forigos, aperos ĉi tie kaj estos permanente forigitaj post 30 tagoj."
-  },
-  "noItemsInVault": {
-    "message": "Neniuj eroj en la trezoro"
   },
   "noItemsInMyVault": {
     "message": "Neniuj eroj en Mia trezoro"
@@ -7109,9 +7129,6 @@
       }
     }
   },
-  "emptyVaultDescription": {
-    "message": "La trezoro protektas pli ol nur viajn pasvortojn. Konservu sekurajn ensalutojn, identigilojn, kartojn kaj notojn sekure ĉi tie."
-  },
   "emptySharedFolderDescription": {
     "message": "Aldonu erojn al ĉi tiu komuna dosierujo, poste donu aliron al aliaj membroj de $VAULT_NAME$.",
     "placeholders": {
@@ -7138,12 +7155,6 @@
   },
   "emptyVaultsDescription": {
     "message": "Aldonu ensalutojn, identigilojn, kartojn kaj aliajn erojn por komenci."
-  },
-  "emptyFavorites": {
-    "message": "Vi ne markis iujn erojn kiel ŝatataj"
-  },
-  "emptyFavoritesDesc": {
-    "message": "Aldonu ofte uzatajn erojn al ŝatataj por rapida aliro."
   },
   "noSearchResults": {
     "message": "Neniuj serĉrezultoj liveritaj"
@@ -7321,12 +7332,6 @@
   },
   "bankContactPhone": {
     "message": "Banka kontakttelefono"
-  },
-  "searchBankAccount": {
-    "message": "Serĉi bankan konton"
-  },
-  "searchPassport": {
-    "message": "Serĉi pasportojn"
   },
   "copyAccountNumber": {
     "message": "Kopii kontnumeron"
@@ -7528,21 +7533,6 @@
   },
   "deleteCollection": {
     "message": "Forigi kolekton"
-  },
-  "deleteCollectionsCount": {
-    "message": "Forigi $COUNT$ kolektojn",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "3"
-      }
-    }
-  },
-  "deleteCollectionDesc": {
-    "message": "Ĉi tiu kolekto estos permanente forigita."
-  },
-  "deleteCollectionsDesc": {
-    "message": "Ĉi tiuj kolektoj estos permanente forigitaj."
   },
   "duplicateAttachmentNameError": {
     "message": "Eroj ne povas havi plurajn aldonaĵojn kun la sama dosiernomo"
@@ -7783,9 +7773,6 @@
   "coachmarkShareWithCollectionsTitle": {
     "message": "Sekure kunhavi erojn kun aliaj"
   },
-  "coachmarkShareWithCollectionsDescription": {
-    "message": "Per movi eron en kolekton, vi povas sekure kunhavigi ĝin kun aliaj personoj en via organizaĵo."
-  },
   "coachmarkShareWithSharedFoldersDescription": {
     "message": "Per movi eron en komunan dosierujon, vi povas sekure kunhavigi ĝin kun aliaj membroj de la trezorejo."
   },
@@ -7870,8 +7857,108 @@
     "message": "Cancel anytime",
     "description": "Reassurance under the Premium upgrade button"
   },
+  "itemSendDeletedItemCalloutTitle": {
+    "message": "Shared item deleted",
+    "description": "The title of the callout shown when an item-type Send's item has been deleted."
+  },
+  "itemSendDeletedItemCalloutBody": {
+    "message": "The item in this Send has been deleted, so the share link no longer works. This Send will be removed automatically in a few minutes.",
+    "description": "The body of the callout shown when an item-type Send's item has been deleted. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
   "secureCheckoutViaStripe": {
     "message": "Secure checkout via Stripe",
     "description": "Shown with the Premium price where checkout opens in the browser"
+  },
+  "sendCreatedDescriptionEmail": {
+    "message": "Copy and share this Send link. It can be viewed by the people you specified for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionPassword": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link and password you set for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedDescriptionV2": {
+    "message": "Copy and share this Send link. The Send will be available to anyone with the link for the next $TIME$.",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "time": {
+        "content": "$1",
+        "example": "7 days, 1 hour, 1 day"
+      }
+    }
+  },
+  "sendCreatedSuccessfully": {
+    "message": "Send created successfully!",
+    "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
+  },
+  "durationTimeHours": {
+    "message": "$HOURS$ hours",
+    "placeholders": {
+      "hours": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "confirmingYourUpgrade": {
+    "message": "Confirming your upgrade",
+    "description": "Title of the dialog shown after returning from Premium checkout while the payment is confirmed"
+  },
+  "confirmingYourUpgradeDesc": {
+    "message": "We're confirming your payment. If it went through, Premium features like $FEATURE$ will be available soon.",
+    "description": "$FEATURE$ is a separately translated Premium feature name inserted mid-sentence",
+    "placeholders": {
+      "feature": {
+        "content": "$1",
+        "example": "TOTP verification codes"
+      }
+    }
+  },
+  "upgradedToPremium": {
+    "message": "Upgraded to Premium",
+    "description": "Toast shown when Premium is confirmed after checkout"
+  },
+  "totpFeatureName": {
+    "message": "TOTP verification codes",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "fileSendUpgradeTitle": {
+    "message": "Send sensitive files without the risk"
+  },
+  "fileSendUpgradeDescription": {
+    "message": "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments."
+  },
+  "fileSendUnlockEncrypted": {
+    "message": "End-to-end encrypted"
+  },
+  "fileSendUnlockExpiringLinks": {
+    "message": "Auto-expiring links"
+  },
+  "fileSendUnlockSize": {
+    "message": "Send files up to 500 MB"
+  },
+  "fileSendFeatureName": {
+    "message": "file sends",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "attachmentsFeatureName": {
+    "message": "attachments",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "archiveFeatureName": {
+    "message": "archive",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   }
 }

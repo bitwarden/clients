@@ -12,13 +12,17 @@ import { DriversLicenseView } from "@bitwarden/common/vault/models/view/drivers-
 import { IdentityView } from "@bitwarden/common/vault/models/view/identity.view";
 import { PassportView } from "@bitwarden/common/vault/models/view/passport.view";
 import { SecureNoteView } from "@bitwarden/common/vault/models/view/secure-note.view";
-import { SshKeyView } from "@bitwarden/common/vault/models/view/ssh-key.view";
+import {
+  SshKeyImporter,
+  SshKeyImportError,
+} from "@bitwarden/common/vault/services/ssh-key-importer";
 import {
   BankAccountView as SdkBankAccountView,
   PassportView as SdkPassportView,
   DriversLicenseView as SdkDriversLicenseView,
 } from "@bitwarden/sdk-internal";
 
+import { ImportRecordError } from "../../models/import-record-error";
 import { ImportResult } from "../../models/import-result";
 import { ImportResultErrorKey, ImportUpgradeResult } from "../../models/import-upgrade-result";
 import { BaseImporter } from "../base-importer";
@@ -70,12 +74,15 @@ export class ProtonPassJsonImporter extends BaseImporter implements Importer {
     "extraSections",
   ];
 
+  private sshKeyImporter: SshKeyImporter;
+
   constructor(
     private i18nService: I18nService,
     private configService: ConfigService,
     logService: LogService,
   ) {
     super(logService);
+    this.sshKeyImporter = new SshKeyImporter(configService);
   }
 
   private processExtraFields(cipher: CipherView, extraFields: ProtonPassItemExtraField[] = []) {
@@ -143,6 +150,7 @@ export class ProtonPassJsonImporter extends BaseImporter implements Importer {
     const useNewDedicatedTypes = await this.configService.getFeatureFlag(
       FeatureFlag.PM32009NewItemTypes,
     );
+    await this.sshKeyImporter.loadFeatureFlags();
     const result = new ImportUpgradeResult();
     const results: ProtonPassJsonFile = JSON.parse(data);
     if (results == null || results.vaults == null) {
@@ -287,10 +295,18 @@ export class ProtonPassJsonImporter extends BaseImporter implements Importer {
           case "sshKey": {
             const sshKeyContent = item.data.content as ProtonPassSshKeyItemContent;
             cipher.type = CipherType.SshKey;
-            cipher.sshKey = new SshKeyView();
-            cipher.sshKey.privateKey = this.getValueOrDefault(sshKeyContent.privateKey, "");
-            cipher.sshKey.publicKey = this.getValueOrDefault(sshKeyContent.publicKey, "");
-            cipher.sshKey.keyFingerprint = this.getValueOrDefault(sshKeyContent.fingerprint, "");
+            try {
+              cipher.sshKey = this.sshKeyImporter.import(sshKeyContent.privateKey);
+            } catch (e) {
+              if (!(e instanceof SshKeyImportError)) {
+                throw e;
+              }
+              // Skips the item and reports it by its non-sensitive item id.
+              result.errors.push(
+                new ImportRecordError(item.itemId, this.sshKeyErrorReason(e.failure)),
+              );
+              continue;
+            }
             this.processExtraFields(cipher, item.data.extraFields);
             this.processSections(cipher, sshKeyContent.sections);
             break;

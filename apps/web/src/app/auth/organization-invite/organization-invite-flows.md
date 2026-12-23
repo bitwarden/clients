@@ -367,8 +367,10 @@ email and paste it into a tab that's already signed in. In that case:
    present, so `directInviteMasterPasswordPolicyCheckRequired` returns
    `false` and `acceptDirectOrgInvite()` runs.
 
-Open invites have a parallel MP-policy detour — see Part B's
-[Authed user pastes the /join URL directly](#authed-user-pastes-the-join-url-directly-mp-policy-detour).
+Open invites have no MP-policy detour. Every authed arrival at `/join`
+without a matching stash logs the user out, and the login that follows
+evaluates the MP against the org's policy — see Part B's
+[Authed arrival at /join without a matching stash](#authed-arrival-at-join-without-a-matching-stash).
 
 ---
 
@@ -419,8 +421,9 @@ whoever authenticates against the link at accept time.
 3. Handles the discriminated `OpenOrgInviteAcceptResult`:
    - `accepted` → success toast + navigate to `/`
    - `already-member` → info toast + navigate to `/` (success-adjacent)
-   - `stashed-for-mp-policy-detour` → silently exit (detour has already
-     stashed + persisted + logged out)
+   - `stashed-for-reauthentication` → silently exit (the service has
+     already stashed + persisted + logged out). See
+     [Authed arrival at /join without a matching stash](#authed-arrival-at-join-without-a-matching-stash).
    - `email-domain-not-allowed` → shared error UI with the user's
      domain interpolated
    - `email-not-verified` → OTP state. See
@@ -545,10 +548,10 @@ downstream outcomes:
    `deepLinkGuard` replays `/join`, and `authedHandler` runs
    `acceptOpenOrgInvite`, which applies the Admin Console checks.
 
-#### SSO-required org, existing user (MP detour to /login)
+#### SSO-required org, existing user (redirect to /login)
 
 Open-invite-specific — direct invites route existing users straight to
-`/login` via the `orgUserHasExistingUser` hint on the URL, so this detour
+`/login` via the `orgUserHasExistingUser` hint on the URL, so this redirect
 doesn't happen on the direct side.
 
 1. `unauthedHandler` stashes the open invite → navigates to
@@ -587,29 +590,32 @@ with an `error` code plus `organizationId`, `organizationName`, and `email`.
    `LoginComponent` stops its init (`{ kind: "redirected" }`). The page
    (`SsoLoginFailedComponent`) shows error help text with a return-to-login button.
 
-#### Authed user pastes the /join URL directly (MP-policy detour)
+#### Authed arrival at /join without a matching stash
 
-Parallel to the direct-invite paste scenario. An authed user who pastes
-`/join/:orgId/:code?key=<key>` into a signed-in tab lands on
-`AcceptOrgOpenInviteComponent.authedHandler` with no stash present.
+`acceptOpenOrgInvite` accepts only when the stashed open invite has the same
+`organizationId` and `inviteLinkCode`. Every flow that has the user sign in
+or register from the invite's `/join` page stashes the invite before the user
+authenticates. A tab that is already signed in or locked when it reaches
+`/join` (e.g., a user who pastes the URL into a signed-in tab) has no matching
+stash, so the service logs the user out. The user then signs in on the login
+page, whose title names the inviting org (`joinOrganizationName`), so they see
+which org they are joining before the accept runs.
 
 1. `authedHandler` fetches status, constructs the invite, calls
    `acceptOpenOrgInvite`.
-2. If the inviting org has the MP policy enabled,
-   `openOrgInviteMasterPasswordPolicyCheckRequired` returns `true`. The
-   service:
-   - `setOrganizationInvite(invite)` — stashes to the open key
+2. The service finds no matching stash and:
+   - `setOrganizationInvite(invite)` — stashes to the open key, replacing
+     any stash for another invite
    - `deepLinkRedirectService.persistPostLoginRedirectUrl(postAuthRedirectUrl)` —
      persists `router.url` so the guard can replay `/join/...` after re-auth
-   - `logoutService.logout(userId)`
-   - Returns `stashed-for-mp-policy-detour`
-3. Logout returns the user to `/login`. The stashed open invite drives
-   policy fetching for the login form (existing-user open-invite path,
-   same as above). Non-compliant MP triggers the post-login
-   force-set-password redirect.
+   - `logoutService.logout(userId, "openOrgInviteOpenedInAuthenticatedSession")`
+   - Returns `stashed-for-reauthentication`
+3. Logout returns the user to `/login`. The stashed open invite sets the
+   page title and drives policy fetching for the login form (existing-user
+   open-invite path, same as above). Non-compliant MP triggers the
+   post-login force-set-password redirect.
 4. After login, `deepLinkGuard` replays `/join/...`, `authedHandler` runs
-   again with the stash present, `openOrgInviteMasterPasswordPolicyCheckRequired`
-   returns `false`, and the SDK accept fires.
+   again with the matching stash present, and the SDK accept fires.
 
 #### Email domain not allowed
 
@@ -662,11 +668,10 @@ way to verify their email in place:
    next sync. A rejected code keeps the OTP state and shows
    `invalidVerificationCode` on the code field.
 4. After a valid code, the component retries `acceptOpenOrgInvite`. The
-   kept stash matches the invite, so the retry skips the MP-policy detour
-   and does not log the user out.
+   kept stash matches the invite, so the retry does not log the user out.
 
 A reload of `/join` while the OTP state shows re-runs `authedHandler`. The
-kept stash skips the MP-policy detour, the accept fails with
+kept stash prevents the logout, the accept fails with
 `email-not-verified` again, and the OTP state shows with a new code.
 
 #### Status errors before accept
@@ -820,10 +825,10 @@ unauthed → guard persists that URL → unauthedHandler navigates them away
 (`/` typically) fires the navigateByUrl that sends them back. The
 appropriate `authedHandler` then runs on the re-mount.
 
-The MP-policy detour paths (both direct and open) don't rely on the
-guard's implicit persist because the persist happens _after_ the user is
-already authed — the deep-link guard's persist step only fires on
-Unauthed/Locked. To bridge that gap, the invite service explicitly
+The direct-invite MP-policy detour and the open-invite re-authentication
+path don't rely on the guard's implicit persist because the persist happens
+_after_ the user is already authed — the deep-link guard's persist step only
+fires on Unauthed/Locked. To bridge that gap, the invite service explicitly
 persists `router.url` via `DeepLinkRedirectService.persistPostLoginRedirectUrl`
 right before calling `logoutService.logout`. `DeepLinkRedirectService` is
 a libs/common-visible abstraction; `WebDeepLinkRedirectService` is the web

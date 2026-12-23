@@ -3,11 +3,9 @@
     <bit-breadcrumb route="../" icon="bwi-sliders">
       {{ "reports" | i18n }}
     </bit-breadcrumb>
-    @if (vfo1Enabled()) {
-      <bit-breadcrumb [route]="[]">
-        {{ reportTitleKey | i18n }}
-      </bit-breadcrumb>
-    }
+    <bit-breadcrumb [route]="[]">
+      {{ reportTitleKey | i18n }}
+    </bit-breadcrumb>
   </bit-breadcrumbs>
 </app-header>
 
@@ -101,7 +99,7 @@
                   >
                   @if (row.cipher.organizationId) {
                     <bit-icon
-                      [name]="'bwi-collection-shared' | vfo1Icon"
+                      name="bwi-shared-folder"
                       class="tw-ml-1"
                       appStopProp
                       title="{{ 'shared' | i18n }}"
