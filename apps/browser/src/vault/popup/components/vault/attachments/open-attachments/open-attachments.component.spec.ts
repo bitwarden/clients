@@ -517,6 +517,13 @@ describe("OpenAttachmentsComponent", () => {
     ).not.toBeNull();
   });
 
+  it("puts the trial tile right after the Attachments label, before the Premium badge", () => {
+    const tile = fixture.nativeElement.querySelector("app-premium-trial-feature-tile");
+
+    expect(tile.previousElementSibling).toBeNull();
+    expect(tile.nextElementSibling.tagName).toBe("APP-PREMIUM-BADGE");
+  });
+
   describe("Free Orgs", () => {
     beforeEach(() => {
       component.cipherIsAPartOfFreeOrg = false;
