@@ -8,7 +8,8 @@ import { DesktopSettings } from "../../../src/desktop/settings";
 import { FeatureFlag } from "../../../src/feature-flags";
 import { LockScreen } from "../../../src/lock-screen";
 import {
-  desktopConnected,
+  BiometricsStatus,
+  desktopBiometrics,
   Extension,
   LOCK_URL,
   lockExtension,
@@ -132,14 +133,13 @@ test.describe("shared unlock between extension and desktop app", () => {
   });
 
   test("shows biometrics unavailable when desktop has them off", async ({ app, context }) => {
-    const connected = desktopConnected(context);
     extension = await lockExtension(context, extension, () => clickMenuItem(app, MenuItem.LockAll));
     const extensionLock = new LockScreen(extension.popup);
     await extensionLock.waitUntilShown();
 
     // Disconnected looks the same as unavailable; only a connected desktop's answer counts.
     // The lock screen polls every second.
-    await connected();
+    await desktopBiometrics(context, BiometricsStatus.NotEnabledInConnectedDesktopApp);
     await extension.popup.waitForTimeout(LOCK_SCREEN_POLL_MS);
 
     // Desktop reports NotEnabledInConnectedDesktopApp: offered, but disabled. A status the

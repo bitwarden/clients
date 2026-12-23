@@ -6,7 +6,6 @@
     aria-hidden="true"
     data-testid="premium-trial-welcome-illustration"
   >
-    <!-- The two arcs behind the vault. -->
     <div
       class="tw-absolute -tw-end-24 -tw-top-40 tw-size-96 tw-rounded-full tw-border tw-border-solid tw-border-border-brand-soft tw-opacity-60"
     ></div>
@@ -20,12 +19,12 @@
     ></bit-svg>
     <!-- Over the still illustration and arcs, which show only where video is not supported or the
          video cannot be loaded. -->
-    @if (!animationFailed()) {
+    @if (!animationFailed() && animationSrc(); as src) {
       <video
         #vaultAnimation
         class="tw-absolute tw-inset-0 tw-size-full tw-object-cover"
-        src="../../../images/premium-trial/vault-welcome-animation.mp4"
-        muted
+        [src]="src"
+        [muted]="true"
         playsinline
         preload="auto"
         data-testid="premium-trial-welcome-animation"
@@ -35,11 +34,12 @@
   </div>
 
   <div bitDialogContent>
+    <!-- The negative margin gives back the width the dialog's border takes; without it the title
+         wraps in a popup of the default width. -->
     <h2
       bitDialogTitleContainer
       bitTypography="h2"
-      noMargin
-      class="tw-mb-2"
+      class="-tw-me-1"
       data-testid="premium-trial-welcome-title"
     >
       {{ "premiumTrialWelcomeTitle" | i18n }}
@@ -49,13 +49,13 @@
     </p>
   </div>
 
-  <!-- One above the other at the dialog's full width, as designed. -->
   <div
     bitDialogFooter
     class="tw-flex tw-w-full tw-flex-col tw-gap-2"
     data-testid="premium-trial-welcome-actions"
   >
     <button
+      id="premium-trial-welcome-dialog_button_import-items"
       type="button"
       bitButton
       block
@@ -66,6 +66,7 @@
       {{ "importItems" | i18n }}
     </button>
     <button
+      id="premium-trial-welcome-dialog_button_add-item"
       type="button"
       bitButton
       block

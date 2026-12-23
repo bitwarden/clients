@@ -1,7 +1,9 @@
 import { Meta, moduleMetadata, StoryObj } from "@storybook/angular";
-import { NEVER } from "rxjs";
+import { NEVER, of } from "rxjs";
 
+import { AbstractThemingService } from "@bitwarden/angular/platform/services/theming/theming.service.abstraction";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { ThemeTypes } from "@bitwarden/common/platform/enums";
 import { DIALOG_DATA, DialogRef, I18nMockService } from "@bitwarden/components";
 
 import { PremiumTrialWelcomeDialogComponent } from "./premium-trial-welcome-dialog.component";
@@ -21,8 +23,8 @@ const meta: Meta<PremiumTrialWelcomeDialogComponent> = {
     moduleMetadata({
       providers: [
         { provide: DialogRef, useValue: { close: async (): Promise<void> => {}, closed: NEVER } },
-        // The welcome is told the trial's length by whoever opens it.
         { provide: DIALOG_DATA, useValue: { lengthDays: 30 } },
+        { provide: AbstractThemingService, useValue: { theme$: of(ThemeTypes.Light) } },
         {
           provide: I18nService,
           useFactory: () =>

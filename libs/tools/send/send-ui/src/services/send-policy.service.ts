@@ -3,6 +3,7 @@ import { combineLatest, firstValueFrom, map, Observable, shareReplay, switchMap 
 
 import { PolicyService } from "@bitwarden/common/admin-console/abstractions/policy/policy.service.abstraction";
 import { PolicyType } from "@bitwarden/common/admin-console/enums";
+import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { SendDeletionDatePreset } from "@bitwarden/common/tools/models/send-deletion-date-preset";
@@ -12,6 +13,20 @@ import { Send } from "@bitwarden/common/tools/send/models/domain/send";
 import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { OrganizationId } from "@bitwarden/common/types/guid";
+
+const ALL_SEND_TYPES: readonly SendType[] = [SendType.Text, SendType.File, SendType.Item];
+
+/**
+ * Returns the Send types allowed by every Send Controls policy that restricts types (the most
+ * restrictive combination). Policies without `allowedSendTypes` don't restrict types, so all types
+ * are returned when no policy restricts them. An empty list means the restrictions don't overlap.
+ */
+function allowedSendTypesFromPolicies(policies: Policy[] | null | undefined): SendType[] {
+  const restrictions = (policies ?? [])
+    .map((p) => p.data?.allowedSendTypes as SendType[] | null | undefined)
+    .filter((types): types is SendType[] => types != null);
+  return ALL_SEND_TYPES.filter((type) => restrictions.every((allowed) => allowed.includes(type)));
+}
 
 /**
  * Service for evaluating Send-related policy restrictions for the current user.
@@ -27,14 +42,21 @@ export class SendPolicyService {
 
   /**
    * Emits `true` when the active user is prohibited from creating or editing Sends.
-   * Uses both the Send Controls policy and the legacy Disable Send policy
+   * Uses both the Send Controls policy and the legacy Disable Send policy. Send is also
+   * disabled when the Send Controls policies of multiple organizations allow no common Send type.
    */
   readonly disableSend$: Observable<boolean> = this.activeUserId$.pipe(
     switchMap((userId) =>
       combineLatest([
         this.policyService
           .policiesByType$(PolicyType.SendControls, userId)
-          .pipe(map((policies) => policies?.some((p) => p.data?.disableSend === true) ?? false)),
+          .pipe(
+            map(
+              (policies) =>
+                (policies?.some((p) => p.data?.disableSend === true) ?? false) ||
+                allowedSendTypesFromPolicies(policies).length === 0,
+            ),
+          ),
         this.policyService.policyAppliesToUser$(PolicyType.DisableSend, userId),
       ]).pipe(map(([sendControls, legacyDisableSend]) => sendControls || legacyDisableSend)),
     ),
@@ -119,21 +141,19 @@ export class SendPolicyService {
   );
 
   /**
-   * Emits the SendTypes that are allowed by policy
+   * Emits the SendTypes that are allowed by policy.
+   *
+   * When the user is subject to Send Controls policies from multiple organizations, the most
+   * restrictive combination applies: only types allowed by every restricting policy are emitted.
+   * Policies that don't specify `allowedSendTypes` don't restrict types. If no policy restricts
+   * types, all types are allowed. If the restricting policies have no type in common, an empty
+   * list is emitted and {@link disableSend$} emits `true`.
    */
   readonly allowedSendTypes$: Observable<SendType[]> = this.activeUserId$.pipe(
     switchMap((userId) =>
-      this.policyService.policiesByType$(PolicyType.SendControls, userId).pipe(
-        map((policies) => {
-          const allowedSendTypes: SendType[] = policies.flatMap(
-            (p) => p.data.allowedSendTypes ?? [],
-          );
-          const restrictedTypes = [...new Set(allowedSendTypes)];
-          return restrictedTypes.length === 0
-            ? [SendType.Text, SendType.File, SendType.Item]
-            : restrictedTypes;
-        }),
-      ),
+      this.policyService
+        .policiesByType$(PolicyType.SendControls, userId)
+        .pipe(map((policies) => allowedSendTypesFromPolicies(policies))),
     ),
     shareReplay({ bufferSize: 1, refCount: true }),
   );

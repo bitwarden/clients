@@ -1,13 +1,17 @@
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  effect,
   ElementRef,
   inject,
   signal,
   viewChild,
 } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
+import { map, take } from "rxjs";
 
+import { AbstractThemingService } from "@bitwarden/angular/platform/services/theming/theming.service.abstraction";
+import { ThemeTypes } from "@bitwarden/common/platform/enums";
 import {
   ButtonModule,
   DIALOG_DATA,
@@ -20,6 +24,9 @@ import {
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { PremiumTrialWelcomeVault } from "./premium-trial-welcome-vault.icon";
+
+const LIGHT_ANIMATION = "../../../images/premium-trial/vault-welcome-animation.mp4";
+const DARK_ANIMATION = "../../../images/premium-trial/vault-welcome-animation.dark.mp4";
 
 /** What the user chose in the welcome sheet. Closing it without choosing gives no result. */
 export const PremiumTrialWelcomeResult = Object.freeze({
@@ -35,11 +42,8 @@ export type PremiumTrialWelcomeDialogData = {
 };
 
 /**
- * Welcomes a new user who was given a reverse Premium trial: says premium is unlocked for the
- * length of the trial with no card, and offers the two ways to get items into the vault. Its
- * illustration is the design's vault animation, played once. It jumps to its end state when a
- * choice is made, and is shown at its end state to a user who prefers reduced motion. Where video
- * is not supported a still of its start state is shown instead.
+ * Welcomes a new user who was given a reverse Premium trial, and offers the two ways to get items
+ * into the vault.
  */
 @Component({
   templateUrl: "./premium-trial-welcome-dialog.component.html",
@@ -53,13 +57,24 @@ export class PremiumTrialWelcomeDialogComponent {
     inject<PremiumTrialWelcomeDialogData>(DIALOG_DATA).lengthDays;
   protected readonly vaultIllustration = PremiumTrialWelcomeVault;
 
-  /** Set when the video cannot be loaded, so the still illustration is shown instead. */
+  /**
+   * The video for the theme the sheet opened in; `undefined` until the theme is known. It does not
+   * follow a later theme change, which would cut the animation off partway.
+   */
+  protected readonly animationSrc = toSignal(
+    inject(AbstractThemingService).theme$.pipe(
+      take(1),
+      map((theme) => (theme === ThemeTypes.Dark ? DARK_ANIMATION : LIGHT_ANIMATION)),
+    ),
+  );
+
+  /** Set when the video cannot be loaded. */
   protected readonly animationFailed = signal(false);
 
   private readonly animation = viewChild<ElementRef<HTMLVideoElement>>("vaultAnimation");
 
   constructor() {
-    afterNextRender(() => this.startAnimation());
+    effect(() => this.startAnimation());
   }
 
   static open(dialogService: DialogService, data: PremiumTrialWelcomeDialogData) {
@@ -84,12 +99,12 @@ export class PremiumTrialWelcomeDialogComponent {
     if (video == null) {
       return;
     }
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       this.showEndState();
       return;
     }
     // A browser that blocks the video from playing leaves the end state, not a frozen first frame.
-    video.play()?.catch(() => this.showEndState());
+    video.play().catch(() => this.showEndState());
   }
 
   private showEndState(): void {

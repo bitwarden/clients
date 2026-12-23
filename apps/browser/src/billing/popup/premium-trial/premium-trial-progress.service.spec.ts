@@ -7,6 +7,7 @@ import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
 import { FakeStateProvider, mockAccountServiceWith } from "@bitwarden/common/spec";
+import { WhoCanAccessType } from "@bitwarden/common/tools/models/send-who-can-access-type";
 import { Send } from "@bitwarden/common/tools/send/models/domain/send";
 import { SendService } from "@bitwarden/common/tools/send/services/send.service.abstraction";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
@@ -20,6 +21,7 @@ import { HealthAccessService } from "../../../dirt/health/popup/services/health-
 
 import {
   PREMIUM_TRIAL_FEATURES_TRIED,
+  PremiumTrialFeaturesTried,
   PremiumTrialTourStop,
   PremiumTrialProgress,
   PremiumTrialProgressService,
@@ -35,7 +37,9 @@ describe("PremiumTrialProgressService", () => {
   let hasRunHealthScan$: BehaviorSubject<boolean>;
   let healthEnabled$: BehaviorSubject<boolean>;
   let sharingEnabled$: BehaviorSubject<boolean>;
+  let allowedSendTypes$: BehaviorSubject<SendType[]>;
   let disableSend$: BehaviorSubject<boolean>;
+  let whoCanAccess$: BehaviorSubject<WhoCanAccessType | null>;
   let stateProvider: FakeStateProvider;
   let logService: MockProxy<LogService>;
   let sut: PremiumTrialProgressService;
@@ -74,7 +78,13 @@ describe("PremiumTrialProgressService", () => {
     hasRunHealthScan$ = new BehaviorSubject<boolean>(false);
     healthEnabled$ = new BehaviorSubject<boolean>(true);
     sharingEnabled$ = new BehaviorSubject<boolean>(true);
+    allowedSendTypes$ = new BehaviorSubject<SendType[]>([
+      SendType.Text,
+      SendType.File,
+      SendType.Item,
+    ]);
     disableSend$ = new BehaviorSubject<boolean>(false);
+    whoCanAccess$ = new BehaviorSubject<WhoCanAccessType | null>(null);
     const accountService = mockAccountServiceWith(userId);
     stateProvider = new FakeStateProvider(accountService);
     logService = mock<LogService>();
@@ -107,7 +117,10 @@ describe("PremiumTrialProgressService", () => {
           },
         },
         { provide: LogService, useValue: logService },
-        { provide: SendPolicyService, useValue: { disableSend$ } },
+        {
+          provide: SendPolicyService,
+          useValue: { allowedSendTypes$, disableSend$, whoCanAccess$ },
+        },
         { provide: SendService, useValue: { sends$ } },
         { provide: StateProvider, useValue: stateProvider },
       ],
@@ -364,6 +377,10 @@ describe("PremiumTrialProgressService", () => {
     expect(theirs.archive).toBe(false);
   });
 
+  it("keeps what was remembered through logout", () => {
+    expect(PREMIUM_TRIAL_FEATURES_TRIED.clearOn).toEqual([]);
+  });
+
   it("does not write state when nothing new was seen", async () => {
     watch();
     await settle();
@@ -388,26 +405,24 @@ describe("PremiumTrialProgressService", () => {
     );
   });
 
-  it("adds a newly seen feature to what is remembered", async () => {
-    watch();
-    await settle();
-    await remembered().update(() => ({
-      shareViaLink: true,
-      sendFiles: false,
-      fileAttachments: false,
-      archive: false,
-    }));
-
-    sends$.next([send(SendType.File)]);
-    await settle();
-
-    expect(await firstValueFrom(remembered().state$)).toEqual({
+  it.each([
+    ["shareViaLink", SendType.Item],
+    ["sendFiles", SendType.File],
+  ])("adds %s to what was remembered since the last read", (feature, type) => {
+    const allTried: PremiumTrialFeaturesTried = {
       shareViaLink: true,
       sendFiles: true,
-      fileAttachments: false,
-      archive: false,
-      verificationCodes: false,
-    });
+      fileAttachments: true,
+      archive: true,
+      verificationCodes: true,
+    };
+    const update = jest.spyOn(remembered(), "update");
+    watch();
+
+    sends$.next([send(type)]);
+
+    const [configureState] = update.mock.lastCall!;
+    expect(configureState({ ...allTried, [feature]: false }, null)).toEqual(allTried);
   });
 
   it("does not credit another account with the active account's Sends", async () => {
@@ -446,6 +461,26 @@ describe("PremiumTrialProgressService", () => {
       disableSend$.next(true);
 
       expect(await available()).toEqual([Health]);
+    });
+
+    it("offers only the Send features the policy's Send types allow", async () => {
+      allowedSendTypes$.next([SendType.Text]);
+
+      expect(await available()).toEqual([Health]);
+
+      allowedSendTypes$.next([SendType.Text, SendType.File]);
+
+      expect(await available()).toEqual([Health, SendFiles]);
+
+      allowedSendTypes$.next([SendType.Text, SendType.Item]);
+
+      expect(await available()).toEqual([Health, ShareViaLink]);
+    });
+
+    it("leaves out share via link when a policy requires a password on Sends", async () => {
+      whoCanAccess$.next(WhoCanAccessType.PasswordProtected);
+
+      expect(await available()).toEqual([Health, SendFiles]);
     });
   });
 });
