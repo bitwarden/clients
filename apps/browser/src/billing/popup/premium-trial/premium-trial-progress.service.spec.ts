@@ -159,6 +159,10 @@ describe("PremiumTrialProgressService", () => {
     });
   });
 
+  it("keeps what was remembered through logout", () => {
+    expect(PREMIUM_TRIAL_FEATURES_TRIED.clearOn).toEqual([]);
+  });
+
   it("does not write state when nothing new was seen", async () => {
     watch();
     await settle();
@@ -183,18 +187,17 @@ describe("PremiumTrialProgressService", () => {
     );
   });
 
-  it("adds a newly seen feature to what is remembered", async () => {
+  it.each([
+    [SendType.Item, { shareViaLink: false, sendFiles: true }],
+    [SendType.File, { shareViaLink: true, sendFiles: false }],
+  ])("adds a Send of type %i to what was remembered since the last read", (type, current) => {
+    const update = jest.spyOn(remembered(), "update");
     watch();
-    await settle();
-    await remembered().update(() => ({ shareViaLink: true, sendFiles: false }));
 
-    sends$.next([send(SendType.File)]);
-    await settle();
+    sends$.next([send(type)]);
 
-    expect(await firstValueFrom(remembered().state$)).toEqual({
-      shareViaLink: true,
-      sendFiles: true,
-    });
+    const [configureState] = update.mock.lastCall!;
+    expect(configureState(current, null)).toEqual({ shareViaLink: true, sendFiles: true });
   });
 
   it("does not credit another account with the active account's Sends", async () => {
