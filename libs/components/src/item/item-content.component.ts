@@ -9,6 +9,7 @@ import {
   signal,
   input,
   viewChild,
+  ViewEncapsulation,
 } from "@angular/core";
 
 import { TypographyModule } from "../typography";
@@ -17,6 +18,9 @@ import { ITEM_END_SLOT_TRAILING_OVERRIDES, ITEM_PADDING, ItemComponent } from ".
 
 @Component({
   selector: "bit-item-content, [bit-item-content]",
+  // Shared with `ItemComponent`; see the comment there.
+  styleUrl: "./item.component.css",
+  encapsulation: ViewEncapsulation.None,
   imports: [TypographyModule, NgClass],
   templateUrl: `item-content.component.html`,
   host: {

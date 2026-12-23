@@ -13,6 +13,7 @@ import {
   signal,
   untracked,
   viewChild,
+  ViewEncapsulation,
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import {
@@ -37,6 +38,10 @@ import { SelectItemView } from "./models/select-item-view";
 
 @Component({
   selector: "bit-multi-select",
+  // Unencapsulated because the ng-select dropdown is appended to `body`, outside this view.
+  // `SelectComponent` loads the same sheet; Angular only adds it to the page once.
+  styleUrl: "./scss/bw.theme.scss",
+  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "./multi-select.component.html",
   hostDirectives: [

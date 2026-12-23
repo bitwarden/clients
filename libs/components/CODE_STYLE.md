@@ -39,6 +39,7 @@ How we write components in this library. For what belongs in the library and PR 
 - Bind classes with `[class]` array syntax, not `[ngClass]`. Keep static classes in the template or `host`, not in TS properties.
 - Scope Tailwind groups to the component (`tw-group/bit-form-field`).
 - Don't write dark-mode-specific styles; the theme colors in `tw-theme.css` already work in dark mode.
+- Put CSS that Tailwind can't express in the component's `styleUrl`, not in `tw-theme.css` or another global stylesheet. Use `ViewEncapsulation.None` when the rules must reach overlay panes or projected content. Chromatic can trace a `styleUrl` to the stories that use it, but a change to a global stylesheet retests every story.
 - Use logical directions (`start`/`end`, `tw-ms-*`, `tw-ps-*`), not `left`/`right`.
 - Use `focus-visible:` for focus styles, not `focus:`.
 - Lay out with flex/grid, and make components respond to their container rather than assuming a viewport.

@@ -8,6 +8,7 @@ import {
   input,
   signal,
   viewChild,
+  ViewEncapsulation,
 } from "@angular/core";
 
 import { ItemActionComponent } from "./item-action.component";
@@ -31,6 +32,10 @@ export const ITEM_END_SLOT_TRAILING_OVERRIDES =
 
 @Component({
   selector: "bit-item",
+  // Unencapsulated because the end-slot rules must reach projected content. `ItemContentComponent`
+  // and `BitCellComponent` load the same sheet; Angular only adds it to the page once.
+  styleUrl: "./item.component.css",
+  encapsulation: ViewEncapsulation.None,
   imports: [ItemActionComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: "item.component.html",
