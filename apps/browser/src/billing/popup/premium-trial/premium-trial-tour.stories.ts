@@ -181,7 +181,7 @@ const meta: Meta<PremiumTrialTourStoryComponent> = {
     docs: {
       description: {
         component:
-          "The coach marks that introduce premium features to a user in a reverse Premium trial, on the extension's vault tab. The three for the top features make a tour: one is shown for each visit, each after the feature before it has been tried. File attachments and Archive are shown when the user selects that feature in the hub's Explore more. The illustrations are exported from the design in Figma and take the theme's colours.",
+          "The coach marks that introduce premium features to a user in a reverse Premium trial, on the extension's vault tab. The three for the top features make a tour: one is shown for each visit, each after the feature before it has been tried. File attachments and Archive are shown when the user selects that feature in the hub's Explore more. The illustrations are exported from the design in Figma and take the theme's colors.",
       },
     },
     // The narrow width is included because the coach mark fills it, and its arrow then misses
