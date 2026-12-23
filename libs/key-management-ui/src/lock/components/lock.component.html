@@ -50,7 +50,10 @@
         </button>
       </ng-container>
 
-      <bit-unlock-via-prf (unlockSuccess)="onPrfUnlockSuccess($event)"></bit-unlock-via-prf>
+      <bit-unlock-via-prf
+        [prfOptions]="unlockOptions.prf"
+        (unlockSuccess)="onPrfUnlockSuccess($event)"
+      ></bit-unlock-via-prf>
 
       <button type="button" bitButton block (click)="logOut()">
         {{ "logOut" | i18n }}
@@ -130,6 +133,7 @@
 
         <bit-unlock-via-prf
           [formButton]="true"
+          [prfOptions]="unlockOptions.prf"
           (unlockSuccess)="onPrfUnlockSuccess($event)"
         ></bit-unlock-via-prf>
 

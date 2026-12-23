@@ -41,7 +41,11 @@ export class ExtensionLockComponentService implements LockComponentService {
 
   async popOutBrowserExtension(): Promise<void> {
     if (!BrowserPopupUtils.inPopout(global.window) && !BrowserPopupUtils.inSidebar(global.window)) {
-      await BrowserPopupUtils.openCurrentPagePopout(global.window);
+      // The marker makes the passkey button in the popout start webauthn on load, so the click that
+      // opened the popout is the only click. UnlockViaPrfComponent reads it.
+      const url = new URL(global.window.location.href);
+      url.hash += (url.hash.includes("?") ? "&" : "?") + "autoStartPrf=true";
+      await BrowserPopupUtils.openCurrentPagePopout(global.window, url.toString());
     }
   }
 
@@ -57,6 +61,18 @@ export class ExtensionLockComponentService implements LockComponentService {
 
   getBiometricsUnlockBtnText(): string {
     return "unlockWithBiometrics";
+  }
+
+  /**
+   * The security key prompt takes focus on Linux and closes the toolbar popup, so passkey unlock
+   * must run in a popout there. Depends on the platform and window only, not on enrollment.
+   */
+  private async shouldPopOutPrfUnlock(): Promise<boolean> {
+    if (BrowserPopupUtils.inPopout(global.window) || BrowserPopupUtils.inSidebar(global.window)) {
+      return false;
+    }
+    const platformInfo = await BrowserApi.getPlatformInfo();
+    return platformInfo.os === "linux";
   }
 
   getAvailableUnlockOptions$(userId: UserId): Observable<UnlockOptions> {
@@ -85,7 +101,8 @@ export class ExtensionLockComponentService implements LockComponentService {
       defer(() => this.pinService.isPinDecryptionAvailable(userId)),
       defer(async () => {
         const available = await this.webAuthnPrfUnlockService.isPrfUnlockAvailable(userId);
-        return { available };
+        const popoutOnClick = await this.shouldPopOutPrfUnlock();
+        return { available, popoutOnClick };
       }),
     ]).pipe(
       map(([biometricsStatus, userDecryptionOptions, pinDecryptionAvailable, prfUnlockInfo]) => {
@@ -102,6 +119,7 @@ export class ExtensionLockComponentService implements LockComponentService {
           },
           prf: {
             enabled: prfUnlockInfo.available,
+            popoutOnClick: prfUnlockInfo.popoutOnClick,
           },
         };
         return unlockOpts;
