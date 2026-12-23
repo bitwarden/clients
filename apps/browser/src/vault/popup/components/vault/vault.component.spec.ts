@@ -809,6 +809,16 @@ describe("VaultComponent", () => {
       fixture.detectChanges();
     }
 
+    it("places the trial chip's popover on the page", fakeAsync(() => {
+      const fixture = createSettled();
+
+      expect(
+        fixture.debugElement.query(By.directive(PremiumTrialChipPopoverStubComponent)),
+      ).not.toBeNull();
+
+      flush();
+    }));
+
     it("leaves the loading skeleton to the table", fakeAsync(() => {
       const fixture = createSettled();
 
