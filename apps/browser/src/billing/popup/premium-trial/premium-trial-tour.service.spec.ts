@@ -85,6 +85,10 @@ describe("PremiumTrialTourService", () => {
     sut = TestBed.inject(PremiumTrialTourService);
   });
 
+  it("remembers the tour through a lock and a logout", () => {
+    expect(PREMIUM_TRIAL_TOUR.clearOn).toEqual([]);
+  });
+
   describe("start", () => {
     it("begins the tour for a user in a running trial", async () => {
       await sut.start(userId);

@@ -540,11 +540,12 @@ describe("PremiumTrialHubComponent", () => {
       expect(navigate).toHaveBeenCalledWith(["/archive"], { onSameUrlNavigation: "ignore" });
     });
 
-    it("runs a client's introduction to an explore feature after closing and before its route", async () => {
+    it("finishes a client's introduction to an explore feature after closing and before its route", async () => {
       const calls: string[] = [];
       dialogRef.close.mockImplementation(async () => void calls.push("close"));
       exploreMoreFeatures = [PremiumTrialExploreFeatures.archive(["/vault"])];
       openExploreFeature = jest.fn(async (): Promise<void> => {
+        await Promise.resolve();
         calls.push("openExploreFeature");
       });
       topFeatures$.next([tried(health), tried(share), tried(send)]);
