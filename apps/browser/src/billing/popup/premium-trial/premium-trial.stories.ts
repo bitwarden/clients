@@ -98,6 +98,7 @@ const i18n = () =>
     premiumTrialFreePlanHowToUpgrade: "To upgrade, go to __$1__ and select __$2__.",
     settings: "Settings",
     moreFromBitwarden: "More from Bitwarden",
+    subscription: "Subscription",
     premiumTrialReminderTitle: "Your Premium trial ends in __$1__ days",
     premiumTrialReminderBody:
       "Upgrade now to keep using the Premium features you love. If you choose not to, you'll be downgraded to the Free plan.",
