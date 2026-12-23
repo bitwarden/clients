@@ -24,7 +24,6 @@ import { PersonalSubscriptionPricingTierIds } from "@bitwarden/common/billing/ty
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
-import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { DIALOG_DATA, DialogRef, DialogService, I18nMockService } from "@bitwarden/components";
 
@@ -121,7 +120,6 @@ const sharedProviders = [
   { provide: I18nService, useFactory: i18n },
   { provide: DialogService, useValue: { open: () => {} } },
   // Provided by the host app's root injector in production.
-  { provide: PremiumUpgradePromptService, useValue: { promptForPremium: async () => {} } },
   { provide: PremiumUpgradeNudgeService, useValue: { openPremiumCheckout: async () => {} } },
 ];
 
