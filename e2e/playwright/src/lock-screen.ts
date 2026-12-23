@@ -1,5 +1,8 @@
 import { expect, Locator, Page } from "@playwright/test";
 
+/** Route of the lock screen in every client. */
+export const LOCK_URL = /#\/lock/;
+
 // Host of the shared lock screen (libs/key-management-ui), whatever the unlock method.
 const LOCK_SCREEN = "lock-screen";
 const MASTER_PASSWORD_INPUT = "lock-master-password-input";

@@ -1,16 +1,12 @@
 import { BrowserContext, expect, Page } from "@playwright/test";
 
-import { CURRENT_ACCOUNT_BUTTON } from "../browser/account-switcher";
+import { Extension, EXTENSION_VAULT_URL } from "../browser/extension";
 import { popupUrl, reachLoginPage, reopenPopup, watchShutdown } from "../browser/fixtures";
 import { enableFlags, FeatureFlag } from "../feature-flags";
 import { LoginPage, logInToWebVault } from "../login";
 import { newWebVaultPage } from "../web/fixtures";
 
-// The popup redirects to a tab route (/tabs/vault or /tabs/current) once unlocked.
-export const EXTENSION_VAULT_URL = /#\/tabs\//;
-const EXTENSION_VAULT_ROUTE = "#/tabs/vault";
 export const DESKTOP_VAULT_URL = /#\/vault/;
-export const LOCK_URL = /#\/lock/;
 
 /**
  * A lock or unlock reaches the other client on the next sync, at most 5 s apart, and web ↔
@@ -28,9 +24,6 @@ export const BiometricsStatus = Object.freeze({
   NotEnabledInConnectedDesktopApp: 8,
 } as const);
 export type BiometricsStatus = (typeof BiometricsStatus)[keyof typeof BiometricsStatus];
-
-/** The extension popup, and its URL to reopen it after the extension restarts. */
-export type Extension = { popup: Page; url: string };
 
 /**
  * Turns `flags` on in the extension, then logs in. The extension reloads first: it reads the IPC
@@ -78,17 +71,6 @@ export async function logInToDesktop(window: Page, flags: FeatureFlag[]): Promis
   const login = new LoginPage(window);
   await login.logIn();
   await login.waitForVault(DESKTOP_VAULT_URL);
-}
-
-/**
- * Back to the vault tab, e.g. from settings, where the account switcher is. Named explicitly:
- * the popup reopens on the last route it showed.
- */
-export async function openExtensionVault(extension: Extension) {
-  await extension.popup.goto(`${extension.url}${EXTENSION_VAULT_ROUTE}`);
-  await extension.popup.waitForURL(EXTENSION_VAULT_URL);
-  // Route transitions briefly render two pages.
-  await expect(extension.popup.getByTestId(CURRENT_ACCOUNT_BUTTON).first()).toBeVisible();
 }
 
 /**
@@ -158,43 +140,4 @@ async function biometricsStatus(context: BrowserContext): Promise<number | undef
       return await main.biometricsService.getBiometricsStatusForUser(userId);
     })
     .catch((): undefined => undefined);
-}
-
-/**
- * Runs `lock`, which locks the extension directly or through shared unlock, and waits for the
- * extension to restart, which closes its pages. Reopens the popup on the lock screen.
- */
-export async function lockExtension(
-  context: BrowserContext,
-  extension: Extension,
-  lock: () => Promise<void>,
-): Promise<Extension> {
-  const shutdown = await watchShutdown(context);
-  await lock();
-  await shutdown();
-
-  const popup = await reopenPopup(context, extension.url);
-  await popup.waitForURL(LOCK_URL);
-
-  return { popup, url: extension.url };
-}
-
-/**
- * Runs `VaultTimeoutService.checkVaultTimeout` in the extension's service worker. Wakes the worker,
- * which MV3 may suspend between the service's interval checks.
- */
-export async function checkExtensionTimeout(context: BrowserContext) {
-  const worker = context.serviceWorkers().find((w) => w.url().startsWith(EXTENSION_SCHEME));
-  if (worker === undefined) {
-    throw new Error("The extension's service worker is not running.");
-  }
-
-  await worker.evaluate(async () => {
-    const main = (globalThis as any).bitwardenMain;
-    if (main?.initializationCompleted !== true) {
-      throw new Error("The extension's background has not finished initializing.");
-    }
-
-    await main.vaultTimeoutService.checkVaultTimeout();
-  });
 }

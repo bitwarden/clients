@@ -2,19 +2,12 @@ import { Page } from "@playwright/test";
 
 import { AccountSecurityPage } from "../../../src/browser/account-security";
 import { lockNow as lockExtensionNow } from "../../../src/browser/account-switcher";
+import { Extension, lockExtension, openExtensionVault } from "../../../src/browser/extension";
 import { test } from "../../../src/browser/fixtures";
 import { account } from "../../../src/credentials";
 import { FeatureFlag } from "../../../src/feature-flags";
-import { LockScreen } from "../../../src/lock-screen";
-import {
-  Extension,
-  LOCK_URL,
-  lockExtension,
-  logInToExtension,
-  logInToWeb,
-  openExtensionVault,
-  SYNC_TIMEOUT_MS,
-} from "../../../src/shared/clients";
+import { LOCK_URL, LockScreen } from "../../../src/lock-screen";
+import { logInToExtension, logInToWeb, SYNC_TIMEOUT_MS } from "../../../src/shared/clients";
 import { lockNow as lockWebNow } from "../../../src/web/account-menu";
 
 /**
