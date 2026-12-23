@@ -1,0 +1,80 @@
+<bit-dialog>
+  <!-- Decorative: the text below says everything, so it is hidden from screen readers. -->
+  <div
+    bitDialogHeaderImage="tall"
+    class="tw-relative tw-flex tw-items-center tw-justify-center tw-overflow-hidden tw-bg-gradient-to-b tw-from-bg-brand-softer tw-to-background"
+    aria-hidden="true"
+    data-testid="premium-trial-welcome-illustration"
+  >
+    <div
+      class="tw-absolute -tw-end-24 -tw-top-40 tw-size-96 tw-rounded-full tw-border tw-border-solid tw-border-border-brand-soft tw-opacity-60"
+    ></div>
+    <div
+      class="tw-absolute -tw-bottom-64 -tw-end-40 tw-size-[28rem] tw-rounded-full tw-border tw-border-solid tw-border-border-brand-soft tw-bg-bg-brand-softer tw-opacity-60"
+    ></div>
+    <bit-svg
+      class="tw-relative tw-block tw-w-48"
+      data-testid="premium-trial-welcome-still"
+      [content]="vaultIllustration"
+    ></bit-svg>
+    <!-- Over the still illustration and arcs, which show only where video is not supported or the
+         video cannot be loaded. -->
+    @if (!animationFailed() && animationSrc(); as src) {
+      <video
+        #vaultAnimation
+        class="tw-absolute tw-inset-0 tw-size-full tw-object-cover"
+        [src]="src"
+        [muted]="true"
+        playsinline
+        preload="auto"
+        data-testid="premium-trial-welcome-animation"
+        (error)="animationFailed.set(true)"
+      ></video>
+    }
+  </div>
+
+  <div bitDialogContent>
+    <!-- The negative margin gives back the width the dialog's border takes; without it the title
+         wraps in a popup of the default width. -->
+    <h2
+      bitDialogTitleContainer
+      bitTypography="h2"
+      class="-tw-me-1"
+      data-testid="premium-trial-welcome-title"
+    >
+      {{ "premiumTrialWelcomeTitle" | i18n }}
+    </h2>
+    <p bitTypography="body2" class="tw-m-0 tw-text-muted" data-testid="premium-trial-welcome-body">
+      {{ "premiumTrialWelcomeBody" | i18n: trialLengthDays }}
+    </p>
+  </div>
+
+  <div
+    bitDialogFooter
+    class="tw-flex tw-w-full tw-flex-col tw-gap-2"
+    data-testid="premium-trial-welcome-actions"
+  >
+    <button
+      id="premium-trial-welcome-dialog_button_import-items"
+      type="button"
+      bitButton
+      block
+      buttonType="primary"
+      data-testid="premium-trial-welcome-import"
+      (click)="importItems()"
+    >
+      {{ "importItems" | i18n }}
+    </button>
+    <button
+      id="premium-trial-welcome-dialog_button_add-item"
+      type="button"
+      bitButton
+      block
+      buttonType="subtleGhost"
+      data-testid="premium-trial-welcome-add-item"
+      (click)="addItem()"
+    >
+      {{ "premiumTrialWelcomeAddItem" | i18n }}
+    </button>
+  </div>
+</bit-dialog>

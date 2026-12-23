@@ -9926,5 +9926,20 @@
   },
   "premiumTrialPrioritySupportDesc": {
     "message": "Get faster answers from our team."
+  },
+  "premiumTrialWelcomeTitle": {
+    "message": "Welcome to your free Bitwarden vault"
+  },
+  "premiumTrialWelcomeBody": {
+    "message": "We've unlocked Premium for your first $DAYS$ days. No card needed. After that, you'll switch to the Free plan and can upgrade anytime to keep using Premium features.",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "30"
+      }
+    }
+  },
+  "premiumTrialWelcomeAddItem": {
+    "message": "Add item manually"
   }
 }
