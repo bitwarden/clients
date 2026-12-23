@@ -63,10 +63,28 @@ export class PremiumTrialSubscriptionComponent {
     return trial == null ? "" : formatDate(trial.endDate, "longDate", this.locale);
   });
 
-  protected readonly endsOn = computed(() => {
+  /** The sentence that says when the trial ends or ended, split so that the date is bold. */
+  protected readonly dateParts = computed(() => {
+    const date = this.endDate();
+    return this.dateSentence()
+      .split(date)
+      .flatMap((text, index) =>
+        index === 0
+          ? [{ text, bold: false }]
+          : [
+              { text: date, bold: true },
+              { text, bold: false },
+            ],
+      );
+  });
+
+  private readonly dateSentence = computed(() => {
     const trial = this.trial();
     if (trial == null) {
       return "";
+    }
+    if (this.ended()) {
+      return this.i18nService.t("premiumTrialSubscriptionEndedOn", this.endDate());
     }
     return trial.daysRemaining === 1
       ? this.i18nService.t("premiumTrialSubscriptionEndsOnOneDay", this.endDate())

@@ -59,6 +59,11 @@ describe("PremiumTrialSubscriptionComponent", () => {
       .queryAll(By.css('[data-testid="premium-trial-subscription-changes"] li'))
       .map((li) => li.nativeElement.textContent.replace(/\s+/g, " ").trim());
 
+  const boldDates = () =>
+    fixture.debugElement
+      .queryAll(By.css('[data-testid="premium-trial-subscription-dates"] .tw-font-semibold'))
+      .map((span) => span.nativeElement.textContent);
+
   const premiumTier: PersonalSubscriptionPricingTier = {
     id: PersonalSubscriptionPricingTierIds.Premium,
     name: "Premium",
@@ -152,6 +157,19 @@ describe("PremiumTrialSubscriptionComponent", () => {
     expect(text("premium-trial-subscription-dates")).toBe(
       "premiumTrialSubscriptionEndsOnOneDay|January 2, 2027",
     );
+  });
+
+  it("shows only the end date in bold during the trial", async () => {
+    await render();
+
+    expect(boldDates()).toEqual(["January 2, 2027"]);
+  });
+
+  it("shows only the end date in bold after the trial", async () => {
+    trial$.next(endedTrial);
+    await render();
+
+    expect(boldDates()).toEqual(["January 2, 2027"]);
   });
 
   it("shows the monthly price and that upgrading ends the trial", async () => {
