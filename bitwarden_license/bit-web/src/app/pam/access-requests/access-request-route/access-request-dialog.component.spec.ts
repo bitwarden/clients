@@ -521,11 +521,12 @@ describe("AccessRequestDialogComponent", () => {
     });
 
     it("badges the time an extension added, and the end it moved the lease to", () => {
+      const now = Date.now();
       detail.request$.next(
         request({
           ...activeLease,
-          leaseNotAfter: new Date(Date.now() + 7 * 60 * 1000).toISOString(),
-          producedLeaseNotAfter: new Date(Date.now() + 37 * 60 * 1000).toISOString(),
+          leaseNotAfter: new Date(now + 7 * 60 * 1000).toISOString(),
+          producedLeaseNotAfter: new Date(now + 37 * 60 * 1000).toISOString(),
         }),
       );
 

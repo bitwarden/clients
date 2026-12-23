@@ -10,7 +10,9 @@ import { Policy } from "@bitwarden/common/admin-console/models/domain/policy";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { mockAccountServiceWith } from "@bitwarden/common/spec";
+import { SendDisabledReason } from "@bitwarden/common/tools/models/send-disabled-reason";
 import { WhoCanAccessType } from "@bitwarden/common/tools/models/send-who-can-access-type";
+import { SendView } from "@bitwarden/common/tools/send/models/view/send.view";
 import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { PolicyId, UserId } from "@bitwarden/common/types/guid";
 
@@ -100,6 +102,49 @@ describe("SendPolicyService", () => {
         .mockReturnValue(of(true));
 
       expect(await firstValueFrom(service.disableSend$)).toBe(true);
+    });
+
+    it("emits true when Send Controls policies allow no common Send type", async () => {
+      policyServiceMock.policiesByType$
+        .calledWith(PolicyType.SendControls, userId)
+        .mockReturnValue(
+          of([
+            makePolicy({ allowedSendTypes: [SendType.Text] }),
+            makePolicy({ allowedSendTypes: [SendType.File] }),
+          ]),
+        );
+      policyServiceMock.policyAppliesToUser$
+        .calledWith(PolicyType.DisableSend, userId)
+        .mockReturnValue(of(false));
+
+      expect(await firstValueFrom(service.disableSend$)).toBe(true);
+    });
+
+    it("emits false when Send Controls policies share an allowed Send type", async () => {
+      policyServiceMock.policiesByType$
+        .calledWith(PolicyType.SendControls, userId)
+        .mockReturnValue(
+          of([
+            makePolicy({ allowedSendTypes: [SendType.Text, SendType.File] }),
+            makePolicy({ allowedSendTypes: [SendType.File] }),
+          ]),
+        );
+      policyServiceMock.policyAppliesToUser$
+        .calledWith(PolicyType.DisableSend, userId)
+        .mockReturnValue(of(false));
+
+      expect(await firstValueFrom(service.disableSend$)).toBe(false);
+    });
+
+    it("emits false when no Send Controls policy restricts Send types", async () => {
+      policyServiceMock.policiesByType$
+        .calledWith(PolicyType.SendControls, userId)
+        .mockReturnValue(of([makePolicy({}), makePolicy({ allowedSendTypes: null })]));
+      policyServiceMock.policyAppliesToUser$
+        .calledWith(PolicyType.DisableSend, userId)
+        .mockReturnValue(of(false));
+
+      expect(await firstValueFrom(service.disableSend$)).toBe(false);
     });
   });
 
@@ -202,6 +247,91 @@ describe("SendPolicyService", () => {
         SendType.File,
         SendType.Item,
       ]);
+    });
+
+    it("defaults to all Send types when the policy data is null", async () => {
+      policyServiceMock.policiesByType$
+        .calledWith(PolicyType.SendControls, userId)
+        .mockReturnValue(of([makePolicy(null)]));
+
+      expect(await firstValueFrom(service.allowedSendTypes$)).toEqual([
+        SendType.Text,
+        SendType.File,
+        SendType.Item,
+      ]);
+    });
+
+    it("applies the restricting organization's types when another organization doesn't restrict types", async () => {
+      policyServiceMock.policiesByType$
+        .calledWith(PolicyType.SendControls, userId)
+        .mockReturnValue(
+          of([
+            makePolicy({ allowedSendTypes: [SendType.Text] }),
+            makePolicy({ disableSend: false }),
+          ]),
+        );
+
+      expect(await firstValueFrom(service.allowedSendTypes$)).toEqual([SendType.Text]);
+    });
+
+    it("ignores a null allowedSendTypes alongside a restricting policy", async () => {
+      policyServiceMock.policiesByType$
+        .calledWith(PolicyType.SendControls, userId)
+        .mockReturnValue(
+          of([
+            makePolicy({ allowedSendTypes: null }),
+            makePolicy({ allowedSendTypes: [SendType.File, SendType.Item] }),
+          ]),
+        );
+
+      expect(await firstValueFrom(service.allowedSendTypes$)).toEqual([
+        SendType.File,
+        SendType.Item,
+      ]);
+    });
+
+    it("emits only the types allowed by every organization when restrictions overlap", async () => {
+      policyServiceMock.policiesByType$
+        .calledWith(PolicyType.SendControls, userId)
+        .mockReturnValue(
+          of([
+            makePolicy({ allowedSendTypes: [SendType.Text, SendType.File] }),
+            makePolicy({ allowedSendTypes: [SendType.File, SendType.Item] }),
+          ]),
+        );
+
+      expect(await firstValueFrom(service.allowedSendTypes$)).toEqual([SendType.File]);
+    });
+
+    it("emits an empty list when restrictions don't overlap", async () => {
+      policyServiceMock.policiesByType$
+        .calledWith(PolicyType.SendControls, userId)
+        .mockReturnValue(
+          of([
+            makePolicy({ allowedSendTypes: [SendType.Text] }),
+            makePolicy({ allowedSendTypes: [SendType.File] }),
+          ]),
+        );
+
+      expect(await firstValueFrom(service.allowedSendTypes$)).toEqual([]);
+    });
+  });
+
+  describe("sendDisabledReason", () => {
+    it("returns RestrictedType for a disabled Send when restrictions don't overlap", async () => {
+      policyServiceMock.policiesByType$
+        .calledWith(PolicyType.SendControls, userId)
+        .mockReturnValue(
+          of([
+            makePolicy({ allowedSendTypes: [SendType.Text] }),
+            makePolicy({ allowedSendTypes: [SendType.File] }),
+          ]),
+        );
+      const send = new SendView();
+      send.type = SendType.Text;
+      send.disabled = true;
+
+      expect(await service.sendDisabledReason(send)).toBe(SendDisabledReason.RestrictedType);
     });
   });
 });
