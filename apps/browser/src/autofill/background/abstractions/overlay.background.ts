@@ -1,3 +1,4 @@
+import { UserId } from "@bitwarden/common/types/guid";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { CipherRepromptType } from "@bitwarden/common/vault/enums/cipher-reprompt-type";
 import { CipherIconDetails } from "@bitwarden/common/vault/icon/build-cipher-icon";
@@ -186,6 +187,16 @@ export type OverlayPortMessage = {
   viewsCipherData?: InlineMenuCipherData;
   loginUrl?: string;
   fillGeneratedPassword?: boolean;
+};
+
+/**
+ * The context inline menu cipher ids are issued for. An inline menu cipher id is reused only while
+ * every member of its scope is unchanged.
+ */
+export type InlineMenuCipherIdScope = {
+  userId: UserId;
+  tabId: TabId;
+  origin: string;
 };
 
 export type InlineMenuCipherData = {

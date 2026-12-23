@@ -1100,6 +1100,10 @@ describe("OverlayBackground", () => {
     beforeEach(async () => {
       activeAccountStatusMock$.next(AuthenticationStatus.Unlocked);
       await initOverlayElementPorts();
+      let generatedIdCount = 0;
+      jest
+        .spyOn(overlayBackground as any, "generateInlineMenuCipherId")
+        .mockImplementation(() => `inline-menu-cipher-${generatedIdCount++}`);
     });
 
     it("skips updating the overlay ciphers if the user's auth status is not unlocked", async () => {
@@ -1160,6 +1164,97 @@ describe("OverlayBackground", () => {
           ["inline-menu-cipher-1", loginCipher1],
         ]),
       );
+    });
+
+    describe("inline menu cipher ids", () => {
+      const getInlineMenuCipherIdFor = (cipher: CipherView) =>
+        Array.from(overlayBackground["inlineMenuCiphers"]).find(
+          ([, listedCipher]) => listedCipher.id === cipher.id,
+        )?.[0];
+
+      const scope = { userId: mockUserId, tabId: 1, origin: "https://jest-testing-website.com" };
+
+      beforeEach(() => {
+        jest.spyOn(overlayBackground as any, "generateInlineMenuCipherId").mockRestore();
+      });
+
+      it("keys each cipher by an opaque identifier not derived from the cipher", async () => {
+        getTabFromCurrentWindowIdSpy.mockResolvedValue(tab);
+        cipherService.getAllDecryptedForUrl.mockResolvedValue([loginCipher1, cardCipher]);
+        cipherService.sortCiphersByLastUsedThenName.mockReturnValue(-1);
+
+        await overlayBackground.handleOverlayCiphersUpdate({ updateAllCipherTypes: true });
+
+        const inlineMenuCipherIds = Array.from(overlayBackground["inlineMenuCiphers"].keys());
+        expect(inlineMenuCipherIds).toHaveLength(2);
+        expect(new Set(inlineMenuCipherIds).size).toBe(2);
+        for (const inlineMenuCipherId of inlineMenuCipherIds) {
+          expect(inlineMenuCipherId).toMatch(/^[0-9a-f]{32}$/);
+          expect(inlineMenuCipherId).not.toContain(loginCipher1.id);
+          expect(inlineMenuCipherId).not.toContain(cardCipher.id);
+        }
+      });
+
+      it("keeps the id of a cipher that remains listed and issues new ids to newly listed ciphers", async () => {
+        getTabFromCurrentWindowIdSpy.mockResolvedValue(tab);
+        cipherService.sortCiphersByLastUsedThenName.mockReturnValue(-1);
+        cipherService.getAllDecryptedForUrl.mockResolvedValueOnce([loginCipher1, cardCipher]);
+        await overlayBackground.handleOverlayCiphersUpdate({ updateAllCipherTypes: true });
+        const loginCipher1Id = getInlineMenuCipherIdFor(loginCipher1);
+        const cardCipherId = getInlineMenuCipherIdFor(cardCipher);
+
+        const refreshedLoginCipher1 = mock<CipherView>({ ...loginCipher1 });
+        cipherService.getAllDecryptedForUrl.mockResolvedValueOnce([
+          refreshedLoginCipher1,
+          loginCipher2,
+        ]);
+        await overlayBackground.handleOverlayCiphersUpdate({ updateAllCipherTypes: true });
+
+        expect(overlayBackground["inlineMenuCiphers"].get(loginCipher1Id)).toBe(
+          refreshedLoginCipher1,
+        );
+        expect(overlayBackground["inlineMenuCiphers"].has(cardCipherId)).toBe(false);
+        const loginCipher2Id = getInlineMenuCipherIdFor(loginCipher2);
+        expect(loginCipher2Id).toBeDefined();
+        expect([loginCipher1Id, cardCipherId]).not.toContain(loginCipher2Id);
+      });
+
+      it("does not reuse an id once its cipher has stopped being listed", () => {
+        overlayBackground["replaceInlineMenuCiphers"]([loginCipher1], scope);
+        const firstLoginCipher1Id = getInlineMenuCipherIdFor(loginCipher1);
+
+        overlayBackground["replaceInlineMenuCiphers"]([cardCipher], scope);
+        overlayBackground["replaceInlineMenuCiphers"]([loginCipher1], scope);
+
+        expect(getInlineMenuCipherIdFor(loginCipher1)).not.toBe(firstLoginCipher1Id);
+      });
+
+      it.each([
+        ["account", { userId: "other-user-id" as UserId }],
+        ["tab", { tabId: 2 }],
+        ["top-level origin", { origin: "https://other-website.example" }],
+      ])("issues new ids when the %s changes", (_, scopeChange) => {
+        overlayBackground["replaceInlineMenuCiphers"]([loginCipher1, cardCipher], scope);
+        const firstIds = Array.from(overlayBackground["inlineMenuCiphers"].keys());
+
+        overlayBackground["replaceInlineMenuCiphers"]([loginCipher1, cardCipher], {
+          ...scope,
+          ...scopeChange,
+        });
+
+        for (const firstId of firstIds) {
+          expect(overlayBackground["inlineMenuCiphers"].has(firstId)).toBe(false);
+        }
+      });
+
+      it("issues new ids when the scope cannot be identified", () => {
+        overlayBackground["replaceInlineMenuCiphers"]([loginCipher1], null);
+        const firstLoginCipher1Id = getInlineMenuCipherIdFor(loginCipher1);
+
+        overlayBackground["replaceInlineMenuCiphers"]([loginCipher1], null);
+
+        expect(getInlineMenuCipherIdFor(loginCipher1)).not.toBe(firstLoginCipher1Id);
+      });
     });
 
     it("queries only login ciphers when not updating all cipher types", async () => {
@@ -4151,6 +4246,10 @@ describe("OverlayBackground", () => {
       });
 
       it("ignores the fill request if the tab does not contain any identified page details", async () => {
+        overlayBackground["inlineMenuCiphers"] = new Map([
+          ["inline-menu-cipher-1", mock<CipherView>({ type: CipherType.Login })],
+        ]);
+
         sendPortMessage(listMessageConnectorSpy, {
           command: "fillAutofillInlineMenuCipher",
           inlineMenuCipherId: "inline-menu-cipher-1",
@@ -4269,6 +4368,115 @@ describe("OverlayBackground", () => {
             ["inline-menu-cipher-3", cipher3],
           ]).entries(),
         );
+      });
+
+      it("ignores a fill request whose id is not part of the current list", async () => {
+        overlayBackground["inlineMenuCiphers"] = new Map([
+          ["current-id", mock<CipherView>({ type: CipherType.Login })],
+        ]);
+        overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
+          [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details: pageDetails }],
+        ]);
+
+        sendPortMessage(listMessageConnectorSpy, {
+          command: "fillAutofillInlineMenuCipher",
+          inlineMenuCipherId: "superseded-id",
+          portKey,
+        });
+        await flushPromises();
+
+        expect(autofillOrchestrator.collectPageDetails).not.toHaveBeenCalled();
+        expect(autofillService.isPasswordRepromptRequired).not.toHaveBeenCalled();
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+      });
+
+      it("fills the current view of the selected cipher when it remains listed after the collect", async () => {
+        const selectedCipher = mock<CipherView>({ id: "selected-cipher" });
+        const refreshedSelectedCipher = mock<CipherView>({ id: "selected-cipher" });
+        overlayBackground["inlineMenuCiphers"] = new Map([["selected-id", selectedCipher]]);
+        overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
+          [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details: pageDetails }],
+        ]);
+        autofillOrchestrator.collectPageDetails.mockImplementation(async () => {
+          overlayBackground["inlineMenuCiphers"] = new Map([
+            ["selected-id", refreshedSelectedCipher],
+          ]);
+        });
+        autofillService.isPasswordRepromptRequired.mockResolvedValue(false);
+        autofillOrchestrator.fillCipher.mockResolvedValue({ outcome: AutofillOutcome.Filled });
+
+        sendPortMessage(listMessageConnectorSpy, {
+          command: "fillAutofillInlineMenuCipher",
+          inlineMenuCipherId: "selected-id",
+          portKey,
+        });
+        await flushPromises();
+
+        expect(autofillOrchestrator.fillCipher).toHaveBeenCalledWith(
+          expect.objectContaining({ cipher: refreshedSelectedCipher }),
+        );
+      });
+
+      it("collects and fills a selection made while the list is being updated", async () => {
+        const selectedCipher = mock<CipherView>({ id: "selected-cipher" });
+        overlayBackground["inlineMenuCiphers"] = new Map();
+        overlayBackground["cipherIdsByInlineMenuCipherId"] = new Map([
+          ["selected-id", "selected-cipher"],
+        ]);
+        overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
+          [sender.frameId, { frameId: sender.frameId, tab: sender.tab, details: pageDetails }],
+        ]);
+        autofillOrchestrator.collectPageDetails.mockImplementation(async () => {
+          overlayBackground["inlineMenuCiphers"] = new Map([["selected-id", selectedCipher]]);
+        });
+        autofillService.isPasswordRepromptRequired.mockResolvedValue(false);
+        autofillOrchestrator.fillCipher.mockResolvedValue({ outcome: AutofillOutcome.Filled });
+
+        sendPortMessage(listMessageConnectorSpy, {
+          command: "fillAutofillInlineMenuCipher",
+          inlineMenuCipherId: "selected-id",
+          portKey,
+        });
+        await flushPromises();
+
+        expect(autofillOrchestrator.fillCipher).toHaveBeenCalledWith(
+          expect.objectContaining({ cipher: selectedCipher }),
+        );
+      });
+
+      it("abandons the fill when the selected cipher is no longer listed after the collect", async () => {
+        const selectedCipher = mock<CipherView>({ id: "selected-cipher" });
+        const otherCipher = mock<CipherView>({ id: "other-cipher" });
+        overlayBackground["inlineMenuCiphers"] = new Map([["selected-id", selectedCipher]]);
+        const pageDetailsForTab = {
+          frameId: sender.frameId,
+          tab: sender.tab,
+          details: pageDetails,
+        };
+        overlayBackground["pageDetailsForTab"][sender.tab.id] = new Map([
+          [sender.frameId, pageDetailsForTab],
+        ]);
+        const updatedInlineMenuCiphers = new Map([["updated-id", otherCipher]]);
+        autofillOrchestrator.collectPageDetails.mockImplementation(async () => {
+          overlayBackground["inlineMenuCiphers"] = updatedInlineMenuCiphers;
+        });
+        autofillService.isPasswordRepromptRequired.mockResolvedValue(false);
+        autofillOrchestrator.fillCipher.mockResolvedValue({ outcome: AutofillOutcome.Filled });
+
+        sendPortMessage(listMessageConnectorSpy, {
+          command: "fillAutofillInlineMenuCipher",
+          inlineMenuCipherId: "selected-id",
+          portKey,
+        });
+        await flushPromises();
+
+        expect(autofillOrchestrator.collectPageDetails).toHaveBeenCalled();
+        expect(autofillService.isPasswordRepromptRequired).not.toHaveBeenCalled();
+        expect(autofillOrchestrator.fillCipher).not.toHaveBeenCalled();
+        expect(overlayBackground["inlineMenuCiphers"]).toBe(updatedInlineMenuCiphers);
+        expect(Array.from(overlayBackground["inlineMenuCiphers"].keys())).toStrictEqual([
+          "updated-id",
+        ]);
       });
 
       it("copies the cipher's totp code to the clipboard after filling", async () => {

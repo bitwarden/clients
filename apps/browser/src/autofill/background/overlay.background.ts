@@ -116,6 +116,7 @@ import {
   FocusedFieldData,
   InlineMenuButtonPortMessageHandlers,
   InlineMenuCipherData,
+  InlineMenuCipherIdScope,
   InlineMenuListPortMessageHandlers,
   InlineMenuPosition,
   NewCardCipherData,
@@ -170,7 +171,18 @@ export class OverlayBackground implements OverlayBackgroundInterface {
   private inlineMenuButtonMessageConnectorPort: chrome.runtime.Port | null = null;
   private inlineMenuListPort: chrome.runtime.Port | null = null;
   private inlineMenuListMessageConnectorPort: chrome.runtime.Port | null = null;
+  /**
+   * Ciphers offered by the inline menu, keyed by inline menu cipher id. The keys are opaque stand-ins
+   * for the ciphers, not cipher ids; see {@link replaceInlineMenuCiphers}.
+   */
   private inlineMenuCiphers: Map<string, CipherView> = new Map();
+  /**
+   * The cipher id each issued inline menu cipher id stands in for. Unlike {@link inlineMenuCiphers},
+   * it is retained while the list is being updated, until the update replaces it.
+   */
+  private cipherIdsByInlineMenuCipherId: Map<string, string> = new Map();
+  /** The context {@link cipherIdsByInlineMenuCipherId} was issued for. */
+  private inlineMenuCipherIdScope: InlineMenuCipherIdScope | null = null;
   private inlineMenuFido2Credentials: Set<string> = new Set();
   private inlineMenuPageTranslations: Record<string, string> | null = null;
   private inlineMenuPosition: InlineMenuPosition = {};
@@ -535,16 +547,120 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       this.storeInlineMenuFido2Credentials$.next(tabId);
     }
 
-    const ciphersViews = await this.getCipherViews(currentTab, updateAllCipherTypes);
-    for (let cipherIndex = 0; cipherIndex < ciphersViews.length; cipherIndex++) {
-      this.inlineMenuCiphers.set(`inline-menu-cipher-${cipherIndex}`, ciphersViews[cipherIndex]);
-    }
+    const activeUserId = await firstValueFrom(
+      this.accountService.activeAccount$.pipe(getOptionalUserId),
+    );
+    const ciphersViews = activeUserId
+      ? await this.getCipherViews(currentTab, updateAllCipherTypes, activeUserId)
+      : [];
+    this.replaceInlineMenuCiphers(
+      ciphersViews,
+      this.getInlineMenuCipherIdScope(activeUserId, currentTab),
+    );
 
     await this.updateInlineMenuListCiphers(currentTab);
 
     if (refocusField) {
       await BrowserApi.tabSendMessage(currentTab, { command: "focusMostRecentlyFocusedField" });
     }
+  }
+
+  /**
+   * Identifies the context inline menu cipher ids are issued for: the account the ciphers belong
+   * to, and the tab and top-level origin the list is built for. Returns `null` when the context
+   * cannot be fully identified, in which case no id is reused.
+   *
+   * @param userId - The account the ciphers were retrieved for
+   * @param tab - The tab the list is built for
+   */
+  private getInlineMenuCipherIdScope(
+    userId: UserId | null,
+    tab: chrome.tabs.Tab,
+  ): InlineMenuCipherIdScope | null {
+    if (!userId || tab.id === undefined || !tab.url) {
+      return null;
+    }
+
+    let origin: string;
+    try {
+      origin = new URL(tab.url).origin;
+    } catch {
+      return null;
+    }
+
+    return { userId, tabId: tab.id, origin };
+  }
+
+  /**
+   * Replaces the inline menu ciphers with the passed ciphers, keyed by inline menu cipher ids.
+   *
+   * Within the same scope, a cipher that remains listed keeps its inline menu cipher id, so an item
+   * selected from a list the inline menu has not yet re-rendered still resolves to that cipher. A
+   * cipher that is newly listed receives a new id, and the ids of ciphers no longer listed are
+   * discarded, so an id never resolves to a cipher other than the one it was issued for.
+   *
+   * Every id is new when the scope changes. The same cipher can be listed for more than one account,
+   * and an id that persisted across pages would let the pages a cipher is selected on be linked.
+   *
+   * @param cipherViews - The ciphers to offer, in display order
+   * @param scope - The context the ids are issued for; `null` issues new ids for every cipher
+   */
+  private replaceInlineMenuCiphers(
+    cipherViews: CipherView[],
+    scope: InlineMenuCipherIdScope | null,
+  ) {
+    const reusableInlineMenuCipherIds: Map<string, string> = new Map();
+    if (scope && this.isSameInlineMenuCipherIdScope(scope, this.inlineMenuCipherIdScope)) {
+      for (const [inlineMenuCipherId, cipherId] of this.cipherIdsByInlineMenuCipherId) {
+        reusableInlineMenuCipherIds.set(cipherId, inlineMenuCipherId);
+      }
+    }
+    const cipherIdsByInlineMenuCipherId: Map<string, string> = new Map();
+    const inlineMenuCiphers: Map<string, CipherView> = new Map();
+
+    for (const cipherView of cipherViews) {
+      if (!cipherView.id) {
+        inlineMenuCiphers.set(this.generateInlineMenuCipherId(), cipherView);
+        continue;
+      }
+
+      const inlineMenuCipherId =
+        reusableInlineMenuCipherIds.get(cipherView.id) ?? this.generateInlineMenuCipherId();
+      cipherIdsByInlineMenuCipherId.set(inlineMenuCipherId, cipherView.id);
+      inlineMenuCiphers.set(inlineMenuCipherId, cipherView);
+    }
+
+    // Replaced whole rather than populated in place, so concurrent updates cannot merge their entries.
+    this.inlineMenuCipherIdScope = scope;
+    this.cipherIdsByInlineMenuCipherId = cipherIdsByInlineMenuCipherId;
+    this.inlineMenuCiphers = inlineMenuCiphers;
+  }
+
+  /**
+   * Identifies whether two inline menu cipher id scopes describe the same context.
+   *
+   * @param scope - The scope to compare
+   * @param otherScope - The scope to compare against
+   */
+  private isSameInlineMenuCipherIdScope(
+    scope: InlineMenuCipherIdScope,
+    otherScope: InlineMenuCipherIdScope | null,
+  ): boolean {
+    return (
+      otherScope !== null &&
+      scope.userId === otherScope.userId &&
+      scope.tabId === otherScope.tabId &&
+      scope.origin === otherScope.origin
+    );
+  }
+
+  /**
+   * Generates an opaque identifier that stands in for a cipher within the inline menu. The
+   * identifier is random and carries nothing derived from the cipher.
+   */
+  private generateInlineMenuCipherId(): string {
+    const randomBytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+    return Array.from(randomBytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
   }
 
   /**
@@ -569,18 +685,13 @@ export class OverlayBackground implements OverlayBackgroundInterface {
    *
    * @param currentTab - The current tab
    * @param updateAllCipherTypes - Identifies credit card and identity cipher types should also be updated
+   * @param activeUserId - The active account's user id
    */
   private async getCipherViews(
     currentTab: chrome.tabs.Tab,
     updateAllCipherTypes: boolean,
+    activeUserId: UserId,
   ): Promise<CipherView[]> {
-    const activeUserId = await firstValueFrom(
-      this.accountService.activeAccount$.pipe(getOptionalUserId),
-    );
-    if (!activeUserId) {
-      return [];
-    }
-
     if (updateAllCipherTypes || !this.cardAndIdentityCiphers) {
       return this.getAllCipherTypeViews(currentTab, activeUserId);
     }
@@ -1568,16 +1679,32 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     }
     const tab = sender.tab;
     const tabId = tab.id;
+    if (!inlineMenuCipherId) {
+      return;
+    }
+    // Identifies the selected cipher even while the list is being updated, so an id that was
+    // never issued, or is no longer issued, is turned away before any collect.
+    const selectedCipherId =
+      this.cipherIdsByInlineMenuCipherId.get(inlineMenuCipherId) ??
+      this.inlineMenuCiphers.get(inlineMenuCipherId)?.id;
+    if (selectedCipherId === undefined) {
+      return;
+    }
+
     // awaiting `collectPageDetails` lets the frames' responses settle into `pageDetailsForTab`
     // (via `storePageDetails`) before the read.
     await this.autofillOrchestrator.collectPageDetails(tab, this.focusedFieldData?.frameId);
 
-    const pageDetailsForTab = this.pageDetailsForTab[tabId];
-    if (!inlineMenuCipherId || !pageDetailsForTab?.size) {
+    // The list can be updated during the collect. The fill proceeds with the current view of the
+    // selected cipher only while that cipher is offered; otherwise (e.g. it was removed, the
+    // account switched, or the list is mid-update) the selection is abandoned.
+    const cipher = this.inlineMenuCiphers.get(inlineMenuCipherId);
+    if (!cipher || cipher.id !== selectedCipherId) {
       return;
     }
-    const cipher = this.inlineMenuCiphers.get(inlineMenuCipherId);
-    if (!cipher) {
+
+    const pageDetailsForTab = this.pageDetailsForTab[tabId];
+    if (!pageDetailsForTab?.size) {
       return;
     }
     if (usePasskey && cipher.login?.hasFido2Credentials) {
@@ -1722,13 +1849,23 @@ export class OverlayBackground implements OverlayBackgroundInterface {
   };
 
   /**
-   * Sets the most recently used cipher at the top of the list of ciphers.
+   * Sets the most recently used cipher at the top of the list of ciphers. Does nothing when the
+   * cipher is no longer offered under the inline menu cipher id, such as when the list was updated
+   * during the fill, so an id is never added back to a list that no longer contains it.
    *
    * @param inlineMenuCipherId - The ID of the inline menu cipher
    * @param cipher - The cipher to set as the most recently used
    */
   private updateLastUsedInlineMenuCipher(inlineMenuCipherId: string, cipher: CipherView) {
-    this.inlineMenuCiphers = new Map([[inlineMenuCipherId, cipher], ...this.inlineMenuCiphers]);
+    const currentCipher = this.inlineMenuCiphers.get(inlineMenuCipherId);
+    if (!currentCipher || currentCipher.id !== cipher.id) {
+      return;
+    }
+
+    this.inlineMenuCiphers = new Map([
+      [inlineMenuCipherId, currentCipher],
+      ...this.inlineMenuCiphers,
+    ]);
   }
 
   /**
