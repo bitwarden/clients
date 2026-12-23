@@ -4,7 +4,10 @@
     [pageTitle]="'share' | i18n"
     showBackButton
     [backAction]="onBackClick.bind(this)"
-  ></popup-header>
+  >
+    <app-premium-trial-feature-tile slot="title-start" decorative />
+    <app-premium-trial-included-label slot="title-end" />
+  </popup-header>
 
   @if (cipher(); as c) {
     <app-share-item-form [cipher]="c"></app-share-item-form>

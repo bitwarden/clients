@@ -28,8 +28,13 @@ import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.servi
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { DIALOG_DATA, DialogRef, DialogService, I18nMockService } from "@bitwarden/components";
 
+import { PopupHeaderComponent } from "../../../platform/popup/layout/popup-header.component";
+import { PopupRouterCacheService } from "../../../platform/popup/view-cache/popup-router-cache.service";
+
 import { PremiumTrialChipComponent } from "./premium-trial-chip.component";
+import { PremiumTrialFeatureTileComponent } from "./premium-trial-feature-tile.component";
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
+import { PremiumTrialIncludedLabelComponent } from "./premium-trial-included-label.component";
 
 // A fixed date keeps the stories identical from one run to the next.
 const END_DATE = new Date("2027-01-31T08:30:00.000Z");
@@ -62,6 +67,8 @@ const withTrial = (trial: PremiumTrial | null) =>
 
 const i18n = () =>
   new I18nMockService({
+    appLogoLabel: "Bitwarden logo",
+    back: "Back",
     close: "Close",
     premiumTrialEmergencyAccess: "Emergency access",
     loading: "Loading",
@@ -120,6 +127,7 @@ const i18n = () =>
     premiumTrialPrioritySupport: "Priority support",
     premiumTrialPrioritySupportDesc: "Get faster answers from our team.",
     learnMore: "Learn more",
+    premiumTrialIncluded: "Included in your trial",
     premiumTrialLearnMoreAbout: "Learn more about __$1__",
   });
 
@@ -439,4 +447,78 @@ export const TrialReminder: StoryObj<PremiumTrialReminderDialogComponent> = {
     }),
   ],
   render: dialog(PremiumTrialReminderDialogComponent),
+};
+
+/** The tile beside the names of premium features, as in an item's menu and on its Edit screen. */
+const featureTiles = () => ({
+  template: `
+    <ul class="tw-m-0 tw-flex tw-w-48 tw-list-none tw-flex-col tw-gap-3 tw-p-3 tw-text-sm tw-font-medium tw-text-main">
+      <li>Share via link <app-premium-trial-feature-tile class="tw-ms-1"></app-premium-trial-feature-tile></li>
+      <li>Archive <app-premium-trial-feature-tile class="tw-ms-1"></app-premium-trial-feature-tile></li>
+      <li class="tw-flex tw-items-center tw-gap-2">Attachments <app-premium-trial-feature-tile></app-premium-trial-feature-tile></li>
+    </ul>
+  `,
+});
+
+const featureTileProviders = (trial: PremiumTrial | null) =>
+  moduleMetadata({
+    imports: [PremiumTrialFeatureTileComponent],
+    providers: [
+      { provide: BillingAccountProfileStateService, useValue: { premiumTrial$: () => of(trial) } },
+    ],
+  });
+
+/** During an active trial, premium features carry the teal diamond tile. */
+export const FeatureTile: StoryObj<PremiumTrialFeatureTileComponent> = {
+  decorators: [featureTileProviders(activeTrial(25))],
+  render: featureTiles,
+};
+
+/** Once the trial has ended the tile is gone, and takes no space. */
+export const FeatureTileTrialEnded: StoryObj<PremiumTrialFeatureTileComponent> = {
+  decorators: [featureTileProviders(endedTrial)],
+  render: featureTiles,
+};
+
+/** The title bar of each premium feature's page. */
+const featurePageHeaders = () => ({
+  template: `
+    <div class="tw-flex tw-w-[380px] tw-flex-col tw-gap-4">
+      <popup-header pageTitle="Health">
+        <app-premium-trial-feature-tile slot="title-start" decorative />
+        <app-premium-trial-included-label slot="title-end" />
+      </popup-header>
+      @for (title of ["Share", "New file", "Attachments", "Archive"]; track title) {
+        <popup-header [pageTitle]="title" showBackButton>
+          <app-premium-trial-feature-tile slot="title-start" decorative />
+          <app-premium-trial-included-label slot="title-end" />
+        </popup-header>
+      }
+    </div>
+  `,
+});
+
+const featurePageHeaderProviders = (trial: PremiumTrial | null) =>
+  moduleMetadata({
+    imports: [
+      PopupHeaderComponent,
+      PremiumTrialFeatureTileComponent,
+      PremiumTrialIncludedLabelComponent,
+    ],
+    providers: [
+      { provide: BillingAccountProfileStateService, useValue: { premiumTrial$: () => of(trial) } },
+      { provide: PopupRouterCacheService, useValue: { back: async () => {} } },
+    ],
+  });
+
+/** During an active trial, each premium feature's page says it is included. */
+export const FeaturePageHeaders: StoryObj<PremiumTrialIncludedLabelComponent> = {
+  decorators: [featurePageHeaderProviders(activeTrial(25))],
+  render: featurePageHeaders,
+};
+
+/** Once the trial has ended the title bars are as they are for any user. */
+export const FeaturePageHeadersTrialEnded: StoryObj<PremiumTrialIncludedLabelComponent> = {
+  decorators: [featurePageHeaderProviders(endedTrial)],
+  render: featurePageHeaders,
 };

@@ -1,5 +1,7 @@
 <popup-page [loading]="loading$ | async">
   <popup-header slot="header" [pageTitle]="'archiveNoun' | i18n" showBackButton>
+    <app-premium-trial-feature-tile slot="title-start" decorative />
+    <app-premium-trial-included-label slot="title-end" />
     <ng-container slot="end">
       <app-pop-out></app-pop-out>
     </ng-container>

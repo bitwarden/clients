@@ -50,6 +50,8 @@ import {
   VaultScopeType,
 } from "@bitwarden/vault";
 
+import { PremiumTrialFeatureTileComponent } from "../../../billing/popup/premium-trial/premium-trial-feature-tile.component";
+import { PremiumTrialIncludedLabelComponent } from "../../../billing/popup/premium-trial/premium-trial-included-label.component";
 import { PopOutComponent } from "../../../platform/popup/components/pop-out.component";
 import { PopupHeaderComponent } from "../../../platform/popup/layout/popup-header.component";
 import { PopupPageComponent } from "../../../platform/popup/layout/popup-page.component";
@@ -78,6 +80,8 @@ import { ROUTES_AFTER_EDIT_DELETION } from "../services/vault-popup-after-deleti
     CardComponent,
     ButtonComponent,
     IconModule,
+    PremiumTrialFeatureTileComponent,
+    PremiumTrialIncludedLabelComponent,
   ],
 })
 export class ArchiveComponent implements OnInit {

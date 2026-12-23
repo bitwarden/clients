@@ -4,7 +4,14 @@
     [pageTitle]="headerText"
     showBackButton
     [backAction]="onBackClick.bind(this)"
-  ></popup-header>
+  >
+    @if (config?.sendType === SendType.File) {
+      <app-premium-trial-feature-tile slot="title-start" decorative />
+    }
+    @if (config?.sendType === SendType.File) {
+      <app-premium-trial-included-label slot="title-end" />
+    }
+  </popup-header>
 
   @if (disabledSendConfig()) {
     <bit-callout type="info" [title]="disabledSendConfig().title | i18n">

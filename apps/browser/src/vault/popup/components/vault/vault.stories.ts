@@ -738,6 +738,8 @@ const buildProviders = (args: StoryArgs) => {
           loading: "Loading",
           loadingVault: "Loading vault",
           vaultLoaded: "Vault loaded",
+          // Named by the trial tile beside premium features in the item menu.
+          premiumTrialIncluded: "Included in your trial",
           // Deactivated-org state
           organizationIsDeactivated: "Organization is deactivated",
           contactYourOrgAdmin: "Contact your organization administrator for assistance.",

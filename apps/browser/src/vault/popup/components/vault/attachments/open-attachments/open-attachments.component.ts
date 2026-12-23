@@ -30,6 +30,7 @@ import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstraction
 import { ItemModule, ToastService, TypographyModule } from "@bitwarden/components";
 import { CipherFormContainer } from "@bitwarden/vault";
 
+import { PremiumTrialFeatureTileComponent } from "../../../../../../billing/popup/premium-trial/premium-trial-feature-tile.component";
 import { RETURN_TO_EDIT_QUERY_PARAM } from "../attachments.component";
 
 // FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
@@ -37,7 +38,14 @@ import { RETURN_TO_EDIT_QUERY_PARAM } from "../attachments.component";
 @Component({
   selector: "app-open-attachments",
   templateUrl: "./open-attachments.component.html",
-  imports: [CommonModule, ItemModule, JslibModule, TypographyModule, PremiumBadgeComponent],
+  imports: [
+    CommonModule,
+    ItemModule,
+    JslibModule,
+    TypographyModule,
+    PremiumBadgeComponent,
+    PremiumTrialFeatureTileComponent,
+  ],
 })
 export class OpenAttachmentsComponent implements OnInit {
   /** Cipher `id` */

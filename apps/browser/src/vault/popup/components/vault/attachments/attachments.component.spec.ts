@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from "@angular/core/testin
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
-import { BehaviorSubject, NEVER, throwError } from "rxjs";
+import { BehaviorSubject, NEVER, of, throwError } from "rxjs";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
@@ -85,6 +85,7 @@ describe("AttachmentsComponent", () => {
     configService.getFeatureFlag$.mockReturnValue(upgradePathsEnabled$);
     billingAccountProfileStateService = mock<BillingAccountProfileStateService>();
     billingAccountProfileStateService.hasPremiumFromAnySource$.mockReturnValue(hasPremium$);
+    billingAccountProfileStateService.premiumTrial$.mockReturnValue(of(null));
     premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
     premiumUpgradeNudgeService.hasPremiumOrShowUpgradeNudge.mockResolvedValue(false);
 
@@ -444,6 +445,16 @@ describe("AttachmentsComponent", () => {
         expect(logService.error).not.toHaveBeenCalled();
       });
     });
+  });
+
+  it("marks the title bar as a trial feature", () => {
+    createComponent();
+
+    const tile = fixture.nativeElement.querySelector("app-premium-trial-feature-tile");
+    const label = fixture.nativeElement.querySelector("app-premium-trial-included-label");
+    expect(tile.getAttribute("slot")).toBe("title-start");
+    expect(tile.hasAttribute("decorative")).toBe(true);
+    expect(label.getAttribute("slot")).toBe("title-end");
   });
 
   describe("when the cipher is revealed", () => {
