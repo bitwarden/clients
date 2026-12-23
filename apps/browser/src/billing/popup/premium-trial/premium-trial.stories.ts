@@ -215,7 +215,7 @@ const hub = () => ({
 
 type HubStory = StoryObj<PremiumTrialHubComponent>;
 
-/** Day 5 of 30, with the monthly price loaded. */
+/** Day 6 of 30, with the monthly price loaded. */
 export const Hub: HubStory = {
   decorators: [
     applicationConfig({ providers: [provideRouter([], withHashLocation())] }),
