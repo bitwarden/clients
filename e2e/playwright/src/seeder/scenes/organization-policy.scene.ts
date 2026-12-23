@@ -1,18 +1,13 @@
-import { SceneTemplate } from "../scene";
+import type { PolicyType } from "@bitwarden/sdk-internal";
 
-/** The server's `Bit.Core.AdminConsole.Enums.PolicyType`, which the SeederApi reads as numbers. */
-export const PolicyType = Object.freeze({
-  SingleOrg: 3,
-  ResetPassword: 8,
-} as const);
-export type PolicyType = (typeof PolicyType)[keyof typeof PolicyType];
+import { SceneTemplate } from "../scene";
 
 /** See `OrganizationPolicyScene.Request` in the server's util/Seeder/Scenes. */
 export type OrganizationPolicyArgs = {
   organizationId: string;
   type: PolicyType;
   enabled: boolean;
-  /** The policy's settings. Unset resets them to the default. */
+  /** The policy's settings. Unset clears them. */
   data?: Record<string, unknown>;
 };
 

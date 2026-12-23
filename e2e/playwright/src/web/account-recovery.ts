@@ -2,11 +2,13 @@ import { randomUUID } from "node:crypto";
 
 import { expect, Locator, Page } from "@playwright/test";
 
+import { PolicyType } from "@bitwarden/sdk-internal";
+
 import { Account } from "../credentials";
 import { enableFlags, FeatureFlag } from "../feature-flags";
 import { LoginPage, openLoginPage } from "../login";
 import { Play } from "../seeder/play";
-import { OrganizationPolicyScene, PolicyType } from "../seeder/scenes/organization-policy.scene";
+import { OrganizationPolicyScene } from "../seeder/scenes/organization-policy.scene";
 import {
   OrganizationUserPermissions,
   OrganizationUserScene,
