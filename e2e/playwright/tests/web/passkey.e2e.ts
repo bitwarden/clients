@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { account } from "../../src/credentials";
 import { LoginPage } from "../../src/login";
+import { skipUnlessBrowser } from "../../src/supported-browsers";
 import { logOut } from "../../src/web/account-menu";
 import {
   SETUP_EXTENSION_URL,
@@ -17,6 +18,8 @@ const POST_LOGIN_URL = new RegExp(`${VAULT_URL.source}|${SETUP_EXTENSION_URL.sou
 const POST_LOGIN_TIMEOUT_MS = 60_000;
 
 const PASSKEY_NAME = "e2e-prf";
+
+skipUnlessBrowser("chromium", "The virtual authenticator needs the Chrome DevTools Protocol.");
 
 test("logs in with a PRF passkey added in settings", async ({ page }) => {
   const user = account();
