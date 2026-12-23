@@ -1,5 +1,5 @@
 import { mock } from "jest-mock-extended";
-import { Observable, Subscription, firstValueFrom, of, throwError } from "rxjs";
+import { BehaviorSubject, Observable, Subscription, firstValueFrom, of, throwError } from "rxjs";
 
 // This import has been flagged as unallowed for this class. It may be involved in a circular dependency loop.
 // eslint-disable-next-line no-restricted-imports
@@ -16,6 +16,7 @@ import { Measurement } from "@bitwarden/logging";
 import { CipherListView } from "@bitwarden/sdk-internal";
 
 import { FakeAccountService, mockAccountServiceWith } from "../../../spec/fake-account-service";
+import { FakeSingleUserState } from "../../../spec/fake-state";
 import { FakeStateProvider } from "../../../spec/fake-state-provider";
 import { makeStaticByteArray, makeSymmetricCryptoKey } from "../../../spec/utils";
 import { ApiService } from "../../abstractions/api.service";
@@ -46,7 +47,7 @@ import { CipherView } from "../models/view/cipher.view";
 import { LoginUriView } from "../models/view/login-uri.view";
 import { LoginView } from "../models/view/login.view";
 
-import { CipherService } from "./cipher.service";
+import { CipherService, CLEARED_VIEWS_RECOVERY_MS } from "./cipher.service";
 import { ENCRYPTED_CIPHERS, LOCAL_DATA_KEY } from "./key-state/ciphers.state";
 
 const ENCRYPTED_TEXT = "This data has been encrypted";
@@ -1776,6 +1777,84 @@ describe("Cipher Service", () => {
       ).not.toHaveBeenCalled();
     });
 
+    it("skips the write and keeps the cache when the data is already stored", async () => {
+      const incoming = stored(otherId, false);
+      // Storage returns a parsed copy, whose keys are in a different order.
+      const parsed = CipherData.fromJSON(JSON.parse(JSON.stringify(incoming)));
+      const state = stateProvider.singleUser.getFake(userId, ENCRYPTED_CIPHERS);
+      state.nextState({ [otherId]: parsed });
+      const clearCache = jest.spyOn(cipherService, "clearCache");
+
+      await cipherService.upsert(incoming, userId);
+
+      expect(clearCache).not.toHaveBeenCalled();
+      expect(state.nextMock).not.toHaveBeenCalled();
+    });
+
+    // Two notifications for one cipher both pass the revision check, then save the same version:
+    //   save 1: clear views -> write -> storage event -> decrypt views
+    //   save 2: clear views -> identical write -> no storage event
+    it("keeps the list views when a second notification saves the same cipher", async () => {
+      const raceUserId = Utils.newGuid() as UserId;
+      const view = { id: otherId, name: "decrypted" } as unknown as CipherListView;
+      keyService.cipherDecryptionKeys$.mockReturnValue(of({} as CipherDecryptionKeys));
+      cipherEncryptionService.decryptManyWithFailures.mockResolvedValue([[view], []]);
+
+      // Like chrome.storage.onChanged, emit only when the serialized data differs.
+      // https://developer.chrome.com/docs/extensions/reference/api/storage#event-onChanged
+      const fake = stateProvider.singleUser.getFake(raceUserId, ENCRYPTED_CIPHERS);
+      const emit = fake.nextState.bind(fake);
+      let saved: string | undefined;
+      jest.spyOn(fake, "nextState").mockImplementation((next) => {
+        const serialized = JSON.stringify(next);
+        if (serialized === saved) {
+          return;
+        }
+        saved = serialized;
+        emit(JSON.parse(serialized));
+      });
+      fake.nextState({ [otherId]: stored(otherId, false, "old") });
+
+      let latest: unknown;
+      const sub = cipherService.cipherListViews$(raceUserId).subscribe((views) => {
+        latest = views;
+      });
+      const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+      await cipherService.upsert(stored(otherId, false, "new"), raceUserId);
+      await settle();
+      expect(latest).toEqual([view]);
+
+      await cipherService.upsert(stored(otherId, false, "new"), raceUserId);
+      await settle();
+      expect(latest).toEqual([view]);
+
+      sub.unsubscribe();
+    });
+
+    it("writes a changed cipher when another in the call is already stored", async () => {
+      stateProvider.singleUser.getFake(userId, ENCRYPTED_CIPHERS).nextState({
+        [restrictedId]: stored(restrictedId, true),
+        [otherId]: stored(otherId, false),
+      });
+      const changed = stored(otherId, false, "incoming");
+
+      await cipherService.upsert([stored(restrictedId, true), changed], userId);
+
+      expect((await state())[otherId]).toEqual(changed);
+    });
+
+    it("writes changed collections when the revision date is unchanged", async () => {
+      stateProvider.singleUser
+        .getFake(userId, ENCRYPTED_CIPHERS)
+        .nextState({ [otherId]: stored(otherId, false) });
+      const incoming = Object.assign(stored(otherId, false), { collectionIds: ["new"] });
+
+      await cipherService.upsert(incoming, userId);
+
+      expect((await state())[otherId].collectionIds).toEqual(["new"]);
+    });
+
     it("replaces a stored restricted copy with an incoming restricted copy", async () => {
       stateProvider.singleUser
         .getFake(userId, ENCRYPTED_CIPHERS)
@@ -1818,6 +1897,75 @@ describe("Cipher Service", () => {
       const result = await state();
       expect(result[restrictedId]).toEqual(kept);
       expect(result[otherId]).toEqual(written);
+    });
+  });
+
+  describe("recovery of cleared views", () => {
+    const view = { id: cipherData.id, name: "decrypted" } as unknown as CipherListView;
+    let recoveryUserId: UserId;
+    let latest: unknown;
+    let sub: Subscription;
+
+    const setStored = (name: string) =>
+      stateProvider.singleUser.getFake(recoveryUserId, ENCRYPTED_CIPHERS).nextState({
+        [cipherData.id as CipherId]: { ...cipherData, name } as CipherData,
+      });
+
+    beforeEach(async () => {
+      jest.useFakeTimers();
+      recoveryUserId = Utils.newGuid() as UserId;
+      keyService.cipherDecryptionKeys$.mockReturnValue(of({} as CipherDecryptionKeys));
+      cipherEncryptionService.decryptManyWithFailures.mockResolvedValue([[view], []]);
+      setStored("old");
+      sub = cipherService.cipherListViews$(recoveryUserId).subscribe((views) => {
+        latest = views;
+      });
+      await jest.advanceTimersByTimeAsync(0);
+      cipherEncryptionService.decryptManyWithFailures.mockClear();
+    });
+
+    afterEach(() => {
+      sub.unsubscribe();
+      jest.useRealTimers();
+    });
+
+    it("decrypts again when no cipher change follows a clear", async () => {
+      await cipherService.clearCache(recoveryUserId);
+      expect(latest).toBeNull();
+
+      await jest.advanceTimersByTimeAsync(CLEARED_VIEWS_RECOVERY_MS);
+
+      expect(latest).toEqual([view]);
+      expect(cipherEncryptionService.decryptManyWithFailures).toHaveBeenCalledTimes(1);
+    });
+
+    it("decrypts once when a cipher change follows a clear", async () => {
+      await cipherService.clearCache(recoveryUserId);
+      setStored("new");
+
+      await jest.advanceTimersByTimeAsync(CLEARED_VIEWS_RECOVERY_MS);
+
+      expect(latest).toEqual([view]);
+      expect(cipherEncryptionService.decryptManyWithFailures).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps the views cleared while the vault is locked", async () => {
+      const keys$ = new BehaviorSubject<CipherDecryptionKeys | null>({} as CipherDecryptionKeys);
+      keyService.cipherDecryptionKeys$.mockReturnValue(keys$);
+      recoveryUserId = Utils.newGuid() as UserId;
+      setStored("old");
+      sub.unsubscribe();
+      sub = cipherService.cipherListViews$(recoveryUserId).subscribe((views) => {
+        latest = views;
+      });
+      await jest.advanceTimersByTimeAsync(0);
+      expect(latest).toEqual([view]);
+
+      await cipherService.clearCache(recoveryUserId);
+      keys$.next(null);
+      await jest.advanceTimersByTimeAsync(CLEARED_VIEWS_RECOVERY_MS);
+
+      expect(latest).toBeNull();
     });
   });
 
@@ -2285,6 +2433,123 @@ describe("Cipher Service", () => {
 
       expect(emitted.at(-1)).toEqual([view]);
       expect(decrypt).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  // chrome.storage in the extension emits nothing when a write stores an identical value.
+  describe("list views after a local write that storage does not report", () => {
+    const listView = { id: cipherData.id, partial: false } as unknown as CipherListView;
+    const same = () => Object.assign(new CipherData(), cipherData);
+    const stored = () => ({ [cipherData.id]: same() }) as Record<CipherId, CipherData>;
+    const changed = () => Object.assign(new CipherData(), { ...cipherData, name: "Changed" });
+    const tick = () => new Promise((resolve) => setTimeout(resolve));
+    // `upsert` and `replace` skip data that is already stored, so call their shared write directly.
+    const writeSame = () =>
+      (cipherService as any).updateEncryptedCipherState(() => stored(), mockUserId);
+
+    let fakeState: FakeSingleUserState<Record<CipherId, CipherData>>;
+    let update: jest.SpyInstance;
+    let decrypt: jest.SpyInstance;
+    let emitted: unknown[];
+    let subscription: Subscription;
+
+    beforeEach(async () => {
+      fakeState = stateProvider.singleUser.getFake(mockUserId, ENCRYPTED_CIPHERS);
+      fakeState.nextState(stored());
+      update = jest.spyOn(fakeState, "update").mockImplementation(async (configure) => {
+        const current = await firstValueFrom(fakeState.state$);
+        const before = JSON.stringify(current);
+        const next = configure(current, undefined);
+        if (JSON.stringify(next) !== before) {
+          fakeState.nextState(next);
+        }
+        return next;
+      });
+      keyService.cipherDecryptionKeys$.mockReturnValue(of({} as CipherDecryptionKeys));
+      decrypt = jest
+        .spyOn(cipherService as any, "decryptCiphersWithSdk")
+        .mockResolvedValue([[listView], []]);
+
+      emitted = [];
+      subscription = cipherService
+        .cipherListViewsIncludingRestricted$(mockUserId)
+        .subscribe((views) => emitted.push(views));
+      await tick();
+      expect(emitted).toEqual([[listView]]);
+    });
+
+    afterEach(() => {
+      subscription.unsubscribe();
+      update.mockRestore();
+    });
+
+    it("decrypts again after an identical write", async () => {
+      await writeSame();
+      await tick();
+
+      expect(emitted).toEqual([[listView], null, [listView]]);
+      expect(decrypt).toHaveBeenCalledTimes(2);
+    });
+
+    it("decrypts once after a write that changes the ciphers", async () => {
+      const redecrypt = jest.spyOn((cipherService as any).redecryptCipherViewsForUser$, "next");
+
+      await cipherService.upsert(changed(), mockUserId);
+      await tick();
+
+      expect(emitted).toEqual([[listView], null, [listView]]);
+      expect(decrypt).toHaveBeenCalledTimes(2);
+      expect(redecrypt).not.toHaveBeenCalled();
+    });
+
+    it("decrypts again after overlapping identical writes", async () => {
+      await Promise.all([writeSame(), writeSame()]);
+      await tick();
+
+      expect(update).toHaveBeenCalledTimes(2);
+      expect(emitted.at(-1)).toEqual([listView]);
+    });
+
+    it("decrypts the ciphers of another write that storage reports during an identical write", async () => {
+      const redecrypt = jest.spyOn((cipherService as any).redecryptCipherViewsForUser$, "next");
+      update.mockImplementationOnce(async (configure) => {
+        const current = await firstValueFrom(fakeState.state$);
+        // Another write stores changed ciphers while this write stores identical ones.
+        fakeState.nextState({ [cipherData.id]: changed() } as Record<CipherId, CipherData>);
+        return configure(current, undefined);
+      });
+
+      await writeSame();
+      await tick();
+
+      expect(redecrypt).not.toHaveBeenCalled();
+      expect(emitted).toEqual([[listView], null, [listView]]);
+      expect(decrypt).toHaveBeenCalledTimes(2);
+      expect(decrypt.mock.lastCall[0][0].name.encryptedString).toBe("Changed");
+    });
+
+    it("keeps the error of a failed write and stops watching the state", async () => {
+      const redecrypt = jest.spyOn((cipherService as any).redecryptCipherViewsForUser$, "next");
+      const state$ = fakeState.state$;
+      let watchers = 0;
+      fakeState.state$ = new Observable((subscriber) => {
+        watchers++;
+        const inner = state$.subscribe(subscriber);
+        return () => {
+          watchers--;
+          inner.unsubscribe();
+        };
+      });
+      update.mockRejectedValueOnce(new Error("storage error"));
+
+      try {
+        await expect(cipherService.upsert(changed(), mockUserId)).rejects.toThrow("storage error");
+      } finally {
+        fakeState.state$ = state$;
+      }
+
+      expect(watchers).toBe(0);
+      expect(redecrypt).not.toHaveBeenCalled();
     });
   });
 });
