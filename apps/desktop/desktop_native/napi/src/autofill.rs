@@ -203,12 +203,21 @@ pub mod autofill {
 
             let paths = desktop_core::ipc::all_paths(&name);
 
-            let server =
-                desktop_core::ipc::server::Server::start(paths.clone(), send).map_err(|e| {
-                    napi::Error::from_reason(format!(
-                        "Error listening to server - Paths: {paths:?} - Error: {e:?}"
-                    ))
-                })?;
+            // On macOS, only the app's own autofill extension may connect.
+            #[cfg(target_os = "macos")]
+            let started = desktop_core::ipc::server::Server::start_with_peer_check(
+                paths.clone(),
+                send,
+                desktop_core::autofill::autofill_extension_peer_check(),
+            );
+            #[cfg(not(target_os = "macos"))]
+            let started = desktop_core::ipc::server::Server::start(paths.clone(), send);
+
+            let server = started.map_err(|e| {
+                napi::Error::from_reason(format!(
+                    "Error listening to server - Paths: {paths:?} - Error: {e:?}"
+                ))
+            })?;
 
             Ok(AutofillIpcServer { server })
         }
