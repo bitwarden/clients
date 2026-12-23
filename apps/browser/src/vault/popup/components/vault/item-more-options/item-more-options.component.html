@@ -5,7 +5,13 @@
     size="small"
     [label]="'moreOptionsLabelNoPlaceholder' | i18n"
     [bitMenuTriggerFor]="moreOptions"
-  ></button>
+  >
+    <app-premium-trial-menu-berry
+      ngProjectAs="bit-berry"
+      place="moreOptions"
+      [itemId]="cipher.id"
+    />
+  </button>
   <bit-menu #moreOptions>
     @if (!decryptionFailure) {
       @if (canAutofill && showAutofill() && autofillAllowed$ | async) {
@@ -37,6 +43,7 @@
       @if (canEdit) {
         <button type="button" bitMenuItem (click)="edit()">
           {{ "edit" | i18n }}
+          <app-premium-trial-menu-berry ngProjectAs="bit-berry" place="edit" />
         </button>
       }
       @if (canEdit && canViewPassword) {

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { provideRouter, Router } from "@angular/router";
+import { mock } from "jest-mock-extended";
 import { BehaviorSubject, defer, firstValueFrom } from "rxjs";
 
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -10,14 +11,18 @@ import {
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { FakeStateProvider, mockAccountServiceWith } from "@bitwarden/common/spec";
-import { UserId } from "@bitwarden/common/types/guid";
+import { CipherId, UserId } from "@bitwarden/common/types/guid";
+import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
+import { CipherData } from "@bitwarden/common/vault/models/data/cipher.data";
 import { StateProvider } from "@bitwarden/state";
 
 import {
   BrowserPremiumTrialChipBerry,
   PREMIUM_TRIAL_BERRIES_CLEARED,
+  PREMIUM_TRIAL_POINTED_ITEMS,
   PremiumTrialBerry,
   PremiumTrialBerryService,
+  PremiumTrialItemCoachMark,
 } from "./premium-trial-berry.service";
 import {
   PremiumTrialTourStop,
@@ -45,7 +50,18 @@ describe("PremiumTrialBerryService", () => {
     daysRemaining: 0,
     lengthDays: 30,
   };
-  const { Chip, HealthTab, SendTab } = PremiumTrialBerry;
+  const {
+    Chip,
+    HealthTab,
+    SendTab,
+    ShareViaLinkMoreOptions,
+    AttachmentsMoreOptions,
+    AttachmentsEdit,
+    ArchiveMoreOptions,
+  } = PremiumTrialBerry;
+  const itemId = "item-1" as CipherId;
+  const otherItemId = "item-2" as CipherId;
+  const liveItem = new CipherData();
   const nothingTried: PremiumTrialProgress = {
     health: false,
     shareViaLink: false,
@@ -58,6 +74,8 @@ describe("PremiumTrialBerryService", () => {
   let trial$: BehaviorSubject<PremiumTrial | null>;
   let progress$: BehaviorSubject<PremiumTrialProgress>;
   let progressSubscriptions: number;
+  let ciphers$: BehaviorSubject<Record<CipherId, CipherData>>;
+  let ciphersSubscriptions: number;
   let stateProvider: FakeStateProvider;
   let sut: PremiumTrialBerryService;
 
@@ -71,6 +89,18 @@ describe("PremiumTrialBerryService", () => {
     trial$ = new BehaviorSubject<PremiumTrial | null>(activeTrial);
     progress$ = new BehaviorSubject<PremiumTrialProgress>(nothingTried);
     progressSubscriptions = 0;
+    ciphersSubscriptions = 0;
+    ciphers$ = new BehaviorSubject<Record<CipherId, CipherData>>({
+      [itemId]: liveItem,
+      [otherItemId]: liveItem,
+    } as Record<CipherId, CipherData>);
+    const cipherService = mock<CipherService>();
+    cipherService.ciphers$.mockReturnValue(
+      defer(() => {
+        ciphersSubscriptions++;
+        return ciphers$;
+      }),
+    );
     const accountService = mockAccountServiceWith(userId);
     stateProvider = new FakeStateProvider(accountService);
 
@@ -93,6 +123,7 @@ describe("PremiumTrialBerryService", () => {
               }),
           },
         },
+        { provide: CipherService, useValue: cipherService },
         { provide: StateProvider, useValue: stateProvider },
       ],
     });
@@ -138,6 +169,20 @@ describe("PremiumTrialBerryService", () => {
     expect(progressSubscriptions).toBe(0);
   });
 
+  it.each([
+    ["is not in a trial", null],
+    ["has a trial that ended", endedTrial],
+  ])("gives no item menu dots and does not read the items of a user who %s", async (_, trial) => {
+    trial$.next(trial);
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.Archive, itemId);
+
+    expect(await firstValueFrom(sut.itemMenuDots$(userId))).toEqual({
+      due: new Set(),
+      pointed: {},
+    });
+    expect(ciphersSubscriptions).toBe(0);
+  });
+
   it("reads the user's progress once their trial is running", async () => {
     await visible();
 
@@ -171,10 +216,109 @@ describe("PremiumTrialBerryService", () => {
     expect(await visible()).toEqual([SendTab]);
   });
 
-  it("has no dot for the share via link coach mark, whose target cannot carry one yet", async () => {
+  it('puts no dot on an item\'s "..." before a coach mark has pointed at one', async () => {
     await coachMarksShown(PremiumTrialTourStop.ShareViaLink);
 
     expect(await visible()).toEqual([]);
+  });
+
+  it("puts a dot on the item the share via link coach mark pointed at", async () => {
+    await coachMarksShown(PremiumTrialTourStop.ShareViaLink);
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.ShareViaLink, itemId);
+
+    expect(await visible()).toEqual([ShareViaLinkMoreOptions]);
+  });
+
+  it("puts dots on the item's \"...\" and its menu's Edit once the File attachments coach mark has pointed at it", async () => {
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.FileAttachments, itemId);
+
+    expect(await visible()).toEqual([AttachmentsMoreOptions, AttachmentsEdit]);
+  });
+
+  it("puts a dot on the item the Archive coach mark pointed at", async () => {
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.Archive, itemId);
+
+    expect(await visible()).toEqual([ArchiveMoreOptions]);
+  });
+
+  it.each([
+    [PremiumTrialItemCoachMark.FileAttachments, "fileAttachments"],
+    [PremiumTrialItemCoachMark.Archive, "archive"],
+  ] as const)(
+    "drops the %s coach mark's dots once the feature has been tried",
+    async (coachMark, feature) => {
+      await sut.pointAt(userId, coachMark, itemId);
+      progress$.next({ ...nothingTried, [feature]: true });
+
+      expect(await visible()).toEqual([]);
+    },
+  );
+
+  it.each([
+    ["deleted", { deletedDate: "2026-12-01T00:00:00Z" }],
+    ["archived", { archivedDate: "2026-12-01T00:00:00Z" }],
+  ])("drops a coach mark's dots once the item it pointed at is %s", async (_, change) => {
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.Archive, itemId);
+    ciphers$.next({ [itemId]: { ...liveItem, ...change } } as Record<CipherId, CipherData>);
+
+    expect(await visible()).toEqual([]);
+  });
+
+  it.each([
+    ["deleted", { deletedDate: "2026-12-01T00:00:00Z" }],
+    ["archived", { archivedDate: "2026-12-01T00:00:00Z" }],
+  ])(
+    "keeps the Edit dot when the item the File attachments coach mark pointed at is %s",
+    async (_, change) => {
+      await sut.pointAt(userId, PremiumTrialItemCoachMark.FileAttachments, itemId);
+      ciphers$.next({ [itemId]: { ...liveItem, ...change } } as Record<CipherId, CipherData>);
+
+      expect(await visible()).toEqual([AttachmentsEdit]);
+    },
+  );
+
+  it("drops a coach mark's dots once the item it pointed at is gone, so later dots can show", async () => {
+    await coachMarksShown(PremiumTrialTourStop.ShareViaLink, PremiumTrialTourStop.SendFiles);
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.ShareViaLink, itemId);
+    ciphers$.next({});
+
+    expect(await visible()).toEqual([SendTab]);
+  });
+
+  it('keeps the File attachments dots when only the "..." dot has been cleared', async () => {
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.FileAttachments, itemId);
+
+    await sut.clear(userId, AttachmentsMoreOptions);
+
+    expect(await visible()).toEqual([AttachmentsEdit]);
+  });
+
+  it("moves a coach mark's dot to the item it points at when it opens again", async () => {
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.Archive, itemId);
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.Archive, otherItemId);
+
+    expect(await firstValueFrom(sut.itemMenuDots$(userId))).toEqual({
+      due: new Set([ArchiveMoreOptions]),
+      pointed: { archive: otherItemId },
+    });
+  });
+
+  it("gives the item menus the dots due and the item each one belongs on", async () => {
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.FileAttachments, itemId);
+
+    expect(await firstValueFrom(sut.itemMenuDots$(userId))).toEqual({
+      due: new Set([AttachmentsMoreOptions, AttachmentsEdit]),
+      pointed: { fileAttachments: itemId },
+    });
+  });
+
+  it("gives the item menus only the first step's dots", async () => {
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.FileAttachments, itemId);
+    await sut.pointAt(userId, PremiumTrialItemCoachMark.Archive, itemId);
+
+    expect((await firstValueFrom(sut.itemMenuDots$(userId))).due).toEqual(
+      new Set([AttachmentsMoreOptions, AttachmentsEdit]),
+    );
   });
 
   describe("showing dots one step after another", () => {
@@ -200,6 +344,44 @@ describe("PremiumTrialBerryService", () => {
       await sut.clear(userId, HealthTab);
 
       expect(await visible()).toEqual([SendTab]);
+    });
+
+    it("keeps the share via link dot waiting behind the Health tab's", async () => {
+      await coachMarksShown(PremiumTrialTourStop.Health, PremiumTrialTourStop.ShareViaLink);
+      await sut.pointAt(userId, PremiumTrialItemCoachMark.ShareViaLink, itemId);
+
+      expect(await visible()).toEqual([HealthTab]);
+      await sut.clear(userId, HealthTab);
+      expect(await visible()).toEqual([ShareViaLinkMoreOptions]);
+    });
+
+    it("keeps the Send tab's dot waiting behind the share via link dot", async () => {
+      await coachMarksShown(PremiumTrialTourStop.ShareViaLink, PremiumTrialTourStop.SendFiles);
+      await sut.pointAt(userId, PremiumTrialItemCoachMark.ShareViaLink, itemId);
+
+      expect(await visible()).toEqual([ShareViaLinkMoreOptions]);
+      await sut.clear(userId, ShareViaLinkMoreOptions);
+      expect(await visible()).toEqual([SendTab]);
+    });
+
+    it("keeps the File attachments dots waiting behind the Send tab's", async () => {
+      await coachMarksShown(PremiumTrialTourStop.SendFiles);
+      await sut.pointAt(userId, PremiumTrialItemCoachMark.FileAttachments, itemId);
+
+      expect(await visible()).toEqual([SendTab]);
+      await sut.clear(userId, SendTab);
+      expect(await visible()).toEqual([AttachmentsMoreOptions, AttachmentsEdit]);
+    });
+
+    it("keeps the Archive dot waiting behind both File attachments dots", async () => {
+      await sut.pointAt(userId, PremiumTrialItemCoachMark.FileAttachments, itemId);
+      await sut.pointAt(userId, PremiumTrialItemCoachMark.Archive, itemId);
+
+      expect(await visible()).toEqual([AttachmentsMoreOptions, AttachmentsEdit]);
+      await sut.clear(userId, AttachmentsMoreOptions);
+      expect(await visible()).toEqual([AttachmentsEdit]);
+      await sut.clear(userId, AttachmentsEdit);
+      expect(await visible()).toEqual([ArchiveMoreOptions]);
     });
 
     it("moves on when the feature before is tried", async () => {
@@ -356,5 +538,11 @@ describe("PremiumTrialBerryService", () => {
 
       expect(await firstValueFrom(chipBerry.visible$(userId))).toBe(false);
     });
+  });
+});
+
+describe("PREMIUM_TRIAL_POINTED_ITEMS", () => {
+  it("keeps the pointed items through logout", () => {
+    expect(PREMIUM_TRIAL_POINTED_ITEMS.clearOn).toEqual([]);
   });
 });

@@ -16,6 +16,7 @@ import { filter } from "rxjs/operators";
 import { CollectionService } from "@bitwarden/admin-console/common";
 import { PremiumBadgeComponent } from "@bitwarden/angular/billing/components/premium-badge";
 import { JslibModule } from "@bitwarden/angular/jslib.module";
+import { PremiumTrialMenuBerryComponent } from "@bitwarden/browser/billing/popup/premium-trial/premium-trial-menu-berry.component";
 import { BrowserPremiumUpgradePromptService } from "@bitwarden/browser/billing/popup/services/browser-premium-upgrade-prompt.service";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
@@ -92,6 +93,7 @@ const BUILT_IN_ACTION_IDS: ReadonlySet<string> = new Set([
     PremiumBadgeComponent,
     IconModule,
     ShareLinkMenuItemDirective,
+    PremiumTrialMenuBerryComponent,
   ],
   providers: [
     { provide: PremiumUpgradePromptService, useClass: BrowserPremiumUpgradePromptService },

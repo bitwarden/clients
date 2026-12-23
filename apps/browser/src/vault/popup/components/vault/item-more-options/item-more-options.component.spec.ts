@@ -37,6 +37,11 @@ import {
   type VaultItemsTableRowAction,
 } from "@bitwarden/vault";
 
+import {
+  PremiumTrialBerry,
+  PremiumTrialItemMenuDots,
+} from "../../../../../billing/popup/premium-trial/premium-trial-berry.service";
+import { OPTIONAL_PREMIUM_TRIAL_BERRY_SERVICE } from "../../../../../billing/popup/premium-trial/premium-trial-menu-berry.component";
 import { VaultPopupAutofillService } from "../../../services/vault-popup-autofill.service";
 import { VaultPopupItemsService } from "../../../services/vault-popup-items.service";
 import {
@@ -549,6 +554,50 @@ describe("ItemMoreOptionsComponent", () => {
         expect(result).toBe(false);
         done();
       });
+    });
+  });
+
+  describe("premium trial dots", () => {
+    let overlayContainer: OverlayContainer;
+
+    beforeEach(async () => {
+      TestBed.resetTestingModule();
+      const dots: PremiumTrialItemMenuDots = {
+        due: new Set([PremiumTrialBerry.AttachmentsMoreOptions, PremiumTrialBerry.AttachmentsEdit]),
+        pointed: { fileAttachments: "cipher-1" as CipherId },
+      };
+      TestBed.configureTestingModule({
+        providers: [
+          {
+            provide: OPTIONAL_PREMIUM_TRIAL_BERRY_SERVICE,
+            useValue: { itemMenuDots$: () => of(dots), clear: jest.fn() },
+          },
+        ],
+      });
+      await setup();
+      overlayContainer = TestBed.inject(OverlayContainer);
+    });
+
+    afterEach(() => {
+      overlayContainer.ngOnDestroy();
+    });
+
+    it('puts the trial\'s dots on the "..." button and on Edit', async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const trigger = fixture.nativeElement.querySelector('button[biticonbutton="bwi-ellipsis-v"]');
+
+      expect(trigger.querySelector("bit-berry")).not.toBeNull();
+
+      trigger.click();
+      fixture.detectChanges();
+      const edit = Array.from(
+        overlayContainer.getContainerElement().querySelectorAll<HTMLElement>("[bitmenuitem]"),
+      ).find((item) => item.textContent?.trim() === "edit");
+
+      expect(edit?.querySelector("bit-berry")).not.toBeNull();
+      expect(edit?.querySelector(".tw-truncate bit-berry")).toBeNull();
     });
   });
 

@@ -31,6 +31,7 @@ import { LogService } from "@bitwarden/common/platform/abstractions/log.service"
 import { UserId } from "@bitwarden/common/types/guid";
 import {
   IconModule,
+  PopoverAnchorRef,
   PopoverComponent,
   PopoverModule,
   PopoverRef,
@@ -40,7 +41,10 @@ import {
 import { I18nPipe } from "@bitwarden/ui-common";
 import { CoachmarkService } from "@bitwarden/vault";
 
+import { PremiumTrialBerryService, PremiumTrialItemCoachMark } from "./premium-trial-berry.service";
 import { PremiumTrialFirstRunService } from "./premium-trial-first-run.service";
+import { PremiumTrialItemMenuAnchors } from "./premium-trial-item-menu-anchors.service";
+import { OPTIONAL_PREMIUM_TRIAL_BERRY_SERVICE } from "./premium-trial-menu-berry.component";
 import { PremiumTrialTourStop } from "./premium-trial-progress.service";
 import { BodyPart, INSERT_MARKS, splitBody, TOUR_STOPS } from "./premium-trial-tour-stops";
 import {
@@ -52,6 +56,13 @@ import {
 /** How long to wait for the element a coach mark points at, such as the first item in the list. */
 const ANCHOR_WAIT_MS = 2000;
 const ANCHOR_POLL_MS = 100;
+
+const ITEM_COACH_MARKS: ReadonlySet<string> = new Set(Object.values(PremiumTrialItemCoachMark));
+
+/** Whether a coach mark points at an item's "..." button, where it leaves its teal dot. */
+function isItemCoachMark(coachMark: PremiumTrialCoachMark): coachMark is PremiumTrialItemCoachMark {
+  return ITEM_COACH_MARKS.has(coachMark);
+}
 
 /**
  * Shows the coach mark for the stop of the reverse Premium trial tour that is due, pointing at
@@ -121,8 +132,14 @@ export class PremiumTrialTourComponent {
   private readonly dialog = inject(Dialog);
   private readonly document = inject(DOCUMENT);
   private readonly i18nService = inject(I18nService);
+  private readonly itemMenuAnchors = inject(PremiumTrialItemMenuAnchors);
   private readonly logService = inject(LogService);
   private readonly popoverService = inject(PopoverService);
+  // Optional, like the dots it brings in: pages and stories that do not provide it record no item.
+  private readonly premiumTrialBerryService = inject<PremiumTrialBerryService | null>(
+    OPTIONAL_PREMIUM_TRIAL_BERRY_SERVICE,
+    { optional: true },
+  );
   private readonly premiumTrialTourService = inject(PremiumTrialTourService);
 
   /** Ready once the page has finished opening its own first-run prompts. */
@@ -186,10 +203,15 @@ export class PremiumTrialTourComponent {
       this.accountService.activeAccount$,
       this.premiumTrialTourService.requested$,
     ]).pipe(
-      map(([enabled, account, requested]) => (enabled && account ? requested : null)),
-      distinctUntilChanged(),
-      filter((requested) => requested != null),
-      map((coachMark) => ({ coachMark })),
+      map(([enabled, account, requested]) =>
+        enabled && account && requested != null
+          ? { coachMark: requested, userId: account.id }
+          : null,
+      ),
+      distinctUntilChanged((a, b) => a?.coachMark === b?.coachMark),
+      filter(
+        (next): next is { coachMark: PremiumTrialExploreCoachMark; userId: UserId } => next != null,
+      ),
     );
 
     // Coach marks go on screen one at a time, in the order they became ready. Both kinds can be
@@ -205,7 +227,7 @@ export class PremiumTrialTourComponent {
             withLatestFrom(this.premiumTrialTourService.requested$),
             concatMap(([, requested]) =>
               "coachMark" in next
-                ? this.showRequested(next.coachMark)
+                ? this.showRequested(next.userId, next.coachMark)
                 : this.show(next.userId, next.stop, requested != null),
             ),
             // A coach mark that fails to open is reported and does not hold up the next. The
@@ -248,11 +270,12 @@ export class PremiumTrialTourComponent {
     // Recorded before it opens, so closing the popup with the coach mark on screen does not bring
     // it back the next time.
     await this.premiumTrialTourService.markShown(userId, stop);
+    const target = await this.pointAtItem(userId, stop, anchor);
     if (this.destroyed()) {
       return;
     }
     this.popoverRef.set(
-      this.popoverService.open(this.popover(), anchor, { position: TOUR_STOPS[stop].position }),
+      this.popoverService.open(this.popover(), target, { position: TOUR_STOPS[stop].position }),
     );
   }
 
@@ -260,7 +283,10 @@ export class PremiumTrialTourComponent {
    * Shows a coach mark the user asked for from the hub. Unlike a stop of the tour it is not
    * recorded as shown: it opens each time it is asked for.
    */
-  private async showRequested(coachMark: PremiumTrialExploreCoachMark): Promise<void> {
+  private async showRequested(
+    userId: UserId,
+    coachMark: PremiumTrialExploreCoachMark,
+  ): Promise<void> {
     // Answered once, whether or not there is anything to point at.
     this.premiumTrialTourService.clearRequest();
     this.requestAnswered.set(true);
@@ -274,11 +300,36 @@ export class PremiumTrialTourComponent {
 
     this.close();
     this.stop.set(coachMark);
+    const target = await this.pointAtItem(userId, coachMark, anchor);
+    if (this.destroyed()) {
+      return;
+    }
     this.popoverRef.set(
-      this.popoverService.open(this.popover(), anchor, {
+      this.popoverService.open(this.popover(), target, {
         position: TOUR_STOPS[coachMark].position,
       }),
     );
+  }
+
+  /**
+   * For a coach mark that points at an item's "..." button: records the item, which brings in its
+   * teal dot, and points at that item's button from then on, so the coach mark follows the item
+   * as the list rebuilds its rows. Any other coach mark keeps the element it found.
+   */
+  private async pointAtItem(
+    userId: UserId,
+    coachMark: PremiumTrialCoachMark,
+    anchor: HTMLElement,
+  ): Promise<PopoverAnchorRef> {
+    if (!isItemCoachMark(coachMark)) {
+      return anchor;
+    }
+    const itemId = this.itemMenuAnchors.itemOf(anchor);
+    if (itemId == null || this.premiumTrialBerryService == null) {
+      return anchor;
+    }
+    await this.premiumTrialBerryService.pointAt(userId, coachMark, itemId);
+    return this.itemMenuAnchors.button(itemId);
   }
 
   protected close(): void {
