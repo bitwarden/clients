@@ -84,7 +84,7 @@ export class PremiumTrialChipComponent {
     { initialValue: null },
   );
 
-  /** The teal dot, in a client that has one, until the chip is selected. */
+  /** Whether the chip carries the teal dot, which goes when the chip is selected. */
   protected readonly berry = toSignal(
     this.accountService.activeAccount$.pipe(
       switchMap((account) => {

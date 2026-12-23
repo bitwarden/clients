@@ -185,7 +185,7 @@ export const NoTrial: ChipStory = { decorators: [withTrial(null)] };
 
 /**
  * In the extension the chip carries a teal dot once the welcome has been shown, until the chip is
- * selected. The chip's dot is always static: only the dots on buttons pulse.
+ * selected. The chip's dot is always static.
  */
 export const WithTealDot: ChipStory = {
   decorators: [
