@@ -19,11 +19,11 @@
     ></bit-svg>
     <!-- Over the still illustration and arcs, which show only where video is not supported or the
          video cannot be loaded. -->
-    @if (!animationFailed()) {
+    @if (!animationFailed() && animationSrc(); as src) {
       <video
         #vaultAnimation
         class="tw-absolute tw-inset-0 tw-size-full tw-object-cover"
-        src="../../../images/premium-trial/vault-welcome-animation.mp4"
+        [src]="src"
         muted
         playsinline
         preload="auto"

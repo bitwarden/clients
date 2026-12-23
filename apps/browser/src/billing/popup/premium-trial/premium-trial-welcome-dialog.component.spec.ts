@@ -14,12 +14,14 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { provideRouter } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
-import { of } from "rxjs";
+import { BehaviorSubject, Observable, of, Subject } from "rxjs";
 
+import { AbstractThemingService } from "@bitwarden/angular/platform/services/theming/theming.service.abstraction";
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { Theme, ThemeTypes } from "@bitwarden/common/platform/enums";
 import { DIALOG_DATA, DialogRef, DialogService } from "@bitwarden/components";
 
 import {
@@ -32,6 +34,8 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
   let dialogRef: MockProxy<DialogRef<PremiumTrialWelcomeResult>>;
   let play: jest.SpyInstance;
   let pause: jest.SpyInstance;
+  let theme$: BehaviorSubject<Theme>;
+  let themingService: { theme$: Observable<Theme> };
 
   const mediaQueryList = (media: string, matches: boolean): MediaQueryList => ({
     matches,
@@ -46,6 +50,8 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
   const byTestId = (id: string) => fixture.debugElement.query(By.css(`[data-testid="${id}"]`));
 
   beforeEach(async () => {
+    theme$ = new BehaviorSubject<Theme>(ThemeTypes.Light);
+    themingService = { theme$ };
     // bit-dialog reads these two; a bare mock would answer both with a function.
     dialogRef = mock<DialogRef<PremiumTrialWelcomeResult>>({
       disableClose: false,
@@ -64,6 +70,7 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
         { provide: DialogRef, useValue: dialogRef },
         { provide: DIALOG_DATA, useValue: { lengthDays: 14 } },
         { provide: I18nService, useValue: i18nService },
+        { provide: AbstractThemingService, useValue: themingService },
       ],
     }).compileComponents();
 
@@ -172,6 +179,7 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
         },
         { provide: LogService, useValue: mock<LogService>() },
         { provide: I18nService, useValue: mock<I18nService>() },
+        { provide: AbstractThemingService, useValue: themingService },
       ],
     });
 
@@ -188,6 +196,38 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
     it("plays once, without looping, when the sheet opens", () => {
       expect(play).toHaveBeenCalledTimes(1);
       expect(animation().loop).toBe(false);
+    });
+
+    it.each([
+      [ThemeTypes.Light, "vault-welcome-animation.mp4"],
+      [ThemeTypes.Dark, "vault-welcome-animation.dark.mp4"],
+    ])("plays the %s theme's video", (theme, file) => {
+      theme$.next(theme);
+      render();
+
+      expect(animation().getAttribute("src")).toBe(`../../../images/premium-trial/${file}`);
+    });
+
+    it("waits for the theme before showing and playing the video", () => {
+      const pendingTheme$ = new Subject<Theme>();
+      themingService.theme$ = pendingTheme$;
+      play.mockClear();
+      render();
+      expect(byTestId("premium-trial-welcome-animation")).toBeNull();
+      expect(play).not.toHaveBeenCalled();
+
+      pendingTheme$.next(ThemeTypes.Dark);
+      fixture.detectChanges();
+
+      expect(animation().getAttribute("src")).toContain("vault-welcome-animation.dark.mp4");
+      expect(play).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps the same video when the theme changes while the sheet is open", () => {
+      theme$.next(ThemeTypes.Dark);
+      fixture.detectChanges();
+
+      expect(animation().getAttribute("src")).toContain("vault-welcome-animation.mp4");
     });
 
     it("keeps the still illustration beneath the video, for where video is not supported", () => {
@@ -232,6 +272,7 @@ describe("PremiumTrialWelcomeDialogComponent", () => {
           { provide: DialogRef, useValue: mock<DialogRef>() },
           { provide: DIALOG_DATA, useValue: { lengthDays: 14 } },
           { provide: I18nService, useValue: mock<I18nService>() },
+          { provide: AbstractThemingService, useValue: themingService },
         ],
       });
       render();

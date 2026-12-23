@@ -1,13 +1,17 @@
 import {
-  afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  effect,
   ElementRef,
   inject,
   signal,
   viewChild,
 } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
+import { map, take } from "rxjs";
 
+import { AbstractThemingService } from "@bitwarden/angular/platform/services/theming/theming.service.abstraction";
+import { ThemeTypes } from "@bitwarden/common/platform/enums";
 import {
   ButtonModule,
   DIALOG_DATA,
@@ -20,6 +24,9 @@ import {
 import { I18nPipe } from "@bitwarden/ui-common";
 
 import { PremiumTrialWelcomeVault } from "./premium-trial-welcome-vault.icon";
+
+const LIGHT_ANIMATION = "../../../images/premium-trial/vault-welcome-animation.mp4";
+const DARK_ANIMATION = "../../../images/premium-trial/vault-welcome-animation.dark.mp4";
 
 /** What the user chose in the welcome sheet. Closing it without choosing gives no result. */
 export const PremiumTrialWelcomeResult = Object.freeze({
@@ -50,13 +57,24 @@ export class PremiumTrialWelcomeDialogComponent {
     inject<PremiumTrialWelcomeDialogData>(DIALOG_DATA).lengthDays;
   protected readonly vaultIllustration = PremiumTrialWelcomeVault;
 
+  /**
+   * The video for the theme the sheet opened in; `undefined` until the theme is known. It does not
+   * follow a later theme change, which would cut the animation off partway.
+   */
+  protected readonly animationSrc = toSignal(
+    inject(AbstractThemingService).theme$.pipe(
+      take(1),
+      map((theme) => (theme === ThemeTypes.Dark ? DARK_ANIMATION : LIGHT_ANIMATION)),
+    ),
+  );
+
   /** Set when the video cannot be loaded. */
   protected readonly animationFailed = signal(false);
 
   private readonly animation = viewChild<ElementRef<HTMLVideoElement>>("vaultAnimation");
 
   constructor() {
-    afterNextRender(() => this.startAnimation());
+    effect(() => this.startAnimation());
   }
 
   static open(dialogService: DialogService, data: PremiumTrialWelcomeDialogData) {
