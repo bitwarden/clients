@@ -1,6 +1,13 @@
-import { AutofillOverlayPort } from "../../../../enums/autofill-overlay.enum";
+import {
+  AutofillOverlayPort,
+  InlineMenuFillConfirmationCommand,
+} from "../../../../enums/autofill-overlay.enum";
 import { createPortSpyMock } from "../../../../spec/autofill-mocks";
-import { postWindowMessage } from "../../../../spec/testing-utils";
+import {
+  postWindowMessage,
+  sendPortMessage,
+  triggerPortOnDisconnectEvent,
+} from "../../../../spec/testing-utils";
 
 import { AutofillInlineMenuContainer } from "./autofill-inline-menu-container";
 
@@ -48,6 +55,9 @@ describe("AutofillInlineMenuContainer", () => {
         portKey,
         portName: AutofillOverlayPort.Button,
       };
+      jest
+        .spyOn(chrome.runtime, "connect")
+        .mockReturnValue(createPortSpyMock(AutofillOverlayPort.ButtonMessageConnector));
 
       postWindowMessage(message, extensionOrigin);
 
@@ -194,6 +204,124 @@ describe("AutofillInlineMenuContainer", () => {
       postWindowMessage(message, "null", iframe.contentWindow as any);
 
       expect(port.postMessage).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("handling inline menu fill confirmation requests", () => {
+    const requestId = "confirmation-request-id";
+    const confirmationText = "Bitwarden: Fill card details into this page?";
+    let port: chrome.runtime.Port;
+    let confirmSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      port = createPortSpyMock(AutofillOverlayPort.ButtonMessageConnector);
+      jest.spyOn(chrome.runtime, "connect").mockReturnValue(port);
+      confirmSpy = jest.spyOn(globalThis, "confirm").mockReturnValue(true);
+
+      postWindowMessage(
+        {
+          command: "initAutofillInlineMenuButton",
+          iframeUrl,
+          pageTitle,
+          portKey,
+          portName: AutofillOverlayPort.ButtonMessageConnector,
+        },
+        extensionOrigin,
+      );
+      autofillInlineMenuContainer["inlineMenuPageIframe"].dispatchEvent(new Event("load"));
+    });
+
+    it("shows a native confirmation and replies on the port with the answer and its timing", () => {
+      jest.spyOn(performance, "now").mockReturnValueOnce(1000).mockReturnValueOnce(1400);
+
+      sendPortMessage(port, {
+        command: InlineMenuFillConfirmationCommand.Request,
+        requestId,
+        confirmationText,
+      });
+
+      expect(confirmSpy).toHaveBeenCalledWith(confirmationText);
+      expect(port.postMessage).toHaveBeenCalledWith({
+        command: InlineMenuFillConfirmationCommand.Response,
+        requestId,
+        confirmed: true,
+        elapsedMilliseconds: 400,
+        portKey,
+      });
+    });
+
+    it("replies with a rejection when the user dismisses the dialog", () => {
+      confirmSpy.mockReturnValue(false);
+
+      sendPortMessage(port, {
+        command: InlineMenuFillConfirmationCommand.Request,
+        requestId,
+        confirmationText,
+      });
+
+      expect(port.postMessage).toHaveBeenCalledWith(
+        expect.objectContaining({ requestId, confirmed: false }),
+      );
+    });
+
+    it("ignores other commands posted to the port", () => {
+      sendPortMessage(port, { command: "updateAutofillInlineMenuColorScheme" });
+
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(port.postMessage).not.toHaveBeenCalled();
+    });
+
+    it("ignores a confirmation request without a request id or text", () => {
+      sendPortMessage(port, { command: InlineMenuFillConfirmationCommand.Request, requestId });
+      sendPortMessage(port, {
+        command: InlineMenuFillConfirmationCommand.Request,
+        confirmationText,
+      });
+
+      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(port.postMessage).not.toHaveBeenCalled();
+    });
+
+    it("does not show a confirmation requested through window messages", () => {
+      postWindowMessage({
+        command: InlineMenuFillConfirmationCommand.Request,
+        requestId,
+        confirmationText,
+        portKey,
+      });
+
+      expect(confirmSpy).not.toHaveBeenCalled();
+    });
+
+    it("does not forward a confirmation response from the inline menu page iframe", () => {
+      const iframe = autofillInlineMenuContainer["inlineMenuPageIframe"];
+      const token = autofillInlineMenuContainer["token"];
+
+      postWindowMessage(
+        {
+          command: InlineMenuFillConfirmationCommand.Response,
+          requestId,
+          confirmed: true,
+          elapsedMilliseconds: 1000,
+          portKey,
+          token,
+        },
+        "null",
+        iframe.contentWindow as any,
+      );
+
+      expect(port.postMessage).not.toHaveBeenCalled();
+    });
+
+    it("removes the port listeners when the port disconnects", () => {
+      triggerPortOnDisconnectEvent(port);
+
+      expect(port.onMessage.removeListener).toHaveBeenCalledWith(
+        autofillInlineMenuContainer["handlePortMessage"],
+      );
+      expect(port.onDisconnect.removeListener).toHaveBeenCalledWith(
+        autofillInlineMenuContainer["handlePortDisconnect"],
+      );
     });
   });
 

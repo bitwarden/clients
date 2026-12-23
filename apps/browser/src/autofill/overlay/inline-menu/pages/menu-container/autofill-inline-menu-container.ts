@@ -1,6 +1,11 @@
 import { EVENTS } from "@bitwarden/common/autofill/constants";
 
 import { BrowserApi } from "../../../../../platform/browser/browser-api";
+import {
+  InlineMenuFillConfirmationRequestMessage,
+  InlineMenuFillConfirmationResponseMessage,
+} from "../../../../background/abstractions/overlay.background";
+import { InlineMenuFillConfirmationCommand } from "../../../../enums/autofill-overlay.enum";
 import { generateRandomChars, setElementStyles } from "../../../../utils";
 import {
   InitAutofillInlineMenuElementMessage,
@@ -40,6 +45,7 @@ export class AutofillInlineMenuContainer {
   private inlineMenuPageIframe!: HTMLIFrameElement;
   private token: string;
   private isInitialized: boolean = false;
+  private portKey: string | undefined;
   private readonly extensionOrigin: string;
   private readonly iframeStyles: Partial<CSSStyleDeclaration> = {
     all: "initial",
@@ -160,6 +166,9 @@ export class AutofillInlineMenuContainer {
    */
   private setupPortMessageListener = (message: InitAutofillInlineMenuElementMessage) => {
     this.port = chrome.runtime.connect({ name: this.portName });
+    this.portKey = message.portKey;
+    this.port.onMessage.addListener(this.handlePortMessage);
+    this.port.onDisconnect.addListener(this.handlePortDisconnect);
     const initMessage = { ...message, token: this.token };
     this.postMessageToInlineMenuPageUnsafe(initMessage);
   };
@@ -207,6 +216,56 @@ export class AutofillInlineMenuContainer {
 
     this.port.postMessage(message);
   }
+
+  /**
+   * Handles messages the background posts directly to this frame's port. Only the inline menu
+   * fill confirmation request is accepted.
+   *
+   * @param message - The port message.
+   */
+  private handlePortMessage = (message: Partial<InlineMenuFillConfirmationRequestMessage>) => {
+    if (message?.command !== InlineMenuFillConfirmationCommand.Request) {
+      return;
+    }
+
+    this.handleFillConfirmationRequest(message);
+  };
+
+  /**
+   * Shows a native confirmation dialog for an inline menu fill and answers the background over
+   * this frame's port. The answer never passes through window messaging, so neither the page nor
+   * the inline menu page iframe can supply or forge it.
+   *
+   * @param message - The fill confirmation request from the background.
+   */
+  private handleFillConfirmationRequest(
+    message: Partial<InlineMenuFillConfirmationRequestMessage>,
+  ) {
+    if (typeof message.requestId !== "string" || typeof message.confirmationText !== "string") {
+      return;
+    }
+
+    const startedAt = performance.now();
+    const confirmed = globalThis.confirm(message.confirmationText);
+    const elapsedMilliseconds = Math.round(performance.now() - startedAt);
+
+    const response: InlineMenuFillConfirmationResponseMessage = {
+      command: InlineMenuFillConfirmationCommand.Response,
+      requestId: message.requestId,
+      confirmed,
+      elapsedMilliseconds,
+      portKey: this.portKey,
+    };
+    this.port?.postMessage(response);
+  }
+
+  /**
+   * Removes the port listeners once the background disconnects this frame's port.
+   */
+  private handlePortDisconnect = (port: chrome.runtime.Port) => {
+    port.onMessage.removeListener(this.handlePortMessage);
+    port.onDisconnect.removeListener(this.handlePortDisconnect);
+  };
 
   /**
    * Handles window messages, routing them to the appropriate handler.

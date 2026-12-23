@@ -81,6 +81,7 @@ import {
   AutofillOverlayPort,
   InlineMenuAccountCreationFieldType,
   InlineMenuAccountCreationFieldTypes,
+  InlineMenuFillConfirmationCommand,
   InlineMenuFillType,
   InlineMenuFillTypes,
   MAX_SUB_FRAME_DEPTH,
@@ -116,6 +117,7 @@ import {
   FocusedFieldData,
   InlineMenuButtonPortMessageHandlers,
   InlineMenuCipherData,
+  InlineMenuFillConfirmationRequestMessage,
   InlineMenuListPortMessageHandlers,
   InlineMenuPosition,
   NewCardCipherData,
@@ -141,6 +143,34 @@ const nonLoginInlineCipherType: CipherType[] = [
   CipherType.Identity,
   CipherType.SshKey,
 ];
+
+/**
+ * A native confirmation answered faster than this is treated as not deliberate (for example a
+ * keystroke already in flight when the dialog opened) or as a dialog the browser suppressed.
+ */
+const MINIMUM_DELIBERATE_FILL_CONFIRMATION_MILLISECONDS = 250;
+/** Abandons an unanswered inline menu fill confirmation after this long. */
+const INLINE_MENU_FILL_CONFIRMATION_TIMEOUT_MILLISECONDS = 120000;
+
+/** Why an inline menu fill confirmation ended without a deliberate confirm. */
+const InlineMenuFillConfirmationFailure = Object.freeze({
+  ButtonUnavailable: "button-unavailable",
+  Disconnected: "disconnected",
+  Rejected: "rejected",
+  SessionEnded: "session-ended",
+  Suppressed: "suppressed",
+  Timeout: "timeout",
+  TooFast: "too-fast",
+} as const);
+type InlineMenuFillConfirmationFailure =
+  (typeof InlineMenuFillConfirmationFailure)[keyof typeof InlineMenuFillConfirmationFailure];
+
+type PendingInlineMenuFillConfirmation = {
+  requestId: string;
+  tabId: number;
+  port: chrome.runtime.Port;
+  settle: (failure: InlineMenuFillConfirmationFailure | null) => void;
+};
 
 export class OverlayBackground implements OverlayBackgroundInterface {
   // Assigned as members so jest.spyOn can intercept them in tests
@@ -188,6 +218,8 @@ export class OverlayBackground implements OverlayBackgroundInterface {
   private isInlineMenuListVisible: boolean = false;
   private showPasskeysLabelsWithinInlineMenu: boolean = false;
   private passkeyAuthTabId: number | null = null;
+  private pendingInlineMenuFillConfirmation: PendingInlineMenuFillConfirmation | null = null;
+  private inlineMenuFillConfirmationInFlight: boolean = false;
   private readonly validPortConnections: Set<string> = new Set([
     AutofillOverlayPort.Button,
     AutofillOverlayPort.ButtonMessageConnector,
@@ -251,6 +283,8 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     redirectAutofillInlineMenuFocusOut: ({ message, port }) =>
       this.redirectInlineMenuFocusOut(message, port),
     updateAutofillInlineMenuColorScheme: () => this.updateInlineMenuButtonColorScheme(),
+    autofillInlineMenuCipherFillConfirmationResponse: ({ message, port }) =>
+      this.handleInlineMenuFillConfirmationResponse(message, port),
   };
   private readonly inlineMenuListPortMessageHandlers: InlineMenuListPortMessageHandlers = {
     checkAutofillInlineMenuButtonFocused: ({ port }) =>
@@ -299,6 +333,10 @@ export class OverlayBackground implements OverlayBackgroundInterface {
 
   useLitInlineMenuComponents$ = this.configService.getFeatureFlag$(
     FeatureFlag.LitInlineMenuComponents,
+  );
+
+  private inlineMenuFillConfirmationEnabled$ = this.configService.getFeatureFlag$(
+    FeatureFlag.EnableInlineNonAuthFillConfirm,
   );
 
   /**
@@ -1568,16 +1606,25 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     }
     const tab = sender.tab;
     const tabId = tab.id;
+    if (!inlineMenuCipherId) {
+      return;
+    }
+
+    // The cipher is resolved once, before any await the page can stretch, and the fill uses that
+    // object; the inline menu cipher map can be rebuilt while this request is in flight. Resolving
+    // also runs the confirmation gate before page details are collected, so the fill uses details
+    // gathered after the user answered; the page keeps running while the dialog is open.
+    const cipher = await this.resolveInlineMenuFillCipher(inlineMenuCipherId, tab);
+    if (!cipher) {
+      return;
+    }
+
     // awaiting `collectPageDetails` lets the frames' responses settle into `pageDetailsForTab`
     // (via `storePageDetails`) before the read.
     await this.autofillOrchestrator.collectPageDetails(tab, this.focusedFieldData?.frameId);
 
     const pageDetailsForTab = this.pageDetailsForTab[tabId];
-    if (!inlineMenuCipherId || !pageDetailsForTab?.size) {
-      return;
-    }
-    const cipher = this.inlineMenuCiphers.get(inlineMenuCipherId);
-    if (!cipher) {
+    if (!pageDetailsForTab?.size) {
       return;
     }
     if (usePasskey && cipher.login?.hasFido2Credentials) {
@@ -1638,6 +1685,256 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     }
 
     this.updateLastUsedInlineMenuCipher(inlineMenuCipherId, cipher);
+  }
+
+  /**
+   * Resolves the cipher an inline menu selection fills, gating ciphers without a URI matching
+   * strategy behind a native confirmation dialog. Login ciphers, and every cipher while the
+   * feature flag is off, resolve without a dialog. An inline menu cipher id that does not resolve
+   * to a cipher fails closed.
+   *
+   * @param inlineMenuCipherId - Cipher ID corresponding to the inlineMenuCiphers map.
+   * @param tab - The tab the fill was requested from.
+   * @returns The cipher to fill, or `undefined` when the fill must not proceed.
+   */
+  private async resolveInlineMenuFillCipher(
+    inlineMenuCipherId: string,
+    tab: chrome.tabs.Tab & { id: number },
+  ): Promise<CipherView | undefined> {
+    const cipher = this.inlineMenuCiphers.get(inlineMenuCipherId);
+    if (!cipher) {
+      return undefined;
+    }
+
+    if (!this.requiresInlineMenuFillConfirmation(cipher)) {
+      return cipher;
+    }
+
+    // A gated selection made while another is still being gated is dropped without disturbing the
+    // first. The flag is set before the first await, so selections arriving together cannot both
+    // pass this check.
+    if (this.inlineMenuFillConfirmationInFlight) {
+      return undefined;
+    }
+
+    this.inlineMenuFillConfirmationInFlight = true;
+    try {
+      return (await this.confirmGatedInlineMenuFill(cipher, tab)) ? cipher : undefined;
+    } finally {
+      this.inlineMenuFillConfirmationInFlight = false;
+    }
+  }
+
+  /**
+   * Runs the native confirmation gate for a cipher without a URI matching strategy. Closes the
+   * inline menu and logs the reason whenever the gate fails closed, except for a deliberate
+   * rejection, which is not logged.
+   *
+   * @param cipher - The gated cipher selected in the inline menu.
+   * @param tab - The tab the fill was requested from.
+   * @returns Whether the fill may proceed.
+   */
+  private async confirmGatedInlineMenuFill(
+    cipher: CipherView,
+    tab: chrome.tabs.Tab & { id: number },
+  ): Promise<boolean> {
+    if (!(await firstValueFrom(this.inlineMenuFillConfirmationEnabled$))) {
+      return true;
+    }
+
+    // Master password reprompt is the stronger gate; when it applies, it takes over the fill.
+    if (await this.autofillService.isPasswordRepromptRequired(cipher, tab)) {
+      return false;
+    }
+
+    const requestingUserId = await firstValueFrom(
+      this.accountService.activeAccount$.pipe(getOptionalUserId),
+    );
+
+    let failure = await this.requestInlineMenuFillConfirmation(cipher, tab);
+
+    // The dialog can stay open long enough for the vault to lock or the active account to change;
+    // a cipher cached for the session that asked must not fill after that session ends.
+    if (!failure && !(await this.isInlineMenuFillSessionActive(requestingUserId))) {
+      failure = InlineMenuFillConfirmationFailure.SessionEnded;
+    }
+
+    if (failure) {
+      this.closeInlineMenu({ tab }, { forceCloseInlineMenu: true });
+
+      if (failure !== InlineMenuFillConfirmationFailure.Rejected) {
+        this.logService.error(
+          `Inline menu fill confirmation failed closed (${failure}) for cipher type ${cipher.type}`,
+        );
+      }
+
+      return false;
+    }
+
+    return true;
+  }
+
+  /**
+   * Verifies that the account that requested an inline menu fill is still the active account, and
+   * that it is unlocked.
+   *
+   * @param requestingUserId - The active account's id when the fill was requested.
+   */
+  private async isInlineMenuFillSessionActive(requestingUserId: UserId | null): Promise<boolean> {
+    if (!requestingUserId) {
+      return false;
+    }
+
+    const activeUserId = await firstValueFrom(
+      this.accountService.activeAccount$.pipe(getOptionalUserId),
+    );
+    if (activeUserId !== requestingUserId) {
+      return false;
+    }
+
+    const authStatus = await firstValueFrom(this.authService.activeAccountStatus$);
+    return authStatus === AuthenticationStatus.Unlocked;
+  }
+
+  /**
+   * Identifies ciphers that appear in the inline menu without a URI match, and therefore
+   * require a native confirmation before being filled. Every type other than Login qualifies.
+   *
+   * @param cipher - The cipher selected in the inline menu.
+   */
+  private requiresInlineMenuFillConfirmation(cipher: CipherView): boolean {
+    return cipher.type !== CipherType.Login;
+  }
+
+  /**
+   * Closes the inline menu list, then asks the inline menu button container frame to show a
+   * native confirmation dialog. Only a matching reply on the current button connector port can
+   * settle the request.
+   *
+   * @param cipher - The cipher selected in the inline menu.
+   * @param tab - The tab the fill was requested from.
+   * @returns `null` for a deliberate confirmation, otherwise the reason the fill is abandoned.
+   */
+  private async requestInlineMenuFillConfirmation(
+    cipher: CipherView,
+    tab: chrome.tabs.Tab & { id: number },
+  ): Promise<InlineMenuFillConfirmationFailure | null> {
+    // The content script removes the list synchronously while handling this message, so the list
+    // is gone once the send resolves.
+    await BrowserApi.tabSendMessage(
+      tab,
+      { command: "closeAutofillInlineMenu", overlayElement: AutofillOverlayElement.List },
+      { frameId: 0 },
+    );
+
+    const buttonConnectorPort = this.inlineMenuButtonMessageConnectorPort;
+    if (!buttonConnectorPort) {
+      return InlineMenuFillConfirmationFailure.ButtonUnavailable;
+    }
+
+    const requestId = generateRandomChars(32);
+
+    return new Promise<InlineMenuFillConfirmationFailure | null>((resolve) => {
+      const handleDisconnect = () => settle(InlineMenuFillConfirmationFailure.Disconnected);
+      const timeoutId = globalThis.setTimeout(
+        () => settle(InlineMenuFillConfirmationFailure.Timeout),
+        INLINE_MENU_FILL_CONFIRMATION_TIMEOUT_MILLISECONDS,
+      );
+      const settle = (failure: InlineMenuFillConfirmationFailure | null) => {
+        if (this.pendingInlineMenuFillConfirmation?.requestId !== requestId) {
+          return;
+        }
+
+        globalThis.clearTimeout(timeoutId);
+        buttonConnectorPort.onDisconnect.removeListener(handleDisconnect);
+        this.pendingInlineMenuFillConfirmation = null;
+        resolve(failure);
+      };
+
+      this.pendingInlineMenuFillConfirmation = {
+        requestId,
+        tabId: tab.id,
+        port: buttonConnectorPort,
+        settle,
+      };
+      buttonConnectorPort.onDisconnect.addListener(handleDisconnect);
+
+      const request: InlineMenuFillConfirmationRequestMessage = {
+        command: InlineMenuFillConfirmationCommand.Request,
+        requestId,
+        confirmationText: this.getInlineMenuFillConfirmationText(cipher.type),
+      };
+      this.postMessageToPort(buttonConnectorPort, request);
+    });
+  }
+
+  /**
+   * Settles the pending inline menu fill confirmation from the button container's reply.
+   * Replies on any other port, for another tab, or for another request are ignored.
+   *
+   * @param message - The reply from the inline menu button container frame.
+   * @param port - The port the reply arrived on.
+   */
+  private handleInlineMenuFillConfirmationResponse(
+    { requestId, confirmed, elapsedMilliseconds }: OverlayPortMessage,
+    port: chrome.runtime.Port,
+  ) {
+    const pending = this.pendingInlineMenuFillConfirmation;
+    if (
+      !pending ||
+      port !== pending.port ||
+      port !== this.inlineMenuButtonMessageConnectorPort ||
+      port.sender?.tab?.id !== pending.tabId ||
+      requestId !== pending.requestId
+    ) {
+      return;
+    }
+
+    const answeredDeliberately =
+      typeof elapsedMilliseconds === "number" &&
+      elapsedMilliseconds >= MINIMUM_DELIBERATE_FILL_CONFIRMATION_MILLISECONDS;
+
+    if (confirmed === true) {
+      pending.settle(answeredDeliberately ? null : InlineMenuFillConfirmationFailure.TooFast);
+      return;
+    }
+
+    pending.settle(
+      answeredDeliberately
+        ? InlineMenuFillConfirmationFailure.Rejected
+        : InlineMenuFillConfirmationFailure.Suppressed,
+    );
+  }
+
+  /**
+   * Settles a pending inline menu fill confirmation as disconnected when the background drops or
+   * replaces the button connector port the request was posted on. A port that the background
+   * disconnects itself does not receive its own `onDisconnect` event.
+   *
+   * @param port - The button connector port being dropped or replaced.
+   */
+  private abandonInlineMenuFillConfirmationOnPort(port: chrome.runtime.Port | null) {
+    if (port && this.pendingInlineMenuFillConfirmation?.port === port) {
+      this.pendingInlineMenuFillConfirmation.settle(InlineMenuFillConfirmationFailure.Disconnected);
+    }
+  }
+
+  /**
+   * Returns the localized confirmation dialog text for the cipher type being filled.
+   *
+   * @param cipherType - The type of the cipher selected in the inline menu.
+   */
+  private getInlineMenuFillConfirmationText(cipherType: CipherType): string {
+    switch (cipherType) {
+      case CipherType.Card:
+        return this.i18nService.t("inlineMenuConfirmFillCard");
+      case CipherType.Identity:
+        return this.i18nService.t("inlineMenuConfirmFillIdentity");
+      case CipherType.SshKey:
+        return this.i18nService.t("inlineMenuConfirmFillSshKey");
+      default:
+        return this.i18nService.t("inlineMenuConfirmFillItem");
+    }
   }
 
   /**
@@ -1789,6 +2086,15 @@ export class OverlayBackground implements OverlayBackgroundInterface {
       return;
     }
     const tab = sender.tab;
+
+    // The inline menu button in this tab hosts an open fill confirmation dialog, and removing it
+    // would dismiss the dialog. Routine closes, forced or not, wait until the confirmation
+    // settles; the gate closes the inline menu itself when it fails closed. The content script's
+    // own integrity checks still remove the menu locally, which fails the confirmation closed.
+    if (this.pendingInlineMenuFillConfirmation?.tabId === tab.id) {
+      return;
+    }
+
     const command = "closeAutofillInlineMenu";
     const sendOptions = { frameId: 0 };
     const updateVisibilityDefaults = { overlayElement, isVisible: false, forceUpdate: true };
@@ -1862,6 +2168,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     if (overlayElement === AutofillOverlayElement.Button) {
       this.inlineMenuButtonPort?.disconnect();
       this.inlineMenuButtonPort = null;
+      this.abandonInlineMenuFillConfirmationOnPort(this.inlineMenuButtonMessageConnectorPort);
       this.inlineMenuButtonMessageConnectorPort?.disconnect();
       this.inlineMenuButtonMessageConnectorPort = null;
       this.isInlineMenuButtonVisible = false;
@@ -3757,6 +4064,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
     }
 
     if (port.name === AutofillOverlayPort.ButtonMessageConnector) {
+      this.abandonInlineMenuFillConfirmationOnPort(this.inlineMenuButtonMessageConnectorPort);
       this.storeExpiredOverlayPort(this.inlineMenuButtonMessageConnectorPort);
       this.inlineMenuButtonMessageConnectorPort = port;
       return;
@@ -3892,6 +4200,7 @@ export class OverlayBackground implements OverlayBackgroundInterface {
 
     if (port.name === AutofillOverlayPort.Button) {
       this.inlineMenuButtonPort = null;
+      this.abandonInlineMenuFillConfirmationOnPort(this.inlineMenuButtonMessageConnectorPort);
       this.inlineMenuButtonMessageConnectorPort?.disconnect();
       this.inlineMenuButtonMessageConnectorPort = null;
       if (port.sender) {
