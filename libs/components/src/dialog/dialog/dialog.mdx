@@ -1,7 +1,9 @@
 import { Canvas, Controls, Markdown, Meta, Primary, Title } from "@storybook/addon-docs/blocks";
 
 import * as stories from "./dialog.stories";
+import accessibility from "./guidance/accessibility.md?raw";
 import content from "./guidance/content.md?raw";
+import header from "./guidance/header.md?raw";
 import usage from "./guidance/usage.md?raw";
 import why from "./guidance/why.md?raw";
 
@@ -81,6 +83,10 @@ import { DialogModule, DialogService } from "@bitwarden/components";
 
 <Canvas of={stories.WithCards} />
 
+<Markdown>{header}</Markdown>
+
 <Markdown>{content}</Markdown>
+
+<Markdown>{accessibility}</Markdown>
 
 <Markdown>{why}</Markdown>

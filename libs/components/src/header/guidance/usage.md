@@ -8,8 +8,7 @@ content through that rather than using `bit-header` directly. The browser extens
 
 ### Responsive layout
 
-With the `VFO1Foundation` flag on, the header lays out by its own width, not the screen's. Page
-controls move below the title and subtitle, above the tabs, when the header is narrower than 672px.
+The header lays out by its own width, not the screen's. Page controls move below the title and subtitle, above the tabs, when the header is narrower than 672px.
 Design specifies this by screen width: less padding from 640px to 768px, and controls stacked at
 640px and below. The component doesn't do this yet.
 
@@ -23,7 +22,6 @@ Design specifies this by screen width: less padding from 640px to 768px, and con
 | `slot="title-suffix"` | content appended inline to the title, typically an icon or icon button |
 | `slot="subtitle"`     | additional page information to complement the page title               |
 | `slot="tabs"`         | a `bit-tab-nav-bar` for navigation within the page                     |
-| `slot="secondary"`    | **Deprecated.** A second row of controls below the default slot        |
 
 ### Default slot
 
@@ -37,20 +35,18 @@ Breadcrumbs render above the title. An active breadcrumb also changes what the h
 
 ### Title prefix
 
-Leading content in place of the monochrome `icon` input, commonly a `bit-icon-tile`. It only renders
-while the `VFO1Foundation` feature flag is on, and drops when a breadcrumb is promoted.
+Leading content in place of the monochrome `icon` input, commonly a `bit-icon-tile`. It drops when a
+breadcrumb is promoted.
 
 ### Title suffix
 
 The suffix follows whichever heading is visible: the header's own `<h1>`, or a promoted breadcrumb.
 It sits beside the heading, not inside it, so it isn't part of the heading's accessible name.
 
-### Secondary slot (deprecated)
+### Migrating from `slot="secondary"`
 
-Don't use `slot="secondary"`; put page controls in the default slot. Secondary content renders while
-the `VFO1Foundation` flag is off and is dropped once it's on, so migrate remaining usages.
-
-To migrate, remove the `slot="secondary"` attribute:
+The header no longer has a second row of controls, and content projected into `slot="secondary"` is
+not rendered. Remove the attribute so the content falls into the default slot:
 
 ```html
 <!-- Before -->
@@ -63,21 +59,5 @@ To migrate, remove the `slot="secondary"` attribute:
   <button bitButton buttonType="secondary">Edit</button>
 </bit-header>
 ```
-
-While both layouts are supported, branch on the flag. Angular matches `slot` at compile time and
-only looks one level into control flow, so keep the branches flat; nesting them inside another
-`@if` sends the content to the default slot in both cases:
-
-```html
-@if (canEdit() && vfo1Enabled()) {
-<button bitButton buttonType="secondary" (click)="edit()">Edit</button>
-} @else if (canEdit()) {
-<button bitButton slot="secondary" buttonType="secondary" (click)="edit()">Edit</button>
-}
-```
-
-Remove the `@else if` branch along with the flag. See
-[Feature Flags](?path=/docs/documentation-feature-flags--docs) for previewing stories in either
-state.
 
 Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40002014-26114)

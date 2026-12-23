@@ -41,10 +41,16 @@ the side nav, such as a nav group's expand button.
 
 ### Berries
 
-Design lets an icon button show a [berry](?path=/docs/component-library-berry--docs), such as to
-show that filters are applied in the extension. `default` and `large` icon buttons can show a status
-or count berry; `small` and `xsmall` only a status berry, with no number. The icon button has no
-berry slot yet.
+Place a [`<bit-berry>`](?path=/docs/component-library-berry--docs) inside the icon button, such as
+to show that filters are applied. It's inset to overlap the icon's corner and hidden while the button
+is disabled or loading. `default` and `large` icon buttons can show a status or count berry; `small`
+and `xsmall` only a status berry, with no number.
+
+```html
+<button bitIconButton="bwi-sliders" label="Filters, 1 applied">
+  <bit-berry [value]="1"></bit-berry>
+</button>
+```
 
 ### Long-running actions
 

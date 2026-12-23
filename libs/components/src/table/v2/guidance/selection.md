@@ -14,9 +14,24 @@ rebuilt on every change.
 </bit-table-v2>
 ```
 
-The header checkbox selects the filtered rows, and only the current page when paginated. Design
-specifies the header checkbox toggles every row in the table; the component doesn't do this yet.
+The header checkbox selects the filtered rows on screen, which is the current page when paginated.
 Selection needs columns; it does nothing in a presentational table.
+
+### Selecting across pages
+
+With a client-side paginator, a chevron beside the header checkbox opens a menu to select the
+current page, select every filtered row across pages, or deselect all. The select-all item reads
+"Select all" with the row count at the end; pass `selectAllLabel` to name the rows, such as "Select
+all members".
+
+- **Selection persists across pages.** Bulk actions can act on rows that aren't on screen. The bulk
+  actions bar shows the total, and destructive actions should confirm with the count.
+- **Filtering doesn't deselect.** Rows that stop matching a filter stay selected.
+- **No menu with server-side pagination.** When the paginator gets `[length]`, the table only holds
+  the current page, so the header is the plain checkbox and selects that page. Selecting across
+  server pages is up to you.
+- **`max` caps "Select all".** The menu's count is every selectable row, but the selection stops at
+  the cap, keeping the first rows in sort order.
 
 ### Selecting a subset of rows
 

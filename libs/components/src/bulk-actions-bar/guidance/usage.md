@@ -26,9 +26,9 @@ Put the click logic in the `[action]` callback. `<bit-bulk-action>` has no `(cli
 
 ### Unavailable actions
 
-If an action doesn't apply to the current selection, don't render it; don't disable it. Design
-specifies "No actions available" as plain text in the bar when no actions apply; the component
-doesn't do this yet.
+If an action doesn't apply to the current selection, don't render it; don't disable it. When no
+`<bit-bulk-action>` is rendered, the bar shows "No actions available" in place of the buttons,
+whatever additional actions there are.
 
 ### Order
 
@@ -49,12 +49,16 @@ is optional for these. The menu opens above the bar.
 Put destructive, irreversible and lower-priority actions in the menu. A destructive action can stay
 in the bar when it's the main action, such as "Permanently delete" for items in the trash.
 
+Give destructive actions `variant="danger"`, so they show in red whenever they're in the overflow
+menu.
+
 In the menu, actions that didn't fit in the bar come first, then a divider, then additional
 actions.
 
 ```html
 <bit-bulk-additional-action [action]="share" icon="bwi-share" label="Share" />
 <bit-bulk-additional-action [action]="export" label="Export" />
+<bit-bulk-additional-action [action]="delete" icon="bwi-trash" label="Delete" variant="danger" />
 ```
 
 Design reference: [Figma](https://www.figma.com/design/nsDtCW3ukSWgmuxjE6iSty/?node-id=40000866-44004)

@@ -17,7 +17,7 @@ Pass the shortcut in press order. Each entry renders as written, so pass the lab
 Pass `"modifier"` to show the platform's primary modifier: `⌘` on macOS, `Ctrl` elsewhere. The
 component detects the platform for you.
 
-### Key labels aren't localized
+### Localized key labels
 
-`Ctrl` and `Esc` render in English on every keyboard, even where the key prints something else
-(German keyboards print `Strg`). `⌘` is the same everywhere.
+`Esc`, `Escape`, `Ctrl`, `Control` and `Command` (in any case) render as the local legend, such as
+`Strg` on German keyboards. Other entries render as written, and `⌘` is never translated.

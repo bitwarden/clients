@@ -19,7 +19,9 @@ Set `loading` when the dialog takes more than a few seconds to load, as you woul
 
 ### Tabs
 
-Use tabs to separate related content within a dialog.
+Use tabs to separate related content within a dialog. Put the `bit-tab-group` in the dialog content;
+its tabs stay pinned below the header while the content scrolls. Avoid combining tabs with an icon
+tile.
 
 ### Alternate background
 

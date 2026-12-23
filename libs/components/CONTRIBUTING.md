@@ -34,4 +34,4 @@ pattern.
 
 Guidance files are plain Markdown: start at `##`, no JSX, and don't repeat a heading used elsewhere on
 the same page. Write each sentence in one place. Don't restate inputs, types or defaults; Controls
-and the code show those. Add the component to `.claude/rules/component-catalog.md`.
+and the code show those. Add the component to `.claude/rules/component-library.md`.

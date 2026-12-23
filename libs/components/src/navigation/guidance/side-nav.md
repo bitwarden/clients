@@ -11,10 +11,8 @@ bottom it holds the nav logo, the product switcher, sections of nav items, and t
 ### Parent items
 
 A top-level item that's the parent of several pages expands and collapses its children instead of
-navigating. With the `VFO1Foundation` flag on, the component does this for a top-level
-`bit-nav-group` and uses its `route` only to expand it and mark it active. With the flag off, a
-group with a `route` navigates when clicked, so leave `route` off a parent group to match the
-design.
+navigating. For a top-level `bit-nav-group`, the component uses its `route` only to expand it and
+mark it active.
 
 Nested groups get their own expand toggle, separate from the item, so users can expand a parent
 without navigating. When any child in a group has children of its own, the component indents its

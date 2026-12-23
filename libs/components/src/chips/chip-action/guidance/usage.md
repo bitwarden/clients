@@ -28,6 +28,18 @@ Don't use `filter`. It's deprecated and only exists for `bit-chip-filter`.
 
 Large is the default. Use `small` only when the layout or design guidance calls for it.
 
+### Berry
+
+Place a `<bit-berry>` inside the chip to center it on the top-end corner. It's hidden while the chip
+is disabled. A status berry has no text, so add its meaning to the chip's accessible name if it
+matters.
+
+```html
+<button bit-chip-action startIcon="bwi-premium" label="30 days">
+  <bit-berry type="status" variant="premium"></bit-berry>
+</button>
+```
+
 ### Truncation
 
 Labels truncate at `tw-max-w-52`. To change that limit, pass another `tw-max-w-*` class to

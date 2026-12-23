@@ -13,6 +13,17 @@ navigation item, button or icon button. For a text label, use a
 Use the default variant (`primary`) unless the scenario or design guidance calls for another, such
 as `danger` for something that needs attention.
 
+### Premium
+
+Use the `premium` variant to point users toward a premium upgrade. Remove it the first time the user
+clicks the element it sits on. Add `pulse` to have it pulse three times when it renders; it doesn't
+pulse under reduced motion.
+
+### On other components
+
+Button, icon button, action chip and menu item position a `<bit-berry>` placed inside them, and hide
+it while they're disabled. See each component's docs for placement.
+
 ### Large counts
 
 Counts up to 99 show in a circle; 100 and up show in a pill. To cap the digits shown, set

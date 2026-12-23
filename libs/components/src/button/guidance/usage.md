@@ -72,6 +72,18 @@ spacing and color won't match.
 Buttons size to their label by default. Use `block` when the button needs a fixed width; the label
 wraps to two lines if it doesn't fit. Labels wrap rather than truncate.
 
+### Berry
+
+Place a `<bit-berry>` inside the button to pin it to the top-end corner. It's hidden while the
+button is disabled or loading.
+
+```html
+<button bitButton>
+  Import items
+  <bit-berry type="status" variant="premium"></bit-berry>
+</button>
+```
+
 ### Long-running actions
 
 For submit buttons and actions that call the server, use the

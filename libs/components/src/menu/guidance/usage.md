@@ -48,6 +48,18 @@ trigger.
 - Give every item a leading icon, or none of them.
 - Use trailing text, such as counts and status indicators, sparingly for supporting metadata.
 
+### Berries
+
+Place a `<bit-berry>` inside the menu item to show it right after the label, before any `slot="end"`
+content. It's hidden while the item is disabled.
+
+```html
+<button type="button" bitMenuItem>
+  Edit
+  <bit-berry type="status" variant="premium"></bit-berry>
+</button>
+```
+
 ### Icon tiles
 
 Put a `bit-icon-tile` in `slot="start"` when the leading visual should use color to tell categories

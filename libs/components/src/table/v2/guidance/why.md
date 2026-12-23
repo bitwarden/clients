@@ -16,13 +16,12 @@ Buttons don't shrink, and a narrower column clips their focus rings at the cell 
 cell padding on each side and an `8px` gap before `slot="end"`. Raise it when cell padding changes,
 which makes the width table wrong.
 
-### Select-all covers only the current page
+### Selection persists across pages
 
-Design specifies select-all toggles every row in the table, so this is the component's behavior, not
-a design rule. [confirm: reason. Likely: so select-all never picks rows the user can't see.]
-Whether the selection survives a page change is still open (CL-1402); record the decision and its
-reason here once Design decides. Raise it when a destructive bulk action could reach rows on other
-pages.
+Users select rows on several pages and act on them together, which matches common client-side
+tables. Assumes the bulk action shows the total and destructive actions confirm with the count, since
+some selected rows aren't on screen. Raise it when a destructive action could act on off-screen rows
+without that confirmation.
 
 ### No grouping with a paginator
 
