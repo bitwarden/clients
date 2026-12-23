@@ -68,10 +68,12 @@ const nudgeStory = ({
   content,
   client,
   selfHosted = false,
+  closeButton = false,
 }: {
   content: ContentSet;
   client: ClientType;
   selfHosted?: boolean;
+  closeButton?: boolean;
 }): Story => {
   const data: PremiumUpgradeNudgeDialogData = {
     options: content.options,
@@ -91,7 +93,7 @@ const nudgeStory = ({
             provide: DialogRef,
             useValue: {
               close: action("DialogRef.close"),
-              disableClose: client === ClientType.Browser,
+              disableClose: client === ClientType.Browser && !closeButton,
             },
           },
           {
@@ -247,6 +249,15 @@ const premiumReports: ContentSet = {
   },
 };
 
+const healthExtension: ContentSet = {
+  options: { titleKey: "healthNudgeTitle", descriptionKey: "healthNudgeDescription" },
+  messages: {
+    healthNudgeTitle: "Find and fix risky passwords",
+    healthNudgeDescription:
+      "Health reports scan your vault and flag the exposed, weak, and reused passwords so you can fix them.",
+  },
+};
+
 const autotype: ContentSet = {
   options: {
     titleKey: "autotypeUpgradeTitle",
@@ -280,7 +291,7 @@ export default {
   parameters: {
     design: {
       type: "figma",
-      url: "https://www.figma.com/design/l0zlI2VvIU7gPe4MD0mMSH/?node-id=3230-52559",
+      url: "https://www.figma.com/design/l0zlI2VvIU7gPe4MD0mMSH/?node-id=0-1",
     },
     docs: {
       description: {
@@ -437,3 +448,9 @@ export const PremiumReportsSelfHosted = nudgeStory({
 
 export const LongTitleWeb = nudgeStory({ content: longTitle, client: ClientType.Web });
 export const LongTitleExtension = nudgeStory({ content: longTitle, client: ClientType.Browser });
+
+export const HealthExtension = nudgeStory({
+  content: healthExtension,
+  client: ClientType.Browser,
+  closeButton: true,
+});

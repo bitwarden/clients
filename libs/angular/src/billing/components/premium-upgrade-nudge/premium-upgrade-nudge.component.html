@@ -49,18 +49,13 @@
   <bit-icon-tile
     slot="start"
     icon="bwi-premium"
-    [variant]="premiumTileVariant"
+    variant="purple"
     [class]="sheet ? '' : 'max-[379px]:tw-hidden'"
   />
-  <app-premium-pill
-    bitDialogHeaderEnd
-    class="tw-hidden tw-shrink-0"
-    [class]="sheet ? 'min-[380px]:tw-flex' : 'min-[480px]:tw-flex'"
-  />
+  <app-premium-pill bitDialogHeaderEnd class="tw-hidden tw-shrink-0 min-[480px]:tw-flex" />
   <div bitDialogContent>
     <app-premium-pill
-      class="tw-mb-2 tw-flex"
-      [class]="sheet ? 'min-[380px]:tw-hidden' : 'min-[480px]:tw-hidden'"
+      class="tw-mb-2 tw-flex min-[480px]:tw-hidden"
       data-testid="premium-upgrade-nudge-narrow-badge"
     />
     <ng-container [ngTemplateOutlet]="body" />

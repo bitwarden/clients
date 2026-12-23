@@ -161,19 +161,20 @@ describe("PremiumUpgradeNudgeComponent", () => {
   });
 
   it.each([
-    { client: "web", clientType: ClientType.Web, breakpoint: "min-[480px]" },
-    { client: "desktop", clientType: ClientType.Desktop, breakpoint: "min-[480px]" },
-    { client: "extension", clientType: ClientType.Browser, breakpoint: "min-[380px]" },
+    { client: "web", clientType: ClientType.Web },
+    { client: "desktop", clientType: ClientType.Desktop },
+    { client: "extension", clientType: ClientType.Browser },
   ])(
-    "swaps the header badge for one above the description below $breakpoint on $client",
-    async ({ clientType, breakpoint }) => {
+    "swaps the header badge for one above the description below 480px on $client",
+    async ({ clientType }) => {
       await setup({ clientType });
 
       const headerBadge = query("header app-premium-pill")!;
       const narrowBadge = query("[data-testid='premium-upgrade-nudge-narrow-badge']")!;
       expect(headerBadge.classList).toContain("tw-hidden");
-      expect(headerBadge.classList).toContain(`${breakpoint}:tw-flex`);
-      expect(narrowBadge.classList).toContain(`${breakpoint}:tw-hidden`);
+      expect(headerBadge.classList).toContain("min-[480px]:tw-flex");
+      expect(narrowBadge.classList).toContain("tw-flex");
+      expect(narrowBadge.classList).toContain("min-[480px]:tw-hidden");
       expect(narrowBadge.closest("header")).toBeNull();
       expect(narrowBadge.closest("[data-testid='bit-dialog-title']")).toBeNull();
     },
