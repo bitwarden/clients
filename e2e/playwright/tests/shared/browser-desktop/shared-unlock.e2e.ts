@@ -1,21 +1,18 @@
 import { AccountSecurityPage } from "../../../src/browser/account-security";
 import { lockNow as lockExtensionNow } from "../../../src/browser/account-switcher";
+import { Extension, lockExtension, openExtensionVault } from "../../../src/browser/extension";
 import { account } from "../../../src/credentials";
 import { clickMenuItem, MenuItem } from "../../../src/desktop/app-menu";
 import { BiometricRequestType, Biometrics } from "../../../src/desktop/biometrics";
 import { watchReload } from "../../../src/desktop/lock";
 import { DesktopSettings } from "../../../src/desktop/settings";
 import { FeatureFlag } from "../../../src/feature-flags";
-import { LockScreen } from "../../../src/lock-screen";
+import { LOCK_URL, LockScreen } from "../../../src/lock-screen";
 import {
   BiometricsStatus,
   desktopBiometrics,
-  Extension,
-  LOCK_URL,
-  lockExtension,
   logInToDesktop,
   logInToExtension,
-  openExtensionVault,
   SYNC_TIMEOUT_MS,
 } from "../../../src/shared/clients";
 import { expect, test } from "../../../src/shared/desktop-fixtures";

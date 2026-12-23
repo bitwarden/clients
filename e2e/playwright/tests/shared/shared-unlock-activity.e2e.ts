@@ -2,9 +2,11 @@ import { BrowserContext, errors, Page } from "@playwright/test";
 
 import { hasCapability } from "../../src/automation-driver";
 import { lockNow } from "../../src/browser/account-switcher";
+import { checkExtensionTimeout, Extension, lockExtension } from "../../src/browser/extension";
 import { expect, reopenPopup, test } from "../../src/browser/fixtures";
 import { account } from "../../src/credentials";
 import { FeatureFlag } from "../../src/feature-flags";
+import { LOCK_URL } from "../../src/lock-screen";
 import {
   getLastActivityForUser,
   emitSystemEvent,
@@ -12,15 +14,7 @@ import {
   setVaultTimeout,
   SystemEvent,
 } from "../../src/session-timeout";
-import {
-  checkExtensionTimeout,
-  Extension,
-  LOCK_URL,
-  lockExtension,
-  logInToExtension,
-  logInToWeb,
-  SYNC_TIMEOUT_MS,
-} from "../../src/shared/clients";
+import { logInToExtension, logInToWeb, SYNC_TIMEOUT_MS } from "../../src/shared/clients";
 
 /**
  * The web vault and the extension each run a session timeout against the account's last activity.

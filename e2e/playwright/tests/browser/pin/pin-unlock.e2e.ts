@@ -1,9 +1,9 @@
 import { AccountSecurityPage } from "../../../src/browser/account-security";
 import { lockAndReopen } from "../../../src/browser/account-switcher";
+import { openExtensionVault } from "../../../src/browser/extension";
 import { expect, popupUrl, test } from "../../../src/browser/fixtures";
 import { LockScreen } from "../../../src/lock-screen";
 import { LoginPage } from "../../../src/login";
-import { openExtensionVault } from "../../../src/shared/clients";
 
 // The popup redirects to a tab route (/tabs/vault or /tabs/current) once unlocked.
 const VAULT_URL = /#\/tabs\//;

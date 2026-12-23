@@ -1,17 +1,11 @@
 import { AccountSecurityPage } from "../../../src/browser/account-security";
 import { lockNow as lockExtensionNow } from "../../../src/browser/account-switcher";
+import { Extension, lockExtension, openExtensionVault } from "../../../src/browser/extension";
 import { popupUrl, reopenPopup, watchShutdown } from "../../../src/browser/fixtures";
 import { DesktopSettings } from "../../../src/desktop/settings";
 import { FeatureFlag } from "../../../src/feature-flags";
 import { LockScreen } from "../../../src/lock-screen";
-import {
-  desktopConnected,
-  Extension,
-  lockExtension,
-  logInToDesktop,
-  logInToExtension,
-  openExtensionVault,
-} from "../../../src/shared/clients";
+import { desktopConnected, logInToDesktop, logInToExtension } from "../../../src/shared/clients";
 import {
   bootstrapCompleted,
   slowConnect,
