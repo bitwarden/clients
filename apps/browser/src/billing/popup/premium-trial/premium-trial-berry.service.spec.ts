@@ -12,7 +12,7 @@ import {
 import { FakeStateProvider, mockAccountServiceWith } from "@bitwarden/common/spec";
 import { UserId } from "@bitwarden/common/types/guid";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
-import { Cipher } from "@bitwarden/common/vault/models/domain/cipher";
+import { CipherData } from "@bitwarden/common/vault/models/data/cipher.data";
 import { StateProvider } from "@bitwarden/state";
 
 import {
@@ -59,14 +59,14 @@ describe("PremiumTrialBerryService", () => {
 
   let trial$: BehaviorSubject<PremiumTrial | null>;
   let progress$: BehaviorSubject<PremiumTrialProgress>;
-  let ciphers$: BehaviorSubject<Record<string, Cipher>>;
+  let ciphers$: BehaviorSubject<Record<string, CipherData>>;
   let progressSubscriptions: number;
   let stateProvider: FakeStateProvider;
   let sut: PremiumTrialBerryService;
 
-  const item = (dates: { deletedDate?: Date; archivedDate?: Date } = {}) =>
-    ({ deletedDate: null, archivedDate: null, ...dates }) as unknown as Cipher;
-  const vaultHolds = (...items: Cipher[]) =>
+  const item = (dates: Pick<CipherData, "deletedDate" | "archivedDate"> = {}) =>
+    ({ ...dates }) as CipherData;
+  const vaultHolds = (...items: CipherData[]) =>
     ciphers$.next(Object.fromEntries(items.map((cipher, index) => [`item-${index}`, cipher])));
   const visible = async () => [...(await firstValueFrom(sut.visible$(userId)))];
   const welcomeShown = () =>
@@ -77,7 +77,7 @@ describe("PremiumTrialBerryService", () => {
   beforeEach(() => {
     trial$ = new BehaviorSubject<PremiumTrial | null>(activeTrial);
     progress$ = new BehaviorSubject<PremiumTrialProgress>(nothingTried);
-    ciphers$ = new BehaviorSubject<Record<string, Cipher>>({});
+    ciphers$ = new BehaviorSubject<Record<string, CipherData>>({});
     progressSubscriptions = 0;
     const accountService = mockAccountServiceWith(userId);
     stateProvider = new FakeStateProvider(accountService);
@@ -179,8 +179,8 @@ describe("PremiumTrialBerryService", () => {
     });
 
     it.each([
-      ["deleted", { deletedDate: new Date("2026-12-01") }],
-      ["archived", { archivedDate: new Date("2026-12-01") }],
+      ["deleted", { deletedDate: "2026-12-01T00:00:00.000Z" }],
+      ["archived", { archivedDate: "2026-12-01T00:00:00.000Z" }],
     ])("keeps the Import items dot when the only item is %s", async (_, dates) => {
       vaultHolds(item(dates));
 

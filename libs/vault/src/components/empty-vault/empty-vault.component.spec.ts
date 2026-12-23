@@ -147,6 +147,14 @@ describe("EmptyVaultComponent", () => {
       expect(fixture.nativeElement.textContent).not.toContain("Override title");
     });
 
+    it("leaves the archive title and description alone", () => {
+      fixture.componentRef.setInput("scope", { type: VaultScopeType.Archive } satisfies VaultScope);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain("noItemsInArchive");
+      expect(fixture.nativeElement.textContent).not.toContain("Override title");
+    });
+
     it("leaves the My items title and description alone", () => {
       const myItemsCollectionId = "aaaa1111-bbbb-4ccc-8ddd-eeee11112222" as any;
       fixture.componentRef.setInput("scope", {
@@ -180,6 +188,16 @@ describe("EmptyVaultComponent", () => {
       fixture.detectChanges();
 
       expect(fixture.nativeElement.textContent).toContain("noItemsMatchSearchTerm");
+      expect(fixture.nativeElement.textContent).not.toContain("Override title");
+    });
+
+    it("leaves the no-filter-matches title alone", () => {
+      fixture.componentRef.setInput("hasItems", true);
+      fixture.componentRef.setInput("filterValues", { favorites: true });
+      fixture.componentRef.setInput("scope", { type: VaultScopeType.MyVault } satisfies VaultScope);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).toContain("noItemsMatchSelectedFilters");
       expect(fixture.nativeElement.textContent).not.toContain("Override title");
     });
   });
