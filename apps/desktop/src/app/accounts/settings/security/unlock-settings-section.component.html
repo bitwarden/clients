@@ -1,0 +1,21 @@
+<div class="tw-flex tw-flex-col tw-gap-2">
+  <app-settings-switch [setting]="settings.unlockWithPin" [control]="form.controls.pin" />
+  <app-settings-switch
+    [setting]="settings.unlockWithBiometrics"
+    [control]="form.controls.biometric"
+  />
+  <app-settings-switch
+    [setting]="settings.requireMasterPasswordOnAppRestart"
+    [control]="form.controls.requireMasterPasswordOnAppRestart"
+  >
+    @if (showRestartWarning()) {
+      <bit-callout type="warning" [title]="null" class="tw-mt-4 tw-block">
+        {{ "requireMasterPasswordOnAppRestartWarningVfo1" | i18n }}
+      </bit-callout>
+    }
+  </app-settings-switch>
+  <app-settings-switch
+    [setting]="settings.autoPromptBiometrics"
+    [control]="form.controls.autoPromptBiometrics"
+  />
+</div>

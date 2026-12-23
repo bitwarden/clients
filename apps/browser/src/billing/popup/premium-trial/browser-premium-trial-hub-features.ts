@@ -6,6 +6,7 @@ import {
   PremiumTrialTopFeature,
   PremiumTrialTopFeatures,
 } from "@bitwarden/angular/billing/components/premium-trial";
+import { SendType } from "@bitwarden/common/tools/send/types/send-type";
 import { UserId } from "@bitwarden/common/types/guid";
 import { SendPolicyService } from "@bitwarden/send-ui";
 
@@ -24,15 +25,17 @@ export class BrowserPremiumTrialHubFeatures implements PremiumTrialHubFeatures {
   topFeatures$(userId: UserId): Observable<PremiumTrialTopFeature[]> {
     // Health has its own availability rules (a feature flag, and no organization above Free or
     // Families), separate from the trial. Its route guard turns away anyone who fails them, so
-    // Health is only offered to users who can open it. A policy that turns Send off removes both
-    // Send features.
+    // Health is only offered to users who can open it. Each Send feature is offered only when the
+    // Send policy allows its type.
     return combineLatest([
       this.healthAccessService.healthEnabled$(userId),
       this.sendPolicyService.disableSend$,
+      this.sendPolicyService.allowedSendTypes$,
     ]).pipe(
-      map(([healthEnabled, disableSend]) => [
+      map(([healthEnabled, disableSend, allowedSendTypes]) => [
         ...(healthEnabled ? [this.health] : []),
-        ...(disableSend ? [] : [this.shareViaLink, this.sendFiles]),
+        ...(!disableSend && allowedSendTypes.includes(SendType.Item) ? [this.shareViaLink] : []),
+        ...(!disableSend && allowedSendTypes.includes(SendType.File) ? [this.sendFiles] : []),
       ]),
     );
   }

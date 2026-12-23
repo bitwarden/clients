@@ -752,6 +752,35 @@ describe("DefaultSyncService", () => {
         expect(apiService.getSync).toHaveBeenCalledTimes(1);
       });
 
+      it("processes a shared sync response once", async () => {
+        const processing = deferred<void>();
+        cryptoSyncHandler.on_sync.mockReturnValueOnce(processing.promise);
+
+        const firstSync = sut.fullSync(true);
+        await flushPromises();
+        const secondSync = sut.fullSync(true);
+        await flushPromises();
+        processing.resolve();
+
+        await expect(Promise.all([firstSync, secondSync])).resolves.toEqual([true, true]);
+        expect(cipherService.clear).toHaveBeenCalledTimes(1);
+        expect(cipherService.replace).toHaveBeenCalledTimes(1);
+      });
+
+      it("fails every sync that shares a response when processing it fails", async () => {
+        const request = deferred<SyncResponse>();
+        apiService.getSync.mockReturnValueOnce(request.promise);
+        cryptoSyncHandler.on_sync.mockRejectedValueOnce(new Error("boom"));
+
+        const firstSync = sut.fullSync(true);
+        const secondSync = sut.fullSync(true);
+        await flushPromises();
+        request.resolve(syncResponseFor(user1));
+
+        await expect(Promise.all([firstSync, secondSync])).resolves.toEqual([false, false]);
+        await expect(sut.fullSync(true)).resolves.toBe(true);
+      });
+
       it("sends new requests after a failed sync", async () => {
         apiService.getSync.mockRejectedValueOnce(new Error("not connected"));
 
@@ -769,17 +798,22 @@ describe("DefaultSyncService", () => {
       });
 
       it("keeps a newer sync's in-flight calls when an older sync for the same user completes", async () => {
-        // The first two syncs share one sync request. The second pauses in processing until a
-        // third sync has started a new request.
+        // The first two syncs share one sync request. The second pauses while it stores its last
+        // sync date until a third sync has started a new request.
         const firstRequest = deferred<SyncResponse>();
         const secondRequest = deferred<SyncResponse>();
         apiService.getSync
           .mockReturnValueOnce(firstRequest.promise)
           .mockReturnValueOnce(secondRequest.promise);
-        const secondSyncProcessing = deferred<void>();
-        cryptoSyncHandler.on_sync
+        const secondLastSyncUpdate = deferred<void>();
+        const update = jest
+          .fn()
           .mockResolvedValueOnce(undefined)
-          .mockReturnValueOnce(secondSyncProcessing.promise);
+          .mockReturnValueOnce(secondLastSyncUpdate.promise);
+        stateProvider.getUser.mockReturnValue({
+          state$: of(null),
+          update,
+        } satisfies Partial<SingleUserState<Date | null>> as unknown as SingleUserState<any>);
 
         const firstSync = sut.fullSync(true);
         await flushPromises();
@@ -790,7 +824,7 @@ describe("DefaultSyncService", () => {
 
         const thirdSync = sut.fullSync(true);
         await flushPromises();
-        secondSyncProcessing.resolve();
+        secondLastSyncUpdate.resolve();
         await secondSync;
 
         const fourthSync = sut.fullSync(true);
