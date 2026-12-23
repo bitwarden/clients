@@ -1,13 +1,15 @@
 import { TestBed } from "@angular/core/testing";
 import { Router } from "@angular/router";
 import { mock, MockProxy } from "jest-mock-extended";
-import { firstValueFrom, of } from "rxjs";
+import { BehaviorSubject, firstValueFrom, of } from "rxjs";
 
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { OrganizationMetadataServiceAbstraction } from "@bitwarden/common/billing/abstractions/organization-metadata.service.abstraction";
 import { OrganizationBillingMetadataResponse } from "@bitwarden/common/billing/models/response/organization-billing-metadata.response";
+import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
+import { ServerSettings } from "@bitwarden/common/platform/models/domain/server-settings";
 import { StateProvider } from "@bitwarden/common/platform/state";
 import {
   FakeAccountService,
@@ -33,6 +35,7 @@ import {
 describe("InviteLinkCalloutService", () => {
   const userId = Utils.newGuid() as UserId;
   let accountService: FakeAccountService;
+  let serverSettings$: BehaviorSubject<ServerSettings>;
   let stateProvider: FakeStateProvider;
   let memberDialogManager: MockProxy<MemberDialogManagerService>;
   let organizationMembersService: MockProxy<OrganizationMembersService>;
@@ -61,6 +64,7 @@ describe("InviteLinkCalloutService", () => {
 
   beforeEach(() => {
     accountService = mockAccountServiceWith(userId);
+    serverSettings$ = new BehaviorSubject(new ServerSettings());
     stateProvider = new FakeStateProvider(accountService);
     memberDialogManager = mock<MemberDialogManagerService>();
     memberDialogManager.openInviteDialog.mockResolvedValue(MemberDialogResult.Saved);
@@ -80,6 +84,7 @@ describe("InviteLinkCalloutService", () => {
       providers: [
         InviteLinkCalloutService,
         { provide: AccountService, useValue: accountService },
+        { provide: ConfigService, useValue: { serverSettings$ } },
         { provide: StateProvider, useValue: stateProvider },
         { provide: MemberDialogManagerService, useValue: memberDialogManager },
         { provide: OrganizationMembersService, useValue: organizationMembersService },
@@ -125,6 +130,16 @@ describe("InviteLinkCalloutService", () => {
 
   it("showIfEligible() returns early without opening a dialog when org.canManageUsers is false", async () => {
     const organization = createOrganization({ canManageUsers: false });
+
+    await service.showIfEligible(organization);
+
+    expect(dialogService.open).not.toHaveBeenCalled();
+  });
+
+  it("showIfEligible() returns early without opening a dialog when the server suppresses onboarding", async () => {
+    const organization = createOrganization();
+    stubDialogClosed("skip");
+    serverSettings$.next(new ServerSettings({ suppressOnboardingInterstitials: true }));
 
     await service.showIfEligible(organization);
 
