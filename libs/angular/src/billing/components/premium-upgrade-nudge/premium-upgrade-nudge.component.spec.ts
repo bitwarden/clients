@@ -139,60 +139,23 @@ describe("PremiumUpgradeNudgeComponent", () => {
     TestBed.resetTestingModule();
   });
 
-  it("renders the title, description and Premium badge", async () => {
-    await setup();
-
-    expect(query("[data-testid='bit-dialog-title']")?.textContent).toContain("nudgeTitle");
-    expect(text()).toContain("nudgeDescription");
-    expect(query("app-premium-pill [bitBadge]")?.textContent?.trim()).toBe("premium");
-    expect(query("[data-testid='bit-dialog-title'] app-premium-pill")).toBeNull();
-    expect(query("header app-premium-pill")).not.toBeNull();
-    expect(query("bit-icon-tile[slot=start]")).not.toBeNull();
-    expect(query("bit-icon-tile[slot=start] [role='img']")).toBeNull();
-  });
-
-  it("renders a single title container holding the title but not the Premium badge", async () => {
+  it("renders Premium as the dialog title with the nudge title and description in the content", async () => {
     await setup();
 
     const titles = fixture.nativeElement.querySelectorAll("[data-testid='bit-dialog-title']");
     expect(titles).toHaveLength(1);
-    expect(titles[0].textContent).toContain("nudgeTitle");
-    expect(titles[0].textContent).not.toContain("premium");
+    expect(titles[0].textContent.trim()).toBe("premium");
+    expect(query("[bitDialogContent] h3")?.textContent?.trim()).toBe("nudgeTitle");
+    expect(query("header")?.textContent).not.toContain("nudgeTitle");
+    expect(text()).toContain("nudgeDescription");
   });
 
-  it.each([
-    { client: "web", clientType: ClientType.Web },
-    { client: "desktop", clientType: ClientType.Desktop },
-    { client: "extension", clientType: ClientType.Browser },
-  ])(
-    "swaps the header badge for one above the description below 480px on $client",
-    async ({ clientType }) => {
-      await setup({ clientType });
+  it("renders a decorative Premium icon tile at the start of the header", async () => {
+    await setup();
 
-      const headerBadge = query("header app-premium-pill")!;
-      const narrowBadge = query("[data-testid='premium-upgrade-nudge-narrow-badge']")!;
-      expect(headerBadge.classList).toContain("tw-hidden");
-      expect(headerBadge.classList).toContain("min-[480px]:tw-flex");
-      expect(narrowBadge.classList).toContain("tw-flex");
-      expect(narrowBadge.classList).toContain("min-[480px]:tw-hidden");
-      expect(narrowBadge.closest("header")).toBeNull();
-      expect(narrowBadge.closest("[data-testid='bit-dialog-title']")).toBeNull();
-    },
-  );
-
-  it.each([
-    { client: "web", clientType: ClientType.Web, hidesWhenNarrow: true },
-    { client: "desktop", clientType: ClientType.Desktop, hidesWhenNarrow: true },
-    { client: "extension", clientType: ClientType.Browser, hidesWhenNarrow: false },
-  ])(
-    "icon tile hides below 380px on $client: $hidesWhenNarrow",
-    async ({ clientType, hidesWhenNarrow }) => {
-      await setup({ clientType });
-
-      const tile = query("bit-icon-tile[slot=start]")!;
-      expect(tile.classList.contains("max-[379px]:tw-hidden")).toBe(hidesWhenNarrow);
-    },
-  );
+    expect(query("header bit-icon-tile[slot=start]")).not.toBeNull();
+    expect(query("bit-icon-tile[slot=start] [role='img']")).toBeNull();
+  });
 
   it.each([
     { client: "web", clientType: ClientType.Web, disableClose: false, present: true },
@@ -206,10 +169,10 @@ describe("PremiumUpgradeNudgeComponent", () => {
     },
   );
 
-  it("renders the Premium pill directly, not through the premium badge", async () => {
+  it("renders neither the Premium pill nor the premium badge", async () => {
     await setup();
 
-    expect(query("app-premium-pill")).not.toBeNull();
+    expect(query("app-premium-pill")).toBeNull();
     expect(query("app-premium-badge")).toBeNull();
   });
 

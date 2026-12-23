@@ -45,19 +45,12 @@
   }
 </ng-template>
 
-<bit-dialog [title]="options.titleKey | i18n">
-  <bit-icon-tile
-    slot="start"
-    icon="bwi-premium"
-    variant="purple"
-    [class]="sheet ? '' : 'max-[379px]:tw-hidden'"
-  />
-  <app-premium-pill bitDialogHeaderEnd class="tw-hidden tw-shrink-0 min-[480px]:tw-flex" />
+<bit-dialog [title]="'premium' | i18n">
+  <bit-icon-tile slot="start" icon="bwi-premium" variant="teal" />
   <div bitDialogContent>
-    <app-premium-pill
-      class="tw-mb-2 tw-flex min-[480px]:tw-hidden"
-      data-testid="premium-upgrade-nudge-narrow-badge"
-    />
+    <h3 bitTypography="h3" noMargin class="tw-mb-3">
+      {{ options.titleKey | i18n }}
+    </h3>
     <ng-container [ngTemplateOutlet]="body" />
     @if (sheet) {
       <button
