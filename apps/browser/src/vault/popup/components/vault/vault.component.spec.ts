@@ -54,6 +54,7 @@ import {
   Vfo1TourCalloutService,
 } from "@bitwarden/vault";
 
+import { PremiumTrialChipPopoverComponent } from "../../../../billing/popup/premium-trial/premium-trial-chip-popover.component";
 import { PremiumTrialFirstRunService } from "../../../../billing/popup/premium-trial/premium-trial-first-run.service";
 import { PremiumTrialTourComponent } from "../../../../billing/popup/premium-trial/premium-trial-tour.component";
 import { PremiumTrialWelcomeResult } from "../../../../billing/popup/premium-trial/premium-trial-welcome-dialog.component";
@@ -130,6 +131,14 @@ class PremiumTrialChipStubComponent {}
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class PremiumTrialTourStubComponent {}
+
+@Component({
+  selector: "app-premium-trial-chip-popover",
+  standalone: true,
+  template: "",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class PremiumTrialChipPopoverStubComponent {}
 
 @Component({
   selector: "blocked-injection-banner",
@@ -442,6 +451,7 @@ describe("VaultComponent", () => {
           CurrentAccountComponent,
           PopOutComponent,
           PremiumTrialChipComponent,
+          PremiumTrialChipPopoverComponent,
           PremiumTrialTourComponent,
           BlockedInjectionBanner,
           FillAssistActiveBannerComponent,
@@ -462,6 +472,7 @@ describe("VaultComponent", () => {
           CurrentAccountStubComponent,
           PopOutStubComponent,
           PremiumTrialChipStubComponent,
+          PremiumTrialChipPopoverStubComponent,
           PremiumTrialTourStubComponent,
           BlockedInjectionBannerStubComponent,
           FillAssistActiveBannerStubComponent,
@@ -797,6 +808,16 @@ describe("VaultComponent", () => {
       tick(1500);
       fixture.detectChanges();
     }
+
+    it("places the trial chip's popover on the page", fakeAsync(() => {
+      const fixture = createSettled();
+
+      expect(
+        fixture.debugElement.query(By.directive(PremiumTrialChipPopoverStubComponent)),
+      ).not.toBeNull();
+
+      flush();
+    }));
 
     it("leaves the loading skeleton to the table", fakeAsync(() => {
       const fixture = createSettled();

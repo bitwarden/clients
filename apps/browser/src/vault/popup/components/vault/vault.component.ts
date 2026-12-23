@@ -81,6 +81,7 @@ import {
 
 import { CurrentAccountComponent } from "../../../../auth/popup/account-switching/current-account.component";
 import { FillAssistDefaultOnDialogService } from "../../../../autofill/popup/settings/fill-assist-default-on-dialog/fill-assist-default-on-dialog.service";
+import { PremiumTrialChipPopoverComponent } from "../../../../billing/popup/premium-trial/premium-trial-chip-popover.component";
 import { PremiumTrialFirstRunService } from "../../../../billing/popup/premium-trial/premium-trial-first-run.service";
 import { PremiumTrialTourComponent } from "../../../../billing/popup/premium-trial/premium-trial-tour.component";
 import { PremiumTrialWelcomeResult } from "../../../../billing/popup/premium-trial/premium-trial-welcome-dialog.component";
@@ -121,6 +122,7 @@ const NEW_EXPERIENCE_DARK_IMG = "../../../../images/new-experience/new-experienc
     PopupHeaderComponent,
     PopOutComponent,
     PremiumTrialChipComponent,
+    PremiumTrialChipPopoverComponent,
     PremiumTrialTourComponent,
     CurrentAccountComponent,
     JslibModule,

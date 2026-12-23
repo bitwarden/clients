@@ -4,6 +4,7 @@ import { provideNoopAnimations } from "@angular/platform-browser/animations";
 import { ActivatedRoute, convertToParamMap, Router } from "@angular/router";
 import { applicationConfig, componentWrapperDecorator, Meta, StoryObj } from "@storybook/angular";
 import { BehaviorSubject, NEVER, of } from "rxjs";
+import { findByTestId } from "storybook/test";
 
 import { CollectionService, OrganizationUserApiService } from "@bitwarden/admin-console/common";
 import { PremiumTrialEndPromptService } from "@bitwarden/angular/billing/components/premium-trial";
@@ -27,6 +28,10 @@ import { AvatarService } from "@bitwarden/common/auth/abstractions/avatar.servic
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
 import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions";
+import {
+  PremiumTrial,
+  PremiumTrialStatus,
+} from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
@@ -81,8 +86,14 @@ import {
 } from "@bitwarden/vault";
 
 import AutofillService from "../../../../autofill/services/autofill.service";
+import {
+  PremiumTrialBerry,
+  PremiumTrialBerryService,
+} from "../../../../billing/popup/premium-trial/premium-trial-berry.service";
+import { PremiumTrialChipBerry } from "../../../../billing/popup/premium-trial/premium-trial-chip-berry";
 import { PremiumTrialTourService } from "../../../../billing/popup/premium-trial/premium-trial-tour.service";
 import { PremiumTrialWelcomeService } from "../../../../billing/popup/premium-trial/premium-trial-welcome.service";
+import { PopupWidthOptions } from "../../../../platform/browser/browser-popup-utils";
 import { PopupRouterCacheService } from "../../../../platform/popup/view-cache/popup-router-cache.service";
 import { IntroCarouselService } from "../../services/intro-carousel.service";
 import { VaultPopupAutofillService } from "../../services/vault-popup-autofill.service";
@@ -340,6 +351,13 @@ type StoryArgs = {
    * prior interaction recorded in state.
    */
   showAtRiskSecuredBanner?: boolean;
+  /**
+   * Puts the user in a reverse Premium trial that has just been welcomed: the chip shows with its
+   * teal dot.
+   */
+  premiumTrial?: boolean;
+  /** With `premiumTrial`: the welcome was closed without a choice, so the chip's popover opens. */
+  premiumTrialWelcomeClosed?: boolean;
 };
 
 /** Avoids constructing the real service, which needs OrganizationService/CollectionService/etc. */
@@ -425,6 +443,14 @@ const buildAtRiskTasks = (args: StoryArgs) => {
     ),
     completed: [] as SecurityTask[],
   };
+};
+
+/** Day 1 of a reverse Premium trial. A fixed date keeps the stories identical from run to run. */
+const STORY_PREMIUM_TRIAL: PremiumTrial = {
+  endDate: new Date("2027-01-31T08:30:00.000Z"),
+  status: PremiumTrialStatus.Active,
+  daysRemaining: 30,
+  lengthDays: 30,
 };
 
 const buildProviders = (args: StoryArgs) => {
@@ -633,24 +659,49 @@ const buildProviders = (args: StoryArgs) => {
     {
       provide: BillingAccountProfileStateService,
       useValue: {
-        hasPremiumFromAnySource$: () => of(false),
-        // Read by the trial chip in the header. No trial, so the chip renders nothing.
-        premiumTrial$: () => of(null),
+        // A reverse Premium trial counts as premium, which is what hides upgrade badges during it.
+        hasPremiumFromAnySource$: () => of(!!args.premiumTrial),
+        // Read by the trial chip in the header, and by the empty vault. Without a trial the chip
+        // renders nothing.
+        premiumTrial$: () => of(args.premiumTrial ? STORY_PREMIUM_TRIAL : null),
       },
     },
     // The trial chip in the header gets this from the app's root injector.
     { provide: PremiumUpgradePromptService, useValue: { promptForPremium: async () => {} } },
-    // Opens a dialog when a reverse Premium trial ends; the stories have no trial.
+    // Opens a dialog when a reverse Premium trial ends; the stories' trial has not ended.
     {
       provide: PremiumTrialEndPromptService,
-      useValue: { chipVisible$: () => of(false) },
+      useValue: { chipVisible$: () => of(!!args.premiumTrial) },
     },
-    // Welcomes a new reverse Premium trial user once; the stories have no trial.
+    // Welcomes a new reverse Premium trial user once.
     {
       provide: PremiumTrialWelcomeService,
-      useValue: { conditionallyOpen: async (): Promise<undefined> => undefined },
+      useValue: {
+        chipPointedTo: () => {},
+        // `undefined` is a welcome closed without a choice; `null` is no welcome.
+        conditionallyOpen: async (): Promise<null | undefined> =>
+          args.premiumTrialWelcomeClosed ? undefined : null,
+        pointToChip: signal(!!args.premiumTrialWelcomeClosed),
+      },
     },
-    // Shows the trial tour's coach marks; the stories have no trial, so no stop is ever due.
+    // The trial's teal dots: on the chip and Import items once the welcome has been shown.
+    {
+      provide: PremiumTrialBerryService,
+      useValue: {
+        visible$: () =>
+          of(
+            new Set<PremiumTrialBerry>(
+              args.premiumTrial ? [PremiumTrialBerry.Chip, PremiumTrialBerry.ImportItems] : [],
+            ),
+          ),
+        clear: async (): Promise<void> => {},
+      },
+    },
+    {
+      provide: PremiumTrialChipBerry,
+      useValue: { visible$: () => of(!!args.premiumTrial), clear: async (): Promise<void> => {} },
+    },
+    // Shows the trial tour's coach marks; no stop is ever due in the stories.
     {
       provide: PremiumTrialTourService,
       useValue: {
@@ -749,6 +800,15 @@ const buildProviders = (args: StoryArgs) => {
           loading: "Loading",
           loadingVault: "Loading vault",
           vaultLoaded: "Vault loaded",
+          // Reverse Premium trial
+          premiumTrialDaysRemaining: "__$1__ days",
+          premiumTrialChipDaysLabel: "Premium trial, __$1__ days left",
+          premiumTrialEmptyVaultTitle: "Your vault is empty",
+          premiumTrialEmptyVaultDescription:
+            "Add logins, IDs, cards, and other items to get started using Premium features.",
+          premiumTrialExploreAnytimeTitle: "Explore Premium anytime",
+          premiumTrialExploreAnytimeBody:
+            "Open your trial anytime from here to see everything that's included.",
           // Deactivated-org state
           organizationIsDeactivated: "Organization is deactivated",
           contactYourOrgAdmin: "Contact your organization administrator for assistance.",
@@ -937,6 +997,56 @@ const buildStory = (args: StoryArgs): Story => ({
 export const Populated: Story = buildStory({});
 
 export const EmptyVault: Story = buildStory({ emptyVault: true });
+
+/**
+ * Fills the viewport's width, as the popup's page does, with Storybook's own padding taken off. A
+ * popover is placed against the viewport's edges, not against a frame drawn on the page, so a
+ * story that opens one has to be the width of the popup it stands for.
+ */
+const popupViewportFrame = componentWrapperDecorator(
+  (story) =>
+    `<div class="-tw-mx-5 tw-flex tw-flex-col" style="height: 600px">
+       <div class="tw-flex tw-flex-col tw-flex-1 tw-min-h-0 [&>app-vault]:tw-flex-1 [&>app-vault]:tw-min-h-0">${story}</div>
+     </div>`,
+);
+
+const AFTER_PREMIUM_TRIAL_WELCOME: StoryArgs = {
+  emptyVault: true,
+  premiumTrial: true,
+  premiumTrialWelcomeClosed: true,
+};
+
+/**
+ * The same user after closing the trial welcome without choosing: a popover opens below the chip
+ * and points up at it. Snapshotted at the popup's default and narrow widths.
+ */
+export const EmptyVaultAfterPremiumTrialWelcome: Story = {
+  decorators: [
+    applicationConfig({ providers: buildProviders(AFTER_PREMIUM_TRIAL_WELCOME) }),
+    popupViewportFrame,
+  ],
+  render: () => ({ template: `<app-vault></app-vault>` }),
+  // The chip grows when the fonts load, which can be after the popover has been placed against it.
+  play: async () => {
+    await findByTestId(document.body, "premium-trial-chip-popover-body", {}, { timeout: 10000 });
+    await document.fonts.ready;
+    window.dispatchEvent(new Event("resize"));
+  },
+  parameters: {
+    chromatic: {
+      modes: {
+        "popup 480": {
+          ...enabledFlags(FeatureFlag.VFO1Foundation),
+          viewport: PopupWidthOptions.default,
+        },
+        "popup 380": {
+          ...enabledFlags(FeatureFlag.VFO1Foundation),
+          viewport: PopupWidthOptions.narrow,
+        },
+      },
+    },
+  },
+};
 
 /** A search term is active and matched nothing. The table stays mounted. */
 export const NoSearchResults: Story = buildStory({

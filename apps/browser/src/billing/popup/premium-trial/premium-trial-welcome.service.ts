@@ -1,4 +1,4 @@
-import { inject, Injectable } from "@angular/core";
+import { inject, Injectable, signal } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 
 import {
@@ -36,6 +36,11 @@ export class PremiumTrialWelcomeService {
   private readonly configService = inject(ConfigService);
   private readonly dialogService = inject(DialogService);
   private readonly stateProvider = inject(StateProvider);
+
+  private readonly closedWithoutChoice = signal(false);
+
+  /** `true` once the welcome is closed without a choice, until {@link chipPointedTo} is called. */
+  readonly pointToChip = this.closedWithoutChoice.asReadonly();
 
   /**
    * Opens the welcome if the user is in a running trial that is not in its last days, and has
@@ -76,6 +81,14 @@ export class PremiumTrialWelcomeService {
       PremiumTrialWelcomeDialogComponent.open(this.dialogService, { lengthDays: trial.lengthDays })
         .closed,
     );
+    if (result === undefined) {
+      this.closedWithoutChoice.set(true);
+    }
     return result;
+  }
+
+  /** Records that the user has been shown where the trial chip is. */
+  chipPointedTo(): void {
+    this.closedWithoutChoice.set(false);
   }
 }

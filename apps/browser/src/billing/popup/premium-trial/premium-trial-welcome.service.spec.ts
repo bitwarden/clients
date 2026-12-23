@@ -86,6 +86,40 @@ describe("PremiumTrialWelcomeService", () => {
     expect(await sut.conditionallyOpen(userId)).toBeUndefined();
   });
 
+  it("points to the chip once the welcome is closed without a choice", async () => {
+    await sut.conditionallyOpen(userId);
+
+    expect(sut.pointToChip()).toBe(true);
+  });
+
+  it.each([PremiumTrialWelcomeResult.ImportItems, PremiumTrialWelcomeResult.AddItem])(
+    "does not point to the chip when the user chose %s",
+    async (choice) => {
+      dialogClosesWith(choice);
+
+      await sut.conditionallyOpen(userId);
+
+      expect(sut.pointToChip()).toBe(false);
+    },
+  );
+
+  it("does not point to the chip when the welcome is not opened", async () => {
+    trial$.next(null);
+
+    await sut.conditionallyOpen(userId);
+
+    expect(sut.pointToChip()).toBe(false);
+  });
+
+  it("stops pointing to the chip once the chip has been pointed to", async () => {
+    await sut.conditionallyOpen(userId);
+    expect(sut.pointToChip()).toBe(true);
+
+    sut.chipPointedTo();
+
+    expect(sut.pointToChip()).toBe(false);
+  });
+
   it("does not open the welcome a second time on the same device", async () => {
     await sut.conditionallyOpen(userId);
 
