@@ -8,8 +8,8 @@ import {
   BillingAccountProfileStateService,
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { ButtonModule, CalloutModule } from "@bitwarden/components";
 import { I18nPipe } from "@bitwarden/ui-common";
 
@@ -56,7 +56,7 @@ export class DesktopPremiumTrialCardComponent {
   private readonly billingAccountProfileStateService = inject(BillingAccountProfileStateService);
   private readonly i18nService = inject(I18nService);
   private readonly premiumTrialEndPromptService = inject(PremiumTrialEndPromptService);
-  private readonly premiumUpgradePromptService = inject(PremiumUpgradePromptService);
+  private readonly premiumUpgradeNudgeService = inject(PremiumUpgradeNudgeService);
 
   protected readonly visible = toSignal(
     this.accountService.activeAccount$.pipe(
@@ -91,7 +91,7 @@ export class DesktopPremiumTrialCardComponent {
 
   protected async keepPremium(): Promise<void> {
     if (this.trial()?.status !== PremiumTrialStatus.Ended) {
-      await this.premiumUpgradePromptService.promptForPremium();
+      await this.premiumUpgradeNudgeService.openPremiumCheckout();
       return;
     }
     const account = await firstValueFrom(this.accountService.activeAccount$);

@@ -8,6 +8,7 @@ import {
   PremiumTrial,
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import {
   PersonalSubscriptionPricingTier,
@@ -15,7 +16,6 @@ import {
   SubscriptionCadenceIds,
 } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { I18nMockService } from "@bitwarden/components";
 
 import { DesktopPremiumTrialCardComponent } from "./desktop-premium-trial-card.component";
@@ -89,7 +89,7 @@ const meta: Meta<DesktopPremiumTrialCardComponent> = {
               premiumTrialKeepPremium: "Keep Premium",
             }),
         },
-        { provide: PremiumUpgradePromptService, useValue: { promptForPremium: async () => {} } },
+        { provide: PremiumUpgradeNudgeService, useValue: { openPremiumCheckout: async () => {} } },
       ],
     }),
   ],

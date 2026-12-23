@@ -10,6 +10,7 @@ import {
   PremiumTrial,
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import {
   PersonalSubscriptionPricingTier,
@@ -17,7 +18,6 @@ import {
   SubscriptionCadenceIds,
 } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 
 import { DesktopPremiumTrialCardComponent } from "./desktop-premium-trial-card.component";
 
@@ -25,7 +25,7 @@ describe("DesktopPremiumTrialCardComponent", () => {
   let fixture: ComponentFixture<DesktopPremiumTrialCardComponent>;
   let trial$: BehaviorSubject<PremiumTrial | null>;
   let chipVisible$: BehaviorSubject<boolean>;
-  let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
+  let premiumUpgradeNudgeService: MockProxy<PremiumUpgradeNudgeService>;
   let subscriptionPricingService: MockProxy<SubscriptionPricingServiceAbstraction>;
 
   const endDate = new Date("2027-01-31T08:30:00.000Z");
@@ -67,7 +67,7 @@ describe("DesktopPremiumTrialCardComponent", () => {
     const i18nService = mock<I18nService>();
     i18nService.t.mockImplementation((key: string, ...args: unknown[]) => [key, ...args].join("|"));
 
-    premiumUpgradePromptService = mock<PremiumUpgradePromptService>();
+    premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
 
     await TestBed.configureTestingModule({
       imports: [DesktopPremiumTrialCardComponent],
@@ -80,7 +80,7 @@ describe("DesktopPremiumTrialCardComponent", () => {
         { provide: PremiumTrialEndPromptService, useValue: premiumTrialEndPromptService },
         { provide: SubscriptionPricingServiceAbstraction, useValue: subscriptionPricingService },
         { provide: I18nService, useValue: i18nService },
-        { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
+        { provide: PremiumUpgradeNudgeService, useValue: premiumUpgradeNudgeService },
       ],
     }).compileComponents();
 
@@ -142,7 +142,7 @@ describe("DesktopPremiumTrialCardComponent", () => {
     expect(text("premium-trial-card-body")).toBe("premiumTrialCardBodyNoPrice");
   });
 
-  it("opens the upgrade prompt when Keep Premium is selected", async () => {
+  it("opens Premium checkout when Keep Premium is selected", async () => {
     await render();
 
     fixture.debugElement
@@ -150,7 +150,7 @@ describe("DesktopPremiumTrialCardComponent", () => {
       .nativeElement.click();
     await fixture.whenStable();
 
-    expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalledTimes(1);
+    expect(premiumUpgradeNudgeService.openPremiumCheckout).toHaveBeenCalledTimes(1);
     expect(TestBed.inject(PremiumTrialEndPromptService).openTrialEnded).not.toHaveBeenCalled();
   });
 
@@ -166,7 +166,7 @@ describe("DesktopPremiumTrialCardComponent", () => {
     expect(TestBed.inject(PremiumTrialEndPromptService).openTrialEnded).toHaveBeenCalledWith(
       "user-1",
     );
-    expect(premiumUpgradePromptService.promptForPremium).not.toHaveBeenCalled();
+    expect(premiumUpgradeNudgeService.openPremiumCheckout).not.toHaveBeenCalled();
   });
 
   it("renders nothing once the ended trial's card is no longer shown", async () => {
