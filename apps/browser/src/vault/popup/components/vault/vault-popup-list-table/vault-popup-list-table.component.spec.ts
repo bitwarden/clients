@@ -1,5 +1,5 @@
 import { LiveAnnouncer } from "@angular/cdk/a11y";
-import { ChangeDetectionStrategy, Component, input, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input, output, signal } from "@angular/core";
 import { ComponentFixture, TestBed, fakeAsync, tick } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
@@ -35,6 +35,8 @@ import { RestrictedItemTypesService } from "@bitwarden/common/vault/services/res
 import { SearchTextDebounceInterval } from "@bitwarden/common/vault/services/search.service";
 import { CipherViewLike } from "@bitwarden/common/vault/utils/cipher-view-like-utils";
 import {
+  BaseButtonDirective,
+  ButtonComponent,
   ChipFilterOption,
   CompactModeService,
   DialogService,
@@ -59,6 +61,8 @@ import {
   VaultsNavViewModel,
 } from "@bitwarden/vault";
 
+import { PremiumTrialEmptyVaultService } from "../../../../../billing/popup/premium-trial/premium-trial-empty-vault.service";
+import { PremiumTrialImportItemsComponent } from "../../../../../billing/popup/premium-trial/premium-trial-import-items.component";
 import { ImportUpgradeNavigationService } from "../../../../../tools/popup/settings/import/import-upgrade-navigation.service";
 import { VaultPopupAutofillService } from "../../../services/vault-popup-autofill.service";
 import { VaultPopupItemsService } from "../../../services/vault-popup-items.service";
@@ -107,6 +111,15 @@ class TestRowIconComponent {
   readonly cipher = input<CipherViewLike | null>(null);
 }
 
+@Component({
+  selector: "app-premium-trial-import-items",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: "",
+})
+class TestPremiumTrialImportItemsComponent {
+  readonly selected = output<void>();
+}
+
 describe("VaultPopupListTableComponent", () => {
   let fixture: ComponentFixture<VaultPopupListTableComponent>;
   let component: VaultPopupListTableComponent;
@@ -120,6 +133,9 @@ describe("VaultPopupListTableComponent", () => {
   const searchText = signal("");
   const hasSearchText$ = new BehaviorSubject<boolean>(false);
   const emptyVault$ = new BehaviorSubject<boolean>(false);
+  const trialEmptyVaultCopy$ = new BehaviorSubject<{ title: string; description: string } | null>(
+    null,
+  );
   const hasFilterApplied$ = new BehaviorSubject<boolean>(false);
   const autofillAllowed$ = new BehaviorSubject<boolean>(true);
   const liveAnnouncer = mock<LiveAnnouncer>();
@@ -273,6 +289,7 @@ describe("VaultPopupListTableComponent", () => {
     contributedOptions$.next([]);
     contributedMatches$.next(undefined);
     viewCacheSnapshot = {};
+    trialEmptyVaultCopy$.next(null);
     nav$.next({ vaults: [], organizationDataOwnership: false });
     vaultNavService.viewModel$.mockReturnValue(nav$.asObservable());
     liveAnnouncer.announce.mockClear();
@@ -313,6 +330,7 @@ describe("VaultPopupListTableComponent", () => {
         },
         { provide: CompactModeService, useValue: compactModeService },
         { provide: VaultNavService, useValue: vaultNavService },
+        { provide: PremiumTrialEmptyVaultService, useValue: { copy$: () => trialEmptyVaultCopy$ } },
         { provide: I18nService, useValue: mock<I18nService>({ t: (k: string) => k }) },
         { provide: LiveAnnouncer, useValue: liveAnnouncer },
         { provide: RevealedCipherService, useClass: NoopRevealedCipherService },
@@ -355,7 +373,12 @@ describe("VaultPopupListTableComponent", () => {
         // item can be shared. Stubbed so the real service is not constructed.
         { provide: ShareLinkService, useValue: { cipherCanBeShared$: () => of(false) } },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(VaultPopupListTableComponent, {
+        remove: { imports: [PremiumTrialImportItemsComponent] },
+        add: { imports: [TestPremiumTrialImportItemsComponent] },
+      })
+      .compileComponents();
 
     listTableSvc = TestBed.inject(VaultPopupListTableService);
     // Driven directly: these test the blanking, not how the state is derived.
@@ -549,6 +572,127 @@ describe("VaultPopupListTableComponent", () => {
       const text = fixture.nativeElement.textContent;
       expect(text).toContain("noItemsInOrganizationVault");
       expect(text).not.toContain("noItemsInVaults");
+    });
+
+    describe("for a user in a reverse Premium trial", () => {
+      const vaultImportButton = () =>
+        fixture.debugElement
+          .queryAll(By.directive(ButtonComponent))
+          .find((el) => el.nativeElement.textContent.includes("importItems"));
+      const vaultImportButtonType = () =>
+        vaultImportButton()!.injector.get(BaseButtonDirective).buttonType();
+      const trialImportItems = () =>
+        fixture.debugElement.query(By.directive(TestPremiumTrialImportItemsComponent));
+
+      const showEmptyPersonalVault = () => {
+        nav$.next({ vaults: [], organizationDataOwnership: false });
+        emptyVault$.next(true);
+        hasSearchText$.next(false);
+        filteredCiphers$.next([]);
+        listTableSvc.setScope({ type: VaultScopeType.MyVault });
+        fixture.detectChanges();
+      };
+
+      it("shows the trial's wording and the trial's Import items button", () => {
+        trialEmptyVaultCopy$.next({ title: "Trial title", description: "Trial description" });
+        showEmptyPersonalVault();
+
+        const text = fixture.nativeElement.textContent;
+        expect(text).toContain("Trial title");
+        expect(text).toContain("Trial description");
+        expect(text).not.toContain("noItemsInMyVault");
+        expect(trialImportItems()).not.toBeNull();
+        expect(vaultImportButton()).toBeUndefined();
+      });
+
+      it("shows the trial's wording when every vault is empty", () => {
+        trialEmptyVaultCopy$.next({ title: "Trial title", description: "Trial description" });
+        nav$.next(PERSONAL_AND_ORG_VAULTS);
+        emptyVault$.next(true);
+        hasSearchText$.next(false);
+        filteredCiphers$.next([]);
+        listTableSvc.setScope({ type: VaultScopeType.AllItems });
+        fixture.detectChanges();
+
+        const text = fixture.nativeElement.textContent;
+        expect(text).toContain("Trial title");
+        expect(text).not.toContain("noItemsInVaults");
+        expect(trialImportItems()).not.toBeNull();
+        expect(vaultImportButton()).toBeUndefined();
+      });
+
+      it("leaves an empty organization vault alone", () => {
+        trialEmptyVaultCopy$.next({ title: "Trial title", description: "Trial description" });
+        nav$.next(PERSONAL_AND_ORG_VAULTS);
+        emptyVault$.next(true);
+        hasSearchText$.next(false);
+        filteredCiphers$.next([]);
+        listTableSvc.setScope({
+          type: VaultScopeType.Organization,
+          organizationId: "org-1" as OrganizationId,
+        });
+        fixture.detectChanges();
+
+        const text = fixture.nativeElement.textContent;
+        expect(text).toContain("noItemsInOrganizationVault");
+        expect(text).not.toContain("Trial title");
+        expect(vaultImportButtonType()).toBe("secondary");
+        expect(trialImportItems()).toBeNull();
+      });
+
+      it("leaves All items alone when the account's one empty vault is an organization's", () => {
+        trialEmptyVaultCopy$.next({ title: "Trial title", description: "Trial description" });
+        nav$.next({ vaults: [PERSONAL_AND_ORG_VAULTS.vaults[1]], organizationDataOwnership: true });
+        emptyVault$.next(true);
+        hasSearchText$.next(false);
+        filteredCiphers$.next([]);
+        listTableSvc.setScope({ type: VaultScopeType.AllItems });
+        fixture.detectChanges();
+
+        const text = fixture.nativeElement.textContent;
+        expect(text).toContain("noItemsInOrganizationVault");
+        expect(text).not.toContain("Trial title");
+        expect(vaultImportButtonType()).toBe("secondary");
+        expect(trialImportItems()).toBeNull();
+      });
+
+      it("opens the importer when the trial's Import items button is selected", () => {
+        trialEmptyVaultCopy$.next({ title: "Trial title", description: "Trial description" });
+        showEmptyPersonalVault();
+        const navigateToImport = jest.spyOn(component, "navigateToImport").mockResolvedValue();
+
+        (
+          trialImportItems().componentInstance as TestPremiumTrialImportItemsComponent
+        ).selected.emit();
+
+        expect(navigateToImport).toHaveBeenCalledTimes(1);
+      });
+
+      it("leaves an empty My vault alone when the account has organization items", () => {
+        trialEmptyVaultCopy$.next({ title: "Trial title", description: "Trial description" });
+        nav$.next(PERSONAL_AND_ORG_VAULTS);
+        emptyVault$.next(false);
+        hasSearchText$.next(false);
+        filteredCiphers$.next([]);
+        listTableSvc.setScope({ type: VaultScopeType.MyVault });
+        fixture.detectChanges();
+
+        const text = fixture.nativeElement.textContent;
+        expect(text).toContain("noItemsInMyVault");
+        expect(text).not.toContain("Trial title");
+        expect(vaultImportButtonType()).toBe("secondary");
+        expect(trialImportItems()).toBeNull();
+      });
+
+      it("shows the standard wording and Vault's Import items button to anyone else", () => {
+        showEmptyPersonalVault();
+
+        const text = fixture.nativeElement.textContent;
+        expect(text).toContain("noItemsInMyVault");
+        expect(text).not.toContain("Trial title");
+        expect(vaultImportButtonType()).toBe("secondary");
+        expect(trialImportItems()).toBeNull();
+      });
     });
 
     it("shows the personal-vault copy when the scoped personal vault is empty", () => {

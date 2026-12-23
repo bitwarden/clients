@@ -33,7 +33,10 @@ import { OrganizationData } from "@bitwarden/common/admin-console/models/data/or
 import { Organization } from "@bitwarden/common/admin-console/models/domain/organization";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { DomainSettingsService } from "@bitwarden/common/autofill/services/domain-settings.service";
-import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import {
+  BillingAccountProfileStateService,
+  PremiumTrialStatus,
+} from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { ProductTierType } from "@bitwarden/common/billing/enums";
 import { EventCollectionService } from "@bitwarden/common/dirt/event-logs";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
@@ -80,6 +83,10 @@ import {
   VaultsNavViewModel,
 } from "@bitwarden/vault";
 
+import {
+  PremiumTrialBerry,
+  PremiumTrialBerryService,
+} from "../../../../../billing/popup/premium-trial/premium-trial-berry.service";
 import { PopupWidthOptions } from "../../../../../platform/browser/browser-popup-utils";
 import { PopupHeaderComponent } from "../../../../../platform/popup/layout/popup-header.component";
 import { PopupPageComponent } from "../../../../../platform/popup/layout/popup-page.component";
@@ -289,6 +296,8 @@ type StoryArgs = {
   scope?: VaultScope;
   /** Shared folder filter options. Defaults to {@link COLLECTION_OPTIONS}. */
   collectionOptions?: typeof COLLECTION_OPTIONS;
+  /** Whether the user is in a running reverse Premium trial. */
+  premiumTrial?: boolean;
 };
 
 // Option sets for the toolbar's filter chips. A chip only renders when its stream has entries, so
@@ -673,6 +682,10 @@ const buildProviders = (args: StoryArgs) => {
             `Add items to this shared folder, then give access to other ${name} members.`,
           emptyFolderDescription:
             "Add items to this folder. You’ll be able to quickly access them using vault filters.",
+          premiumTrialEmptyVaultTitle: "Your vault is empty",
+          premiumTrialEmptyVaultDescription:
+            "Add logins, IDs, cards, and other items to get started using Premium features.",
+          popOutNewWindow: "Pop out to a new window",
           noItemsInTrash: "No items in trash",
           noItemsInTrashDescription:
             "Items you delete will appear here and be permanently deleted after 30 days.",
@@ -739,7 +752,24 @@ const buildProviders = (args: StoryArgs) => {
     },
     {
       provide: BillingAccountProfileStateService,
-      useValue: { hasPremiumFromAnySource$: () => of(true) },
+      useValue: {
+        hasPremiumFromAnySource$: () => of(true),
+        premiumTrial$: () =>
+          of(
+            args.premiumTrial
+              ? {
+                  endDate: new Date("2027-01-31T08:30:00.000Z"),
+                  status: PremiumTrialStatus.Active,
+                  daysRemaining: 30,
+                  lengthDays: 30,
+                }
+              : null,
+          ),
+      },
+    },
+    {
+      provide: PremiumTrialBerryService,
+      useValue: { visible$: () => of(new Set([PremiumTrialBerry.ImportItems])) },
     },
     { provide: Router, useValue: { navigate: () => Promise.resolve(true) } },
     { provide: VaultPopupScrollPositionService, useValue: { restoresCollapse: () => false } },
@@ -917,6 +947,24 @@ export const EmptyPersonalVault: Story = {
         filteredCiphers: [],
         loading: false,
         scope: { type: VaultScopeType.MyVault },
+      }),
+    }),
+  ],
+  render: () => ({
+    template: `<div class="tw-flex tw-flex-col" style="height: 500px"><app-vault-popup-list-table></app-vault-popup-list-table></div>`,
+  }),
+};
+
+// The empty vault of a user in a running reverse Premium trial.
+export const EmptyVaultPremiumTrial: Story = {
+  decorators: [
+    applicationConfig({
+      providers: buildProviders({
+        autoFillCiphers: [],
+        favoriteCiphers: [],
+        filteredCiphers: [],
+        loading: false,
+        premiumTrial: true,
       }),
     }),
   ],

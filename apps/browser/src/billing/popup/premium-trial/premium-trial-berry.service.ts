@@ -21,6 +21,7 @@ import {
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
 import { UserId } from "@bitwarden/common/types/guid";
+import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { BILLING_DISK, StateProvider, UserKeyDefinition } from "@bitwarden/state";
 
 import { PremiumTrialChipBerry } from "./premium-trial-chip-berry";
@@ -36,6 +37,7 @@ export const PremiumTrialBerry = Object.freeze({
   Chip: "chip",
   HealthTab: "healthTab",
   SendTab: "sendTab",
+  ImportItems: "importItems",
 } as const);
 export type PremiumTrialBerry = (typeof PremiumTrialBerry)[keyof typeof PremiumTrialBerry];
 
@@ -56,16 +58,18 @@ export const PREMIUM_TRIAL_BERRIES_CLEARED = new UserKeyDefinition<PremiumTrialB
 /**
  * Decides where the reverse Premium trial's teal dots show.
  *
- * A dot marks the way back to something the user was pointed at: the chip once the welcome has
- * been shown, the Health tab once its coach mark has been shown, the Send tab and "Create Send"
- * once theirs has. Dots show one step after another, not all at once: the next step's dots wait
- * until the one before has gone. A dot goes when the user selects what it sits on, or tries the
- * feature.
+ * A dot marks the way back to something the user was pointed at: the chip and the empty vault's
+ * "Import items" once the welcome has been shown, the Health tab once its coach mark has been
+ * shown, the Send tab and "Create Send" once theirs has. Dots show one step after another, not all
+ * at once: the next step's dots wait until the one before has gone. A dot goes when the user
+ * selects what it sits on, or tries the feature. Import items' dot also goes once the vault has
+ * items.
  */
 @Injectable({ providedIn: "root" })
 export class PremiumTrialBerryService {
   private readonly accountService = inject(AccountService);
   private readonly billingAccountProfileStateService = inject(BillingAccountProfileStateService);
+  private readonly cipherService = inject(CipherService);
   private readonly premiumTrialProgressService = inject(PremiumTrialProgressService);
   private readonly router = inject(Router);
   private readonly stateProvider = inject(StateProvider);
@@ -98,7 +102,7 @@ export class PremiumTrialBerryService {
 
   /**
    * The dots that are due, grouped into the steps they are shown in, in order. A step holds the
-   * dots of one feature, which show together.
+   * dots that show together.
    */
   private due$(userId: UserId): Observable<PremiumTrialBerry[][]> {
     // The trial is checked first: this is subscribed on every page of the popup for every user,
@@ -113,22 +117,39 @@ export class PremiumTrialBerryService {
               this.stateProvider.getUser(userId, PREMIUM_TRIAL_TOUR).state$,
               this.premiumTrialProgressService.progress$(userId),
               this.stateProvider.getUser(userId, PREMIUM_TRIAL_BERRIES_CLEARED).state$,
+              this.hasItems$(userId),
             ]).pipe(
-              map(([welcomeShown, tour, progress, cleared]) => {
+              map(([welcomeShown, tour, progress, cleared, hasItems]) => {
                 const pointedAt = (feature: PremiumTrialTourStop) =>
                   (tour?.shown.includes(feature) ?? false) && !progress[feature];
                 const steps: PremiumTrialBerry[][] = [
-                  welcomeShown ? [PremiumTrialBerry.Chip] : [],
+                  welcomeShown ? [PremiumTrialBerry.Chip, PremiumTrialBerry.ImportItems] : [],
                   pointedAt(PremiumTrialTourStop.Health) ? [PremiumTrialBerry.HealthTab] : [],
                   pointedAt(PremiumTrialTourStop.SendFiles) ? [PremiumTrialBerry.SendTab] : [],
                 ];
-                return steps.map((step) =>
-                  step.filter((berry) => !(cleared ?? []).includes(berry)),
-                );
+                const done = (berry: PremiumTrialBerry) =>
+                  (cleared ?? []).includes(berry) ||
+                  (berry === PremiumTrialBerry.ImportItems && hasItems);
+                return steps.map((step) => step.filter((berry) => !done(berry)));
               }),
             )
-          : of([] as PremiumTrialBerry[][]),
+          : of([]),
       ),
+    );
+  }
+
+  /**
+   * Whether the user's vault holds an item that is neither deleted nor archived. Only the dates
+   * are read; nothing is decrypted.
+   */
+  private hasItems$(userId: UserId): Observable<boolean> {
+    return this.cipherService.ciphers$(userId).pipe(
+      map((ciphers) =>
+        Object.values(ciphers ?? {}).some(
+          (cipher) => cipher.deletedDate == null && cipher.archivedDate == null,
+        ),
+      ),
+      distinctUntilChanged(),
     );
   }
 

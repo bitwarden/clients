@@ -132,19 +132,25 @@
       [scope]="listTableService.vaultScope()"
       [organizationName]="scopedOrganizationName()"
       [hasMultipleVaults]="hasMultipleVaults()"
+      [vaultEmptyTitle]="trialEmptyVaultCopy()?.title"
+      [vaultEmptyDescription]="trialEmptyVaultCopy()?.description"
       (clearSearch)="clearSearch()"
       (clearFilters)="clearFilters()"
     >
-      <button
-        slot="empty-add-item"
-        bitButton
-        type="button"
-        buttonType="secondary"
-        startIcon="bwi-external-link"
-        (click)="navigateToImport()"
-      >
-        {{ "importItems" | i18n }}
-      </button>
+      @if (trialEmptyVaultCopy()) {
+        <app-premium-trial-import-items slot="empty-add-item" (selected)="navigateToImport()" />
+      } @else {
+        <button
+          slot="empty-add-item"
+          bitButton
+          type="button"
+          buttonType="secondary"
+          startIcon="bwi-external-link"
+          (click)="navigateToImport()"
+        >
+          {{ "importItems" | i18n }}
+        </button>
+      }
     </vault-empty-vault>
   }
 
