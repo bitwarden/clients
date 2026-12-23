@@ -81,6 +81,15 @@ const withTrial = (trial: PremiumTrial | null) =>
           openTrialEnded: async (): Promise<void> => {},
         },
       },
+      // As in the app, the upgrade callout stays away while a trial end is pending.
+      {
+        provide: UpgradeFlowService,
+        useValue: {
+          calloutDismissed$: of(trial?.status === PremiumTrialStatus.Ended),
+          upgrade: () => Promise.resolve(),
+          dismissCallout: () => Promise.resolve(),
+        },
+      },
     ],
   });
 
@@ -159,14 +168,6 @@ export default {
         ProductSwitcherService,
         { provide: I18nService, useFactory: () => new I18nMockService(translations) },
         { provide: PolicyService, useValue: { policyAppliesToUser$: () => of(false) } },
-        {
-          provide: UpgradeFlowService,
-          useValue: {
-            calloutDismissed$: of(false),
-            upgrade: () => Promise.resolve(),
-            dismissCallout: () => Promise.resolve(),
-          },
-        },
         {
           provide: CoachmarkService,
           useValue: {
