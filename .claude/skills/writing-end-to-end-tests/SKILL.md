@@ -6,9 +6,9 @@ description: Write and run Playwright end-to-end tests in `e2e/playwright/` for 
 ## Layout
 
 - Tests: `e2e/playwright/tests/<web|browser|desktop|shared>/**/*.e2e.ts`. `shared` holds flows spanning clients.
-- Fixtures: `e2e/playwright/src/browser/fixtures.ts` (extension in a persistent Chromium context), `e2e/playwright/src/desktop/fixtures.ts` (Electron). Web tests import `test` from `e2e/playwright/src/web/fixtures.ts`, or from `e2e/playwright/src/seeder/fixtures.ts` when they seed data. Both open the web vault without onboarding prompts; Playwright's own `test` does not.
+- Fixtures: `e2e/playwright/src/browser/fixtures.ts` (extension in a persistent Chromium context), `e2e/playwright/src/desktop/fixtures.ts` (Electron). Web tests import `test` from `e2e/playwright/src/web/fixtures.ts`, or from `e2e/playwright/src/seeder/fixtures.ts` when they seed data. Both open the web vault without onboarding prompts; Playwright's own `test` does not. For an extra web vault tab, use `newWebVaultPage(context)` from the web fixtures or the seeder's `newPage`, not `context.newPage()`.
 - Page helpers: `e2e/playwright/src/<client>/*.ts` and `e2e/playwright/src/*.ts` (e.g. `LoginPage`, `LockScreen`). Reuse one before writing a new one.
-- `e2e/playwright/src/shared/` holds helpers for the `shared` suite, whose tests run several clients at once, e.g. shared unlock. It is not a place for common code: a helper for one client goes in `src/<client>/`, and one that works in any client goes directly in `src/`.
+- `e2e/playwright/src/shared/` holds fixtures and helpers for the `shared` suite, whose tests run several clients at once, e.g. shared unlock. Its fixtures are `desktop-fixtures.ts` (extension next to the desktop app) and `fake-host.ts` (the same, with a fake native messaging host between them). It is not a place for common code: a helper for one client goes in `src/<client>/`, and one that works in any client goes directly in `src/`.
 - Client internals (feature flags, lock state, fake biometrics): `automationDriver(page, "<capability>")` in `e2e/playwright/src/automation-driver.ts`, backed by `libs/automation-driver`. Prefer it over poking app state through `page.evaluate`.
 - Setup (credentials, builds, local server): `e2e/playwright/README.md`.
 
