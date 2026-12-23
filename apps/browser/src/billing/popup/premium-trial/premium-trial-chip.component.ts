@@ -19,7 +19,7 @@ import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
  * user chooses the Free plan. Renders nothing for anyone else: users who were not given a trial,
  * users who have premium personally or from an organization, and users whose trial is behind them.
  *
- * The extension's popup must provide `PremiumUpgradePromptService` and `PremiumTrialHubFeatures` in
+ * The extension's popup must provide `PremiumUpgradeNudgeService` and `PremiumTrialHubFeatures` in
  * its root injector: the chip is constructed wherever it is placed, and the hub it opens is
  * created outside the chip.
  */

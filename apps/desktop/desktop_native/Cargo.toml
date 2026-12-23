@@ -108,4 +108,4 @@ cargo-deny = { version = "0.22.0", locked = true }
 cargo-sort = { version = "2.0.2", locked = true }
 cargo-udeps = { version = "0.1.57", locked = true }
 cargo-llvm-cov = { version = "0.9.0", locked = true }
-cargo-xwin = { version = "0.24.2", locked = true }
+cargo-xwin = { version = "0.25.0", locked = true }

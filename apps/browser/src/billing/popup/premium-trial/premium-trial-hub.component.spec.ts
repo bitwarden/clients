@@ -28,6 +28,7 @@ import {
   PremiumTrial,
   PremiumTrialStatus,
 } from "@bitwarden/common/billing/abstractions/account/billing-account-profile-state.service";
+import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { SubscriptionPricingServiceAbstraction } from "@bitwarden/common/billing/abstractions/subscription-pricing.service.abstraction";
 import {
   PersonalSubscriptionPricingTier,
@@ -35,7 +36,6 @@ import {
 } from "@bitwarden/common/billing/types/subscription-pricing-tier";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { PremiumUpgradePromptService } from "@bitwarden/common/vault/abstractions/premium-upgrade-prompt.service";
 import { DialogRef, DialogService } from "@bitwarden/components";
 
 import { PremiumTrialHubComponent } from "./premium-trial-hub.component";
@@ -44,7 +44,7 @@ describe("PremiumTrialHubComponent", () => {
   let fixture: ComponentFixture<PremiumTrialHubComponent>;
   let trial$: BehaviorSubject<PremiumTrial | null>;
   let subscriptionPricingService: MockProxy<SubscriptionPricingServiceAbstraction>;
-  let premiumUpgradePromptService: MockProxy<PremiumUpgradePromptService>;
+  let premiumUpgradeNudgeService: MockProxy<PremiumUpgradeNudgeService>;
   let dialogRef: MockProxy<DialogRef>;
   let navigate: jest.SpyInstance;
   let topFeatures$: BehaviorSubject<PremiumTrialTopFeature[]>;
@@ -94,7 +94,7 @@ describe("PremiumTrialHubComponent", () => {
             ...(exploreMoreFeatures ? { exploreMoreFeatures$: () => of(exploreMoreFeatures) } : {}),
           },
         },
-        { provide: PremiumUpgradePromptService, useValue: premiumUpgradePromptService },
+        { provide: PremiumUpgradeNudgeService, useValue: premiumUpgradeNudgeService },
         { provide: I18nService, useValue: i18nService },
         { provide: PlatformUtilsService, useValue: { isSafari: () => isSafari } },
         // Components inside the dialog read the real router, so it is provided and spied on.
@@ -124,14 +124,15 @@ describe("PremiumTrialHubComponent", () => {
         passwordManager: { annualPrice: 19.8 },
       } as PersonalSubscriptionPricingTier),
     );
-    premiumUpgradePromptService = mock<PremiumUpgradePromptService>();
+    premiumUpgradeNudgeService = mock<PremiumUpgradeNudgeService>();
     dialogRef = mock<DialogRef>();
   });
 
   it.each([
     [30, 1],
-    [25, 5],
-    [3, 27],
+    [29, 2],
+    [25, 6],
+    [3, 28],
     [31, 1],
   ])("shows the day of the trial: %i days remaining is day %i of 30", async (days, day) => {
     trial$.next(trialWith(days));
@@ -159,7 +160,7 @@ describe("PremiumTrialHubComponent", () => {
 
     expect(fixture.nativeElement.textContent).toContain("premiumTrialAlmostOverTitle");
     expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
-      "premiumTrialAlmostOverSubtitle:28:30:2",
+      "premiumTrialAlmostOverSubtitle:29:30:2",
     );
   });
 
@@ -170,7 +171,7 @@ describe("PremiumTrialHubComponent", () => {
 
     expect(fixture.nativeElement.textContent).toContain("premiumTrialAlmostOverTitle");
     expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
-      "premiumTrialAlmostOverSubtitleOneDay:29:30",
+      "premiumTrialAlmostOverSubtitleOneDay:30:30",
     );
   });
 
@@ -211,7 +212,7 @@ describe("PremiumTrialHubComponent", () => {
     await render();
 
     expect(byTestId("bit-dialog-title").nativeElement.textContent).toContain(
-      "premiumTrialHubSubtitle:4:14",
+      "premiumTrialHubSubtitle:5:14",
     );
   });
 
@@ -367,14 +368,14 @@ describe("PremiumTrialHubComponent", () => {
     expect(navigate).toHaveBeenCalledWith(route);
   });
 
-  it("closes and opens the upgrade prompt from the upgrade button", async () => {
+  it("closes and opens Premium checkout from the upgrade button", async () => {
     await render();
 
     byTestId("premium-trial-hub-keep-premium").nativeElement.click();
     await fixture.whenStable();
 
     expect(dialogRef.close).toHaveBeenCalled();
-    expect(premiumUpgradePromptService.promptForPremium).toHaveBeenCalled();
+    expect(premiumUpgradeNudgeService.openPremiumCheckout).toHaveBeenCalled();
   });
 
   describe("progress", () => {
