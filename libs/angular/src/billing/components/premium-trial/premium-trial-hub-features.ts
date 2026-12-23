@@ -47,6 +47,13 @@ export abstract class PremiumTrialHubFeatures {
    * included".
    */
   exploreMoreFeatures$?(userId: UserId): Observable<PremiumTrialExploreFeature[]>;
+
+  /**
+   * Runs when an "Explore more" feature is selected, after the hub closes and before the
+   * feature's route opens. Optional: for a client that introduces the feature itself, such as
+   * with a coach mark.
+   */
+  openExploreFeature?(feature: PremiumTrialExploreFeature): void | Promise<void>;
 }
 
 /** The shared wording for each feature; a client adds the route. */

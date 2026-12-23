@@ -736,6 +736,13 @@ export class VaultPopupListTableComponent {
         );
       });
 
+    // Clear the chips when asked from outside the table. A request made before this table
+    // existed is not replayed: the stored selection was cleared with it, and that is what this
+    // table restores.
+    this.listFiltersService.clearRequested$
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.clearFilters());
+
     // Wire up persistence after the first render so we can access the table reference.
     afterNextRender(() => {
       const table = this.tableEl();

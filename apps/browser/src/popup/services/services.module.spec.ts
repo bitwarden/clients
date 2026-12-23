@@ -9,8 +9,10 @@ import { DialogService } from "@bitwarden/components";
 
 import { BrowserPremiumTrialHubFeatures } from "../../billing/popup/premium-trial/browser-premium-trial-hub-features";
 import { PremiumTrialProgressService } from "../../billing/popup/premium-trial/premium-trial-progress.service";
+import { PremiumTrialTourService } from "../../billing/popup/premium-trial/premium-trial-tour.service";
 import { BrowserPremiumUpgradePromptService } from "../../billing/popup/services/browser-premium-upgrade-prompt.service";
 import { HealthAccessService } from "../../dirt/health/popup/services/health-access.service";
+import { VaultPopupListTableFiltersService } from "../../vault/popup/services/vault-popup-list-table-filters.service";
 
 import { ServicesModule } from "./services.module";
 
@@ -25,6 +27,12 @@ describe("ServicesModule", () => {
     TestBed.overrideProvider(HealthAccessService, { useValue: mock<HealthAccessService>() });
     TestBed.overrideProvider(PremiumTrialProgressService, {
       useValue: mock<PremiumTrialProgressService>(),
+    });
+    TestBed.overrideProvider(PremiumTrialTourService, {
+      useValue: mock<PremiumTrialTourService>(),
+    });
+    TestBed.overrideProvider(VaultPopupListTableFiltersService, {
+      useValue: mock<VaultPopupListTableFiltersService>(),
     });
   });
 

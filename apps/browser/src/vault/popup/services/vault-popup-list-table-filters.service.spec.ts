@@ -277,6 +277,43 @@ describe("VaultPopupListTableFiltersService — per-vault filters", () => {
     expect(service.hasFilterApplied()).toBe(true);
   });
 
+  describe("clearFilters", () => {
+    it("empties the stored selection of the vault in view, and no other vault's", async () => {
+      service.setScope(orgA);
+      await save({ cipherType: CipherType.Card, folder: ["folder-1"] });
+      service.setScope(orgB);
+      await save({ cipherType: CipherType.Login });
+
+      await service.clearFilters();
+
+      expect(service.cachedFilters()).toEqual({});
+      expect(service.hasFilterApplied()).toBe(false);
+      expect(await firstValueFrom(service.restoreFilters$())).toEqual({});
+      service.setScope(orgA);
+      expect(service.cachedFilters().cipherType).toBe(CipherType.Card);
+    });
+
+    it("empties the search of the vault in view", async () => {
+      service.setScope(orgA);
+      await service.setSearchText("bank");
+
+      await service.clearFilters();
+
+      expect(service.searchText()).toBe("");
+    });
+
+    it("announces each request, for a mounted table to act on", async () => {
+      let requests = 0;
+      const subscription = service.clearRequested$.subscribe(() => requests++);
+
+      await service.clearFilters();
+      await service.clearFilters();
+
+      expect(requests).toBe(2);
+      subscription.unsubscribe();
+    });
+  });
+
   it("keys All items, My vault, and an organization apart", async () => {
     service.setScope(ALL_ITEMS_SCOPE);
     await save({ cipherType: CipherType.Login });
