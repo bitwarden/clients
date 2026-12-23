@@ -1,15 +1,7 @@
 import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-import {
-  BrowserContext,
-  CDPSession,
-  Page,
-  chromium,
-  errors,
-  expect,
-  test as base,
-} from "@playwright/test";
+import { BrowserContext, CDPSession, Page, chromium, expect, test as base } from "@playwright/test";
 
 import { pruneVideo, videoDir } from "../artifacts";
 import {
@@ -19,7 +11,6 @@ import {
   PROXY_CONTROL_SOCKET,
 } from "../paths";
 import { IS_DEV_SERVER } from "../server";
-import { skipOnboardingDialogs } from "../web/onboarding";
 
 import { FIREFOX_EXTENSION_ORIGIN, launchFirefox } from "./firefox/launch";
 
@@ -55,14 +46,9 @@ const EXTENSION_SCHEME = "chrome-extension://";
 // The full Chromium build. Playwright's default headless shell cannot load extensions.
 const CHROMIUM_CHANNEL = "chromium";
 const SERVICE_WORKER_TIMEOUT_MS = 30_000;
-const ONBOARDING_TIMEOUT_MS = 60_000;
-const ONBOARDING_CLICK_TIMEOUT_MS = 1_000;
+const LOGIN_PAGE_TIMEOUT_MS = 60_000;
 const EXTENSIONS_PAGE = "chrome://extensions";
 const DEVELOPER_MODE_TOGGLE = "#devMode";
-const SKIP_DEFAULT_MANAGER_BUTTON = "#default-password-manager-prompt_button_skip-for-now";
-// Replaces the intro carousel when the pm-45335-extension-welcome-page flag is on.
-const WELCOME_PAGE_LOG_IN_BUTTON = "#welcome-page_button_log-in";
-const INSTALL_WELCOME_TIMEOUT_MS = 30_000;
 
 /**
  * Lock restarts the extension (chrome.runtime.reload), and Chromium turns a reloaded
@@ -82,28 +68,6 @@ async function enableDeveloperMode(context: BrowserContext) {
   await expect(toggle).toBeChecked();
 
   await page.close();
-}
-
-/**
- * Waits for the website tab the extension opens on install (BrowserInitialInstallService), then
- * closes it. The tab opens at an arbitrary time after launch. It takes focus, which fails a
- * WebAuthn call in another tab, and a test that waits for a new page can receive it instead of
- * its own.
- *
- * Call it before the test opens a page: any page besides the browser's initial one is the welcome
- * tab. Its URL depends on the website's response, e.g. an error page when it is unreachable, so it
- * cannot identify the tab.
- */
-async function closeInstallWelcomeTab(context: BrowserContext): Promise<void> {
-  const welcomeTab = (): Page | undefined => context.pages()[1];
-
-  await expect
-    .poll(() => welcomeTab() != null, {
-      message: "The extension opens its welcome tab on install",
-      timeout: INSTALL_WELCOME_TIMEOUT_MS,
-    })
-    .toBe(true);
-  await welcomeTab()?.close();
 }
 
 /** Whether the extension holds the optional nativeMessaging permission it needs to reach desktop. */
@@ -356,49 +320,13 @@ export async function reopenPopup(
 }
 
 /**
- * A fresh install walks through onboarding — the "make Bitwarden your default password
- * manager" prompt, then the intro carousel or the welcome page — before it offers the login
- * page. Also arms the handlers for the modals that open over the vault after login.
+ * Waits for the login page of a logged-out extension. Bootstrapping the popup runs state
+ * migrations, so the page takes a while to appear. The e2e build shows no onboarding before it.
  */
-export async function reachLoginPage(page: Page) {
-  await skipOnboardingDialogs(page);
-
-  const email = page.getByTestId("login-email-input");
-  const skipDefaultPrompt = page.locator(SKIP_DEFAULT_MANAGER_BUTTON);
-  // Scoped to the carousel: the login page has a "Log in" button of its own.
-  const carouselLogIn = page
-    .locator("app-intro-carousel")
-    .getByRole("button", { name: "Log in", exact: true });
-  const welcomePageLogIn = page.locator(WELCOME_PAGE_LOG_IN_BUTTON);
-  const steps = [skipDefaultPrompt, carouselLogIn, welcomePageLogIn];
-
-  const deadline = Date.now() + ONBOARDING_TIMEOUT_MS;
-
-  while (Date.now() < deadline) {
-    // Bootstrapping the popup runs state migrations, so each step takes a while to appear.
-    await expect(steps.reduce((any, step) => any.or(step), email).first()).toBeVisible({
-      timeout: ONBOARDING_TIMEOUT_MS,
-    });
-
-    if (await email.isVisible()) {
-      return;
-    }
-
-    for (const step of steps) {
-      if (await step.isVisible()) {
-        // The popup can ignore a click on a step it just rendered, so the loop clicks a step until
-        // the next one shows. The step can be gone by then, hence the short timeout.
-        await step.click({ timeout: ONBOARDING_CLICK_TIMEOUT_MS }).catch((error: unknown): void => {
-          if (!(error instanceof errors.TimeoutError)) {
-            throw error;
-          }
-        });
-        break;
-      }
-    }
-  }
-
-  throw new Error("The extension popup never reached the login page.");
+export async function reachLoginPage(page: Page): Promise<void> {
+  await expect(page.getByTestId("login-email-input")).toBeVisible({
+    timeout: LOGIN_PAGE_TIMEOUT_MS,
+  });
 }
 
 /** `popup` is the extension popup opened as a full page, which is how Playwright can drive it. */
@@ -423,7 +351,6 @@ export const test = base.extend<{
       await enableDeveloperMode(context);
     }
     contextBrowsers.set(context, extensionBrowser);
-    await closeInstallWelcomeTab(context);
 
     await use(context);
 

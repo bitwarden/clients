@@ -5,11 +5,16 @@ import { firstValueFrom } from "rxjs";
 import { BrowserClientVendors } from "@bitwarden/common/autofill/constants";
 
 import { BrowserApi } from "../../../platform/browser/browser-api";
+import { flagEnabled } from "../../../platform/flags";
 import { AutofillBrowserSettingsService } from "../../services/autofill-browser-settings.service";
 
 import { DefaultPasswordManagerPromptService } from "./default-password-manager-prompt.service";
 
 export const DefaultPasswordManagerPromptGuard = async () => {
+  if (flagEnabled("suppressOnboarding")) {
+    return true;
+  }
+
   const router = inject(Router);
   const autofillBrowserSettingsService = inject(AutofillBrowserSettingsService);
   const defaultPasswordManagerPromptService = inject(DefaultPasswordManagerPromptService);

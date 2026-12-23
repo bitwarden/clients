@@ -132,6 +132,23 @@ unprivileged as you, so it only accepts logins as you, and its second hop runs i
 shell. It is looked up in `/usr/sbin`, Homebrew and `/usr/local/sbin`; `E2E_SSHD` overrides.
 The agent's socket is a temp path, never `~/.bitwarden-ssh-agent.sock`.
 
+## Onboarding
+
+The tests run without onboarding prompts, so they do not dismiss them:
+
+- The extension and desktop builds set the `suppressOnboarding` flag, from `config/e2e.json` in
+  each app (`build:e2e:chrome`, `build:e2e:firefox` and desktop's `build:e2e`).
+- The web vault can be a deployed one, so `suppressOnboarding` in `src/web/onboarding.ts` turns
+  on the server setting `suppressOnboardingInterstitials` in the config the page receives. The
+  `test` fixtures in `src/web/fixtures.ts` and `src/seeder/fixtures.ts` call it for their pages.
+
+When a new prompt blocks a test, make the prompt respect the switch:
+
+- A prompt that opens after login checks `suppressOnboardingInterstitials` in
+  `ConfigService.serverSettings$`, which the flag turns on.
+- A prompt in the extension or desktop that opens before login checks
+  `flagEnabled("suppressOnboarding")`.
+
 ## Firefox extension
 
 The browser suite has two Playwright projects: `chromium` and `firefox`. `test:e2e:browser`

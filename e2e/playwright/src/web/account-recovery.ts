@@ -17,8 +17,6 @@ import { PlanType, SingleOrganizationScene } from "../seeder/scenes/single-organ
 import { seededAccount, SingleUserScene } from "../seeder/scenes/single-user.scene";
 import { UserLoginCipherScene } from "../seeder/scenes/user-login-cipher.scene";
 
-import { skipOnboardingDialogs } from "./onboarding";
-
 const MEMBERS_OPTIONS_BUTTON = (organizationUserId: string) =>
   `#members-v2_button_options-${organizationUserId}`;
 const MEMBERS_EDIT_MENU_ITEM = (organizationUserId: string) =>
@@ -266,7 +264,6 @@ export async function newMemberPage(newPage: () => Promise<Page>): Promise<Page>
  * member to change it, before it opens the vault.
  */
 export async function logInAfterAccountRecovery(page: Page, account: Account): Promise<void> {
-  await skipOnboardingDialogs(page);
   await openLoginPage(page);
   await new LoginPage(page).logIn(account);
   await page.waitForURL(CHANGE_PASSWORD_URL, { timeout: CHANGE_PASSWORD_TIMEOUT_MS });

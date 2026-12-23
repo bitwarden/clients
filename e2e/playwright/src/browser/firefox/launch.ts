@@ -22,7 +22,7 @@ function addonId(): string {
   const id: string | undefined = manifest.browser_specific_settings?.gecko?.id;
 
   if (id == null) {
-    throw new Error("The extension build is not a Firefox build; run build:prod:firefox first.");
+    throw new Error("The extension build is not a Firefox build; run build:e2e:firefox first.");
   }
 
   return id;

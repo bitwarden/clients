@@ -4,6 +4,7 @@ import { CURRENT_ACCOUNT_BUTTON } from "../browser/account-switcher";
 import { popupUrl, reachLoginPage, reopenPopup, watchShutdown } from "../browser/fixtures";
 import { enableFlags, FeatureFlag } from "../feature-flags";
 import { LoginPage, logInToWebVault } from "../login";
+import { newWebVaultPage } from "../web/fixtures";
 
 // The popup redirects to a tab route (/tabs/vault or /tabs/current) once unlocked.
 export const EXTENSION_VAULT_URL = /#\/tabs\//;
@@ -63,7 +64,7 @@ export async function logInToExtension(
 
 /** Logs in to the web vault in a new tab. Open it after the extension started, for its content script. */
 export async function logInToWeb(context: BrowserContext, flags: FeatureFlag[]): Promise<Page> {
-  const tab = await context.newPage();
+  const tab = await newWebVaultPage(context);
   await logInToWebVault(tab);
   await enableFlags(tab, flags);
 
