@@ -34,7 +34,14 @@
   </div>
 
   <div bitDialogContent>
-    <h2 bitDialogTitleContainer bitTypography="h2" data-testid="premium-trial-welcome-title">
+    <!-- The negative margin gives back the width the dialog's border takes; without it the title
+         wraps in a popup of the default width. -->
+    <h2
+      bitDialogTitleContainer
+      bitTypography="h2"
+      class="-tw-me-1"
+      data-testid="premium-trial-welcome-title"
+    >
       {{ "premiumTrialWelcomeTitle" | i18n }}
     </h2>
     <p bitTypography="body2" class="tw-m-0 tw-text-muted" data-testid="premium-trial-welcome-body">
