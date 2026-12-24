@@ -56,7 +56,7 @@ export const USER_ENVIRONMENT_KEY = new UserKeyDefinition<EnvironmentState>(
   ENVIRONMENT_DISK,
   "environment",
   {
-    deserializer: EnvironmentState.fromJSON,
+    deserializer: (obj) => (obj == null ? null : EnvironmentState.fromJSON(obj)),
     clearOn: ["logout"],
   },
 );
