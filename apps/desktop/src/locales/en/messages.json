@@ -7639,45 +7639,33 @@
       }
     }
   },
-  "confirmPasskeyRegistrationMfaMacOS": {
-    "message": "create a new $RPID$ passkey for $USERNAME$. $RPID$ is requesting this check for MFA",
-    "description": "Prompt for the user to create a passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so the first sentence should omit capitalization and the final sentence should omit ending punctuation.",
+  "confirmPasskeyRegistrationMacOS": {
+    "message": "save a passkey for $RPID$",
+    "description": "Prompt for the user to create a passkey. Shown in the macOS password sheet as \"Bitwarden is trying to {message}.\", so it should omit capitalization and ending punctuation. Bitwarden's own panel already shows the account and why the site asks.",
     "placeholders": {
       "rpId": {
         "content": "$1",
         "example": "example.com"
-      },
-      "username": {
-        "content": "$2",
-        "example": "user@acme.com"
       }
     }
   },
-  "confirmPasskeyOverwriteMfaMacOS": {
-    "message": "overwrite a $RPID$ passkey for $USERNAME$. $RPID$ is requesting this check for MFA",
-    "description": "Prompt for the user to overwrite an existing passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so the first sentence should omit capitalization and the final sentence should omit ending punctuation.",
+  "confirmPasskeyOverwriteMacOS": {
+    "message": "replace the passkey for $RPID$",
+    "description": "Prompt for the user to overwrite an existing passkey. Shown in the macOS password sheet as \"Bitwarden is trying to {message}.\", so it should omit capitalization and ending punctuation. Bitwarden's own panel already shows the account and why the site asks.",
     "placeholders": {
       "rpId": {
         "content": "$1",
         "example": "example.com"
-      },
-      "username": {
-        "content": "$2",
-        "example": "user@acme.com"
       }
     }
   },
-  "confirmPasskeyAssertionMfaMacOS": {
-    "message": "sign in as $USERNAME$ with your $RPID$ passkey. $RPID$ is requesting this check for MFA",
-    "description": "Prompt for the user to use a passkey. Shown in macOS Touch ID prompt as \"Bitwarden is trying to {message}.\", so the first sentence should omit capitalization and the final sentence should omit ending punctuation.",
+  "confirmPasskeyAssertionMacOS": {
+    "message": "sign in to $RPID$",
+    "description": "Prompt for the user to use a passkey. Shown in the macOS password sheet as \"Bitwarden is trying to {message}.\", so it should omit capitalization and ending punctuation. Bitwarden's own panel already shows the account and why the site asks.",
     "placeholders": {
       "rpId": {
         "content": "$1",
         "example": "example.com"
-      },
-      "username": {
-        "content": "$2",
-        "example": "user@acme.com"
       }
     }
   },
