@@ -4,28 +4,13 @@ import { PolicyService } from "@bitwarden/common/admin-console/abstractions/poli
 import { DeviceType } from "@bitwarden/common/enums";
 import { SessionTimeoutTypeService } from "@bitwarden/common/key-management/session-timeout";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { BiometricStateService, KeyService } from "@bitwarden/key-management";
 import { SessionTimeoutSettingsComponentService } from "@bitwarden/key-management-ui";
-import { AutoUnlockService } from "@bitwarden/unlock";
 
-import {
-  SETTINGS_STORY_META,
-  SettingsStoryOptions,
-  settingsStory,
-  stored,
-} from "../settings-story";
+import { SETTINGS_STORY_META, SettingsStoryOptions, settingsStory } from "../settings-story";
 
 /** Mocks of the services the Security page's sections use. */
 function securityProviders() {
-  const promptAutomatically = stored(true);
   return [
-    {
-      provide: BiometricStateService,
-      useValue: {
-        promptAutomatically$: () => promptAutomatically.$,
-        setPromptAutomatically: (value: boolean) => promptAutomatically.set(value),
-      },
-    },
     {
       provide: SessionTimeoutTypeService,
       useValue: {
@@ -47,8 +32,6 @@ function securityProviders() {
         ),
       deps: [I18nService, SessionTimeoutTypeService, PolicyService],
     },
-    { provide: KeyService, useValue: {} },
-    { provide: AutoUnlockService, useValue: {} },
   ];
 }
 
@@ -79,6 +62,15 @@ export const MacOS: Story = securityStory();
 export const Windows: Story = securityStory({ device: DeviceType.WindowsDesktop });
 
 export const Linux: Story = securityStory({ device: DeviceType.LinuxDesktop });
+
+/** With a PIN set, "lock with master password on restart" shows under the PIN unlock switch. */
+export const WithPin: Story = securityStory({ unlock: { pinSet: true } });
+
+/** With a PIN and Windows Hello, the PIN and biometric restart settings both show. */
+export const WindowsWithPin: Story = securityStory({
+  device: DeviceType.WindowsDesktop,
+  unlock: { pinSet: true },
+});
 
 /** A policy removes PIN unlock and biometrics aren't supported, so only Session timeout shows. */
 export const WithoutUnlockMethods: Story = securityStory({
