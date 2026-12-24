@@ -208,11 +208,103 @@ describe("ShadowHostHydrationTracker", () => {
       tracker.noteAddedNodes([buildMutation([widget])]);
       jest.advanceTimersByTime(500);
 
-      expect(checkSpy).toHaveBeenCalledWith(expect.any(Array), mutationObserver);
+      expect(checkSpy).toHaveBeenCalledWith(expect.any(Array), mutationObserver, []);
     });
   });
 
   describe("late hydration", () => {
+    it("retries the host without probing the same light DOM on every timer tick", () => {
+      customElements.define("large-layout", class extends HTMLElement {});
+      const host = document.createElement("large-layout");
+      host.innerHTML = "<section><div><span>text</span></div></section>".repeat(200);
+      document.body.appendChild(host);
+      const lookup = jest.fn((_node: Element): ShadowRoot | null => null);
+      jest.replaceProperty(globalThis, "chrome", {
+        ...chrome,
+        dom: { openOrClosedShadowRoot: lookup },
+      } as typeof chrome);
+
+      tracker.noteAddedNodes([buildMutation([host])]);
+      jest.advanceTimersByTime(500);
+      expect(lookup).toHaveBeenCalledTimes(601);
+      lookup.mockClear();
+
+      // Three retries at 500, 1000, 2000 ms. Only the custom element is awaiting hydration.
+      jest.advanceTimersByTime(3500);
+      expect(lookup).toHaveBeenCalledTimes(3);
+      expect(lookup.mock.calls).toEqual([[host], [host], [host]]);
+    });
+
+    it("still finds a late closed root on a nested host and observes its shadow children", () => {
+      customElements.define("outer-layout", class extends HTMLElement {});
+      customElements.define("inner-login", class extends HTMLElement {});
+      const outer = document.createElement("outer-layout");
+      const inner = document.createElement("inner-login");
+      outer.appendChild(inner);
+      document.body.appendChild(outer);
+      const roots = new WeakMap<Element, ShadowRoot>();
+      jest.replaceProperty(globalThis, "chrome", {
+        ...chrome,
+        dom: { openOrClosedShadowRoot: (node: Element) => roots.get(node) ?? null },
+      } as typeof chrome);
+
+      tracker.noteAddedNodes([buildMutation([outer])]);
+      jest.advanceTimersByTime(500);
+      const login = inner.attachShadow({ mode: "closed" });
+      roots.set(inner, login);
+      const fieldHost = document.createElement("div");
+      login.appendChild(fieldHost);
+      const fields = fieldHost.attachShadow({ mode: "closed" });
+      roots.set(fieldHost, fields);
+      fields.appendChild(document.createElement("input"));
+      jest.advanceTimersByTime(500);
+
+      expect(requestPageDetailsUpdate).toHaveBeenCalledTimes(1);
+      expect(domQueryService["knownShadowRoots"]).toEqual(new Set([login, fields]));
+      expect(tracker["hostsAwaitingShadowRoot"].has(outer)).toBe(true);
+      expect(tracker["hostsAwaitingShadowRoot"].has(inner)).toBe(false);
+    });
+
+    it("probes a tracked host once when an added ancestor already covers it", () => {
+      customElements.define("moved-widget", class extends HTMLElement {});
+      const host = document.createElement("moved-widget");
+      document.body.appendChild(host);
+      tracker.reconcileFromScan(new Set([host]));
+      const section = document.createElement("section");
+      section.appendChild(host);
+      document.body.appendChild(section);
+      const lookup = jest.fn((_node: Element): ShadowRoot | null => null);
+      jest.replaceProperty(globalThis, "chrome", {
+        ...chrome,
+        dom: { openOrClosedShadowRoot: lookup },
+      } as typeof chrome);
+
+      tracker.noteAddedNodes([buildMutation([section])]);
+      tracker["runScan"]();
+
+      expect(lookup.mock.calls).toEqual([[section], [host]]);
+      expect(tracker["hostsAwaitingShadowRoot"].has(host)).toBe(true);
+    });
+
+    it("scans a newly added subtree under a host that is also due for retry", () => {
+      customElements.define("pending-layout", class extends HTMLElement {});
+      const host = document.createElement("pending-layout");
+      document.body.appendChild(host);
+      tracker.reconcileFromScan(new Set([host]));
+
+      const section = document.createElement("section");
+      const fieldHost = document.createElement("div");
+      const shadow = fieldHost.attachShadow({ mode: "open" });
+      shadow.appendChild(document.createElement("input"));
+      section.appendChild(fieldHost);
+      host.appendChild(section);
+      tracker.noteAddedNodes([buildMutation([section])]);
+      jest.advanceTimersByTime(500);
+
+      expect(domQueryService["knownShadowRoots"].has(shadow)).toBe(true);
+      expect(requestPageDetailsUpdate).toHaveBeenCalledTimes(1);
+    });
+
     it("re-scans a custom element that attaches its shadow root after the candidate window", () => {
       // Defined-but-lazy proxy (Stencil-style): exercises the polling path.
       customElements.define("lazy-login", class extends HTMLElement {});
