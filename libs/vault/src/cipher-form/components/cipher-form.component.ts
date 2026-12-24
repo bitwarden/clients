@@ -45,7 +45,11 @@ import {
 } from "@bitwarden/components";
 
 import { CipherFormConfig } from "../abstractions/cipher-form-config.service";
-import { CipherFormService } from "../abstractions/cipher-form.service";
+import {
+  CipherFormService,
+  SaveCancelledError,
+  ServerUnreachableError,
+} from "../abstractions/cipher-form.service";
 import { CipherForm, CipherFormContainer } from "../cipher-form-container";
 import { CipherFormCacheService } from "../services/default-cipher-form-cache.service";
 
@@ -99,6 +103,8 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
   @ViewChild(BitSubmitDirective)
   private bitSubmit: BitSubmitDirective;
   private destroyRef = inject(DestroyRef);
+  /** Aborted when the form is closed, so that a pending save does not go through afterwards. */
+  private readonly closed = new AbortController();
   private _firstInitialized = false;
 
   /**
@@ -380,7 +386,9 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
     private cipherFormCacheService: CipherFormCacheService,
     private cipherArchiveService: CipherArchiveService,
     private accountService: AccountService,
-  ) {}
+  ) {
+    this.destroyRef.onDestroy(() => this.closed.abort());
+  }
 
   /**
    * Counts the number of invalid fields in a form group.
@@ -449,12 +457,26 @@ export class CipherFormComponent implements AfterViewInit, OnInit, OnChanges, Ci
 
     let savedCipher: CipherView;
     try {
-      savedCipher = await this.addEditFormService.saveCipher(this.updatedCipherView, this.config);
+      savedCipher = await this.addEditFormService.saveCipher(
+        this.updatedCipherView,
+        this.config,
+        this.closed.signal,
+      );
     } catch (e) {
       if (e instanceof RestrictedCipherWriteError) {
         this.toastService.showToast({
           variant: "error",
           message: this.i18nService.t("restrictedItemChangeRefused"),
+        });
+        return;
+      }
+      if (e instanceof SaveCancelledError) {
+        return;
+      }
+      if (e instanceof ServerUnreachableError) {
+        this.toastService.showToast({
+          variant: "error",
+          message: this.i18nService.t("serverUnreachableItemNotSaved"),
         });
         return;
       }
