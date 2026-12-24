@@ -1,7 +1,5 @@
 import { MasterPasswordSalt } from "@bitwarden/common/key-management/master-password/types/master-password.types";
 import { OrganizationId, UserId } from "@bitwarden/common/types/guid";
-// eslint-disable-next-line no-restricted-imports
-import { KdfConfig } from "@bitwarden/legacy-crypto";
 
 export const _SetInitialPasswordUserType = {
   /**
@@ -45,7 +43,6 @@ export const SetInitialPasswordUserType: Readonly<{
 export interface SetInitialPasswordTdeUserWithPermissionCredentials {
   newPassword: string;
   salt: MasterPasswordSalt;
-  kdfConfig: KdfConfig;
   newPasswordHint: string;
   orgSsoIdentifier: string;
   orgId: OrganizationId;
@@ -55,7 +52,6 @@ export interface SetInitialPasswordTdeUserWithPermissionCredentials {
 export interface SetInitialPasswordTdeOffboardingCredentials {
   newPassword: string;
   salt: MasterPasswordSalt;
-  kdfConfig: KdfConfig;
   newPasswordHint: string;
 }
 
