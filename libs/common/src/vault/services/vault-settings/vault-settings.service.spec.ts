@@ -45,4 +45,24 @@ describe("VaultSettingsService", () => {
       expect(result).toBe(true);
     });
   });
+
+  describe("clickItemsToAutofillVaultView$", () => {
+    it("defaults to true when no value is stored", async () => {
+      const result = await firstValueFrom(service.clickItemsToAutofillVaultView$);
+      expect(result).toBe(true);
+    });
+
+    it("emits false after setClickItemsToAutofillVaultView(false)", async () => {
+      await service.setClickItemsToAutofillVaultView(false);
+      const result = await firstValueFrom(service.clickItemsToAutofillVaultView$);
+      expect(result).toBe(false);
+    });
+
+    it("emits true after setClickItemsToAutofillVaultView(true)", async () => {
+      await service.setClickItemsToAutofillVaultView(false);
+      await service.setClickItemsToAutofillVaultView(true);
+      const result = await firstValueFrom(service.clickItemsToAutofillVaultView$);
+      expect(result).toBe(true);
+    });
+  });
 });

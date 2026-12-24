@@ -45,6 +45,7 @@ import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/ciphe
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { RevealedCipherService } from "@bitwarden/common/vault/abstractions/revealed-cipher.service";
 import { TotpService } from "@bitwarden/common/vault/abstractions/totp.service";
+import { VaultSettingsService } from "@bitwarden/common/vault/abstractions/vault-settings/vault-settings.service";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { AttachmentView } from "@bitwarden/common/vault/models/view/attachment.view";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
@@ -273,6 +274,8 @@ type StoryArgs = {
   loading: boolean;
   /** When true, the current tab is blocklisted: autofill is disabled and the section is retitled. */
   currentUriIsBlocked?: boolean;
+  /** When false (and the setting flag is on), autofill rows view on click and show a Fill chip. */
+  clickItemsToAutofill?: boolean;
   /** When true, render as if in the sidebar so the autofill section shows the refresh control. */
   inSidebar?: boolean;
   /** Filters to restore into the chips on story load — ids, matching what `restoreFilters$` emits. */
@@ -554,9 +557,18 @@ const buildProviders = (args: StoryArgs) => {
       provide: ConfigService,
       useValue: {
         // Shared components outside the Vault team's code still read `vfo1-foundation`, so it
-        // reports on, as it is in production.
-        getFeatureFlag$: (flag: FeatureFlag) => of(flag === FeatureFlag.VFO1Foundation),
+        // reports on, as it is in production. The click-items-to-autofill setting flag is on so
+        // the stories can exercise both setting states.
+        getFeatureFlag$: (flag: FeatureFlag) =>
+          of(
+            flag === FeatureFlag.VFO1Foundation ||
+              flag === FeatureFlag.PM41453_ClickItemsToAutofillSetting,
+          ),
       },
+    },
+    {
+      provide: VaultSettingsService,
+      useValue: { clickItemsToAutofillVaultView$: of(args.clickItemsToAutofill ?? true) },
     },
     {
       provide: I18nService,
@@ -986,6 +998,24 @@ export const CollapsedSections: Story = {
         filteredCiphers: [...AUTOFILL_CIPHERS, ...FAVORITE_CIPHERS, ...ALL_ITEM_CIPHERS],
         loading: false,
         collapsedSections: ["favorites", "allItems"],
+      }),
+    }),
+  ],
+  render: () => ({
+    template: `<div class="tw-flex tw-flex-col" style="height: 500px"><app-vault-popup-list-table></app-vault-popup-list-table></div>`,
+  }),
+};
+
+// The click-to-autofill setting is off: rows open the item on click and show a standalone Fill chip.
+export const ClickToAutofillOff: Story = {
+  decorators: [
+    applicationConfig({
+      providers: buildProviders({
+        autoFillCiphers: AUTOFILL_CIPHERS,
+        favoriteCiphers: FAVORITE_CIPHERS,
+        filteredCiphers: [...AUTOFILL_CIPHERS, ...FAVORITE_CIPHERS, ...ALL_ITEM_CIPHERS],
+        loading: false,
+        clickItemsToAutofill: false,
       }),
     }),
   ],
