@@ -123,12 +123,13 @@
   }
 
   app-root > #loading {
+    /* Fill the popup body, including its minimum height during startup. */
+    position: absolute;
+    inset: 0;
     display: flex;
     text-align: center;
     justify-content: center;
     align-items: center;
-    height: 100%;
-    width: 100%;
 
     @apply tw-text-fg-body-subtle;
   }
