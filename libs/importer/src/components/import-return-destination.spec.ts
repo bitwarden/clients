@@ -31,7 +31,7 @@ describe("resolveImportReturnDestination", () => {
     );
     expect(result).toEqual({
       returnUrl: "/organizations/x/access-intelligence?source=import",
-      returnLabel: "goToAccessIntelligence",
+      returnLabel: "goToAccessIntelligenceV2",
     });
   });
 
