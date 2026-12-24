@@ -1,0 +1,15 @@
+{
+  "name": "@bitwarden/e2e-selenium",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Selenium end-to-end suite for the browser extension in Safari.",
+  "license": "GPL-3.0",
+  "type": "module",
+  "scripts": {
+    "test:safari": "node --test --test-concurrency=1 \"tests/safari/**/*.e2e.ts\""
+  },
+  "devDependencies": {
+    "@types/selenium-webdriver": "4.35.7",
+    "selenium-webdriver": "4.49.0"
+  }
+}
