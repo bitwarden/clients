@@ -187,6 +187,7 @@ export class SettingsDialogComponent implements OnInit {
   protected readonly supportsBiometric = signal(false);
   protected readonly showEnableAutotype = signal(false);
   protected readonly showEnableAutotypeGa = signal(false);
+  protected readonly autotypeLocked = signal(false);
   protected readonly featureBasedUpgradePaths = toSignal(
     this.configService.getFeatureFlag$(FeatureFlag.PM42214_FeatureBasedUpgradePaths),
     { initialValue: false },
@@ -375,6 +376,7 @@ export class SettingsDialogComponent implements OnInit {
             this.form.controls.enableAutotype.enable(); // MVP, delete with PM-41067
             this.form.controls.enableAutotypeGa.enable();
           }
+          this.autotypeLocked.set(this.form.controls.enableAutotypeGa.disabled);
         });
     }
 
