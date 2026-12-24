@@ -198,6 +198,31 @@ describe("PermissionsPolicyBackground", () => {
       ).not.toThrow();
     });
 
+    it("allows a same-origin sign-in frame to delegate get to a cross-origin provider", async () => {
+      const { orchestrator, send, chromes } = captureMessageListener();
+      const feature = "publickey-credentials-get";
+      const site = "https://shop.example";
+      const provider = "https://login.example";
+      const frames = [
+        { frameId: 0, parentFrameId: -1, url: site + "/" },
+        { frameId: 1, parentFrameId: 0, url: site + "/checkout" },
+        { frameId: 2, parentFrameId: 1, url: provider + "/signin" },
+      ];
+      chromes.webNavigationGetAllFrames.mockImplementation((_, callback) => callback(frames));
+
+      void send(
+        validReport([{ src: frames[1].url, allow: `${feature} ${site}`, srcdoc: false }]),
+        senderWith(1, 0),
+      );
+      await expect(orchestrator.isFeatureAllowedForFrame(1, 2, feature)).resolves.toBe(false);
+
+      void send(
+        validReport([{ src: frames[2].url, allow: `${feature} ${provider}`, srcdoc: false }]),
+        senderWith(1, 1),
+      );
+      await expect(orchestrator.isFeatureAllowedForFrame(1, 2, feature)).resolves.toBe(true);
+    });
+
     it("records valid reports and exposes them through the gate", async () => {
       const chromes = createChromes();
       const orchestrator = new PermissionsPolicyBackground(

@@ -81,12 +81,9 @@ export function getEffectiveAllowlist(
  * DECLARED policy after parsing, where `self` denotes the declaring document's
  * own origin.
  *
- * Why: the delegation algorithm evaluates ancestor policies against the
- * ORIGINAL requesting origin (a descendant's). Without resolution, a `self`
- * token in an ancestor's declared policy would be interpreted as matching the
- * descendant's origin — leaking through what should be a same-origin
- * restriction. Resolving to explicit origins at build time keeps the resolver
- * semantics uniform: `self` never crosses a frame boundary.
+ * The resolver checks a parent's declared policy against both the parent's
+ * origin and the direct child's origin. In both checks, `self` must refer to
+ * the parent.
  *
  * Container policies (from the iframe `allow=` attribute) are already
  * pre-resolved by the allow-attribute parser (which knows both origins), so
