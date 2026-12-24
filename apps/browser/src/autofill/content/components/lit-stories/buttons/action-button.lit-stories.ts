@@ -17,7 +17,7 @@ export default {
     width: { control: "number", min: 10, max: 100, step: 1 },
   },
   args: {
-    buttonText: "Click Me",
+    buttonText: "Chromatic fork test",
     disabled: false,
     isLoading: false,
     theme: ThemeTypes.Light,
