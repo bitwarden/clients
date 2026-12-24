@@ -29,6 +29,7 @@ import { PopupPageComponent } from "../../../platform/popup/layout/popup-page.co
 
 import { HealthIntroComponent } from "./components/health-intro/health-intro.component";
 import { HealthOverviewComponent } from "./components/health-overview/health-overview.component";
+import { HealthPasskeySectionComponent } from "./components/health-passkey-section/health-passkey-section.component";
 import { HealthScanErrorComponent } from "./components/health-scan-error/health-scan-error.component";
 import { HealthScanningComponent } from "./components/health-scanning/health-scanning.component";
 import { HealthAccessService } from "./services/health-access.service";
@@ -57,6 +58,7 @@ const HEALTH_UPGRADE_NUDGE_OPTIONS: PremiumUpgradeNudgeOptions = {
     I18nPipe,
     HealthIntroComponent,
     HealthOverviewComponent,
+    HealthPasskeySectionComponent,
     HealthScanningComponent,
     HealthScanErrorComponent,
   ],

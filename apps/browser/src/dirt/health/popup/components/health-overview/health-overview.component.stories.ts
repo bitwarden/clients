@@ -39,7 +39,7 @@ export default {
               yourVaultRiskIsHigh: "Your vault risk is high",
               yourVaultIsHealthy: "Your vault is healthy",
               passwordsNeedFixing: "__$1__ of __$2__ passwords need fixing",
-              risksIdentified: "Risks identified",
+              healthPasswordsSection: "Passwords",
               upgradeToViewPasswords: "Upgrade to view passwords",
               premiumSubscriptionRequired: "Premium subscription required",
               categoryHealthy: "No items need attention",

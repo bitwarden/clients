@@ -84,6 +84,7 @@ export enum FeatureFlag {
   PasskeyLoginReportOrganizations = "inno-passkey-directory-report-organizations",
   AccessIntelligenceAdoptionUxImprovements = "pm-34723-access-intelligence-adoption-ux-improvements",
   BrowserExtensionHealthReport = "pm-35928-premium-user-health-reports",
+  PM35248_BrowserPasskeyReport = "pm-35248-browser-passkey-report",
   HealthReportExclusions = "pm-39196-health-report-exclusions",
   AccessIntelligencePerformanceAtScale = "pm-43231-access-intelligence-performance-at-scale",
 
@@ -170,6 +171,7 @@ export const DefaultFeatureFlagValue = {
   [FeatureFlag.PasskeyLoginReportOrganizations]: FALSE,
   [FeatureFlag.AccessIntelligenceAdoptionUxImprovements]: FALSE,
   [FeatureFlag.BrowserExtensionHealthReport]: FALSE,
+  [FeatureFlag.PM35248_BrowserPasskeyReport]: FALSE,
   [FeatureFlag.HealthReportExclusions]: FALSE,
   [FeatureFlag.AccessIntelligencePerformanceAtScale]: FALSE,
 

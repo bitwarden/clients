@@ -132,7 +132,7 @@ describe("HealthOverviewComponent", () => {
     await initComponent(new VaultHealthReportView({ totalCount: 100, atRiskCount: 10 }));
 
     expect(fixture.nativeElement.querySelector("bit-section-header")).not.toBeNull();
-    expect(text()).toContain("risksIdentified");
+    expect(text()).toContain("healthPasswordsSection");
   });
 
   it("renders the three categories in Exposed, Weak, Reused order", async () => {
