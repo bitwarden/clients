@@ -2,7 +2,7 @@
   "name": "@bitwarden/e2e-selenium",
   "version": "0.0.0",
   "private": true,
-  "description": "Selenium end-to-end suite for the browser extension in Safari.",
+  "description": "Selenium end-to-end tests in TypeScript.",
   "license": "GPL-3.0",
   "type": "module",
   "scripts": {

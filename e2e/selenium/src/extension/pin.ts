@@ -1,4 +1,4 @@
-import { byTestId, type PageDriver } from "./page.ts";
+import { byTestId, type PageDriver } from "../page.ts";
 
 const ACCOUNT_SECURITY_ROUTE = "#/account-security";
 const VAULT_ROUTE = "#/tabs/vault";

@@ -1,8 +1,6 @@
 import { By } from "selenium-webdriver";
 import type { WebDriver, WebElement } from "selenium-webdriver";
 
-import { ensureFocus } from "./safari/focus.ts";
-
 const TIMEOUT_MS = 15_000;
 const CLICK_EFFECT_MS = 700;
 
@@ -10,12 +8,18 @@ export function byTestId(id: string): By {
   return By.css(`[data-testid="${id}"]`);
 }
 
-/** Selenium does not wait for elements by itself, so page helpers go through these. */
+/**
+ * Finds elements and interacts with them once they are ready, which Selenium does not wait for by
+ * itself. Page helpers take this instead of a `WebDriver`.
+ */
 export class PageDriver {
   readonly driver: WebDriver;
+  private readonly beforeInput: () => Promise<void>;
 
-  constructor(driver: WebDriver) {
+  /** @param beforeInput - Runs before each click and key press, for a browser that needs preparation. */
+  constructor(driver: WebDriver, beforeInput: () => Promise<void> = async () => {}) {
     this.driver = driver;
+    this.beforeInput = beforeInput;
   }
 
   async isPresent(locator: By): Promise<boolean> {
@@ -38,16 +42,16 @@ export class PageDriver {
   }
 
   async type(locator: By, text: string): Promise<void> {
-    await ensureFocus(this.driver);
+    await this.beforeInput();
     await (await this.visible(locator)).sendKeys(text);
   }
 
   async click(locator: By): Promise<void> {
-    await ensureFocus(this.driver);
+    await this.beforeInput();
     await (await this.visible(locator)).click();
   }
 
-  /** Clicks until `done`: Safari can drop a click while the page is still moving. */
+  /** Clicks until `done`: a click can get lost while the page is still moving. */
   async clickUntil(locator: By, done: () => Promise<boolean>): Promise<void> {
     await this.driver.wait(
       async () => {
@@ -55,7 +59,7 @@ export class PageDriver {
           return true;
         }
 
-        await ensureFocus(this.driver);
+        await this.beforeInput();
         const element = await this.findVisible(locator);
         // The element can go away between the lookup and the click.
         await element?.click().catch(() => {});
@@ -67,7 +71,7 @@ export class PageDriver {
     );
   }
 
-  /** Hash routing: navigates in place, without reloading the popup. */
+  /** Hash routing: navigates in place, without reloading the page. */
   async navigate(route: string): Promise<void> {
     await this.driver.executeScript("window.location.hash = arguments[0]", route);
   }

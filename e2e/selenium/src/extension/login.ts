@@ -1,7 +1,7 @@
 import { By } from "selenium-webdriver";
 
-import type { Account } from "./credentials.ts";
-import { byTestId, type PageDriver } from "./page.ts";
+import type { Account } from "../credentials.ts";
+import { byTestId, type PageDriver } from "../page.ts";
 
 export const VAULT_URL = /#\/tabs\//;
 
@@ -21,7 +21,7 @@ const SAVE_ENVIRONMENT_BUTTON = By.css('self-hosted-env-config-dialog button[typ
 const ANNOUNCEMENT_CLOSE_BUTTON = By.id("new-experience-dialog_button_close");
 const ANNOUNCEMENT_TIMEOUT_MS = 5_000;
 
-/** Logs in to `server` from a fresh install, ending on the vault. */
+/** Logs in to `server` from the popup of a fresh install, ending on the vault. */
 export async function logIn(page: PageDriver, { email, password, server }: Account): Promise<void> {
   await page.clickUntil(FIRST_RUN_LOG_IN_BUTTON, () => page.isVisible(EMAIL_INPUT));
 

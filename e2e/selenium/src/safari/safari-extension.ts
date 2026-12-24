@@ -6,7 +6,10 @@ import type { WebDriver } from "selenium-webdriver";
 import type { Executor } from "selenium-webdriver/http.js";
 import { Command } from "selenium-webdriver/lib/command.js";
 
+import { PageDriver } from "../page.ts";
 import { RESULTS_DIR } from "../paths.ts";
+
+import { ensureFocus } from "./focus.ts";
 
 const POPUP_PATH = "/popup/index.html";
 const POPUP_TIMEOUT_MS = 15_000;
@@ -15,10 +18,13 @@ const INSTALL_EXTENSION = "installExtension";
 
 /** The extension in a Safari automation window, driven through safaridriver. */
 export class SafariExtension {
-  readonly driver: WebDriver;
+  /** The page of the extension's popup. */
+  readonly page: PageDriver;
+  private readonly driver: WebDriver;
 
   private constructor(driver: WebDriver) {
     this.driver = driver;
+    this.page = new PageDriver(driver, () => ensureFocus(driver));
   }
 
   /** Starts Safari with the unpacked extension in `buildDir`, on its popup. */

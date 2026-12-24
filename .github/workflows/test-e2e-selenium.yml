@@ -1,5 +1,5 @@
-# Runs the Selenium suite (e2e/selenium/) in Safari against the usdev environment, on demand or by
-# labeling a PR "ci:km-e2e-tests". Fork PRs get no secrets, so they are skipped.
+# Runs the Selenium tests (e2e/selenium/) against the usdev environment, on demand or by labeling a
+# PR "ci:km-e2e-tests". Fork PRs get no secrets, so they are skipped.
 
 name: Test E2E Selenium (usdev)
 
@@ -21,7 +21,7 @@ jobs:
       github.event_name != 'pull_request'
       || (github.event.pull_request.head.repo.full_name == github.repository
         && github.event.label.name == 'ci:km-e2e-tests')
-    # The image enables safaridriver. The suite needs Safari 26 or later.
+    # The image enables safaridriver. The tests need Safari 26 or later.
     runs-on: macos-15
     timeout-minutes: 45
     permissions:
@@ -76,7 +76,7 @@ jobs:
       - name: Log out from Azure
         uses: bitwarden/gh-actions/azure-logout@main
 
-      - name: Run Selenium suite
+      - name: Run Safari tests
         env:
           E2E_EMAIL: ${{ steps.get-kv-secrets.outputs.KM-E2E-USDEV-EMAIL }}
           E2E_PASSWORD: ${{ steps.get-kv-secrets.outputs.KM-E2E-USDEV-PASSWORD }}
