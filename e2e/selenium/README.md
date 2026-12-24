@@ -18,7 +18,7 @@ A failed test leaves a screenshot in `e2e/selenium/test-results/`.
 
 ## Layout
 
-- `tests/<browser>/**/*.e2e.ts`: The tests. They use Node's test runner (`node:test`).
+- `tests/<client>/<browser>/**/*.e2e.ts`: The tests. They use Node's test runner (`node:test`).
 - `src/page.ts`: `PageDriver`, which waits for elements before it uses them. Selenium does not.
 - `src/extension/`: Page helpers for the extension's popup.
 - `src/safari/`: Starts Safari with the extension.

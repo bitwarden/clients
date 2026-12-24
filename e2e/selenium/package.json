@@ -6,7 +6,7 @@
   "license": "GPL-3.0",
   "type": "module",
   "scripts": {
-    "test:safari": "node --test --test-concurrency=1 \"tests/safari/**/*.e2e.ts\""
+    "test:safari": "node --test --test-concurrency=1 \"tests/browser/safari/**/*.e2e.ts\""
   },
   "devDependencies": {
     "@types/selenium-webdriver": "4.35.7",
