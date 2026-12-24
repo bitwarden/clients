@@ -68,10 +68,12 @@ const nudgeStory = ({
   content,
   client,
   selfHosted = false,
+  closeButton = false,
 }: {
   content: ContentSet;
   client: ClientType;
   selfHosted?: boolean;
+  closeButton?: boolean;
 }): Story => {
   const data: PremiumUpgradeNudgeDialogData = {
     options: content.options,
@@ -91,7 +93,7 @@ const nudgeStory = ({
             provide: DialogRef,
             useValue: {
               close: action("DialogRef.close"),
-              disableClose: client === ClientType.Browser,
+              disableClose: client === ClientType.Browser && !closeButton,
             },
           },
           {
@@ -135,6 +137,16 @@ const fileSendExtension: ContentSet = {
   messages: {
     fileSendNudgeTitle: "Send files without the risk",
     fileSendNudgeDescription:
+      "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments.",
+  },
+};
+
+const longTitle: ContentSet = {
+  options: { titleKey: "longTitleNudgeTitle", descriptionKey: "longTitleNudgeDescription" },
+  messages: {
+    longTitleNudgeTitle:
+      "Send sensitive files like tax returns, contracts, and IDs securely without the risk of email attachments",
+    longTitleNudgeDescription:
       "Send files like tax returns, contracts, and IDs securely — and skip the risky email attachments.",
   },
 };
@@ -237,6 +249,15 @@ const premiumReports: ContentSet = {
   },
 };
 
+const healthExtension: ContentSet = {
+  options: { titleKey: "healthNudgeTitle", descriptionKey: "healthNudgeDescription" },
+  messages: {
+    healthNudgeTitle: "Find and fix risky passwords",
+    healthNudgeDescription:
+      "Health reports scan your vault and flag the exposed, weak, and reused passwords so you can fix them.",
+  },
+};
+
 const autotype: ContentSet = {
   options: {
     titleKey: "autotypeUpgradeTitle",
@@ -270,7 +291,7 @@ export default {
   parameters: {
     design: {
       type: "figma",
-      url: "https://www.figma.com/design/l0zlI2VvIU7gPe4MD0mMSH/?node-id=3230-52559",
+      url: "https://www.figma.com/design/l0zlI2VvIU7gPe4MD0mMSH/?node-id=0-1",
     },
     docs: {
       description: {
@@ -309,6 +330,7 @@ export const FileSendExtension = nudgeStory({
   content: fileSendExtension,
   client: ClientType.Browser,
 });
+export const FileSendExtensionDark = dark(FileSendExtension);
 export const FileSendExtensionSelfHosted = nudgeStory({
   content: fileSendExtension,
   client: ClientType.Browser,
@@ -316,6 +338,7 @@ export const FileSendExtensionSelfHosted = nudgeStory({
 });
 
 export const FileSendWeb = nudgeStory({ content: fileSendWebDesktop, client: ClientType.Web });
+export const FileSendWebDark = dark(FileSendWeb);
 export const FileSendWebSelfHosted = nudgeStory({
   content: fileSendWebDesktop,
   client: ClientType.Web,
@@ -326,6 +349,7 @@ export const FileSendDesktop = nudgeStory({
   content: fileSendWebDesktop,
   client: ClientType.Desktop,
 });
+export const FileSendDesktopDark = dark(FileSendDesktop);
 export const FileSendDesktopSelfHosted = nudgeStory({
   content: fileSendWebDesktop,
   client: ClientType.Desktop,
@@ -420,4 +444,13 @@ export const PremiumReportsSelfHosted = nudgeStory({
   content: premiumReports,
   client: ClientType.Web,
   selfHosted: true,
+});
+
+export const LongTitleWeb = nudgeStory({ content: longTitle, client: ClientType.Web });
+export const LongTitleExtension = nudgeStory({ content: longTitle, client: ClientType.Browser });
+
+export const HealthExtension = nudgeStory({
+  content: healthExtension,
+  client: ClientType.Browser,
+  closeButton: true,
 });
