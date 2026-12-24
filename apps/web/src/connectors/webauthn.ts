@@ -3,7 +3,9 @@
 import {
   b64Decode,
   buildMobileDeeplinkUriFromParam,
+  desktopBundleOrigin,
   getQsParam,
+  isDesktopBundleParent,
   isKnownCloudOrigin,
   navigateToUrl,
   resolvePostMessageOrigin,
@@ -241,8 +243,12 @@ function onMessage() {
     "message",
     (event) => {
       const isFileParent = parentUrl && parentUrl.startsWith("file:");
-      const expectedOrigin =
-        !isFileParent && isKnownCloudOrigin() ? window.location.origin : parentOrigin;
+      let expectedOrigin = parentOrigin;
+      if (!isFileParent && isKnownCloudOrigin()) {
+        expectedOrigin = isDesktopBundleParent(parentUrl)
+          ? desktopBundleOrigin
+          : window.location.origin;
+      }
       if (
         expectedOrigin &&
         (!event.origin || event.origin === "" || event.origin !== expectedOrigin)

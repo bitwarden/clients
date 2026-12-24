@@ -230,6 +230,23 @@ describe("common connector utilities", () => {
         );
       });
 
+      it("preserves a bw-desktop-file://bundle parent URL for desktop compatibility", () => {
+        setLocation("vault.bitwarden.com", "https://vault.bitwarden.com");
+        expect(resolvePostMessageOrigin("bw-desktop-file://bundle/index.html")).toBe(
+          "bw-desktop-file://bundle/index.html",
+        );
+      });
+
+      it.each([
+        "other-app://bundle/index.html",
+        "bw-desktop-file-evil://bundle/index.html",
+        "bw-desktop-file://evil/index.html",
+        "bw-desktop-file://bundle.evil/index.html",
+      ])("returns window.location.origin for a %s parent", (parentUrl) => {
+        setLocation("vault.bitwarden.com", "https://vault.bitwarden.com");
+        expect(resolvePostMessageOrigin(parentUrl)).toBe("https://vault.bitwarden.com");
+      });
+
       it("returns window.location.origin when parent URL is null", () => {
         setLocation("vault.bitwarden.com", "https://vault.bitwarden.com");
         expect(resolvePostMessageOrigin(null)).toBe("https://vault.bitwarden.com");

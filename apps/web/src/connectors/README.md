@@ -57,6 +57,13 @@ for both web vault and desktop.
 6. `WebAuthnIFrame.parseMessage()` splits the pipe-delimited message and invokes the registered `successCallback`, `errorCallback`, or `infoCallback` (`webauthn-iframe.ts`)
 7. Parent can send `"stop"` / `"start"` messages to pause and resume the WebAuthn attempt (`webauthn.ts`, `webauthn-iframe.ts`)
 
+On Bitwarden-managed domains the connector posts to, and accepts messages from, its own origin
+instead of the `parent` URL. Desktop parents are the exception: a `file:` or
+`bw-desktop-file://bundle` parent URL stays the target of the messages above
+(`resolvePostMessageOrigin()`, `common.ts`).
+For a `bw-desktop-file://bundle` parent, `"stop"` / `"start"` are accepted from that origin
+(`webauthn.ts`).
+
 ### Browser Extension / Firefox Fallback Callback
 
 Firefox cannot use WebAuthn inside an extension iframe, so `WebAuthnIFrame` opens
