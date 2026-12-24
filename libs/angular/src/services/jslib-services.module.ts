@@ -1312,7 +1312,7 @@ const safeProviders: SafeProvider[] = [
   safeProvider({
     provide: EncryptService,
     useClass: EncryptServiceImplementation,
-    deps: [CryptoFunctionServiceAbstraction, LogService, LOG_MAC_FAILURES],
+    deps: [LogService, LOG_MAC_FAILURES],
   }),
   safeProvider({
     provide: EventUploadServiceAbstraction,
