@@ -493,7 +493,37 @@ describe("StripeService", () => {
       mockStripeInstance.confirmCardSetup.mockResolvedValue({ error });
 
       await expect(service.setupCardPaymentMethod(instanceId, clientSecret)).rejects.toEqual(error);
-      expect(logService.error).toHaveBeenCalledWith(error);
+      expect(logService.error).toHaveBeenCalledWith("Stripe card setup failed.", {
+        type: undefined,
+        code: undefined,
+        message: "Card declined",
+      });
+    });
+
+    it("should log and throw only the type, code and message when setup fails", async () => {
+      const error = {
+        type: "card_error",
+        code: "card_declined",
+        message: "Your card was declined.",
+        decline_code: "insufficient_funds",
+        setup_intent: { id: "seti_123", client_secret: clientSecret },
+        payment_method: { id: "pm_123", card: { last4: "4242" } },
+      };
+      mockStripeInstance.confirmCardSetup.mockResolvedValue({ error });
+
+      const expected = {
+        type: "card_error",
+        code: "card_declined",
+        message: "Your card was declined.",
+      };
+      await expect(service.setupCardPaymentMethod(instanceId, clientSecret)).rejects.toStrictEqual(
+        expected,
+      );
+      expect(logService.error).toHaveBeenCalledWith("Stripe card setup failed.", expected);
+      const logged = JSON.stringify(logService.error.mock.calls);
+      expect(logged).not.toContain(clientSecret);
+      expect(logged).not.toContain("pm_123");
+      expect(logged).not.toContain("4242");
     });
 
     it("should throw error if status is not succeeded", async () => {
@@ -609,6 +639,31 @@ describe("StripeService", () => {
       await expect(
         service.setupBankAccountPaymentMethod(clientSecret, bankAccount),
       ).rejects.toEqual(error);
+    });
+
+    it("should log and throw only the type, code and message when setup fails", async () => {
+      const error = {
+        type: "invalid_request_error",
+        code: "payment_method_bank_account_invalid",
+        message: "The bank account is invalid.",
+        setup_intent: { id: "seti_456", client_secret: clientSecret },
+        payment_method: { id: "pm_456", us_bank_account: { last4: "6789" } },
+      };
+      mockStripeInstance.confirmUsBankAccountSetup.mockResolvedValue({ error });
+
+      const expected = {
+        type: "invalid_request_error",
+        code: "payment_method_bank_account_invalid",
+        message: "The bank account is invalid.",
+      };
+      await expect(
+        service.setupBankAccountPaymentMethod(clientSecret, bankAccount),
+      ).rejects.toStrictEqual(expected);
+      expect(logService.error).toHaveBeenCalledWith("Stripe bank account setup failed.", expected);
+      const logged = JSON.stringify(logService.error.mock.calls);
+      expect(logged).not.toContain(clientSecret);
+      expect(logged).not.toContain("pm_456");
+      expect(logged).not.toContain("6789");
     });
 
     it("should return payment method ID on success", async () => {

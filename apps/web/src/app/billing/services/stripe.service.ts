@@ -37,6 +37,12 @@ type SetupCardRequest = {
   };
 };
 
+type StripeErrorSummary = {
+  type?: string;
+  code?: string;
+  message?: string;
+};
+
 @Injectable({ providedIn: "root" })
 export class StripeService {
   // Shared/Global - One Stripe client for entire application
@@ -236,8 +242,9 @@ export class StripeService {
 
     const result = await this.stripe.confirmUsBankAccountSetup(clientSecret, request);
     if (result.error || (result.setupIntent && result.setupIntent.status !== "requires_action")) {
-      this.logService.error(result.error);
-      throw result.error;
+      const error = this.summarizeStripeError(result.error);
+      this.logService.error("Stripe bank account setup failed.", error);
+      throw error;
     }
     return result.setupIntent.payment_method as string;
   }
@@ -283,10 +290,25 @@ export class StripeService {
     }
     const result = await this.stripe.confirmCardSetup(clientSecret, request);
     if (result.error || (result.setupIntent && result.setupIntent.status !== "succeeded")) {
-      this.logService.error(result.error);
-      throw result.error;
+      const error = this.summarizeStripeError(result.error);
+      this.logService.error("Stripe card setup failed.", error);
+      throw error;
     }
     return result.setupIntent.payment_method as string;
+  }
+
+  /**
+   * Reduces a Stripe [error]{@link https://docs.stripe.com/js/errors} to its type, code and message.
+   * The full error object carries the SetupIntent (including its client secret) and the payment
+   * method details, which must never be logged, so only the summary is logged and rethrown.
+   */
+  private summarizeStripeError(
+    error: StripeErrorSummary | undefined,
+  ): StripeErrorSummary | undefined {
+    if (!error) {
+      return undefined;
+    }
+    return { type: error.type, code: error.code, message: error.message };
   }
 
   /**

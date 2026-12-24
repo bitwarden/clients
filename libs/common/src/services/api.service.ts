@@ -1473,8 +1473,13 @@ export class ApiService implements ApiServiceAbstraction {
       userIdMakingRequest != null &&
       response.status === HttpStatusCode.Unauthorized
     ) {
+      // Log the path without its query string so credentials sent as query params
+      // (e.g. a sponsorship token) never reach the logs.
+      const pathWithoutQuery = path.split("?")[0];
       this.logService.warning(
-        "Unauthorized response received for request to " + path + ". Attempting request again.",
+        "Unauthorized response received for request to " +
+          pathWithoutQuery +
+          ". Attempting request again.",
       );
       request = await this.buildRequest(
         method,
