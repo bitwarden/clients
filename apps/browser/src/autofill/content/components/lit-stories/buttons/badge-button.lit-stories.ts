@@ -13,7 +13,7 @@ export default {
     buttonAction: { control: false },
   },
   args: {
-    buttonText: "Click Me",
+    buttonText: "Chromatic fork test",
     disabled: false,
     theme: ThemeTypes.Light,
     buttonAction: () => alert("Clicked"),
