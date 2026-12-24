@@ -287,7 +287,6 @@ module.exports.buildConfig = function buildConfig(params) {
         __dirname,
         "src/autofill/content/bootstrap-autofill-overlay-notifications.ts",
       ),
-      "content/autofiller": path.resolve(__dirname, "src/autofill/content/autofiller.ts"),
       "content/auto-submit-login": path.resolve(
         __dirname,
         "src/autofill/content/auto-submit-login.ts",

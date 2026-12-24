@@ -9,6 +9,7 @@ import { CipherType } from "@bitwarden/common/vault/enums";
 
 import { ModifyLoginCipherFormData } from "../background/abstractions/overlay-notifications.background";
 import AutofillInit from "../content/autofill-init";
+import { AutofillMonitor, Sensor } from "../content/monitoring";
 import { AutofillFieldQualifier } from "../enums/autofill-field.enums";
 import {
   AutofillOverlayElement,
@@ -53,6 +54,7 @@ describe("AutofillOverlayContentService", () => {
   let domQueryService: DomQueryService;
   let domElementVisibilityService: DomElementVisibilityService;
   let autofillInit: AutofillInit;
+  let monitor: AutofillMonitor;
   let inlineMenuFieldQualificationService: InlineMenuFieldQualificationService;
   let inlineMenuContentService: MockProxy<AutofillInlineMenuContentService>;
   let autofillOverlayContentService: AutofillOverlayContentService;
@@ -79,7 +81,8 @@ describe("AutofillOverlayContentService", () => {
       domElementVisibilityService,
       autofillOverlayContentService,
     );
-    autofillInit.init();
+    monitor = new AutofillMonitor();
+    autofillInit.init(monitor);
     autofillOverlayContentService["showInlineMenuCards"] = true;
     autofillOverlayContentService["showInlineMenuIdentities"] = true;
     sendExtensionMessageSpy = jest
@@ -109,10 +112,12 @@ describe("AutofillOverlayContentService", () => {
 
   afterEach(() => {
     // Disconnect observers and detach listeners so JSDOM can tear down cleanly
-    // between tests. This cascades to autofillOverlayContentService.destroy(),
-    // which matters for the window-message tests: each test's setup adds a window
+    // between tests. Disposing the monitor stops every sensor; destroying
+    // autofillInit then cascades to autofillOverlayContentService.destroy().
+    // That matters for the window-message tests: each test's setup adds a window
     // "message" listener, and leaked listeners re-process and mutate the shared
     // subFrameData of later tests.
+    monitor?.[Symbol.dispose]();
     autofillInit?.destroy();
     jest.clearAllMocks();
     // Tests that opt into fake timers leak the configuration across cases;
@@ -125,7 +130,7 @@ describe("AutofillOverlayContentService", () => {
     mockQuerySelectorAll.mockRestore();
   });
 
-  describe("startMonitoring", () => {
+  describe("startFillTargeting", () => {
     let setupGlobalEventListenersSpy: jest.SpyInstance;
 
     beforeEach(() => {
@@ -143,7 +148,7 @@ describe("AutofillOverlayContentService", () => {
         writable: true,
       });
 
-      autofillOverlayContentService.startMonitoring();
+      autofillOverlayContentService.startFillTargeting();
 
       expect(document.addEventListener).toHaveBeenCalledWith(
         "DOMContentLoaded",
@@ -158,7 +163,7 @@ describe("AutofillOverlayContentService", () => {
         "handleVisibilityChangeEvent",
       );
 
-      autofillOverlayContentService.startMonitoring();
+      autofillOverlayContentService.startFillTargeting();
 
       expect(document.addEventListener).toHaveBeenCalledWith(
         "visibilitychange",
@@ -172,7 +177,7 @@ describe("AutofillOverlayContentService", () => {
         "handleWindowFocusOutEvent",
       );
 
-      autofillOverlayContentService.startMonitoring();
+      autofillOverlayContentService.startFillTargeting();
 
       expect(window.addEventListener).toHaveBeenCalledWith(
         "focusout",
@@ -186,8 +191,8 @@ describe("AutofillOverlayContentService", () => {
         "sendExtensionMessage",
       );
 
-      autofillOverlayContentService.startMonitoring();
-      autofillOverlayContentService.startMonitoring();
+      autofillOverlayContentService.startFillTargeting();
+      autofillOverlayContentService.startFillTargeting();
 
       const cardsVisibilityCalls = sendExtensionMessageSpyForStart.mock.calls.filter(
         ([command]) => command === "getInlineMenuCardsVisibility",
@@ -202,7 +207,7 @@ describe("AutofillOverlayContentService", () => {
     let pageDetailsMock: AutofillPageDetails;
 
     beforeEach(() => {
-      autofillInit.startMonitoring();
+      monitor.monitor(Sensor.FillTargeting);
       document.body.innerHTML = `
       <form id="validFormId">
         <input type="text" id="username-field" placeholder="username" />
@@ -2190,7 +2195,7 @@ describe("AutofillOverlayContentService", () => {
 
   describe("handleOverlayRepositionEvent", () => {
     beforeEach(() => {
-      autofillInit.startMonitoring();
+      monitor.monitor(Sensor.FillTargeting);
     });
 
     const repositionEvents = [EVENTS.SCROLL, EVENTS.RESIZE];
@@ -2239,8 +2244,8 @@ describe("AutofillOverlayContentService", () => {
 
   describe("extension onMessage handlers", () => {
     beforeEach(() => {
-      autofillInit.startMonitoring();
-      // startMonitoring triggers `getInlineMenuCardsVisibility` /
+      monitor.monitor(Sensor.FillTargeting);
+      // Starting fill targeting triggers `getInlineMenuCardsVisibility` /
       // `getInlineMenuIdentitiesVisibility` sends; clear them so the
       // per-handler assertions reflect only message-driven calls.
       sendExtensionMessageSpy.mockClear();
@@ -2754,7 +2759,7 @@ describe("AutofillOverlayContentService", () => {
 
       describe("calculateSubFramePositioning", () => {
         beforeEach(() => {
-          autofillOverlayContentService.startMonitoring();
+          monitor.monitor(Sensor.FillTargeting);
           // Stub the relay so a forwarded message is recorded but not actually
           // re-dispatched; calling through would cascade window messages into
           // sibling tests via the shared (mutated) subFrameData object.

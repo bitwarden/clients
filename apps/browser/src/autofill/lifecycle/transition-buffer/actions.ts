@@ -11,9 +11,12 @@ function holdsPageTransition(state: TabState): boolean {
   return state === TabState.Cold || state === TabState.WarmUp || state === TabState.CoolDown;
 }
 
-/** Whether this edge retires a held page transition. */
-export function retirePageTransition({ from }: TabEdge): boolean {
-  return !holdsPageTransition(from);
+/**
+ * Whether this edge retires a held page transition. A tab's seed is its creation, not a change that
+ * leaves a state, so a transition held before the tab was known keeps waiting.
+ */
+export function retirePageTransition({ from, cause }: TabEdge): boolean {
+  return cause !== TabEdgeCause.Seed && !holdsPageTransition(from);
 }
 
 /**

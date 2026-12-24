@@ -1,5 +1,7 @@
 import { Subject } from "rxjs";
 
+import { RecentRemovalEvicted, RecentRemovals } from "../recent-removals";
+
 import { TabEvent, TabSignalKind } from "./enums";
 import type { ObservedWindow, TabLifecycleEvent, TabSignal } from "./types";
 
@@ -87,7 +89,23 @@ function diff(
 export class TabSignalReducer implements Disposable {
   private facts: Facts = { windows: new Map(), focusedWindow: undefined };
   private signedIn: boolean | undefined;
+  /**
+   * Tabs injected before the first account observation. They are reported after the next
+   * reconciliation, for the tabs the browser still holds: a removal before the accounts are observed
+   * is not heard.
+   */
+  private readonly injectedBeforeAccounts = new Set<number>();
+  /** The tabs most recently removed, so a late injection into one makes nothing of it. */
+  private readonly removedTabs: RecentRemovals;
   private readonly reported = new Subject<TabSignal>();
+
+  /**
+   * @param onRecentRemovalEvicted - Called when the reducer forgets a removed tab while a late
+   * signal for it could still arrive.
+   */
+  constructor(onRecentRemovalEvicted: RecentRemovalEvicted) {
+    this.removedTabs = new RecentRemovals(onRecentRemovalEvicted);
+  }
 
   /** What follows from each signal, in the order it is to be applied. */
   readonly signals$ = this.reported.asObservable();
@@ -138,6 +156,7 @@ export class TabSignalReducer implements Disposable {
   /** Takes the browser's windows as the facts, and reports what differs from the facts held. */
   reconciled(windows: readonly ObservedWindow[]): void {
     this.apply(factsFrom(windows));
+    this.reportInjectedBeforeAccounts(windows);
   }
 
   tabActivated(tabId: number, windowId: number): boolean {
@@ -156,6 +175,25 @@ export class TabSignalReducer implements Disposable {
     if (tab.active && tab.id !== undefined) {
       this.activate(tab.windowId, tab.id);
     }
+    return true;
+  }
+
+  /**
+   * A frame of the tab had the autofill scripts injected, so the tab holds a page autofill may act
+   * on, whether or not it is active. The tab is made known to the lifecycles. An injection before
+   * the first account observation is held until the reconciliation after it, so the tab is stamped
+   * correctly and is reported only if the browser still holds it. An injection into a recently
+   * removed tab is ignored.
+   */
+  frameInjected(tabId: number): boolean {
+    if (this.removedTabs.has(tabId)) {
+      return true;
+    }
+    if (this.signedIn === undefined) {
+      this.injectedBeforeAccounts.add(tabId);
+      return true;
+    }
+    this.reported.next({ kind: TabSignalKind.Injected, tabId, signedIn: this.signedIn });
     return true;
   }
 
@@ -182,6 +220,8 @@ export class TabSignalReducer implements Disposable {
   }
 
   tabRemoved(tabId: number): boolean {
+    this.removedTabs.add(tabId);
+    this.injectedBeforeAccounts.delete(tabId);
     // The tab is not its window's active tab, and it is not deactivated: its removal ends its
     // machine. Its window waits for the tab the browser activates in its place.
     const windows = new Map(this.facts.windows);
@@ -212,6 +252,20 @@ export class TabSignalReducer implements Disposable {
       focusedWindow: this.facts.focusedWindow === windowId ? undefined : this.facts.focusedWindow,
     });
     return true;
+  }
+
+  /** Reports the held injections of the tabs among `windows`, and forgets every held injection. */
+  private reportInjectedBeforeAccounts(windows: readonly ObservedWindow[]): void {
+    if (this.signedIn === undefined || this.injectedBeforeAccounts.size === 0) {
+      return;
+    }
+    const held = new Set(windows.flatMap((window) => window.tabs ?? []).map((tab) => tab.id));
+    for (const tabId of this.injectedBeforeAccounts) {
+      if (held.has(tabId)) {
+        this.reported.next({ kind: TabSignalKind.Injected, tabId, signedIn: this.signedIn });
+      }
+    }
+    this.injectedBeforeAccounts.clear();
   }
 
   [Symbol.dispose](): void {

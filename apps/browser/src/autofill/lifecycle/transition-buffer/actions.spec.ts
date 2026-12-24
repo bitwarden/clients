@@ -41,6 +41,17 @@ describe("edge predicates", () => {
       expect(retirePageTransition(leaving(from))).toBe(expected);
     });
 
+    it("keeps a held transition when the tab is seeded, since a seed leaves no state", () => {
+      const seed: TabEdge = {
+        from: TabState.Frozen,
+        to: TabState.Cold,
+        cause: TabEdgeCause.Seed,
+        focused: false,
+      };
+
+      expect(retirePageTransition(seed)).toBe(false);
+    });
+
     it("reads the state left, not the one arrived at", () => {
       expect(retirePageTransition(arrivingAt(TabState.Warm, TabState.Cold))).toBe(false);
       expect(retirePageTransition(arrivingAt(TabState.Cold, TabState.Warm))).toBe(true);
@@ -48,8 +59,8 @@ describe("edge predicates", () => {
   });
 
   describe("bufferPageTransition", () => {
-    // Cold and warm are deliberately opposite, and the rows sit next to `isMonitoring`'s so the
-    // contrast is readable: cold buffers without monitoring, warm monitors without buffering.
+    // Cold and warm are deliberately opposite: cold buffers without fill targeting, warm has fill
+    // targeting without buffering.
     const cases: Array<[TabState, boolean]> = [
       [TabState.Frozen, false],
       [TabState.Cold, true],
@@ -106,6 +117,15 @@ describe("buffer actions", () => {
         TabEdgeCause.Login,
         BufferAction.Drop,
       ],
+      // The same endpoints with the opposite outcome: a seed is the tab's creation, not a change
+      // that leaves frozen, so a transition held before the tab was known keeps waiting.
+      [
+        "Frozen → Cold (seed)",
+        TabState.Frozen,
+        TabState.Cold,
+        TabEdgeCause.Seed,
+        BufferAction.Buffer,
+      ],
       // Leaving Warm or Hot cannot normally hold a transition to retire; these rows pin the rule as
       // total, so no edge sequence can carry one through a state that does not hold it.
       ["Warm → Hot (focus)", TabState.Warm, TabState.Hot, TabEdgeCause.Focus, BufferAction.Drop],
@@ -139,6 +159,14 @@ describe("buffer actions", () => {
         TabState.Hot,
         TabEdgeCause.Command,
         BufferAction.Drop,
+      ],
+      // An interaction-driven hot entry resolves, as the settle it cut short would have.
+      [
+        "WarmUp → Hot (interact)",
+        TabState.WarmUp,
+        TabState.Hot,
+        TabEdgeCause.Interact,
+        BufferAction.Resolve,
       ],
       // Leading edge into a non-buffering state retires — logout is dominant.
       [

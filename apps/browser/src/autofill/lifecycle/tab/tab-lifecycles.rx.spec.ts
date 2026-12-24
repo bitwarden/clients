@@ -2,7 +2,6 @@ import { BehaviorSubject, NEVER, of, Subject } from "rxjs";
 
 import { TabEdgeCause, TabState } from "../enums";
 import type { TabEdge } from "../types";
-import { isMonitoring } from "../utils";
 
 import { TabLifecycles } from "./tab-lifecycles";
 import { feedTabLifecycles } from "./tab-lifecycles.rx";
@@ -44,8 +43,10 @@ describe("feedTabLifecycles", () => {
       tabDetached$: NEVER,
       windowFocusChanged$,
       windowRemoved$: NEVER,
+      frameInjected$: NEVER,
       getWindows,
       onReconcileError: jest.fn(),
+      onRecentRemovalEvicted: () => {},
     };
     const surface = new TabLifecycles(timings);
     surface.tabLifecycleChanged$.subscribe((change) => changes.push(change));
@@ -79,7 +80,9 @@ describe("feedTabLifecycles", () => {
     await advance(SETTLE_MS);
 
     expect(changes.map(([tabId, edge]) => [tabId, edge.to])).toEqual([
+      [10, TabState.Cold],
       [10, TabState.WarmUp],
+      [20, TabState.Cold],
       [20, TabState.WarmUp],
       [10, TabState.Hot],
       [20, TabState.Warm],
@@ -96,6 +99,7 @@ describe("feedTabLifecycles", () => {
     await advance(SETTLE_MS);
 
     expect(changes.map(([tabId, edge]) => [tabId, edge.to])).toEqual([
+      [10, TabState.Cold],
       [10, TabState.WarmUp],
       [10, TabState.Hot],
     ]);
@@ -202,7 +206,7 @@ describe("feedTabLifecycles", () => {
     stop();
   });
 
-  it("cools down a tab that is left, and stops monitoring it afterward", async () => {
+  it("cools a tab that is left down to cold, and settles the tab the user moved to", async () => {
     const { stop } = await start([win(1, 10, true)]);
     tabActivated$.next({ tabId: 11, windowId: 1 });
     await advance(SETTLE_MS);
@@ -210,7 +214,7 @@ describe("feedTabLifecycles", () => {
 
     const final = new Map(changes.map(([tabId, edge]) => [tabId, edge]));
     expect(final.get(10)?.to).toBe(TabState.Cold);
-    expect(isMonitoring(final.get(11)!)).toBe(true);
+    expect(final.get(11)?.to).toBe(TabState.Hot);
     stop();
   });
 });
