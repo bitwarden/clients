@@ -4,13 +4,12 @@ import { RouterModule, Routes } from "@angular/router";
 import { canAccessFeature } from "@bitwarden/angular/platform/guard/feature-flag.guard";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { organizationPermissionsGuard } from "@bitwarden/web-vault/app/admin-console/organizations/guards/org-permissions.guard";
-import { organizationRedirectGuard } from "@bitwarden/web-vault/app/admin-console/organizations/guards/org-redirect.guard";
 
 import { AccessAuditComponent } from "./access-audit/access-audit.component";
 import { AccessNameResolverService } from "./access-requests/access-name-resolver.service";
 import { AccessRuleEditComponent } from "./access-rules/access-rule-edit/access-rule-edit.component";
 import { AccessRulesComponent } from "./access-rules/access-rules.component";
-import { pamLandingRoute } from "./pam-landing-route";
+import { pamLandingGuard } from "./pam-landing.guard";
 import { unsavedChangesDialogGuard } from "./unsaved-changes.guard";
 
 const routes: Routes = [
@@ -21,7 +20,7 @@ const routes: Routes = [
       {
         path: "",
         pathMatch: "full",
-        canActivate: [organizationRedirectGuard(pamLandingRoute)],
+        canActivate: [pamLandingGuard],
         // Required to make the auto redirect work, as on the organization route itself.
         children: [],
       },

@@ -406,14 +406,16 @@ because OSS builds do not mount these pages, which is why `organizationRedirectG
 callback inside an injection context.
 
 That lands them on `pam` itself, which is not a page: `pam-landing-route.ts` picks the section
-from there, in the side nav's order, and the index route runs it through the same
-`organizationRedirectGuard`. It replaced a static redirect to `access-rules`, which sent every
+from there, in the side nav's order, and the index route runs it through `pamLandingGuard`
+(`pam-landing.guard.ts`), a thin wrapper over the same `organizationRedirectGuard`. It replaced a static redirect to `access-rules`, which sent every
 member to the one section only the rule permission opens.
 
-Coverage insights is first in the side nav but LAST in `pamLandingRoute`, on purpose: the landing
-function is synchronous and cannot read a feature flag, so leading with Coverage would send every
-member to a closed route while `PamGovernanceCoverage` is off. As the last arm it catches only a member who
-can open nothing else (`AccessReports` alone), and the route's own flag guard still applies.
+Coverage insights is first in the side nav but LAST in `pamLandingRoute`, on purpose: leading with
+it would send every member to Coverage rather than to the section they use most. As the last arm it
+catches only a member who can open nothing else (`AccessReports` alone). `pamLandingRoute` is
+synchronous and cannot read a feature flag, so `pamLandingGuard` reads `PamGovernanceCoverage` and
+passes it in; with the flag off that member lands back in the console, not on a page the route's
+own flag guard would refuse. The wrapper and the `coverageEnabled` argument go with the flag.
 
 `access-requests/access-requests-routing.module.ts` (user-scoped) additionally guards the
 `approvals` tab with `canViewApprovalsGuard`, which redirects a non-approver to
