@@ -55,6 +55,18 @@ for (const { tabs } of apis) {
   });
 }
 
+// Stands in for the "sleep" command of SafariWebExtensionHandler.swift, which the session timeout
+// waits for between two checks. The test build has no Swift app extension to answer it.
+const SLEEP_MS = 10_000;
+const sendNativeMessage = browser.runtime.sendNativeMessage.bind(browser.runtime);
+replace(browser.runtime, "sendNativeMessage", (application, message, callback) => {
+  if (message?.command === "sleep") {
+    setTimeout(() => callback?.(), SLEEP_MS);
+    return;
+  }
+  return sendNativeMessage(application, message, callback);
+});
+
 // safaridriver cannot navigate to extension pages. This also reopens the popup after a lock, which
 // restarts the background page.
 const POPUP_DELAY_MS = 1500;
