@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+import { CommonModule, Location } from "@angular/common";
 import { Component, OnInit, input, output } from "@angular/core";
 import { firstValueFrom } from "rxjs";
 
@@ -10,6 +10,7 @@ import { UserId } from "@bitwarden/common/types/guid";
 import { UserKey } from "@bitwarden/common/types/key";
 import { AsyncActionsModule, ButtonModule, DialogService } from "@bitwarden/components";
 
+import { LockComponentService, UnlockOptions } from "../services/lock-component.service";
 import { WebAuthnPrfUnlockService } from "../services/webauthn-prf-unlock.service";
 
 // eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
@@ -55,6 +56,8 @@ import { WebAuthnPrfUnlockService } from "../services/webauthn-prf-unlock.servic
 })
 export class UnlockViaPrfComponent implements OnInit {
   readonly formButton = input<boolean>(false);
+  /** The `prf` part of the unlock options. `popoutOnClick` decides what a click does. */
+  readonly prfOptions = input.required<UnlockOptions["prf"]>();
   readonly unlockSuccess = output<UserKey>();
 
   unlocking = false;
@@ -67,6 +70,8 @@ export class UnlockViaPrfComponent implements OnInit {
     private dialogService: DialogService,
     private i18nService: I18nService,
     private logService: LogService,
+    private lockComponentService: LockComponentService,
+    private location: Location,
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -74,6 +79,18 @@ export class UnlockViaPrfComponent implements OnInit {
     if (activeAccount?.id) {
       this.userId = activeAccount.id;
       this.isAvailable = await this.webAuthnPrfUnlockService.isPrfUnlockAvailable(this.userId);
+
+      // A popout opened by the passkey click carries autoStartPrf=true (see
+      // ExtensionLockComponentService.popOutBrowserExtension). Start webauthn without a second click.
+      const path = this.location.path();
+      if (this.isAvailable && path.includes("autoStartPrf=true")) {
+        // This button is re-created when the user switches unlock method or account, and neither
+        // may start the passkey again, so remove the param before starting. Do not remove it with a
+        // router navigation: the extension popup rebuilds this component on every navigation, which
+        // would drop the user key of the unlock started here.
+        this.location.replaceState(path.replace(/[?&]autoStartPrf=true/, ""));
+        await this.unlockViaPrf();
+      }
     }
   }
 
@@ -85,6 +102,13 @@ export class UnlockViaPrfComponent implements OnInit {
     this.unlocking = true;
 
     try {
+      if (this.prfOptions().popoutOnClick) {
+        // The security key prompt would close this window and lose the unlock result, so the
+        // user completes the unlock in the popout instead.
+        await this.lockComponentService.popOutBrowserExtension();
+        return;
+      }
+
       const userKey = await this.webAuthnPrfUnlockService.unlockVaultWithPrf(this.userId);
       this.unlockSuccess.emit(userKey);
     } catch (error) {
