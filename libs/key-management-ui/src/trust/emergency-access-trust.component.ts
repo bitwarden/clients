@@ -5,6 +5,7 @@ import { FormBuilder, FormsModule, ReactiveFormsModule } from "@angular/forms";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import {
   AsyncActionsModule,
   ButtonModule,
@@ -15,8 +16,7 @@ import {
   LinkModule,
   TypographyModule,
 } from "@bitwarden/components";
-// eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { PureCrypto } from "@bitwarden/sdk-internal";
 
 type EmergencyAccessTrustDialogData = {
   /** display name of the user */
@@ -53,20 +53,17 @@ export class EmergencyAccessTrustComponent implements OnInit {
   constructor(
     @Inject(DIALOG_DATA) protected params: EmergencyAccessTrustDialogData,
     private formBuilder: FormBuilder,
-    private legacyCompatKeyService: LegacyCompatKeyService,
     private logService: LogService,
     private dialogRef: DialogRef<boolean, EmergencyAccessTrustComponent>,
   ) {}
 
   async ngOnInit() {
     try {
-      const fingerprint = await this.legacyCompatKeyService.getFingerprint(
+      await SdkLoadService.Ready;
+      this.fingerprint = PureCrypto.calculate_fingerprint(
         this.params.userId,
         this.params.publicKey,
       );
-      if (fingerprint != null) {
-        this.fingerprint = fingerprint.join("-");
-      }
     } catch (e) {
       this.logService.error(e);
     }
