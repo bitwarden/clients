@@ -346,6 +346,15 @@ export class Organization {
     return (this.isAdmin || this.permissions.manageRotation) && this.usePam && !this.isProviderUser;
   }
 
+  /**
+   * Whether the member may open PAM's Coverage insights: Owners, Admins and Custom members holding
+   * `AccessReports`, in a PAM-enabled organization. Excludes providers, whom {@link isAdmin} counts
+   * as Owners.
+   */
+  get canAccessCoverage() {
+    return this.usePam && this.canAccessReports && !this.isProviderUser;
+  }
+
   get canManageUsers() {
     return this.isAdmin || this.permissions.manageUsers;
   }

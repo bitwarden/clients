@@ -1,0 +1,22 @@
+<bit-card class="tw-flex tw-flex-col tw-gap-4" aria-hidden="true">
+  <div class="tw-flex tw-items-center tw-justify-between tw-gap-4">
+    <bit-skeleton
+      class="tw-h-10 tw-w-full tw-max-w-sm"
+      data-testid="coverage-table-skeleton-search"
+    ></bit-skeleton>
+    <bit-skeleton
+      class="tw-h-10 tw-w-24 tw-shrink-0"
+      data-testid="coverage-table-skeleton-export"
+    ></bit-skeleton>
+  </div>
+  @for (row of rows; track row) {
+    <div class="tw-grid tw-grid-cols-4 tw-gap-4 tw-py-2" data-testid="coverage-table-skeleton-row">
+      @for (width of columns; track $index) {
+        <bit-skeleton-text
+          [class]="width"
+          data-testid="coverage-table-skeleton-cell"
+        ></bit-skeleton-text>
+      }
+    </div>
+  }
+</bit-card>

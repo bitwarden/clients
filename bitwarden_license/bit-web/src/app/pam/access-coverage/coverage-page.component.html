@@ -1,0 +1,21 @@
+<app-header [title]="'pamCoverageOverview' | i18n">
+  <div slot="subtitle">{{ "pamCoverageSubtitle" | i18n }}</div>
+</app-header>
+
+<div class="tw-sr-only" role="status" aria-live="polite" data-testid="coverage-loading-status">
+  {{ "pamCoverageLoading" | i18n }}
+</div>
+
+<div class="tw-flex tw-flex-col tw-gap-8">
+  <!-- One section per insight, so more can be added alongside this one. -->
+  <section class="tw-flex tw-flex-col tw-gap-6" aria-busy="true" data-testid="coverage-section">
+    <app-pam-coverage-tiles-skeleton />
+
+    <div class="tw-flex tw-flex-col tw-gap-2" aria-hidden="true">
+      <bit-skeleton class="tw-h-6 tw-w-48"></bit-skeleton>
+      <bit-skeleton-text class="tw-w-96 tw-max-w-full"></bit-skeleton-text>
+    </div>
+
+    <app-pam-coverage-table-skeleton />
+  </section>
+</div>

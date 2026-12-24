@@ -65,6 +65,11 @@ requester's leasing flow, and the approver's inbox. Gated behind `FeatureFlag.Pa
 - `rotation/`, the Admin Console's rotation pages at `rotation` (access connectors and
   managed credentials), lazy-loaded from `rotation.routes.ts` behind
   `FeatureFlag.PamAccessConnector`.
+- `access-coverage/`, the Admin Console's Coverage insights page at `access-coverage`, titled
+  "Overview" in the design while the side nav item reads "Coverage insights". Behind
+  `FeatureFlag.PamGovernance` and `Organization.canAccessCoverage` (`usePam` + `canAccessReports`,
+  never a provider user), so a Custom member holding only `AccessReports` reaches it. It renders
+  only its loading skeleton so far (`coverage-tiles-skeleton`, `coverage-table-skeleton`).
 - `cipher-view-banner/`, the requester's entry point on an open gated cipher (it lives in
   `bit-pam-components`, with each state's card under `cards/`, the form in `request-access-form/`,
   the popup's sheet around it in `request-access-sheet/`, and the human path's window picker in
@@ -365,8 +370,10 @@ bind `NoopRevealedCipherService`, and `provide-pam.ts` overrides it with `PamRev
 `canAccessFeature(FeatureFlag.Pam)`; `access-rules` additionally requires
 `organizationPermissionsGuard((org) => org.canManageAccessRules)`, `audit`
 `organizationPermissionsGuard((org) => org.usePam && org.canAccessEventLogs && !org.isProviderUser)`,
-and `rotation` both `canAccessFeature(FeatureFlag.PamAccessConnector)` and
-`organizationPermissionsGuard((org) => org.canManageRotation)`.
+`rotation` both `canAccessFeature(FeatureFlag.PamAccessConnector)` and
+`organizationPermissionsGuard((org) => org.canManageRotation)`, and `access-coverage` both
+`canAccessFeature(FeatureFlag.PamGovernance)` and
+`organizationPermissionsGuard((org) => org.canAccessCoverage)`.
 
 Routed edit pages take `canDeactivate: [unsavedChangesDialogGuard]` (`unsaved-changes.guard.ts`)
 and implement `HasUnsavedChangesDialog`: `unsavedChanges()` returns `false`, `true` for the
@@ -401,6 +408,11 @@ That lands them on `pam` itself, which is not a page: `pam-landing-route.ts` pic
 from there, in the side nav's order, and the index route runs it through the same
 `organizationRedirectGuard`. It replaced a static redirect to `access-rules`, which sent every
 member to the one section only the rule permission opens.
+
+Coverage insights is first in the side nav but LAST in `pamLandingRoute`, on purpose: the landing
+function is synchronous and cannot read a feature flag, so leading with Coverage would send every
+member to a closed route while `PamGovernance` is off. As the last arm it catches only a member who
+can open nothing else (`AccessReports` alone), and the route's own flag guard still applies.
 
 `access-requests/access-requests-routing.module.ts` (user-scoped) additionally guards the
 `approvals` tab with `canViewApprovalsGuard`, which redirects a non-approver to

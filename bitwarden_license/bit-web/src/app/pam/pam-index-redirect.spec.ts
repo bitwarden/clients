@@ -50,6 +50,7 @@ const routes: Routes = [
           { path: "access-rules", component: BlankComponent },
           { path: "audit", component: BlankComponent },
           { path: "rotation", component: BlankComponent },
+          { path: "access-coverage", component: BlankComponent },
         ],
       },
       { path: "vault", component: BlankComponent },
@@ -97,6 +98,12 @@ describe("the PAM index route", () => {
   it("sends a rotation admin to the rotation pages, not the rules list they cannot open", async () => {
     expect(await navigate(member({ manageRotation: true }))).toBe(
       "/organizations/org-id/pam/rotation",
+    );
+  });
+
+  it("sends a member holding only AccessReports to Coverage insights", async () => {
+    expect(await navigate(member({ accessReports: true }))).toBe(
+      "/organizations/org-id/pam/access-coverage",
     );
   });
 

@@ -36,6 +36,24 @@ describe("pamLandingRoute", () => {
     expect(pamLandingRoute(member({ manageRotation: true }))).toBe("rotation");
   });
 
+  it("lands a member holding only AccessReports on Coverage insights", () => {
+    expect(pamLandingRoute(member({ accessReports: true }))).toBe("access-coverage");
+  });
+
+  it("lands an AccessReports member nowhere when the organization does not use PAM", () => {
+    const reader = member({ accessReports: true });
+    reader.usePam = false;
+    expect(pamLandingRoute(reader)).toBeUndefined();
+  });
+
+  it("keeps Coverage insights behind every other section", () => {
+    expect(pamLandingRoute(member({ accessReports: true, accessEventLogs: true }))).toBe("audit");
+    expect(pamLandingRoute(member({ accessReports: true, manageRotation: true }))).toBe("rotation");
+    expect(pamLandingRoute(member({ accessReports: true, manageAccessRules: true }))).toBe(
+      "access-rules",
+    );
+  });
+
   it("prefers the rules list when a member holds more than one", () => {
     expect(pamLandingRoute(member({ manageAccessRules: true, manageRotation: true }))).toBe(
       "access-rules",

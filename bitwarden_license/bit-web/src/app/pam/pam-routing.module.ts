@@ -26,6 +26,16 @@ const routes: Routes = [
         children: [],
       },
       {
+        path: "access-coverage",
+        canActivate: [
+          canAccessFeature(FeatureFlag.PamGovernance),
+          organizationPermissionsGuard((org) => org.canAccessCoverage),
+        ],
+        data: { titleId: "pamCoverageInsights" },
+        loadComponent: () =>
+          import("./access-coverage/coverage-page.component").then((m) => m.CoveragePageComponent),
+      },
+      {
         path: "audit",
         canActivate: [
           organizationPermissionsGuard(

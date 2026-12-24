@@ -14,5 +14,10 @@ export function pamLandingRoute(organization: Organization): string | undefined 
   if (organization.canManageRotation) {
     return "rotation";
   }
+  // Last, so it only catches a member who can open nothing else (AccessReports alone). The route's
+  // own feature-flag guard still applies; this function has no way to read a flag.
+  if (organization.canAccessCoverage) {
+    return "access-coverage";
+  }
   return undefined;
 }

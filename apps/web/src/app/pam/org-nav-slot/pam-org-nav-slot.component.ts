@@ -30,6 +30,13 @@ export class PamOrgNavSlotComponent {
     this.configService.getFeatureFlag$(FeatureFlag.PamAccessConnector),
     { initialValue: false },
   );
+  private readonly coverageEnabled = toSignal(
+    this.configService.getFeatureFlag$(FeatureFlag.PamGovernance),
+    { initialValue: false },
+  );
+  protected readonly showCoverage = computed(
+    () => this.pamEnabled() && this.coverageEnabled() && this.organization().canAccessCoverage,
+  );
   protected readonly showAccessRules = computed(
     () => this.pamEnabled() && this.organization().canManageAccessRules,
   );
@@ -44,6 +51,7 @@ export class PamOrgNavSlotComponent {
     () => this.pamEnabled() && this.rotationEnabled() && this.organization().canManageRotation,
   );
   protected readonly showPam = computed(
-    () => this.showAccessRules() || this.showAuditLog() || this.showRotation(),
+    () =>
+      this.showCoverage() || this.showAccessRules() || this.showAuditLog() || this.showRotation(),
   );
 }
