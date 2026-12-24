@@ -1,6 +1,7 @@
 import { createServer, Server } from "http";
 import { AddressInfo } from "net";
 
+import "https-proxy-agent";
 import { mock } from "jest-mock-extended";
 
 import { NodeApiService } from "./node-api.service";
