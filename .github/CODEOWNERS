@@ -325,7 +325,8 @@ apps/desktop/native-messaging-test-runner/package-lock.json  @bitwarden/team-pla
 
 # Claude related files
 .claude/                           @bitwarden/team-ai-sme @bitwarden/tech-leads
-e2e/dotnet/.claude/                @bitwarden/team-ai-sme @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
+e2e/dotnet/.claude/                @bitwarden/team-ai-sme @bitwarden/tech-leads @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
+e2e/dotnet/CLAUDE.md               @bitwarden/team-ai-sme @bitwarden/tech-leads @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
 .github/workflows/respond.yml      @bitwarden/team-ai-sme
 .github/workflows/review-code.yml  @bitwarden/team-ai-sme
 .github/workflows/sdlc-sdk-update-evaluate.yml  @bitwarden/team-ai-sme @bitwarden/team-platform-dev

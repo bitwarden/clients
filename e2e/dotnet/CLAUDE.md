@@ -66,26 +66,11 @@ Preserve existing attributes through refactors. They drive test-tracking and CI 
 
 Most tests run on every target and stay ungated. Gate a test **only** when it needs a capability, using `[RequiresCapability(...)]`. Mechanics and valid values: [test-examples.md](.claude/skills/e2e-dotnet-test-writing/references/test-examples.md).
 
-## Rules
-
-In `.claude/rules/`. Claude Code loads them on demand: rules 03, 05 and 08 whenever Claude works in `e2e/dotnet/`, and the others when it reads a C# file that matches their `paths:`.
-
-- [01 Code style](.claude/rules/e2e-dotnet-01-code-style.md)
-- [02 Test design](.claude/rules/e2e-dotnet-02-test-design.md)
-- [03 Search first](.claude/rules/e2e-dotnet-03-search-first.md)
-- [04 Element definitions](.claude/rules/e2e-dotnet-04-element-definitions.md)
-- [05 Comments](.claude/rules/e2e-dotnet-05-comments.md)
-- [06 Protocol preference](.claude/rules/e2e-dotnet-06-protocol-preference.md)
-- [07 Test data setup](.claude/rules/e2e-dotnet-07-test-data-setup.md)
-- [08 Silent failures](.claude/rules/e2e-dotnet-08-silent-failures.md)
-- [09 Waits](.claude/rules/e2e-dotnet-09-waits.md)
-- [10 Testmo alignment](.claude/rules/e2e-dotnet-10-testmo-alignment.md)
-
 ## Skills
 
 `e2e-dotnet-automate-plan` / `e2e-dotnet-automate-execute` (new test from Gherkin), `e2e-dotnet-maintain-plan` / `e2e-dotnet-maintain-execute` (update tests for a product PR), `e2e-dotnet-test-writing`, `e2e-dotnet-page-object-maintenance`, `e2e-dotnet-api-maintenance` (Seeder and API wrappers). Agent: `e2e-dotnet-sdet`.
 
-The skills, rules, references and agent live in `e2e/dotnet/.claude/`. Claude Code picks up the skills, rules and `/e2e-dotnet-*` commands once it works with a file here, whether it was started from the repo root or from `e2e/dotnet/`. The agent is found only when Claude starts in `e2e/dotnet/`. The `e2e-dotnet-sdet` agent runs as the main agent: `claude --agent e2e-dotnet-sdet` from `e2e/dotnet/`.
+If the user asks for the full plan-to-test workflow, tell them to start `claude --agent e2e-dotnet-sdet` from `e2e/dotnet/`.
 
 ## On-Demand References
 
