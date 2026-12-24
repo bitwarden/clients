@@ -11,18 +11,10 @@ import {
   PersonalSubscriptionPricingTierIds,
   SubscriptionCadenceIds,
 } from "@bitwarden/common/billing/types/subscription-pricing-tier";
+import { OrganizationKeysService } from "@bitwarden/common/key-management/keys/services/abstractions/organization-keys.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { OrgKey } from "@bitwarden/common/types/key";
 import { SyncService } from "@bitwarden/common/vault/abstractions/sync/sync.service.abstraction";
-// eslint-disable-next-line no-restricted-imports
-import {
-  EncryptService,
-  EncString,
-  LegacyCompatKeyService,
-  SymmetricCryptoKey,
-} from "@bitwarden/legacy-crypto";
 import { Cart } from "@bitwarden/pricing";
-import { UnsignedSharedKeyNamespace } from "@bitwarden/sdk-internal";
 import { UserId } from "@bitwarden/user-core";
 
 import { AccountBillingClient, SubscriberBillingClient } from "../../../../clients";
@@ -56,9 +48,8 @@ export class PremiumOrgUpgradeService {
   constructor(
     private accountBillingClient: AccountBillingClient,
     private subscriberBillingClient: SubscriberBillingClient,
-    private legacyCompatKeyService: LegacyCompatKeyService,
+    private organizationKeysService: OrganizationKeysService,
     private i18nService: I18nService,
-    private encryptService: EncryptService,
     private syncService: SyncService,
     private invoicePreviewService: InvoicePreviewService,
   ) {}
@@ -107,8 +98,8 @@ export class PremiumOrgUpgradeService {
       organizationName,
       organizationKey: encryptionData.key,
       collectionName: encryptionData.collectionCt,
-      publicKey: encryptionData.orgKeys[0],
-      encryptedPrivateKey: encryptionData.orgKeys[1].encryptedString as string,
+      publicKey: encryptionData.publicKey,
+      encryptedPrivateKey: encryptionData.encryptedPrivateKey,
       planTier: productTier,
       cadence: SubscriptionCadenceIds.Annually,
       billingAddress,
@@ -168,27 +159,20 @@ export class PremiumOrgUpgradeService {
   async generateOrganizationEncryptionData(activeUserId: UserId): Promise<{
     key: string;
     collectionCt: string;
-    orgKeys: [string, EncString];
-    orgKey: SymmetricCryptoKey;
+    publicKey: string;
+    encryptedPrivateKey: string;
     activeUserId: UserId;
   }> {
-    const orgKey = await this.legacyCompatKeyService.makeOrgKey<OrgKey>(
+    const keys = await this.organizationKeysService.makeOrganizationKeys(
       activeUserId,
-      UnsignedSharedKeyNamespace.OrganizationKey,
-    );
-    const key = orgKey[0].encryptedString as string;
-    const collection = await this.encryptService.encryptString(
       this.i18nService.t("defaultSharedFolder"),
-      orgKey[1],
     );
-    const collectionCt = collection.encryptedString as string;
-    const orgKeys = await this.legacyCompatKeyService.makeKeyPair(orgKey[1]);
 
     return {
-      key,
-      collectionCt,
-      orgKeys,
-      orgKey: orgKey[1],
+      key: keys.encryptedOrganizationKey,
+      collectionCt: keys.encryptedCollectionName,
+      publicKey: keys.publicKey,
+      encryptedPrivateKey: keys.encryptedPrivateKey,
       activeUserId,
     };
   }
