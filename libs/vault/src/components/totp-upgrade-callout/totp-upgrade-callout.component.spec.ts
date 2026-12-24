@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { By } from "@angular/platform-browser";
 import { mock, MockProxy } from "jest-mock-extended";
 import { BehaviorSubject } from "rxjs";
 
@@ -7,6 +8,7 @@ import { BillingAccountProfileStateService } from "@bitwarden/common/billing/abs
 import { PremiumUpgradeNudgeService } from "@bitwarden/common/billing/abstractions/premium-upgrade-nudge.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { UserId } from "@bitwarden/common/types/guid";
+import { CalloutComponent, LinkComponent } from "@bitwarden/components";
 
 import { TOTP_NUDGE_OPTIONS } from "../../premium-upgrade-nudge-options";
 
@@ -62,6 +64,16 @@ describe("TotpUpgradeCalloutComponent", () => {
       userId,
     );
     expect(query("totp-upgrade-callout")).not.toBeNull();
+  });
+
+  it("uses the accent-primary callout and link variants", () => {
+    render();
+
+    const callout = fixture.debugElement.query(By.directive(CalloutComponent));
+    const link = fixture.debugElement.query(By.directive(LinkComponent));
+
+    expect(callout.componentInstance.type()).toBe("accent-primary");
+    expect(link.componentInstance.linkType()).toBe("accent-primary");
   });
 
   it("is hidden for a Premium user", () => {

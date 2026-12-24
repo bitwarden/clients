@@ -1,10 +1,10 @@
 <popup-page>
   @if (!(hasPremium$ | async)) {
-    <bit-callout [icon]="null">
+    <bit-callout type="accent-primary" [icon]="null">
       {{ "unlockFeaturesWithPremium" | i18n }}
       <button
         bitLink
-        buttonType="primary"
+        linkType="accent-primary"
         class="tw-text-xs"
         type="button"
         (click)="openUpgradeDialog()"

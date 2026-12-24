@@ -1,18 +1,18 @@
 @if (!dismissed()) {
   <bit-callout
     class="[&_aside]:!tw-m-0"
-    type="info"
+    type="accent-primary"
     icon="bwi-premium"
     [title]="'upgradeYourPlan' | i18n"
     (dismiss)="dismiss()"
   >
-    {{ "getAdvancedOnlineSecurityWithBitwardenPremiumCapitalized" | i18n }}
+    {{ "unlockAdvancedProtectionWithBitwardenPremium" | i18n }}
     <button
       slot="end"
       id="upgrade-callout_button_upgrade"
       type="button"
       bitButton
-      buttonType="primary"
+      buttonType="accentPrimary"
       endIcon="bwi-arrow-right"
       (click)="upgrade()"
     >
