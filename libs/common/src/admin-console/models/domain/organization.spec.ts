@@ -397,6 +397,47 @@ describe("Organization", () => {
     });
   });
 
+  describe("canAccessCoverage", () => {
+    beforeEach(() => {
+      data.usePam = true;
+    });
+
+    it("returns true for an admin", () => {
+      data.type = OrganizationUserType.Admin;
+
+      expect(new Organization(data).canAccessCoverage).toBe(true);
+    });
+
+    it("returns true for a custom user holding the reports permission", () => {
+      data.type = OrganizationUserType.Custom;
+      data.permissions.accessReports = true;
+
+      expect(new Organization(data).canAccessCoverage).toBe(true);
+    });
+
+    it("returns false for a custom user without the reports permission", () => {
+      data.type = OrganizationUserType.Custom;
+      data.permissions.accessReports = false;
+      data.permissions.manageAccessRules = true;
+
+      expect(new Organization(data).canAccessCoverage).toBe(false);
+    });
+
+    it("returns false when the organization is not subscribed to PAM", () => {
+      data.type = OrganizationUserType.Owner;
+      data.usePam = false;
+
+      expect(new Organization(data).canAccessCoverage).toBe(false);
+    });
+
+    it("returns false for a provider user managing the organization", () => {
+      data.type = OrganizationUserType.Owner;
+      data.isProviderUser = true;
+
+      expect(new Organization(data).canAccessCoverage).toBe(false);
+    });
+  });
+
   describe("canAccessPrivilegedAccess", () => {
     it("returns true when the organization is subscribed to PAM and the member holds a seat", () => {
       data.usePam = true;

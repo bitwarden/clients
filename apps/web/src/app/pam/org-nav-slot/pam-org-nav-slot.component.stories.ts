@@ -29,6 +29,7 @@ const routes: Routes = [
   {
     path: "pam",
     children: [
+      { path: "access-coverage", component: StoryContentComponent },
       { path: "access-rules", component: StoryContentComponent },
       { path: "audit", component: StoryContentComponent },
       { path: "rotation", component: StoryContentComponent },
@@ -48,17 +49,19 @@ function organization(
   canManageAccessRules: boolean,
   canAccessEventLogs: boolean,
   canManageRotation = canManageAccessRules,
+  canAccessCoverage = false,
 ): Organization {
   return {
     usePam: true,
     canManageAccessRules,
     canAccessEventLogs,
     canManageRotation,
+    canAccessCoverage,
   } as Organization;
 }
 
-function featureFlags(options: { rotationEnabled?: boolean } = {}) {
-  const { rotationEnabled = false } = options;
+function featureFlags(options: { rotationEnabled?: boolean; coverageEnabled?: boolean } = {}) {
+  const { rotationEnabled = false, coverageEnabled = false } = options;
   return moduleMetadata({
     providers: [
       {
@@ -67,7 +70,8 @@ function featureFlags(options: { rotationEnabled?: boolean } = {}) {
           getFeatureFlag$: (flag: FeatureFlag) =>
             of(
               flag === FeatureFlag.Pam ||
-                (rotationEnabled && flag === FeatureFlag.PamAccessConnector),
+                (rotationEnabled && flag === FeatureFlag.PamAccessConnector) ||
+                (coverageEnabled && flag === FeatureFlag.PamGovernanceCoverage),
             ),
         },
       },
@@ -92,6 +96,7 @@ export default {
               pamAccessRules: "Access rules",
               pamAuditLog: "Audit log",
               pamRotation: "Rotation",
+              pamCoverageInsights: "Coverage insights",
               submenu: "submenu",
               toggleCollapse: "toggle collapse",
               toggleSideNavigation: "Toggle side navigation",
@@ -148,4 +153,16 @@ export const AccessRulesOnly: Story = {
 export const RuleAuthorWithoutRotation: Story = {
   decorators: [featureFlags({ rotationEnabled: true })],
   args: { organization: organization(true, true, false) },
+};
+
+/** Every item, in the design's order: Coverage insights first. */
+export const WithCoverage: Story = {
+  decorators: [featureFlags({ rotationEnabled: true, coverageEnabled: true })],
+  args: { organization: organization(true, true, true, true) },
+};
+
+/** Can read reports but holds no other PAM permission, so the group carries Coverage insights alone. */
+export const CoverageOnly: Story = {
+  decorators: [featureFlags({ coverageEnabled: true })],
+  args: { organization: organization(false, false, false, true) },
 };
