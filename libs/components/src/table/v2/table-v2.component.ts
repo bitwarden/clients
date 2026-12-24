@@ -24,6 +24,7 @@ import {
   signal,
   untracked,
   viewChild,
+  viewChildren,
 } from "@angular/core";
 
 import { NoResults } from "@bitwarden/assets/svg";
@@ -88,19 +89,13 @@ function grown(width: string): string {
   return `minmax(${MINMAX_MIN.exec(width)?.[1] ?? width.trim()}, 1fr)`;
 }
 
-/**
- * Fixed heights (px) of group headers when virtualized. Must match the header chrome
- * in {@link BitTableV2Component.groupHeaderClass}.
- */
+/** Minimum heights (px) of group headers when virtualized; enlarged text can grow them. */
 const GROUP_HEADER_HEIGHT = 28;
 const SUBGROUP_HEADER_HEIGHT = 22;
 
 /**
- * Fixed height (px) of a group description when virtualized: two `text-sm` lines (20px
- * each) plus the cell's `tw-pb-2`. Descriptions are consumer-supplied localized strings,
- * so they wrap in narrow tables even where English doesn't — two lines is the allowance,
- * and the cell clamps past it. The strategy never measures, so every description gets
- * this height whether or not it wraps.
+ * Minimum height (px) of a group description when virtualized. Localized descriptions can wrap, so
+ * every description gets two lines, clamped past that, whether or not it wraps.
  */
 const GROUP_DESCRIPTION_HEIGHT = 48;
 
@@ -196,6 +191,16 @@ type RenderItem<T> =
   | { kind: "row"; row: T }
   | { kind: "group"; group: BitRowGroupComponent<T>; count: number; level: number }
   | { kind: "groupDescription"; group: BitRowGroupComponent<T>; level: number };
+
+/**
+ * Default line heights (px) of common row text sizes: rem size × 16px × the 1.5 line-height.
+ * Rendered lines taller than these mean the browser enlarged text.
+ */
+const TEXT_PROBES = [
+  { class: "tw-text-xs", defaultHeight: 18 },
+  { class: "tw-text-sm", defaultHeight: 21 },
+  { class: "tw-text-base", defaultHeight: 24 },
+];
 
 @Component({
   selector: "bit-table-v2",
@@ -320,8 +325,8 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
   readonly selectedChange = output<readonly T[]>();
 
   /**
-   * Fixed row height in pixels. Setting it turns the table into a virtual scroll
-   * viewport; give columns explicit widths, and set {@link height}.
+   * Row height in pixels. Setting it turns the table into a virtual scroll viewport; give columns
+   * explicit widths, and set {@link height}. Rows scale up when the browser enlarges text.
    */
   readonly virtualRowHeight = input<number>();
 
@@ -933,7 +938,7 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
 
   /** Uniform height; `--bit-card-gap` removes the card's own margin. */
   protected readonly listCardHeight = computed(() => {
-    const advance = this.virtualRowHeight();
+    const advance = this.scaledRowHeight();
     return this.isList() && advance != null ? `calc(${advance}px - var(--bit-card-gap))` : null;
   });
 
@@ -1066,7 +1071,7 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
    * Empty until {@link virtualRowHeight} is set.
    */
   protected readonly itemHeights = computed<number[]>(() => {
-    const rowHeight = this.virtualRowHeight();
+    const rowHeight = this.scaledRowHeight();
     if (rowHeight === undefined) {
       return [];
     }
@@ -1075,17 +1080,55 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
         return rowHeight;
       }
       return item.kind === "groupDescription"
-        ? this.groupDescriptionHeight
+        ? this.groupDescriptionHeight()
         : this.headerHeight(item.level);
     });
   });
 
-  /** @see {@link GROUP_DESCRIPTION_HEIGHT} */
-  protected readonly groupDescriptionHeight = GROUP_DESCRIPTION_HEIGHT;
+  protected readonly textProbes = TEXT_PROBES;
 
-  /** Fixed virtualized height for a group header at `level` (0 = top, 1 = subgroup). */
+  private readonly textProbeElements = viewChildren<ElementRef<HTMLElement>>("textProbe");
+
+  /**
+   * How much the browser enlarged text (minimum or default font size), at least 1. Zoom doesn't
+   * change CSS pixels, so it leaves this at 1.
+   */
+  private readonly textScale = signal(1);
+
+  private readonly _measureTextScaleEffect = effect((onCleanup) => {
+    const elements = this.textProbeElements().map((ref) => ref.nativeElement);
+    if (elements.length === 0) {
+      return;
+    }
+    const observer = new ResizeObserver(() => {
+      const growth = elements.map(
+        (el, i) => el.getBoundingClientRect().height / TEXT_PROBES[i].defaultHeight,
+      );
+      this.textScale.set(Math.max(1, ...growth));
+    });
+    elements.forEach((el) => observer.observe(el));
+    onCleanup(() => observer.disconnect());
+  });
+
+  private scaled(height: number): number {
+    return Math.ceil(height * this.textScale());
+  }
+
+  /**
+   * {@link virtualRowHeight}, grown with enlarged text.
+   * @internal
+   */
+  readonly scaledRowHeight = computed(() => {
+    const height = this.virtualRowHeight();
+    return height === undefined ? undefined : this.scaled(height);
+  });
+
+  /** @see {@link GROUP_DESCRIPTION_HEIGHT} */
+  protected readonly groupDescriptionHeight = computed(() => this.scaled(GROUP_DESCRIPTION_HEIGHT));
+
+  /** Virtualized height for a group header at `level` (0 = top, 1 = subgroup). */
   protected headerHeight(level: number): number {
-    return level === 0 ? GROUP_HEADER_HEIGHT : SUBGROUP_HEADER_HEIGHT;
+    return this.scaled(level === 0 ? GROUP_HEADER_HEIGHT : SUBGROUP_HEADER_HEIGHT);
   }
 
   /** Total pixel height of every render item (rows + group headers). */
@@ -1133,7 +1176,7 @@ export class BitTableV2Component<T = unknown, S extends string = never, F = Reco
    * positions rows absolutely, so they contribute no in-flow height.
    */
   protected readonly viewportHeight = computed<string | undefined>(() => {
-    const rowHeight = this.virtualRowHeight();
+    const rowHeight = this.scaledRowHeight();
     if (rowHeight === undefined) {
       return undefined;
     }

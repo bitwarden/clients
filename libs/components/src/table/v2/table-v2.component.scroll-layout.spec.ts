@@ -152,3 +152,41 @@ describe("BitTableV2Component virtual viewport resize", () => {
     expect(observer.disconnected).toBe(true);
   });
 });
+
+describe("BitTableV2Component enlarged text", () => {
+  /** Reports each text probe's height, as a browser would after enlarging text. */
+  function measureProbes(fixture: Awaited<ReturnType<typeof render>>, heights: number[]) {
+    const probes = Array.from(
+      fixture.nativeElement.querySelectorAll("[aria-hidden=true] > div"),
+    ) as HTMLElement[];
+    probes.forEach(
+      (probe, i) => (probe.getBoundingClientRect = () => ({ height: heights[i] }) as DOMRect),
+    );
+    const observer = FakeResizeObserver.instances.find((o) => o.observed.includes(probes[0]))!;
+    observer.callback([], observer as unknown as ResizeObserver);
+    fixture.detectChanges();
+  }
+
+  const rowHeight = (fixture: Awaited<ReturnType<typeof render>>) =>
+    fixture.debugElement
+      .query(By.directive(BitTableV2Component))
+      .injector.get(BitTableV2Component)
+      .scaledRowHeight();
+
+  it("scales rows by the largest text growth", async () => {
+    const fixture = await render();
+
+    // The 12px line grew to 15px (x1.25), more than the others.
+    measureProbes(fixture, [22.5, 21, 24]);
+
+    expect(rowHeight(fixture)).toBe(70);
+  });
+
+  it("keeps `virtualRowHeight` when text is at or below its default size", async () => {
+    const fixture = await render();
+
+    measureProbes(fixture, [15.75, 18.375, 21]);
+
+    expect(rowHeight(fixture)).toBe(56);
+  });
+});

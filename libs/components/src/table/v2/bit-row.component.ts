@@ -49,7 +49,7 @@ export class BitRowComponent {
 
   /** Virtualized rows are positioned by offset, so they must render at exactly the height the scroll strategy assumed. */
   protected readonly fixedHeight = computed(() =>
-    this.isList() ? undefined : this.table?.virtualRowHeight(),
+    this.isList() ? undefined : this.table?.scaledRowHeight(),
   );
 
   /** Row chrome. Grid in both presentations; the rest is `table`-only. */
