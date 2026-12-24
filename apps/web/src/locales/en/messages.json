@@ -11548,6 +11548,12 @@
   "generatePassword": {
     "message": "Generate password"
   },
+  "generateValue": {
+    "message": "Generate value"
+  },
+  "useGeneratedValue": {
+    "message": "Use value"
+  },
   "generatePassphrase": {
     "message": "Generate passphrase"
   },
