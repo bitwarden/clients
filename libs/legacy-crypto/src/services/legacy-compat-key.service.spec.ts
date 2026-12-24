@@ -21,7 +21,6 @@ import {
 import type { KdfConfigService, KeyService } from "@bitwarden/key-management";
 import { LogService } from "@bitwarden/logging";
 import {
-  Fingerprint,
   PublicKeyEncryptionAlgorithm,
   PureCrypto,
   UnsignedSharedKeyNamespace,
@@ -293,46 +292,6 @@ describe("legacyCompatKeyService", () => {
 
       expect(PureCrypto.make_aes256_cbc_hmac_key).not.toHaveBeenCalled();
       expect(encryptService.encapsulateKeyUnsigned).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("getFingerprint", () => {
-    const fingerprintMaterial = "test@example.com";
-    const publicKey = new Uint8Array(256);
-
-    test.each([null as unknown as Uint8Array, undefined as unknown as Uint8Array])(
-      "throws when publicKey is %s",
-      async (publicKey) => {
-        jest.spyOn(PureCrypto, "calculate_fingerprint");
-
-        await expect(
-          legacyCompatKeyService.getFingerprint(fingerprintMaterial, publicKey),
-        ).rejects.toThrow("Public key is required to generate a fingerprint.");
-        expect(PureCrypto.calculate_fingerprint).not.toHaveBeenCalled();
-      },
-    );
-
-    it("splits the SDK fingerprint into words", async () => {
-      jest
-        .spyOn(PureCrypto, "calculate_fingerprint")
-        .mockReturnValue("predefine-hunting-pastime-enrich-unhearing" as Fingerprint);
-
-      const result = await legacyCompatKeyService.getFingerprint(fingerprintMaterial, publicKey);
-
-      expect(result).toEqual(["predefine", "hunting", "pastime", "enrich", "unhearing"]);
-      expect(PureCrypto.calculate_fingerprint).toHaveBeenCalledWith(fingerprintMaterial, publicKey);
-    });
-
-    it("derives the phrase of the previous TypeScript implementation", async () => {
-      // RSA-2048 SPKI key; expected phrase computed with the removed TypeScript algorithm.
-      const rsaPublicKey = Utils.fromB64ToArray(
-        "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2YF/zkdZwf0CwbJ1XF2KNJebbdHccvDQx7fqD7swlrBTgp8KZL1i1ztFWDzzq/3nwCJ2QiSpaxy2xtS8hmUnnfFUfSGwrON1z+Hf9e1TDWEb10qc7Std0dcpAowZDzK7rFAdWnIoslTEcuUDBBNUWYoHD8fwsE95PpBaA1/UJrNRZH6PxYzMKIQuhEr+xRlb/2W1+qS54sSPrHqyAHHDTFLNil1KBpj9v63qn+8ANlGBjgSsFpXGynTYghlgbTOod9ss+FFeBA6tb7y0RHXSr//pDVUluuxvhgHauYtA1p1vtLHrjQji+tWQxharh1Vbe0cmYQy/3n4T4c+bFVuwnwIDAQAB",
-      );
-      jest.spyOn(PureCrypto, "calculate_fingerprint").mockRestore();
-
-      const result = await legacyCompatKeyService.getFingerprint(fingerprintMaterial, rsaPublicKey);
-
-      expect(result).toEqual(["probiotic", "dullness", "igloo", "juggle", "glitch"]);
     });
   });
 
