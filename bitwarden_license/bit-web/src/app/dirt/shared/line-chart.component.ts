@@ -68,6 +68,8 @@ export type ChartConfig = {
   autoSkip?: boolean;
   xMin?: Date | number;
   xMax?: Date | number;
+  yTickPrecision?: number;
+  ySuggestedMax?: number;
 };
 
 @Component({
@@ -174,6 +176,8 @@ export class LineChartComponent implements OnDestroy {
         },
         y: {
           beginAtZero: true,
+          suggestedMax: configuration.ySuggestedMax,
+          ticks: { precision: configuration.yTickPrecision },
           title: {
             display: !!configuration.yAxisLabel,
             text: configuration.yAxisLabel,

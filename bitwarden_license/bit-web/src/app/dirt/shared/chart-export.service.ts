@@ -89,6 +89,8 @@ export class ChartExportService {
           },
           y: {
             beginAtZero: yScale.beginAtZero,
+            suggestedMax: yScale.suggestedMax,
+            ticks: { precision: yScale.ticks?.precision },
             title: { display: yAxisLabel != null, text: yAxisLabel },
           },
         },
