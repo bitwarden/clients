@@ -56,7 +56,9 @@ import {
 } from "@bitwarden/components";
 import { BiometricsService, BiometricStateService, KeyService } from "@bitwarden/key-management";
 
-import BrowserPopupUtils from "../platform/browser/browser-popup-utils";
+import BrowserPopupUtils, {
+  CLOSE_TOOLBAR_POPUP_COMMAND,
+} from "../platform/browser/browser-popup-utils";
 import { PopupCompactModeService } from "../platform/popup/layout/popup-compact-mode.service";
 import { PopupSizeService } from "../platform/popup/layout/popup-size.service";
 import { initPopupClosedListener } from "../platform/services/popup-view-cache-background.service";
@@ -255,6 +257,8 @@ export class AppComponent implements OnInit, OnDestroy {
             // The background reloads the extension after this message. Close this popup/popout
             // first so the runtime reload doesn't strand it with an invalidated context.
             await BrowserPopupUtils.closeCurrentPopupOrPopout(window);
+          } else if (msg.command === CLOSE_TOOLBAR_POPUP_COMMAND) {
+            BrowserPopupUtils.closeIfSingleActionToolbarPopup(window, msg.singleActionKey);
           } else if (msg.command === "reloadPopup") {
             // FIXME: Verify that this floating promise is intentional. If it is, add an explanatory comment and ensure there is proper error handling.
             // eslint-disable-next-line @typescript-eslint/no-floating-promises
