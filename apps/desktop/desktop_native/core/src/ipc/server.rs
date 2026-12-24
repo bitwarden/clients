@@ -14,12 +14,9 @@ use anyhow::Result;
 use bytes::Bytes;
 use futures::{SinkExt, StreamExt, TryFutureExt};
 use interprocess::local_socket::{tokio::prelude::*, GenericFilePath, ListenerOptions};
-use tokio::{
-    io::{AsyncRead, AsyncWrite},
-    sync::{broadcast, mpsc},
-};
+use tokio::sync::{broadcast, mpsc};
 use tokio_util::sync::CancellationToken;
-use tracing::{error, info};
+use tracing::{debug, error, info};
 
 use super::{announcement::ClientAnnouncement, MESSAGE_CHANNEL_BUFFER};
 
@@ -50,6 +47,12 @@ type ClientSenders = Arc<Mutex<HashMap<u32, mpsc::Sender<String>>>>;
 /// Source of client IDs, shared by the listeners of all paths so that IDs are unique server-wide.
 type ClientIdCounter = Arc<AtomicU32>;
 
+/// Decides whether to serve a newly accepted client, before anything is read from it. A client it
+/// rejects is disconnected without the server ever reporting it.
+///
+/// Runs on the client's connection task, so a slow check does not hold up other clients.
+pub type PeerCheck = Arc<dyn Fn(&LocalSocketStream) -> bool + Send + Sync>;
+
 /// IPC server that listens for client connections.
 pub struct Server {
     /// The paths that the server is listening on
@@ -71,6 +74,23 @@ impl Server {
     pub fn start(
         paths: Vec<PathBuf>,
         client_to_server_send: mpsc::Sender<Message>,
+    ) -> Result<Self, Box<dyn Error>> {
+        Self::start_inner(paths, client_to_server_send, None)
+    }
+
+    /// Like [`Server::start`], but only serves the clients that `peer_check` accepts.
+    pub fn start_with_peer_check(
+        paths: Vec<PathBuf>,
+        client_to_server_send: mpsc::Sender<Message>,
+        peer_check: PeerCheck,
+    ) -> Result<Self, Box<dyn Error>> {
+        Self::start_inner(paths, client_to_server_send, Some(peer_check))
+    }
+
+    fn start_inner(
+        paths: Vec<PathBuf>,
+        client_to_server_send: mpsc::Sender<Message>,
+        peer_check: Option<PeerCheck>,
     ) -> Result<Self, Box<dyn Error>> {
         // This broadcast channel is used for sending messages to all connected clients, and so the
         // sender will be stored in the server while the receiver will be cloned and passed
@@ -113,6 +133,7 @@ impl Server {
                 cancel_token,
                 client_senders,
                 next_client_id,
+                peer_check.clone(),
             ));
         }
 
@@ -174,6 +195,7 @@ async fn listen_incoming(
     cancel_token: CancellationToken,
     client_senders: ClientSenders,
     next_client_id: ClientIdCounter,
+    peer_check: Option<PeerCheck>,
 ) {
     loop {
         tokio::select! {
@@ -199,6 +221,7 @@ async fn listen_incoming(
                             cancel_token.clone(),
                             client_id,
                             client_senders.clone(),
+                            peer_check.clone(),
                         );
                         tokio::spawn(future.map_err(|e| {
                             error!(error = %e, "Error handling connection")
@@ -215,13 +238,23 @@ async fn listen_incoming(
 }
 
 async fn handle_connection(
-    client_stream: impl AsyncRead + AsyncWrite + Unpin,
+    client_stream: LocalSocketStream,
     client_to_server_send: mpsc::Sender<Message>,
     mut server_to_clients_recv: broadcast::Receiver<String>,
     cancel_token: CancellationToken,
     client_id: u32,
     client_senders: ClientSenders,
+    peer_check: Option<PeerCheck>,
 ) -> Result<(), Box<dyn Error>> {
+    if peer_check.is_some_and(|check| !check(&client_stream)) {
+        // The check logs why it rejected the client.
+        debug!(
+            client_id,
+            "Client failed the peer check, dropping connection."
+        );
+        return Ok(());
+    }
+
     let mut client_stream = crate::ipc::internal_ipc_codec(client_stream);
 
     // A client announces itself in its first frame, so `Connected` can say who connected. The
@@ -409,5 +442,114 @@ mod tests {
         for path in paths {
             let _ = std::fs::remove_file(path);
         }
+    }
+
+    /// Connects to `path` and announces as the autofill provider, as a well-behaved client would.
+    async fn connect_and_announce(
+        path: &std::path::Path,
+    ) -> tokio_util::codec::Framed<Stream, tokio_util::codec::LengthDelimitedCodec> {
+        let name = path
+            .as_os_str()
+            .to_fs_name::<GenericFilePath>()
+            .expect("name");
+        let stream = Stream::connect(name).await.expect("connect");
+        let mut stream = crate::ipc::internal_ipc_codec(stream);
+        stream
+            .send(Bytes::from_static(
+                r#"{"clientType":"autofill"}"#.as_bytes(),
+            ))
+            .await
+            .expect("send");
+        stream
+    }
+
+    #[tokio::test]
+    async fn drops_a_client_that_fails_the_peer_check() {
+        let path = std::env::temp_dir().join(format!(
+            "bw-ipc-server-peer-rejects-test-{}.sock",
+            std::process::id()
+        ));
+        let (server_send, mut server_recv) = mpsc::channel(MESSAGE_CHANNEL_BUFFER);
+        let server =
+            Server::start_with_peer_check(vec![path.clone()], server_send, Arc::new(|_| false))
+                .expect("server start");
+
+        let mut stream = connect_and_announce(&path).await;
+
+        // The server closes the connection without reporting the client.
+        assert!(stream.next().await.is_none());
+        assert!(server_recv.try_recv().is_err());
+
+        server.stop();
+        let _ = std::fs::remove_file(path);
+    }
+
+    #[tokio::test]
+    async fn serves_a_client_that_passes_the_peer_check() {
+        let path = std::env::temp_dir().join(format!(
+            "bw-ipc-server-peer-accepts-test-{}.sock",
+            std::process::id()
+        ));
+        let (server_send, mut server_recv) = mpsc::channel(MESSAGE_CHANNEL_BUFFER);
+        let server =
+            Server::start_with_peer_check(vec![path.clone()], server_send, Arc::new(|_| true))
+                .expect("server start");
+
+        let _stream = connect_and_announce(&path).await;
+
+        let message = server_recv.recv().await.expect("connected");
+        assert!(matches!(message.kind, MessageType::Connected));
+
+        server.stop();
+        let _ = std::fs::remove_file(path);
+    }
+
+    #[tokio::test]
+    async fn send_to_reaches_only_the_addressed_client() {
+        let path = std::env::temp_dir().join(format!(
+            "bw-ipc-server-send-to-test-{}.sock",
+            std::process::id()
+        ));
+        let (server_send, mut server_recv) = mpsc::channel(MESSAGE_CHANNEL_BUFFER);
+        let server = Server::start(vec![path.clone()], server_send).expect("server start");
+
+        let connect = || async {
+            let name = path
+                .as_os_str()
+                .to_fs_name::<GenericFilePath>()
+                .expect("name");
+            let stream = Stream::connect(name).await.expect("connect");
+            let mut stream = crate::ipc::internal_ipc_codec(stream);
+            stream
+                .send(Bytes::from_static(
+                    r#"{"clientType":"autofill"}"#.as_bytes(),
+                ))
+                .await
+                .expect("send");
+            stream
+        };
+
+        // Each client is registered for targeted messages before its `Connected` is reported, so
+        // waiting for it guarantees `send_to` can reach the client.
+        let mut addressed = connect().await;
+        let addressed_id = server_recv.recv().await.expect("connected").client_id;
+        let mut other = connect().await;
+        let other_id = server_recv.recv().await.expect("connected").client_id;
+
+        server
+            .send_to(addressed_id, "for addressed".to_owned())
+            .expect("send_to addressed");
+        server
+            .send_to(other_id, "for other".to_owned())
+            .expect("send_to other");
+
+        // Each client reads only the message addressed to it.
+        let frame = addressed.next().await.expect("frame").expect("bytes");
+        assert_eq!(&frame[..], b"for addressed");
+        let frame = other.next().await.expect("frame").expect("bytes");
+        assert_eq!(&frame[..], b"for other");
+
+        server.stop();
+        let _ = std::fs::remove_file(path);
     }
 }

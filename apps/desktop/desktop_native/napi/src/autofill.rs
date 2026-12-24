@@ -203,12 +203,21 @@ pub mod autofill {
 
             let paths = desktop_core::ipc::all_paths(&name);
 
-            let server =
-                desktop_core::ipc::server::Server::start(paths.clone(), send).map_err(|e| {
-                    napi::Error::from_reason(format!(
-                        "Error listening to server - Paths: {paths:?} - Error: {e:?}"
-                    ))
-                })?;
+            // On macOS, only the app's own autofill extension may connect.
+            #[cfg(target_os = "macos")]
+            let started = desktop_core::ipc::server::Server::start_with_peer_check(
+                paths.clone(),
+                send,
+                desktop_core::autofill::autofill_extension_peer_check(),
+            );
+            #[cfg(not(target_os = "macos"))]
+            let started = desktop_core::ipc::server::Server::start(paths.clone(), send);
+
+            let server = started.map_err(|e| {
+                napi::Error::from_reason(format!(
+                    "Error listening to server - Paths: {paths:?} - Error: {e:?}"
+                ))
+            })?;
 
             Ok(AutofillIpcServer { server })
         }
@@ -236,7 +245,7 @@ pub mod autofill {
             client_id: u32,
             sequence_number: u32,
             response: PasskeyRegistrationResponse,
-        ) -> napi::Result<u32> {
+        ) -> napi::Result<()> {
             let message = PasskeyMessage {
                 sequence_number,
                 value: Ok(response),
@@ -250,7 +259,7 @@ pub mod autofill {
             client_id: u32,
             sequence_number: u32,
             response: PasskeyAssertionResponse,
-        ) -> napi::Result<u32> {
+        ) -> napi::Result<()> {
             let message = PasskeyMessage {
                 sequence_number,
                 value: Ok(response),
@@ -264,7 +273,7 @@ pub mod autofill {
             client_id: u32,
             sequence_number: u32,
             response: LockStatusResponse,
-        ) -> napi::Result<u32> {
+        ) -> napi::Result<()> {
             let message = PasskeyMessage {
                 sequence_number,
                 value: Ok(response),
@@ -278,7 +287,7 @@ pub mod autofill {
             client_id: u32,
             sequence_number: u32,
             response: WindowHandleQueryResponse,
-        ) -> napi::Result<u32> {
+        ) -> napi::Result<()> {
             let message = PasskeyMessage {
                 sequence_number,
                 value: Ok(response),
@@ -292,7 +301,7 @@ pub mod autofill {
             client_id: u32,
             sequence_number: u32,
             error: String,
-        ) -> napi::Result<u32> {
+        ) -> napi::Result<()> {
             let message: PasskeyMessage<()> = PasskeyMessage {
                 sequence_number,
                 value: Err(BitwardenError::Internal(error)),
@@ -307,7 +316,7 @@ pub mod autofill {
             &self,
             client_id: u32,
             sequence_number: u32,
-        ) -> napi::Result<u32> {
+        ) -> napi::Result<()> {
             let message: PasskeyMessage<()> = PasskeyMessage {
                 sequence_number,
                 value: Err(BitwardenError::ExcludedCredentialMatched),
@@ -322,7 +331,7 @@ pub mod autofill {
             &self,
             client_id: u32,
             sequence_number: u32,
-        ) -> napi::Result<u32> {
+        ) -> napi::Result<()> {
             let message: PasskeyMessage<()> = PasskeyMessage {
                 sequence_number,
                 value: Err(BitwardenError::CredentialNotFound),
@@ -330,13 +339,11 @@ pub mod autofill {
             self.send(client_id, serde_json::to_string(&message).unwrap())
         }
 
-        // TODO: Add a way to send a message to a specific client?
-        fn send(&self, _client_id: u32, message: String) -> napi::Result<u32> {
-            self.server
-                .send(message)
-                .map_err(|e| napi::Error::from_reason(format!("Error sending message: {e:?}")))
-                // NAPI doesn't support u64 or usize, so we need to convert to u32
-                .map(|u| u32::try_from(u).unwrap_or_default())
+        /// Sends a response to the client that made the request.
+        fn send(&self, client_id: u32, message: String) -> napi::Result<()> {
+            self.server.send_to(client_id, message).map_err(|e| {
+                napi::Error::from_reason(format!("Error sending to client {client_id}: {e:?}"))
+            })
         }
     }
 }
