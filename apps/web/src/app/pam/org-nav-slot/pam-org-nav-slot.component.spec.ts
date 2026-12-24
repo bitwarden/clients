@@ -46,7 +46,7 @@ describe("PamOrgNavSlotComponent", () => {
       switch (flag) {
         case FeatureFlag.PamAccessConnector:
           return rotationEnabled$;
-        case FeatureFlag.PamGovernance:
+        case FeatureFlag.PamGovernanceCoverage:
           return coverageEnabled$;
         default:
           return pamEnabled$;

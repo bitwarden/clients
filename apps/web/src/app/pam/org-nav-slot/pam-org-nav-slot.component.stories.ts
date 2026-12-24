@@ -71,7 +71,7 @@ function featureFlags(options: { rotationEnabled?: boolean; coverageEnabled?: bo
             of(
               flag === FeatureFlag.Pam ||
                 (rotationEnabled && flag === FeatureFlag.PamAccessConnector) ||
-                (coverageEnabled && flag === FeatureFlag.PamGovernance),
+                (coverageEnabled && flag === FeatureFlag.PamGovernanceCoverage),
             ),
         },
       },

@@ -18,7 +18,7 @@ describe("CoveragePageComponent", () => {
         {
           provide: I18nService,
           useValue: new I18nMockService({
-            pamCoverageOverview: "Overview",
+            pamCoverageInsights: "Coverage insights",
             pamCoverageSubtitle:
               "Review access rule coverage across shared folders and items, and close any gaps.",
             pamCoverageLoading: "Loading coverage insights",
@@ -42,10 +42,10 @@ describe("CoveragePageComponent", () => {
   const queryAll = (selector: string): HTMLElement[] =>
     Array.from(fixture.nativeElement.querySelectorAll(`[data-testid="${selector}"]`));
 
-  it("titles the page Overview, with its subtitle", () => {
+  it("titles the page Coverage insights, with its subtitle", () => {
     const header = fixture.debugElement.query(By.css("app-header"));
 
-    expect(header.properties["title"]).toBe("Overview");
+    expect(header.properties["title"]).toBe("Coverage insights");
     expect(header.nativeElement.textContent.trim()).toBe(
       "Review access rule coverage across shared folders and items, and close any gaps.",
     );

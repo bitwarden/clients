@@ -19603,9 +19603,6 @@
   "pamCoverageInsights": {
     "message": "Coverage insights"
   },
-  "pamCoverageOverview": {
-    "message": "Overview"
-  },
   "pamCoverageSubtitle": {
     "message": "Review access rule coverage across shared folders and items, and close any gaps."
   },

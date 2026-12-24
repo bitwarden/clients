@@ -31,7 +31,7 @@ export class PamOrgNavSlotComponent {
     { initialValue: false },
   );
   private readonly coverageEnabled = toSignal(
-    this.configService.getFeatureFlag$(FeatureFlag.PamGovernance),
+    this.configService.getFeatureFlag$(FeatureFlag.PamGovernanceCoverage),
     { initialValue: false },
   );
   protected readonly showCoverage = computed(

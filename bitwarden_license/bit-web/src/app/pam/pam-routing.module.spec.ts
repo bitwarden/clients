@@ -112,7 +112,7 @@ describe("PamRoutingModule", () => {
       configService.getFeatureFlag.mockResolvedValue(false);
 
       await expect(activateFlag()).resolves.toBe(false);
-      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.PamGovernance);
+      expect(configService.getFeatureFlag).toHaveBeenCalledWith(FeatureFlag.PamGovernanceCoverage);
     });
 
     it("is open while the governance flag is on", async () => {

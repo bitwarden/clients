@@ -28,7 +28,7 @@ const routes: Routes = [
       {
         path: "access-coverage",
         canActivate: [
-          canAccessFeature(FeatureFlag.PamGovernance),
+          canAccessFeature(FeatureFlag.PamGovernanceCoverage),
           organizationPermissionsGuard((org) => org.canAccessCoverage),
         ],
         data: { titleId: "pamCoverageInsights" },
