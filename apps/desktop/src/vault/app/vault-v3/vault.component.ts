@@ -7,6 +7,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   inject,
   Injector,
   NgZone,
@@ -176,6 +177,7 @@ const NEW_EXPERIENCE_DARK_IMG = "images/new-experience/new-experience.dark.png";
   ],
 })
 export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestroy {
+  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private i18nService = inject(I18nService);
@@ -445,6 +447,8 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
   );
 
   async ngOnInit() {
+    afterNextRender(() => this.focusSearch("initial"), { injector: this.injector });
+
     const activeUserId = await firstValueFrom(getUserId(this.accountService.activeAccount$));
     this.activeUserId = activeUserId;
 
@@ -476,7 +480,13 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
               await this.addCipher(CipherType.SshKey);
               break;
             case "focusSearch":
-              (document.querySelector("bit-search input") as HTMLInputElement)?.select();
+              this.focusSearch("find");
+              detectChanges = false;
+              break;
+            case "windowIsFocused":
+              if (message.windowIsFocused === true) {
+                this.focusSearch("restore");
+              }
               detectChanges = false;
               break;
             case "syncCompleted":
@@ -671,6 +681,37 @@ export class VaultComponent<C extends CipherViewLike> implements OnInit, OnDestr
     }
     if (newExperienceResult != null) {
       this.sideNavService.open.set(true);
+    }
+  }
+
+  private focusSearch(reason: "initial" | "restore" | "find") {
+    if (this.showingModal || this.activeDrawerRef) {
+      return;
+    }
+
+    const search =
+      this.elementRef.nativeElement.querySelector<HTMLInputElement>("bit-search input");
+    if (!search || search.closest('[inert], [aria-hidden="true"]')) {
+      return;
+    }
+
+    // Let the shared table own first render when it declares autofocus. Restoring a mounted
+    // window does not re-create the directive, so that notification still needs handling.
+    if (reason === "initial" && search.closest("[appAutofocus], [bitAutofocus]")) {
+      return;
+    }
+
+    // Restoring the window should leave an in-progress edit or search selection alone.
+    if (
+      reason !== "find" &&
+      document.activeElement?.matches("input, textarea, select, [contenteditable]")
+    ) {
+      return;
+    }
+
+    search.focus();
+    if (reason === "find") {
+      search.select();
     }
   }
 

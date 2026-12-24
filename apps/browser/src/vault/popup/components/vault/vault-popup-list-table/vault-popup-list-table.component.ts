@@ -17,7 +17,18 @@ import {
 import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
-import { catchError, distinctUntilChanged, filter, map, of, skip, Subject, switchMap } from "rxjs";
+import {
+  catchError,
+  distinctUntilChanged,
+  filter,
+  fromEvent,
+  map,
+  of,
+  skip,
+  Subject,
+  switchMap,
+  take,
+} from "rxjs";
 
 import { JslibModule } from "@bitwarden/angular/jslib.module";
 import { WINDOW } from "@bitwarden/angular/services/injection-tokens";
@@ -29,6 +40,7 @@ import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { CipherId } from "@bitwarden/common/types/guid";
 import { CipherType } from "@bitwarden/common/vault/enums";
 import { FolderView } from "@bitwarden/common/vault/models/view/folder.view";
@@ -186,9 +198,6 @@ export class VaultPopupListTableComponent {
   private readonly vaultNavService = inject(VaultNavService);
   private readonly vaultTourService = inject(VaultPopupTourService);
 
-  /** Focusing the search inside a restored collapse would hold it open (`bitCollapseOnScroll`). */
-  protected readonly autofocusSearch = !inject(VaultPopupScrollPositionService).restoresCollapse();
-
   /** Whether the page is narrowed to a single vault, which drops the organization chip. */
   protected readonly vaultSelected = computed(
     () => this.listTableService.vaultScope().type !== VaultScopeType.AllItems,
@@ -198,6 +207,27 @@ export class VaultPopupListTableComponent {
   private readonly destroyRef = inject(DestroyRef);
   protected readonly i18nService = inject(I18nService);
   private readonly window = inject<Window>(WINDOW);
+
+  /** Focusing the search inside a restored collapse would hold it open (`bitCollapseOnScroll`). */
+  private readonly restoreCollapsed = inject(VaultPopupScrollPositionService).restoresCollapse();
+
+  // Firefox can discard focus assigned before the popup owns keyboard focus. Let the first
+  // window focus event trigger a check of this OnPush view even if the table has finished loading.
+  private readonly waitForPopupFocus =
+    !this.restoreCollapsed &&
+    inject(PlatformUtilsService).isFirefox() &&
+    BrowserPopupUtils.inPopup(this.window) &&
+    !this.window.document.hasFocus();
+
+  protected readonly autofocusSearch = toSignal(
+    this.waitForPopupFocus
+      ? fromEvent(this.window, "focus").pipe(
+          take(1),
+          map(() => true),
+        )
+      : of(!this.restoreCollapsed),
+    { initialValue: false },
+  );
 
   /** The host's contributed filter chip. Unprovided, the table has no such chip. */
   protected readonly itemFilter = contributedFilter(inject(VAULT_ITEM_FILTER, { optional: true }));
