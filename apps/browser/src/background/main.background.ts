@@ -383,6 +383,8 @@ import AutofillService from "../autofill/services/autofill.service";
 import { ClipboardNotificationBadgeUpdaterService } from "../autofill/services/clipboard-notification-badge-updater.service";
 import { DefaultFillCipherPolicy } from "../autofill/services/default-fill-cipher-policy";
 import { InlineMenuFieldQualificationService } from "../autofill/services/inline-menu-field-qualification.service";
+import { LockedInlineMenuLoginsService } from "../autofill/services/locked-inline-menu-logins.service";
+import { LockedInlineMenuSettingsService } from "../autofill/services/locked-inline-menu-settings.service";
 import { TargetingRulesDataService } from "../autofill/services/targeting-rules-data.service";
 import { WebmapperDraftService } from "../autofill/services/webmapper-draft.service";
 import { trackGeneratedCredential } from "../autofill/utils/credential-history-utils";
@@ -2407,6 +2409,16 @@ export default class MainBackground {
       this.sdkService,
     );
 
+    const lockedInlineMenuLoginsService = new LockedInlineMenuLoginsService(
+      this.stateProvider,
+      this.accountService,
+      this.authService,
+      this.cipherService,
+      new LockedInlineMenuSettingsService(this.stateProvider, this.accountService),
+      this.autofillSettingsService,
+      this.logService,
+    );
+
     this.overlayBackground = new OverlayBackground(
       this.logService,
       this.cipherService,
@@ -2430,6 +2442,10 @@ export default class MainBackground {
       this.#intraprocessMessageSender,
       this.messageListener,
       this.fillCipherPolicy,
+      lockedInlineMenuLoginsService,
+      this.unlockService,
+      this.biometricsService,
+      this.messagingService,
     );
 
     this.autofillBadgeUpdaterService = new AutofillBadgeUpdaterService(
@@ -2460,6 +2476,7 @@ export default class MainBackground {
     );
 
     await this.overlayBackground.init();
+    lockedInlineMenuLoginsService.init();
     await this.tabsBackground.init();
     await this.autofillBadgeUpdaterService.init();
     await this.clipboardNotificationBadgeUpdaterService.init();
