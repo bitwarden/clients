@@ -83,7 +83,7 @@ describe("SettingsLayoutComponent", () => {
     it("opens the first page by default", async () => {
       await open();
 
-      expect(TestBed.inject(Router).url).toBe("/settings/general");
+      expect(TestBed.inject(Router).url).toBe("/settings/security");
     });
 
     it("leaves focus alone when settings opens", async () => {
@@ -130,7 +130,7 @@ describe("SettingsLayoutComponent", () => {
     });
 
     it("focuses the setting of a result on the page already shown", async () => {
-      await open();
+      await open("/settings/general");
       attach();
 
       shownPage().searchSelected.emit({ entry: THEME, viaKeyboard: false });
@@ -141,7 +141,7 @@ describe("SettingsLayoutComponent", () => {
 
     it("focuses the page when the result's setting is not shown", async () => {
       themeShown.set(false);
-      await open();
+      await open("/settings/general");
       attach();
 
       jest.useFakeTimers();

@@ -98,6 +98,11 @@ export enum CipherType {
 }
 ```
 
+## Stories
+
+A visible change ships with a story that shows it; see `.claude/rules/storybook.md` for the rule.
+Write or edit stories with the `storybook-stories` skill.
+
 ## Further Reading
 
 - [Angular conventions](https://contributing.bitwarden.com/contributing/code-style/web/angular)

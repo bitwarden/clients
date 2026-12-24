@@ -72,6 +72,9 @@ a deployed vault is paired with a local SeederApi. With an account configured, t
 must be running: every test importing `test` from `src/seeder/fixtures.ts` fails without it,
 including ones that seed nothing.
 
+A run ends with the skipped tests listed by reason, which on CI are also warnings on the run's
+summary.
+
 It takes a basic-auth account from its `seederSettings:accounts`. Give the suite the same one
 in a `[seeder]` section:
 
@@ -200,17 +203,16 @@ Chrome only.
 
 ## Headless
 
-Only the web suite and the `firefox` project of the browser suite are headless. The others
-open a window:
-
-- Chromium's new headless mode is the only one that loads extensions, and it
-  restarts the extension's service worker repeatedly.
-- Electron has no headless mode.
-
-On a Linux CI runner, wrap them in a virtual display:
+Browsers run headless in every suite. To watch a run, pass `--headed`:
 
 ```
-xvfb-run -a npm run test:e2e:browser
+npm run test:e2e:browser -- --headed
+```
+
+Electron has no headless mode, so tests that launch the desktop app open its window. On a Linux
+CI runner, wrap those suites in a virtual display:
+
+```
 xvfb-run -a npm run test:e2e:desktop
 xvfb-run -a npm run test:e2e:shared
 ```

@@ -2,8 +2,9 @@ import { Injectable } from "@angular/core";
 import { BehaviorSubject, Observable } from "rxjs";
 
 /**
- * Signals when search should re-read setting state that has no observable, e.g. whether a PIN is
- * set. Emits once when Settings opens and again whenever the user starts a search.
+ * Signals when sections should re-read setting state that has no observable, e.g. whether a PIN
+ * is set. Emits once when Settings opens, whenever the user starts a search, and when a section's
+ * component changes such state.
  */
 @Injectable()
 export class SettingsSearchRefresh {
