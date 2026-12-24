@@ -17,6 +17,7 @@ import { OrganizationsModule } from "./admin-console/organizations/organizations
 import { bitPolicyEditRegister } from "./admin-console/policies";
 import { AppRoutingModule } from "./app-routing.module";
 import { AppComponent } from "./app.component";
+import { provideAccessIntelligence } from "./dirt/access-intelligence/provide-access-intelligence";
 import { providePam } from "./pam/provide-pam";
 import { provideSecretsManager } from "./secrets-manager/provide-secrets-manager";
 
@@ -49,6 +50,7 @@ import { provideSecretsManager } from "./secrets-manager/provide-secrets-manager
       provide: POLICY_EDIT_REGISTER,
       useValue: bitPolicyEditRegister,
     }),
+    ...provideAccessIntelligence(),
     ...providePam(),
     ...provideSecretsManager(),
   ],
