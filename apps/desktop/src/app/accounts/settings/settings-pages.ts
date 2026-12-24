@@ -1,8 +1,9 @@
 import { SettingsSection } from "./definitions/setting-definition";
 import { GENERAL_SETTINGS_SECTIONS } from "./general/general-settings.sections";
 import { SECURITY_SETTINGS_SECTIONS } from "./security/security-settings.sections";
+import { VAULT_SETTINGS_SECTIONS } from "./vault/vault-settings.sections";
 
-export type SettingsPageId = "security" | "general";
+export type SettingsPageId = "security" | "vault" | "general";
 
 export interface SettingsPage {
   readonly id: SettingsPageId;
@@ -21,6 +22,12 @@ export const SETTINGS_PAGES: readonly SettingsPage[] = [
     labelKey: "security",
     descriptionKey: "settingsScopeAccountDesc",
     sections: SECURITY_SETTINGS_SECTIONS,
+  },
+  {
+    id: "vault",
+    labelKey: "vault",
+    descriptionKey: "settingsScopeAccountDesc",
+    sections: VAULT_SETTINGS_SECTIONS,
   },
   {
     id: "general",

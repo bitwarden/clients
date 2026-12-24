@@ -2878,6 +2878,32 @@
     "message": "When this is off, other apps on your computer may be able to unlock Bitwarden and access your saved passwords.",
     "description": "Warning shown when the option to require the master password on app restart is turned off."
   },
+  "syncHeader": {
+    "message": "Sync",
+    "description": "Section heading on the vault settings page for syncing the vault."
+  },
+  "syncVaultHeading": {
+    "message": "Vault sync",
+    "description": "Label of the setting with the button and status for syncing the vault with the server."
+  },
+  "lastSyncLabel": {
+    "message": "Last sync: $DATE$",
+    "description": "Shows when the vault last synced successfully.",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Jan 15, 2024, 9:30 AM"
+      }
+    }
+  },
+  "clipboardHeader": {
+    "message": "Clipboard",
+    "description": "Section heading on the vault settings page for clipboard options, such as clearing copied values."
+  },
+  "minimizeOnCopyToClipboardDescVfo1": {
+    "message": "Minimize app when copying an item's data to the clipboard.",
+    "description": "Description of the setting that minimizes the app after copying an item's data."
+  },
   "touchIdConsentMessage": {
     "message": "unlock your vault"
   },

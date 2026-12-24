@@ -25,7 +25,8 @@ function findRoute(candidates: Route[], path: string): Route[] {
 }
 
 function vaultChildren(): Route[] {
-  const vaultRoutes = findRoute(routes, "vault");
+  // The Settings view's /settings/vault page shares the path but has no children.
+  const vaultRoutes = findRoute(routes, "vault").filter((route) => route.children != null);
   expect(vaultRoutes).toHaveLength(1);
   return vaultRoutes[0].children ?? [];
 }
