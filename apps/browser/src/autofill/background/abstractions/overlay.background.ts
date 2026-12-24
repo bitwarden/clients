@@ -3,7 +3,10 @@ import { CipherRepromptType } from "@bitwarden/common/vault/enums/cipher-repromp
 import { CipherIconDetails } from "@bitwarden/common/vault/icon/build-cipher-icon";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 
-import { InlineMenuFillType } from "../../enums/autofill-overlay.enum";
+import {
+  InlineMenuFillConfirmationCommand,
+  InlineMenuFillType,
+} from "../../enums/autofill-overlay.enum";
 import AutofillField from "../../models/autofill-field";
 import AutofillPageDetails from "../../models/autofill-page-details";
 import { PageDetail } from "../../services/abstractions/autofill.service";
@@ -186,6 +189,31 @@ export type OverlayPortMessage = {
   viewsCipherData?: InlineMenuCipherData;
   loginUrl?: string;
   fillGeneratedPassword?: boolean;
+  requestId?: string;
+  confirmed?: boolean;
+  elapsedMilliseconds?: number;
+};
+
+/**
+ * Sent by the background to the inline menu button container frame to show a native
+ * confirmation dialog before filling a cipher without a URI matching strategy.
+ */
+export type InlineMenuFillConfirmationRequestMessage = {
+  command: typeof InlineMenuFillConfirmationCommand.Request;
+  requestId: string;
+  confirmationText: string;
+};
+
+/**
+ * Sent by the inline menu button container frame over its own port with the user's answer
+ * and how long the native dialog call blocked.
+ */
+export type InlineMenuFillConfirmationResponseMessage = {
+  command: typeof InlineMenuFillConfirmationCommand.Response;
+  requestId: string;
+  confirmed: boolean;
+  elapsedMilliseconds: number;
+  portKey: string | undefined;
 };
 
 export type InlineMenuCipherData = {
@@ -295,6 +323,10 @@ export type InlineMenuButtonPortMessageHandlers = {
   autofillInlineMenuBlurred: () => void;
   redirectAutofillInlineMenuFocusOut: ({ message, port }: PortOnMessageHandlerParams) => void;
   updateAutofillInlineMenuColorScheme: () => void;
+  autofillInlineMenuCipherFillConfirmationResponse: ({
+    message,
+    port,
+  }: PortOnMessageHandlerParams) => void;
 };
 
 export type InlineMenuListPortMessageHandlers = {
