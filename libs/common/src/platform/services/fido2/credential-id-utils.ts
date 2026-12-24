@@ -6,7 +6,8 @@ import { guidToRawFormat } from "./guid-utils";
 export function parseCredentialId(encodedCredentialId: string): Uint8Array<ArrayBuffer> {
   try {
     if (encodedCredentialId.startsWith("b64.")) {
-      return Fido2Utils.stringToArray(encodedCredentialId.slice(4));
+      const buffer = Fido2Utils.stringToArray(encodedCredentialId.slice(4));
+      return buffer.byteLength === 0 ? undefined : buffer;
     }
 
     return guidToRawFormat(encodedCredentialId);
@@ -22,7 +23,7 @@ export function compareCredentialIds(
   a: Uint8Array<ArrayBuffer>,
   b: Uint8Array<ArrayBuffer>,
 ): boolean {
-  if (a.byteLength !== b.byteLength) {
+  if (a == null || b == null || a.byteLength !== b.byteLength) {
     return false;
   }
 
