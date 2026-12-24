@@ -493,6 +493,7 @@ import { NoopPremiumInterestStateService } from "../billing/services/premium-int
 import { PremiumInterestStateService } from "../billing/services/premium-interest/premium-interest-state.service.abstraction";
 import { DefaultEncryptedMigrationsSchedulerService } from "../key-management/encrypted-migration/encrypted-migrations-scheduler.service";
 import { EncryptedMigrationsSchedulerService } from "../key-management/encrypted-migration/encrypted-migrations-scheduler.service.abstraction";
+import { SyncReplayWarningService } from "../key-management/sync-replay-warning/sync-replay-warning.service";
 import { FormValidationErrorsService as FormValidationErrorsServiceAbstraction } from "../platform/abstractions/form-validation-errors.service";
 import { DocumentLangSetter } from "../platform/i18n";
 import { FormValidationErrorsService } from "../platform/services/form-validation-errors.service";
@@ -2208,6 +2209,13 @@ const safeProviders: SafeProvider[] = [
     provide: APP_INITIALIZER as SafeInjectionToken<() => Promise<void>>,
     useFactory: (encryptedMigrationsScheduler: EncryptedMigrationsSchedulerService) => () => {},
     deps: [EncryptedMigrationsSchedulerService],
+    multi: true,
+  }),
+  safeProvider({
+    provide: APP_INITIALIZER as SafeInjectionToken<() => void>,
+    useFactory: (syncReplayWarningService: SyncReplayWarningService) => () =>
+      syncReplayWarningService.init(),
+    deps: [SyncReplayWarningService],
     multi: true,
   }),
   safeProvider({
