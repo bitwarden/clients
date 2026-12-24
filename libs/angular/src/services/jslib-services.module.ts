@@ -36,7 +36,6 @@ import {
   AuthRequestService,
   AuthRequestServiceAbstraction,
   DefaultLoginSuccessHandlerService,
-  InternalUserDecryptionOptionsServiceAbstraction,
   LoginEmailService,
   LoginEmailServiceAbstraction,
   LoginStrategyCacheService,
@@ -46,8 +45,6 @@ import {
   LoginStrategySessionTimeoutService,
   DefaultLoginStrategySessionTimeoutService,
   LoginSuccessHandlerService,
-  UserDecryptionOptionsService,
-  UserDecryptionOptionsServiceAbstraction,
 } from "@bitwarden/auth/common";
 import {
   AutomaticUserConfirmationService,
@@ -169,6 +166,11 @@ import {
   TwoFactorApiService,
   TwoFactorService,
 } from "@bitwarden/common/auth/two-factor";
+import {
+  InternalUserDecryptionOptionsServiceAbstraction,
+  UserDecryptionOptionsService,
+  UserDecryptionOptionsServiceAbstraction,
+} from "@bitwarden/common/auth/user-decryption-options";
 import {
   AutofillSettingsService,
   AutofillSettingsServiceAbstraction,

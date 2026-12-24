@@ -13,13 +13,11 @@ import {
   OrganizationUserApiService,
 } from "@bitwarden/admin-console/common";
 import {
-  InternalUserDecryptionOptionsServiceAbstraction,
   AuthRequestService,
   DefaultLoginStrategyCacheService,
   LoginStrategyService,
   LoginStrategyServiceAbstraction,
   DefaultLoginStrategySessionTimeoutService,
-  UserDecryptionOptionsService,
 } from "@bitwarden/auth/common";
 import { OrganizationApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/organization/organization-api.service.abstraction";
 import { PolicyApiServiceAbstraction } from "@bitwarden/common/admin-console/abstractions/policy/policy-api.service.abstraction";
@@ -63,6 +61,10 @@ import {
   TwoFactorApiService,
   DefaultTwoFactorApiService,
 } from "@bitwarden/common/auth/two-factor";
+import {
+  InternalUserDecryptionOptionsServiceAbstraction,
+  UserDecryptionOptionsService,
+} from "@bitwarden/common/auth/user-decryption-options";
 import {
   AutofillSettingsService,
   AutofillSettingsServiceAbstraction,
