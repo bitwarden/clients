@@ -14,9 +14,9 @@ import {
   viewChild,
   ViewContainerRef,
 } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { Router, RouterLink } from "@angular/router";
-import { combineLatest, map, switchMap } from "rxjs";
+import { combineLatest, map, skip, switchMap } from "rxjs";
 
 // eslint-disable-next-line no-restricted-imports
 import { CollectionService } from "@bitwarden/admin-console/common";
@@ -27,9 +27,11 @@ import { Organization } from "@bitwarden/common/admin-console/models/domain/orga
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
+import { Utils } from "@bitwarden/common/platform/misc/utils";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
 import { filterOutNullish } from "@bitwarden/common/vault/utils/observable-utilities";
 import {
+  AutofocusDirective,
   BitCellComponent,
   BitCellDefDirective,
   BitCellLoadingDirective,
@@ -47,6 +49,7 @@ import {
   IconTileComponent,
   LayoutFooterService,
   MenuModule,
+  SearchComponent,
   SearchModule,
   SelectionConfig,
   SkeletonTextComponent,
@@ -163,6 +166,7 @@ export type SharedFoldersTableFilters = {
     "[style.marginBottom.px]": "bulkBarClearance()",
   },
   imports: [
+    AutofocusDirective,
     BitCellComponent,
     BitCellDefDirective,
     BitCellLoadingDirective,
@@ -210,6 +214,8 @@ export class SharedFoldersComponent {
 
   /** The projected table, for the selection model it owns — see {@link reconcileSelection}. */
   private readonly tableComponent = viewChild(BitTableV2Component<SharedFolderRow>);
+
+  private readonly search = viewChild(SearchComponent);
 
   private readonly collectionDialog = inject<CollectionDialogRef>(COLLECTION_DIALOG, {
     optional: true,
@@ -436,6 +442,17 @@ export class SharedFoldersComponent {
       }
       untracked(() => this.reconcileSelection(model, rows));
     });
+
+    // `appAutofocus` focuses the search once, on first render. Moving to another organization's
+    // shared folders only changes the route's `:vaultId`, so the router keeps this instance and the
+    // directive never fires again — refocus on each later organization instead.
+    toObservable(this.organizationId)
+      .pipe(skip(1), takeUntilDestroyed())
+      .subscribe(() => {
+        if (!Utils.isMobileBrowser) {
+          this.search()?.getFocusTarget()?.focus();
+        }
+      });
 
     // The bar is `position: fixed`, but inline it would sit inside the layout's <main>, whose
     // `contain: strict` makes it the containing block — so the hidden bar, translated below the
