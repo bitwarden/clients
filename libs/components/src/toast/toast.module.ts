@@ -9,7 +9,7 @@ import { BitwardenToastrComponent } from "./toastr.component";
   exports: [BitwardenToastrComponent, ToastContainerComponent],
 })
 export class ToastModule {
-  static forRoot(config: Partial<GlobalConfig> = {}): ModuleWithProviders<ToastModule> {
+  static forRoot(config: Partial<BitwardenToastrConfig> = {}): ModuleWithProviders<ToastModule> {
     return {
       ngModule: ToastModule,
       providers: [
@@ -25,7 +25,15 @@ export class ToastModule {
   }
 }
 
-export const BitwardenToastrGlobalConfig: GlobalConfig = {
+export interface BitwardenToastrConfig extends GlobalConfig {
+  /**
+   * Hovering one toast freezes every toast's timer and progress bar, and leaving resumes them with
+   * the time they had left. Off, a hovered toast clears its bar and restarts with `extendedTimeOut`.
+   */
+  pauseAllOnHover: boolean;
+}
+
+export const BitwardenToastrGlobalConfig: BitwardenToastrConfig = {
   ...DefaultNoComponentGlobalConfig,
   toastComponent: BitwardenToastrComponent,
   tapToDismiss: false,
@@ -34,4 +42,5 @@ export const BitwardenToastrGlobalConfig: GlobalConfig = {
   maxOpened: 5,
   autoDismiss: true,
   progressBar: true,
+  pauseAllOnHover: false,
 };

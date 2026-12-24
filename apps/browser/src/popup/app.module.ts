@@ -39,6 +39,7 @@ import { AutofillComponent } from "../autofill/popup/settings/autofill.component
 import { NotificationsSettingsComponent } from "../autofill/popup/settings/notifications.component";
 import { PopOutComponent } from "../platform/popup/components/pop-out.component";
 import { PopupFocusWrapDirective } from "../platform/popup/components/popup-focus-wrap.directive";
+import { PopupToastDodgeDirective } from "../platform/popup/components/popup-toast-dodge.directive";
 import { PopupFooterComponent } from "../platform/popup/layout/popup-footer.component";
 import { PopupHeaderComponent } from "../platform/popup/layout/popup-header.component";
 import { PopupPageComponent } from "../platform/popup/layout/popup-page.component";
@@ -66,6 +67,7 @@ import "../platform/popup/locales";
       autoDismiss: true,
       closeButton: true,
       positionClass: "toast-top-full-width",
+      pauseAllOnHover: true,
     }),
     BrowserAnimationsModule,
     BrowserModule,
@@ -84,6 +86,7 @@ import "../platform/popup/locales";
     NotificationsSettingsComponent,
     PopOutComponent,
     PopupFocusWrapDirective,
+    PopupToastDodgeDirective,
     PopupPageComponent,
     PopupTabNavigationComponent,
     BottomNavItemComponent,
@@ -99,7 +102,8 @@ import "../platform/popup/locales";
     LinkModule,
   ],
   declarations: [AppComponent, TabsV2Component],
-  exports: [CalloutModule],
+  // The bit AppModule compiles app.component.html in its own scope.
+  exports: [CalloutModule, PopupToastDodgeDirective],
   providers: [
     CurrencyPipe,
     DatePipe,
