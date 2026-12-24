@@ -11,8 +11,10 @@ import { AccountService } from "@bitwarden/common/auth/abstractions/account.serv
 import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
 import { UserVerificationService } from "@bitwarden/common/auth/abstractions/user-verification/user-verification.service.abstraction";
 import { AuthenticationStatus } from "@bitwarden/common/auth/enums/authentication-status";
+import { ForceSetPasswordReason } from "@bitwarden/common/auth/models/domain/force-set-password-reason";
 import { DeviceTrustServiceAbstraction } from "@bitwarden/common/key-management/device-trust/abstractions/device-trust.service.abstraction";
 import { KeyConnectorService } from "@bitwarden/common/key-management/key-connector/abstractions/key-connector.service";
+import { MasterPasswordServiceAbstraction } from "@bitwarden/common/key-management/master-password/abstractions/master-password.service.abstraction";
 import { VaultTimeoutSettingsService } from "@bitwarden/common/key-management/vault-timeout";
 import { KeyService } from "@bitwarden/key-management";
 
@@ -36,6 +38,7 @@ export function lockGuard(): CanActivateFn {
     const vaultTimeoutSettingsService = inject(VaultTimeoutSettingsService);
     const accountService = inject(AccountService);
     const keyConnectorService = inject(KeyConnectorService);
+    const masterPasswordService = inject(MasterPasswordServiceAbstraction);
 
     const activeUser = await firstValueFrom(accountService.activeAccount$);
 
@@ -59,6 +62,17 @@ export function lockGuard(): CanActivateFn {
     // if user can't lock, they can't access the lock screen
     const canLock = await vaultTimeoutSettingsService.canLock(activeUser.id);
     if (!canLock) {
+      // Users who still have to set a password would otherwise be left on a blank page
+      const forceSetPasswordReason = await firstValueFrom(
+        masterPasswordService.forceSetPasswordReason$(activeUser.id),
+      );
+      if (
+        forceSetPasswordReason === ForceSetPasswordReason.SsoNewJitProvisionedUser ||
+        forceSetPasswordReason === ForceSetPasswordReason.TdeOffboardingUntrustedDevice
+      ) {
+        return router.createUrlTree(["set-initial-password"]);
+      }
+
       return false;
     }
 
