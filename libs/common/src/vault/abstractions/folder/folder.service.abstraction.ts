@@ -15,7 +15,15 @@ export abstract class FolderService {
   abstract folderViews$(userId: UserId): Observable<FolderView[]>;
 
   abstract clearDecryptedFolderState(userId: UserId): Promise<void>;
-  abstract encrypt(model: FolderView, key: SymmetricCryptoKey): Promise<Folder>;
+  /**
+   * Encrypts a folder name and any explicit icon change. Undefined leaves the icon untouched;
+   * null removes it.
+   */
+  abstract encrypt(
+    model: FolderView,
+    key: SymmetricCryptoKey,
+    icon?: string | null,
+  ): Promise<Folder>;
   abstract get(id: string, userId: UserId): Promise<Folder>;
   abstract getDecrypted$(id: string, userId: UserId): Observable<FolderView | undefined>;
   /**
