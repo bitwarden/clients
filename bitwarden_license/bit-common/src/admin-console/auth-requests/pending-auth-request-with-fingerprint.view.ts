@@ -1,6 +1,6 @@
+import { SdkLoadService } from "@bitwarden/common/platform/abstractions/sdk/sdk-load.service";
 import { Utils } from "@bitwarden/common/platform/misc/utils";
-// eslint-disable-next-line no-restricted-imports
-import { LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
+import { PureCrypto } from "@bitwarden/sdk-internal";
 
 import { PendingAuthRequestView } from "./pending-auth-request.view";
 
@@ -9,19 +9,21 @@ export class PendingAuthRequestWithFingerprintView extends PendingAuthRequestVie
 
   static async fromView(
     view: PendingAuthRequestView,
-    legacyCompatKeyService: LegacyCompatKeyService,
   ): Promise<PendingAuthRequestWithFingerprintView> {
     const requestWithDetailsView = Object.assign(
       new PendingAuthRequestWithFingerprintView(),
       view,
     ) as PendingAuthRequestWithFingerprintView;
 
-    requestWithDetailsView.fingerprintPhrase = (
-      await legacyCompatKeyService.getFingerprint(
+    await SdkLoadService.Ready;
+    try {
+      requestWithDetailsView.fingerprintPhrase = PureCrypto.calculate_fingerprint(
         requestWithDetailsView.email,
         Utils.fromB64ToArray(requestWithDetailsView.publicKey),
-      )
-    )?.join("-");
+      );
+    } catch {
+      // The SDK rejects malformed keys. The phrase stays empty so an admin can still deny the request.
+    }
 
     return requestWithDetailsView;
   }
