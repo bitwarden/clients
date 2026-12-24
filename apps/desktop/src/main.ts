@@ -65,6 +65,7 @@ import { OnePasswordSsoMain } from "./main/tools/import/onepassword-sso.main";
 import { TrayMain } from "./main/tray.main";
 import { UpdaterMain } from "./main/updater.main";
 import {
+  forceLeftToRightWindowButtonsOnMac,
   shouldBypassXdgPortalFileDialogs,
   WindowMain,
   XDG_PORTAL_BYPASS_REQUIRED_VERSION,
@@ -149,6 +150,8 @@ export class Main {
         XDG_PORTAL_BYPASS_REQUIRED_VERSION,
       );
     }
+
+    forceLeftToRightWindowButtonsOnMac();
 
     app.on("ready", () => {
       // on ready stuff...
