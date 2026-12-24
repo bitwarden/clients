@@ -1,4 +1,7 @@
-import { PERMISSIONS_POLICY_REPORT_COMMAND } from "../../content/iframe-allow-reporter";
+import {
+  PERMISSIONS_POLICY_REPORT_COMMAND,
+  reportIframeAttributesWhenReady,
+} from "../../content/iframe-allow-reporter";
 import { IframeAllowAttribute } from "../../content/iframe-allow-scraper";
 
 import { PermissionsPolicyBackground } from "./permissions-policy.background";
@@ -196,6 +199,37 @@ describe("PermissionsPolicyBackground", () => {
           senderWith(1, 0),
         ),
       ).not.toThrow();
+    });
+
+    it("allows a nested sign-in frame when both iframes are inserted after load", async () => {
+      const { orchestrator, send, chromes } = captureMessageListener();
+      const feature = "publickey-credentials-get";
+      const site = "https://shop.example";
+      const provider = "https://login.example";
+      const frames = [
+        { frameId: 0, parentFrameId: -1, url: site + "/" },
+        { frameId: 1, parentFrameId: 0, url: site + "/checkout" },
+        { frameId: 2, parentFrameId: 1, url: provider + "/signin" },
+      ];
+      chromes.webNavigationGetAllFrames.mockImplementation((_, callback) => callback(frames));
+
+      const insertChildAfterLoad = async (parentFrameId: number, delegatedOrigin: string) => {
+        const doc = new DOMParser().parseFromString("<body></body>", "text/html");
+        reportIframeAttributesWhenReady(doc, (command, payload) =>
+          send({ command, ...payload }, senderWith(1, parentFrameId)),
+        );
+        const iframe = doc.createElement("iframe");
+        iframe.setAttribute("src", frames[parentFrameId + 1].url);
+        iframe.setAttribute("allow", `${feature} ${delegatedOrigin}`);
+        doc.body.appendChild(iframe);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      };
+
+      await insertChildAfterLoad(0, site);
+      await expect(orchestrator.isFeatureAllowedForFrame(1, 2, feature)).resolves.toBe(false);
+
+      await insertChildAfterLoad(1, provider);
+      await expect(orchestrator.isFeatureAllowedForFrame(1, 2, feature)).resolves.toBe(true);
     });
 
     it("records valid reports and exposes them through the gate", async () => {
