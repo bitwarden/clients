@@ -218,6 +218,7 @@ apps/desktop/src/services/encrypted-message-handler.service.ts   @bitwarden/team
 
 ## UI Foundation ##
 .github/workflows/chromatic.yml                                  @bitwarden/team-ui-foundation
+.github/workflows/chromatic-fork-pr.yml                          @bitwarden/team-ui-foundation
 .storybook                                                       @bitwarden/team-ui-foundation
 libs/components                                                  @bitwarden/team-ui-foundation
 libs/storybook                                                   @bitwarden/team-ui-foundation
@@ -247,6 +248,7 @@ e2e/playwright/tests/shared/web-browser               @bitwarden/team-key-manage
 e2e/playwright/tests/web/login                        @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet
 e2e/playwright/tests/web/passkey.e2e.ts               @bitwarden/team-key-management-dev @bitwarden/dept-qa @bitwarden/team-qa-coe-sdet @bitwarden/team-skunkworks @bitwarden/team-passkeys-dev
 apps/desktop/src/key-management                   @bitwarden/team-key-management-dev
+apps/desktop/src/app/accounts/settings/security   @bitwarden/team-key-management-dev
 apps/web/src/app/key-management                   @bitwarden/team-key-management-dev
 apps/browser/src/key-management                   @bitwarden/team-key-management-dev
 apps/cli/src/key-management                       @bitwarden/team-key-management-dev

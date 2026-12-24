@@ -1,7 +1,15 @@
 import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-import { BrowserContext, CDPSession, Page, chromium, expect, test as base } from "@playwright/test";
+import {
+  BrowserContext,
+  CDPSession,
+  Page,
+  chromium,
+  errors,
+  expect,
+  test as base,
+} from "@playwright/test";
 
 import { pruneVideo, videoDir } from "../artifacts";
 import {
@@ -44,13 +52,17 @@ const NATIVE_MESSAGING_PERMISSION = "nativeMessaging";
 // Where the desktop app's native IPC listens; the proxy Chromium spawns inherits it.
 const IPC_SOCKET_DIR = E2E_STATE_DIR;
 const EXTENSION_SCHEME = "chrome-extension://";
+// The full Chromium build. Playwright's default headless shell cannot load extensions.
+const CHROMIUM_CHANNEL = "chromium";
 const SERVICE_WORKER_TIMEOUT_MS = 30_000;
 const ONBOARDING_TIMEOUT_MS = 60_000;
+const ONBOARDING_CLICK_TIMEOUT_MS = 1_000;
 const EXTENSIONS_PAGE = "chrome://extensions";
 const DEVELOPER_MODE_TOGGLE = "#devMode";
 const SKIP_DEFAULT_MANAGER_BUTTON = "#default-password-manager-prompt_button_skip-for-now";
 // Replaces the intro carousel when the pm-45335-extension-welcome-page flag is on.
 const WELCOME_PAGE_LOG_IN_BUTTON = "#welcome-page_button_log-in";
+const INSTALL_WELCOME_TIMEOUT_MS = 30_000;
 
 /**
  * Lock restarts the extension (chrome.runtime.reload), and Chromium turns a reloaded
@@ -70,6 +82,28 @@ async function enableDeveloperMode(context: BrowserContext) {
   await expect(toggle).toBeChecked();
 
   await page.close();
+}
+
+/**
+ * Waits for the website tab the extension opens on install (BrowserInitialInstallService), then
+ * closes it. The tab opens at an arbitrary time after launch. It takes focus, which fails a
+ * WebAuthn call in another tab, and a test that waits for a new page can receive it instead of
+ * its own.
+ *
+ * Call it before the test opens a page: any page besides the browser's initial one is the welcome
+ * tab. Its URL depends on the website's response, e.g. an error page when it is unreachable, so it
+ * cannot identify the tab.
+ */
+async function closeInstallWelcomeTab(context: BrowserContext): Promise<void> {
+  const welcomeTab = (): Page | undefined => context.pages()[1];
+
+  await expect
+    .poll(() => welcomeTab() != null, {
+      message: "The extension opens its welcome tab on install",
+      timeout: INSTALL_WELCOME_TIMEOUT_MS,
+    })
+    .toBe(true);
+  await welcomeTab()?.close();
 }
 
 /** Whether the extension holds the optional nativeMessaging permission it needs to reach desktop. */
@@ -96,18 +130,55 @@ function grantedBuild(): string {
   return GRANTED_BUILD_DIR;
 }
 
+// The extension places its popouts at the right edge of the browser window. On the default headless
+// screen that is off-screen, and Chromium refuses to open them.
+const HEADLESS_SCREEN = "{1920x1080}";
+
+let headedUserAgent: string | undefined;
+
+/**
+ * The user agent Chromium has with a window. Headless Chromium names itself "HeadlessChrome",
+ * which the extension takes for Safari (BrowserPlatformUtilsService). It then asks the Safari app to
+ * sleep, in a loop that never pauses when the call fails (VaultTimeoutService), and its service
+ * worker stops responding.
+ */
+async function chromiumUserAgent(): Promise<string> {
+  if (headedUserAgent == null) {
+    const browser = await chromium.launch({ channel: CHROMIUM_CHANNEL, headless: true });
+    try {
+      const page = await browser.newPage();
+      const userAgent = await page.evaluate(() => navigator.userAgent);
+      headedUserAgent = userAgent.replace("HeadlessChrome/", "Chrome/");
+    } finally {
+      await browser.close();
+    }
+  }
+
+  return headedUserAgent;
+}
+
+/** The switches that make the extension behave in headless Chromium as it does with a window. */
+async function headlessArgs(): Promise<string[]> {
+  return [
+    `--screen-info=${HEADLESS_SCREEN}`,
+    // Playwright's `userAgent` option does not change `navigator.userAgent` in the service worker.
+    `--user-agent=${await chromiumUserAgent()}`,
+  ];
+}
+
 async function launchChromium(
   baseURL: string | undefined,
   recordVideoDir: string,
   nativeMessaging: NativeMessaging,
+  headless: boolean,
 ): Promise<BrowserContext> {
   rmSync(CHROME_PROFILE_DIR, { recursive: true, force: true });
   const extensionDir =
     nativeMessaging === NativeMessaging.Granted ? grantedBuild() : BROWSER_BUILD_DIR;
 
   return chromium.launchPersistentContext(CHROME_PROFILE_DIR, {
-    channel: "chromium",
-    headless: false,
+    channel: CHROMIUM_CHANNEL,
+    headless,
     // The local dev server serves a self-signed certificate.
     ignoreHTTPSErrors: IS_DEV_SERVER,
     // Lets suites that also drive the web vault use relative URLs in this context.
@@ -119,7 +190,11 @@ async function launchChromium(
       // Inherited by the native messaging host Chromium spawns. Only the fake host reads it.
       BW_E2E_PROXY_CONTROL: PROXY_CONTROL_SOCKET,
     },
-    args: [`--load-extension=${extensionDir}`, `--disable-extensions-except=${extensionDir}`],
+    args: [
+      `--load-extension=${extensionDir}`,
+      `--disable-extensions-except=${extensionDir}`,
+      ...(headless ? await headlessArgs() : []),
+    ],
   });
 }
 
@@ -311,7 +386,13 @@ export async function reachLoginPage(page: Page) {
 
     for (const step of steps) {
       if (await step.isVisible()) {
-        await step.click();
+        // The popup can ignore a click on a step it just rendered, so the loop clicks a step until
+        // the next one shows. The step can be gone by then, hence the short timeout.
+        await step.click({ timeout: ONBOARDING_CLICK_TIMEOUT_MS }).catch((error: unknown): void => {
+          if (!(error instanceof errors.TimeoutError)) {
+            throw error;
+          }
+        });
         break;
       }
     }
@@ -329,19 +410,20 @@ export const test = base.extend<{
 }>({
   extensionBrowser: [ExtensionBrowser.Chromium, { option: true }],
   nativeMessaging: [NativeMessaging.Optional, { option: true }],
-  context: async ({ baseURL, extensionBrowser, nativeMessaging }, use, testInfo) => {
+  context: async ({ baseURL, extensionBrowser, headless, nativeMessaging }, use, testInfo) => {
     // Playwright traces this context itself: it comes from its instrumented `chromium` or `firefox`.
     let context: BrowserContext;
     if (extensionBrowser === ExtensionBrowser.Firefox) {
       if (nativeMessaging === NativeMessaging.Granted) {
         throw new Error("Native messaging is not set up for Firefox.");
       }
-      context = await launchFirefox(baseURL, videoDir(testInfo));
+      context = await launchFirefox(baseURL, videoDir(testInfo), headless);
     } else {
-      context = await launchChromium(baseURL, videoDir(testInfo), nativeMessaging);
+      context = await launchChromium(baseURL, videoDir(testInfo), nativeMessaging, headless);
       await enableDeveloperMode(context);
     }
     contextBrowsers.set(context, extensionBrowser);
+    await closeInstallWelcomeTab(context);
 
     await use(context);
 
