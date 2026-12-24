@@ -52,11 +52,13 @@ import {
   ConfirmKeyConnectorDomainComponent,
   RemovePasswordComponent,
 } from "@bitwarden/key-management-ui";
+import { LOGGABLE_ROUTE_PARAMS, type LoggableRouteParamsData } from "@bitwarden/logging-angular";
 import {
   FOLDER_ID_PARAM,
   FOLDERS_ROUTE,
   MY_ITEMS_ROUTE,
   MY_ITEMS_ROUTE_DATA,
+  NAMED_VAULT_ROUTES,
   organizationVaultGuard,
   SHARED_FOLDERS_ROUTE,
   vaultFilterLegacyRedirectGuard,
@@ -494,7 +496,10 @@ export const routes: Routes = [
             path: ":vaultId",
             component: VaultComponent,
             canActivate: [vaultScopeGuard, vaultFilterRestoreGuard],
-            data: { vaultFilterScope: true } satisfies RouteDataProperties & VaultScopeRouteData,
+            data: {
+              vaultFilterScope: true,
+              [LOGGABLE_ROUTE_PARAMS]: { vaultId: NAMED_VAULT_ROUTES },
+            } satisfies RouteDataProperties & VaultScopeRouteData & LoggableRouteParamsData,
           },
           // An organization's "My items" collection. A page of the vault rather than one of its
           // shared folders, so it sits alongside the list rather than under it — see

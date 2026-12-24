@@ -23,7 +23,7 @@ import { BiometricsService, KeyService as KeyServiceAbstraction } from "@bitward
 // eslint-disable-next-line no-restricted-imports
 import { EncryptService, LegacyCompatKeyService } from "@bitwarden/legacy-crypto";
 import { limitPerformanceMeasurements, LogService } from "@bitwarden/logging";
-import { FlightRecorderForwardingService } from "@bitwarden/logging-angular";
+import { FlightRecorderForwardingService, RouterLogService } from "@bitwarden/logging-angular";
 import { UnlockService } from "@bitwarden/unlock";
 
 import { DesktopAutofillService } from "../../autofill/services/desktop-autofill.service";
@@ -41,6 +41,7 @@ import { UpdateRestartService } from "./update-restart.service";
 @Injectable()
 export class InitService {
   private readonly flightRecorderForwarding = inject(FlightRecorderForwardingService);
+  private readonly routerLogService = inject(RouterLogService);
   private readonly nativeFilePickerService = inject(NativeFilePickerService);
 
   constructor(
@@ -79,6 +80,7 @@ export class InitService {
   init() {
     return async () => {
       limitPerformanceMeasurements();
+      this.routerLogService.start();
       await this.sdkLoadService.loadAndInit();
       await this.ipcService.init();
       void this.flightRecorderForwarding.enable("DesktopMain");
