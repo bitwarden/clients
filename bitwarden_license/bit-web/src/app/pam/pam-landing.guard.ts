@@ -21,11 +21,9 @@ export const pamLandingGuard: CanActivateFn = async (route, state) => {
     FeatureFlag.PamGovernanceCoverage,
   );
 
-  const result = runInInjectionContext(injector, () =>
-    organizationRedirectGuard((organization) => pamLandingRoute(organization, coverageEnabled))(
-      route,
-      state,
-    ),
+  const redirectGuard = organizationRedirectGuard((organization) =>
+    pamLandingRoute(organization, coverageEnabled),
   );
+  const result = runInInjectionContext(injector, () => redirectGuard(route, state));
   return isObservable(result) ? firstValueFrom(result) : result;
 };
