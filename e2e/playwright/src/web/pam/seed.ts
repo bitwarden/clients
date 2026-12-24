@@ -15,6 +15,7 @@ import {
 } from "../../seeder/scenes/organization-user.scene";
 import { PlanType, SingleOrganizationScene } from "../../seeder/scenes/single-organization.scene";
 import { seededAccount, SingleUserScene } from "../../seeder/scenes/single-user.scene";
+import { ServerFeatureFlag, skipUnlessServerFlag } from "../../server-feature-flags";
 
 export type PamOrganization = {
   owner: Account;
@@ -52,10 +53,12 @@ const GATED_ITEM_PASSWORD = "correct-horse-battery-staple";
 const GATED_ITEM_RULE = "Production break-glass";
 
 /**
- * An organization with PAM and its owner. The server must have the `pm-37044-pam-v-0` flag on,
+ * An organization with PAM and its owner. Skips the test when the server has the PAM flag off,
  * since it gates the PAM endpoints.
  */
 export async function seedPamOrganization(play: Play): Promise<PamOrganization> {
+  await skipUnlessServerFlag(ServerFeatureFlag.Pam);
+
   const owner = await play.scene(
     new SingleUserScene({ email: "pam-owner@example.com", password: randomUUID() }),
   );
