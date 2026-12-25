@@ -2686,6 +2686,34 @@ describe("AutofillOverlayContentService", () => {
         });
       });
 
+      it("matches a same-origin iframe by contentWindow location href when src attribute is stale", async () => {
+        document.body.innerHTML = `<iframe id="subframe" src="https://example.com/blank.html"></iframe>`;
+        const iframe = document.querySelector("iframe") as HTMLIFrameElement;
+        Object.defineProperty(iframe, "contentWindow", {
+          value: { location: { href: "https://example.com/navigated-page" } },
+          configurable: true,
+        });
+        jest
+          .spyOn(iframe, "getBoundingClientRect")
+          .mockReturnValue(mockRect({ left: 0, top: 0, width: 1, height: 1 }));
+        sendMockExtensionMessage(
+          {
+            command: "getSubFrameOffsets",
+            subFrameUrl: "https://example.com/navigated-page",
+          },
+          mock<chrome.runtime.MessageSender>(),
+          sendResponseSpy,
+        );
+        await flushPromises();
+
+        expect(sendResponseSpy).toHaveBeenCalledWith({
+          frameId: undefined,
+          left: 2,
+          top: 2,
+          url: "https://example.com/navigated-page",
+        });
+      });
+
       it("returns null if a matching iframe is not found", async () => {
         document.body.innerHTML = "<iframe src='https://some-other-source.com/'></iframe>";
         sendMockExtensionMessage(
