@@ -177,7 +177,7 @@ describe("WebLoginComponentService", () => {
 
         // Assert
         expect(logService.error).toHaveBeenCalledWith(
-          `WebLoginComponentService.getOrgPoliciesFromOrgInvite: Email mismatch. Expected: ${mockMismatchedEmail}, Received: ${mockEmail}`,
+          "WebLoginComponentService.getOrgPoliciesFromOrgInvite: The submitted email does not match the org invite",
         );
         expect(result).toBeUndefined();
       });
