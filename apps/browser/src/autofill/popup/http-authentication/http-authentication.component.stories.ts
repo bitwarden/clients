@@ -11,12 +11,10 @@ import { DomainSettingsService } from "@bitwarden/common/autofill/services/domai
 import { MasterPasswordUnlockService } from "@bitwarden/common/key-management/master-password/abstractions/master-password-unlock.service";
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { CipherRepromptType, CipherType } from "@bitwarden/common/vault/enums";
 import { CipherView } from "@bitwarden/common/vault/models/view/cipher.view";
 import { LoginView } from "@bitwarden/common/vault/models/view/login.view";
-import { DialogModule, I18nMockService, ToastService } from "@bitwarden/components";
+import { DialogModule, I18nMockService } from "@bitwarden/components";
 import { PasswordRepromptService } from "@bitwarden/vault";
 
 import { PopupRouterCacheService } from "../../../platform/popup/view-cache/popup-router-cache.service";
@@ -120,15 +118,12 @@ export default {
           provide: MasterPasswordUnlockService,
           useValue: { proofOfDecryption: async () => true },
         },
-        { provide: PlatformUtilsService, useValue: {} },
         {
           provide: EnvironmentService,
           useValue: { environment$: of({ getIconsUrl: () => "https://icons.example.com" }) },
         },
         { provide: DomainSettingsService, useValue: { showFavicons$: of(false) } },
-        { provide: LogService, useValue: { error: () => {}, warning: () => {} } },
         { provide: PopupRouterCacheService, useValue: { back: () => {} } },
-        { provide: ToastService, useValue: { showToast: () => {} } },
       ],
     }),
   ],
