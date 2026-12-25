@@ -99,7 +99,10 @@
 
   <!-- CUSTOM FIELDS -->
   @if (cipher()?.hasFields) {
-    <app-custom-fields-v2 [cipher]="cipher()"> </app-custom-fields-v2>
+    <app-custom-fields-v2
+      [cipher]="cipher()"
+      [hasAnonymousPremium]="hasAnonymousPremium()"
+    ></app-custom-fields-v2>
   }
 
   <!-- ATTACHMENTS SECTION -->
