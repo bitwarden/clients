@@ -72,6 +72,9 @@ function forward(target: URL, incoming: IncomingMessage, response: ServerRespons
     }
     response.end();
   });
+  // Safari can disconnect before the server has answered in full. The open request to the server would
+  // then keep the test process running.
+  response.on("close", () => outgoing.destroy());
   incoming.pipe(outgoing);
 }
 
