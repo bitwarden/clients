@@ -16,7 +16,6 @@ import { ConfigService } from "@bitwarden/common/platform/abstractions/config/co
 import { EnvironmentService } from "@bitwarden/common/platform/abstractions/environment.service";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
 import { LogService } from "@bitwarden/common/platform/abstractions/log.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
 import { OrganizationId } from "@bitwarden/common/types/guid";
 import { CipherArchiveService } from "@bitwarden/common/vault/abstractions/cipher-archive.service";
 import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.service";
@@ -33,7 +32,6 @@ import {
   ButtonModule,
   I18nMockService,
   LayoutFooterService,
-  ToastService,
   TypographyModule,
 } from "@bitwarden/components";
 import { ConsoleLogService } from "@bitwarden/logging";
@@ -740,7 +738,6 @@ export default {
           },
         },
         { provide: CipherService, useValue: { updateLastLaunchedDate: () => Promise.resolve() } },
-        { provide: PlatformUtilsService, useValue: { launchUri: (): void => undefined } },
         {
           provide: CopyCipherFieldService,
           useValue: { copy: () => Promise.resolve(true), totpAllowed: () => Promise.resolve(true) },
@@ -768,7 +765,6 @@ export default {
         // read; the actions themselves report to the Actions panel — see
         // {@link StoryVaultBatchBarService}.
         { provide: VaultBatchBarService, useClass: StoryVaultBatchBarService },
-        { provide: LogService, useFactory: () => new ConsoleLogService(true) },
         { provide: CipherArchiveService, useValue: { userCanArchive$: () => of(true) } },
         {
           provide: CipherAuthorizationService,
@@ -779,7 +775,6 @@ export default {
           provide: PasswordRepromptService,
           useValue: { showPasswordPrompt: () => Promise.resolve(true) },
         },
-        { provide: ToastService, useValue: { showToast: (): void => undefined } },
         { provide: RoutedVaultFilterService, useValue: { filter$: of({}) } },
         { provide: RoutedVaultFilterBridgeService, useValue: { activeFilter$: of({}) } },
         // Required by the base class's constructor even though the overridden actions never reach
