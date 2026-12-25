@@ -5003,11 +5003,20 @@
   "loginOnTrustedDeviceOrAskAdminToAssignPassword": {
     "message": "You need to log in on a trusted device or ask your administrator to assign you a password."
   },
+    "ssoIdentifier": {
+    "message": "SSO identifier"
+  },
   "ssoIdentifierRequired": {
     "message": "Organization SSO identifier is required."
   },
   "creatingAccountOn": {
     "message": "Creating account on"
+  },
+  "loggingInOn": {
+    "message": "Logging in on"
+  },
+  "logOutToChangeServer": {
+    "message": "Log out to change the server"
   },
   "checkYourEmail": {
     "message": "Check your email"

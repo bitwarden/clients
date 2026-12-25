@@ -28,6 +28,7 @@ import {
 import { KeyService } from "@bitwarden/key-management";
 
 import { JslibModule } from "../../jslib.module";
+import { EnvironmentSelectorComponent } from "../environment-selector/environment-selector.component";
 
 import { LoginViaWebAuthnComponentService } from "./login-via-webauthn-component.service";
 
@@ -42,6 +43,7 @@ export type State = "assert" | "assertFailed";
     CommonModule,
     RouterModule,
     JslibModule,
+    EnvironmentSelectorComponent,
     ButtonModule,
     SvgModule,
     LinkModule,

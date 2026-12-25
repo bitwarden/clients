@@ -9,7 +9,8 @@
       >{{ "learnMore" | i18n }}</a
     >
   </p>
-  <bit-form-field>
+
+  <bit-form-field disableMargin>
     <bit-label>{{ "emailAddress" | i18n }}</bit-label>
     <input
       bitInput
@@ -20,6 +21,13 @@
       appInputVerbatim="false"
     />
   </bit-form-field>
+
+  <environment-selector
+    label="loggingInOn"
+    triggerId="recover-2fa_button_environment"
+    class="tw-mb-4 bit-compact:tw-mb-3"
+  ></environment-selector>
+
   <bit-form-field>
     <bit-label>{{ "masterPass" | i18n }}</bit-label>
     <input bitInput type="password" formControlName="masterPassword" appInputVerbatim />

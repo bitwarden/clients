@@ -45,6 +45,15 @@
           "viewAllLogInOptions" | i18n
         }}</a>
       </div>
+
+      <div
+        class="tw-mt-5 tw-border-0 tw-border-t tw-border-solid tw-border-border-base tw-pt-3 tw-text-center"
+      >
+        <environment-selector
+          label="loggingInOn"
+          triggerId="login-with-device_button_environment"
+        ></environment-selector>
+      </div>
     </ng-container>
 
     <ng-container *ngIf="flow === Flow.AdminAuthRequest">

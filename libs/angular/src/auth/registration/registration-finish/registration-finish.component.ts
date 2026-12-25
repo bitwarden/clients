@@ -45,6 +45,7 @@ import {
 import { PremiumInterestStateService } from "../../../billing/services/premium-interest/premium-interest-state.service.abstraction";
 import { JslibModule } from "../../../jslib.module";
 import { AuthRoute } from "../../constants";
+import { EnvironmentSelectorComponent } from "../../environment-selector/environment-selector.component";
 import { getOpenOrgInviteStatusErrorUi } from "../../organization-invite";
 
 import { RegistrationFinishService } from "./registration-finish.service";
@@ -85,6 +86,7 @@ export type RegistrationFinishViewState =
     RouterModule,
     InputPasswordComponent,
     ButtonModule,
+    EnvironmentSelectorComponent,
     IconModule,
   ],
 })

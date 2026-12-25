@@ -3,7 +3,6 @@ import { ActivatedRouteSnapshot, RouteReuseStrategy, RouterModule, Routes } from
 
 import { AuthenticationTimeoutComponent } from "@bitwarden/angular/auth/components/authentication-timeout.component";
 import { AuthRoute } from "@bitwarden/angular/auth/constants";
-import { EnvironmentSelectorComponent } from "@bitwarden/angular/auth/environment-selector/environment-selector.component";
 import {
   activeAuthGuard,
   authGuard,
@@ -516,18 +515,13 @@ const routes: Routes = [
       },
       {
         path: AuthRoute.FinishSignUp,
+        component: RegistrationFinishComponent,
         canActivate: [unauthGuardFn()],
         data: {
           pageIcon: LockIcon,
           elevation: 1,
           showBackButton: true,
         } satisfies RouteDataProperties & ExtensionAnonLayoutWrapperData,
-        children: [
-          {
-            path: "",
-            component: RegistrationFinishComponent,
-          },
-        ],
       },
       {
         path: AuthRoute.SetInitialPassword,
@@ -559,15 +553,11 @@ const routes: Routes = [
         children: [
           { path: "", component: LoginComponent },
           { path: "", component: LoginSecondaryContentComponent, outlet: "secondary" },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
         ],
       },
       {
         path: AuthRoute.LoginWithPasskey,
+        component: LoginViaWebAuthnComponent,
         canActivate: [unauthGuardFn(unauthRouteOverrides), platformPopoutGuard(["linux"])],
         data: {
           pageTitle: {
@@ -581,17 +571,10 @@ const routes: Routes = [
           heroTextAlignment: "left",
           secondaryContentLocation: "footer",
         } satisfies RouteDataProperties & ExtensionAnonLayoutWrapperData,
-        children: [
-          { path: "", component: LoginViaWebAuthnComponent },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
-        ],
       },
       {
         path: AuthRoute.Sso,
+        component: SsoComponent,
         canActivate: [unauthGuardFn(unauthRouteOverrides)],
         data: {
           pageIcon: VaultIcon,
@@ -603,17 +586,10 @@ const routes: Routes = [
           },
           elevation: 1,
         } satisfies RouteDataProperties & ExtensionAnonLayoutWrapperData,
-        children: [
-          { path: "", component: SsoComponent },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
-        ],
       },
       {
         path: AuthRoute.LoginWithDevice,
+        component: LoginViaAuthRequestComponent,
         canActivate: [redirectToVaultIfUnlockedGuard()],
         data: {
           pageIcon: DevicesIcon,
@@ -626,17 +602,10 @@ const routes: Routes = [
           showBackButton: true,
           elevation: 1,
         } satisfies RouteDataProperties & ExtensionAnonLayoutWrapperData,
-        children: [
-          { path: "", component: LoginViaAuthRequestComponent },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
-        ],
       },
       {
         path: AuthRoute.PasswordHint,
+        component: PasswordHintComponent,
         canActivate: [unauthGuardFn(unauthRouteOverrides)],
         data: {
           pageTitle: {
@@ -649,14 +618,6 @@ const routes: Routes = [
           showBackButton: true,
           elevation: 1,
         } satisfies RouteDataProperties & ExtensionAnonLayoutWrapperData,
-        children: [
-          { path: "", component: PasswordHintComponent },
-          {
-            path: "",
-            component: EnvironmentSelectorComponent,
-            outlet: "environment-selector",
-          },
-        ],
       },
       {
         path: AuthRoute.AdminApprovalRequested,
@@ -686,14 +647,15 @@ const routes: Routes = [
       },
       {
         path: "lock",
+        component: LockComponent,
         canActivate: [lockGuard()],
         data: {
           pageIcon: LockIcon,
           pageTitle: {
             key: "yourVaultIsLockedV2",
           },
-          showReadonlyHostname: true,
           showAcctSwitcher: true,
+          hideFooter: true,
           contentVerticalPadding: "compact",
           footerVerticalPadding: "compact",
           elevation: 1,
@@ -708,12 +670,6 @@ const routes: Routes = [
            */
           doNotSaveUrl: true,
         } satisfies ExtensionAnonLayoutWrapperData & RouteDataProperties,
-        children: [
-          {
-            path: "",
-            component: LockComponent,
-          },
-        ],
       },
       {
         path: AuthRoute.TwoFactor,
@@ -936,7 +892,6 @@ const routes: Routes = [
         data: {
           pageIcon: null,
           hideBackgroundIllustration: true,
-          showReadonlyHostname: true,
         } satisfies AnonLayoutWrapperData,
       },
     ],
