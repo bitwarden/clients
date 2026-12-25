@@ -7,18 +7,11 @@ import {
 } from "@bitwarden/sdk-internal";
 import { GlobalState, GlobalStateProvider } from "@bitwarden/state";
 
-import { SendPasswordService } from "../../../key-management/sends/abstractions/send-password.service";
-import {
-  SendHashedPassword,
-  SendPasswordKeyMaterial,
-} from "../../../key-management/sends/types/send-hashed-password.type";
 import { SdkService } from "../../../platform/abstractions/sdk/sdk.service";
-import { Utils } from "../../../platform/misc/utils";
 import { SendTokenService as SendTokenServiceAbstraction } from "../abstractions/send-token.service";
 import { SendAccessToken } from "../models/send-access-token";
 import { GetSendAccessTokenError } from "../types/get-send-access-token-error.type";
 import { SendAccessDomainCredentials } from "../types/send-access-domain-credentials.type";
-import { SendHashedPasswordB64 } from "../types/send-hashed-password-b64.type";
 import { TryGetSendAccessTokenError } from "../types/try-get-send-access-token-error.type";
 import {
   normalizeSendAccessTokenError,
@@ -33,7 +26,6 @@ export class DefaultSendTokenService implements SendTokenServiceAbstraction {
   constructor(
     private globalStateProvider: GlobalStateProvider,
     private sdkService: SdkService,
-    private sendPasswordService: SendPasswordService,
   ) {
     this.initializeState();
   }
@@ -135,37 +127,6 @@ export class DefaultSendTokenService implements SendTokenServiceAbstraction {
 
   async invalidateSendAccessToken(sendId: string): Promise<void> {
     await this.clearSendAccessTokenFromStorage(sendId);
-  }
-
-  async hashSendPassword(
-    password: string,
-    keyMaterialUrlB64: string,
-  ): Promise<SendHashedPasswordB64> {
-    // Validate the password and key material
-    if (password == null || password.trim() === "") {
-      throw new Error("Password must be provided.");
-    }
-    if (keyMaterialUrlB64 == null || keyMaterialUrlB64.trim() === "") {
-      throw new Error("KeyMaterialUrlB64 must be provided.");
-    }
-
-    // Convert the base64 URL encoded key material to a Uint8Array
-    const keyMaterialUrlB64Array = Utils.fromUrlB64ToArray(
-      keyMaterialUrlB64,
-    ) as SendPasswordKeyMaterial;
-
-    const sendHashedPasswordArray: SendHashedPassword = await this.sendPasswordService.hashPassword(
-      password,
-      keyMaterialUrlB64Array,
-    );
-
-    // Convert the Uint8Array to a base64 encoded string which is required
-    // for the server to be able to compare the password hash.
-    const sendHashedPasswordB64 = Utils.fromBufferToB64(
-      sendHashedPasswordArray,
-    ) as SendHashedPasswordB64;
-
-    return sendHashedPasswordB64;
   }
 
   private async getSendAccessTokenFromStorage(

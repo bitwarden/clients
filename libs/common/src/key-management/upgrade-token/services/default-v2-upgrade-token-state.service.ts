@@ -16,19 +16,4 @@ export class DefaultV2UpgradeTokenStateService implements V2UpgradeTokenStateSer
 
     return this.stateProvider.getUser(userId, V2_UPGRADE_TOKEN).state$;
   }
-
-  async setV2UpgradeToken(token: V2UpgradeToken, userId: UserId): Promise<void> {
-    assertNonNullish(token, "token");
-    assertNonNullish(userId, "userId");
-
-    await this.stateProvider.getUser(userId, V2_UPGRADE_TOKEN).update(() => token);
-  }
-
-  async clearV2UpgradeToken(userId: UserId): Promise<void> {
-    assertNonNullish(userId, "userId");
-
-    await this.stateProvider.getUser(userId, V2_UPGRADE_TOKEN).update(() => null, {
-      shouldUpdate: (previousValue) => previousValue !== null,
-    });
-  }
 }

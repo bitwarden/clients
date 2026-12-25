@@ -12,9 +12,6 @@ import { BiometricsStatus } from "./biometrics-status";
 export abstract class BiometricsService {
   unlockService: UnlockService | null = null;
 
-  supportsBiometric() {
-    throw new Error("Method not implemented.");
-  }
   /**
    * Performs a biometric prompt, without unlocking any keys
    * @returns true if the biometric prompt was successful, false otherwise
