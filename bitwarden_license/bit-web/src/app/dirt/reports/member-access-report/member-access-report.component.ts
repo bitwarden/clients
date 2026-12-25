@@ -1,16 +1,17 @@
 // FIXME: Update this file to be type safe and remove this and next line
 // @ts-strict-ignore
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, OnInit, signal } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormControl } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
 import { BehaviorSubject, debounceTime, firstValueFrom, lastValueFrom, switchMap } from "rxjs";
 
 import {
-  CollectionAdminService,
+  CollectionEncryptionService,
   OrganizationUserApiService,
 } from "@bitwarden/admin-console/common";
 import { safeProvider } from "@bitwarden/angular/platform/utils/safe-provider";
+import { OrganizationUserReportDetailsApiService } from "@bitwarden/bit-common/dirt/reports/risk-insights";
 import { OrganizationService } from "@bitwarden/common/admin-console/abstractions/organization/organization.service.abstraction";
 import { AccountService } from "@bitwarden/common/auth/abstractions/account.service";
 import { getUserId } from "@bitwarden/common/auth/services/account.service";
@@ -67,11 +68,12 @@ import { MemberAccessReportViewV2 } from "./view/member-access-report.view";
         KeyService,
         AccountService,
         // V2 dependencies
-        CollectionAdminService,
         OrganizationUserApiService,
+        OrganizationUserReportDetailsApiService,
         CipherService,
         LogService,
         GroupApiService,
+        CollectionEncryptionService,
       ],
     }),
   ],
@@ -79,6 +81,8 @@ import { MemberAccessReportViewV2 } from "./view/member-access-report.view";
 export class MemberAccessReportComponent implements OnInit {
   private readonly accountService = inject(AccountService);
   private readonly organizationService = inject(OrganizationService);
+
+  protected readonly canManageUsers = signal(false);
 
   protected readonly reportTitleKey = "memberAccessReport";
 
@@ -111,6 +115,11 @@ export class MemberAccessReportComponent implements OnInit {
     try {
       const params = await firstValueFrom(this.route.params);
       this.organizationId = params.organizationId;
+      const userId = await firstValueFrom(this.accountService.activeAccount$.pipe(getUserId));
+      const organization = await firstValueFrom(
+        this.organizationService.organizations$(userId).pipe(getById(this.organizationId)),
+      );
+      this.canManageUsers.set(organization?.canManageUsers ?? false);
 
       // Handle billing metadata with fallback
       try {
@@ -149,6 +158,7 @@ export class MemberAccessReportComponent implements OnInit {
     try {
       const reportData = await this.reportService.generateMemberAccessReportViewV2(
         this.organizationId,
+        this.canManageUsers(),
       );
       this.dataSource.data = reportData;
     } catch (error) {
@@ -160,6 +170,7 @@ export class MemberAccessReportComponent implements OnInit {
   exportReportAction = async (): Promise<void> => {
     const exportItems = await this.reportService.generateUserReportExportItemsV2(
       this.organizationId,
+      this.canManageUsers(),
     );
 
     this.fileDownloadService.download({
@@ -179,6 +190,9 @@ export class MemberAccessReportComponent implements OnInit {
     );
     if (organization == undefined) {
       throw new Error("Organization not found");
+    }
+    if (user.member == undefined) {
+      return;
     }
 
     const dialog = EditMemberDialogComponent.open(this.dialogService, {

@@ -1,9 +1,5 @@
 import { firstValueFrom, of, skip, throwError } from "rxjs";
 
-import {
-  OrganizationUserApiService,
-  OrganizationUserUserDetailsResponse,
-} from "@bitwarden/admin-console/common";
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
 import { FeatureFlag } from "@bitwarden/common/enums/feature-flag.enum";
 import { ConfigService } from "@bitwarden/common/platform/abstractions/config/config.service";
@@ -13,7 +9,9 @@ import { CipherService } from "@bitwarden/common/vault/abstractions/cipher.servi
 import { EncString } from "@bitwarden/legacy-crypto";
 import { LogService } from "@bitwarden/logging";
 
+import { OrganizationUserReportDetailsResponse } from "../../../../reports/risk-insights/models/api-models.types";
 import { ReportProgress } from "../../../../reports/risk-insights/models/report-models";
+import { OrganizationUserReportDetailsApiService } from "../../../../reports/risk-insights/services/api/organization-user-report-details-api.service";
 import {
   createCipher,
   createRiskInsights,
@@ -28,7 +26,7 @@ describe("DefaultAccessIntelligenceDataService", () => {
   let service: DefaultAccessIntelligenceDataService;
   let apiService: jest.Mocked<ApiService>;
   let cipherService: jest.Mocked<CipherService>;
-  let organizationUserApiService: jest.Mocked<OrganizationUserApiService>;
+  let reportDetailsApiService: jest.Mocked<OrganizationUserReportDetailsApiService>;
   let reportGenerationService: jest.Mocked<ReportGenerationService>;
   let reportPersistenceService: jest.Mocked<ReportPersistenceService>;
   let logService: jest.Mocked<LogService>;
@@ -52,8 +50,8 @@ describe("DefaultAccessIntelligenceDataService", () => {
       getCiphersOrganizationLogins: jest.fn().mockResolvedValue({ successes: [], failures: [] }),
     } as any;
 
-    organizationUserApiService = {
-      getAllUsers: jest.fn(),
+    reportDetailsApiService = {
+      getReportDetails: jest.fn(),
     } as any;
 
     reportGenerationService = {
@@ -81,7 +79,7 @@ describe("DefaultAccessIntelligenceDataService", () => {
     service = new DefaultAccessIntelligenceDataService(
       apiService,
       cipherService,
-      organizationUserApiService,
+      reportDetailsApiService,
       reportGenerationService,
       reportPersistenceService,
       logService,
@@ -228,15 +226,14 @@ describe("DefaultAccessIntelligenceDataService", () => {
         continuationToken: "",
       } as any);
       cipherService.getAllFromApiForOrganization.mockResolvedValue(testCiphers);
-      organizationUserApiService.getAllUsers.mockResolvedValue({
+      reportDetailsApiService.getReportDetails.mockResolvedValue({
         data: [
           {
             id: "user-1",
             name: "Alice",
             email: "alice@example.com",
-            collections: [{ id: "col-1", readOnly: false, hidePasswords: false, manage: true }],
             groups: ["group-1"],
-          } as OrganizationUserUserDetailsResponse,
+          } as OrganizationUserReportDetailsResponse,
         ],
       } as any);
       reportGenerationService.generateReport$.mockReturnValue(of(testReport));
@@ -258,9 +255,7 @@ describe("DefaultAccessIntelligenceDataService", () => {
       expect(report?.organizationId).toBe(orgId);
 
       expect(cipherService.getAllFromApiForOrganization).toHaveBeenCalledWith(orgId, true);
-      expect(organizationUserApiService.getAllUsers).toHaveBeenCalledWith(orgId, {
-        includeGroups: true,
-      });
+      expect(reportDetailsApiService.getReportDetails).toHaveBeenCalledWith(orgId);
       expect(reportGenerationService.generateReport$).toHaveBeenCalled();
       expect(reportPersistenceService.saveReport$).toHaveBeenCalledWith(testReport, orgId);
     });
@@ -487,7 +482,7 @@ describe("DefaultAccessIntelligenceDataService", () => {
 
     it("should use correct organizationId when marking critical after report generation", async () => {
       cipherService.getAllFromApiForOrganization.mockResolvedValue(testCiphers);
-      organizationUserApiService.getAllUsers.mockResolvedValue({ data: [] } as any);
+      reportDetailsApiService.getReportDetails.mockResolvedValue({ data: [] } as any);
       reportPersistenceService.loadLastReport$.mockReturnValue(of(null));
       reportPersistenceService.saveReport$.mockReturnValue(
         of({
@@ -569,7 +564,7 @@ describe("DefaultAccessIntelligenceDataService", () => {
   describe("Edge Cases", () => {
     it("should expose ciphers$ for UI icon display", async () => {
       cipherService.getAllFromApiForOrganization.mockResolvedValue(testCiphers);
-      organizationUserApiService.getAllUsers.mockResolvedValue({ data: [] } as any);
+      reportDetailsApiService.getReportDetails.mockResolvedValue({ data: [] } as any);
       reportGenerationService.generateReport$.mockReturnValue(of(testReport));
       reportPersistenceService.loadLastReport$.mockReturnValue(of(null));
       reportPersistenceService.saveReport$.mockReturnValue(
@@ -605,7 +600,7 @@ describe("DefaultAccessIntelligenceDataService", () => {
 
   describe("Cipher Endpoint Feature Flag", () => {
     beforeEach(() => {
-      organizationUserApiService.getAllUsers.mockResolvedValue({ data: [] } as any);
+      reportDetailsApiService.getReportDetails.mockResolvedValue({ data: [] } as any);
       reportGenerationService.generateReport$.mockReturnValue(of(testReport));
       reportPersistenceService.loadLastReport$.mockReturnValue(of(null));
       reportPersistenceService.saveReport$.mockReturnValue(
@@ -644,7 +639,7 @@ describe("DefaultAccessIntelligenceDataService", () => {
   describe("Collection Endpoint Feature Flag", () => {
     beforeEach(() => {
       cipherService.getAllFromApiForOrganization.mockResolvedValue(testCiphers);
-      organizationUserApiService.getAllUsers.mockResolvedValue({ data: [] } as any);
+      reportDetailsApiService.getReportDetails.mockResolvedValue({ data: [] } as any);
       reportGenerationService.generateReport$.mockReturnValue(of(testReport));
       reportPersistenceService.loadLastReport$.mockReturnValue(of(null));
       reportPersistenceService.saveReport$.mockReturnValue(
@@ -681,16 +676,14 @@ describe("DefaultAccessIntelligenceDataService", () => {
           id: "user-1",
           name: "Alice",
           email: "alice@example.com",
-          collections: [{ id: "col-1", readOnly: false, hidePasswords: false, manage: true }],
           groups: ["group-1"],
-        } as OrganizationUserUserDetailsResponse,
+        } as OrganizationUserReportDetailsResponse,
         {
           id: "user-2",
           name: "Bob",
           email: "bob@example.com",
-          collections: [{ id: "col-1", readOnly: false, hidePasswords: false, manage: false }],
           groups: ["group-2"],
-        } as OrganizationUserUserDetailsResponse,
+        } as OrganizationUserReportDetailsResponse,
       ];
 
       apiService.getManyCollectionsWithAccessDetails.mockResolvedValue({
@@ -703,7 +696,7 @@ describe("DefaultAccessIntelligenceDataService", () => {
         ],
       } as any);
       cipherService.getAllFromApiForOrganization.mockResolvedValue(testCiphers);
-      organizationUserApiService.getAllUsers.mockResolvedValue({ data: apiUsers } as any);
+      reportDetailsApiService.getReportDetails.mockResolvedValue({ data: apiUsers } as any);
       reportGenerationService.generateReport$.mockReturnValue(of(testReport));
       reportPersistenceService.loadLastReport$.mockReturnValue(of(null));
       reportPersistenceService.saveReport$.mockReturnValue(

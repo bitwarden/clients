@@ -1,6 +1,7 @@
 import { Injectable } from "@angular/core";
 
 import { ApiService } from "@bitwarden/common/abstractions/api.service";
+import { CollectionAssignmentsResponse } from "@bitwarden/common/admin-console/models/collections";
 
 import { MemberAccessResponse } from "../response/member-access-report.response";
 
@@ -18,5 +19,10 @@ export class MemberAccessReportApiService {
     const memberAccessResponses = response.map((o: any) => new MemberAccessResponse(o));
 
     return memberAccessResponses;
+  }
+
+  async getCollectionAssignments(orgId: string): Promise<CollectionAssignmentsResponse[]> {
+    const response = await this.apiService.getManyCollectionsWithAssignments(orgId);
+    return response.data;
   }
 }

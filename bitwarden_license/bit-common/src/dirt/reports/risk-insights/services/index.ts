@@ -1,5 +1,6 @@
 export * from "./api/critical-apps-api.service";
 export * from "./api/member-cipher-details-api.service";
+export * from "./api/organization-user-report-details-api.service";
 export * from "./api/risk-insights-api.service";
 export * from "./api/security-tasks-api.service";
 export * from "./domain/critical-apps.service";
