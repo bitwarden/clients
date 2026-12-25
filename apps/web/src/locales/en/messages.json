@@ -9107,6 +9107,16 @@
     "message": "Edit Send",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
   },
+  "viewSendWithName": {
+    "message": "View Send - $NAME$",
+    "description": "Title for a link that opens a view for a Send. 'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated.",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Tax documents"
+      }
+    }
+  },
   "createdSend": {
     "message": "Send saved",
     "description": "'Send' is a noun and the name of a feature called 'Bitwarden Send'. It should not be translated."
