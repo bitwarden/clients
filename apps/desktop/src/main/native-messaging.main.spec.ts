@@ -226,6 +226,58 @@ describe("NativeMessagingMain", () => {
       expect(existsSync(path.join(nmhs, manifestName))).toBe(true);
     });
 
+    // Brave Origin keeps its profile in Brave-Origin, not Brave-Browser, so it
+    // never sees the manifest written for Brave (#25589). The Beta/Nightly
+    // channels of both builds have their own profile dirs on Linux too.
+    it.each([
+      "Brave-Browser",
+      "Brave-Browser-Beta",
+      "Brave-Browser-Nightly",
+      "Brave-Origin",
+      "Brave-Origin-Beta",
+      "Brave-Origin-Nightly",
+    ])("writes the %s manifest when only its profile dir exists", async (profileDir) => {
+      const browserDir = path.join(home, ".config", "BraveSoftware", profileDir);
+      mkdirSync(browserDir, { recursive: true });
+
+      await sut.generateManifests();
+
+      const manifestPath = path.join(browserDir, "NativeMessagingHosts", manifestName);
+      expect(existsSync(manifestPath)).toBe(true);
+      const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+      expect(manifest).toEqual(
+        expect.objectContaining({
+          name: "com.8bit.bitwarden",
+          allowed_origins: expect.arrayContaining([
+            "chrome-extension://nngceckbapebfimnlniiiahkandclblb/",
+          ]),
+        }),
+      );
+    });
+
+    it("skips brave origin when its profile dir does not exist", async () => {
+      await sut.generateManifests();
+
+      expect(existsSync(path.join(home, ".config", "BraveSoftware"))).toBe(false);
+    });
+
+    it("removes the brave origin manifest", async () => {
+      const manifestPath = path.join(
+        home,
+        ".config",
+        "BraveSoftware",
+        "Brave-Origin",
+        "NativeMessagingHosts",
+        manifestName,
+      );
+      mkdirSync(path.dirname(manifestPath), { recursive: true });
+      writeFileSync(manifestPath, "{}");
+
+      await sut.removeManifests();
+
+      expect(existsSync(manifestPath)).toBe(false);
+    });
+
     it("skips firefox when no profile dir exists", async () => {
       await sut.generateManifests();
 
