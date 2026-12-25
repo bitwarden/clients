@@ -1882,6 +1882,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "更新您的加密设置"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Your vault needs attention before your encryption settings can be updated. Run diagnostics to identify and repair the issue."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Some of your data is in a state that prevents an upgrade at this time."
+  },
+  "openWebApp": {
+    "message": "打开网页 App"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "新推荐的加密设置将提高您的账户安全性。输入您的主密码以立即更新。"
   },
@@ -2133,6 +2142,12 @@
   "showIconsChangePasswordUrls": {
     "message": "显示网站图标并获取更改密码的 URL"
   },
+  "showIconsChangePasswordUrlsDesc": {
+    "message": "使用保存的登录 URI 查找图标和更改密码的 URL。不会收集或保存任何信息。"
+  },
+  "showQuickCopyActionsInVaultDesc": {
+    "message": "在项目旁边显示按钮以复制您的用户名、密码或验证码。"
+  },
   "showQuickCopyActionsInVault": {
     "message": "在密码库中显示快速复制操作"
   },
@@ -2373,6 +2388,15 @@
   },
   "selectRow": {
     "message": "选择行"
+  },
+  "deselectAll": {
+    "message": "取消全选"
+  },
+  "selectionOptions": {
+    "message": "选择选项"
+  },
+  "selectCurrentPage": {
+    "message": "选择当前页"
   },
   "showingItemRange": {
     "message": "显示 $START$ - $END$ / $TOTAL$",
@@ -2744,6 +2768,10 @@
     "message": "警告",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "信息",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "确认密码库导出"
   },
@@ -2820,6 +2848,36 @@
   "additionalTouchIdSettings": {
     "message": "额外的触控 ID 设置"
   },
+  "vaultDisplayHeader": {
+    "message": "密码库显示",
+    "description": "Section heading on the device settings page for options that change how the vault is displayed."
+  },
+  "appearanceHeader": {
+    "message": "外观",
+    "description": "Section heading on the device settings page for theme and appearance options."
+  },
+  "startupHeader": {
+    "message": "启动和后台",
+    "description": "Section heading on the device settings page for options that control launching the app at login and running in the background."
+  },
+  "settingsScopeDeviceDesc": {
+    "message": "这些设置适用于您在桌面 App 中使用的所有 Bitwarden 账户。"
+  },
+  "settingsScopeAccountDesc": {
+    "message": "这些设置仅适用于您在此设备上的账户。"
+  },
+  "unlockMethodsHeader": {
+    "message": "解锁选项",
+    "description": "Section heading on the account security settings page for unlocking with a PIN or biometrics."
+  },
+  "requireMasterPasswordOnAppRestartDescVfo1": {
+    "message": "有助于防止您计算机上的其他应用程序解锁 Bitwarden。",
+    "description": "Helper text under the checkbox that requires the master password when the app restarts."
+  },
+  "requireMasterPasswordOnAppRestartWarningVfo1": {
+    "message": "关闭后，您计算机上的任何应用程序都可能可以解锁 Bitwarden，并访问您保存的所有密码。",
+    "description": "Warning shown when the option to require the master password on app restart is turned off."
+  },
   "touchIdConsentMessage": {
     "message": "解锁您的密码库"
   },
@@ -2836,10 +2894,10 @@
     "message": "App 重启时要求主密码"
   },
   "requireMasterPasswordOnAppRestartDesc": {
-    "message": "此设置提供额外的保护，有助于防止计算机上的其他应用程序解锁 Bitwarden。"
+    "message": "此设置提供额外的保护，有助于防止您计算机上的其他应用程序解锁 Bitwarden。"
   },
   "requireMasterPasswordOnAppRestartWarning": {
-    "message": "取消勾选此项意味着计算机上的任何应用程序都可能解锁 Bitwarden 并访问您保存的所有密码。"
+    "message": "取消勾选此项意味着您计算机上的任何应用程序都可能解锁 Bitwarden，并访问您保存的所有密码。"
   },
   "deleteAccount": {
     "message": "删除账户"
@@ -4854,6 +4912,9 @@
   "importSharedFolderRequired": {
     "message": "必须选择共享文件夹。"
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "File contains unassigned items. To continue, move your file into a shared folder."
+  },
   "importIntoOrganization": {
     "message": "项目将被导入到 $ORGANIZATION$。",
     "placeholders": {
@@ -4865,15 +4926,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "将所有项目移动到共享文件夹"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "项目无法导入到没有共享文件夹且您在其中无任何管理权限的 $ORGANIZATION$ 中。请选择其他位置。",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "导入 $COUNT$ 个项目",
@@ -6756,10 +6808,35 @@
     "message": "启用自动输入快捷键"
   },
   "enableAutotypeShortcutDescription": {
-    "message": "在使用快捷键之前，请确保您位于正确的字段中，以避免将数据填入错误的地方。"
+    "message": "在使用快捷键之前，请确保您位于正确的字段中，以避免将数据填入错误的位置。"
   },
   "editShortcut": {
     "message": "编辑快捷键"
+  },
+  "enableAppAutofill": {
+    "message": "启用 App 自动填充"
+  },
+  "enableAppAutofillShortcut": {
+    "message": "启用 App 自动填充快捷键："
+  },
+  "autotypeUpgradeTitle": {
+    "message": "立即登录桌面 App"
+  },
+  "autotypeUpgradeDescription": {
+    "message": "使用高级版，您可以使用自动填充登录桌面 App。"
+  },
+  "autotypeUnlockConnectApps": {
+    "message": "将您的桌面 App 连接到 Bitwarden"
+  },
+  "autotypeUnlockFillInstantly": {
+    "message": "立即从您的加密密码库填写用户名和密码"
+  },
+  "autotypeUnlockSaveTime": {
+    "message": "让每一次登录都节省时间，适用于所有 App"
+  },
+  "autotypeFeatureName": {
+    "message": "自动填充",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
   },
   "archiveNoun": {
     "message": "归档",
@@ -6875,6 +6952,21 @@
   },
   "andMoreFeatures": {
     "message": "以及更多！"
+  },
+  "builtInVerificationCodes": {
+    "message": "内置验证码"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "风险密码报告"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "安全文件存储与共享"
+  },
+  "trustedEmergencyContacts": {
+    "message": "信任的紧急联系人"
+  },
+  "prioritySupport247": {
+    "message": "7*24 小时优先支持"
   },
   "advancedOnlineSecurity": {
     "message": "高级在线安全防护"
@@ -7960,5 +8052,49 @@
   "archiveFeatureName": {
     "message": "归档",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "languageDescVfo1": {
+    "message": "更改 App 使用的语言。需要重启。"
+  },
+  "themeDescVfo1": {
+    "message": "更改 App 的颜色主题。"
+  },
+  "searchSettings": {
+    "message": "搜索设置",
+    "description": "Accessible label and placeholder of the search field in the header of the desktop Settings pages."
+  },
+  "settingsSearchResults": {
+    "message": "设置搜索结果",
+    "description": "Accessible name of the list of matching settings shown under the Settings search field."
+  },
+  "settingsSearchNoResults": {
+    "message": "未找到设置",
+    "description": "Empty state shown (and announced to screen readers) when no setting matches the Settings search text."
+  },
+  "settingsSearchOneResult": {
+    "message": "找到 1 个设置",
+    "description": "Screen reader announcement when exactly one setting matches the Settings search text."
+  },
+  "settingsSearchResultCount": {
+    "message": "找到 $COUNT$ 个设置",
+    "description": "Screen reader announcement of how many settings match the Settings search text. Used for 2 or more results.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "settingsSearchKeywordsTheme": {
+    "message": "深色模式, 浅色模式, 颜色",
+    "description": "Comma-separated search synonyms for the theme setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsTimeout": {
+    "message": "锁定, 注销, 自动锁定, 空闲",
+    "description": "Comma-separated search synonyms for the session timeout setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsBiometrics": {
+    "message": "生物识别, 指纹, 面部识别, 触控 ID, 触控, Windows Hello, Windows, 系统解锁, polkit",
+    "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
   }
 }

@@ -1882,6 +1882,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "Обновите настройки шифрования"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Прежде чем обновить настройки шифрования, необходимо устранить неполадки в хранилище. Запустите диагностику, чтобы выявить и устранить проблему."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Некоторые из ваших данных находятся в состоянии, которое на данный момент не позволяет выполнить изменение плана."
+  },
+  "openWebApp": {
+    "message": "Открыть веб-приложение"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "Новые рекомендуемые настройки шифрования повысят безопасность вашего аккаунта. Введите мастер-пароль, чтобы обновить сейчас."
   },
@@ -2133,6 +2142,12 @@
   "showIconsChangePasswordUrls": {
     "message": "Показывать значки сайтов и извлекать URL изменения пароля"
   },
+  "showIconsChangePasswordUrlsDesc": {
+    "message": "Используйте сохраненные URI логинов, чтобы найти значки и изменить URL-адреса для смены пароля. Никакая информация не собирается и не сохраняется."
+  },
+  "showQuickCopyActionsInVaultDesc": {
+    "message": "Показать кнопки рядом с элементами, чтобы копировать свое имя пользователя, пароль или код подтверждения."
+  },
   "showQuickCopyActionsInVault": {
     "message": "Показать быстрые действия копирования в хранилище"
   },
@@ -2373,6 +2388,15 @@
   },
   "selectRow": {
     "message": "Выбрать строку"
+  },
+  "deselectAll": {
+    "message": "Отменить выбор"
+  },
+  "selectionOptions": {
+    "message": "Варианты выбора"
+  },
+  "selectCurrentPage": {
+    "message": "Выбрать текущую страницу"
   },
   "showingItemRange": {
     "message": "Показаны $START$ - $END$ из $TOTAL$",
@@ -2744,6 +2768,10 @@
     "message": "ВНИМАНИЕ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Информация",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Подтвердить экспорт хранилища"
   },
@@ -2819,6 +2847,36 @@
   },
   "additionalTouchIdSettings": {
     "message": "Дополнительные настройки Touch ID"
+  },
+  "vaultDisplayHeader": {
+    "message": "Отображение хранилище",
+    "description": "Section heading on the device settings page for options that change how the vault is displayed."
+  },
+  "appearanceHeader": {
+    "message": "Внешний вид",
+    "description": "Section heading on the device settings page for theme and appearance options."
+  },
+  "startupHeader": {
+    "message": "Запуск и фон",
+    "description": "Section heading on the device settings page for options that control launching the app at login and running in the background."
+  },
+  "settingsScopeDeviceDesc": {
+    "message": "Эти настройки применяются ко всем аккаунтам Bitwarden, которые вы используете в приложении для компьютера."
+  },
+  "settingsScopeAccountDesc": {
+    "message": "Эти настройки применимы только к вашему аккаунту на этом устройстве."
+  },
+  "unlockMethodsHeader": {
+    "message": "Настройки разблокировки",
+    "description": "Section heading on the account security settings page for unlocking with a PIN or biometrics."
+  },
+  "requireMasterPasswordOnAppRestartDescVfo1": {
+    "message": "Помогает предотвратить разблокировку Bitwarden другими приложениями на вашем компьютере.",
+    "description": "Helper text under the checkbox that requires the master password when the app restarts."
+  },
+  "requireMasterPasswordOnAppRestartWarningVfo1": {
+    "message": "Если этот параметр отключен, другие приложения на вашем компьютере смогут разблокировать Bitwarden и получить доступ к вашим сохраненным паролям.",
+    "description": "Warning shown when the option to require the master password on app restart is turned off."
   },
   "touchIdConsentMessage": {
     "message": "разблокировать ваше хранилище"
@@ -4854,6 +4912,9 @@
   "importSharedFolderRequired": {
     "message": "Требуется общая папка."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Файл содержит неназначенные элементы. Чтобы продолжить, переместите файл в общую папку."
+  },
   "importIntoOrganization": {
     "message": "Элементы будут импортированы в $ORGANIZATION$.",
     "placeholders": {
@@ -4865,15 +4926,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Переместить все элементы в общую папку"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Без общей папки невозможно импортировать элементы в $ORGANIZATION$, и вы не управляете ни одной общей папкой. Выберите другое расположение.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Импортировать элементов: $COUNT$",
@@ -6761,6 +6813,31 @@
   "editShortcut": {
     "message": "Изменить ярлык"
   },
+  "enableAppAutofill": {
+    "message": "Включить автозаполнение приложения"
+  },
+  "enableAppAutofillShortcut": {
+    "message": "Включить ярлык автозаполнения приложения:"
+  },
+  "autotypeUpgradeTitle": {
+    "message": "Мгновенный вход в приложения для компьютера"
+  },
+  "autotypeUpgradeDescription": {
+    "message": "С Премиум вы можете входить в приложениях для компьютера с помощью автозаполнения."
+  },
+  "autotypeUnlockConnectApps": {
+    "message": "Подключите ваши приложения к Bitwarden"
+  },
+  "autotypeUnlockFillInstantly": {
+    "message": "Мгновенно заполнять имена пользователей и пароли из вашего зашифрованного хранилища"
+  },
+  "autotypeUnlockSaveTime": {
+    "message": "Экономьте время при каждом входе в приложение,"
+  },
+  "autotypeFeatureName": {
+    "message": "автозаполнение",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
   "archiveNoun": {
     "message": "Архив",
     "description": "Noun"
@@ -6875,6 +6952,21 @@
   },
   "andMoreFeatures": {
     "message": "И многое другое!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Встроенные коды подтверждения"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Отчеты о небезопасных паролях"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Безопасное хранение и обмен файлами"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Надежные контакты для экстренных ситуаций"
+  },
+  "prioritySupport247": {
+    "message": "Приоритетная поддержка 24/7"
   },
   "advancedOnlineSecurity": {
     "message": "Расширенная онлайн-безопасность"
@@ -7960,5 +8052,49 @@
   "archiveFeatureName": {
     "message": "архив",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "languageDescVfo1": {
+    "message": "Изменение языка, используемого приложением. Потребуется перезапуск."
+  },
+  "themeDescVfo1": {
+    "message": "Изменение цветовой темы приложения."
+  },
+  "searchSettings": {
+    "message": "Настройки поиска",
+    "description": "Accessible label and placeholder of the search field in the header of the desktop Settings pages."
+  },
+  "settingsSearchResults": {
+    "message": "Настройки результатов поиска",
+    "description": "Accessible name of the list of matching settings shown under the Settings search field."
+  },
+  "settingsSearchNoResults": {
+    "message": "Настройки не найдены",
+    "description": "Empty state shown (and announced to screen readers) when no setting matches the Settings search text."
+  },
+  "settingsSearchOneResult": {
+    "message": "Найдена 1 настройка",
+    "description": "Screen reader announcement when exactly one setting matches the Settings search text."
+  },
+  "settingsSearchResultCount": {
+    "message": "Найдено $COUNT$ настроек",
+    "description": "Screen reader announcement of how many settings match the Settings search text. Used for 2 or more results.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "settingsSearchKeywordsTheme": {
+    "message": "Темный режим, светлый режим, цвета",
+    "description": "Comma-separated search synonyms for the theme setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsTimeout": {
+    "message": "Блокировка, выход, автоматическая блокировка, режим ожидания",
+    "description": "Comma-separated search synonyms for the session timeout setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsBiometrics": {
+    "message": "Биометрия, отпечаток, распознавание лиц, touchid, touch id, windows hello, windows-hello, разблокировка, разблокировка системы, polkit",
+    "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
   }
 }

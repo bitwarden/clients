@@ -1882,6 +1882,15 @@
   "updateEncryptionSettingsTitle": {
     "message": "Обновете настройките си за шифроване"
   },
+  "dataRecoveryRequiredDesc": {
+    "message": "Трябва да обърнете внимание на трезора си, преди настройките за шифроване да могат да бъдат обновени. Стартирайте диагностиката, за да определите и отстраните проблема."
+  },
+  "dataRecoveryRequiredWarning": {
+    "message": "Част от данните Ви са в състояние, което не позволява обновяване в момента."
+  },
+  "openWebApp": {
+    "message": "Отваряне на приложението по уеб"
+  },
   "updateEncryptionSettingsDesc": {
     "message": "Новите препоръчани настройки за шифроване ще подобрят сигурността на акаунта Ви. Въведете главната си парола, за да ги обновите сега."
   },
@@ -2133,6 +2142,12 @@
   "showIconsChangePasswordUrls": {
     "message": "Показване на иконките на уеб сайтовете и извличане на адресите за смяна на паролата"
   },
+  "showIconsChangePasswordUrlsDesc": {
+    "message": "Използвайте идентификатори за запазените данни за вписване, за да намирате иконки и да променяте адресите за паролите. Никаква информация не се събира или записва."
+  },
+  "showQuickCopyActionsInVaultDesc": {
+    "message": "Показване на бутони до елементите, с които могат да се копират потребителското име, паролата и кода за потвърждаване."
+  },
   "showQuickCopyActionsInVault": {
     "message": "Показване на действията за бързо копиране в трезора"
   },
@@ -2373,6 +2388,15 @@
   },
   "selectRow": {
     "message": "Избиране на реда"
+  },
+  "deselectAll": {
+    "message": "Отмяна на избора"
+  },
+  "selectionOptions": {
+    "message": "Опции за избор"
+  },
+  "selectCurrentPage": {
+    "message": "Избиране на текущата страница"
   },
   "showingItemRange": {
     "message": "Показани: $START$ – $END$ от $TOTAL$",
@@ -2744,6 +2768,10 @@
     "message": "ВНИМАНИЕ",
     "description": "WARNING (should stay in capitalized letters if the language permits)"
   },
+  "info": {
+    "message": "Информация",
+    "description": "Screen reader label for an informational toast notification"
+  },
   "confirmVaultExport": {
     "message": "Потвърждаване на изнасянето на трезора"
   },
@@ -2819,6 +2847,36 @@
   },
   "additionalTouchIdSettings": {
     "message": "Допълнителни настройки на Touch ID"
+  },
+  "vaultDisplayHeader": {
+    "message": "Показване на трезора",
+    "description": "Section heading on the device settings page for options that change how the vault is displayed."
+  },
+  "appearanceHeader": {
+    "message": "Външен вид",
+    "description": "Section heading on the device settings page for theme and appearance options."
+  },
+  "startupHeader": {
+    "message": "Стартиране и фон",
+    "description": "Section heading on the device settings page for options that control launching the app at login and running in the background."
+  },
+  "settingsScopeDeviceDesc": {
+    "message": "Тези настройки се прилагат към всички акаунти за Битуорден, които използвате в настолното приложение."
+  },
+  "settingsScopeAccountDesc": {
+    "message": "Тези настройки се прилагат към акаунта Ви само на това устройство."
+  },
+  "unlockMethodsHeader": {
+    "message": "Настройки за отключване",
+    "description": "Section heading on the account security settings page for unlocking with a PIN or biometrics."
+  },
+  "requireMasterPasswordOnAppRestartDescVfo1": {
+    "message": "Помага в предотвратяването на това други приложения на компютъра да отключват Битуорден.",
+    "description": "Helper text under the checkbox that requires the master password when the app restarts."
+  },
+  "requireMasterPasswordOnAppRestartWarningVfo1": {
+    "message": "Когато това е изключено, е възможно другите приложения на компютъра да могат да отключват Битуорден и да получат достъп до запазените Ви паролите.",
+    "description": "Warning shown when the option to require the master password on app restart is turned off."
   },
   "touchIdConsentMessage": {
     "message": "отключете трезора си"
@@ -4854,6 +4912,9 @@
   "importSharedFolderRequired": {
     "message": "Необходима е споделена папка."
   },
+  "importUnassignedItemsRequireSharedFolder": {
+    "message": "Файлът съдържа неназначени елементи. За да продължите, преместете файла си в споделена папка."
+  },
   "importIntoOrganization": {
     "message": "Елементите ще бъдат внесени в $ORGANIZATION$.",
     "placeholders": {
@@ -4865,15 +4926,6 @@
   },
   "importMoveAllItemsIntoSharedFolder": {
     "message": "Преместване на всички елементи в споделена папка"
-  },
-  "importNoSharedFoldersForOrg": {
-    "message": "Елементите не могат да бъдат внесени в $ORGANIZATION$ без споделена папка, а Вие не управлявате никакви подобни в организацията. Изберете друго местоположение.",
-    "placeholders": {
-      "organization": {
-        "content": "$1",
-        "example": "Acme Co"
-      }
-    }
   },
   "importItemsCount": {
     "message": "Внасяне на $COUNT$ елемента",
@@ -6761,6 +6813,31 @@
   "editShortcut": {
     "message": "Редактиране на комбинацията"
   },
+  "enableAppAutofill": {
+    "message": "Включване на автоматичното попълване за приложения"
+  },
+  "enableAppAutofillShortcut": {
+    "message": "Клавишна комбинация за включване на автоматичното попълване за приложения:"
+  },
+  "autotypeUpgradeTitle": {
+    "message": "Вписвайте се лесно в настолни приложения"
+  },
+  "autotypeUpgradeDescription": {
+    "message": "С платения план, можете да се вписвате в настолни приложения с автоматично попълване."
+  },
+  "autotypeUnlockConnectApps": {
+    "message": "Свържете настолните си приложения с Битуорден"
+  },
+  "autotypeUnlockFillInstantly": {
+    "message": "Попълвайте потребителски имена и пароли моментално от шифрования си трезор"
+  },
+  "autotypeUnlockSaveTime": {
+    "message": "Спестете време при всяко вписване, във всяко приложение"
+  },
+  "autotypeFeatureName": {
+    "message": "автоматично попълване",
+    "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
   "archiveNoun": {
     "message": "Архив",
     "description": "Noun"
@@ -6875,6 +6952,21 @@
   },
   "andMoreFeatures": {
     "message": "И още!"
+  },
+  "builtInVerificationCodes": {
+    "message": "Вградени кодове за потвърждаване"
+  },
+  "reportsOnRiskyPasswords": {
+    "message": "Доклади за да рисковани пароли"
+  },
+  "secureFileStorageAndSharing": {
+    "message": "Сигурно съхранение и споделяне на файлове"
+  },
+  "trustedEmergencyContacts": {
+    "message": "Доверени извънредни контакти"
+  },
+  "prioritySupport247": {
+    "message": "24-часова приоритетна поддръжка"
   },
   "advancedOnlineSecurity": {
     "message": "Разширена сигурност в Интернет"
@@ -7960,5 +8052,49 @@
   "archiveFeatureName": {
     "message": "архивиране",
     "description": "Feature name inserted mid-sentence after 'Premium features like'"
+  },
+  "languageDescVfo1": {
+    "message": "Смяна на езика използван в приложението. Ще трябва да рестартирате програмата."
+  },
+  "themeDescVfo1": {
+    "message": "Промяна на цветовия облик на програмата."
+  },
+  "searchSettings": {
+    "message": "Търсене в настройките",
+    "description": "Accessible label and placeholder of the search field in the header of the desktop Settings pages."
+  },
+  "settingsSearchResults": {
+    "message": "Резултати от търсенето в настройките",
+    "description": "Accessible name of the list of matching settings shown under the Settings search field."
+  },
+  "settingsSearchNoResults": {
+    "message": "Няма намерени настройки",
+    "description": "Empty state shown (and announced to screen readers) when no setting matches the Settings search text."
+  },
+  "settingsSearchOneResult": {
+    "message": "Намерена е 1 настройка",
+    "description": "Screen reader announcement when exactly one setting matches the Settings search text."
+  },
+  "settingsSearchResultCount": {
+    "message": "Намерени са $COUNT$ настройки",
+    "description": "Screen reader announcement of how many settings match the Settings search text. Used for 2 or more results.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "4"
+      }
+    }
+  },
+  "settingsSearchKeywordsTheme": {
+    "message": "Тъмен режим, светъл режим, цветове",
+    "description": "Comma-separated search synonyms for the theme setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsTimeout": {
+    "message": "Заключване, заключи, излизане, изход, отписване, отпиши, автоматично заключване, изчакване, готовност",
+    "description": "Comma-separated search synonyms for the session timeout setting. Not shown in the UI; translate as words a user might type to find this setting."
+  },
+  "settingsSearchKeywordsBiometrics": {
+    "message": "Биометрични данни, биометрика, отпечатък, лицево разпознаване, touchid, touch id, windows hello, windows-hello, системно отключване, системно-отключване, polkit",
+    "description": "Comma-separated search synonyms for the biometric unlock settings. Not shown in the UI; translate as words a user might type to find this setting."
   }
 }
