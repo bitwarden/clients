@@ -1,105 +1,73 @@
-// FIXME: Update this file to be type safe and remove this and next line
-// @ts-strict-ignore
-import { Component } from "@angular/core";
-import { ActivatedRoute, Params, Router } from "@angular/router";
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from "@angular/core";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
+import { firstValueFrom } from "rxjs";
 
-import { AuthService } from "@bitwarden/common/auth/abstractions/auth.service";
+import { AcceptFlowService } from "@bitwarden/angular/auth/accept-flow";
 import { I18nService } from "@bitwarden/common/platform/abstractions/i18n.service";
-import { PlatformUtilsService } from "@bitwarden/common/platform/abstractions/platform-utils.service";
-import { isId } from "@bitwarden/common/types/guid";
-import { ToastService } from "@bitwarden/components";
+import { ButtonModule, IconModule, ToastService, TypographyModule } from "@bitwarden/components";
+import { I18nPipe } from "@bitwarden/ui-common";
 
-import { BaseAcceptComponent } from "../../../common/base.accept.component";
-import { SharedModule } from "../../../shared";
 import { EmergencyAccessModule } from "../emergency-access.module";
+import { EmergencyAccessInvite } from "../models/emergency-access-invite";
 import { EmergencyAccessService } from "../services/emergency-access.service";
 
-// FIXME(https://bitwarden.atlassian.net/browse/CL-764): Migrate to OnPush
-// eslint-disable-next-line @angular-eslint/prefer-on-push-component-change-detection
 @Component({
-  imports: [SharedModule, EmergencyAccessModule],
   templateUrl: "accept-emergency.component.html",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ButtonModule,
+    EmergencyAccessModule,
+    I18nPipe,
+    IconModule,
+    RouterLink,
+    TypographyModule,
+  ],
 })
-export class AcceptEmergencyComponent extends BaseAcceptComponent {
-  name: string;
-  emergencyAccessId: string;
-  acceptEmergencyAccessInviteToken: string;
+export class AcceptEmergencyComponent implements OnInit {
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly i18nService = inject(I18nService);
+  private readonly acceptFlowService = inject(AcceptFlowService);
+  private readonly emergencyAccessService = inject(EmergencyAccessService);
+  private readonly toastService = inject(ToastService);
 
-  protected requiredParameters: string[] = ["id", "name", "email", "token"];
-  protected failedShortMessage = "emergencyInviteAcceptFailedShort";
-  protected failedMessage = "emergencyInviteAcceptFailed";
+  /**
+   * Set only when a logged-out user opens a valid invite link. While null, the template shows
+   * a spinner, so the log-in options never show on the authed or error paths.
+   */
+  protected readonly invite = signal<EmergencyAccessInvite | null>(null);
 
-  constructor(
-    router: Router,
-    platformUtilsService: PlatformUtilsService,
-    i18nService: I18nService,
-    route: ActivatedRoute,
-    authService: AuthService,
-    private emergencyAccessService: EmergencyAccessService,
-    private toastService: ToastService,
-  ) {
-    super(router, platformUtilsService, i18nService, route, authService);
+  async ngOnInit() {
+    const qParams = await firstValueFrom(this.route.queryParams);
+    await this.acceptFlowService.run<EmergencyAccessInvite>(qParams, {
+      failedMessage: "emergencyInviteAcceptFailed",
+      failedShortMessage: "emergencyInviteAcceptFailedShort",
+      parse: (params) => EmergencyAccessInvite.fromUrlParams(params),
+      authedHandler: (invite) => this.authedHandler(invite),
+      unauthedHandler: async (invite) => this.invite.set(invite),
+    });
   }
 
-  async authedHandler(qParams: Params): Promise<void> {
-    const qParamsValidated = this.validateIdParam(qParams);
-    if (!qParamsValidated) {
-      await this.handleInvalidInvite();
-      return;
-    }
+  protected async register(invite: EmergencyAccessInvite): Promise<void> {
+    // We don't need users to complete email verification if they are coming directly from an emailed invite.
+    // Therefore, we skip /signup and navigate directly to /finish-signup.
+    await this.router.navigate(["/finish-signup"], {
+      queryParams: {
+        email: invite.email,
+        acceptEmergencyAccessInviteToken: invite.token,
+        emergencyAccessId: invite.id,
+      },
+    });
+  }
 
-    this.actionPromise = this.emergencyAccessService.accept(qParams.id, qParams.token);
-    await this.actionPromise;
+  private async authedHandler(invite: EmergencyAccessInvite): Promise<void> {
+    await this.emergencyAccessService.accept(invite.id, invite.token);
     this.toastService.showToast({
       variant: "success",
       title: this.i18nService.t("inviteAccepted"),
       message: this.i18nService.t("emergencyInviteAcceptedDesc"),
       timeout: 10000,
     });
-    // FIXME: Verify that this floating promise is intentional. If it is, add an explanatory comment and ensure there is proper error handling.
-    // eslint-disable-next-line @typescript-eslint/no-floating-promises
-    this.router.navigate(["/vault"]);
-  }
-
-  async unauthedHandler(qParams: Params): Promise<void> {
-    const idParamValidated = this.validateIdParam(qParams);
-    if (!idParamValidated) {
-      await this.handleInvalidInvite();
-      return;
-    }
-
-    this.name = qParams.name;
-    if (this.name != null) {
-      // Fix URL encoding of space issue with Angular
-      this.name = this.name.replace(/\+/g, " ");
-    }
-    this.emergencyAccessId = qParams.id;
-    this.acceptEmergencyAccessInviteToken = qParams.token;
-  }
-
-  async register() {
-    // We don't need users to complete email verification if they are coming directly from an emailed invite.
-    // Therefore, we skip /signup and navigate directly to /finish-signup.
-    await this.router.navigate(["/finish-signup"], {
-      queryParams: {
-        email: this.email,
-        acceptEmergencyAccessInviteToken: this.acceptEmergencyAccessInviteToken,
-        emergencyAccessId: this.emergencyAccessId,
-      },
-    });
-  }
-
-  private validateIdParam(qParams: Params): boolean {
-    return isId(qParams.id);
-  }
-
-  private async handleInvalidInvite(): Promise<void> {
-    this.toastService.showToast({
-      message: this.i18nService.t(this.failedMessage),
-      variant: "error",
-      timeout: 10000,
-    });
-    await this.router.navigate(["/"]);
-    return;
+    await this.router.navigate(["/vault"]);
   }
 }
