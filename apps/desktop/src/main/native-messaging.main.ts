@@ -530,6 +530,7 @@ export class NativeMessagingMain {
       Helium: `${this.homedir()}/Library/Application\ Support/net.imput.helium/`,
       Arbalete: `${this.homedir()}/Library/Application\ Support/Arbalete/`,
       "Arbalete Dev": `${this.homedir()}/Library/Application\ Support/Arbalete\ Dev/`,
+      Roar: `${this.homedir()}/Library/Application\ Support/Roar/`,
     };
     /* eslint-enable no-useless-escape */
   }
