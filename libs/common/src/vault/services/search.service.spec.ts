@@ -5,8 +5,9 @@ import { CipherListView } from "@bitwarden/sdk-internal";
 import { I18nService } from "../../platform/abstractions/i18n.service";
 import { LogService } from "../../platform/abstractions/log.service";
 import { UserId } from "../../types/guid";
-import { CipherType } from "../enums";
+import { CipherType, FieldType } from "../enums";
 import { CipherView } from "../models/view/cipher.view";
+import { FieldView } from "../models/view/field.view";
 import { LoginUriView } from "../models/view/login-uri.view";
 import { LoginView } from "../models/view/login.view";
 
@@ -219,6 +220,62 @@ describe("SearchService", () => {
 
         expect(() => service.searchCiphersBasic(ciphers, "hello")).not.toThrow();
         expect(service.searchCiphersBasic(ciphers, "hello")).toHaveLength(0);
+      });
+    });
+
+    describe("ranking", () => {
+      it("ranks name matches above hostname, subtitle and notes matches", () => {
+        const inNotes = createCipherView("1", "Alpha");
+        inNotes.notes = "old hsbc card";
+        const inHost = createLoginCipherView("2", "Bank", ["https://www.hsbc.com.hk"]);
+        const inName = createCipherView("3", "My HSBC Business");
+        const midWord = createCipherView("4", "Nothsbc");
+        const prefix = createCipherView("5", "HSBC HK");
+        const exact = createCipherView("6", "hsbc");
+
+        const result = service.searchCiphersBasic(
+          [inNotes, inHost, inName, midWord, prefix, exact],
+          "hsbc",
+        );
+
+        expect(result).toEqual([exact, prefix, inName, midWord, inHost, inNotes]);
+      });
+
+      it("keeps the caller's order within a rank", () => {
+        const ciphers = [createCipherView("1", "Amazon AU"), createCipherView("2", "Amazon UK")];
+
+        expect(service.searchCiphersBasic(ciphers, "amazon")).toEqual(ciphers);
+      });
+
+      it("ranks by the weakest part of a multi-word query", () => {
+        const bothInName = createCipherView("1", "Work Email");
+        const oneInNotes = createCipherView("2", "Email");
+        oneInNotes.notes = "work";
+
+        expect(service.searchCiphersBasic([oneInNotes, bothInName], "email work")).toEqual([
+          bothInName,
+          oneInNotes,
+        ]);
+      });
+
+      it("matches text custom field values", () => {
+        const tagged = {
+          id: "1",
+          name: "Router",
+          fields: [{ name: "tags", value: "home, network" }],
+        } as unknown as CipherListView;
+
+        expect(service.searchCiphersBasic([tagged], "network")).toEqual([tagged]);
+      });
+
+      it("does not match hidden custom field values", () => {
+        const cipher = createCipherView("1", "Router");
+        const hidden = new FieldView();
+        hidden.type = FieldType.Hidden;
+        hidden.value = "s3cretpin";
+        cipher.fields = [hidden];
+
+        expect(service.searchCiphersBasic([cipher], "s3cretpin")).toHaveLength(0);
       });
     });
   });
