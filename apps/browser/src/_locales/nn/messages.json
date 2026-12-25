@@ -1375,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "Vis $ITEMNAME$, opnar i nytt vindauge",
-    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    }
+    },
+    "description": "Aria label for the view button in notification bar confirmation message"
   },
   "notificationNewItemAria": {
     "message": "Nytt element, opnar i nytt vindauge",
@@ -1453,16 +1453,15 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "Bra jobba! Du tok stega for å gjere deg og $ORGANIZATION$ tryggare.",
-    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    }
+    },
+    "description": "Shown to user after login is updated."
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "Takk for at du gjorde $ORGANIZATION$ tryggare. Du har $TASK_COUNT$ fleire passord å oppdatere.",
-    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1470,7 +1469,8 @@
       "task_count": {
         "content": "$2"
       }
-    }
+    },
+    "description": "Shown to user after login is updated."
   },
   "nextSecurityTaskAction": {
     "message": "Endre neste passord",
@@ -1539,7 +1539,7 @@
     "message": "Fill assist is now on. It uses rules built for popular sites' login pages to help Bitwarden autofill more reliably. You can turn it off anytime in Settings."
   },
   "goToSettings": {
-    "message": "Go to Settings"
+    "message": "Gå til innstillingar"
   },
   "honorDataBitwardenIgnoreAttributeLabel": {
     "message": "Tillat nettstader å utelate felt frå autofylling"
@@ -1606,31 +1606,31 @@
     "description": "The verb form of the word Import"
   },
   "importSourceBreadcrumb": {
-    "message": "Select source"
+    "message": "Vel kjelde"
   },
   "importData": {
-    "message": "Import data"
+    "message": "Importer data"
   },
   "importSourceSelectTitle": {
-    "message": "Select your source"
+    "message": "Vel kjelda di"
   },
   "importSourceSelectDescription": {
-    "message": "Choose the password manager or browser you are importing from."
+    "message": "Vel den passordhandsamaren eller nettlesaren du hentar inn frå."
   },
   "importSourceBrowsers": {
-    "message": "Browsers"
+    "message": "Nettlesarar"
   },
   "importSourcePasswordManagers": {
-    "message": "Password managers"
+    "message": "Passordhandsamarar"
   },
   "importSourceShowAll": {
-    "message": "Show all"
+    "message": "Syn alle"
   },
   "importSourceShowLess": {
-    "message": "Show less"
+    "message": "Syn mindre"
   },
   "importSourceStepCount": {
-    "message": "Step $CURRENT$ of $TOTAL$",
+    "message": "Steg $CURRENT$ av $TOTAL$",
     "placeholders": {
       "current": {
         "content": "$1",
@@ -1643,7 +1643,7 @@
     }
   },
   "selectVault": {
-    "message": "Select vault",
+    "message": "Vel kvelv",
     "description": "Progress label of the import step where the user picks which vault to import into."
   },
   "selectLocation": {
@@ -1651,7 +1651,7 @@
     "description": "Progress label of the import step where the user picks where to import to. Used instead of 'Select vault' when a My items card is offered."
   },
   "selectAVaultTitle": {
-    "message": "Select a vault"
+    "message": "Vel eit kvelv"
   },
   "selectALocationTitle": {
     "message": "Select a location"
@@ -1664,7 +1664,7 @@
     "description": "Card title for the user's own collection inside an organization that centralizes ownership."
   },
   "importVisibleOnlyToYou": {
-    "message": "Visible only to you"
+    "message": "Berre synleg for deg"
   },
   "importMyItemsOwnedBy": {
     "message": "Owned by $ORGANIZATION$, but visible only to you",
@@ -1676,13 +1676,13 @@
     }
   },
   "importOrganizationVault": {
-    "message": "Organization vault"
+    "message": "Samskipnadskvelv"
   },
   "importSharedWithOnePerson": {
-    "message": "Shared with one person"
+    "message": "Delt med éin person"
   },
   "importFamilyVault": {
-    "message": "Family vault"
+    "message": "Familiekvelv"
   },
   "importMoveAllItemsIntoSharedFolderA": {
     "message": "Move all items into a $ORGANIZATION$ shared folder",
@@ -2882,15 +2882,15 @@
     "description": "Header for view SSH key item type"
   },
   "viewItemHeaderBankAccount": {
-    "message": "Vis bankkonto",
+    "message": "Syn bankkonto",
     "description": "Header for view bank account item type"
   },
   "viewItemHeaderLicense": {
-    "message": "Vis lisens",
+    "message": "Syn lisens",
     "description": "Header for view license item type"
   },
   "viewItemHeaderPassport": {
-    "message": "Vis pass",
+    "message": "Syn pass",
     "description": "Header for view passport item type"
   },
   "chooseItemToAdd": {
@@ -3073,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ resultat",
-    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    }
+    },
+    "description": "Shown above a filter menu's option list when a search matches more than one option."
   },
   "noFiltersMatchTerm": {
     "message": "Ingen filter samsvarar med «$SEARCH$»",
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    }
+    },
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
   },
   "clearSearch": {
     "message": "Tøm søk"
@@ -3744,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "Passordet ditt for denne nettstaden er risikabelt. $ORGANIZATION$ har bede deg endre det.",
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    }
+    },
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
   },
   "atRiskNavigatePromptV2": {
     "message": "Passordet ditt for denne nettstaden er risikabelt. $ORGANIZATION$ har bede deg gå til kontoinnstillingane dine og endre det.",
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    }
+    },
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "Gå gjennom og endre eitt risikabelt passord"
@@ -8156,15 +8156,18 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "Inkluder ein",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newLoginNudgeBodyBold": {
     "message": "Nettstad",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newLoginNudgeBodyTwo": {
     "message": "slik at denne innlogginga visast som eit autofyllingsforslag.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newCardNudgeTitle": {
     "message": "Sømlaus nettkasse"
@@ -8189,22 +8192,26 @@
   },
   "newSshNudgeBodyOne": {
     "message": "Lagre nøklane dine og kople til med SSH-agenten for rask, kryptert autentisering.",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
   "newSshNudgeBodyTwo": {
     "message": "Lær meir om SSH-agent",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
   "generatorNudgeTitle": {
     "message": "Lag passord raskt"
   },
   "generatorNudgeBodyOne": {
     "message": "Lag enkelt sterke og unike passord ved å klikke på",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
   "generatorNudgeBodyTwo": {
     "message": "for å hjelpe deg med å halde innloggingane dine trygge.",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
   "generatorNudgeBodyAria": {
     "message": "Lag enkelt sterke og unike passord ved å klikke på Generer passord-knappen for å hjelpe deg med å halde innloggingane dine trygge.",
@@ -8861,6 +8868,18 @@
   "upgradeToViewPasswords": {
     "message": "Oppgrader for å sjå passord"
   },
+  "healthUpgradeTitle": {
+    "message": "Find and fix risky passwords",
+    "description": "Title of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthUpgradeDescription": {
+    "message": "Health reports scan your vault and flag the exposed, weak, and reused passwords so you can fix them.",
+    "description": "Body of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthFeatureName": {
+    "message": "Health",
+    "description": "Name of the Health feature, inserted into the message shown while a Premium upgrade is confirmed, e.g. 'Premium features like Health will be available soon'"
+  },
   "categoryHealthy": {
     "message": "Ingen element treng merksemd",
     "description": "Accessible label for the checkmark shown on a risk category with a count of zero."
@@ -9095,7 +9114,7 @@
     "message": "Same features, clearer names. Collections are now called shared folders. Folders are now My folders."
   },
   "customize": {
-    "message": "Customize"
+    "message": "Skreddarsy"
   },
   "customizeYourView": {
     "message": "Customize your view"

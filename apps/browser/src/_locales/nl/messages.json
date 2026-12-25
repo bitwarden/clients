@@ -1375,12 +1375,12 @@
   },
   "notificationViewAria": {
     "message": "$ITEMNAME$ bekijken, opent in nieuw venster",
-    "description": "Aria label for the view button in notification bar confirmation message",
     "placeholders": {
       "itemName": {
         "content": "$1"
       }
-    }
+    },
+    "description": "Aria label for the view button in notification bar confirmation message"
   },
   "notificationNewItemAria": {
     "message": "Nieuw Item, opent in nieuw venster",
@@ -1453,16 +1453,15 @@
   },
   "loginUpdateTaskSuccess": {
     "message": "Goed gedaan! Je hebt stappen genomen om jou en $ORGANIZATION$ veiliger te maken.",
-    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
       }
-    }
+    },
+    "description": "Shown to user after login is updated."
   },
   "loginUpdateTaskSuccessAdditional": {
     "message": "Bedankt voor het veiliger maken van $ORGANIZATION$. Je moet nog $TASK_COUNT$ wachtwoorden bijwerken.",
-    "description": "Shown to user after login is updated.",
     "placeholders": {
       "organization": {
         "content": "$1"
@@ -1470,7 +1469,8 @@
       "task_count": {
         "content": "$2"
       }
-    }
+    },
+    "description": "Shown to user after login is updated."
   },
   "nextSecurityTaskAction": {
     "message": "Volgend wachtwoord veranderen",
@@ -3073,23 +3073,23 @@
   },
   "filterResults": {
     "message": "$COUNT$ resultaten",
-    "description": "Shown above a filter menu's option list when a search matches more than one option.",
     "placeholders": {
       "count": {
         "content": "$1",
         "example": "5"
       }
-    }
+    },
+    "description": "Shown above a filter menu's option list when a search matches more than one option."
   },
   "noFiltersMatchTerm": {
     "message": "Geen filters komen overeen met \"$SEARCH$\"",
-    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes.",
     "placeholders": {
       "search": {
         "content": "$1",
         "example": "eng"
       }
-    }
+    },
+    "description": "Replaces noFiltersMatch, which is immutable in Crowdin, to use typographic quotes."
   },
   "clearSearch": {
     "message": "Zoekopdracht wissen"
@@ -3744,23 +3744,23 @@
   },
   "atRiskChangePrompt": {
     "message": "Je wachtwoord voor deze website is een risico. $ORGANIZATION$ vraagt je deze te veranderen.",
-    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    }
+    },
+    "description": "Notification body when a login triggers an at-risk password change request and the change password domain is known."
   },
   "atRiskNavigatePromptV2": {
     "message": "Je wachtwoord voor deze site looopt risico. $ORGANIZATION$ heeft gevraagd om naar je accountinstellingen te navigeren en deze te wijzigen.",
-    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided.",
     "placeholders": {
       "organization": {
         "content": "$1",
         "example": "Acme Corp"
       }
-    }
+    },
+    "description": "Notification body when a login triggers an at-risk password change request and no change password domain is provided."
   },
   "reviewAndChangeAtRiskPassword": {
     "message": "Eén risicovol wachtwoord beoordelen en wijzigen"
@@ -8156,15 +8156,18 @@
   },
   "newLoginNudgeBodyOne": {
     "message": "Voeg een",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newLoginNudgeBodyBold": {
     "message": "Website",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newLoginNudgeBodyTwo": {
     "message": "toe zodat deze login wordt weergegeven als een automatische invulsuggestie.",
-    "description": "This is in multiple parts to allow for bold text in the middle of the sentence."
+    "description": "This is in multiple parts to allow for bold text in the middle of the sentence.",
+    "example": "Include a Website so this login appears as an autofill suggestion."
   },
   "newCardNudgeTitle": {
     "message": "Naadloos online afrekenen"
@@ -8189,22 +8192,26 @@
   },
   "newSshNudgeBodyOne": {
     "message": "Sla je sleutels op en verbind met de SSH-agent voor snelle, versleutelde authenticatie.",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
   "newSshNudgeBodyTwo": {
     "message": "Meer informatie over SSH-agent",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Store your keys and connect with the SSH agent for fast, encrypted authentication. Learn more about SSH agent"
   },
   "generatorNudgeTitle": {
     "message": "Snel wachtwoorden maken"
   },
   "generatorNudgeBodyOne": {
     "message": "Maak eenvoudig sterke en unieke wachtwoorden door te klikken op",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
   "generatorNudgeBodyTwo": {
     "message": "om je te helpen je inloggegevens veilig te houden.",
-    "description": "Two part message"
+    "description": "Two part message",
+    "example": "Easily create strong and unique passwords by clicking on {icon} to help you keep your logins secure."
   },
   "generatorNudgeBodyAria": {
     "message": "Maak eenvoudig sterke en unieke wachtwoorden door op de knop Wachtwoord genereren te klikken om je logins veilig te houden.",
@@ -8860,6 +8867,18 @@
   },
   "upgradeToViewPasswords": {
     "message": "Upgrade om wachtwoorden te bekijken"
+  },
+  "healthUpgradeTitle": {
+    "message": "Riskante wachtwoorden zoeken en veranderen",
+    "description": "Title of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthUpgradeDescription": {
+    "message": "Gezondheidsrapporten scannen je kluis en markeren de blootgestelde, zwakke en hergebruikte wachtwoorden zodat je ze kunt veranderen.",
+    "description": "Body of the Premium upgrade prompt shown over a free user's Health report"
+  },
+  "healthFeatureName": {
+    "message": "Gezondheid",
+    "description": "Name of the Health feature, inserted into the message shown while a Premium upgrade is confirmed, e.g. 'Premium features like Health will be available soon'"
   },
   "categoryHealthy": {
     "message": "Geen items die aandacht nodig hebben",

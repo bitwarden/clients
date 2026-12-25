@@ -118,66 +118,66 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="Name" xml:space="preserve">
-    <value>Bitwarden Passwuert-Manager</value>
+    <value>Bitwarden Passwuertmanager</value>
   </data>
   <data name="Summary" xml:space="preserve">
-    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
+    <value>Späicher, deel a fëll Passwierder a Passkeys iwwerall sécher automatesch aus.</value>
   </data>
   <data name="Description" xml:space="preserve">
-    <value>Bitwarden is the trusted open source password manager used by millions to secure their accounts from hackers and data breaches. Generate, save, and autofill strong passwords for every account on every device.
+    <value>Bitwarden ass den Open-Source-Passwuertmanager, deem Millioune Leit vertrauen, fir hir Konte viru Hacker an Datevollen ze schützen. Generéier, späicher a fëll staark Passwierder fir all Kont op all Apparat automatesch aus.
 
-Recognized by PCMag, WIRED, The Verge, CNET, G2, and more!
+Recommandéiert vu PCMag, WIRED, The Verge, CNET, G2 a méi!
 
-AUTOFILL EVERYTHING INSTANTLY
-Never forget a password again. Autofill logins from anywhere, on any device.
+ALLES DIREKT AUTOMATESCH AUSFËLLEN
+Vergiess ni méi e Passwuert. Fëll deng Zougangsdaten iwwerall an op all Apparat automatesch aus.
 
-EASILY GENERATE STRONG PASSWORDS
-Protect all accounts with long, complex, and unique passwords. Generate usernames and email aliases for added security.
+EINFACH STAARK PASSWIERDER GENERÉIEREN
+Schütz all deng Konte mat laangen, komplexen an eenzegaartege Passwierder. Generéier Benotzernimm an E-Mail-Aliasse fir nach méi Sécherheet.
 
-A SECURE VAULT FOR SENSITIVE INFORMATION
-Keep passkeys, payment cards, secure notes, identities, and more in the end-to-end encrypted vault that syncs everywhere.
+E SÉCHEREN TRESOR FIR SENSIBEL INFORMATIOUNEN
+Späicher Passkeys, Bankkaarten, sécher Notizen, Identitéiten a méi an dengem Tresor. En ass Enn-zu-Enn-verschlësselt a synchroniséiert sech iwwerall.
 
-SYNC PASSKEYS SECURELY
-Create and store passkeys for your logins that you can use across your devices, regardless of browser, mobile device, or computer OS.
+PASSKEYS SÉCHER SYNCHRONISÉIEREN
+Erstell a späicher Passkeys fir deng Konten a benotz se op all dengen Apparater, egal mat wéi engem Browser, Handy oder Betribssystem.
 
-SHARE PASSWORDS SAFELY
-Share logins with family or friends in a shared vault or use a secure link to directly share encrypted text, or vault items and files with Premium, with strong security controls.
+PASSWIERDER SÉCHER DEELEN
+Deel Zougangsdate mat Famill oder Frënn an engem gedeelten Tresor. Oder schéck iwwer e séchere Link verschlësselten Text a mat Premium och Tresorelementer a Fichieren.
 
-ACCESS FROM ANY DEVICE
-Use Bitwarden on your phone, tablet, and computer, in every major browser. Store unlimited passwords and sync across unlimited devices.
+ZOUGRËFF VUN ALL APPARAT
+Benotz Bitwarden um Handy, um Tablet an um Computer, an all de bekannte Browseren. Späicher onbegrenzt vill Passwierder a synchroniséier se op onbegrenzt villen Apparater.
 
-SECURITY YOU CAN VERIFY
-Bitwarden codebase is open source, meaning it can be viewed by anyone to ensure it functions securely. Third-party security audits are published annually. There’s nothing to hide.
+SÉCHERHEET, DÉI S DE NOKUCKE KANNS
+De Code vu Bitwarden ass Open Source: Jidderee kann nokucken, ob e sécher ass. Onofhängeg Sécherheetskontrolle ginn all Joer verëffentlecht. Mir hunn näischt ze verstoppen.
 
-INDIVIDUALS AND FAMILIES
-Bitwarden offers plans for everyone, even a basic free plan. Premium plans have even more features to make security easier, and a Families plan gives six users premium features and a shared vault.
+FIR DECH AN DENG FAMILL
+Bitwarden huet fir jiddereen dee richtege Plang, och e gratis. Mat Premium kriss de nach méi Funktiounen, an de Families-Plang gëtt sechs Benotzer Premium-Funktiounen an e gedeelten Tresor.
 
-TEAMS AND ENTERPRISE
-Bitwarden secures businesses around the world. Features like Login with SSO, role-based access controls, SCIM provisioning, enterprise policies, reporting, and centralized ownership secure organizations of any size.
+FIR TEAMEN A FIRMAEN
+Bitwarden schützt Firmaen op der ganzer Welt. Funktioune wéi d'Umelle mat SSO, Zougrëffsrechter no Rollen, SCIM-Provisioning, Entreprisëpolitiken, Berichter an zentraalt Eegentum schützen Organisatiounen a jidder Gréisst.
 
-MORE FROM BITWARDEN
-For developers and DevOps, Bitwarden Secrets Manager secures dev secrets, AI agents, and machine accounts and integrates with Bitwarden Password Manager.
+MÉI VU BITWARDEN
+Fir Entwéckler an DevOps: De Bitwarden Secrets Manager schützt geheim Donnéeën, KI-Agenten a Maschinnekonten a schafft mam Bitwarden Passwuertmanager zesummen.
 </value>
   </data>
   <data name="AssetTitle" xml:space="preserve">
-    <value>Securely store, share, and autofill passwords and passkeys anywhere.</value>
+    <value>Späicher, deel a fëll Passwierder a Passkeys iwwerall sécher automatesch aus.</value>
   </data>
   <data name="ScreenshotSync" xml:space="preserve">
-    <value>Sync and access your vault from multiple devices</value>
+    <value>Synchroniséier däin Tresor a gräif op e puer Apparater drop zou</value>
   </data>
   <data name="ScreenshotVault" xml:space="preserve">
-    <value>Manage all your logins and passwords from a secure vault</value>
+    <value>Geréier all deng Zougangsdaten a Passwierder an engem sécheren Tresor</value>
   </data>
   <data name="ScreenshotAutofill" xml:space="preserve">
-    <value>Quickly auto-fill your login credentials into any website that you visit</value>
+    <value>Fëll deng Zougangsdate séier automatesch op all Websäit aus, op där s de bass</value>
   </data>
   <data name="ScreenshotMenu" xml:space="preserve">
-    <value>Your vault is also conveniently accessible from the right-click menu</value>
+    <value>Op däin Tresor kënns de och einfach mat engem rietse Klick</value>
   </data>
   <data name="ScreenshotPassword" xml:space="preserve">
-    <value>Automatically generate strong, random, and secure passwords</value>
+    <value>Generéier automatesch staark, zoufälleg a sécher Passwierder</value>
   </data>
   <data name="ScreenshotEdit" xml:space="preserve">
-    <value>Your information is managed securely using AES-256 bit encryption</value>
+    <value>Deng Informatioune sinn duerch d'AES-256-Bit-Verschlësselung geschützt</value>
   </data>
 </root>
