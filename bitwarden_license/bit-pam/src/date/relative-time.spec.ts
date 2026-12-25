@@ -29,4 +29,22 @@ describe("formatRelativeTime", () => {
       formatter.format(-3, "day"),
     );
   });
+
+  it("moves to the next unit when the rounded value reaches it", () => {
+    expect(formatRelativeTime(now - 59.6 * 1000, now, formatter)).toBe(
+      formatter.format(-1, "minute"),
+    );
+    expect(formatRelativeTime(now - 3590 * 1000, now, formatter)).toBe(
+      formatter.format(-1, "hour"),
+    );
+    expect(formatRelativeTime(now + 23.6 * 60 * 60 * 1000, now, formatter)).toBe(
+      formatter.format(1, "day"),
+    );
+  });
+
+  it("keeps the smaller unit when the value rounds down", () => {
+    expect(formatRelativeTime(now - 3569 * 1000, now, formatter)).toBe(
+      formatter.format(-59, "minute"),
+    );
+  });
 });
