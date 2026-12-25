@@ -1783,6 +1783,10 @@
     "message": "Copy number",
     "description": "Copy credit card number"
   },
+  "copyCardholderName": {
+    "message": "Copy cardholder name",
+    "description": "Copy credit card cardholder name"
+  },
   "copySecurityCode": {
     "message": "Copy security code",
     "description": "Copy credit card security code (CVV)"
