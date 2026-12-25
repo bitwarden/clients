@@ -68,7 +68,7 @@ describe("DefaultRegistrationFinishService", () => {
       sdkService.client$ = of(sdkClient as any);
     });
 
-    ["newPassword", "salt"].forEach((key) => {
+    ["newPassword"].forEach((key) => {
       it(`should throw if ${key} is an empty string (falsy) on the PasswordInputResult object`, async () => {
         const invalidPasswordInputResult: PasswordInputResult = {
           ...passwordInputResult,
@@ -112,12 +112,12 @@ describe("DefaultRegistrationFinishService", () => {
       expect(postKeysForUserPasswordRegistration).toHaveBeenCalledWith(
         expect.objectContaining({
           email,
-          salt: passwordInputResult.salt,
           master_password: passwordInputResult.newPassword,
           master_password_hint: passwordInputResult.newPasswordHint,
           email_verification_token: emailVerificationToken,
         }),
       );
+      expect(postKeysForUserPasswordRegistration.mock.calls[0][0]).not.toHaveProperty("salt");
     });
 
     it("does not pass the web-only tokens and ids through to the SDK register request", async () => {
@@ -136,7 +136,6 @@ describe("DefaultRegistrationFinishService", () => {
       expect(postKeysForUserPasswordRegistration).toHaveBeenCalledWith(
         expect.objectContaining({
           email,
-          salt: passwordInputResult.salt,
           master_password: passwordInputResult.newPassword,
           master_password_hint: passwordInputResult.newPasswordHint,
           email_verification_token: emailVerificationToken,

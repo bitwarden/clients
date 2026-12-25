@@ -73,8 +73,8 @@ export interface InitializeJitPasswordCredentials {
   resetPasswordAutoEnroll: boolean;
   /** The new master password */
   newPassword: string;
-  /** Master password salt (typically the user's email) */
-  salt: MasterPasswordSalt;
+  /** The email of the account */
+  email: string;
 }
 
 /**
