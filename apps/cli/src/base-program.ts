@@ -139,6 +139,13 @@ export abstract class BaseProgram {
   protected async exitIfLocked() {
     const userId = await this.exitIfNotAuthed();
 
+    const authStatus = await firstValueFrom(
+      this.serviceContainer.authService.authStatusFor$(userId),
+    );
+    if (authStatus === AuthenticationStatus.Unlocked) {
+      return;
+    }
+
     // If the process.env does not have a BW_SESSION key, then we will never be able to retrieve
     // the auto user key from secure storage. This is because the auto user key is encrypted with
     // the session key.
@@ -197,8 +204,9 @@ export abstract class BaseProgram {
   }
 
   protected async exitIfFeatureFlagDisabled(featureFlag: FeatureFlag) {
+    const userId = await this.exitIfNotAuthed();
     const enabled = await firstValueFrom(
-      this.serviceContainer.configService.getFeatureFlag$(featureFlag),
+      this.serviceContainer.configService.userCachedFeatureFlag$(featureFlag, userId),
     );
 
     if (!enabled) {
